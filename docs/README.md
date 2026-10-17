@@ -1,0 +1,10 @@
+# Documentation
+
+| Doc | Topic |
+| --- | --- |
+| [card-mechanics.md](card-mechanics.md) | How owner text becomes enforceable card behavior (pipeline, coverage, behaviors, enabling cards) |
+| [card-testing.md](card-testing.md) | How to test card mechanics against core rules and each other |
+| [blocked-cards.md](blocked-cards.md) | Index of not-yet-implemented owner cards |
+| [generated/blocked-cards.md](generated/blocked-cards.md) | Regenerated blocked inventory (from `npm run triage:cards`) |
+
+Product rules and milestones live in `Babylon5_CCG_Canvas_Rules_Implementation_Spec.md` at the repo root.

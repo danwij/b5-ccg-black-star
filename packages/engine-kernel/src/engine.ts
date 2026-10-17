@@ -4,13 +4,14 @@ import type {
   CommandResult,
   DeckList,
   FactionSetup,
+  MarkName,
   MatchCommand,
   PublicEvent,
   ReplayExport,
   SeatObservation,
 } from "@b5/rules-api";
-import { getBehavior, type Behavior, type EffectOp } from "@b5/card-behaviors";
-import type { CardInstance, ConflictState, FactionState, MatchState, PendingChoice } from "./model";
+import { activatedOf, getBehavior, type Behavior, type EffectOp } from "@b5/card-behaviors";
+import type { CardInstance, ConflictState, EventPlayRecord, FactionState, MatchState, PendingChoice } from "./model";
 import { activeFactions, createMatchState, tensionKey } from "./model";
 import {
   applyInfluence,
@@ -200,6 +201,40 @@ export class Engine {
         return { code: "illegal", message: "The secondary ambassador must be a different species." };
       }
     }
+    const crusadeId = args.crusadeId ? String(args.crusadeId) : null;
+    let crusade: CardInstance | undefined;
+    let crusadeEligible: CardInstance[] = [];
+    if (crusadeId) {
+      crusade = this.state.instances[crusadeId];
+      if (!crusade || crusade.ownerSeat !== actor || crusade.zone !== "submitted") {
+        return { code: "illegal", message: "Choose A Crusade from the submitted deck." };
+      }
+      if (!this.behavior(crusade)?.crusade) {
+        return { code: "illegal", message: "That card is not a Crusade setup enhancement." };
+      }
+      if (others.includes(crusade.id) || crusade.id === ambassador.id || (secondary && crusade.id === secondary.id)) {
+        return { code: "illegal", message: "A Crusade is not one of the three opening-hand cards (D04)." };
+      }
+      const trait = this.behavior(crusade)!.crusade!.pileTrait;
+      const reserved = new Set([ambassador.id, crusade.id, ...others, ...(secondary ? [secondary.id] : [])]);
+      crusadeEligible = Object.values(this.state.instances).filter(
+        (card) =>
+          card.ownerSeat === actor &&
+          card.zone === "submitted" &&
+          !reserved.has(card.id) &&
+          this.def(card).boldTraits.some((entry) => entry.toLowerCase() === trait.toLowerCase()),
+      );
+      if (crusadeEligible.length < 20) {
+        return { code: "illegal", message: "Crusade pile must contain at least 20 eligible cards after extraction (D04)." };
+      }
+      const remainingAfter =
+        Object.values(this.state.instances).filter((card) => card.ownerSeat === actor && card.zone === "submitted").length -
+        reserved.size -
+        crusadeEligible.length;
+      if (remainingAfter < 70) {
+        return { code: "illegal", message: "After Crusade extraction, at least 70 cards must remain in the draw deck (D04)." };
+      }
+    }
     ambassador.zone = "innerCircle";
     ambassador.faceDown = false;
     seat.ambassadorInstanceId = ambassador.id;
@@ -212,6 +247,20 @@ export class Engine {
       secondary.zone = "hand";
       secondary.faceDown = true;
     }
+    if (crusade) {
+      // D04: play with ambassador; not a starting-hand card.
+      crusade.zone = "support";
+      crusade.faceDown = false;
+      crusade.rotated = false;
+      this.state.crusadeHostId[actor] = crusade.id;
+      const pile = makeRng(this.state).shuffle(crusadeEligible, `crusade-pile:${actor}`);
+      for (const card of pile) {
+        card.zone = "crusade";
+        card.faceDown = true;
+        card.secretKey = `crusade-${this.state.nextSerial++}`;
+      }
+      this.state.crusadeOrder[actor] = pile.map((card) => card.id);
+    }
     const rest = Object.values(this.state.instances).filter((card) => card.ownerSeat === actor && card.zone === "submitted");
     const shuffled = makeRng(this.state).shuffle(rest, `shuffle:${actor}`);
     this.state.deckOrder[actor] = shuffled.map((card) => card.id);
@@ -221,7 +270,7 @@ export class Engine {
       card.secretKey = `secret-${this.state.nextSerial++}`;
     }
     this.state.openingsSelected[actor] = true;
-    this.log("public", `${this.name(actor)} selected an opening.`);
+    this.log("public", `${this.name(actor)} selected an opening${crusade ? " with a Crusade pile" : ""}.`);
     if (this.state.factions.every((entry) => this.state.openingsSelected[entry.seatId])) this.freezeAndStart();
     return null;
   }
@@ -285,6 +334,33 @@ export class Engine {
       this.openAftermath();
       return;
     }
+    if (kind === "destined-filter") {
+      const conflict = this.state.conflicts.find((entry) => entry.id === pending.resume.conflictId);
+      if (conflict) {
+        const [type, result] = option.split(":");
+        conflict.selectedFilter = { type, won: result === "won" };
+        this.log("public", `Destined to Be selects ${type}/${result}.`);
+      }
+      return;
+    }
+    if (kind === "tualakh-ability") {
+      const card = this.state.instances[String(pending.resume.instanceId)];
+      if (card) {
+        const keep = option as AbilityName;
+        for (const ability of ["diplomacy", "intrigue", "leadership"] as const) {
+          const printed = this.def(card).printedAbilities[ability] ?? 0;
+          if (ability === keep) card.printedDelta[ability] = 0;
+          else card.printedDelta[ability] = -printed;
+        }
+        this.log("public", `${this.def(card).name} keeps printed ${keep}; other abilities become zero.`);
+      }
+      if (pending.resume.openResponses) this.openResponses("characterSponsored");
+      return;
+    }
+    if (kind === "activate-target") return this.finishActivate(actor, String(pending.resume.instanceId), option);
+    if (kind === "attach-enhancement") return this.finishAttachEnhancement(actor, String(pending.resume.instanceId), option, pending);
+    if (kind === "transfer-squadrons") return this.finishTransferSquadrons(actor, option, pending);
+    if (kind === "initiate-conflict-extra") return this.finishInitiateConflictExtra(actor, String(pending.resume.instanceId), option);
     throw new Error(`Unsupported decision ${kind}.`);
   }
 
@@ -296,6 +372,9 @@ export class Engine {
   private autoOption(choice: PendingChoice): string | null {
     if (!choice.optional && choice.min === 1 && choice.options.length === 1) return choice.options[0].id;
     const prefs = this.state.preferences[choice.chooserSeat];
+    if (prefs?.autoDeclineOptional && choice.resume.flow === "tualakh-ability") return choice.options[0]?.id ?? null;
+    // Carrier Group transfer is a meaningful optional choice — never auto-decline it.
+    if (choice.resume.flow === "transfer-squadrons") return null;
     if (choice.optional && prefs?.autoDeclineOptional) {
       const decline = choice.options.find((option) => ["decline", "pass", "none", "keep", "sustain:none"].includes(option.id));
       if (decline && !choice.options.some((option) => option.id.startsWith("reveal:"))) return decline.id;
@@ -483,6 +562,30 @@ export class Engine {
     }
     const agenda = controlled(this.state, seatId, "agenda")[0];
     if (agenda?.faceDown) options.push({ id: `reveal-agenda:${agenda.id}`, label: "Reveal your agenda." });
+    for (const card of controlled(this.state, seatId)) {
+      if (card.zone !== "innerCircle" && card.zone !== "support") continue;
+      if (card.rotated || card.neutralized) continue;
+      const activated = activatedOf(this.behavior(card));
+      if (activated) options.push({ id: `activate:${card.id}`, label: `Use ability on ${this.def(card).name}.` });
+    }
+    const consultants = controlled(this.state, seatId).find((card) => this.behavior(card)?.group?.consultants);
+    if (consultants) {
+      for (const card of this.hand(seatId)) {
+        const definition = this.def(card);
+        if (definition.primaryType === "character" && definition.identityClass === "limited") {
+          options.push({ id: `consultants-store:${consultants.id}:${card.id}`, label: `Store ${definition.name} on Consultants.` });
+        }
+      }
+      for (const storedId of consultants.storedInstanceIds) {
+        const stored = this.state.instances[storedId];
+        if (stored) options.push({ id: `consultants-deploy:${stored.id}`, label: `Deploy ${this.def(stored).name} via Consultants.` });
+      }
+    }
+    const crusadeHostId = this.state.crusadeHostId[seatId];
+    const crusadeHost = crusadeHostId ? this.state.instances[crusadeHostId] : undefined;
+    if (crusadeHost && !crusadeHost.rotated && !crusadeHost.neutralized && (this.state.crusadeOrder[seatId]?.length ?? 0) > 0) {
+      options.push({ id: `crusade-draw:${crusadeHost.id}`, label: "Rotate A Crusade to draw from the Crusade pile." });
+    }
     return options;
   }
 
@@ -513,6 +616,13 @@ export class Engine {
     if (option.startsWith("bid:")) return this.bid(actor, option.slice(4));
     if (option.startsWith("drakh:")) return this.sponsorDrakh(actor, option.slice(6));
     if (option.startsWith("reveal-agenda:")) return this.revealAgenda(actor, option.slice(14));
+    if (option.startsWith("activate:")) return this.beginActivate(actor, option.slice(9));
+    if (option.startsWith("consultants-store:")) {
+      const [, groupId, cardId] = option.split(":");
+      return this.consultantsStore(actor, groupId, cardId);
+    }
+    if (option.startsWith("consultants-deploy:")) return this.consultantsDeploy(actor, option.slice("consultants-deploy:".length));
+    if (option.startsWith("crusade-draw:")) return this.crusadeDraw(actor, option.slice("crusade-draw:".length));
     throw new Error("That action is not implemented.");
   }
 
@@ -655,6 +765,22 @@ export class Engine {
       else if (conflict.targetFactionSeat) this.applyWarFactionReward(conflict);
     }
     if (conflict.war) this.bumpWarTension(conflict);
+    this.applyConflictCardRewards(conflict);
+  }
+
+  private applyConflictCardRewards(conflict: ConflictState): void {
+    if (!conflict.cardInstanceId || conflict.status === "canceled") return;
+    const card = this.state.instances[conflict.cardInstanceId];
+    const behavior = this.behavior(card)?.conflict;
+    if (!card || !behavior) return;
+    const actor = conflict.initiatorSeat;
+    if (conflict.rewardThresholdMet && behavior.onWin?.length) {
+      this.applyOps(actor, card, behavior.onWin, []);
+      this.log("public", `${this.name(actor)} receives the conflict reward from ${this.def(card).name}.`);
+    } else if (conflict.won === false && behavior.onLose?.length) {
+      this.applyOps(actor, card, behavior.onLose, []);
+      this.log("public", `${this.name(actor)} suffers the conflict penalty from ${this.def(card).name}.`);
+    }
   }
 
   private contribution(commitment: ConflictState["commitments"][number], conflict: ConflictState): number {
@@ -709,10 +835,25 @@ export class Engine {
       const card = this.state.instances[option.slice("aftermath:".length)];
       if (!this.aftermathLegal(actor, card, conflict)) throw new Error("That aftermath is not legal.");
       const behavior = this.behavior(card);
-      this.applyOps(actor, card, behavior?.aftermath?.ops ?? [], []);
+      const aftermath = behavior?.aftermath;
+      const targets = this.aftermathTargets(
+        actor,
+        conflict,
+        aftermath?.target ?? "none",
+        aftermath?.requireBoldTrait,
+      );
+      if (
+        (aftermath?.target === "character" ||
+          aftermath?.target === "participant" ||
+          aftermath?.target === "damaged-fleet") &&
+        targets.length === 0
+      ) {
+        throw new Error("That aftermath has no legal target.");
+      }
+      this.applyOps(actor, card, aftermath?.ops ?? [], targets);
       card.zone = "discard";
       card.faceDown = false;
-      if (behavior?.aftermath?.immediate && conflict) {
+      if (aftermath?.immediate && conflict) {
         conflict.immediateAftermaths.push(`${card.definitionId}:${conflict.id}`);
       }
       this.state.aftermathMarks = [];
@@ -906,6 +1047,25 @@ export class Engine {
     for (const card of Object.values(this.state.instances)) {
       card.continuous = card.continuous.filter((mod) => mod.until !== "endOfTurn");
       card.resolutionDouble = false;
+      card.cannotBeAttackedUntilEot = false;
+      card.halfDamageWhenAttackedUntilEot = false;
+      card.halfDamageAbilityFilterUntilEot = null;
+      card.attackDamageResistUntilEot = 0;
+      card.attackOutgoingBonusUntilEot = 0;
+      if (card.dustStartedZeroPsi) {
+        card.zeroed = true;
+        card.dustStartedZeroPsi = false;
+      }
+      if (card.dustNeutralizeAtEot) {
+        card.neutralized = true;
+        card.neutralizedAtTurn = this.state.turn;
+        card.dustNeutralizeAtEot = false;
+      }
+      if (card.temporaryUntilEndOfTurn && (card.zone === "support" || card.zone === "innerCircle")) {
+        card.zone = "discard";
+        card.temporaryUntilEndOfTurn = false;
+        card.faceDown = false;
+      }
     }
     for (const seat of this.state.factions) seat.powerBonus = 0;
   }
@@ -951,6 +1111,12 @@ export class Engine {
     }
     for (const card of Object.values(this.state.instances)) this.checkNeutralization(card);
     for (const seat of this.state.factions) seat.appliedInfluence = 0;
+    for (const card of Object.values(this.state.instances)) {
+      if (card.zone !== "support" && card.zone !== "innerCircle") continue;
+      if (card.neutralized) continue;
+      const extra = this.behavior(card)?.character?.extraApplyPerTurn ?? 0;
+      if (extra > 0) faction(this.state, card.controllerSeat).temporaryInfluence += extra;
+    }
     this.calculateInitiative();
     this.state.phase = "conflict";
     this.state.substep = "declare";
@@ -1012,20 +1178,158 @@ export class Engine {
     const paymentError = applyInfluence(seat, payable);
     if (paymentError) throw new Error(paymentError);
     sponsor.rotated = true;
-    this.enterPlay(card, definition.primaryType === "agenda" ? "agenda" : "support", actor);
+    this.enterPlay(card, definition.primaryType === "agenda" ? "agenda" : "support", actor, "sponsor");
     if (definition.marksGranted.shadow || definition.marksGranted.vorlon) this.giveMarks(seat, definition.marksGranted, card.id, true);
     this.log("public", `${this.name(actor)} sponsors ${definition.name}.`);
     this.defer(actor, true);
-    this.openResponses("characterSponsored");
+    const enhancement = this.behavior(card)?.enhancement;
+    if (enhancement?.squadron || enhancement?.attachTo === "fleet") {
+      this.promptAttachEnhancement(actor, card.id, true);
+      return;
+    }
+    if (enhancement?.attachTo === "character") {
+      this.promptAttachEnhancementToCharacter(actor, card.id, true);
+      return;
+    }
+    if (this.state.pending?.resume.flow === "tualakh-ability") {
+      this.state.pending.resume.openResponses = true;
+    } else {
+      this.openResponses("characterSponsored");
+    }
+  }
+
+  private promptAttachEnhancement(actor: string, instanceId: string, openResponses: boolean): void {
+    const fleets = controlled(this.state, actor).filter(
+      (card) =>
+        (card.zone === "support" || card.zone === "innerCircle") &&
+        this.def(card).primaryType === "fleet" &&
+        !card.neutralized,
+    );
+    if (fleets.length === 0) throw new Error("That enhancement needs a fleet to attach to.");
+    if (fleets.length === 1) {
+      this.applyAttachEnhancement(actor, instanceId, fleets[0].id, openResponses);
+      return;
+    }
+    this.prompt(this.choice({
+      chooserSeat: actor,
+      kind: "attach-enhancement",
+      optional: false,
+      visibility: "public",
+      prompt: "Choose a fleet for this enhancement.",
+      publicPrompt: `${this.name(actor)} is attaching an enhancement.`,
+      options: fleets.map((fleet) => ({ id: fleet.id, label: this.def(fleet).name })),
+      min: 1,
+      max: 1,
+      resume: { flow: "attach-enhancement", instanceId, openResponses },
+    }));
+  }
+
+  private promptAttachEnhancementToCharacter(actor: string, instanceId: string, openResponses: boolean): void {
+    const hosts = controlled(this.state, actor).filter(
+      (card) =>
+        (card.zone === "support" || card.zone === "innerCircle") &&
+        this.def(card).primaryType === "character" &&
+        !card.neutralized,
+    );
+    if (hosts.length === 0) throw new Error("That enhancement needs a character to attach to.");
+    if (hosts.length === 1) {
+      this.applyAttachEnhancement(actor, instanceId, hosts[0].id, openResponses);
+      return;
+    }
+    this.prompt(this.choice({
+      chooserSeat: actor,
+      kind: "attach-enhancement",
+      optional: false,
+      visibility: "public",
+      prompt: "Choose a character for this enhancement.",
+      publicPrompt: `${this.name(actor)} is attaching an enhancement.`,
+      options: hosts.map((host) => ({ id: host.id, label: this.def(host).name })),
+      min: 1,
+      max: 1,
+      resume: { flow: "attach-enhancement", instanceId, openResponses },
+    }));
+  }
+
+  private finishAttachEnhancement(actor: string, instanceId: string, fleetId: string, pending: PendingChoice): void {
+    this.applyAttachEnhancement(actor, instanceId, fleetId, Boolean(pending.resume.openResponses));
+  }
+
+  private applyAttachEnhancement(actor: string, instanceId: string, hostId: string, openResponses: boolean): void {
+    const card = this.state.instances[instanceId];
+    const host = this.state.instances[hostId];
+    const enhancement = this.behavior(card)?.enhancement;
+    if (!card || card.controllerSeat !== actor || !host || host.controllerSeat !== actor) {
+      throw new Error("That enhancement attachment is not legal.");
+    }
+    const want = enhancement?.attachTo ?? (enhancement?.squadron ? "fleet" : null);
+    if (want === "fleet" && this.def(host).primaryType !== "fleet") {
+      throw new Error("That enhancement attaches to fleets.");
+    }
+    if (want === "character" && this.def(host).primaryType !== "character") {
+      throw new Error("That enhancement attaches to characters.");
+    }
+    if (!want && enhancement?.squadron && this.def(host).primaryType !== "fleet") {
+      throw new Error("Squadron enhancements attach to fleets.");
+    }
+    // Carrier Group may host any number of each squadron; fixtures allow multiples on non-carriers too.
+    card.attachedTo = host.id;
+    this.log("public", `${this.def(card).name} attaches to ${this.def(host).name}.`);
+    if (openResponses) this.openResponses("characterSponsored");
   }
 
   private beginPlay(actor: string, instanceId: string): void {
     const card = this.mustControlHand(actor, instanceId);
     const behavior = this.behavior(card);
     if (!behavior?.event) throw new Error("That card is not an event.");
-    const targets = this.targetsFor(actor, behavior.event.target);
-    if (behavior.event.target !== "none" && behavior.event.target !== "faction" && targets.length === 0) throw new Error("There is no legal target.");
-    if (behavior.event.target === "none" || behavior.event.target === "faction" || targets.length === 1) this.finishPlay(actor, card.id, targets[0]?.id ?? null);
+    const targetKind = behavior.event.target;
+    if (targetKind === "reversible-event") {
+      const eligible = this.eligibleReversiblePlays(actor).filter((play) => play.definitionId !== card.definitionId);
+      if (eligible.length === 0) throw new Error("There is no reversible event since your last act.");
+      if (eligible.length === 1) {
+        this.finishPlay(actor, card.id, eligible[0].id);
+        return;
+      }
+      this.prompt(this.choice({
+        chooserSeat: actor,
+        kind: "target",
+        optional: false,
+        visibility: "public",
+        prompt: "Choose an event play to reverse.",
+        publicPrompt: `${this.name(actor)} is choosing an event to reverse.`,
+        options: eligible.map((play) => ({
+          id: play.id,
+          label: `${this.deps.catalog.get(play.definitionId)?.name ?? play.definitionId} (${play.id})`,
+        })),
+        min: 1,
+        max: 1,
+        resume: { flow: "target", instanceId: card.id, mode: "event" },
+      }));
+      return;
+    }
+    if (targetKind === "conflict") {
+      const conflicts = this.state.conflicts.filter((entry) => entry.status === "initiated" || entry.status === "declared");
+      if (conflicts.length === 0) throw new Error("There is no legal target.");
+      if (conflicts.length === 1) {
+        this.finishPlay(actor, card.id, conflicts[0].id);
+        return;
+      }
+      this.prompt(this.choice({
+        chooserSeat: actor,
+        kind: "target",
+        optional: false,
+        visibility: "public",
+        prompt: "Choose a conflict.",
+        publicPrompt: `${this.name(actor)} is choosing a conflict.`,
+        options: conflicts.map((conflict) => ({ id: conflict.id, label: `${conflict.type} (${conflict.id})` })),
+        min: 1,
+        max: 1,
+        resume: { flow: "target", instanceId: card.id, mode: "event" },
+      }));
+      return;
+    }
+    const targets = this.targetsFor(actor, targetKind);
+    if (targetKind !== "none" && targetKind !== "faction" && targets.length === 0) throw new Error("There is no legal target.");
+    if (targetKind === "none" || targetKind === "faction" || targets.length === 1) this.finishPlay(actor, card.id, targets[0]?.id ?? null);
     else {
       this.prompt(this.choice({
         chooserSeat: actor,
@@ -1052,16 +1356,48 @@ export class Engine {
     const behavior = this.behavior(card);
     if (!behavior?.event) throw new Error("That card is not an event.");
     const seat = faction(this.state, actor);
-    const paymentError = applyInfluence(seat, behavior.event.influenceCost);
+    const isReversal = behavior.event.ops.some((op) => op.op === "reverseEventPlay");
+    let influencePaid = behavior.event.influenceCost;
+    if (isReversal) {
+      const play = this.state.eventPlays.find((entry) => entry.id === targetId);
+      if (!play || !this.eligibleReversiblePlays(actor).some((entry) => entry.id === play.id)) {
+        throw new Error("That event play cannot be reversed.");
+      }
+      influencePaid = play.influencePaid + 2 * play.marksRequired;
+    }
+    const paymentError = applyInfluence(seat, influencePaid);
     if (paymentError) throw new Error(paymentError);
     if (this.def(card).identityClass === "unique") this.consumeUnique(card);
     const targets = targetId ? [targetId] : [];
+    const opStart = this.state.operations.length;
     this.applyOps(actor, card, behavior.event.ops, targets);
     card.zone = "discard";
     card.faceDown = false;
     this.log("public", `${this.name(actor)} plays ${this.def(card).name}.`);
+    if (!isReversal) {
+      const operationIds = this.state.operations.slice(opStart).map((op) => op.id);
+      const hasSearch = behavior.event.ops.some((op) => op.op === "searchDeck");
+      this.state.eventPlays.push({
+        id: `event-play-${this.state.nextSerial++}`,
+        definitionId: card.definitionId,
+        playerSeat: actor,
+        sequence: this.state.sequence,
+        influencePaid,
+        marksRequired: behavior.event.marksRequired ?? 0,
+        operationIds,
+        irreversibleReason: hasSearch ? "Search and shuffle are irreversible (REV01)." : undefined,
+        reversed: false,
+      });
+    }
     this.noteChance(actor, true);
     this.defer(actor, true);
+  }
+
+  private eligibleReversiblePlays(actor: string): EventPlayRecord[] {
+    const since = this.state.lastChanceSequence[actor] ?? -1;
+    return this.state.eventPlays.filter(
+      (play) => play.sequence > since && !play.reversed && !play.irreversibleReason,
+    );
   }
 
   private applyOps(actor: string, source: CardInstance, ops: EffectOp[], targets: string[]): void {
@@ -1100,7 +1436,7 @@ export class Engine {
         target.continuous.push({ ability: op.ability, amount: op.amount, until: op.until, sourceId: source.id, createsPsi: Boolean(op.createsPsi) });
       } else if (op.op === "printedAbility") {
         const target = this.state.instances[targets[0] ?? ""];
-        if (!target) throw new Error("Choose a character.");
+        if (!target) throw new Error("Choose a target card.");
         target.printedDelta[op.ability] = (target.printedDelta[op.ability] ?? 0) + op.amount;
       } else if (op.op === "zeroAbilityNoDamage") {
         const target = this.state.instances[targets[0] ?? ""];
@@ -1132,6 +1468,7 @@ export class Engine {
         });
       } else if (op.op === "reverseLastGain") this.reverseGain(seat);
       else if (op.op === "tryReverseBuild") this.reverseBuild(seat);
+      else if (op.op === "reverseEventPlay") this.reverseEventPlay(actor, targets[0]);
       else if (op.op === "powerBonus") seat.powerBonus += op.amount;
       else if (op.op === "searchDeck") this.openSearch(actor, op.count);
       else if (op.op === "callVote") this.openVote(actor);
@@ -1169,6 +1506,126 @@ export class Engine {
       else if (op.op === "blankText") {
         const target = this.state.instances[targets[0] ?? ""];
         if (target) target.suppressed = true;
+      } else if (op.op === "returnToPlayFromDiscard") {
+        this.returnToPlayFromDiscard();
+      } else if (op.op === "dustBoost") {
+        const target = this.state.instances[targets[0] ?? ""];
+        if (!target || target.controllerSeat !== actor) throw new Error("Dust must target a character you control.");
+        const printedPsi = this.def(target).printedAbilities.psi ?? 0;
+        target.dustStartedZeroPsi = printedPsi <= 0;
+        target.dustNeutralizeAtEot = true;
+        target.continuous.push({
+          ability: "psi",
+          amount: 6,
+          until: "endOfTurn",
+          sourceId: source.id,
+          createsPsi: true,
+        });
+      } else if (op.op === "selectAftermathFilter") {
+        const conflict = this.state.conflicts.find((entry) => entry.id === targets[0]) ?? this.state.conflicts.find((entry) => entry.status === "initiated");
+        if (!conflict) throw new Error("Choose a conflict.");
+        this.prompt(this.choice({
+          chooserSeat: actor,
+          kind: "list",
+          optional: false,
+          visibility: "public",
+          prompt: "Choose conflict type and result for Destined to Be.",
+          publicPrompt: `${this.name(actor)} is selecting aftermath conditions.`,
+          options: [
+            { id: "diplomacy:won", label: "Diplomacy / won" },
+            { id: "diplomacy:lost", label: "Diplomacy / lost" },
+            { id: "military:won", label: "Military / won" },
+            { id: "military:lost", label: "Military / lost" },
+            { id: "intrigue:won", label: "Intrigue / won" },
+            { id: "intrigue:lost", label: "Intrigue / lost" },
+          ],
+          min: 1,
+          max: 1,
+          resume: { flow: "destined-filter", conflictId: conflict.id },
+        }));
+      } else if (op.op === "clearSevereDamage") {
+        const target = this.state.instances[targets[0] ?? ""];
+        if (!target) throw new Error("Choose a character.");
+        target.severeDamage = 0;
+      } else if (op.op === "consultantsDeploy") {
+        this.consultantsDeploy(actor, targets[0]);
+      } else if (op.op === "returnTopFleetToHand") {
+        const fleet = Object.values(this.state.instances)
+          .filter((card) => card.ownerSeat === actor && card.zone === "discard" && this.def(card).primaryType === "fleet" && this.def(card).printedRace === op.race)
+          .at(-1);
+        if (!fleet) throw new Error("There is no matching fleet in your discard pile.");
+        fleet.zone = "hand";
+        fleet.faceDown = true;
+      } else if (op.op === "addConflictSupport") {
+        const conflict = this.state.conflicts.find((entry) => entry.id === targets[0]) ?? this.state.conflicts.find((entry) => entry.status === "initiated");
+        if (!conflict) throw new Error("Choose a conflict.");
+        conflict.support += op.amount;
+        conflict.sides[actor] = (conflict.sides[actor] ?? 0) + op.amount;
+      } else if (op.op === "drawCards") {
+        const order = this.state.deckOrder[actor] ?? [];
+        for (let i = 0; i < op.amount; i += 1) {
+          const nextId = order[i];
+          if (!nextId) break;
+          const next = this.state.instances[nextId];
+          if (!next || next.zone !== "deck") continue;
+          next.zone = "hand";
+          next.faceDown = true;
+        }
+        this.state.deckOrder[actor] = order.slice(op.amount);
+      } else if (op.op === "gainShadowInfluence") {
+        this.state.shadowInfluence += op.amount;
+      } else if (op.op === "gainVorlonInfluence") {
+        this.state.vorlonInfluence += op.amount;
+      } else if (op.op === "gainBabylonInfluence") {
+        this.state.babylon5Influence += op.amount;
+      } else if (op.op === "adjustUnrest") {
+        const targetSeat = targets[0] ? this.state.instances[targets[0]]?.controllerSeat : actor;
+        const entry = faction(this.state, targetSeat ?? actor);
+        entry.unrest = Math.max(0, entry.unrest + op.amount);
+      } else if (op.op === "grantCannotBeAttacked") {
+        const target = this.state.instances[targets[0] ?? ""];
+        if (!target) throw new Error("Choose a target.");
+        if (op.until === "endOfTurn") target.cannotBeAttackedUntilEot = true;
+      } else if (op.op === "grantHalfDamageWhenAttacked") {
+        const target = this.state.instances[targets[0] ?? ""];
+        if (!target) throw new Error("Choose a target.");
+        if (op.until === "endOfTurn") {
+          target.halfDamageWhenAttackedUntilEot = true;
+          target.halfDamageAbilityFilterUntilEot = op.ability ?? null;
+        }
+      } else if (op.op === "grantAttackOutgoingBonus") {
+        const target = this.state.instances[targets[0] ?? ""];
+        if (!target) throw new Error("Choose a target.");
+        if (op.until === "endOfTurn") {
+          target.attackOutgoingBonusUntilEot = (target.attackOutgoingBonusUntilEot ?? 0) + op.amount;
+        }
+      } else if (op.op === "grantAttackDamageResist") {
+        const target = this.state.instances[targets[0] ?? ""];
+        if (!target) throw new Error("Choose a target.");
+        if (op.until === "endOfTurn") {
+          target.attackDamageResistUntilEot = (target.attackDamageResistUntilEot ?? 0) + op.amount;
+        }
+      } else if (op.op === "damageParticipantFleets") {
+        const conflict = this.currentResolving();
+        if (!conflict) throw new Error("No resolving conflict.");
+        for (const fleet of this.participantFleets(conflict)) {
+          this.addNormalDamage(fleet, op.amount);
+          this.checkNeutralization(fleet);
+        }
+      } else if (op.op === "neutralizeParticipantFleetsMaxMilitary") {
+        const conflict = this.currentResolving();
+        if (!conflict) throw new Error("No resolving conflict.");
+        for (const fleet of this.participantFleets(conflict)) {
+          const military = currentAbility(this.state, fleet, this.def(fleet), "military", this.deps.catalog);
+          if (military <= op.maxMilitary) {
+            fleet.neutralized = true;
+            fleet.neutralizedAtTurn = this.state.turn;
+            for (const leader of Object.values(this.state.instances).filter((other) => other.leaderOf === fleet.id)) {
+              leader.neutralized = true;
+              leader.neutralizedAtTurn = this.state.turn;
+            }
+          }
+        }
       }
     }
   }
@@ -1296,16 +1753,109 @@ export class Engine {
     }
     const targetCommitment = conflict.commitments.find((commitment) => commitment.instanceId === target.id && commitment.role !== "leader");
     const attackAbility = targetCommitment?.asAbility ?? this.participationAbility(attacker, conflict).source;
-    const outgoingAttack = this.outgoingDamage(attacker, attackAbility) + 2 * (attacker.marks.strife ?? 0);
-    const outgoingReturn = targetCommitment ? this.outgoingDamage(target, targetCommitment.asAbility) + 2 * (target.marks.strife ?? 0) : 0;
+    let outgoingAttack =
+      this.outgoingDamage(attacker, attackAbility) +
+      2 * (attacker.marks.strife ?? 0) +
+      (attacker.attackOutgoingBonusUntilEot ?? 0);
+    if (this.def(attacker).primaryType === "character" && this.controllerHasWastelands(attacker.controllerSeat)) {
+      outgoingAttack += attacker.marks.conspiracy ?? 0;
+    }
+    let outgoingReturn = targetCommitment
+      ? this.outgoingDamage(target, targetCommitment.asAbility) +
+        2 * (target.marks.strife ?? 0) +
+        (target.attackOutgoingBonusUntilEot ?? 0)
+      : 0;
+    if (
+      targetCommitment &&
+      this.def(target).primaryType === "character" &&
+      this.controllerHasWastelands(target.controllerSeat)
+    ) {
+      outgoingReturn += target.marks.conspiracy ?? 0;
+    }
     attacker.rotated = true;
     conflict.commitments.push({ instanceId: attacker.id, seatId: actor, sideSeat: actor, role: "attack", sourceAbility: attackAbility, asAbility: attackAbility });
-    this.addNormalDamage(target, this.resist(target, outgoingAttack));
-    this.addNormalDamage(attacker, this.resist(attacker, outgoingReturn));
+    this.addNormalDamage(target, this.resist(target, outgoingAttack, attackAbility));
+    this.addNormalDamage(attacker, this.resist(attacker, outgoingReturn, attackAbility));
     this.checkNeutralization(target);
     this.checkNeutralization(attacker);
     this.noteChance(actor, true);
+    if (this.promptSquadronTransferIfNeeded(target) || this.promptSquadronTransferIfNeeded(attacker)) {
+      this.defer(actor, true);
+      return;
+    }
     this.afterAction(actor, true);
+  }
+
+  private controllerHasWastelands(seatId: string): boolean {
+    return controlled(this.state, seatId).some((card) => {
+      if (card.zone !== "support" && card.zone !== "innerCircle") return false;
+      return Boolean(this.behavior(card)?.enhancement?.wastelands);
+    });
+  }
+
+  private promptSquadronTransferIfNeeded(fleet: CardInstance): boolean {
+    if (!fleet.neutralized || this.def(fleet).primaryType !== "fleet") return false;
+    if (this.state.pending) return false;
+    const squadrons = Object.values(this.state.instances).filter(
+      (card) => card.attachedTo === fleet.id && this.behavior(card)?.enhancement?.squadron && (card.zone === "support" || card.zone === "innerCircle"),
+    );
+    if (squadrons.length === 0) return false;
+    const seatId = fleet.controllerSeat;
+    const carriers = controlled(this.state, seatId).filter((card) => {
+      if (card.id === fleet.id || card.neutralized || card.rotated) return false;
+      if (card.zone !== "support" && card.zone !== "innerCircle") return false;
+      return Boolean(this.behavior(card)?.fleet?.carrierGroup);
+    });
+    if (carriers.length === 0) return false;
+    const sharedConflicts = this.state.conflicts.filter(
+      (conflict) =>
+        conflict.status === "initiated" &&
+        conflict.commitments.some((commitment) => commitment.instanceId === fleet.id) &&
+        carriers.some((carrier) => conflict.commitments.some((commitment) => commitment.instanceId === carrier.id)),
+    );
+    if (sharedConflicts.length === 0) return false;
+    const eligibleCarriers = carriers.filter((carrier) =>
+      sharedConflicts.some((conflict) => conflict.commitments.some((commitment) => commitment.instanceId === carrier.id)),
+    );
+    const options = [
+      { id: "decline", label: "Decline squadron transfer" },
+      ...eligibleCarriers.map((carrier) => ({
+        id: `transfer-squadrons:${fleet.id}:${carrier.id}`,
+        label: `Transfer squadrons to ${this.def(carrier).name}`,
+      })),
+    ];
+    this.prompt(this.choice({
+      chooserSeat: seatId,
+      kind: "transfer-squadrons",
+      optional: true,
+      visibility: "public",
+      prompt: "A co-participating fleet was neutralized. Transfer squadron enhancements to Carrier Group?",
+      publicPrompt: `${this.name(seatId)} may transfer squadron enhancements.`,
+      options,
+      min: 1,
+      max: 1,
+      resume: { flow: "transfer-squadrons", fromFleet: fleet.id },
+    }));
+    return true;
+  }
+
+  private finishTransferSquadrons(actor: string, option: string, pending: PendingChoice): void {
+    if (option === "decline") return;
+    if (!option.startsWith("transfer-squadrons:")) throw new Error("Illegal squadron transfer choice.");
+    const [, fromId, carrierId] = option.split(":");
+    const from = this.state.instances[fromId];
+    const carrier = this.state.instances[carrierId];
+    if (!from || !carrier || from.controllerSeat !== actor || carrier.controllerSeat !== actor) {
+      throw new Error("That squadron transfer is not legal.");
+    }
+    if (!this.behavior(carrier)?.fleet?.carrierGroup) throw new Error("Target must be a Carrier Group.");
+    for (const squadron of Object.values(this.state.instances).filter(
+      (card) => card.attachedTo === from.id && this.behavior(card)?.enhancement?.squadron,
+    )) {
+      squadron.attachedTo = carrier.id;
+    }
+    this.log("public", `Squadron enhancements transfer from ${this.def(from).name} to ${this.def(carrier).name}.`);
+    void pending;
   }
 
   private bid(actor: string, instanceId: string): void {
@@ -1327,7 +1877,7 @@ export class Engine {
     const paymentError = applyInfluence(seat, this.def(card).printedCost ?? 0);
     if (paymentError) throw new Error(paymentError);
     sponsor.rotated = true;
-    this.enterPlay(card, "innerCircle", actor);
+    this.enterPlay(card, "innerCircle", actor, "sponsor");
     seat.drakh = true;
     seat.designations.push("drakh");
     seat.ambassadorInstanceId = card.id;
@@ -1589,8 +2139,22 @@ export class Engine {
     this.checkNeutralization(card);
   }
 
-  private resist(card: CardInstance, amount: number): number {
-    return this.def(card).damageResistance ? 0 : amount;
+  private resist(card: CardInstance, amount: number, attackAbility?: AbilityName): number {
+    if (this.def(card).damageResistance) return 0;
+    let remaining = amount;
+    const filter = card.halfDamageAbilityFilterUntilEot;
+    const halfApplies =
+      card.halfDamageWhenAttackedUntilEot &&
+      (!filter || !attackAbility || filter === attackAbility);
+    if (halfApplies) remaining = Math.ceil(remaining / 2);
+    remaining = Math.max(0, remaining - (card.attackDamageResistUntilEot ?? 0));
+    for (const attached of Object.values(this.state.instances)) {
+      if (attached.attachedTo !== card.id) continue;
+      if (attached.neutralized || (attached.zone !== "support" && attached.zone !== "innerCircle")) continue;
+      const reduction = this.behavior(attached)?.enhancement?.hostAttackDamageReduction ?? 0;
+      remaining = Math.max(0, remaining - reduction);
+    }
+    return remaining;
   }
 
   private addNormalDamage(card: CardInstance, amount: number): void {
@@ -1623,11 +2187,21 @@ export class Engine {
     return currentAbility(this.state, card, this.def(card), ability, this.deps.catalog);
   }
 
+  private factionMarkTotal(seat: FactionState, mark: MarkName): number {
+    return controlled(this.state, seat.seatId).reduce((sum, card) => sum + (card.marks[mark] ?? 0) + (this.def(card).printedMarks[mark] ?? 0), 0);
+  }
+
   private canSponsor(seat: FactionState, card: CardInstance): boolean {
     if (card.zone !== "hand" || card.ownerSeat !== seat.seatId) return false;
     const definition = this.def(card);
     if (definition.primaryType === "event" || definition.primaryType === "conflict" || definition.primaryType === "aftermath" || definition.primaryType === "contingency") return false;
     if (definition.startingAmbassador) return false;
+    const characterBehavior = this.behavior(card)?.character;
+    if (characterBehavior?.cannotSponsor) return false;
+    if (characterBehavior?.sponsorMarksRequired) {
+      const need = characterBehavior.sponsorMarksRequired;
+      if (this.factionMarkTotal(seat, need.mark) < need.amount) return false;
+    }
     if (definition.subtypes.includes("Drakh")) return false;
     if (this.sponsorCost(seat, definition) === "illegal") return false;
     if (!this.identityAllows(definition)) return false;
@@ -1704,18 +2278,76 @@ export class Engine {
     return { source, as };
   }
 
+  private cannotDeclareAttack(card: CardInstance): boolean {
+    return Boolean(this.behavior(card)?.character?.cannotAttack || this.behavior(card)?.fleet?.cannotAttack);
+  }
+
+  private cannotBeAttacked(card: CardInstance): boolean {
+    if (card.cannotBeAttackedUntilEot) return true;
+    return Boolean(this.behavior(card)?.character?.cannotBeAttacked);
+  }
+
   private attackTargets(attacker: CardInstance, conflict: ConflictState): CardInstance[] {
-    if (attacker.rotated || attacker.neutralized || attacker.neutralizedAtTurn === this.state.turn) return [];
+    if (attacker.rotated || attacker.neutralized || attacker.neutralizedAtTurn === this.state.turn || attacker.suppressed) return [];
+    if (this.cannotDeclareAttack(attacker)) return [];
     if (conflict.status !== "initiated") return [];
     return conflict.commitments
       .filter((commitment) => commitment.role !== "leader" && commitment.seatId !== attacker.controllerSeat)
       .map((commitment) => this.state.instances[commitment.instanceId])
       .filter((target) => target && !target.neutralized && target.controllerSeat !== attacker.controllerSeat)
+      .filter((target) => !this.cannotBeAttacked(target))
       .filter((target) => {
         const committed = conflict.commitments.find((commitment) => commitment.instanceId === target.id && commitment.role !== "leader");
         const ability = committed?.asAbility ?? "diplomacy";
         return currentAbility(this.state, attacker, this.def(attacker), ability, this.deps.catalog) > 0;
       });
+  }
+
+  private participantFleets(conflict: ConflictState): CardInstance[] {
+    const ids = new Set(
+      conflict.commitments
+        .filter((commitment) => commitment.role === "support" || commitment.role === "oppose" || commitment.role === "attack")
+        .map((commitment) => commitment.instanceId),
+    );
+    return [...ids]
+      .map((id) => this.state.instances[id])
+      .filter((card): card is CardInstance => Boolean(card) && this.def(card).primaryType === "fleet");
+  }
+
+  private aftermathTargets(
+    actor: string,
+    conflict: ConflictState,
+    target: "none" | "own-ambassador" | "participant" | "character" | "damaged-fleet" | "all-participant-fleets",
+    requireBoldTrait?: string,
+  ): string[] {
+    if (target === "none") return [];
+    if (target === "own-ambassador") {
+      const ambassador = this.ambassadorCard(faction(this.state, actor));
+      return ambassador ? [ambassador.id] : [];
+    }
+    if (target === "damaged-fleet") {
+      const fleets = conflict.commitments
+        .map((commitment) => this.state.instances[commitment.instanceId])
+        .filter((card): card is CardInstance => Boolean(card))
+        .filter((card) => this.def(card).primaryType === "fleet" && card.normalDamage + card.severeDamage > 0);
+      return fleets.slice(0, 1).map((card) => card.id);
+    }
+    if (target === "participant") {
+      const mine = conflict.commitments
+        .filter((commitment) => commitment.seatId === actor && commitment.role !== "leader")
+        .map((commitment) => commitment.instanceId)
+        .filter((id) => this.def(this.state.instances[id]!).primaryType === "character")
+        .filter((id) => {
+          if (!requireBoldTrait) return true;
+          const traits = this.def(this.state.instances[id]!).boldTraits.join(" ");
+          return traits.toLowerCase().includes(requireBoldTrait.toLowerCase());
+        });
+      return mine.slice(0, 1);
+    }
+    // character: prefer own ambassador (D02 faction default), else any controlled character
+    const ambassador = this.ambassadorCard(faction(this.state, actor));
+    if (ambassador) return [ambassador.id];
+    return this.targetsFor(actor, "controlled-character").slice(0, 1).map((card) => card.id);
   }
 
   private aftermathLegal(seatId: string, card: CardInstance | undefined, conflict: ConflictState): boolean {
@@ -1759,7 +2391,12 @@ export class Engine {
     return true;
   }
 
-  private enterPlay(card: CardInstance, zone: CardInstance["zone"], controller: string): void {
+  private enterPlay(
+    card: CardInstance,
+    zone: CardInstance["zone"],
+    controller: string,
+    method: NonNullable<CardInstance["lastEntryMethod"]> = "putIntoPlay",
+  ): void {
     card.zone = zone;
     card.controllerSeat = controller;
     card.faceDown = this.behavior(card)?.agenda?.hidden ?? false;
@@ -1771,7 +2408,310 @@ export class Engine {
     card.continuous = [];
     card.printedDelta = {};
     card.zeroed = false;
+    card.lastEntryMethod = method;
     if (this.def(card).identityClass === "unique") this.consumeUnique(card);
+    const characterBehavior = this.behavior(card)?.character;
+    const onPut = characterBehavior?.onPutIntoPlay;
+    if (onPut === "choose-keep-ability" && (method === "sponsor" || method === "putIntoPlay" || method === "consultants")) {
+      this.prompt(this.choice({
+        chooserSeat: controller,
+        kind: "list",
+        optional: false,
+        visibility: "public",
+        prompt: "Name one ability for Tualakh Vit'lokh. Others become zero.",
+        publicPrompt: `${this.name(controller)} is naming an ability.`,
+        options: [
+          { id: "diplomacy", label: "Diplomacy" },
+          { id: "intrigue", label: "Intrigue" },
+          { id: "leadership", label: "Leadership" },
+        ],
+        min: 1,
+        max: 1,
+        resume: { flow: "tualakh-ability", instanceId: card.id, openResponses: false },
+      }));
+    }
+    if (method === "sponsor" && characterBehavior?.onSponsored?.length) {
+      this.applyOps(controller, card, characterBehavior.onSponsored, []);
+    }
+  }
+
+  private returnToPlayFromDiscard(): void {
+    for (const seat of activeFactions(this.state)) {
+      const candidates = Object.values(this.state.instances).filter((card) => {
+        if (card.ownerSeat !== seat.seatId || card.zone !== "discard") return false;
+        if (this.def(card).primaryType !== "character") return false;
+        if (this.def(card).identityClass === "limited") {
+          const inPlay = Object.values(this.state.instances).some(
+            (other) =>
+              other.id !== card.id &&
+              other.definitionId === card.definitionId &&
+              (other.zone === "support" || other.zone === "innerCircle"),
+          );
+          if (inPlay) return false;
+        }
+        return true;
+      });
+      const pick = candidates[0];
+      if (!pick) continue;
+      this.enterPlay(pick, "support", seat.seatId, "returnToPlay");
+      pick.temporaryUntilEndOfTurn = true;
+      this.log("public", `${this.name(seat.seatId)} returns ${this.def(pick).name} to play (Day of the Dead).`);
+    }
+  }
+
+  private consultantsStore(actor: string, groupId: string, cardId: string): void {
+    const group = this.state.instances[groupId];
+    const card = this.state.instances[cardId];
+    if (!group || !this.behavior(group)?.group?.consultants || group.controllerSeat !== actor) {
+      throw new Error("Consultants must be in play under your control.");
+    }
+    if (!card || card.ownerSeat !== actor || card.zone !== "hand") throw new Error("Store a Limited character from hand.");
+    const definition = this.def(card);
+    if (definition.primaryType !== "character" || definition.identityClass !== "limited") {
+      throw new Error("Only Limited non-Unique characters may be stored on Consultants.");
+    }
+    card.zone = "outside";
+    card.faceDown = true;
+    card.storedOnInstanceId = group.id;
+    group.storedInstanceIds.push(card.id);
+    this.log("public", `${this.name(actor)} stores ${definition.name} on Consultants.`);
+    this.noteChance(actor, true);
+    this.afterAction(actor, true);
+  }
+
+  private consultantsDeploy(actor: string, storedId: string | undefined): void {
+    const group = controlled(this.state, actor).find((card) => this.behavior(card)?.group?.consultants);
+    if (!group) throw new Error("Consultants is not in play.");
+    const stored = storedId ? this.state.instances[storedId] : undefined;
+    if (!stored || !group.storedInstanceIds.includes(stored.id)) throw new Error("Choose a stored Limited character.");
+    const definition = this.def(stored);
+    if (definition.identityClass !== "limited") throw new Error("Consultants deploy only Limited non-Unique characters.");
+    const cost = definition.printedCost;
+    if (cost === null) throw new Error("That character has no printed cost.");
+    const pay = Math.ceil(cost / 2);
+    const seat = faction(this.state, actor);
+    if (definition.raceRestricted && definition.printedRace && definition.printedRace !== seat.race) {
+      throw new Error("You could not legally sponsor that character.");
+    }
+    if (Object.values(this.state.instances).some((other) => other.zone !== "outside" && other.zone !== "discard" && other.zone !== "deck" && other.zone !== "hand" && other.definitionId === stored.definitionId && definition.identityClass === "limited")) {
+      throw new Error("That Limited character is already in play.");
+    }
+    const paymentError = applyInfluence(seat, pay);
+    if (paymentError) throw new Error(paymentError);
+    group.storedInstanceIds = group.storedInstanceIds.filter((id) => id !== stored.id);
+    stored.storedOnInstanceId = null;
+    this.enterPlay(stored, "support", actor, "consultants");
+    stored.suppressed = true; // cannot attack while under Consultants deployment
+    this.log("public", `${this.name(actor)} deploys ${definition.name} via Consultants (not sponsorship).`);
+    this.noteChance(actor, true);
+    this.afterAction(actor, true);
+  }
+
+  private beginActivate(actor: string, instanceId: string): void {
+    const card = this.state.instances[instanceId];
+    const behavior = this.behavior(card);
+    const activated = activatedOf(behavior);
+    if (!card || card.controllerSeat !== actor || !activated) throw new Error("That ability is not available.");
+    if (card.rotated || card.neutralized) throw new Error("That card cannot use its ability.");
+    if (behavior?.character?.initiateConflictExtra) {
+      this.beginInitiateConflictExtra(actor, instanceId);
+      return;
+    }
+    if (activated.target === "none") {
+      this.finishActivate(actor, instanceId, null);
+      return;
+    }
+    let options: Array<{ id: string; label: string }> = [];
+    if (activated.target === "character" || activated.target === "controlled-character") {
+      options = this.targetsFor(actor, activated.target === "controlled-character" ? "controlled-character" : "character")
+        .filter((target) => {
+          if (activated.minTargetIntrigue === undefined) return true;
+          // Agent may target neutralized characters; use printed+delta intrigue (not currentAbility).
+          return baseAbility(target, this.def(target), "intrigue", this.state) >= activated.minTargetIntrigue;
+        })
+        .map((target) => ({ id: target.id, label: this.def(target).name }));
+    } else if (activated.target === "fleet") {
+      options = this.targetsFor(actor, "fleet")
+        .filter((target) => target.controllerSeat === actor)
+        .map((target) => ({ id: target.id, label: this.def(target).name }));
+    } else if (activated.target === "conflict") {
+      options = this.state.conflicts
+        .filter((conflict) => conflict.status === "initiated" && (!activated.conflictType || conflict.type === activated.conflictType))
+        .map((conflict) => ({ id: conflict.id, label: `${conflict.type} (${conflict.id})` }));
+    }
+    if (options.length === 0) throw new Error("There is no legal target for that ability.");
+    if (options.length === 1) {
+      this.finishActivate(actor, instanceId, options[0].id);
+      return;
+    }
+    this.prompt(this.choice({
+      chooserSeat: actor,
+      kind: "target",
+      optional: false,
+      visibility: "public",
+      prompt: "Choose a target for the ability.",
+      publicPrompt: `${this.name(actor)} is choosing an ability target.`,
+      options,
+      min: 1,
+      max: 1,
+      resume: { flow: "activate-target", instanceId },
+    }));
+  }
+
+  private crusadeDraw(actor: string, hostId: string): void {
+    const host = this.state.instances[hostId];
+    if (!host || host.controllerSeat !== actor || this.state.crusadeHostId[actor] !== host.id) {
+      throw new Error("That Crusade enhancement is not available.");
+    }
+    if (host.rotated || host.neutralized) throw new Error("A Crusade must be ready to draw.");
+    const order = this.state.crusadeOrder[actor] ?? [];
+    if (order.length === 0) {
+      // CRU03: empty Crusade pile is not ordinary deck exhaustion.
+      this.log("public", `${this.name(actor)} finds the Crusade pile empty.`);
+      host.rotated = true;
+      this.noteChance(actor, true);
+      this.afterAction(actor, true);
+      return;
+    }
+    const topId = order[0];
+    const top = this.state.instances[topId];
+    if (!top || top.zone !== "crusade") throw new Error("Crusade pile is corrupt.");
+    this.state.crusadeOrder[actor] = order.slice(1);
+    top.zone = "hand";
+    top.faceDown = true;
+    host.rotated = true;
+    this.log("public", `${this.name(actor)} draws from the Crusade pile.`);
+    this.noteChance(actor, true);
+    this.afterAction(actor, true);
+  }
+
+  private finishActivate(actor: string, instanceId: string, targetId: string | null): void {
+    const card = this.state.instances[instanceId];
+    const behavior = this.behavior(card);
+    const activated = activatedOf(behavior);
+    if (!card || !activated) throw new Error("That ability is not available.");
+    if (activated.influenceCost) {
+      const paymentError = applyInfluence(faction(this.state, actor), activated.influenceCost);
+      if (paymentError) throw new Error(paymentError);
+    }
+    if (activated.printedPayment) {
+      const ability = activated.printedPayment.ability;
+      const printed = (this.def(card).printedAbilities[ability] ?? 0) + (card.printedDelta[ability] ?? 0);
+      if (printed < activated.printedPayment.amount) throw new Error("Printed ability payment is insufficient.");
+      card.printedDelta[ability] = (card.printedDelta[ability] ?? 0) - activated.printedPayment.amount;
+    }
+    if (activated.rotate) card.rotated = true;
+    if (behavior?.character?.replaceSheridanReborn) {
+      this.replaceWithSheridanReborn(actor, card);
+    } else {
+      this.applyOps(actor, card, activated.ops, targetId ? [targetId] : []);
+    }
+    this.log("public", `${this.name(actor)} uses ${this.def(card).name}'s ability.`);
+    this.noteChance(actor, true);
+    this.afterAction(actor, true);
+  }
+
+  private beginInitiateConflictExtra(actor: string, instanceId: string): void {
+    const card = this.state.instances[instanceId];
+    if (!card || card.controllerSeat !== actor) throw new Error("That ability is not available.");
+    const conflicts = this.hand(actor).filter((entry) => this.behavior(entry)?.conflict);
+    if (conflicts.length === 0) throw new Error("Sheridan Reborn needs a conflict card in hand.");
+    const prior = this.state.actionOrdinal[actor] ?? 0;
+    const cost = 3 * prior;
+    if (spendable(faction(this.state, actor)) < cost) throw new Error("Not enough influence for the additional conflict.");
+    if (conflicts.length === 1) {
+      this.finishInitiateConflictExtra(actor, instanceId, conflicts[0].id);
+      return;
+    }
+    this.prompt(this.choice({
+      chooserSeat: actor,
+      kind: "initiate-conflict-extra",
+      optional: false,
+      visibility: "public",
+      prompt: "Choose a conflict card to initiate (additional conflict).",
+      publicPrompt: `${this.name(actor)} is initiating an additional conflict.`,
+      options: conflicts.map((entry) => ({ id: entry.id, label: this.def(entry).name })),
+      min: 1,
+      max: 1,
+      resume: { flow: "initiate-conflict-extra", instanceId },
+    }));
+  }
+
+  private finishInitiateConflictExtra(actor: string, instanceId: string, conflictCardId: string): void {
+    const sheridan = this.state.instances[instanceId];
+    const conflictCard = this.state.instances[conflictCardId];
+    const behavior = this.behavior(conflictCard);
+    if (!sheridan || !conflictCard || conflictCard.zone !== "hand" || conflictCard.ownerSeat !== actor || !behavior?.conflict) {
+      throw new Error("That additional conflict is not legal.");
+    }
+    const prior = this.state.actionOrdinal[actor] ?? 0;
+    const paymentError = applyInfluence(faction(this.state, actor), 3 * prior);
+    if (paymentError) throw new Error(paymentError);
+    sheridan.rotated = true;
+    conflictCard.zone = "support";
+    conflictCard.faceDown = false;
+    if (this.def(conflictCard).identityClass === "unique") this.consumeUnique(conflictCard);
+    this.addConflict({
+      origin: "card",
+      initiatorSeat: actor,
+      type: behavior.conflict.conflictType,
+      cardInstanceId: conflictCard.id,
+      behaviorId: behavior.id,
+      faceDown: false,
+      resolveFirst: behavior.conflict.resolveFirst,
+      rewardMargin: behavior.conflict.rewardMargin,
+      multiSide: behavior.conflict.multiSide,
+      war: behavior.conflict.war,
+      automaticOpposition: behavior.conflict.automaticOpposition,
+      status: "initiated",
+    });
+    this.log("public", `${this.name(actor)} initiates an additional ${behavior.conflict.conflictType} conflict with ${this.def(sheridan).name}.`);
+    this.noteChance(actor, true);
+    this.afterAction(actor, true);
+  }
+
+  private replaceWithSheridanReborn(actor: string, lorien: CardInstance): void {
+    const seat = faction(this.state, actor);
+    const ambassador = this.ambassadorCard(seat);
+    if (!ambassador || this.def(ambassador).personalityKey !== "john-sheridan") {
+      throw new Error("Lorien requires John Sheridan as your ambassador.");
+    }
+    const reborn = this.hand(actor).find((card) => card.definitionId === "published.sheridan-reborn");
+    if (!reborn) throw new Error("Sheridan Reborn must be in your hand.");
+    const marks = { ...ambassador.marks };
+    const attachments = Object.values(this.state.instances).filter((card) => card.attachedTo === ambassador.id);
+    // Same personality key: remove John without permanently barring the reborn printing.
+    ambassador.zone = "removed";
+    ambassador.attachedTo = null;
+    ambassador.leaderOf = null;
+    this.enterPlay(reborn, "innerCircle", actor, "replace");
+    reborn.marks = marks;
+    for (const attached of attachments) {
+      attached.attachedTo = reborn.id;
+      attached.zone = "support";
+    }
+    seat.ambassadorInstanceId = reborn.id;
+    this.log("public", `${this.name(actor)} replaces John Sheridan with Sheridan Reborn (authorized transfer).`);
+    void lorien;
+  }
+
+  private reverseEventPlay(actor: string, playId: string | undefined): void {
+    const play = this.state.eventPlays.find((entry) => entry.id === playId);
+    if (!play || play.reversed) throw new Error("That event play cannot be reversed.");
+    if (play.irreversibleReason) throw new Error(play.irreversibleReason);
+    if (!this.eligibleReversiblePlays(actor).some((entry) => entry.id === play.id)) {
+      throw new Error("That event was not played since your last act.");
+    }
+    for (const opId of play.operationIds) {
+      const op = this.state.operations.find((entry) => entry.id === opId);
+      if (!op || op.reversed || !op.reversible) continue;
+      if (op.kind === "gainInfluence") {
+        loseInfluence(faction(this.state, op.seatId), op.amount, 3);
+        op.reversed = true;
+      }
+    }
+    play.reversed = true;
+    this.log("public", `${this.name(actor)} reverses ${this.deps.catalog.get(play.definitionId)?.name ?? "an event"} (Not Meant to Be).`);
   }
 
   private consumeUnique(card: CardInstance): void {
@@ -1806,8 +2746,12 @@ export class Engine {
     const personality = this.def(target).personalityKey;
     target.zone = "removed";
     if (personality) this.state.removedPersonalities.push(personality);
-    for (const attached of Object.values(this.state.instances).filter((card) => card.attachedTo === target.id)) attached.zone = "discard";
-    if (replacement) this.enterPlay(replacement, "support", actor);
+    // C34/ID04: only authorized attachments transfer; unauthorized attachments are discarded.
+    for (const attached of Object.values(this.state.instances).filter((card) => card.attachedTo === target.id)) {
+      attached.zone = "discard";
+      attached.attachedTo = null;
+    }
+    if (replacement) this.enterPlay(replacement, "support", actor, "replace");
   }
 
   private reverseGain(seat: FactionState): void {
@@ -2119,10 +3063,29 @@ export class Engine {
   }
 
   private targetsFor(actor: string, target: string): CardInstance[] {
-    if (target === "none") return [];
-    if (target === "faction") return [];
-    if (target === "conflict") return [];
-    return Object.values(this.state.instances).filter((card) => card.zone === "innerCircle" || card.zone === "support" || card.zone === "agenda");
+    if (target === "none" || target === "faction" || target === "conflict") return [];
+    const inPlay = Object.values(this.state.instances).filter(
+      (card) => card.zone === "innerCircle" || card.zone === "support" || card.zone === "agenda",
+    );
+    if (target === "any-in-play") return inPlay;
+    if (target === "character") return inPlay.filter((card) => this.def(card).primaryType === "character");
+    if (target === "fleet") return inPlay.filter((card) => this.def(card).primaryType === "fleet");
+    if (target === "character-or-fleet") {
+      return inPlay.filter((card) => {
+        const type = this.def(card).primaryType;
+        return type === "character" || type === "fleet";
+      });
+    }
+    if (target === "controlled-character") {
+      return inPlay.filter((card) => this.def(card).primaryType === "character" && card.controllerSeat === actor);
+    }
+    if (target === "location") return inPlay.filter((card) => this.def(card).primaryType === "location");
+    if (target === "discard-character") {
+      return Object.values(this.state.instances).filter(
+        (card) => card.zone === "discard" && this.def(card).primaryType === "character" && card.ownerSeat === actor,
+      );
+    }
+    return inPlay;
   }
 
   private targetSeat(targets: string[], actor: string): string {
@@ -2189,6 +3152,12 @@ export class Engine {
       suppressed: false,
       capturedFromSeat: null,
       captureMethod: null,
+      temporaryUntilEndOfTurn: false,
+      dustNeutralizeAtEot: false,
+      dustStartedZeroPsi: false,
+      storedInstanceIds: [],
+      storedOnInstanceId: null,
+      lastEntryMethod: null,
     };
     this.state.instances[card.id] = card;
     return card;

@@ -1,4 +1,5 @@
 import type { AbilityName, CardDefinition, MarkName } from "@b5/rules-api";
+import { getBehavior } from "@b5/card-behaviors";
 import type { CardInstance, FactionState, MatchState } from "./model";
 
 export const ABILITIES: readonly AbilityName[] = ["diplomacy", "intrigue", "psi", "military", "leadership"];
@@ -101,25 +102,63 @@ export function transferInfluence(from: FactionState, to: FactionState, amount: 
   return null;
 }
 
-export function baseAbility(card: CardInstance, definition: CardDefinition, ability: AbilityName): number {
+function continuousActive(state: MatchState | undefined, mod: CardInstance["continuous"][number]): boolean {
+  if (!state || mod.until === "endOfTurn") return true;
+  const source = state.instances[mod.sourceId];
+  if (!source || source.neutralized) return false;
+  if (mod.until === "whileSourceRotated") return source.rotated;
+  if (mod.until === "whileSourceInPlay") {
+    return source.zone === "support" || source.zone === "innerCircle" || source.zone === "agenda";
+  }
+  return true;
+}
+
+export function baseAbility(
+  card: CardInstance,
+  definition: CardDefinition,
+  ability: AbilityName,
+  state?: MatchState,
+): number {
   if (card.zeroed) return 0;
   const printed = (definition.printedAbilities[ability] ?? 0) + (card.printedDelta[ability] ?? 0);
-  const continuous = card.continuous.filter((mod) => mod.ability === ability).reduce((sum, mod) => sum + mod.amount, 0);
+  const continuous = card.continuous
+    .filter((mod) => mod.ability === ability && continuousActive(state, mod))
+    .reduce((sum, mod) => sum + mod.amount, 0);
   if (ability === "psi" && (definition.printedAbilities.psi ?? 0) <= 0) {
-    const allowed = card.continuous.filter((mod) => mod.ability === "psi" && mod.createsPsi).reduce((sum, mod) => sum + mod.amount, 0);
+    const allowed = card.continuous
+      .filter((mod) => mod.ability === "psi" && mod.createsPsi && continuousActive(state, mod))
+      .reduce((sum, mod) => sum + mod.amount, 0);
     return Math.max(0, printed + allowed);
   }
   return Math.max(0, printed + continuous);
 }
 
 export function preDamageAbility(state: MatchState, card: CardInstance, definition: CardDefinition, ability: AbilityName, catalog: Map<string, CardDefinition>): number {
-  let total = baseAbility(card, definition, ability);
+  let total = baseAbility(card, definition, ability, state);
+  const behaviorId =
+    definition.behaviorRefsByRuleset[state.manifest.rulesetId] ??
+    Object.values(definition.behaviorRefsByRuleset)[0];
+  const behavior = getBehavior(behaviorId);
+  if (behavior?.character?.destinyToDiplomacyLeadership && (ability === "diplomacy" || ability === "leadership")) {
+    total += card.marks.destiny ?? 0;
+  }
   if (ability === "military" && definition.primaryType === "fleet") {
     const leader = Object.values(state.instances).find((other) => other.leaderOf === card.id);
     if (leader && !leader.neutralized) {
       const leaderDef = catalog.get(leader.definitionId);
-      if (leaderDef) total += baseAbility(leader, leaderDef, "leadership");
+      if (leaderDef) total += baseAbility(leader, leaderDef, "leadership", state);
     }
+  }
+  for (const attached of Object.values(state.instances)) {
+    if (attached.attachedTo !== card.id) continue;
+    if (attached.neutralized || (attached.zone !== "support" && attached.zone !== "innerCircle")) continue;
+    const attachedDef = catalog.get(attached.definitionId);
+    if (!attachedDef) continue;
+    const attachedBehaviorId =
+      attachedDef.behaviorRefsByRuleset[state.manifest.rulesetId] ??
+      Object.values(attachedDef.behaviorRefsByRuleset)[0];
+    const hostAbility = getBehavior(attachedBehaviorId)?.enhancement?.hostAbility;
+    if (hostAbility && hostAbility.ability === ability) total += hostAbility.amount;
   }
   return total;
 }

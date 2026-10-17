@@ -56,3 +56,6 @@ export const PHASE3_SELECTION = [
   "module-psi-corps",
   "module-drakh",
 ] as const;
+
+/** Phase-4 selection: Phase 3 plus the reviewed Crusade expansion (D04 resolved). */
+export const PHASE4_SELECTION = [...PHASE3_SELECTION, "crusade-expansion"] as const;

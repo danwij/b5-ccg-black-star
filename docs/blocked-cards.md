@@ -1,0 +1,27 @@
+# Blocked / not-yet-implemented cards
+
+Owner printings that are not playable under `published-original-v1` stay **`blocked`** (or overlay-linked as `normalized`). They are browsable; deck readiness must reject them.
+
+## Current inventory
+
+The machine-readable listing is regenerated with triage:
+
+```bash
+npm run triage:cards
+```
+
+Open **[generated/blocked-cards.md](generated/blocked-cards.md)** for:
+
+- Totals (enabled / blocked / overlay-linked)
+- Counts by primary type and triage bucket
+- Counts by blocked-reason prefix
+- Sample rows (name, type, behavior proposal if any, coverage note)
+
+## How to use it
+
+1. Pick a **bucket** or short-text cluster that matches an existing EffectOp / behavior flag.
+2. Implement the hook + discriminating fixtures ([card-testing.md](card-testing.md)).
+3. Expand triage matchers only for text that is fully enforced.
+4. Re-run `npm run triage:cards` and confirm the card moves from blocked → enabled with a real `behaviorRefsByRuleset` id.
+
+Do not clear a blocked note by enabling a silent no-op.

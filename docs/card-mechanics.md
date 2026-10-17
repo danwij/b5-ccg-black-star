@@ -1,0 +1,218 @@
+# How a card mechanic works
+
+This document explains how Babylon 5 CCG card text becomes enforceable game behavior in this repo. It is the implementer’s map from owner printing → coverage gate → typed behavior → kernel execution.
+
+SQLite (`data.sqlite`) is **immutable** owner provenance (text/art). Playable semantics live in TypeScript: overlays, `CardDefinition`s, behaviors, and the engine.
+
+## End-to-end pipeline
+
+```mermaid
+flowchart TD
+  sqlite["data.sqlite owner printing"]
+  face["OwnerCardFace browse-only"]
+  triage["Mechanism triage advisory"]
+  overlay["Errata overlay optional"]
+  def["CardDefinition"]
+  behavior["Behavior + EffectOps"]
+  engine["Engine validates and applies"]
+  coverage["coverage enabled or blocked"]
+  match["Enforced match"]
+
+  sqlite --> face
+  face --> triage
+  face --> overlay
+  overlay --> def
+  triage -.->|"proposes wave / blocked reason"| def
+  def --> coverage
+  coverage -->|"enabled"| behavior
+  behavior --> engine
+  engine --> match
+  coverage -->|"blocked"| reject["Deck readiness fails"]
+```
+
+1. **Import / normalize** — Owner rows become `OwnerCardFace` (`owner:{KeyID}`). Always `coverage: "normalized"`, `enabled: false` for browse.
+2. **Triage (advisory)** — `npm run triage:cards` classifies text into mechanism buckets and suggests waves. Heuristics never auto-enable unreviewed text.
+3. **Errata overlay** — Reviewed effective text keyed by `printingId` + expected name ([`errata-overlays.ts`](../packages/card-catalog/src/errata-overlays.ts)).
+4. **Card definition** — Enforceable `CardDefinition` with `behaviorRefsByRuleset`, identity keys, printed abilities/marks, and `coverageByRuleset`.
+5. **Behavior** — Typed script in [`card-behaviors`](../packages/card-behaviors/src/index.ts); no `eval` of card prose.
+6. **Engine** — [`engine-kernel`](../packages/engine-kernel/src/engine.ts) builds legal options, runs costs/targets/ops, records operations for reversal.
+7. **Fixtures** — Normal, illegal, and distinguishing tests before calling a card `enabled`.
+
+## Coverage ladder (§15)
+
+| State | Meaning |
+| --- | --- |
+| imported / normalized | Visible in catalog; not playable in enforced matches |
+| behavior-implemented | Script exists; awaiting review |
+| rules-reviewed | Effective text + clarifications checked |
+| tested | Fixtures pass |
+| enabled | Legal in the declared ruleset/pool |
+| blocked | Missing mechanism, unresolved decision, or incomplete review |
+
+`isEnabled(card)` is true only for `coverageByRuleset["published-original-v1"] === "enabled"`. The kernel rejects sponsorship/play of non-enabled definitions.
+
+`fullPublishedPool` is true when every owner printing maps to **enabled**, **blocked** (with reason), or **overlay-linked** to a published seed—not when every card is playable.
+
+## Two paths into the catalog
+
+### Published seed (hand-reviewed)
+
+High-value / errata-heavy cards (Dust, Crusade, Carrier Group, etc.):
+
+1. Add/update overlay in `errata-overlays.ts` (`enableWhenReady`, `effectiveText`, sources).
+2. Add `published({ … behaviorId, coverage: "enabled" })` in [`published-seed.ts`](../packages/card-catalog/src/published-seed.ts).
+3. Register `BEHAVIORS` entry; extend the engine if a new primitive is required.
+4. Add fixtures under `packages/rules-fixtures`.
+
+### Owner pool (bulk map)
+
+All 1729 printings are generated into [`owner-pool.json`](../packages/card-catalog/src/generated/owner-pool.json) by triage:
+
+- **Enabled** — Heuristic match to an existing behavior (vanilla bodies, simple gain/lose events, typed conflicts, etc.).
+- **Blocked** — Needs review, new primitive, or a decision gate; `coverageNote` states why.
+- **Normalized (overlay-linked)** — Same printing as a published seed; playable id is `published.*`, not `owner:{id}`.
+
+Regenerate after triage rule changes:
+
+```bash
+npm run triage:cards
+```
+
+Reports land in `tools/import/out/mechanism-triage.json` and `.summary.json`.
+
+## Anatomy of a mechanic
+
+A mechanic is not “the card string.” It is a **typed behavior** plus **engine dispatch**.
+
+### Behavior record
+
+```ts
+behavior({
+  id: "event.dust",
+  event: {
+    influenceCost: 10,
+    target: "controlled-character",
+    ops: [{ op: "dustBoost" }],
+  },
+});
+```
+
+Categories on `Behavior`: `event`, `conflict`, `aftermath`, `contingency`, `agenda`, `character`, `group`, `enhancement`, `fleet`, `crusade`.
+
+### EffectOps (primitives)
+
+Shared ops live in `EffectOp` (gain/lose/transfer influence, damage, marks, search, votes, ISA/war/civil war, return-to-play, reverse event play, etc.). Prefer extending an op used by many cards over a one-off bespoke path—unless the card needs a reviewed special case (Dust Psi, Consultants store/deploy, Crusade pile).
+
+### How the engine uses it
+
+1. `actionOptions` / play paths look up `getBehavior(definition.behaviorRefsByRuleset[rulesetId])`.
+2. Costs and targets are validated; illegal choices never appear as trusted client results.
+3. `applyOps` mutates state and appends `operations` / `eventPlays` for history and Not Meant to Be–class reversal.
+4. Passives (Wastelands conspiracy on attack, Carrier Group transfer, Destiny→Dip/Lead, cannot-attack, extra-apply-per-turn) are kernel checks keyed by behavior flags, not free-form text.
+5. Character `onSponsored` ops fire only on ordinary sponsorship entry (not return-to-play / replace).
+
+### Attacks, damage, and fleets (R1 + spec §7)
+
+Card effects that mention attack, damage, half damage, damage resistance, Strife, neutralization, leading a fleet, or “cannot attack/be attacked” must plug into this pipeline — not invent a parallel combat system.
+
+#### Ordinary attack (Action: Attack a Conflict Participant)
+
+1. Attacker must be ready and eligible to become a participant in the **current** conflict.
+2. Target must already have supported, opposed, or attacked in that conflict (not a character who only **led** a participant fleet).
+3. Attacker cannot target own faction; neutralized cards cannot normally be attacked.
+4. Attack uses the **ability the target committed**; attacker’s rating in that ability must be &gt; 0.
+5. Declaring the attack makes the attacker a participant (role: attack). Return damage does **not** mean the defender “attacked.”
+
+R1 flavor: character attacks are often non-physical; **fleet-vs-fleet** usually is physical.
+
+#### Attack resolution (simultaneous exchange)
+
+1. Capture **pre-damage** abilities (do not reduce the return half by damage from the first half of the same exchange).
+2. Outgoing damage each way = current ability used for the attack + **+2 per Strife mark** on that card (plus other attack modifiers from cards).
+3. Apply protection / reduction / damage resistance to the **recipient** of that outgoing amount. Ordinary **damage resistance applies to attacks**, not to arbitrary non-attack damage (C24).
+4. Commit both sides’ normal damage, then evaluate neutralization and triggers.
+
+#### Effects of damage
+
+- Each point of **normal damage** reduces all abilities by 1 (floor 0).
+- Neutralize when accumulated normal damage ≥ 1 and ≥ the card’s applicable **greatest pre-damage** ability; excess becomes **severe** damage. Further normal damage on an already neutralized card does nothing unless an effect deals severe damage explicitly.
+- Neutralized this turn → no further actions that turn (even if healed/readied).
+- Neutralization does **not** blank text or remove marks.
+
+#### Fleets and leadership
+
+- Fleets/locations have **Military**; characters do not and **cannot normally** use Military to support/oppose.
+- **Lead a Fleet**: one character per fleet rotates to add Leadership to that fleet’s Military. Leader is a participant for aftermaths but **not** an ordinary attack target.
+- **Participant fleet** = supported, opposed, or attacked in the conflict.
+- Neutralizing a fleet also neutralizes its leader(s); the leader does **not** take the fleet’s excess as severe damage from that.
+- **Repair** (fleet/location): rotate + 1 influence per normal damage removed; does not clear severe or un-neutralize.
+
+#### Out-of-conflict / special attacks
+
+Need explicit card text (glossary e.g. Expeditionary Fleet). They do **not** create “attack during the conflict” participation unless the text also does that. `cannotAttack` blocks the ordinary conflict-participant attack action only.
+
+#### Card-text hooks (engine)
+
+| Printed idea | Engine hook |
+| --- | --- |
+| Cannot attack | `cannotAttack` on character/fleet behavior |
+| Cannot be attacked | `cannotBeAttacked` or `grantCannotBeAttacked` (EOT) |
+| Half damage when attacked | `grantHalfDamageWhenAttacked` → `resist` (ceil half; optional ability filter) |
+| Flat attack damage resist | `grantAttackDamageResist` / enhancement `hostAttackDamageReduction` |
+| +N outgoing during attacks | `grantAttackOutgoingBonus` |
+| Strife | +2 outgoing per mark (always) |
+| Participant fleet aftermath damage | `damageParticipantFleets` |
+| Neutralize weak participant fleets | `neutralizeParticipantFleetsMaxMilitary` |
+| Leader not neutralized with fleet | Not yet (Life Pods) |
+| When attacked / when attacking triggers | Contingencies — not yet |
+
+### Entry methods (keep separate)
+
+Sponsorship, put into play, return to play, replace, promote, Consultants deploy, and Crusade setup are different entry methods. Do not collapse them; on-entry triggers usually do **not** re-fire on mere attachment transfer.
+
+## Worked example: Dust
+
+| Layer | Content |
+| --- | --- |
+| Owner printing | KeyID 422, raw effects text in SQLite |
+| Overlay | `published.dust` effective text (Psi bonus + EOT neutralize) |
+| Definition | `published.dust`, `behaviorId: "event.dust"`, `coverage: enabled` |
+| Behavior | Pay 10, target controlled character, `dustBoost` |
+| Engine | Grants +6 Psi with `createsPsi`, flags EOT neutralize / zero-Psi restore |
+| Tests | `phase4-published.test.ts` Dust cases |
+
+## Worked example: vanilla owner body
+
+| Layer | Content |
+| --- | --- |
+| Owner face | Character with empty / identity-only rules text |
+| Triage | Bucket `vanilla-body`, wave `vanilla`, covered |
+| Definition | `owner:{KeyID}`, enabled, **no** behavior id |
+| Engine | Ordinary sponsorship, printed abilities, Limited/Unique identity |
+| Blocked cousins | Same type with complex text → `blocked` + note until worksheet + fixtures |
+
+## Decisions and gates
+
+Unresolved or partial decisions in [`decisions.ts`](../packages/rules-original/src/decisions.ts) gate classes of cards (e.g. D01 modifier stacking). Resolved decisions (D02 aftermath default, D04 Crusade 20/70, D06 mercenary tie skip, …) unlock enablement or document intentional skips. Never silently invent a ruling to green a fixture.
+
+## Enabling the next blocked card
+
+1. Read owner text + any overlay; fill the [behavior worksheet](../.cursor/skills/b5-card-engineer/references/behavior-worksheet.md).
+2. Confirm needed `EffectOp` / behavior flags exist; otherwise add a **sourced** primitive in the kernel.
+3. Register behavior; point `CardDefinition.behaviorRefsByRuleset` at it (seed path or regenerate owner-pool after expanding triage enablement rules).
+4. Add normal / illegal / **interaction** fixtures per [card-testing.md](card-testing.md) and `.cursor/rules/b5-card-implementation-tests.mdc`.
+5. Set coverage `enabled`; keep blocked entries honest if still unsupported ([blocked-cards.md](blocked-cards.md)).
+
+## Commands
+
+| Command | Purpose |
+| --- | --- |
+| `npm run triage:cards` | Rebuild triage report + `owner-pool.json` |
+| `npm run coverage:cards` | Print coverage / pool summary JSON |
+| `npx vitest run packages/rules-fixtures packages/card-catalog` | Regression for catalog + Phase 4 |
+
+## Related sources
+
+- Project spec §15 (coverage) and §16 (clarifications/errata) — `Babylon5_CCG_Canvas_Rules_Implementation_Spec.md`
+- Card engineer skill — `.cursor/skills/b5-card-engineer/SKILL.md`
+- Engine counterexamples — `.cursor/skills/b5-engine-engineer/references/engine-counterexamples.md`

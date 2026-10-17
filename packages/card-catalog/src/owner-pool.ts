@@ -1,0 +1,204 @@
+import type { AbilityName, CardDefinition, CardType, CoverageState, IdentityClass, MarkName } from "@b5/rules-api";
+import type { OwnerCardFace } from "./card-face";
+import { ERRATA_OVERLAYS } from "./errata-overlays";
+import { buildTriageReport, type EnableWave, type TriageEntry } from "./mechanism-triage";
+import { PUBLISHED_SEED } from "./published-seed";
+
+/**
+ * Decision IDs that no longer block heuristic enablement after Workstream B.
+ * D05 remains a soft block for cards that grant generic last-player Major Victory.
+ * D01 stays partial and still blocks matching modifier cards.
+ */
+const RESOLVED_NONBLOCKING = new Set(["D02", "D06", "D07"]);
+
+function blockingGates(entry: TriageEntry, rulesText: string): string[] {
+  return entry.decisionGates.filter((gate) => {
+    if (RESOLVED_NONBLOCKING.has(gate)) return false;
+    if (gate === "D05") return /\bmajor victory\b/i.test(rulesText);
+    return true; // D01 and any future unresolved gates
+  });
+}
+
+const RULESET = "published-original-v1";
+
+const TYPE_MAP: Record<string, CardType> = {
+  Character: "character",
+  Group: "group",
+  Fleet: "fleet",
+  Location: "location",
+  Enhancement: "enhancement",
+  Event: "event",
+  Conflict: "conflict",
+  Aftermath: "aftermath",
+  Contingency: "contingency",
+  Agenda: "agenda",
+};
+
+/** Waves that may become enabled when triage coverage is `covered`. */
+const ENABLEABLE_WAVES: ReadonlySet<EnableWave> = new Set([
+  "vanilla",
+  "simple-events",
+  "conflict-aftermath",
+  "activated",
+  "politics",
+  "replace-attach",
+]);
+
+function identityClassFrom(text: string, primaryType: CardType): IdentityClass {
+  if (/\bunique\b/i.test(text)) return "unique";
+  if (/\bmultiple\b/i.test(text)) return "multiple";
+  if (/\blimited\b/i.test(text)) return "limited";
+  if (
+    primaryType === "character" ||
+    primaryType === "fleet" ||
+    primaryType === "location" ||
+    primaryType === "group"
+  ) {
+    return "limited";
+  }
+  return "multiple";
+}
+
+function mapBehaviorId(proposed: string | null): string | undefined {
+  if (!proposed) return undefined;
+  // Amount ids (event.gain-3, etc.) are registered in @b5/card-behaviors; aliases resolve in getBehavior.
+  return proposed;
+}
+
+function blockedReason(entry: TriageEntry): string {
+  if (entry.decisionGates.length) {
+    return `Blocked pending ${entry.decisionGates.join("/")} (${entry.notes})`;
+  }
+  if (entry.primitiveCoverage === "needs-new-primitive") {
+    return `Blocked: needs engine primitive for buckets [${entry.buckets.join(", ")}]`;
+  }
+  return `Blocked: ${entry.notes} buckets=[${entry.buckets.join(", ")}] wave=${entry.suggestedWave}`;
+}
+
+function toDefinition(face: OwnerCardFace, entry: TriageEntry): CardDefinition {
+  const primaryType = TYPE_MAP[face.primaryType] ?? "event";
+  const mappedBehavior = mapBehaviorId(entry.proposedBehaviorId);
+  const gates = blockingGates(entry, face.rulesText);
+  const hasMapped = Boolean(mappedBehavior);
+  const covered = entry.primitiveCoverage === "covered" || hasMapped;
+  const waveOk =
+    ENABLEABLE_WAVES.has(entry.suggestedWave) ||
+    (hasMapped &&
+      (entry.suggestedWave === "blocked" ||
+        entry.suggestedWave === "reversal-uncommon" ||
+        entry.suggestedWave === "replace-attach"));
+  const canEnable =
+    gates.length === 0 &&
+    covered &&
+    waveOk &&
+    (hasMapped ||
+      entry.suggestedWave === "vanilla" ||
+      (entry.buckets.includes("identity-only") && primaryType !== "event"));
+
+  // Overlay-linked seed cards stay represented by published.*; owner face is browse mirror only.
+  const coverage: CoverageState = entry.overlayLinked ? "normalized" : canEnable ? "enabled" : "blocked";
+  const behaviorId = coverage === "enabled" ? mappedBehavior : undefined;
+  const text = face.rulesText.trim() || face.boldText.trim() || face.name;
+  const note =
+    coverage === "enabled"
+      ? `Owner printing ${face.printingId} enabled via Phase-4 wave ${entry.suggestedWave}; triage heuristic + existing primitives.`
+      : entry.overlayLinked
+        ? `Owner printing ${face.printingId} linked to published seed overlay; playable id is the published.* definition.`
+        : gates.length
+          ? `Blocked pending ${gates.join("/")}: ${entry.notes}`
+          : blockedReason(entry);
+
+  return {
+    id: face.id,
+    printingIds: [`owner:${face.printingId}`],
+    name: face.name,
+    primaryType,
+    subtypes: face.subtype ? [face.subtype] : [],
+    printedRace: face.race,
+    species: [],
+    personalityKey: primaryType === "character" ? `owner-personality-${face.printingId}` : null,
+    identityKey: face.id,
+    printedCost: face.printedCost,
+    printedAbilities: face.abilities as Partial<Record<AbilityName, number>>,
+    printedMarks: face.marks as Partial<Record<MarkName, number>>,
+    boldTraits: face.boldText
+      ? face.boldText.split(/[,;]/).map((part) => part.trim()).filter(Boolean)
+      : [],
+    identityClass: identityClassFrom(`${face.rulesText} ${face.boldText}`, primaryType),
+    printedText: text,
+    effectiveTextByRuleset: { [RULESET]: text },
+    behaviorRefsByRuleset: behaviorId ? { [RULESET]: behaviorId } : {},
+    clarificationIds: [],
+    imageRefs: face.imageFile ? [face.imageFile] : [],
+    provenance: [
+      {
+        id: `owner:${face.printingId}`,
+        title: "Owner card collection",
+        publicationDate: null,
+        locator: face.name,
+        url: null,
+        category: "errata",
+        use: "Phase-4 owner-pool enablement",
+      },
+    ],
+    coverageByRuleset: { [RULESET]: coverage },
+    coverageNote: note,
+    startingAmbassador: /starting ambassador/i.test(face.boldText),
+    raceRestricted: Boolean(face.race && face.race !== "Neutral" && ["character", "fleet", "group"].includes(primaryType)),
+    damageResistance: false,
+    marksGranted: {},
+    grantOngoing: false,
+    picturedMarksOnly: false,
+  };
+}
+
+export interface OwnerPoolBuild {
+  definitions: CardDefinition[];
+  triageEntries: TriageEntry[];
+  enabledCount: number;
+  blockedCount: number;
+  overlayLinkedCount: number;
+  /** True when every owner printing is enabled, blocked, or overlay-linked to a published seed. */
+  fullyMapped: boolean;
+}
+
+/**
+ * Build enforceable CardDefinitions for all owner printings.
+ * Overlay-linked printings remain normalized mirrors (published.* is the playable id).
+ */
+export function buildOwnerPool(faces: readonly OwnerCardFace[]): OwnerPoolBuild {
+  const overlayIds = new Set(ERRATA_OVERLAYS.map((overlay) => overlay.printingId));
+  const report = buildTriageReport(faces, overlayIds);
+  const publishedPrintingIds = new Set(
+    PUBLISHED_SEED.flatMap((card) =>
+      card.printingIds.map((id) => {
+        const match = /^owner:(\d+)$/.exec(id);
+        return match ? Number(match[1]) : null;
+      }).filter((n): n is number => n !== null),
+    ),
+  );
+  // Prefer overlay list for seed linkage.
+  for (const id of overlayIds) publishedPrintingIds.add(id);
+
+  const definitions = report.entries.map((entry) => {
+    const face = faces.find((card) => card.printingId === entry.printingId)!;
+    return toDefinition(face, entry);
+  });
+
+  const enabledCount = definitions.filter((card) => card.coverageByRuleset[RULESET] === "enabled").length;
+  const blockedCount = definitions.filter((card) => card.coverageByRuleset[RULESET] === "blocked").length;
+  const overlayLinkedCount = definitions.filter((card) => card.coverageByRuleset[RULESET] === "normalized").length;
+  const fullyMapped = definitions.every((card) => {
+    const state = card.coverageByRuleset[RULESET];
+    return state === "enabled" || state === "blocked" || state === "normalized";
+  });
+
+  return {
+    definitions,
+    triageEntries: report.entries,
+    enabledCount,
+    blockedCount,
+    overlayLinkedCount,
+    fullyMapped,
+  };
+}

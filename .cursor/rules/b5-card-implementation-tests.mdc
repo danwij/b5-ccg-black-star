@@ -1,0 +1,21 @@
+---
+description: Required tests and honesty gates when implementing or enabling card mechanics.
+alwaysApply: true
+---
+
+# Card implementation tests
+
+When implementing or enabling any card mechanic:
+
+1. **Do not enable** a card whose text is only partly implemented (no silent no-ops).
+2. **Derive behavior from R1 / reviewed decisions**, not from convenient house rules. Prefer plugging into existing attack, damage, participation, and economy pipelines.
+3. **Add fixtures before calling coverage `enabled`:**
+   - Normal legal use (command/choice path, not only helper unit asserts).
+   - Nearest illegal use (wrong target, timing, or cost).
+   - At least one **interaction** when the mechanic can affect or be affected by another card or a core rule (attack exchange, neutralization, leadership, Strife, damage resistance, aftermath participation, reversal, etc.).
+4. Prefer **mechanism tests** (one fixture covering a shared EffectOp / behavior flag) plus **named pairwise** cases only where rulings or dependency analysis require them. Do not combinatorial-explode every card pair.
+5. Tag tests with card id / behavior id / rule locator where practical. Assert outcomes (damage, zones, legality options, marks), not only that a function was called.
+6. After triage/enablement changes, regenerate the owner pool **and** the blocked-card inventory (`npm run triage:cards`). Keep `docs/blocked-cards.md` / `docs/generated/blocked-cards.md` accurate.
+7. Update `docs/card-mechanics.md` when you add a new shared combat or economy hook.
+
+Validation intent matches `.cursor/skills/b5-card-engineer` and `.cursor/skills/b5-validation-engineer`: discriminating tests, source-backed oracles, no weakening asserts to green a fixture.

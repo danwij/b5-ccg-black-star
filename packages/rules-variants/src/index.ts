@@ -29,18 +29,17 @@ export const ENGINE_EDITION: RulesPackageDescriptor = {
 
 export const CRUSADE_EXPANSION: RulesPackageDescriptor = {
   id: "crusade-expansion",
-  version: "0.0.0",
+  version: "1.0.0",
   title: "Crusade expansion",
   kind: "module",
-  releaseStatus: "blocked",
-  blockedReason: "D04: Crusade setup counting is unresolved, so the expansion cannot be enabled.",
+  releaseStatus: "reviewed",
   engineApi: ENGINE_API_VERSION,
   schemaVersion: STATE_SCHEMA_VERSION,
   dependsOn: ["published-original-v1"],
   conflictsWith: [],
   replaces: [],
   providesBase: false,
-  clientCapabilities: ["list-choice"],
+  clientCapabilities: ["list-choice", "action"],
   sourceIds: ["R2", "R3"],
   productPreset: true,
 };

@@ -466,11 +466,13 @@ export class GameGateway {
       rulesTitle: "Published original + Phase 3 politics modules",
       privateCode: lobby.privateCode,
       practice: lobby.practice,
-      unavailablePresets: [ENGINE_EDITION, CRUSADE_EXPANSION, TOURNAMENT_FORMAT, ALTERNATE_FACTION_POWER].map((preset) => ({
-        id: preset.id,
-        title: preset.title,
-        reason: preset.blockedReason ?? preset.releaseStatus,
-      })),
+      unavailablePresets: [ENGINE_EDITION, CRUSADE_EXPANSION, TOURNAMENT_FORMAT, ALTERNATE_FACTION_POWER]
+        .filter((preset) => preset.releaseStatus !== "reviewed")
+        .map((preset) => ({
+          id: preset.id,
+          title: preset.title,
+          reason: preset.blockedReason ?? preset.releaseStatus,
+        })),
       seats: lobby.seats.map((seat) => ({
         seatId: seat.seatId,
         displayName: seat.displayName,

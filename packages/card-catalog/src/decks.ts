@@ -51,6 +51,8 @@ const FILLERS: Record<string, readonly string[]> = {
     "fixture.event.civil-war",
     "fixture.event.end-civil-war",
     "fixture.event.force-war",
+    "fixture.event.replace",
+    "fixture.event.cancel",
     "fixture.conflict.diplomacy",
     "fixture.conflict.military",
     "fixture.conflict.first",

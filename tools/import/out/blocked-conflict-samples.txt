@@ -1,0 +1,30 @@
+Military	Fleets of your race apply double Military during resolution. For each 20 by which this conflict succeeds, discard one supporting character of your race (controlled by any faction).
+Diplomacy	You may not initiate this conflict if you have any Shadow Marks. Target a player with Shadow Marks. If successful, he must transfer 1 influence to you and purge 1 Shadow Mark.
+Diplomacy	Target another player. If successful, the target gains +1 power, you gain +1 influence, and all other players lose 1 power.
+Military	If successful, Babylon 5 gains +1 influence and this conflict gets returned to your hand.
+Diplomacy	Target an agenda. The agenda is blanked for the rest of the turn. This effect is extended by 1 turn for each 5 by which this conflict is successful.
+Intrigue	If successful, no player may sustain with any cards until the end of the next turn. If you succeed by 5 or more, you gain +1 Influence.
+Intrigue	Target another faction of your race. If successful, lower your unrest by 1 and increase the target's unrest by 1.
+Intrigue	Target another faction that has Conspiracy Marks. If successful, each character in that faction gains a number of Doom Marks equal to that character's number of Conspiracy Marks.
+Intrigue	Target one card. If successful, this conflict becomes an enhancement on the target card. While enhanced by this card, treat the card as if its effect text were blank.
+Psi	Target another player's non-major Agenda that could be discarded. If you win by 5 or more, return that agenda to its controller's deck. Reshuffle that deck.
+Diplomacy	Target a race that was the target of a won war conflict last turn. If successful, Babylon 5 gains +2 influence, and each faction of the target race gains +1 influence.
+Intrigue	If successful, this card becomes a faction enhancement which you can rotate to apply 2 Intrigue support or opposition to any Intrigue conflict.
+Diplomacy	Target another faction. Apply the target's Doom Marks as support to this conflict. If successful, the target loses 2 influence.
+Diplomacy	If successful, there is no Action round next turn. If you succeed by 5 or more, you gain +1 Influence.
+Intrigue	Target a player. If successful, the target loses 1 influence for each 2 Conspiracy and/or Doom Marks in his faction.
+Intrigue	Target one character. If you win the conflict, that character suffers damage equal to the amount by which you won the conflict. If you fail, your ambassador gains a Doom Mark.
+Diplomacy	If successful, all discarded cards are removed from the game (the discard piles are now empty).
+Diplomacy	Target a player who has an unrest of 3 or more. If successful the target must discard one group of your choice.
+Psi	If this conflict succeeds by 5 or more, events cannot be played next turn. If this conflict succeeds by 10 or more, characters cannot be sponsored next turn
+Psi	Intrigue may be used to oppose this conflict. If you win by 30 or more, gain 1 influence. If you win by 60 or more, you may also return this conflict to your hand.
+Intrigue	Target a player with an unrest of 4 or 5. For every 5 points by which this conflict succeeds, you may neutralize one character of your choice controlled by the target.
+Diplomacy	If successful Babylon 5 gains +1 influence. For each 10 points by which this conflict succeeds characters and fleets cannot attack for 1 turn.
+Intrigue	If successful, reduce your unrest by 1 and force another player to discard one supporting character of your race.
+Intrigue	Target an aftermath, group, or enhancement in another faction If successful, the owner must either discard the target or discard any 4 cards from his hand.
+Intrigue	Target another player with an unrest of 3 or greater. If successful, the target player must shuffle his hand back into his deck, then he must draw 4 cards.
+Diplomacy	You may not initiate this conflict if you have any Vorlon Marks. Target a player with Vorlon Marks. If successful, he must transfer 1 influence to you and purge 1 Vorlon Mark.
+Intrigue	Requires 2 Shadow Mark to initiate. Any player may be supported in this conflict. All players besides the single player with the highest total lose 2 Influence.
+Intrigue	Requires 3 Shadow Marks to initiate. Target any two factions. For each 5 by which this conflict succeeds, you may end one non-war state in effect between the two factions.
+Diplomacy	Limited. Target a player. If successful, the target loses 1 influence and no player except you may initiate conflicts next turn. If you win by 10 or more, gain +1 influence.
+Intrigue	Target one race. If successful, the target race's unrest grows by 1. The unrest grows by an additional +1 for each 4 Shadow Marks in your faction.

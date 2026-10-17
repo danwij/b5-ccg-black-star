@@ -14,6 +14,8 @@
     "dev:server": "tsx apps/server/src/index.ts",
     "dev:client": "npm run dev -w @b5/client",
     "coverage:cards": "tsx tools/import/src/cli.ts",
+    "triage:cards": "tsx tools/import/src/triage.ts",
+    "inventory:blocked": "tsx tools/import/src/blocked-inventory.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "devDependencies": {

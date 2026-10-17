@@ -1,0 +1,605 @@
+import type { OwnerCardFace } from "./card-face";
+
+/** Heuristic mechanism buckets — advisory only; never auto-enables unreviewed text. */
+export type MechanismBucket =
+  | "vanilla-body"
+  | "identity-only"
+  | "influence-economy"
+  | "damage-attack"
+  | "marks"
+  | "sponsorship-replace"
+  | "search-shuffle"
+  | "vote-isa-war-civil"
+  | "psi-corps"
+  | "aftermath-targeting"
+  | "reversal"
+  | "capture-control"
+  | "outside-game"
+  | "contingency"
+  | "conflict-declare"
+  | "activated-rotate"
+  | "enhancement-attach"
+  | "agenda"
+  | "complex-unclassified";
+
+export type PrimitiveCoverage = "covered" | "needs-new-primitive" | "needs-decision" | "needs-review";
+
+export type EnableWave =
+  | "vanilla"
+  | "simple-events"
+  | "activated"
+  | "conflict-aftermath"
+  | "politics"
+  | "replace-attach"
+  | "reversal-uncommon"
+  | "blocked";
+
+export interface TriageEntry {
+  printingId: number;
+  id: string;
+  name: string;
+  primaryType: string;
+  subtype: string;
+  race: string | null;
+  edition: string;
+  buckets: MechanismBucket[];
+  primitiveCoverage: PrimitiveCoverage;
+  decisionGates: string[];
+  suggestedWave: EnableWave;
+  /** When triage proposes enablement under an existing primitive path. */
+  proposedBehaviorId: string | null;
+  overlayLinked: boolean;
+  notes: string;
+}
+
+export interface TriageReport {
+  generatedAt: string;
+  ownerCards: number;
+  bucketCounts: Record<string, number>;
+  waveCounts: Record<string, number>;
+  primitiveCounts: Record<string, number>;
+  decisionGateCounts: Record<string, number>;
+  missingPrimitiveBuckets: string[];
+  entries: TriageEntry[];
+}
+
+const IDENTITY_ONLY =
+  /^(unique\.?|limited\.?|multiple\.?|irrevocable\.?)(\s+(unique\.?|limited\.?|multiple\.?|irrevocable\.?))*$/i;
+
+const BUCKET_PATTERNS: Array<{ bucket: MechanismBucket; re: RegExp }> = [
+  { bucket: "influence-economy", re: /\b(gain|lose|transfer|apply|build)\b.*\binfluence\b|\binfluence\b.*\b(gain|lose|transfer|apply|build)\b/i },
+  { bucket: "damage-attack", re: /\b(damage|attack|neutraliz|severe)\b/i },
+  { bucket: "marks", re: /\b(conspiracy|destiny|doom|strife|shadow|vorlon)\s*marks?\b|\bgive\b.*\bmark\b|\bpurge\b.*\bmark\b/i },
+  { bucket: "sponsorship-replace", re: /\b(sponsor|replace|promote|return to play|put into play)\b/i },
+  { bucket: "search-shuffle", re: /\b(search|shuffle|look at the top)\b/i },
+  { bucket: "vote-isa-war-civil", re: /\b(vote|isa|interstellar alliance|declare war|free trade|civil war|shadow war)\b/i },
+  { bucket: "psi-corps", re: /\bpsi\s*corps\b/i },
+  { bucket: "aftermath-targeting", re: /\baftermath\b/i },
+  { bucket: "reversal", re: /\b(reverse|not meant to be|reversal)\b/i },
+  { bucket: "capture-control", re: /\b(capture|control|steal|take control)\b/i },
+  { bucket: "outside-game", re: /\b(removed from the game|outside (the )?game|set aside)\b/i },
+  { bucket: "contingency", re: /\bcontingen/i },
+  { bucket: "activated-rotate", re: /\brotate\b/i },
+  { bucket: "enhancement-attach", re: /\b(enhancement|attach|squadron)\b/i },
+  { bucket: "agenda", re: /\bagenda\b/i },
+];
+
+const DECISION_GATES: Array<{ id: string; test: (card: OwnerCardFace, buckets: MechanismBucket[]) => boolean }> = [
+  {
+    id: "D02",
+    test: (c) => c.primaryType === "Aftermath" && !/\btarget\b/i.test(c.rulesText),
+  },
+  {
+    id: "D05",
+    test: (c) => /\bmajor victory\b/i.test(c.rulesText),
+  },
+  {
+    id: "D06",
+    test: (c) => /\bmercenar/i.test(c.rulesText) && /\btie\b/i.test(c.rulesText),
+  },
+  {
+    id: "D07",
+    test: (c) => /\btournament\b/i.test(c.rulesText),
+  },
+];
+
+function normalizeText(text: string): string {
+  return text.replace(/\s+/g, " ").trim();
+}
+
+function isVanillaBody(card: OwnerCardFace): boolean {
+  if (!["Character", "Fleet", "Location", "Group"].includes(card.primaryType)) return false;
+  const text = normalizeText(card.rulesText);
+  return !text || IDENTITY_ONLY.test(text);
+}
+
+function isIdentityOnlyEnhancement(card: OwnerCardFace): boolean {
+  if (card.primaryType !== "Enhancement") return false;
+  const text = normalizeText(card.rulesText);
+  return !text || IDENTITY_ONLY.test(text);
+}
+
+function conflictTypeFrom(card: OwnerCardFace): string | null {
+  const subtype = card.subtype.trim().toLowerCase();
+  if (subtype === "diplomacy") return "diplomacy";
+  if (subtype === "military") return "military";
+  if (subtype === "intrigue") return "intrigue";
+  if (subtype === "psi") return "psi";
+  if (subtype === "leadership") return "leadership";
+  const blob = `${card.subtype} ${card.rulesText} ${card.name}`.toLowerCase();
+  if (/\bdiplomacy\b/.test(blob)) return "diplomacy";
+  if (/\bmilitary\b/.test(blob)) return "military";
+  if (/\bintrigue\b/.test(blob)) return "intrigue";
+  if (/\bpsi\b/.test(blob)) return "psi";
+  if (/\bleadership\b/.test(blob)) return "leadership";
+  return null;
+}
+
+function stripIdentityPrefix(text: string): string {
+  return text.replace(/^((unique|limited|multiple|irrevocable)\.?\s+)*/i, "").trim();
+}
+
+function simpleEventBehavior(card: OwnerCardFace): string | null {
+  if (card.primaryType !== "Event") return null;
+  const text = normalizeText(card.rulesText);
+  if (!text || IDENTITY_ONLY.test(text)) return "event.noop-identity";
+  const body = stripIdentityPrefix(text);
+
+  const gain = body.match(/^gain (\d+) influence\.?$/i);
+  if (gain) return `event.gain-${gain[1]}`;
+
+  const lose = body.match(/^lose (\d+) influence\.?$/i);
+  if (lose) return `event.lose-${lose[1]}`;
+
+  const transfer = body.match(/^transfer (\d+) influence\.?$/i);
+  if (transfer) return `event.transfer-${transfer[1]}`;
+
+  if (/^cancel (a |the )?conflict\.?$/i.test(body)) return "event.cancel-conflict";
+  if (/^call a (babylon 5 |isa )?vote\.?$/i.test(body)) return "event.call-vote";
+  if (/^found( the)? (the )?interstellar alliance\.?$/i.test(body) || /^found the isa\.?$/i.test(body)) {
+    return "event.found-isa";
+  }
+  if (/^join( the)? (the )?interstellar alliance\.?$/i.test(body) || /^join the isa\.?$/i.test(body)) {
+    return "event.join-isa";
+  }
+  if (/^begin( a)? civil war\.?$/i.test(body)) return "event.civil-war";
+  if (/^end( the)? civil war\.?$/i.test(body)) return "event.end-civil-war";
+  if (/^start( the)? shadow war\.?$/i.test(body)) return "event.shadow-war";
+  if (/^declare war\.?$/i.test(body)) return "event.declare-war";
+  if (/^create free trade\.?$/i.test(body) || /^free trade\.?$/i.test(body)) return "event.free-trade";
+
+  const draw = body.match(/^draw (\d+) cards?\.?$/i);
+  if (draw) return `event.draw-${draw[1]}`;
+
+  const damage =
+    body.match(/^target (one |a )?(character or fleet|character|fleet)\.\s*target suffers (\d+) points? of damage\.?$/i) ||
+    body.match(/^target (one |a )?(character or fleet|character|fleet)\.\s*(the )?target suffers (\d+) points? of damage\.?$/i) ||
+    body.match(/^target .{0,50}\.\s*target suffers (\d+) points? of damage\.?$/i) ||
+    body.match(/^inflict (\d+) points? of damage on (a |one )?target (character or fleet|character|fleet)\.?$/i);
+  if (damage) {
+    const amount = damage.find((part, index) => index > 0 && /^\d+$/.test(part ?? "")) ?? damage[1];
+    if (amount === "1" || amount === "2" || amount === "3") return `event.damage-${amount}`;
+  }
+
+  if (/^the shadows gain 1 influence\. target character you control gains a shadow mark\.?$/i.test(body)) {
+    return "event.shadow-inf-1";
+  }
+  if (/^the vorlons gain 1 influence\. target character you control gains a vorlon mark\.?$/i.test(body)) {
+    return "event.vorlon-inf-1";
+  }
+
+  const markGrant = body.match(
+    /^target (a |one )?(character you control|character)\. (the )?target (character )?gains (a |an )?(\w+) marks?\.?$/i,
+  );
+  if (markGrant) {
+    const mark = markGrant[6]?.toLowerCase();
+    if (mark === "conspiracy") return "event.mark-conspiracy";
+    if (mark === "destiny") return "event.mark-destiny";
+    if (mark === "doom") return "event.mark-doom";
+    if (mark === "strife") return "event.mark-strife";
+    if (mark === "shadow") return "event.mark-shadow";
+    if (mark === "vorlon") return "event.mark-vorlon";
+  }
+  if (/^target character you control gains a conspiracy mark\.?$/i.test(body)) return "event.mark-conspiracy";
+
+  if (/^target player('s)? unrest increases by \+?1\.?$/i.test(body)) return "event.unrest-plus-1";
+
+  const tempBoost = body.match(
+    /^target (a |one )?character gains? \+?([12]) (diplomacy|intrigue|leadership|psi) for (the rest of )?this turn\.?$/i,
+  );
+  if (tempBoost) {
+    const amount = tempBoost[2];
+    const ability = tempBoost[3]?.toLowerCase();
+    if (ability === "diplomacy") return `event.temp-dip-${amount}`;
+    if (ability === "intrigue") return `event.temp-int-${amount}`;
+    if (ability === "leadership") return `event.temp-lead-${amount}`;
+    if (ability === "psi") return `event.temp-psi-${amount}`;
+  }
+
+  const permBoost = body.match(/^target (a |one )?character gains? \+?([12]) (diplomacy|intrigue|leadership)\.?$/i);
+  if (permBoost) {
+    const amount = permBoost[2];
+    const ability = permBoost[3]?.toLowerCase();
+    if (ability === "diplomacy") return `event.perm-dip-${amount}`;
+    if (ability === "intrigue") return `event.perm-int-${amount}`;
+    if (ability === "leadership") return `event.perm-lead-${amount}`;
+  }
+
+  if (/^purge a destiny marks?\. gain \+?1 influence\.?$/i.test(body)) return "event.purge-destiny-gain-1";
+  if (/^gain \+?1 power\.?$/i.test(body)) return "event.power-plus-1";
+  if (/^lose \+?1 power\.?$/i.test(body)) return "event.power-minus-1";
+
+  if (/^target a fleet\. the target fleet takes only half damage when attacked this turn\.?$/i.test(body)) {
+    return "event.half-damage-attack-fleet";
+  }
+  if (
+    /^target a character\. the target character takes only half damage when attacked with diplomacy this turn\.?$/i.test(
+      body,
+    )
+  ) {
+    return "event.half-damage-diplomacy";
+  }
+  if (
+    /^target a character\. the target character takes only half damage when attacked with intrigue this turn\.?$/i.test(
+      body,
+    )
+  ) {
+    return "event.half-damage-intrigue";
+  }
+  if (/^target a fleet\. the target fleet cannot be attacked for the rest of the turn\.?$/i.test(body)) {
+    return "event.cannot-be-attacked-fleet";
+  }
+
+  return null;
+}
+
+function simpleAftermathBehavior(card: OwnerCardFace): string | null {
+  if (card.primaryType !== "Aftermath") return null;
+  const body = stripIdentityPrefix(normalizeText(card.rulesText));
+  if (!body) return "aftermath.won";
+
+  if (/^(target )?ambassador loses 2 diplomacy\.?$/i.test(body)) return "aftermath.amb-lose-dip-2";
+  if (/^(target )?ambassador gains \+?1 intrigue and \+?1 diplomacy\.?$/i.test(body)) return "aftermath.amb-int-dip-1";
+  if (/^(target )?ambassador gains \+?2 intrigue\.?$/i.test(body)) return "aftermath.amb-int-2";
+  if (/^(target )?ambassador gains \+?1 intrigue\.?$/i.test(body)) return "aftermath.amb-int-1";
+  if (/^(target )?ambassador gains \+?2 diplomacy\.?$/i.test(body)) return "aftermath.amb-dip-2";
+  if (/^(target )?ambassador gains \+?1 diplomacy\.?$/i.test(body)) return "aftermath.amb-dip-1";
+  if (/^(target )?ambassador gains \+?2 leadership\.?$/i.test(body)) return "aftermath.amb-lead-2";
+  if (/^(target )?ambassador gains \+?1 leadership\.?$/i.test(body)) return "aftermath.amb-lead-1";
+  if (/^(target )?ambassador gains a destiny marks?\.?$/i.test(body)) return "aftermath.amb-destiny";
+  if (/^participant character gains \+?1 intrigue\.?$/i.test(body)) return "aftermath.part-int-1";
+  if (/^participant character gains \+?1 diplomacy\.?$/i.test(body)) return "aftermath.part-dip-1";
+  if (/^participant character gains \+?1 leadership\.?$/i.test(body)) return "aftermath.part-lead-1";
+  if (/^target participant (teep )?gains \+?2 psi\.?$/i.test(body) || /^target participant teep gains \+?2 psi\.?$/i.test(body)) {
+    return "aftermath.part-psi-2";
+  }
+  if (/^exercises of the mind$/i.test(card.name)) return "aftermath.part-psi-2";
+  if (/^target participant character gains a doom marks?\.?$/i.test(body)) return "aftermath.part-doom";
+  if (/^target a neutralized non-ambassador participant character\. the character gains a destiny marks?\.?$/i.test(body)) {
+    return "aftermath.part-destiny";
+  }
+  if (/^target player's unrest increases by \+?1\./i.test(body) || /^target player's unrest increases by \+?1\.?\s*\(discard/i.test(body)) {
+    return "aftermath.unrest-plus-1";
+  }
+  if (/^target a fleet damaged in an attack\. the target fleet gains \+?2 military\.?$/i.test(body)) {
+    return "aftermath.fleet-mil-2";
+  }
+  if (/^target (a |one )?participant (character )?gains? \+?2 diplomacy\.?$/i.test(body)) {
+    return "aftermath.part-dip-2";
+  }
+  if (
+    /^target an ambassador's assistant who participated in the conflict\. the character gains \+?2 diplomacy\.?$/i.test(
+      body,
+    )
+  ) {
+    return "aftermath.part-assistant-dip-2";
+  }
+  if (/^inflict 1 point of damage on every fleet that participated in the conflict\.?/i.test(body)) {
+    return "aftermath.wear-and-tear";
+  }
+  if (/^neutralize all participant fleets with military of 2 or less\.?/i.test(body)) {
+    return "aftermath.heavy-losses";
+  }
+
+  if (!/\btarget\b/i.test(body) && /\bwon\b/i.test(body)) return "aftermath.won";
+  if (IDENTITY_ONLY.test(body)) return "aftermath.won";
+  return null;
+}
+
+function simpleCharacterBehavior(card: OwnerCardFace): string | null {
+  if (card.primaryType !== "Character" && card.primaryType !== "Location") return null;
+  const body = stripIdentityPrefix(normalizeText(card.rulesText));
+  if (/^rotate( this (character|location))? to gain 1 influence\.?$/i.test(body)) return "character.rotate-gain-1";
+  if (/^rotate( this (character|location))? to draw (a|1) cards?\.?$/i.test(body)) return "character.rotate-draw-1";
+  if (/^rotate to draw (a|1) cards?\.?$/i.test(body)) return "character.rotate-draw-1";
+  // "Rotate X to draw a card"
+  if (/^rotate .{1,40} to draw (a|1) cards?\.?$/i.test(body)) return "character.rotate-draw-1";
+
+  if (/^([\w'&.\/ -]+ )?cannot attack\.?$/i.test(body) && body.length <= 40) return "character.cannot-attack";
+  if (
+    /^([\w'&.\/ -]+ )?cannot attack\. ([\w'&.\/ -]+ )?cannot be attacked\.?$/i.test(body) &&
+    body.length <= 90
+  ) {
+    return "character.cannot-attack-or-be-attacked";
+  }
+
+  const rotateBoost = body.match(
+    /^rotate to give (a |target )?character \+?1 (diplomacy|intrigue|leadership) for (the rest of )?the turn\.?$/i,
+  );
+  if (rotateBoost) {
+    const ability = rotateBoost[2]?.toLowerCase();
+    if (ability === "diplomacy") return "character.rotate-boost-dip-1";
+    if (ability === "intrigue") return "character.rotate-boost-int-1";
+    if (ability === "leadership") return "character.rotate-boost-lead-1";
+  }
+
+  if (/^babylon 5 gains \+?1 influence when .{1,80} is sponsored\.?$/i.test(body) && !/\bby\b/i.test(body)) {
+    return "character.on-sponsor-b5-1";
+  }
+  if (/^[a-z'&.\/ -]+ unrest grows by 1 when .{1,60} is sponsored\.?$/i.test(body) && !/\./.test(body.slice(0, -1))) {
+    return "character.on-sponsor-unrest-1";
+  }
+  if (/^you may apply 1 additional influence each turn\.?$/i.test(body)) return "character.extra-apply-1";
+  if (/^requires 4 conspiracy marks? to sponsor\.?$/i.test(body)) return "character.sponsor-conspiracy-4";
+
+  return null;
+}
+
+function bucketsFor(card: OwnerCardFace): MechanismBucket[] {
+  const text = normalizeText(card.rulesText);
+  if (isVanillaBody(card)) return ["vanilla-body"];
+  if (isIdentityOnlyEnhancement(card)) return ["identity-only"];
+  if (!text) {
+    if (card.primaryType === "Conflict") return ["conflict-declare"];
+    if (card.primaryType === "Aftermath") return ["aftermath-targeting"];
+    if (card.primaryType === "Contingency") return ["contingency"];
+    if (card.primaryType === "Agenda") return ["agenda"];
+    if (card.primaryType === "Event") return ["identity-only"];
+    return ["complex-unclassified"];
+  }
+
+  const found = new Set<MechanismBucket>();
+  for (const { bucket, re } of BUCKET_PATTERNS) {
+    if (re.test(text)) found.add(bucket);
+  }
+  if (card.primaryType === "Conflict") found.add("conflict-declare");
+  if (card.primaryType === "Aftermath") found.add("aftermath-targeting");
+  if (card.primaryType === "Contingency") found.add("contingency");
+  if (card.primaryType === "Agenda") found.add("agenda");
+  if (found.size === 0) found.add("complex-unclassified");
+  return [...found];
+}
+
+function decisionGatesFor(card: OwnerCardFace, buckets: MechanismBucket[]): string[] {
+  const gates: string[] = [];
+  if (/\b(double|multipl).*\b(abilit|diplomacy|intrigue|leadership|military|psi)\b/i.test(card.rulesText)) {
+    gates.push("D01");
+  }
+  for (const gate of DECISION_GATES) {
+    if (gate.id === "D01") continue;
+    if (gate.test(card, buckets) && !gates.includes(gate.id)) gates.push(gate.id);
+  }
+  return gates;
+}
+
+function assessPrimitive(
+  card: OwnerCardFace,
+  buckets: MechanismBucket[],
+  gates: string[],
+  behaviorId: string | null,
+): PrimitiveCoverage {
+  if (gates.includes("D05") && /\bmajor victory\b/i.test(card.rulesText)) return "needs-decision";
+  if (behaviorId) return "covered";
+  if (buckets.includes("vanilla-body") || buckets.includes("identity-only")) return "covered";
+  if (card.primaryType === "Conflict" && conflictTypeFrom(card)) return "covered";
+  if (buckets.includes("reversal") || buckets.includes("capture-control") || buckets.includes("outside-game")) {
+    return "needs-new-primitive";
+  }
+  return "needs-review";
+}
+
+function suggestWave(
+  card: OwnerCardFace,
+  buckets: MechanismBucket[],
+  coverage: PrimitiveCoverage,
+  behaviorId: string | null,
+): EnableWave {
+  if (coverage === "needs-decision" && (buckets.includes("reversal") || buckets.includes("capture-control"))) {
+    return "reversal-uncommon";
+  }
+  if (coverage === "needs-decision") return "blocked";
+  if (buckets.includes("vanilla-body") || (buckets.includes("identity-only") && card.primaryType !== "Event")) {
+    return "vanilla";
+  }
+  if (
+    behaviorId === "event.call-vote" ||
+    behaviorId === "event.found-isa" ||
+    behaviorId === "event.join-isa" ||
+    behaviorId === "event.civil-war" ||
+    behaviorId === "event.end-civil-war" ||
+    behaviorId === "event.shadow-war" ||
+    behaviorId === "event.declare-war" ||
+    behaviorId === "event.free-trade"
+  ) {
+    return "politics";
+  }
+  if (behaviorId?.startsWith("event.")) return "simple-events";
+  if (behaviorId?.startsWith("aftermath.")) return "conflict-aftermath";
+  if (
+    behaviorId?.startsWith("character.") ||
+    behaviorId?.startsWith("group.") ||
+    behaviorId?.startsWith("fleet.")
+  ) {
+    return "activated";
+  }
+  if (behaviorId?.startsWith("enhancement.")) return "replace-attach";
+  if (card.primaryType === "Conflict" && conflictTypeFrom(card)) return "conflict-aftermath";
+  if (card.primaryType === "Aftermath" && coverage === "covered") return "conflict-aftermath";
+  if (card.primaryType === "Contingency" && coverage === "covered") return "conflict-aftermath";
+  if (buckets.includes("activated-rotate") && coverage === "covered") return "activated";
+  if (buckets.includes("vote-isa-war-civil") || buckets.includes("psi-corps")) return "politics";
+  if (buckets.includes("sponsorship-replace") || buckets.includes("enhancement-attach")) return "replace-attach";
+  if (buckets.includes("reversal") || buckets.includes("capture-control") || buckets.includes("outside-game")) {
+    return "reversal-uncommon";
+  }
+  return "blocked";
+}
+
+function simpleGroupBehavior(card: OwnerCardFace): string | null {
+  if (card.primaryType !== "Group") return null;
+  const body = stripIdentityPrefix(normalizeText(card.rulesText));
+  if (
+    /^rotate and target a character\. that character gains \+?2 diplomacy while this group remains rotated\.?$/i.test(
+      body,
+    )
+  ) {
+    return "group.rotate-boost-dip-2";
+  }
+  if (
+    /^rotate and target a character\. that character gains \+?2 intrigue while this group remains rotated\.?$/i.test(
+      body,
+    )
+  ) {
+    return "group.rotate-boost-int-2";
+  }
+  if (
+    /^rotate and target a character\. that character gains \+?2 leadership while this group is rotated\.?$/i.test(body)
+  ) {
+    return "group.rotate-boost-lead-2";
+  }
+  if (
+    /^rotate and target one of your fleets\. that fleet takes half damage, rounded up, when attacked for the rest of the turn\.?$/i.test(
+      body,
+    )
+  ) {
+    return "group.half-damage-fleet-eot";
+  }
+  return null;
+}
+
+function simpleFleetBehavior(card: OwnerCardFace): string | null {
+  if (card.primaryType !== "Fleet") return null;
+  const body = stripIdentityPrefix(normalizeText(card.rulesText));
+  if (/^cannot attack\.?$/i.test(body)) return "fleet.cannot-attack";
+  return null;
+}
+
+function simpleEnhancementBehavior(card: OwnerCardFace): string | null {
+  if (card.primaryType !== "Enhancement") return null;
+  const body = stripIdentityPrefix(normalizeText(card.rulesText));
+  if (/^target fleet gains \+?1 military\.?$/i.test(body)) return "enhancement.fleet-mil-1";
+  if (/^armor\.\s*reduce any damage target suffers in attacks by 1\.?$/i.test(body)) {
+    return "enhancement.armor-1";
+  }
+  if (/^reduce any damage target suffers in attacks by 1\.?$/i.test(body)) {
+    return "enhancement.refit-1";
+  }
+  return null;
+}
+
+function proposedBehavior(card: OwnerCardFace, buckets: MechanismBucket[]): string | null {
+  if (isVanillaBody(card) || isIdentityOnlyEnhancement(card)) return null;
+  const eventBehavior = simpleEventBehavior(card);
+  if (eventBehavior) return eventBehavior;
+  const aftermathBehavior = simpleAftermathBehavior(card);
+  if (aftermathBehavior) return aftermathBehavior;
+  const characterBehavior = simpleCharacterBehavior(card);
+  if (characterBehavior) return characterBehavior;
+  const groupBehavior = simpleGroupBehavior(card);
+  if (groupBehavior) return groupBehavior;
+  const fleetBehavior = simpleFleetBehavior(card);
+  if (fleetBehavior) return fleetBehavior;
+  const enhancementBehavior = simpleEnhancementBehavior(card);
+  if (enhancementBehavior) return enhancementBehavior;
+  if (card.primaryType === "Conflict") {
+    const type = conflictTypeFrom(card);
+    const body = stripIdentityPrefix(normalizeText(card.rulesText));
+    if (!type) {
+      /* fall through */
+    } else if (!body || IDENTITY_ONLY.test(body)) {
+      if (type === "diplomacy") return "conflict.diplomacy";
+      if (type === "military") return "conflict.military";
+      if (type === "intrigue") return "conflict.resolve-first";
+      if (type === "psi") return "conflict.psi";
+      if (type === "leadership") return "conflict.leadership";
+    } else if (/^if (this conflict is )?successful,? (you )?gain \+?1 influence\.?$/i.test(body)) {
+      if (type === "diplomacy") return "conflict.dip-win-inf-1";
+      if (type === "military") return "conflict.mil-win-inf-1";
+      if (type === "intrigue" || type === "psi" || type === "leadership") return "conflict.dip-win-inf-1";
+    } else if (/^if successful,? babylon 5 gains \+?1 influence\.?$/i.test(body)) {
+      if (type === "diplomacy") return "conflict.dip-b5-1";
+      if (type === "military") return "conflict.mil-b5-1";
+      if (type === "intrigue") return "conflict.int-b5-1";
+      if (type === "psi") return "conflict.psi-b5-1";
+      if (type === "leadership") return "conflict.lead-b5-1";
+    } else if (/^if successful,? gain \+?1 power\. if unsuccessful,? lose 2 influence\.?$/i.test(body)) {
+      return "conflict.lead-win-power-1";
+    }
+  }
+  if (buckets.includes("contingency") && card.primaryType === "Contingency") {
+    const body = stripIdentityPrefix(normalizeText(card.rulesText));
+    if (!body || IDENTITY_ONLY.test(body) || /^optional\.?$/i.test(body)) return "contingency.a";
+  }
+  return null;
+}
+
+export function triageCard(card: OwnerCardFace, overlayPrintingIds: ReadonlySet<number>): TriageEntry {
+  const buckets = bucketsFor(card);
+  const proposedBehaviorId = proposedBehavior(card, buckets);
+  const decisionGates = decisionGatesFor(card, buckets);
+  const primitiveCoverage = assessPrimitive(card, buckets, decisionGates, proposedBehaviorId);
+  const suggestedWave = suggestWave(card, buckets, primitiveCoverage, proposedBehaviorId);
+  return {
+    printingId: card.printingId,
+    id: card.id,
+    name: card.name,
+    primaryType: card.primaryType,
+    subtype: card.subtype,
+    race: card.race,
+    edition: card.edition,
+    buckets,
+    primitiveCoverage,
+    decisionGates,
+    suggestedWave,
+    proposedBehaviorId,
+    overlayLinked: overlayPrintingIds.has(card.printingId),
+    notes:
+      primitiveCoverage === "covered"
+        ? "Heuristic match to existing primitives; still requires enablement review."
+        : primitiveCoverage === "needs-decision"
+          ? `Gated by ${decisionGates.join(", ") || "decision"}.`
+          : primitiveCoverage === "needs-new-primitive"
+            ? "Needs engine primitive before enablement."
+            : "Needs manual behavior worksheet.",
+  };
+}
+
+export function buildTriageReport(
+  cards: readonly OwnerCardFace[],
+  overlayPrintingIds: ReadonlySet<number>,
+): TriageReport {
+  const entries = cards.map((card) => triageCard(card, overlayPrintingIds));
+  const bucketCounts: Record<string, number> = {};
+  const waveCounts: Record<string, number> = {};
+  const primitiveCounts: Record<string, number> = {};
+  const decisionGateCounts: Record<string, number> = {};
+  for (const entry of entries) {
+    waveCounts[entry.suggestedWave] = (waveCounts[entry.suggestedWave] ?? 0) + 1;
+    primitiveCounts[entry.primitiveCoverage] = (primitiveCounts[entry.primitiveCoverage] ?? 0) + 1;
+    for (const bucket of entry.buckets) bucketCounts[bucket] = (bucketCounts[bucket] ?? 0) + 1;
+    for (const gate of entry.decisionGates) decisionGateCounts[gate] = (decisionGateCounts[gate] ?? 0) + 1;
+  }
+  const missingPrimitiveBuckets = [...new Set(
+    entries.filter((e) => e.primitiveCoverage === "needs-new-primitive").flatMap((e) => e.buckets),
+  )].sort();
+  return {
+    generatedAt: new Date().toISOString(),
+    ownerCards: cards.length,
+    bucketCounts,
+    waveCounts,
+    primitiveCounts,
+    decisionGateCounts,
+    missingPrimitiveBuckets,
+    entries,
+  };
+}

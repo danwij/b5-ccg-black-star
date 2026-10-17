@@ -12,7 +12,7 @@ import type {
 export interface ContinuousMod {
   ability: AbilityName;
   amount: number;
-  until: "endOfTurn" | "whileSourceInPlay";
+  until: "endOfTurn" | "whileSourceInPlay" | "whileSourceRotated";
   sourceId: string;
   createsPsi: boolean;
 }
@@ -44,6 +44,28 @@ export interface CardInstance {
   /** Prior controller when a location is captured (POL04). */
   capturedFromSeat: string | null;
   captureMethod: "war" | null;
+  /** Day of the Dead / temporary return-to-play (discarded at end of turn). */
+  temporaryUntilEndOfTurn: boolean;
+  /** Dust: neutralize at end of turn. */
+  dustNeutralizeAtEot: boolean;
+  /** Dust: started the boost at printed Psi 0. */
+  dustStartedZeroPsi: boolean;
+  /** Consultants group: instance ids stored face-down on this group. */
+  storedInstanceIds: string[];
+  /** Character stored on a Consultants group. */
+  storedOnInstanceId: string | null;
+  /** How this card most recently entered play (entry-method audit). */
+  lastEntryMethod: "sponsor" | "promote" | "replace" | "returnToPlay" | "putIntoPlay" | "consultants" | null;
+  /** End-of-turn: cannot be targeted by ordinary conflict attacks. */
+  cannotBeAttackedUntilEot?: boolean;
+  /** End-of-turn: take half attack damage (rounded up). */
+  halfDamageWhenAttackedUntilEot?: boolean;
+  /** Optional ability filter for half-damage (e.g. only Diplomacy attacks). */
+  halfDamageAbilityFilterUntilEot?: AbilityName | null;
+  /** End-of-turn: flat reduction to attack damage received. */
+  attackDamageResistUntilEot?: number;
+  /** End-of-turn: bonus to outgoing attack damage. */
+  attackOutgoingBonusUntilEot?: number;
 }
 
 export interface FactionState {
@@ -120,6 +142,19 @@ export interface OperationRecord {
   irreversibility?: string;
 }
 
+/** Ledger entry for an event play (Not Meant to Be / REV). */
+export interface EventPlayRecord {
+  id: string;
+  definitionId: string;
+  playerSeat: string;
+  sequence: number;
+  influencePaid: number;
+  marksRequired: number;
+  operationIds: string[];
+  irreversibleReason?: string;
+  reversed: boolean;
+}
+
 export interface ChoiceOption {
   id: string;
   label: string;
@@ -171,6 +206,7 @@ export interface MatchState {
   randomState: number;
   randomLog: string[];
   operations: OperationRecord[];
+  eventPlays: EventPlayRecord[];
   usedUnique: string[];
   removedPersonalities: string[];
   receipts: Record<string, CommandResult>;
@@ -178,6 +214,10 @@ export interface MatchState {
   decksSubmitted: Record<string, boolean>;
   openingsSelected: Record<string, boolean>;
   deckOrder: Record<string, string[]>;
+  /** Face-down Crusade pile order per seat (C45: not the main deck). */
+  crusadeOrder: Record<string, string[]>;
+  /** Enhancement instance id hosting the pile, if any. */
+  crusadeHostId: Record<string, string | null>;
   resumeStack: Array<{ type: "after-action" | "after-mercenary"; actor: string; substantive: boolean }>;
   nextSerial: number;
   sequence: number;
@@ -276,6 +316,7 @@ ambassadorInstanceId: null,
     randomState: seed >>> 0,
     randomLog: [],
     operations: [],
+    eventPlays: [],
     usedUnique: [],
     removedPersonalities: [],
     receipts: {},
@@ -283,6 +324,8 @@ ambassadorInstanceId: null,
     decksSubmitted: {},
     openingsSelected: {},
     deckOrder: {},
+    crusadeOrder: {},
+    crusadeHostId: {},
     resumeStack: [],
     nextSerial: 1,
     sequence: 0,

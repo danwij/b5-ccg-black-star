@@ -37,7 +37,8 @@ export type ZoneName =
   | "discard"
   | "removed"
   | "agenda"
-  | "outside";
+  | "outside"
+  | "crusade";
 
 export interface SourceReference {
   id: string;

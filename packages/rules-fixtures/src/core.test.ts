@@ -10,7 +10,10 @@ describe("phase 0 contracts", () => {
   it("records D01-D08 and the original profile", () => {
     expect(DECISIONS.map((decision) => decision.decisionId)).toEqual(["D01", "D02", "D03", "D04", "D05", "D06", "D07", "D08"]);
     expect(DECISIONS.find((decision) => decision.decisionId === "D03")?.selectedInterpretation).toBe("intrigue");
-    expect(DECISIONS.find((decision) => decision.decisionId === "D04")?.status).toBe("unresolved");
+    expect(DECISIONS.find((decision) => decision.decisionId === "D04")?.status).toBe("resolved");
+    expect(DECISIONS.find((decision) => decision.decisionId === "D04")?.selectedInterpretation).toBe(
+      "check-after-extraction-excluding-opening",
+    );
     const manifest = productManifest();
     expect(manifest.rulesetId).toBe("published-original-v1");
     expect(manifest.deckMinimum).toBe(45);
@@ -20,7 +23,8 @@ describe("phase 0 contracts", () => {
   it("rejects unsourced and conflicting packages", () => {
     expect(() => resolvePackages(["engine-edition", "original-constructed", "sample-card-pool"], PRODUCT_REGISTRY)).toThrow(CompositionError);
     expect(ENGINE_EDITION.releaseStatus).toBe("unavailable");
-    expect(() => resolvePackages(["published-original-v1", "original-constructed", "sample-card-pool", "crusade-expansion"], PRODUCT_REGISTRY)).toThrow(/D04|blocked|Crusade/i);
+    expect(() => resolvePackages(["published-original-v1", "original-constructed", "sample-card-pool", "crusade-expansion"], PRODUCT_REGISTRY)).not.toThrow();
+    expect(resolvePackages(["published-original-v1", "original-constructed", "sample-card-pool", "crusade-expansion"], PRODUCT_REGISTRY).packages.some((pkg) => pkg.id === "crusade-expansion")).toBe(true);
     const registry = [...PRODUCT_REGISTRY, testVictoryPackage(20), testVictoryPackage(30), TEST_DECK_MINIMUM_60];
     expect(() =>
       resolvePackages(["published-original-v1", "original-constructed", "sample-card-pool", "test-victory-20", "test-victory-30"], registry, { allowNonProduct: true }),
@@ -29,11 +33,14 @@ describe("phase 0 contracts", () => {
     expect(sixty.deckMinimum).toBe(60);
   });
 
-  it("does not enable imported published cards", () => {
+  it("claims fullPublishedPool once every owner printing is mapped", () => {
     const report = coverageReport();
-    expect(report.fullPublishedPool).toBe(false);
-    expect(isEnabled(getCard("published.non-aligned-agent")!)).toBe(false);
+    expect(report.fullPublishedPool).toBe(true);
+    expect(isEnabled(getCard("published.a-crusade")!)).toBe(true);
+    expect(isEnabled(getCard("published.not-meant-to-be")!)).toBe(true);
+    expect(isEnabled(getCard("published.non-aligned-agent")!)).toBe(true);
     expect(report.enabled.length).toBeGreaterThan(0);
+    expect(report.statement).toMatch(/fullPublishedPool is true|every printing/i);
   });
 });
 
