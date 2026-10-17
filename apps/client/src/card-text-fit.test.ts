@@ -6,7 +6,7 @@ describe("card text fit", () => {
     expect(wrapLineCount("one two three four five six", 40, 12)).toBeGreaterThan(1);
   });
 
-  it("shrinks fonts until text fits the text area", () => {
+  it("shrinks fonts until dense text fits the text area", () => {
     const blocks = {
       boldText: "Minbari Starting Ambassador. Religious Caste. Grey Council Member.",
       rulesText:
@@ -17,7 +17,18 @@ describe("card text fit", () => {
     const fitted = fitCardTextSizes(blocks, textArea.width, textArea.height);
     expect(fitted.totalHeight).toBeLessThanOrEqual(textArea.height + 1);
     expect(fitted.fits).toBe(true);
-    expect(fitted.bodyFontSize).toBeLessThanOrEqual(12);
+    expect(fitted.bodyFontSize).toBeLessThanOrEqual(16);
+  });
+
+  it("grows short text when the text area has spare room", () => {
+    const fitted = fitCardTextSizes(
+      { boldText: "Starting Ambassador.", rulesText: "Promote a character.", flavorText: "" },
+      300,
+      164,
+    );
+    expect(fitted.fits).toBe(true);
+    expect(fitted.bodyFontSize).toBeGreaterThan(12);
+    expect(fitted.totalHeight).toBeLessThanOrEqual(164 + 1);
   });
 
   it("reports when even the minimum size overflows", () => {

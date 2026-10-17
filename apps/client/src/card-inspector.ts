@@ -1,6 +1,7 @@
 import { Container, Graphics, Text } from "pixi.js";
-import type { OwnerCardFace } from "@b5/card-catalog/face";
+import { CARD_FRAME_HEIGHT, CARD_FRAME_WIDTH, type OwnerCardFace } from "@b5/card-catalog/face";
 import { formatCardPlainText } from "./card-text-fit";
+import { composeCard } from "./card-view";
 
 export interface CardInspectorHandle {
   root: Container;
@@ -13,52 +14,28 @@ function typeLine(card: OwnerCardFace): string {
   return card.subtype ? `${card.primaryType} ${card.subtype}` : card.primaryType;
 }
 
-function abilitySummary(card: OwnerCardFace): string {
-  const parts: string[] = [];
-  for (const [key, label] of [
-    ["diplomacy", "D"],
-    ["intrigue", "I"],
-    ["psi", "P"],
-    ["military", "M"],
-    ["leadership", "L"],
-  ] as const) {
-    const value = card.abilities[key];
-    if (value) parts.push(`${label}${value}`);
-  }
-  return parts.length ? parts.join("  ") : "No printed abilities";
-}
-
-function markSummary(card: OwnerCardFace): string {
-  const parts: string[] = [];
-  for (const [key, label] of [
-    ["conspiracy", "Conspiracy"],
-    ["destiny", "Destiny"],
-    ["doom", "Doom"],
-    ["strife", "Strife"],
-    ["shadow", "Shadow"],
-    ["vorlon", "Vorlon"],
-  ] as const) {
-    const value = card.marks[key];
-    if (value) parts.push(value > 1 ? `${label}×${value}` : label);
-  }
-  return parts.length ? parts.join(", ") : "No marks";
-}
-
-/** Canvas card text inspector with scrollable full rules text. */
-export function buildCardInspector(
+/** Canvas inspector: large composed card face with compact chrome (not a full-height empty panel). */
+export async function buildCardInspector(
   card: OwnerCardFace,
   width: number,
   height: number,
   onClose: () => void,
   onCopy: () => void,
-): CardInspectorHandle {
+): Promise<CardInspectorHandle> {
   const phone = width < 800;
-  const panelW = Math.min(phone ? width - 24 : 520, width - 24);
-  const panelH = Math.min(phone ? height - 24 : height - 48, height - 24);
-  const panelX = phone ? 12 : Math.max(24, (width - panelW) / 2);
-  const panelY = phone ? 12 : 24;
-  const pad = 20;
-  const textWidth = panelW - pad * 2;
+  const topChrome = 52;
+  const bottomChrome = 60;
+  const margin = phone ? 12 : 24;
+  const maxCardH = Math.max(200, height - margin * 2 - topChrome - bottomChrome);
+  const maxCardW = Math.max(160, width - margin * 2 - 24);
+  const byHeight = maxCardH * (CARD_FRAME_WIDTH / CARD_FRAME_HEIGHT);
+  const cardW = Math.min(phone ? maxCardW : 440, maxCardW, byHeight);
+  const cardH = cardW * (CARD_FRAME_HEIGHT / CARD_FRAME_WIDTH);
+
+  const panelW = Math.min(width - margin * 2, Math.max(cardW + 40, phone ? width - margin * 2 : cardW + 48));
+  const panelH = Math.min(height - margin * 2, cardH + topChrome + bottomChrome);
+  const panelX = (width - panelW) / 2;
+  const panelY = Math.max(margin, (height - panelH) / 2);
 
   const plainText = formatCardPlainText({
     name: card.name,
@@ -84,16 +61,8 @@ export function buildCardInspector(
   panel.on("pointertap", (event) => event.stopPropagation());
   root.addChild(panel);
 
-  const title = new Text({
-    text: card.name,
-    style: { fill: "#f4e7c5", fontFamily: "Georgia, serif", fontSize: phone ? 22 : 26, fontWeight: "700", wordWrap: true, wordWrapWidth: textWidth - 80 },
-  });
-  title.x = panelX + pad;
-  title.y = panelY + pad;
-  root.addChild(title);
-
   const close = new Graphics();
-  close.roundRect(panelX + panelW - 52, panelY + 14, 36, 32, 4).fill(0x3d5c49);
+  close.roundRect(panelX + panelW - 52, panelY + 12, 36, 32, 4).fill(0x3d5c49);
   close.eventMode = "static";
   close.cursor = "pointer";
   close.on("pointertap", (event) => {
@@ -107,20 +76,34 @@ export function buildCardInspector(
   });
   closeLabel.anchor.set(0.5);
   closeLabel.x = panelX + panelW - 34;
-  closeLabel.y = panelY + 30;
+  closeLabel.y = panelY + 28;
   root.addChild(closeLabel);
 
-  const meta = new Text({
-    text: `${typeLine(card)}\n${abilitySummary(card)} · Cost ${card.printedCost ?? "—"}\n${markSummary(card)}`,
-    style: { fill: "#c8d2c4", fontFamily: "Georgia, serif", fontSize: 14, lineHeight: 20, wordWrap: true, wordWrapWidth: textWidth },
+  const title = new Text({
+    text: card.name,
+    style: {
+      fill: "#f4e7c5",
+      fontFamily: "Georgia, serif",
+      fontSize: phone ? 18 : 20,
+      fontWeight: "700",
+      wordWrap: true,
+      wordWrapWidth: panelW - 80,
+    },
   });
-  meta.x = panelX + pad;
-  meta.y = title.y + title.height + 10;
-  root.addChild(meta);
+  title.x = panelX + 16;
+  title.y = panelY + 14;
+  root.addChild(title);
+
+  const face = await composeCard(card, cardW);
+  face.x = panelX + (panelW - cardW) / 2;
+  face.y = panelY + topChrome;
+  face.eventMode = "static";
+  face.on("pointertap", (event) => event.stopPropagation());
+  root.addChild(face);
 
   const copyBtn = new Graphics();
-  const copyY = meta.y + meta.height + 12;
-  copyBtn.roundRect(panelX + pad, copyY, 120, 34, 4).fill(0x3d5c49);
+  const copyY = face.y + cardH + 12;
+  copyBtn.roundRect(panelX + 16, copyY, 120, 32, 4).fill(0x3d5c49);
   copyBtn.eventMode = "static";
   copyBtn.cursor = "pointer";
   copyBtn.on("pointertap", (event) => {
@@ -132,76 +115,23 @@ export function buildCardInspector(
     text: "Copy text",
     style: { fill: "#f7f3ea", fontFamily: "Georgia, serif", fontSize: 14 },
   });
-  copyLabel.x = panelX + pad + 18;
-  copyLabel.y = copyY + 8;
+  copyLabel.x = panelX + 34;
+  copyLabel.y = copyY + 7;
   root.addChild(copyLabel);
 
-  const scrollTop = copyY + 46;
-  const scrollBottom = panelY + panelH - pad;
-  const scrollH = Math.max(80, scrollBottom - scrollTop);
-  const scrollMask = new Graphics();
-  scrollMask.rect(panelX + pad, scrollTop, textWidth, scrollH).fill(0xffffff);
-
-  const scrollContent = new Container();
-  scrollContent.x = panelX + pad;
-  scrollContent.y = scrollTop;
-  scrollContent.mask = scrollMask;
-  root.addChild(scrollMask);
-  root.addChild(scrollContent);
-
-  let y = 0;
-  if (card.boldText.trim()) {
-    const bold = new Text({
-      text: card.boldText.trim(),
-      style: { fill: "#f7f3ea", fontFamily: "Georgia, serif", fontSize: 16, fontWeight: "700", wordWrap: true, wordWrapWidth: textWidth, lineHeight: 22 },
-    });
-    bold.y = y;
-    scrollContent.addChild(bold);
-    y += bold.height + 12;
-  }
-  if (card.rulesText.trim()) {
-    const rules = new Text({
-      text: card.rulesText.trim(),
-      style: { fill: "#e8eee4", fontFamily: "Georgia, serif", fontSize: 16, wordWrap: true, wordWrapWidth: textWidth, lineHeight: 24 },
-    });
-    rules.y = y;
-    scrollContent.addChild(rules);
-    y += rules.height + 14;
-  }
-  if (card.flavorText.trim()) {
-    const flavor = new Text({
-      text: card.flavorText.trim(),
-      style: { fill: "#b8c4b4", fontFamily: "Georgia, serif", fontSize: 15, fontStyle: "italic", wordWrap: true, wordWrapWidth: textWidth, lineHeight: 22 },
-    });
-    flavor.y = y;
-    scrollContent.addChild(flavor);
-    y += flavor.height;
-  }
-
-  let scrollOffset = 0;
-  const maxScroll = Math.max(0, y - scrollH);
-  const onWheel = (event: WheelEvent) => {
-    event.preventDefault();
-    scrollOffset = Math.min(maxScroll, Math.max(0, scrollOffset + Math.sign(event.deltaY) * 28));
-    scrollContent.y = scrollTop - scrollOffset;
-  };
-  const canvas = document.querySelector("canvas");
-  canvas?.addEventListener("wheel", onWheel, { passive: false });
-
   const hint = new Text({
-    text: maxScroll > 0 ? "Scroll to read full text · Esc closes" : "Esc closes",
+    text: "Esc closes",
     style: { fill: "#8a9688", fontFamily: "Georgia, serif", fontSize: 12 },
   });
-  hint.x = panelX + pad;
-  hint.y = panelY + panelH - 18;
-  hint.anchor.set(0, 1);
+  hint.anchor.set(1, 0.5);
+  hint.x = panelX + panelW - 16;
+  hint.y = copyY + 16;
   root.addChild(hint);
 
   return {
     root,
     plainText,
     dispose: () => {
-      canvas?.removeEventListener("wheel", onWheel);
       root.destroy({ children: true });
     },
   };

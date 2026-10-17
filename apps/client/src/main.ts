@@ -85,6 +85,7 @@ function clearInspectorBridge(): void {
 }
 
 function closeInspector(): void {
+  inspectorToken += 1;
   inspector?.dispose();
   inspector = null;
   clearInspectorBridge();
@@ -93,10 +94,13 @@ function closeInspector(): void {
   void render();
 }
 
-function openInspector(card: OwnerCardFace): void {
+let inspectorToken = 0;
+
+async function openInspector(card: OwnerCardFace): Promise<void> {
   closeInspector();
   selected = card;
-  const handle = buildCardInspector(
+  const token = ++inspectorToken;
+  const handle = await buildCardInspector(
     card,
     app.screen.width,
     app.screen.height,
@@ -109,6 +113,10 @@ function openInspector(card: OwnerCardFace): void {
       }
     },
   );
+  if (token !== inspectorToken) {
+    handle.dispose();
+    return;
+  }
   inspector = handle;
   overlay.addChild(handle.root);
   bridgeField = document.createElement("textarea");
@@ -429,7 +437,7 @@ canvas.addEventListener("pointerdown", (event) => {
   if (gridHit?.id.startsWith("card:") && results) {
     const id = gridHit.id.slice(5);
     const card = results.find((entry) => entry.id === id);
-    if (card) openInspector(card);
+    if (card) void openInspector(card);
   }
 });
 
@@ -476,7 +484,7 @@ canvas.addEventListener(
 
 window.addEventListener("resize", () => {
   if (inspector && selected) {
-    openInspector(selected);
+    void openInspector(selected);
     return;
   }
   void render();

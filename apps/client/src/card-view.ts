@@ -207,6 +207,8 @@ export async function composeCard(card: OwnerCardFace, width: number): Promise<C
   let flavorFont = Math.max(5.5, fitted.flavorFontSize * scale);
   const minBody = 6 * scale;
   const minFlavor = 5.5 * scale;
+  const maxBody = 16 * scale;
+  const maxFlavor = 14.5 * scale;
 
   const layoutText = (): number => {
     let textY = TEXT_AREA.y * scale;
@@ -237,7 +239,22 @@ export async function composeCard(card: OwnerCardFace, width: number): Promise<C
     return textY - TEXT_AREA.y * scale;
   };
 
+  // Grow into spare room using real Pixi metrics, then shrink if the estimate overshot.
   let usedHeight = layoutText();
+  while (usedHeight < textMaxHeight * 0.92 && (bodyFont < maxBody || flavorFont < maxFlavor)) {
+    const nextBody = Math.min(maxBody, bodyFont + 0.5 * scale);
+    const nextFlavor = Math.min(maxFlavor, flavorFont + 0.4 * scale);
+    if (nextBody === bodyFont && nextFlavor === flavorFont) break;
+    bodyFont = nextBody;
+    flavorFont = nextFlavor;
+    usedHeight = layoutText();
+    if (usedHeight > textMaxHeight) {
+      bodyFont = Math.max(minBody, bodyFont - 0.5 * scale);
+      flavorFont = Math.max(minFlavor, flavorFont - 0.4 * scale);
+      usedHeight = layoutText();
+      break;
+    }
+  }
   while (usedHeight > textMaxHeight && (bodyFont > minBody || flavorFont > minFlavor)) {
     if (bodyFont > minBody) bodyFont = Math.max(minBody, bodyFont - 0.5 * scale);
     if (flavorFont > minFlavor) flavorFont = Math.max(minFlavor, flavorFont - 0.4 * scale);
