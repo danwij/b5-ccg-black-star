@@ -1136,7 +1136,7 @@ export class Engine {
         card.faceDown = false;
       }
     }
-    for (const seat of this.state.factions) seat.powerBonus = 0;
+    // powerBonus is permanent (agenda/conflict/event power); do not clear at EOT.
   }
 
   private beginReady(): void {
@@ -1837,6 +1837,24 @@ export class Engine {
         const targetSeat = targets[0] ? this.targetSeat(targets, actor) : actor;
         const entry = faction(this.state, targetSeat);
         entry.unrest = clampTension(entry.unrest + op.amount);
+      } else if (op.op === "rotateTarget") {
+        const target = this.state.instances[targets[0] ?? ""];
+        if (!target) throw new Error("Choose a character to rotate.");
+        if (target.zone !== "support") throw new Error("Target must be a supporting character.");
+        if (this.def(target).primaryType !== "character") throw new Error("Target must be a character.");
+        if (target.rotated || target.neutralized) throw new Error("That character cannot be rotated.");
+        target.rotated = true;
+      } else if (op.op === "gainInfluenceIfRatingBelow") {
+        if (seat.influenceRating < op.below) {
+          gainInfluence(this.state, seat, op.amount);
+        }
+      } else if (op.op === "grantControlledFleetsAttackOutgoingBonus") {
+        for (const card of Object.values(this.state.instances)) {
+          if (card.controllerSeat !== actor) continue;
+          if (card.zone !== "support" && card.zone !== "innerCircle") continue;
+          if (this.def(card).primaryType !== "fleet") continue;
+          card.attackOutgoingBonusUntilEot = (card.attackOutgoingBonusUntilEot ?? 0) + op.amount;
+        }
       } else if (op.op === "adjustTension") {
         const targetSeat = this.targetSeat(targets, actor);
         const fromRace = faction(this.state, actor).race;
@@ -2536,6 +2554,10 @@ export class Engine {
         (!filter || !attackAbility || filter === attackAbility));
     if (halfApplies) remaining = Math.ceil(remaining / 2);
     remaining = Math.max(0, remaining - (card.attackDamageResistUntilEot ?? 0));
+    const permanentResist =
+      (this.behavior(card)?.character?.attackDamageResist ?? 0) +
+      (this.behavior(card)?.fleet?.attackDamageResist ?? 0);
+    remaining = Math.max(0, remaining - permanentResist);
     for (const attached of Object.values(this.state.instances)) {
       if (attached.attachedTo !== card.id) continue;
       if (attached.neutralized || (attached.zone !== "support" && attached.zone !== "innerCircle")) continue;
@@ -3641,6 +3663,15 @@ export class Engine {
     }
     if (target === "controlled-character") {
       return inPlay.filter((card) => this.def(card).primaryType === "character" && card.controllerSeat === actor);
+    }
+    if (target === "supporting-character") {
+      return inPlay.filter(
+        (card) =>
+          this.def(card).primaryType === "character" &&
+          card.zone === "support" &&
+          !card.rotated &&
+          !card.neutralized,
+      );
     }
     if (target === "location") return inPlay.filter((card) => this.def(card).primaryType === "location");
     if (target === "discard-character") {

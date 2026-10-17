@@ -511,7 +511,16 @@ export function probeMechanism(plan: CardTestPlan): void {
 
   if (
     behavior.event?.ops.some(
-      (op) => op.op === "adjustTension" || op.op === "adjustTensionFromTargetRace" || op.op === "adjustUnrest",
+      (op) =>
+        op.op === "adjustTension" ||
+        op.op === "adjustTensionFromTargetRace" ||
+        op.op === "adjustUnrest" ||
+        op.op === "rotateTarget" ||
+        op.op === "gainInfluenceIfRatingBelow" ||
+        op.op === "grantControlledFleetsAttackOutgoingBonus" ||
+        op.op === "powerBonus" ||
+        op.op === "rotateAmbassador" ||
+        op.op === "gainBabylonInfluence",
     )
   ) {
     const eventCard = injectCard(engine, HUMAN, plan.card, "hand");
@@ -519,7 +528,16 @@ export function probeMechanism(plan: CardTestPlan): void {
     humanSeat.availableInfluence = 20;
     humanSeat.influenceRating = 20;
     humanSeat.appliedInfluence = 0;
+    if (behavior.event.target === "supporting-character") {
+      const support = cards(engine.state, NARN, "fixture.narn.diplomat")[0] ?? cards(engine.state, NARN, "fixture.narn.ambassador")[0];
+      support.zone = "support";
+      support.faceDown = false;
+      support.rotated = false;
+      support.neutralized = false;
+    }
     const beforeUnrest = factionOf(engine, NARN).unrest;
+    const beforePower = humanSeat.powerBonus;
+    const beforeB5 = engine.state.babylon5Influence;
     engine.state.pending = {
       decisionId: safeId("play-ten", plan.card.id),
       chooserSeat: HUMAN,
@@ -534,13 +552,21 @@ export function probeMechanism(plan: CardTestPlan): void {
       resume: { flow: "action" },
     };
     must(play(engine, HUMAN, `play:${eventCard.id}`));
-    // Faction / signed prompts may appear — pick first legal option until the event resolves.
+    // Faction / signed / supporting-character prompts may appear.
     for (let i = 0; i < 4 && engine.state.pending; i += 1) {
+      const flow = String(engine.state.pending.resume.flow);
+      if (flow === "action") break;
       const next = engine.state.pending.options.find((option) => option.id !== "pass") ?? engine.state.pending.options[0];
       if (!next) break;
       must(play(engine, engine.state.pending.chooserSeat, next.id));
     }
     expect(eventCard.zone).toBe("discard");
+    if (behavior.event.ops.some((op) => op.op === "powerBonus")) {
+      expect(humanSeat.powerBonus).toBeGreaterThan(beforePower);
+    }
+    if (behavior.event.ops.some((op) => op.op === "gainBabylonInfluence")) {
+      expect(engine.state.babylon5Influence).toBeGreaterThan(beforeB5);
+    }
     void beforeUnrest;
     return;
   }
@@ -924,6 +950,22 @@ export function probeMechanism(plan: CardTestPlan): void {
     subject.zone = "support";
     subject.rotated = false;
     expect(behavior.character.cannotPromote).toBe(true);
+    return;
+  }
+
+  if (behavior.character?.attackDamageResist) {
+    const subject = putInPlay(engine, NARN, plan.card);
+    subject.zone = "support";
+    subject.rotated = false;
+    const resist = behavior.character.attackDamageResist;
+    const attacker = cards(engine.state, HUMAN, "fixture.human.ambassador")[0];
+    // Printed diplomacy 1 + delta → outgoing; expect resist to subtract exactly.
+    attacker.printedDelta.diplomacy = resist + 1;
+    const conflict = diplomacyConflict(engine, attacker.id, subject.id, safeId("mech-resist", plan.card.id));
+    const attackId = `attack:${attacker.id}:${subject.id}:${conflict.id}`;
+    readyOption(engine, HUMAN, attackId);
+    must(play(engine, HUMAN, attackId));
+    expect(subject.normalDamage).toBe(2);
     return;
   }
 

@@ -940,6 +940,73 @@ describe("Phase 4 combat rules interactions", () => {
     expect(getBehavior("character.dip-while-media-part-2")?.character?.abilityWhile?.conflictBoldTrait).toBe("Media");
   });
 
+  it("Telepath for Hire, Rogue Telepath, Long Term Investment, Self Doubt, Rapid Growth, Strafing Run, For the Common Good", () => {
+    expect(OWNER_POOL.find((c) => c.name === "Telepath for Hire")?.behaviorRefsByRuleset["published-original-v1"]).toBe(
+      "character.cannot-promote",
+    );
+    expect(OWNER_POOL.find((c) => c.name === "Rogue Telepath")?.behaviorRefsByRuleset["published-original-v1"]).toBe(
+      "character.attack-resist-3",
+    );
+    expect(OWNER_POOL.find((c) => c.name === "Long Term Investment")?.behaviorRefsByRuleset["published-original-v1"]).toBe(
+      "event.lose-1-power-plus-1",
+    );
+    expect(OWNER_POOL.find((c) => c.name === "Self Doubt")?.behaviorRefsByRuleset["published-original-v1"]).toBe(
+      "event.rotate-supporting",
+    );
+    expect(OWNER_POOL.find((c) => c.name === "Rapid Growth")?.behaviorRefsByRuleset["published-original-v1"]).toBe(
+      "event.gain-1-if-below-10",
+    );
+    expect(OWNER_POOL.find((c) => c.name === "Strafing Run")?.behaviorRefsByRuleset["published-original-v1"]).toBe(
+      "event.fleets-outgoing-1",
+    );
+    expect(OWNER_POOL.find((c) => c.name === "For the Common Good")?.behaviorRefsByRuleset["published-original-v1"]).toBe(
+      "event.rotate-amb-lose-1-b5-2",
+    );
+
+    const engine = startAction({ humanThird: "fixture.event.gain-one" });
+    const rogue = OWNER_POOL.find((c) => c.name === "Rogue Telepath")!;
+    const subject = putInPlay(engine, NARN, rogue);
+    subject.zone = "support";
+    const attacker = cards(engine.state, HUMAN, "fixture.human.ambassador")[0];
+    attacker.printedDelta.diplomacy = 5;
+    const conflict = diplomacyConflict(engine, attacker.id, subject.id, "rogue-resist");
+    const attackId = `attack:${attacker.id}:${subject.id}:${conflict.id}`;
+    readyOption(engine, HUMAN, attackId);
+    must(play(engine, HUMAN, attackId));
+    const outgoing = currentAbility(engine.state, attacker, catalogMap().get(attacker.definitionId)!, "diplomacy", catalogMap());
+    expect(subject.normalDamage).toBe(Math.max(0, outgoing - 3));
+
+    const invest = OWNER_POOL.find((c) => c.name === "Long Term Investment")!;
+    const investCard = putInPlay(engine, HUMAN, invest);
+    investCard.zone = "hand";
+    investCard.faceDown = true;
+    const seat = factionOf(engine, HUMAN);
+    seat.influenceRating = 12;
+    seat.appliedInfluence = 0;
+    const powerBefore = seat.powerBonus;
+    engine.state.pending = {
+      decisionId: "lti-play",
+      chooserSeat: HUMAN,
+      kind: "action",
+      optional: false,
+      visibility: "public",
+      prompt: "Action",
+      publicPrompt: "action",
+      options: [{ id: "pass", label: "Pass" }, { id: `play:${investCard.id}`, label: "LTI" }],
+      min: 1,
+      max: 1,
+      resume: { flow: "action" },
+    };
+    must(play(engine, HUMAN, `play:${investCard.id}`));
+    expect(seat.powerBonus).toBe(powerBefore + 1);
+    expect(seat.influenceRating).toBe(11);
+
+    expect(getBehavior("event.gain-1-if-below-10")?.event?.ops[0]).toMatchObject({
+      op: "gainInfluenceIfRatingBelow",
+      below: 10,
+    });
+  });
+
   it("Mary Ann Cramer rotates any player's faction→faction tension by ±1 (not race-collapsed)", () => {
     const maryAnn = OWNER_POOL.find((entry) => entry.name === "Mary Ann Cramer");
     expect(maryAnn?.behaviorRefsByRuleset["published-original-v1"]).toBe("character.player-tension-signed-1");

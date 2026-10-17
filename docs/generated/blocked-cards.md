@@ -1,20 +1,20 @@
 # Generated blocked-card inventory
 
-Generated: 2026-10-17T15:27:18.235Z
+Generated: 2026-10-17T15:37:26.666Z
 
 ## Totals
 
 | State | Count |
 | --- | ---: |
-| Enabled | 151 |
-| Blocked | 1565 |
+| Enabled | 158 |
+| Blocked | 1558 |
 | Overlay-linked (normalized) | 13 |
 | Owner printings | 1729 |
 
 ## Blocked by primary type
 
-- **event**: 325
-- **character**: 306
+- **event**: 320
+- **character**: 304
 - **enhancement**: 235
 - **conflict**: 234
 - **aftermath**: 162
@@ -26,16 +26,16 @@ Generated: 2026-10-17T15:27:18.235Z
 
 ## Blocked by triage bucket (multi-label)
 
-- **activated-rotate**: 433
-- **influence-economy**: 413
+- **activated-rotate**: 431
+- **influence-economy**: 410
 - **marks**: 387
 - **sponsorship-replace**: 316
-- **damage-attack**: 301
+- **damage-attack**: 299
 - **capture-control**: 244
 - **conflict-declare**: 234
 - **aftermath-targeting**: 219
 - **enhancement-attach**: 160
-- **complex-unclassified**: 135
+- **complex-unclassified**: 134
 - **agenda**: 129
 - **vote-isa-war-civil**: 117
 - **contingency**: 79
@@ -46,7 +46,7 @@ Generated: 2026-10-17T15:27:18.235Z
 
 ## Blocked by reason class
 
-- **needs-manual-worksheet**: 1277
+- **needs-manual-worksheet**: 1270
 - **needs-engine-primitive**: 259
 - **needs-decision**: 29
 
@@ -135,4 +135,4 @@ Generated: 2026-10-17T15:27:18.235Z
 | aftermath | Natural Born Leader | — | Blocked: Needs manual behavior worksheet. buckets=[marks, aftermath-targeting] wave=blocked |
 | aftermath | Negotiated Surrender | — | Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked |
 
-_Full blocked set: 1565 definitions in owner-pool.json with coverage blocked._
+_Full blocked set: 1558 definitions in owner-pool.json with coverage blocked._

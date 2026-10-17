@@ -221,6 +221,25 @@ function simpleEventBehavior(card: OwnerCardFace): string | null {
   if (/^purge a destiny marks?\. gain \+?1 influence\.?$/i.test(body)) return "event.purge-destiny-gain-1";
   if (/^gain \+?1 power\.?$/i.test(body)) return "event.power-plus-1";
   if (/^lose \+?1 power\.?$/i.test(body)) return "event.power-minus-1";
+  if (/^lose 1 influence\.?\s*gain \+?1 power\.?$/i.test(body)) return "event.lose-1-power-plus-1";
+  if (
+    /^rotate your ambassador and lose 1 influence\.?\s*babylon 5 gains 2 influence\.?$/i.test(body)
+  ) {
+    return "event.rotate-amb-lose-1-b5-2";
+  }
+  if (
+    /^target a supporting character\.?\s*rotate the character for no effect\.?$/i.test(body)
+  ) {
+    return "event.rotate-supporting";
+  }
+  if (/^gain \+?1 influence if your influence is less than 10\.?$/i.test(body)) {
+    return "event.gain-1-if-below-10";
+  }
+  if (
+    /^all of your fleets do \+?1 damage this turn when they attack\.?$/i.test(body)
+  ) {
+    return "event.fleets-outgoing-1";
+  }
 
   if (
     /^target character gains \+?2 leadership for (this|the) turn\. target character gains an additional \+?1 leadership for each destiny mark (he|she|they|it) has\.?$/i.test(
@@ -469,6 +488,17 @@ function simpleCharacterBehavior(card: OwnerCardFace): string | null {
   }
   if (/^rotate to move tension rating of any player by 1\.?$/i.test(body)) {
     return "character.player-tension-signed-1";
+  }
+  if (
+    /^([\w'&.\/ -]+ )?cannot become an inner circle character\.?$/i.test(body) &&
+    body.length <= 80
+  ) {
+    return "character.cannot-promote";
+  }
+  if (
+    /^([\w'&.\/ -]+ )?ignores the first 3 points of damage when attacked\.?$/i.test(body)
+  ) {
+    return "character.attack-resist-3";
   }
   if (
     /^emperor turhan cannot become an inner circle character\.?\s*rotate to alter any centauri tension by 1\.?$/i.test(

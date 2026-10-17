@@ -125,7 +125,11 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
       case "adjustTensionFromTargetRace":
       case "adjustTensionBetweenFactions":
       case "adjustUnrest":
+      case "rotateTarget":
         addType(into, "character");
+        break;
+      case "grantControlledFleetsAttackOutgoingBonus":
+        addType(into, "fleet");
         break;
       default:
         break;
@@ -254,9 +258,12 @@ function mechanismKeysFor(behavior: Behavior | undefined, vanilla: boolean): str
   collect(behavior.conflict?.onLose);
   if (behavior.character?.cannotAttack) keys.add("flag:cannotAttack");
   if (behavior.character?.cannotBeAttacked) keys.add("flag:cannotBeAttacked");
+  if (behavior.character?.cannotPromote) keys.add("flag:cannotPromote");
+  if (behavior.character?.attackDamageResist) keys.add("flag:attackDamageResist");
   if (behavior.fleet?.cannotAttack) keys.add("flag:fleetCannotAttack");
   if (behavior.fleet?.homeDefenseOnly) keys.add("flag:homeDefenseOnly");
   if (behavior.fleet?.halfDamageWhenAttacked) keys.add("flag:fleetHalfDamage");
+  if (behavior.fleet?.attackDamageResist) keys.add("flag:fleetAttackDamageResist");
   if (behavior.character?.abilityWhile) keys.add("flag:abilityWhile");
   if (behavior.enhancement?.hostAttackDamageReduction) keys.add("flag:hostAttackDamageReduction");
   if (behavior.enhancement?.hostAbility) keys.add("flag:hostAbility");

@@ -190,9 +190,13 @@ Need explicit card text (glossary e.g. Expeditionary Fleet). They do **not** cre
 | Warleader ready lock | `fleet.whileReadyBlocksOtherRacialFleets` |
 | Cross-race directed tension | `adjustTensionFromTargetRace` + `pickTensionDestinationRace` |
 | Player faction→faction tension | `adjustTensionBetweenFactions` + `pickTensionDestinationFaction` (+ `allowSelfFactionTarget`) |
+| Permanent attack damage resist | `character.attackDamageResist` / `fleet.attackDamageResist` |
+| Cannot promote to Inner Circle | `character.cannotPromote` |
+| Rotate supporting character | `rotateTarget` + event target `supporting-character` |
+| Conditional influence gain | `gainInfluenceIfRatingBelow` |
+| All fleets +N attack damage EOT | `grantControlledFleetsAttackOutgoingBonus` |
 | Ability while conflict boldface trait | `abilityWhile.conflictBoldTrait` (+ `anyParticipationRole`) |
 | Event requires Free Trade / tension | `requireFreeTrade` / `requireTensionTowardTarget` |
-| Cannot promote to Inner Circle | `character.cannotPromote` |
 | Strife | +2 outgoing per mark (always) |
 | Participant fleet aftermath damage | `damageParticipantFleets` |
 | Neutralize weak participant fleets | `neutralizeParticipantFleetsMaxMilitary` |

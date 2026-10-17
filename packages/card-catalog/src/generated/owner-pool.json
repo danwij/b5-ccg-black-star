@@ -26776,7 +26776,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate your ambassador and lose 1 influence. Babylon 5 gains 2 influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.rotate-amb-lose-1-b5-2"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "for_the_common_good.webp"
@@ -26793,9 +26795,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 533 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -41368,7 +41370,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Lose 1 influence.  Gain +1 power."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.lose-1-power-plus-1"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "long_term_investment.webp"
@@ -41385,9 +41389,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
+    "coverageNote": "Owner printing 822 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -60501,7 +60505,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Gain +1 influence if your influence is less than 10."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.gain-1-if-below-10"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "rapid_growth.webp"
@@ -60518,9 +60524,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
+    "coverageNote": "Owner printing 1204 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -63345,7 +63351,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "The Rogue Telepath ignores the first 3 points of damage when attacked."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.attack-resist-3"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "rogue_telepath.webp"
@@ -63362,9 +63370,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Owner printing 1260 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -66107,7 +66115,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a supporting character.  Rotate the character for no effect."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.rotate-supporting"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "self_doubt.webp"
@@ -66124,9 +66134,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 1317 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -70621,7 +70631,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "All of your fleets do +1 damage this turn when they attack."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.fleets-outgoing-1"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "strafing_run.webp"
@@ -70638,9 +70650,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Owner printing 1406 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -73419,7 +73431,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple. Telepath for Hire cannot become an Inner Circle character."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.cannot-promote"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "telepath_for_hire.webp"
@@ -73436,9 +73450,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 1462 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,

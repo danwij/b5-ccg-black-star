@@ -80,8 +80,6 @@ Character	62	Jha'Dur	Unique. Any fleet may rotate to attack a fleet led by Jha'D
 Character	65	Shakat	For each point of damage Shakat heals you must apply 1 influence.
 Character	66	Drigo	You may play character enhancements on Drigo at -2 influence cost.
 Character	68	Gaim Merchant	Rotate to give any other Gaim character +1 to each non-zero ability.
-Character	68	Telepath for Hire	Multiple. Telepath for Hire cannot become an Inner Circle character.
-Character	70	Rogue Telepath	The Rogue Telepath ignores the first 3 points of damage when attacked.
 Character	72	Telepath Recruit	Multiple. Any Psi conflict you initiate begins with 1 automatic support.
 Character	76	Dhaliri	When Dhaliri is neutralized, he suffers 1 additional point of severe damage.
 Character	78	Ambitious Captain	If Ambitious Captain is leading a damaged fleet, he cannot sustain his action.
@@ -251,14 +249,9 @@ Event	137	Attack Formation	Target 2 or more of your fleets supporting or opposin
 Event	137	Troubles Brewing	Target a character. The target loses 1 from each of his abilities for the rest of the turn for each Doom Mark in the character's faction.
 Event	138	Labor Strike	The target player must apply influence equal to twice his unrest (or all the influence he currently has available to apply) for no effect.
 Event	138	Skirmish	Target a fleet with a printed Military of 4 or less. Fleets with a printed Military of 5 or more cannot attack the target fleet this turn.
-Event	32	Long Term Investment	Lose 1 influence. Gain +1 power.
 Event	46	Buy New Resources	Draw 5 cards. Discard 2 of the cards you drew.
-Event	52	Rapid Growth	Gain +1 influence if your influence is less than 10.
-Event	59	Strafing Run	All of your fleets do +1 damage this turn when they attack.
-Event	66	Self Doubt	Target a supporting character. Rotate the character for no effect.
 Event	70	Reaping Iniquity	Discard any target non-ambassador character with 3 or more Doom Marks.
 Event	73	Avert Incident	Tension levels toward your race cannot increase for the rest of the turn.
-Event	73	For the Common Good	Rotate your ambassador and lose 1 influence. Babylon 5 gains 2 influence.
 Event	75	Hidden Hand	All characters may use half their Psi to oppose a target Intrigue conflict.
 Event	75	Psionic Sabotage	All characters may use half their Psi to oppose a target Military conflict.
 Event	76	For My People	Rotate and neutralize your ambassador. Your ambassador gains a Destiny Mark.

@@ -81,6 +81,12 @@ export type EffectOp =
   | { op: "grantHalfDamageWhenAttacked"; until: "endOfTurn"; ability?: AbilityName }
   | { op: "grantAttackOutgoingBonus"; amount: number; until: "endOfTurn" }
   | { op: "grantAttackDamageResist"; amount: number; until: "endOfTurn" }
+  /** All fleets you control gain +N outgoing attack damage until end of turn (Strafing Run). */
+  | { op: "grantControlledFleetsAttackOutgoingBonus"; amount: number; until: "endOfTurn" }
+  /** Rotate the targeted card for no other effect (Self Doubt). */
+  | { op: "rotateTarget" }
+  /** Gain influence only while the actor's influence rating is strictly below `below`. */
+  | { op: "gainInfluenceIfRatingBelow"; amount: number; below: number }
   | { op: "damageParticipantFleets"; amount: number }
   | { op: "neutralizeParticipantFleetsMaxMilitary"; maxMilitary: number };
 
@@ -99,6 +105,7 @@ export interface EventBehavior {
     | "location"
     | "any-in-play"
     | "discard-character"
+    | "supporting-character"
     | "reversible-event";
   /** When targeting a conflict, require this conflict type. */
   conflictType?: string;
@@ -207,6 +214,8 @@ export interface CharacterBehavior {
   abilityWhile?: AbilityWhileBonus;
   /** Character may not be promoted to the Inner Circle (Emperor Turhan). */
   cannotPromote?: boolean;
+  /** Flat attack damage ignored when this character is attacked (Rogue Telepath). */
+  attackDamageResist?: number;
   /**
    * While ready, controller may halve attack damage to a fleet of this printedRace
    * (G'Sten); applying the effect rotates this character.
@@ -288,6 +297,8 @@ export interface FleetBehavior {
   homeDefenseUnlessAtWar?: boolean;
   /** Flat attack damage resist per enhancement currently attached to this fleet (Force Omega). */
   attackDamageResistPerEnhancement?: number;
+  /** Flat attack damage ignored when this fleet is attacked (Markab Fleet). */
+  attackDamageResist?: number;
   /**
    * While this fleet is ready, other fleets you control of `race` may not participate,
    * except fleets whose definition name is in `exceptNames` (Warleader's Fleet).
@@ -1524,6 +1535,61 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
         signedDelta: true,
         ops: [{ op: "adjustTensionBetweenFactions", amount: 1 }],
       },
+    },
+  }),
+  behavior({
+    id: "character.cannot-promote",
+    character: { cannotPromote: true },
+  }),
+  behavior({
+    id: "character.attack-resist-3",
+    character: { attackDamageResist: 3 },
+  }),
+  behavior({
+    id: "event.lose-1-power-plus-1",
+    event: {
+      influenceCost: 8,
+      target: "none",
+      ops: [
+        { op: "loseInfluence", amount: 1 },
+        { op: "powerBonus", amount: 1 },
+      ],
+    },
+  }),
+  behavior({
+    id: "event.rotate-amb-lose-1-b5-2",
+    event: {
+      influenceCost: 0,
+      target: "none",
+      ops: [
+        { op: "rotateAmbassador" },
+        { op: "loseInfluence", amount: 1 },
+        { op: "gainBabylonInfluence", amount: 2 },
+      ],
+    },
+  }),
+  behavior({
+    id: "event.rotate-supporting",
+    event: {
+      influenceCost: 1,
+      target: "supporting-character",
+      ops: [{ op: "rotateTarget" }],
+    },
+  }),
+  behavior({
+    id: "event.gain-1-if-below-10",
+    event: {
+      influenceCost: 1,
+      target: "none",
+      ops: [{ op: "gainInfluenceIfRatingBelow", amount: 1, below: 10 }],
+    },
+  }),
+  behavior({
+    id: "event.fleets-outgoing-1",
+    event: {
+      influenceCost: 1,
+      target: "none",
+      ops: [{ op: "grantControlledFleetsAttackOutgoingBonus", amount: 1, until: "endOfTurn" }],
     },
   }),
   behavior({
