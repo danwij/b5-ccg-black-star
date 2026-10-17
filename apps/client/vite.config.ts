@@ -1,6 +1,10 @@
 import { defineConfig } from "vite";
 
 export default defineConfig({
+  // Pixi init + catalog bootstrap use top-level await; default legacy targets reject TLA.
+  build: {
+    target: "es2022",
+  },
   server: {
     port: 5173,
     proxy: {
