@@ -1,6 +1,6 @@
 # Generated blocked-card inventory
 
-Generated: 2026-10-17T15:56:15.762Z
+Generated: 2026-10-17T16:51:46.327Z
 
 ## Totals
 
@@ -46,9 +46,8 @@ Generated: 2026-10-17T15:56:15.762Z
 
 ## Blocked by reason class
 
-- **needs-manual-worksheet**: 1255
-- **needs-engine-primitive**: 257
-- **needs-decision**: 29
+- **needs-manual-worksheet**: 1281
+- **needs-engine-primitive**: 260
 
 ## Sample blocked rows (first 80 by type then name)
 

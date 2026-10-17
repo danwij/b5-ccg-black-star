@@ -22,11 +22,14 @@ describe("Phase 4 owner-pool mapping", () => {
     expect(ownerPoolBlocked().length).toBe(report.ownerPoolBlocked);
   });
 
-  it("resolves D02 D05 D06 D07 while keeping D01 partial", () => {
-    expect(DECISIONS.find((d) => d.decisionId === "D01")?.status).toBe("partial");
+  it("resolves D01 D02 D05 D06 D07", () => {
+    expect(DECISIONS.find((d) => d.decisionId === "D01")?.status).toBe("resolved");
+    expect(DECISIONS.find((d) => d.decisionId === "D01")?.selectedInterpretation).toBe("staged-contextual");
     expect(DECISIONS.find((d) => d.decisionId === "D02")?.status).toBe("resolved");
     expect(DECISIONS.find((d) => d.decisionId === "D02")?.selectedInterpretation).toBe("later-faction-default");
     expect(DECISIONS.find((d) => d.decisionId === "D05")?.status).toBe("resolved");
+    expect(DECISIONS.find((d) => d.decisionId === "D05")?.selectedInterpretation).toBe("distinct-elimination-paths");
+    expect(DECISIONS.find((d) => d.decisionId === "D05")?.blockedCoverage).toEqual([]);
     expect(DECISIONS.find((d) => d.decisionId === "D06")?.selectedInterpretation).toBe("skip-on-tie");
     expect(DECISIONS.find((d) => d.decisionId === "D07")?.selectedInterpretation).toBe("no-tournament-preset");
   });

@@ -28,4 +28,4 @@ Do not clear a blocked note by enabling a silent no-op.
 
 ## Decision-gate notes
 
-Resolved decisions (D02 aftermath default target, D06 mercenary tie, D07 tournament) are **not** re-tagged on blocked cards and must not appear as `Blocked pending D0x`. Only unresolved gates (currently D01 / D05 where they still apply) use that prefix.
+Resolved decisions (D01 staged modifiers, D02 aftermath default target, D05 distinct elimination, D06 mercenary tie, D07 tournament) are **not** re-tagged on blocked cards and must not appear as `Blocked pending D0x`. No open decision gates currently soft-block enablement.

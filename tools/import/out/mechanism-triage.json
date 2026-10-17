@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-17T15:56:15.718Z",
+  "generatedAt": "2026-10-17T16:51:46.282Z",
   "ownerCards": 1729,
   "bucketCounts": {
     "damage-attack": 327,
@@ -22,25 +22,21 @@
     "reversal": 6
   },
   "waveCounts": {
-    "politics": 122,
-    "blocked": 722,
+    "politics": 123,
+    "blocked": 715,
     "conflict-aftermath": 245,
-    "replace-attach": 345,
+    "replace-attach": 351,
     "simple-events": 36,
     "reversal-uncommon": 153,
     "activated": 61,
     "vanilla": 45
   },
   "primitiveCounts": {
-    "needs-review": 1279,
+    "needs-review": 1291,
     "covered": 175,
-    "needs-new-primitive": 260,
-    "needs-decision": 15
+    "needs-new-primitive": 263
   },
-  "decisionGateCounts": {
-    "D01": 15,
-    "D05": 15
-  },
+  "decisionGateCounts": {},
   "missingPrimitiveBuckets": [
     "activated-rotate",
     "aftermath-targeting",
@@ -621,9 +617,7 @@
         "conflict-declare"
       ],
       "primitiveCoverage": "needs-review",
-      "decisionGates": [
-        "D01"
-      ],
+      "decisionGates": [],
       "suggestedWave": "conflict-aftermath",
       "proposedBehaviorId": null,
       "overlayLinked": false,
@@ -1628,9 +1622,7 @@
         "conflict-declare"
       ],
       "primitiveCoverage": "needs-review",
-      "decisionGates": [
-        "D01"
-      ],
+      "decisionGates": [],
       "suggestedWave": "conflict-aftermath",
       "proposedBehaviorId": null,
       "overlayLinked": false,
@@ -1779,9 +1771,7 @@
         "conflict-declare"
       ],
       "primitiveCoverage": "needs-review",
-      "decisionGates": [
-        "D01"
-      ],
+      "decisionGates": [],
       "suggestedWave": "conflict-aftermath",
       "proposedBehaviorId": null,
       "overlayLinked": false,
@@ -6855,9 +6845,7 @@
         "conflict-declare"
       ],
       "primitiveCoverage": "needs-review",
-      "decisionGates": [
-        "D01"
-      ],
+      "decisionGates": [],
       "suggestedWave": "conflict-aftermath",
       "proposedBehaviorId": null,
       "overlayLinked": false,
@@ -8262,14 +8250,12 @@
       "buckets": [
         "complex-unclassified"
       ],
-      "primitiveCoverage": "needs-decision",
-      "decisionGates": [
-        "D05"
-      ],
+      "primitiveCoverage": "needs-review",
+      "decisionGates": [],
       "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Gated by D05."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 433,
@@ -8565,14 +8551,12 @@
       "buckets": [
         "sponsorship-replace"
       ],
-      "primitiveCoverage": "needs-decision",
-      "decisionGates": [
-        "D05"
-      ],
-      "suggestedWave": "blocked",
+      "primitiveCoverage": "needs-review",
+      "decisionGates": [],
+      "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Gated by D05."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 449,
@@ -8585,14 +8569,12 @@
       "buckets": [
         "sponsorship-replace"
       ],
-      "primitiveCoverage": "needs-decision",
-      "decisionGates": [
-        "D05"
-      ],
-      "suggestedWave": "blocked",
+      "primitiveCoverage": "needs-review",
+      "decisionGates": [],
+      "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Gated by D05."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 450,
@@ -8608,14 +8590,12 @@
         "activated-rotate",
         "agenda"
       ],
-      "primitiveCoverage": "needs-decision",
-      "decisionGates": [
-        "D05"
-      ],
-      "suggestedWave": "blocked",
+      "primitiveCoverage": "needs-review",
+      "decisionGates": [],
+      "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Gated by D05."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 451,
@@ -10167,14 +10147,12 @@
       "buckets": [
         "agenda"
       ],
-      "primitiveCoverage": "needs-decision",
-      "decisionGates": [
-        "D05"
-      ],
+      "primitiveCoverage": "needs-review",
+      "decisionGates": [],
       "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Gated by D05."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 532,
@@ -10264,15 +10242,12 @@
         "sponsorship-replace",
         "agenda"
       ],
-      "primitiveCoverage": "needs-decision",
-      "decisionGates": [
-        "D01",
-        "D05"
-      ],
-      "suggestedWave": "blocked",
+      "primitiveCoverage": "needs-review",
+      "decisionGates": [],
+      "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Gated by D01, D05."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 537,
@@ -14000,9 +13975,7 @@
         "activated-rotate"
       ],
       "primitiveCoverage": "needs-review",
-      "decisionGates": [
-        "D01"
-      ],
+      "decisionGates": [],
       "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
@@ -14021,9 +13994,7 @@
         "activated-rotate"
       ],
       "primitiveCoverage": "needs-review",
-      "decisionGates": [
-        "D01"
-      ],
+      "decisionGates": [],
       "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
@@ -15170,14 +15141,12 @@
         "activated-rotate",
         "agenda"
       ],
-      "primitiveCoverage": "needs-decision",
-      "decisionGates": [
-        "D05"
-      ],
-      "suggestedWave": "blocked",
+      "primitiveCoverage": "needs-review",
+      "decisionGates": [],
+      "suggestedWave": "politics",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Gated by D05."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 796,
@@ -16148,9 +16117,7 @@
         "sponsorship-replace"
       ],
       "primitiveCoverage": "needs-review",
-      "decisionGates": [
-        "D01"
-      ],
+      "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
@@ -16723,14 +16690,12 @@
       "buckets": [
         "agenda"
       ],
-      "primitiveCoverage": "needs-decision",
-      "decisionGates": [
-        "D05"
-      ],
+      "primitiveCoverage": "needs-review",
+      "decisionGates": [],
       "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Gated by D05."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 880,
@@ -18715,9 +18680,7 @@
         "conflict-declare"
       ],
       "primitiveCoverage": "needs-review",
-      "decisionGates": [
-        "D01"
-      ],
+      "decisionGates": [],
       "suggestedWave": "conflict-aftermath",
       "proposedBehaviorId": null,
       "overlayLinked": false,
@@ -21257,14 +21220,12 @@
         "capture-control",
         "agenda"
       ],
-      "primitiveCoverage": "needs-decision",
-      "decisionGates": [
-        "D05"
-      ],
+      "primitiveCoverage": "needs-new-primitive",
+      "decisionGates": [],
       "suggestedWave": "reversal-uncommon",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Gated by D05."
+      "notes": "Needs engine primitive before enablement."
     },
     {
       "printingId": 1121,
@@ -24078,9 +24039,7 @@
         "damage-attack"
       ],
       "primitiveCoverage": "needs-review",
-      "decisionGates": [
-        "D01"
-      ],
+      "decisionGates": [],
       "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
@@ -24361,14 +24320,12 @@
         "activated-rotate",
         "agenda"
       ],
-      "primitiveCoverage": "needs-decision",
-      "decisionGates": [
-        "D05"
-      ],
+      "primitiveCoverage": "needs-new-primitive",
+      "decisionGates": [],
       "suggestedWave": "reversal-uncommon",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Gated by D05."
+      "notes": "Needs engine primitive before enablement."
     },
     {
       "printingId": 1284,
@@ -26773,9 +26730,7 @@
         "influence-economy"
       ],
       "primitiveCoverage": "needs-review",
-      "decisionGates": [
-        "D01"
-      ],
+      "decisionGates": [],
       "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
@@ -26945,9 +26900,7 @@
         "conflict-declare"
       ],
       "primitiveCoverage": "needs-review",
-      "decisionGates": [
-        "D01"
-      ],
+      "decisionGates": [],
       "suggestedWave": "conflict-aftermath",
       "proposedBehaviorId": null,
       "overlayLinked": false,
@@ -26985,14 +26938,12 @@
         "activated-rotate",
         "agenda"
       ],
-      "primitiveCoverage": "needs-decision",
-      "decisionGates": [
-        "D05"
-      ],
+      "primitiveCoverage": "needs-review",
+      "decisionGates": [],
       "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Gated by D05."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1421,
@@ -27913,14 +27864,12 @@
         "capture-control",
         "agenda"
       ],
-      "primitiveCoverage": "needs-decision",
-      "decisionGates": [
-        "D05"
-      ],
+      "primitiveCoverage": "needs-new-primitive",
+      "decisionGates": [],
       "suggestedWave": "reversal-uncommon",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Gated by D05."
+      "notes": "Needs engine primitive before enablement."
     },
     {
       "printingId": 1470,
@@ -27994,9 +27943,7 @@
         "conflict-declare"
       ],
       "primitiveCoverage": "needs-review",
-      "decisionGates": [
-        "D01"
-      ],
+      "decisionGates": [],
       "suggestedWave": "conflict-aftermath",
       "proposedBehaviorId": null,
       "overlayLinked": false,
@@ -28674,14 +28621,12 @@
         "activated-rotate",
         "agenda"
       ],
-      "primitiveCoverage": "needs-decision",
-      "decisionGates": [
-        "D05"
-      ],
+      "primitiveCoverage": "needs-review",
+      "decisionGates": [],
       "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Gated by D05."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1509,
@@ -29305,9 +29250,7 @@
         "marks"
       ],
       "primitiveCoverage": "needs-review",
-      "decisionGates": [
-        "D01"
-      ],
+      "decisionGates": [],
       "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
@@ -29537,9 +29480,7 @@
         "conflict-declare"
       ],
       "primitiveCoverage": "needs-review",
-      "decisionGates": [
-        "D01"
-      ],
+      "decisionGates": [],
       "suggestedWave": "conflict-aftermath",
       "proposedBehaviorId": null,
       "overlayLinked": false,
@@ -29637,14 +29578,12 @@
         "enhancement-attach",
         "agenda"
       ],
-      "primitiveCoverage": "needs-decision",
-      "decisionGates": [
-        "D05"
-      ],
-      "suggestedWave": "blocked",
+      "primitiveCoverage": "needs-review",
+      "decisionGates": [],
+      "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Gated by D05."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1559,
@@ -31286,14 +31225,12 @@
         "sponsorship-replace",
         "agenda"
       ],
-      "primitiveCoverage": "needs-decision",
-      "decisionGates": [
-        "D05"
-      ],
-      "suggestedWave": "blocked",
+      "primitiveCoverage": "needs-review",
+      "decisionGates": [],
+      "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Gated by D05."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1644,

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-17T15:56:15.770Z",
+  "generatedAt": "2026-10-17T16:51:46.336Z",
   "enabledCount": 175,
   "blockedCount": 1541,
   "overlayLinkedCount": 13,
@@ -35,9 +35,8 @@
     "reversal": 5
   },
   "byReason": {
-    "needs-manual-worksheet": 1255,
-    "needs-engine-primitive": 257,
-    "needs-decision": 29
+    "needs-manual-worksheet": 1281,
+    "needs-engine-primitive": 260
   },
   "blockedIds": [
     "owner:946",

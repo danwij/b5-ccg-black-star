@@ -72,7 +72,7 @@ export const MODULE_DRAKH: RulesPackageDescriptor = {
   clientCapabilities: ["list-choice", "target-choice"],
   sourceIds: ["R1"],
   productPreset: true,
-  /** D05 still blocks generic last-player Major Victory; Drakh-specific loss stays distinct. */
+  /** D05: last-player MV is surrender-only; Drakh-specific loss stays distinct. */
   blockedReason: undefined,
 };
 

@@ -1469,7 +1469,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D01: Needs manual behavior worksheet.",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil, aftermath-targeting, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -4093,7 +4093,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D01: Needs manual behavior worksheet.",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, aftermath-targeting, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -4499,7 +4499,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D01: Needs manual behavior worksheet.",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -17966,7 +17966,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D01: Needs manual behavior worksheet.",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -21711,7 +21711,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D05: Gated by D05.",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -22539,7 +22539,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D05: Gated by D05.",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -22597,7 +22597,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D05: Gated by D05.",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -22654,7 +22654,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D05: Gated by D05.",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, contingency, activated-rotate, agenda] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -26705,7 +26705,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D05: Gated by D05.",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[agenda] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -26953,7 +26953,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D01/D05: Gated by D01, D05.",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, agenda] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -36898,7 +36898,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D01: Needs manual behavior worksheet.",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -36953,7 +36953,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D01: Needs manual behavior worksheet.",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -40088,7 +40088,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D05: Gated by D05.",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, vote-isa-war-civil, activated-rotate, agenda] wave=politics",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -42742,7 +42742,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D01: Needs manual behavior worksheet.",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -44260,7 +44260,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D05: Gated by D05.",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[agenda] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -49660,7 +49660,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D01: Needs manual behavior worksheet.",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -56351,7 +56351,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D05: Gated by D05.",
+    "coverageNote": "Blocked: needs engine primitive for buckets [damage-attack, capture-control, agenda]",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -63740,7 +63740,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D01: Needs manual behavior worksheet.",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -64478,7 +64478,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D05: Gated by D05.",
+    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, search-shuffle, capture-control, activated-rotate, agenda]",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -70824,7 +70824,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D01: Needs manual behavior worksheet.",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -71267,7 +71267,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D01: Needs manual behavior worksheet.",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -71363,7 +71363,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D05: Gated by D05.",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, activated-rotate, agenda] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -73822,7 +73822,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D05: Gated by D05.",
+    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, capture-control, agenda]",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -74020,7 +74020,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D01: Needs manual behavior worksheet.",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -75753,7 +75753,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D05: Gated by D05.",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate, agenda] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -77397,7 +77397,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D01: Needs manual behavior worksheet.",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -78009,7 +78009,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D01: Needs manual behavior worksheet.",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, vote-isa-war-civil, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -78257,7 +78257,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D05: Gated by D05.",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, activated-rotate, enhancement-attach, agenda] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -82597,7 +82597,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D05: Gated by D05.",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, agenda] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

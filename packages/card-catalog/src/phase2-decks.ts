@@ -3,7 +3,7 @@ import { CATALOG, isEnabled } from "./cards";
 
 /**
  * Phase-2 duel decks: only fixture cards with reviewed behaviors.
- * Avoids unresolved paths (mercenary ties D06, Crusade D04, last-player D05).
+ * Avoids unresolved paths (mercenary ties D06, Crusade D04).
  * Victory path: gain influence / surge power → standard victory check (END01/END06).
  */
 const PHASE2_FILLERS: Record<string, readonly string[]> = {

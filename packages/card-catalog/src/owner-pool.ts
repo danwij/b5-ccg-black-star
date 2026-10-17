@@ -6,17 +6,13 @@ import { PUBLISHED_SEED } from "./published-seed";
 
 /**
  * Decision IDs that no longer block heuristic enablement after Workstream B.
- * D05 remains a soft block for cards that grant generic last-player Major Victory.
- * D01 stays partial and blocks ability-doubling / multiply language only (not identity "Multiple.").
+ * D01 (staged modifiers) and D05 (distinct elimination paths) are resolved;
+ * Major Agenda / card-specific Major Victory text still needs full behaviors.
  */
-const RESOLVED_NONBLOCKING = new Set(["D02", "D06", "D07"]);
+const RESOLVED_NONBLOCKING = new Set(["D01", "D02", "D05", "D06", "D07"]);
 
-function blockingGates(entry: TriageEntry, rulesText: string): string[] {
-  return entry.decisionGates.filter((gate) => {
-    if (RESOLVED_NONBLOCKING.has(gate)) return false;
-    if (gate === "D05") return /\bmajor victory\b/i.test(rulesText);
-    return true; // D01 and any future unresolved gates
-  });
+function blockingGates(entry: TriageEntry, _rulesText: string): string[] {
+  return entry.decisionGates.filter((gate) => !RESOLVED_NONBLOCKING.has(gate));
 }
 
 const RULESET = "published-original-v1";

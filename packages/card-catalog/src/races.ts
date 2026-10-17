@@ -1,7 +1,7 @@
 /**
  * Phase-3 ordinary races and designation gates.
  * Drakh / Psi Corps / Home Faction are designations on a standard race seat,
- * not alternate starting races. D05 still blocks generic last-player Major Victory.
+ * not alternate starting races. D05 last-player MV is surrender-only (see decisions.ts).
  */
 
 export const ORDINARY_RACES = ["Human", "Minbari", "Centauri", "Narn", "Vorlon", "Non-Aligned"] as const;

@@ -10,7 +10,7 @@ function decision(partial: Omit<RuleDecision, "ruleset" | "templateOnly">): Rule
 export const DECISIONS: readonly RuleDecision[] = [
   decision({
     decisionId: "D01",
-    status: "partial",
+    status: "resolved",
     question: "How do ability modifier layers combine when dated sources disagree?",
     sources: [
       {
@@ -24,26 +24,36 @@ export const DECISIONS: readonly RuleDecision[] = [
       {
         title: "Published rulebook, Psi Corps v1.3b",
         publicationDate: "2000-03-10",
-        locator: "Chronological and simultaneous effects; conflict resolution doubling",
+        locator:
+          "Conflict resolution Step 1 (resolution-only conflict bonuses); glossary Double, etc. (simultaneous multipliers before additives)",
         url: null,
         category: "rulebook",
+        sourceHash: null,
+      },
+      {
+        title: "Project clarifications C15 / C13",
+        publicationDate: "2000-03-10",
+        locator: "Resolution-only doubling does not apply to earlier attacks; contributions stay dynamic through resolution",
+        url: null,
+        category: "rulings",
         sourceHash: null,
       },
     ],
     affectedCardIds: [],
     interpretations: [
-      { id: "universal-formula", summary: "One multiply-then-add formula for every card." },
+      { id: "universal-formula", summary: "Rejected: one multiply-then-add formula for every card and context." },
       {
         id: "staged-contextual",
-        summary: "Printed changes, then continuous changes, then damage, then resolution-only doubling of the current contribution.",
+        summary:
+          "Printed-value changes, then continuous/permanent changes, then ordinary damage, then (at conflict resolution only) doubling of the current contribution when card/conflict text grants a resolution bonus.",
       },
     ],
     selectedInterpretation: "staged-contextual",
     rationale:
-      "The project specification requires staged contextual modifiers and the R1 resolution procedure for conflict doubling. Remaining incompatible card combinations stay unresolved rather than being forced into one formula. Identity-class wording (Unique / Limited / Multiple) is not a D01 gate — only ability-doubling or multiply language.",
-    testIds: ["MOD05", "MOD04"],
-    blockedCoverage: ["cards whose modifier text conflicts with the staged procedure"],
-    reviewedBy: null,
+      "R1 p. 13 applies conflict doubling only at resolution (not during the Action Round for attacks). R1 glossary Double, etc. applies simultaneous multipliers before additives within one effect (e.g. attack damage). Spec §6.2 requires staged contextual modifiers rather than R2's 1999-01-13 universal multiply-before-add. Engine stages: printedDelta → continuous → damage → contribution×2 when resolutionDouble (or equivalent) and phase is resolution. Identity Unique/Limited/Multiple is not a D01 concern. Cards whose text needs extra hooks (double while participating, double an aftermath Psi bonus, select-who-doubles, Major Victory, etc.) stay blocked under ordinary worksheet/primitive review — not under D01.",
+    testIds: ["MOD01", "MOD04", "MOD05"],
+    blockedCoverage: [],
+    reviewedBy: "r1-p13-glossary-double-c15-staged-contextual",
   }),
   decision({
     decisionId: "D02",
@@ -161,9 +171,18 @@ export const DECISIONS: readonly RuleDecision[] = [
       {
         title: "Published rulebook, Psi Corps v1.3b",
         publicationDate: "2000-03-10",
-        locator: "Surrender and Drakh loss are specific cases",
+        locator:
+          "Unconditional Surrender (p. 25): last remaining player scores Major Victory only when all others have surrendered; Draw Round empty-deck forfeit (p. 14); Victory / Major Agenda (p. 5)",
         url: null,
         category: "rulebook",
+        sourceHash: null,
+      },
+      {
+        title: "Project specification §9.8 / §10",
+        publicationDate: "2026-10-16",
+        locator: "Distinct surrender, deck-exhaustion forfeit, Drakh loss, disconnection; Major Agenda predicates",
+        url: null,
+        category: "comparison",
         sourceHash: null,
       },
     ],
@@ -172,16 +191,16 @@ export const DECISIONS: readonly RuleDecision[] = [
       {
         id: "distinct-elimination-paths",
         summary:
-          "Surrender, deck-exhaustion forfeit, Drakh loss, and disconnection keep distinct cleanup. No generic last-player Major Victory for other elimination causes.",
+          "Surrender, deck-exhaustion forfeit, Drakh loss, and disconnection keep distinct cleanup. Last-player Major Victory applies only when every other seat left by unconditional surrender.",
       },
-      { id: "unify-as-surrender", summary: "Rejected: treat every elimination like surrender." },
+      { id: "unify-as-surrender", summary: "Rejected: treat every elimination like surrender (including forfeit/timeout)." },
     ],
     selectedInterpretation: "distinct-elimination-paths",
     rationale:
-      "Rulebook cases are specific. Cards that grant a generic last-player Major Victory stay blocked; other cards are not gated by D05.",
-    testIds: ["END07"],
-    blockedCoverage: ["generic last-player major victory"],
-    reviewedBy: "rulebook-surrender-drakh-distinct",
+      "R1 p. 25 awards last-player Major Victory only when all others have surrendered. R1 p. 14 deck-exhaustion forfeit removes the player without that surrender wording — it must not grant last-player Major Victory. Network disconnection is not unconditional surrender. Drakh has its own module cases. R1 p. 5 separately allows Major Victory via Major Agenda card text or the +10 power margin; those are not D05 elimination questions and are not gated by this decision. Engine stores forfeitCause (surrender | deck-exhaustion | disconnection | drakh) and awards method last-survivor-surrender only for the surrender path.",
+    testIds: ["END07", "END08", "END09"],
+    blockedCoverage: [],
+    reviewedBy: "r1-p14-p25-distinct-elimination",
   }),
   decision({
     decisionId: "D06",

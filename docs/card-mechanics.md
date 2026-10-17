@@ -211,6 +211,7 @@ Need explicit card text (glossary e.g. Expeditionary Fleet). They do **not** cre
 | Group aura attack resist without mark | `controlledCharactersAttackDamageResist` |
 | Fleet sponsor needs race tension | `fleet.sponsorRequireTensionTowardOtherRace` |
 | Multi host abilities / Ranger / Latent gates | `hostAbilities` / `requireHostTrait` / `requireHostPrintedPsi` / `forbidAmbassador` / `forbidHostRace` |
+| Ability stages (D01) | printedDelta → continuous → damage → `resolutionDouble` at conflict resolution only |
 | Strife | +2 outgoing per mark (always) |
 | Participant fleet aftermath damage | `damageParticipantFleets` |
 | Neutralize weak participant fleets | `neutralizeParticipantFleetsMaxMilitary` |
@@ -256,7 +257,7 @@ Deck limit (up to three copies of an identity) is **independent** of in-play Lim
 
 ## Decisions and gates
 
-Unresolved or partial decisions in [`decisions.ts`](../packages/rules-original/src/decisions.ts) gate classes of cards (e.g. D01 modifier stacking). Resolved decisions (D02 aftermath default, D04 Crusade 20/70, D06 mercenary tie skip, …) unlock enablement or document intentional skips. Never silently invent a ruling to green a fixture. For each rule change, consult the implementation spec section, local [`rule_books/1. B5r13.md`](../rule_books/1.%20B5r13.md) / [`rule_books/2. Enginechanges.md`](../rule_books/2.%20Enginechanges.md), clarifications (C-series), and R2/R3 before asking.
+Resolved decisions in [`decisions.ts`](../packages/rules-original/src/decisions.ts) document policy and unlock enablement (D01 staged modifiers, D02 aftermath default, D04 Crusade 20/70, D05 distinct elimination, D06 mercenary tie skip, …). D01 ability stacking is **staged-contextual**: printed → continuous → damage → resolution-only contribution doubling (MOD01/MOD04/MOD05). D05 last-player Major Victory applies **only** after unconditional surrender of every other seat (END07/END08/END09); Major Agenda card predicates are separate. Never silently invent a ruling to green a fixture. For each rule change, consult the implementation spec section, local [`rule_books/1. B5r13.md`](../rule_books/1.%20B5r13.md) / [`rule_books/2. Enginechanges.md`](../rule_books/2.%20Enginechanges.md), clarifications (C-series), and R2/R3 before asking.
 
 ## Enabling the next blocked card
 

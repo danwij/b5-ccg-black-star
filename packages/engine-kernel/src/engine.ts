@@ -977,13 +977,19 @@ export class Engine {
       return;
     }
     const seatId = seats[this.state.cursor];
-    const options = [{ id: "none", label: "Discard nothing" }, ...this.hand(seatId).map((card) => ({ id: `discard:${card.id}`, label: `Discard ${this.def(card).name}` }))];
+    const options = [
+      { id: "none", label: "Discard nothing" },
+      ...this.hand(seatId).map((card) => ({ id: `discard:${card.id}`, label: `Discard ${this.def(card).name}` })),
+      ...this.surrenderOptions(seatId),
+    ];
     this.prompt(this.choice({
       chooserSeat: seatId,
       kind: "discard",
       optional: true,
       visibility: "chooser",
-      prompt: "You may discard cards from hand.",
+      prompt: this.atWar(seatId)
+        ? "You may discard from hand, or surrender unconditionally to a race you are at war with."
+        : "You may discard cards from hand.",
       publicPrompt: `${this.name(seatId)} is choosing discards.`,
       options,
       min: 1,
@@ -992,14 +998,76 @@ export class Engine {
     }));
   }
 
+  /** R1 p. 25: during Discard Round, a player at war may surrender to a war opponent. */
+  private surrenderOptions(seatId: string): Array<{ id: string; label: string }> {
+    if (!this.atWar(seatId)) return [];
+    return this.turnOrder()
+      .filter((other) => other !== seatId)
+      .filter((other) =>
+        this.state.relations.some(
+          (relation) => relation.kind === "war" && relation.parties.includes(seatId) && relation.parties.includes(other),
+        ),
+      )
+      .map((other) => ({ id: `surrender:${other}`, label: `Surrender to ${this.name(other)}` }));
+  }
+
   private finishDiscard(actor: string, optionIds: string[], pending: PendingChoice): void {
-    for (const option of optionIds) {
-      if (option.startsWith("discard:")) {
-        const card = this.state.instances[option.slice(8)];
+    const option = optionIds[0] ?? "none";
+    if (option.startsWith("surrender:")) {
+      this.applyUnconditionalSurrender(actor, option.slice("surrender:".length));
+      return;
+    }
+    for (const entry of optionIds) {
+      if (entry.startsWith("discard:")) {
+        const card = this.state.instances[entry.slice(8)];
         if (card && card.ownerSeat === actor && card.zone === "hand") card.zone = "discard";
       }
     }
     this.requiredDraw(actor);
+  }
+
+  /**
+   * D05 / R1 p. 25: unconditional surrender to a war opponent.
+   * Recipient gains +3 influence. Asylum is optional and prompted separately when implemented;
+   * last-player Major Victory fires only when every other seat left by surrender.
+   */
+  private applyUnconditionalSurrender(actor: string, recipientSeat: string): void {
+    const seat = faction(this.state, actor);
+    const recipient = faction(this.state, recipientSeat);
+    if (
+      !this.state.relations.some(
+        (relation) => relation.kind === "war" && relation.parties.includes(actor) && relation.parties.includes(recipientSeat),
+      )
+    ) {
+      throw new Error("You may only surrender to a race with whom you are at war.");
+    }
+    seat.eliminated = true;
+    seat.forfeitCause = "surrender";
+    gainInfluence(this.state, recipient, 3);
+    this.log(
+      "public",
+      `${this.name(actor)} surrenders unconditionally to ${this.name(recipientSeat)} (+3 influence). Asylum is offered separately.`,
+    );
+    if (this.checkLastSurvivorSurrenderVictory()) return;
+    this.nextDrawSeat();
+  }
+
+  /**
+   * D05: last-player Major Victory only when every inactive seat left by unconditional surrender
+   * (R1 p. 25). Deck-exhaustion / disconnection / Drakh do not qualify.
+   */
+  private checkLastSurvivorSurrenderVictory(): boolean {
+    const active = activeFactions(this.state);
+    if (active.length !== 1) return false;
+    const inactive = this.state.factions.filter((entry) => entry.seatId !== active[0].seatId);
+    if (inactive.length === 0) return false;
+    if (!inactive.every((entry) => entry.forfeitCause === "surrender")) return false;
+    this.state.winners = [{ seatId: active[0].seatId, method: "last-survivor-surrender" }];
+    this.state.status = "finished";
+    this.state.phase = "finished";
+    this.state.pending = null;
+    this.log("public", `Victory: ${this.name(active[0].seatId)} (last-survivor-surrender).`);
+    return true;
   }
 
   private requiredDraw(actor: string): void {
@@ -1008,8 +1076,10 @@ export class Engine {
       const sacrifices = controlled(this.state, actor, "innerCircle").filter((card) => card.id !== faction(this.state, actor).ambassadorInstanceId);
       if (sacrifices.length === 0) {
         const seat = faction(this.state, actor);
+        seat.eliminated = true;
         seat.forfeitCause = "deck-exhaustion";
         this.log("public", `${this.name(actor)} cannot draw and has no Inner Circle character to discard. The ambassador stays. This forfeit is not a surrender.`);
+        // D05: do not award last-survivor Major Victory for deck-exhaustion.
         this.nextDrawSeat();
         return;
       }

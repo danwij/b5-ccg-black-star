@@ -85,16 +85,11 @@ const BUCKET_PATTERNS: Array<{ bucket: MechanismBucket; re: RegExp }> = [
 ];
 
 /**
- * Unresolved decision gates only. Resolved Workstream B decisions (D02 aftermath
- * default-faction, D06 mercenary-tie skip, D07 tournament) are not re-tagged —
- * they no longer block enablement and must not appear as "Blocked pending D0x".
+ * Unresolved decision gates only. Resolved decisions (D01 staged modifiers, D02
+ * aftermath default-faction, D05 distinct elimination, D06 mercenary-tie skip,
+ * D07 tournament) are not re-tagged — they no longer block enablement.
  */
-const DECISION_GATES: Array<{ id: string; test: (card: OwnerCardFace, buckets: MechanismBucket[]) => boolean }> = [
-  {
-    id: "D05",
-    test: (c) => /\bmajor victory\b/i.test(c.rulesText),
-  },
-];
+const DECISION_GATES: Array<{ id: string; test: (card: OwnerCardFace, buckets: MechanismBucket[]) => boolean }> = [];
 
 function normalizeText(text: string): string {
   return text.replace(/\s+/g, " ").trim();
@@ -608,17 +603,8 @@ function bucketsFor(card: OwnerCardFace): MechanismBucket[] {
 
 function decisionGatesFor(card: OwnerCardFace, buckets: MechanismBucket[]): string[] {
   const gates: string[] = [];
-  // D01: ability-doubling / multiply language only — not identity "Multiple." copies.
-  const text = card.rulesText.replace(/^(unique|limited|multiple|irrevocable)\.?\s+/gi, " ");
-  if (
-    /\bdouble\b.*\b(abilit|diplomacy|intrigue|leadership|military|psi)\b/i.test(text) ||
-    /\b(abilit|diplomacy|intrigue|leadership|military|psi)\b.*\bdouble\b/i.test(text) ||
-    /\bmultipl(y|ies|ied)\b.*\b(abilit|diplomacy|intrigue|leadership|military|psi)\b/i.test(text)
-  ) {
-    gates.push("D01");
-  }
+  // D01 is resolved — do not gate enablement on doubling language.
   for (const gate of DECISION_GATES) {
-    if (gate.id === "D01") continue;
     if (gate.test(card, buckets) && !gates.includes(gate.id)) gates.push(gate.id);
   }
   return gates;
@@ -630,7 +616,6 @@ function assessPrimitive(
   gates: string[],
   behaviorId: string | null,
 ): PrimitiveCoverage {
-  if (gates.includes("D05") && /\bmajor victory\b/i.test(card.rulesText)) return "needs-decision";
   if (behaviorId) return "covered";
   if (buckets.includes("vanilla-body") || buckets.includes("identity-only")) return "covered";
   // Conflicts are covered only when a concrete behavior id matches — typed-but-unmatched
