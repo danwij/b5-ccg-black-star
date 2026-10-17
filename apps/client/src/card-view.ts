@@ -51,26 +51,42 @@ export async function composeCard(card: OwnerCardFace, width: number): Promise<C
   const height = CARD_FRAME_HEIGHT * scale;
   const root = new Container();
 
-  const frame = await loadSprite(`/assets/graphics/${card.frameFile}`);
+  const abilityJobs = ABILITY_ICONS.filter(([ability]) => {
+    const value = card.abilities[ability as AbilityKind];
+    return value !== undefined && value !== null;
+  });
+  const markJobs: Array<{ file: string }> = [];
+  for (const [mark, file] of MARK_ICONS) {
+    const value = card.marks[mark];
+    if (!value) continue;
+    for (let copy = 0; copy < value; copy += 1) markJobs.push({ file });
+  }
+
+  const [frame, art, quote, costIcon, abilityIcons, markIcons] = await Promise.all([
+    loadSprite(`/assets/graphics/${card.frameFile}`),
+    card.imageFile ? loadSprite(`/assets/cards/${encodeURIComponent(card.imageFile)}`) : Promise.resolve(null),
+    loadSprite("/assets/graphics/quote.png"),
+    card.printedCost !== null ? loadSprite("/assets/graphics/cost.png") : Promise.resolve(null),
+    Promise.all(abilityJobs.map(([, file]) => loadSprite(`/assets/graphics/${file}`))),
+    Promise.all(markJobs.map((job) => loadSprite(`/assets/graphics/${job.file}`))),
+  ]);
+
   if (frame) {
     frame.width = width;
     frame.height = height;
     root.addChild(frame);
   }
 
-  if (card.imageFile) {
-    const art = await loadSprite(`/assets/cards/${encodeURIComponent(card.imageFile)}`);
-    if (art) {
-      art.x = ART_WINDOW.x * scale;
-      art.y = ART_WINDOW.y * scale;
-      art.width = ART_WINDOW.width * scale;
-      art.height = ART_WINDOW.height * scale;
-      const mask = new Graphics();
-      mask.rect(art.x, art.y, art.width, art.height).fill(0xffffff);
-      art.mask = mask;
-      root.addChild(mask);
-      root.addChild(art);
-    }
+  if (art) {
+    art.x = ART_WINDOW.x * scale;
+    art.y = ART_WINDOW.y * scale;
+    art.width = ART_WINDOW.width * scale;
+    art.height = ART_WINDOW.height * scale;
+    const mask = new Graphics();
+    mask.rect(art.x, art.y, art.width, art.height).fill(0xffffff);
+    art.mask = mask;
+    root.addChild(mask);
+    root.addChild(art);
   }
 
   const name = new Text({
@@ -90,11 +106,10 @@ export async function composeCard(card: OwnerCardFace, width: number): Promise<C
   name.y = 28 * scale;
   root.addChild(name);
 
-  for (const [ability, file] of ABILITY_ICONS) {
+  abilityJobs.forEach(([ability], index) => {
     const value = card.abilities[ability as AbilityKind];
-    if (value === undefined || value === null) continue;
-    const icon = await loadSprite(`/assets/graphics/${file}`);
-    if (!icon) continue;
+    const icon = abilityIcons[index];
+    if (value === undefined || value === null || !icon) return;
     const y = abilitySlotY(ability as AbilityKind, card.primaryType) * scale;
     const iconW = ABILITY_STACK.width * scale;
     const iconH = ABILITY_STACK.height * scale;
@@ -120,9 +135,8 @@ export async function composeCard(card: OwnerCardFace, width: number): Promise<C
     label.x = pos.x;
     label.y = pos.y;
     root.addChild(label);
-  }
+  });
 
-  const quote = await loadSprite("/assets/graphics/quote.png");
   if (quote) {
     quote.width = 22 * scale;
     quote.height = 22 * scale;
@@ -266,23 +280,17 @@ export async function composeCard(card: OwnerCardFace, width: number): Promise<C
   if (flavorNode) textLayer.addChild(flavorNode);
 
   let markX = MARK_ANCHOR.x * scale;
-  for (const [mark, file] of MARK_ICONS) {
-    const value = card.marks[mark];
-    if (!value) continue;
-    for (let copy = 0; copy < value; copy += 1) {
-      const icon = await loadSprite(`/assets/graphics/${file}`);
-      if (!icon) continue;
-      icon.width = 28 * scale;
-      icon.height = 28 * scale;
-      icon.x = markX;
-      icon.y = (MARK_ANCHOR.y - 14) * scale;
-      root.addChild(icon);
-      markX += 30 * scale;
-    }
+  for (const icon of markIcons) {
+    if (!icon) continue;
+    icon.width = 28 * scale;
+    icon.height = 28 * scale;
+    icon.x = markX;
+    icon.y = (MARK_ANCHOR.y - 14) * scale;
+    root.addChild(icon);
+    markX += 30 * scale;
   }
 
   if (card.printedCost !== null) {
-    const costIcon = await loadSprite("/assets/graphics/cost.png");
     if (costIcon) {
       costIcon.width = 34 * scale;
       costIcon.height = 46 * scale;
@@ -298,6 +306,7 @@ export async function composeCard(card: OwnerCardFace, width: number): Promise<C
         fontFamily: "Arial Black, Arial, Helvetica, sans-serif",
         fontSize: Math.max(12, 16 * scale),
         fontWeight: "700",
+        stroke: { color: "#000000", width: Math.max(1.5, 2.25 * scale), join: "round" },
       },
     });
     cost.anchor.set(0.5, 0.5);
