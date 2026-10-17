@@ -334,3 +334,37 @@ describe("Phase-2 private rooms and finish", () => {
     }
   });
 });
+
+describe("Phase 3 race and designation gates", () => {
+  it("accepts ordinary races with politics designations and freezes Phase-3 modules", async () => {
+    const gateway = new GameGateway(new MemoryMatchStore());
+    const host = gateway.openSession("Delenn");
+    const created = await gateway.handle(host.token, {
+      type: "createLobby",
+      displayName: "Delenn",
+      race: "Minbari",
+      designations: ["home-faction"],
+      practice: true,
+    });
+    const lobby = created.direct.find((message) => message.type === "lobby");
+    if (lobby?.type !== "lobby") throw new Error("no lobby");
+    expect(lobby.lobby.rulesTitle).toMatch(/Phase 3/);
+    expect(lobby.lobby.seats[0]?.race).toBe("Minbari");
+    expect(lobby.lobby.seats[0]?.designations).toEqual(["home-faction"]);
+    const engine = gateway.engineForSeat(host.token);
+    expect(engine?.state.manifest.packages.some((pkg) => pkg.id === "module-home-factions")).toBe(true);
+    expect(engine?.state.factions.find((faction) => faction.seatId === "seat-1")?.homeFaction).toBe(true);
+  });
+
+  it("rejects non-ordinary races at lobby create", async () => {
+    const gateway = new GameGateway(new MemoryMatchStore());
+    const host = gateway.openSession("Shadow");
+    const created = await gateway.handle(host.token, {
+      type: "createLobby",
+      displayName: "Shadow",
+      race: "Shadow",
+      practice: true,
+    });
+    expect(created.direct.some((message) => message.type === "error")).toBe(true);
+  });
+});

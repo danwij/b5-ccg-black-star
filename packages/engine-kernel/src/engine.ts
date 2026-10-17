@@ -259,6 +259,7 @@ export class Engine {
     const option = optionIds[0] ?? "decline";
     const kind = String(pending.resume.flow ?? pending.kind);
     if (kind === "declare") return this.resolveDeclare(actor, option);
+    if (kind === "war-target") return this.resolveWarTarget(actor, option, pending);
     if (kind === "action" || kind === "mercenary-action") return this.resolveAction(actor, option, kind === "mercenary-action");
     if (kind === "target") return this.resolveTarget(actor, option, pending);
     if (kind === "sponsor-pick") {
@@ -340,8 +341,7 @@ export class Engine {
     if (option !== "decline") {
       if (option === "declare-war") {
         if (!this.atWar(actor)) throw new Error("You are not at war.");
-        if (this.blockedMilitary(actor)) throw new Error("Non-aggression prevents that Military conflict.");
-        this.addConflict({
+        this.promptWarTarget(actor, {
           origin: "war",
           initiatorSeat: actor,
           type: "military",
@@ -354,31 +354,33 @@ export class Engine {
           war: true,
           automaticOpposition: 0,
         });
-      } else {
-        const card = this.state.instances[option.slice("declare:".length)];
-        if (!card || card.zone !== "hand" || card.ownerSeat !== actor) throw new Error("That conflict is not in your hand.");
-        const behavior = this.behavior(card);
-        if (!behavior?.conflict) throw new Error("That card does not declare a conflict.");
-        if (behavior.conflict.conflictType === "military" && this.blockedMilitary(actor)) {
-          throw new Error("Non-aggression prevents that Military conflict.");
-        }
-        card.zone = "support";
-        card.faceDown = true;
-        this.addConflict({
-          origin: "card",
-          initiatorSeat: actor,
-          type: behavior.conflict.conflictType,
-          cardInstanceId: card.id,
-          behaviorId: behavior.id,
-          faceDown: true,
-          resolveFirst: behavior.conflict.resolveFirst,
-          rewardMargin: behavior.conflict.rewardMargin,
-          multiSide: behavior.conflict.multiSide,
-          war: behavior.conflict.war,
-          automaticOpposition: behavior.conflict.automaticOpposition,
-        });
-        if (this.def(card).identityClass === "unique") this.consumeUnique(card);
+        return;
       }
+      const card = this.state.instances[option.slice("declare:".length)];
+      if (!card || card.zone !== "hand" || card.ownerSeat !== actor) throw new Error("That conflict is not in your hand.");
+      const behavior = this.behavior(card);
+      if (!behavior?.conflict) throw new Error("That card does not declare a conflict.");
+      card.zone = "support";
+      card.faceDown = true;
+      const partial = {
+        origin: "card" as const,
+        initiatorSeat: actor,
+        type: behavior.conflict.conflictType,
+        cardInstanceId: card.id,
+        behaviorId: behavior.id,
+        faceDown: true,
+        resolveFirst: behavior.conflict.resolveFirst,
+        rewardMargin: behavior.conflict.rewardMargin,
+        multiSide: behavior.conflict.multiSide,
+        war: behavior.conflict.war,
+        automaticOpposition: behavior.conflict.automaticOpposition,
+      };
+      if (this.def(card).identityClass === "unique") this.consumeUnique(card);
+      if (behavior.conflict.war || behavior.conflict.conflictType === "military") {
+        this.promptWarTarget(actor, partial);
+        return;
+      }
+      this.addConflict(partial);
     }
     this.state.cursor += 1;
     this.promptConflict();
@@ -517,8 +519,11 @@ export class Engine {
   private afterAction(actor: string, substantive: boolean): void {
     if (this.state.pending) return;
     if (this.state.responseQueue.length > 0) return;
-    if (substantive) this.state.passMarks = [];
-    else if (!this.state.passMarks.includes(actor)) this.state.passMarks.push(actor);
+    if (substantive) {
+      this.queueChaos(actor);
+      if (this.state.pending) return;
+      this.state.passMarks = [];
+    } else if (!this.state.passMarks.includes(actor)) this.state.passMarks.push(actor);
     const seats = this.turnOrder();
     if (seats.every((seatId) => this.state.passMarks.includes(seatId))) {
       this.endAction();
@@ -633,11 +638,22 @@ export class Engine {
     }
     conflict.support = support;
     conflict.opposition = opposition;
-    conflict.won = support > opposition;
-    const margin = support - opposition;
-    conflict.rewardThresholdMet = conflict.won && (conflict.rewardMargin === null || margin >= conflict.rewardMargin);
-    conflict.contested = opposingParticipants > 0 || conflict.commitments.some((commitment) => commitment.role === "attack" && commitment.seatId !== conflict.initiatorSeat);
-    if (conflict.war && conflict.won && conflict.targetLocationId && !conflict.contested) this.capture(conflict);
+    conflict.contested =
+      opposingParticipants > 0 ||
+      conflict.commitments.some((commitment) => commitment.role === "attack" && commitment.seatId !== conflict.initiatorSeat);
+    // Uncontested war: initiator succeeds without requiring committed force (POL03/POL04).
+    if (conflict.war && !conflict.contested) {
+      conflict.won = true;
+      conflict.rewardThresholdMet = true;
+    } else {
+      conflict.won = support > opposition;
+      const margin = support - opposition;
+      conflict.rewardThresholdMet = conflict.won && (conflict.rewardMargin === null || margin >= conflict.rewardMargin);
+    }
+    if (conflict.war && conflict.won && !conflict.contested) {
+      if (conflict.targetLocationId) this.capture(conflict);
+      else if (conflict.targetFactionSeat) this.applyWarFactionReward(conflict);
+    }
     if (conflict.war) this.bumpWarTension(conflict);
   }
 
@@ -1122,6 +1138,10 @@ export class Engine {
       else if (op.op === "foundIsa") {
         this.state.isa = { exists: true, founderSeat: actor, members: [actor] };
         this.log("public", `${this.name(actor)} founds the ISA.`);
+      } else if (op.op === "joinIsa") {
+        if (!this.state.isa.exists) throw new Error("The ISA does not exist.");
+        if (!this.state.isa.members.includes(actor)) this.state.isa.members.push(actor);
+        this.log("public", `${this.name(actor)} joins the ISA.`);
       } else if (op.op === "beginCivilWar") this.beginCivilWar(seat.race);
       else if (op.op === "endCivilWar") this.endCivilWar(seat.race);
       else if (op.op === "declareWarState") this.declareWar(actor, this.targetSeat(targets, actor), "self");
@@ -1856,10 +1876,122 @@ export class Engine {
     return this.state.relations.some((relation) => relation.kind === "war" && relation.parties.includes(seatId));
   }
 
-  private blockedMilitary(seatId: string): boolean {
+  /**
+   * Non-aggression (ALT01): blocks Military only against a same-race faction whose
+   * mutual tension is still ≤ 3. Civil war suspends the restriction.
+   */
+  private blockedMilitary(seatId: string, againstSeatId?: string | null): boolean {
     const seat = faction(this.state, seatId);
     if (this.state.civilWarRaces.includes(seat.race)) return false;
-    return this.state.factions.some((other) => other.seatId !== seatId && other.race === seat.race && (this.state.tensions[tensionKey(seat.factionId, other.factionId)] ?? 2) <= 3);
+    const others = againstSeatId
+      ? this.state.factions.filter((other) => other.seatId === againstSeatId)
+      : this.state.factions.filter((other) => other.seatId !== seatId && other.race === seat.race);
+    return others.some((other) => {
+      if (other.seatId === seatId) return false;
+      if (other.race !== seat.race) return false;
+      return (this.state.tensions[tensionKey(seat.factionId, other.factionId)] ?? 2) <= 3;
+    });
+  }
+
+  private warEnemySeats(seatId: string): string[] {
+    return this.state.relations
+      .filter((relation) => relation.kind === "war" && relation.parties.includes(seatId))
+      .flatMap((relation) => relation.parties.filter((party) => party !== seatId));
+  }
+
+  private promptWarTarget(
+    actor: string,
+    partial: Omit<
+      ConflictState,
+      | "id"
+      | "commitments"
+      | "won"
+      | "rewardThresholdMet"
+      | "contested"
+      | "support"
+      | "opposition"
+      | "sides"
+      | "declarationOrder"
+      | "immediateAftermaths"
+      | "selectedFilter"
+      | "status"
+      | "targetLocationId"
+      | "targetFactionSeat"
+    > & { status?: ConflictState["status"] },
+  ): void {
+    const enemies = partial.war
+      ? [...new Set(this.warEnemySeats(actor))]
+      : this.state.factions.filter((entry) => entry.seatId !== actor && !entry.eliminated).map((entry) => entry.seatId);
+    const options: Array<{ id: string; label: string }> = [];
+    for (const enemy of enemies) {
+      if (this.blockedMilitary(actor, enemy)) continue;
+      options.push({ id: `war-seat:${enemy}`, label: `Attack ${this.name(enemy)}` });
+      for (const location of Object.values(this.state.instances).filter(
+        (card) =>
+          card.controllerSeat === enemy &&
+          this.def(card).primaryType === "location" &&
+          (card.zone === "support" || card.zone === "innerCircle"),
+      )) {
+        options.push({ id: `war-loc:${location.id}`, label: `Attack ${this.def(location).name}` });
+      }
+    }
+    if (options.length === 0) {
+      if (partial.cardInstanceId) {
+        const card = this.state.instances[partial.cardInstanceId];
+        if (card) {
+          card.zone = "hand";
+          card.faceDown = true;
+        }
+      }
+      throw new Error("No legal Military target (non-aggression or no enemies).");
+    }
+    if (options.length === 1) {
+      this.resolveWarTarget(actor, options[0].id, {
+        resume: { flow: "war-target", conflictPartial: partial },
+      } as PendingChoice);
+      return;
+    }
+    this.prompt(
+      this.choice({
+        chooserSeat: actor,
+        kind: "war-target",
+        optional: false,
+        visibility: "public",
+        prompt: "Choose the war target.",
+        publicPrompt: `${this.name(actor)} is choosing a war target.`,
+        options,
+        min: 1,
+        max: 1,
+        resume: { flow: "war-target", conflictPartial: partial },
+      }),
+    );
+  }
+
+  private resolveWarTarget(actor: string, option: string, pending: PendingChoice): void {
+    const partial = pending.resume.conflictPartial as Parameters<Engine["addConflict"]>[0];
+    let targetLocationId: string | null = null;
+    let targetFactionSeat: string | null = null;
+    if (option.startsWith("war-loc:")) {
+      targetLocationId = option.slice("war-loc:".length);
+      const location = this.state.instances[targetLocationId];
+      targetFactionSeat = location?.controllerSeat ?? null;
+    } else if (option.startsWith("war-seat:")) {
+      targetFactionSeat = option.slice("war-seat:".length);
+    }
+    if (targetFactionSeat && this.blockedMilitary(actor, targetFactionSeat)) {
+      throw new Error("Non-aggression prevents that Military conflict.");
+    }
+    const conflict = this.addConflict(partial);
+    conflict.targetLocationId = targetLocationId;
+    conflict.targetFactionSeat = targetFactionSeat;
+    this.log(
+      "public",
+      `${this.name(actor)} declares war conflict against ${
+        targetLocationId ? this.def(this.state.instances[targetLocationId]!).name : this.name(targetFactionSeat ?? actor)
+      }.`,
+    );
+    this.state.cursor += 1;
+    this.promptConflict();
   }
 
   private beginCivilWar(race: string): void {
@@ -1900,11 +2032,26 @@ export class Engine {
     const location = this.state.instances[conflict.targetLocationId];
     if (!location) return;
     const original = location.controllerSeat;
+    location.capturedFromSeat = original;
+    location.captureMethod = "war";
     location.controllerSeat = conflict.initiatorSeat;
     location.suppressed = this.def(location).printedRace !== faction(this.state, conflict.initiatorSeat).race;
     for (const attached of Object.values(this.state.instances).filter((card) => card.attachedTo === location.id)) attached.zone = "discard";
     if (this.def(location).printedRace === faction(this.state, conflict.initiatorSeat).race) location.suppressed = false;
     this.log("public", `${this.def(location).name} is captured from ${this.name(original)}.`);
+  }
+
+  /** Uncontested war against a race (no location): loser loses 1 influence, winner gains 1 (POL03). */
+  private applyWarFactionReward(conflict: ConflictState): void {
+    if (!conflict.targetFactionSeat || !conflict.won) return;
+    const loser = faction(this.state, conflict.targetFactionSeat);
+    const winner = faction(this.state, conflict.initiatorSeat);
+    const lost = Math.min(1, Math.max(0, loser.influenceRating - 3));
+    if (lost > 0) {
+      loser.influenceRating -= lost;
+      winner.influenceRating += lost;
+      this.log("public", `${this.name(winner.seatId)} gains ${lost} influence from the uncontested war.`);
+    }
   }
 
   private bumpWarTension(conflict: ConflictState): void {
@@ -2040,6 +2187,8 @@ export class Engine {
       resolutionDouble: false,
       chaos: 0,
       suppressed: false,
+      capturedFromSeat: null,
+      captureMethod: null,
     };
     this.state.instances[card.id] = card;
     return card;

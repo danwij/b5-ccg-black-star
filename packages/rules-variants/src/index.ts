@@ -1,5 +1,13 @@
 import { ENGINE_API_VERSION, STATE_SCHEMA_VERSION, type RulesPackageDescriptor } from "@b5/rules-api";
 
+export {
+  MODULE_DRAKH,
+  MODULE_HOME_FACTIONS,
+  MODULE_ISA,
+  MODULE_PSI_CORPS,
+  PHASE3_POLITICS_MODULES,
+} from "./politics-modules";
+
 /** Shown in the lobby as unavailable. It does not implement Engine rules. */
 export const ENGINE_EDITION: RulesPackageDescriptor = {
   id: "engine-edition",

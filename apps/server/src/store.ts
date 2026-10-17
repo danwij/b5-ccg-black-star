@@ -5,6 +5,7 @@ export interface PersistedLobbySeat {
   seatId: string;
   displayName: string;
   race: string;
+  designations?: string[];
   controller: "human" | "computer";
 }
 

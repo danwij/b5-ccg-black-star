@@ -30,6 +30,7 @@ export interface LobbySeatView {
   seatId: string;
   displayName: string;
   race: string;
+  designations?: string[];
   deckReady: boolean;
   acknowledged: boolean;
   controller: "human" | "computer";

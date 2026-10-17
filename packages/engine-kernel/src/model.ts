@@ -41,6 +41,9 @@ export interface CardInstance {
   resolutionDouble: boolean;
   chaos: number;
   suppressed: boolean;
+  /** Prior controller when a location is captured (POL04). */
+  capturedFromSeat: string | null;
+  captureMethod: "war" | null;
 }
 
 export interface FactionState {
@@ -66,6 +69,7 @@ export interface FactionState {
   mercenaryBids: Record<string, number>;
   drakh: boolean;
   psiCorps: boolean;
+  homeFaction: boolean;
   voteWeight: number;
 }
 
@@ -228,6 +232,7 @@ ambassadorInstanceId: null,
     mercenaryBids: {},
     drakh: seat.designations.includes("drakh"),
     psiCorps: seat.designations.includes("psi-corps"),
+    homeFaction: seat.designations.includes("home-faction"),
     voteWeight: 0,
   }));
   const races = [...new Set(seats.map((seat) => seat.race))];

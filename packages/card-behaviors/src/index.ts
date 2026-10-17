@@ -19,6 +19,7 @@ export type EffectOp =
   | { op: "searchDeck"; count: number }
   | { op: "callVote" }
   | { op: "foundIsa" }
+  | { op: "joinIsa" }
   | { op: "beginCivilWar" }
   | { op: "endCivilWar" }
   | { op: "declareWarState" }
@@ -110,6 +111,7 @@ export const BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "event.power-bonus", event: { influenceCost: 0, target: "none", ops: [{ op: "powerBonus", amount: 3 }] } }),
   behavior({ id: "event.search", event: { influenceCost: 0, target: "none", ops: [{ op: "searchDeck", count: 3 }] } }),
   behavior({ id: "event.found-isa", event: { influenceCost: 0, target: "none", ops: [{ op: "foundIsa" }] } }),
+  behavior({ id: "event.join-isa", event: { influenceCost: 0, target: "none", ops: [{ op: "joinIsa" }] } }),
   behavior({ id: "event.civil-war", event: { influenceCost: 0, target: "none", ops: [{ op: "beginCivilWar" }] } }),
   behavior({ id: "event.end-civil-war", event: { influenceCost: 0, target: "none", ops: [{ op: "endCivilWar" }] } }),
   behavior({ id: "event.declare-war", event: { influenceCost: 0, target: "faction", ops: [{ op: "declareWarState" }] } }),

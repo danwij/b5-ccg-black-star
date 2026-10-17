@@ -1,11 +1,17 @@
 import { randomUUID } from "node:crypto";
-import { catalogMap, phase2DuelDeck } from "@b5/card-catalog";
+import {
+  assertPlayableRace,
+  catalogMap,
+  normalizeDesignations,
+  phase2DuelDeck,
+  starterDeck,
+} from "@b5/card-catalog";
 import { Engine, LegalPassAgent } from "@b5/engine-kernel";
 import type { ServerMessage } from "@b5/protocol";
 import type { ClientMessage, LobbyView } from "@b5/protocol";
 import type { DeckList, FactionSetup, MatchCommand } from "@b5/rules-api";
 import { ALTERNATE_FACTION_POWER, CRUSADE_EXPANSION, ENGINE_EDITION, TOURNAMENT_FORMAT } from "@b5/rules-variants";
-import { DEFAULT_SELECTION, PRODUCT_REGISTRY, resolvePackages } from "@b5/rules-original";
+import { PHASE3_SELECTION, PRODUCT_REGISTRY, resolvePackages } from "@b5/rules-original";
 import type { MatchStore, PersistedLobbySeat } from "./store";
 
 interface SeatRecord {
@@ -13,6 +19,7 @@ interface SeatRecord {
   seatId: string;
   displayName: string;
   race: string;
+  designations: string[];
   controller: "human" | "computer";
   acknowledged: boolean;
   deck: DeckList | null;
@@ -82,14 +89,22 @@ export class GameGateway {
       return { direct: [{ type: "error", code: "auth", message: "Authenticate before using the table." }], projections: [] };
     }
     if (message.type === "createLobby") {
-      const lobby = this.createLobby(
-        session.token,
-        message.displayName || session.displayName,
-        message.race,
-        Boolean(message.practice),
-        Boolean(message.privateRoom),
-      );
-      direct.push({ type: "lobby", lobby: this.lobbyView(lobby, session.token) });
+      try {
+        const lobby = this.createLobby(
+          session.token,
+          message.displayName || session.displayName,
+          message.race,
+          message.designations,
+          Boolean(message.practice),
+          Boolean(message.privateRoom),
+        );
+        direct.push({ type: "lobby", lobby: this.lobbyView(lobby, session.token) });
+      } catch (error) {
+        return {
+          direct: [{ type: "error", code: "lobby", message: error instanceof Error ? error.message : "Could not create lobby." }],
+          projections: [],
+        };
+      }
     } else if (message.type === "joinLobby") {
       let lobby = message.lobbyId ? this.lobbies.get(message.lobbyId) : undefined;
       if (!lobby && message.privateCode) {
@@ -111,15 +126,25 @@ export class GameGateway {
       if (lobby.seats.filter((seat) => seat.controller === "human").length >= 2) {
         return { direct: [{ type: "error", code: "lobby", message: "This private table is full (2 players)." }], projections: [] };
       }
-      lobby.seats.push({
-        token: session.token,
-        seatId: `seat-${lobby.seats.length + 1}`,
-        displayName: message.displayName,
-        race: message.race,
-        controller: "human",
-        acknowledged: false,
-        deck: null,
-      });
+      try {
+        const race = assertPlayableRace(message.race);
+        const designations = normalizeDesignations(message.designations, PHASE3_SELECTION);
+        lobby.seats.push({
+          token: session.token,
+          seatId: `seat-${lobby.seats.length + 1}`,
+          displayName: message.displayName,
+          race,
+          designations,
+          controller: "human",
+          acknowledged: false,
+          deck: null,
+        });
+      } catch (error) {
+        return {
+          direct: [{ type: "error", code: "lobby", message: error instanceof Error ? error.message : "Could not join lobby." }],
+          projections: [],
+        };
+      }
       this.tokenLobby.set(session.token, lobby.id);
       this.ensureEngine(lobby);
       await this.persist(lobby);
@@ -191,21 +216,34 @@ export class GameGateway {
     return id ? this.lobbies.get(id) : undefined;
   }
 
-  private createLobby(token: string, displayName: string, race: string, practice: boolean, privateRoom: boolean): LobbyRecord {
-    const seats: SeatRecord[] = [{ token, seatId: "seat-1", displayName, race, controller: "human", acknowledged: false, deck: null }];
+  private createLobby(
+    token: string,
+    displayName: string,
+    raceInput: string,
+    designationsInput: readonly string[] | undefined,
+    practice: boolean,
+    privateRoom: boolean,
+  ): LobbyRecord {
+    const race = assertPlayableRace(raceInput);
+    const designations = normalizeDesignations(designationsInput, PHASE3_SELECTION);
+    const seats: SeatRecord[] = [
+      { token, seatId: "seat-1", displayName, race, designations, controller: "human", acknowledged: false, deck: null },
+    ];
     if (practice) {
+      const computerRace = race === "Human" ? "Narn" : "Human";
       seats.push({
         token: `computer-${randomUUID()}`,
         seatId: "seat-2",
         displayName: "Scripted seat",
-        race: race === "Human" ? "Narn" : "Human",
+        race: computerRace,
+        designations: [],
         controller: "computer",
         acknowledged: true,
-        deck: phase2DuelDeck(race === "Human" ? "Narn" : "Human"),
+        deck: defaultDeck(computerRace),
       });
     }
     const privateCode = practice ? null : shortCode();
-    void privateRoom; // Phase-2 human lobbies are always private join-code rooms.
+    void privateRoom; // Human lobbies remain private join-code rooms.
     const lobby: LobbyRecord = {
       id: randomUUID(),
       seats,
@@ -223,12 +261,12 @@ export class GameGateway {
 
   private ensureEngine(lobby: LobbyRecord): void {
     if (lobby.engine || lobby.seats.length < 2) return;
-    const manifest = resolvePackages(DEFAULT_SELECTION, PRODUCT_REGISTRY, { cardSemanticsHash: "sample-enabled" });
+    const manifest = resolvePackages(PHASE3_SELECTION, PRODUCT_REGISTRY, { cardSemanticsHash: "sample-enabled" });
     const setups: FactionSetup[] = lobby.seats.map((seat) => ({
       seatId: seat.seatId,
       race: seat.race,
       factionId: `${seat.race.toLowerCase()}-${seat.seatId}`,
-      designations: [],
+      designations: seat.designations,
       displayName: seat.displayName,
     }));
     const matchId = randomUUID();
@@ -254,10 +292,17 @@ export class GameGateway {
     const fleet = owned.find((card) => catalogMap().get(card.definitionId)?.primaryType === "fleet");
     const event = owned.find((card) => catalogMap().get(card.definitionId)?.primaryType === "event");
     if (!ambassador || !character || !fleet || !event) return;
-    engine.apply(
-      seatId,
-      this.makeCommand(engine, "selectOpening", { ambassadorId: ambassador.id, otherIds: [character.id, fleet.id, event.id] }),
-    );
+    const args: Record<string, unknown> = { ambassadorId: ambassador.id, otherIds: [character.id, fleet.id, event.id] };
+    if (race === "Non-Aligned") {
+      const secondary = owned.find(
+        (card) =>
+          card !== ambassador &&
+          catalogMap().get(card.definitionId)?.startingAmbassador &&
+          catalogMap().get(card.definitionId)?.printedRace === "Non-Aligned",
+      );
+      if (secondary) args.secondaryAmbassadorId = secondary.id;
+    }
+    engine.apply(seatId, this.makeCommand(engine, "selectOpening", args));
   }
 
   private lobbyCommand(lobby: LobbyRecord, message: ClientMessage, seatId: string): MatchCommand {
@@ -305,6 +350,7 @@ export class GameGateway {
       seatId: seat.seatId,
       displayName: seat.displayName,
       race: seat.race,
+      designations: seat.designations,
       controller: seat.controller,
     }));
     await this.store.save({
@@ -363,6 +409,7 @@ export class GameGateway {
       seatId: seat.seatId,
       displayName: seat.displayName,
       race: seat.race,
+      designations: seat.designations ?? [],
       controller: seat.controller,
       acknowledged: true,
       deck: null,
@@ -375,12 +422,12 @@ export class GameGateway {
       privateCode: saved.privateCode ?? null,
       practice: seats.some((seat) => seat.controller === "computer"),
     };
-    const manifest = resolvePackages(DEFAULT_SELECTION, PRODUCT_REGISTRY, { cardSemanticsHash: "sample-enabled" });
+    const manifest = resolvePackages(PHASE3_SELECTION, PRODUCT_REGISTRY, { cardSemanticsHash: "sample-enabled" });
     const setups: FactionSetup[] = seats.map((seat) => ({
       seatId: seat.seatId,
       race: seat.race,
       factionId: `${seat.race.toLowerCase()}-${seat.seatId}`,
-      designations: [],
+      designations: seat.designations,
       displayName: seat.displayName,
     }));
     const engine = new Engine(saved.matchId, manifest, setups, 11, { catalog: catalogMap() });
@@ -416,7 +463,7 @@ export class GameGateway {
       status: lobby.engine?.state.status === "finished" ? "finished" : lobby.engine?.state.status === "playing" ? "playing" : "open",
       matchId: lobby.matchId,
       manifestHash: lobby.engine?.state.manifest.manifestHash ?? null,
-      rulesTitle: "Published original rules",
+      rulesTitle: "Published original + Phase 3 politics modules",
       privateCode: lobby.privateCode,
       practice: lobby.practice,
       unavailablePresets: [ENGINE_EDITION, CRUSADE_EXPANSION, TOURNAMENT_FORMAT, ALTERNATE_FACTION_POWER].map((preset) => ({
@@ -428,6 +475,7 @@ export class GameGateway {
         seatId: seat.seatId,
         displayName: seat.displayName,
         race: seat.race,
+        designations: seat.designations,
         deckReady: Boolean(lobby.engine?.state.decksSubmitted[seat.seatId]),
         acknowledged: Boolean(lobby.engine?.state.acknowledged[seat.seatId]),
         controller: seat.controller,
@@ -456,5 +504,6 @@ export class GameGateway {
 }
 
 export function defaultDeck(race: string): DeckList {
-  return phase2DuelDeck(race);
+  if (race === "Human" || race === "Narn") return phase2DuelDeck(race);
+  return starterDeck(race);
 }
