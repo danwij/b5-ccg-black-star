@@ -211,6 +211,15 @@ Need explicit card text (glossary e.g. Expeditionary Fleet). They do **not** cre
 | Group aura attack resist without mark | `controlledCharactersAttackDamageResist` |
 | Fleet sponsor needs race tension | `fleet.sponsorRequireTensionTowardOtherRace` |
 | Multi host abilities / Ranger / Latent gates | `hostAbilities` / `requireHostTrait` / `requireHostPrintedPsi` / `forbidAmbassador` / `forbidHostRace` |
+| Cross-faction sponsor into marked faction | `sponsorAnyFaction` + `sponsorIntoFactionWithMarks` (Ulkesh) |
+| Block mark purge while in play | `blockPurgeMarksWhileInPlay` |
+| Not discarded while neutralized | `cannotDiscardWhileNeutralized` |
+| Dual-host enhancement + location link | `requireLinkedLocation` / `hostCannotLeadFleets` / linked oppose / discard host on location leave |
+| Conflict name / ever-entered gates | `forbidNameIncludesInPlay` / `forbidEverEnteredNames` |
+| Outside named character into support | `takeNamedOutsideIntoSupport` (+ optional free replace stamp) |
+| Mutual tension with a race | `adjustMutualTensionWithRace` |
+| Hand card may replace named in-play | `canReplaceNamed` / `onReplaceBanTarget` |
+| Open even influence → ±Psi EOT | `openPsiInfluenceBid` |
 | Ability stages (D01) | printedDelta → continuous → damage → `resolutionDouble` at conflict resolution only |
 | Strife | +2 outgoing per mark (always) |
 | Participant fleet aftermath damage | `damageParticipantFleets` |
@@ -229,7 +238,10 @@ Need explicit card text (glossary e.g. Expeditionary Fleet). They do **not** cre
 | Mutiny fleet capture | `conflict.targetFleet` declare prompt; `captureTargetFleetIfMarginExceedsMilitary` |
 | End Shadow War / lock S+V influence | `endShadowWar` (+ optional exclude/include named, fleet destination, re-entry ban) + `discardTopOfDeck` (`shadowPlusVorlon`); `shadowVorlonInfluenceLocked`; `offerDiscardCardsRequiringShadowVorlonMarks` (Beyond the Rim); ISA / Lorien / Destiny gates + `allowAlternateParticipation` / `uniqueIfWon` (We Say It's Over) |
 | Location-target conflicts | `conflict.targetLocation` declare prompt; `automaticOppositionFrom`; `addTargetPrintedMilitaryToOpposition`; `damageParticipantsWithoutTrait`; `removeConflictTargetFromGame` / `shadowAssaultWinChoice` |
+| Character-target conflicts / symbiont | `conflict.targetCharacter`; `automaticOppositionFromTargetFactionMarks`; `attachSelfAsEnhancementOnConflictTarget`; enhancement `openControlByPurgeMark` (Shadow Symbiont) |
 | Open fleet control bid | `fleet.sponsorAnyFaction` + `openControlBid` + `gainInfluenceWhenRotated` (Ipsha Battleglobe); `controlBidUsedTurn` |
+| Open character control / blank-immune | `character.cannotBeBlanked`; `character.openControlBid` (pay or discard hand copy → EOT control); discard-named RFG (Dureena) |
+| Dual activated / discard-location sponsor | `character.activatedChoices`; `sponsorTargetFromDiscardToSupport`; `clearSuppressionUntilEot` (Doctor Sheridan) |
 | Discard-retrieve contingency | `contingency.trigger: "discardRetrieve"` + `removeRetrievingCardFromGame` (Lost Opportunities) |
 | Contingency place / reveal | `ContingencyBehavior` (`attachTo`, `trigger`); action places face-down; optional reveal at trigger (C28 one copy/occurrence). Post-attack window: `hostAttacked` / `hostAttackedAndNeutralized` / `hostNeutralizesAttackTarget` |
 | Contingency severe damage | `dealSevereDamage` (Vicious Blow) |

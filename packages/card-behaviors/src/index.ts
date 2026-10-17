@@ -174,7 +174,22 @@ export type EffectOp =
   /** Contingency: remove the card currently being retrieved from discard (Lost Opportunities). */
   | { op: "removeRetrievingCardFromGame" }
   /** Death of a Planet: remove the resolving conflict's location target from the game. */
-  | { op: "removeConflictTargetFromGame" };
+  | { op: "removeConflictTargetFromGame" }
+  /** Doctor Sheridan: pay printed cost and put `targets[0]` (discard location) into support. */
+  | { op: "sponsorTargetFromDiscardToSupport" }
+  /** Doctor Sheridan: clear suppression on `targets[0]` until end of turn. */
+  | { op: "clearSuppressionUntilEot" }
+  /** Shadow Symbiont: attach this conflict card to the conflict's character target as an enhancement. */
+  | { op: "attachSelfAsEnhancementOnConflictTarget" }
+  /** Ulkesh: remove named in-play cards from the game (optionally ban re-entry). */
+  | { op: "removeNamedFromPlay"; names: string[]; banFromReentry?: boolean }
+  /**
+   * Honored Position: move a named outside-game card into support (spawn from catalog if needed).
+   * Optional `grantFreeReplaceWith` stamps the instance for a free future replace.
+   */
+  | { op: "takeNamedOutsideIntoSupport"; name: string; grantFreeReplaceWith?: string }
+  /** Honored Position: mutual directed tension change with a named race (both directions). */
+  | { op: "adjustMutualTensionWithRace"; race: string; amount: number };
 
 export interface EventBehavior {
   influenceCost: number;
@@ -237,9 +252,19 @@ export interface ActivatedBehavior {
     | "conflict"
     | "faction"
     | "discard-fleet"
+    | "discard-location-other"
+    | "captured-non-homeworld-location"
     | "group";
   /** Target must have current Intrigue >= this (Non-Aligned Agent). */
   minTargetIntrigue?: number;
+  /** Faction target must have one of these names in their discard (Dureena). */
+  requireTargetDiscardNamed?: string[];
+  /** Pay the target's printed cost as influence (Doctor Sheridan discard-location sponsor). */
+  payTargetPrintedCost?: boolean;
+  /** Menu label when this ability is one of several `activatedChoices`. */
+  label?: string;
+  /** Stable id when this ability is one of several `activatedChoices`. */
+  choiceId?: string;
   /**
    * Group target must be race-restricted to the activating seat's race and controlled by another
    * seat (Moles).
@@ -308,6 +333,45 @@ export interface CharacterBehavior {
   /** Only fire onSponsored when the controller's race matches (Brakiri Merchant → Non-Aligned). */
   onSponsoredRequireControllerRace?: string;
   activated?: ActivatedBehavior;
+  /** Multiple mutually exclusive activated abilities (Doctor Sheridan). */
+  activatedChoices?: ActivatedBehavior[];
+  /**
+   * Any seat may pay `influenceCost` (and/or discard a hand copy of this name) to take
+   * end-of-turn control (Dureena Nafeel).
+   */
+  openControlBid?: {
+    influenceCost?: number;
+    discardCopyFromHand?: boolean;
+    until: "endOfTurn";
+  };
+  /** Ordinary replace may only use a character whose name is in this list (Doctor Sheridan → Anna). */
+  replaceableByNames?: string[];
+  /**
+   * This hand character may replace an in-play character whose name is in the list
+   * (Lyta Empowered → Lyta Alexander).
+   */
+  canReplaceNamed?: string[];
+  /** When this card replaces a target, ban the target's identity from re-entry (Lyta Empowered). */
+  onReplaceBanTarget?: boolean;
+  /**
+   * Any faction may sponsor this character at printed cost, ignoring race restriction
+   * (Ulkesh Kosh).
+   */
+  sponsorAnyFaction?: boolean;
+  /**
+   * When sponsoring, choose a destination controller among factions that have this mark
+   * (Ulkesh → Vorlon marks).
+   */
+  sponsorIntoFactionWithMarks?: { mark: MarkName };
+  /** While this character is in play, these marks cannot be purged (Ulkesh → Vorlon). */
+  blockPurgeMarksWhileInPlay?: MarkName[];
+  /** Discard effects fail while this character is neutralized (Ulkesh). */
+  cannotDiscardWhileNeutralized?: boolean;
+  /**
+   * Any seat may spend an even amount of influence to give this character ±half that
+   * amount of Psi until end of turn (Lyta Empowered).
+   */
+  openPsiInfluenceBid?: { evenOnly: true };
   /** Consultants: characters stored for special deployment. */
   consultantsStore?: boolean;
   /** Cannot enter by ordinary sponsorship (Sheridan Reborn). */
@@ -418,6 +482,19 @@ export interface EnhancementBehavior {
    * unrest +regain (usually −1) when regained by a faction of that race.
    */
   locationCaptureUnrest?: { onLoseControl: number; onRegainControl: number };
+  /** Shadow Symbiont: purge marks as an action to take EOT control of the host. */
+  openControlByPurgeMark?: EnhancementOpenControlByPurge;
+  /** Seat of Power: after attaching to a character, also choose a controlled location. */
+  requireLinkedLocation?: boolean;
+  /** Seat of Power: the host character cannot lead fleets. */
+  hostCannotLeadFleets?: boolean;
+  /**
+   * Seat of Power: as an action, add the linked location's Military to opposition of a
+   * conflict that targets the host (rotates this enhancement).
+   */
+  opposeConflictTargetingHostWithLinkedMilitary?: boolean;
+  /** Seat of Power: discard the host if the linked location is captured or leaves play. */
+  discardHostWhenLinkedLocationLeaves?: boolean;
 }
 
 /** Contextual Military bonus while a participation/targeting condition holds. */
@@ -525,6 +602,13 @@ export interface ConflictBehavior {
   };
   /** Target a location controlled by another seat (optionally other race). */
   targetLocation?: { otherController: boolean; otherRace?: boolean };
+  /** Target a supporting character (Shadow Symbiont). */
+  targetCharacter?: {
+    supporting: boolean;
+    requireNoMark?: MarkName;
+  };
+  /** Auto-opposition = multiplier × mark total among the target character's controller. */
+  automaticOppositionFromTargetFactionMarks?: { mark: MarkName; multiplier: number };
   /**
    * At resolution scoring, add the target location's printed Military to opposition
    * (Death of a Planet).
@@ -535,10 +619,23 @@ export interface ConflictBehavior {
    * (Death of a Planet → non-Techno-mages).
    */
   damageParticipantsWithoutTrait?: { trait: string; amount: number };
+  /**
+   * Cannot initiate while any in-play card's name includes one of these substrings
+   * (Honored Position → Sinclair).
+   */
+  forbidNameIncludesInPlay?: string[];
+  /** Cannot initiate while a card with this exact name has ever entered play. */
+  forbidEverEnteredNames?: string[];
   /** Applied to initiator when the conflict is won (rewardThresholdMet). */
   onWin?: EffectOp[];
   /** Applied to initiator when the conflict is lost. */
   onLose?: EffectOp[];
+}
+
+export interface EnhancementOpenControlByPurge {
+  mark: MarkName;
+  amount: number;
+  until: "endOfTurn";
 }
 
 export interface AftermathBehavior {
@@ -684,6 +781,14 @@ export interface Behavior {
 /** Activated ability from character, enhancement, or group behavior. */
 export function activatedOf(behavior: Behavior | undefined): ActivatedBehavior | undefined {
   return behavior?.character?.activated ?? behavior?.enhancement?.activated ?? behavior?.group?.activated;
+}
+
+/** All activated options on a character (single `activated` or `activatedChoices`). */
+export function characterActivatedChoices(behavior: Behavior | undefined): ActivatedBehavior[] {
+  if (!behavior?.character) return [];
+  if (behavior.character.activatedChoices?.length) return [...behavior.character.activatedChoices];
+  if (behavior.character.activated) return [behavior.character.activated];
+  return [];
 }
 
 function behavior(entry: Behavior): Behavior {
@@ -2633,6 +2738,124 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
         { op: "gainInfluence", amount: 3 },
         { op: "offerDiscardCardsRequiringShadowVorlonMarks" },
       ],
+    },
+  }),
+  behavior({
+    id: "character.dureena-nafeel",
+    character: {
+      cannotBeBlanked: true,
+      openControlBid: {
+        influenceCost: 10,
+        discardCopyFromHand: true,
+        until: "endOfTurn",
+      },
+      activated: {
+        rotate: true,
+        target: "faction",
+        requireTargetDiscardNamed: ["Hidden Treasury", "Short Term Goals", "Trade Windfall"],
+        ops: [
+          {
+            op: "removeNamedFromTargetDiscard",
+            names: ["Hidden Treasury", "Short Term Goals", "Trade Windfall"],
+            loseInfluence: 3,
+          },
+        ],
+      },
+    },
+  }),
+  behavior({
+    id: "character.doctor-sheridan",
+    character: {
+      replaceableByNames: ["Anna Sheridan"],
+      activatedChoices: [
+        {
+          choiceId: "sponsor-discard-location",
+          label: "Sponsor a location from another discard",
+          rotate: true,
+          target: "discard-location-other",
+          payTargetPrintedCost: true,
+          ops: [{ op: "sponsorTargetFromDiscardToSupport" }],
+        },
+        {
+          choiceId: "use-captured-location",
+          label: "Use a captured location's effect text",
+          rotate: true,
+          target: "captured-non-homeworld-location",
+          ops: [{ op: "clearSuppressionUntilEot" }],
+        },
+      ],
+    },
+  }),
+  behavior({
+    id: "conflict.shadow-symbiont",
+    conflict: {
+      conflictType: "intrigue",
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      targetCharacter: { supporting: true, requireNoMark: "vorlon" },
+      automaticOppositionFromTargetFactionMarks: { mark: "vorlon", multiplier: 4 },
+      onWin: [{ op: "attachSelfAsEnhancementOnConflictTarget" }],
+    },
+    enhancement: {
+      attachTo: "character",
+      openControlByPurgeMark: { mark: "shadow", amount: 1, until: "endOfTurn" },
+    },
+  }),
+  behavior({
+    id: "character.ulkesh-kosh",
+    character: {
+      sponsorAnyFaction: true,
+      sponsorIntoFactionWithMarks: { mark: "vorlon" },
+      blockPurgeMarksWhileInPlay: ["vorlon"],
+      cannotDiscardWhileNeutralized: true,
+      onSponsored: [
+        { op: "removeNamedFromPlay", names: ["Kosh Naranek", "Ambassador Kosh"], banFromReentry: true },
+        { op: "gainBabylonInfluence", amount: -4 },
+      ],
+    },
+  }),
+  behavior({
+    id: "enhancement.seat-of-power",
+    enhancement: {
+      attachTo: "character",
+      forbidAmbassador: true,
+      requireLinkedLocation: true,
+      hostCannotLeadFleets: true,
+      opposeConflictTargetingHostWithLinkedMilitary: true,
+      discardHostWhenLinkedLocationLeaves: true,
+    },
+  }),
+  behavior({
+    id: "conflict.honored-position",
+    conflict: {
+      conflictType: "diplomacy",
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      forbidNameIncludesInPlay: ["Sinclair"],
+      forbidEverEnteredNames: ["Entil'zha"],
+      onWin: [
+        {
+          op: "takeNamedOutsideIntoSupport",
+          name: "Jeffrey Sinclair",
+          grantFreeReplaceWith: "Entil'zha",
+        },
+        { op: "adjustMutualTensionWithRace", race: "Human", amount: -1 },
+      ],
+    },
+  }),
+  behavior({
+    id: "character.lyta-empowered",
+    character: {
+      sponsorMarksRequired: { mark: "vorlon", amount: 3 },
+      canReplaceNamed: ["Lyta Alexander"],
+      onReplaceBanTarget: true,
+      openPsiInfluenceBid: { evenOnly: true },
     },
   }),
 ];

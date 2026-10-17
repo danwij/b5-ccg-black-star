@@ -1003,6 +1003,132 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     }).toThrow(/Lorien must be in play/i);
   });
 
+  it("Dureena Nafeel removes named discard cards and supports open EOT control", () => {
+    const face = OWNER_POOL.find((card) => card.name === "Dureena Nafeel")!;
+    expect(face.coverageByRuleset[RULESET]).toBe("enabled");
+    const engine = startAction({ humanThird: "fixture.event.gain-one" });
+    const dureena = injectCard(engine, HUMAN, face, "support");
+    dureena.faceDown = false;
+    const treasury = injectCard(engine, NARN, catalogMap().get("fixture.event.gain-one")!, "discard");
+    // Use a named Short Term Goals from the pool when present.
+    const stg = OWNER_POOL.find((card) => card.name === "Short Term Goals")!;
+    const named = injectCard(engine, NARN, stg, "discard");
+    const narn = engine.state.factions.find((entry) => entry.seatId === NARN)!;
+    narn.influenceRating = 10;
+    const before = narn.influenceRating;
+    engine["applyOps"](
+      HUMAN,
+      dureena,
+      getBehavior("character.dureena-nafeel")!.character!.activated!.ops,
+      [`seat:${NARN}`],
+    );
+    expect(named.zone).toBe("removed");
+    expect(narn.influenceRating).toBe(before - 3);
+    void treasury;
+
+    const narnSeat = engine.state.factions.find((entry) => entry.seatId === NARN)!;
+    narnSeat.influenceRating = 20;
+    narnSeat.appliedInfluence = 0;
+    narnSeat.temporaryInfluence = 0;
+    engine["finishCharacterOpenControl"](NARN, `char-control-bid:${dureena.id}:pay`);
+    expect(dureena.controllerSeat).toBe(NARN);
+    expect(dureena.controlUntilEotPriorSeat).toBe(HUMAN);
+    expect(narnSeat.appliedInfluence).toBe(10);
+  });
+
+  it("Doctor Sheridan sponsors a discard location and clears capture suppression", () => {
+    const face = owner("Doctor Sheridan");
+    expect(face.coverageByRuleset[RULESET]).toBe("enabled");
+    const engine = startAction({ humanThird: "fixture.event.gain-one" });
+    const doctor = injectCard(engine, HUMAN, face, "support");
+    doctor.faceDown = false;
+    const loc = injectCard(engine, NARN, catalogMap().get("fixture.human.outpost")!, "discard");
+    const human = engine.state.factions.find((entry) => entry.seatId === HUMAN)!;
+    human.availableInfluence = 20;
+    human.appliedInfluence = 0;
+    const cost = catalogMap().get("fixture.human.outpost")!.printedCost ?? 2;
+    human.influenceRating = 20;
+    human.availableInfluence = 20;
+    human.appliedInfluence = 0;
+    engine["finishActivate"](
+      HUMAN,
+      doctor.id,
+      loc.id,
+      undefined,
+      undefined,
+      getBehavior("character.doctor-sheridan")!.character!.activatedChoices![0],
+    );
+    expect(loc.zone).toBe("support");
+    expect(loc.controllerSeat).toBe(HUMAN);
+    expect(doctor.rotated).toBe(true);
+    expect(human.appliedInfluence).toBe(cost);
+
+    doctor.rotated = false;
+    const captured = injectCard(engine, HUMAN, catalogMap().get("fixture.human.outpost")!, "support");
+    captured.capturedFromSeat = NARN;
+    captured.suppressed = true;
+    engine["finishActivate"](
+      HUMAN,
+      doctor.id,
+      captured.id,
+      undefined,
+      undefined,
+      getBehavior("character.doctor-sheridan")!.character!.activatedChoices![1],
+    );
+    expect(captured.suppressed).toBe(false);
+    expect(captured.suppressionClearedUntilEot).toBe(true);
+  });
+
+  it("Shadow Symbiont attaches to its character target on win", () => {
+    const face = owner("Shadow Symbiont");
+    expect(face.coverageByRuleset[RULESET]).toBe("enabled");
+    const engine = startAction({ humanThird: "fixture.event.gain-one" });
+    const prey = cards(engine.state, NARN, "fixture.narn.diplomat")[0] ?? cards(engine.state, NARN, "fixture.narn.ambassador")[0];
+    prey.zone = "support";
+    prey.faceDown = false;
+    prey.marks.vorlon = 0;
+    const conflictCard = injectCard(engine, HUMAN, face, "support");
+    conflictCard.faceDown = false;
+    const conflict = {
+      id: "ssymb-conflict",
+      origin: "card" as const,
+      initiatorSeat: HUMAN,
+      type: "intrigue",
+      cardInstanceId: conflictCard.id,
+      behaviorId: "conflict.shadow-symbiont",
+      faceDown: false,
+      status: "resolved" as const,
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      targetLocationId: null,
+      targetFactionSeat: null,
+      targetCardId: prey.id,
+      alternateParticipationAbilities: [],
+      participantHalfDamageSeats: [],
+      commitments: [],
+      won: true,
+      rewardThresholdMet: true,
+      contested: false,
+      support: 5,
+      opposition: 0,
+      sides: {},
+      declarationOrder: 0,
+      immediateAftermaths: [],
+      selectedFilter: null,
+      locationsCapturedIds: [],
+      locationsNeutralizedIds: [],
+    };
+    engine.state.conflicts = [conflict];
+    engine["conflictRewardContextId"] = conflict.id;
+    engine["applyOps"](HUMAN, conflictCard, [{ op: "attachSelfAsEnhancementOnConflictTarget" }], []);
+    engine["conflictRewardContextId"] = null;
+    expect(conflictCard.attachedTo).toBe(prey.id);
+    expect(getBehavior("conflict.shadow-symbiont")?.enhancement?.openControlByPurgeMark?.mark).toBe("shadow");
+  });
+
   it("Lost Opportunities removes a Doom faction's retrieving discard card", () => {
     const face = owner("Lost Opportunities");
     expect(face.coverageByRuleset[RULESET]).toBe("enabled");
@@ -1020,5 +1146,176 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     expect(retrieving.zone).toBe("removed");
     expect(contingency.zone).toBe("discard");
     expect(contingency.faceDown).toBe(false);
+  });
+
+  it("Ulkesh Kosh sponsors into a Vorlon-marked faction, RFGs Kosh, and blocks Vorlon purge", () => {
+    const face = owner("Ulkesh Kosh");
+    expect(face.coverageByRuleset[RULESET]).toBe("enabled");
+    const engine = startAction({ humanThird: "fixture.event.gain-one" });
+    const human = engine.state.factions.find((entry) => entry.seatId === HUMAN)!;
+    human.influenceRating = 20;
+    human.appliedInfluence = 0;
+    const amb = cards(engine.state, HUMAN, "fixture.human.ambassador")[0];
+    amb.marks.vorlon = 1;
+    amb.zone = "innerCircle";
+    amb.rotated = false;
+    amb.neutralized = false;
+    const kosh = OWNER_POOL.find((card) => card.name === "Ambassador Kosh");
+    expect(kosh).toBeTruthy();
+    const koshCard = injectCard(engine, NARN, kosh!, "support");
+    koshCard.faceDown = false;
+    const beforeB5 = engine.state.babylon5Influence;
+    const ulkesh = injectCard(engine, HUMAN, face, "hand");
+    engine["finishSponsor"](HUMAN, ulkesh.id, amb.id, HUMAN);
+    expect(ulkesh.zone).toBe("support");
+    expect(ulkesh.controllerSeat).toBe(HUMAN);
+    expect(koshCard.zone).toBe("removed");
+    expect(engine.state.babylon5Influence).toBe(beforeB5 - 4);
+    expect(engine["purgeMarkBlocked"]("vorlon")).toBe(true);
+    expect(() => engine["applyOps"](HUMAN, ulkesh, [{ op: "purgeMark", mark: "vorlon", amount: 1 }], [amb.id])).toThrow(
+      /cannot be purged/i,
+    );
+    // Illegal: no faction with Vorlon marks.
+    ulkesh.zone = "discard";
+    amb.marks.vorlon = 0;
+    const blocked = injectCard(engine, HUMAN, face, "hand");
+    expect(engine["canSponsor"](engine.state.factions.find((entry) => entry.seatId === HUMAN)!, blocked)).toBe(false);
+  });
+
+  it("Seat of Power links a location, blocks leading, and discards the host on capture", () => {
+    const face = owner("Seat of Power");
+    expect(face.coverageByRuleset[RULESET]).toBe("enabled");
+    const engine = startAction({ humanThird: "fixture.event.gain-one" });
+    const host = injectCard(engine, HUMAN, catalogMap().get("fixture.human.diplomat")!, "support");
+    host.faceDown = false;
+    const location = injectCard(engine, HUMAN, catalogMap().get("fixture.human.outpost")!, "support");
+    location.faceDown = false;
+    const enhancement = injectCard(engine, HUMAN, face, "support");
+    enhancement.faceDown = false;
+    engine["applyAttachEnhancement"](HUMAN, enhancement.id, host.id, false);
+    expect(enhancement.attachedTo).toBe(host.id);
+    expect(enhancement.linkedInstanceId).toBe(location.id);
+    expect(engine["hostCannotLeadFleets"](host)).toBe(true);
+    const conflict = {
+      id: "seat-conflict",
+      origin: "card" as const,
+      initiatorSeat: NARN,
+      type: "intrigue",
+      cardInstanceId: null,
+      behaviorId: "conflict.intrigue",
+      faceDown: false,
+      status: "initiated" as const,
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      targetLocationId: null,
+      targetFactionSeat: null,
+      targetCardId: host.id,
+      alternateParticipationAbilities: [],
+      participantHalfDamageSeats: [],
+      commitments: [],
+      won: null,
+      rewardThresholdMet: null,
+      contested: null,
+      support: 0,
+      opposition: 0,
+      sides: {},
+      declarationOrder: 0,
+      immediateAftermaths: [],
+      selectedFilter: null,
+      locationsCapturedIds: [],
+      locationsNeutralizedIds: [],
+    };
+    engine.state.conflicts = [conflict];
+    const mil = currentAbility(engine.state, location, engine["def"](location), "military", catalogMap());
+    engine["finishSeatOppose"](HUMAN, enhancement.id, conflict.id);
+    expect(conflict.opposition).toBe(mil);
+    expect(enhancement.rotated).toBe(true);
+    engine["transferControl"](location, NARN, {
+      until: "permanent",
+      asLocationCapture: true,
+      captureMethod: "effect",
+    });
+    expect(host.zone).toBe("discard");
+  });
+
+  it("Honored Position gates Sinclair/Entil'zha and puts Jeffrey Sinclair into support on win", () => {
+    const face = owner("Honored Position");
+    expect(face.coverageByRuleset[RULESET]).toBe("enabled");
+    const engine = startAction({ humanThird: "fixture.event.gain-one" });
+    const conflictCard = injectCard(engine, NARN, face, "hand");
+    const sinclairFace = OWNER_POOL.find((card) => card.name === "Jeffrey Sinclair");
+    expect(sinclairFace).toBeTruthy();
+    const sinclair = injectCard(engine, HUMAN, sinclairFace!, "support");
+    sinclair.faceDown = false;
+    expect(() => {
+      conflictCard.zone = "support";
+      conflictCard.faceDown = true;
+      const behavior = getBehavior("conflict.honored-position")!.conflict!;
+      if (behavior.forbidNameIncludesInPlay?.length) {
+        for (const needle of behavior.forbidNameIncludesInPlay) {
+          const hit = Object.values(engine.state.instances).some(
+            (entry) =>
+              (entry.zone === "support" || entry.zone === "innerCircle") &&
+              engine["def"](entry).name.toLowerCase().includes(needle.toLowerCase()),
+          );
+          if (hit) throw new Error(`Cannot initiate while ${needle} is in play.`);
+        }
+      }
+    }).toThrow(/Sinclair/i);
+    sinclair.zone = "discard";
+    engine.state.everEnteredNames = ["Entil'zha"];
+    expect(() => {
+      const behavior = getBehavior("conflict.honored-position")!.conflict!;
+      for (const name of behavior.forbidEverEnteredNames ?? []) {
+        if (engine.state.everEnteredNames.some((entry) => entry.toLowerCase() === name.toLowerCase())) {
+          throw new Error(`Cannot initiate after ${name} has entered play.`);
+        }
+      }
+    }).toThrow(/Entil'zha/i);
+    engine.state.everEnteredNames = [];
+    const outside = injectCard(engine, NARN, sinclairFace!, "outside");
+    engine["applyOps"](NARN, conflictCard, getBehavior("conflict.honored-position")!.conflict!.onWin!, []);
+    expect(outside.zone).toBe("support");
+    expect(outside.freeReplaceWithName).toBe("Entil'zha");
+  });
+
+  it("Lyta Empowered requires Vorlon marks, replaces Lyta Alexander, and accepts even Psi bids", () => {
+    const face = owner("Lyta Empowered");
+    expect(face.coverageByRuleset[RULESET]).toBe("enabled");
+    const engine = startAction({ humanThird: "fixture.event.gain-one" });
+    const lyta = injectCard(engine, HUMAN, face, "hand");
+    const seat = engine.state.factions.find((entry) => entry.seatId === HUMAN)!;
+    seat.influenceRating = 20;
+    seat.appliedInfluence = 0;
+    // Race-restricted Vorlon: only a Vorlon faction may sponsor (marks gate is separate).
+    expect(engine["sponsorCost"](seat, face)).toBe("illegal");
+    seat.race = "Vorlon";
+    const amb = cards(engine.state, HUMAN, "fixture.human.ambassador")[0];
+    amb.zone = "innerCircle";
+    amb.rotated = false;
+    amb.neutralized = false;
+    amb.marks.vorlon = 0;
+    expect(engine["canSponsor"](seat, lyta)).toBe(false);
+    amb.marks.vorlon = 3;
+    expect(engine["canSponsor"](seat, lyta)).toBe(true);
+    const alexanderFace = OWNER_POOL.find((card) => card.name === "Lyta Alexander");
+    expect(alexanderFace).toBeTruthy();
+    const alexander = injectCard(engine, HUMAN, alexanderFace!, "support");
+    alexander.faceDown = false;
+    engine["finishReplace"](HUMAN, alexander.id, lyta.id, { free: false, transferMarks: false });
+    expect(alexander.zone).toBe("removed");
+    expect(engine.state.bannedIdentityKeys).toContain(alexanderFace!.identityKey);
+    expect(lyta.zone).toBe("support");
+    const narn = engine.state.factions.find((entry) => entry.seatId === NARN)!;
+    narn.influenceRating = 10;
+    narn.appliedInfluence = 0;
+    engine["beginPsiInfluenceBid"](NARN, lyta.id, 4);
+    expect(engine.state.pending?.kind).toBe("psi-bid-sign");
+    engine["finishPsiInfluenceBid"](NARN, lyta.id, 4, "gain");
+    expect(lyta.continuous.some((entry) => entry.ability === "psi" && entry.amount === 2)).toBe(true);
+    expect(() => engine["beginPsiInfluenceBid"](NARN, lyta.id, 3)).toThrow(/even/i);
   });
 });

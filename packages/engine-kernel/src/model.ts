@@ -36,6 +36,14 @@ export interface CardInstance {
   secretKey: string;
   faceDown: boolean;
   attachedTo: string | null;
+  /**
+   * Seat of Power: enhancement → linked location instance id.
+   */
+  linkedInstanceId: string | null;
+  /**
+   * Honored Position: this character may be replaced for free by a hand card of this name.
+   */
+  freeReplaceWithName: string | null;
   leaderOf: string | null;
   sustainLeadership: boolean;
   continuous: ContinuousMod[];
@@ -52,6 +60,11 @@ export interface CardInstance {
    * Distinct from `capturedFromSeat` (location capture history).
    */
   controlUntilEotPriorSeat: string | null;
+  /**
+   * Doctor Sheridan: captured-location inherent text restored until end of turn.
+   * When set, `suppressed` was cleared and should be recomputed at EOT.
+   */
+  suppressionClearedUntilEot: boolean;
   /** Day of the Dead / temporary return-to-play (discarded at end of turn). */
   temporaryUntilEndOfTurn: boolean;
   /** Dust: neutralize at end of turn. */
@@ -250,6 +263,8 @@ export interface MatchState {
   /** Beyond the Rim: identity keys banned from re-entering play. */
   bannedIdentityKeys: string[];
   removedPersonalities: string[];
+  /** Definition names that have entered play at least once (Honored Position → Entil'zha). */
+  everEnteredNames: string[];
   receipts: Record<string, CommandResult>;
   acknowledged: Record<string, boolean>;
   decksSubmitted: Record<string, boolean>;
@@ -368,6 +383,7 @@ ambassadorInstanceId: null,
     usedUnique: [],
     bannedIdentityKeys: [],
     removedPersonalities: [],
+    everEnteredNames: [],
     receipts: {},
     acknowledged: {},
     decksSubmitted: {},

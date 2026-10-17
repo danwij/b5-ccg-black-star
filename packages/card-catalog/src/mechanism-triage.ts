@@ -640,13 +640,41 @@ function simpleCharacterBehavior(card: OwnerCardFace): string | null {
   ) {
     return "location.pakmara-spacelanes";
   }
-  if (
-    /^while genius loci is unneutralized and participating in a conflict,? all other characters and fleets immediately take 1 point of damage when they rotate to participate in that conflict \(before attacks resolve\)\.?\s*if genius loci is discarded from play,? he is removed from the game instead\.?$/i.test(
-      body,
-    )
-  ) {
-    return "character.genius-loci";
-  }
+    if (
+      /^while genius loci is unneutralized and participating in a conflict,? all other characters and fleets immediately take 1 point of damage when they rotate to participate in that conflict \(before attacks resolve\)\.?\s*if genius loci is discarded from play,? he is removed from the game instead\.?$/i.test(
+        body,
+      )
+    ) {
+      return "character.genius-loci";
+    }
+    if (
+      /^cannot be blanked\.?\s*as an action,? rotate and target another player whose discard pile contains a copy of hidden treasury,? short term goals,? or trade windfall\.?\s*remove that copy of the card from the game;? the target loses 3 influence\.?\s*while dureena nafeel is in play,? any player may,? as an action,? apply 10 influence or discard dureena nafeel from his hand to gain control of her for the rest of the turn\.?$/i.test(
+        body,
+      )
+    ) {
+      return "character.dureena-nafeel";
+    }
+    if (
+      /^may be replaced by anna sheridan\.?\s*rotate doctor sheridan,? target a location in another player'?s discard pile,? and pay that location'?s printed cost to sponsor it to your supporting row\.?\s*rotate doctor sheridan and target a captured non-homeworld location you control\.?\s*you may use its effect text for the rest for this turn\.?$/i.test(
+        body,
+      )
+    ) {
+      return "character.doctor-sheridan";
+    }
+    if (
+      /^any player can sponsor ulkesh kosh into the control of any faction with vorlon marks\.?\s*kosh naranek and ambassador kosh are removed from the game when ulkesh kosh is sponsored\.?\s*babylon 5 loses 4 influence when ulkesh kosh is sponsored\.?\s*vorlon marks cannot be purged while ulkesh kosh is in play\.?\s*ulkesh kosh is not discarded when neutralized\.?$/i.test(
+        body,
+      )
+    ) {
+      return "character.ulkesh-kosh";
+    }
+    if (
+      /^requires 3 vorlon marks to play\.?\s*may replace lyta alexander\.?\s*lyta alexander is removed from the game \(and cannot reenter play\)\.?\s*any player may apply an even amount of influence\.?\s*lyta gains or loses \(that player'?s choice\) half that amount of psi for the rest of the turn\.?$/i.test(
+        body,
+      )
+    ) {
+      return "character.lyta-empowered";
+    }
 
   return null;
 }
@@ -968,6 +996,13 @@ function simpleEnhancementBehavior(card: OwnerCardFace): string | null {
   ) {
     return "enhancement.protecting-your-race";
   }
+  if (
+    /^target a non-ambassador character you control and a location you control\.?\s*the target character cannot lead fleets\.?\s*you may apply opposition equal to the location'?s military to any conflict that targets the character\.?\s*if the location is captured or discarded,? discard the character\.?$/i.test(
+      body,
+    )
+  ) {
+    return "enhancement.seat-of-power";
+  }
   return null;
 }
 
@@ -1044,6 +1079,18 @@ function proposedBehavior(card: OwnerCardFace, buckets: MechanismBucket[]): stri
       )
     ) {
       return "conflict.beyond-the-rim";
+    } else if (
+      /^target a supporting character who has no vorlon marks?\.?\s*apply opposition to this conflict equal to four times the number of vorlon marks in the target'?s faction\.?\s*if successful,? this card becomes an enhancement on the target character which allows any player to purge a shadow marks? \(as an action\) to take control of the character for the rest of the turn\.?$/i.test(
+        body,
+      )
+    ) {
+      return "conflict.shadow-symbiont";
+    } else if (
+      /^this conflict cannot be initiated if any version of jeffrey sinclair is in play or if the entil'?zha character has ever entered play\.?\s*if successful,? take a copy of jeffrey sinclair from outside the game and place him in your supporting row\.?\s*as a future action,? you may replace him with entil'?zha for no cost,? transferring all attached marks\.?\s*if successful,? your mutual tensions with the humans drop by 1\.?$/i.test(
+        body,
+      )
+    ) {
+      return "conflict.honored-position";
     }
   }
   if (card.primaryType === "Agenda") {

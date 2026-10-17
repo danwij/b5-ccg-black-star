@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-17T18:54:30.762Z",
+  "generatedAt": "2026-10-17T19:17:21.416Z",
   "ownerCards": 1729,
   "bucketCounts": {
     "damage-attack": 327,
@@ -25,24 +25,21 @@
     "politics": 122,
     "blocked": 844,
     "conflict-aftermath": 255,
-    "replace-attach": 351,
+    "replace-attach": 349,
     "simple-events": 38,
-    "activated": 67,
+    "activated": 72,
     "vanilla": 45,
-    "reversal-uncommon": 7
+    "reversal-uncommon": 4
   },
   "primitiveCounts": {
     "needs-review": 1512,
-    "covered": 202,
-    "needs-new-primitive": 15
+    "covered": 210,
+    "needs-new-primitive": 7
   },
   "decisionGateCounts": {},
   "missingPrimitiveBuckets": [
-    "activated-rotate",
     "aftermath-targeting",
-    "capture-control",
     "conflict-declare",
-    "enhancement-attach",
     "influence-economy",
     "marks",
     "outside-game",
@@ -53,8 +50,8 @@
     "vote-isa-war-civil"
   ],
   "pool": {
-    "enabledCount": 202,
-    "blockedCount": 1514,
+    "enabledCount": 210,
+    "blockedCount": 1506,
     "overlayLinkedCount": 13,
     "fullyMapped": true
   },
@@ -7444,12 +7441,12 @@
         "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
-      "suggestedWave": "replace-attach",
-      "proposedBehaviorId": null,
+      "suggestedWave": "activated",
+      "proposedBehaviorId": "character.doctor-sheridan",
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 392,
@@ -7975,12 +7972,12 @@
         "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
-      "proposedBehaviorId": null,
+      "suggestedWave": "activated",
+      "proposedBehaviorId": "character.dureena-nafeel",
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 420,
@@ -7995,12 +7992,12 @@
         "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
-      "proposedBehaviorId": null,
+      "suggestedWave": "activated",
+      "proposedBehaviorId": "character.dureena-nafeel",
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 421,
@@ -12399,12 +12396,12 @@
         "outside-game",
         "conflict-declare"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
       "suggestedWave": "conflict-aftermath",
-      "proposedBehaviorId": null,
+      "proposedBehaviorId": "conflict.honored-position",
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 655,
@@ -15999,12 +15996,12 @@
         "sponsorship-replace",
         "outside-game"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
-      "suggestedWave": "replace-attach",
-      "proposedBehaviorId": null,
+      "suggestedWave": "activated",
+      "proposedBehaviorId": "character.lyta-empowered",
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 849,
@@ -24182,12 +24179,12 @@
       "buckets": [
         "capture-control"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
-      "proposedBehaviorId": null,
+      "suggestedWave": "replace-attach",
+      "proposedBehaviorId": "enhancement.seat-of-power",
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 1285,
@@ -25193,12 +25190,12 @@
         "enhancement-attach",
         "conflict-declare"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
       "suggestedWave": "conflict-aftermath",
-      "proposedBehaviorId": null,
+      "proposedBehaviorId": "conflict.shadow-symbiont",
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 1338,
@@ -29680,12 +29677,12 @@
         "sponsorship-replace",
         "outside-game"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
-      "suggestedWave": "replace-attach",
-      "proposedBehaviorId": null,
+      "suggestedWave": "activated",
+      "proposedBehaviorId": "character.ulkesh-kosh",
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 1574,

@@ -19665,7 +19665,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "May be replaced by Anna Sheridan. Rotate Doctor Sheridan, target a location in another player's discard pile, and pay that location's printed cost to sponsor it to your supporting row. Rotate Doctor Sheridan and target a captured non-homeworld location you control. You may use its effect text for the rest for this turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.doctor-sheridan"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "doctor_sheridan.webp"
@@ -19682,9 +19684,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [sponsorship-replace, capture-control, activated-rotate]",
+    "coverageNote": "Owner printing 391 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -21098,7 +21100,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Cannot be blanked. As an action, rotate and target another player whose discard pile contains a copy of Hidden Treasury, Short Term Goals, or Trade Windfall. Remove that copy of the card from the game; the target loses 3 influence. While Dureena Nafeel is in play, any player may, as an action, apply 10 influence or discard Dureena Nafeel from his hand to gain control of her for the rest of the turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.dureena-nafeel"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "dureena_nafeel_(standing).webp"
@@ -21115,9 +21119,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, capture-control, activated-rotate]",
+    "coverageNote": "Owner printing 419 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -21153,7 +21157,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Cannot be blanked. As an action, rotate and target another player whose discard pile contains a copy of Hidden Treasury, Short Term Goals, or Trade Windfall. Remove that copy of the card from the game; the target loses 3 influence. While Dureena Nafeel is in play, any player may, as an action, apply 10 influence or discard Dureena Nafeel from his hand to gain control of her for the rest of the turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.dureena-nafeel"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "dureena_nafeel_(peering).webp"
@@ -21170,9 +21176,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, capture-control, activated-rotate]",
+    "coverageNote": "Owner printing 420 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -32928,7 +32934,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "This conflict cannot be initiated if any version of Jeffrey Sinclair is in play or if the Entil'zha character has ever entered play. If successful, take a copy of Jeffrey Sinclair from outside the game and place him in your supporting row. As a future action, you may replace him with Entil'zha for no cost, transferring all attached marks. If successful, your mutual tensions with the Humans drop by 1."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.honored-position"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "honored_position.webp"
@@ -32945,9 +32953,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [sponsorship-replace, outside-game, conflict-declare]",
+    "coverageNote": "Owner printing 654 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -42692,7 +42700,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires 3 Vorlon Marks to play.  May replace Lyta Alexander.  Lyta Alexander is removed from the game (and cannot reenter play).  Any player may apply an even amount of influence. Lyta gains or loses (that player's choice) half that amount of Psi for the rest of the turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.lyta-empowered"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "lyta_empowered_(gw).webp"
@@ -42709,9 +42719,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, marks, sponsorship-replace, outside-game]",
+    "coverageNote": "Owner printing 847 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -64547,7 +64557,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a non-ambassador character you control and a location you control. The target character cannot lead fleets. You may apply opposition equal to the location's Military to any conflict that targets the character. If the location is captured or discarded, discard the character."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.seat-of-power"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "seat_of_power.webp"
@@ -64564,9 +64576,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control]",
+    "coverageNote": "Owner printing 1284 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -67202,7 +67214,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a supporting character who has no Vorlon Marks.  Apply opposition to this conflict equal to four times the number of Vorlon Marks in the target's faction.  If successful, this card becomes an enhancement on the target character which allows any player to purge a Shadow Mark (as an action) to take control of the character for the rest of the turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.shadow-symbiont"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "shadow_symbiont.webp"
@@ -67219,9 +67233,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [marks, capture-control, enhancement-attach, conflict-declare]",
+    "coverageNote": "Owner printing 1337 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -79040,7 +79054,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Any player can sponsor Ulkesh Kosh into the control of any faction with Vorlon Marks. Kosh Naranek and Ambassador Kosh are removed from the game when Ulkesh Kosh is sponsored. Babylon 5 loses 4 influence when Ulkesh Kosh is sponsored. Vorlon Marks cannot be purged while Ulkesh Kosh is in play. Ulkesh Kosh is not discarded when neutralized."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.ulkesh-kosh"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "ulkesh_kosh.webp"
@@ -79057,9 +79073,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [marks, sponsorship-replace, outside-game]",
+    "coverageNote": "Owner printing 1573 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,

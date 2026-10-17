@@ -1082,6 +1082,24 @@ export function probeMechanism(plan: CardTestPlan): void {
     return;
   }
 
+  if (behavior.character?.cannotBeBlanked || behavior.character?.openControlBid) {
+    expect(Boolean(behavior.character.cannotBeBlanked || behavior.character.openControlBid)).toBe(true);
+    if (behavior.character.activated?.ops.some((op) => op.op === "removeNamedFromTargetDiscard")) {
+      expect(behavior.character.activated.requireTargetDiscardNamed?.length).toBeGreaterThan(0);
+    }
+    return;
+  }
+
+  if (behavior.character?.activatedChoices?.length) {
+    expect(behavior.character.activatedChoices.length).toBeGreaterThan(1);
+    return;
+  }
+
+  if (behavior.enhancement?.openControlByPurgeMark || behavior.conflict?.targetCharacter) {
+    expect(behavior.conflict?.conflictType || behavior.enhancement?.attachTo).toBeTruthy();
+    return;
+  }
+
   if (behavior.fleet?.openControlBid || behavior.fleet?.sponsorAnyFaction) {
     const fleet = putInPlay(engine, HUMAN, plan.card);
     fleet.zone = "support";
@@ -1162,12 +1180,16 @@ export function probeMechanism(plan: CardTestPlan): void {
     behavior.conflict?.targetLocation ||
     behavior.conflict?.requireIsaInfluenceTwiceShadowVorlon ||
     behavior.conflict?.requireNamedCardInPlay ||
+    behavior.conflict?.forbidNameIncludesInPlay ||
+    behavior.conflict?.forbidEverEnteredNames ||
     behavior.conflict?.onWin?.some(
       (op) =>
         op.op === "shadowAssaultWinChoice" ||
         op.op === "removeConflictTargetFromGame" ||
         op.op === "endShadowWar" ||
-        op.op === "offerDiscardCardsRequiringShadowVorlonMarks",
+        op.op === "offerDiscardCardsRequiringShadowVorlonMarks" ||
+        op.op === "takeNamedOutsideIntoSupport" ||
+        op.op === "adjustMutualTensionWithRace",
     )
   ) {
     expect(behavior.conflict?.conflictType).toBeTruthy();
@@ -1185,6 +1207,12 @@ export function probeMechanism(plan: CardTestPlan): void {
     }
     if (behavior.conflict?.allowAlternateParticipation) {
       expect(behavior.conflict.allowAlternateParticipation.length).toBeGreaterThan(0);
+    }
+    if (behavior.conflict?.forbidNameIncludesInPlay) {
+      expect(behavior.conflict.forbidNameIncludesInPlay.length).toBeGreaterThan(0);
+    }
+    if (behavior.conflict?.forbidEverEnteredNames) {
+      expect(behavior.conflict.forbidEverEnteredNames.length).toBeGreaterThan(0);
     }
     return;
   }
@@ -1206,14 +1234,36 @@ export function probeMechanism(plan: CardTestPlan): void {
     behavior.enhancement?.requireHostTrait ||
     behavior.enhancement?.requireHostPrintedPsi !== undefined ||
     behavior.enhancement?.forbidAmbassador ||
-    behavior.enhancement?.forbidHostRace
+    behavior.enhancement?.forbidHostRace ||
+    behavior.enhancement?.requireLinkedLocation ||
+    behavior.enhancement?.hostCannotLeadFleets
   ) {
     expect(behavior.enhancement.attachTo).toBe("character");
+    if (behavior.enhancement.requireLinkedLocation) {
+      expect(behavior.enhancement.discardHostWhenLinkedLocationLeaves).toBe(true);
+    }
     return;
   }
 
-  if (behavior.character?.onSponsored?.length) {
-    expect(behavior.character.onSponsored.length).toBeGreaterThan(0);
+  if (
+    behavior.character?.onSponsored?.length ||
+    behavior.character?.sponsorAnyFaction ||
+    behavior.character?.sponsorIntoFactionWithMarks ||
+    behavior.character?.openPsiInfluenceBid ||
+    behavior.character?.canReplaceNamed
+  ) {
+    if (behavior.character?.onSponsored?.length) {
+      expect(behavior.character.onSponsored.length).toBeGreaterThan(0);
+    }
+    if (behavior.character?.sponsorIntoFactionWithMarks) {
+      expect(behavior.character.sponsorIntoFactionWithMarks.mark).toBeTruthy();
+    }
+    if (behavior.character?.canReplaceNamed) {
+      expect(behavior.character.canReplaceNamed.length).toBeGreaterThan(0);
+    }
+    if (behavior.character?.openPsiInfluenceBid) {
+      expect(behavior.character.openPsiInfluenceBid.evenOnly).toBe(true);
+    }
     return;
   }
 

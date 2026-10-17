@@ -121,7 +121,21 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
         break;
       case "removeConflictTargetFromGame":
       case "removeNamedFromTargetDiscard":
+      case "sponsorTargetFromDiscardToSupport":
+      case "clearSuppressionUntilEot":
         addType(into, "location");
+        break;
+      case "attachSelfAsEnhancementOnConflictTarget":
+        addType(into, "character");
+        addType(into, "enhancement");
+        break;
+      case "removeNamedFromPlay":
+        addType(into, "character");
+        break;
+      case "takeNamedOutsideIntoSupport":
+        addType(into, "character");
+        break;
+      case "adjustMutualTensionWithRace":
         break;
       case "grantOtherConflictParticipantsCannotBeAttacked":
         addType(into, "character");
@@ -207,11 +221,15 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
     }
   }
   if (behavior.character) {
-    const activated = behavior.character.activated;
-    if (activated) {
+    const activatedList = [
+      ...(behavior.character.activated ? [behavior.character.activated] : []),
+      ...(behavior.character.activatedChoices ?? []),
+    ];
+    for (const activated of activatedList) {
       typesFromTarget(activated.target, into);
       typesFromOps(activated.ops, into);
     }
+    if (behavior.character.openControlBid) addType(into, "character");
     typesFromOps(behavior.character.onSponsored, into);
     if (behavior.character.cannotAttack || behavior.character.cannotBeAttacked) {
       // Attack pipeline peers: other characters and fleets that can be conflict participants.
@@ -327,9 +345,18 @@ function mechanismKeysFor(behavior: Behavior | undefined, vanilla: boolean): str
   if (behavior.enhancement?.babylonInfluenceWhileInPlay) keys.add("flag:babylonInfluenceWhileInPlay");
   if (behavior.enhancement?.exclusiveWeapon) keys.add("flag:exclusiveWeapon");
   if (behavior.enhancement?.requireHostPsiGreaterThan !== undefined) keys.add("flag:requireHostPsiGreaterThan");
+  if (behavior.enhancement?.requireLinkedLocation) keys.add("flag:requireLinkedLocation");
+  if (behavior.enhancement?.hostCannotLeadFleets) keys.add("flag:hostCannotLeadFleets");
   if (behavior.location?.opposeControllerFactionOrCards) keys.add("flag:locationOpposeController");
   if (behavior.character?.abilityWhile?.whileAtWar) keys.add("flag:abilityWhileAtWar");
   if (behavior.character?.abilityWhile?.selfIsConflictTarget) keys.add("flag:abilityWhileSelfTarget");
+  if (behavior.character?.sponsorAnyFaction) keys.add("flag:characterSponsorAnyFaction");
+  if (behavior.character?.sponsorIntoFactionWithMarks) keys.add("flag:sponsorIntoFactionWithMarks");
+  if (behavior.character?.blockPurgeMarksWhileInPlay) keys.add("flag:blockPurgeMarksWhileInPlay");
+  if (behavior.character?.openPsiInfluenceBid) keys.add("flag:openPsiInfluenceBid");
+  if (behavior.character?.canReplaceNamed) keys.add("flag:canReplaceNamed");
+  if (behavior.conflict?.forbidNameIncludesInPlay) keys.add("flag:forbidNameIncludesInPlay");
+  if (behavior.conflict?.forbidEverEnteredNames) keys.add("flag:forbidEverEnteredNames");
   return [...keys].sort();
 }
 
