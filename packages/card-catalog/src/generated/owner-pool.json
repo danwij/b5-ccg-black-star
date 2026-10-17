@@ -5095,7 +5095,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "The target ambassador's faction must rotate an Inner Circle character when initiating a conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.at-a-standstill"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "at_a_standstill.webp"
@@ -5112,9 +5114,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate, aftermath-targeting] wave=blocked",
+    "coverageNote": "Owner printing 101 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -8537,7 +8539,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a Home Faction Ambassador. The target's controller may apply +1 additional influence each turn for every location he controls that is loyal to his race."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.bread-and-circuses"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "bread_and_circuses.webp"
@@ -8554,9 +8558,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, aftermath-targeting] wave=blocked",
+    "coverageNote": "Owner printing 169 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -10474,7 +10478,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Each player with a participant supporting character who led a fleet in the conflict must discard one of those characters. (Discard this aftermath after play.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.casualty-reports"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "casualty_reports.webp"
@@ -10491,9 +10497,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked",
+    "coverageNote": "Owner printing 207 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -43072,7 +43078,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If this conflict succeeds by 5 or more, events cannot be played next turn.  If this conflict succeeds by 10 or more, characters cannot be sponsored next turn"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.maintain-control"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "maintain_control.webp"
@@ -43089,9 +43097,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 854 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -46126,7 +46134,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Intrigue may be used to oppose this conflict. If you win by 30 or more, gain 1 influence. If you win by 60 or more, you may also return this conflict to your hand."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.mind-games"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "mind_games.webp"
@@ -46143,9 +46153,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 914 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -53844,7 +53854,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If successful Babylon 5 gains +1 influence. For each 10 points by which this conflict succeeds characters and fleets cannot attack for 1 turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.parliament-of-dreams"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "parliament_of_dreams.webp"
@@ -53861,9 +53873,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 1068 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -55860,7 +55872,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "All of the target faction's characters who supported the conflict take 1 point of damage for each 5 by which the conflict failed. (Discard this aftermath after play.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.political-firestorm"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "political_firestorm.webp"
@@ -55877,9 +55891,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, aftermath-targeting] wave=blocked",
+    "coverageNote": "Owner printing 1108 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -57661,7 +57675,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target ambassador's race must have unrest of 4 or 5.  Target ambassador's highest ability drops to 0.  Discard this card if the race's unrest drops below 4."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.protests"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "protests.webp"
@@ -57678,9 +57694,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked",
+    "coverageNote": "Owner printing 1144 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -68150,7 +68166,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Limited. Target a player. If successful, the target loses 1 influence and no player except you may initiate conflicts next turn. If you win by 10 or more, gain +1 influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.shine-in-the-night"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "shine_in_the_night.webp"
@@ -68167,9 +68185,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 1353 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -84489,7 +84507,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target the initiator when he gained influence from the conflict.  Rotate a media character you control.  The initiator gains +1 power.  (Discard this aftermath after play.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.well-publicized"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "well_publicized.webp"
@@ -84506,9 +84526,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 1677 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

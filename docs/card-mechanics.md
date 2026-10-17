@@ -300,6 +300,16 @@ Need explicit card text (glossary e.g. Expeditionary Fleet). They do **not** cre
 | Catastrophic Damage | damaged fleet + `hostRepairMaxPerTurn: 1` + discard when fully repaired |
 | Removed from Power | other faction unrest ≥3 → shuffle hand into deck + draw 4 |
 | Seeds of Anarchy | 2 Shadow + multiSide → non-leaders lose 2 influence |
+| Political Firestorm | lost diplomacy → initiator supporters take floor(failure/5) damage |
+| Protests | unrest 4–5 ambassador + `hostZeroHighestAbility` + discard when unrest <4 |
+| Bread and Circuses | home-faction ambassador + `hostExtraApplyPerLoyalLocation` each ready |
+| Mind Games | Intrigue oppose-only; margin 30 → +1; margin 60 → optional return to hand |
+| Maintain Control | margin ≥5 forbid events next turn; ≥10 forbid character sponsor next turn |
+| Parliament of Dreams | B5 +1; `cannotAttackTurnsPerMargin: 10` |
+| Shine in the Night | target loses 1; only initiator declares next turn; margin ≥10 → +1 |
+| Casualty Reports | military → discard one supporting fleet leader per seat |
+| At a Standstill | ambassador host → rotate IC when declaring conflicts |
+| Well Publicized | initiator gained influence → rotate Media → initiator +1 power |
 | Mutiny fleet capture | `conflict.targetFleet` declare prompt; `captureTargetFleetIfMarginExceedsMilitary` |
 | End Shadow War / lock S+V influence | `endShadowWar` (+ optional exclude/include named, fleet destination, re-entry ban) + `discardTopOfDeck` (`shadowPlusVorlon`); `shadowVorlonInfluenceLocked`; `offerDiscardCardsRequiringShadowVorlonMarks` (Beyond the Rim); ISA / Lorien / Destiny gates + `allowAlternateParticipation` / `uniqueIfWon` (We Say It's Over) |
 | Location-target conflicts | `conflict.targetLocation` declare prompt; `automaticOppositionFrom`; `addTargetPrintedMilitaryToOpposition`; `damageParticipantsWithoutTrait`; `removeConflictTargetFromGame` / `shadowAssaultWinChoice` |

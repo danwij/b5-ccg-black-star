@@ -814,6 +814,48 @@ function simpleAftermathBehavior(card: OwnerCardFace): string | null {
   ) {
     return "aftermath.catastrophic-damage";
   }
+  if (
+    /^all of the target faction'?s characters who supported the conflict take 1 point of damage for each 5 by which the conflict failed\.?\s*\(discard this aftermath after play\.?\)\.?/i.test(
+      body,
+    )
+  ) {
+    return "aftermath.political-firestorm";
+  }
+  if (
+    /^target ambassador'?s race must have unrest of 4 or 5\.?\s*target ambassador'?s highest ability drops to 0\.?\s*discard this card if the race'?s unrest drops below 4\.?/i.test(
+      body,
+    )
+  ) {
+    return "aftermath.protests";
+  }
+  if (
+    /^target a home faction ambassador\.?\s*the target'?s controller may apply \+?1 additional influence each turn for every location he controls that is loyal to his race\.?/i.test(
+      body,
+    )
+  ) {
+    return "aftermath.bread-and-circuses";
+  }
+  if (
+    /^each player with a participant supporting character who led a fleet in the conflict must discard one of those characters\.?\s*\(discard this aftermath after play\.?\)\.?/i.test(
+      body,
+    )
+  ) {
+    return "aftermath.casualty-reports";
+  }
+  if (
+    /^the target ambassador'?s faction must rotate an inner circle character when initiating a conflict\.?/i.test(
+      body,
+    )
+  ) {
+    return "aftermath.at-a-standstill";
+  }
+  if (
+    /^target the initiator when he gained influence from the conflict\.?\s*rotate a media character you control\.?\s*the initiator gains \+?1 power\.?\s*\(discard this aftermath after play\.?\)\.?/i.test(
+      body,
+    )
+  ) {
+    return "aftermath.well-publicized";
+  }
 
   if (!/\btarget\b/i.test(body) && /\bwon\b/i.test(body)) return "aftermath.won";
   if (IDENTITY_ONLY.test(body)) return "aftermath.won";
@@ -1451,6 +1493,30 @@ function proposedBehavior(card: OwnerCardFace, buckets: MechanismBucket[]): stri
       )
     ) {
       return "conflict.seeds-of-anarchy";
+    } else if (
+      /^intrigue may be used to oppose this conflict\.?\s*if you win by 30 or more,? gain 1 influence\.?\s*if you win by 60 or more,? you may also return this conflict to your hand\.?/i.test(
+        body,
+      )
+    ) {
+      return "conflict.mind-games";
+    } else if (
+      /^if this conflict succeeds by 5 or more,? events cannot be played next turn\.?\s*if this conflict succeeds by 10 or more,? characters cannot be sponsored next turn\.?/i.test(
+        body,
+      )
+    ) {
+      return "conflict.maintain-control";
+    } else if (
+      /^if successful babylon 5 gains \+?1 influence\.?\s*for each 10 points by which this conflict succeeds characters and fleets cannot attack for 1 turn\.?/i.test(
+        body,
+      )
+    ) {
+      return "conflict.parliament-of-dreams";
+    } else if (
+      /^target a player\.?\s*if successful,? the target loses 1 influence and no player except you may initiate conflicts next turn\.?\s*if you win by 10 or more,? gain \+?1 influence\.?/i.test(
+        body,
+      )
+    ) {
+      return "conflict.shine-in-the-night";
     } else if (/^if successful,? babylon 5 gains \+?1 influence\.?$/i.test(body)) {
       if (type === "diplomacy") return "conflict.dip-b5-1";
       if (type === "military") return "conflict.mil-b5-1";

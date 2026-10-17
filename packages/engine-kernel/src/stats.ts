@@ -441,7 +441,36 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
 
 export function currentAbility(state: MatchState, card: CardInstance, definition: CardDefinition, ability: AbilityName, catalog: Map<string, CardDefinition>): number {
   if (card.neutralized || card.zeroed) return 0;
+  if (hostZeroHighestAbility(state, card, definition, ability, catalog)) return 0;
   return Math.max(0, preDamageAbility(state, card, definition, ability, catalog) - card.normalDamage);
+}
+
+/** Protests: attached aftermath zeroes the host's highest ability value(s). */
+function hostZeroHighestAbility(
+  state: MatchState,
+  card: CardInstance,
+  definition: CardDefinition,
+  ability: AbilityName,
+  catalog: Map<string, CardDefinition>,
+): boolean {
+  let active = false;
+  for (const other of Object.values(state.instances)) {
+    if (other.attachedTo !== card.id) continue;
+    if (other.neutralized || (other.zone !== "support" && other.zone !== "innerCircle")) continue;
+    const otherDef = catalog.get(other.definitionId);
+    if (!otherDef) continue;
+    const otherBehaviorId =
+      otherDef.behaviorRefsByRuleset[state.manifest.rulesetId] ?? Object.values(otherDef.behaviorRefsByRuleset)[0];
+    if (getBehavior(otherBehaviorId)?.aftermath?.hostZeroHighestAbility) {
+      active = true;
+      break;
+    }
+  }
+  if (!active) return false;
+  const values = ABILITIES.map((entry) => preDamageAbility(state, card, definition, entry, catalog));
+  const highest = Math.max(0, ...values);
+  if (highest <= 0) return false;
+  return preDamageAbility(state, card, definition, ability, catalog) === highest;
 }
 
 export function greatestPreDamage(state: MatchState, card: CardInstance, definition: CardDefinition, catalog: Map<string, CardDefinition>): number {

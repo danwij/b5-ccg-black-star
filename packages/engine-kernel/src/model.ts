@@ -156,6 +156,8 @@ export interface ConflictState {
   commitments: Commitment[];
   /** Abilities that may be used to support/oppose instead of the conflict type (ability-as events). */
   alternateParticipationAbilities: AbilityName[];
+  /** Abilities that may be used only to oppose (Mind Games). */
+  alternateOppositionAbilities?: AbilityName[];
   /** Seats whose participating characters take half attack damage in this conflict. */
   participantHalfDamageSeats: string[];
   won: boolean | null;
@@ -309,6 +311,15 @@ export interface MatchState {
   skipActionRoundUntilTurn: number | null;
   /** Disruption: while `turn` is less than or equal to this value, sustain is forbidden. */
   forbidSustainUntilTurn: number | null;
+  /** Maintain Control: while `turn` ≤ this, events cannot be played. */
+  forbidEventsUntilTurn: number | null;
+  /** Maintain Control: while `turn` ≤ this, characters cannot be sponsored. */
+  forbidCharacterSponsorUntilTurn: number | null;
+  /** Parliament of Dreams: while `turn` ≤ this, characters/fleets cannot declare attacks. */
+  cannotAttackUntilTurn: number | null;
+  /** Shine in the Night: only this seat may declare conflicts while `turn` ≤ the paired until. */
+  onlyInitiatorMayDeclareSeat: string | null;
+  onlyInitiatorMayDeclareUntilTurn: number | null;
   isa: { exists: boolean; founderSeat: string | null; members: string[] };
   pending: PendingChoice | null;
   events: PublicEvent[];
@@ -451,6 +462,11 @@ ambassadorInstanceId: null,
     controlBidUsedTurn: {},
     skipActionRoundUntilTurn: null,
     forbidSustainUntilTurn: null,
+    forbidEventsUntilTurn: null,
+    forbidCharacterSponsorUntilTurn: null,
+    cannotAttackUntilTurn: null,
+    onlyInitiatorMayDeclareSeat: null,
+    onlyInitiatorMayDeclareUntilTurn: null,
     isa: { exists: false, founderSeat: null, members: [] },
     pending: null,
     events: [],

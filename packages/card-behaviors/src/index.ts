@@ -161,9 +161,21 @@ export type EffectOp =
   | { op: "neutralizeAmbassador" }
   /** Discard the targeted in-play card (Reaping Iniquity). */
   | { op: "discardTarget" }
+  /**
+   * Casualty Reports: each seat discards one supporting participant who led a fleet
+   * (prompt when a seat has more than one).
+   */
+  | { op: "discardSupportingFleetLeadersOnePerSeat" }
+  /** Well Publicized: initiator gains +N power; actor must rotate a controlled Media character. */
+  | { op: "initiatorPowerBonusRotatingMedia"; amount: number }
   /** +N to each currently non-zero ability until end of turn (That's the Spirit). */
   | { op: "boostNonZeroAbilities"; amount: number; until: "endOfTurn" }
   | { op: "damageParticipantFleets"; amount: number }
+  /**
+   * Political Firestorm: initiator's supporting characters take 1 damage per
+   * `per` points of failure margin (opposition − support).
+   */
+  | { op: "damageInitiatorSupportingCharactersPerFailureMargin"; per: number }
   | { op: "neutralizeParticipantFleetsMaxMilitary"; maxMilitary: number }
   /**
    * Transfer controller of `targets[0]` to the effect actor. Owner (discard destination) is unchanged.
@@ -695,6 +707,8 @@ export interface ConflictBehavior {
   requireIsaInfluenceTwiceShadowVorlon?: boolean;
   /** Abilities usable as participation sources in addition to the conflict type. */
   allowAlternateParticipation?: AbilityName[];
+  /** Abilities usable only to oppose (Mind Games → Intrigue). */
+  allowAlternateOpposition?: AbilityName[];
   /** Consume Unique only when the conflict is won (We Say It's Over). */
   uniqueIfWon?: boolean;
   /** On declare, grant these marks to the initiator's ambassador. */
@@ -769,6 +783,21 @@ export interface ConflictBehavior {
   skipActionRoundIfWon?: boolean;
   /** Disruption: on any win, forbid sustain until the end of the following turn. */
   forbidSustainIfWon?: boolean;
+  /** Mind Games: optional return-to-hand when win margin meets this threshold. */
+  offerReturnConflictToHandIfMargin?: number;
+  /** Maintain Control: forbid event plays next turn after a win of at least this margin. */
+  forbidEventsIfWonBy?: number;
+  /** Maintain Control: forbid character sponsorship next turn after a win of at least this margin. */
+  forbidCharacterSponsorIfWonBy?: number;
+  /**
+   * Parliament of Dreams: on win, characters/fleets cannot attack for
+   * floor(margin / perMargin) turns.
+   */
+  cannotAttackTurnsPerMargin?: number;
+  /** Shine in the Night: on any win, only the initiator may declare conflicts next turn. */
+  forbidOthersInitiateIfWon?: boolean;
+  /** Shine in the Night: extra +1 influence when win margin meets this threshold. */
+  bonusGainInfluenceIfWonBy?: number;
 }
 
 export interface EnhancementOpenControlByPurge {
@@ -885,6 +914,23 @@ export interface AftermathBehavior {
   hostRepairMaxPerTurn?: number;
   /** Catastrophic Damage: discard this aftermath when the host has no remaining damage. */
   discardWhenHostFullyRepaired?: boolean;
+  /** Protests: host's highest ability value(s) read as 0 while attached. */
+  hostZeroHighestAbility?: boolean;
+  /** Protests: discard when the host faction's unrest drops below this. */
+  discardWhenHostFactionUnrestBelow?: number;
+  /** Play only if the target's controller has unrest in [min, max]. */
+  requireTargetFactionUnrest?: { min: number; max: number };
+  /** Bread and Circuses: target must be a home-faction ambassador (printed race = controller race). */
+  requireTargetHomeFactionAmbassador?: boolean;
+  /**
+   * Bread and Circuses: host's controller gains this much temporary influence per
+   * controlled location loyal to their race, each ready round.
+   */
+  hostExtraApplyPerLoyalLocation?: number;
+  /** At a Standstill: host's faction must rotate an IC character when declaring a conflict. */
+  hostFactionMustRotateIcToInitiate?: boolean;
+  /** Well Publicized: initiator must have gained influence from this conflict. */
+  requireInitiatorGainedInfluenceFromConflict?: boolean;
   /**
    * No Escape: participant-fleet target must have damage ≥ half printed Military.
    */
@@ -4090,6 +4136,149 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
       automaticOpposition: 0,
       requireFactionMarks: { mark: "shadow", amount: 2 },
       rewardNonLeadingSidesLoseInfluence: 2,
+    },
+  }),
+  behavior({
+    id: "aftermath.political-firestorm",
+    aftermath: {
+      needsWon: false,
+      needsParticipant: false,
+      needsSupported: false,
+      conflictTypes: ["diplomacy"],
+      immediate: false,
+      useSelectedFilter: false,
+      target: "none",
+      ops: [{ op: "damageInitiatorSupportingCharactersPerFailureMargin", per: 5 }],
+    },
+  }),
+  behavior({
+    id: "aftermath.protests",
+    aftermath: {
+      needsWon: false,
+      needsParticipant: false,
+      needsSupported: false,
+      conflictTypes: [],
+      immediate: false,
+      useSelectedFilter: false,
+      target: "any-ambassador",
+      requireTargetFactionUnrest: { min: 4, max: 5 },
+      remainsInPlay: true,
+      hostZeroHighestAbility: true,
+      discardWhenHostFactionUnrestBelow: 4,
+      ops: [],
+    },
+  }),
+  behavior({
+    id: "aftermath.bread-and-circuses",
+    aftermath: {
+      needsWon: true,
+      needsParticipant: false,
+      needsSupported: false,
+      conflictTypes: [],
+      immediate: false,
+      useSelectedFilter: false,
+      target: "any-ambassador",
+      requireTargetHomeFactionAmbassador: true,
+      remainsInPlay: true,
+      hostExtraApplyPerLoyalLocation: 1,
+      ops: [],
+    },
+  }),
+  behavior({
+    id: "conflict.mind-games",
+    conflict: {
+      conflictType: "psi",
+      resolveFirst: false,
+      rewardMargin: 30,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      allowAlternateOpposition: ["intrigue"],
+      offerReturnConflictToHandIfMargin: 60,
+      onWin: [{ op: "gainInfluence", amount: 1 }],
+    },
+  }),
+  behavior({
+    id: "conflict.maintain-control",
+    conflict: {
+      conflictType: "psi",
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      forbidEventsIfWonBy: 5,
+      forbidCharacterSponsorIfWonBy: 10,
+    },
+  }),
+  behavior({
+    id: "conflict.parliament-of-dreams",
+    conflict: {
+      conflictType: "diplomacy",
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      cannotAttackTurnsPerMargin: 10,
+      onWin: [{ op: "gainBabylonInfluence", amount: 1 }],
+    },
+  }),
+  behavior({
+    id: "conflict.shine-in-the-night",
+    conflict: {
+      conflictType: "diplomacy",
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      targetFaction: { otherFaction: true },
+      forbidOthersInitiateIfWon: true,
+      bonusGainInfluenceIfWonBy: 10,
+      onWin: [{ op: "loseInfluence", amount: 1 }],
+    },
+  }),
+  behavior({
+    id: "aftermath.casualty-reports",
+    aftermath: {
+      needsWon: null,
+      needsParticipant: true,
+      needsSupported: false,
+      conflictTypes: ["military"],
+      immediate: false,
+      useSelectedFilter: false,
+      target: "none",
+      ops: [{ op: "discardSupportingFleetLeadersOnePerSeat" }],
+    },
+  }),
+  behavior({
+    id: "aftermath.at-a-standstill",
+    aftermath: {
+      needsWon: false,
+      needsParticipant: false,
+      needsSupported: false,
+      conflictTypes: [],
+      immediate: false,
+      useSelectedFilter: false,
+      target: "any-ambassador",
+      remainsInPlay: true,
+      hostFactionMustRotateIcToInitiate: true,
+      ops: [],
+    },
+  }),
+  behavior({
+    id: "aftermath.well-publicized",
+    aftermath: {
+      needsWon: true,
+      needsParticipant: false,
+      needsSupported: false,
+      conflictTypes: [],
+      immediate: false,
+      useSelectedFilter: false,
+      target: "none",
+      requireInitiatorGainedInfluenceFromConflict: true,
+      ops: [{ op: "initiatorPowerBonusRotatingMedia", amount: 1 }],
     },
   }),
   behavior({

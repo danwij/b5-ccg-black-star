@@ -159,6 +159,16 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
       case "drawPerOwnSupportingCharacters":
       case "returnConflictToHand":
         break;
+      case "damageInitiatorSupportingCharactersPerFailureMargin":
+        addType(into, "character");
+        break;
+      case "discardSupportingFleetLeadersOnePerSeat":
+        addType(into, "character");
+        addType(into, "fleet");
+        break;
+      case "initiatorPowerBonusRotatingMedia":
+        addType(into, "character");
+        break;
       case "captureTargetFleetIfMarginExceedsMilitary":
         addType(into, "fleet");
         break;
@@ -350,6 +360,17 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
   }
   if (behavior.aftermath?.hostReadyInfluenceCost) {
     addType(into, "character");
+  }
+  if (
+    behavior.aftermath?.hostZeroHighestAbility ||
+    behavior.aftermath?.hostExtraApplyPerLoyalLocation ||
+    behavior.aftermath?.requireTargetHomeFactionAmbassador ||
+    behavior.aftermath?.requireTargetFactionUnrest ||
+    behavior.aftermath?.hostFactionMustRotateIcToInitiate ||
+    behavior.aftermath?.requireInitiatorGainedInfluenceFromConflict
+  ) {
+    addType(into, "character");
+    if (behavior.aftermath?.hostExtraApplyPerLoyalLocation) addType(into, "location");
   }
   if (behavior.aftermath?.hostRepairMaxPerTurn || behavior.aftermath?.requireTargetDamageAtLeastHalfMilitary) {
     addType(into, "fleet");
