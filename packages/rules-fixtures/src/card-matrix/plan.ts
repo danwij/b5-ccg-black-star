@@ -98,10 +98,18 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
         addType(into, "fleet");
         break;
       case "dealSevereDamage":
+      case "dealSevereDamagePerTargetDoomMarks":
+      case "damageParticipantCharactersPerDoomMarks":
+      case "dealDamagePerOwnNonNeutralizedInnerCircle":
+      case "dealDamagePerTargetFactionDoomMarks":
       case "neutralizeAttackerIfReady":
       case "neutralizeTarget":
       case "removeFromGame":
         addType(into, "character");
+        break;
+      case "purgeFactionMark":
+      case "purgeAllFactionMarks":
+      case "loseInfluencePerFactionDoomMarks":
         break;
       case "takeOutsideIntoHand":
       case "emptyAllDiscardsToRemoved":
@@ -115,6 +123,9 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
       case "loseShadowInfluence":
       case "loseVorlonInfluence":
       case "initiatorLoseInfluenceIfSupportZero":
+      case "initiatorLoseInfluence":
+      case "drawPerOwnSupportingCharacters":
+      case "returnConflictToHand":
         break;
       case "captureTargetFleetIfMarginExceedsMilitary":
         addType(into, "fleet");

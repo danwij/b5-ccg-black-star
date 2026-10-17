@@ -246,6 +246,20 @@ Need explicit card text (glossary e.g. Expeditionary Fleet). They do **not** cre
 | Long Night / Vorlons Ascendent | `target: own-supporting-with-mark` + S/V influence gain + mark |
 | Shadow Retribution / Vorlons Respond | `requireConflictParticipantHasMark` + `loseVorlonInfluence` / `loseShadowInfluence` |
 | Loss of Face | `initiatorLoseInfluenceIfSupportZero` |
+| What Were You Thinking? | `requireNonInitiatorGainedInfluenceFromConflict` + `initiatorLoseInfluence` |
+| Twisting the Knife | intrigue + supported + `requireConflictTargetLostInfluence` (loseInfluence ledger) |
+| Freedom of Choice | `requireInitiatorPlayedSvMarkCardThisTurn` + B5 +2 |
+| Feast of Lights | unrest −1 + `drawPerOwnSupportingCharacters` when unrestricted |
+| Secondary Experience | `requireAbilityUsedNotHighest` + `boostAbilityUsedInConflict: 2` |
+| Crusade / Undermine Trust | `returnConflictToHand` + B5 ±1 (cleanup skips hand) |
+| Personal Involvement | `any-participant` + neutralized / Inner Circle / not ambassador + `discardTarget` |
+| Wounded | `any-participant` + `neutralizeTarget` + `dealSevereDamagePerTargetDoomMarks` |
+| Backlash | `damageParticipantCharactersPerDoomMarks` |
+| Jason's Gift | Destiny purge + teep/Psi participant + Psi +3 while attached |
+| It Will Be His Undoing | `any-faction` + `loseInfluencePerFactionDoomMarks` + purge all Doom |
+| Retribution | `dealDamagePerOwnNonNeutralizedInnerCircle` |
+| Casualties | supporting participant + `dealDamagePerTargetFactionDoomMarks` |
+| Rapid Aging | `requireConflictIsBabylon4` + discard neutralized non-ambassador |
 | Mutiny fleet capture | `conflict.targetFleet` declare prompt; `captureTargetFleetIfMarginExceedsMilitary` |
 | End Shadow War / lock S+V influence | `endShadowWar` (+ optional exclude/include named, fleet destination, re-entry ban) + `discardTopOfDeck` (`shadowPlusVorlon`); `shadowVorlonInfluenceLocked`; `offerDiscardCardsRequiringShadowVorlonMarks` (Beyond the Rim); ISA / Lorien / Destiny gates + `allowAlternateParticipation` / `uniqueIfWon` (We Say It's Over) |
 | Location-target conflicts | `conflict.targetLocation` declare prompt; `automaticOppositionFrom`; `addTargetPrintedMilitaryToOpposition`; `damageParticipantsWithoutTrait`; `removeConflictTargetFromGame` / `shadowAssaultWinChoice` |

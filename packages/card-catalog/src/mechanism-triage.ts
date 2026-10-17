@@ -548,6 +548,91 @@ function simpleAftermathBehavior(card: OwnerCardFace): string | null {
   ) {
     return "aftermath.loss-of-face";
   }
+  if (
+    /^play when a player other than the initiator gained influence from the conflict\.?\s*the initiator of the conflict loses 1 influence\.?/i.test(
+      body,
+    )
+  ) {
+    return "aftermath.what-were-you-thinking";
+  }
+  if (
+    /^one of your characters must have supported the conflict\.?\s*the target of the conflict must have lost influence as a result of the conflict\.?\s*gain \+?1 influence\.?/i.test(
+      body,
+    )
+  ) {
+    return "aftermath.twisting-the-knife";
+  }
+  if (
+    /^play after at least one card requiring shadow marks? or requiring vorlon marks? was played by the initiator during the turn\.?\s*babylon 5 gains \+?2 influence\.?/i.test(
+      body,
+    )
+  ) {
+    return "aftermath.freedom-of-choice";
+  }
+  if (
+    /^reduce your unrest by 1\.?\s*if the conflict had no participation restrictions,? draw 1 card for every 2 characters you control who supported the conflict\.?/i.test(
+      body,
+    )
+  ) {
+    return "aftermath.feast-of-lights";
+  }
+  if (
+    /^target a participant character whose ability used in the conflict is not his highest ability\.?\s*character gains \+?2 in the ability used in the conflict\.?/i.test(
+      body,
+    )
+  ) {
+    return "aftermath.secondary-experience";
+  }
+  if (
+    /^discard a neutralized participant inner circle character\.?\s*cannot target an ambassador\.?/i.test(body)
+  ) {
+    return "aftermath.personal-involvement";
+  }
+  if (
+    /^target participant character is neutralized,? and takes 1 point of severe damage for each doom marks? he has\.?/i.test(
+      body,
+    )
+  ) {
+    return "aftermath.wounded";
+  }
+  if (
+    /^all participant characters suffer damage equal to their doom marks?\.?/i.test(body)
+  ) {
+    return "aftermath.backlash";
+  }
+  if (
+    /^purge a destiny marks? and target a teep who participated using psi\.?\s*the target gains \+?3 psi\.?/i.test(
+      body,
+    )
+  ) {
+    return "aftermath.jasons-gift";
+  }
+  if (
+    /^target player loses 1 influence for each doom marks? he has\.?\s*purge all his doom marks?\.?/i.test(body)
+  ) {
+    return "aftermath.it-will-be-his-undoing";
+  }
+  if (
+    /^target participant character takes 1 damage for each inner circle character you control who is not neutralized\.?/i.test(
+      body,
+    )
+  ) {
+    return "aftermath.retribution";
+  }
+  if (
+    /^target participant supporting character suffers damage equal to the number of doom marks? in his faction\.?/i.test(
+      body,
+    )
+  ) {
+    return "aftermath.casualties";
+  }
+  if (
+    /^(irrevocable\.?\s*)?this aftermath can only be played as an aftermath to a babylon 4 conflict\.?\s*discard target participant neutralized non-ambassador character\.?/i.test(
+      body,
+    )
+  ) {
+    return "aftermath.rapid-aging";
+  }
 
   if (!/\btarget\b/i.test(body) && /\bwon\b/i.test(body)) return "aftermath.won";
   if (IDENTITY_ONLY.test(body)) return "aftermath.won";
@@ -1103,6 +1188,14 @@ function proposedBehavior(card: OwnerCardFace, buckets: MechanismBucket[]): stri
       if (type === "diplomacy") return "conflict.dip-win-inf-1";
       if (type === "military") return "conflict.mil-win-inf-1";
       if (type === "intrigue" || type === "psi" || type === "leadership") return "conflict.dip-win-inf-1";
+    } else if (
+      /^if successful,? babylon 5 gains \+?1 influence and this conflict gets returned to your hand\.?$/i.test(body)
+    ) {
+      return "conflict.crusade";
+    } else if (
+      /^if successful,? babylon 5 loses 1 influence and this conflict is returned to your hand\.?$/i.test(body)
+    ) {
+      return "conflict.undermine-trust";
     } else if (/^if successful,? babylon 5 gains \+?1 influence\.?$/i.test(body)) {
       if (type === "diplomacy") return "conflict.dip-b5-1";
       if (type === "military") return "conflict.mil-b5-1";

@@ -5898,7 +5898,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "All participant characters suffer damage equal to their Doom Marks. (Discard this aftermath after play.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.backlash"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "backlash.webp"
@@ -5915,9 +5917,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, aftermath-targeting] wave=blocked",
+    "coverageNote": "Owner printing 117 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -10416,7 +10418,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target participant supporting character suffers damage equal to the number of Doom Marks in his faction.  (Discard this aftermath after play.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.casualties"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "casualties.webp"
@@ -10433,9 +10437,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, aftermath-targeting] wave=blocked",
+    "coverageNote": "Owner printing 206 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -14970,7 +14974,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If successful, Babylon 5 gains +1 influence and this conflict gets returned to your hand."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.crusade"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "crusade.webp"
@@ -14987,9 +14993,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 297 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -25266,7 +25272,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Reduce your Unrest by 1. If the conflict had no participation restrictions, draw 1 card for every 2 characters you control who supported the conflict. (Discard this Aftermath after play.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.feast-of-lights"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "feast_of_lights.webp"
@@ -25283,9 +25291,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked",
+    "coverageNote": "Owner printing 502 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -27753,7 +27761,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Play after at least one card requiring Shadow Marks or requiring Vorlon Marks was played by the initiator during the turn.  Babylon 5 gains +2 Influence.  (Discard this aftermath after play.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.freedom-of-choice"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "freedom_of_choice.webp"
@@ -27770,9 +27780,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, aftermath-targeting] wave=blocked",
+    "coverageNote": "Owner printing 552 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -36393,7 +36403,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target player loses 1 influence for each Doom Mark he has.  Purge all his Doom Marks.  (Discard this aftermath after play.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.it-will-be-his-undoing"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "it_will_be_his_undoing.webp"
@@ -36410,9 +36422,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, aftermath-targeting] wave=blocked",
+    "coverageNote": "Owner printing 723 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -36701,7 +36713,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Purge a Destiny Mark and target a teep who participated using Psi. The target gains +3 Psi."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.jasons-gift"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "jason's_gift.webp"
@@ -36718,9 +36732,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, aftermath-targeting] wave=blocked",
+    "coverageNote": "Owner printing 729 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -54732,7 +54746,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Discard a neutralized participant Inner Circle character.  Cannot target an ambassador.  (Discard this aftermath after play.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.personal-involvement"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "personal_involvement.webp"
@@ -54749,9 +54765,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked",
+    "coverageNote": "Owner printing 1087 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -60535,7 +60551,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Irrevocable. This aftermath can only be played as an aftermath to a Babylon 4 Conflict. Discard target participant neutralized non-ambassador character."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.rapid-aging"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "rapid_aging.webp"
@@ -60552,9 +60570,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked",
+    "coverageNote": "Owner printing 1203 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -62580,7 +62598,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target participant character takes 1 damage for each Inner Circle character you control who is not neutralized.  (Discard this aftermath after play.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.retribution"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "retribution.webp"
@@ -62597,9 +62617,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, aftermath-targeting] wave=blocked",
+    "coverageNote": "Owner printing 1244 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -65027,7 +65047,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a participant character whose ability used in the conflict is not his highest ability.  Character gains +2 in the ability used in the conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.secondary-experience"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "secondary_experience.webp"
@@ -65044,9 +65066,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked",
+    "coverageNote": "Owner printing 1293 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -78976,7 +78998,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "One of your characters must have supported the conflict. The target of the conflict must have lost Influence as a result of the conflict.  Gain +1 Influence.  (Discard this aftermath after play.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.twisting-the-knife"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "twisting_the_knife.webp"
@@ -78993,9 +79017,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, aftermath-targeting] wave=blocked",
+    "coverageNote": "Owner printing 1571 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -79730,7 +79754,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If successful, Babylon 5 loses 1 Influence and this conflict is returned to your hand."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.undermine-trust"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "undermine_trust.webp"
@@ -79747,9 +79773,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 1586 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -84585,7 +84611,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Play when a player other than the initiator gained influence from the conflict.  The initiator of the conflict loses 1 influence.  (Discard this aftermath after play.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.what-were-you-thinking"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "what_were_you_thinking.webp"
@@ -84602,9 +84630,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked",
+    "coverageNote": "Owner printing 1682 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -85745,7 +85773,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target participant character is neutralized, and takes 1 point of severe damage for each Doom Mark he has.  (Discard this aftermath after play.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.wounded"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "wounded.webp"
@@ -85762,9 +85792,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, aftermath-targeting] wave=blocked",
+    "coverageNote": "Owner printing 1705 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

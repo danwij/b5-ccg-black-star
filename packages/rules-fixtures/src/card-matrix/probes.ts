@@ -1211,12 +1211,30 @@ export function probeMechanism(plan: CardTestPlan): void {
         op.op === "loseShadowInfluence" ||
         op.op === "loseVorlonInfluence" ||
         op.op === "initiatorLoseInfluenceIfSupportZero" ||
+        op.op === "initiatorLoseInfluence" ||
+        op.op === "drawPerOwnSupportingCharacters" ||
         op.op === "gainShadowInfluence" ||
-        op.op === "gainVorlonInfluence",
+        op.op === "gainVorlonInfluence" ||
+        op.op === "damageParticipantCharactersPerDoomMarks" ||
+        op.op === "dealSevereDamagePerTargetDoomMarks" ||
+        op.op === "dealDamagePerOwnNonNeutralizedInnerCircle" ||
+        op.op === "dealDamagePerTargetFactionDoomMarks" ||
+        op.op === "purgeFactionMark" ||
+        op.op === "purgeAllFactionMarks" ||
+        op.op === "loseInfluencePerFactionDoomMarks" ||
+        op.op === "discardTarget" ||
+        op.op === "continuousAbility",
     ) ||
     behavior.aftermath?.requireWar ||
+    behavior.aftermath?.requireNonInitiatorGainedInfluenceFromConflict ||
+    behavior.aftermath?.requireConflictTargetLostInfluence ||
+    behavior.aftermath?.requireInitiatorPlayedSvMarkCardThisTurn ||
+    behavior.aftermath?.requireAbilityUsedNotHighest ||
+    behavior.aftermath?.requireConflictIsBabylon4 ||
     behavior.aftermath?.target === "other-faction" ||
-    behavior.aftermath?.target === "own-supporting-with-mark"
+    behavior.aftermath?.target === "any-faction" ||
+    behavior.aftermath?.target === "own-supporting-with-mark" ||
+    behavior.aftermath?.target === "any-participant"
   ) {
     if (behavior.aftermath.requireWar) expect(behavior.aftermath.target).toBe("other-faction");
     if (behavior.aftermath.target === "own-supporting-with-mark") {
@@ -1225,6 +1243,33 @@ export function probeMechanism(plan: CardTestPlan): void {
     if (behavior.aftermath.requireConflictParticipantHasMark) {
       expect(behavior.aftermath.requireFactionMarks?.amount).toBeGreaterThan(0);
     }
+    if (behavior.aftermath.requireAbilityUsedNotHighest) {
+      expect(behavior.aftermath.boostAbilityUsedInConflict).toBeGreaterThan(0);
+    }
+    if (behavior.aftermath.requireConflictIsBabylon4) {
+      expect(behavior.aftermath.ops.some((op) => op.op === "discardTarget")).toBe(true);
+    }
+    if (behavior.aftermath.target === "any-participant") {
+      expect(
+        behavior.aftermath.requireTargetNeutralized ||
+          behavior.aftermath.requireTargetSupporting ||
+          behavior.aftermath.requireTargetPrintedPsi ||
+          behavior.aftermath.ops.some(
+            (op) =>
+              op.op === "neutralizeTarget" ||
+              op.op === "dealSevereDamagePerTargetDoomMarks" ||
+              op.op === "dealDamagePerOwnNonNeutralizedInnerCircle" ||
+              op.op === "dealDamagePerTargetFactionDoomMarks" ||
+              op.op === "continuousAbility" ||
+              op.op === "discardTarget",
+          ),
+      ).toBe(true);
+    }
+    return;
+  }
+
+  if (behavior.conflict?.onWin?.some((op) => op.op === "returnConflictToHand")) {
+    expect(behavior.conflict.onWin.some((op) => op.op === "gainBabylonInfluence")).toBe(true);
     return;
   }
 

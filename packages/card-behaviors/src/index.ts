@@ -66,6 +66,29 @@ export type EffectOp =
   | { op: "loseVorlonInfluence"; amount: number }
   /** Loss of Face: initiator loses influence when conflict support was 0. */
   | { op: "initiatorLoseInfluenceIfSupportZero"; amount: number }
+  /** What Were You Thinking?: initiator loses influence. */
+  | { op: "initiatorLoseInfluence"; amount: number }
+  /**
+   * Feast of Lights: draw floor(own supporting characters / divisor).
+   * When `onlyIfNoParticipationRestrictions`, skip the draw if the conflict gated participation.
+   */
+  | { op: "drawPerOwnSupportingCharacters"; divisor: number; onlyIfNoParticipationRestrictions?: boolean }
+  /** Crusade / Undermine Trust: return the resolving conflict card to the initiator's hand. */
+  | { op: "returnConflictToHand" }
+  /** Backlash: each participant character takes normal damage equal to its Doom marks. */
+  | { op: "damageParticipantCharactersPerDoomMarks" }
+  /** Wounded: severe damage on targets[0] equal to its current Doom marks. */
+  | { op: "dealSevereDamagePerTargetDoomMarks" }
+  /** Jason's Gift / Permanent Losses: purge marks from the actor or targeted seat's cards. */
+  | { op: "purgeFactionMark"; mark: MarkName; amount: number; who?: "actor" | "target" }
+  /** It Will Be His Undoing: purge every mark of this type from the targeted seat's cards. */
+  | { op: "purgeAllFactionMarks"; mark: MarkName; who?: "actor" | "target" }
+  /** It Will Be His Undoing: targeted seat loses 1 influence per Doom mark they possess. */
+  | { op: "loseInfluencePerFactionDoomMarks"; who?: "actor" | "target" }
+  /** Retribution: targets[0] takes 1 damage per non-neutralized Inner Circle character you control. */
+  | { op: "dealDamagePerOwnNonNeutralizedInnerCircle" }
+  /** Casualties: targets[0] takes damage equal to Doom marks in its controller's faction. */
+  | { op: "dealDamagePerTargetFactionDoomMarks" }
   /** Directed tension change; mutual adjusts both directions between actor and target races. */
   | { op: "adjustTension"; amount: number; mutual?: boolean }
   /**
@@ -708,9 +731,29 @@ export interface AftermathBehavior {
     /** Pick another faction (Refugees); options are `seat:<id>`. */
     | "other-faction"
     /** Own character who supported the conflict and has `requireTargetMark`. */
-    | "own-supporting-with-mark";
+    | "own-supporting-with-mark"
+    /** Any seat's participant character (Personal Involvement / Wounded). */
+    | "any-participant"
+    /** Any active seat including the actor (`seat:<id>`). */
+    | "any-faction";
   /** Require a boldface trait substring on the chosen target (e.g. Ambassador's Assistant). */
   requireBoldTrait?: string;
+  /** any-participant / character target must be neutralized. */
+  requireTargetNeutralized?: boolean;
+  /** any-participant target must be in the Inner Circle zone. */
+  requireTargetInnerCircle?: boolean;
+  /** any-participant target must not be an ambassador. */
+  requireNotAmbassador?: boolean;
+  /** any-participant commitment role must be support (Casualties). */
+  requireTargetSupporting?: boolean;
+  /** any-participant must have printed Psi &gt; 0 (teep). */
+  requireTargetPrintedPsi?: boolean;
+  /** any-participant must have used this ability in the conflict. */
+  requireAbilityUsed?: AbilityName;
+  /** Actor faction must have at least this many marks (Jason's Gift Destiny cost gate). */
+  requireActorFactionMarks?: { mark: MarkName; amount: number };
+  /** Resolving conflict must be a Babylon 4 Conflict (Rapid Aging). */
+  requireConflictIsBabylon4?: boolean;
   /** Own-supporting-with-mark target must have at least one of this mark. */
   requireTargetMark?: MarkName;
   /** Conflict must be a war conflict (`conflict.war`). */
@@ -751,6 +794,14 @@ export interface AftermathBehavior {
    * in the resolving conflict (whileSourceInPlay).
    */
   boostAbilityUsedInConflict?: number;
+  /** Secondary Experience: participant's used ability must not be their highest. */
+  requireAbilityUsedNotHighest?: boolean;
+  /** What Were You Thinking?: a non-initiator seat gained influence tagged to this conflict. */
+  requireNonInitiatorGainedInfluenceFromConflict?: boolean;
+  /** Twisting the Knife: conflict target seat lost influence tagged to this conflict. */
+  requireConflictTargetLostInfluence?: boolean;
+  /** Freedom of Choice: initiator played a Shadow/Vorlon-mark-requiring card this turn. */
+  requireInitiatorPlayedSvMarkCardThisTurn?: boolean;
   ops: EffectOp[];
 }
 
@@ -3076,6 +3127,230 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
       useSelectedFilter: false,
       target: "none",
       ops: [{ op: "initiatorLoseInfluenceIfSupportZero", amount: 1 }],
+    },
+  }),
+  behavior({
+    id: "aftermath.what-were-you-thinking",
+    aftermath: {
+      needsWon: false,
+      needsParticipant: false,
+      needsSupported: false,
+      conflictTypes: [],
+      immediate: false,
+      useSelectedFilter: false,
+      requireNonInitiatorGainedInfluenceFromConflict: true,
+      target: "none",
+      ops: [{ op: "initiatorLoseInfluence", amount: 1 }],
+    },
+  }),
+  behavior({
+    id: "aftermath.twisting-the-knife",
+    aftermath: {
+      needsWon: true,
+      needsParticipant: true,
+      needsSupported: true,
+      conflictTypes: ["intrigue"],
+      immediate: false,
+      useSelectedFilter: false,
+      requireConflictTargetLostInfluence: true,
+      target: "none",
+      ops: [{ op: "gainInfluence", amount: 1 }],
+    },
+  }),
+  behavior({
+    id: "aftermath.freedom-of-choice",
+    aftermath: {
+      needsWon: false,
+      needsParticipant: false,
+      needsSupported: false,
+      conflictTypes: [],
+      immediate: false,
+      useSelectedFilter: false,
+      requireInitiatorPlayedSvMarkCardThisTurn: true,
+      target: "none",
+      ops: [{ op: "gainBabylonInfluence", amount: 2 }],
+    },
+  }),
+  behavior({
+    id: "aftermath.feast-of-lights",
+    aftermath: {
+      needsWon: true,
+      needsParticipant: false,
+      needsSupported: false,
+      conflictTypes: [],
+      immediate: false,
+      useSelectedFilter: false,
+      target: "none",
+      ops: [
+        { op: "adjustUnrest", amount: -1, who: "actor" },
+        { op: "drawPerOwnSupportingCharacters", divisor: 2, onlyIfNoParticipationRestrictions: true },
+      ],
+    },
+  }),
+  behavior({
+    id: "aftermath.secondary-experience",
+    aftermath: {
+      needsWon: true,
+      needsParticipant: true,
+      needsSupported: false,
+      conflictTypes: [],
+      immediate: false,
+      useSelectedFilter: false,
+      target: "participant",
+      requireAbilityUsedNotHighest: true,
+      boostAbilityUsedInConflict: 2,
+      ops: [],
+    },
+  }),
+  behavior({
+    id: "conflict.crusade",
+    conflict: {
+      conflictType: "military",
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      onWin: [
+        { op: "gainBabylonInfluence", amount: 1 },
+        { op: "returnConflictToHand" },
+      ],
+    },
+  }),
+  behavior({
+    id: "conflict.undermine-trust",
+    conflict: {
+      conflictType: "intrigue",
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      onWin: [
+        { op: "gainBabylonInfluence", amount: -1 },
+        { op: "returnConflictToHand" },
+      ],
+    },
+  }),
+  behavior({
+    id: "aftermath.personal-involvement",
+    aftermath: {
+      needsWon: false,
+      needsParticipant: false,
+      needsSupported: false,
+      conflictTypes: [],
+      immediate: false,
+      useSelectedFilter: false,
+      target: "any-participant",
+      requireTargetNeutralized: true,
+      requireTargetInnerCircle: true,
+      requireNotAmbassador: true,
+      ops: [{ op: "discardTarget" }],
+    },
+  }),
+  behavior({
+    id: "aftermath.wounded",
+    aftermath: {
+      needsWon: false,
+      needsParticipant: false,
+      needsSupported: false,
+      conflictTypes: ["intrigue", "military"],
+      immediate: false,
+      useSelectedFilter: false,
+      target: "any-participant",
+      ops: [{ op: "neutralizeTarget" }, { op: "dealSevereDamagePerTargetDoomMarks" }],
+    },
+  }),
+  behavior({
+    id: "aftermath.backlash",
+    aftermath: {
+      needsWon: null,
+      needsParticipant: true,
+      needsSupported: false,
+      conflictTypes: [],
+      immediate: false,
+      useSelectedFilter: false,
+      target: "none",
+      ops: [{ op: "damageParticipantCharactersPerDoomMarks" }],
+    },
+  }),
+  behavior({
+    id: "aftermath.jasons-gift",
+    aftermath: {
+      needsWon: true,
+      needsParticipant: false,
+      needsSupported: false,
+      conflictTypes: ["psi"],
+      immediate: false,
+      useSelectedFilter: false,
+      target: "any-participant",
+      requireTargetPrintedPsi: true,
+      requireAbilityUsed: "psi",
+      requireActorFactionMarks: { mark: "destiny", amount: 1 },
+      remainsInPlay: true,
+      ops: [
+        { op: "purgeFactionMark", mark: "destiny", amount: 1, who: "actor" },
+        { op: "continuousAbility", ability: "psi", amount: 3, until: "whileSourceInPlay", createsPsi: true },
+      ],
+    },
+  }),
+  behavior({
+    id: "aftermath.it-will-be-his-undoing",
+    aftermath: {
+      needsWon: false,
+      needsParticipant: false,
+      needsSupported: false,
+      conflictTypes: [],
+      immediate: false,
+      useSelectedFilter: false,
+      target: "any-faction",
+      ops: [
+        { op: "loseInfluencePerFactionDoomMarks", who: "target" },
+        { op: "purgeAllFactionMarks", mark: "doom", who: "target" },
+      ],
+    },
+  }),
+  behavior({
+    id: "aftermath.retribution",
+    aftermath: {
+      needsWon: true,
+      needsParticipant: false,
+      needsSupported: false,
+      conflictTypes: [],
+      immediate: false,
+      useSelectedFilter: false,
+      target: "any-participant",
+      ops: [{ op: "dealDamagePerOwnNonNeutralizedInnerCircle" }],
+    },
+  }),
+  behavior({
+    id: "aftermath.casualties",
+    aftermath: {
+      needsWon: false,
+      needsParticipant: true,
+      needsSupported: false,
+      conflictTypes: [],
+      immediate: false,
+      useSelectedFilter: false,
+      target: "any-participant",
+      requireTargetSupporting: true,
+      ops: [{ op: "dealDamagePerTargetFactionDoomMarks" }],
+    },
+  }),
+  behavior({
+    id: "aftermath.rapid-aging",
+    aftermath: {
+      needsWon: null,
+      needsParticipant: false,
+      needsSupported: false,
+      conflictTypes: [],
+      immediate: false,
+      useSelectedFilter: false,
+      target: "any-participant",
+      requireConflictIsBabylon4: true,
+      requireTargetNeutralized: true,
+      requireNotAmbassador: true,
+      ops: [{ op: "discardTarget" }],
     },
   }),
   behavior({

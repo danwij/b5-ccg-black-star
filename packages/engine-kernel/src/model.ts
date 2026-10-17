@@ -167,6 +167,8 @@ export interface ConflictState {
   locationsNeutralizedIds: string[];
   /** Den'sha: hand card revealed at initiation (discarded on loss / free-played on win). */
   revealedCardId: string | null;
+  /** Turn on which this conflict was declared (Freedom of Choice). */
+  declaredTurn?: number;
 }
 
 /** Reversible tension/unrest ledger for ISN / Nightwatch Agent. */
@@ -184,6 +186,7 @@ export interface DirectedChangeRecord {
 
 export type OperationKind =
   | "gainInfluence"
+  | "loseInfluence"
   | "buildInfluence"
   | "uniqueUse"
   | "damage"
@@ -223,6 +226,8 @@ export interface AftermathPlayRecord {
   playerSeat: string;
   conflictId: string;
   sequence: number;
+  /** Match turn when the aftermath was played (Freedom of Choice). */
+  turn?: number;
   operationIds: string[];
   targets: string[];
   /** Serialized EffectOps for optional replay onto another faction. */
@@ -236,6 +241,8 @@ export interface EventPlayRecord {
   definitionId: string;
   playerSeat: string;
   sequence: number;
+  /** Match turn when the event was played (Freedom of Choice). */
+  turn?: number;
   influencePaid: number;
   marksRequired: number;
   operationIds: string[];
