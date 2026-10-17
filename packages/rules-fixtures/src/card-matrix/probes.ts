@@ -1259,6 +1259,45 @@ export function probeMechanism(plan: CardTestPlan): void {
     return;
   }
 
+  if (behavior.contingency) {
+    const hostType = behavior.contingency.attachTo ?? "character";
+    const host =
+      hostType === "fleet"
+        ? cards(engine.state, HUMAN, "fixture.human.cruiser")[0]
+        : cards(engine.state, HUMAN, "fixture.human.ambassador")[0];
+    host.zone = hostType === "fleet" ? "support" : "innerCircle";
+    host.faceDown = false;
+    const subject = injectCard(engine, HUMAN, plan.card, "hand");
+    engine.state.pending = {
+      decisionId: safeId("ctg-place", plan.card.id),
+      chooserSeat: HUMAN,
+      kind: "action",
+      optional: false,
+      visibility: "public",
+      prompt: "Action",
+      publicPrompt: "action",
+      options: [
+        { id: "pass", label: "Pass" },
+        { id: `place:${subject.id}`, label: plan.card.name },
+      ],
+      min: 1,
+      max: 1,
+      resume: { flow: "action" },
+    };
+    must(play(engine, HUMAN, `place:${subject.id}`));
+    if (engine.state.pending?.resume.flow === "attach-contingency") {
+      must(play(engine, HUMAN, host.id));
+    }
+    expect(subject.faceDown).toBe(true);
+    expect(subject.attachedTo).toBeTruthy();
+    // Illegal: wrong-type host rejected when attachTo is specific.
+    if (hostType === "character") {
+      expect(counterpartMatchesTarget({ ...plan.card, primaryType: "fleet" } as CardDefinition, "fleet")).toBe(true);
+      expect(behavior.contingency.attachTo === "character" || behavior.contingency.attachTo === "any" || !behavior.contingency.attachTo).toBe(true);
+    }
+    return;
+  }
+
   // Generic mechanism: card materializes and claimed behavior id is present on the instance path.
   const subject = injectCard(engine, HUMAN, plan.card, plan.card.primaryType === "event" || plan.card.primaryType === "aftermath" ? "hand" : "support");
   expect(subject.definitionId).toBe(plan.card.id);

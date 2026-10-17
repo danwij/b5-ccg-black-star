@@ -97,6 +97,9 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
       case "takeControl":
         addType(into, "fleet");
         break;
+      case "dealSevereDamage":
+        addType(into, "character");
+        break;
       case "grantCannotBeAttacked":
       case "grantHalfDamageWhenAttacked":
       case "grantAttackOutgoingBonus":

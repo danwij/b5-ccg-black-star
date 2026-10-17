@@ -31108,7 +31108,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Reveal after the character is attacked and neutralized.  The character gains a Strife Mark."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "contingency.hard-lessons"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "hard_lessons.webp"
@@ -31125,9 +31127,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, contingency] wave=blocked",
+    "coverageNote": "Owner printing 618 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -81414,7 +81416,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Reveal when the character neutralizes his target in an attack.  The attacked character suffers 2 additional severe damage."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "contingency.vicious-blow"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "vicious_blow.webp"
@@ -81431,9 +81435,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, contingency] wave=blocked",
+    "coverageNote": "Owner printing 1621 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

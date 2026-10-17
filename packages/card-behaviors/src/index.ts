@@ -102,7 +102,9 @@ export type EffectOp =
    * Location capture (R1 p. 25): set history, discard enhancements, suppress foreign inherent text.
    * `until: "endOfTurn"` restores the prior controller at discard-round expiry.
    */
-  | { op: "takeControl"; until?: "permanent" | "endOfTurn"; asLocationCapture?: boolean };
+  | { op: "takeControl"; until?: "permanent" | "endOfTurn"; asLocationCapture?: boolean }
+  /** Add severe damage to `targets[0]` (Vicious Blow). Does not by itself neutralize. */
+  | { op: "dealSevereDamage"; amount: number };
 
 export interface EventBehavior {
   influenceCost: number;
@@ -422,9 +424,36 @@ export interface AftermathBehavior {
   ops: EffectOp[];
 }
 
+/** Contingency reveal timing (R1 Contingency Cards; C28 one copy per occurrence). */
+export type ContingencyTrigger =
+  | "characterSponsored"
+  | /** After the host is the target of an ordinary conflict attack. */
+    "hostAttacked"
+  | /** After the host is attacked and is neutralized by that attack. */
+    "hostAttackedAndNeutralized"
+  | /** After the host, as attacker, neutralizes its attack target. */
+    "hostNeutralizesAttackTarget";
+
+export type ContingencyAttachTo =
+  | "character"
+  | "fleet"
+  | "location"
+  | "conflict"
+  | "enhancement"
+  | "agenda"
+  | "any";
+
 export interface ContingencyBehavior {
-  trigger: "characterSponsored";
+  trigger: ContingencyTrigger;
   requiresConflictCard: boolean;
+  /** Legal host type when placing face-down (R1: subtype / race restrictions). */
+  attachTo?: ContingencyAttachTo;
+  /** Host must have printed Psi &gt; 0 (teep). */
+  requireHostTeep?: boolean;
+  /** Host must be the controller's ambassador. */
+  requireHostAmbassador?: boolean;
+  /** Host boldface trait substring. */
+  requireHostTrait?: string;
   ops: EffectOp[];
 }
 
@@ -603,15 +632,48 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   }),
   behavior({
     id: "contingency.a",
-    contingency: { trigger: "characterSponsored", requiresConflictCard: false, ops: [{ op: "gainInfluence", amount: 1 }] },
+    contingency: {
+      trigger: "characterSponsored",
+      requiresConflictCard: false,
+      attachTo: "any",
+      ops: [{ op: "gainInfluence", amount: 1 }],
+    },
   }),
   behavior({
     id: "contingency.b",
-    contingency: { trigger: "characterSponsored", requiresConflictCard: false, ops: [{ op: "gainInfluence", amount: 1 }] },
+    contingency: {
+      trigger: "characterSponsored",
+      requiresConflictCard: false,
+      attachTo: "any",
+      ops: [{ op: "gainInfluence", amount: 1 }],
+    },
   }),
   behavior({
     id: "contingency.needs-conflict",
-    contingency: { trigger: "characterSponsored", requiresConflictCard: true, ops: [] },
+    contingency: {
+      trigger: "characterSponsored",
+      requiresConflictCard: true,
+      attachTo: "conflict",
+      ops: [],
+    },
+  }),
+  behavior({
+    id: "contingency.hard-lessons",
+    contingency: {
+      trigger: "hostAttackedAndNeutralized",
+      requiresConflictCard: false,
+      attachTo: "character",
+      ops: [{ op: "addMark", mark: "strife", amount: 1 }],
+    },
+  }),
+  behavior({
+    id: "contingency.vicious-blow",
+    contingency: {
+      trigger: "hostNeutralizesAttackTarget",
+      requiresConflictCard: false,
+      attachTo: "character",
+      ops: [{ op: "dealSevereDamage", amount: 2 }],
+    },
   }),
   behavior({
     id: "agenda.generate",

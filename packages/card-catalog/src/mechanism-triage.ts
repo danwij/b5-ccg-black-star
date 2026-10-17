@@ -923,6 +923,18 @@ function proposedBehavior(card: OwnerCardFace, buckets: MechanismBucket[]): stri
   if (buckets.includes("contingency") && card.primaryType === "Contingency") {
     const body = stripIdentityPrefix(normalizeText(card.rulesText));
     if (!body || IDENTITY_ONLY.test(body) || /^optional\.?$/i.test(body)) return "contingency.a";
+    if (
+      /^reveal after the character is attacked and neutralized\.?\s*the character gains a strife marks?\.?$/i.test(body)
+    ) {
+      return "contingency.hard-lessons";
+    }
+    if (
+      /^reveal when the character neutralize[sd]? (his|its|their) target in an attack\.?\s*the attacked character suffers 2 additional severe damage\.?$/i.test(
+        body,
+      )
+    ) {
+      return "contingency.vicious-blow";
+    }
   }
   return null;
 }

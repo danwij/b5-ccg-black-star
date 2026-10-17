@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-17T17:15:21.182Z",
+  "generatedAt": "2026-10-17T17:27:03.516Z",
   "ownerCards": 1729,
   "bucketCounts": {
     "damage-attack": 327,
@@ -23,8 +23,8 @@
   },
   "waveCounts": {
     "politics": 123,
-    "blocked": 849,
-    "conflict-aftermath": 246,
+    "blocked": 847,
+    "conflict-aftermath": 248,
     "replace-attach": 351,
     "simple-events": 36,
     "activated": 61,
@@ -32,8 +32,8 @@
     "reversal-uncommon": 18
   },
   "primitiveCounts": {
-    "needs-review": 1517,
-    "covered": 176,
+    "needs-review": 1515,
+    "covered": 178,
     "needs-new-primitive": 36
   },
   "decisionGateCounts": {},
@@ -56,8 +56,8 @@
     "vote-isa-war-civil"
   ],
   "pool": {
-    "enabledCount": 176,
-    "blockedCount": 1540,
+    "enabledCount": 178,
+    "blockedCount": 1538,
     "overlayLinkedCount": 13,
     "fullyMapped": true
   },
@@ -11730,12 +11730,12 @@
         "marks",
         "contingency"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
-      "suggestedWave": "blocked",
-      "proposedBehaviorId": null,
+      "suggestedWave": "conflict-aftermath",
+      "proposedBehaviorId": "contingency.hard-lessons",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 619,
@@ -30582,12 +30582,12 @@
         "damage-attack",
         "contingency"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
-      "suggestedWave": "blocked",
-      "proposedBehaviorId": null,
+      "suggestedWave": "conflict-aftermath",
+      "proposedBehaviorId": "contingency.vicious-blow",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 1622,

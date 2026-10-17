@@ -256,6 +256,8 @@ export interface MatchState {
   mercenaryTie: boolean;
   currentArgs: Record<string, unknown>;
   deckBottomsArePrivate: true;
+  /** Active ordinary attack while contingency response windows run (postAttack). */
+  attackContext: { attackerId: string; targetId: string; conflictId: string } | null;
 }
 
 export function tensionKey(from: string, to: string): string {
@@ -364,6 +366,7 @@ ambassadorInstanceId: null,
     mercenaryTie: false,
     currentArgs: {},
     deckBottomsArePrivate: true,
+    attackContext: null,
   };
 }
 

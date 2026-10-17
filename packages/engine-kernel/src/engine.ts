@@ -10,7 +10,15 @@ import type {
   ReplayExport,
   SeatObservation,
 } from "@b5/rules-api";
-import { activatedOf, getBehavior, type AftermathBehavior, type Behavior, type EffectOp } from "@b5/card-behaviors";
+import {
+  activatedOf,
+  getBehavior,
+  type AftermathBehavior,
+  type Behavior,
+  type ContingencyAttachTo,
+  type ContingencyBehavior,
+  type EffectOp,
+} from "@b5/card-behaviors";
 import type { CardInstance, ConflictState, EventPlayRecord, FactionState, MatchState, PendingChoice } from "./model";
 import { activeFactions, createMatchState, tensionKey } from "./model";
 import {
@@ -402,6 +410,7 @@ export class Engine {
     if (kind === "activate-target") return this.finishActivate(actor, String(pending.resume.instanceId), option);
     if (kind === "optional-half-fleet") return this.finishOptionalHalfFleet(actor, option, pending);
     if (kind === "attach-enhancement") return this.finishAttachEnhancement(actor, String(pending.resume.instanceId), option, pending);
+    if (kind === "attach-contingency") return this.finishPlaceContingency(actor, String(pending.resume.instanceId), option);
     if (kind === "transfer-squadrons") return this.finishTransferSquadrons(actor, option, pending);
     if (kind === "initiate-conflict-extra") return this.finishInitiateConflictExtra(actor, String(pending.resume.instanceId), option);
     throw new Error(`Unsupported decision ${kind}.`);
@@ -2121,6 +2130,10 @@ export class Engine {
           asLocationCapture: Boolean(op.asLocationCapture) || this.def(target).primaryType === "location",
           captureMethod: op.asLocationCapture || this.def(target).primaryType === "location" ? "effect" : null,
         });
+      } else if (op.op === "dealSevereDamage") {
+        const target = this.state.instances[targets[0] ?? ""];
+        if (!target) throw new Error("Severe damage needs a target.");
+        target.severeDamage += op.amount;
       }
     }
   }
@@ -2330,11 +2343,24 @@ export class Engine {
     this.checkNeutralization(target);
     this.checkNeutralization(attacker);
     this.noteChance(actor, true);
+    this.state.attackContext = { attackerId: attacker.id, targetId: target.id, conflictId: conflict.id };
+    if (this.anyContingencyMatches("postAttack")) {
+      this.defer(actor, true);
+      this.openResponses("postAttack");
+      return;
+    }
+    this.state.attackContext = null;
     if (this.promptSquadronTransferIfNeeded(target) || this.promptSquadronTransferIfNeeded(attacker)) {
       this.defer(actor, true);
       return;
     }
     this.afterAction(actor, true);
+  }
+
+  private anyContingencyMatches(trigger: string): boolean {
+    return Object.values(this.state.instances).some(
+      (card) => card.faceDown && card.attachedTo && this.contingencyMatchesTrigger(card, trigger),
+    );
   }
 
   private controllerHasWastelands(seatId: string): boolean {
@@ -2460,15 +2486,76 @@ export class Engine {
 
   private placeContingency(actor: string, instanceId: string): void {
     const card = this.mustControlHand(actor, instanceId);
-    const host = controlled(this.state, actor).find((entry) => entry.zone === "innerCircle" || entry.zone === "support");
-    if (!host) throw new Error("Contingencies need a card you control.");
-    const behavior = this.behavior(card);
-    if (behavior?.contingency?.requiresConflictCard && !host) throw new Error("That contingency needs a Conflict card.");
+    const behavior = this.behavior(card)?.contingency;
+    if (!behavior) throw new Error("That card is not a contingency.");
+    const hosts = this.contingencyHosts(actor, card, behavior);
+    if (hosts.length === 0) throw new Error("There is no legal host for that contingency.");
+    if (hosts.length === 1) {
+      this.finishPlaceContingency(actor, instanceId, hosts[0].id);
+      return;
+    }
+    this.prompt(this.choice({
+      chooserSeat: actor,
+      kind: "attach-contingency",
+      optional: false,
+      visibility: "public",
+      prompt: `Choose a host for ${this.def(card).name}.`,
+      publicPrompt: `${this.name(actor)} is placing a contingency.`,
+      options: hosts.map((host) => ({ id: host.id, label: this.def(host).name })),
+      min: 1,
+      max: 1,
+      resume: { flow: "attach-contingency", instanceId },
+    }));
+  }
+
+  private finishPlaceContingency(actor: string, instanceId: string, hostId: string): void {
+    const card = this.mustControlHand(actor, instanceId);
+    const behavior = this.behavior(card)?.contingency;
+    if (!behavior) throw new Error("That card is not a contingency.");
+    const host = this.state.instances[hostId];
+    if (!host || !this.contingencyHosts(actor, card, behavior).some((entry) => entry.id === hostId)) {
+      throw new Error("That host is not legal for the contingency.");
+    }
     card.zone = "support";
     card.faceDown = true;
     card.attachedTo = host.id;
+    card.controllerSeat = actor;
+    this.log("public", `${this.name(actor)} places a contingency under ${this.def(host).name}.`);
     this.noteChance(actor, true);
     this.afterAction(actor, true);
+  }
+
+  private contingencyHosts(actor: string, card: CardInstance, behavior: ContingencyBehavior): CardInstance[] {
+    const attachTo: ContingencyAttachTo =
+      behavior.attachTo ??
+      this.inferContingencyAttach(this.def(card).subtypes) ??
+      "any";
+    const ambassadorId = faction(this.state, actor).ambassadorInstanceId;
+    return controlled(this.state, actor).filter((host) => {
+      if (host.zone !== "innerCircle" && host.zone !== "support" && host.zone !== "agenda") return false;
+      if (host.id === card.id) return false;
+      const type = this.def(host).primaryType;
+      if (attachTo !== "any" && type !== attachTo) return false;
+      if (behavior.requiresConflictCard && type !== "conflict") return false;
+      if (behavior.requireHostAmbassador && host.id !== ambassadorId) return false;
+      if (behavior.requireHostTeep && (this.def(host).printedAbilities.psi ?? 0) <= 0) return false;
+      if (behavior.requireHostTrait) {
+        const needle = behavior.requireHostTrait.toLowerCase();
+        if (!this.def(host).boldTraits.some((trait) => trait.toLowerCase().includes(needle))) return false;
+      }
+      return true;
+    });
+  }
+
+  private inferContingencyAttach(subtypes: readonly string[]): ContingencyAttachTo | null {
+    const lower = subtypes.map((entry) => entry.toLowerCase());
+    if (lower.some((entry) => entry.includes("character"))) return "character";
+    if (lower.some((entry) => entry.includes("fleet"))) return "fleet";
+    if (lower.some((entry) => entry.includes("location"))) return "location";
+    if (lower.some((entry) => entry.includes("conflict"))) return "conflict";
+    if (lower.some((entry) => entry.includes("enhancement"))) return "enhancement";
+    if (lower.some((entry) => entry.includes("agenda"))) return "agenda";
+    return null;
   }
 
   private openResponses(trigger: string): void {
@@ -2477,6 +2564,26 @@ export class Engine {
     this.state.responseQueue = this.turnOrder();
     this.state.responseIndex = 0;
     this.promptResponse(trigger);
+  }
+
+  private contingencyMatchesTrigger(card: CardInstance, trigger: string): boolean {
+    const behavior = this.behavior(card)?.contingency;
+    if (!behavior) return false;
+    if (trigger === "characterSponsored") return behavior.trigger === "characterSponsored";
+    if (trigger === "postAttack") {
+      const ctx = this.state.attackContext;
+      if (!ctx || !card.attachedTo) return false;
+      const target = this.state.instances[ctx.targetId];
+      if (behavior.trigger === "hostAttacked" && card.attachedTo === ctx.targetId) return true;
+      if (behavior.trigger === "hostAttackedAndNeutralized" && card.attachedTo === ctx.targetId) {
+        return Boolean(target?.neutralized);
+      }
+      if (behavior.trigger === "hostNeutralizesAttackTarget" && card.attachedTo === ctx.attackerId) {
+        return Boolean(target?.neutralized);
+      }
+      return false;
+    }
+    return behavior.trigger === trigger;
   }
 
   private defer(actor: string, substantive: boolean, type: "after-action" | "after-mercenary" = "after-action"): void {
@@ -2505,16 +2612,14 @@ export class Engine {
 
   private promptResponse(trigger: string): void {
     if (this.state.responseIndex >= this.state.responseQueue.length) {
-      this.state.responseQueue = [];
+      this.finishResponseWindow(trigger);
       return;
     }
     const seatId = this.state.responseQueue[this.state.responseIndex];
     const options = [{ id: "decline", label: "Decline to reveal" }];
     for (const card of Object.values(this.state.instances)) {
       if (card.controllerSeat !== seatId || !card.faceDown || !card.attachedTo) continue;
-      const behavior = this.behavior(card);
-      if (behavior?.contingency?.trigger !== trigger) continue;
-      if (behavior.contingency.requiresConflictCard) continue;
+      if (!this.contingencyMatchesTrigger(card, trigger)) continue;
       if (this.state.revealedThisTrigger.includes(card.definitionId)) continue;
       options.push({ id: `reveal:${card.id}`, label: `Reveal ${this.def(card).name}` });
     }
@@ -2532,24 +2637,54 @@ export class Engine {
     }));
   }
 
+  private finishResponseWindow(trigger: string): void {
+    this.state.responseQueue = [];
+    if (trigger === "postAttack" && this.state.attackContext) {
+      const { attackerId, targetId } = this.state.attackContext;
+      const target = this.state.instances[targetId];
+      const attacker = this.state.instances[attackerId];
+      this.state.attackContext = null;
+      if (target && this.promptSquadronTransferIfNeeded(target)) return;
+      if (attacker && this.promptSquadronTransferIfNeeded(attacker)) return;
+    } else if (trigger !== "postAttack") {
+      this.state.attackContext = null;
+    }
+  }
+
   private resolveResponse(actor: string, option: string, trigger: string): void {
     if (option.startsWith("reveal:")) {
       const card = this.state.instances[option.slice(7)];
       if (!card || card.controllerSeat !== actor) throw new Error("That contingency cannot be revealed.");
+      if (!this.contingencyMatchesTrigger(card, trigger)) throw new Error("That contingency cannot be revealed now.");
       if (this.state.revealedThisTrigger.includes(card.definitionId)) throw new Error("That contingency already answered this occurrence.");
       this.state.revealedThisTrigger.push(card.definitionId);
-      const behavior = this.behavior(card);
+      const behavior = this.behavior(card)?.contingency;
+      const hostId = card.attachedTo;
       card.faceDown = false;
       card.zone = "discard";
-      this.applyOps(actor, card, behavior?.contingency?.ops ?? [], []);
-      this.log("public", `${this.name(actor)} reveals a contingency.`);
+      card.attachedTo = null;
+      const targets = this.contingencyRevealTargets(behavior, hostId);
+      this.applyOps(actor, card, behavior?.ops ?? [], targets);
+      this.log("public", `${this.name(actor)} reveals ${this.def(card).name}.`);
     }
     this.state.responseIndex += 1;
     if (this.state.responseIndex >= this.state.responseQueue.length) {
-      this.state.responseQueue = [];
+      this.finishResponseWindow(trigger);
       return;
     }
     this.promptResponse(trigger);
+  }
+
+  private contingencyRevealTargets(
+    behavior: ContingencyBehavior | undefined,
+    hostId: string | null,
+  ): string[] {
+    if (!behavior) return [];
+    if (behavior.trigger === "hostNeutralizesAttackTarget" && this.state.attackContext) {
+      return [this.state.attackContext.targetId];
+    }
+    if (hostId) return [hostId];
+    return [];
   }
 
   private openSearch(actor: string, count: number): void {
