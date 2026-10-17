@@ -20,6 +20,11 @@ ENV PORT=8787
 ENV MATCH_DB_PATH=/data/matches.sqlite
 ENV CLIENT_DIST=/app/apps/client/dist
 
+# Coolify (and similar) HTTP probes expect curl/wget; slim Node images omit both.
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends curl \
+  && rm -rf /var/lib/apt/lists/*
+
 COPY package.json package-lock.json ./
 COPY apps ./apps
 COPY packages ./packages
