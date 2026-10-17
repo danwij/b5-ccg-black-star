@@ -25,3 +25,7 @@ Open **[generated/blocked-cards.md](generated/blocked-cards.md)** for:
 4. Re-run `npm run triage:cards` and confirm the card moves from blocked → enabled with a real `behaviorRefsByRuleset` id.
 
 Do not clear a blocked note by enabling a silent no-op.
+
+## Decision-gate notes
+
+Resolved decisions (D02 aftermath default target, D06 mercenary tie, D07 tournament) are **not** re-tagged on blocked cards and must not appear as `Blocked pending D0x`. Only unresolved gates (currently D01 / D05 where they still apply) use that prefix.

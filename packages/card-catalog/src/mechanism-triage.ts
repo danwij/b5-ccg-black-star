@@ -84,22 +84,15 @@ const BUCKET_PATTERNS: Array<{ bucket: MechanismBucket; re: RegExp }> = [
   { bucket: "agenda", re: /\bagenda\b/i },
 ];
 
+/**
+ * Unresolved decision gates only. Resolved Workstream B decisions (D02 aftermath
+ * default-faction, D06 mercenary-tie skip, D07 tournament) are not re-tagged —
+ * they no longer block enablement and must not appear as "Blocked pending D0x".
+ */
 const DECISION_GATES: Array<{ id: string; test: (card: OwnerCardFace, buckets: MechanismBucket[]) => boolean }> = [
-  {
-    id: "D02",
-    test: (c) => c.primaryType === "Aftermath" && !/\btarget\b/i.test(c.rulesText),
-  },
   {
     id: "D05",
     test: (c) => /\bmajor victory\b/i.test(c.rulesText),
-  },
-  {
-    id: "D06",
-    test: (c) => /\bmercenar/i.test(c.rulesText) && /\btie\b/i.test(c.rulesText),
-  },
-  {
-    id: "D07",
-    test: (c) => /\btournament\b/i.test(c.rulesText),
   },
 ];
 

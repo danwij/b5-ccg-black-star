@@ -65,9 +65,11 @@ function mapBehaviorId(proposed: string | null): string | undefined {
   return proposed;
 }
 
-function blockedReason(entry: TriageEntry): string {
-  if (entry.decisionGates.length) {
-    return `Blocked pending ${entry.decisionGates.join("/")} (${entry.notes})`;
+function blockedReason(entry: TriageEntry, rulesText: string): string {
+  // Only unresolved gates appear as "pending" — D02/D06/D07 are resolved and non-blocking.
+  const pending = blockingGates(entry, rulesText);
+  if (pending.length) {
+    return `Blocked pending ${pending.join("/")} (${entry.notes})`;
   }
   if (entry.primitiveCoverage === "needs-new-primitive") {
     return `Blocked: needs engine primitive for buckets [${entry.buckets.join(", ")}]`;
@@ -106,7 +108,7 @@ function toDefinition(face: OwnerCardFace, entry: TriageEntry): CardDefinition {
         ? `Owner printing ${face.printingId} linked to published seed overlay; playable id is the published.* definition.`
         : gates.length
           ? `Blocked pending ${gates.join("/")}: ${entry.notes}`
-          : blockedReason(entry);
+          : blockedReason(entry, face.rulesText);
 
   return {
     id: face.id,

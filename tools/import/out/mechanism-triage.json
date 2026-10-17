@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-17T14:59:35.690Z",
+  "generatedAt": "2026-10-17T15:08:16.366Z",
   "ownerCards": 1729,
   "bucketCounts": {
     "damage-attack": 327,
@@ -38,7 +38,6 @@
     "needs-decision": 15
   },
   "decisionGateCounts": {
-    "D02": 44,
     "D01": 15,
     "D05": 15
   },
@@ -118,9 +117,7 @@
         "aftermath-targeting"
       ],
       "primitiveCoverage": "covered",
-      "decisionGates": [
-        "D02"
-      ],
+      "decisionGates": [],
       "suggestedWave": "conflict-aftermath",
       "proposedBehaviorId": "aftermath.won",
       "overlayLinked": false,
@@ -1185,9 +1182,7 @@
         "aftermath-targeting"
       ],
       "primitiveCoverage": "covered",
-      "decisionGates": [
-        "D02"
-      ],
+      "decisionGates": [],
       "suggestedWave": "conflict-aftermath",
       "proposedBehaviorId": "aftermath.won",
       "overlayLinked": false,
@@ -1458,9 +1453,7 @@
         "enhancement-attach"
       ],
       "primitiveCoverage": "needs-review",
-      "decisionGates": [
-        "D02"
-      ],
+      "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
@@ -1497,9 +1490,7 @@
         "aftermath-targeting"
       ],
       "primitiveCoverage": "needs-review",
-      "decisionGates": [
-        "D02"
-      ],
+      "decisionGates": [],
       "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
@@ -2323,9 +2314,7 @@
         "aftermath-targeting"
       ],
       "primitiveCoverage": "needs-review",
-      "decisionGates": [
-        "D02"
-      ],
+      "decisionGates": [],
       "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
@@ -2859,9 +2848,7 @@
         "aftermath-targeting"
       ],
       "primitiveCoverage": "needs-review",
-      "decisionGates": [
-        "D02"
-      ],
+      "decisionGates": [],
       "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
@@ -4036,9 +4023,7 @@
         "aftermath-targeting"
       ],
       "primitiveCoverage": "needs-review",
-      "decisionGates": [
-        "D02"
-      ],
+      "decisionGates": [],
       "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
@@ -4792,9 +4777,7 @@
         "aftermath-targeting"
       ],
       "primitiveCoverage": "covered",
-      "decisionGates": [
-        "D02"
-      ],
+      "decisionGates": [],
       "suggestedWave": "conflict-aftermath",
       "proposedBehaviorId": "aftermath.part-lead-1",
       "overlayLinked": false,
@@ -5807,9 +5790,7 @@
         "aftermath-targeting"
       ],
       "primitiveCoverage": "needs-review",
-      "decisionGates": [
-        "D02"
-      ],
+      "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
@@ -6969,9 +6950,7 @@
         "aftermath-targeting"
       ],
       "primitiveCoverage": "covered",
-      "decisionGates": [
-        "D02"
-      ],
+      "decisionGates": [],
       "suggestedWave": "conflict-aftermath",
       "proposedBehaviorId": "aftermath.won",
       "overlayLinked": false,
@@ -8153,9 +8132,7 @@
         "aftermath-targeting"
       ],
       "primitiveCoverage": "needs-review",
-      "decisionGates": [
-        "D02"
-      ],
+      "decisionGates": [],
       "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
@@ -9633,9 +9610,7 @@
         "capture-control"
       ],
       "primitiveCoverage": "needs-new-primitive",
-      "decisionGates": [
-        "D02"
-      ],
+      "decisionGates": [],
       "suggestedWave": "reversal-uncommon",
       "proposedBehaviorId": null,
       "overlayLinked": false,
@@ -10044,9 +10019,7 @@
         "aftermath-targeting"
       ],
       "primitiveCoverage": "needs-review",
-      "decisionGates": [
-        "D02"
-      ],
+      "decisionGates": [],
       "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
@@ -10603,9 +10576,7 @@
         "aftermath-targeting"
       ],
       "primitiveCoverage": "needs-review",
-      "decisionGates": [
-        "D02"
-      ],
+      "decisionGates": [],
       "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
@@ -11919,9 +11890,7 @@
         "activated-rotate"
       ],
       "primitiveCoverage": "needs-new-primitive",
-      "decisionGates": [
-        "D02"
-      ],
+      "decisionGates": [],
       "suggestedWave": "reversal-uncommon",
       "proposedBehaviorId": null,
       "overlayLinked": false,
@@ -12014,9 +11983,7 @@
         "aftermath-targeting"
       ],
       "primitiveCoverage": "covered",
-      "decisionGates": [
-        "D02"
-      ],
+      "decisionGates": [],
       "suggestedWave": "conflict-aftermath",
       "proposedBehaviorId": "aftermath.heavy-losses",
       "overlayLinked": false,
@@ -13124,9 +13091,7 @@
         "aftermath-targeting"
       ],
       "primitiveCoverage": "needs-review",
-      "decisionGates": [
-        "D02"
-      ],
+      "decisionGates": [],
       "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
@@ -13146,9 +13111,7 @@
         "reversal"
       ],
       "primitiveCoverage": "needs-new-primitive",
-      "decisionGates": [
-        "D02"
-      ],
+      "decisionGates": [],
       "suggestedWave": "reversal-uncommon",
       "proposedBehaviorId": null,
       "overlayLinked": false,
@@ -15015,9 +14978,7 @@
         "aftermath-targeting"
       ],
       "primitiveCoverage": "covered",
-      "decisionGates": [
-        "D02"
-      ],
+      "decisionGates": [],
       "suggestedWave": "conflict-aftermath",
       "proposedBehaviorId": "aftermath.part-int-1",
       "overlayLinked": false,
@@ -15873,9 +15834,7 @@
         "aftermath-targeting"
       ],
       "primitiveCoverage": "needs-review",
-      "decisionGates": [
-        "D02"
-      ],
+      "decisionGates": [],
       "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
@@ -16630,9 +16589,7 @@
         "aftermath-targeting"
       ],
       "primitiveCoverage": "needs-review",
-      "decisionGates": [
-        "D02"
-      ],
+      "decisionGates": [],
       "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
@@ -18835,9 +18792,7 @@
         "aftermath-targeting"
       ],
       "primitiveCoverage": "needs-review",
-      "decisionGates": [
-        "D02"
-      ],
+      "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
@@ -19079,9 +19034,7 @@
         "aftermath-targeting"
       ],
       "primitiveCoverage": "needs-review",
-      "decisionGates": [
-        "D02"
-      ],
+      "decisionGates": [],
       "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
@@ -19461,9 +19414,7 @@
         "aftermath-targeting"
       ],
       "primitiveCoverage": "needs-review",
-      "decisionGates": [
-        "D02"
-      ],
+      "decisionGates": [],
       "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
@@ -19693,9 +19644,7 @@
         "aftermath-targeting"
       ],
       "primitiveCoverage": "covered",
-      "decisionGates": [
-        "D02"
-      ],
+      "decisionGates": [],
       "suggestedWave": "conflict-aftermath",
       "proposedBehaviorId": "aftermath.part-dip-1",
       "overlayLinked": false,
@@ -19813,9 +19762,7 @@
         "activated-rotate"
       ],
       "primitiveCoverage": "needs-new-primitive",
-      "decisionGates": [
-        "D02"
-      ],
+      "decisionGates": [],
       "suggestedWave": "reversal-uncommon",
       "proposedBehaviorId": null,
       "overlayLinked": false,
@@ -22152,9 +22099,7 @@
         "aftermath-targeting"
       ],
       "primitiveCoverage": "needs-review",
-      "decisionGates": [
-        "D02"
-      ],
+      "decisionGates": [],
       "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
@@ -22250,9 +22195,7 @@
         "activated-rotate"
       ],
       "primitiveCoverage": "covered",
-      "decisionGates": [
-        "D02"
-      ],
+      "decisionGates": [],
       "suggestedWave": "conflict-aftermath",
       "proposedBehaviorId": "aftermath.won",
       "overlayLinked": false,
@@ -23404,9 +23347,7 @@
         "aftermath-targeting"
       ],
       "primitiveCoverage": "needs-review",
-      "decisionGates": [
-        "D02"
-      ],
+      "decisionGates": [],
       "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
@@ -23524,9 +23465,7 @@
         "aftermath-targeting"
       ],
       "primitiveCoverage": "needs-review",
-      "decisionGates": [
-        "D02"
-      ],
+      "decisionGates": [],
       "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
@@ -23776,9 +23715,7 @@
         "aftermath-targeting"
       ],
       "primitiveCoverage": "needs-review",
-      "decisionGates": [
-        "D02"
-      ],
+      "decisionGates": [],
       "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
@@ -23874,9 +23811,7 @@
         "aftermath-targeting"
       ],
       "primitiveCoverage": "needs-new-primitive",
-      "decisionGates": [
-        "D02"
-      ],
+      "decisionGates": [],
       "suggestedWave": "reversal-uncommon",
       "proposedBehaviorId": null,
       "overlayLinked": false,
@@ -25358,9 +25293,7 @@
         "aftermath-targeting"
       ],
       "primitiveCoverage": "needs-review",
-      "decisionGates": [
-        "D02"
-      ],
+      "decisionGates": [],
       "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
@@ -26749,9 +26682,7 @@
         "reversal"
       ],
       "primitiveCoverage": "needs-new-primitive",
-      "decisionGates": [
-        "D02"
-      ],
+      "decisionGates": [],
       "suggestedWave": "reversal-uncommon",
       "proposedBehaviorId": null,
       "overlayLinked": false,
@@ -27680,9 +27611,7 @@
         "activated-rotate"
       ],
       "primitiveCoverage": "needs-new-primitive",
-      "decisionGates": [
-        "D02"
-      ],
+      "decisionGates": [],
       "suggestedWave": "reversal-uncommon",
       "proposedBehaviorId": null,
       "overlayLinked": false,
@@ -28321,9 +28250,7 @@
         "aftermath-targeting"
       ],
       "primitiveCoverage": "needs-review",
-      "decisionGates": [
-        "D02"
-      ],
+      "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
@@ -28827,9 +28754,7 @@
         "activated-rotate"
       ],
       "primitiveCoverage": "needs-review",
-      "decisionGates": [
-        "D02"
-      ],
+      "decisionGates": [],
       "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
@@ -28887,9 +28812,7 @@
         "aftermath-targeting"
       ],
       "primitiveCoverage": "needs-review",
-      "decisionGates": [
-        "D02"
-      ],
+      "decisionGates": [],
       "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
@@ -29022,9 +28945,7 @@
         "aftermath-targeting"
       ],
       "primitiveCoverage": "needs-review",
-      "decisionGates": [
-        "D02"
-      ],
+      "decisionGates": [],
       "suggestedWave": "politics",
       "proposedBehaviorId": null,
       "overlayLinked": false,
@@ -29446,9 +29367,7 @@
         "reversal"
       ],
       "primitiveCoverage": "needs-new-primitive",
-      "decisionGates": [
-        "D02"
-      ],
+      "decisionGates": [],
       "suggestedWave": "reversal-uncommon",
       "proposedBehaviorId": null,
       "overlayLinked": false,
@@ -30387,9 +30306,7 @@
         "aftermath-targeting"
       ],
       "primitiveCoverage": "covered",
-      "decisionGates": [
-        "D02"
-      ],
+      "decisionGates": [],
       "suggestedWave": "conflict-aftermath",
       "proposedBehaviorId": "aftermath.united-front",
       "overlayLinked": false,
@@ -30801,9 +30718,7 @@
         "aftermath-targeting"
       ],
       "primitiveCoverage": "needs-review",
-      "decisionGates": [
-        "D02"
-      ],
+      "decisionGates": [],
       "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
@@ -32009,9 +31924,7 @@
         "aftermath-targeting"
       ],
       "primitiveCoverage": "covered",
-      "decisionGates": [
-        "D02"
-      ],
+      "decisionGates": [],
       "suggestedWave": "conflict-aftermath",
       "proposedBehaviorId": "aftermath.wear-and-tear",
       "overlayLinked": false,
@@ -32105,9 +32018,7 @@
         "aftermath-targeting"
       ],
       "primitiveCoverage": "needs-review",
-      "decisionGates": [
-        "D02"
-      ],
+      "decisionGates": [],
       "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,

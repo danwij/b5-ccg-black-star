@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-17T14:59:35.690Z",
+  "generatedAt": "2026-10-17T15:08:16.366Z",
   "ownerCards": 1729,
   "bucketCounts": {
     "damage-attack": 327,
@@ -38,7 +38,6 @@
     "needs-decision": 15
   },
   "decisionGateCounts": {
-    "D02": 44,
     "D01": 15,
     "D05": 15
   },
