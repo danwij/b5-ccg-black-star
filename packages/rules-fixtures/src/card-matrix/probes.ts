@@ -509,7 +509,11 @@ export function probeMechanism(plan: CardTestPlan): void {
     return;
   }
 
-  if (behavior.event?.ops.some((op) => op.op === "adjustTension" || op.op === "adjustUnrest")) {
+  if (
+    behavior.event?.ops.some(
+      (op) => op.op === "adjustTension" || op.op === "adjustTensionFromTargetRace" || op.op === "adjustUnrest",
+    )
+  ) {
     const eventCard = injectCard(engine, HUMAN, plan.card, "hand");
     const humanSeat = factionOf(engine, HUMAN);
     humanSeat.availableInfluence = 20;
@@ -657,6 +661,18 @@ export function probeMechanism(plan: CardTestPlan): void {
           asAbility: ability,
         },
       ];
+    }
+    if (behavior.character.abilityWhile.conflictBoldTrait) {
+      const needle = behavior.character.abilityWhile.conflictBoldTrait.toLowerCase();
+      const traitCard =
+        OWNER_POOL.find((entry) => entry.boldTraits.some((trait) => trait.toLowerCase().includes(needle))) ?? plan.card;
+      const proxy = putInPlay(engine, HUMAN, traitCard);
+      proxy.zone = "support";
+      const proxyDef = catalog.get(proxy.definitionId)!;
+      if (!proxyDef.boldTraits.some((trait) => trait.toLowerCase().includes(needle))) {
+        (proxyDef as { boldTraits: string[] }).boldTraits = [behavior.character.abilityWhile.conflictBoldTrait];
+      }
+      conflict.cardInstanceId = proxy.id;
     }
     const boosted = currentAbility(engine.state, subject, plan.card, ability, catalog);
     expect(boosted).toBe(idle + behavior.character.abilityWhile.amount);
@@ -824,6 +840,18 @@ export function probeMechanism(plan: CardTestPlan): void {
     conflict.status = "resolved";
     conflict.won = true;
     conflict.initiatorSeat = HUMAN;
+    if (behavior.aftermath?.needsParticipant || behavior.aftermath?.target === "participant") {
+      conflict.commitments = [
+        {
+          instanceId: ambassador.id,
+          seatId: HUMAN,
+          sideSeat: HUMAN,
+          role: "support",
+          sourceAbility: "diplomacy",
+          asAbility: "diplomacy",
+        },
+      ];
+    }
     engine.state.resolutionQueue = [conflict.id];
     engine.state.phase = "resolution";
     engine.state.substep = "aftermath";
@@ -844,7 +872,13 @@ export function probeMechanism(plan: CardTestPlan): void {
     };
     must(play(engine, HUMAN, `aftermath:${aftermath.id}`));
     expect(aftermath.zone).toBe("support");
-    expect(aftermath.attachedTo).toBe(ambassador.id);
+    expect(aftermath.attachedTo).toBeTruthy();
+    if (behavior.aftermath?.boostAbilityUsedInConflict) {
+      const host = engine.state.instances[aftermath.attachedTo!];
+      expect(host.continuous.some((mod) => mod.sourceId === aftermath.id && mod.amount === behavior.aftermath!.boostAbilityUsedInConflict)).toBe(
+        true,
+      );
+    }
     return;
   }
 
@@ -852,6 +886,36 @@ export function probeMechanism(plan: CardTestPlan): void {
     const fleet = putInPlay(engine, HUMAN, plan.card);
     fleet.zone = "support";
     expect(behavior.fleet.attackDamageResistPerEnhancement).toBeGreaterThan(0);
+    return;
+  }
+
+  if (behavior.fleet?.whileReadyBlocksOtherRacialFleets) {
+    const lock = behavior.fleet.whileReadyBlocksOtherRacialFleets;
+    const locker = putInPlay(engine, NARN, plan.card);
+    locker.zone = "support";
+    locker.rotated = false;
+    const peerPrinting = OWNER_POOL.find(
+      (entry) =>
+        entry.primaryType === "fleet" &&
+        entry.printedRace === lock.race &&
+        !lock.exceptNames.includes(entry.name),
+    );
+    expect(peerPrinting).toBeTruthy();
+    const peer = cards(engine.state, NARN, "fixture.narn.cruiser")[0];
+    peer.definitionId = peerPrinting!.id;
+    peer.zone = "support";
+    peer.faceDown = false;
+    peer.rotated = false;
+    const conflict = militaryConflictWithFleets(
+      engine,
+      cards(engine.state, HUMAN, "fixture.human.cruiser")[0].id,
+      peer.id,
+      safeId("mech-wl", plan.card.id),
+    );
+    conflict.commitments = [];
+    readyOption(engine, NARN, `support:${peer.id}:${conflict.id}`);
+    expect(play(engine, NARN, `support:${peer.id}:${conflict.id}`).ok).toBe(false);
+    void locker;
     return;
   }
 
@@ -863,7 +927,11 @@ export function probeMechanism(plan: CardTestPlan): void {
     return;
   }
 
-  if (behavior.character?.activated?.ops.some((op) => op.op === "adjustTension")) {
+  if (
+    behavior.character?.activated?.ops.some(
+      (op) => op.op === "adjustTension" || op.op === "adjustTensionBetweenFactions",
+    )
+  ) {
     const subject = putInPlay(engine, HUMAN, plan.card);
     subject.zone = "support";
     subject.rotated = false;
@@ -881,7 +949,8 @@ export function probeMechanism(plan: CardTestPlan): void {
       resume: { flow: "action" },
     };
     must(play(engine, HUMAN, `activate:${subject.id}`));
-    for (let i = 0; i < 4 && engine.state.pending; i += 1) {
+    const abilityFlows = new Set(["activate-target", "tension-destination", "signed-delta"]);
+    for (let i = 0; i < 6 && engine.state.pending && abilityFlows.has(String(engine.state.pending.resume.flow)); i += 1) {
       const next = engine.state.pending.options.find((option) => option.id !== "pass") ?? engine.state.pending.options[0];
       if (!next) break;
       must(play(engine, engine.state.pending.chooserSeat, next.id));

@@ -63,6 +63,16 @@ export type EffectOp =
   | { op: "adjustUnrest"; amount: number }
   /** Directed tension change; mutual adjusts both directions between actor and target races. */
   | { op: "adjustTension"; amount: number; mutual?: boolean }
+  /**
+   * Directed tension change from the targeted faction's race toward a destination race
+   * named in `targets[1]` as `race:<RaceName>` (or an ambassador id of that race).
+   */
+  | { op: "adjustTensionFromTargetRace"; amount: number }
+  /**
+   * Directed tension between two factions (C50 / spec §3): from `targets[0]`'s factionId
+   * toward `targets[1]`'s factionId. Survives multiple factions of the same race.
+   */
+  | { op: "adjustTensionBetweenFactions"; amount: number }
   /** Allow using `ability` to support/oppose the targeted conflict (conflict-scoped). */
   | { op: "grantAlternateParticipation"; ability: AbilityName }
   /** Your characters participating in the targeted conflict take half attack damage. */
@@ -98,6 +108,11 @@ export interface EventBehavior {
   requireFreeTrade?: boolean;
   /** Play only when the actor's race tension toward the target race is at least this (Declaration of War). */
   requireTensionTowardTarget?: number;
+  /**
+   * After choosing the source faction (other race), choose a destination race for a directed
+   * tension change (Universe Today Feature).
+   */
+  pickTensionDestinationRace?: boolean;
   ops: EffectOp[];
 }
 
@@ -117,6 +132,13 @@ export interface ActivatedBehavior {
   requireTeep?: boolean;
   /** After target selection, choose +amount or −amount for the single adjustUnrest/adjustTension op. */
   signedDelta?: boolean;
+  /** Faction target may include the activating seat (Mary Ann Cramer "any player"). */
+  allowSelfFactionTarget?: boolean;
+  /**
+   * After choosing the subject faction, choose another faction as the tension destination
+   * (faction→faction directed tension; not race-collapsed).
+   */
+  pickTensionDestinationFaction?: boolean;
   ops: EffectOp[];
 }
 
@@ -146,6 +168,13 @@ export interface AbilityWhileBonus {
   leadingFleetRole?: "support" | "oppose" | "any";
   /** Conflict initiator must be this card's controller (United Front). */
   whileInitiatorIsController?: boolean;
+  /** Conflict card (or generated conflict) must carry this boldface trait substring (e.g. Media). */
+  conflictBoldTrait?: string;
+  /**
+   * When true with role omitted/"any", any commitment counts as participating
+   * (support / oppose / attack / leader) per R1 Participants.
+   */
+  anyParticipationRole?: boolean;
 }
 
 export interface CharacterBehavior {
@@ -259,6 +288,11 @@ export interface FleetBehavior {
   homeDefenseUnlessAtWar?: boolean;
   /** Flat attack damage resist per enhancement currently attached to this fleet (Force Omega). */
   attackDamageResistPerEnhancement?: number;
+  /**
+   * While this fleet is ready, other fleets you control of `race` may not participate,
+   * except fleets whose definition name is in `exceptNames` (Warleader's Fleet).
+   */
+  whileReadyBlocksOtherRacialFleets?: { race: string; exceptNames: string[] };
 }
 
 /** A Crusade... setup enhancement (D04). */
@@ -295,6 +329,15 @@ export interface AftermathBehavior {
   remainsInPlay?: boolean;
   /** Continuous ability-while bonus granted to the attached host while this aftermath remains. */
   hostAbilityWhile?: AbilityWhileBonus;
+  /** Flat attack damage resist granted to the host while this aftermath remains (Tip-Top Shape). */
+  hostAttackDamageResist?: number;
+  /** Reduce the controller's cost to promote the host by this amount while attached. */
+  hostPromoteDiscount?: number;
+  /**
+   * On play: grant +amount continuous ability equal to the ability the participant used
+   * in the resolving conflict (whileSourceInPlay).
+   */
+  boostAbilityUsedInConflict?: number;
   ops: EffectOp[];
 }
 
@@ -1471,6 +1514,19 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
     },
   }),
   behavior({
+    id: "character.player-tension-signed-1",
+    character: {
+      activated: {
+        rotate: true,
+        target: "faction",
+        allowSelfFactionTarget: true,
+        pickTensionDestinationFaction: true,
+        signedDelta: true,
+        ops: [{ op: "adjustTensionBetweenFactions", amount: 1 }],
+      },
+    },
+  }),
+  behavior({
     id: "character.cannot-promote-tension-signed-1",
     character: {
       cannotPromote: true,
@@ -1555,6 +1611,53 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
         whileInitiatorIsController: true,
       },
       ops: [],
+    },
+  }),
+  behavior({
+    id: "aftermath.tip-top-shape",
+    aftermath: {
+      needsWon: null,
+      needsParticipant: true,
+      needsSupported: false,
+      conflictTypes: [],
+      immediate: false,
+      useSelectedFilter: false,
+      target: "participant",
+      remainsInPlay: true,
+      boostAbilityUsedInConflict: 1,
+      hostAttackDamageResist: 1,
+      hostPromoteDiscount: 2,
+      ops: [],
+    },
+  }),
+  behavior({
+    id: "fleet.warleader-ready-lock",
+    fleet: {
+      whileReadyBlocksOtherRacialFleets: {
+        race: "Minbari",
+        exceptNames: ["Warleader's Fleet", "Grey Council Fleet"],
+      },
+    },
+  }),
+  behavior({
+    id: "event.universe-today-feature",
+    event: {
+      influenceCost: 1,
+      target: "faction",
+      signedDelta: true,
+      pickTensionDestinationRace: true,
+      ops: [{ op: "adjustTensionFromTargetRace", amount: 1 }],
+    },
+  }),
+  behavior({
+    id: "character.dip-while-media-part-2",
+    character: {
+      abilityWhile: {
+        ability: "diplomacy",
+        amount: 2,
+        anyParticipationRole: true,
+        conflictBoldTrait: "Media",
+      },
     },
   }),
   behavior({

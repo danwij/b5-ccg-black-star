@@ -122,6 +122,8 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
       case "freeTrade":
         break;
       case "adjustTension":
+      case "adjustTensionFromTargetRace":
+      case "adjustTensionBetweenFactions":
       case "adjustUnrest":
         addType(into, "character");
         break;
@@ -203,6 +205,12 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
   }
   if (behavior.fleet?.attackDamageResistPerEnhancement) {
     addType(into, "enhancement");
+  }
+  if (behavior.fleet?.whileReadyBlocksOtherRacialFleets) {
+    addType(into, "fleet");
+  }
+  if (behavior.aftermath?.boostAbilityUsedInConflict || behavior.aftermath?.hostPromoteDiscount) {
+    addType(into, "character");
   }
   if (behavior.enhancement?.hostHalfDamageWhenAttacked || behavior.enhancement?.controlledFleetsMilitaryWhile) {
     addType(into, "fleet");

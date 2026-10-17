@@ -39,6 +39,21 @@ function fleetMatchesLeadingFilters(
   return true;
 }
 
+function conflictHasBoldTrait(
+  state: MatchState,
+  conflict: MatchState["conflicts"][number],
+  trait: string,
+  catalog?: Map<string, CardDefinition>,
+): boolean {
+  const needle = trait.toLowerCase();
+  if (conflict.cardInstanceId) {
+    const instance = state.instances[conflict.cardInstanceId];
+    const definition = instance ? catalog?.get(instance.definitionId) : undefined;
+    if (definition?.boldTraits.some((entry) => entry.toLowerCase().includes(needle))) return true;
+  }
+  return false;
+}
+
 function whileBonusApplies(
   state: MatchState,
   card: CardInstance,
@@ -57,6 +72,8 @@ function whileBonusApplies(
     | "leadingFleetName"
     | "leadingFleetRole"
     | "whileInitiatorIsController"
+    | "conflictBoldTrait"
+    | "anyParticipationRole"
   >,
   catalog?: Map<string, CardDefinition>,
 ): boolean {
@@ -117,6 +134,7 @@ function whileBonusApplies(
 
   for (const conflict of active) {
     if (bonus.conflictType && conflict.type !== bonus.conflictType) continue;
+    if (bonus.conflictBoldTrait && !conflictHasBoldTrait(state, conflict, bonus.conflictBoldTrait, catalog)) continue;
     if (bonus.targetsController && !conflictTargetsController(state, conflict, card.controllerSeat)) continue;
     if (bonus.targetsLocation && !conflict.targetLocationId) continue;
     if (bonus.selfIsConflictTarget && conflict.targetCardId !== card.id) continue;
@@ -129,9 +147,11 @@ function whileBonusApplies(
 
     if (bonus.selfIsConflictTarget) return true;
 
-    const commitment = conflict.commitments.find(
-      (entry) => entry.instanceId === card.id && entry.role !== "leader",
-    );
+    const commitment = conflict.commitments.find((entry) => {
+      if (entry.instanceId !== card.id) return false;
+      if (bonus.anyParticipationRole) return true;
+      return entry.role !== "leader";
+    });
     if (!commitment) continue;
     if (bonus.role === "support" && commitment.role !== "support") continue;
     if (bonus.role === "oppose" && commitment.role !== "oppose") continue;

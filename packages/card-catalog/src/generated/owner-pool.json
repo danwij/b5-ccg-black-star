@@ -36549,7 +36549,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Jane gains +2 Diplomacy while participating in a Media conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.dip-while-media-part-2"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "jane.webp"
@@ -36566,9 +36568,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 727 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -43919,7 +43921,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate to move tension rating of any player by 1."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.player-tension-signed-1"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "mary_ann_cramer.webp"
@@ -43936,9 +43940,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 873 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -77282,7 +77286,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target gains +1 to the ability he used in the conflict and +1 damage resistance. Your cost to promote the target is reduced by 2."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.tip-top-shape"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "tip-top_shape.webp"
@@ -77299,9 +77305,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, sponsorship-replace, aftermath-targeting] wave=replace-attach",
+    "coverageNote": "Owner printing 1540 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -80194,7 +80200,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Increase or decrease one other race's tension toward any one race by 1."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.universe-today-feature"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "universe_today_feature.webp"
@@ -80211,9 +80219,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 1598 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -83379,7 +83387,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "None of your Minbari fleets except the Warleader's Fleet or the Grey Council Fleet  may participate in any conflict while the Warleader's Fleet is ready."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.warleader-ready-lock"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "warleader's_fleet.webp"
@@ -83396,9 +83406,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 1661 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,

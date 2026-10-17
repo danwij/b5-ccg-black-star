@@ -2,7 +2,12 @@ import { describe, expect, it } from "vitest";
 import { OWNER_POOL, catalogMap } from "@b5/card-catalog";
 import { getBehavior } from "@b5/card-behaviors";
 import { currentAbility, type Engine } from "@b5/engine-kernel";
-import { HUMAN, NARN, cards, must, play, startAction } from "./helpers";
+import { HUMAN, NARN, cards, factionOf, must, play, startAction } from "./helpers";
+import { putInPlay } from "./card-matrix/inject";
+
+function tensionKey(from: string, to: string): string {
+  return `${from}->${to}`;
+}
 
 function readyOption(engine: Engine, seat: string, optionId: string): void {
   if (engine.state.pending?.chooserSeat === seat && engine.state.pending.options.some((option) => option.id === optionId)) {
@@ -909,5 +914,102 @@ describe("Phase 4 combat rules interactions", () => {
       "aftermath.united-front",
     );
     expect(getBehavior("aftermath.united-front")?.aftermath?.remainsInPlay).toBe(true);
+  });
+
+  it("Tip-Top Shape, Warleader's Fleet, Universe Today Feature, and Jane are enabled", () => {
+    expect(OWNER_POOL.find((c) => c.name === "Tip-Top Shape")?.behaviorRefsByRuleset["published-original-v1"]).toBe(
+      "aftermath.tip-top-shape",
+    );
+    const tip = getBehavior("aftermath.tip-top-shape")?.aftermath;
+    expect(tip?.remainsInPlay).toBe(true);
+    expect(tip?.boostAbilityUsedInConflict).toBe(1);
+    expect(tip?.hostAttackDamageResist).toBe(1);
+    expect(tip?.hostPromoteDiscount).toBe(2);
+
+    expect(OWNER_POOL.find((c) => c.name === "Warleader's Fleet")?.behaviorRefsByRuleset["published-original-v1"]).toBe(
+      "fleet.warleader-ready-lock",
+    );
+    expect(OWNER_POOL.find((c) => c.name === "Universe Today Feature")?.behaviorRefsByRuleset["published-original-v1"]).toBe(
+      "event.universe-today-feature",
+    );
+    expect(getBehavior("event.universe-today-feature")?.event?.pickTensionDestinationRace).toBe(true);
+
+    expect(OWNER_POOL.find((c) => c.name === "Jane")?.behaviorRefsByRuleset["published-original-v1"]).toBe(
+      "character.dip-while-media-part-2",
+    );
+    expect(getBehavior("character.dip-while-media-part-2")?.character?.abilityWhile?.conflictBoldTrait).toBe("Media");
+  });
+
+  it("Mary Ann Cramer rotates any player's faction→faction tension by ±1 (not race-collapsed)", () => {
+    const maryAnn = OWNER_POOL.find((entry) => entry.name === "Mary Ann Cramer");
+    expect(maryAnn?.behaviorRefsByRuleset["published-original-v1"]).toBe("character.player-tension-signed-1");
+    const activated = getBehavior("character.player-tension-signed-1")?.character?.activated;
+    expect(activated?.allowSelfFactionTarget).toBe(true);
+    expect(activated?.pickTensionDestinationFaction).toBe(true);
+    expect(activated?.ops.some((op) => op.op === "adjustTensionBetweenFactions")).toBe(true);
+
+    const engine = startAction({ humanThird: "fixture.event.gain-one" });
+    const subject = putInPlay(engine, HUMAN, maryAnn!);
+    subject.zone = "support";
+    subject.rotated = false;
+    const human = factionOf(engine, HUMAN);
+    const narn = factionOf(engine, NARN);
+    // Same-race peer: later editions allow multiple Human factions (e.g. EA + Psi Corps).
+    narn.race = "Human";
+    narn.originalRace = "Human";
+    const directed = tensionKey(human.factionId, narn.factionId);
+    const reverse = tensionKey(narn.factionId, human.factionId);
+    engine.state.tensions[directed] = 2;
+    engine.state.tensions[reverse] = 2;
+    const raceKey = tensionKey("Human", "Human");
+    const raceBefore = engine.state.tensions[raceKey];
+
+    engine.state.pending = {
+      decisionId: "mary-ann-act",
+      chooserSeat: HUMAN,
+      kind: "action",
+      optional: false,
+      visibility: "public",
+      prompt: "Action",
+      publicPrompt: "action",
+      options: [{ id: "pass", label: "Pass" }, { id: `activate:${subject.id}`, label: "Activate" }],
+      min: 1,
+      max: 1,
+      resume: { flow: "action" },
+    };
+    must(play(engine, HUMAN, `activate:${subject.id}`));
+    // Subject player: self (any player).
+    const selfOpt =
+      engine.state.pending?.options.find((option) => option.label === human.displayName) ??
+      engine.state.pending?.options.find((option) => option.id.includes(HUMAN) || option.label === "Human");
+    expect(selfOpt).toBeTruthy();
+    must(play(engine, HUMAN, selfOpt!.id));
+    // Destination auto-picks the only other seat when there are two players.
+    if (engine.state.pending?.resume.flow === "tension-destination") {
+      const dest = engine.state.pending.options.find((option) => option.id === `seat:${NARN}`);
+      must(play(engine, HUMAN, dest!.id));
+    }
+    expect(engine.state.pending?.resume.flow).toBe("signed-delta");
+    must(play(engine, HUMAN, "delta:+1"));
+    expect(subject.rotated).toBe(true);
+    expect(engine.state.tensions[directed]).toBe(3);
+    expect(engine.state.tensions[reverse]).toBe(2);
+    expect(engine.state.tensions[raceKey]).toBe(raceBefore);
+
+    // Illegal: already rotated.
+    engine.state.pending = {
+      decisionId: "mary-ann-illegal",
+      chooserSeat: HUMAN,
+      kind: "action",
+      optional: false,
+      visibility: "public",
+      prompt: "Action",
+      publicPrompt: "action",
+      options: [{ id: "pass", label: "Pass" }, { id: `activate:${subject.id}`, label: "Activate" }],
+      min: 1,
+      max: 1,
+      resume: { flow: "action" },
+    };
+    expect(play(engine, HUMAN, `activate:${subject.id}`).ok).toBe(false);
   });
 });

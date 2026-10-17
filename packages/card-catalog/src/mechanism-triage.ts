@@ -305,6 +305,11 @@ function simpleEventBehavior(card: OwnerCardFace): string | null {
   ) {
     return "event.participants-attack-resist-2";
   }
+  if (
+    /^increase or decrease one other race'?s tension toward any one race by 1\.?$/i.test(body)
+  ) {
+    return "event.universe-today-feature";
+  }
   if (/^increase the tensions between your race and a target race by 1\.?$/i.test(body)) {
     return "event.tension-mutual-plus-1";
   }
@@ -391,6 +396,13 @@ function simpleAftermathBehavior(card: OwnerCardFace): string | null {
   ) {
     return "aftermath.united-front";
   }
+  if (
+    /^target gains \+?1 to the ability he used in the conflict and \+?1 damage resistance\.?\s*your cost to promote the target is reduced by 2\.?$/i.test(
+      body,
+    )
+  ) {
+    return "aftermath.tip-top-shape";
+  }
 
   if (!/\btarget\b/i.test(body) && /\bwon\b/i.test(body)) return "aftermath.won";
   if (IDENTITY_ONLY.test(body)) return "aftermath.won";
@@ -455,6 +467,9 @@ function simpleCharacterBehavior(card: OwnerCardFace): string | null {
   if (/^rotate to alter the minbari tension toward any race by 1\.?$/i.test(body)) {
     return "character.tension-signed-1";
   }
+  if (/^rotate to move tension rating of any player by 1\.?$/i.test(body)) {
+    return "character.player-tension-signed-1";
+  }
   if (
     /^emperor turhan cannot become an inner circle character\.?\s*rotate to alter any centauri tension by 1\.?$/i.test(
       body,
@@ -485,6 +500,9 @@ function simpleCharacterBehavior(card: OwnerCardFace): string | null {
     )
   ) {
     return "character.optional-half-narn-fleet";
+  }
+  if (/^jane gains \+?2 diplomacy while participating in a media conflict\.?$/i.test(body)) {
+    return "character.dip-while-media-part-2";
   }
   if (
     /^location'?s? military may only be used to oppose conflicts targeting your faction, or a card in your faction\.?$/i.test(
@@ -711,6 +729,13 @@ function simpleFleetBehavior(card: OwnerCardFace): string | null {
     /^force omega has \+?1 damage resistance for each fleet enhancement that targets it\.?$/i.test(body)
   ) {
     return "fleet.resist-per-enhancement-1";
+  }
+  if (
+    /^none of your minbari fleets except the warleader'?s fleet or the grey council fleet\s*may participate in any conflict while the warleader'?s fleet is ready\.?$/i.test(
+      body,
+    )
+  ) {
+    return "fleet.warleader-ready-lock";
   }
   return null;
 }

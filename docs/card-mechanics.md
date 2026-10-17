@@ -117,7 +117,7 @@ Shared ops live in `EffectOp` (gain/lose/transfer influence, damage, marks, sear
 | --- | --- |
 | **Conflict target** | Optional selection at initiation. **Targeting you** (R1 glossary You/Your, C49) = conflict targets the player, their race, their faction, or any card(s) in their faction — initiator may be self or another. Engine fields: `targetFactionSeat` / `targetLocationId` (extend if race-only targets appear). |
 | **Ability-as** | Default participation matches conflict type. Non-standard ability in a conflict: record source + as-ability; attacks use committed ability (C16/C17). Glossary **Used As** for attacks is a separate rest-of-turn case (`rule_books/1. B5r13.md`). |
-| **Tension** | Directed 1–5 between faction pairs — how each regards the other (C50). Separate from **unrest** (per-faction 1–5) and from **states** (war, free trade). Engine stores `tensions[from→to]`; `adjustUnrest` exists; tension change ops are not yet a shared EffectOp. |
+| **Tension** | Directed 1–5 between faction pairs — how each regards the other (C50). Separate from **unrest** (per-faction 1–5) and from **states** (war, free trade). Engine stores `tensions[from→to]`; race→race keys for inter-race defaults, factionId→factionId for same-race peers and player-targeted effects (Mary Ann Cramer). Ops: `adjustTension`, `adjustTensionFromTargetRace`, `adjustTensionBetweenFactions`, `adjustUnrest`. |
 
 ### Attacks, damage, and fleets (R1 + spec §7)
 
@@ -186,6 +186,11 @@ Need explicit card text (glossary e.g. Expeditionary Fleet). They do **not** cre
 | Fleet +N resist per attached enhancement | `fleet.attackDamageResistPerEnhancement` |
 | Optional half damage to race fleet when attacked | `optionalHalfDamageAttackedFleetRace` (prompt + rotate) |
 | Permanent aftermath on host | `aftermath.remainsInPlay` + `hostAbilityWhile` |
+| Tip-Top Shape stack | `boostAbilityUsedInConflict` + `hostAttackDamageResist` + `hostPromoteDiscount` |
+| Warleader ready lock | `fleet.whileReadyBlocksOtherRacialFleets` |
+| Cross-race directed tension | `adjustTensionFromTargetRace` + `pickTensionDestinationRace` |
+| Player faction→faction tension | `adjustTensionBetweenFactions` + `pickTensionDestinationFaction` (+ `allowSelfFactionTarget`) |
+| Ability while conflict boldface trait | `abilityWhile.conflictBoldTrait` (+ `anyParticipationRole`) |
 | Event requires Free Trade / tension | `requireFreeTrade` / `requireTensionTowardTarget` |
 | Cannot promote to Inner Circle | `character.cannotPromote` |
 | Strife | +2 outgoing per mark (always) |

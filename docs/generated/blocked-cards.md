@@ -1,41 +1,41 @@
 # Generated blocked-card inventory
 
-Generated: 2026-10-17T15:08:16.411Z
+Generated: 2026-10-17T15:27:18.235Z
 
 ## Totals
 
 | State | Count |
 | --- | ---: |
-| Enabled | 146 |
-| Blocked | 1570 |
+| Enabled | 151 |
+| Blocked | 1565 |
 | Overlay-linked (normalized) | 13 |
 | Owner printings | 1729 |
 
 ## Blocked by primary type
 
-- **event**: 326
-- **character**: 308
+- **event**: 325
+- **character**: 306
 - **enhancement**: 235
 - **conflict**: 234
-- **aftermath**: 163
+- **aftermath**: 162
 - **agenda**: 84
-- **fleet**: 63
+- **fleet**: 62
 - **group**: 62
 - **contingency**: 60
 - **location**: 35
 
 ## Blocked by triage bucket (multi-label)
 
-- **activated-rotate**: 434
+- **activated-rotate**: 433
 - **influence-economy**: 413
 - **marks**: 387
-- **sponsorship-replace**: 317
-- **damage-attack**: 302
+- **sponsorship-replace**: 316
+- **damage-attack**: 301
 - **capture-control**: 244
 - **conflict-declare**: 234
-- **aftermath-targeting**: 220
+- **aftermath-targeting**: 219
 - **enhancement-attach**: 160
-- **complex-unclassified**: 138
+- **complex-unclassified**: 135
 - **agenda**: 129
 - **vote-isa-war-civil**: 117
 - **contingency**: 79
@@ -46,7 +46,7 @@ Generated: 2026-10-17T15:08:16.411Z
 
 ## Blocked by reason class
 
-- **needs-manual-worksheet**: 1282
+- **needs-manual-worksheet**: 1277
 - **needs-engine-primitive**: 259
 - **needs-decision**: 29
 
@@ -135,4 +135,4 @@ Generated: 2026-10-17T15:08:16.411Z
 | aftermath | Natural Born Leader | — | Blocked: Needs manual behavior worksheet. buckets=[marks, aftermath-targeting] wave=blocked |
 | aftermath | Negotiated Surrender | — | Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked |
 
-_Full blocked set: 1570 definitions in owner-pool.json with coverage blocked._
+_Full blocked set: 1565 definitions in owner-pool.json with coverage blocked._

@@ -1,9 +1,7 @@
-Aftermath	100	Into Their Own	Target an Ambassador's Assistant who participated in the conflict. The character gains +2 Diplomacy.
 Aftermath	104	Backlash	All participant characters suffer damage equal to their Doom Marks. (Discard this aftermath after play.)
 Aftermath	106	Acclaim	Target a participant character. Any conflicts targeting the target character gain +5 automatic opposition.
 Aftermath	110	News of Defeat	Target a player who lost a fleet in the conflict. His ambassador loses 1 point from an ability of your choice.
 Aftermath	112	War Hero	Target an ambassador after his faction captures a location. The ambassador gains +2 Diplomacy and +2 Leadership.
-Aftermath	112	Wear and Tear	Inflict 1 point of damage on every fleet that participated in the conflict. (Discard this aftermath after play.)
 Aftermath	114	Approval of the Grey	Target one of your supporting characters who is a Grey Council member. Promote that character to the Inner Circle.
 Aftermath	120	Hunted	Target a participant character. Two influence must be applied each time the character is readied, or he remains rotated.
 Aftermath	121	It Will Be His Undoing	Target player loses 1 influence for each Doom Mark he has. Purge all his Doom Marks. (Discard this aftermath after play.)
@@ -12,7 +10,6 @@ Aftermath	122	Guilt	Target a character who led a fleet that made an attack durin
 Aftermath	122	Lamentations	Target ambassador cannot participate in any conflict. Discard this aftermath at the beginning of the next aftermath round.
 Aftermath	123	Personal Involvement	Discard a neutralized participant Inner Circle character. Cannot target an ambassador. (Discard this aftermath after play.)
 Aftermath	128	Refugees	Play after a war conflict. Target player loses 1 influence and Babylon 5 gains 1 influence. (Discard this aftermath after play.)
-Aftermath	129	Tip-Top Shape	Target gains +1 to the ability he used in the conflict and +1 damage resistance. Your cost to promote the target is reduced by 2.
 Aftermath	132	Enrage	Target ambassador must apply 1 influence each turn at the beginning of the action round, or his Diplomacy ability for the turn is 0.
 Aftermath	132	Focus Your Efforts	Target one of your participant characters. Reduce one of his abilities (of 2 or more) by 2, and raise another of his abilities by 2.
 Aftermath	132	Permanent Losses	Target another player's participant character. Purge a mark of your choice from that character. (Discard this aftermath after play.)
@@ -22,8 +19,6 @@ Aftermath	136	Repairing the Past	Discard one aftermath that targets a card in yo
 Aftermath	137	Slow Recovery	Target a character damaged in the conflict. The character cannot be healed next turn. Discard this aftermath at the end of the next turn.
 Aftermath	138	Loss of Face	If the final strength supporting the conflict was 0, the initiator of the conflict loses 1 influence. (Discard this aftermath after play.)
 Aftermath	139	Skeletons in the Closet	Target a participant character. All of the characters abilities drop by 1 per Doom Mark he has, to a minimum of 1. Purge all his Doom Marks
-Aftermath	72	Battle Hardened	Target a fleet damaged in an attack. The target fleet gains +2 Military.
-Aftermath	75	United Front	Your ambassador gains +3 Diplomacy while supporting conflicts you initiate.
 Aftermath	78	Nowhere But Down	Participant character's abilities cannot be increased, except through healing.
 Aftermath	79	Stim Addiction	The target participant character suffers 1 point of damage whenever he rotates.
 Aftermath	86	Personal Enemies	Target the ambassador. The controller must apply 1 influence to rotate this character.
@@ -33,7 +28,6 @@ Aftermath	92	Pariah	Target non-ambassador character cannot participate in confli
 Aftermath	94	Journalistic Integrity	Target a participant Media character. The target gains +2 Diplomacy. The target cannot attack.
 Aftermath	96	Blessings	Play after any conflict during which Vorlon Rescue has been played. Babylon 5 gains 3 influence.
 Aftermath	97	At a Standstill	The target ambassador's faction must rotate an Inner Circle character when initiating a conflict.
-Aftermath	98	Heavy Losses	Neutralize all participant fleets with Military of 2 or less. (Discard this aftermath after play.)
 Agenda	104	The Hope of Peace	Each character you control gains +1 Diplomacy. Count every 4 points of Babylon 5's influence as 1 power.
 Character	101	Adira Tyree	After every time Adira Tyree attacks or is attacked without being neutralized, she gains +1 Intrigue.
 Character	101	Julie Musante	Damage to Julie Musante does not reduce her abilities, unless the damage is enough to neutralize her.
@@ -59,13 +53,10 @@ Character	118	Na'Far	Whenever any Narn Character is damaged, you may rotate Na'F
 Character	119	Nightwatch Agent	Nightwatch. Rotate and discard this character to reverse a change in Human unrest that occurred since your last action.
 Character	120	G'Drog	Any ready fleet led by G'Drog can take damage in place of any Narn fleet being attacked. G'Drog's fleet is then rotated.
 Character	120	William Morgan Clark	Your faction's unrest begins at 2. You cannot play Presidential Coup unless you have at least 4 Inner Circle characters.
-Character	122	General Franklin	General Franklin gains +5 Leadership while leading a fleet that is supporting a Military conflict that targets a location.
 Character	122	Matthew Stoner	When Matthew Stoner is attacked using any ability other than Psi, he takes a maximum of 1 point of damage from the attack.
-Character	122	Vlur/Nhar	Vlur/Nhar gains +2 intrigue while opposing conflicts targeting a card in his faction, or targeting his faction as a whole.
 Character	123	ISN Reporter	Rotate ISN Reporter and apply 7 influence to lower by 1 any unrest rating which increased since your last action this turn.
 Character	124	Bester	You must draw 2 free cards (instead of 1) per turn while you control Bester. Bester cannot become an Inner Circle character.
 Character	125	Delenn Transformed	You may sponsor character from other races at -2 cost. The Chrysalis event is required to bring Delenn Transformed into play.
-Character	125	G'Sten	While ready, you may cause a Narn fleet that is attacked to suffer only half damage. If this effect is applied rotate G'Sten.
 Character	125	William Morgan Clark	Human unrest grows by 1 when William Morgan Clark is sponsored. William Morgan Clark cannot become an Inner Circle character.
 Character	126	Lhim/Dram	Discard Lhim/Dram to play an event that is on top of any other player's discard pile as if you were playing it from your hand.
 Character	126	Pierce Macabee	Pierce Macabee's abilities are doubled during the Resolution Round while supporting a conflict initiated by a Nightwatch card.
@@ -81,31 +72,17 @@ Character	136	Captain Pierce	Rotate Captain Pierce and declare a target Human ch
 Character	138	Miziri Tal	Cannot have contingencies played on her. If you have 5 or less influence, gain +1 influence when you rotate Miziri Tal to build influence.
 Character	140	Narn Agitator	Multiple. Rotate this character to cause all Narn Agitators in play to gain +1 to each of their non-zero abilities for the rest of the turn.
 Character	28	Na'Toth	Na'Toth may replace Ko'Dath.
-Character	28	Talia Winters	Talia Winters cannot attack.
-Character	39	Thirteen	Requires 4 Conspiracy Marks to sponsor.
-Character	47	Centauri Courtier	You may apply 1 additional influence each turn.
-Character	49	Mary Ann Cramer	Rotate to move tension rating of any player by 1.
 Character	54	Underground Telepath	Underground Telepath may use half his Psi as Intrigue.
-Character	55	Lord Refa	Centauri unrest grows by 1 when Lord Refa is sponsored.
-Character	57	Rathenn	Rotate to alter the Minbari tension toward any race by 1.
 Character	58	Kelsey	Kelsey cannot attack Human characters who do not have Psi.
 Character	59	Delenn	Delenn may sponsor Lennier without rotating and at -4 cost.
 Character	60	Londo Mollari	If Londo gains a weapon enhancement, he gains a Strife Mark.
 Character	62	Jha'Dur	Unique. Any fleet may rotate to attack a fleet led by Jha'Dur.
-Character	64	Jane	Jane gains +2 Diplomacy while participating in a Media conflict.
-Character	64	Lt. David Corwin	Babylon 5 gains +1 influence when Lt. David Corwin is sponsored.
 Character	65	Shakat	For each point of damage Shakat heals you must apply 1 influence.
 Character	66	Drigo	You may play character enhancements on Drigo at -2 influence cost.
-Character	66	Durlan	Rotate to give a character +1 Leadership for the rest of the turn.
-Character	66	Minister Verano	Minister Verano cannot attack. Minister Verano cannot be attacked.
-Character	67	Harkar	Harkar gains +1 Leadership while leading a Drazi Non-Aligned fleet.
 Character	68	Gaim Merchant	Rotate to give any other Gaim character +1 to each non-zero ability.
 Character	68	Telepath for Hire	Multiple. Telepath for Hire cannot become an Inner Circle character.
 Character	70	Rogue Telepath	The Rogue Telepath ignores the first 3 points of damage when attacked.
-Character	71	G'Kar	G'Kar gains +2 Intrigue while he is the target of an Intrigue conflict.
 Character	72	Telepath Recruit	Multiple. Any Psi conflict you initiate begins with 1 automatic support.
-Character	72	Tonia Wallis	Tonia Wallis gains +2 Diplomacy while your faction is in a State of War.
-Character	74	Warleader Shakiri	Warleader Shakiri gains +1 Leadership while leading the Warleader's Fleet.
 Character	76	Dhaliri	When Dhaliri is neutralized, he suffers 1 additional point of severe damage.
 Character	78	Ambitious Captain	If Ambitious Captain is leading a damaged fleet, he cannot sustain his action.
 Character	78	Napar'ishu	Drakh Ambassador's Assistant. Rotate to place a Chaos Token on this character.
@@ -124,9 +101,7 @@ Character	90	Na'Mel	Rotate and discard Kha'Ri Operative to negate one Intrigue c
 Character	92	Hedronn	Rotate Hedronn and target a Minbari character. The target character rotates (for no effect).
 Character	92	Ja'Doc	While ready, you may negate any event being played. Discard Ja'Doc when this effect is used.
 Character	92	Lord Valo	Rotate Lord Valo and any other character you control to remove one mark from that character.
-Character	97	Du'Nar	If Du'Nar is injured but not neutralized, remove 1 damage token from him during each ready round.
 Character	97	Sandra Hiroshi	Events played by you that target Sandra Hiroshi are played at -3 influence cost (minimum cost 0).
-Character	98	Emperor Turhan	Emperor Turhan cannot become an Inner Circle character. Rotate to alter any Centauri tension by 1.
 Character	98	Grey Council Servitor	Grey Council Servitor gains +1 to his Diplomacy for each Grey Council Member in your Inner Circle.
 Character	98	Telepath Hunter	Multiple. When attacking or being attacked by a teep, Telepath Hunter may use his Intrigue as Psi.
 Character	99	Brakiri Merchant	Multiple. Babylon 5 gains +1 influence when Brakiri Merchant is sponsored by a Non-Aligned faction.
@@ -164,7 +139,6 @@ Contingency	97	Guarded Resource	Reveal when an effect occurs which would discard
 Enhancement	101	Spoo	The target character gains +1 to his highest ability (you choose one of the tied abilities, if tied).
 Enhancement	105	Ethnocentric	While participating in a conflict, the target character cannot attack other characters loyal to his race.
 Enhancement	107	Win-Win Schemes	Each time another player sponsors a fleet or character loyal to his race, place a Chaos token on this card.
-Enhancement	112	Stealth Technology	Target fleet suffers only half damage (rounded up) during all attacks as long as your faction has no Doom Marks.
 Enhancement	112	Uncertain Followers	While the target's unrest is 3 or greater, the cost for him to sponsor or promote any character increases by +1.
 Enhancement	113	Past Victories	Target character may discard this card to discard one enhancement or aftermath which lowers any of his abilities.
 Enhancement	113	Vorlon Enhancement	Requires 4 Vorlon marks to play. Target a character with a Psi of 1 or more. That characters Psi is raised to 15.
@@ -197,11 +171,8 @@ Enhancement	136	Information Overload	The player with the largest hand size at th
 Enhancement	136	Reluctant Allies	All neutral groups cost an additional amount of influence to sponsor equal to the sponsor's faction's number of Shadow and Vorlon Marks.
 Enhancement	137	Diplomatic Channels	The target character gains +1 Diplomacy. For each 7 points of Babylon 5 influence, the target character gains an additional +1 Diplomacy.
 Enhancement	138	Fleet Support Base	Target one of your locations. Rotate this enhancement to repair up to 4 total points of damage from any combination of fleets you control.
-Enhancement	31	Veteran Fleet	Target fleet gains +1 Military.
 Enhancement	37	Upgraded Defenses	Unique. Babylon 5 gains +4 influence.
-Enhancement	49	Modern Refit	Reduce any damage target suffers in attacks by 1.
 Enhancement	51	Obstacles to Victory	All power conferred by the target agenda is halved.
-Enhancement	56	Body Armor	Armor. Reduce any damage target suffers in attacks by 1.
 Enhancement	82	Held Back	While target faction's unrest is at 5, the target cannot score a Standard Victory.
 Enhancement	82	Zero Sum Game	Each agenda with more than one (revealed) copy in play generates no power bonuses.
 Enhancement	84	Latent Telepath	A Non-Narn character with a Psi of 0 gains Psi 3. Cannot be played on an ambassador.
@@ -212,7 +183,6 @@ Enhancement	86	Prophecy	Must be sponsored by a seeress. Target character gains a
 Enhancement	87	Merciless	The target character inflicts +1 damage for each Shadow Mark attached to that character
 Enhancement	88	Concealed Weapon	May not be used with any other Weapon enhancement. Target character gains a Strife Mark.
 Enhancement	90	Build Bridges	You may sponsor Psi Corps cards using your Destiny Marks as if they were Conspiracy Marks.
-Enhancement	91	Atmospheric Fighters	All of your fleets gain +2 Military while participating in a conflict targeting a location.
 Enhancement	93	Credit Chip	Target character may discard this enhancement to reduce the Influence cost of an action by 2.
 Enhancement	96	Growing Skepticism	The cost for the target faction to sponsor groups loyal to his own race increases by his unrest.
 Enhancement	97	Low Morale	While the target's unrest is 3 or greater, the cost for him to sponsor any fleet increases by +1.
@@ -220,9 +190,7 @@ Event	100	Carpe Diem	Select an event in your discard pile. Show that card to you
 Event	100	Secret Strike	If you did not initiate a conflict this turn, rotate a character with Intrigue to do so immediately.
 Event	100	Secret Vorlon Aid	Rotate a character with 2 Vorlon marks. Apply +5 Intrigue to support or oppose an Intrigue conflict.
 Event	101	The Mind's Eye	Rotate a character you control with a Psi of 4 or more to look at all cards in another player's hand.
-Event	102	Hidden Safehouse	Target a character. The target character takes only half damage when attacked with Intrigue this turn.
 Event	102	Power of Darkness	Target Drakh Character you control gains Chaos tokens equal to his Shadow Marks plus one. Draw a card.
-Event	103	Convincing Words	Target a character. The target character takes only half damage when attacked with Diplomacy this turn.
 Event	103	Misdirected Force	Target any character. If that character has 2 or more marks of the same type, purge one of those marks.
 Event	103	Status Quo	Requires 1 Vorlon Mark to play. No aftermaths may be played which target you or your faction this turn.
 Event	105	Strategic Reassignment	Target one of your characters leading a fleet. He is no longer leading the fleet, but he remains rotated.
@@ -238,10 +206,7 @@ Event	111	Different Perspectives	Apply any amount of influence. Draw that many c
 Event	111	Precise Targeting	Any severe damage inflicted by your fleets this turn is also applied to the leader of the neutralized fleet(s).
 Event	111	Time of Decision	Target any character who has both Doom Marks and Destiny marks. Convert one of those marks into the other type.
 Event	111	You Are Not Ready	Requires 3 Vorlon Marks to play. Discard 1 conflict in play. It does not resolve. The Vorlons gain 2 influence.
-Event	113	Ego Boost	Target teep gains +2 Psi for the rest of the turn. He gains an additional +1 Psi for each Conspiracy Mark he has.
-Event	114	Declaration of War	Requires a tension of 5 towards the target race. Rotate your ambassador. Your race and the target race are at war.
 Event	114	Light Shines	Purge a Vorlon mark. Target any character. That character must purge a Shadow Mark. The Vorlons gain +1 influence.
-Event	114	Popular Support	Target character gains +2 Diplomacy for the turn. In addition, he gains +1 Diplomacy for each Destiny Mark he has.
 Event	114	Shadows Fall	Purge a Shadow Mark. Target any character. That character must purge a Vorlon mark. The Shadows gain +1 influence.
 Event	115	Redeemed	Rotate a character you control who has a Destiny Mark to purge a Conspiracy Mark from any character of your choice.
 Event	116	Evidence of Shadows	All ambassadors with Shadow or Vorlon marks gain an additional mark of the same type. The Shadows gain +1 Influence.
@@ -266,7 +231,6 @@ Event	122	A Final Statement	Rotate a technomage. When this action round is suppo
 Event	122	Conspiracy!	Target character you control gains a Conspiracy Mark. You may look at one randomly-selected card in another player's hand.
 Event	122	For the Future	Apply any even amount of influence. Place half that many cards from your hand on top of your deck, then shuffle your deck.
 Event	122	In Chaos, Uncertainty	Requires 2 Shadow Mark to play. Ignore Won and Lost requirements for all Aftermaths during the resolution round this turn.
-Event	122	Underworld Connections	Target character gains +2 Intrigue for the rest of the turn. He gains an additional +1 Intrigue for each Doom Mark he has.
 Event	123	Out of the Loop	Target any number of cards that were sponsored this turn. Apply 4 influence per target. Rotate the targets (for no effect).
 Event	125	Breaching Pod	Target an opponent's character that is leading a fleet. Rotate a character you control to attack the target using Leadership.
 Event	126	Garrison Duty	Neutralize a fleet you control with a military ability of at least twice your current unrest. Reduce your current unrest by 1.
@@ -278,7 +242,6 @@ Event	129	Negotiation Deadline	Target a Diplomacy conflict. Beginning with your 
 Event	130	Lockdown	All Intrigue conflicts have +5 Intrigue added to their opposition total. You must apply 5 influence per Intrigue conflict in play.
 Event	131	Pointing Fingers	Change the target of a conflict that targets a faction to another faction of the same race that is a valid target for the conflict.
 Event	131	Suicide Run	Discard a target supporting character by discarding a number of your supporting characters equal to half the target's printed cost.
-Event	132	Decisive Tactics	Target character gains +2 Leadership for this turn. Target character gains an additional +1 Leadership for each Destiny Mark he has.
 Event	132	Tense Situation	Apply one influence for each ready Neutral character. Target a conflict. No more Neutral characters can participate in the conflict.
 Event	132	Trivial Gains	Target a player who gained influence this turn. Apply 3 times the amount of influence gained. The target loses the gained influence.
 Event	133	Psychic Projection	Target a mundane. For the rest of the turn you may, as an action, rotate a teep you control to put one point of damage on the target.
@@ -289,40 +252,23 @@ Event	137	Troubles Brewing	Target a character. The target loses 1 from each of h
 Event	138	Labor Strike	The target player must apply influence equal to twice his unrest (or all the influence he currently has available to apply) for no effect.
 Event	138	Skirmish	Target a fleet with a printed Military of 4 or less. Fleets with a printed Military of 5 or more cannot attack the target fleet this turn.
 Event	32	Long Term Investment	Lose 1 influence. Gain +1 power.
-Event	38	Internal Strife	Target player's unrest increases by 1.
-Event	40	Short Term Goals	Purge a Destiny Mark. Gain +1 influence.
-Event	43	Political Realignment	Increase or decrease one race's unrest by 1
 Event	46	Buy New Resources	Draw 5 cards. Discard 2 of the cards you drew.
-Event	49	Changing Opinion	Move one of your own tension levels up or down 1.
 Event	52	Rapid Growth	Gain +1 influence if your influence is less than 10.
 Event	59	Strafing Run	All of your fleets do +1 damage this turn when they attack.
-Event	63	Personal Insult	Increase the tensions between your race and a target race by 1.
 Event	66	Self Doubt	Target a supporting character. Rotate the character for no effect.
 Event	70	Reaping Iniquity	Discard any target non-ambassador character with 3 or more Doom Marks.
-Event	71	Universe Today Feature	Increase or decrease one other race's tension toward any one race by 1.
-Event	72	Trade Windfall	Gain +1 influence if you are in a state of Free Trade with another race.
 Event	73	Avert Incident	Tension levels toward your race cannot increase for the rest of the turn.
 Event	73	For the Common Good	Rotate your ambassador and lose 1 influence. Babylon 5 gains 2 influence.
 Event	75	Hidden Hand	All characters may use half their Psi to oppose a target Intrigue conflict.
 Event	75	Psionic Sabotage	All characters may use half their Psi to oppose a target Military conflict.
 Event	76	For My People	Rotate and neutralize your ambassador. Your ambassador gains a Destiny Mark.
 Event	76	Say What They Want	All characters may use half their Psi to oppose a target Diplomacy conflict.
-Event	77	Cut Supply Lines	All players may use Intrigue to support or oppose a target Military conflict.
 Event	77	Dedicated Follower	Convert up to 2 of your Ambassador's Destiny Marks to Shadow or Vorlon Marks.
-Event	77	Special Ops	All players may use Military to support or oppose a target Intrigue conflict.
 Event	77	Subliminal Influence	You may move each of your tension ratings and your unrest level up or down 1.
-Event	77	Unrecognized Data	Target a fleet. The target fleet cannot be attacked for the rest of the turn.
-Event	78	A Good Bluff	All players may use Diplomacy to support or oppose a target Intrigue conflict.
-Event	78	Intrigues Mature	All players may use Intrigue to support or oppose a target Diplomacy conflict.
-Event	78	Sanctions	All players may use Diplomacy to support or oppose a target Military conflict.
-Event	80	At Peak Performance	Target a fleet. The target fleet takes only half damage when attacked this turn.
-Event	80	Straight Talk	All players may use Leadership to support or oppose a target Diplomacy conflict.
 Event	81	Religious Festival	Target a (Non-Aligned) species. Rotate all members of that species for no effect.
 Event	82	That's the Spirit	Target character's non-zero abilities are increased by 2 for the rest of the turn.
 Event	83	Diplomatic Immunity	Target player's ambassador and ambassador's assistant cannot be attacked this turn.
-Event	84	Fleets on the Border	All players may use their Military to support or oppose a target Diplomacy conflict.
 Event	84	Glitch	Target an enhancement. The enhancement's effect is negated for the rest of the turn.
-Event	84	Low Level Conflict	Target a conflict. All participants in the target conflict gain 2 damage resistance.
 Event	87	Bogged Down	For the rest of the turn, any player who passes can only pass for the rest of the turn.
 Event	87	Things to Come	Rotate a Seeress. Look at the top 10 cards in your deck, but do not change their order.
 Event	88	Block Progress	Card effects allowing the transfer of influence cannot be used for the rest of the turn.
@@ -334,35 +280,14 @@ Event	96	Defame Ambassador	All of the target ambassador's abilities are halved. 
 Event	97	Inconclusive Strike	Target a character or fleet. The target inflicts and receives no damage during attacks this turn.
 Event	97	Rally to the Cause	Apply any amount of influence. Remove that amount of severe damage tokens from cards you control.
 Event	98	Continued Progress	If only one player wins a conflict next turn, he gains +1 influence during that turn's draw round.
-Fleet	105	Black Omega Auxiliary	Psi Corps Fleet. Black Omega Auxiliary gains +4 Military while you are the target of a Military conflict.
 Fleet	107	Rag-Tag Fleet	Multiple. For each 2 Non-Aligned species in your Inner Circle, reduce your cost to sponsor this fleet by 1.
 Fleet	120	Vengeance Fleet	This fleet inflicts +2 additional damage during attacks for each other fleet you control that was neutralized this turn.
 Fleet	122	Command Ship	Rotate this fleet and target any other fleet. The target fleet inflicts +2 damage during attacks for the rest of the turn.
 Fleet	122	Markab Fleet	Any player may sponsor this fleet at double normal influence cost. This fleet ignores 2 points of damage from each attack.
-Fleet	48	Colonial Fleet	Can only participate in conflicts targeting you.
-Fleet	48	Homeworld Fleet	Can only participate in conflicts targeting you.
-Fleet	48	Homeworld Fleet	Can only participate in conflicts targeting you.
-Fleet	48	Homeworld Fleet	Can only participate in conflicts targeting you.
-Fleet	58	Drazi War Fleet	Remove 1 point of damage from this fleet each Ready round.
-Fleet	58	Garrison Fleet	Multiple. Can only participate in conflicts targeting you.
-Fleet	58	Picket Fleet	Multiple. Can only participate in conflicts targeting you.
-Fleet	58	Picket Fleet	Multiple. Can only participate in conflicts targeting you.
-Fleet	58	Picket Fleet	Multiple. Can only participate in conflicts targeting you.
-Fleet	58	Picket Fleet	Multiple. Can only participate in conflicts targeting you.
-Fleet	63	Patrol Fleet	This fleet gains +3 Military while opposing Military conflicts.
-Fleet	70	Homeworld Fleet	Can only participate in conflicts targeting you unless you are at war.
 Fleet	71	Warlock Destroyers	You must be an ISA member or have 3 Vorlon Marks to sponsor this fleet.
-Fleet	75	Brakiri Cruisers	Multiple. Halve all damage during attacks before applying it to this fleet.
-Fleet	78	Planet Defense Fleet	This fleet gains +5 Military while opposing conflicts which target a location.
-Fleet	80	Colonial Fleet	Multiple. Can only participate in conflicts targeting you unless you are at war.
-Fleet	80	Colonial Fleet	Multiple. Can only participate in conflicts targeting you unless you are at war.
-Fleet	80	Colonial Fleet	Multiple. Can only participate in conflicts targeting you unless you are at war.
-Fleet	80	Force Omega	Force Omega has +1 damage resistance for each Fleet Enhancement that targets it.
 Fleet	80	Reserve Fleet	You may only sponsor this fleet if you have a tension of 5 towards another race.
-Fleet	81	Advance Fleet	Cannot attack. This fleet gains +3 Military while supporting a Military conflict.
 Fleet	83	Third Battle Fleet	The Third Battle Fleet cannot be the first fleet to support or oppose any conflict.
 Fleet	87	Vree Scouts	When attacking or being attacked, Vree Scouts apply their damage before their opponent.
-Fleet	89	Fleet of the Line	This fleet gains +4 Military while participating in a Military conflict that targets you.
 Fleet	91	Black Omega Fighters	Psi Corps Fleet. Black Omega Fighters may participate in Intrigue conflicts using Military.
 Group	101	Nightwatch Enforcers	As an action, alter your tension toward any one race by 2. When you do so, increase your unrest by 1.
 Group	103	Narn Rabble	Rotate and target a character whose highest ability is 4 or less. That character rotates for no effect.
@@ -371,21 +296,12 @@ Group	111	Loyal Guardsmen	This group adds +3 opposition to any Intrigue conflict
 Group	117	High Level Connections	Whenever the target faction's unrest increases, the player may immediately apply 7 influence to prevent the increase.
 Group	121	Rangers Surveillance	Requires 1 Vorlon Mark to sponsor. While this group is in play, you gain +10 influence for initiative determination only.
 Group	122	Telepath Recruiters	Psi Corps Group. You may rotate this group to sponsor or promote a card (as if this group were an Inner Circle character).
-Group	129	Damage Control Team	Multiple. Rotate and target one of your fleets. That fleet takes half damage, rounded up, when attacked for the rest of the turn.
 Group	130	Network Support	Rotate and target a Media character. The target character gains +3 to all his non-zero abilities while this group remains rotated.
 Group	131	Influential Lords	If a conflict can increase Centauri influence, rotate this group to provide +5 Diplomacy or +3 Intrigue in support of the conflict.
-Group	140	Counterintelligence	Multiple. Rotate and target an Intrigue conflict. Your characters participating in that conflict take half damage, rounded up, when attacked
-Group	140	Spin Doctors	Multiple. Rotate and target a Diplomacy conflict. Your characters participating in that conflict take half damage, rounded up when attacked.
 Group	77	Thenta Makur	All Narn characters in play gain a Strife Mark while Thenta Makur is in play.
 Group	78	Lurkers	Rotate Lurkers to inflict 1 damage on any participant in an Intrigue conflict.
 Group	82	War College	Your cost to sponsor any character with Leadership greater than 0 is reduced by 2.
 Group	83	Motivated Leaders	While you are the target of a war conflict all of you characters gain +1 Leadership
 Group	84	ISN	Rotate this group to reverse a tension change which occurred since your last action.
-Group	90	Special Intelligence	All Human characters with 2 or more Intrigue gain +1 Intrigue while this group is in play.
 Group	92	Monks	All characters you control who do not have a Strife Mark suffer 1 less damage when attacked.
-Group	94	Military Cadre	Rotate and target a character. That character gains +2 Leadership while this group is rotated.
-Group	97	Extended Contacts	Rotate and target a character. That character gains +2 Intrigue while this group remains rotated.
-Group	98	Diplomatic Corps	Rotate and target a character. That character gains +2 Diplomacy while this group remains rotated.
 Group	98	Oversight Committee	All Senators gain +2 Diplomacy, +1 Intrigue, and +1 damage resistance while this group is in play.
-Group	98	Psi Academy	Rotate this group and target a teep. That character gains +2 Psi while this group remains rotated.
-Location	117	Military Outpost	Multiple. Location's Military may only be used to oppose conflicts targeting your faction, or a card in your faction.
