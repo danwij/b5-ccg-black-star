@@ -3,7 +3,7 @@
 | Doc | Topic |
 | --- | --- |
 | [card-mechanics.md](card-mechanics.md) | How owner text becomes enforceable card behavior (pipeline, coverage, behaviors, enabling cards) |
-| [card-testing.md](card-testing.md) | How to test card mechanics against core rules and each other |
+| [card-testing.md](card-testing.md) | Five-layer per-card matrix + type-interaction expansion against all enabled peers |
 | [blocked-cards.md](blocked-cards.md) | Index of not-yet-implemented owner cards |
 | [generated/blocked-cards.md](generated/blocked-cards.md) | Regenerated blocked inventory (from `npm run triage:cards`) |
 

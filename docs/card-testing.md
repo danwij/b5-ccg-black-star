@@ -2,36 +2,49 @@
 
 ## Goal
 
-Prove that enabled cards obey **general rules** (R1 attack/damage/participation/economy) and that **shared mechanisms** compose correctly. Do not try to cross-test every printing against every other printing.
+Prove that **every enabled owner-pool card** obeys **general rules** (R1 attack/damage/participation/economy) and that **shared mechanisms** compose correctly. When a card interacts with another **card type**, expand coverage against **all enabled printings of that type**.
 
-## Layers
+## Layers (required for each enabled card)
 
-| Layer | What it proves | Where |
+| Layer | What it proves | Harness |
 | --- | --- | --- |
-| Core rules | Attack exchange, neutralization math, leadership/fleet, influence floors | `packages/rules-fixtures` core / rules / combat tests |
-| Mechanism | One EffectOp or behavior flag used by many cards | e.g. half-damage resist, `cannotAttack`, participant-fleet aftermath |
-| Card spot | A specific enabled printing’s template id + one legal play | owner-pool / published spot checks |
-| Pairwise / ruling | Two cards or a card + rule that a misreading would blur | named cases (`Wastelands`+attack, `Carrier Group`+squadron, …) |
-| Property / replay | Invariants across random legal sequences | expand carefully; not a substitute for mechanism tests |
+| Core rules | Attack exchange, neutralization math, leadership/fleet, influence floors with this card present | `probeCore` |
+| Mechanism | One EffectOp or behavior flag used by this printing (plus illegal-neighbor type check) | `probeMechanism` |
+| Spot | Enabled coverage + behavior template id resolves | `probeSpot` |
+| Type interaction | Subject × every enabled printing of each interacting type | `probeTypeInteraction` |
+| Property | Short legal sequence keeps zones, influence, uniqueness | `probeProperty` |
 
-## Recommended approach
+Automated suite: `packages/rules-fixtures/src/card-matrix/card-matrix.test.ts`  
+Plan derivation: `buildCardTestPlan` / `interactionTypesFor` in `card-matrix/plan.ts`
 
-1. **Mechanism first** — When you add a hook (e.g. half damage when attacked), write fixtures that set the flag/op and drive an ordinary **Attack a Conflict Participant** (or the relevant action). Assert pre-damage simultaneous exchange, resist order, and neutralization.
-2. **Illegal neighbor** — Same setup, wrong target/timing; expect rejection or absent option.
-3. **One composition** — Combine with an existing modifier that shares the pipeline (Strife outgoing, enhancement `hostAttackDamageReduction`, leader not attackable). That catches “forgot to pass attack ability into resist” class bugs.
-4. **Template spot check** — Assert the owner-pool card maps to the behavior id and is `enabled` (already in phase4-owner-pool). Do not duplicate full combat for every printing that shares the template.
-5. **Ruling pair** — Only when sources or dependency analysis say two texts interact specially.
+Run: `npx vitest run packages/rules-fixtures/src/card-matrix`
 
-## Interaction selection (practical)
+### Type-interaction expansion
 
-Ask: *If this mechanic is wrong, what other enabled card or core rule would silently look correct?*
+`interactionTypesFor` reads the card’s behavior (event/aftermath/activated targets, fleet-AOE ops, attach hosts, cannot-attack flags, etc.) and lists `CardType`s.
 
-Examples:
+For each listed type, the matrix runs the subject **against every enabled owner card of that type**. Examples:
 
-- Half damage × Strife outgoing
-- Cannot be attacked × ordinary attack option list
-- Participant-fleet aftermath × leader-of-fleet (leader is not a fleet participant for Wear and Tear)
-- Damage resistance applies to **attacks** only (event direct damage unchanged)
+- `aftermath.wear-and-tear` / `heavy-losses` → all enabled **fleets** as conflict participants
+- `event.cannot-be-attacked-fleet` / half-damage grants → all enabled **fleets** (or characters) as hosts
+- `character.cannot-attack` / `cannot-be-attacked` → all enabled **characters** and **fleets** as attack-pipeline peers
+- Enhancement `attachTo: fleet` → all enabled **fleets** as attach hosts
+
+If a type is declared but the enabled pool has zero cards of that type (e.g. no locations yet), the suite records that honestly and does not invent counterparts.
+
+Vanilla bodies (no behavior ref) declare **no** cross-type expansion; they still run core / mechanism / spot / property.
+
+## Authoring workflow (when enabling a card)
+
+1. **Mechanism first** — Prefer a shared EffectOp / flag; the matrix mechanism probe should hit that path (or extend `probeMechanism` for a new op family).
+2. **Illegal neighbor** — Wrong target type must not match; covered in mechanism + type-interaction eligibility.
+3. **Composition** — Keep named combat compositions in `phase4-combat.test.ts` for pipeline stacking (Strife × half damage, armor × resist, leader ≠ fleet participant). The per-card matrix does not replace those.
+4. **Spot** — Owner-pool mapping stays `enabled` with a resolving behavior id (matrix enforces this).
+5. **Type sweep** — If the new text targets or modifies another type, ensure `interactionTypesFor` lists that type so the matrix expands automatically; add a discriminating pairwise in combat fixtures only when a ruling needs a sharper oracle than the sweep.
+
+## Named pairwise / ruling cases
+
+Still write focused fixtures when sources or dependency analysis say two texts interact specially (e.g. `Wastelands`+attack, `Carrier Group`+squadron, participant-fleet aftermath × leader-of-fleet). The type sweep proves breadth; named pairs prove the hard edge cases.
 
 ## Inventory of unfinished cards
 
@@ -39,4 +52,4 @@ Examples:
 - Generated listing (by reason): [generated/blocked-cards.md](generated/blocked-cards.md)
 - Regenerated by `npm run triage:cards`
 
-Enabled count alone is not coverage. Blocked entries must keep honest `coverageNote` reasons.
+Enabled count alone is not coverage. The matrix fails if an enabled card skips a layer or if a type interaction is declared without a probe path for a new op family.

@@ -1,0 +1,238 @@
+import { getBehavior, type Behavior, type EffectOp } from "@b5/card-behaviors";
+import type { CardDefinition, CardType } from "@b5/rules-api";
+import { CARD_TEST_LAYERS, type CardTestLayer } from "./layers";
+
+const RULESET = "published-original-v1";
+
+/** Target-ish strings from event / aftermath / activated behaviors. */
+type BehaviorTarget =
+  | "none"
+  | "character"
+  | "controlled-character"
+  | "character-or-fleet"
+  | "fleet"
+  | "faction"
+  | "conflict"
+  | "location"
+  | "any-in-play"
+  | "discard-character"
+  | "discard-fleet"
+  | "reversible-event"
+  | "own-ambassador"
+  | "participant"
+  | "damaged-fleet"
+  | "all-participant-fleets";
+
+export interface CardTestPlan {
+  card: CardDefinition;
+  behaviorId: string | null;
+  behavior: Behavior | undefined;
+  layers: readonly CardTestLayer[];
+  /** Card types this printing interacts with; type-interaction expands to all enabled of each. */
+  interactsWith: readonly CardType[];
+  /** Mechanism families derived from ops / flags (for reporting). */
+  mechanismKeys: readonly string[];
+  /** True when the card only has vanilla body stats (no behavior ref). */
+  vanilla: boolean;
+}
+
+function addType(into: Set<CardType>, type: CardType): void {
+  into.add(type);
+}
+
+function typesFromTarget(target: BehaviorTarget | undefined, into: Set<CardType>): void {
+  switch (target) {
+    case "character":
+    case "controlled-character":
+    case "discard-character":
+    case "own-ambassador":
+    case "participant":
+      addType(into, "character");
+      break;
+    case "fleet":
+    case "discard-fleet":
+    case "damaged-fleet":
+    case "all-participant-fleets":
+      addType(into, "fleet");
+      break;
+    case "character-or-fleet":
+      addType(into, "character");
+      addType(into, "fleet");
+      break;
+    case "location":
+      addType(into, "location");
+      break;
+    case "conflict":
+      addType(into, "conflict");
+      break;
+    case "reversible-event":
+      addType(into, "event");
+      break;
+    case "any-in-play":
+      addType(into, "character");
+      addType(into, "fleet");
+      addType(into, "group");
+      addType(into, "enhancement");
+      addType(into, "agenda");
+      addType(into, "location");
+      break;
+    default:
+      break;
+  }
+}
+
+function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>): void {
+  if (!ops) return;
+  for (const op of ops) {
+    switch (op.op) {
+      case "damageParticipantFleets":
+      case "neutralizeParticipantFleetsMaxMilitary":
+      case "returnTopFleetToHand":
+        addType(into, "fleet");
+        break;
+      case "grantCannotBeAttacked":
+      case "grantHalfDamageWhenAttacked":
+      case "grantAttackOutgoingBonus":
+      case "grantAttackDamageResist":
+      case "dealDamage":
+      case "addMark":
+      case "purgeMark":
+      case "continuousAbility":
+      case "printedAbility":
+      case "zeroAbilityNoDamage":
+      case "resolutionDouble":
+      case "grantChaos":
+      case "blankText":
+        // Target type comes from the enclosing target field; ops that always hit fleets already handled.
+        break;
+      case "removeAgenda":
+        addType(into, "agenda");
+        break;
+      case "cancelConflict":
+      case "generateConflict":
+      case "addConflictSupport":
+      case "selectAftermathFilter":
+        addType(into, "conflict");
+        break;
+      default:
+        break;
+    }
+  }
+}
+
+/**
+ * Derive which card types this printing meaningfully interacts with.
+ * Type-interaction tests expand against every enabled owner card of each type.
+ */
+export function interactionTypesFor(card: CardDefinition, behavior: Behavior | undefined): CardType[] {
+  const into = new Set<CardType>();
+  if (!behavior) {
+    // Vanilla bodies still sit in attack/participation pipelines for their own type.
+    if (card.primaryType === "character" || card.primaryType === "fleet") {
+      // No cross-type expansion required for pure vanilla.
+      return [];
+    }
+    return [];
+  }
+
+  if (behavior.event) {
+    typesFromTarget(behavior.event.target, into);
+    typesFromOps(behavior.event.ops, into);
+  }
+  if (behavior.aftermath) {
+    typesFromTarget(behavior.aftermath.target, into);
+    typesFromOps(behavior.aftermath.ops, into);
+    if (behavior.aftermath.needsParticipant) {
+      addType(into, "character");
+      addType(into, "fleet");
+    }
+  }
+  if (behavior.character) {
+    const activated = behavior.character.activated;
+    if (activated) {
+      typesFromTarget(activated.target, into);
+      typesFromOps(activated.ops, into);
+    }
+    typesFromOps(behavior.character.onSponsored, into);
+    if (behavior.character.cannotAttack || behavior.character.cannotBeAttacked) {
+      // Attack pipeline peers: other characters and fleets that can be conflict participants.
+      addType(into, "character");
+      addType(into, "fleet");
+    }
+  }
+  if (behavior.group?.activated) {
+    typesFromTarget(behavior.group.activated.target, into);
+    typesFromOps(behavior.group.activated.ops, into);
+  }
+  if (behavior.enhancement) {
+    if (behavior.enhancement.attachTo === "fleet") addType(into, "fleet");
+    if (behavior.enhancement.attachTo === "character") addType(into, "character");
+    if (behavior.enhancement.activated) {
+      typesFromTarget(behavior.enhancement.activated.target, into);
+      typesFromOps(behavior.enhancement.activated.ops, into);
+    }
+    if (behavior.enhancement.squadron) addType(into, "fleet");
+  }
+  if (behavior.fleet?.cannotAttack) {
+    addType(into, "character");
+    addType(into, "fleet");
+  }
+  if (behavior.conflict) {
+    addType(into, "character");
+    addType(into, "fleet");
+  }
+  if (behavior.contingency) {
+    typesFromOps(behavior.contingency.ops, into);
+    addType(into, "character");
+  }
+  if (behavior.agenda) {
+    typesFromOps(behavior.agenda.onReveal, into);
+  }
+
+  // Do not expand against the card's own type solely because it is that type —
+  // only when the mechanic targets or modifies peers of that type.
+  return [...into].sort();
+}
+
+function mechanismKeysFor(behavior: Behavior | undefined, vanilla: boolean): string[] {
+  if (vanilla || !behavior) return ["vanilla-body"];
+  const keys = new Set<string>([`behavior:${behavior.id}`]);
+  const collect = (ops: readonly EffectOp[] | undefined) => {
+    for (const op of ops ?? []) keys.add(`op:${op.op}`);
+  };
+  collect(behavior.event?.ops);
+  collect(behavior.aftermath?.ops);
+  collect(behavior.character?.onSponsored);
+  collect(behavior.character?.activated?.ops);
+  collect(behavior.group?.activated?.ops);
+  collect(behavior.enhancement?.activated?.ops);
+  collect(behavior.agenda?.onReveal);
+  collect(behavior.contingency?.ops);
+  collect(behavior.conflict?.onWin);
+  collect(behavior.conflict?.onLose);
+  if (behavior.character?.cannotAttack) keys.add("flag:cannotAttack");
+  if (behavior.character?.cannotBeAttacked) keys.add("flag:cannotBeAttacked");
+  if (behavior.fleet?.cannotAttack) keys.add("flag:fleetCannotAttack");
+  if (behavior.enhancement?.hostAttackDamageReduction) keys.add("flag:hostAttackDamageReduction");
+  if (behavior.enhancement?.hostAbility) keys.add("flag:hostAbility");
+  return [...keys].sort();
+}
+
+export function buildCardTestPlan(card: CardDefinition): CardTestPlan {
+  const behaviorId = card.behaviorRefsByRuleset[RULESET] ?? null;
+  const behavior = getBehavior(behaviorId ?? undefined);
+  const vanilla = !behaviorId;
+  return {
+    card,
+    behaviorId,
+    behavior,
+    layers: CARD_TEST_LAYERS,
+    interactsWith: interactionTypesFor(card, behavior),
+    mechanismKeys: mechanismKeysFor(behavior, vanilla),
+    vanilla,
+  };
+}
+
+export function behaviorIdOf(card: CardDefinition): string | null {
+  return card.behaviorRefsByRuleset[RULESET] ?? null;
+}
