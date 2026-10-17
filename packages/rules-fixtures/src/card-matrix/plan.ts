@@ -208,6 +208,10 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
       case "purgeMark":
       case "continuousAbility":
       case "printedAbility":
+      case "swapAbilitiesFocusEfforts":
+      case "demoteTargetToSupport":
+        addType(into, "character");
+        break;
       case "zeroAbilityNoDamage":
       case "resolutionDouble":
       case "grantChaos":
@@ -338,6 +342,23 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
     addType(into, "fleet");
   }
   if (behavior.aftermath?.boostAbilityUsedInConflict || behavior.aftermath?.hostPromoteDiscount) {
+    addType(into, "character");
+  }
+  if (behavior.aftermath?.hostLedFleetsCannotAttack || behavior.aftermath?.hostLedFleetsBlockedInControllerInitiated) {
+    addType(into, "fleet");
+    addType(into, "character");
+  }
+  if (behavior.aftermath?.hostReadyInfluenceCost) {
+    addType(into, "character");
+  }
+  if (behavior.aftermath?.hostRepairMaxPerTurn || behavior.aftermath?.requireTargetDamageAtLeastHalfMilitary) {
+    addType(into, "fleet");
+  }
+  if (behavior.aftermath?.ops.some((op) => op.op === "rescueNeutralizedFleetLeader")) {
+    addType(into, "fleet");
+    addType(into, "character");
+  }
+  if (behavior.aftermath?.target === "any-inner-circle") {
     addType(into, "character");
   }
   if (behavior.enhancement?.hostHalfDamageWhenAttacked || behavior.enhancement?.controlledFleetsMilitaryWhile) {

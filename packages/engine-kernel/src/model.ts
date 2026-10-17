@@ -305,6 +305,10 @@ export interface MatchState {
   shadowVorlonInfluenceLocked: boolean;
   /** Turn number when a control-bid was last used on an instance (Ipsha Battleglobe). */
   controlBidUsedTurn: Record<string, number>;
+  /** Impasse: when `turn` equals this value, skip the Action round after conflict reveal. */
+  skipActionRoundUntilTurn: number | null;
+  /** Disruption: while `turn` is less than or equal to this value, sustain is forbidden. */
+  forbidSustainUntilTurn: number | null;
   isa: { exists: boolean; founderSeat: string | null; members: string[] };
   pending: PendingChoice | null;
   events: PublicEvent[];
@@ -445,6 +449,8 @@ ambassadorInstanceId: null,
     shadowWar: false,
     shadowVorlonInfluenceLocked: false,
     controlBidUsedTurn: {},
+    skipActionRoundUntilTurn: null,
+    forbidSustainUntilTurn: null,
     isa: { exists: false, founderSeat: null, members: [] },
     pending: null,
     events: [],

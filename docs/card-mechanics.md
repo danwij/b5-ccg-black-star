@@ -285,6 +285,21 @@ Need explicit card text (glossary e.g. Expeditionary Fleet). They do **not** cre
 | Wargames | `multiSide` + `rewardUniqueLeadingSideInfluence: 1` |
 | Lamentations | `hostCannotParticipate` + discard at next aftermath open |
 | Reverse Advances | `aftermath-on-other` + `discardTarget` |
+| Paying for Sins | lost intrigue + IC non-ambassador with Doom + `discardTarget` |
+| Focus Your Efforts | own participant + `swapAbilitiesFocusEfforts` (−2 / +2 ability choice) |
+| Guilt | led attacking fleet + `hostLedFleetsCannotAttack` |
+| Hunted | intrigue participant + `hostReadyInfluenceCost: 2` |
+| Impasse | any win → skip next Action round; margin ≥5 → +1 influence |
+| Disruption | any win → forbid sustain through next turn; margin ≥5 → +1 influence |
+| Head on a Pike | neutralized non-ambassador participant with ≥3 Shadow/Vorlon/Doom → discard |
+| What Are You? | IC other-race character → `demoteTargetToSupport` |
+| Disgrace | supporting participant + `hostLedFleetsBlockedInControllerInitiated` |
+| They're Just Mundanes | Psi Corps + Human mundane IC participant → discard + +1 influence |
+| Rescue | neutralized participant fleet → leader healed/rotated + Doom |
+| No Escape | participant fleet with damage ≥ half printed Military → discard |
+| Catastrophic Damage | damaged fleet + `hostRepairMaxPerTurn: 1` + discard when fully repaired |
+| Removed from Power | other faction unrest ≥3 → shuffle hand into deck + draw 4 |
+| Seeds of Anarchy | 2 Shadow + multiSide → non-leaders lose 2 influence |
 | Mutiny fleet capture | `conflict.targetFleet` declare prompt; `captureTargetFleetIfMarginExceedsMilitary` |
 | End Shadow War / lock S+V influence | `endShadowWar` (+ optional exclude/include named, fleet destination, re-entry ban) + `discardTopOfDeck` (`shadowPlusVorlon`); `shadowVorlonInfluenceLocked`; `offerDiscardCardsRequiringShadowVorlonMarks` (Beyond the Rim); ISA / Lorien / Destiny gates + `allowAlternateParticipation` / `uniqueIfWon` (We Say It's Over) |
 | Location-target conflicts | `conflict.targetLocation` declare prompt; `automaticOppositionFrom`; `addTargetPrintedMilitaryToOpposition`; `damageParticipantsWithoutTrait`; `removeConflictTargetFromGame` / `shadowAssaultWinChoice` |

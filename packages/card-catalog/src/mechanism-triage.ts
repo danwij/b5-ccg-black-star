@@ -737,6 +737,83 @@ function simpleAftermathBehavior(card: OwnerCardFace): string | null {
   ) {
     return "aftermath.reverse-advances";
   }
+  if (
+    /^target a participant inner circle character,? besides the ambassador,? who has a doom marks?\.?\s*discard the target character\.?\s*\(discard this aftermath after play\.?\)\.?/i.test(
+      body,
+    )
+  ) {
+    return "aftermath.paying-for-sins";
+  }
+  if (
+    /^target one of your participant characters\.?\s*reduce one of his abilities \(of 2 or more\) by 2,? and raise another of his abilities by 2\.?/i.test(
+      body,
+    )
+  ) {
+    return "aftermath.focus-your-efforts";
+  }
+  if (
+    /^target a character who led a fleet that made an attack during the conflict\.?\s*any fleets the character leads may not attack\.?/i.test(
+      body,
+    )
+  ) {
+    return "aftermath.guilt";
+  }
+  if (
+    /^target a participant character\.?\s*two influence must be applied each time the character is readied,? or he remains rotated\.?/i.test(
+      body,
+    )
+  ) {
+    return "aftermath.hunted";
+  }
+  if (
+    /^discard a target neutralized participant non-ambassador character with 3 or more shadow marks?, vorlon marks?, or doom marks?\.?\s*\(discard this aftermath after play\.?\)\.?/i.test(
+      body,
+    )
+  ) {
+    return "aftermath.head-on-a-pike";
+  }
+  if (
+    /^target an inner circle character loyal to a race other than its faction'?s race\.?\s*demote the target to a supporting character\.?\s*\(discard this aftermath after play\.?\)\.?/i.test(
+      body,
+    )
+  ) {
+    return "aftermath.what-are-you";
+  }
+  if (
+    /^target a participating supporting character\.?\s*fleets led by the character may not support or attack during conflicts initiated by his controller\.?/i.test(
+      body,
+    )
+  ) {
+    return "aftermath.disgrace";
+  }
+  if (
+    /^if you are playing the psi corps faction,? discard a human mundane participant from your inner circle to gain \+?1 influence\.?\s*\(discard this aftermath after play\.?\)\.?/i.test(
+      body,
+    )
+  ) {
+    return "aftermath.theyre-just-mundanes";
+  }
+  if (
+    /^the leader of a neutralized participant fleet is returned to an undamaged,? but still rotated,? condition\.?\s*he gains a doom marks?\.?\s*\(discard this aftermath after play\.?\)\.?/i.test(
+      body,
+    )
+  ) {
+    return "aftermath.rescue";
+  }
+  if (
+    /^discard one participant fleet that received at least half its base military ability in damage during the turn\.?\s*\(discard this aftermath after play\.?\)\.?/i.test(
+      body,
+    )
+  ) {
+    return "aftermath.no-escape";
+  }
+  if (
+    /^target a fleet damaged in the conflict\.?\s*the fleet may only repair 1 point of damage per turn\.?\s*discard this aftermath when the fleet is fully repaired\.?/i.test(
+      body,
+    )
+  ) {
+    return "aftermath.catastrophic-damage";
+  }
 
   if (!/\btarget\b/i.test(body) && /\bwon\b/i.test(body)) return "aftermath.won";
   if (IDENTITY_ONLY.test(body)) return "aftermath.won";
@@ -1350,6 +1427,30 @@ function proposedBehavior(card: OwnerCardFace, buckets: MechanismBucket[]): stri
       )
     ) {
       return "conflict.wargames";
+    } else if (
+      /^if successful,? there is no action round next turn\.?\s*if you succeed by 5 or more,? you gain \+?1 influence\.?/i.test(
+        body,
+      )
+    ) {
+      return "conflict.impasse";
+    } else if (
+      /^if successful,? no player may sustain with any cards until the end of the next turn\.?\s*if you succeed by 5 or more,? you gain \+?1 influence\.?/i.test(
+        body,
+      )
+    ) {
+      return "conflict.disruption";
+    } else if (
+      /^target another player with an unrest of 3 or greater\.?\s*if successful,? the target player must shuffle his hand back into his deck,? then he must draw 4 cards\.?/i.test(
+        body,
+      )
+    ) {
+      return "conflict.removed-from-power";
+    } else if (
+      /^requires 2 shadow marks? to initiate\.?\s*any player may be supported in this conflict\.?\s*all players besides the single player with the highest total lose 2 influence\.?/i.test(
+        body,
+      )
+    ) {
+      return "conflict.seeds-of-anarchy";
     } else if (/^if successful,? babylon 5 gains \+?1 influence\.?$/i.test(body)) {
       if (type === "diplomacy") return "conflict.dip-b5-1";
       if (type === "military") return "conflict.mil-b5-1";

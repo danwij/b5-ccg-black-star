@@ -5491,4 +5491,1312 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const copy = injectCard(engine2, HUMAN, face, "hand");
     expect(engine2["aftermathLegal"](HUMAN, copy, conflict2)).toBe(false);
   });
+
+  it("Paying for Sins discards a Doom-marked IC non-ambassador participant", () => {
+    const face = owner("Paying for Sins");
+    expect(face.coverageByRuleset[RULESET]).toBe("enabled");
+    const engine = startAction({ humanThird: "fixture.event.gain-one" });
+    const victim = cards(engine.state, NARN, "fixture.narn.diplomat")[0];
+    victim.zone = "innerCircle";
+    victim.faceDown = false;
+    victim.marks.doom = 1;
+    const lost = {
+      id: "pfs-conflict",
+      origin: "card" as const,
+      initiatorSeat: NARN,
+      type: "intrigue" as const,
+      cardInstanceId: null,
+      behaviorId: "conflict.resolve-first",
+      faceDown: false,
+      status: "resolved" as const,
+      resolveFirst: true,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      targetLocationId: null,
+      targetFactionSeat: null,
+      targetCardId: null,
+      alternateParticipationAbilities: [] as string[],
+      participantHalfDamageSeats: [] as string[],
+      commitments: [
+        {
+          instanceId: victim.id,
+          seatId: NARN,
+          sideSeat: NARN,
+          role: "support" as const,
+          sourceAbility: "intrigue" as const,
+          asAbility: "intrigue" as const,
+        },
+      ],
+      won: false,
+      rewardThresholdMet: false,
+      contested: true,
+      support: 0,
+      opposition: 5,
+      sides: {},
+      declarationOrder: 0,
+      immediateAftermaths: [] as string[],
+      selectedFilter: null,
+      locationsCapturedIds: [] as string[],
+      locationsNeutralizedIds: [] as string[],
+    };
+    engine.state.conflicts = [lost];
+    engine.state.resolutionQueue = [lost.id];
+    engine.state.cursor = 0;
+    engine.state.phase = "resolution";
+    engine.state.substep = "aftermath";
+    const aftermath = injectCard(engine, HUMAN, face, "hand");
+    expect(engine["aftermathLegal"](HUMAN, aftermath, lost)).toBe(true);
+    engine.state.pending = {
+      decisionId: "pfs-aft",
+      chooserSeat: HUMAN,
+      kind: "aftermath",
+      optional: false,
+      visibility: "public",
+      prompt: "Play aftermath",
+      publicPrompt: "aftermath",
+      options: [
+        { id: "pass", label: "Pass" },
+        { id: `aftermath:${aftermath.id}`, label: face.name },
+      ],
+      min: 1,
+      max: 1,
+      resume: { flow: "aftermath" },
+    };
+    must(play(engine, HUMAN, `aftermath:${aftermath.id}`));
+    if (engine.state.pending?.kind === "aftermath-target") {
+      must(play(engine, HUMAN, victim.id));
+    }
+    expect(victim.zone).toBe("discard");
+    expect(aftermath.zone).toBe("discard");
+
+    // Illegal: no Doom mark.
+    const engine2 = startAction({ humanThird: "fixture.event.gain-one" });
+    const clean = cards(engine2.state, NARN, "fixture.narn.diplomat")[0];
+    clean.zone = "innerCircle";
+    clean.faceDown = false;
+    const conflict2 = {
+      ...lost,
+      id: "pfs-illegal",
+      commitments: [
+        {
+          instanceId: clean.id,
+          seatId: NARN,
+          sideSeat: NARN,
+          role: "support" as const,
+          sourceAbility: "intrigue" as const,
+          asAbility: "intrigue" as const,
+        },
+      ],
+    };
+    engine2.state.conflicts = [conflict2];
+    const copy = injectCard(engine2, HUMAN, face, "hand");
+    expect(engine2["aftermathTargets"](HUMAN, conflict2, "any-participant", undefined, getBehavior("aftermath.paying-for-sins")!.aftermath)).toEqual([]);
+  });
+
+  it("Focus Your Efforts swaps two abilities by 2", () => {
+    const face = owner("Focus Your Efforts");
+    expect(face.coverageByRuleset[RULESET]).toBe("enabled");
+    const engine = startAction({ humanThird: "fixture.event.gain-one" });
+    const host = cards(engine.state, HUMAN, "fixture.human.diplomat")[0];
+    host.zone = "support";
+    host.faceDown = false;
+    host.printedDelta.diplomacy = 3;
+    host.printedDelta.intrigue = 1;
+    const won = {
+      id: "fye-conflict",
+      origin: "card" as const,
+      initiatorSeat: HUMAN,
+      type: "diplomacy" as const,
+      cardInstanceId: null,
+      behaviorId: "conflict.diplomacy",
+      faceDown: false,
+      status: "resolved" as const,
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      targetLocationId: null,
+      targetFactionSeat: null,
+      targetCardId: null,
+      alternateParticipationAbilities: [] as string[],
+      participantHalfDamageSeats: [] as string[],
+      commitments: [
+        {
+          instanceId: host.id,
+          seatId: HUMAN,
+          sideSeat: HUMAN,
+          role: "support" as const,
+          sourceAbility: "diplomacy" as const,
+          asAbility: "diplomacy" as const,
+        },
+      ],
+      won: true,
+      rewardThresholdMet: true,
+      contested: true,
+      support: 5,
+      opposition: 0,
+      sides: {},
+      declarationOrder: 0,
+      immediateAftermaths: [] as string[],
+      selectedFilter: null,
+      locationsCapturedIds: [] as string[],
+      locationsNeutralizedIds: [] as string[],
+    };
+    engine.state.conflicts = [won];
+    engine.state.resolutionQueue = [won.id];
+    engine.state.cursor = 0;
+    engine.state.phase = "resolution";
+    engine.state.substep = "aftermath";
+    const aftermath = injectCard(engine, HUMAN, face, "hand");
+    engine.state.pending = {
+      decisionId: "fye-aft",
+      chooserSeat: HUMAN,
+      kind: "aftermath",
+      optional: false,
+      visibility: "public",
+      prompt: "Play aftermath",
+      publicPrompt: "aftermath",
+      options: [
+        { id: "pass", label: "Pass" },
+        { id: `aftermath:${aftermath.id}`, label: face.name },
+      ],
+      min: 1,
+      max: 1,
+      resume: { flow: "aftermath" },
+    };
+    must(play(engine, HUMAN, `aftermath:${aftermath.id}`));
+    if (engine.state.pending?.kind === "aftermath-target") {
+      must(play(engine, HUMAN, host.id));
+    }
+    if (engine.state.pending?.kind === "focus-efforts-reduce") {
+      must(play(engine, HUMAN, "ability:diplomacy"));
+    }
+    if (engine.state.pending?.kind === "focus-efforts-raise") {
+      must(play(engine, HUMAN, "ability:intrigue"));
+    }
+    const catalog = catalogMap();
+    const def = catalog.get(host.definitionId)!;
+    expect(currentAbility(engine.state, host, def, "diplomacy", catalog)).toBe(
+      (def.printedAbilities.diplomacy ?? 0) + 3 - 2,
+    );
+    expect(currentAbility(engine.state, host, def, "intrigue", catalog)).toBe(
+      (def.printedAbilities.intrigue ?? 0) + 1 + 2,
+    );
+    expect(aftermath.zone).toBe("discard");
+  });
+
+  it("Guilt blocks attacks by fleets the host leads", () => {
+    const face = owner("Guilt");
+    expect(face.coverageByRuleset[RULESET]).toBe("enabled");
+    const engine = startAction({ humanThird: "fixture.event.gain-one" });
+    const leader = cards(engine.state, NARN, "fixture.narn.ambassador")[0];
+    const fleet = cards(engine.state, NARN, "fixture.narn.cruiser")[0];
+    const humanAmb = cards(engine.state, HUMAN, "fixture.human.ambassador")[0];
+    fleet.zone = "support";
+    fleet.faceDown = false;
+    leader.leaderOf = fleet.id;
+    const won = {
+      id: "guilt-conflict",
+      origin: "card" as const,
+      initiatorSeat: HUMAN,
+      type: "military" as const,
+      cardInstanceId: null,
+      behaviorId: "conflict.military",
+      faceDown: false,
+      status: "resolved" as const,
+      resolveFirst: false,
+      rewardMargin: 5,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      targetLocationId: null,
+      targetFactionSeat: null,
+      targetCardId: null,
+      alternateParticipationAbilities: [] as string[],
+      participantHalfDamageSeats: [] as string[],
+      commitments: [
+        {
+          instanceId: humanAmb.id,
+          seatId: HUMAN,
+          sideSeat: HUMAN,
+          role: "support" as const,
+          sourceAbility: "military" as const,
+          asAbility: "military" as const,
+        },
+        {
+          instanceId: leader.id,
+          seatId: NARN,
+          sideSeat: NARN,
+          role: "support" as const,
+          sourceAbility: "leadership" as const,
+          asAbility: "leadership" as const,
+        },
+        {
+          instanceId: fleet.id,
+          seatId: NARN,
+          sideSeat: NARN,
+          role: "attack" as const,
+          sourceAbility: "military" as const,
+          asAbility: "military" as const,
+        },
+      ],
+      won: true,
+      rewardThresholdMet: true,
+      contested: true,
+      support: 8,
+      opposition: 0,
+      sides: {},
+      declarationOrder: 0,
+      immediateAftermaths: [] as string[],
+      selectedFilter: null,
+      locationsCapturedIds: [] as string[],
+      locationsNeutralizedIds: [] as string[],
+    };
+    engine.state.conflicts = [won];
+    engine.state.resolutionQueue = [won.id];
+    engine.state.cursor = 0;
+    engine.state.phase = "resolution";
+    engine.state.substep = "aftermath";
+    const aftermath = injectCard(engine, HUMAN, face, "hand");
+    expect(engine["aftermathLegal"](HUMAN, aftermath, won)).toBe(true);
+    engine.state.pending = {
+      decisionId: "guilt-aft",
+      chooserSeat: HUMAN,
+      kind: "aftermath",
+      optional: false,
+      visibility: "public",
+      prompt: "Play aftermath",
+      publicPrompt: "aftermath",
+      options: [
+        { id: "pass", label: "Pass" },
+        { id: `aftermath:${aftermath.id}`, label: face.name },
+      ],
+      min: 1,
+      max: 1,
+      resume: { flow: "aftermath" },
+    };
+    must(play(engine, HUMAN, `aftermath:${aftermath.id}`));
+    if (engine.state.pending?.kind === "aftermath-target") {
+      must(play(engine, HUMAN, leader.id));
+    }
+    expect(aftermath.attachedTo).toBe(leader.id);
+    expect(engine["cannotDeclareAttack"](fleet)).toBe(true);
+
+    // Illegal: no attack commitment by a led fleet.
+    const engine2 = startAction({ humanThird: "fixture.event.gain-one" });
+    const conflict2 = { ...won, id: "guilt-illegal", commitments: won.commitments.filter((c) => c.role !== "attack") };
+    engine2.state.conflicts = [conflict2];
+    const copy = injectCard(engine2, HUMAN, face, "hand");
+    expect(
+      engine2["aftermathTargets"](HUMAN, conflict2, "any-participant", undefined, getBehavior("aftermath.guilt")!.aftermath),
+    ).toEqual([]);
+  });
+
+  it("Hunted charges 2 influence to ready the host", () => {
+    const face = owner("Hunted");
+    expect(face.coverageByRuleset[RULESET]).toBe("enabled");
+    const engine = startAction({ humanThird: "fixture.event.gain-one" });
+    const host = cards(engine.state, NARN, "fixture.narn.ambassador")[0];
+    const humanAmb = cards(engine.state, HUMAN, "fixture.human.ambassador")[0];
+    const lost = {
+      id: "hunted-conflict",
+      origin: "card" as const,
+      initiatorSeat: NARN,
+      type: "intrigue" as const,
+      cardInstanceId: null,
+      behaviorId: "conflict.resolve-first",
+      faceDown: false,
+      status: "resolved" as const,
+      resolveFirst: true,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      targetLocationId: null,
+      targetFactionSeat: null,
+      targetCardId: null,
+      alternateParticipationAbilities: [] as string[],
+      participantHalfDamageSeats: [] as string[],
+      commitments: [
+        {
+          instanceId: humanAmb.id,
+          seatId: HUMAN,
+          sideSeat: HUMAN,
+          role: "support" as const,
+          sourceAbility: "intrigue" as const,
+          asAbility: "intrigue" as const,
+        },
+        {
+          instanceId: host.id,
+          seatId: NARN,
+          sideSeat: NARN,
+          role: "support" as const,
+          sourceAbility: "intrigue" as const,
+          asAbility: "intrigue" as const,
+        },
+      ],
+      won: true,
+      rewardThresholdMet: true,
+      contested: true,
+      support: 5,
+      opposition: 0,
+      sides: {},
+      declarationOrder: 0,
+      immediateAftermaths: [] as string[],
+      selectedFilter: null,
+      locationsCapturedIds: [] as string[],
+      locationsNeutralizedIds: [] as string[],
+    };
+    engine.state.conflicts = [lost];
+    engine.state.resolutionQueue = [lost.id];
+    engine.state.cursor = 0;
+    engine.state.phase = "resolution";
+    engine.state.substep = "aftermath";
+    const aftermath = injectCard(engine, HUMAN, face, "hand");
+    engine.state.pending = {
+      decisionId: "hunted-aft",
+      chooserSeat: HUMAN,
+      kind: "aftermath",
+      optional: false,
+      visibility: "public",
+      prompt: "Play aftermath",
+      publicPrompt: "aftermath",
+      options: [
+        { id: "pass", label: "Pass" },
+        { id: `aftermath:${aftermath.id}`, label: face.name },
+      ],
+      min: 1,
+      max: 1,
+      resume: { flow: "aftermath" },
+    };
+    must(play(engine, HUMAN, `aftermath:${aftermath.id}`));
+    if (engine.state.pending?.kind === "aftermath-target") {
+      must(play(engine, HUMAN, host.id));
+    }
+    expect(aftermath.attachedTo).toBe(host.id);
+    host.rotated = true;
+    const narn = engine.state.factions.find((f) => f.seatId === NARN)!;
+    narn.appliedInfluence = 0;
+    const beforeApplied = narn.appliedInfluence;
+    engine["finishReady"](new Set());
+    expect(host.rotated).toBe(false);
+    expect(narn.appliedInfluence).toBe(beforeApplied + 2);
+
+    // Cannot pay: stays rotated.
+    host.rotated = true;
+    narn.influenceRating = 1;
+    narn.appliedInfluence = 0;
+    engine["finishReady"](new Set());
+    expect(host.rotated).toBe(true);
+  });
+
+  it("Impasse skips the next Action round on any win and awards +1 at margin 5", () => {
+    const face = owner("Impasse");
+    expect(face.coverageByRuleset[RULESET]).toBe("enabled");
+    const engine = startAction({ humanThird: "fixture.event.gain-one" });
+    const human = engine.state.factions.find((f) => f.seatId === HUMAN)!;
+    const before = human.influenceRating;
+    const amb = cards(engine.state, HUMAN, "fixture.human.ambassador")[0];
+    amb.printedDelta.diplomacy = 8;
+    const conflictCard = injectCard(engine, HUMAN, face, "hand");
+    conflictCard.zone = "submitted";
+    conflictCard.faceDown = false;
+    const conflict = {
+      id: "impasse-conflict",
+      origin: "card" as const,
+      initiatorSeat: HUMAN,
+      type: "diplomacy" as const,
+      cardInstanceId: conflictCard.id,
+      behaviorId: "conflict.impasse",
+      faceDown: false,
+      status: "initiated" as const,
+      resolveFirst: false,
+      rewardMargin: 5,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      targetLocationId: null,
+      targetFactionSeat: null,
+      targetCardId: null,
+      alternateParticipationAbilities: [] as string[],
+      participantHalfDamageSeats: [] as string[],
+      commitments: [
+        {
+          instanceId: amb.id,
+          seatId: HUMAN,
+          sideSeat: HUMAN,
+          role: "support" as const,
+          sourceAbility: "diplomacy" as const,
+          asAbility: "diplomacy" as const,
+        },
+      ],
+      won: null as boolean | null,
+      rewardThresholdMet: null as boolean | null,
+      contested: null as boolean | null,
+      support: 0,
+      opposition: 0,
+      sides: {},
+      declarationOrder: 0,
+      immediateAftermaths: [] as string[],
+      selectedFilter: null,
+      locationsCapturedIds: [] as string[],
+      locationsNeutralizedIds: [] as string[],
+    };
+    engine.state.conflicts = [conflict];
+    engine.state.resolutionQueue = [conflict.id];
+    engine.state.phase = "resolution";
+    engine.state.substep = "attacks";
+    engine.state.cursor = 0;
+    engine["resolveNextConflict"]();
+    expect(conflict.won).toBe(true);
+    expect(human.influenceRating).toBe(before + 1);
+    expect(engine.state.skipActionRoundUntilTurn).toBe(engine.state.turn + 1);
+
+    engine.state.turn += 1;
+    engine.state.conflicts = [];
+    engine.state.phase = "conflict";
+    engine.state.substep = "reveal";
+    engine["revealConflicts"]();
+    expect(engine.state.skipActionRoundUntilTurn).toBeNull();
+    expect(engine.state.phase).not.toBe("action");
+  });
+
+  it("Disruption forbids sustain through the next turn and awards +1 at margin 5", () => {
+    const face = owner("Disruption");
+    expect(face.coverageByRuleset[RULESET]).toBe("enabled");
+    const engine = startAction({ humanThird: "fixture.event.gain-one" });
+    const human = engine.state.factions.find((f) => f.seatId === HUMAN)!;
+    const before = human.influenceRating;
+    const amb = cards(engine.state, HUMAN, "fixture.human.ambassador")[0];
+    amb.printedDelta.intrigue = 8;
+    const conflictCard = injectCard(engine, HUMAN, face, "hand");
+    conflictCard.zone = "submitted";
+    conflictCard.faceDown = false;
+    const conflict = {
+      id: "disruption-conflict",
+      origin: "card" as const,
+      initiatorSeat: HUMAN,
+      type: "intrigue" as const,
+      cardInstanceId: conflictCard.id,
+      behaviorId: "conflict.disruption",
+      faceDown: false,
+      status: "initiated" as const,
+      resolveFirst: true,
+      rewardMargin: 5,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      targetLocationId: null,
+      targetFactionSeat: null,
+      targetCardId: null,
+      alternateParticipationAbilities: [] as string[],
+      participantHalfDamageSeats: [] as string[],
+      commitments: [
+        {
+          instanceId: amb.id,
+          seatId: HUMAN,
+          sideSeat: HUMAN,
+          role: "support" as const,
+          sourceAbility: "intrigue" as const,
+          asAbility: "intrigue" as const,
+        },
+      ],
+      won: null as boolean | null,
+      rewardThresholdMet: null as boolean | null,
+      contested: null as boolean | null,
+      support: 0,
+      opposition: 0,
+      sides: {},
+      declarationOrder: 0,
+      immediateAftermaths: [] as string[],
+      selectedFilter: null,
+      locationsCapturedIds: [] as string[],
+      locationsNeutralizedIds: [] as string[],
+    };
+    engine.state.conflicts = [conflict];
+    engine.state.resolutionQueue = [conflict.id];
+    engine.state.phase = "resolution";
+    engine.state.substep = "attacks";
+    engine.state.cursor = 0;
+    engine["resolveNextConflict"]();
+    expect(conflict.won).toBe(true);
+    expect(human.influenceRating).toBe(before + 1);
+    expect(engine.state.forbidSustainUntilTurn).toBe(engine.state.turn + 1);
+
+    amb.rotated = true;
+    amb.sustainLeadership = true;
+    engine.state.turn += 1;
+    engine["beginReady"]();
+    expect(amb.rotated).toBe(false);
+    expect(amb.sustainLeadership).toBe(false);
+  });
+
+  it("Head on a Pike discards a neutralized participant with enough S/V/Doom marks", () => {
+    const face = owner("Head on a Pike");
+    expect(face.coverageByRuleset[RULESET]).toBe("enabled");
+    const engine = startAction({ humanThird: "fixture.event.gain-one" });
+    const victim = cards(engine.state, NARN, "fixture.narn.diplomat")[0];
+    const humanAmb = cards(engine.state, HUMAN, "fixture.human.ambassador")[0];
+    victim.zone = "support";
+    victim.faceDown = false;
+    victim.neutralized = true;
+    victim.marks.doom = 2;
+    victim.marks.shadow = 1;
+    const conflict = {
+      id: "hoap-conflict",
+      origin: "card" as const,
+      initiatorSeat: HUMAN,
+      type: "diplomacy" as const,
+      cardInstanceId: null,
+      behaviorId: "conflict.diplomacy",
+      faceDown: false,
+      status: "resolved" as const,
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      targetLocationId: null,
+      targetFactionSeat: null,
+      targetCardId: null,
+      alternateParticipationAbilities: [] as string[],
+      participantHalfDamageSeats: [] as string[],
+      commitments: [
+        {
+          instanceId: humanAmb.id,
+          seatId: HUMAN,
+          sideSeat: HUMAN,
+          role: "support" as const,
+          sourceAbility: "diplomacy" as const,
+          asAbility: "diplomacy" as const,
+        },
+        {
+          instanceId: victim.id,
+          seatId: NARN,
+          sideSeat: NARN,
+          role: "support" as const,
+          sourceAbility: "diplomacy" as const,
+          asAbility: "diplomacy" as const,
+        },
+      ],
+      won: true,
+      rewardThresholdMet: true,
+      contested: true,
+      support: 5,
+      opposition: 0,
+      sides: {},
+      declarationOrder: 0,
+      immediateAftermaths: [] as string[],
+      selectedFilter: null,
+      locationsCapturedIds: [] as string[],
+      locationsNeutralizedIds: [] as string[],
+    };
+    engine.state.conflicts = [conflict];
+    engine.state.resolutionQueue = [conflict.id];
+    engine.state.cursor = 0;
+    engine.state.phase = "resolution";
+    engine.state.substep = "aftermath";
+    const aftermath = injectCard(engine, HUMAN, face, "hand");
+    engine.state.pending = {
+      decisionId: "hoap-aft",
+      chooserSeat: HUMAN,
+      kind: "aftermath",
+      optional: false,
+      visibility: "public",
+      prompt: "Play aftermath",
+      publicPrompt: "aftermath",
+      options: [
+        { id: "pass", label: "Pass" },
+        { id: `aftermath:${aftermath.id}`, label: face.name },
+      ],
+      min: 1,
+      max: 1,
+      resume: { flow: "aftermath" },
+    };
+    must(play(engine, HUMAN, `aftermath:${aftermath.id}`));
+    if (engine.state.pending?.kind === "aftermath-target") {
+      must(play(engine, HUMAN, victim.id));
+    }
+    expect(victim.zone).toBe("discard");
+    expect(aftermath.zone).toBe("discard");
+  });
+
+  it("What Are You? demotes an other-race Inner Circle character", () => {
+    const face = owner("What Are You?");
+    expect(face.coverageByRuleset[RULESET]).toBe("enabled");
+    const engine = startAction({ humanThird: "fixture.event.gain-one" });
+    // Narn-loyal character controlled by Human.
+    const victim = injectCard(engine, HUMAN, catalogMap().get("fixture.narn.diplomat")!, "innerCircle");
+    victim.faceDown = false;
+    const lost = {
+      id: "way-conflict",
+      origin: "card" as const,
+      initiatorSeat: HUMAN,
+      type: "diplomacy" as const,
+      cardInstanceId: null,
+      behaviorId: "conflict.diplomacy",
+      faceDown: false,
+      status: "resolved" as const,
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      targetLocationId: null,
+      targetFactionSeat: null,
+      targetCardId: null,
+      alternateParticipationAbilities: [] as string[],
+      participantHalfDamageSeats: [] as string[],
+      commitments: [],
+      won: false,
+      rewardThresholdMet: false,
+      contested: true,
+      support: 0,
+      opposition: 5,
+      sides: {},
+      declarationOrder: 0,
+      immediateAftermaths: [] as string[],
+      selectedFilter: null,
+      locationsCapturedIds: [] as string[],
+      locationsNeutralizedIds: [] as string[],
+    };
+    engine.state.conflicts = [lost];
+    engine.state.resolutionQueue = [lost.id];
+    engine.state.cursor = 0;
+    engine.state.phase = "resolution";
+    engine.state.substep = "aftermath";
+    const aftermath = injectCard(engine, NARN, face, "hand");
+    engine.state.pending = {
+      decisionId: "way-aft",
+      chooserSeat: NARN,
+      kind: "aftermath",
+      optional: false,
+      visibility: "public",
+      prompt: "Play aftermath",
+      publicPrompt: "aftermath",
+      options: [
+        { id: "pass", label: "Pass" },
+        { id: `aftermath:${aftermath.id}`, label: face.name },
+      ],
+      min: 1,
+      max: 1,
+      resume: { flow: "aftermath" },
+    };
+    must(play(engine, NARN, `aftermath:${aftermath.id}`));
+    if (engine.state.pending?.kind === "aftermath-target") {
+      must(play(engine, NARN, victim.id));
+    }
+    expect(victim.zone).toBe("support");
+    expect(aftermath.zone).toBe("discard");
+  });
+
+  it("Disgrace blocks led fleets in controller-initiated conflicts", () => {
+    const face = owner("Disgrace");
+    expect(face.coverageByRuleset[RULESET]).toBe("enabled");
+    const engine = startAction({ humanThird: "fixture.event.gain-one" });
+    const leader = cards(engine.state, NARN, "fixture.narn.diplomat")[0];
+    const fleet = cards(engine.state, NARN, "fixture.narn.cruiser")[0];
+    leader.zone = "support";
+    leader.faceDown = false;
+    fleet.zone = "support";
+    fleet.faceDown = false;
+    leader.leaderOf = fleet.id;
+    const lost = {
+      id: "disgrace-conflict",
+      origin: "card" as const,
+      initiatorSeat: NARN,
+      type: "military" as const,
+      cardInstanceId: null,
+      behaviorId: "conflict.military",
+      faceDown: false,
+      status: "resolved" as const,
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      targetLocationId: null,
+      targetFactionSeat: null,
+      targetCardId: null,
+      alternateParticipationAbilities: [] as string[],
+      participantHalfDamageSeats: [] as string[],
+      commitments: [
+        {
+          instanceId: leader.id,
+          seatId: NARN,
+          sideSeat: NARN,
+          role: "support" as const,
+          sourceAbility: "leadership" as const,
+          asAbility: "leadership" as const,
+        },
+      ],
+      won: false,
+      rewardThresholdMet: false,
+      contested: true,
+      support: 0,
+      opposition: 5,
+      sides: {},
+      declarationOrder: 0,
+      immediateAftermaths: [] as string[],
+      selectedFilter: null,
+      locationsCapturedIds: [] as string[],
+      locationsNeutralizedIds: [] as string[],
+    };
+    engine.state.conflicts = [lost];
+    engine.state.resolutionQueue = [lost.id];
+    engine.state.cursor = 0;
+    engine.state.phase = "resolution";
+    engine.state.substep = "aftermath";
+    const aftermath = injectCard(engine, HUMAN, face, "hand");
+    engine.state.pending = {
+      decisionId: "disgrace-aft",
+      chooserSeat: HUMAN,
+      kind: "aftermath",
+      optional: false,
+      visibility: "public",
+      prompt: "Play aftermath",
+      publicPrompt: "aftermath",
+      options: [
+        { id: "pass", label: "Pass" },
+        { id: `aftermath:${aftermath.id}`, label: face.name },
+      ],
+      min: 1,
+      max: 1,
+      resume: { flow: "aftermath" },
+    };
+    must(play(engine, HUMAN, `aftermath:${aftermath.id}`));
+    if (engine.state.pending?.kind === "aftermath-target") {
+      must(play(engine, HUMAN, leader.id));
+    }
+    expect(aftermath.attachedTo).toBe(leader.id);
+    const next = {
+      ...lost,
+      id: "disgrace-next",
+      status: "initiated" as const,
+      won: null as boolean | null,
+      commitments: [],
+    };
+    expect(engine["canParticipate"](fleet, next, "support")).toBe(false);
+    expect(engine["cannotDeclareAttack"](fleet, next)).toBe(true);
+  });
+
+  it("They're Just Mundanes discards a Human mundane IC participant for Psi Corps", () => {
+    const face = owner("They're Just Mundanes");
+    expect(face.coverageByRuleset[RULESET]).toBe("enabled");
+    const engine = startAction({ humanThird: "fixture.event.gain-one" });
+    const human = engine.state.factions.find((f) => f.seatId === HUMAN)!;
+    human.designations.push("psi-corps");
+    const mundane = cards(engine.state, HUMAN, "fixture.human.diplomat")[0];
+    mundane.zone = "innerCircle";
+    mundane.faceDown = false;
+    const before = human.influenceRating;
+    const won = {
+      id: "tjm-conflict",
+      origin: "card" as const,
+      initiatorSeat: HUMAN,
+      type: "diplomacy" as const,
+      cardInstanceId: null,
+      behaviorId: "conflict.diplomacy",
+      faceDown: false,
+      status: "resolved" as const,
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      targetLocationId: null,
+      targetFactionSeat: null,
+      targetCardId: null,
+      alternateParticipationAbilities: [] as string[],
+      participantHalfDamageSeats: [] as string[],
+      commitments: [
+        {
+          instanceId: mundane.id,
+          seatId: HUMAN,
+          sideSeat: HUMAN,
+          role: "support" as const,
+          sourceAbility: "diplomacy" as const,
+          asAbility: "diplomacy" as const,
+        },
+      ],
+      won: true,
+      rewardThresholdMet: true,
+      contested: true,
+      support: 5,
+      opposition: 0,
+      sides: {},
+      declarationOrder: 0,
+      immediateAftermaths: [] as string[],
+      selectedFilter: null,
+      locationsCapturedIds: [] as string[],
+      locationsNeutralizedIds: [] as string[],
+    };
+    engine.state.conflicts = [won];
+    engine.state.resolutionQueue = [won.id];
+    engine.state.cursor = 0;
+    engine.state.phase = "resolution";
+    engine.state.substep = "aftermath";
+    const aftermath = injectCard(engine, HUMAN, face, "hand");
+    engine.state.pending = {
+      decisionId: "tjm-aft",
+      chooserSeat: HUMAN,
+      kind: "aftermath",
+      optional: false,
+      visibility: "public",
+      prompt: "Play aftermath",
+      publicPrompt: "aftermath",
+      options: [
+        { id: "pass", label: "Pass" },
+        { id: `aftermath:${aftermath.id}`, label: face.name },
+      ],
+      min: 1,
+      max: 1,
+      resume: { flow: "aftermath" },
+    };
+    must(play(engine, HUMAN, `aftermath:${aftermath.id}`));
+    if (engine.state.pending?.kind === "aftermath-target") {
+      must(play(engine, HUMAN, mundane.id));
+    }
+    expect(mundane.zone).toBe("discard");
+    expect(human.influenceRating).toBe(before + 1);
+    expect(aftermath.zone).toBe("discard");
+
+    // Illegal without Psi Corps.
+    const engine2 = startAction({ humanThird: "fixture.event.gain-one" });
+    const conflict2 = { ...won, id: "tjm-illegal" };
+    engine2.state.conflicts = [conflict2];
+    const copy = injectCard(engine2, HUMAN, face, "hand");
+    expect(engine2["aftermathLegal"](HUMAN, copy, conflict2)).toBe(false);
+  });
+
+  it("Rescue restores a neutralized fleet's leader with a Doom Mark", () => {
+    const face = owner("Rescue");
+    expect(face.coverageByRuleset[RULESET]).toBe("enabled");
+    const engine = startAction({ humanThird: "fixture.event.gain-one" });
+    const fleet = cards(engine.state, NARN, "fixture.narn.cruiser")[0];
+    const leader = cards(engine.state, NARN, "fixture.narn.diplomat")[0];
+    const humanAmb = cards(engine.state, HUMAN, "fixture.human.ambassador")[0];
+    fleet.zone = "support";
+    fleet.faceDown = false;
+    fleet.neutralized = true;
+    leader.zone = "support";
+    leader.faceDown = false;
+    leader.leaderOf = fleet.id;
+    leader.normalDamage = 3;
+    leader.neutralized = true;
+    leader.rotated = true;
+    const conflict = {
+      id: "rescue-conflict",
+      origin: "card" as const,
+      initiatorSeat: HUMAN,
+      type: "military" as const,
+      cardInstanceId: null,
+      behaviorId: "conflict.military",
+      faceDown: false,
+      status: "resolved" as const,
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      targetLocationId: null,
+      targetFactionSeat: null,
+      targetCardId: null,
+      alternateParticipationAbilities: [] as string[],
+      participantHalfDamageSeats: [] as string[],
+      commitments: [
+        {
+          instanceId: humanAmb.id,
+          seatId: HUMAN,
+          sideSeat: HUMAN,
+          role: "support" as const,
+          sourceAbility: "military" as const,
+          asAbility: "military" as const,
+        },
+        {
+          instanceId: fleet.id,
+          seatId: NARN,
+          sideSeat: NARN,
+          role: "oppose" as const,
+          sourceAbility: "military" as const,
+          asAbility: "military" as const,
+        },
+      ],
+      won: true,
+      rewardThresholdMet: true,
+      contested: true,
+      support: 5,
+      opposition: 0,
+      sides: {},
+      declarationOrder: 0,
+      immediateAftermaths: [] as string[],
+      selectedFilter: null,
+      locationsCapturedIds: [] as string[],
+      locationsNeutralizedIds: [] as string[],
+    };
+    engine.state.conflicts = [conflict];
+    engine.state.resolutionQueue = [conflict.id];
+    engine.state.cursor = 0;
+    engine.state.phase = "resolution";
+    engine.state.substep = "aftermath";
+    const aftermath = injectCard(engine, HUMAN, face, "hand");
+    engine.state.pending = {
+      decisionId: "rescue-aft",
+      chooserSeat: HUMAN,
+      kind: "aftermath",
+      optional: false,
+      visibility: "public",
+      prompt: "Play aftermath",
+      publicPrompt: "aftermath",
+      options: [
+        { id: "pass", label: "Pass" },
+        { id: `aftermath:${aftermath.id}`, label: face.name },
+      ],
+      min: 1,
+      max: 1,
+      resume: { flow: "aftermath" },
+    };
+    must(play(engine, HUMAN, `aftermath:${aftermath.id}`));
+    if (engine.state.pending?.kind === "aftermath-target") {
+      must(play(engine, HUMAN, fleet.id));
+    }
+    expect(leader.neutralized).toBe(false);
+    expect(leader.normalDamage).toBe(0);
+    expect(leader.marks.doom ?? 0).toBeGreaterThanOrEqual(1);
+    expect(fleet.neutralized).toBe(true);
+    expect(aftermath.zone).toBe("discard");
+  });
+
+  it("No Escape discards a heavily damaged participant fleet", () => {
+    const face = owner("No Escape");
+    expect(face.coverageByRuleset[RULESET]).toBe("enabled");
+    const engine = startAction({ humanThird: "fixture.event.gain-one" });
+    const fleet = cards(engine.state, NARN, "fixture.narn.cruiser")[0];
+    const humanAmb = cards(engine.state, HUMAN, "fixture.human.ambassador")[0];
+    fleet.zone = "support";
+    fleet.faceDown = false;
+    const base = catalogMap().get(fleet.definitionId)!.printedAbilities.military ?? 4;
+    fleet.normalDamage = Math.ceil(base / 2);
+    const conflict = {
+      id: "noesc-conflict",
+      origin: "card" as const,
+      initiatorSeat: HUMAN,
+      type: "military" as const,
+      cardInstanceId: null,
+      behaviorId: "conflict.military",
+      faceDown: false,
+      status: "resolved" as const,
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      targetLocationId: null,
+      targetFactionSeat: null,
+      targetCardId: null,
+      alternateParticipationAbilities: [] as string[],
+      participantHalfDamageSeats: [] as string[],
+      commitments: [
+        {
+          instanceId: humanAmb.id,
+          seatId: HUMAN,
+          sideSeat: HUMAN,
+          role: "support" as const,
+          sourceAbility: "military" as const,
+          asAbility: "military" as const,
+        },
+        {
+          instanceId: fleet.id,
+          seatId: NARN,
+          sideSeat: NARN,
+          role: "oppose" as const,
+          sourceAbility: "military" as const,
+          asAbility: "military" as const,
+        },
+      ],
+      won: true,
+      rewardThresholdMet: true,
+      contested: true,
+      support: 5,
+      opposition: 0,
+      sides: {},
+      declarationOrder: 0,
+      immediateAftermaths: [] as string[],
+      selectedFilter: null,
+      locationsCapturedIds: [] as string[],
+      locationsNeutralizedIds: [] as string[],
+    };
+    engine.state.conflicts = [conflict];
+    engine.state.resolutionQueue = [conflict.id];
+    engine.state.cursor = 0;
+    engine.state.phase = "resolution";
+    engine.state.substep = "aftermath";
+    const aftermath = injectCard(engine, HUMAN, face, "hand");
+    engine.state.pending = {
+      decisionId: "noesc-aft",
+      chooserSeat: HUMAN,
+      kind: "aftermath",
+      optional: false,
+      visibility: "public",
+      prompt: "Play aftermath",
+      publicPrompt: "aftermath",
+      options: [
+        { id: "pass", label: "Pass" },
+        { id: `aftermath:${aftermath.id}`, label: face.name },
+      ],
+      min: 1,
+      max: 1,
+      resume: { flow: "aftermath" },
+    };
+    must(play(engine, HUMAN, `aftermath:${aftermath.id}`));
+    if (engine.state.pending?.kind === "aftermath-target") {
+      must(play(engine, HUMAN, fleet.id));
+    }
+    expect(fleet.zone).toBe("discard");
+  });
+
+  it("Catastrophic Damage caps repairs at 1 per turn", () => {
+    const face = owner("Catastrophic Damage");
+    expect(face.coverageByRuleset[RULESET]).toBe("enabled");
+    const engine = startAction({ humanThird: "fixture.event.gain-one" });
+    const fleet = cards(engine.state, HUMAN, "fixture.human.cruiser")[0];
+    fleet.zone = "support";
+    fleet.faceDown = false;
+    fleet.normalDamage = 3;
+    const conflict = {
+      id: "catdmg-conflict",
+      origin: "card" as const,
+      initiatorSeat: HUMAN,
+      type: "military" as const,
+      cardInstanceId: null,
+      behaviorId: "conflict.military",
+      faceDown: false,
+      status: "resolved" as const,
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      targetLocationId: null,
+      targetFactionSeat: null,
+      targetCardId: null,
+      alternateParticipationAbilities: [] as string[],
+      participantHalfDamageSeats: [] as string[],
+      commitments: [
+        {
+          instanceId: fleet.id,
+          seatId: HUMAN,
+          sideSeat: HUMAN,
+          role: "support" as const,
+          sourceAbility: "military" as const,
+          asAbility: "military" as const,
+        },
+      ],
+      won: true,
+      rewardThresholdMet: true,
+      contested: false,
+      support: 5,
+      opposition: 0,
+      sides: {},
+      declarationOrder: 0,
+      immediateAftermaths: [] as string[],
+      selectedFilter: null,
+      locationsCapturedIds: [] as string[],
+      locationsNeutralizedIds: [] as string[],
+    };
+    engine.state.conflicts = [conflict];
+    engine.state.resolutionQueue = [conflict.id];
+    engine.state.cursor = 0;
+    engine.state.phase = "resolution";
+    engine.state.substep = "aftermath";
+    const aftermath = injectCard(engine, HUMAN, face, "hand");
+    engine.state.pending = {
+      decisionId: "catdmg-aft",
+      chooserSeat: HUMAN,
+      kind: "aftermath",
+      optional: false,
+      visibility: "public",
+      prompt: "Play aftermath",
+      publicPrompt: "aftermath",
+      options: [
+        { id: "pass", label: "Pass" },
+        { id: `aftermath:${aftermath.id}`, label: face.name },
+      ],
+      min: 1,
+      max: 1,
+      resume: { flow: "aftermath" },
+    };
+    must(play(engine, HUMAN, `aftermath:${aftermath.id}`));
+    if (engine.state.pending?.kind === "aftermath-target") {
+      must(play(engine, HUMAN, fleet.id));
+    }
+    expect(aftermath.attachedTo).toBe(fleet.id);
+    expect(engine["hostRepairMaxPerTurn"](fleet)).toBe(1);
+    // Cap applied: repairing 3 damage would normally cost 3; with the aftermath it costs 1.
+    const humanSeat = engine.state.factions.find((f) => f.seatId === HUMAN)!;
+    humanSeat.appliedInfluence = 0;
+    humanSeat.temporaryInfluence = 0;
+    humanSeat.influenceRating = 10;
+    const host = engine.state.instances[fleet.id]!;
+    host.rotated = false;
+    host.neutralized = false;
+    host.normalDamage = 3;
+    expect(engine["canRepair"](humanSeat, host)).toBe(true);
+    engine["repair"](HUMAN, host.id);
+    expect(host.normalDamage).toBe(2);
+    expect(aftermath.zone).toBe("support");
+  });
+
+  it("Removed from Power shuffles the target hand and draws 4", () => {
+    const face = owner("Removed from Power");
+    expect(face.coverageByRuleset[RULESET]).toBe("enabled");
+    const engine = startAction({ humanThird: "fixture.event.gain-one" });
+    const narn = engine.state.factions.find((f) => f.seatId === NARN)!;
+    narn.unrest = 3;
+    const handCard = injectCard(engine, NARN, catalogMap().get("fixture.event.gain-one")!, "hand");
+    engine.state.deckOrder[NARN] = [];
+    for (let i = 0; i < 6; i += 1) {
+      const extra = injectCard(engine, NARN, catalogMap().get("fixture.event.gain-one")!, "deck");
+      engine.state.deckOrder[NARN].push(extra.id);
+    }
+    const conflictCard = injectCard(engine, HUMAN, face, "hand");
+    conflictCard.zone = "submitted";
+    conflictCard.faceDown = false;
+    const amb = cards(engine.state, HUMAN, "fixture.human.ambassador")[0];
+    amb.printedDelta.intrigue = 5;
+    const conflict = {
+      id: "rfp-conflict",
+      origin: "card" as const,
+      initiatorSeat: HUMAN,
+      type: "intrigue" as const,
+      cardInstanceId: conflictCard.id,
+      behaviorId: "conflict.removed-from-power",
+      faceDown: false,
+      status: "initiated" as const,
+      resolveFirst: true,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      targetLocationId: null,
+      targetFactionSeat: NARN,
+      targetCardId: null,
+      alternateParticipationAbilities: [] as string[],
+      participantHalfDamageSeats: [] as string[],
+      commitments: [
+        {
+          instanceId: amb.id,
+          seatId: HUMAN,
+          sideSeat: HUMAN,
+          role: "support" as const,
+          sourceAbility: "intrigue" as const,
+          asAbility: "intrigue" as const,
+        },
+      ],
+      won: null as boolean | null,
+      rewardThresholdMet: null as boolean | null,
+      contested: null as boolean | null,
+      support: 0,
+      opposition: 0,
+      sides: {},
+      declarationOrder: 0,
+      immediateAftermaths: [] as string[],
+      selectedFilter: null,
+      locationsCapturedIds: [] as string[],
+      locationsNeutralizedIds: [] as string[],
+    };
+    engine.state.conflicts = [conflict];
+    engine.state.resolutionQueue = [conflict.id];
+    engine.state.phase = "resolution";
+    engine.state.substep = "attacks";
+    engine.state.cursor = 0;
+    engine["resolveNextConflict"]();
+    expect(conflict.won).toBe(true);
+    const handCount = Object.values(engine.state.instances).filter(
+      (c) => c.ownerSeat === NARN && c.zone === "hand",
+    ).length;
+    expect(handCount).toBe(4);
+    // Original hand card was shuffled into the deck then possibly redrawn.
+    expect(["hand", "deck"]).toContain(handCard.zone);
+  });
+
+  it("Seeds of Anarchy drains non-leading sides", () => {
+    const face = owner("Seeds of Anarchy");
+    expect(face.coverageByRuleset[RULESET]).toBe("enabled");
+    const engine = startAction({ humanThird: "fixture.event.gain-one" });
+    const human = engine.state.factions.find((f) => f.seatId === HUMAN)!;
+    const narn = engine.state.factions.find((f) => f.seatId === NARN)!;
+    narn.influenceRating = 10;
+    human.influenceRating = 10;
+    const humanAmb = cards(engine.state, HUMAN, "fixture.human.ambassador")[0];
+    humanAmb.marks.shadow = 2;
+    const narnAmb = cards(engine.state, NARN, "fixture.narn.ambassador")[0];
+    humanAmb.printedDelta.intrigue = 5;
+    narnAmb.printedDelta.intrigue = 1;
+    const beforeNarn = narn.influenceRating;
+    const beforeHuman = human.influenceRating;
+    const conflictCard = injectCard(engine, HUMAN, face, "hand");
+    conflictCard.zone = "submitted";
+    conflictCard.faceDown = false;
+    const conflict = {
+      id: "soa-conflict",
+      origin: "card" as const,
+      initiatorSeat: HUMAN,
+      type: "intrigue" as const,
+      cardInstanceId: conflictCard.id,
+      behaviorId: "conflict.seeds-of-anarchy",
+      faceDown: false,
+      status: "initiated" as const,
+      resolveFirst: true,
+      rewardMargin: null,
+      multiSide: true,
+      war: false,
+      automaticOpposition: 0,
+      targetLocationId: null,
+      targetFactionSeat: null,
+      targetCardId: null,
+      alternateParticipationAbilities: [] as string[],
+      participantHalfDamageSeats: [] as string[],
+      commitments: [
+        {
+          instanceId: humanAmb.id,
+          seatId: HUMAN,
+          sideSeat: HUMAN,
+          role: "support" as const,
+          sourceAbility: "intrigue" as const,
+          asAbility: "intrigue" as const,
+        },
+        {
+          instanceId: narnAmb.id,
+          seatId: NARN,
+          sideSeat: NARN,
+          role: "support" as const,
+          sourceAbility: "intrigue" as const,
+          asAbility: "intrigue" as const,
+        },
+      ],
+      won: null as boolean | null,
+      rewardThresholdMet: null as boolean | null,
+      contested: null as boolean | null,
+      support: 0,
+      opposition: 0,
+      sides: {},
+      declarationOrder: 0,
+      immediateAftermaths: [] as string[],
+      selectedFilter: null,
+      locationsCapturedIds: [] as string[],
+      locationsNeutralizedIds: [] as string[],
+    };
+    engine.state.conflicts = [conflict];
+    engine.state.resolutionQueue = [conflict.id];
+    engine.state.phase = "resolution";
+    engine.state.substep = "attacks";
+    engine.state.cursor = 0;
+    engine["resolveNextConflict"]();
+    expect(narn.influenceRating).toBe(beforeNarn - 2);
+    expect(human.influenceRating).toBe(beforeHuman);
+  });
 });

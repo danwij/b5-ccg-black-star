@@ -965,6 +965,10 @@ export function probeMechanism(plan: CardTestPlan): void {
     !behavior.aftermath?.discardWhenHostFactionWinsConflictType &&
     !behavior.aftermath?.hostAutomaticOppositionWhenTargeted &&
     !behavior.aftermath?.hostRotateInfluenceCost &&
+    !behavior.aftermath?.hostLedFleetsCannotAttack &&
+    !behavior.aftermath?.hostLedFleetsBlockedInControllerInitiated &&
+    !behavior.aftermath?.hostReadyInfluenceCost &&
+    !behavior.aftermath?.hostRepairMaxPerTurn &&
     !behavior.aftermath?.hostCannotIncreaseAbilitiesExceptHealing &&
     !behavior.aftermath?.hostCannotHealNextTurn &&
     !behavior.aftermath?.hostCannotParticipate &&
@@ -1243,6 +1247,9 @@ export function probeMechanism(plan: CardTestPlan): void {
         op.op === "discardTarget" ||
         op.op === "continuousAbility" ||
         op.op === "printedAbility" ||
+        op.op === "swapAbilitiesFocusEfforts" ||
+        op.op === "demoteTargetToSupport" ||
+        op.op === "rescueNeutralizedFleetLeader" ||
         op.op === "promoteTargetToInnerCircle",
     ) ||
     behavior.aftermath?.requireWar ||
@@ -1259,6 +1266,10 @@ export function probeMechanism(plan: CardTestPlan): void {
     behavior.aftermath?.discardWhenHostFactionWinsConflictType ||
     behavior.aftermath?.hostAutomaticOppositionWhenTargeted ||
     behavior.aftermath?.hostRotateInfluenceCost ||
+    behavior.aftermath?.hostLedFleetsCannotAttack ||
+    behavior.aftermath?.hostLedFleetsBlockedInControllerInitiated ||
+    behavior.aftermath?.hostReadyInfluenceCost ||
+    behavior.aftermath?.hostRepairMaxPerTurn ||
     behavior.aftermath?.hostCannotIncreaseAbilitiesExceptHealing ||
     behavior.aftermath?.hostCannotHealNextTurn ||
     behavior.aftermath?.hostCannotParticipate ||
@@ -1268,6 +1279,7 @@ export function probeMechanism(plan: CardTestPlan): void {
     behavior.aftermath?.target === "own-supporting-with-mark" ||
     behavior.aftermath?.target === "any-participant" ||
     behavior.aftermath?.target === "any-ambassador" ||
+    behavior.aftermath?.target === "any-inner-circle" ||
     behavior.aftermath?.target === "aftermath-on-controlled" ||
     behavior.aftermath?.target === "aftermath-on-other" ||
     behavior.aftermath?.ops.some(
@@ -1305,6 +1317,26 @@ export function probeMechanism(plan: CardTestPlan): void {
       expect(behavior.aftermath.remainsInPlay).toBe(true);
       expect(behavior.aftermath.target).toBe("any-ambassador");
     }
+    if (behavior.aftermath.hostLedFleetsCannotAttack) {
+      expect(behavior.aftermath.remainsInPlay).toBe(true);
+      expect(behavior.aftermath.requireTargetLedAttackingFleet).toBe(true);
+    }
+    if (behavior.aftermath.hostLedFleetsBlockedInControllerInitiated) {
+      expect(behavior.aftermath.remainsInPlay).toBe(true);
+      expect(behavior.aftermath.requireTargetSupporting).toBe(true);
+    }
+    if (behavior.aftermath.hostReadyInfluenceCost) {
+      expect(behavior.aftermath.remainsInPlay).toBe(true);
+      expect(behavior.aftermath.hostReadyInfluenceCost).toBeGreaterThan(0);
+    }
+    if (behavior.aftermath.hostRepairMaxPerTurn) {
+      expect(behavior.aftermath.remainsInPlay).toBe(true);
+      expect(behavior.aftermath.discardWhenHostFullyRepaired).toBe(true);
+      expect(behavior.aftermath.target).toBe("damaged-fleet");
+    }
+    if (behavior.aftermath.target === "any-inner-circle") {
+      expect(behavior.aftermath.ops.some((op) => op.op === "demoteTargetToSupport")).toBe(true);
+    }
     if (behavior.aftermath.hostCannotIncreaseAbilitiesExceptHealing) {
       expect(behavior.aftermath.remainsInPlay).toBe(true);
     }
@@ -1327,12 +1359,20 @@ export function probeMechanism(plan: CardTestPlan): void {
           behavior.aftermath.requireTargetOwnController ||
           behavior.aftermath.requireTargetOtherController ||
           behavior.aftermath.requireNotAmbassador ||
+          Boolean(behavior.aftermath.requireTargetMark) ||
+          Boolean(behavior.aftermath.requireTargetLedAttackingFleet) ||
+          Boolean(behavior.aftermath.requireTargetInnerCircle) ||
           Boolean(behavior.aftermath.hostDamageWhenRotated) ||
           Boolean(behavior.aftermath.hostCannotParticipateInControllerInitiated) ||
           Boolean(behavior.aftermath.discardWhenHostFactionWinsConflictType) ||
           Boolean(behavior.aftermath.hostAutomaticOppositionWhenTargeted) ||
           Boolean(behavior.aftermath.hostCannotIncreaseAbilitiesExceptHealing) ||
           Boolean(behavior.aftermath.hostCannotHealNextTurn) ||
+          Boolean(behavior.aftermath.hostLedFleetsCannotAttack) ||
+          Boolean(behavior.aftermath.hostLedFleetsBlockedInControllerInitiated) ||
+          Boolean(behavior.aftermath.hostReadyInfluenceCost) ||
+          Boolean(behavior.aftermath.requireTargetMarksAmong) ||
+          Boolean(behavior.aftermath.requireActorPsiCorps) ||
           Boolean(behavior.aftermath.requireBoldTrait) ||
           behavior.aftermath.ops.some(
             (op) =>
@@ -1342,14 +1382,22 @@ export function probeMechanism(plan: CardTestPlan): void {
               op.op === "dealDamagePerTargetFactionDoomMarks" ||
               op.op === "continuousAbility" ||
               op.op === "printedAbility" ||
+              op.op === "swapAbilitiesFocusEfforts" ||
               op.op === "printedAllAbilitiesPerTargetMarks" ||
               op.op === "purgeAllMarksFromTarget" ||
               op.op === "promoteTargetToInnerCircle" ||
+              op.op === "demoteTargetToSupport" ||
               op.op === "discardTarget" ||
               op.op === "purgeChosenMarkFromTarget",
           ),
       ).toBe(true);
     }
+    return;
+  }
+
+  if (behavior.conflict?.skipActionRoundIfWon || behavior.conflict?.forbidSustainIfWon) {
+    expect(behavior.conflict.rewardMargin).toBeGreaterThanOrEqual(5);
+    expect(behavior.conflict.onWin?.some((op) => op.op === "gainInfluence")).toBe(true);
     return;
   }
 
@@ -1388,6 +1436,19 @@ export function probeMechanism(plan: CardTestPlan): void {
   if (behavior.conflict?.rewardUniqueLeadingSideInfluence) {
     expect(behavior.conflict.multiSide).toBe(true);
     expect(behavior.conflict.rewardUniqueLeadingSideInfluence).toBeGreaterThan(0);
+    return;
+  }
+
+  if (behavior.conflict?.rewardNonLeadingSidesLoseInfluence) {
+    expect(behavior.conflict.multiSide).toBe(true);
+    expect(behavior.conflict.requireFactionMarks?.mark).toBe("shadow");
+    expect(behavior.conflict.rewardNonLeadingSidesLoseInfluence).toBeGreaterThan(0);
+    return;
+  }
+
+  if (behavior.conflict?.onWin?.some((op) => op.op === "shuffleHandIntoDeck")) {
+    expect(behavior.conflict.targetFaction?.minUnrest).toBeGreaterThanOrEqual(3);
+    expect(behavior.conflict.onWin.some((op) => op.op === "drawCards")).toBe(true);
     return;
   }
 

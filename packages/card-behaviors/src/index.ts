@@ -20,6 +20,14 @@ export type EffectOp =
   | { op: "printedAbility"; ability: AbilityName; amount: number; floor?: number }
   /** Approval of the Grey: move targets[0] from support into the Inner Circle for free. */
   | { op: "promoteTargetToInnerCircle" }
+  /** What Are You?: move an Inner Circle character to the supporting row. */
+  | { op: "demoteTargetToSupport" }
+  /**
+   * Rescue: clear damage/neutralization on a fleet leader; leave rotated; grant Doom.
+   */
+  | { op: "rescueNeutralizedFleetLeader" }
+  /** Removed from Power: shuffle a seat's hand into their deck. */
+  | { op: "shuffleHandIntoDeck"; who?: "actor" | "target" }
   /** Informant: targeted seat loses floor(sum of listed marks / divisor) influence. */
   | { op: "loseInfluencePerFactionMarks"; marks: MarkName[]; divisor: number; who?: "actor" | "target" }
   | { op: "zeroAbilityNoDamage" }
@@ -35,6 +43,10 @@ export type EffectOp =
   | { op: "powerBonusExceptActorAndTarget"; amount: number }
   /** Loss of Support: initiator chooses a group controlled by the conflict target and discards it. */
   | { op: "discardTargetControlledGroup" }
+  /**
+   * Focus Your Efforts: reduce one ability (≥2) by 2 and raise another by 2 (choice prompt).
+   */
+  | { op: "swapAbilitiesFocusEfforts" }
   | { op: "searchDeck"; count: number }
   | { op: "callVote" }
   | { op: "foundIsa" }
@@ -65,7 +77,7 @@ export type EffectOp =
   | { op: "consultantsDeploy" }
   | { op: "returnTopFleetToHand"; race: string }
   | { op: "addConflictSupport"; amount: number }
-  | { op: "drawCards"; amount: number }
+  | { op: "drawCards"; amount: number; who?: "actor" | "target" }
   | { op: "gainShadowInfluence"; amount: number }
   | { op: "gainVorlonInfluence"; amount: number }
   | { op: "gainBabylonInfluence"; amount: number }
@@ -714,6 +726,11 @@ export interface ConflictBehavior {
    * (initiator onWin is skipped).
    */
   rewardUniqueLeadingSideInfluence?: number;
+  /**
+   * Seeds of Anarchy: after multi-side scoring, every seat except the unique leader
+   * loses this much influence (initiator onWin is skipped).
+   */
+  rewardNonLeadingSidesLoseInfluence?: number;
   /** Auto-opposition = multiplier × mark total among the target character's controller. */
   automaticOppositionFromTargetFactionMarks?: { mark: MarkName; multiplier: number };
   /** Ill Fated Reverses: auto-support = multiplier × mark total among the target faction. */
@@ -748,6 +765,10 @@ export interface ConflictBehavior {
   onWin?: EffectOp[];
   /** Applied to initiator when the conflict is lost. */
   onLose?: EffectOp[];
+  /** Impasse: on any win, skip the Action round on the following turn. */
+  skipActionRoundIfWon?: boolean;
+  /** Disruption: on any win, forbid sustain until the end of the following turn. */
+  forbidSustainIfWon?: boolean;
 }
 
 export interface EnhancementOpenControlByPurge {
@@ -785,13 +806,27 @@ export interface AftermathBehavior {
     /** Reverse Advances: in-play aftermath attached to a card another seat controls. */
     | "aftermath-on-other"
     /** Personal Enemies: any seat's current ambassador. */
-    | "any-ambassador";
+    | "any-ambassador"
+    /** What Are You?: any Inner Circle character in play. */
+    | "any-inner-circle";
   /** Require a boldface trait substring on the chosen target (e.g. Ambassador's Assistant). */
   requireBoldTrait?: string;
   /** any-participant / character target must be neutralized. */
   requireTargetNeutralized?: boolean;
   /** any-participant target must be in the Inner Circle zone. */
   requireTargetInnerCircle?: boolean;
+  /** What Are You?: printed race must differ from the controlling faction's race. */
+  requireTargetOtherRaceThanFaction?: boolean;
+  /** They're Just Mundanes: actor must have the psi-corps designation. */
+  requireActorPsiCorps?: boolean;
+  /** They're Just Mundanes: target printed race must match. */
+  requireTargetPrintedRace?: string;
+  /** Mundane = printed Psi 0 (R1 teep/mundane split). */
+  requireTargetMundane?: boolean;
+  /**
+   * Head on a Pike: sum of listed mark totals on the target must be at least `amount`.
+   */
+  requireTargetMarksAmong?: { marks: MarkName[]; amount: number };
   /** any-participant target must not be an ambassador. */
   requireNotAmbassador?: boolean;
   /** any-participant commitment role must be support (Casualties). */
@@ -837,7 +872,28 @@ export interface AftermathBehavior {
   hostCannotParticipate?: boolean;
   /** Lamentations: discard this aftermath when the next aftermath round opens. */
   discardAtStartOfNextAftermathRound?: boolean;
-  /** Own-supporting-with-mark target must have at least one of this mark. */
+  /** Guilt: fleets led by the host may not declare attacks. */
+  hostLedFleetsCannotAttack?: boolean;
+  /**
+   * Disgrace: fleets led by the host may not support or attack in conflicts
+   * initiated by the host's controller.
+   */
+  hostLedFleetsBlockedInControllerInitiated?: boolean;
+  /** Hunted: pay this much influence to ready the host, or it stays rotated. */
+  hostReadyInfluenceCost?: number;
+  /** Catastrophic Damage: host may repair at most this many damage points per turn. */
+  hostRepairMaxPerTurn?: number;
+  /** Catastrophic Damage: discard this aftermath when the host has no remaining damage. */
+  discardWhenHostFullyRepaired?: boolean;
+  /**
+   * No Escape: participant-fleet target must have damage ≥ half printed Military.
+   */
+  requireTargetDamageAtLeastHalfMilitary?: boolean;
+  /**
+   * Guilt: target must have led a fleet that made an attack commitment in the conflict.
+   */
+  requireTargetLedAttackingFleet?: boolean;
+  /** Own-supporting-with-mark / any-participant target must have at least one of this mark. */
   requireTargetMark?: MarkName;
   /** Conflict must be a war conflict (`conflict.war`). */
   requireWar?: boolean;
@@ -3810,6 +3866,230 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
       useSelectedFilter: false,
       target: "aftermath-on-other",
       ops: [{ op: "discardTarget" }],
+    },
+  }),
+  behavior({
+    id: "aftermath.paying-for-sins",
+    aftermath: {
+      needsWon: false,
+      needsParticipant: false,
+      needsSupported: false,
+      conflictTypes: ["intrigue"],
+      immediate: false,
+      useSelectedFilter: false,
+      target: "any-participant",
+      requireTargetInnerCircle: true,
+      requireNotAmbassador: true,
+      requireTargetMark: "doom",
+      ops: [{ op: "discardTarget" }],
+    },
+  }),
+  behavior({
+    id: "aftermath.focus-your-efforts",
+    aftermath: {
+      needsWon: true,
+      needsParticipant: false,
+      needsSupported: false,
+      conflictTypes: [],
+      immediate: false,
+      useSelectedFilter: false,
+      target: "any-participant",
+      requireTargetOwnController: true,
+      ops: [{ op: "swapAbilitiesFocusEfforts" }],
+    },
+  }),
+  behavior({
+    id: "aftermath.guilt",
+    aftermath: {
+      needsWon: true,
+      needsParticipant: true,
+      needsSupported: false,
+      conflictTypes: ["military"],
+      immediate: false,
+      useSelectedFilter: false,
+      target: "any-participant",
+      requireTargetLedAttackingFleet: true,
+      remainsInPlay: true,
+      hostLedFleetsCannotAttack: true,
+      ops: [],
+    },
+  }),
+  behavior({
+    id: "aftermath.hunted",
+    aftermath: {
+      needsWon: null,
+      needsParticipant: true,
+      needsSupported: false,
+      conflictTypes: ["intrigue"],
+      immediate: false,
+      useSelectedFilter: false,
+      target: "any-participant",
+      remainsInPlay: true,
+      hostReadyInfluenceCost: 2,
+      ops: [],
+    },
+  }),
+  behavior({
+    id: "conflict.impasse",
+    conflict: {
+      conflictType: "diplomacy",
+      resolveFirst: false,
+      rewardMargin: 5,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      skipActionRoundIfWon: true,
+      onWin: [{ op: "gainInfluence", amount: 1 }],
+    },
+  }),
+  behavior({
+    id: "conflict.disruption",
+    conflict: {
+      conflictType: "intrigue",
+      resolveFirst: true,
+      rewardMargin: 5,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      forbidSustainIfWon: true,
+      onWin: [{ op: "gainInfluence", amount: 1 }],
+    },
+  }),
+  behavior({
+    id: "aftermath.head-on-a-pike",
+    aftermath: {
+      needsWon: null,
+      needsParticipant: true,
+      needsSupported: false,
+      conflictTypes: [],
+      immediate: false,
+      useSelectedFilter: false,
+      target: "any-participant",
+      requireTargetNeutralized: true,
+      requireNotAmbassador: true,
+      requireTargetMarksAmong: { marks: ["shadow", "vorlon", "doom"], amount: 3 },
+      ops: [{ op: "discardTarget" }],
+    },
+  }),
+  behavior({
+    id: "aftermath.what-are-you",
+    aftermath: {
+      needsWon: false,
+      needsParticipant: false,
+      needsSupported: false,
+      conflictTypes: [],
+      immediate: false,
+      useSelectedFilter: false,
+      target: "any-inner-circle",
+      requireTargetOtherRaceThanFaction: true,
+      ops: [{ op: "demoteTargetToSupport" }],
+    },
+  }),
+  behavior({
+    id: "aftermath.disgrace",
+    aftermath: {
+      needsWon: false,
+      needsParticipant: false,
+      needsSupported: false,
+      conflictTypes: ["military"],
+      immediate: false,
+      useSelectedFilter: false,
+      target: "any-participant",
+      requireTargetSupporting: true,
+      remainsInPlay: true,
+      hostLedFleetsBlockedInControllerInitiated: true,
+      ops: [],
+    },
+  }),
+  behavior({
+    id: "aftermath.theyre-just-mundanes",
+    aftermath: {
+      needsWon: true,
+      needsParticipant: false,
+      needsSupported: false,
+      conflictTypes: [],
+      immediate: false,
+      useSelectedFilter: false,
+      target: "any-participant",
+      requireActorPsiCorps: true,
+      requireTargetOwnController: true,
+      requireTargetInnerCircle: true,
+      requireTargetPrintedRace: "Human",
+      requireTargetMundane: true,
+      ops: [{ op: "discardTarget" }, { op: "gainInfluence", amount: 1 }],
+    },
+  }),
+  behavior({
+    id: "aftermath.rescue",
+    aftermath: {
+      needsWon: null,
+      needsParticipant: true,
+      needsSupported: false,
+      conflictTypes: ["military"],
+      immediate: false,
+      useSelectedFilter: false,
+      target: "participant-fleet",
+      requireTargetNeutralized: true,
+      ops: [{ op: "rescueNeutralizedFleetLeader" }],
+    },
+  }),
+  behavior({
+    id: "aftermath.no-escape",
+    aftermath: {
+      needsWon: null,
+      needsParticipant: true,
+      needsSupported: false,
+      conflictTypes: ["military"],
+      immediate: false,
+      useSelectedFilter: false,
+      target: "participant-fleet",
+      requireTargetDamageAtLeastHalfMilitary: true,
+      ops: [{ op: "discardTarget" }],
+    },
+  }),
+  behavior({
+    id: "aftermath.catastrophic-damage",
+    aftermath: {
+      needsWon: null,
+      needsParticipant: true,
+      needsSupported: false,
+      conflictTypes: [],
+      immediate: false,
+      useSelectedFilter: false,
+      target: "damaged-fleet",
+      remainsInPlay: true,
+      hostRepairMaxPerTurn: 1,
+      discardWhenHostFullyRepaired: true,
+      ops: [],
+    },
+  }),
+  behavior({
+    id: "conflict.removed-from-power",
+    conflict: {
+      conflictType: "intrigue",
+      resolveFirst: true,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      targetFaction: { otherFaction: true, minUnrest: 3 },
+      onWin: [
+        { op: "shuffleHandIntoDeck", who: "target" },
+        { op: "drawCards", amount: 4, who: "target" },
+      ],
+    },
+  }),
+  behavior({
+    id: "conflict.seeds-of-anarchy",
+    conflict: {
+      conflictType: "intrigue",
+      resolveFirst: true,
+      rewardMargin: null,
+      multiSide: true,
+      war: false,
+      automaticOpposition: 0,
+      requireFactionMarks: { mark: "shadow", amount: 2 },
+      rewardNonLeadingSidesLoseInfluence: 2,
     },
   }),
   behavior({
