@@ -1,20 +1,54 @@
-import { createReadStream, existsSync } from "node:fs";
+import { createReadStream, existsSync, statSync } from "node:fs";
 import { createServer } from "node:http";
-import { basename, join } from "node:path";
+import { basename, extname, join, normalize } from "node:path";
 import { loadOwnerCatalog } from "@b5/card-catalog/owner";
-import pg from "pg";
 import { WebSocketServer } from "ws";
 import type { ClientMessage } from "@b5/protocol";
 import { GameGateway } from "./gateway";
-import { MemoryMatchStore, PostgresMatchStore } from "./store";
+import { SqliteMatchStore } from "./sqlite-match-store";
 
 const root = process.cwd();
 const ownerCatalog = loadOwnerCatalog(join(root, "data.sqlite"), join(root, "card_images"));
 const ownerCards = ownerCatalog.cards;
+const matchDbPath = process.env.MATCH_DB_PATH ?? join(root, "matches.sqlite");
+const clientDist = process.env.CLIENT_DIST ?? join(root, "apps/client/dist");
+const store = new SqliteMatchStore(matchDbPath);
 const assetRoots = {
   cards: join(root, "card_images"),
   graphics: join(root, "graphics"),
 };
+
+const STATIC_TYPES: Record<string, string> = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".webp": "image/webp",
+  ".ico": "image/x-icon",
+  ".json": "application/json",
+  ".woff2": "font/woff2",
+};
+
+function clientFile(url: string): { file: string; type: string } | null {
+  if (!existsSync(clientDist)) return null;
+  let pathname = "/";
+  try {
+    pathname = decodeURIComponent(new URL(url, "http://localhost").pathname);
+  } catch {
+    return null;
+  }
+  const relative = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
+  const file = normalize(join(clientDist, relative));
+  if (!file.startsWith(normalize(clientDist)) || !existsSync(file) || !statSync(file).isFile()) {
+    const fallback = join(clientDist, "index.html");
+    if (pathname.includes(".") || !existsSync(fallback)) return null;
+    return { file: fallback, type: STATIC_TYPES[".html"] };
+  }
+  return { file, type: STATIC_TYPES[extname(file).toLowerCase()] ?? "application/octet-stream" };
+}
 
 function assetFile(url: string): { file: string; type: string } | null {
   let pathname = "/";
@@ -39,23 +73,13 @@ function assetFile(url: string): { file: string; type: string } | null {
 }
 
 const port = Number(process.env.PORT ?? 8787);
-
-async function createStore() {
-  if (!process.env.DATABASE_URL) return new MemoryMatchStore();
-  const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
-  const store = new PostgresMatchStore(pool);
-  await store.ensureSchema();
-  return store;
-}
-
-const store = await createStore();
 const gateway = new GameGateway(store);
 const sockets = new Map<string, Set<import("ws").WebSocket>>();
 
 const server = createServer((request, response) => {
   if (request.url === "/health") {
     response.writeHead(200, { "content-type": "application/json" });
-    response.end(JSON.stringify({ ok: true, cards: ownerCards.length, store: store instanceof PostgresMatchStore ? "postgres" : "memory" }));
+    response.end(JSON.stringify({ ok: true, cards: ownerCards.length, store: "sqlite", matchDb: matchDbPath }));
     return;
   }
   if (request.url === "/catalog") {
@@ -83,6 +107,12 @@ const server = createServer((request, response) => {
       response.writeHead(200, { "content-type": "application/json" });
       response.end(JSON.stringify(session));
     });
+    return;
+  }
+  const page = request.url ? clientFile(request.url) : null;
+  if (page) {
+    response.writeHead(200, { "content-type": page.type, "cache-control": "public, max-age=300" });
+    createReadStream(page.file).pipe(response);
     return;
   }
   response.writeHead(404);
@@ -119,5 +149,5 @@ wss.on("connection", (socket) => {
 });
 
 server.listen(port, () => {
-  console.log(`B5 match server listening on ${port}`);
+  console.log(`B5 match server listening on ${port} (match store: ${matchDbPath})`);
 });

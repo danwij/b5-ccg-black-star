@@ -1,4 +1,6 @@
 node_modules/
+matches.sqlite
+matches.sqlite-*
 dist/
 .vite/
 coverage/

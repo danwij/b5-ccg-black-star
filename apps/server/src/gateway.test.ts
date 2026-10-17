@@ -1,9 +1,12 @@
-import { newDb } from "pg-mem";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { spawnSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
 import { starterDeck } from "@b5/card-catalog";
 import type { ServerMessage } from "@b5/protocol";
 import { GameGateway } from "./gateway";
-import { MemoryMatchStore, PostgresMatchStore } from "./store";
+import { MemoryMatchStore } from "./store";
 
 function projection(messages: ServerMessage[], seatId: string) {
   return messages.find((message) => message.type === "projection" && message.observation.recipient === seatId);
@@ -111,13 +114,21 @@ describe("websocket authority", () => {
   });
 });
 
-describe("postgres recovery", () => {
-  it("reloads a committed snapshot from PostgreSQL", async () => {
-    const db = newDb();
-    const { Pool } = db.adapters.createPg();
-    const pool = new Pool();
-    const store = new PostgresMatchStore(pool);
-    await store.ensureSchema();
+describe("sqlite match store", () => {
+  it("persists and reloads a snapshot via node:sqlite (outside Vite)", () => {
+    const dir = mkdtempSync(join(tmpdir(), "b5-match-"));
+    const dbPath = join(dir, "matches.sqlite");
+    const smoke = join(process.cwd(), "apps/server/src/sqlite-match-store.smoke.ts");
+    const result = spawnSync(process.execPath, ["--import", "tsx", smoke, dbPath], {
+      cwd: process.cwd(),
+      encoding: "utf8",
+    });
+    rmSync(dir, { recursive: true, force: true });
+    expect(result.status, result.stderr || result.stdout).toBe(0);
+  });
+
+  it("reloads a committed match through the gateway store API", async () => {
+    const store = new MemoryMatchStore();
     const gateway = new GameGateway(store);
     const human = gateway.openSession("Ivanova");
     const created = await gateway.handle(human.token, { type: "createLobby", displayName: "Ivanova", race: "Human", practice: true });

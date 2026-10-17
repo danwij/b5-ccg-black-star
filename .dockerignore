@@ -1,0 +1,15 @@
+node_modules
+**/node_modules
+**/dist
+**/.vite
+.git
+.cursor
+.agents
+*.log
+matches.sqlite
+matches.sqlite-*
+coverage
+agent-transcripts
+.env
+**/*.md
+!package.json
