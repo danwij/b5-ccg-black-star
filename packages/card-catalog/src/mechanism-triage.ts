@@ -76,7 +76,11 @@ const BUCKET_PATTERNS: Array<{ bucket: MechanismBucket; re: RegExp }> = [
   { bucket: "psi-corps", re: /\bpsi\s*corps\b/i },
   { bucket: "aftermath-targeting", re: /\baftermath\b/i },
   { bucket: "reversal", re: /\b(reverse|not meant to be|reversal)\b/i },
-  { bucket: "capture-control", re: /\b(capture|control|steal|take control)\b/i },
+  // True control-transfer / capture language only — not ordinary "you control" permission text.
+  {
+    bucket: "capture-control",
+    re: /\b(takes?\s+control|gains?\s+control|captur(?:e|es|ed|ing)|recaptur|steals?|lose[sd]?\s+control)\b/i,
+  },
   { bucket: "outside-game", re: /\b(removed from the game|outside (the )?game|set aside)\b/i },
   { bucket: "contingency", re: /\bcontingen/i },
   { bucket: "activated-rotate", re: /\brotate\b/i },
@@ -420,6 +424,13 @@ function simpleAftermathBehavior(card: OwnerCardFace): string | null {
   }
   if (/^neutralize all participant fleets with military of 2 or less\.?/i.test(body)) {
     return "aftermath.heavy-losses";
+  }
+  if (
+    /^you must have a non-neutralized participant fleet\.?\s*target a participant fleet of your race with a military of 1\.?\s*you gain control of the target fleet\.?/i.test(
+      body,
+    )
+  ) {
+    return "aftermath.captured-fleet";
   }
   if (
     /^your ambassador gains \+?3 diplomacy while supporting conflicts you initiate\.?$/i.test(body)

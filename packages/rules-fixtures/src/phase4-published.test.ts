@@ -624,6 +624,7 @@ function makePublished(engine: ReturnType<typeof startAction>, seat: string, def
     suppressed: false,
     capturedFromSeat: null,
     captureMethod: null,
+    controlUntilEotPriorSeat: null,
     temporaryUntilEndOfTurn: false,
     dustNeutralizeAtEot: false,
     dustStartedZeroPsi: false,

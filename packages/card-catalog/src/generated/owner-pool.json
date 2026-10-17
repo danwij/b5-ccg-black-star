@@ -831,7 +831,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control, activated-rotate, agenda]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate, agenda] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -879,7 +879,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [damage-attack, marks, capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -977,7 +977,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -1075,7 +1075,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -2173,7 +2173,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control, enhancement-attach]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[enhancement-attach] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -2667,7 +2667,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [damage-attack, capture-control, enhancement-attach]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, enhancement-attach] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -2775,7 +2775,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [damage-attack, capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -2976,7 +2976,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, capture-control, agenda]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, agenda] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -4249,7 +4249,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [damage-attack, aftermath-targeting, capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, aftermath-targeting] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -4603,7 +4603,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [marks, capture-control, enhancement-attach, agenda]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, enhancement-attach, agenda] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -5212,7 +5212,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -6315,7 +6315,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, marks, aftermath-targeting, capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, aftermath-targeting] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -6416,7 +6416,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -6524,7 +6524,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [psi-corps, capture-control, enhancement-attach]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[psi-corps, enhancement-attach] wave=politics",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -6622,7 +6622,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, marks, vote-isa-war-civil, capture-control, outside-game, conflict-declare]",
+    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, marks, vote-isa-war-civil, outside-game, conflict-declare]",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -6774,7 +6774,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [damage-attack, capture-control, enhancement-attach]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, enhancement-attach] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -6824,7 +6824,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control, enhancement-attach, conflict-declare]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[enhancement-attach, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -7285,7 +7285,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -7431,7 +7431,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -8183,7 +8183,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -8496,7 +8496,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [damage-attack, capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -8596,7 +8596,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [damage-attack, sponsorship-replace, aftermath-targeting, capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, sponsorship-replace, aftermath-targeting] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -9042,7 +9042,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -9090,7 +9090,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -9750,7 +9750,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -10159,7 +10159,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You must have a non-neutralized participant fleet. Target a participant fleet of your race with a Military of 1. You gain control of the target fleet. (Discard this aftermath after play.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.captured-fleet"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "captured_fleet.webp"
@@ -10176,9 +10178,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [aftermath-targeting, capture-control]",
+    "coverageNote": "Owner printing 201 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -11229,7 +11231,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [damage-attack, sponsorship-replace, psi-corps, capture-control, agenda]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, sponsorship-replace, psi-corps, agenda] wave=politics",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -11617,7 +11619,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [marks, capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -11774,7 +11776,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, capture-control, agenda]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, agenda] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -11922,7 +11924,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -11970,7 +11972,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -13573,7 +13575,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [marks, capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -14279,7 +14281,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control, agenda]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[agenda] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -14489,7 +14491,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [damage-attack, sponsorship-replace, capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, sponsorship-replace] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -14685,7 +14687,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [marks, sponsorship-replace, vote-isa-war-civil, capture-control, agenda]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, vote-isa-war-civil, agenda] wave=politics",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -14733,7 +14735,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [marks, capture-control, enhancement-attach]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, enhancement-attach] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -15231,7 +15233,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [damage-attack, sponsorship-replace, capture-control, enhancement-attach]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, sponsorship-replace, enhancement-attach] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -16047,7 +16049,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [damage-attack, marks, capture-control, outside-game, conflict-declare]",
+    "coverageNote": "Blocked: needs engine primitive for buckets [damage-attack, marks, outside-game, conflict-declare]",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -16849,7 +16851,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, sponsorship-replace, capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -16949,7 +16951,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control, enhancement-attach, conflict-declare]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[enhancement-attach, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -16997,7 +16999,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, capture-control, agenda]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, agenda] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -17193,7 +17195,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, sponsorship-replace, capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, activated-rotate] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -17248,7 +17250,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, sponsorship-replace, capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, activated-rotate] wave=replace-attach",
     "startingAmbassador": true,
     "raceRestricted": true,
     "damageResistance": false,
@@ -17520,7 +17522,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [sponsorship-replace, capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, activated-rotate] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -17720,7 +17722,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -17916,7 +17918,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, search-shuffle, aftermath-targeting, capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, search-shuffle, aftermath-targeting, activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -18619,7 +18621,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, capture-control, contingency]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, contingency] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -18669,7 +18671,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [damage-attack, capture-control, contingency]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, contingency] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -19015,7 +19017,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, marks, capture-control, agenda]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, agenda] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -19728,7 +19730,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [sponsorship-replace, aftermath-targeting, capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, aftermath-targeting, activated-rotate] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -20076,7 +20078,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [damage-attack, marks, capture-control, contingency]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, contingency] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -20389,7 +20391,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [damage-attack, sponsorship-replace, capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, sponsorship-replace] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -20437,7 +20439,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [sponsorship-replace, capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, activated-rotate] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -20487,7 +20489,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -20851,7 +20853,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [sponsorship-replace, capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -20901,7 +20903,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [damage-attack, capture-control, activated-rotate, enhancement-attach]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate, enhancement-attach] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -22271,7 +22273,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [damage-attack, capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -22323,7 +22325,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control, enhancement-attach]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[enhancement-attach] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -23118,7 +23120,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [damage-attack, marks, capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -23368,7 +23370,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, marks, capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -23468,7 +23470,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [damage-attack, sponsorship-replace, capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, sponsorship-replace, activated-rotate] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -23518,7 +23520,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -23618,7 +23620,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -23670,7 +23672,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -23718,7 +23720,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [marks, sponsorship-replace, capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -24016,7 +24018,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [marks, capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -24118,7 +24120,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -24468,7 +24470,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [damage-attack, capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -24612,7 +24614,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [marks, capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -24662,7 +24664,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [search-shuffle, capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[search-shuffle, activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -24858,7 +24860,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [marks, capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -24910,7 +24912,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control, enhancement-attach, conflict-declare]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[enhancement-attach, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -25165,7 +25167,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [marks, capture-control, conflict-declare]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -25265,7 +25267,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [aftermath-targeting, capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -25461,7 +25463,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control, activated-rotate, enhancement-attach]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate, enhancement-attach] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -26055,7 +26057,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [damage-attack, marks, vote-isa-war-civil, capture-control, contingency]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, vote-isa-war-civil, contingency] wave=politics",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -26357,7 +26359,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [damage-attack, capture-control, activated-rotate, enhancement-attach]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate, enhancement-attach] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -27950,7 +27952,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [marks, aftermath-targeting, capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, aftermath-targeting, activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -28418,7 +28420,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [marks, sponsorship-replace, capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -28472,7 +28474,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [sponsorship-replace, capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, activated-rotate] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -28898,7 +28900,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [search-shuffle, capture-control, aftermath-targeting]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[search-shuffle, aftermath-targeting] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -29004,7 +29006,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [marks, aftermath-targeting, capture-control, enhancement-attach]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, aftermath-targeting, enhancement-attach] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -29052,7 +29054,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -29154,7 +29156,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [marks, sponsorship-replace, capture-control, agenda]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, agenda] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -29204,7 +29206,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -29875,7 +29877,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -30773,7 +30775,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, sponsorship-replace, capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -31025,7 +31027,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [sponsorship-replace, capture-control, agenda]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, agenda] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -31286,7 +31288,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [marks, aftermath-targeting, capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, aftermath-targeting, activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -31839,7 +31841,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [damage-attack, capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -32081,7 +32083,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -32279,7 +32281,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [search-shuffle, capture-control, enhancement-attach, conflict-declare]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[search-shuffle, enhancement-attach, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -32573,7 +32575,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -32623,7 +32625,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -32883,7 +32885,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [search-shuffle, capture-control, contingency]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[search-shuffle, contingency] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -33684,7 +33686,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [damage-attack, capture-control, contingency]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, contingency] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -35221,7 +35223,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, capture-control, contingency]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, contingency] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -36070,7 +36072,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [marks, search-shuffle, capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, search-shuffle, activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -36122,7 +36124,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [aftermath-targeting, capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -36530,7 +36532,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [search-shuffle, capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[search-shuffle, activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -37464,7 +37466,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, marks, sponsorship-replace, capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, sponsorship-replace, activated-rotate] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -37781,7 +37783,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [sponsorship-replace, capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, activated-rotate] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -38231,7 +38233,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -39775,7 +39777,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, search-shuffle, aftermath-targeting, capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, search-shuffle, aftermath-targeting, activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -40340,7 +40342,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [damage-attack, marks, sponsorship-replace, capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, sponsorship-replace, activated-rotate] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -41723,7 +41725,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -41827,7 +41829,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [damage-attack, capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -42799,7 +42801,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [sponsorship-replace, search-shuffle, capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, search-shuffle, activated-rotate] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -43396,7 +43398,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control, agenda]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[agenda] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -43608,7 +43610,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [sponsorship-replace, capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -44160,7 +44162,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [marks, aftermath-targeting, capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, aftermath-targeting, activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -44315,7 +44317,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [marks, capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -44365,7 +44367,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [aftermath-targeting, capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -44421,7 +44423,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [sponsorship-replace, psi-corps, capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, psi-corps] wave=politics",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -44477,7 +44479,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [sponsorship-replace, psi-corps, capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, psi-corps] wave=politics",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -46303,7 +46305,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, sponsorship-replace, search-shuffle, capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, search-shuffle, activated-rotate] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -46609,7 +46611,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [marks, aftermath-targeting, capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, aftermath-targeting, activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -46712,7 +46714,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control, contingency]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[contingency] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -46767,7 +46769,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [sponsorship-replace, capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -46822,7 +46824,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -47578,7 +47580,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -49806,7 +49808,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [sponsorship-replace, search-shuffle, capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, search-shuffle] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -50054,7 +50056,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control, contingency]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[contingency] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -50309,7 +50311,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [marks, capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -51115,7 +51117,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [marks, sponsorship-replace, aftermath-targeting, capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, aftermath-targeting] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -51259,7 +51261,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -51407,7 +51409,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -51663,7 +51665,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [marks, search-shuffle, capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, search-shuffle, activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -51711,7 +51713,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [damage-attack, capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -51863,7 +51865,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [marks, sponsorship-replace, capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -52009,7 +52011,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, marks, sponsorship-replace, capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, sponsorship-replace] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -52409,7 +52411,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, aftermath-targeting, capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, aftermath-targeting, activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -52659,7 +52661,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -52709,7 +52711,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [damage-attack, capture-control, activated-rotate, enhancement-attach]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate, enhancement-attach] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -53353,7 +53355,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -53453,7 +53455,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil] wave=politics",
+    "coverageNote": "Blocked: needs engine primitive for buckets [vote-isa-war-civil, capture-control]",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -54201,7 +54203,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control, agenda]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[agenda] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -54599,7 +54601,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [sponsorship-replace, search-shuffle, aftermath-targeting, capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, search-shuffle, aftermath-targeting] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -54749,7 +54751,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [damage-attack, capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -54799,7 +54801,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -56205,7 +56207,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [marks, capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -56351,7 +56353,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [damage-attack, capture-control, agenda]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, agenda] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -56449,7 +56451,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [marks, capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -56949,7 +56951,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control, enhancement-attach]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[enhancement-attach] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -57002,7 +57004,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, marks, sponsorship-replace, capture-control, agenda]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, sponsorship-replace, agenda] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -57055,7 +57057,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, marks, sponsorship-replace, capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, sponsorship-replace] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -57105,7 +57107,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -57209,7 +57211,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [vote-isa-war-civil, aftermath-targeting, capture-control, conflict-declare]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil, aftermath-targeting, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -57858,7 +57860,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -58054,7 +58056,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control, contingency, activated-rotate, enhancement-attach]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[contingency, activated-rotate, enhancement-attach] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -58396,7 +58398,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [damage-attack, capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -59294,7 +59296,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -59394,7 +59396,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -60039,7 +60041,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, damage-attack, capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, damage-attack] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -60344,7 +60346,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [vote-isa-war-civil, capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil, activated-rotate] wave=politics",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -60396,7 +60398,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, marks, capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -60893,7 +60895,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -61139,7 +61141,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [marks, capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -61289,7 +61291,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [aftermath-targeting, capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -61738,7 +61740,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -61940,7 +61942,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [damage-attack, capture-control, activated-rotate, enhancement-attach]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate, enhancement-attach] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -62091,7 +62093,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, psi-corps, aftermath-targeting, capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, psi-corps, aftermath-targeting, activated-rotate] wave=politics",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -62539,7 +62541,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [damage-attack, aftermath-targeting, capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, aftermath-targeting] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -62589,7 +62591,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, damage-attack, capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, damage-attack] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -63040,7 +63042,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, marks, capture-control, activated-rotate, aftermath-targeting]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, activated-rotate, aftermath-targeting] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -63090,7 +63092,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -63243,7 +63245,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [damage-attack, capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -63293,7 +63295,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [sponsorship-replace, psi-corps, capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, psi-corps] wave=politics",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -63494,7 +63496,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [sponsorship-replace, capture-control, activated-rotate, agenda]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, activated-rotate, agenda] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -64284,7 +64286,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -64382,7 +64384,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [damage-attack, capture-control, contingency]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, contingency] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -64478,7 +64480,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, search-shuffle, capture-control, activated-rotate, agenda]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, search-shuffle, activated-rotate, agenda] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -65274,7 +65276,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -65766,7 +65768,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [damage-attack, capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -66373,7 +66375,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, damage-attack, capture-control, conflict-declare]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, damage-attack, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -66831,7 +66833,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [marks, sponsorship-replace, capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -67231,7 +67233,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, damage-attack, marks, capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, damage-attack, marks] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -68472,7 +68474,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [marks, capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -68520,7 +68522,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -68967,7 +68969,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [marks, capture-control, contingency, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, contingency, activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -69020,7 +69022,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [sponsorship-replace, capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -69124,7 +69126,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -69980,7 +69982,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control, conflict-declare]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -71911,7 +71913,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control, conflict-declare]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -72113,7 +72115,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control, conflict-declare]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -73018,7 +73020,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [aftermath-targeting, capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -73271,7 +73273,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control, activated-rotate, agenda]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate, agenda] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -73822,7 +73824,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, capture-control, agenda]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, agenda] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -74172,7 +74174,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [damage-attack, marks, psi-corps, capture-control, enhancement-attach]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, psi-corps, enhancement-attach] wave=politics",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -74220,7 +74222,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -74270,7 +74272,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control, agenda]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[agenda] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -74566,7 +74568,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [sponsorship-replace, capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, activated-rotate] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -74862,7 +74864,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, marks, vote-isa-war-civil, capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, vote-isa-war-civil] wave=politics",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -74958,7 +74960,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control, agenda]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[agenda] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -75058,7 +75060,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, capture-control, enhancement-attach]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, enhancement-attach] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -75158,7 +75160,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, marks, capture-control, agenda]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, agenda] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -75256,7 +75258,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -75602,7 +75604,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [sponsorship-replace, vote-isa-war-civil, capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, vote-isa-war-civil] wave=politics",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -75853,7 +75855,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [damage-attack, capture-control, contingency, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, contingency, activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -76151,7 +76153,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [damage-attack, marks, sponsorship-replace, capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, sponsorship-replace, activated-rotate] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -77003,7 +77005,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [damage-attack, marks, capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -77959,7 +77961,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -78863,7 +78865,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [aftermath-targeting, capture-control, enhancement-attach, contingency]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, enhancement-attach, contingency] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -78963,7 +78965,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [vote-isa-war-civil, aftermath-targeting, capture-control, activated-rotate, conflict-declare]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil, aftermath-targeting, activated-rotate, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -79015,7 +79017,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [marks, sponsorship-replace, capture-control, outside-game]",
+    "coverageNote": "Blocked: needs engine primitive for buckets [marks, sponsorship-replace, outside-game]",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -81073,7 +81075,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [sponsorship-replace, capture-control, enhancement-attach]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, enhancement-attach] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -81275,7 +81277,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [damage-attack, capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -81790,7 +81792,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [damage-attack, capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -82497,7 +82499,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, marks, sponsorship-replace, capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, sponsorship-replace, activated-rotate] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -83150,7 +83152,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked",
+    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control, aftermath-targeting]",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -83296,7 +83298,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -83754,7 +83756,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [aftermath-targeting, capture-control, enhancement-attach, conflict-declare]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, enhancement-attach, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -84210,7 +84212,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [damage-attack, sponsorship-replace, capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, sponsorship-replace, activated-rotate] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -84312,7 +84314,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [aftermath-targeting, capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -85226,7 +85228,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [damage-attack, marks, capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -85276,7 +85278,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [sponsorship-replace, aftermath-targeting, capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, aftermath-targeting] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -85422,7 +85424,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -85520,7 +85522,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control, conflict-declare]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -85718,7 +85720,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [damage-attack, marks, capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -85768,7 +85770,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, aftermath-targeting] wave=blocked",
+    "coverageNote": "Blocked: needs engine primitive for buckets [damage-attack, aftermath-targeting, capture-control]",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -85870,7 +85872,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -85976,7 +85978,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control, activated-rotate, enhancement-attach]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate, enhancement-attach] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -86266,7 +86268,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [marks, capture-control, activated-rotate, enhancement-attach]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, activated-rotate, enhancement-attach] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -86412,7 +86414,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, sponsorship-replace, capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, activated-rotate] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -86460,7 +86462,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, marks, capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -86510,7 +86512,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, sponsorship-replace, capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, activated-rotate] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -86561,7 +86563,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -86611,7 +86613,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, sponsorship-replace, capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, activated-rotate] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -86661,7 +86663,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, sponsorship-replace, search-shuffle, capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, search-shuffle, activated-rotate] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -86711,7 +86713,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, damage-attack, sponsorship-replace, capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, damage-attack, sponsorship-replace, activated-rotate] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -86761,7 +86763,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, sponsorship-replace, capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, activated-rotate] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -86811,7 +86813,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, sponsorship-replace, capture-control, activated-rotate, enhancement-attach]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, activated-rotate, enhancement-attach] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -86861,7 +86863,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, marks, sponsorship-replace, capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, sponsorship-replace, activated-rotate] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -86911,7 +86913,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, sponsorship-replace, capture-control, activated-rotate]",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, activated-rotate] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

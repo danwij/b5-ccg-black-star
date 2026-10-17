@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-10-17T16:51:46.336Z",
-  "enabledCount": 175,
-  "blockedCount": 1541,
+  "generatedAt": "2026-10-17T17:15:21.232Z",
+  "enabledCount": 176,
+  "blockedCount": 1540,
   "overlayLinkedCount": 13,
   "byType": {
     "character": 300,
     "event": 317,
     "conflict": 234,
     "enhancement": 230,
-    "aftermath": 162,
+    "aftermath": 161,
     "agenda": 84,
     "contingency": 60,
     "fleet": 60,
@@ -24,19 +24,19 @@
     "enhancement-attach": 159,
     "conflict-declare": 234,
     "marks": 382,
-    "aftermath-targeting": 219,
+    "aftermath-targeting": 218,
     "influence-economy": 410,
-    "capture-control": 242,
     "agenda": 129,
-    "complex-unclassified": 130,
+    "complex-unclassified": 153,
     "psi-corps": 33,
     "contingency": 79,
     "outside-game": 16,
+    "capture-control": 14,
     "reversal": 5
   },
   "byReason": {
-    "needs-manual-worksheet": 1281,
-    "needs-engine-primitive": 260
+    "needs-manual-worksheet": 1505,
+    "needs-engine-primitive": 35
   },
   "blockedIds": [
     "owner:946",
@@ -222,7 +222,6 @@
     "owner:198",
     "owner:199",
     "owner:200",
-    "owner:201",
     "owner:203",
     "owner:205",
     "owner:206",

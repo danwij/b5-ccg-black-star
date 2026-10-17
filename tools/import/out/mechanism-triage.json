@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-17T16:51:46.282Z",
+  "generatedAt": "2026-10-17T17:15:21.182Z",
   "ownerCards": 1729,
   "bucketCounts": {
     "damage-attack": 327,
@@ -11,30 +11,30 @@
     "enhancement-attach": 164,
     "conflict-declare": 235,
     "marks": 401,
-    "complex-unclassified": 179,
+    "complex-unclassified": 204,
     "influence-economy": 422,
-    "capture-control": 248,
     "agenda": 129,
     "psi-corps": 35,
     "contingency": 80,
     "vanilla-body": 45,
     "outside-game": 16,
+    "capture-control": 15,
     "reversal": 6
   },
   "waveCounts": {
     "politics": 123,
-    "blocked": 715,
-    "conflict-aftermath": 245,
+    "blocked": 849,
+    "conflict-aftermath": 246,
     "replace-attach": 351,
     "simple-events": 36,
-    "reversal-uncommon": 153,
     "activated": 61,
-    "vanilla": 45
+    "vanilla": 45,
+    "reversal-uncommon": 18
   },
   "primitiveCounts": {
-    "needs-review": 1291,
-    "covered": 175,
-    "needs-new-primitive": 263
+    "needs-review": 1517,
+    "covered": 176,
+    "needs-new-primitive": 36
   },
   "decisionGateCounts": {},
   "missingPrimitiveBuckets": [
@@ -56,8 +56,8 @@
     "vote-isa-war-civil"
   ],
   "pool": {
-    "enabledCount": 175,
-    "blockedCount": 1541,
+    "enabledCount": 176,
+    "blockedCount": 1540,
     "overlayLinkedCount": 13,
     "fullyMapped": true
   },
@@ -370,16 +370,15 @@
       "race": null,
       "edition": "Premiere",
       "buckets": [
-        "capture-control",
         "activated-rotate",
         "agenda"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 17,
@@ -392,15 +391,14 @@
       "buckets": [
         "damage-attack",
         "marks",
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 18,
@@ -429,15 +427,14 @@
       "race": null,
       "edition": "Great War",
       "buckets": [
-        "influence-economy",
-        "capture-control"
+        "influence-economy"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 20,
@@ -467,14 +464,14 @@
       "race": null,
       "edition": "Crusade",
       "buckets": [
-        "capture-control"
+        "complex-unclassified"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 22,
@@ -744,7 +741,7 @@
       "race": null,
       "edition": "Great War",
       "buckets": [
-        "capture-control"
+        "complex-unclassified"
       ],
       "primitiveCoverage": "covered",
       "decisionGates": [],
@@ -879,15 +876,14 @@
       "race": "Human",
       "edition": "Great War",
       "buckets": [
-        "capture-control",
         "enhancement-attach"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 44,
@@ -1071,15 +1067,14 @@
       "edition": "Severed Dreams",
       "buckets": [
         "damage-attack",
-        "capture-control",
         "enhancement-attach"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 54,
@@ -1113,15 +1108,14 @@
       "edition": "Severed Dreams",
       "buckets": [
         "damage-attack",
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 56,
@@ -1192,15 +1186,14 @@
       "edition": "Crusade",
       "buckets": [
         "influence-economy",
-        "capture-control",
         "agenda"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 60,
@@ -1676,15 +1669,14 @@
       "edition": "Crusade",
       "buckets": [
         "damage-attack",
-        "aftermath-targeting",
-        "capture-control"
+        "aftermath-targeting"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 85,
@@ -1807,16 +1799,15 @@
       "edition": "Premiere",
       "buckets": [
         "marks",
-        "capture-control",
         "enhancement-attach",
         "agenda"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 92,
@@ -2031,14 +2022,14 @@
       "race": "Narn",
       "edition": "Severed Dreams",
       "buckets": [
-        "capture-control"
+        "complex-unclassified"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 103,
@@ -2453,15 +2444,14 @@
       "buckets": [
         "influence-economy",
         "marks",
-        "aftermath-targeting",
-        "capture-control"
+        "aftermath-targeting"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 126,
@@ -2490,14 +2480,14 @@
       "race": "Human",
       "edition": "Premiere",
       "buckets": [
-        "capture-control"
+        "complex-unclassified"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 128,
@@ -2527,15 +2517,14 @@
       "edition": "Psi Corps",
       "buckets": [
         "psi-corps",
-        "capture-control",
         "enhancement-attach"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "politics",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 130,
@@ -2568,7 +2557,6 @@
         "influence-economy",
         "marks",
         "vote-isa-war-civil",
-        "capture-control",
         "outside-game",
         "conflict-declare"
       ],
@@ -2626,15 +2614,14 @@
       "edition": "Crusade",
       "buckets": [
         "damage-attack",
-        "capture-control",
         "enhancement-attach"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 135,
@@ -2645,16 +2632,15 @@
       "race": null,
       "edition": "Premiere",
       "buckets": [
-        "capture-control",
         "enhancement-attach",
         "conflict-declare"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "conflict-aftermath",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 136,
@@ -2817,14 +2803,14 @@
       "race": "Neutral",
       "edition": "Crusade",
       "buckets": [
-        "capture-control"
+        "complex-unclassified"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 145,
@@ -2872,14 +2858,14 @@
       "race": null,
       "edition": "Psi Corps",
       "buckets": [
-        "capture-control"
+        "complex-unclassified"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 147,
@@ -3155,14 +3141,14 @@
       "race": "Minbari",
       "edition": "Shadows",
       "buckets": [
-        "capture-control"
+        "complex-unclassified"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 163,
@@ -3264,15 +3250,14 @@
       "edition": "Severed Dreams",
       "buckets": [
         "damage-attack",
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 169,
@@ -3304,15 +3289,14 @@
       "buckets": [
         "damage-attack",
         "sponsorship-replace",
-        "aftermath-targeting",
-        "capture-control"
+        "aftermath-targeting"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 171,
@@ -3474,15 +3458,14 @@
       "race": null,
       "edition": "Great War",
       "buckets": [
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 180,
@@ -3493,14 +3476,14 @@
       "race": null,
       "edition": "Psi Corps",
       "buckets": [
-        "capture-control"
+        "complex-unclassified"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 181,
@@ -3740,14 +3723,14 @@
       "race": "Human",
       "edition": "Crusade",
       "buckets": [
-        "capture-control"
+        "complex-unclassified"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 194,
@@ -3900,12 +3883,12 @@
         "aftermath-targeting",
         "capture-control"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
-      "proposedBehaviorId": null,
+      "suggestedWave": "conflict-aftermath",
+      "proposedBehaviorId": "aftermath.captured-fleet",
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 202,
@@ -4291,15 +4274,14 @@
         "damage-attack",
         "sponsorship-replace",
         "psi-corps",
-        "capture-control",
         "agenda"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "politics",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 223,
@@ -4443,15 +4425,14 @@
       "race": null,
       "edition": "Great War",
       "buckets": [
-        "marks",
-        "capture-control"
+        "marks"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 231,
@@ -4502,15 +4483,14 @@
       "edition": "Great War",
       "buckets": [
         "influence-economy",
-        "capture-control",
         "agenda"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 234,
@@ -4561,15 +4541,14 @@
       "race": null,
       "edition": "Great War",
       "buckets": [
-        "influence-economy",
-        "capture-control"
+        "influence-economy"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 237,
@@ -4580,15 +4559,14 @@
       "race": null,
       "edition": "Great War",
       "buckets": [
-        "influence-economy",
-        "capture-control"
+        "influence-economy"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 238,
@@ -5177,15 +5155,14 @@
       "race": null,
       "edition": "Psi Corps",
       "buckets": [
-        "marks",
-        "capture-control"
+        "marks"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 270,
@@ -5256,8 +5233,7 @@
       "edition": "Premiere",
       "buckets": [
         "influence-economy",
-        "marks",
-        "capture-control"
+        "marks"
       ],
       "primitiveCoverage": "covered",
       "decisionGates": [],
@@ -5276,8 +5252,7 @@
       "edition": "Premiere",
       "buckets": [
         "influence-economy",
-        "marks",
-        "capture-control"
+        "marks"
       ],
       "primitiveCoverage": "covered",
       "decisionGates": [],
@@ -5447,15 +5422,14 @@
       "race": null,
       "edition": "Crusade",
       "buckets": [
-        "capture-control",
         "agenda"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 284,
@@ -5523,15 +5497,14 @@
       "edition": "Severed Dreams",
       "buckets": [
         "damage-attack",
-        "sponsorship-replace",
-        "capture-control"
+        "sponsorship-replace"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 288,
@@ -5603,15 +5576,14 @@
         "marks",
         "sponsorship-replace",
         "vote-isa-war-civil",
-        "capture-control",
         "agenda"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "politics",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 292,
@@ -5623,15 +5595,14 @@
       "edition": "Shadows",
       "buckets": [
         "marks",
-        "capture-control",
         "enhancement-attach"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 293,
@@ -5815,15 +5786,14 @@
       "buckets": [
         "damage-attack",
         "sponsorship-replace",
-        "capture-control",
         "enhancement-attach"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 303,
@@ -6117,7 +6087,6 @@
       "buckets": [
         "damage-attack",
         "marks",
-        "capture-control",
         "outside-game",
         "conflict-declare"
       ],
@@ -6416,15 +6385,14 @@
       "edition": "Great War",
       "buckets": [
         "influence-economy",
-        "sponsorship-replace",
-        "capture-control"
+        "sponsorship-replace"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 336,
@@ -6456,16 +6424,15 @@
       "race": null,
       "edition": "Shadows",
       "buckets": [
-        "capture-control",
         "enhancement-attach",
         "conflict-declare"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "conflict-aftermath",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 338,
@@ -6477,15 +6444,14 @@
       "edition": "Premiere",
       "buckets": [
         "influence-economy",
-        "capture-control",
         "agenda"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 339,
@@ -6552,15 +6518,14 @@
       "buckets": [
         "influence-economy",
         "sponsorship-replace",
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 343,
@@ -6573,15 +6538,14 @@
       "buckets": [
         "influence-economy",
         "sponsorship-replace",
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 344,
@@ -6667,15 +6631,14 @@
       "edition": "Collectors Edition",
       "buckets": [
         "sponsorship-replace",
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 349,
@@ -6744,15 +6707,14 @@
       "race": null,
       "edition": "Severed Dreams",
       "buckets": [
-        "influence-economy",
-        "capture-control"
+        "influence-economy"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 353,
@@ -6822,15 +6784,14 @@
         "influence-economy",
         "search-shuffle",
         "aftermath-targeting",
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 357,
@@ -7084,15 +7045,14 @@
       "edition": "Crusade",
       "buckets": [
         "influence-economy",
-        "capture-control",
         "contingency"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 371,
@@ -7104,15 +7064,14 @@
       "edition": "Psi Corps",
       "buckets": [
         "damage-attack",
-        "capture-control",
         "contingency"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 372,
@@ -7239,15 +7198,14 @@
       "buckets": [
         "influence-economy",
         "marks",
-        "capture-control",
         "agenda"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 379,
@@ -7507,15 +7465,14 @@
       "buckets": [
         "sponsorship-replace",
         "aftermath-targeting",
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 393,
@@ -7644,15 +7601,14 @@
       "buckets": [
         "damage-attack",
         "marks",
-        "capture-control",
         "contingency"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 400,
@@ -7762,15 +7718,14 @@
       "edition": "Wheel of Fire",
       "buckets": [
         "damage-attack",
-        "sponsorship-replace",
-        "capture-control"
+        "sponsorship-replace"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 406,
@@ -7782,15 +7737,14 @@
       "edition": "Wheel of Fire",
       "buckets": [
         "sponsorship-replace",
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 407,
@@ -7801,15 +7755,14 @@
       "race": "Drakh",
       "edition": "Wheel of Fire",
       "buckets": [
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 408,
@@ -7929,15 +7882,14 @@
       "race": "Drakh",
       "edition": "Wheel of Fire",
       "buckets": [
-        "sponsorship-replace",
-        "capture-control"
+        "sponsorship-replace"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 415,
@@ -7949,16 +7901,15 @@
       "edition": "Psi Corps",
       "buckets": [
         "damage-attack",
-        "capture-control",
         "activated-rotate",
         "enhancement-attach"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 416,
@@ -8081,14 +8032,14 @@
       "race": null,
       "edition": "Great War",
       "buckets": [
-        "capture-control"
+        "complex-unclassified"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": true,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 424,
@@ -8454,15 +8405,14 @@
       "race": null,
       "edition": "Shadows",
       "buckets": [
-        "damage-attack",
-        "capture-control"
+        "damage-attack"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 444,
@@ -8473,15 +8423,14 @@
       "race": "Minbari",
       "edition": "Great War",
       "buckets": [
-        "capture-control",
         "enhancement-attach"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 445,
@@ -8764,15 +8713,14 @@
       "edition": "Wheel of Fire",
       "buckets": [
         "damage-attack",
-        "marks",
-        "capture-control"
+        "marks"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 460,
@@ -8862,15 +8810,14 @@
       "buckets": [
         "influence-economy",
         "marks",
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 465,
@@ -8902,15 +8849,14 @@
       "buckets": [
         "damage-attack",
         "sponsorship-replace",
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 467,
@@ -8921,14 +8867,14 @@
       "race": "Human",
       "edition": "Severed Dreams",
       "buckets": [
-        "capture-control"
+        "complex-unclassified"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 468,
@@ -8957,15 +8903,14 @@
       "race": null,
       "edition": "Great War",
       "buckets": [
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 470,
@@ -8976,14 +8921,14 @@
       "race": "Neutral",
       "edition": "Crusade",
       "buckets": [
-        "capture-control"
+        "complex-unclassified"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 471,
@@ -8995,15 +8940,14 @@
       "edition": "Psi Corps",
       "buckets": [
         "marks",
-        "sponsorship-replace",
-        "capture-control"
+        "sponsorship-replace"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 472,
@@ -9110,15 +9054,14 @@
       "race": null,
       "edition": "Psi Corps",
       "buckets": [
-        "marks",
-        "capture-control"
+        "marks"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 478,
@@ -9147,14 +9090,14 @@
       "race": null,
       "edition": "Premiere",
       "buckets": [
-        "capture-control"
+        "complex-unclassified"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 480,
@@ -9279,15 +9222,14 @@
       "race": "Narn",
       "edition": "Great War",
       "buckets": [
-        "damage-attack",
-        "capture-control"
+        "damage-attack"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 487,
@@ -9338,15 +9280,14 @@
       "edition": "Great War",
       "buckets": [
         "marks",
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 490,
@@ -9358,15 +9299,14 @@
       "edition": "Crusade",
       "buckets": [
         "search-shuffle",
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 491,
@@ -9435,15 +9375,14 @@
       "edition": "Great War",
       "buckets": [
         "marks",
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 495,
@@ -9454,16 +9393,15 @@
       "race": null,
       "edition": "Crusade",
       "buckets": [
-        "capture-control",
         "enhancement-attach",
         "conflict-declare"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "conflict-aftermath",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 496,
@@ -9548,15 +9486,14 @@
       "edition": "Great War",
       "buckets": [
         "marks",
-        "capture-control",
         "conflict-declare"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "conflict-aftermath",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 501,
@@ -9586,15 +9523,14 @@
       "race": null,
       "edition": "Wheel of Fire",
       "buckets": [
-        "aftermath-targeting",
-        "capture-control"
+        "aftermath-targeting"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 503,
@@ -9664,16 +9600,15 @@
       "race": null,
       "edition": "Great War",
       "buckets": [
-        "capture-control",
         "activated-rotate",
         "enhancement-attach"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 507,
@@ -9898,15 +9833,14 @@
         "damage-attack",
         "marks",
         "vote-isa-war-civil",
-        "capture-control",
         "contingency"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "politics",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 519,
@@ -10015,16 +9949,15 @@
       "edition": "Premiere",
       "buckets": [
         "damage-attack",
-        "capture-control",
         "activated-rotate",
         "enhancement-attach"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 525,
@@ -10623,15 +10556,14 @@
       "buckets": [
         "marks",
         "aftermath-targeting",
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 557,
@@ -10797,15 +10729,14 @@
       "edition": "Severed Dreams",
       "buckets": [
         "marks",
-        "sponsorship-replace",
-        "capture-control"
+        "sponsorship-replace"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 564,
@@ -10817,15 +10748,14 @@
       "edition": "Collectors Edition",
       "buckets": [
         "sponsorship-replace",
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 567,
@@ -10965,15 +10895,14 @@
       "edition": "Crusade",
       "buckets": [
         "search-shuffle",
-        "capture-control",
         "aftermath-targeting"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 575,
@@ -11004,15 +10933,14 @@
       "buckets": [
         "marks",
         "aftermath-targeting",
-        "capture-control",
         "enhancement-attach"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 577,
@@ -11023,14 +10951,14 @@
       "race": null,
       "edition": "Great War",
       "buckets": [
-        "capture-control"
+        "complex-unclassified"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 578,
@@ -11061,15 +10989,14 @@
       "buckets": [
         "marks",
         "sponsorship-replace",
-        "capture-control",
         "agenda"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 580,
@@ -11080,15 +11007,14 @@
       "race": null,
       "edition": "Great War",
       "buckets": [
-        "influence-economy",
-        "capture-control"
+        "influence-economy"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 581,
@@ -11331,15 +11257,14 @@
       "race": null,
       "edition": "Psi Corps",
       "buckets": [
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 594,
@@ -11670,15 +11595,14 @@
       "edition": "Wheel of Fire",
       "buckets": [
         "influence-economy",
-        "sponsorship-replace",
-        "capture-control"
+        "sponsorship-replace"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 612,
@@ -11766,15 +11690,14 @@
       "edition": "Great War",
       "buckets": [
         "sponsorship-replace",
-        "capture-control",
         "agenda"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 617,
@@ -11861,15 +11784,14 @@
       "buckets": [
         "marks",
         "aftermath-targeting",
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 622,
@@ -12067,15 +11989,14 @@
       "edition": "Great War",
       "buckets": [
         "damage-attack",
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 633,
@@ -12160,15 +12081,14 @@
       "race": null,
       "edition": "Great War",
       "buckets": [
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 638,
@@ -12235,16 +12155,15 @@
       "edition": "Crusade",
       "buckets": [
         "search-shuffle",
-        "capture-control",
         "enhancement-attach",
         "conflict-declare"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "conflict-aftermath",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 642,
@@ -12352,15 +12271,14 @@
       "edition": "Crusade",
       "buckets": [
         "influence-economy",
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 648,
@@ -12371,15 +12289,14 @@
       "race": null,
       "edition": "Crusade",
       "buckets": [
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 649,
@@ -12463,15 +12380,14 @@
       "edition": "Crusade",
       "buckets": [
         "search-shuffle",
-        "capture-control",
         "contingency"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 654,
@@ -12760,15 +12676,14 @@
       "edition": "Crusade",
       "buckets": [
         "damage-attack",
-        "capture-control",
         "contingency"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 674,
@@ -13346,15 +13261,14 @@
       "edition": "Great War",
       "buckets": [
         "influence-economy",
-        "capture-control",
         "contingency"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 701,
@@ -13669,15 +13583,14 @@
       "buckets": [
         "marks",
         "search-shuffle",
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 718,
@@ -13689,15 +13602,14 @@
       "edition": "Crusade",
       "buckets": [
         "aftermath-targeting",
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 719,
@@ -13842,15 +13754,14 @@
       "edition": "Crusade",
       "buckets": [
         "search-shuffle",
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 727,
@@ -14179,15 +14090,14 @@
         "influence-economy",
         "marks",
         "sponsorship-replace",
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 745,
@@ -14293,15 +14203,14 @@
       "edition": "Premiere",
       "buckets": [
         "sponsorship-replace",
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 751,
@@ -14460,15 +14369,14 @@
       "race": null,
       "edition": "Premiere",
       "buckets": [
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 757,
@@ -15024,15 +14932,14 @@
         "influence-economy",
         "search-shuffle",
         "aftermath-targeting",
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 790,
@@ -15234,15 +15141,14 @@
         "damage-attack",
         "marks",
         "sponsorship-replace",
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 802,
@@ -15742,15 +15648,14 @@
       "race": "Centauri",
       "edition": "Premiere",
       "buckets": [
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 829,
@@ -15781,15 +15686,14 @@
       "edition": "Crusade",
       "buckets": [
         "damage-attack",
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 831,
@@ -16134,15 +16038,14 @@
       "buckets": [
         "sponsorship-replace",
         "search-shuffle",
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 851,
@@ -16363,15 +16266,14 @@
       "race": null,
       "edition": "Shadows",
       "buckets": [
-        "capture-control",
         "agenda"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 863,
@@ -16439,15 +16341,14 @@
       "race": "Neutral",
       "edition": "Premiere",
       "buckets": [
-        "sponsorship-replace",
-        "capture-control"
+        "sponsorship-replace"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 867,
@@ -16647,15 +16548,14 @@
       "buckets": [
         "marks",
         "aftermath-targeting",
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 878,
@@ -16707,15 +16607,14 @@
       "edition": "Wheel of Fire",
       "buckets": [
         "marks",
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 881,
@@ -16727,15 +16626,14 @@
       "edition": "Psi Corps",
       "buckets": [
         "aftermath-targeting",
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 882,
@@ -16747,15 +16645,14 @@
       "edition": "Crusade",
       "buckets": [
         "sponsorship-replace",
-        "psi-corps",
-        "capture-control"
+        "psi-corps"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "politics",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 883,
@@ -16767,15 +16664,14 @@
       "edition": "Crusade",
       "buckets": [
         "sponsorship-replace",
-        "psi-corps",
-        "capture-control"
+        "psi-corps"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "politics",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 884,
@@ -17440,15 +17336,14 @@
         "influence-economy",
         "sponsorship-replace",
         "search-shuffle",
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 920,
@@ -17554,15 +17449,14 @@
       "buckets": [
         "marks",
         "aftermath-targeting",
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 926,
@@ -17591,15 +17485,14 @@
       "race": null,
       "edition": "Psi Corps",
       "buckets": [
-        "capture-control",
         "contingency"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 928,
@@ -17610,15 +17503,14 @@
       "race": "Human",
       "edition": "Severed Dreams",
       "buckets": [
-        "sponsorship-replace",
-        "capture-control"
+        "sponsorship-replace"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 929,
@@ -17629,14 +17521,14 @@
       "race": "Human",
       "edition": "Severed Dreams",
       "buckets": [
-        "capture-control"
+        "complex-unclassified"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 930,
@@ -17778,8 +17670,7 @@
       "edition": "Shadows",
       "buckets": [
         "damage-attack",
-        "marks",
-        "capture-control"
+        "marks"
       ],
       "primitiveCoverage": "covered",
       "decisionGates": [],
@@ -17912,15 +17803,14 @@
       "race": "Neutral",
       "edition": "Premiere",
       "buckets": [
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 945,
@@ -18732,15 +18622,14 @@
       "edition": "Shadows",
       "buckets": [
         "sponsorship-replace",
-        "search-shuffle",
-        "capture-control"
+        "search-shuffle"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 990,
@@ -18825,15 +18714,14 @@
       "race": null,
       "edition": "Wheel of Fire",
       "buckets": [
-        "capture-control",
         "contingency"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 995,
@@ -18918,15 +18806,14 @@
       "race": null,
       "edition": "Severed Dreams",
       "buckets": [
-        "marks",
-        "capture-control"
+        "marks"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1000,
@@ -19222,15 +19109,14 @@
       "buckets": [
         "marks",
         "sponsorship-replace",
-        "aftermath-targeting",
-        "capture-control"
+        "aftermath-targeting"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1016,
@@ -19279,15 +19165,14 @@
       "edition": "Severed Dreams",
       "buckets": [
         "influence-economy",
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1019,
@@ -19335,15 +19220,14 @@
       "race": "Human",
       "edition": "Crusade",
       "buckets": [
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1022,
@@ -19432,15 +19316,14 @@
       "buckets": [
         "marks",
         "search-shuffle",
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1027,
@@ -19451,15 +19334,14 @@
       "race": "Drakh",
       "edition": "Crusade",
       "buckets": [
-        "damage-attack",
-        "capture-control"
+        "damage-attack"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1028,
@@ -19508,15 +19390,14 @@
       "edition": "Shadows",
       "buckets": [
         "marks",
-        "sponsorship-replace",
-        "capture-control"
+        "sponsorship-replace"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1031,
@@ -19566,15 +19447,14 @@
       "buckets": [
         "influence-economy",
         "marks",
-        "sponsorship-replace",
-        "capture-control"
+        "sponsorship-replace"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1034,
@@ -19721,15 +19601,14 @@
       "buckets": [
         "influence-economy",
         "aftermath-targeting",
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1042,
@@ -19818,15 +19697,14 @@
       "race": null,
       "edition": "Crusade",
       "buckets": [
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1047,
@@ -19838,16 +19716,15 @@
       "edition": "Wheel of Fire",
       "buckets": [
         "damage-attack",
-        "capture-control",
         "activated-rotate",
         "enhancement-attach"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1048,
@@ -20092,15 +19969,14 @@
       "race": null,
       "edition": "Psi Corps",
       "buckets": [
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1061,
@@ -20130,14 +20006,15 @@
       "race": "Non-Aligned",
       "edition": "Great War",
       "buckets": [
-        "vote-isa-war-civil"
+        "vote-isa-war-civil",
+        "capture-control"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "needs-new-primitive",
       "decisionGates": [],
       "suggestedWave": "politics",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Needs engine primitive before enablement."
     },
     {
       "printingId": 1063,
@@ -20409,15 +20286,14 @@
       "race": "Non-Aligned",
       "edition": "Great War",
       "buckets": [
-        "capture-control",
         "agenda"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1078,
@@ -20564,15 +20440,14 @@
       "buckets": [
         "sponsorship-replace",
         "search-shuffle",
-        "aftermath-targeting",
-        "capture-control"
+        "aftermath-targeting"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1086,
@@ -20619,15 +20494,14 @@
       "race": null,
       "edition": "Premiere",
       "buckets": [
-        "damage-attack",
-        "capture-control"
+        "damage-attack"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1089,
@@ -20638,14 +20512,14 @@
       "race": null,
       "edition": "Psi Corps",
       "buckets": [
-        "capture-control"
+        "complex-unclassified"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1090,
@@ -21160,15 +21034,14 @@
       "race": null,
       "edition": "Great War",
       "buckets": [
-        "marks",
-        "capture-control"
+        "marks"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1118,
@@ -21217,15 +21090,14 @@
       "edition": "Wheel of Fire",
       "buckets": [
         "damage-attack",
-        "capture-control",
         "agenda"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1121,
@@ -21255,15 +21127,14 @@
       "race": "Drakh",
       "edition": "Wheel of Fire",
       "buckets": [
-        "marks",
-        "capture-control"
+        "marks"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1123,
@@ -21441,15 +21312,14 @@
       "race": "Narn",
       "edition": "Great War",
       "buckets": [
-        "capture-control",
         "enhancement-attach"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1133,
@@ -21463,15 +21333,14 @@
         "influence-economy",
         "marks",
         "sponsorship-replace",
-        "capture-control",
         "agenda"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1134,
@@ -21484,15 +21353,14 @@
       "buckets": [
         "influence-economy",
         "marks",
-        "sponsorship-replace",
-        "capture-control"
+        "sponsorship-replace"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1135,
@@ -21504,15 +21372,14 @@
       "edition": "Crusade",
       "buckets": [
         "influence-economy",
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1136,
@@ -21545,15 +21412,14 @@
       "buckets": [
         "vote-isa-war-civil",
         "aftermath-targeting",
-        "capture-control",
         "conflict-declare"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "conflict-aftermath",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1138,
@@ -21785,14 +21651,14 @@
       "race": null,
       "edition": "Premiere",
       "buckets": [
-        "capture-control"
+        "complex-unclassified"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1151,
@@ -21861,17 +21727,16 @@
       "race": null,
       "edition": "Psi Corps",
       "buckets": [
-        "capture-control",
         "contingency",
         "activated-rotate",
         "enhancement-attach"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1155,
@@ -21997,15 +21862,14 @@
       "edition": "Crusade",
       "buckets": [
         "damage-attack",
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1162,
@@ -22344,14 +22208,14 @@
       "race": null,
       "edition": "Great War",
       "buckets": [
-        "capture-control"
+        "complex-unclassified"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1180,
@@ -22381,14 +22245,14 @@
       "race": "Minbari",
       "edition": "Severed Dreams",
       "buckets": [
-        "capture-control"
+        "complex-unclassified"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1182,
@@ -22628,15 +22492,14 @@
       "edition": "Premiere",
       "buckets": [
         "influence-economy",
-        "damage-attack",
-        "capture-control"
+        "damage-attack"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1195,
@@ -22742,15 +22605,14 @@
       "edition": "Premiere",
       "buckets": [
         "vote-isa-war-civil",
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "politics",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1201,
@@ -22763,15 +22625,14 @@
       "buckets": [
         "influence-economy",
         "marks",
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1202,
@@ -22947,15 +22808,14 @@
       "race": null,
       "edition": "Shadows",
       "buckets": [
-        "influence-economy",
-        "capture-control"
+        "influence-economy"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1211,
@@ -23043,15 +22903,14 @@
       "edition": "Severed Dreams",
       "buckets": [
         "marks",
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1217,
@@ -23100,15 +22959,14 @@
       "edition": "Crusade",
       "buckets": [
         "aftermath-targeting",
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1220,
@@ -23267,15 +23125,14 @@
       "race": "Neutral",
       "edition": "Wheel of Fire",
       "buckets": [
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1229,
@@ -23343,16 +23200,15 @@
       "edition": "Crusade",
       "buckets": [
         "damage-attack",
-        "capture-control",
         "activated-rotate",
         "enhancement-attach"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1233,
@@ -23403,15 +23259,14 @@
         "influence-economy",
         "psi-corps",
         "aftermath-targeting",
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "politics",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1236,
@@ -23576,15 +23431,14 @@
       "edition": "Premiere",
       "buckets": [
         "damage-attack",
-        "aftermath-targeting",
-        "capture-control"
+        "aftermath-targeting"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1245,
@@ -23596,15 +23450,14 @@
       "edition": "Crusade",
       "buckets": [
         "influence-economy",
-        "damage-attack",
-        "capture-control"
+        "damage-attack"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1246,
@@ -23767,16 +23620,15 @@
       "buckets": [
         "influence-economy",
         "marks",
-        "capture-control",
         "activated-rotate",
         "aftermath-targeting"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1255,
@@ -23787,14 +23639,14 @@
       "race": "Centauri",
       "edition": "Severed Dreams",
       "buckets": [
-        "capture-control"
+        "complex-unclassified"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1256,
@@ -23845,15 +23697,14 @@
       "edition": "Crusade",
       "buckets": [
         "damage-attack",
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1261,
@@ -23865,15 +23716,14 @@
       "edition": "Psi Corps",
       "buckets": [
         "sponsorship-replace",
-        "psi-corps",
-        "capture-control"
+        "psi-corps"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "politics",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1259,
@@ -23939,16 +23789,15 @@
       "edition": "Wheel of Fire",
       "buckets": [
         "sponsorship-replace",
-        "capture-control",
         "activated-rotate",
         "agenda"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1264,
@@ -24238,14 +24087,14 @@
       "race": null,
       "edition": "Great War",
       "buckets": [
-        "capture-control"
+        "complex-unclassified"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1280,
@@ -24275,15 +24124,14 @@
       "edition": "Great War",
       "buckets": [
         "damage-attack",
-        "capture-control",
         "contingency"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1282,
@@ -24316,16 +24164,15 @@
       "buckets": [
         "influence-economy",
         "search-shuffle",
-        "capture-control",
         "activated-rotate",
         "agenda"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1284,
@@ -24616,15 +24463,14 @@
       "race": "Neutral",
       "edition": "Psi Corps",
       "buckets": [
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1300,
@@ -24800,15 +24646,14 @@
       "race": null,
       "edition": "Premiere",
       "buckets": [
-        "damage-attack",
-        "capture-control"
+        "damage-attack"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1310,
@@ -25028,15 +24873,14 @@
       "buckets": [
         "influence-economy",
         "damage-attack",
-        "capture-control",
         "conflict-declare"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "conflict-aftermath",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1322,
@@ -25206,15 +25050,14 @@
       "edition": "Great War",
       "buckets": [
         "marks",
-        "sponsorship-replace",
-        "capture-control"
+        "sponsorship-replace"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1331,
@@ -25371,15 +25214,14 @@
       "buckets": [
         "influence-economy",
         "damage-attack",
-        "marks",
-        "capture-control"
+        "marks"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1339,
@@ -25835,15 +25677,14 @@
       "edition": "Severed Dreams",
       "buckets": [
         "marks",
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1363,
@@ -25854,15 +25695,14 @@
       "race": null,
       "edition": "Great War",
       "buckets": [
-        "influence-economy",
-        "capture-control"
+        "influence-economy"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1364,
@@ -26028,16 +25868,15 @@
       "edition": "Severed Dreams",
       "buckets": [
         "marks",
-        "capture-control",
         "contingency",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1373,
@@ -26048,15 +25887,14 @@
       "race": "Neutral",
       "edition": "Crusade",
       "buckets": [
-        "sponsorship-replace",
-        "capture-control"
+        "sponsorship-replace"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1374,
@@ -26085,15 +25923,14 @@
       "race": null,
       "edition": "Crusade",
       "buckets": [
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1376,
@@ -26402,15 +26239,14 @@
       "race": "Minbari",
       "edition": "Wheel of Fire",
       "buckets": [
-        "capture-control",
         "conflict-declare"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "conflict-aftermath",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1393,
@@ -27141,15 +26977,14 @@
       "race": null,
       "edition": "Premiere",
       "buckets": [
-        "capture-control",
         "conflict-declare"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "conflict-aftermath",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1432,
@@ -27219,15 +27054,14 @@
       "race": null,
       "edition": "Shadows",
       "buckets": [
-        "capture-control",
         "conflict-declare"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "conflict-aftermath",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1436,
@@ -27558,15 +27392,14 @@
       "edition": "Crusade",
       "buckets": [
         "aftermath-targeting",
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1454,
@@ -27653,16 +27486,15 @@
       "race": null,
       "edition": "Psi Corps",
       "buckets": [
-        "capture-control",
         "activated-rotate",
         "agenda"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1459,
@@ -27861,15 +27693,14 @@
       "edition": "Great War",
       "buckets": [
         "influence-economy",
-        "capture-control",
         "agenda"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1470,
@@ -27997,15 +27828,14 @@
         "damage-attack",
         "marks",
         "psi-corps",
-        "capture-control",
         "enhancement-attach"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "politics",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1477,
@@ -28016,14 +27846,14 @@
       "race": null,
       "edition": "Wheel of Fire",
       "buckets": [
-        "capture-control"
+        "complex-unclassified"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1478,
@@ -28034,15 +27864,14 @@
       "race": null,
       "edition": "Crusade",
       "buckets": [
-        "capture-control",
         "agenda"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1479,
@@ -28155,15 +27984,14 @@
       "edition": "Collectors Edition",
       "buckets": [
         "sponsorship-replace",
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1485,
@@ -28268,15 +28096,14 @@
       "buckets": [
         "influence-economy",
         "marks",
-        "vote-isa-war-civil",
-        "capture-control"
+        "vote-isa-war-civil"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "politics",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1491,
@@ -28306,15 +28133,14 @@
       "race": null,
       "edition": "Premiere",
       "buckets": [
-        "capture-control",
         "agenda"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1493,
@@ -28345,15 +28171,14 @@
       "edition": "Great War",
       "buckets": [
         "influence-economy",
-        "capture-control",
         "enhancement-attach"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1495,
@@ -28386,15 +28211,14 @@
       "buckets": [
         "influence-economy",
         "marks",
-        "capture-control",
         "agenda"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1497,
@@ -28424,15 +28248,14 @@
       "race": null,
       "edition": "Psi Corps",
       "buckets": [
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1499,
@@ -28560,15 +28383,14 @@
       "edition": "Wheel of Fire",
       "buckets": [
         "sponsorship-replace",
-        "vote-isa-war-civil",
-        "capture-control"
+        "vote-isa-war-civil"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "politics",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1506,
@@ -28656,16 +28478,15 @@
       "edition": "Crusade",
       "buckets": [
         "damage-attack",
-        "capture-control",
         "contingency",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1511,
@@ -28775,15 +28596,14 @@
         "damage-attack",
         "marks",
         "sponsorship-replace",
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1517,
@@ -29096,15 +28916,14 @@
       "edition": "Psi Corps",
       "buckets": [
         "damage-attack",
-        "marks",
-        "capture-control"
+        "marks"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1534,
@@ -29456,15 +29275,14 @@
       "race": "Neutral",
       "edition": "Crusade",
       "buckets": [
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1553,
@@ -29802,16 +29620,15 @@
       "edition": "Psi Corps",
       "buckets": [
         "aftermath-targeting",
-        "capture-control",
         "enhancement-attach",
         "contingency"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1571,
@@ -29843,16 +29660,15 @@
       "buckets": [
         "vote-isa-war-civil",
         "aftermath-targeting",
-        "capture-control",
         "activated-rotate",
         "conflict-declare"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "conflict-aftermath",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1573,
@@ -29865,7 +29681,6 @@
       "buckets": [
         "marks",
         "sponsorship-replace",
-        "capture-control",
         "outside-game"
       ],
       "primitiveCoverage": "needs-new-primitive",
@@ -30634,15 +30449,14 @@
       "edition": "Great War",
       "buckets": [
         "sponsorship-replace",
-        "capture-control",
         "enhancement-attach"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1615,
@@ -30711,15 +30525,14 @@
       "race": "Narn",
       "edition": "Great War",
       "buckets": [
-        "damage-attack",
-        "capture-control"
+        "damage-attack"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1619,
@@ -30901,15 +30714,14 @@
       "race": "Non-Aligned",
       "edition": "Great War",
       "buckets": [
-        "damage-attack",
-        "capture-control"
+        "damage-attack"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1629,
@@ -31181,15 +30993,14 @@
         "influence-economy",
         "marks",
         "sponsorship-replace",
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1642,
@@ -31431,14 +31242,15 @@
       "race": null,
       "edition": "Premiere",
       "buckets": [
+        "capture-control",
         "aftermath-targeting"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "needs-new-primitive",
       "decisionGates": [],
-      "suggestedWave": "blocked",
+      "suggestedWave": "reversal-uncommon",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Needs engine primitive before enablement."
     },
     {
       "printingId": 1656,
@@ -31486,15 +31298,14 @@
       "race": null,
       "edition": "Psi Corps",
       "buckets": [
-        "influence-economy",
-        "capture-control"
+        "influence-economy"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1659,
@@ -31640,16 +31451,15 @@
         "damage-attack",
         "marks",
         "psi-corps",
-        "capture-control",
         "activated-rotate",
         "enhancement-attach"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "politics",
       "proposedBehaviorId": null,
       "overlayLinked": true,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1667,
@@ -31661,16 +31471,15 @@
       "edition": "Severed Dreams",
       "buckets": [
         "aftermath-targeting",
-        "capture-control",
         "enhancement-attach",
         "conflict-declare"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "conflict-aftermath",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1668,
@@ -31838,15 +31647,14 @@
       "buckets": [
         "damage-attack",
         "sponsorship-replace",
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1676,
@@ -31877,15 +31685,14 @@
       "edition": "Great War",
       "buckets": [
         "aftermath-targeting",
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1679,
@@ -32223,15 +32030,14 @@
       "edition": "Wheel of Fire",
       "buckets": [
         "damage-attack",
-        "marks",
-        "capture-control"
+        "marks"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1697,
@@ -32243,15 +32049,14 @@
       "edition": "Great War",
       "buckets": [
         "sponsorship-replace",
-        "aftermath-targeting",
-        "capture-control"
+        "aftermath-targeting"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1698,
@@ -32298,14 +32103,14 @@
       "race": null,
       "edition": "Shadows",
       "buckets": [
-        "capture-control"
+        "complex-unclassified"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1701,
@@ -32334,15 +32139,14 @@
       "race": null,
       "edition": "Wheel of Fire",
       "buckets": [
-        "capture-control",
         "conflict-declare"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1703,
@@ -32410,15 +32214,14 @@
       "edition": "Severed Dreams",
       "buckets": [
         "damage-attack",
-        "marks",
-        "capture-control"
+        "marks"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1707,
@@ -32430,14 +32233,15 @@
       "edition": "Great War",
       "buckets": [
         "damage-attack",
-        "aftermath-targeting"
+        "aftermath-targeting",
+        "capture-control"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "needs-new-primitive",
       "decisionGates": [],
-      "suggestedWave": "blocked",
+      "suggestedWave": "reversal-uncommon",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Needs engine primitive before enablement."
     },
     {
       "printingId": 1708,
@@ -32466,14 +32270,14 @@
       "race": null,
       "edition": "Severed Dreams",
       "buckets": [
-        "capture-control"
+        "complex-unclassified"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1710,
@@ -32504,16 +32308,15 @@
       "race": null,
       "edition": "Crusade",
       "buckets": [
-        "capture-control",
         "activated-rotate",
         "enhancement-attach"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1712,
@@ -32618,16 +32421,15 @@
       "edition": "Severed Dreams",
       "buckets": [
         "marks",
-        "capture-control",
         "activated-rotate",
         "enhancement-attach"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1718,
@@ -32677,15 +32479,14 @@
       "buckets": [
         "influence-economy",
         "sponsorship-replace",
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1732,
@@ -32697,15 +32498,14 @@
       "edition": "Shadows",
       "buckets": [
         "influence-economy",
-        "marks",
-        "capture-control"
+        "marks"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1726,
@@ -32718,15 +32518,14 @@
       "buckets": [
         "influence-economy",
         "sponsorship-replace",
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1720,
@@ -32737,14 +32536,14 @@
       "race": "Human",
       "edition": "Premiere",
       "buckets": [
-        "capture-control"
+        "complex-unclassified"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
+      "suggestedWave": "blocked",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1722,
@@ -32757,15 +32556,14 @@
       "buckets": [
         "influence-economy",
         "sponsorship-replace",
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1723,
@@ -32779,15 +32577,14 @@
         "influence-economy",
         "sponsorship-replace",
         "search-shuffle",
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1728,
@@ -32801,15 +32598,14 @@
         "influence-economy",
         "damage-attack",
         "sponsorship-replace",
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1724,
@@ -32822,15 +32618,14 @@
       "buckets": [
         "influence-economy",
         "sponsorship-replace",
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1727,
@@ -32843,16 +32638,15 @@
       "buckets": [
         "influence-economy",
         "sponsorship-replace",
-        "capture-control",
         "activated-rotate",
         "enhancement-attach"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1721,
@@ -32866,15 +32660,14 @@
         "influence-economy",
         "marks",
         "sponsorship-replace",
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1729,
@@ -32887,15 +32680,14 @@
       "buckets": [
         "influence-economy",
         "sponsorship-replace",
-        "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "needs-review",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Needs manual behavior worksheet."
     },
     {
       "printingId": 1730,

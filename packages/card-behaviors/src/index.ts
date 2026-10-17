@@ -96,7 +96,13 @@ export type EffectOp =
   /** +N to each currently non-zero ability until end of turn (That's the Spirit). */
   | { op: "boostNonZeroAbilities"; amount: number; until: "endOfTurn" }
   | { op: "damageParticipantFleets"; amount: number }
-  | { op: "neutralizeParticipantFleetsMaxMilitary"; maxMilitary: number };
+  | { op: "neutralizeParticipantFleetsMaxMilitary"; maxMilitary: number }
+  /**
+   * Transfer controller of `targets[0]` to the effect actor. Owner (discard destination) is unchanged.
+   * Location capture (R1 p. 25): set history, discard enhancements, suppress foreign inherent text.
+   * `until: "endOfTurn"` restores the prior controller at discard-round expiry.
+   */
+  | { op: "takeControl"; until?: "permanent" | "endOfTurn"; asLocationCapture?: boolean };
 
 export interface EventBehavior {
   influenceCost: number;
@@ -382,9 +388,24 @@ export interface AftermathBehavior {
   immediate: boolean;
   useSelectedFilter: boolean;
   /** Who receives aftermath ops (D02 faction default → own-ambassador when unspecified). */
-  target?: "none" | "own-ambassador" | "participant" | "character" | "damaged-fleet" | "all-participant-fleets";
+  target?:
+    | "none"
+    | "own-ambassador"
+    | "participant"
+    | "character"
+    | "damaged-fleet"
+    | "all-participant-fleets"
+    | "participant-fleet";
   /** Require a boldface trait substring on the chosen target (e.g. Ambassador's Assistant). */
   requireBoldTrait?: string;
+  /** Play only with a non-neutralized participant fleet under the aftermath player (Captured Fleet). */
+  requireOwnNonNeutralizedParticipantFleet?: boolean;
+  /** Participant-fleet target must match the aftermath player's race. */
+  requireTargetRaceMatchActor?: boolean;
+  /** Participant-fleet target must have this exact current Military. */
+  requireTargetMilitaryExact?: number;
+  /** Participant-fleet target must be controlled by another seat. */
+  requireTargetOtherController?: boolean;
   /** Permanent aftermath: remain in play attached to the target (R1 Aftermath). */
   remainsInPlay?: boolean;
   /** Continuous ability-while bonus granted to the attached host while this aftermath remains. */
@@ -1404,6 +1425,23 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
       useSelectedFilter: false,
       target: "none",
       ops: [{ op: "neutralizeParticipantFleetsMaxMilitary", maxMilitary: 2 }],
+    },
+  }),
+  behavior({
+    id: "aftermath.captured-fleet",
+    aftermath: {
+      needsWon: null,
+      needsParticipant: true,
+      needsSupported: false,
+      conflictTypes: [],
+      immediate: false,
+      useSelectedFilter: false,
+      target: "participant-fleet",
+      requireOwnNonNeutralizedParticipantFleet: true,
+      requireTargetRaceMatchActor: true,
+      requireTargetMilitaryExact: 1,
+      requireTargetOtherController: true,
+      ops: [{ op: "takeControl" }],
     },
   }),
   behavior({

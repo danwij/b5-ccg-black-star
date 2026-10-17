@@ -10,7 +10,7 @@ import type {
   ReplayExport,
   SeatObservation,
 } from "@b5/rules-api";
-import { activatedOf, getBehavior, type Behavior, type EffectOp } from "@b5/card-behaviors";
+import { activatedOf, getBehavior, type AftermathBehavior, type Behavior, type EffectOp } from "@b5/card-behaviors";
 import type { CardInstance, ConflictState, EventPlayRecord, FactionState, MatchState, PendingChoice } from "./model";
 import { activeFactions, createMatchState, tensionKey } from "./model";
 import {
@@ -805,9 +805,10 @@ export class Engine {
       const margin = support - opposition;
       conflict.rewardThresholdMet = conflict.won && (conflict.rewardMargin === null || margin >= conflict.rewardMargin);
     }
-    if (conflict.war && conflict.won && !conflict.contested) {
+    // R1 p. 25: location capture on any war win; race-as-whole influence only if uncontested.
+    if (conflict.war && conflict.won) {
       if (conflict.targetLocationId) this.capture(conflict);
-      else if (conflict.targetFactionSeat) this.applyWarFactionReward(conflict);
+      else if (!conflict.contested && conflict.targetFactionSeat) this.applyWarFactionReward(conflict);
     }
     if (conflict.war) this.bumpWarTension(conflict);
     this.applyConflictCardRewards(conflict);
@@ -886,11 +887,13 @@ export class Engine {
         conflict,
         aftermath?.target ?? "none",
         aftermath?.requireBoldTrait,
+        aftermath,
       );
       if (
         (aftermath?.target === "character" ||
           aftermath?.target === "participant" ||
-          aftermath?.target === "damaged-fleet") &&
+          aftermath?.target === "damaged-fleet" ||
+          aftermath?.target === "participant-fleet") &&
         targets.length === 0
       ) {
         throw new Error("That aftermath has no legal target.");
@@ -1204,6 +1207,12 @@ export class Engine {
         card.zone = "discard";
         card.temporaryUntilEndOfTurn = false;
         card.faceDown = false;
+      }
+      if (card.controlUntilEotPriorSeat !== null) {
+        const prior = card.controlUntilEotPriorSeat;
+        card.controllerSeat = prior;
+        card.controlUntilEotPriorSeat = null;
+        this.log("public", `${this.def(card).name} returns to ${this.name(prior)}'s control.`);
       }
     }
     // powerBonus is permanent (agenda/conflict/event power); do not clear at EOT.
@@ -2104,6 +2113,14 @@ export class Engine {
             }
           }
         }
+      } else if (op.op === "takeControl") {
+        const target = this.state.instances[targets[0] ?? ""];
+        if (!target) throw new Error("Choose a card to take control of.");
+        this.transferControl(target, actor, {
+          until: op.until ?? "permanent",
+          asLocationCapture: Boolean(op.asLocationCapture) || this.def(target).primaryType === "location",
+          captureMethod: op.asLocationCapture || this.def(target).primaryType === "location" ? "effect" : null,
+        });
       }
     }
   }
@@ -3045,8 +3062,16 @@ export class Engine {
   private aftermathTargets(
     actor: string,
     conflict: ConflictState,
-    target: "none" | "own-ambassador" | "participant" | "character" | "damaged-fleet" | "all-participant-fleets",
+    target:
+      | "none"
+      | "own-ambassador"
+      | "participant"
+      | "character"
+      | "damaged-fleet"
+      | "all-participant-fleets"
+      | "participant-fleet",
     requireBoldTrait?: string,
+    aftermath?: AftermathBehavior,
   ): string[] {
     if (target === "none") return [];
     if (target === "own-ambassador") {
@@ -3058,6 +3083,19 @@ export class Engine {
         .map((commitment) => this.state.instances[commitment.instanceId])
         .filter((card): card is CardInstance => Boolean(card))
         .filter((card) => this.def(card).primaryType === "fleet" && card.normalDamage + card.severeDamage > 0);
+      return fleets.slice(0, 1).map((card) => card.id);
+    }
+    if (target === "participant-fleet") {
+      const actorRace = faction(this.state, actor).race;
+      const fleets = this.participantFleets(conflict).filter((fleet) => {
+        if (aftermath?.requireTargetOtherController && fleet.controllerSeat === actor) return false;
+        if (aftermath?.requireTargetRaceMatchActor && this.def(fleet).printedRace !== actorRace) return false;
+        if (aftermath?.requireTargetMilitaryExact !== undefined) {
+          const military = currentAbility(this.state, fleet, this.def(fleet), "military", this.deps.catalog);
+          if (military !== aftermath.requireTargetMilitaryExact) return false;
+        }
+        return true;
+      });
       return fleets.slice(0, 1).map((card) => card.id);
     }
     if (target === "participant") {
@@ -3095,6 +3133,22 @@ export class Engine {
       const mine = conflict.commitments.filter((commitment) => commitment.seatId === seatId);
       if (mine.length === 0) return false;
       if (behavior.needsSupported && !mine.some((commitment) => commitment.role === "support")) return false;
+    }
+    if (behavior.requireOwnNonNeutralizedParticipantFleet) {
+      const ownReady = this.participantFleets(conflict).some(
+        (fleet) => fleet.controllerSeat === seatId && !fleet.neutralized,
+      );
+      if (!ownReady) return false;
+    }
+    if (behavior.target === "participant-fleet") {
+      const targets = this.aftermathTargets(
+        seatId,
+        conflict,
+        "participant-fleet",
+        behavior.requireBoldTrait,
+        behavior,
+      );
+      if (targets.length === 0) return false;
     }
     const key = `${card.definitionId}:${conflict.id}`;
     if (behavior.immediate && conflict.immediateAftermaths.includes(key)) return false;
@@ -3811,14 +3865,50 @@ export class Engine {
     if (!conflict.targetLocationId) return;
     const location = this.state.instances[conflict.targetLocationId];
     if (!location) return;
-    const original = location.controllerSeat;
-    location.capturedFromSeat = original;
-    location.captureMethod = "war";
-    location.controllerSeat = conflict.initiatorSeat;
-    location.suppressed = this.def(location).printedRace !== faction(this.state, conflict.initiatorSeat).race;
-    for (const attached of Object.values(this.state.instances).filter((card) => card.attachedTo === location.id)) attached.zone = "discard";
-    if (this.def(location).printedRace === faction(this.state, conflict.initiatorSeat).race) location.suppressed = false;
-    this.log("public", `${this.def(location).name} is captured from ${this.name(original)}.`);
+    this.transferControl(location, conflict.initiatorSeat, {
+      until: "permanent",
+      asLocationCapture: true,
+      captureMethod: "war",
+    });
+  }
+
+  /**
+   * Controller transfer (R1 glossary Controller; location capture R1 p. 25 / POL04).
+   * Owner seat is unchanged so discards still go to the original owner's pile.
+   */
+  private transferControl(
+    card: CardInstance,
+    newController: string,
+    opts: {
+      until?: "permanent" | "endOfTurn";
+      asLocationCapture?: boolean;
+      captureMethod?: "war" | "effect" | null;
+    },
+  ): void {
+    const prior = card.controllerSeat;
+    const until = opts.until ?? "permanent";
+    if (until === "endOfTurn") {
+      if (card.controlUntilEotPriorSeat === null) card.controlUntilEotPriorSeat = prior;
+    } else {
+      card.controlUntilEotPriorSeat = null;
+    }
+    card.controllerSeat = newController;
+    if (opts.asLocationCapture) {
+      card.capturedFromSeat = prior;
+      card.captureMethod = opts.captureMethod ?? "effect";
+      for (const attached of Object.values(this.state.instances).filter((entry) => entry.attachedTo === card.id)) {
+        attached.zone = "discard";
+        attached.faceDown = false;
+        attached.attachedTo = null;
+      }
+      const printedRace = this.def(card).printedRace;
+      const controllerRace = faction(this.state, newController).race;
+      // Recapture by a faction of the location's race restores inherent text (R1 p. 25 / civil-war note).
+      card.suppressed = Boolean(printedRace && printedRace !== controllerRace);
+      this.log("public", `${this.def(card).name} is captured from ${this.name(prior)}.`);
+    } else if (prior !== newController) {
+      this.log("public", `${this.name(newController)} gains control of ${this.def(card).name}.`);
+    }
   }
 
   /** Uncontested war against a race (no location): loser loses 1 influence, winner gains 1 (POL03). */
@@ -4003,6 +4093,7 @@ export class Engine {
       suppressed: false,
       capturedFromSeat: null,
       captureMethod: null,
+      controlUntilEotPriorSeat: null,
       temporaryUntilEndOfTurn: false,
       dustNeutralizeAtEot: false,
       dustStartedZeroPsi: false,

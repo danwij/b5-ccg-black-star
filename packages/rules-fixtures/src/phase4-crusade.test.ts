@@ -162,6 +162,7 @@ function injectCrusadeAssets(engine: Engine, seat: string, count: number): void 
       suppressed: false,
       capturedFromSeat: null,
       captureMethod: null,
+      controlUntilEotPriorSeat: null,
       temporaryUntilEndOfTurn: false,
       dustNeutralizeAtEot: false,
       dustStartedZeroPsi: false,

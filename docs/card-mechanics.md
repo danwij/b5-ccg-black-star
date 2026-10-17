@@ -215,6 +215,8 @@ Need explicit card text (glossary e.g. Expeditionary Fleet). They do **not** cre
 | Strife | +2 outgoing per mark (always) |
 | Participant fleet aftermath damage | `damageParticipantFleets` |
 | Neutralize weak participant fleets | `neutralizeParticipantFleetsMaxMilitary` |
+| Gain / take control (fleets, characters, groups) | `takeControl` (+ optional `until: "endOfTurn"`) |
+| Location capture / recapture | War win on location target, or `takeControl` with `asLocationCapture` — history, enhancement discard, suppress foreign text (R1 p. 25 / POL04) |
 | Leader not neutralized with fleet | Not yet (Life Pods) |
 | When attacked / when attacking triggers | Contingencies — not yet |
 

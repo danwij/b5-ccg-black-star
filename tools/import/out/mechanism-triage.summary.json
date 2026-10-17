@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-17T16:51:46.282Z",
+  "generatedAt": "2026-10-17T17:15:21.182Z",
   "ownerCards": 1729,
   "bucketCounts": {
     "damage-attack": 327,
@@ -11,30 +11,30 @@
     "enhancement-attach": 164,
     "conflict-declare": 235,
     "marks": 401,
-    "complex-unclassified": 179,
+    "complex-unclassified": 204,
     "influence-economy": 422,
-    "capture-control": 248,
     "agenda": 129,
     "psi-corps": 35,
     "contingency": 80,
     "vanilla-body": 45,
     "outside-game": 16,
+    "capture-control": 15,
     "reversal": 6
   },
   "waveCounts": {
     "politics": 123,
-    "blocked": 715,
-    "conflict-aftermath": 245,
+    "blocked": 849,
+    "conflict-aftermath": 246,
     "replace-attach": 351,
     "simple-events": 36,
-    "reversal-uncommon": 153,
     "activated": 61,
-    "vanilla": 45
+    "vanilla": 45,
+    "reversal-uncommon": 18
   },
   "primitiveCounts": {
-    "needs-review": 1291,
-    "covered": 175,
-    "needs-new-primitive": 263
+    "needs-review": 1517,
+    "covered": 176,
+    "needs-new-primitive": 36
   },
   "decisionGateCounts": {},
   "missingPrimitiveBuckets": [
@@ -56,8 +56,8 @@
     "vote-isa-war-civil"
   ],
   "pool": {
-    "enabledCount": 175,
-    "blockedCount": 1541,
+    "enabledCount": 176,
+    "blockedCount": 1540,
     "overlayLinkedCount": 13,
     "fullyMapped": true
   }

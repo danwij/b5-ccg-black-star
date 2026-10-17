@@ -20,6 +20,7 @@ Open **[generated/blocked-cards.md](generated/blocked-cards.md)** for:
 ## How to use it
 
 1. Pick a **bucket** or short-text cluster that matches an existing EffectOp / behavior flag.
+   - `capture-control` means real transfer language (`gain/take control`, `capture`, `steal`), not ordinary “you control …” permission text.
 2. Implement the hook + discriminating fixtures ([card-testing.md](card-testing.md)).
 3. Expand triage matchers only for text that is fully enforced.
 4. Re-run `npm run triage:cards` and confirm the card moves from blocked → enabled with a real `behaviorRefsByRuleset` id.

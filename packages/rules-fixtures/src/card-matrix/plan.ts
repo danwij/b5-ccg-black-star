@@ -21,7 +21,9 @@ type BehaviorTarget =
   | "own-ambassador"
   | "participant"
   | "damaged-fleet"
-  | "all-participant-fleets";
+  | "all-participant-fleets"
+  | "participant-fleet"
+  | "supporting-character";
 
 export interface CardTestPlan {
   card: CardDefinition;
@@ -53,7 +55,11 @@ function typesFromTarget(target: BehaviorTarget | undefined, into: Set<CardType>
     case "discard-fleet":
     case "damaged-fleet":
     case "all-participant-fleets":
+    case "participant-fleet":
       addType(into, "fleet");
+      break;
+    case "supporting-character":
+      addType(into, "character");
       break;
     case "character-or-fleet":
       addType(into, "character");
@@ -88,6 +94,7 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
       case "damageParticipantFleets":
       case "neutralizeParticipantFleetsMaxMilitary":
       case "returnTopFleetToHand":
+      case "takeControl":
         addType(into, "fleet");
         break;
       case "grantCannotBeAttacked":

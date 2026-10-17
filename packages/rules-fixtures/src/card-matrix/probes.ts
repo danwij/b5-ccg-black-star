@@ -157,6 +157,7 @@ function counterpartMatchesTarget(counterpart: CardDefinition, targetKind: strin
     case "discard-fleet":
     case "damaged-fleet":
     case "all-participant-fleets":
+    case "participant-fleet":
       return counterpart.primaryType === "fleet";
     case "character-or-fleet":
       return counterpart.primaryType === "character" || counterpart.primaryType === "fleet";
@@ -383,6 +384,44 @@ export function probeMechanism(plan: CardTestPlan): void {
     must(play(engine, HUMAN, `aftermath:${aftermath.id}`));
     expect(humanFleet.neutralized).toBe(true);
     expect(narnFleet.neutralized).toBe(false);
+    return;
+  }
+
+  const takeControl = [...(behavior.aftermath?.ops ?? [])].find((op) => op.op === "takeControl");
+  if (takeControl && takeControl.op === "takeControl" && behavior.aftermath?.target === "participant-fleet") {
+    const ownFleet = cards(engine.state, HUMAN, "fixture.human.cruiser")[0];
+    const humanFleetDef = catalogMap().get("fixture.human.cruiser")!;
+    const prey = injectCard(engine, NARN, humanFleetDef, "support");
+    ownFleet.zone = "support";
+    ownFleet.faceDown = false;
+    prey.faceDown = false;
+    const printed = humanFleetDef.printedAbilities.military ?? 3;
+    prey.printedDelta.military = 1 - printed;
+    const conflict = militaryConflictWithFleets(engine, ownFleet.id, prey.id, safeId("mech-cap", plan.card.id), "resolved");
+    engine.state.resolutionQueue = [conflict.id];
+    engine.state.phase = "resolution";
+    engine.state.substep = "aftermath";
+    engine.state.cursor = 0;
+    const aftermath = injectCard(engine, HUMAN, plan.card, "hand");
+    engine.state.pending = {
+      decisionId: safeId("aft-cap", plan.card.id),
+      chooserSeat: HUMAN,
+      kind: "aftermath",
+      optional: false,
+      visibility: "public",
+      prompt: "Play aftermath",
+      publicPrompt: "aftermath",
+      options: [
+        { id: "pass", label: "Pass" },
+        { id: `aftermath:${aftermath.id}`, label: plan.card.name },
+      ],
+      min: 1,
+      max: 1,
+      resume: { flow: "aftermath" },
+    };
+    must(play(engine, HUMAN, `aftermath:${aftermath.id}`));
+    expect(prey.controllerSeat).toBe(HUMAN);
+    expect(prey.ownerSeat).toBe(NARN);
     return;
   }
 
@@ -1310,6 +1349,71 @@ export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefini
       expect(applied).toBe(Math.max(0, fleetDamage.amount - readyHeal));
     } else {
       expect(applied).toBe(fleetDamage.amount);
+    }
+    return;
+  }
+
+  const takeControlPeer = behavior?.aftermath?.ops?.find((op) => op.op === "takeControl");
+  if (
+    takeControlPeer &&
+    takeControlPeer.op === "takeControl" &&
+    behavior?.aftermath?.target === "participant-fleet" &&
+    counterpart.primaryType === "fleet"
+  ) {
+    const ownFleet = cards(engine.state, HUMAN, "fixture.human.cruiser")[0];
+    ownFleet.zone = "support";
+    ownFleet.faceDown = false;
+    peer.zone = "support";
+    peer.faceDown = false;
+    peer.controllerSeat = NARN;
+    const actorRace = factionOf(engine, HUMAN).race;
+    const raceOk = counterpart.printedRace === actorRace;
+    if (raceOk) {
+      const printed = counterpart.printedAbilities.military ?? 3;
+      peer.printedDelta.military = 1 - printed;
+    }
+    const conflict = militaryConflictWithFleets(
+      engine,
+      ownFleet.id,
+      peer.id,
+      safeId("pair-cap", plan.card.id, counterpart.id),
+      "resolved",
+    );
+    engine.state.resolutionQueue = [conflict.id];
+    engine.state.phase = "resolution";
+    engine.state.substep = "aftermath";
+    engine.state.cursor = 0;
+    engine.state.pending = {
+      decisionId: safeId("aft-cap-pair", counterpart.id),
+      chooserSeat: HUMAN,
+      kind: "aftermath",
+      optional: false,
+      visibility: "public",
+      prompt: "Play aftermath",
+      publicPrompt: "aftermath",
+      options: [
+        { id: "pass", label: "Pass" },
+        { id: `aftermath:${subject.id}`, label: plan.card.name },
+      ],
+      min: 1,
+      max: 1,
+      resume: { flow: "aftermath" },
+    };
+    if (raceOk) {
+      must(play(engine, HUMAN, `aftermath:${subject.id}`));
+      expect(peer.controllerSeat).toBe(HUMAN);
+      expect(peer.ownerSeat).toBe(NARN);
+    } else {
+      const legal = engine.state.pending.options.some((option) => option.id === `aftermath:${subject.id}`);
+      // Wrong-race fleets are not Captured Fleet targets; option may still be listed if another
+      // participant-fleet filter path exists — asserting control is unchanged is the oracle.
+      if (legal) {
+        const result = play(engine, HUMAN, `aftermath:${subject.id}`);
+        if (result.ok) expect(peer.controllerSeat).toBe(NARN);
+        else expect(peer.controllerSeat).toBe(NARN);
+      } else {
+        expect(peer.controllerSeat).toBe(NARN);
+      }
     }
     return;
   }

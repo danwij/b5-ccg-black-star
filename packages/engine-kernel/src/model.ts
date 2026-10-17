@@ -44,9 +44,14 @@ export interface CardInstance {
   resolutionDouble: boolean;
   chaos: number;
   suppressed: boolean;
-  /** Prior controller when a location is captured (POL04). */
+  /** Prior controller when a location is captured (POL04 / R1 p. 25). */
   capturedFromSeat: string | null;
-  captureMethod: "war" | null;
+  captureMethod: "war" | "effect" | null;
+  /**
+   * Temporary control (Moles / Dureena / Ipsha): prior controller restored at end of turn.
+   * Distinct from `capturedFromSeat` (location capture history).
+   */
+  controlUntilEotPriorSeat: string | null;
   /** Day of the Dead / temporary return-to-play (discarded at end of turn). */
   temporaryUntilEndOfTurn: boolean;
   /** Dust: neutralize at end of turn. */
