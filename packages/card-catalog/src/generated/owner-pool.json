@@ -19955,7 +19955,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target another faction that has Conspiracy Marks. If successful, each character in that faction gains a number of Doom Marks equal to that character's number of Conspiracy Marks."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.doomed-conspiracy"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "doomed_conspiracy.webp"
@@ -19972,9 +19974,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 396 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -27489,7 +27491,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target another player's non-major Agenda that could be discarded. If you win by 5 or more, return that agenda to its controller's deck. Reshuffle that deck."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.forget-something"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "forget_something.webp"
@@ -27506,9 +27510,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[agenda, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 546 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -74151,7 +74155,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a location loyal to your race that is controlled by another faction of your race. Apply damage to the location equal to the amount by which this conflict succeeds."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.terrorist-strike"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "terrorist_strike.webp"
@@ -74168,9 +74174,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 1472 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -85591,7 +85597,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Only fleets loyal to your race can participate in this conflict. When you initiate this conflict, set your unrest at 5. For each 20 by which this conflict succeeds, lower your unrest by 1."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.with-an-iron-fist"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "with_an_iron_fist.webp"
@@ -85608,9 +85616,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 1699 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

@@ -1533,6 +1533,12 @@ export function probeMechanism(plan: CardTestPlan): void {
     return;
   }
 
+  if (behavior.conflict?.targetLocation?.printedRaceMatchActor) {
+    expect(behavior.conflict.targetLocation.sameRaceController).toBe(true);
+    expect(behavior.conflict.onWin?.some((op) => op.op === "dealDamageEqualToWinMargin")).toBe(true);
+    return;
+  }
+
   if (behavior.conflict?.onWin?.some((op) => op.op === "dealDamageEqualToWinMargin")) {
     expect(behavior.conflict.targetCharacter).toBeTruthy();
     expect(behavior.conflict.onLose?.some((op) => op.op === "addMark")).toBe(true);
@@ -1549,6 +1555,23 @@ export function probeMechanism(plan: CardTestPlan): void {
     expect(behavior.conflict.requireFactionMarks?.mark).toBe("shadow");
     expect(behavior.conflict.gainShadowInfluencePerWinMargin).toBeGreaterThan(0);
     expect(behavior.conflict.onWin.some((op) => op.op === "gainInfluence")).toBe(true);
+    return;
+  }
+
+  if (behavior.conflict?.onWin?.some((op) => op.op === "grantDoomEqualToConspiracyOnTargetFactionCharacters")) {
+    expect(behavior.conflict.targetFaction?.requireFactionMarks?.mark).toBe("conspiracy");
+    return;
+  }
+
+  if (behavior.conflict?.onWin?.some((op) => op.op === "returnConflictTargetToOwnerDeck")) {
+    expect(behavior.conflict.targetAgenda?.otherController).toBe(true);
+    expect(behavior.conflict.rewardMargin).toBeGreaterThanOrEqual(5);
+    return;
+  }
+
+  if (behavior.conflict?.participationRequireActorRaceFleets) {
+    expect(behavior.conflict.onInitiateSetUnrest).toBe(5);
+    expect(behavior.conflict.reduceUnrestPerWinMargin).toBe(20);
     return;
   }
 

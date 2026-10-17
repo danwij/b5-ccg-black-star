@@ -1634,6 +1634,30 @@ function proposedBehavior(card: OwnerCardFace, buckets: MechanismBucket[]): stri
       )
     ) {
       return "conflict.on-all-fronts";
+    } else if (
+      /^target another faction that has conspiracy marks?\.?\s*if successful,? each character in that faction gains a number of doom marks? equal to that character'?s number of conspiracy marks?\.?$/i.test(
+        body,
+      )
+    ) {
+      return "conflict.doomed-conspiracy";
+    } else if (
+      /^target a location loyal to your race that is controlled by another faction of your race\.?\s*apply damage to the location equal to the amount by which this conflict succeeds\.?$/i.test(
+        body,
+      )
+    ) {
+      return "conflict.terrorist-strike";
+    } else if (
+      /^only fleets loyal to your race can participate in this conflict\.?\s*when you initiate this conflict,? set your unrest at 5\.?\s*for each 20 by which this conflict succeeds,? lower your unrest by 1\.?$/i.test(
+        body,
+      )
+    ) {
+      return "conflict.with-an-iron-fist";
+    } else if (
+      /^target another player'?s non-major agenda that could be discarded\.?\s*if you win by 5 or more,? return that agenda to its controller'?s deck\.?\s*reshuffle that deck\.?$/i.test(
+        body,
+      )
+    ) {
+      return "conflict.forget-something";
     }
   }
   if (card.primaryType === "Agenda") {

@@ -406,6 +406,7 @@ export class Engine {
     if (kind === "location-conflict-target") return this.finishLocationConflictTarget(actor, option, pending);
     if (kind === "character-conflict-target") return this.finishCharacterConflictTarget(actor, option, pending);
     if (kind === "faction-conflict-target") return this.finishFactionConflictTarget(actor, option, pending);
+    if (kind === "agenda-conflict-target") return this.finishAgendaConflictTarget(actor, option, pending);
     if (kind === "activate-choice") {
       return this.beginActivateWithChoice(actor, String(pending.resume.instanceId), option);
     }
@@ -695,6 +696,13 @@ export class Engine {
           ambassador.marks[mark] = (ambassador.marks[mark] ?? 0) + behavior.conflict.onInitiateAmbassadorMarks.amount;
         }
       }
+      if (behavior.conflict.onInitiateSetUnrest !== undefined) {
+        const entry = faction(this.state, actor);
+        const before = entry.unrest;
+        entry.unrest = clampTension(behavior.conflict.onInitiateSetUnrest);
+        this.recordUnrestChange(actor, entry.unrest - before);
+        this.log("public", `${this.name(actor)}'s unrest is set to ${entry.unrest}.`);
+      }
       if (behavior.conflict.targetFleet) {
         this.promptFleetConflictTarget(actor, partial, behavior.conflict.targetFleet);
         return;
@@ -705,6 +713,10 @@ export class Engine {
       }
       if (behavior.conflict.targetCharacter) {
         this.promptCharacterConflictTarget(actor, partial, behavior.conflict);
+        return;
+      }
+      if (behavior.conflict.targetAgenda) {
+        this.promptAgendaConflictTarget(actor, partial, behavior.conflict.targetAgenda);
         return;
       }
       if (behavior.conflict.targetFaction) {
@@ -792,6 +804,8 @@ export class Engine {
         if (card.zone !== "support" && card.zone !== "innerCircle") return false;
         if (gate.otherController && card.controllerSeat === actor) return false;
         if (gate.otherRace && this.def(card).printedRace === actorRace) return false;
+        if (gate.printedRaceMatchActor && this.def(card).printedRace !== actorRace) return false;
+        if (gate.sameRaceController && faction(this.state, card.controllerSeat).race !== actorRace) return false;
         return true;
       })
       .map((card) => ({ id: `loc-target:${card.id}`, label: this.def(card).name }));
@@ -808,6 +822,48 @@ export class Engine {
       max: 1,
       resume: { flow: "location-conflict-target", partial },
     }));
+  }
+
+  private promptAgendaConflictTarget(
+    actor: string,
+    partial: Parameters<Engine["addConflict"]>[0],
+    gate: NonNullable<NonNullable<Behavior["conflict"]>["targetAgenda"]>,
+  ): void {
+    const options = Object.values(this.state.instances)
+      .filter((card) => {
+        if (this.def(card).primaryType !== "agenda") return false;
+        if (card.zone !== "agenda") return false;
+        if (gate.otherController && card.controllerSeat === actor) return false;
+        if (gate.requireNonMajor && this.behavior(card)?.agenda?.major) return false;
+        return true;
+      })
+      .map((card) => ({ id: `agenda-target:${card.id}`, label: this.def(card).name }));
+    if (options.length === 0) throw new Error("There is no legal agenda target for that conflict.");
+    this.prompt(this.choice({
+      chooserSeat: actor,
+      kind: "agenda-conflict-target",
+      optional: false,
+      visibility: "public",
+      prompt: "Choose the target agenda.",
+      publicPrompt: `${this.name(actor)} is choosing an agenda target.`,
+      options,
+      min: 1,
+      max: 1,
+      resume: { flow: "agenda-conflict-target", partial },
+    }));
+  }
+
+  private finishAgendaConflictTarget(actor: string, option: string, pending: PendingChoice): void {
+    if (!option.startsWith("agenda-target:")) throw new Error("Illegal agenda target.");
+    const agendaId = option.slice("agenda-target:".length);
+    const agenda = this.state.instances[agendaId];
+    if (!agenda) throw new Error("That agenda is missing.");
+    const partial = pending.resume.partial as Parameters<Engine["addConflict"]>[0];
+    const conflict = this.addConflict(partial);
+    conflict.targetCardId = agenda.id;
+    this.log("public", `${this.name(actor)} targets ${this.def(agenda).name}.`);
+    this.state.cursor += 1;
+    this.promptConflict();
   }
 
   private finishLocationConflictTarget(actor: string, option: string, pending: PendingChoice): void {
@@ -1525,6 +1581,20 @@ export class Engine {
         if (target && (target.zone === "support" || target.zone === "innerCircle")) {
           this.removeInstance(target, "discard");
           this.log("public", `${this.def(target).name} is discarded (${this.def(card).name}).`);
+        }
+      }
+      if (
+        conflict.won &&
+        behavior.reduceUnrestPerWinMargin !== undefined &&
+        behavior.reduceUnrestPerWinMargin > 0
+      ) {
+        const steps = Math.floor(margin / behavior.reduceUnrestPerWinMargin);
+        if (steps > 0) {
+          const entry = faction(this.state, actor);
+          const before = entry.unrest;
+          entry.unrest = clampTension(entry.unrest - steps);
+          this.recordUnrestChange(actor, entry.unrest - before);
+          this.log("public", `${this.name(actor)}'s unrest drops by ${before - entry.unrest} (${this.def(card).name}).`);
         }
       }
       if (conflict.rewardThresholdMet && behavior.onWin?.length) {
@@ -3075,6 +3145,29 @@ export class Engine {
           this.state.conflicts.find((entry) => entry.status === "resolved");
         const margin = Math.max(0, (conflict?.support ?? 0) - (conflict?.opposition ?? 0));
         if (margin > 0) this.damage(target, margin, op.attack ?? false);
+      } else if (op.op === "returnConflictTargetToOwnerDeck") {
+        const target = this.state.instances[targets[0] ?? ""];
+        if (!target) throw new Error("That conflict has no target.");
+        const ownerSeat = target.ownerSeat;
+        target.zone = "deck";
+        target.faceDown = true;
+        target.attachedTo = null;
+        target.controllerSeat = ownerSeat;
+        const order = [...(this.state.deckOrder[ownerSeat] ?? []), target.id];
+        this.state.deckOrder[ownerSeat] = makeRng(this.state).shuffle(order, `return-to-deck:${ownerSeat}:${target.id}`);
+        this.log("public", `${this.def(target).name} is shuffled into ${this.name(ownerSeat)}'s deck.`);
+      } else if (op.op === "grantDoomEqualToConspiracyOnTargetFactionCharacters") {
+        const targetSeatId = this.targetSeat(targets, actor);
+        for (const card of Object.values(this.state.instances)) {
+          if (card.controllerSeat !== targetSeatId) continue;
+          if (card.zone !== "support" && card.zone !== "innerCircle") continue;
+          if (this.def(card).primaryType !== "character") continue;
+          const conspiracy = this.markTotal(card, "conspiracy");
+          if (conspiracy <= 0) continue;
+          if (!this.markCompatible(faction(this.state, targetSeatId), "doom")) continue;
+          card.marks.doom = (card.marks.doom ?? 0) + conspiracy;
+        }
+        this.log("public", `${this.name(targetSeatId)}'s characters gain Doom equal to their Conspiracy Marks.`);
       } else if (op.op === "addMark") {
         const host = op.toActorAmbassador
           ? this.ambassadorCard(seat)
@@ -6326,6 +6419,11 @@ export class Engine {
     if (conflictBehavior?.conflict?.participationRequireBoldTrait) {
       const need = conflictBehavior.conflict.participationRequireBoldTrait.toLowerCase();
       if (!this.effectiveBoldTraits(card).some((trait) => trait.toLowerCase().includes(need))) return false;
+    }
+    if (conflictBehavior?.conflict?.participationRequireActorRaceFleets) {
+      if (definition.primaryType !== "fleet") return false;
+      const initiatorRace = faction(this.state, conflict.initiatorSeat).race;
+      if (definition.printedRace !== initiatorRace) return false;
     }
     const fleetBehavior = this.behavior(card)?.fleet;
     if (fleetBehavior?.homeDefenseOnly) {

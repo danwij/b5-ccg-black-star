@@ -142,9 +142,14 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
       case "loseInfluenceExceptActor":
       case "powerBonusExceptActorAndTarget":
       case "discardOtherPlayersCardsWithTrait":
+      case "grantDoomEqualToConspiracyOnTargetFactionCharacters":
+        break;
+      case "returnConflictTargetToOwnerDeck":
+        addType(into, "agenda");
         break;
       case "dealDamageEqualToWinMargin":
         addType(into, "character");
+        addType(into, "location");
         break;
       case "promoteTargetToInnerCircle":
         addType(into, "character");
@@ -400,6 +405,8 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
     addType(into, "fleet");
     if (behavior.conflict.targetLocation) addType(into, "location");
     if (behavior.conflict.targetFleet) addType(into, "fleet");
+    if (behavior.conflict.targetCharacter) addType(into, "character");
+    if (behavior.conflict.targetAgenda) addType(into, "agenda");
   }
   if (behavior.fleet?.openControlBid || behavior.fleet?.sponsorAnyFaction) {
     addType(into, "fleet");

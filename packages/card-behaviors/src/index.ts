@@ -12,6 +12,10 @@ export type EffectOp =
   | { op: "addMark"; mark: MarkName; amount: number; ongoing?: boolean; toActorAmbassador?: boolean }
   /** Failed Goals: discard the targeted seat's agenda (optionally non-major only). */
   | { op: "discardTargetAgenda"; requireNonMajor?: boolean }
+  /** Forget Something?: return conflict target card to its owner's deck and reshuffle. */
+  | { op: "returnConflictTargetToOwnerDeck" }
+  /** Doomed Conspiracy: each of the target faction's characters gains Doom equal to its Conspiracy. */
+  | { op: "grantDoomEqualToConspiracyOnTargetFactionCharacters" }
   | { op: "purgeMark"; mark: MarkName; amount: number }
   | {
       op: "continuousAbility";
@@ -730,7 +734,16 @@ export interface ConflictBehavior {
     requireControllerUnrest?: readonly number[];
   };
   /** Target a location controlled by another seat (optionally other race). */
-  targetLocation?: { otherController: boolean; otherRace?: boolean };
+  targetLocation?: {
+    otherController: boolean;
+    otherRace?: boolean;
+    /** Terrorist Strike: location printed race must match the initiator's race. */
+    printedRaceMatchActor?: boolean;
+    /** Terrorist Strike: controlling faction's race must match the initiator's race. */
+    sameRaceController?: boolean;
+  };
+  /** Forget Something?: target another seat's agenda. */
+  targetAgenda?: { otherController: boolean; requireNonMajor?: boolean };
   /** Target a supporting character (Shadow Symbiont). */
   targetCharacter?: {
     supporting: boolean;
@@ -789,6 +802,12 @@ export interface ConflictBehavior {
   requireRevealHandBoldTrait?: string;
   /** Only characters whose boldTraits include this substring may participate (Den'sha → Ranger). */
   participationRequireBoldTrait?: string;
+  /** With an Iron Fist: only fleets whose printed race matches the initiator's race may participate. */
+  participationRequireActorRaceFleets?: boolean;
+  /** With an Iron Fist: set the initiator's unrest to this value on declare. */
+  onInitiateSetUnrest?: number;
+  /** With an Iron Fist: on win, reduce unrest by floor(margin / per). */
+  reduceUnrestPerWinMargin?: number;
   /** Applied to initiator when the conflict is won (rewardThresholdMet). */
   onWin?: EffectOp[];
   /** Applied to initiator when the conflict is lost. */
@@ -4419,6 +4438,66 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
         { op: "gainInfluence", amount: 1 },
         { op: "loseInfluenceExceptActor", amount: 1 },
       ],
+    },
+  }),
+  behavior({
+    id: "conflict.doomed-conspiracy",
+    conflict: {
+      conflictType: "intrigue",
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      targetFaction: {
+        otherFaction: true,
+        requireFactionMarks: { mark: "conspiracy", amount: 1 },
+      },
+      onWin: [{ op: "grantDoomEqualToConspiracyOnTargetFactionCharacters" }],
+    },
+  }),
+  behavior({
+    id: "conflict.terrorist-strike",
+    conflict: {
+      conflictType: "intrigue",
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      targetLocation: {
+        otherController: true,
+        printedRaceMatchActor: true,
+        sameRaceController: true,
+      },
+      onWin: [{ op: "dealDamageEqualToWinMargin", attack: false }],
+    },
+  }),
+  behavior({
+    id: "conflict.with-an-iron-fist",
+    conflict: {
+      conflictType: "military",
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      participationRequireActorRaceFleets: true,
+      onInitiateSetUnrest: 5,
+      reduceUnrestPerWinMargin: 20,
+    },
+  }),
+  behavior({
+    id: "conflict.forget-something",
+    conflict: {
+      conflictType: "psi",
+      resolveFirst: false,
+      rewardMargin: 5,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      targetAgenda: { otherController: true, requireNonMajor: true },
+      onWin: [{ op: "returnConflictTargetToOwnerDeck" }],
     },
   }),
   behavior({

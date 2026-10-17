@@ -8143,4 +8143,396 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     engine2.state.factions.find((f) => f.seatId === HUMAN)!.conflictDeclared = false;
     expect(() => engine2["resolveDeclare"](HUMAN, `declare:${card2.id}`)).toThrow(/shadow marks/i);
   });
+
+  it("Doomed Conspiracy grants Doom equal to Conspiracy on the target faction's characters", () => {
+    const face = owner("Doomed Conspiracy");
+    expect(face.coverageByRuleset[RULESET]).toBe("enabled");
+    const engine = startAction({ humanThird: "fixture.event.gain-one" });
+    const victim = injectCard(engine, NARN, catalogMap().get("fixture.narn.diplomat")!, "support");
+    victim.faceDown = false;
+    victim.marks.conspiracy = 2;
+    const clean = cards(engine.state, NARN, "fixture.narn.ambassador")[0];
+    clean.marks.conspiracy = 0;
+    const amb = cards(engine.state, HUMAN, "fixture.human.ambassador")[0];
+    amb.printedDelta.intrigue = 5;
+    const conflictCard = injectCard(engine, HUMAN, face, "hand");
+    conflictCard.zone = "submitted";
+    conflictCard.faceDown = false;
+    const conflict = {
+      id: "dc-conflict",
+      origin: "card" as const,
+      initiatorSeat: HUMAN,
+      type: "intrigue" as const,
+      cardInstanceId: conflictCard.id,
+      behaviorId: "conflict.doomed-conspiracy",
+      faceDown: false,
+      status: "initiated" as const,
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      targetLocationId: null,
+      targetFactionSeat: NARN,
+      targetCardId: null,
+      alternateParticipationAbilities: [] as string[],
+      participantHalfDamageSeats: [] as string[],
+      commitments: [
+        {
+          instanceId: amb.id,
+          seatId: HUMAN,
+          sideSeat: HUMAN,
+          role: "support" as const,
+          sourceAbility: "intrigue" as const,
+          asAbility: "intrigue" as const,
+        },
+      ],
+      won: null as boolean | null,
+      rewardThresholdMet: null as boolean | null,
+      contested: null as boolean | null,
+      support: 0,
+      opposition: 0,
+      sides: {},
+      declarationOrder: 0,
+      immediateAftermaths: [] as string[],
+      selectedFilter: null,
+      locationsCapturedIds: [] as string[],
+      locationsNeutralizedIds: [] as string[],
+    };
+    engine.state.conflicts = [conflict];
+    engine.state.resolutionQueue = [conflict.id];
+    engine.state.phase = "resolution";
+    engine.state.substep = "attacks";
+    engine.state.cursor = 0;
+    engine["resolveNextConflict"]();
+    expect(victim.marks.doom ?? 0).toBe(2);
+    expect(clean.marks.doom ?? 0).toBe(0);
+
+    // Illegal: faction without Conspiracy Marks.
+    const engine2 = startAction({ humanThird: "fixture.event.gain-one" });
+    expect(() =>
+      engine2["promptFactionConflictTarget"](
+        HUMAN,
+        {
+          origin: "card" as const,
+          initiatorSeat: HUMAN,
+          type: "intrigue",
+          cardInstanceId: null,
+          behaviorId: "conflict.doomed-conspiracy",
+          faceDown: true,
+          resolveFirst: false,
+          rewardMargin: null,
+          multiSide: false,
+          war: false,
+          automaticOpposition: 0,
+        },
+        { otherFaction: true, requireFactionMarks: { mark: "conspiracy", amount: 1 } },
+      ),
+    ).toThrow(/no legal faction target/i);
+  });
+
+  it("Terrorist Strike damages a same-race controlled location by the win margin", () => {
+    const face = owner("Terrorist Strike");
+    expect(face.coverageByRuleset[RULESET]).toBe("enabled");
+    const engine = startAction({ humanThird: "fixture.event.gain-one" });
+    // Peer Human faction: another Human seat controlling a Human-loyal location.
+    const peer = engine.state.factions.find((f) => f.seatId === NARN)!;
+    peer.race = "Human";
+    const location = injectCard(engine, NARN, catalogMap().get("fixture.human.outpost")!, "support");
+    location.faceDown = false;
+    location.controllerSeat = NARN;
+    const amb = cards(engine.state, HUMAN, "fixture.human.ambassador")[0];
+    amb.printedDelta.intrigue = 6;
+    const conflictCard = injectCard(engine, HUMAN, face, "hand");
+    conflictCard.zone = "submitted";
+    conflictCard.faceDown = false;
+    const conflict = {
+      id: "ts-conflict",
+      origin: "card" as const,
+      initiatorSeat: HUMAN,
+      type: "intrigue" as const,
+      cardInstanceId: conflictCard.id,
+      behaviorId: "conflict.terrorist-strike",
+      faceDown: false,
+      status: "initiated" as const,
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      targetLocationId: location.id,
+      targetFactionSeat: null,
+      targetCardId: null,
+      alternateParticipationAbilities: [] as string[],
+      participantHalfDamageSeats: [] as string[],
+      commitments: [
+        {
+          instanceId: amb.id,
+          seatId: HUMAN,
+          sideSeat: HUMAN,
+          role: "support" as const,
+          sourceAbility: "intrigue" as const,
+          asAbility: "intrigue" as const,
+        },
+      ],
+      won: null as boolean | null,
+      rewardThresholdMet: null as boolean | null,
+      contested: null as boolean | null,
+      support: 0,
+      opposition: 0,
+      sides: {},
+      declarationOrder: 0,
+      immediateAftermaths: [] as string[],
+      selectedFilter: null,
+      locationsCapturedIds: [] as string[],
+      locationsNeutralizedIds: [] as string[],
+    };
+    engine.state.conflicts = [conflict];
+    engine.state.resolutionQueue = [conflict.id];
+    engine.state.phase = "resolution";
+    engine.state.substep = "attacks";
+    engine.state.cursor = 0;
+    engine["resolveNextConflict"]();
+    const margin = (conflict.support ?? 0) - (conflict.opposition ?? 0);
+    // Location military 2: margin 6+ neutralizes and clears normal damage.
+    if (margin >= 2) {
+      expect(location.neutralized || location.normalDamage + location.severeDamage > 0).toBe(true);
+    } else {
+      expect(location.normalDamage).toBe(margin);
+    }
+
+    // Illegal: location not loyal to initiator race / wrong controller race.
+    const engine2 = startAction({ humanThird: "fixture.event.gain-one" });
+    expect(() =>
+      engine2["promptLocationConflictTarget"](
+        HUMAN,
+        {
+          origin: "card" as const,
+          initiatorSeat: HUMAN,
+          type: "intrigue",
+          cardInstanceId: null,
+          behaviorId: "conflict.terrorist-strike",
+          faceDown: true,
+          resolveFirst: false,
+          rewardMargin: null,
+          multiSide: false,
+          war: false,
+          automaticOpposition: 0,
+        },
+        { otherController: true, printedRaceMatchActor: true, sameRaceController: true },
+      ),
+    ).toThrow(/no legal location target/i);
+  });
+
+  it("With an Iron Fist sets unrest to 5 and lowers it by margin/20", () => {
+    const face = owner("With an Iron Fist");
+    expect(face.coverageByRuleset[RULESET]).toBe("enabled");
+    const engine = startAction({ humanThird: "fixture.event.gain-one" });
+    const human = engine.state.factions.find((f) => f.seatId === HUMAN)!;
+    human.unrest = 2;
+    const fleet = cards(engine.state, HUMAN, "fixture.human.cruiser")[0];
+    fleet.zone = "support";
+    fleet.faceDown = false;
+    fleet.printedDelta = { ...(fleet.printedDelta ?? {}), military: 40 };
+    const conflictCard = injectCard(engine, HUMAN, face, "hand");
+    // Initiate sets unrest to 5.
+    human.conflictDeclared = false;
+    engine["resolveDeclare"](HUMAN, `declare:${conflictCard.id}`);
+    expect(human.unrest).toBe(5);
+    // Skip war-target prompt if present and force resolution setup.
+    engine.state.pending = null;
+    const conflict = engine.state.conflicts[0] ?? {
+      id: "wif-conflict",
+      origin: "card" as const,
+      initiatorSeat: HUMAN,
+      type: "military" as const,
+      cardInstanceId: conflictCard.id,
+      behaviorId: "conflict.with-an-iron-fist",
+      faceDown: false,
+      status: "initiated" as const,
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      targetLocationId: null,
+      targetFactionSeat: NARN,
+      targetCardId: null,
+      alternateParticipationAbilities: [] as string[],
+      participantHalfDamageSeats: [] as string[],
+      commitments: [] as any[],
+      won: null as boolean | null,
+      rewardThresholdMet: null as boolean | null,
+      contested: null as boolean | null,
+      support: 0,
+      opposition: 0,
+      sides: {},
+      declarationOrder: 0,
+      immediateAftermaths: [] as string[],
+      selectedFilter: null,
+      locationsCapturedIds: [] as string[],
+      locationsNeutralizedIds: [] as string[],
+    };
+    if (!engine.state.conflicts.length) engine.state.conflicts = [conflict];
+    conflict.status = "initiated";
+    conflict.faceDown = false;
+    conflictCard.faceDown = false;
+    conflict.behaviorId = "conflict.with-an-iron-fist";
+    conflict.commitments = [
+      {
+        instanceId: fleet.id,
+        seatId: HUMAN,
+        sideSeat: HUMAN,
+        role: "support",
+        sourceAbility: "military",
+        asAbility: "military",
+      },
+    ];
+    engine.state.resolutionQueue = [conflict.id];
+    engine.state.phase = "resolution";
+    engine.state.substep = "attacks";
+    engine.state.cursor = 0;
+    engine["resolveNextConflict"]();
+    const margin = (conflict.support ?? 0) - (conflict.opposition ?? 0);
+    expect(human.unrest).toBe(clampUnrest(5 - Math.floor(margin / 20)));
+
+    // Illegal participation: other-race fleet cannot join.
+    const engine2 = startAction({ humanThird: "fixture.event.gain-one" });
+    const narnFleet = cards(engine2.state, NARN, "fixture.narn.cruiser")[0];
+    narnFleet.zone = "support";
+    narnFleet.faceDown = false;
+    const fake = {
+      id: "wif-part",
+      origin: "card" as const,
+      initiatorSeat: HUMAN,
+      type: "military" as const,
+      cardInstanceId: null,
+      behaviorId: "conflict.with-an-iron-fist",
+      faceDown: false,
+      status: "initiated" as const,
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      targetLocationId: null,
+      targetFactionSeat: NARN,
+      targetCardId: null,
+      alternateParticipationAbilities: [] as string[],
+      participantHalfDamageSeats: [] as string[],
+      commitments: [],
+      won: null,
+      rewardThresholdMet: null,
+      contested: null,
+      support: 0,
+      opposition: 0,
+      sides: {},
+      declarationOrder: 0,
+      immediateAftermaths: [],
+      selectedFilter: null,
+      locationsCapturedIds: [],
+      locationsNeutralizedIds: [],
+    };
+    engine2.state.conflicts = [fake as any];
+    expect(engine2["canParticipate"](narnFleet, fake as any, "oppose")).toBe(false);
+  });
+
+  it("Forget Something? returns a non-major agenda to the owner's deck at margin 5+", () => {
+    const face = owner("Forget Something?");
+    expect(face.coverageByRuleset[RULESET]).toBe("enabled");
+    const engine = startAction({ humanThird: "fixture.event.gain-one" });
+    const agenda = injectCard(engine, NARN, owner("Imperialism"), "agenda");
+    agenda.faceDown = false;
+    const amb = cards(engine.state, HUMAN, "fixture.human.ambassador")[0];
+    amb.printedDelta.psi = 8;
+    const conflictCard = injectCard(engine, HUMAN, face, "hand");
+    conflictCard.zone = "submitted";
+    conflictCard.faceDown = false;
+    const conflict = {
+      id: "fs-conflict",
+      origin: "card" as const,
+      initiatorSeat: HUMAN,
+      type: "psi" as const,
+      cardInstanceId: conflictCard.id,
+      behaviorId: "conflict.forget-something",
+      faceDown: false,
+      status: "initiated" as const,
+      resolveFirst: false,
+      rewardMargin: 5,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      targetLocationId: null,
+      targetFactionSeat: null,
+      targetCardId: agenda.id,
+      alternateParticipationAbilities: [] as string[],
+      participantHalfDamageSeats: [] as string[],
+      commitments: [
+        {
+          instanceId: amb.id,
+          seatId: HUMAN,
+          sideSeat: HUMAN,
+          role: "support" as const,
+          sourceAbility: "psi" as const,
+          asAbility: "psi" as const,
+        },
+      ],
+      won: null as boolean | null,
+      rewardThresholdMet: null as boolean | null,
+      contested: null as boolean | null,
+      support: 0,
+      opposition: 0,
+      sides: {},
+      declarationOrder: 0,
+      immediateAftermaths: [] as string[],
+      selectedFilter: null,
+      locationsCapturedIds: [] as string[],
+      locationsNeutralizedIds: [] as string[],
+    };
+    engine.state.conflicts = [conflict];
+    engine.state.resolutionQueue = [conflict.id];
+    engine.state.phase = "resolution";
+    engine.state.substep = "attacks";
+    engine.state.cursor = 0;
+    engine["resolveNextConflict"]();
+    expect(agenda.zone).toBe("deck");
+    expect(engine.state.deckOrder[NARN]?.includes(agenda.id)).toBe(true);
+
+    // Illegal: win by less than 5 does not return the agenda.
+    const engine2 = startAction({ humanThird: "fixture.event.gain-one" });
+    const agenda2 = injectCard(engine2, NARN, owner("Imperialism"), "agenda");
+    agenda2.faceDown = false;
+    const amb2 = cards(engine2.state, HUMAN, "fixture.human.ambassador")[0];
+    amb2.printedDelta.psi = 3;
+    const card2 = injectCard(engine2, HUMAN, face, "hand");
+    card2.zone = "submitted";
+    card2.faceDown = false;
+    const low = {
+      ...conflict,
+      id: "fs-low",
+      cardInstanceId: card2.id,
+      targetCardId: agenda2.id,
+      commitments: [
+        {
+          instanceId: amb2.id,
+          seatId: HUMAN,
+          sideSeat: HUMAN,
+          role: "support" as const,
+          sourceAbility: "psi" as const,
+          asAbility: "psi" as const,
+        },
+      ],
+    };
+    engine2.state.conflicts = [low];
+    engine2.state.resolutionQueue = [low.id];
+    engine2.state.phase = "resolution";
+    engine2.state.substep = "attacks";
+    engine2.state.cursor = 0;
+    engine2["resolveNextConflict"]();
+    expect(agenda2.zone).toBe("agenda");
+  });
 });
+
+function clampUnrest(value: number): number {
+  return Math.max(1, Math.min(5, value));
+}

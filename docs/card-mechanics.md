@@ -316,6 +316,10 @@ Need explicit card text (glossary e.g. Expeditionary Fleet). They do **not** cre
 | Attacking Pawns | initiate Doom + other-controller supporting target; `discardConflictTargetIfWonBy: 5`; `bonusGainInfluenceIfWonBy: 10` |
 | Hate Crime | other-controller supporting target; `loseBabylonInfluencePerWinMargin: 5`; discard target at margin ≥10 |
 | On All Fronts | 3 Shadow; onWin +1 / others −1; `gainShadowInfluencePerWinMargin: 10` |
+| Doomed Conspiracy | target faction with Conspiracy → `grantDoomEqualToConspiracyOnTargetFactionCharacters` |
+| Terrorist Strike | same-race controlled location loyal to you → margin damage |
+| With an Iron Fist | actor-race fleets only; unrest set to 5; −1 unrest per 20 margin |
+| Forget Something? | non-major agenda target; margin ≥5 → `returnConflictTargetToOwnerDeck` |
 | Mutiny fleet capture | `conflict.targetFleet` declare prompt; `captureTargetFleetIfMarginExceedsMilitary` |
 | End Shadow War / lock S+V influence | `endShadowWar` (+ optional exclude/include named, fleet destination, re-entry ban) + `discardTopOfDeck` (`shadowPlusVorlon`); `shadowVorlonInfluenceLocked`; `offerDiscardCardsRequiringShadowVorlonMarks` (Beyond the Rim); ISA / Lorien / Destiny gates + `allowAlternateParticipation` / `uniqueIfWon` (We Say It's Over) |
 | Location-target conflicts | `conflict.targetLocation` declare prompt; `automaticOppositionFrom`; `addTargetPrintedMilitaryToOpposition`; `damageParticipantsWithoutTrait`; `removeConflictTargetFromGame` / `shadowAssaultWinChoice` |
