@@ -7,7 +7,6 @@ import {
   emptyFilterState,
   type CatalogFilterState,
 } from "./catalog-filters";
-import { prefetchCardAssets } from "./card-assets";
 import {
   clampScroll,
   drawScrollbar,
@@ -41,7 +40,6 @@ let gridScroll = 0;
 let filterScroll = 0;
 let renderGeneration = 0;
 let scrollSyncToken = 0;
-let prefetchToken = 0;
 let inspector: CardInspectorHandle | null = null;
 let bridgeField: HTMLTextAreaElement | null = null;
 let filterHits: FilterHit[] = [];
@@ -146,6 +144,7 @@ async function openInspector(card: OwnerCardFace): Promise<void> {
         bridgeField.select();
       }
     },
+    () => app.render(),
   );
   if (token !== inspectorToken) {
     handle.dispose();
@@ -182,11 +181,6 @@ function runSearch(): void {
   results = catalog.filter((card) => cardMatchesFilters(card, filters));
   gridScroll = 0;
   selected = results[0] ?? null;
-  const token = ++prefetchToken;
-  // Warm textures for this result set in the background — card display objects stay on-demand.
-  void prefetchCardAssets(results).then(() => {
-    if (token !== prefetchToken) return;
-  });
   void render();
 }
 
@@ -223,7 +217,7 @@ async function getCachedFace(card: OwnerCardFace, width: number): Promise<Contai
   }
   const pending = facePending.get(key);
   if (pending) return pending;
-  const job = composeCard(card, width).then((face) => {
+  const job = composeCard(card, width, () => app.render()).then((face) => {
     facePending.delete(key);
     touchFaceCache(key, face);
     return face;
@@ -288,7 +282,7 @@ async function syncVisibleCards(token: number): Promise<void> {
   if (!gridView || !results) return;
   const { content, cardW, cols, gap, rowH, resultsX, viewportH } = gridView;
   content.y = gridView.gridTop + 28 - gridScroll;
-  const window = virtualWindow(gridScroll, rowH, viewportH, cols, results.length, 2);
+  const window = virtualWindow(gridScroll, rowH, viewportH, cols, results.length, 1);
   gridView.startIndex = window.startIndex;
   gridView.endIndex = window.endIndex;
 

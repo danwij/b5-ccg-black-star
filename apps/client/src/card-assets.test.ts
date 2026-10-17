@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cardAssetUrls } from "./card-assets";
+import { cardChromeUrls, cardImageUrl } from "./card-assets";
 import type { OwnerCardFace } from "@b5/card-catalog/face";
 
 function face(partial: Partial<OwnerCardFace> = {}): OwnerCardFace {
@@ -24,12 +24,13 @@ function face(partial: Partial<OwnerCardFace> = {}): OwnerCardFace {
 }
 
 describe("card assets", () => {
-  it("lists frame, art, shared chrome, and used mark icons", () => {
-    const urls = cardAssetUrls(face());
-    expect(urls).toContain("/assets/graphics/minbari_character.png");
-    expect(urls.some((url) => url.includes("Delenn"))).toBe(true);
-    expect(urls).toContain("/assets/graphics/cost.png");
-    expect(urls).toContain("/assets/graphics/vorlon.png");
-    expect(urls).not.toContain("/assets/graphics/shadow.png");
+  it("keeps card_images separate from shared chrome", () => {
+    const card = face();
+    const chrome = cardChromeUrls(card);
+    expect(chrome).toContain("/assets/graphics/minbari_character.png");
+    expect(chrome).toContain("/assets/graphics/vorlon.png");
+    expect(chrome.every((url) => !url.includes("/assets/cards/"))).toBe(true);
+    expect(cardImageUrl(card)).toContain("/assets/cards/");
+    expect(cardImageUrl(card)).toContain("Delenn");
   });
 });

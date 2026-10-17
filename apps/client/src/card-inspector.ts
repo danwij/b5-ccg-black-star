@@ -21,6 +21,7 @@ export async function buildCardInspector(
   height: number,
   onClose: () => void,
   onCopy: () => void,
+  onArtLoaded?: () => void,
 ): Promise<CardInspectorHandle> {
   const phone = width < 800;
   const topChrome = 52;
@@ -94,7 +95,7 @@ export async function buildCardInspector(
   title.y = panelY + 14;
   root.addChild(title);
 
-  const face = await composeCard(card, cardW);
+  const face = await composeCard(card, cardW, onArtLoaded);
   face.x = panelX + (panelW - cardW) / 2;
   face.y = panelY + topChrome;
   face.eventMode = "static";

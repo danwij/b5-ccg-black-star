@@ -46,7 +46,16 @@ function typeLine(card: OwnerCardFace): string {
   return card.subtype ? `${card.primaryType} ${card.subtype}` : card.primaryType;
 }
 
-export async function composeCard(card: OwnerCardFace, width: number): Promise<Container> {
+/**
+ * Build a card face from in-memory card info + shared `/assets/graphics` chrome.
+ * `card_images` artwork is fetched only when this face is composed, and attached
+ * asynchronously so search/result scrolling never bulk-loads every portrait.
+ */
+export async function composeCard(
+  card: OwnerCardFace,
+  width: number,
+  onArtLoaded?: () => void,
+): Promise<Container> {
   const scale = width / CARD_FRAME_WIDTH;
   const height = CARD_FRAME_HEIGHT * scale;
   const root = new Container();
@@ -62,9 +71,9 @@ export async function composeCard(card: OwnerCardFace, width: number): Promise<C
     for (let copy = 0; copy < value; copy += 1) markJobs.push({ file });
   }
 
-  const [frame, art, quote, costIcon, abilityIcons, markIcons] = await Promise.all([
+  // Shared chrome only — not card_images/.
+  const [frame, quote, costIcon, abilityIcons, markIcons] = await Promise.all([
     loadSprite(`/assets/graphics/${card.frameFile}`),
-    card.imageFile ? loadSprite(`/assets/cards/${encodeURIComponent(card.imageFile)}`) : Promise.resolve(null),
     loadSprite("/assets/graphics/quote.png"),
     card.printedCost !== null ? loadSprite("/assets/graphics/cost.png") : Promise.resolve(null),
     Promise.all(abilityJobs.map(([, file]) => loadSprite(`/assets/graphics/${file}`))),
@@ -77,16 +86,23 @@ export async function composeCard(card: OwnerCardFace, width: number): Promise<C
     root.addChild(frame);
   }
 
-  if (art) {
-    art.x = ART_WINDOW.x * scale;
-    art.y = ART_WINDOW.y * scale;
-    art.width = ART_WINDOW.width * scale;
-    art.height = ART_WINDOW.height * scale;
-    const mask = new Graphics();
-    mask.rect(art.x, art.y, art.width, art.height).fill(0xffffff);
-    art.mask = mask;
-    root.addChild(mask);
-    root.addChild(art);
+  if (card.imageFile) {
+    const artUrl = `/assets/cards/${encodeURIComponent(card.imageFile)}`;
+    void loadSprite(artUrl).then((art) => {
+      if (!art || root.destroyed) return;
+      art.x = ART_WINDOW.x * scale;
+      art.y = ART_WINDOW.y * scale;
+      art.width = ART_WINDOW.width * scale;
+      art.height = ART_WINDOW.height * scale;
+      const mask = new Graphics();
+      mask.rect(art.x, art.y, art.width, art.height).fill(0xffffff);
+      art.mask = mask;
+      // Sit above the frame fill but under name/type/text overlays.
+      const insertAt = frame && frame.parent === root ? 1 : 0;
+      root.addChildAt(mask, insertAt);
+      root.addChildAt(art, insertAt + 1);
+      onArtLoaded?.();
+    });
   }
 
   const name = new Text({
