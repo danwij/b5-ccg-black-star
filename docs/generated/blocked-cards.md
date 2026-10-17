@@ -1,13 +1,13 @@
 # Generated blocked-card inventory
 
-Generated: 2026-10-17T21:00:15.371Z
+Generated: 2026-10-17T21:11:50.361Z
 
 ## Totals
 
 | State | Count |
 | --- | ---: |
-| Enabled | 258 |
-| Blocked | 1458 |
+| Enabled | 263 |
+| Blocked | 1453 |
 | Overlay-linked (normalized) | 13 |
 | Owner printings | 1729 |
 
@@ -16,8 +16,8 @@ Generated: 2026-10-17T21:00:15.371Z
 - **event**: 313
 - **character**: 292
 - **enhancement**: 228
-- **conflict**: 215
-- **aftermath**: 123
+- **conflict**: 212
+- **aftermath**: 121
 - **agenda**: 83
 - **fleet**: 59
 - **group**: 57
@@ -27,12 +27,12 @@ Generated: 2026-10-17T21:00:15.371Z
 ## Blocked by triage bucket (multi-label)
 
 - **activated-rotate**: 417
-- **influence-economy**: 394
+- **influence-economy**: 393
 - **marks**: 353
 - **sponsorship-replace**: 305
 - **damage-attack**: 285
-- **conflict-declare**: 215
-- **aftermath-targeting**: 180
+- **conflict-declare**: 212
+- **aftermath-targeting**: 178
 - **enhancement-attach**: 158
 - **complex-unclassified**: 153
 - **agenda**: 128
@@ -43,7 +43,7 @@ Generated: 2026-10-17T21:00:15.371Z
 
 ## Blocked by reason class
 
-- **needs-manual-worksheet**: 1458
+- **needs-manual-worksheet**: 1453
 
 ## Sample blocked rows (first 80 by type then name)
 
@@ -105,7 +105,6 @@ Generated: 2026-10-17T21:00:15.371Z
 | aftermath | Intolerable Interference | — | Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked |
 | aftermath | Isabelle's Quest | — | Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, activated-rotate] wave=blocked |
 | aftermath | It Stops Here | — | Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, enhancement-attach] wave=replace-attach |
-| aftermath | Lamentations | — | Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked |
 | aftermath | Led Astray No More | — | Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, agenda] wave=blocked |
 | aftermath | Left Vulnerable | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, aftermath-targeting] wave=blocked |
 | aftermath | Legacy of Power | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, search-shuffle, aftermath-targeting, activated-rot |
@@ -129,5 +128,6 @@ Generated: 2026-10-17T21:00:15.371Z
 | aftermath | Permanent Wound | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, aftermath-targeting] wave=blocked |
 | aftermath | Personal Growth | — | Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, search-shuffle, aftermath-targeting] wave=replac |
 | aftermath | Personal Sacrifice | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, aftermath-targeting] wave=blocked |
+| aftermath | Pieces of the Puzzle | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, aftermath-targeting] wave=blocked |
 
-_Full blocked set: 1458 definitions in owner-pool.json with coverage blocked._
+_Full blocked set: 1453 definitions in owner-pool.json with coverage blocked._

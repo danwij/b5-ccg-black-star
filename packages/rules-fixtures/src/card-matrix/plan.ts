@@ -25,6 +25,7 @@ type BehaviorTarget =
   | "participant-fleet"
   | "supporting-character"
   | "aftermath-on-controlled"
+  | "aftermath-on-other"
   | "any-ambassador"
   | "any-participant"
   | "any-faction"
@@ -89,6 +90,7 @@ function typesFromTarget(target: BehaviorTarget | undefined, into: Set<CardType>
       addType(into, "location");
       break;
     case "aftermath-on-controlled":
+    case "aftermath-on-other":
       addType(into, "aftermath");
       break;
     case "any-ambassador":
@@ -134,6 +136,8 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
       case "adjustUnrestPerFactionMarks":
       case "halveMutualTensionWithTarget":
       case "discardOtherSupportingCharacterOfActorRace":
+      case "discardTargetControlledGroup":
+      case "powerBonusExceptActorAndTarget":
       case "discardOtherPlayersCardsWithTrait":
         break;
       case "promoteTargetToInnerCircle":

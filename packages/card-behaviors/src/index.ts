@@ -29,7 +29,12 @@ export type EffectOp =
   | { op: "reverseLastGain" }
   | { op: "tryReverseBuild" }
   | { op: "reverseEventPlay" }
-  | { op: "powerBonus"; amount: number }
+  /** Power change; `who` defaults to actor (Collaboration can target). */
+  | { op: "powerBonus"; amount: number; who?: "actor" | "target" }
+  /** Collaboration: every active seat except actor and target gains this power delta. */
+  | { op: "powerBonusExceptActorAndTarget"; amount: number }
+  /** Loss of Support: initiator chooses a group controlled by the conflict target and discards it. */
+  | { op: "discardTargetControlledGroup" }
   | { op: "searchDeck"; count: number }
   | { op: "callVote" }
   | { op: "foundIsa" }
@@ -697,11 +702,18 @@ export interface ConflictBehavior {
     supporting: boolean;
     requireNoMark?: MarkName;
   };
-  /** Target another faction (Divert Blame). */
+  /** Target another faction (Divert Blame / Loss of Support). */
   targetFaction?: {
     otherFaction: boolean;
     sameRace?: boolean;
+    /** Loss of Support: target unrest must be at least this high. */
+    minUnrest?: number;
   };
+  /**
+   * Wargames: after multi-side scoring, the unique leading side gains this much influence
+   * (initiator onWin is skipped).
+   */
+  rewardUniqueLeadingSideInfluence?: number;
   /** Auto-opposition = multiplier × mark total among the target character's controller. */
   automaticOppositionFromTargetFactionMarks?: { mark: MarkName; multiplier: number };
   /** Ill Fated Reverses: auto-support = multiplier × mark total among the target faction. */
@@ -770,6 +782,8 @@ export interface AftermathBehavior {
     | "any-faction"
     /** Repairing the Past: in-play aftermath attached to a card the actor controls. */
     | "aftermath-on-controlled"
+    /** Reverse Advances: in-play aftermath attached to a card another seat controls. */
+    | "aftermath-on-other"
     /** Personal Enemies: any seat's current ambassador. */
     | "any-ambassador";
   /** Require a boldface trait substring on the chosen target (e.g. Ambassador's Assistant). */
@@ -819,6 +833,10 @@ export interface AftermathBehavior {
    * discard this aftermath at the end of that turn.
    */
   hostCannotHealNextTurn?: boolean;
+  /** Lamentations: host cannot participate in any conflict while attached. */
+  hostCannotParticipate?: boolean;
+  /** Lamentations: discard this aftermath when the next aftermath round opens. */
+  discardAtStartOfNextAftermathRound?: boolean;
   /** Own-supporting-with-mark target must have at least one of this mark. */
   requireTargetMark?: MarkName;
   /** Conflict must be a war conflict (`conflict.war`). */
@@ -3721,6 +3739,77 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
         { op: "adjustUnrest", amount: -1, who: "actor" },
         { op: "discardOtherSupportingCharacterOfActorRace" },
       ],
+    },
+  }),
+  behavior({
+    id: "conflict.collaboration",
+    conflict: {
+      conflictType: "diplomacy",
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      targetFaction: { otherFaction: true },
+      onWin: [
+        { op: "powerBonus", amount: 1, who: "target" },
+        { op: "gainInfluence", amount: 1 },
+        { op: "powerBonusExceptActorAndTarget", amount: -1 },
+      ],
+    },
+  }),
+  behavior({
+    id: "conflict.loss-of-support",
+    conflict: {
+      conflictType: "diplomacy",
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      targetFaction: { otherFaction: true, minUnrest: 3 },
+      onWin: [{ op: "discardTargetControlledGroup" }],
+    },
+  }),
+  behavior({
+    id: "conflict.wargames",
+    conflict: {
+      conflictType: "leadership",
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: true,
+      war: false,
+      automaticOpposition: 0,
+      rewardUniqueLeadingSideInfluence: 1,
+    },
+  }),
+  behavior({
+    id: "aftermath.lamentations",
+    aftermath: {
+      needsWon: false,
+      needsParticipant: false,
+      needsSupported: false,
+      conflictTypes: [],
+      immediate: false,
+      useSelectedFilter: false,
+      target: "any-ambassador",
+      remainsInPlay: true,
+      hostCannotParticipate: true,
+      discardAtStartOfNextAftermathRound: true,
+      ops: [],
+    },
+  }),
+  behavior({
+    id: "aftermath.reverse-advances",
+    aftermath: {
+      needsWon: false,
+      needsParticipant: false,
+      needsSupported: false,
+      conflictTypes: [],
+      immediate: false,
+      useSelectedFilter: false,
+      target: "aftermath-on-other",
+      ops: [{ op: "discardTarget" }],
     },
   }),
   behavior({

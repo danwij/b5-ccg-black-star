@@ -723,6 +723,20 @@ function simpleAftermathBehavior(card: OwnerCardFace): string | null {
   ) {
     return "aftermath.slow-recovery";
   }
+  if (
+    /^target ambassador cannot participate in any conflict\.?\s*discard this aftermath at the beginning of the next aftermath round\.?/i.test(
+      body,
+    )
+  ) {
+    return "aftermath.lamentations";
+  }
+  if (
+    /^discard one aftermath that targets a card in another player'?s faction,? or that targets his faction as a whole\.?\s*\(discard this aftermath after play\.?\)\.?/i.test(
+      body,
+    )
+  ) {
+    return "aftermath.reverse-advances";
+  }
 
   if (!/\btarget\b/i.test(body) && /\bwon\b/i.test(body)) return "aftermath.won";
   if (IDENTITY_ONLY.test(body)) return "aftermath.won";
@@ -1318,6 +1332,24 @@ function proposedBehavior(card: OwnerCardFace, buckets: MechanismBucket[]): stri
       )
     ) {
       return "conflict.purge-the-disloyal";
+    } else if (
+      /^target another player\.?\s*if successful,? the target gains \+?1 power,? you gain \+?1 influence,? and all other players lose 1 power\.?/i.test(
+        body,
+      )
+    ) {
+      return "conflict.collaboration";
+    } else if (
+      /^target a player who has an unrest of 3 or more\.?\s*if successful the target must discard one group of your choice\.?/i.test(
+        body,
+      )
+    ) {
+      return "conflict.loss-of-support";
+    } else if (
+      /^any faction may be supported in this conflict\.?\s*the faction with the most support gains \+?1 influence\.?/i.test(
+        body,
+      )
+    ) {
+      return "conflict.wargames";
     } else if (/^if successful,? babylon 5 gains \+?1 influence\.?$/i.test(body)) {
       if (type === "diplomacy") return "conflict.dip-b5-1";
       if (type === "military") return "conflict.mil-b5-1";

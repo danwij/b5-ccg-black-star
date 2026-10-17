@@ -12167,7 +12167,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target another player.  If successful, the target gains +1 power, you gain +1 influence, and all other players lose 1 power."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.collaboration"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "collaboration.webp"
@@ -12184,9 +12186,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 241 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -39106,7 +39108,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target ambassador cannot participate in any conflict.  Discard this aftermath at the beginning of the next aftermath round."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.lamentations"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "lamentations.webp"
@@ -39123,9 +39127,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked",
+    "coverageNote": "Owner printing 775 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -41976,7 +41980,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a player who has an unrest of 3 or more.  If successful the target must discard one group of your choice."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.loss-of-support"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "loss_of_support.webp"
@@ -41993,9 +41999,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 832 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -62874,7 +62880,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Discard one aftermath that targets a card in another player's faction, or that targets his faction as a whole.  (Discard this aftermath after play.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.reverse-advances"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "reverse_advances.webp"
@@ -62891,9 +62899,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked",
+    "coverageNote": "Owner printing 1249 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -83483,7 +83491,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Any faction may be supported in this conflict.  The faction with the most support gains +1 influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.wargames"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "wargames.webp"
@@ -83500,9 +83510,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 1659 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

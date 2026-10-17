@@ -411,6 +411,7 @@ export class Engine {
     }
     if (kind === "shadow-assault-win") return this.finishShadowAssaultWin(actor, option, pending);
     if (kind === "purge-disloyal-discard") return this.finishPurgeDisloyalDiscard(actor, option, pending);
+    if (kind === "discard-target-group") return this.finishDiscardTargetControlledGroup(actor, option, pending);
     if (kind === "discard-sv-mark-cards") return this.finishDiscardSvMarkCards(actor, optionIds, pending);
     if (kind === "aftermath-target") {
       const conflict = this.state.conflicts.find((entry) => entry.id === pending.resume.conflictId);
@@ -851,6 +852,7 @@ export class Engine {
       .filter((entry) => {
         if (gate.otherFaction && entry.seatId === actor) return false;
         if (gate.sameRace && entry.race !== actorRace) return false;
+        if (gate.minUnrest !== undefined && entry.unrest < gate.minUnrest) return false;
         return true;
       })
       .map((entry) => ({ id: `faction-target:${entry.seatId}`, label: entry.displayName }));
@@ -1273,9 +1275,24 @@ export class Engine {
       conflict.support = sides[conflict.initiatorSeat] ?? 0;
       conflict.opposition = 0;
       const best = Math.max(0, ...Object.values(sides));
-      conflict.won = (sides[conflict.initiatorSeat] ?? 0) > 0 && (sides[conflict.initiatorSeat] ?? 0) >= best && Object.values(sides).filter((value) => value === best).length === 1;
+      const leaders = Object.entries(sides).filter(([, value]) => value === best && best > 0);
+      conflict.won =
+        (sides[conflict.initiatorSeat] ?? 0) > 0 &&
+        (sides[conflict.initiatorSeat] ?? 0) >= best &&
+        leaders.length === 1 &&
+        leaders[0][0] === conflict.initiatorSeat;
       conflict.contested = Object.keys(sides).length > 1;
       conflict.rewardThresholdMet = conflict.won;
+      const conflictCard = conflict.cardInstanceId ? this.state.instances[conflict.cardInstanceId] : undefined;
+      const leadingReward = this.behavior(conflictCard)?.conflict?.rewardUniqueLeadingSideInfluence;
+      if (leadingReward && leadingReward > 0 && leaders.length === 1) {
+        const winnerSeat = leaders[0][0];
+        gainInfluence(this.state, faction(this.state, winnerSeat), leadingReward, {
+          conflictId: conflict.id,
+        });
+        this.log("public", `${this.name(winnerSeat)} gains ${leadingReward} influence (leading side).`);
+        conflict.rewardThresholdMet = false;
+      }
       return;
     }
     let support = 0;
@@ -1390,10 +1407,26 @@ export class Engine {
   }
 
   private openAftermath(): void {
+    this.discardAftermathsFlaggedForNextRound();
     this.state.substep = "aftermath";
     this.state.aftermathMarks = [];
     this.state.cursor = 0;
     this.promptAftermath();
+  }
+
+  /** Lamentations: discard aftermaths stamped to leave at the start of the next aftermath round. */
+  private discardAftermathsFlaggedForNextRound(): void {
+    for (const card of Object.values(this.state.instances)) {
+      if (!card.discardAtNextAftermathOpen) continue;
+      if (card.zone !== "support" && card.zone !== "innerCircle") {
+        card.discardAtNextAftermathOpen = false;
+        continue;
+      }
+      this.removeInstance(card, "discard");
+      card.faceDown = false;
+      card.discardAtNextAftermathOpen = false;
+      this.log("public", `${this.def(card).name} is discarded (next aftermath round).`);
+    }
   }
 
   private promptAftermath(): void {
@@ -1456,6 +1489,7 @@ export class Engine {
         aftermath?.target === "any-faction" ||
         aftermath?.target === "own-supporting-with-mark" ||
         aftermath?.target === "aftermath-on-controlled" ||
+        aftermath?.target === "aftermath-on-other" ||
         aftermath?.target === "any-ambassador") &&
       targets.length === 0
     ) {
@@ -1468,6 +1502,7 @@ export class Engine {
         aftermath?.target === "own-supporting-with-mark" ||
         aftermath?.target === "any-participant" ||
         aftermath?.target === "aftermath-on-controlled" ||
+        aftermath?.target === "aftermath-on-other" ||
         aftermath?.target === "any-ambassador") &&
       targets.length > 1
     ) {
@@ -1599,6 +1634,9 @@ export class Engine {
         const host = this.state.instances[hostId];
         if (host) host.cannotHealUntilTurn = this.state.turn + 1;
         card.discardAtEndOfTurnNumber = this.state.turn + 1;
+      }
+      if (aftermath.discardAtStartOfNextAftermathRound) {
+        card.discardAtNextAftermathOpen = true;
       }
     } else {
       card.zone = "discard";
@@ -2873,8 +2911,20 @@ export class Engine {
       else if (op.op === "tryReverseBuild") this.reverseBuild(seat);
       else if (op.op === "reverseEventPlay") this.reverseEventPlay(actor, targets[0]);
       else if (op.op === "powerBonus") {
-        seat.powerBonus += op.amount;
-        this.recordBenefit({ kind: "powerBonus", seatId: actor, amount: op.amount });
+        const who = op.who ?? "actor";
+        const seatId = who === "target" ? this.targetSeat(targets, actor) : actor;
+        faction(this.state, seatId).powerBonus += op.amount;
+        this.recordBenefit({ kind: "powerBonus", seatId, amount: op.amount });
+      } else if (op.op === "powerBonusExceptActorAndTarget") {
+        const targetSeat = this.targetSeat(targets, actor);
+        for (const entry of activeFactions(this.state)) {
+          if (entry.seatId === actor || entry.seatId === targetSeat) continue;
+          entry.powerBonus += op.amount;
+          this.recordBenefit({ kind: "powerBonus", seatId: entry.seatId, amount: op.amount });
+        }
+      } else if (op.op === "discardTargetControlledGroup") {
+        this.beginDiscardTargetControlledGroup(actor, targets);
+        return;
       }
       else if (op.op === "searchDeck") this.openSearch(actor, op.count);
       else if (op.op === "callVote") this.openVote(actor);
@@ -4454,6 +4504,57 @@ export class Engine {
     this.openAftermath();
   }
 
+  /** Loss of Support: discard a group controlled by the conflict target. */
+  private beginDiscardTargetControlledGroup(actor: string, targets: string[]): void {
+    const targetSeat = this.targetSeat(targets, actor);
+    const candidates = Object.values(this.state.instances).filter((card) => {
+      if (card.controllerSeat !== targetSeat) return false;
+      if (card.zone !== "support" && card.zone !== "innerCircle") return false;
+      return this.def(card).primaryType === "group";
+    });
+    if (candidates.length === 0) {
+      this.log("public", `${this.name(targetSeat)} has no group to discard.`);
+      return;
+    }
+    if (candidates.length === 1) {
+      this.removeInstance(candidates[0], "discard");
+      candidates[0].faceDown = false;
+      this.log("public", `${this.def(candidates[0]).name} is discarded (Loss of Support).`);
+      return;
+    }
+    this.prompt(
+      this.choice({
+        chooserSeat: actor,
+        kind: "discard-target-group",
+        optional: false,
+        visibility: "public",
+        prompt: `Choose a group controlled by ${this.name(targetSeat)} to discard.`,
+        publicPrompt: `${this.name(actor)} is choosing a group to discard.`,
+        options: candidates.map((card) => ({ id: card.id, label: this.def(card).name })),
+        min: 1,
+        max: 1,
+        resume: { flow: "discard-target-group", targetSeat },
+      }),
+    );
+  }
+
+  private finishDiscardTargetControlledGroup(actor: string, option: string, pending: PendingChoice): void {
+    const targetSeat = String(pending.resume.targetSeat ?? "");
+    const card = this.state.instances[option];
+    if (
+      !card ||
+      card.controllerSeat !== targetSeat ||
+      (card.zone !== "support" && card.zone !== "innerCircle") ||
+      this.def(card).primaryType !== "group"
+    ) {
+      throw new Error("That group is not a legal Loss of Support target.");
+    }
+    this.removeInstance(card, "discard");
+    card.faceDown = false;
+    this.log("public", `${this.def(card).name} is discarded (Loss of Support).`);
+    this.openAftermath();
+  }
+
   private beginPromote(actor: string, instanceId: string): void {
     const card = this.state.instances[instanceId];
     const seat = faction(this.state, actor);
@@ -5499,7 +5600,11 @@ export class Engine {
 
   private hostHasAftermathFlag(
     card: CardInstance,
-    flag: "hostCannotPromote" | "hostCannotAttack" | "hostCannotParticipateInControllerInitiated",
+    flag:
+      | "hostCannotPromote"
+      | "hostCannotAttack"
+      | "hostCannotParticipateInControllerInitiated"
+      | "hostCannotParticipate",
   ): boolean {
     for (const attached of Object.values(this.state.instances)) {
       if (attached.attachedTo !== card.id) continue;
@@ -5554,6 +5659,7 @@ export class Engine {
     if (conflict.status !== "initiated") return false;
     const rotateCost = this.hostRotateInfluenceCost(card);
     if (rotateCost > 0 && spendable(faction(this.state, card.controllerSeat)) < rotateCost) return false;
+    if (this.hostHasAftermathFlag(card, "hostCannotParticipate")) return false;
     if (
       conflict.initiatorSeat === card.controllerSeat &&
       this.hostHasAftermathFlag(card, "hostCannotParticipateInControllerInitiated")
@@ -5677,6 +5783,7 @@ export class Engine {
       | "any-participant"
       | "any-faction"
       | "aftermath-on-controlled"
+      | "aftermath-on-other"
       | "any-ambassador",
     requireBoldTrait?: string,
     aftermath?: AftermathBehavior,
@@ -5696,6 +5803,17 @@ export class Engine {
           if (!card.attachedTo) return false;
           const host = this.state.instances[card.attachedTo];
           return Boolean(host && host.controllerSeat === actor);
+        })
+        .map((card) => card.id);
+    }
+    if (target === "aftermath-on-other") {
+      return Object.values(this.state.instances)
+        .filter((card) => {
+          if (card.zone !== "support" && card.zone !== "innerCircle") return false;
+          if (this.def(card).primaryType !== "aftermath") return false;
+          if (!card.attachedTo) return false;
+          const host = this.state.instances[card.attachedTo];
+          return Boolean(host && host.controllerSeat !== actor);
         })
         .map((card) => card.id);
     }
@@ -5986,6 +6104,10 @@ export class Engine {
     }
     if (behavior.target === "aftermath-on-controlled") {
       const targets = this.aftermathTargets(seatId, conflict, "aftermath-on-controlled", undefined, behavior);
+      if (targets.length === 0) return false;
+    }
+    if (behavior.target === "aftermath-on-other") {
+      const targets = this.aftermathTargets(seatId, conflict, "aftermath-on-other", undefined, behavior);
       if (targets.length === 0) return false;
     }
     if (behavior.target === "any-ambassador") {

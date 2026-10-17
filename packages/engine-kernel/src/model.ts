@@ -93,6 +93,8 @@ export interface CardInstance {
   cannotHealUntilTurn?: number | null;
   /** Slow Recovery / timed aftermaths: discard when EOT runs on this turn number. */
   discardAtEndOfTurnNumber?: number | null;
+  /** Lamentations: discard when the next aftermath round opens. */
+  discardAtNextAftermathOpen?: boolean;
 }
 
 export interface FactionState {

@@ -280,6 +280,11 @@ Need explicit card text (glossary e.g. Expeditionary Fleet). They do **not** cre
 | Slow Recovery | damaged participant + `hostCannotHealNextTurn` (discard next EOT) |
 | Strange Bedfellows | `halveMutualTensionWithTarget` |
 | Purge the Disloyal | unrest −1 + `discardOtherSupportingCharacterOfActorRace` |
+| Collaboration | target +1 power, actor +1 influence, others −1 power |
+| Loss of Support | `targetFaction.minUnrest: 3` + `discardTargetControlledGroup` |
+| Wargames | `multiSide` + `rewardUniqueLeadingSideInfluence: 1` |
+| Lamentations | `hostCannotParticipate` + discard at next aftermath open |
+| Reverse Advances | `aftermath-on-other` + `discardTarget` |
 | Mutiny fleet capture | `conflict.targetFleet` declare prompt; `captureTargetFleetIfMarginExceedsMilitary` |
 | End Shadow War / lock S+V influence | `endShadowWar` (+ optional exclude/include named, fleet destination, re-entry ban) + `discardTopOfDeck` (`shadowPlusVorlon`); `shadowVorlonInfluenceLocked`; `offerDiscardCardsRequiringShadowVorlonMarks` (Beyond the Rim); ISA / Lorien / Destiny gates + `allowAlternateParticipation` / `uniqueIfWon` (We Say It's Over) |
 | Location-target conflicts | `conflict.targetLocation` declare prompt; `automaticOppositionFrom`; `addTargetPrintedMilitaryToOpposition`; `damageParticipantsWithoutTrait`; `removeConflictTargetFromGame` / `shadowAssaultWinChoice` |
