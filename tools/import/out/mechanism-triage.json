@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-17T15:37:26.622Z",
+  "generatedAt": "2026-10-17T15:44:53.512Z",
   "ownerCards": 1729,
   "bucketCounts": {
     "damage-attack": 327,
@@ -23,17 +23,17 @@
   },
   "waveCounts": {
     "politics": 122,
-    "blocked": 733,
+    "blocked": 728,
     "conflict-aftermath": 245,
-    "replace-attach": 344,
+    "replace-attach": 345,
     "simple-events": 33,
     "reversal-uncommon": 155,
-    "activated": 52,
+    "activated": 56,
     "vanilla": 45
   },
   "primitiveCounts": {
-    "needs-review": 1294,
-    "covered": 158,
+    "needs-review": 1287,
+    "covered": 165,
     "needs-new-primitive": 262,
     "needs-decision": 15
   },
@@ -60,8 +60,8 @@
     "vote-isa-war-civil"
   ],
   "pool": {
-    "enabledCount": 158,
-    "blockedCount": 1558,
+    "enabledCount": 165,
+    "blockedCount": 1551,
     "overlayLinkedCount": 13,
     "fullyMapped": true
   },
@@ -4985,12 +4985,12 @@
         "marks",
         "enhancement-attach"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
-      "proposedBehaviorId": null,
+      "proposedBehaviorId": "enhancement.weapon-strife",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 259,
@@ -7853,12 +7853,12 @@
       "buckets": [
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
-      "suggestedWave": "blocked",
-      "proposedBehaviorId": null,
+      "suggestedWave": "activated",
+      "proposedBehaviorId": "character.restore-applied-1",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 410,
@@ -12018,12 +12018,12 @@
       "buckets": [
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
-      "suggestedWave": "blocked",
-      "proposedBehaviorId": null,
+      "suggestedWave": "activated",
+      "proposedBehaviorId": "character.rotate-minbari-target",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 629,
@@ -16494,12 +16494,12 @@
         "damage-attack",
         "sponsorship-replace"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
-      "suggestedWave": "replace-attach",
-      "proposedBehaviorId": null,
+      "suggestedWave": "activated",
+      "proposedBehaviorId": "fleet.markab-any-double-resist-2",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 868,
@@ -27668,12 +27668,12 @@
       "buckets": [
         "marks"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
-      "suggestedWave": "blocked",
-      "proposedBehaviorId": null,
+      "suggestedWave": "replace-attach",
+      "proposedBehaviorId": "enhancement.telekinesis-strife",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 1457,
@@ -30549,12 +30549,12 @@
       "buckets": [
         "complex-unclassified"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
-      "suggestedWave": "blocked",
-      "proposedBehaviorId": null,
+      "suggestedWave": "replace-attach",
+      "proposedBehaviorId": "enhancement.b5-inf-4",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 1607,
@@ -31644,12 +31644,12 @@
       "buckets": [
         "damage-attack"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
-      "suggestedWave": "blocked",
-      "proposedBehaviorId": null,
+      "suggestedWave": "activated",
+      "proposedBehaviorId": "character.led-fleet-resist-1",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 1664,

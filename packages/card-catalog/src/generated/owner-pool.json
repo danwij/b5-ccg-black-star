@@ -13010,7 +13010,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "May not be used with any other Weapon enhancement.  Target character gains a Strife Mark."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.weapon-strife"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "concealed_weapon.webp"
@@ -13027,9 +13029,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Owner printing 258 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -20565,7 +20567,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple. Rotate to restore 1 point of your spent influence to your available influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.restore-applied-1"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "drazi_merchant.webp"
@@ -20582,9 +20586,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 409 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -31612,7 +31616,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate Hedronn and target a Minbari character. The target character rotates (for no effect)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.rotate-minbari-target"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "hedronn.webp"
@@ -31629,9 +31635,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 628 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -43625,7 +43631,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Any player may sponsor this fleet at double normal influence cost.  This fleet ignores 2 points of damage from each attack."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.markab-any-double-resist-2"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "markab_fleet.webp"
@@ -43642,9 +43650,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Owner printing 867 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -73128,7 +73136,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a character with Psi greater than 3. The target character gains a Strife Mark."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.telekinesis-strife"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "telekinesis.webp"
@@ -73145,9 +73155,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked",
+    "coverageNote": "Owner printing 1456 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -80614,7 +80624,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Unique.  Babylon 5 gains +4 influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.b5-inf-4"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "upgraded_defenses.webp"
@@ -80631,9 +80643,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 1606 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -83503,7 +83515,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Any fleet Warren Keffer is leading suffers 1 less damage than normal during each attack."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.led-fleet-resist-1"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "warren_keffer.webp"
@@ -83520,9 +83534,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Owner printing 1663 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,

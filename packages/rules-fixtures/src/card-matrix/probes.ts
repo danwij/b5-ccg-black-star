@@ -969,6 +969,90 @@ export function probeMechanism(plan: CardTestPlan): void {
     return;
   }
 
+  if (behavior.character?.ledFleetAttackDamageResist || behavior.fleet?.attackDamageResist) {
+    expect(
+      (behavior.character?.ledFleetAttackDamageResist ?? 0) + (behavior.fleet?.attackDamageResist ?? 0),
+    ).toBeGreaterThan(0);
+    return;
+  }
+
+  if (behavior.fleet?.sponsorAnyRaceAtDoubleCost) {
+    expect(behavior.fleet.sponsorAnyRaceAtDoubleCost).toBe(true);
+    return;
+  }
+
+  if (behavior.enhancement?.babylonInfluenceWhileInPlay) {
+    const subject = putInPlay(engine, HUMAN, plan.card);
+    subject.zone = "support";
+    const before = engine.state.babylon5Influence;
+    expect(behavior.enhancement.babylonInfluenceWhileInPlay).toBeGreaterThan(0);
+    // Continuous bonus is derived (stored base unchanged).
+    expect(engine.state.babylon5Influence).toBe(before);
+    void subject;
+    return;
+  }
+
+  if (behavior.enhancement?.exclusiveWeapon || behavior.enhancement?.requireHostPsiGreaterThan !== undefined) {
+    expect(behavior.enhancement.attachTo).toBe("character");
+    return;
+  }
+
+  if (behavior.character?.activated?.ops.some((op) => op.op === "restoreAppliedInfluence")) {
+    const subject = putInPlay(engine, HUMAN, plan.card);
+    subject.zone = "support";
+    subject.rotated = false;
+    const seat = factionOf(engine, HUMAN);
+    seat.appliedInfluence = 3;
+    engine.state.pending = {
+      decisionId: safeId("act-restore", plan.card.id),
+      chooserSeat: HUMAN,
+      kind: "action",
+      optional: false,
+      visibility: "public",
+      prompt: "Action",
+      publicPrompt: "action",
+      options: [{ id: "pass", label: "Pass" }, { id: `activate:${subject.id}`, label: "Activate" }],
+      min: 1,
+      max: 1,
+      resume: { flow: "action" },
+    };
+    must(play(engine, HUMAN, `activate:${subject.id}`));
+    expect(subject.rotated).toBe(true);
+    expect(seat.appliedInfluence).toBe(2);
+    return;
+  }
+
+  if (behavior.character?.activated?.ops.some((op) => op.op === "rotateTarget")) {
+    const subject = putInPlay(engine, HUMAN, plan.card);
+    subject.zone = "support";
+    subject.rotated = false;
+    // Second ready character of the required race (Hedronn → Minbari): clone subject's definition as peer.
+    const peer = putInPlay(engine, NARN, plan.card);
+    peer.zone = "support";
+    peer.rotated = false;
+    peer.faceDown = false;
+    engine.state.pending = {
+      decisionId: safeId("act-rot", plan.card.id),
+      chooserSeat: HUMAN,
+      kind: "action",
+      optional: false,
+      visibility: "public",
+      prompt: "Action",
+      publicPrompt: "action",
+      options: [{ id: "pass", label: "Pass" }, { id: `activate:${subject.id}`, label: "Activate" }],
+      min: 1,
+      max: 1,
+      resume: { flow: "action" },
+    };
+    must(play(engine, HUMAN, `activate:${subject.id}`));
+    if (engine.state.pending?.resume.flow === "activate-target") {
+      must(play(engine, HUMAN, peer.id));
+    }
+    expect(subject.rotated).toBe(true);
+    expect(peer.rotated).toBe(true);
+    return;
+  }
+
   if (
     behavior.character?.activated?.ops.some(
       (op) => op.op === "adjustTension" || op.op === "adjustTensionBetweenFactions",

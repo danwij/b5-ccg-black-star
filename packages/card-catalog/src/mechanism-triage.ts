@@ -501,6 +501,21 @@ function simpleCharacterBehavior(card: OwnerCardFace): string | null {
     return "character.attack-resist-3";
   }
   if (
+    /^any fleet .{1,40} is leading suffers 1 less damage than normal during each attack\.?$/i.test(body)
+  ) {
+    return "character.led-fleet-resist-1";
+  }
+  if (
+    /^rotate .{1,40} and target a minbari character\.?\s*the target character rotates \(for no effect\)\.?$/i.test(
+      body,
+    )
+  ) {
+    return "character.rotate-minbari-target";
+  }
+  if (/^rotate to restore 1 point of your spent influence to your available influence\.?$/i.test(body)) {
+    return "character.restore-applied-1";
+  }
+  if (
     /^emperor turhan cannot become an inner circle character\.?\s*rotate to alter any centauri tension by 1\.?$/i.test(
       body,
     )
@@ -717,6 +732,13 @@ function simpleFleetBehavior(card: OwnerCardFace): string | null {
   const body = stripIdentityPrefix(normalizeText(card.rulesText));
   if (/^cannot attack\.?$/i.test(body)) return "fleet.cannot-attack";
   if (
+    /^any player may sponsor this fleet at double normal influence cost\.?\s*this fleet ignores 2 points of damage from each attack\.?$/i.test(
+      body,
+    )
+  ) {
+    return "fleet.markab-any-double-resist-2";
+  }
+  if (
     /^cannot attack\. this fleet gains \+?3 military while supporting a military conflict\.?$/i.test(body)
   ) {
     return "fleet.cannot-attack-mil-support-3";
@@ -774,6 +796,19 @@ function simpleEnhancementBehavior(card: OwnerCardFace): string | null {
   if (card.primaryType !== "Enhancement") return null;
   const body = stripIdentityPrefix(normalizeText(card.rulesText));
   if (/^target fleet gains \+?1 military\.?$/i.test(body)) return "enhancement.fleet-mil-1";
+  if (/^unique\.?\s*babylon 5 gains \+?4 influence\.?$/i.test(body) || /^babylon 5 gains \+?4 influence\.?$/i.test(body)) {
+    return "enhancement.b5-inf-4";
+  }
+  if (
+    /^may not be used with any other weapon enhancement\.?\s*target character gains a strife marks?\.?$/i.test(body)
+  ) {
+    return "enhancement.weapon-strife";
+  }
+  if (
+    /^target a character with psi greater than 3\.?\s*the target character gains a strife marks?\.?$/i.test(body)
+  ) {
+    return "enhancement.telekinesis-strife";
+  }
   if (/^armor\.\s*reduce any damage target suffers in attacks by 1\.?$/i.test(body)) {
     return "enhancement.armor-1";
   }

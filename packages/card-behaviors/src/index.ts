@@ -83,8 +83,10 @@ export type EffectOp =
   | { op: "grantAttackDamageResist"; amount: number; until: "endOfTurn" }
   /** All fleets you control gain +N outgoing attack damage until end of turn (Strafing Run). */
   | { op: "grantControlledFleetsAttackOutgoingBonus"; amount: number; until: "endOfTurn" }
-  /** Rotate the targeted card for no other effect (Self Doubt). */
+  /** Rotate the targeted card for no other effect (Self Doubt / Hedronn). */
   | { op: "rotateTarget" }
+  /** Restore spent (applied) influence to available without changing rating (Drazi Merchant). */
+  | { op: "restoreAppliedInfluence"; amount: number }
   /** Gain influence only while the actor's influence rating is strictly below `below`. */
   | { op: "gainInfluenceIfRatingBelow"; amount: number; below: number }
   | { op: "damageParticipantFleets"; amount: number }
@@ -139,6 +141,8 @@ export interface ActivatedBehavior {
   requireTeep?: boolean;
   /** After target selection, choose +amount or −amount for the single adjustUnrest/adjustTension op. */
   signedDelta?: boolean;
+  /** Character target must match this printed race (Hedronn → Minbari). */
+  targetPrintedRace?: string;
   /** Faction target may include the activating seat (Mary Ann Cramer "any player"). */
   allowSelfFactionTarget?: boolean;
   /**
@@ -216,6 +220,8 @@ export interface CharacterBehavior {
   cannotPromote?: boolean;
   /** Flat attack damage ignored when this character is attacked (Rogue Telepath). */
   attackDamageResist?: number;
+  /** While leading a fleet, that fleet ignores this much attack damage (Warren Keffer). */
+  ledFleetAttackDamageResist?: number;
   /**
    * While ready, controller may halve attack damage to a fleet of this printedRace
    * (G'Sten); applying the effect rotates this character.
@@ -257,6 +263,12 @@ export interface EnhancementBehavior {
   hostHalfDamageRequiresNoFactionDoom?: boolean;
   /** All fleets you control gain this Military-while bonus while the enhancement remains in play. */
   controlledFleetsMilitaryWhile?: MilitaryWhileBonus;
+  /** Continuous Babylon 5 influence while this enhancement remains in play (Upgraded Defenses). */
+  babylonInfluenceWhileInPlay?: number;
+  /** Host must have current Psi strictly greater than this (Telekinesis). */
+  requireHostPsiGreaterThan?: number;
+  /** May not attach if the host already has another Weapon enhancement (Concealed Weapon). */
+  exclusiveWeapon?: boolean;
 }
 
 /** Contextual Military bonus while a participation/targeting condition holds. */
@@ -299,6 +311,11 @@ export interface FleetBehavior {
   attackDamageResistPerEnhancement?: number;
   /** Flat attack damage ignored when this fleet is attacked (Markab Fleet). */
   attackDamageResist?: number;
+  /**
+   * Any race may sponsor this fleet; off-race (and always, when printed race differs) pays double
+   * printed cost (Markab Fleet).
+   */
+  sponsorAnyRaceAtDoubleCost?: boolean;
   /**
    * While this fleet is ready, other fleets you control of `race` may not participate,
    * except fleets whose definition name is in `exceptNames` (Warleader's Fleet).
@@ -1590,6 +1607,53 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
       influenceCost: 1,
       target: "none",
       ops: [{ op: "grantControlledFleetsAttackOutgoingBonus", amount: 1, until: "endOfTurn" }],
+    },
+  }),
+  behavior({
+    id: "fleet.markab-any-double-resist-2",
+    fleet: { sponsorAnyRaceAtDoubleCost: true, attackDamageResist: 2 },
+  }),
+  behavior({
+    id: "character.led-fleet-resist-1",
+    character: { ledFleetAttackDamageResist: 1 },
+  }),
+  behavior({
+    id: "enhancement.b5-inf-4",
+    enhancement: { babylonInfluenceWhileInPlay: 4 },
+  }),
+  behavior({
+    id: "character.rotate-minbari-target",
+    character: {
+      activated: {
+        rotate: true,
+        target: "character",
+        targetPrintedRace: "Minbari",
+        ops: [{ op: "rotateTarget" }],
+      },
+    },
+  }),
+  behavior({
+    id: "character.restore-applied-1",
+    character: {
+      activated: {
+        rotate: true,
+        target: "none",
+        ops: [{ op: "restoreAppliedInfluence", amount: 1 }],
+      },
+    },
+  }),
+  behavior({
+    id: "enhancement.weapon-strife",
+    enhancement: {
+      attachTo: "character",
+      exclusiveWeapon: true,
+    },
+  }),
+  behavior({
+    id: "enhancement.telekinesis-strife",
+    enhancement: {
+      attachTo: "character",
+      requireHostPsiGreaterThan: 3,
     },
   }),
   behavior({

@@ -89,14 +89,11 @@ Character	80	Llort Bodyguard	Multiple. You may sponsor cards as if two Non-Align
 Character	80	Minister Virini	All Centauri supporting characters are-1 Intrigue while this character is Ready.
 Character	86	Na'Toth	Na'Toth may replace Ko'Dath. Any fleet gains a Strife Mark while it is led by Na'Toth.
 Character	86	Zack Allan	Zack Allan gains +1 Intrigue for each Inner Circle character you control who is Human.
-Character	88	Drazi Merchant	Multiple. Rotate to restore 1 point of your spent influence to your available influence.
-Character	88	Warren Keffer	Any fleet Warren Keffer is leading suffers 1 less damage than normal during each attack.
 Character	89	Du'Rog	If Du'Rog is discarded from play, you may cause 4 points of damage to any Narn character.
 Character	89	Lennan	You may discard Lennan to repair twice his Leadership in damage to a fleet he is leading.
 Character	89	Lyta Alexander	The cost to play Lyta Alexander is reduced by the number of Vorlon marks in your faction.
 Character	90	Kalika Qwal'mizra	If Kalika Qwal'mizra is attacked, increase the unrest of the faction of the attacker by 1.
 Character	90	Na'Mel	Rotate and discard Kha'Ri Operative to negate one Intrigue conflict (it does not resolve).
-Character	92	Hedronn	Rotate Hedronn and target a Minbari character. The target character rotates (for no effect).
 Character	92	Ja'Doc	While ready, you may negate any event being played. Discard Ja'Doc when this effect is used.
 Character	92	Lord Valo	Rotate Lord Valo and any other character you control to remove one mark from that character.
 Character	97	Sandra Hiroshi	Events played by you that target Sandra Hiroshi are played at -3 influence cost (minimum cost 0).
@@ -169,17 +166,14 @@ Enhancement	136	Information Overload	The player with the largest hand size at th
 Enhancement	136	Reluctant Allies	All neutral groups cost an additional amount of influence to sponsor equal to the sponsor's faction's number of Shadow and Vorlon Marks.
 Enhancement	137	Diplomatic Channels	The target character gains +1 Diplomacy. For each 7 points of Babylon 5 influence, the target character gains an additional +1 Diplomacy.
 Enhancement	138	Fleet Support Base	Target one of your locations. Rotate this enhancement to repair up to 4 total points of damage from any combination of fleets you control.
-Enhancement	37	Upgraded Defenses	Unique. Babylon 5 gains +4 influence.
 Enhancement	51	Obstacles to Victory	All power conferred by the target agenda is halved.
 Enhancement	82	Held Back	While target faction's unrest is at 5, the target cannot score a Standard Victory.
 Enhancement	82	Zero Sum Game	Each agenda with more than one (revealed) copy in play generates no power bonuses.
 Enhancement	84	Latent Telepath	A Non-Narn character with a Psi of 0 gains Psi 3. Cannot be played on an ambassador.
-Enhancement	85	Telekinesis	Target a character with Psi greater than 3. The target character gains a Strife Mark.
 Enhancement	86	Advanced Training	Target a Ranger you control. The target character gains +1 Intrigue and +1 Leadership.
 Enhancement	86	Life Pods	Any character leading the target fleet is not neutralized if the fleet is neutralized.
 Enhancement	86	Prophecy	Must be sponsored by a seeress. Target character gains a Destiny Mark and a Doom mark.
 Enhancement	87	Merciless	The target character inflicts +1 damage for each Shadow Mark attached to that character
-Enhancement	88	Concealed Weapon	May not be used with any other Weapon enhancement. Target character gains a Strife Mark.
 Enhancement	90	Build Bridges	You may sponsor Psi Corps cards using your Destiny Marks as if they were Conspiracy Marks.
 Enhancement	93	Credit Chip	Target character may discard this enhancement to reduce the Influence cost of an action by 2.
 Enhancement	96	Growing Skepticism	The cost for the target faction to sponsor groups loyal to his own race increases by his unrest.
@@ -276,7 +270,6 @@ Event	98	Continued Progress	If only one player wins a conflict next turn, he gai
 Fleet	107	Rag-Tag Fleet	Multiple. For each 2 Non-Aligned species in your Inner Circle, reduce your cost to sponsor this fleet by 1.
 Fleet	120	Vengeance Fleet	This fleet inflicts +2 additional damage during attacks for each other fleet you control that was neutralized this turn.
 Fleet	122	Command Ship	Rotate this fleet and target any other fleet. The target fleet inflicts +2 damage during attacks for the rest of the turn.
-Fleet	122	Markab Fleet	Any player may sponsor this fleet at double normal influence cost. This fleet ignores 2 points of damage from each attack.
 Fleet	71	Warlock Destroyers	You must be an ISA member or have 3 Vorlon Marks to sponsor this fleet.
 Fleet	80	Reserve Fleet	You may only sponsor this fleet if you have a tension of 5 towards another race.
 Fleet	83	Third Battle Fleet	The Third Battle Fleet cannot be the first fleet to support or oppose any conflict.

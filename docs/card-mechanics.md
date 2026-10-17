@@ -195,6 +195,11 @@ Need explicit card text (glossary e.g. Expeditionary Fleet). They do **not** cre
 | Rotate supporting character | `rotateTarget` + event target `supporting-character` |
 | Conditional influence gain | `gainInfluenceIfRatingBelow` |
 | All fleets +N attack damage EOT | `grantControlledFleetsAttackOutgoingBonus` |
+| Led-fleet attack resist | `character.ledFleetAttackDamageResist` |
+| Any-race fleet at double cost | `fleet.sponsorAnyRaceAtDoubleCost` (+ flat `attackDamageResist`) |
+| Continuous B5 influence | `enhancement.babylonInfluenceWhileInPlay` (effective = stored + sum) |
+| Restore spent influence | `restoreAppliedInfluence` |
+| Weapon exclusivity / Psi host gate | `exclusiveWeapon` / `requireHostPsiGreaterThan` |
 | Ability while conflict boldface trait | `abilityWhile.conflictBoldTrait` (+ `anyParticipationRole`) |
 | Event requires Free Trade / tension | `requireFreeTrade` / `requireTensionTowardTarget` |
 | Strife | +2 outgoing per mark (always) |

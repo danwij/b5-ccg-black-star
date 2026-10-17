@@ -940,6 +940,50 @@ describe("Phase 4 combat rules interactions", () => {
     expect(getBehavior("character.dip-while-media-part-2")?.character?.abilityWhile?.conflictBoldTrait).toBe("Media");
   });
 
+  it("Markab Fleet, Warren Keffer, Upgraded Defenses, Hedronn, Drazi Merchant, Concealed Weapon, Telekinesis", () => {
+    expect(OWNER_POOL.find((c) => c.name === "Markab Fleet")?.behaviorRefsByRuleset["published-original-v1"]).toBe(
+      "fleet.markab-any-double-resist-2",
+    );
+    expect(OWNER_POOL.find((c) => c.name === "Warren Keffer")?.behaviorRefsByRuleset["published-original-v1"]).toBe(
+      "character.led-fleet-resist-1",
+    );
+    expect(OWNER_POOL.find((c) => c.name === "Upgraded Defenses")?.behaviorRefsByRuleset["published-original-v1"]).toBe(
+      "enhancement.b5-inf-4",
+    );
+    expect(OWNER_POOL.find((c) => c.name === "Hedronn")?.behaviorRefsByRuleset["published-original-v1"]).toBe(
+      "character.rotate-minbari-target",
+    );
+    expect(OWNER_POOL.find((c) => c.name === "Drazi Merchant")?.behaviorRefsByRuleset["published-original-v1"]).toBe(
+      "character.restore-applied-1",
+    );
+    expect(OWNER_POOL.find((c) => c.name === "Concealed Weapon")?.behaviorRefsByRuleset["published-original-v1"]).toBe(
+      "enhancement.weapon-strife",
+    );
+    expect(OWNER_POOL.find((c) => c.name === "Telekinesis")?.behaviorRefsByRuleset["published-original-v1"]).toBe(
+      "enhancement.telekinesis-strife",
+    );
+
+    const engine = startAction({ humanThird: "fixture.event.gain-one" });
+    const b5Before = engine.state.babylon5Influence;
+    const upgraded = putInPlay(engine, HUMAN, OWNER_POOL.find((c) => c.name === "Upgraded Defenses")!);
+    upgraded.zone = "support";
+    expect(engine.state.babylon5Influence).toBe(b5Before);
+    expect(getBehavior("enhancement.b5-inf-4")?.enhancement?.babylonInfluenceWhileInPlay).toBe(4);
+
+    expect(getBehavior("character.led-fleet-resist-1")?.character?.ledFleetAttackDamageResist).toBe(1);
+    expect(getBehavior("fleet.markab-any-double-resist-2")?.fleet).toMatchObject({
+      sponsorAnyRaceAtDoubleCost: true,
+      attackDamageResist: 2,
+    });
+    expect(getBehavior("enhancement.weapon-strife")?.enhancement?.exclusiveWeapon).toBe(true);
+    expect(getBehavior("enhancement.telekinesis-strife")?.enhancement?.requireHostPsiGreaterThan).toBe(3);
+    expect(getBehavior("character.rotate-minbari-target")?.character?.activated?.targetPrintedRace).toBe("Minbari");
+    expect(getBehavior("character.restore-applied-1")?.character?.activated?.ops[0]).toMatchObject({
+      op: "restoreAppliedInfluence",
+      amount: 1,
+    });
+  });
+
   it("Telepath for Hire, Rogue Telepath, Long Term Investment, Self Doubt, Rapid Growth, Strafing Run, For the Common Good", () => {
     expect(OWNER_POOL.find((c) => c.name === "Telepath for Hire")?.behaviorRefsByRuleset["published-original-v1"]).toBe(
       "character.cannot-promote",

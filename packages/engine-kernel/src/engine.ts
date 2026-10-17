@@ -1092,7 +1092,7 @@ export class Engine {
         winners.push({ seatId: seat.seatId, method: major ? "major-margin" : "standard" });
       }
     }
-    if (this.state.babylon5Influence >= 20 && !this.state.shadowWar) {
+    if (this.effectiveBabylonInfluence() >= 20 && !this.state.shadowWar) {
       const best = Math.max(...active.map((seat) => powerOf(seat)));
       const leaders = active.filter((seat) => powerOf(seat) === best);
       if (leaders.length === 1 && leaders[0].standardVictoryEligible && !winners.some((winner) => winner.seatId === leaders[0].seatId)) {
@@ -1303,12 +1303,18 @@ export class Engine {
   }
 
   private promptAttachEnhancementToCharacter(actor: string, instanceId: string, openResponses: boolean): void {
-    const hosts = controlled(this.state, actor).filter(
-      (card) =>
-        (card.zone === "support" || card.zone === "innerCircle") &&
-        this.def(card).primaryType === "character" &&
-        !card.neutralized,
-    );
+    const enhancement = this.behavior(this.state.instances[instanceId])?.enhancement;
+    const hosts = controlled(this.state, actor).filter((card) => {
+      if ((card.zone !== "support" && card.zone !== "innerCircle") || this.def(card).primaryType !== "character") {
+        return false;
+      }
+      if (card.neutralized) return false;
+      if (enhancement?.requireHostPsiGreaterThan !== undefined) {
+        const psi = currentAbility(this.state, card, this.def(card), "psi", this.deps.catalog);
+        if (psi <= enhancement.requireHostPsiGreaterThan) return false;
+      }
+      return true;
+    });
     if (hosts.length === 0) throw new Error("That enhancement needs a character to attach to.");
     if (hosts.length === 1) {
       this.applyAttachEnhancement(actor, instanceId, hosts[0].id, openResponses);
@@ -1348,6 +1354,20 @@ export class Engine {
     }
     if (!want && enhancement?.squadron && this.def(host).primaryType !== "fleet") {
       throw new Error("Squadron enhancements attach to fleets.");
+    }
+    if (enhancement?.requireHostPsiGreaterThan !== undefined) {
+      const psi = currentAbility(this.state, host, this.def(host), "psi", this.deps.catalog);
+      if (psi <= enhancement.requireHostPsiGreaterThan) {
+        throw new Error(`Host must have Psi greater than ${enhancement.requireHostPsiGreaterThan}.`);
+      }
+    }
+    if (enhancement?.exclusiveWeapon) {
+      const hasWeapon = Object.values(this.state.instances).some((other) => {
+        if (other.id === card.id || other.attachedTo !== host.id) return false;
+        if (other.neutralized || (other.zone !== "support" && other.zone !== "innerCircle")) return false;
+        return this.def(other).boldTraits.some((trait) => /weapon/i.test(trait));
+      });
+      if (hasWeapon) throw new Error("May not be used with any other Weapon enhancement.");
     }
     // Carrier Group may host any number of each squadron; fixtures allow multiples on non-carriers too.
     card.attachedTo = host.id;
@@ -1840,10 +1860,15 @@ export class Engine {
       } else if (op.op === "rotateTarget") {
         const target = this.state.instances[targets[0] ?? ""];
         if (!target) throw new Error("Choose a character to rotate.");
-        if (target.zone !== "support") throw new Error("Target must be a supporting character.");
         if (this.def(target).primaryType !== "character") throw new Error("Target must be a character.");
+        if (target.zone !== "support" && target.zone !== "innerCircle") {
+          throw new Error("Target must be in play.");
+        }
         if (target.rotated || target.neutralized) throw new Error("That character cannot be rotated.");
         target.rotated = true;
+      } else if (op.op === "restoreAppliedInfluence") {
+        const restored = Math.min(op.amount, seat.appliedInfluence);
+        seat.appliedInfluence -= restored;
       } else if (op.op === "gainInfluenceIfRatingBelow") {
         if (seat.influenceRating < op.below) {
           gainInfluence(this.state, seat, op.amount);
@@ -2128,14 +2153,14 @@ export class Engine {
     const attackAbility = targetCommitment?.asAbility ?? this.participationAbility(attacker, conflict).source;
     let outgoingAttack =
       this.outgoingDamage(attacker, attackAbility) +
-      2 * (attacker.marks.strife ?? 0) +
+      2 * this.markTotal(attacker, "strife") +
       (attacker.attackOutgoingBonusUntilEot ?? 0);
     if (this.def(attacker).primaryType === "character" && this.controllerHasWastelands(attacker.controllerSeat)) {
-      outgoingAttack += attacker.marks.conspiracy ?? 0;
+      outgoingAttack += this.markTotal(attacker, "conspiracy");
     }
     let outgoingReturn = targetCommitment
       ? this.outgoingDamage(target, targetCommitment.asAbility) +
-        2 * (target.marks.strife ?? 0) +
+        2 * this.markTotal(target, "strife") +
         (target.attackOutgoingBonusUntilEot ?? 0)
       : 0;
     if (
@@ -2556,7 +2581,8 @@ export class Engine {
     remaining = Math.max(0, remaining - (card.attackDamageResistUntilEot ?? 0));
     const permanentResist =
       (this.behavior(card)?.character?.attackDamageResist ?? 0) +
-      (this.behavior(card)?.fleet?.attackDamageResist ?? 0);
+      (this.behavior(card)?.fleet?.attackDamageResist ?? 0) +
+      this.ledFleetAttackDamageResist(card);
     remaining = Math.max(0, remaining - permanentResist);
     for (const attached of Object.values(this.state.instances)) {
       if (attached.attachedTo !== card.id) continue;
@@ -2645,11 +2671,53 @@ export class Engine {
 
   private sponsorCost(seat: FactionState, definition: CardDefinition): number | "illegal" {
     if (definition.printedCost === null) return "illegal";
+    const fleetBehavior = getBehavior(definition.behaviorRefsByRuleset[this.state.manifest.rulesetId])?.fleet;
+    if (fleetBehavior?.sponsorAnyRaceAtDoubleCost) {
+      const race = definition.printedRace;
+      const matching =
+        !race ||
+        race === "Neutral" ||
+        race === seat.race ||
+        (race === "Non-Aligned" && seat.race === "Non-Aligned");
+      return matching ? definition.printedCost : definition.printedCost * 2;
+    }
     if (definition.raceRestricted && definition.printedRace && definition.printedRace !== seat.race && definition.printedRace !== "Neutral") return "illegal";
     if (definition.primaryType === "character" && definition.printedRace && definition.printedRace !== "Neutral" && definition.printedRace !== seat.race && definition.printedRace !== "Psi Corps") {
       return definition.printedCost * 2;
     }
     return definition.printedCost;
+  }
+
+  private ledFleetAttackDamageResist(fleet: CardInstance): number {
+    if (this.def(fleet).primaryType !== "fleet") return 0;
+    let total = 0;
+    for (const leader of Object.values(this.state.instances)) {
+      if (leader.leaderOf !== fleet.id) continue;
+      if (leader.neutralized || (leader.zone !== "support" && leader.zone !== "innerCircle")) continue;
+      total += this.behavior(leader)?.character?.ledFleetAttackDamageResist ?? 0;
+    }
+    return total;
+  }
+
+  private markTotal(card: CardInstance, mark: MarkName): number {
+    let total = (card.marks[mark] ?? 0) + (this.def(card).printedMarks[mark] ?? 0);
+    for (const attached of Object.values(this.state.instances)) {
+      if (attached.attachedTo !== card.id) continue;
+      if (attached.neutralized || (attached.zone !== "support" && attached.zone !== "innerCircle")) continue;
+      total += (attached.marks[mark] ?? 0) + (this.def(attached).printedMarks[mark] ?? 0);
+    }
+    return total;
+  }
+
+  /** Stored Babylon 5 influence plus continuous enhancement bonuses still in play. */
+  private effectiveBabylonInfluence(): number {
+    let bonus = 0;
+    for (const card of Object.values(this.state.instances)) {
+      if (card.zone !== "support" && card.zone !== "innerCircle" && card.zone !== "agenda") continue;
+      if (card.neutralized) continue;
+      bonus += this.behavior(card)?.enhancement?.babylonInfluenceWhileInPlay ?? 0;
+    }
+    return this.state.babylon5Influence + bonus;
   }
 
   private promotionCost(seat: FactionState, card: CardInstance): number {
@@ -3022,6 +3090,12 @@ export class Engine {
           if (activated.requireTeep) {
             // R1: teep = character whose Psi would be positive if fully healed.
             if ((this.def(target).printedAbilities.psi ?? 0) <= 0) return false;
+          }
+          if (activated.targetPrintedRace && this.def(target).printedRace !== activated.targetPrintedRace) {
+            return false;
+          }
+          if (activated.ops.some((op) => op.op === "rotateTarget") && (target.rotated || target.neutralized)) {
+            return false;
           }
           return true;
         })
@@ -3925,7 +3999,7 @@ export class Engine {
       }),
       states: this.state.relations.map((relation) => ({ id: relation.id, kind: relation.kind, parties: relation.parties })),
       globals: {
-        babylon5Influence: this.state.babylon5Influence,
+        babylon5Influence: this.effectiveBabylonInfluence(),
         shadowInfluence: this.state.shadowInfluence,
         vorlonInfluence: this.state.vorlonInfluence,
         shadowWar: this.state.shadowWar,
