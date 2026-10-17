@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-17T20:43:20.547Z",
+  "generatedAt": "2026-10-17T21:00:15.322Z",
   "ownerCards": 1729,
   "bucketCounts": {
     "damage-attack": 327,
@@ -23,8 +23,8 @@
   },
   "waveCounts": {
     "politics": 120,
-    "blocked": 819,
-    "conflict-aftermath": 284,
+    "blocked": 813,
+    "conflict-aftermath": 290,
     "replace-attach": 347,
     "simple-events": 40,
     "activated": 72,
@@ -32,8 +32,8 @@
     "reversal-uncommon": 2
   },
   "primitiveCounts": {
-    "needs-review": 1480,
-    "covered": 248,
+    "needs-review": 1470,
+    "covered": 258,
     "needs-new-primitive": 1
   },
   "decisionGateCounts": {},
@@ -42,8 +42,8 @@
     "reversal"
   ],
   "pool": {
-    "enabledCount": 248,
-    "blockedCount": 1468,
+    "enabledCount": 258,
+    "blockedCount": 1458,
     "overlayLinkedCount": 13,
     "fullyMapped": true
   },
@@ -561,12 +561,12 @@
       "buckets": [
         "aftermath-targeting"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
-      "suggestedWave": "blocked",
-      "proposedBehaviorId": null,
+      "suggestedWave": "conflict-aftermath",
+      "proposedBehaviorId": "aftermath.acclaim",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 28,
@@ -12776,12 +12776,12 @@
         "marks",
         "conflict-declare"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
       "suggestedWave": "conflict-aftermath",
-      "proposedBehaviorId": null,
+      "proposedBehaviorId": "conflict.ill-fated-reverses",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 676,
@@ -19246,12 +19246,12 @@
       "buckets": [
         "aftermath-targeting"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
-      "suggestedWave": "blocked",
-      "proposedBehaviorId": null,
+      "suggestedWave": "conflict-aftermath",
+      "proposedBehaviorId": "aftermath.nowhere-but-down",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 1024,
@@ -20408,12 +20408,12 @@
         "activated-rotate",
         "aftermath-targeting"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
-      "suggestedWave": "blocked",
-      "proposedBehaviorId": null,
+      "suggestedWave": "conflict-aftermath",
+      "proposedBehaviorId": "aftermath.personal-enemies",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 1085,
@@ -22063,12 +22063,12 @@
       "buckets": [
         "conflict-declare"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
       "suggestedWave": "conflict-aftermath",
-      "proposedBehaviorId": null,
+      "proposedBehaviorId": "conflict.purge-the-disloyal",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 1173,
@@ -23150,12 +23150,12 @@
       "buckets": [
         "aftermath-targeting"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
-      "suggestedWave": "blocked",
-      "proposedBehaviorId": null,
+      "suggestedWave": "conflict-aftermath",
+      "proposedBehaviorId": "aftermath.repairing-the-past",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 1231,
@@ -25702,12 +25702,12 @@
         "marks",
         "aftermath-targeting"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
-      "suggestedWave": "blocked",
-      "proposedBehaviorId": null,
+      "suggestedWave": "conflict-aftermath",
+      "proposedBehaviorId": "aftermath.skeletons-in-the-closet",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 1365,
@@ -25796,12 +25796,12 @@
       "buckets": [
         "aftermath-targeting"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
-      "suggestedWave": "blocked",
-      "proposedBehaviorId": null,
+      "suggestedWave": "conflict-aftermath",
+      "proposedBehaviorId": "aftermath.slow-recovery",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 1370,
@@ -26004,12 +26004,12 @@
         "marks",
         "conflict-declare"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
       "suggestedWave": "conflict-aftermath",
-      "proposedBehaviorId": null,
+      "proposedBehaviorId": "conflict.sowing-unrest",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 1381,
@@ -26533,12 +26533,12 @@
       "buckets": [
         "conflict-declare"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
       "suggestedWave": "conflict-aftermath",
-      "proposedBehaviorId": null,
+      "proposedBehaviorId": "conflict.strange-bedfellows",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 1409,

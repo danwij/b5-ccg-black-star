@@ -410,6 +410,7 @@ export class Engine {
       return this.beginActivateWithChoice(actor, String(pending.resume.instanceId), option);
     }
     if (kind === "shadow-assault-win") return this.finishShadowAssaultWin(actor, option, pending);
+    if (kind === "purge-disloyal-discard") return this.finishPurgeDisloyalDiscard(actor, option, pending);
     if (kind === "discard-sv-mark-cards") return this.finishDiscardSvMarkCards(actor, optionIds, pending);
     if (kind === "aftermath-target") {
       const conflict = this.state.conflicts.find((entry) => entry.id === pending.resume.conflictId);
@@ -1280,9 +1281,25 @@ export class Engine {
     let support = 0;
     let opposition = conflict.automaticOpposition;
     const conflictCard = conflict.cardInstanceId ? this.state.instances[conflict.cardInstanceId] : undefined;
-    if (this.behavior(conflictCard)?.conflict?.addTargetPrintedMilitaryToOpposition && conflict.targetLocationId) {
+    const conflictBehavior = this.behavior(conflictCard)?.conflict;
+    if (conflictBehavior?.automaticSupportFromTargetFactionMarks && conflict.targetFactionSeat) {
+      const mark = conflictBehavior.automaticSupportFromTargetFactionMarks.mark;
+      const mult = conflictBehavior.automaticSupportFromTargetFactionMarks.multiplier;
+      support += this.factionMarkTotal(faction(this.state, conflict.targetFactionSeat), mark) * mult;
+    }
+    if (conflictBehavior?.addTargetPrintedMilitaryToOpposition && conflict.targetLocationId) {
       const location = this.state.instances[conflict.targetLocationId];
       if (location) opposition += this.def(location).printedAbilities.military ?? 0;
+    }
+    if (conflict.targetCardId) {
+      const host = this.state.instances[conflict.targetCardId];
+      if (host) {
+        for (const attached of Object.values(this.state.instances)) {
+          if (attached.attachedTo !== host.id) continue;
+          const bonus = this.behavior(attached)?.aftermath?.hostAutomaticOppositionWhenTargeted;
+          if (bonus) opposition += bonus;
+        }
+      }
     }
     let opposingParticipants = 0;
     for (const commitment of conflict.commitments) {
@@ -1437,7 +1454,9 @@ export class Engine {
         aftermath?.target === "participant-fleet" ||
         aftermath?.target === "other-faction" ||
         aftermath?.target === "any-faction" ||
-        aftermath?.target === "own-supporting-with-mark") &&
+        aftermath?.target === "own-supporting-with-mark" ||
+        aftermath?.target === "aftermath-on-controlled" ||
+        aftermath?.target === "any-ambassador") &&
       targets.length === 0
     ) {
       throw new Error("That aftermath has no legal target.");
@@ -1447,7 +1466,9 @@ export class Engine {
         aftermath?.target === "other-faction" ||
         aftermath?.target === "any-faction" ||
         aftermath?.target === "own-supporting-with-mark" ||
-        aftermath?.target === "any-participant") &&
+        aftermath?.target === "any-participant" ||
+        aftermath?.target === "aftermath-on-controlled" ||
+        aftermath?.target === "any-ambassador") &&
       targets.length > 1
     ) {
       this.prompt(this.choice({
@@ -1574,6 +1595,11 @@ export class Engine {
       card.faceDown = false;
       card.attachedTo = hostId;
       card.controllerSeat = actor;
+      if (aftermath.hostCannotHealNextTurn && hostId) {
+        const host = this.state.instances[hostId];
+        if (host) host.cannotHealUntilTurn = this.state.turn + 1;
+        card.discardAtEndOfTurnNumber = this.state.turn + 1;
+      }
     } else {
       card.zone = "discard";
       card.faceDown = false;
@@ -1860,6 +1886,19 @@ export class Engine {
         card.neutralized = true;
         card.neutralizedAtTurn = this.state.turn;
         card.dustNeutralizeAtEot = false;
+      }
+      if (
+        card.discardAtEndOfTurnNumber === this.state.turn &&
+        (card.zone === "support" || card.zone === "innerCircle")
+      ) {
+        const hostId = card.attachedTo;
+        this.removeInstance(card, "discard");
+        card.faceDown = false;
+        card.discardAtEndOfTurnNumber = null;
+        if (hostId) {
+          const host = this.state.instances[hostId];
+          if (host?.cannotHealUntilTurn === this.state.turn) host.cannotHealUntilTurn = null;
+        }
       }
       if (card.temporaryUntilEndOfTurn && (card.zone === "support" || card.zone === "innerCircle")) {
         card.zone = "discard";
@@ -2694,6 +2733,10 @@ export class Engine {
           this.log("public", "A generic bonus does not create Psi.");
           continue;
         }
+        if (op.amount > 0 && this.hostBlocksAbilityIncreases(target)) {
+          this.log("public", `${this.def(target).name}'s abilities cannot be increased (Nowhere But Down).`);
+          continue;
+        }
         target.continuous.push({
           ability: op.ability,
           amount: op.amount,
@@ -2716,6 +2759,10 @@ export class Engine {
       } else if (op.op === "printedAbility") {
         const target = this.state.instances[targets[0] ?? ""];
         if (!target) throw new Error("Choose a target card.");
+        if (op.amount > 0 && this.hostBlocksAbilityIncreases(target)) {
+          this.log("public", `${this.def(target).name}'s abilities cannot be increased (Nowhere But Down).`);
+          continue;
+        }
         const definition = this.def(target);
         const before = (definition.printedAbilities[op.ability] ?? 0) + (target.printedDelta[op.ability] ?? 0);
         const intended = before + op.amount;
@@ -2731,6 +2778,48 @@ export class Engine {
             targetInstanceId: target.id,
             sourceInstanceId: source.id,
           });
+        }
+      } else if (op.op === "printedAllAbilitiesPerTargetMarks") {
+        const target = this.state.instances[targets[0] ?? ""];
+        if (!target) throw new Error("Choose a target card.");
+        const marks = this.markTotal(target, op.mark);
+        if (marks > 0) {
+          const definition = this.def(target);
+          const drop = marks * op.amountPer;
+          for (const ability of ABILITIES) {
+            const before = (definition.printedAbilities[ability] ?? 0) + (target.printedDelta[ability] ?? 0);
+            if (before <= 0) continue;
+            const after = Math.max(op.floor, before - drop);
+            const actual = after - before;
+            if (actual !== 0) {
+              target.printedDelta[ability] = (target.printedDelta[ability] ?? 0) + actual;
+              this.recordBenefit({
+                kind: "printedAbility",
+                seatId: target.controllerSeat,
+                amount: actual,
+                ability,
+                targetInstanceId: target.id,
+                sourceInstanceId: source.id,
+              });
+            }
+          }
+        }
+      } else if (op.op === "purgeAllMarksFromTarget") {
+        if (this.purgeMarkBlocked(op.mark)) {
+          throw new Error(`${op.mark} marks cannot be purged while Ulkesh Kosh is in play.`);
+        }
+        const host = this.state.instances[targets[0] ?? ""];
+        if (host) host.marks[op.mark] = 0;
+      } else if (op.op === "adjustUnrestPerFactionMarks") {
+        const marksSeatId = op.marksWho === "target" ? this.targetSeat(targets, actor) : actor;
+        const unrestSeatId = (op.who ?? "target") === "target" ? this.targetSeat(targets, actor) : actor;
+        const total = this.factionMarkTotal(faction(this.state, marksSeatId), op.mark);
+        const amount = Math.floor(total / op.divisor);
+        if (amount !== 0) {
+          const entry = faction(this.state, unrestSeatId);
+          const before = entry.unrest;
+          entry.unrest = clampTension(entry.unrest + amount);
+          this.recordUnrestChange(unrestSeatId, entry.unrest - before);
         }
       } else if (op.op === "promoteTargetToInnerCircle") {
         const target = this.state.instances[targets[0] ?? ""];
@@ -2820,6 +2909,10 @@ export class Engine {
       } else if (op.op === "boostNonZeroAbilities") {
         const target = this.state.instances[targets[0] ?? ""];
         if (!target) throw new Error("Choose a character.");
+        if (op.amount > 0 && this.hostBlocksAbilityIncreases(target)) {
+          this.log("public", `${this.def(target).name}'s abilities cannot be increased (Nowhere But Down).`);
+          continue;
+        }
         for (const ability of ABILITIES) {
           if (currentAbility(this.state, target, this.def(target), ability, this.deps.catalog) <= 0) continue;
           target.continuous.push({
@@ -2830,6 +2923,23 @@ export class Engine {
             createsPsi: ability === "psi",
           });
         }
+      } else if (op.op === "halveMutualTensionWithTarget") {
+        const targetSeat = this.targetSeat(targets, actor);
+        const fromRace = faction(this.state, actor).race;
+        const toRace = faction(this.state, targetSeat).race;
+        const halve = (from: string, to: string) => {
+          const key = tensionKey(from, to);
+          const before = this.state.tensions[key] ?? 2;
+          const after = clampTension(Math.floor(before / 2));
+          this.state.tensions[key] = after;
+          this.recordTensionChange(key, after - before);
+        };
+        halve(fromRace, toRace);
+        halve(toRace, fromRace);
+        this.log("public", `Tensions between ${fromRace} and ${toRace} are halved.`);
+      } else if (op.op === "discardOtherSupportingCharacterOfActorRace") {
+        this.beginPurgeDisloyalDiscard(actor);
+        return;
       } else if (op.op === "grantParticipantsAttackDamageResist") {
         const conflict =
           this.state.conflicts.find((entry) => entry.id === targets[0]) ??
@@ -4034,6 +4144,11 @@ export class Engine {
   /** Rotate a card and apply fleet-on-rotate influence (Ipsha Battleglobe). */
   private rotateCard(card: CardInstance): void {
     if (card.rotated) return;
+    const rotateCost = this.hostRotateInfluenceCost(card);
+    if (rotateCost > 0) {
+      const paymentError = applyInfluence(faction(this.state, card.controllerSeat), rotateCost);
+      if (paymentError) throw new Error(paymentError);
+    }
     card.rotated = true;
     const gain = this.behavior(card)?.fleet?.gainInfluenceWhenRotated;
     if (gain && gain > 0) {
@@ -4041,6 +4156,27 @@ export class Engine {
       this.log("public", `${this.def(card).name} applies ${gain} influence.`);
     }
     this.applyHostDamageWhenRotated(card);
+  }
+
+  /** Personal Enemies: sum of attached aftermath rotate influence costs. */
+  private hostRotateInfluenceCost(card: CardInstance): number {
+    let cost = 0;
+    for (const attached of Object.values(this.state.instances)) {
+      if (attached.attachedTo !== card.id) continue;
+      if (attached.neutralized || (attached.zone !== "support" && attached.zone !== "innerCircle")) continue;
+      cost += this.behavior(attached)?.aftermath?.hostRotateInfluenceCost ?? 0;
+    }
+    return cost;
+  }
+
+  /** Nowhere But Down: host may not gain printed/continuous ability increases. */
+  private hostBlocksAbilityIncreases(card: CardInstance): boolean {
+    for (const attached of Object.values(this.state.instances)) {
+      if (attached.attachedTo !== card.id) continue;
+      if (attached.neutralized || (attached.zone !== "support" && attached.zone !== "innerCircle")) continue;
+      if (this.behavior(attached)?.aftermath?.hostCannotIncreaseAbilitiesExceptHealing) return true;
+    }
+    return false;
   }
 
   /** Stim Addiction: attached aftermath deals damage each time the host rotates. */
@@ -4265,6 +4401,59 @@ export class Engine {
     this.openAftermath();
   }
 
+  /** Purge the Disloyal: pick another seat's supporting character of the actor race. */
+  private beginPurgeDisloyalDiscard(actor: string): void {
+    const race = faction(this.state, actor).race;
+    const candidates = Object.values(this.state.instances).filter((card) => {
+      if (card.zone !== "support") return false;
+      if (card.controllerSeat === actor) return false;
+      if (this.def(card).primaryType !== "character") return false;
+      return this.def(card).printedRace === race;
+    });
+    if (candidates.length === 0) {
+      this.log("public", `No supporting ${race} characters are available to discard.`);
+      return;
+    }
+    if (candidates.length === 1) {
+      this.removeInstance(candidates[0], "discard");
+      candidates[0].faceDown = false;
+      this.log("public", `${this.def(candidates[0]).name} is discarded (Purge the Disloyal).`);
+      return;
+    }
+    this.prompt(
+      this.choice({
+        chooserSeat: actor,
+        kind: "purge-disloyal-discard",
+        optional: false,
+        visibility: "public",
+        prompt: `Choose a supporting ${race} character to discard.`,
+        publicPrompt: `${this.name(actor)} is choosing a character to discard.`,
+        options: candidates.map((card) => ({ id: card.id, label: this.def(card).name })),
+        min: 1,
+        max: 1,
+        resume: { flow: "purge-disloyal-discard" },
+      }),
+    );
+  }
+
+  private finishPurgeDisloyalDiscard(actor: string, option: string, _pending: PendingChoice): void {
+    const card = this.state.instances[option];
+    const race = faction(this.state, actor).race;
+    if (
+      !card ||
+      card.zone !== "support" ||
+      card.controllerSeat === actor ||
+      this.def(card).primaryType !== "character" ||
+      this.def(card).printedRace !== race
+    ) {
+      throw new Error("That character is not a legal Purge the Disloyal target.");
+    }
+    this.removeInstance(card, "discard");
+    card.faceDown = false;
+    this.log("public", `${this.def(card).name} is discarded (Purge the Disloyal).`);
+    this.openAftermath();
+  }
+
   private beginPromote(actor: string, instanceId: string): void {
     const card = this.state.instances[instanceId];
     const seat = faction(this.state, actor);
@@ -4319,7 +4508,7 @@ export class Engine {
   private heal(actor: string, instanceId: string): void {
     const card = this.state.instances[instanceId];
     if (!this.canHeal(card) || card.controllerSeat !== actor) throw new Error("That healing is not legal.");
-    card.rotated = true;
+    this.rotateCard(card);
     if (!card.neutralized) card.normalDamage = 0;
     else if (card.severeDamage > 0) card.severeDamage -= 1;
     else card.neutralized = false;
@@ -5328,6 +5517,9 @@ export class Engine {
     if (!card) return false;
     if (card.neutralizedAtTurn === this.state.turn) return false;
     if (card.rotated) return false;
+    if (card.cannotHealUntilTurn === this.state.turn) return false;
+    const rotateCost = this.hostRotateInfluenceCost(card);
+    if (rotateCost > 0 && spendable(faction(this.state, card.controllerSeat)) < rotateCost) return false;
     if (!card.neutralized && card.normalDamage > 0 && (card.zone === "innerCircle" || card.zone === "support") && this.def(card).primaryType === "character") return true;
     if (card.neutralized && card.zone === "innerCircle") return true;
     return false;
@@ -5360,6 +5552,8 @@ export class Engine {
   private canParticipate(card: CardInstance, conflict: ConflictState, role: "support" | "oppose"): boolean {
     if (card.rotated || card.neutralized || card.neutralizedAtTurn === this.state.turn) return false;
     if (conflict.status !== "initiated") return false;
+    const rotateCost = this.hostRotateInfluenceCost(card);
+    if (rotateCost > 0 && spendable(faction(this.state, card.controllerSeat)) < rotateCost) return false;
     if (
       conflict.initiatorSeat === card.controllerSeat &&
       this.hostHasAftermathFlag(card, "hostCannotParticipateInControllerInitiated")
@@ -5481,11 +5675,30 @@ export class Engine {
       | "other-faction"
       | "own-supporting-with-mark"
       | "any-participant"
-      | "any-faction",
+      | "any-faction"
+      | "aftermath-on-controlled"
+      | "any-ambassador",
     requireBoldTrait?: string,
     aftermath?: AftermathBehavior,
   ): string[] {
     if (target === "none") return [];
+    if (target === "any-ambassador") {
+      return activeFactions(this.state)
+        .map((entry) => (entry.ambassadorInstanceId ? this.state.instances[entry.ambassadorInstanceId] : undefined))
+        .filter((card): card is CardInstance => Boolean(card) && (card.zone === "support" || card.zone === "innerCircle"))
+        .map((card) => card.id);
+    }
+    if (target === "aftermath-on-controlled") {
+      return Object.values(this.state.instances)
+        .filter((card) => {
+          if (card.zone !== "support" && card.zone !== "innerCircle") return false;
+          if (this.def(card).primaryType !== "aftermath") return false;
+          if (!card.attachedTo) return false;
+          const host = this.state.instances[card.attachedTo];
+          return Boolean(host && host.controllerSeat === actor);
+        })
+        .map((card) => card.id);
+    }
     if (target === "any-participant") {
       const seen = new Set<string>();
       const ids: string[] = [];
@@ -5518,6 +5731,15 @@ export class Engine {
             (mark) => this.markTotal(card, mark) > 0,
           );
           if (!hasMark) continue;
+        }
+        if (
+          aftermath?.ops.some(
+            (op) =>
+              (op.op === "printedAllAbilitiesPerTargetMarks" || op.op === "purgeAllMarksFromTarget") &&
+              op.mark === "doom",
+          )
+        ) {
+          if (this.markTotal(card, "doom") <= 0) continue;
         }
         ids.push(card.id);
       }
@@ -5760,6 +5982,14 @@ export class Engine {
     }
     if (behavior.target === "any-faction") {
       const targets = this.aftermathTargets(seatId, conflict, "any-faction", undefined, behavior);
+      if (targets.length === 0) return false;
+    }
+    if (behavior.target === "aftermath-on-controlled") {
+      const targets = this.aftermathTargets(seatId, conflict, "aftermath-on-controlled", undefined, behavior);
+      if (targets.length === 0) return false;
+    }
+    if (behavior.target === "any-ambassador") {
+      const targets = this.aftermathTargets(seatId, conflict, "any-ambassador", undefined, behavior);
       if (targets.length === 0) return false;
     }
     if (behavior.requireActorFactionMarks) {
@@ -6224,7 +6454,7 @@ export class Engine {
       if (printed < activated.printedPayment.amount) throw new Error("Printed ability payment is insufficient.");
       card.printedDelta[ability] = (card.printedDelta[ability] ?? 0) - activated.printedPayment.amount;
     }
-    if (activated.rotate) card.rotated = true;
+    if (activated.rotate) this.rotateCard(card);
     if (behavior?.character?.replaceSheridanReborn) {
       this.replaceWithSheridanReborn(actor, card);
     } else {

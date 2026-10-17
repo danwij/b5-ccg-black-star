@@ -963,6 +963,10 @@ export function probeMechanism(plan: CardTestPlan): void {
     !behavior.aftermath?.hostDamageWhenRotated &&
     !behavior.aftermath?.hostCannotParticipateInControllerInitiated &&
     !behavior.aftermath?.discardWhenHostFactionWinsConflictType &&
+    !behavior.aftermath?.hostAutomaticOppositionWhenTargeted &&
+    !behavior.aftermath?.hostRotateInfluenceCost &&
+    !behavior.aftermath?.hostCannotIncreaseAbilitiesExceptHealing &&
+    !behavior.aftermath?.hostCannotHealNextTurn &&
     !behavior.aftermath?.requireBoldTrait &&
     !behavior.aftermath?.requireTargetDamaged
   ) {
@@ -1251,10 +1255,22 @@ export function probeMechanism(plan: CardTestPlan): void {
     behavior.aftermath?.hostDamageWhenRotated ||
     behavior.aftermath?.hostCannotParticipateInControllerInitiated ||
     behavior.aftermath?.discardWhenHostFactionWinsConflictType ||
+    behavior.aftermath?.hostAutomaticOppositionWhenTargeted ||
+    behavior.aftermath?.hostRotateInfluenceCost ||
+    behavior.aftermath?.hostCannotIncreaseAbilitiesExceptHealing ||
+    behavior.aftermath?.hostCannotHealNextTurn ||
     behavior.aftermath?.target === "other-faction" ||
     behavior.aftermath?.target === "any-faction" ||
     behavior.aftermath?.target === "own-supporting-with-mark" ||
-    behavior.aftermath?.target === "any-participant"
+    behavior.aftermath?.target === "any-participant" ||
+    behavior.aftermath?.target === "any-ambassador" ||
+    behavior.aftermath?.target === "aftermath-on-controlled" ||
+    behavior.aftermath?.ops.some(
+      (op) =>
+        op.op === "printedAllAbilitiesPerTargetMarks" ||
+        op.op === "purgeAllMarksFromTarget" ||
+        op.op === "adjustUnrestPerFactionMarks",
+    )
   ) {
     if (behavior.aftermath.requireWar) expect(behavior.aftermath.target).toBe("other-faction");
     if (behavior.aftermath.target === "own-supporting-with-mark") {
@@ -1276,6 +1292,24 @@ export function probeMechanism(plan: CardTestPlan): void {
     if (behavior.aftermath.hostCannotAttack || behavior.aftermath.hostCannotPromote) {
       expect(behavior.aftermath.remainsInPlay).toBe(true);
     }
+    if (behavior.aftermath.hostAutomaticOppositionWhenTargeted) {
+      expect(behavior.aftermath.remainsInPlay).toBe(true);
+      expect(behavior.aftermath.hostAutomaticOppositionWhenTargeted).toBeGreaterThan(0);
+    }
+    if (behavior.aftermath.hostRotateInfluenceCost) {
+      expect(behavior.aftermath.remainsInPlay).toBe(true);
+      expect(behavior.aftermath.target).toBe("any-ambassador");
+    }
+    if (behavior.aftermath.hostCannotIncreaseAbilitiesExceptHealing) {
+      expect(behavior.aftermath.remainsInPlay).toBe(true);
+    }
+    if (behavior.aftermath.hostCannotHealNextTurn) {
+      expect(behavior.aftermath.remainsInPlay).toBe(true);
+      expect(behavior.aftermath.requireTargetDamaged).toBe(true);
+    }
+    if (behavior.aftermath.target === "aftermath-on-controlled") {
+      expect(behavior.aftermath.ops.some((op) => op.op === "discardTarget")).toBe(true);
+    }
     if (behavior.aftermath.target === "any-participant") {
       expect(
         behavior.aftermath.requireTargetNeutralized ||
@@ -1288,6 +1322,9 @@ export function probeMechanism(plan: CardTestPlan): void {
           Boolean(behavior.aftermath.hostDamageWhenRotated) ||
           Boolean(behavior.aftermath.hostCannotParticipateInControllerInitiated) ||
           Boolean(behavior.aftermath.discardWhenHostFactionWinsConflictType) ||
+          Boolean(behavior.aftermath.hostAutomaticOppositionWhenTargeted) ||
+          Boolean(behavior.aftermath.hostCannotIncreaseAbilitiesExceptHealing) ||
+          Boolean(behavior.aftermath.hostCannotHealNextTurn) ||
           Boolean(behavior.aftermath.requireBoldTrait) ||
           behavior.aftermath.ops.some(
             (op) =>
@@ -1297,6 +1334,8 @@ export function probeMechanism(plan: CardTestPlan): void {
               op.op === "dealDamagePerTargetFactionDoomMarks" ||
               op.op === "continuousAbility" ||
               op.op === "printedAbility" ||
+              op.op === "printedAllAbilitiesPerTargetMarks" ||
+              op.op === "purgeAllMarksFromTarget" ||
               op.op === "promoteTargetToInnerCircle" ||
               op.op === "discardTarget" ||
               op.op === "purgeChosenMarkFromTarget",
@@ -1322,9 +1361,33 @@ export function probeMechanism(plan: CardTestPlan): void {
     return;
   }
 
+  if (behavior.conflict?.automaticSupportFromTargetFactionMarks) {
+    expect(behavior.conflict.targetFaction?.otherFaction).toBe(true);
+    expect(behavior.conflict.onWin?.some((op) => op.op === "loseInfluence")).toBe(true);
+    return;
+  }
+
+  if (behavior.conflict?.onWin?.some((op) => op.op === "halveMutualTensionWithTarget")) {
+    expect(behavior.conflict.targetFaction?.otherFaction).toBe(true);
+    return;
+  }
+
+  if (behavior.conflict?.onWin?.some((op) => op.op === "discardOtherSupportingCharacterOfActorRace")) {
+    expect(behavior.conflict.onWin.some((op) => op.op === "adjustUnrest")).toBe(true);
+    return;
+  }
+
   if (behavior.conflict?.targetFaction) {
     expect(behavior.conflict.targetFaction.otherFaction).toBe(true);
-    expect(behavior.conflict.onWin?.some((op) => op.op === "adjustUnrest")).toBe(true);
+    expect(
+      behavior.conflict.onWin?.some(
+        (op) =>
+          op.op === "adjustUnrest" ||
+          op.op === "adjustUnrestPerFactionMarks" ||
+          op.op === "loseInfluence" ||
+          op.op === "halveMutualTensionWithTarget",
+      ),
+    ).toBe(true);
     return;
   }
 

@@ -1352,7 +1352,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a participant character. Any conflicts targeting the target character gain +5 automatic opposition."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.acclaim"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "acclaim.webp"
@@ -1369,9 +1371,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked",
+    "coverageNote": "Owner printing 27 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -34010,7 +34012,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target another faction.  Apply the target's Doom Marks as support to this conflict.  If successful, the target loses 2 influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.ill-fated-reverses"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "ill_fated_reverses.webp"
@@ -34027,9 +34031,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 675 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -51562,7 +51566,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Participant character's abilities cannot be increased, except through healing."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.nowhere-but-down"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "nowhere_but_down.webp"
@@ -51579,9 +51585,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked",
+    "coverageNote": "Owner printing 1023 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -54610,7 +54616,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target the ambassador.  The controller must apply 1 influence to rotate this character."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.personal-enemies"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "personal_enemies.webp"
@@ -54627,9 +54635,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, activated-rotate, aftermath-targeting] wave=blocked",
+    "coverageNote": "Owner printing 1084 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -59015,7 +59023,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If successful, reduce your unrest by 1 and force another player to discard one supporting character of your race."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.purge-the-disloyal"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "purge_the_disloyal.webp"
@@ -59032,9 +59042,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 1172 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -61913,7 +61923,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Discard one aftermath that targets a card in your faction, or that targets your faction as a whole.  (Discard this aftermath after play.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.repairing-the-past"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "repairing_the_past.webp"
@@ -61930,9 +61942,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked",
+    "coverageNote": "Owner printing 1230 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -68659,7 +68671,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a participant character. All of the characters abilities drop by 1 per Doom Mark he has, to a minimum of 1.  Purge all his Doom Marks"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.skeletons-in-the-closet"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "skeletons_in_the_closet.webp"
@@ -68676,9 +68690,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, aftermath-targeting] wave=blocked",
+    "coverageNote": "Owner printing 1364 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -68907,7 +68921,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a character damaged in the conflict.  The character cannot be healed next turn.  Discard this aftermath at the end of the next turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.slow-recovery"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "slow_recovery.webp"
@@ -68924,9 +68940,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked",
+    "coverageNote": "Owner printing 1369 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -69463,7 +69479,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target one race.  If successful, the target race's unrest grows by 1. The unrest grows by an additional +1 for each 4 Shadow Marks in your faction."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.sowing-unrest"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "sowing_unrest.webp"
@@ -69480,9 +69498,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 1380 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -70869,7 +70887,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target another faction.  If successful, your tensions toward each other are halved."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.strange-bedfellows"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "strange_bedfellows.webp"
@@ -70886,9 +70906,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 1408 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

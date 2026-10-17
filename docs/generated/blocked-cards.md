@@ -1,13 +1,13 @@
 # Generated blocked-card inventory
 
-Generated: 2026-10-17T20:43:20.593Z
+Generated: 2026-10-17T21:00:15.371Z
 
 ## Totals
 
 | State | Count |
 | --- | ---: |
-| Enabled | 248 |
-| Blocked | 1468 |
+| Enabled | 258 |
+| Blocked | 1458 |
 | Overlay-linked (normalized) | 13 |
 | Owner printings | 1729 |
 
@@ -16,8 +16,8 @@ Generated: 2026-10-17T20:43:20.593Z
 - **event**: 313
 - **character**: 292
 - **enhancement**: 228
-- **conflict**: 219
-- **aftermath**: 129
+- **conflict**: 215
+- **aftermath**: 123
 - **agenda**: 83
 - **fleet**: 59
 - **group**: 57
@@ -26,13 +26,13 @@ Generated: 2026-10-17T20:43:20.593Z
 
 ## Blocked by triage bucket (multi-label)
 
-- **activated-rotate**: 418
-- **influence-economy**: 396
-- **marks**: 356
+- **activated-rotate**: 417
+- **influence-economy**: 394
+- **marks**: 353
 - **sponsorship-replace**: 305
 - **damage-attack**: 285
-- **conflict-declare**: 219
-- **aftermath-targeting**: 186
+- **conflict-declare**: 215
+- **aftermath-targeting**: 180
 - **enhancement-attach**: 158
 - **complex-unclassified**: 153
 - **agenda**: 128
@@ -43,7 +43,7 @@ Generated: 2026-10-17T20:43:20.593Z
 
 ## Blocked by reason class
 
-- **needs-manual-worksheet**: 1468
+- **needs-manual-worksheet**: 1458
 
 ## Sample blocked rows (first 80 by type then name)
 
@@ -52,7 +52,6 @@ Generated: 2026-10-17T20:43:20.593Z
 | aftermath | A Good Lead | — | Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked |
 | aftermath | A Show of Guile | — | Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked |
 | aftermath | Abandoned | — | Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked |
-| aftermath | Acclaim | — | Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked |
 | aftermath | Ancient Data Crystal | — | Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, enhancement-attach] wave=replace-attach |
 | aftermath | Ancient Rivals | — | Blocked: Needs manual behavior worksheet. buckets=[marks, aftermath-targeting] wave=blocked |
 | aftermath | Associates Revealed | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, aftermath-targeting] wave=blocked |
@@ -122,12 +121,13 @@ Generated: 2026-10-17T20:43:20.593Z
 | aftermath | No Escape | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, aftermath-targeting] wave=blocked |
 | aftermath | No Mercy | — | Blocked: Needs manual behavior worksheet. buckets=[marks, aftermath-targeting] wave=blocked |
 | aftermath | Now He's Ready | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, aftermath-targeting] wave=rep |
-| aftermath | Nowhere But Down | — | Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked |
 | aftermath | Opportunity Knocks | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, aftermath-targeting, activated-rotate] wave=blocke |
 | aftermath | Ostracized | — | Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil, aftermath-targeting] wave=politics |
 | aftermath | Overwhelming Emotions | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, aftermath-targeting] wave=blocked |
 | aftermath | Paralyzing Injury | — | Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked |
 | aftermath | Paying for Sins | — | Blocked: Needs manual behavior worksheet. buckets=[marks, aftermath-targeting] wave=blocked |
 | aftermath | Permanent Wound | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, aftermath-targeting] wave=blocked |
+| aftermath | Personal Growth | — | Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, search-shuffle, aftermath-targeting] wave=replac |
+| aftermath | Personal Sacrifice | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, aftermath-targeting] wave=blocked |
 
-_Full blocked set: 1468 definitions in owner-pool.json with coverage blocked._
+_Full blocked set: 1458 definitions in owner-pool.json with coverage blocked._

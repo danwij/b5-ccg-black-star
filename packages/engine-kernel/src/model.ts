@@ -89,6 +89,10 @@ export interface CardInstance {
   attackDamageResistUntilEot?: number;
   /** End-of-turn: bonus to outgoing attack damage. */
   attackOutgoingBonusUntilEot?: number;
+  /** Slow Recovery: host cannot heal while `state.turn` equals this value. */
+  cannotHealUntilTurn?: number | null;
+  /** Slow Recovery / timed aftermaths: discard when EOT runs on this turn number. */
+  discardAtEndOfTurnNumber?: number | null;
 }
 
 export interface FactionState {

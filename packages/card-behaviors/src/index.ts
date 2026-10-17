@@ -97,6 +97,21 @@ export type EffectOp =
   | { op: "discardOtherPlayersCardsWithTrait"; trait: string }
   /** Permanent Losses: open a mark-type choice, then purge 1 of that mark from targets[0]. */
   | { op: "purgeChosenMarkFromTarget" }
+  /** Skeletons: drop every positive printed ability by amountPer × marks, floor per ability. */
+  | { op: "printedAllAbilitiesPerTargetMarks"; mark: MarkName; amountPer: number; floor: number }
+  /** Skeletons: purge every mark of this type from targets[0]. */
+  | { op: "purgeAllMarksFromTarget"; mark: MarkName }
+  /**
+   * Sowing Unrest: adjust unrest by floor(marks / divisor).
+   * `marksWho` selects whose faction marks to count; `who` selects whose unrest changes.
+   */
+  | {
+      op: "adjustUnrestPerFactionMarks";
+      mark: MarkName;
+      divisor: number;
+      marksWho: "actor" | "target";
+      who?: "actor" | "target";
+    }
   /** Directed tension change; mutual adjusts both directions between actor and target races. */
   | { op: "adjustTension"; amount: number; mutual?: boolean }
   /**
@@ -253,7 +268,14 @@ export type EffectOp =
   /**
    * Babylon 4: each non-opposing seat may rebuild hand/deck from outside (queued prompts).
    */
-  | { op: "babylon4RebuildOffers" };
+  | { op: "babylon4RebuildOffers" }
+  /** Strange Bedfellows: halve mutual directed tensions between actor and target factions. */
+  | { op: "halveMutualTensionWithTarget" }
+  /**
+   * Purge the Disloyal: initiator chooses another seat's supporting character of the
+   * initiator's race and discards it (prompt when multiple).
+   */
+  | { op: "discardOtherSupportingCharacterOfActorRace" };
 
 export interface EventBehavior {
   influenceCost: number;
@@ -682,6 +704,8 @@ export interface ConflictBehavior {
   };
   /** Auto-opposition = multiplier × mark total among the target character's controller. */
   automaticOppositionFromTargetFactionMarks?: { mark: MarkName; multiplier: number };
+  /** Ill Fated Reverses: auto-support = multiplier × mark total among the target faction. */
+  automaticSupportFromTargetFactionMarks?: { mark: MarkName; multiplier: number };
   /**
    * At resolution scoring, add the target location's printed Military to opposition
    * (Death of a Planet).
@@ -743,7 +767,11 @@ export interface AftermathBehavior {
     /** Any seat's participant character (Personal Involvement / Wounded). */
     | "any-participant"
     /** Any active seat including the actor (`seat:<id>`). */
-    | "any-faction";
+    | "any-faction"
+    /** Repairing the Past: in-play aftermath attached to a card the actor controls. */
+    | "aftermath-on-controlled"
+    /** Personal Enemies: any seat's current ambassador. */
+    | "any-ambassador";
   /** Require a boldface trait substring on the chosen target (e.g. Ambassador's Assistant). */
   requireBoldTrait?: string;
   /** any-participant / character target must be neutralized. */
@@ -776,6 +804,21 @@ export interface AftermathBehavior {
   hostCannotParticipateInControllerInitiated?: boolean;
   /** Under Pressure: discard this aftermath when the host's faction wins a conflict of this type. */
   discardWhenHostFactionWinsConflictType?: string;
+  /**
+   * Acclaim: while attached, conflicts that target the host gain this much automatic opposition.
+   */
+  hostAutomaticOppositionWhenTargeted?: number;
+  /** Personal Enemies: controller must pay this much influence each time the host rotates. */
+  hostRotateInfluenceCost?: number;
+  /**
+   * Nowhere But Down: host printed/continuous ability increases are blocked (healing still works).
+   */
+  hostCannotIncreaseAbilitiesExceptHealing?: boolean;
+  /**
+   * Slow Recovery: host cannot heal on the turn after this aftermath is played;
+   * discard this aftermath at the end of that turn.
+   */
+  hostCannotHealNextTurn?: boolean;
   /** Own-supporting-with-mark target must have at least one of this mark. */
   requireTargetMark?: MarkName;
   /** Conflict must be a war conflict (`conflict.war`). */
@@ -3524,6 +3567,160 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
       requireTargetSupporting: true,
       requireBoldTrait: "Grey Council",
       ops: [{ op: "promoteTargetToInnerCircle" }],
+    },
+  }),
+  behavior({
+    id: "conflict.ill-fated-reverses",
+    conflict: {
+      conflictType: "diplomacy",
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      targetFaction: { otherFaction: true },
+      automaticSupportFromTargetFactionMarks: { mark: "doom", multiplier: 1 },
+      onWin: [{ op: "loseInfluence", amount: 2 }],
+    },
+  }),
+  behavior({
+    id: "conflict.sowing-unrest",
+    conflict: {
+      conflictType: "intrigue",
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      targetFaction: { otherFaction: true },
+      onWin: [
+        { op: "adjustUnrest", amount: 1, who: "target" },
+        {
+          op: "adjustUnrestPerFactionMarks",
+          mark: "shadow",
+          divisor: 4,
+          marksWho: "actor",
+          who: "target",
+        },
+      ],
+    },
+  }),
+  behavior({
+    id: "aftermath.skeletons-in-the-closet",
+    aftermath: {
+      needsWon: null,
+      needsParticipant: false,
+      needsSupported: false,
+      conflictTypes: [],
+      immediate: false,
+      useSelectedFilter: false,
+      target: "any-participant",
+      ops: [
+        { op: "printedAllAbilitiesPerTargetMarks", mark: "doom", amountPer: 1, floor: 1 },
+        { op: "purgeAllMarksFromTarget", mark: "doom" },
+      ],
+    },
+  }),
+  behavior({
+    id: "aftermath.acclaim",
+    aftermath: {
+      needsWon: true,
+      needsParticipant: false,
+      needsSupported: false,
+      conflictTypes: ["diplomacy"],
+      immediate: false,
+      useSelectedFilter: false,
+      target: "any-participant",
+      remainsInPlay: true,
+      hostAutomaticOppositionWhenTargeted: 5,
+      ops: [],
+    },
+  }),
+  behavior({
+    id: "aftermath.repairing-the-past",
+    aftermath: {
+      needsWon: true,
+      needsParticipant: false,
+      needsSupported: false,
+      conflictTypes: [],
+      immediate: false,
+      useSelectedFilter: false,
+      target: "aftermath-on-controlled",
+      ops: [{ op: "discardTarget" }],
+    },
+  }),
+  behavior({
+    id: "aftermath.personal-enemies",
+    aftermath: {
+      needsWon: false,
+      needsParticipant: false,
+      needsSupported: false,
+      conflictTypes: [],
+      immediate: false,
+      useSelectedFilter: false,
+      target: "any-ambassador",
+      remainsInPlay: true,
+      hostRotateInfluenceCost: 1,
+      ops: [],
+    },
+  }),
+  behavior({
+    id: "aftermath.nowhere-but-down",
+    aftermath: {
+      needsWon: false,
+      needsParticipant: false,
+      needsSupported: false,
+      conflictTypes: [],
+      immediate: false,
+      useSelectedFilter: false,
+      target: "any-participant",
+      remainsInPlay: true,
+      hostCannotIncreaseAbilitiesExceptHealing: true,
+      ops: [],
+    },
+  }),
+  behavior({
+    id: "aftermath.slow-recovery",
+    aftermath: {
+      needsWon: null,
+      needsParticipant: false,
+      needsSupported: false,
+      conflictTypes: [],
+      immediate: false,
+      useSelectedFilter: false,
+      target: "any-participant",
+      requireTargetDamaged: true,
+      remainsInPlay: true,
+      hostCannotHealNextTurn: true,
+      ops: [],
+    },
+  }),
+  behavior({
+    id: "conflict.strange-bedfellows",
+    conflict: {
+      conflictType: "diplomacy",
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      targetFaction: { otherFaction: true },
+      onWin: [{ op: "halveMutualTensionWithTarget" }],
+    },
+  }),
+  behavior({
+    id: "conflict.purge-the-disloyal",
+    conflict: {
+      conflictType: "intrigue",
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      onWin: [
+        { op: "adjustUnrest", amount: -1, who: "actor" },
+        { op: "discardOtherSupportingCharacterOfActorRace" },
+      ],
     },
   }),
   behavior({

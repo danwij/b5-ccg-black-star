@@ -23,7 +23,13 @@ type BehaviorTarget =
   | "damaged-fleet"
   | "all-participant-fleets"
   | "participant-fleet"
-  | "supporting-character";
+  | "supporting-character"
+  | "aftermath-on-controlled"
+  | "any-ambassador"
+  | "any-participant"
+  | "any-faction"
+  | "other-faction"
+  | "own-supporting-with-mark";
 
 export interface CardTestPlan {
   card: CardDefinition;
@@ -82,6 +88,17 @@ function typesFromTarget(target: BehaviorTarget | undefined, into: Set<CardType>
       addType(into, "agenda");
       addType(into, "location");
       break;
+    case "aftermath-on-controlled":
+      addType(into, "aftermath");
+      break;
+    case "any-ambassador":
+    case "any-participant":
+    case "own-supporting-with-mark":
+      addType(into, "character");
+      break;
+    case "any-faction":
+    case "other-faction":
+      break;
     default:
       break;
   }
@@ -110,8 +127,13 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
       case "purgeFactionMark":
       case "purgeAllFactionMarks":
       case "purgeChosenMarkFromTarget":
+      case "purgeAllMarksFromTarget":
+      case "printedAllAbilitiesPerTargetMarks":
       case "loseInfluencePerFactionDoomMarks":
       case "loseInfluencePerFactionMarks":
+      case "adjustUnrestPerFactionMarks":
+      case "halveMutualTensionWithTarget":
+      case "discardOtherSupportingCharacterOfActorRace":
       case "discardOtherPlayersCardsWithTrait":
         break;
       case "promoteTargetToInnerCircle":

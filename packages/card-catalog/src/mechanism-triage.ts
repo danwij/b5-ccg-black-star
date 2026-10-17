@@ -685,6 +685,44 @@ function simpleAftermathBehavior(card: OwnerCardFace): string | null {
   ) {
     return "aftermath.approval-of-the-grey";
   }
+  if (
+    /^target a participant character\.?\s*all of the characters? abilities drop by 1 per doom marks? he has,? to a minimum of 1\.?\s*purge all his doom marks?\.?/i.test(
+      body,
+    )
+  ) {
+    return "aftermath.skeletons-in-the-closet";
+  }
+  if (
+    /^target a participant character\.?\s*any conflicts targeting the target character gain \+?5 automatic opposition\.?/i.test(
+      body,
+    )
+  ) {
+    return "aftermath.acclaim";
+  }
+  if (
+    /^discard one aftermath that targets a card in your faction,? or that targets your faction as a whole\.?\s*\(discard this aftermath after play\.?\)\.?/i.test(
+      body,
+    )
+  ) {
+    return "aftermath.repairing-the-past";
+  }
+  if (
+    /^target the ambassador\.?\s*the controller must apply 1 influence to rotate this character\.?/i.test(body)
+  ) {
+    return "aftermath.personal-enemies";
+  }
+  if (
+    /^participant character'?s abilities cannot be increased,? except through healing\.?/i.test(body)
+  ) {
+    return "aftermath.nowhere-but-down";
+  }
+  if (
+    /^target a character damaged in the conflict\.?\s*the character cannot be healed next turn\.?\s*discard this aftermath at the end of the next turn\.?/i.test(
+      body,
+    )
+  ) {
+    return "aftermath.slow-recovery";
+  }
 
   if (!/\btarget\b/i.test(body) && /\bwon\b/i.test(body)) return "aftermath.won";
   if (IDENTITY_ONLY.test(body)) return "aftermath.won";
@@ -1258,6 +1296,28 @@ function proposedBehavior(card: OwnerCardFace, buckets: MechanismBucket[]): stri
       )
     ) {
       return "conflict.informant";
+    } else if (
+      /^target another faction\.?\s*apply the target'?s doom marks? as support to this conflict\.?\s*if successful,? the target loses 2 influence\.?/i.test(
+        body,
+      )
+    ) {
+      return "conflict.ill-fated-reverses";
+    } else if (
+      /^target one race\.?\s*if successful,? the target race'?s unrest grows by 1\.?\s*the unrest grows by an additional \+?1 for each 4 shadow marks? in your faction\.?/i.test(
+        body,
+      )
+    ) {
+      return "conflict.sowing-unrest";
+    } else if (
+      /^target another faction\.?\s*if successful,? your tensions toward each other are halved\.?/i.test(body)
+    ) {
+      return "conflict.strange-bedfellows";
+    } else if (
+      /^if successful,? reduce your unrest by 1 and force another player to discard one supporting character of your race\.?/i.test(
+        body,
+      )
+    ) {
+      return "conflict.purge-the-disloyal";
     } else if (/^if successful,? babylon 5 gains \+?1 influence\.?$/i.test(body)) {
       if (type === "diplomacy") return "conflict.dip-b5-1";
       if (type === "military") return "conflict.mil-b5-1";

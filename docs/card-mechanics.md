@@ -270,6 +270,16 @@ Need explicit card text (glossary e.g. Expeditionary Fleet). They do **not** cre
 | Pariah | `hostCannotParticipateInControllerInitiated` |
 | Under Pressure | intrigue −3 floor 1 + discard on host-faction intrigue win |
 | Approval of the Grey | Grey Council supporting + `promoteTargetToInnerCircle` |
+| Ill Fated Reverses | `automaticSupportFromTargetFactionMarks` (Doom) + target loses 2 influence |
+| Sowing Unrest | target faction unrest +1 + `adjustUnrestPerFactionMarks` (actor Shadow ÷4) |
+| Skeletons in the Closet | `printedAllAbilitiesPerTargetMarks` (Doom) + `purgeAllMarksFromTarget` |
+| Acclaim | `hostAutomaticOppositionWhenTargeted: 5` while attached |
+| Repairing the Past | `aftermath-on-controlled` + `discardTarget` |
+| Personal Enemies | `any-ambassador` + `hostRotateInfluenceCost: 1` |
+| Nowhere But Down | `hostCannotIncreaseAbilitiesExceptHealing` |
+| Slow Recovery | damaged participant + `hostCannotHealNextTurn` (discard next EOT) |
+| Strange Bedfellows | `halveMutualTensionWithTarget` |
+| Purge the Disloyal | unrest −1 + `discardOtherSupportingCharacterOfActorRace` |
 | Mutiny fleet capture | `conflict.targetFleet` declare prompt; `captureTargetFleetIfMarginExceedsMilitary` |
 | End Shadow War / lock S+V influence | `endShadowWar` (+ optional exclude/include named, fleet destination, re-entry ban) + `discardTopOfDeck` (`shadowPlusVorlon`); `shadowVorlonInfluenceLocked`; `offerDiscardCardsRequiringShadowVorlonMarks` (Beyond the Rim); ISA / Lorien / Destiny gates + `allowAlternateParticipation` / `uniqueIfWon` (We Say It's Over) |
 | Location-target conflicts | `conflict.targetLocation` declare prompt; `automaticOppositionFrom`; `addTargetPrintedMilitaryToOpposition`; `damageParticipantsWithoutTrait`; `removeConflictTargetFromGame` / `shadowAssaultWinChoice` |
