@@ -7,6 +7,14 @@ import {
   emptyFilterState,
   type CatalogFilterState,
 } from "./catalog-filters";
+import {
+  clampScroll,
+  drawScrollbar,
+  normalizeWheelDelta,
+  scrollFromThumbY,
+  scrollbarMetrics,
+  virtualWindow,
+} from "./catalog-scroll";
 import { composeCard } from "./card-view";
 import { applyFilterHit, buildFilterUi, hitFilter, rangeValueAt, type FilterHit } from "./filter-ui";
 
@@ -24,18 +32,44 @@ const abilityRanges = (await fetch("/catalog/ranges").then((response) => respons
 const filterOptions = collectFilterOptions(catalog, abilityRanges);
 let filters: CatalogFilterState = emptyFilterState();
 let rangeDrag: { key: import("./catalog-filters").RangeKey; which: "min" | "max" } | null = null;
+let scrollDrag: { mode: "thumb" | "grab"; lastY: number } | null = null;
 /** Null until the user runs Search — nothing is shown before that. */
 let results: OwnerCardFace[] | null = null;
 let selected: OwnerCardFace | null = null;
 let gridScroll = 0;
 let filterScroll = 0;
 let renderGeneration = 0;
+let scrollGeneration = 0;
 let inspector: CardInspectorHandle | null = null;
 let bridgeField: HTMLTextAreaElement | null = null;
 let filterHits: FilterHit[] = [];
 let gridHits: FilterHit[] = [];
 let searchFocused = false;
 const numberInputs = new Map<string, HTMLInputElement>();
+const faceCache = new Map<string, Container>();
+let cachedCardW = 0;
+
+interface GridView {
+  content: Container;
+  chrome: Container;
+  resultsX: number;
+  resultsW: number;
+  gridTop: number;
+  gridH: number;
+  cardW: number;
+  cardH: number;
+  gap: number;
+  cols: number;
+  rowH: number;
+  contentH: number;
+  maxScroll: number;
+  viewportH: number;
+  startIndex: number;
+  endIndex: number;
+  scrollBar: ReturnType<typeof scrollbarMetrics>;
+}
+
+let gridView: GridView | null = null;
 
 const stage = new Container();
 app.stage.addChild(stage);
@@ -145,6 +179,131 @@ function runSearch(): void {
   void render();
 }
 
+function clearFaceCache(): void {
+  for (const face of faceCache.values()) {
+    if (!face.destroyed) face.destroy({ children: true });
+  }
+  faceCache.clear();
+}
+
+async function getCachedFace(card: OwnerCardFace, width: number): Promise<Container> {
+  const key = `${card.id}@${Math.round(width)}`;
+  const existing = faceCache.get(key);
+  if (existing && !existing.destroyed) return existing;
+  const face = await composeCard(card, width);
+  faceCache.set(key, face);
+  return face;
+}
+
+function rebuildCardHits(): void {
+  if (!gridView || !results) return;
+  gridHits = gridHits.filter((hit) => !hit.id.startsWith("card:") && !hit.id.startsWith("scroll:"));
+  const { content, cardW, cardH, cols, gap, rowH, resultsX, gridTop } = gridView;
+  for (let index = gridView.startIndex; index < gridView.endIndex; index += 1) {
+    const card = results[index];
+    const col = index % cols;
+    const row = Math.floor(index / cols);
+    const x = resultsX + col * (cardW + gap);
+    const y = row * rowH;
+    gridHits.push({
+      id: `card:${card.id}`,
+      x,
+      y: gridTop + 28 - gridScroll + y,
+      w: cardW,
+      h: cardH,
+    });
+  }
+  const bar = drawScrollbarHits();
+  gridHits.push({ id: "scroll:track", ...bar.trackHit });
+  gridHits.push({ id: "scroll:thumb", ...bar.thumbHit });
+}
+
+function drawScrollbarHits(): { trackHit: FilterHit; thumbHit: FilterHit } {
+  if (!gridView) {
+    return {
+      trackHit: { id: "scroll:track", x: 0, y: 0, w: 0, h: 0 },
+      thumbHit: { id: "scroll:thumb", x: 0, y: 0, w: 0, h: 0 },
+    };
+  }
+  gridView.chrome.removeChildren();
+  const trackW = 10;
+  const trackX = gridView.resultsX + gridView.resultsW - trackW;
+  const trackY = gridView.gridTop + 24;
+  const trackH = Math.max(40, gridView.viewportH);
+  gridView.scrollBar = scrollbarMetrics(
+    trackX,
+    trackY,
+    trackW,
+    trackH,
+    gridScroll,
+    gridView.maxScroll,
+    gridView.contentH,
+    gridView.viewportH,
+  );
+  const drawn = drawScrollbar(gridView.chrome, gridView.scrollBar);
+  return {
+    trackHit: { id: "scroll:track", ...drawn.trackHit },
+    thumbHit: { id: "scroll:thumb", ...drawn.thumbHit },
+  };
+}
+
+async function syncGridCards(token: number, source: "render" | "scroll"): Promise<void> {
+  if (!gridView || !results) return;
+  const stale = () => (source === "render" ? token !== renderGeneration : token !== scrollGeneration);
+  const { content, cardW, cols, gap, rowH, resultsX } = gridView;
+  content.y = gridView.gridTop + 28 - gridScroll;
+  const window = virtualWindow(gridScroll, rowH, gridView.viewportH, cols, results.length, 1);
+  gridView.startIndex = window.startIndex;
+  gridView.endIndex = window.endIndex;
+
+  const keep = new Set<Container>();
+  for (let index = window.startIndex; index < window.endIndex; index += 1) {
+    const card = results[index];
+    const face = await getCachedFace(card, cardW);
+    if (stale()) return;
+    const col = index % cols;
+    const row = Math.floor(index / cols);
+    face.x = resultsX + col * (cardW + gap);
+    face.y = row * rowH;
+    face.eventMode = "static";
+    face.cursor = "pointer";
+    face.removeAllListeners();
+    face.on("pointertap", () => {
+      void openInspector(card);
+    });
+    if (face.parent !== content) content.addChild(face);
+    keep.add(face);
+  }
+  for (const child of [...content.children]) {
+    if (!keep.has(child as Container)) content.removeChild(child);
+  }
+  rebuildCardHits();
+}
+
+async function applyGridScroll(nextScroll: number): Promise<void> {
+  if (!gridView || !results) return;
+  const clamped = clampScroll(nextScroll, gridView.maxScroll);
+  if (clamped === gridScroll && gridView.content.children.length > 0) {
+    rebuildCardHits();
+    app.render();
+    return;
+  }
+  gridScroll = clamped;
+  const token = ++scrollGeneration;
+  const prevStart = gridView.startIndex;
+  const prevEnd = gridView.endIndex;
+  const window = virtualWindow(gridScroll, gridView.rowH, gridView.viewportH, gridView.cols, results.length, 1);
+  gridView.content.y = gridView.gridTop + 28 - gridScroll;
+  if (window.startIndex === prevStart && window.endIndex === prevEnd && gridView.content.children.length > 0) {
+    rebuildCardHits();
+    app.render();
+    return;
+  }
+  await syncGridCards(token, "scroll");
+  if (token !== scrollGeneration) return;
+  app.render();
+}
+
 function syncNumberInputs(fields: ReturnType<typeof buildFilterUi>["numberFields"]): void {
   const live = new Set(fields.map((field) => field.key));
   for (const [key, input] of numberInputs) {
@@ -204,7 +363,9 @@ async function render(): Promise<void> {
     return;
   }
   const generation = ++renderGeneration;
+  scrollGeneration += 1;
   stage.removeChildren();
+  gridView = null;
   gridHits = [];
   const width = app.screen.width;
   const height = app.screen.height;
@@ -290,48 +451,54 @@ async function render(): Promise<void> {
     stage.addChild(count);
 
     // Match veistgeir.com .cardContainer: 280×400 (400 ≈ 280 × 510/356), 10px gaps.
-    const cardW = phone ? Math.min(280, resultsW - 8) : 280;
-    const gap = 10;
-    const cols = Math.max(1, Math.floor((resultsW + gap) / (cardW + gap)));
-    const rowH = cardW * (510 / 356) + gap;
-    const maxScroll = Math.max(0, Math.ceil(results.length / cols) * rowH - (gridH - 28));
-    gridScroll = Math.min(gridScroll, maxScroll);
-
-    const grid = new Container();
-    grid.y = gridTop + 28 - gridScroll;
-    const mask = new Graphics();
-    mask.rect(resultsX, gridTop + 24, resultsW, gridH - 24).fill(0xffffff);
-    stage.addChild(mask);
-    grid.mask = mask;
-    stage.addChild(grid);
-
-    const startRow = Math.max(0, Math.floor(gridScroll / rowH) - 1);
-    const endRow = Math.ceil((gridScroll + gridH) / rowH) + 1;
-    const startIndex = startRow * cols;
-    const endIndex = Math.min(results.length, endRow * cols);
-
-    for (let index = startIndex; index < endIndex; index += 1) {
-      const card = results[index];
-      const col = index % cols;
-      const row = Math.floor(index / cols);
-      const x = resultsX + col * (cardW + gap);
-      const y = row * rowH;
-      const face = await composeCard(card, cardW);
-      if (generation !== renderGeneration) return;
-      face.x = x;
-      face.y = y;
-      face.eventMode = "static";
-      face.cursor = "pointer";
-      face.on("pointertap", () => openInspector(card));
-      grid.addChild(face);
-      gridHits.push({
-        id: `card:${card.id}`,
-        x,
-        y: gridTop + 28 - gridScroll + y,
-        w: cardW,
-        h: cardW * (510 / 356),
-      });
+    const scrollGutter = 14;
+    const cardW = phone ? Math.min(280, resultsW - scrollGutter - 8) : 280;
+    if (cardW !== cachedCardW) {
+      clearFaceCache();
+      cachedCardW = cardW;
     }
+    const gap = 10;
+    const cols = Math.max(1, Math.floor((resultsW - scrollGutter + gap) / (cardW + gap)));
+    const cardH = cardW * (510 / 356);
+    const rowH = cardH + gap;
+    const viewportH = gridH - 28;
+    const contentH = Math.ceil(results.length / cols) * rowH;
+    const maxScroll = Math.max(0, contentH - viewportH);
+    gridScroll = clampScroll(gridScroll, maxScroll);
+
+    const content = new Container();
+    content.y = gridTop + 28 - gridScroll;
+    const mask = new Graphics();
+    mask.rect(resultsX, gridTop + 24, resultsW - scrollGutter, viewportH).fill(0xffffff);
+    stage.addChild(mask);
+    content.mask = mask;
+    stage.addChild(content);
+
+    const chrome = new Container();
+    stage.addChild(chrome);
+
+    gridView = {
+      content,
+      chrome,
+      resultsX,
+      resultsW,
+      gridTop,
+      gridH,
+      cardW,
+      cardH,
+      gap,
+      cols,
+      rowH,
+      contentH,
+      maxScroll,
+      viewportH,
+      startIndex: 0,
+      endIndex: 0,
+      scrollBar: scrollbarMetrics(0, 0, 10, viewportH, 0, 0, contentH, viewportH),
+    };
+
+    await syncGridCards(generation, "render");
+    if (generation !== renderGeneration) return;
   }
 
   a11y.replaceChildren();
@@ -404,23 +571,51 @@ canvas.addEventListener("pointerdown", (event) => {
     runSearch();
     return;
   }
+  if (gridHit?.id === "scroll:thumb" && gridView) {
+    scrollDrag = { mode: "thumb", lastY: point.y };
+    canvas.setPointerCapture(event.pointerId);
+    return;
+  }
+  if (gridHit?.id === "scroll:track" && gridView) {
+    void applyGridScroll(scrollFromThumbY(gridView.scrollBar, point.y));
+    scrollDrag = { mode: "thumb", lastY: point.y };
+    canvas.setPointerCapture(event.pointerId);
+    return;
+  }
   if (gridHit?.id.startsWith("card:") && results) {
     const id = gridHit.id.slice(5);
     const card = results.find((entry) => entry.id === id);
     if (card) void openInspector(card);
+    return;
+  }
+  if (gridView && results && point.x >= gridView.resultsX && point.y >= gridView.gridTop) {
+    scrollDrag = { mode: "grab", lastY: point.y };
+    canvas.setPointerCapture(event.pointerId);
   }
 });
 
 canvas.addEventListener("pointermove", (event) => {
-  if (!rangeDrag || inspector) return;
+  if (inspector) return;
   const point = pointerToLocal(event);
-  applyRangePointer(point.x, rangeDrag.key, rangeDrag.which);
-  void render();
+  if (rangeDrag) {
+    applyRangePointer(point.x, rangeDrag.key, rangeDrag.which);
+    void render();
+    return;
+  }
+  if (scrollDrag && gridView) {
+    if (scrollDrag.mode === "thumb") {
+      void applyGridScroll(scrollFromThumbY(gridView.scrollBar, point.y));
+    } else {
+      const delta = scrollDrag.lastY - point.y;
+      scrollDrag.lastY = point.y;
+      void applyGridScroll(gridScroll + delta);
+    }
+  }
 });
 
 canvas.addEventListener("pointerup", (event) => {
-  if (!rangeDrag) return;
   rangeDrag = null;
+  scrollDrag = null;
   try {
     canvas.releasePointerCapture(event.pointerId);
   } catch {
@@ -430,6 +625,7 @@ canvas.addEventListener("pointerup", (event) => {
 
 canvas.addEventListener("pointercancel", () => {
   rangeDrag = null;
+  scrollDrag = null;
 });
 
 canvas.addEventListener(
@@ -437,15 +633,19 @@ canvas.addEventListener(
   (event) => {
     if (inspector) return;
     const point = pointerToLocal(event as unknown as PointerEvent);
+    const delta = normalizeWheelDelta(event);
     if (point.x < 270 && app.screen.width >= 900) {
       event.preventDefault();
-      filterScroll = Math.max(0, filterScroll + Math.sign(event.deltaY) * 36);
+      filterScroll = Math.max(0, filterScroll + delta);
       void render();
       return;
     }
-    if (results) {
+    if (results && gridView) {
       event.preventDefault();
-      gridScroll = Math.max(0, gridScroll + Math.sign(event.deltaY) * 48);
+      void applyGridScroll(gridScroll + delta);
+    } else if (results) {
+      event.preventDefault();
+      gridScroll = Math.max(0, gridScroll + delta);
       void render();
     }
   },
@@ -463,6 +663,23 @@ window.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && inspector) {
     event.preventDefault();
     closeInspector();
+    return;
+  }
+  if (inspector || !gridView || !results) return;
+  if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return;
+  const page = gridView.viewportH * 0.9;
+  if (event.key === "PageDown" || event.key === "ArrowDown") {
+    event.preventDefault();
+    void applyGridScroll(gridScroll + (event.key === "ArrowDown" ? gridView.rowH : page));
+  } else if (event.key === "PageUp" || event.key === "ArrowUp") {
+    event.preventDefault();
+    void applyGridScroll(gridScroll - (event.key === "ArrowUp" ? gridView.rowH : page));
+  } else if (event.key === "Home") {
+    event.preventDefault();
+    void applyGridScroll(0);
+  } else if (event.key === "End") {
+    event.preventDefault();
+    void applyGridScroll(gridView.maxScroll);
   }
 });
 await render();
