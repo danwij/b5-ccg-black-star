@@ -216,7 +216,13 @@ Need explicit card text (glossary e.g. Expeditionary Fleet). They do **not** cre
 | Participant fleet aftermath damage | `damageParticipantFleets` |
 | Neutralize weak participant fleets | `neutralizeParticipantFleetsMaxMilitary` |
 | Gain / take control (fleets, characters, groups) | `takeControl` (+ optional `until: "endOfTurn"`) |
-| Location capture / recapture | War win on location target, or `takeControl` with `asLocationCapture` — history, enhancement discard, suppress foreign text (R1 p. 25 / POL04) |
+| Location capture / recapture | War win on location target, or `takeControl` / `captureConflictTargetLocation` with `asLocationCapture` — history, enhancement discard, suppress foreign text (R1 p. 25 / POL04); `locationsCapturedIds` on the conflict |
+| Capture unrest / influence hooks | `enhancement.locationCaptureUnrest`; `agenda.onCaptureGainInfluence` / `onLoseCaptureLoseInfluence` / `treatCapturedLocationsAsOwn` |
+| Remove from game / empty discards | `removeFromGame`; `emptyAllDiscardsToRemoved` (Leaving the Past) |
+| Reverse tension / unrest since last action | `changeLog` + `reverseLastTensionChange` / `reverseLastUnrestChange` (ISN / Nightwatch Agent); `FactionState.lastSubstantiveSequence` |
+| Outside-game into hand | `takeOutsideIntoHand` (+ event `target: "outside"`, `oncePerPlayerPerGame`) |
+| Bruder neutralize→remove | `character.removeNeutralizedNeutralTeepFromGame` |
+| War Hero / Wrong Place gates | `requireLocationCapturedThisConflict`; `requireLocationCapturedOrNeutralizedThisConflict` + `locationsNeutralizedIds` |
 | Contingency place / reveal | `ContingencyBehavior` (`attachTo`, `trigger`); action places face-down; optional reveal at trigger (C28 one copy/occurrence). Post-attack window: `hostAttacked` / `hostAttackedAndNeutralized` / `hostNeutralizesAttackTarget` |
 | Contingency severe damage | `dealSevereDamage` (Vicious Blow) |
 | Contingency peer protection | `grantOtherConflictParticipantsCannotBeAttacked` (Front Man / Picket Duty) |

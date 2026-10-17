@@ -325,30 +325,47 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
   if (behavior?.character?.abilityWhile) {
     total += abilityWhileBonus(state, card, behavior.character.abilityWhile, ability, catalog);
   }
-  // Attached permanent aftermaths (United Front) and group ability auras.
+  // Attached permanent aftermaths (United Front), group ability auras, and agenda ambassador bonuses.
   for (const other of Object.values(state.instances)) {
     if (other.neutralized) continue;
-    if (other.zone !== "support" && other.zone !== "innerCircle") continue;
+    if (other.zone !== "support" && other.zone !== "innerCircle" && other.zone !== "agenda") continue;
     const otherDef = catalog.get(other.definitionId);
     if (!otherDef) continue;
     const otherBehaviorId =
       otherDef.behaviorRefsByRuleset[state.manifest.rulesetId] ?? Object.values(otherDef.behaviorRefsByRuleset)[0];
     const otherBehavior = getBehavior(otherBehaviorId);
-    if (other.attachedTo === card.id && otherBehavior?.aftermath?.hostAbilityWhile) {
+    if (
+      (other.zone === "support" || other.zone === "innerCircle") &&
+      other.attachedTo === card.id &&
+      otherBehavior?.aftermath?.hostAbilityWhile
+    ) {
       total += abilityWhileBonus(state, card, otherBehavior.aftermath.hostAbilityWhile, ability, catalog);
     }
-    const aura = otherBehavior?.group?.abilityAura;
-    if (
-      aura &&
-      aura.ability === ability &&
-      other.controllerSeat === card.controllerSeat &&
-      definition.primaryType === "character"
-    ) {
-      if (aura.printedRace && definition.printedRace !== aura.printedRace) continue;
-      if (aura.minPrintedAbility !== undefined && (definition.printedAbilities[ability] ?? 0) < aura.minPrintedAbility) {
-        continue;
+    if (other.zone === "support" || other.zone === "innerCircle") {
+      const aura = otherBehavior?.group?.abilityAura;
+      if (
+        aura &&
+        aura.ability === ability &&
+        other.controllerSeat === card.controllerSeat &&
+        definition.primaryType === "character"
+      ) {
+        if (aura.printedRace && definition.printedRace !== aura.printedRace) continue;
+        if (aura.minPrintedAbility !== undefined && (definition.printedAbilities[ability] ?? 0) < aura.minPrintedAbility) {
+          continue;
+        }
+        total += aura.amount;
       }
-      total += aura.amount;
+    }
+    if (other.zone === "agenda" && other.controllerSeat === card.controllerSeat) {
+      const bonus = otherBehavior?.agenda?.ambassadorAbilityBonus;
+      if (
+        bonus &&
+        bonus.ability === ability &&
+        definition.primaryType === "character" &&
+        state.factions.some((seat) => seat.ambassadorInstanceId === card.id && seat.seatId === card.controllerSeat)
+      ) {
+        total += bonus.amount;
+      }
     }
   }
   if (ability === "military" && definition.primaryType === "fleet") {

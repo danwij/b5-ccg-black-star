@@ -8777,7 +8777,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "When Bruder attacks and neutralizes a neutral teep, that teep is immediately removed from the game."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.bruder"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "bruder.webp"
@@ -8794,9 +8796,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [outside-game]",
+    "coverageNote": "Owner printing 174 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -33870,7 +33872,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate this group to reverse a tension change which occurred since your last action."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.isn-reverse-tension"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "isn.webp"
@@ -33887,9 +33891,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [reversal, activated-rotate]",
+    "coverageNote": "Owner printing 673 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -34270,7 +34274,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Your ambassador gains +2 Leadership.  Gain +2 influence for each location you capture.  Lose 2 influence if a location you control is captured.  You may use captured locations as if they were your own."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.imperialism"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "imperialism.webp"
@@ -34287,9 +34293,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, capture-control, agenda]",
+    "coverageNote": "Owner printing 681 enabled via Phase-4 wave reversal-uncommon; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -39612,7 +39618,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If successful, all discarded cards are removed from the game (the discard piles are now empty)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.leaving-the-past"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "leaving_the_past.webp"
@@ -39629,9 +39637,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [outside-game, conflict-declare]",
+    "coverageNote": "Owner printing 786 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -47060,7 +47068,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple. If another faction controls a group restricted to your race, you may apply 5 influence and rotate Moles to take control of the group for the rest of the turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.moles"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "moles.webp"
@@ -47077,9 +47087,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, capture-control, activated-rotate]",
+    "coverageNote": "Owner printing 934 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -50246,7 +50256,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Nightwatch. Rotate and discard this character to reverse a change in Human unrest that occurred since your last action."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.nightwatch-reverse-human-unrest"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "nightwatch_agent.webp"
@@ -50263,9 +50275,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [reversal, activated-rotate]",
+    "coverageNote": "Owner printing 998 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -57499,7 +57511,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Every time a faction loses control of a location loyal to its race, its unrest increases by +1. Every time a faction (re)conquers a location loyal to its race, its unrest is lowered by 1."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.protecting-your-race"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "protecting_your_race.webp"
@@ -57516,9 +57530,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control]",
+    "coverageNote": "Owner printing 1143 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -74753,7 +74767,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Irrevocable. Select 1 card of your choice from outside the game and place that card in your hand. Each player may play this card only once per game."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.great-maker"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "the_great_maker.webp"
@@ -74770,9 +74786,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [outside-game]",
+    "coverageNote": "Owner printing 1488 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -83143,7 +83159,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target an ambassador after his faction captures a location.  The ambassador gains +2 Diplomacy and +2 Leadership."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.war-hero"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "war_hero.webp"
@@ -83160,9 +83178,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control, aftermath-targeting]",
+    "coverageNote": "Owner printing 1655 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -85761,7 +85779,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Play if a location was captured or neutralized during the conflict.  Neutralize a target character in the faction that controlled the location.  That character suffers 5 severe damage. (Discard this aftermath after play.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.wrong-place-and-time"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "wrong_place_and_time.webp"
@@ -85778,9 +85798,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [damage-attack, aftermath-targeting, capture-control]",
+    "coverageNote": "Owner printing 1707 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

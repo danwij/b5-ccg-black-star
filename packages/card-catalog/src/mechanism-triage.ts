@@ -331,6 +331,13 @@ function simpleEventBehavior(card: OwnerCardFace): string | null {
   if (/^increase the tensions between your race and a target race by 1\.?$/i.test(body)) {
     return "event.tension-mutual-plus-1";
   }
+  if (
+    /^select 1 card of your choice from outside the game and place that card in your hand\.?\s*each player may play this card only once per game\.?$/i.test(
+      body,
+    )
+  ) {
+    return "event.great-maker";
+  }
   if (/^move one of your own tension levels up or down 1\.?$/i.test(body)) {
     return "event.tension-own-signed-1";
   }
@@ -443,6 +450,20 @@ function simpleAftermathBehavior(card: OwnerCardFace): string | null {
     )
   ) {
     return "aftermath.tip-top-shape";
+  }
+  if (
+    /^target an ambassador after his faction captures a location\.?\s*the ambassador gains \+?2 diplomacy and \+?2 leadership\.?$/i.test(
+      body,
+    )
+  ) {
+    return "aftermath.war-hero";
+  }
+  if (
+    /^play if a location was captured or neutralized during the conflict\.?\s*neutralize a target character in the faction that controlled the location\.?\s*that character suffers 5 severe damage\.?/i.test(
+      body,
+    )
+  ) {
+    return "aftermath.wrong-place-and-time";
   }
 
   if (!/\btarget\b/i.test(body) && /\bwon\b/i.test(body)) return "aftermath.won";
@@ -572,6 +593,20 @@ function simpleCharacterBehavior(card: OwnerCardFace): string | null {
     )
   ) {
     return "character.optional-half-narn-fleet";
+  }
+  if (
+    /^when bruder attacks and neutralize[sd]? a neutral teep,? that teep is immediately removed from the game\.?$/i.test(
+      body,
+    )
+  ) {
+    return "character.bruder";
+  }
+  if (
+    /^nightwatch\.?\s*rotate and discard this character to reverse a change in human unrest that occurred since your last action\.?$/i.test(
+      body,
+    )
+  ) {
+    return "character.nightwatch-reverse-human-unrest";
   }
   if (/^jane gains \+?2 diplomacy while participating in a media conflict\.?$/i.test(body)) {
     return "character.dip-while-media-part-2";
@@ -760,6 +795,18 @@ function simpleGroupBehavior(card: OwnerCardFace): string | null {
   ) {
     return "group.monks-resist-1";
   }
+  if (
+    /^rotate this group to reverse a tension change which occurred since your last action\.?$/i.test(body)
+  ) {
+    return "group.isn-reverse-tension";
+  }
+  if (
+    /^if another faction controls a group restricted to your race,? you may apply 5 influence and rotate moles to take control of the group for the rest of the turn\.?$/i.test(
+      body,
+    )
+  ) {
+    return "group.moles";
+  }
   return null;
 }
 
@@ -878,6 +925,13 @@ function simpleEnhancementBehavior(card: OwnerCardFace): string | null {
   ) {
     return "enhancement.latent-telepath";
   }
+  if (
+    /^every time a faction loses control of a location loyal to its race,? its unrest increases by \+?1\.?\s*every time a faction \(re\)conquers a location loyal to its race,? its unrest is lowered by 1\.?$/i.test(
+      body,
+    )
+  ) {
+    return "enhancement.protecting-your-race";
+  }
   return null;
 }
 
@@ -918,6 +972,22 @@ function proposedBehavior(card: OwnerCardFace, buckets: MechanismBucket[]): stri
       if (type === "leadership") return "conflict.lead-b5-1";
     } else if (/^if successful,? gain \+?1 power\. if unsuccessful,? lose 2 influence\.?$/i.test(body)) {
       return "conflict.lead-win-power-1";
+    } else if (
+      /^if successful,? all discarded cards are removed from the game \(the discard piles are now empty\)\.?$/i.test(
+        body,
+      )
+    ) {
+      return "conflict.leaving-the-past";
+    }
+  }
+  if (card.primaryType === "Agenda") {
+    const body = stripIdentityPrefix(normalizeText(card.rulesText));
+    if (
+      /^your ambassador gains \+?2 leadership\.?\s*gain \+?2 influence for each location you capture\.?\s*lose 2 influence if a location you control is captured\.?\s*you may use captured locations as if they were your own\.?$/i.test(
+        body,
+      )
+    ) {
+      return "agenda.imperialism";
     }
   }
   if (buckets.includes("contingency") && card.primaryType === "Contingency") {

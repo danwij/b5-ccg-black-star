@@ -61,6 +61,8 @@ function diplomacyConflict(engine: Engine, humanAttackerId: string, narnTargetId
     declarationOrder: 0,
     immediateAftermaths: [],
     selectedFilter: null,
+    locationsCapturedIds: [],
+    locationsNeutralizedIds: [],
   };
   engine.state.conflicts = [conflict];
   const attacker = engine.state.instances[humanAttackerId];
@@ -245,6 +247,8 @@ describe("Phase 4 combat rules interactions", () => {
       declarationOrder: 0,
       immediateAftermaths: [],
       selectedFilter: null,
+    locationsCapturedIds: [],
+    locationsNeutralizedIds: [],
     };
     engine.state.conflicts = [conflict];
     engine.state.resolutionQueue = [conflict.id];
@@ -369,6 +373,8 @@ describe("Phase 4 combat rules interactions", () => {
       declarationOrder: 0,
       immediateAftermaths: [],
       selectedFilter: null,
+    locationsCapturedIds: [],
+    locationsNeutralizedIds: [],
     };
     engine.state.conflicts = [conflict];
     attacker.rotated = false;
@@ -431,6 +437,8 @@ describe("Phase 4 combat rules interactions", () => {
         declarationOrder: 0,
         immediateAftermaths: [],
         selectedFilter: null,
+    locationsCapturedIds: [],
+    locationsNeutralizedIds: [],
       },
     ];
     const boosted = currentAbility(engine.state, fleet, patrol!, "military", catalog);
@@ -486,6 +494,8 @@ describe("Phase 4 combat rules interactions", () => {
       declarationOrder: 0,
       immediateAftermaths: [],
       selectedFilter: null,
+    locationsCapturedIds: [],
+    locationsNeutralizedIds: [],
     };
     engine.state.conflicts = [conflict];
     attacker.rotated = false;
@@ -642,6 +652,8 @@ describe("Phase 4 combat rules interactions", () => {
       declarationOrder: 0,
       immediateAftermaths: [],
       selectedFilter: null,
+    locationsCapturedIds: [],
+    locationsNeutralizedIds: [],
     });
 
     const illegalEngine = startAction({ humanThird: "fixture.event.gain-one" });
@@ -718,6 +730,8 @@ describe("Phase 4 combat rules interactions", () => {
       declarationOrder: 0,
       immediateAftermaths: [],
       selectedFilter: null,
+    locationsCapturedIds: [],
+    locationsNeutralizedIds: [],
     };
     engine.state.conflicts = [conflict];
     const event = {

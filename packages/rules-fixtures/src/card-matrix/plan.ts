@@ -99,7 +99,15 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
         break;
       case "dealSevereDamage":
       case "neutralizeAttackerIfReady":
+      case "neutralizeTarget":
+      case "removeFromGame":
         addType(into, "character");
+        break;
+      case "takeOutsideIntoHand":
+      case "emptyAllDiscardsToRemoved":
+      case "reverseLastTensionChange":
+      case "reverseLastUnrestChange":
+      case "captureConflictTargetLocation":
         break;
       case "grantOtherConflictParticipantsCannotBeAttacked":
         addType(into, "character");

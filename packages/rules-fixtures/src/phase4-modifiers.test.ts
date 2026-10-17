@@ -158,6 +158,8 @@ function seedDiplomacyConflict(engine: Engine, attackerId: string, targetId: str
     declarationOrder: 0,
     immediateAftermaths: [],
     selectedFilter: null,
+    locationsCapturedIds: [],
+    locationsNeutralizedIds: [],
   };
   engine.state.conflicts = [conflict];
   const attacker = engine.state.instances[attackerId];

@@ -1,53 +1,53 @@
 # Generated blocked-card inventory
 
-Generated: 2026-10-17T17:35:04.854Z
+Generated: 2026-10-17T17:51:28.775Z
 
 ## Totals
 
 | State | Count |
 | --- | ---: |
-| Enabled | 181 |
-| Blocked | 1535 |
+| Enabled | 191 |
+| Blocked | 1525 |
 | Overlay-linked (normalized) | 13 |
 | Owner printings | 1729 |
 
 ## Blocked by primary type
 
-- **event**: 317
-- **character**: 300
-- **conflict**: 234
-- **enhancement**: 230
-- **aftermath**: 161
-- **agenda**: 84
+- **event**: 316
+- **character**: 298
+- **conflict**: 233
+- **enhancement**: 229
+- **aftermath**: 159
+- **agenda**: 83
 - **fleet**: 60
-- **group**: 59
+- **group**: 57
 - **contingency**: 55
 - **location**: 35
 
 ## Blocked by triage bucket (multi-label)
 
-- **activated-rotate**: 427
-- **influence-economy**: 410
+- **activated-rotate**: 424
+- **influence-economy**: 408
 - **marks**: 381
 - **sponsorship-replace**: 313
-- **damage-attack**: 295
-- **conflict-declare**: 234
-- **aftermath-targeting**: 218
+- **damage-attack**: 294
+- **conflict-declare**: 233
+- **aftermath-targeting**: 216
 - **enhancement-attach**: 159
 - **complex-unclassified**: 153
-- **agenda**: 129
+- **agenda**: 128
 - **vote-isa-war-civil**: 117
 - **search-shuffle**: 77
 - **contingency**: 74
 - **psi-corps**: 33
-- **outside-game**: 16
-- **capture-control**: 14
-- **reversal**: 5
+- **outside-game**: 13
+- **capture-control**: 9
+- **reversal**: 3
 
 ## Blocked by reason class
 
 - **needs-manual-worksheet**: 1500
-- **needs-engine-primitive**: 35
+- **needs-engine-primitive**: 25
 
 ## Sample blocked rows (first 80 by type then name)
 
@@ -134,4 +134,4 @@ Generated: 2026-10-17T17:35:04.854Z
 | aftermath | Negotiated Surrender | — | Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked |
 | aftermath | New Team | — | Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, aftermath-targeting] wave=replace-attach |
 
-_Full blocked set: 1535 definitions in owner-pool.json with coverage blocked._
+_Full blocked set: 1525 definitions in owner-pool.json with coverage blocked._

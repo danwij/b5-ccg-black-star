@@ -101,6 +101,8 @@ export interface FactionState {
   psiCorps: boolean;
   homeFaction: boolean;
   voteWeight: number;
+  /** Match sequence of the last substantive action (ISN / Nightwatch “since your last action”). */
+  lastSubstantiveSequence: number;
 }
 
 export interface Commitment {
@@ -144,6 +146,23 @@ export interface ConflictState {
   declarationOrder: number;
   immediateAftermaths: string[];
   selectedFilter: { type: string; won: boolean } | null;
+  /** Location instance ids captured while resolving this conflict (War Hero / Wrong Place). */
+  locationsCapturedIds: string[];
+  /** Location instance ids neutralized while this conflict is initiated/resolving (Wrong Place). */
+  locationsNeutralizedIds: string[];
+}
+
+/** Reversible tension/unrest ledger for ISN / Nightwatch Agent. */
+export interface DirectedChangeRecord {
+  id: string;
+  kind: "tension" | "unrest";
+  /** Tension map key, when kind is tension. */
+  tensionKey?: string;
+  /** Seat whose unrest changed, when kind is unrest. */
+  unrestSeatId?: string;
+  amount: number;
+  sequence: number;
+  reversed: boolean;
 }
 
 export interface OperationRecord {
@@ -258,6 +277,8 @@ export interface MatchState {
   deckBottomsArePrivate: true;
   /** Active ordinary attack while contingency response windows run (postAttack). */
   attackContext: { attackerId: string; targetId: string; conflictId: string } | null;
+  /** Tension/unrest changes available to reverse (ISN / Nightwatch). */
+  changeLog: DirectedChangeRecord[];
 }
 
 export function tensionKey(from: string, to: string): string {
@@ -290,6 +311,7 @@ ambassadorInstanceId: null,
     psiCorps: seat.designations.includes("psi-corps"),
     homeFaction: seat.designations.includes("home-faction"),
     voteWeight: 0,
+    lastSubstantiveSequence: 0,
   }));
   const races = [...new Set(seats.map((seat) => seat.race))];
   const tensions: Record<string, number> = {};
@@ -367,6 +389,7 @@ ambassadorInstanceId: null,
     currentArgs: {},
     deckBottomsArePrivate: true,
     attackContext: null,
+    changeLog: [],
   };
 }
 

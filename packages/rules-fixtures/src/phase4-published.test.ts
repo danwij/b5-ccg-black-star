@@ -192,6 +192,8 @@ describe("Phase 4 entry methods and errata cards", () => {
       declarationOrder: 0,
       immediateAftermaths: [],
       selectedFilter: null,
+    locationsCapturedIds: [],
+    locationsNeutralizedIds: [],
     };
     engine.state.conflicts = [conflict];
     must(play(engine, HUMAN, `play:${event.id}`));
@@ -273,6 +275,8 @@ describe("Phase 4 mechanism audits", () => {
       declarationOrder: 0,
       immediateAftermaths: [],
       selectedFilter: null,
+    locationsCapturedIds: [],
+    locationsNeutralizedIds: [],
     };
     engine.state.conflicts = [conflict];
     must(play(engine, HUMAN, `play:${cancel.id}`));
@@ -350,6 +354,8 @@ describe("Phase 4 newly enabled published seeds", () => {
       declarationOrder: 0,
       immediateAftermaths: [],
       selectedFilter: null,
+    locationsCapturedIds: [],
+    locationsNeutralizedIds: [],
     };
     engine.state.conflicts = [conflict];
     ambassador.rotated = false;
@@ -432,6 +438,8 @@ describe("Phase 4 newly enabled published seeds", () => {
       declarationOrder: 0,
       immediateAftermaths: [],
       selectedFilter: null,
+    locationsCapturedIds: [],
+    locationsNeutralizedIds: [],
     };
     engine.state.conflicts = [conflict];
     // Human cruiser (mil 3) attacks Narn cruiser (mil 4); return damage 4 neutralizes the Human fleet.

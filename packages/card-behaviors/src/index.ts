@@ -111,7 +111,21 @@ export type EffectOp =
    */
   | { op: "grantOtherConflictParticipantsCannotBeAttacked"; peerType: "character" | "fleet" }
   /** Revenge is Sweet: neutralize the attacker from `attackContext` if still un-neutralized. */
-  | { op: "neutralizeAttackerIfReady" };
+  | { op: "neutralizeAttackerIfReady" }
+  /** Neutralize `targets[0]` immediately (Wrong Place and Time). */
+  | { op: "neutralizeTarget" }
+  /** Move `targets[0]` to the removed-from-game zone (R1 glossary; Limited cannot re-enter). */
+  | { op: "removeFromGame" }
+  /** Leave the Past: every discard-pile card is removed from the game. */
+  | { op: "emptyAllDiscardsToRemoved" }
+  /** ISN: reverse one tension change since the actor's last substantive action. */
+  | { op: "reverseLastTensionChange" }
+  /** Nightwatch Agent: reverse one unrest change since the actor's last substantive action. */
+  | { op: "reverseLastUnrestChange"; race?: string }
+  /** Capture the resolving conflict's `targetLocationId` (Shadow Assault / location conflicts). */
+  | { op: "captureConflictTargetLocation" }
+  /** Move one owned card from the outside zone into hand (The Great Maker). */
+  | { op: "takeOutsideIntoHand" };
 
 export interface EventBehavior {
   influenceCost: number;
@@ -129,7 +143,8 @@ export interface EventBehavior {
     | "any-in-play"
     | "discard-character"
     | "supporting-character"
-    | "reversible-event";
+    | "reversible-event"
+    | "outside";
   /** When targeting a conflict, require this conflict type. */
   conflictType?: string;
   /** After target selection, choose +amount or −amount for the single adjustUnrest/adjustTension op. */
@@ -138,6 +153,8 @@ export interface EventBehavior {
   requireFreeTrade?: boolean;
   /** Play only when the actor's race tension toward the target race is at least this (Declaration of War). */
   requireTensionTowardTarget?: number;
+  /** Each player may play this card only once per match (The Great Maker). */
+  oncePerPlayerPerGame?: boolean;
   /**
    * After choosing the source faction (other race), choose a destination race for a directed
    * tension change (Universe Today Feature).
@@ -155,11 +172,26 @@ export interface ActivatedBehavior {
   rotate: boolean;
   /** Flat influence payment before the ability resolves (Wastelands). */
   influenceCost?: number;
+  /** Discard this card as part of activating (Nightwatch Agent). */
+  discardSelf?: boolean;
   /** Payment: reduce printed ability by amount (D03 Non-Aligned payments). */
   printedPayment?: { ability: AbilityName; amount: number };
-  target: "none" | "character" | "controlled-character" | "fleet" | "conflict" | "faction" | "discard-fleet";
+  target:
+    | "none"
+    | "character"
+    | "controlled-character"
+    | "fleet"
+    | "conflict"
+    | "faction"
+    | "discard-fleet"
+    | "group";
   /** Target must have current Intrigue >= this (Non-Aligned Agent). */
   minTargetIntrigue?: number;
+  /**
+   * Group target must be race-restricted to the activating seat's race and controlled by another
+   * seat (Moles).
+   */
+  requireOtherControllerRaceRestrictedGroup?: boolean;
   /** Conflict type gate (Non-Aligned Aide). */
   conflictType?: string;
   /** Target must be a teep (printed Psi > 0 if fully healed). */
@@ -256,6 +288,11 @@ export interface CharacterBehavior {
    * (G'Sten); applying the effect rotates this character.
    */
   optionalHalfDamageAttackedFleetRace?: string;
+  /**
+   * When this character attacks and neutralizes a Neutral printedRace teep, remove that teep
+   * from the game (Bruder).
+   */
+  removeNeutralizedNeutralTeepFromGame?: boolean;
 }
 
 export interface GroupBehavior {
@@ -314,6 +351,11 @@ export interface EnhancementBehavior {
   requireHostPsiGreaterThan?: number;
   /** May not attach if the host already has another Weapon enhancement (Concealed Weapon). */
   exclusiveWeapon?: boolean;
+  /**
+   * Protecting Your Race: unrest +lose when a race-loyal location leaves control;
+   * unrest +regain (usually −1) when regained by a faction of that race.
+   */
+  locationCaptureUnrest?: { onLoseControl: number; onRegainControl: number };
 }
 
 /** Contextual Military bonus while a participation/targeting condition holds. */
@@ -415,6 +457,15 @@ export interface AftermathBehavior {
   requireTargetMilitaryExact?: number;
   /** Participant-fleet target must be controlled by another seat. */
   requireTargetOtherController?: boolean;
+  /** War Hero: conflict must have captured a location this resolution. */
+  requireLocationCapturedThisConflict?: boolean;
+  /** Wrong Place and Time: a location was captured or neutralized during this conflict. */
+  requireLocationCapturedOrNeutralizedThisConflict?: boolean;
+  /**
+   * Wrong Place: character target must be controlled by a seat that lost a location this conflict
+   * (capturedFromSeat) or that controlled a location neutralized this conflict.
+   */
+  requireTargetInLocationVictimFaction?: boolean;
   /** Permanent aftermath: remain in play attached to the target (R1 Aftermath). */
   remainsInPlay?: boolean;
   /** Continuous ability-while bonus granted to the attached host while this aftermath remains. */
@@ -474,6 +525,14 @@ export interface AgendaBehavior {
   blocksStandardVictory: boolean;
   requireMark?: MarkName;
   onReveal?: EffectOp[];
+  /** Continuous ability bonus on the controller's ambassador while this agenda remains. */
+  ambassadorAbilityBonus?: { ability: AbilityName; amount: number };
+  /** Imperialism: gain this much influence when you capture a location. */
+  onCaptureGainInfluence?: number;
+  /** Imperialism: lose this much influence when a location you control is captured. */
+  onLoseCaptureLoseInfluence?: number;
+  /** Imperialism: do not suppress inherent text on locations you capture. */
+  treatCapturedLocationsAsOwn?: boolean;
 }
 
 /** Location continuous effects. */
@@ -2176,6 +2235,117 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
           perMark: "doom",
           perMarkAmount: 1,
         },
+      ],
+    },
+  }),
+  behavior({
+    id: "conflict.leaving-the-past",
+    conflict: {
+      conflictType: "diplomacy",
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      onWin: [{ op: "emptyAllDiscardsToRemoved" }],
+    },
+  }),
+  behavior({
+    id: "group.isn-reverse-tension",
+    group: {
+      activated: {
+        rotate: true,
+        target: "none",
+        ops: [{ op: "reverseLastTensionChange" }],
+      },
+    },
+  }),
+  behavior({
+    id: "character.nightwatch-reverse-human-unrest",
+    character: {
+      activated: {
+        rotate: true,
+        discardSelf: true,
+        target: "none",
+        ops: [{ op: "reverseLastUnrestChange", race: "Human" }],
+      },
+    },
+  }),
+  behavior({
+    id: "aftermath.war-hero",
+    aftermath: {
+      needsWon: null,
+      needsParticipant: false,
+      needsSupported: false,
+      conflictTypes: [],
+      immediate: false,
+      useSelectedFilter: false,
+      target: "own-ambassador",
+      requireLocationCapturedThisConflict: true,
+      ops: [
+        { op: "printedAbility", ability: "diplomacy", amount: 2 },
+        { op: "printedAbility", ability: "leadership", amount: 2 },
+      ],
+    },
+  }),
+  behavior({
+    id: "enhancement.protecting-your-race",
+    enhancement: {
+      locationCaptureUnrest: { onLoseControl: 1, onRegainControl: -1 },
+    },
+  }),
+  behavior({
+    id: "character.bruder",
+    character: { removeNeutralizedNeutralTeepFromGame: true },
+  }),
+  behavior({
+    id: "agenda.imperialism",
+    agenda: {
+      hidden: false,
+      major: false,
+      blocksStandardVictory: false,
+      ambassadorAbilityBonus: { ability: "leadership", amount: 2 },
+      onCaptureGainInfluence: 2,
+      onLoseCaptureLoseInfluence: 2,
+      treatCapturedLocationsAsOwn: true,
+    },
+  }),
+  behavior({
+    id: "group.moles",
+    group: {
+      activated: {
+        rotate: true,
+        influenceCost: 5,
+        target: "group",
+        requireOtherControllerRaceRestrictedGroup: true,
+        ops: [{ op: "takeControl", until: "endOfTurn" }],
+      },
+    },
+  }),
+  behavior({
+    id: "event.great-maker",
+    event: {
+      influenceCost: 0,
+      target: "outside",
+      oncePerPlayerPerGame: true,
+      ops: [{ op: "takeOutsideIntoHand" }],
+    },
+  }),
+  behavior({
+    id: "aftermath.wrong-place-and-time",
+    aftermath: {
+      needsWon: null,
+      needsParticipant: false,
+      needsSupported: false,
+      conflictTypes: [],
+      immediate: false,
+      useSelectedFilter: false,
+      target: "character",
+      requireLocationCapturedOrNeutralizedThisConflict: true,
+      requireTargetInLocationVictimFaction: true,
+      ops: [
+        { op: "neutralizeTarget" },
+        { op: "dealSevereDamage", amount: 5 },
       ],
     },
   }),

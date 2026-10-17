@@ -59,6 +59,8 @@ function diplomacyConflict(engine: ReturnType<typeof startAction>, humanId: stri
     declarationOrder: 0,
     immediateAftermaths: [],
     selectedFilter: null,
+    locationsCapturedIds: [],
+    locationsNeutralizedIds: [],
   };
   engine.state.conflicts = [conflict];
   return conflict;

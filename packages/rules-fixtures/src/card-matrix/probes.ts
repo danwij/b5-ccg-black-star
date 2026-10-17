@@ -54,6 +54,8 @@ function diplomacyConflict(engine: Engine, humanAttackerId: string, narnTargetId
     declarationOrder: 0,
     immediateAftermaths: [],
     selectedFilter: null,
+    locationsCapturedIds: [],
+    locationsNeutralizedIds: [],
   };
   engine.state.conflicts = [conflict];
   const attacker = engine.state.instances[humanAttackerId];
@@ -114,6 +116,8 @@ function militaryConflictWithFleets(
     declarationOrder: 0,
     immediateAftermaths: [],
     selectedFilter: null,
+    locationsCapturedIds: [],
+    locationsNeutralizedIds: [],
   };
   engine.state.conflicts = [conflict];
   return conflict;
@@ -536,6 +540,8 @@ export function probeMechanism(plan: CardTestPlan): void {
       declarationOrder: 0,
       immediateAftermaths: [],
       selectedFilter: null,
+    locationsCapturedIds: [],
+    locationsNeutralizedIds: [],
     };
     engine.state.conflicts = [conflict];
     const eventCard = injectCard(engine, HUMAN, plan.card, "hand");

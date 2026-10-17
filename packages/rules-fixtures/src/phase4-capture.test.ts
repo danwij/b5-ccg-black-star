@@ -74,6 +74,8 @@ describe("Capture / control (CAP)", () => {
       declarationOrder: 0,
       immediateAftermaths: [],
       selectedFilter: null,
+      locationsCapturedIds: [],
+      locationsNeutralizedIds: [],
     };
     engine.state.conflicts = [conflict];
     engine.state.resolutionQueue = [conflict.id];
@@ -165,6 +167,8 @@ describe("Capture / control (CAP)", () => {
       declarationOrder: 0,
       immediateAftermaths: [],
       selectedFilter: null,
+      locationsCapturedIds: [],
+      locationsNeutralizedIds: [],
     };
     engine.state.conflicts = [conflict];
     engine.state.resolutionQueue = [conflict.id];
