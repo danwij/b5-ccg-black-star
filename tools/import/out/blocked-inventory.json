@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-10-17T17:27:03.569Z",
-  "enabledCount": 178,
-  "blockedCount": 1538,
+  "generatedAt": "2026-10-17T17:35:04.862Z",
+  "enabledCount": 181,
+  "blockedCount": 1535,
   "overlayLinkedCount": 13,
   "byType": {
     "character": 300,
@@ -10,7 +10,7 @@
     "enhancement": 230,
     "aftermath": 161,
     "agenda": 84,
-    "contingency": 58,
+    "contingency": 55,
     "fleet": 60,
     "group": 59,
     "location": 35
@@ -29,13 +29,13 @@
     "agenda": 129,
     "complex-unclassified": 153,
     "psi-corps": 33,
-    "contingency": 77,
+    "contingency": 74,
     "outside-game": 16,
     "capture-control": 14,
     "reversal": 5
   },
   "byReason": {
-    "needs-manual-worksheet": 1503,
+    "needs-manual-worksheet": 1500,
     "needs-engine-primitive": 35
   },
   "blockedIds": [
@@ -522,7 +522,6 @@
     "owner:552",
     "owner:553",
     "owner:554",
-    "owner:555",
     "owner:556",
     "owner:557",
     "owner:558",
@@ -999,7 +998,6 @@
     "owner:1089",
     "owner:1090",
     "owner:1091",
-    "owner:1092",
     "owner:1097",
     "owner:1098",
     "owner:1099",
@@ -1140,7 +1138,6 @@
     "owner:1245",
     "owner:1246",
     "owner:1248",
-    "owner:1247",
     "owner:1249",
     "owner:1250",
     "owner:1251",

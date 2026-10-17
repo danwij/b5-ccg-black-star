@@ -935,6 +935,27 @@ function proposedBehavior(card: OwnerCardFace, buckets: MechanismBucket[]): stri
     ) {
       return "contingency.vicious-blow";
     }
+    if (
+      /^reveal after the character is attacked during a conflict\.?\s*your other characters participating in the same conflict cannot be attacked\.?$/i.test(
+        body,
+      )
+    ) {
+      return "contingency.front-man";
+    }
+    if (
+      /^reveal after the fleet is attacked during a conflict\.?\s*your other fleets participating in the same conflict cannot be attacked\.?$/i.test(
+        body,
+      )
+    ) {
+      return "contingency.picket-duty";
+    }
+    if (
+      /^reveal when this character is attacked and neutralized,? and (his|its|their) attacker is not neutralized\.?\s*neutralize the attacker\.?$/i.test(
+        body,
+      )
+    ) {
+      return "contingency.revenge-is-sweet";
+    }
   }
   return null;
 }

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-17T17:27:03.516Z",
+  "generatedAt": "2026-10-17T17:35:04.810Z",
   "ownerCards": 1729,
   "bucketCounts": {
     "damage-attack": 327,
@@ -23,8 +23,8 @@
   },
   "waveCounts": {
     "politics": 123,
-    "blocked": 847,
-    "conflict-aftermath": 248,
+    "blocked": 844,
+    "conflict-aftermath": 251,
     "replace-attach": 351,
     "simple-events": 36,
     "activated": 61,
@@ -32,8 +32,8 @@
     "reversal-uncommon": 18
   },
   "primitiveCounts": {
-    "needs-review": 1515,
-    "covered": 178,
+    "needs-review": 1512,
+    "covered": 181,
     "needs-new-primitive": 36
   },
   "decisionGateCounts": {},
@@ -56,8 +56,8 @@
     "vote-isa-war-civil"
   ],
   "pool": {
-    "enabledCount": 178,
-    "blockedCount": 1538,
+    "enabledCount": 181,
+    "blockedCount": 1535,
     "overlayLinkedCount": 13,
     "fullyMapped": true
   },
@@ -10538,12 +10538,12 @@
       "buckets": [
         "contingency"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
-      "suggestedWave": "blocked",
-      "proposedBehaviorId": null,
+      "suggestedWave": "conflict-aftermath",
+      "proposedBehaviorId": "contingency.front-man",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 556,
@@ -20569,12 +20569,12 @@
       "buckets": [
         "contingency"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
-      "suggestedWave": "blocked",
-      "proposedBehaviorId": null,
+      "suggestedWave": "conflict-aftermath",
+      "proposedBehaviorId": "contingency.picket-duty",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 1093,
@@ -23510,12 +23510,12 @@
       "buckets": [
         "contingency"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
-      "suggestedWave": "blocked",
-      "proposedBehaviorId": null,
+      "suggestedWave": "conflict-aftermath",
+      "proposedBehaviorId": "contingency.revenge-is-sweet",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 1249,

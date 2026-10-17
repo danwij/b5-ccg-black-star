@@ -219,6 +219,8 @@ Need explicit card text (glossary e.g. Expeditionary Fleet). They do **not** cre
 | Location capture / recapture | War win on location target, or `takeControl` with `asLocationCapture` — history, enhancement discard, suppress foreign text (R1 p. 25 / POL04) |
 | Contingency place / reveal | `ContingencyBehavior` (`attachTo`, `trigger`); action places face-down; optional reveal at trigger (C28 one copy/occurrence). Post-attack window: `hostAttacked` / `hostAttackedAndNeutralized` / `hostNeutralizesAttackTarget` |
 | Contingency severe damage | `dealSevereDamage` (Vicious Blow) |
+| Contingency peer protection | `grantOtherConflictParticipantsCannotBeAttacked` (Front Man / Picket Duty) |
+| Contingency neutralize attacker | `neutralizeAttackerIfReady` (Revenge is Sweet) |
 | Leader not neutralized with fleet | Not yet (Life Pods) |
 | When attacked / when attacking triggers | Contingencies — not yet |
 

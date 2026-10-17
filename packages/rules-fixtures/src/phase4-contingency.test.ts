@@ -276,4 +276,127 @@ describe("Contingencies (HID / CTG)", () => {
     expect(result.ok).toBe(false);
     expect(contingency.zone).toBe("hand");
   });
+
+  it("CTG04 Front Man: after host is attacked, other participating characters cannot be attacked", () => {
+    const face = ownerCard("Front Man");
+    expect(face.coverageByRuleset[RULESET]).toBe("enabled");
+
+    const engine = startAction({ humanThird: "fixture.event.gain-one" });
+    const host = cards(engine.state, NARN, "fixture.narn.ambassador")[0];
+    const peer = cards(engine.state, NARN, "fixture.narn.diplomat")[0];
+    host.zone = "innerCircle";
+    host.faceDown = false;
+    peer.zone = "innerCircle";
+    peer.faceDown = false;
+
+    const contingency = injectCard(engine, NARN, face, "hand");
+    contingency.zone = "support";
+    contingency.faceDown = true;
+    contingency.attachedTo = host.id;
+    contingency.controllerSeat = NARN;
+
+    const attacker = cards(engine.state, HUMAN, "fixture.human.ambassador")[0];
+    attacker.zone = "innerCircle";
+    attacker.faceDown = false;
+    attacker.rotated = false;
+    const conflict = diplomacyConflict(engine, attacker.id, host.id, "ctg04-conflict");
+    conflict.commitments.push({
+      instanceId: peer.id,
+      seatId: NARN,
+      sideSeat: NARN,
+      role: "oppose",
+      sourceAbility: "diplomacy",
+      asAbility: "diplomacy",
+    });
+    engine.state.phase = "action";
+    engine.state.pending = {
+      decisionId: "ctg04-act",
+      chooserSeat: HUMAN,
+      kind: "action",
+      optional: false,
+      visibility: "public",
+      prompt: "Action",
+      publicPrompt: "action",
+      options: [
+        { id: "pass", label: "Pass" },
+        { id: `attack:${attacker.id}:${host.id}:${conflict.id}`, label: "Attack" },
+      ],
+      min: 1,
+      max: 1,
+      resume: { flow: "action" },
+    };
+    must(play(engine, HUMAN, `attack:${attacker.id}:${host.id}:${conflict.id}`));
+
+    for (let i = 0; i < 8 && engine.state.pending?.kind === "response"; i += 1) {
+      const pending = engine.state.pending!;
+      const reveal = pending.options.find((option) => option.id === `reveal:${contingency.id}`);
+      if (reveal && pending.chooserSeat === NARN) {
+        must(play(engine, NARN, reveal.id));
+        break;
+      }
+      must(play(engine, pending.chooserSeat, "decline"));
+    }
+    expect(peer.cannotBeAttackedUntilEot).toBe(true);
+    expect(host.cannotBeAttackedUntilEot).toBeFalsy();
+  });
+
+  it("CTG05 Revenge is Sweet: neutralized host neutralizes its un-neutralized attacker", () => {
+    const face = ownerCard("Revenge is Sweet");
+    expect(face.coverageByRuleset[RULESET]).toBe("enabled");
+
+    const engine = startAction({ humanThird: "fixture.event.gain-one" });
+    const host = cards(engine.state, NARN, "fixture.narn.ambassador")[0];
+    host.zone = "innerCircle";
+    host.faceDown = false;
+    host.printedDelta.diplomacy = -((catalogMap().get(host.definitionId)?.printedAbilities.diplomacy ?? 5) - 1);
+    host.printedDelta.intrigue = -100;
+    host.printedDelta.leadership = -100;
+
+    const contingency = injectCard(engine, NARN, face, "hand");
+    contingency.zone = "support";
+    contingency.faceDown = true;
+    contingency.attachedTo = host.id;
+    contingency.controllerSeat = NARN;
+
+    const attacker = cards(engine.state, HUMAN, "fixture.human.ambassador")[0];
+    attacker.zone = "innerCircle";
+    attacker.faceDown = false;
+    attacker.rotated = false;
+    // Survive the 1-point return from the weakened host.
+    attacker.printedDelta.diplomacy = 20;
+    attacker.printedDelta.intrigue = 20;
+    attacker.printedDelta.leadership = 20;
+    const conflict = diplomacyConflict(engine, attacker.id, host.id, "ctg05-conflict");
+    engine.state.phase = "action";
+    engine.state.pending = {
+      decisionId: "ctg05-act",
+      chooserSeat: HUMAN,
+      kind: "action",
+      optional: false,
+      visibility: "public",
+      prompt: "Action",
+      publicPrompt: "action",
+      options: [
+        { id: "pass", label: "Pass" },
+        { id: `attack:${attacker.id}:${host.id}:${conflict.id}`, label: "Attack" },
+      ],
+      min: 1,
+      max: 1,
+      resume: { flow: "action" },
+    };
+    must(play(engine, HUMAN, `attack:${attacker.id}:${host.id}:${conflict.id}`));
+    expect(host.neutralized).toBe(true);
+    expect(attacker.neutralized).toBe(false);
+
+    for (let i = 0; i < 8 && engine.state.pending?.kind === "response"; i += 1) {
+      const pending = engine.state.pending!;
+      const reveal = pending.options.find((option) => option.id === `reveal:${contingency.id}`);
+      if (reveal && pending.chooserSeat === NARN) {
+        must(play(engine, NARN, reveal.id));
+        break;
+      }
+      must(play(engine, pending.chooserSeat, "decline"));
+    }
+    expect(attacker.neutralized).toBe(true);
+  });
 });

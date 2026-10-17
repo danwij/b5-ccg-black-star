@@ -27883,7 +27883,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Reveal after the character is attacked during a conflict.  Your other characters participating in the same conflict cannot be attacked."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "contingency.front-man"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "front_man.webp"
@@ -27900,9 +27902,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[contingency] wave=blocked",
+    "coverageNote": "Owner printing 555 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -54932,7 +54934,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Reveal after the fleet is attacked during a conflict.  Your other fleets participating in the same conflict cannot be attacked."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "contingency.picket-duty"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "picket_duty.webp"
@@ -54949,9 +54953,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[contingency] wave=blocked",
+    "coverageNote": "Owner printing 1092 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -62720,7 +62724,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Reveal when this character is attacked and neutralized, and his attacker is not neutralized. Neutralize the attacker."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "contingency.revenge-is-sweet"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "revenge_is_sweet.webp"
@@ -62737,9 +62743,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[contingency] wave=blocked",
+    "coverageNote": "Owner printing 1247 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

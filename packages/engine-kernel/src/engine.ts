@@ -2134,6 +2134,31 @@ export class Engine {
         const target = this.state.instances[targets[0] ?? ""];
         if (!target) throw new Error("Severe damage needs a target.");
         target.severeDamage += op.amount;
+      } else if (op.op === "grantOtherConflictParticipantsCannotBeAttacked") {
+        const ctx = this.state.attackContext;
+        const hostId = targets[0] ?? null;
+        if (!ctx) throw new Error("That effect needs an attack context.");
+        const conflict = this.state.conflicts.find((entry) => entry.id === ctx.conflictId);
+        if (!conflict) throw new Error("That conflict is no longer available.");
+        const peerIds = new Set(
+          conflict.commitments
+            .filter((commitment) => commitment.role !== "leader")
+            .map((commitment) => commitment.instanceId),
+        );
+        for (const id of peerIds) {
+          if (id === hostId) continue;
+          const peer = this.state.instances[id];
+          if (!peer || peer.controllerSeat !== actor) continue;
+          if (this.def(peer).primaryType !== op.peerType) continue;
+          peer.cannotBeAttackedUntilEot = true;
+        }
+      } else if (op.op === "neutralizeAttackerIfReady") {
+        const ctx = this.state.attackContext;
+        const attacker = ctx ? this.state.instances[ctx.attackerId] : undefined;
+        if (attacker && !attacker.neutralized) {
+          attacker.neutralized = true;
+          attacker.neutralizedAtTurn = this.state.turn;
+        }
       }
     }
   }
@@ -2574,9 +2599,12 @@ export class Engine {
       const ctx = this.state.attackContext;
       if (!ctx || !card.attachedTo) return false;
       const target = this.state.instances[ctx.targetId];
+      const attacker = this.state.instances[ctx.attackerId];
       if (behavior.trigger === "hostAttacked" && card.attachedTo === ctx.targetId) return true;
       if (behavior.trigger === "hostAttackedAndNeutralized" && card.attachedTo === ctx.targetId) {
-        return Boolean(target?.neutralized);
+        if (!target?.neutralized) return false;
+        if (behavior.requireAttackerNotNeutralized && attacker?.neutralized) return false;
+        return true;
       }
       if (behavior.trigger === "hostNeutralizesAttackTarget" && card.attachedTo === ctx.attackerId) {
         return Boolean(target?.neutralized);

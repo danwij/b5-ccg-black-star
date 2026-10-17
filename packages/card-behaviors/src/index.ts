@@ -104,7 +104,14 @@ export type EffectOp =
    */
   | { op: "takeControl"; until?: "permanent" | "endOfTurn"; asLocationCapture?: boolean }
   /** Add severe damage to `targets[0]` (Vicious Blow). Does not by itself neutralize. */
-  | { op: "dealSevereDamage"; amount: number };
+  | { op: "dealSevereDamage"; amount: number }
+  /**
+   * Front Man / Picket Duty: other same-controller conflict participants of `peerType`
+   * (excluding the contingency host) cannot be attacked for the rest of the turn.
+   */
+  | { op: "grantOtherConflictParticipantsCannotBeAttacked"; peerType: "character" | "fleet" }
+  /** Revenge is Sweet: neutralize the attacker from `attackContext` if still un-neutralized. */
+  | { op: "neutralizeAttackerIfReady" };
 
 export interface EventBehavior {
   influenceCost: number;
@@ -432,7 +439,9 @@ export type ContingencyTrigger =
   | /** After the host is attacked and is neutralized by that attack. */
     "hostAttackedAndNeutralized"
   | /** After the host, as attacker, neutralizes its attack target. */
-    "hostNeutralizesAttackTarget";
+    "hostNeutralizesAttackTarget"
+  | /** After losing influence while it is not your action (Hidden Treasury). */
+    "loseInfluenceNotYourAction";
 
 export type ContingencyAttachTo =
   | "character"
@@ -454,6 +463,8 @@ export interface ContingencyBehavior {
   requireHostAmbassador?: boolean;
   /** Host boldface trait substring. */
   requireHostTrait?: string;
+  /** Revenge is Sweet: attacker must still be un-neutralized. */
+  requireAttackerNotNeutralized?: boolean;
   ops: EffectOp[];
 }
 
@@ -673,6 +684,34 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
       requiresConflictCard: false,
       attachTo: "character",
       ops: [{ op: "dealSevereDamage", amount: 2 }],
+    },
+  }),
+  behavior({
+    id: "contingency.front-man",
+    contingency: {
+      trigger: "hostAttacked",
+      requiresConflictCard: false,
+      attachTo: "character",
+      ops: [{ op: "grantOtherConflictParticipantsCannotBeAttacked", peerType: "character" }],
+    },
+  }),
+  behavior({
+    id: "contingency.picket-duty",
+    contingency: {
+      trigger: "hostAttacked",
+      requiresConflictCard: false,
+      attachTo: "fleet",
+      ops: [{ op: "grantOtherConflictParticipantsCannotBeAttacked", peerType: "fleet" }],
+    },
+  }),
+  behavior({
+    id: "contingency.revenge-is-sweet",
+    contingency: {
+      trigger: "hostAttackedAndNeutralized",
+      requiresConflictCard: false,
+      attachTo: "character",
+      requireAttackerNotNeutralized: true,
+      ops: [{ op: "neutralizeAttackerIfReady" }],
     },
   }),
   behavior({

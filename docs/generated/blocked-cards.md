@@ -1,13 +1,13 @@
 # Generated blocked-card inventory
 
-Generated: 2026-10-17T17:27:03.561Z
+Generated: 2026-10-17T17:35:04.854Z
 
 ## Totals
 
 | State | Count |
 | --- | ---: |
-| Enabled | 178 |
-| Blocked | 1538 |
+| Enabled | 181 |
+| Blocked | 1535 |
 | Overlay-linked (normalized) | 13 |
 | Owner printings | 1729 |
 
@@ -21,7 +21,7 @@ Generated: 2026-10-17T17:27:03.561Z
 - **agenda**: 84
 - **fleet**: 60
 - **group**: 59
-- **contingency**: 58
+- **contingency**: 55
 - **location**: 35
 
 ## Blocked by triage bucket (multi-label)
@@ -38,7 +38,7 @@ Generated: 2026-10-17T17:27:03.561Z
 - **agenda**: 129
 - **vote-isa-war-civil**: 117
 - **search-shuffle**: 77
-- **contingency**: 77
+- **contingency**: 74
 - **psi-corps**: 33
 - **outside-game**: 16
 - **capture-control**: 14
@@ -46,7 +46,7 @@ Generated: 2026-10-17T17:27:03.561Z
 
 ## Blocked by reason class
 
-- **needs-manual-worksheet**: 1503
+- **needs-manual-worksheet**: 1500
 - **needs-engine-primitive**: 35
 
 ## Sample blocked rows (first 80 by type then name)
@@ -134,4 +134,4 @@ Generated: 2026-10-17T17:27:03.561Z
 | aftermath | Negotiated Surrender | — | Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked |
 | aftermath | New Team | — | Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, aftermath-targeting] wave=replace-attach |
 
-_Full blocked set: 1538 definitions in owner-pool.json with coverage blocked._
+_Full blocked set: 1535 definitions in owner-pool.json with coverage blocked._
