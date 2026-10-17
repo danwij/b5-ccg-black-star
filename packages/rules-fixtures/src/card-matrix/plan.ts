@@ -109,7 +109,9 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
         break;
       case "purgeFactionMark":
       case "purgeAllFactionMarks":
+      case "purgeChosenMarkFromTarget":
       case "loseInfluencePerFactionDoomMarks":
+      case "discardOtherPlayersCardsWithTrait":
         break;
       case "takeOutsideIntoHand":
       case "emptyAllDiscardsToRemoved":

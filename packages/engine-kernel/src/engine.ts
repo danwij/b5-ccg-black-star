@@ -418,6 +418,16 @@ export class Engine {
       this.finishAftermathPlay(actor, card, conflict, [option]);
       return;
     }
+    if (kind === "purge-mark-aftermath") {
+      const conflict = this.state.conflicts.find((entry) => entry.id === pending.resume.conflictId);
+      const card = this.state.instances[String(pending.resume.instanceId)];
+      const targetId = String(pending.resume.targetId ?? "");
+      if (!conflict || !card || !targetId || !option.startsWith("mark:")) {
+        throw new Error("That mark choice is not legal.");
+      }
+      this.finishAftermathPlay(actor, card, conflict, [targetId], option.slice("mark:".length) as MarkName);
+      return;
+    }
     if (kind === "sustain") return this.finishSustain(optionIds);
     if (kind === "search") return this.finishSearch(actor, option, pending);
     if (kind === "vote") return this.finishVote(actor, option, pending);
@@ -1451,11 +1461,47 @@ export class Engine {
     card: CardInstance,
     conflict: ConflictState,
     targets: string[],
+    chosenMark?: MarkName,
   ): void {
     const aftermath = this.behavior(card)?.aftermath;
     const playId = `aftermath-play-${this.state.nextSerial++}`;
     const opStart = this.state.operations.length;
-    const ops = aftermath?.ops ?? [];
+    let ops = [...(aftermath?.ops ?? [])];
+    if (ops.some((op) => op.op === "purgeChosenMarkFromTarget")) {
+      const target = this.state.instances[targets[0] ?? ""];
+      if (!target) throw new Error("Choose a character.");
+      const marks = (["conspiracy", "destiny", "doom", "strife", "shadow", "vorlon"] as const).filter(
+        (mark) => this.markTotal(target, mark) > 0,
+      );
+      if (marks.length === 0) throw new Error("That character has no marks to purge.");
+      const mark = chosenMark ?? (marks.length === 1 ? marks[0] : undefined);
+      if (!mark) {
+        this.prompt(
+          this.choice({
+            chooserSeat: actor,
+            kind: "purge-mark-aftermath",
+            optional: false,
+            visibility: "public",
+            prompt: `Choose a mark to purge from ${this.def(target).name}.`,
+            publicPrompt: `${this.name(actor)} is choosing a mark to purge.`,
+            options: marks.map((entry) => ({ id: `mark:${entry}`, label: entry })),
+            min: 1,
+            max: 1,
+            resume: {
+              flow: "purge-mark-aftermath",
+              instanceId: card.id,
+              conflictId: conflict.id,
+              targetId: target.id,
+            },
+          }),
+        );
+        return;
+      }
+      if (!marks.includes(mark)) throw new Error("That mark is not on the target.");
+      ops = ops.map((op) =>
+        op.op === "purgeChosenMarkFromTarget" ? { op: "purgeMark" as const, mark, amount: 1 } : op,
+      );
+    }
     // Spotlight / To the Victor are bookkeeping thieves — do not nest them in the replay ledger.
     const recordPlay =
       !ops.some(
@@ -3123,6 +3169,19 @@ export class Engine {
         if (!target) throw new Error("Choose a character.");
         const amount = this.factionMarkTotal(faction(this.state, target.controllerSeat), "doom");
         if (amount > 0) this.damage(target, amount, false);
+      } else if (op.op === "discardOtherPlayersCardsWithTrait") {
+        const trait = op.trait.toLowerCase();
+        for (const card of Object.values(this.state.instances)) {
+          if (card.controllerSeat === actor) continue;
+          if (card.zone !== "support" && card.zone !== "innerCircle" && card.zone !== "agenda") continue;
+          const traits = this.def(card).boldTraits.join(" ").toLowerCase();
+          if (!traits.includes(trait)) continue;
+          this.removeInstance(card, "discard");
+          card.faceDown = false;
+          this.log("public", `${this.def(card).name} is discarded (Suppress the Media).`);
+        }
+      } else if (op.op === "purgeChosenMarkFromTarget") {
+        throw new Error("purgeChosenMarkFromTarget must be resolved before applyOps.");
       } else if (op.op === "grantOtherConflictParticipantsCannotBeAttacked") {
         const ctx = this.state.attackContext;
         const hostId = targets[0] ?? null;
@@ -5189,8 +5248,18 @@ export class Engine {
     if (!card || card.zone !== "support" || this.def(card).primaryType !== "character") return false;
     if (card.neutralized || card.rotated) return false;
     if (this.behavior(card)?.character?.cannotPromote) return false;
+    if (this.hostHasAftermathFlag(card, "hostCannotPromote")) return false;
     if (spendable(seat) < this.promotionCost(seat, card)) return false;
     return this.legalSponsors(seat).length > 0;
+  }
+
+  private hostHasAftermathFlag(card: CardInstance, flag: "hostCannotPromote" | "hostCannotAttack"): boolean {
+    for (const attached of Object.values(this.state.instances)) {
+      if (attached.attachedTo !== card.id) continue;
+      if (attached.neutralized || (attached.zone !== "support" && attached.zone !== "innerCircle")) continue;
+      if (this.behavior(attached)?.aftermath?.[flag]) return true;
+    }
+    return false;
   }
 
   private canBuild(seat: FactionState): boolean {
@@ -5298,7 +5367,8 @@ export class Engine {
   }
 
   private cannotDeclareAttack(card: CardInstance): boolean {
-    return Boolean(this.behavior(card)?.character?.cannotAttack || this.behavior(card)?.fleet?.cannotAttack);
+    if (this.behavior(card)?.character?.cannotAttack || this.behavior(card)?.fleet?.cannotAttack) return true;
+    return this.hostHasAftermathFlag(card, "hostCannotAttack");
   }
 
   private cannotBeAttacked(card: CardInstance): boolean {
@@ -5363,6 +5433,9 @@ export class Engine {
         if (aftermath?.requireTargetSupporting && commitment.role !== "support") continue;
         if (aftermath?.requireTargetNeutralized && !card.neutralized) continue;
         if (aftermath?.requireTargetInnerCircle && card.zone !== "innerCircle") continue;
+        if (aftermath?.requireTargetOwnController && card.controllerSeat !== actor) continue;
+        if (aftermath?.requireTargetOtherController && card.controllerSeat === actor) continue;
+        if (aftermath?.requireTargetDamaged && card.normalDamage + card.severeDamage <= 0) continue;
         if (aftermath?.requireNotAmbassador) {
           const ambId = faction(this.state, card.controllerSeat).ambassadorInstanceId;
           if (card.id === ambId) continue;
@@ -5375,6 +5448,12 @@ export class Engine {
         if (requireBoldTrait) {
           const traits = this.def(card).boldTraits.join(" ");
           if (!traits.toLowerCase().includes(requireBoldTrait.toLowerCase())) continue;
+        }
+        if (aftermath?.ops.some((op) => op.op === "purgeChosenMarkFromTarget")) {
+          const hasMark = (["conspiracy", "destiny", "doom", "strife", "shadow", "vorlon"] as const).some(
+            (mark) => this.markTotal(card, mark) > 0,
+          );
+          if (!hasMark) continue;
         }
         ids.push(card.id);
       }

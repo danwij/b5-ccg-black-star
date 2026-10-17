@@ -260,6 +260,11 @@ Need explicit card text (glossary e.g. Expeditionary Fleet). They do **not** cre
 | Retribution | `dealDamagePerOwnNonNeutralizedInnerCircle` |
 | Casualties | supporting participant + `dealDamagePerTargetFactionDoomMarks` |
 | Rapid Aging | `requireConflictIsBabylon4` + discard neutralized non-ambassador |
+| Debt of Gratitude | own supporting participant + `hostPromoteDiscount: 4` |
+| Journalistic Integrity | Media participant + Dip +2 + `hostCannotAttack` |
+| Lack of Direction | damaged supporting + `hostCannotPromote` |
+| Suppress the Media | `discardOtherPlayersCardsWithTrait` Media |
+| Permanent Losses | other-controller participant + `purgeChosenMarkFromTarget` |
 | Mutiny fleet capture | `conflict.targetFleet` declare prompt; `captureTargetFleetIfMarginExceedsMilitary` |
 | End Shadow War / lock S+V influence | `endShadowWar` (+ optional exclude/include named, fleet destination, re-entry ban) + `discardTopOfDeck` (`shadowPlusVorlon`); `shadowVorlonInfluenceLocked`; `offerDiscardCardsRequiringShadowVorlonMarks` (Beyond the Rim); ISA / Lorien / Destiny gates + `allowAlternateParticipation` / `uniqueIfWon` (We Say It's Over) |
 | Location-target conflicts | `conflict.targetLocation` declare prompt; `automaticOppositionFrom`; `addTargetPrintedMilitaryToOpposition`; `damageParticipantsWithoutTrait`; `removeConflictTargetFromGame` / `shadowAssaultWinChoice` |

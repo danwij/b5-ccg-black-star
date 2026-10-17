@@ -633,6 +633,34 @@ function simpleAftermathBehavior(card: OwnerCardFace): string | null {
   ) {
     return "aftermath.rapid-aging";
   }
+  if (
+    /^target one of your participant supporting characters\.?\s*the cost to promote the target character to the inner circle is reduced by 4 influence\.?/i.test(
+      body,
+    )
+  ) {
+    return "aftermath.debt-of-gratitude";
+  }
+  if (
+    /^target a participant media character\.?\s*the target gains \+?2 diplomacy\.?\s*the target cannot attack\.?/i.test(
+      body,
+    )
+  ) {
+    return "aftermath.journalistic-integrity";
+  }
+  if (
+    /^target a supporting character who was damaged during the conflict\.?\s*the character cannot become an inner circle character\.?/i.test(
+      body,
+    )
+  ) {
+    return "aftermath.lack-of-direction";
+  }
+  if (
+    /^target another player'?s participant character\.?\s*purge a marks? of your choice from that character\.?/i.test(
+      body,
+    )
+  ) {
+    return "aftermath.permanent-losses";
+  }
 
   if (!/\btarget\b/i.test(body) && /\bwon\b/i.test(body)) return "aftermath.won";
   if (IDENTITY_ONLY.test(body)) return "aftermath.won";
@@ -1196,6 +1224,10 @@ function proposedBehavior(card: OwnerCardFace, buckets: MechanismBucket[]): stri
       /^if successful,? babylon 5 loses 1 influence and this conflict is returned to your hand\.?$/i.test(body)
     ) {
       return "conflict.undermine-trust";
+    } else if (
+      /^if successful,? all other players must discard all media cards they control\.?$/i.test(body)
+    ) {
+      return "conflict.suppress-the-media";
     } else if (/^if successful,? babylon 5 gains \+?1 influence\.?$/i.test(body)) {
       if (type === "diplomacy") return "conflict.dip-b5-1";
       if (type === "military") return "conflict.mil-b5-1";

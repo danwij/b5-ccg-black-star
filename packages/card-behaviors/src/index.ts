@@ -89,6 +89,10 @@ export type EffectOp =
   | { op: "dealDamagePerOwnNonNeutralizedInnerCircle" }
   /** Casualties: targets[0] takes damage equal to Doom marks in its controller's faction. */
   | { op: "dealDamagePerTargetFactionDoomMarks" }
+  /** Suppress the Media: discard in-play cards with this boldface trait controlled by other seats. */
+  | { op: "discardOtherPlayersCardsWithTrait"; trait: string }
+  /** Permanent Losses: open a mark-type choice, then purge 1 of that mark from targets[0]. */
+  | { op: "purgeChosenMarkFromTarget" }
   /** Directed tension change; mutual adjusts both directions between actor and target races. */
   | { op: "adjustTension"; amount: number; mutual?: boolean }
   /**
@@ -750,10 +754,18 @@ export interface AftermathBehavior {
   requireTargetPrintedPsi?: boolean;
   /** any-participant must have used this ability in the conflict. */
   requireAbilityUsed?: AbilityName;
+  /** any-participant must currently have normal or severe damage. */
+  requireTargetDamaged?: boolean;
+  /** any-participant must be controlled by the aftermath actor. */
+  requireTargetOwnController?: boolean;
   /** Actor faction must have at least this many marks (Jason's Gift Destiny cost gate). */
   requireActorFactionMarks?: { mark: MarkName; amount: number };
   /** Resolving conflict must be a Babylon 4 Conflict (Rapid Aging). */
   requireConflictIsBabylon4?: boolean;
+  /** Attached host cannot declare attacks while this aftermath remains. */
+  hostCannotAttack?: boolean;
+  /** Attached host cannot be promoted to the Inner Circle while this aftermath remains. */
+  hostCannotPromote?: boolean;
   /** Own-supporting-with-mark target must have at least one of this mark. */
   requireTargetMark?: MarkName;
   /** Conflict must be a war conflict (`conflict.war`). */
@@ -3351,6 +3363,82 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
       requireTargetNeutralized: true,
       requireNotAmbassador: true,
       ops: [{ op: "discardTarget" }],
+    },
+  }),
+  behavior({
+    id: "aftermath.debt-of-gratitude",
+    aftermath: {
+      needsWon: true,
+      needsParticipant: true,
+      needsSupported: true,
+      conflictTypes: [],
+      immediate: false,
+      useSelectedFilter: false,
+      target: "any-participant",
+      requireTargetOwnController: true,
+      requireTargetSupporting: true,
+      remainsInPlay: true,
+      hostPromoteDiscount: 4,
+      ops: [],
+    },
+  }),
+  behavior({
+    id: "aftermath.journalistic-integrity",
+    aftermath: {
+      needsWon: true,
+      needsParticipant: true,
+      needsSupported: false,
+      conflictTypes: [],
+      immediate: false,
+      useSelectedFilter: false,
+      target: "any-participant",
+      requireBoldTrait: "Media",
+      remainsInPlay: true,
+      hostCannotAttack: true,
+      ops: [{ op: "continuousAbility", ability: "diplomacy", amount: 2, until: "whileSourceInPlay" }],
+    },
+  }),
+  behavior({
+    id: "aftermath.lack-of-direction",
+    aftermath: {
+      needsWon: false,
+      needsParticipant: false,
+      needsSupported: false,
+      conflictTypes: [],
+      immediate: false,
+      useSelectedFilter: false,
+      target: "any-participant",
+      requireTargetSupporting: true,
+      requireTargetDamaged: true,
+      remainsInPlay: true,
+      hostCannotPromote: true,
+      ops: [],
+    },
+  }),
+  behavior({
+    id: "conflict.suppress-the-media",
+    conflict: {
+      conflictType: "diplomacy",
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      onWin: [{ op: "discardOtherPlayersCardsWithTrait", trait: "Media" }],
+    },
+  }),
+  behavior({
+    id: "aftermath.permanent-losses",
+    aftermath: {
+      needsWon: false,
+      needsParticipant: false,
+      needsSupported: false,
+      conflictTypes: [],
+      immediate: false,
+      useSelectedFilter: false,
+      target: "any-participant",
+      requireTargetOtherController: true,
+      ops: [{ op: "purgeChosenMarkFromTarget" }],
     },
   }),
   behavior({

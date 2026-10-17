@@ -955,7 +955,14 @@ export function probeMechanism(plan: CardTestPlan): void {
     return;
   }
 
-  if (behavior.aftermath?.remainsInPlay || behavior.aftermath?.hostAbilityWhile) {
+  if (
+    (behavior.aftermath?.remainsInPlay || behavior.aftermath?.hostAbilityWhile) &&
+    behavior.aftermath?.target !== "any-participant" &&
+    !behavior.aftermath?.hostCannotAttack &&
+    !behavior.aftermath?.hostCannotPromote &&
+    !behavior.aftermath?.requireBoldTrait &&
+    !behavior.aftermath?.requireTargetDamaged
+  ) {
     const ambassador = cards(engine.state, HUMAN, "fixture.human.ambassador")[0];
     ambassador.zone = "innerCircle";
     const conflict = diplomacyConflict(
@@ -1221,6 +1228,7 @@ export function probeMechanism(plan: CardTestPlan): void {
         op.op === "dealDamagePerTargetFactionDoomMarks" ||
         op.op === "purgeFactionMark" ||
         op.op === "purgeAllFactionMarks" ||
+        op.op === "purgeChosenMarkFromTarget" ||
         op.op === "loseInfluencePerFactionDoomMarks" ||
         op.op === "discardTarget" ||
         op.op === "continuousAbility",
@@ -1231,6 +1239,9 @@ export function probeMechanism(plan: CardTestPlan): void {
     behavior.aftermath?.requireInitiatorPlayedSvMarkCardThisTurn ||
     behavior.aftermath?.requireAbilityUsedNotHighest ||
     behavior.aftermath?.requireConflictIsBabylon4 ||
+    behavior.aftermath?.hostPromoteDiscount ||
+    behavior.aftermath?.hostCannotAttack ||
+    behavior.aftermath?.hostCannotPromote ||
     behavior.aftermath?.target === "other-faction" ||
     behavior.aftermath?.target === "any-faction" ||
     behavior.aftermath?.target === "own-supporting-with-mark" ||
@@ -1249,11 +1260,22 @@ export function probeMechanism(plan: CardTestPlan): void {
     if (behavior.aftermath.requireConflictIsBabylon4) {
       expect(behavior.aftermath.ops.some((op) => op.op === "discardTarget")).toBe(true);
     }
+    if (behavior.aftermath.hostPromoteDiscount) {
+      expect(behavior.aftermath.remainsInPlay).toBe(true);
+      expect(behavior.aftermath.hostPromoteDiscount).toBeGreaterThan(0);
+    }
+    if (behavior.aftermath.hostCannotAttack || behavior.aftermath.hostCannotPromote) {
+      expect(behavior.aftermath.remainsInPlay).toBe(true);
+    }
     if (behavior.aftermath.target === "any-participant") {
       expect(
         behavior.aftermath.requireTargetNeutralized ||
           behavior.aftermath.requireTargetSupporting ||
           behavior.aftermath.requireTargetPrintedPsi ||
+          behavior.aftermath.requireTargetDamaged ||
+          behavior.aftermath.requireTargetOwnController ||
+          behavior.aftermath.requireTargetOtherController ||
+          Boolean(behavior.aftermath.requireBoldTrait) ||
           behavior.aftermath.ops.some(
             (op) =>
               op.op === "neutralizeTarget" ||
@@ -1261,7 +1283,8 @@ export function probeMechanism(plan: CardTestPlan): void {
               op.op === "dealDamagePerOwnNonNeutralizedInnerCircle" ||
               op.op === "dealDamagePerTargetFactionDoomMarks" ||
               op.op === "continuousAbility" ||
-              op.op === "discardTarget",
+              op.op === "discardTarget" ||
+              op.op === "purgeChosenMarkFromTarget",
           ),
       ).toBe(true);
     }
@@ -1270,6 +1293,11 @@ export function probeMechanism(plan: CardTestPlan): void {
 
   if (behavior.conflict?.onWin?.some((op) => op.op === "returnConflictToHand")) {
     expect(behavior.conflict.onWin.some((op) => op.op === "gainBabylonInfluence")).toBe(true);
+    return;
+  }
+
+  if (behavior.conflict?.onWin?.some((op) => op.op === "discardOtherPlayersCardsWithTrait")) {
+    expect(behavior.conflict.conflictType).toBe("diplomacy");
     return;
   }
 

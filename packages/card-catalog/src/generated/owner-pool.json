@@ -16094,7 +16094,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target one of your participant supporting characters.  The cost to promote the target character to the Inner Circle is reduced by 4 Influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.debt-of-gratitude"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "debt_of_gratitude.webp"
@@ -16111,9 +16113,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, aftermath-targeting] wave=replace-attach",
+    "coverageNote": "Owner printing 319 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -37191,7 +37193,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a participant Media character. The target gains +2 Diplomacy. The target cannot attack."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.journalistic-integrity"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "journalistic_integrity.webp"
@@ -37208,9 +37212,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, aftermath-targeting] wave=blocked",
+    "coverageNote": "Owner printing 738 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -38673,7 +38677,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a supporting character who was damaged during the conflict.  The character cannot become an Inner Circle character."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.lack-of-direction"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "lack_of_direction.webp"
@@ -38690,9 +38696,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked",
+    "coverageNote": "Owner printing 767 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -54396,7 +54402,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target another player's participant character.  Purge a mark of your choice from that character.  (Discard this aftermath after play.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.permanent-losses"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "permanent_losses.webp"
@@ -54413,9 +54421,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, aftermath-targeting] wave=blocked",
+    "coverageNote": "Owner printing 1080 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -71988,7 +71996,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If successful, all other players must discard all Media cards they control."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.suppress-the-media"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "suppress_the_media.webp"
@@ -72005,9 +72015,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 1431 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
