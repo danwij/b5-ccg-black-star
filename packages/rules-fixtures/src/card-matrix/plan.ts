@@ -37,7 +37,7 @@ export interface CardTestPlan {
   behaviorId: string | null;
   behavior: Behavior | undefined;
   layers: readonly CardTestLayer[];
-  /** Card types this printing interacts with; type-interaction expands to all enabled of each. */
+  /** Card types this printing interacts with; type-interaction samples enabled printings of each. */
   interactsWith: readonly CardType[];
   /** Mechanism families derived from ops / flags (for reporting). */
   mechanismKeys: readonly string[];

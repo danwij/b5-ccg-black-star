@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ownerPoolEnabled } from "@b5/card-catalog";
 import type { CardDefinition, CardType } from "@b5/rules-api";
+import { fullTypeSweepEnabled, sampleCounterparts, typeSampleSize } from "./counterparts";
 import { CARD_TEST_LAYERS, LAYER_PURPOSE } from "./layers";
 import { buildCardTestPlan } from "./plan";
 import { probeCore, probeMechanism, probeProperty, probeSpot, probeTypeInteraction } from "./probes";
@@ -29,7 +30,24 @@ describe("Card test matrix (five layers per enabled card)", () => {
       expect(plan.card.id).toBe(card.id);
     }
   });
+
+  it("samples type-interaction counterparts unless full sweep is requested", () => {
+    const fleets = enabledOfType("fleet");
+    if (fleets.length <= typeSampleSize()) return;
+    const sampled = sampleCounterparts(enabled, "fleet");
+    if (fullTypeSweepEnabled()) {
+      expect(sampled.length).toBe(fleets.length);
+    } else {
+      expect(sampled.length).toBeLessThanOrEqual(typeSampleSize());
+      expect(sampled.length).toBeGreaterThan(0);
+      expect(sampled.length).toBeLessThan(fleets.length);
+    }
+  });
 });
+
+const sweepLabel = fullTypeSweepEnabled()
+  ? "full sweep"
+  : `sample≤${typeSampleSize()}`;
 
 describe.each(enabled.map((card) => ({ card, plan: buildCardTestPlan(card) })))(
   "enabled card: $card.name ($card.id)",
@@ -56,28 +74,32 @@ describe.each(enabled.map((card) => ({ card, plan: buildCardTestPlan(card) })))(
       });
     } else {
       for (const interactType of plan.interactsWith) {
-        const counterparts = enabledOfType(interactType);
-        describe(`layer type-interaction × all enabled ${interactType} (${counterparts.length})`, () => {
-          it(`has at least one enabled ${interactType} to expand against`, () => {
-            // Location/agenda/conflict may be empty in the current enabled pool — record honestly.
-            if (counterparts.length === 0) {
-              expect(
-                ["location", "agenda", "conflict", "enhancement", "group", "event"].includes(interactType),
-              ).toBe(true);
-              return;
-            }
-            expect(counterparts.length).toBeGreaterThan(0);
-          });
+        const pool = enabledOfType(interactType);
+        const counterparts = sampleCounterparts(enabled, interactType);
+        describe(
+          `layer type-interaction × ${interactType} (${sweepLabel}; ${counterparts.length}/${pool.length})`,
+          () => {
+            it(`has at least one enabled ${interactType} to expand against`, () => {
+              // Location/agenda/conflict may be empty in the current enabled pool — record honestly.
+              if (pool.length === 0) {
+                expect(
+                  ["location", "agenda", "conflict", "enhancement", "group", "event"].includes(interactType),
+                ).toBe(true);
+                return;
+              }
+              expect(counterparts.length).toBeGreaterThan(0);
+            });
 
-          if (counterparts.length > 0) {
-            it.each(counterparts.map((counterpart) => [counterpart.name, counterpart] as const))(
-              `vs %s`,
-              (_name, counterpart) => {
-                probeTypeInteraction(plan, counterpart, interactType);
-              },
-            );
-          }
-        });
+            if (counterparts.length > 0) {
+              it.each(counterparts.map((counterpart) => [counterpart.name, counterpart] as const))(
+                `vs %s`,
+                (_name, counterpart) => {
+                  probeTypeInteraction(plan, counterpart, interactType);
+                },
+              );
+            }
+          },
+        );
       }
     }
 

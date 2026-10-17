@@ -17,6 +17,6 @@ export const LAYER_PURPOSE: Record<CardTestLayer, string> = {
   mechanism: "Shared EffectOp or behavior flag used by this printing",
   spot: "Enabled coverage + behavior template mapping",
   "type-interaction":
-    "When this card interacts with another card type, run against every enabled printing of that type",
+    "When this card interacts with another card type, run against a stratified sample of enabled printings of that type (full sweep via B5_MATRIX_FULL_TYPE_SWEEP=1)",
   property: "Short legal sequence keeps zones, influence, and uniqueness invariants",
 };

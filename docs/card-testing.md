@@ -2,7 +2,7 @@
 
 ## Goal
 
-Prove that **every enabled owner-pool card** obeys **general rules** (R1 attack/damage/participation/economy) and that **shared mechanisms** compose correctly. When a card interacts with another **card type**, expand coverage against **all enabled printings of that type**.
+Prove that **every enabled owner-pool card** obeys **general rules** (R1 attack/damage/participation/economy) and that **shared mechanisms** compose correctly. When a card interacts with another **card type**, expand coverage against a **stratified sample** of enabled printings of that type (not the full cartesian product).
 
 ## Layers (required for each enabled card)
 
@@ -11,28 +11,39 @@ Prove that **every enabled owner-pool card** obeys **general rules** (R1 attack/
 | Core rules | Attack exchange, neutralization math, leadership/fleet, influence floors with this card present | `probeCore` |
 | Mechanism | One EffectOp or behavior flag used by this printing (plus illegal-neighbor type check) | `probeMechanism` |
 | Spot | Enabled coverage + behavior template id resolves | `probeSpot` |
-| Type interaction | Subject × every enabled printing of each interacting type | `probeTypeInteraction` |
+| Type interaction | Subject × sampled enabled printings of each interacting type | `probeTypeInteraction` |
 | Property | Short legal sequence keeps zones, influence, uniqueness | `probeProperty` |
 
 Automated suite: `packages/rules-fixtures/src/card-matrix/card-matrix.test.ts`  
-Plan derivation: `buildCardTestPlan` / `interactionTypesFor` in `card-matrix/plan.ts`
+Plan derivation: `buildCardTestPlan` / `interactionTypesFor` in `card-matrix/plan.ts`  
+Counterpart sampling: `sampleCounterparts` in `card-matrix/counterparts.ts`
 
 Run: `npx vitest run packages/rules-fixtures/src/card-matrix`
 
-### Type-interaction expansion
+### Type-interaction expansion (sampled)
 
 `interactionTypesFor` reads the card’s behavior (event/aftermath/activated targets, fleet-AOE ops, attach hosts, cannot-attack flags, etc.) and lists `CardType`s.
 
-For each listed type, the matrix runs the subject **against every enabled owner card of that type**. Examples:
+For each listed type, the matrix runs the subject against a **deterministic stratified sample** (default **5**) of enabled owner cards of that type — preferring mix of vanilla vs behavior-bearing, marked, and combat-capable printings, then evenly spaced ids.
 
-- `aftermath.wear-and-tear` / `heavy-losses` → all enabled **fleets** as conflict participants
-- `event.cannot-be-attacked-fleet` / half-damage grants → all enabled **fleets** (or characters) as hosts
-- `character.cannot-attack` / `cannot-be-attacked` → all enabled **characters** and **fleets** as attack-pipeline peers
-- Enhancement `attachTo: fleet` → all enabled **fleets** as attach hosts
+| Env | Effect |
+| --- | --- |
+| (default) | Sample ≤ `B5_MATRIX_TYPE_SAMPLE` (default 5) per interacting type |
+| `B5_MATRIX_TYPE_SAMPLE=N` | Cap sample size at N |
+| `B5_MATRIX_FULL_TYPE_SWEEP=1` | Legacy exhaustive: every enabled printing of each interacting type |
+
+Examples of declared interaction types:
+
+- `aftermath.wear-and-tear` / `heavy-losses` → **fleets** as conflict participants
+- `event.cannot-be-attacked-fleet` / half-damage grants → **fleets** (or characters) as hosts
+- `character.cannot-attack` / `cannot-be-attacked` → **characters** and **fleets** as attack-pipeline peers
+- Enhancement `attachTo: fleet` → **fleets** as attach hosts
 
 If a type is declared but the enabled pool has zero cards of that type (e.g. no locations yet), the suite records that honestly and does not invent counterparts.
 
 Vanilla bodies (no behavior ref) declare **no** cross-type expansion; they still run core / mechanism / spot / property.
+
+**Why sample:** full subject×type sweeps grow roughly with enabled characters/fleets and do not stay feasible for the whole owner pool. Sampling keeps PR runs linear; use the full sweep env (or named fixtures) when hunting a type-wide regression.
 
 ## Authoring workflow (when enabling a card)
 
@@ -40,11 +51,11 @@ Vanilla bodies (no behavior ref) declare **no** cross-type expansion; they still
 2. **Illegal neighbor** — Wrong target type must not match; covered in mechanism + type-interaction eligibility.
 3. **Composition** — Keep named combat compositions in `phase4-combat.test.ts` for pipeline stacking (Strife × half damage, armor × resist, leader ≠ fleet participant). The per-card matrix does not replace those.
 4. **Spot** — Owner-pool mapping stays `enabled` with a resolving behavior id (matrix enforces this).
-5. **Type sweep** — If the new text targets or modifies another type, ensure `interactionTypesFor` lists that type so the matrix expands automatically; add a discriminating pairwise in combat fixtures only when a ruling needs a sharper oracle than the sweep.
+5. **Type sample** — If the new text targets or modifies another type, ensure `interactionTypesFor` lists that type so the matrix includes sampled counterparts; add a discriminating pairwise in combat/primitives fixtures when a ruling needs a sharper oracle than the sample.
 
 ## Named pairwise / ruling cases
 
-Still write focused fixtures when sources or dependency analysis say two texts interact specially (e.g. `Wastelands`+attack, `Carrier Group`+squadron, participant-fleet aftermath × leader-of-fleet). The type sweep proves breadth; named pairs prove the hard edge cases.
+Still write focused fixtures when sources or dependency analysis say two texts interact specially (e.g. `Wastelands`+attack, `Carrier Group`+squadron, participant-fleet aftermath × leader-of-fleet). The type sample proves breadth cheaply; named pairs prove the hard edge cases.
 
 ## Inventory of unfinished cards
 
