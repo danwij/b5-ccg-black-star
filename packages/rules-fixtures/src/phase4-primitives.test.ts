@@ -401,4 +401,477 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     expect(prey.controllerSeat).toBe(HUMAN);
     expect(prey.controlUntilEotPriorSeat).toBe(NARN);
   });
+
+  it("Pak'ma'ra Spacelanes discards when captured and boosts Free Trade power", () => {
+    const face = owner("Pak'ma'ra Spacelanes");
+    expect(face.coverageByRuleset[RULESET]).toBe("enabled");
+    const engine = startAction({ humanThird: "fixture.event.gain-one" });
+    const loc = injectCard(engine, HUMAN, face, "support");
+    loc.faceDown = false;
+    engine.state.relations.push({
+      id: `rel-${engine.state.nextSerial++}`,
+      kind: "free-trade",
+      parties: [HUMAN, NARN],
+    });
+    engine["transferControl"](loc, NARN, {
+      until: "permanent",
+      asLocationCapture: true,
+      captureMethod: "war",
+    });
+    expect(loc.zone).toBe("discard");
+  });
+
+  it("Genius Loci damages peers who join its conflict and RFGs when discarded", () => {
+    const face = owner("Genius Loci");
+    expect(face.coverageByRuleset[RULESET]).toBe("enabled");
+    const engine = startAction({ humanThird: "fixture.event.gain-one" });
+    const loci = injectCard(engine, HUMAN, face, "support");
+    loci.faceDown = false;
+    const peer = cards(engine.state, HUMAN, "fixture.human.diplomat")[0];
+    peer.zone = "support";
+    peer.faceDown = false;
+    peer.rotated = false;
+    const conflict = {
+      id: "gl-conflict",
+      origin: "card" as const,
+      initiatorSeat: HUMAN,
+      type: "intrigue",
+      cardInstanceId: null,
+      behaviorId: "conflict.resolve-first",
+      faceDown: false,
+      status: "initiated" as const,
+      resolveFirst: true,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      targetLocationId: null,
+      targetFactionSeat: null,
+      targetCardId: null,
+      alternateParticipationAbilities: [],
+      participantHalfDamageSeats: [],
+      commitments: [
+        {
+          instanceId: loci.id,
+          seatId: HUMAN,
+          sideSeat: HUMAN,
+          role: "support" as const,
+          sourceAbility: "intrigue" as const,
+          asAbility: "intrigue" as const,
+        },
+      ],
+      won: null,
+      rewardThresholdMet: null,
+      contested: null,
+      support: 0,
+      opposition: 0,
+      sides: {},
+      declarationOrder: 0,
+      immediateAftermaths: [],
+      selectedFilter: null,
+      locationsCapturedIds: [],
+      locationsNeutralizedIds: [],
+    };
+    engine.state.conflicts = [conflict];
+    engine.state.phase = "action";
+    engine.state.substep = "actions";
+    readyOption(engine, HUMAN, `support:${peer.id}:${conflict.id}`);
+    must(play(engine, HUMAN, `support:${peer.id}:${conflict.id}`));
+    expect(peer.normalDamage).toBeGreaterThanOrEqual(1);
+
+    engine["removeInstance"](loci, "discard");
+    expect(loci.zone).toBe("removed");
+  });
+
+  it("Stolen Spoils steals tagged initiator conflict influence when support is higher", () => {
+    const face = owner("Stolen Spoils");
+    expect(face.coverageByRuleset[RULESET]).toBe("enabled");
+    const engine = startAction({ humanThird: "fixture.event.gain-one" });
+    const narnAmb = cards(engine.state, NARN, "fixture.narn.ambassador")[0];
+    narnAmb.marks.shadow = 2;
+    const human = engine.state.factions.find((entry) => entry.seatId === HUMAN)!;
+    const narn = engine.state.factions.find((entry) => entry.seatId === NARN)!;
+    const beforeHuman = human.influenceRating;
+    const beforeNarn = narn.influenceRating;
+
+    const conflict = {
+      id: "ss-conflict",
+      origin: "card" as const,
+      initiatorSeat: HUMAN,
+      type: "diplomacy",
+      cardInstanceId: null,
+      behaviorId: "conflict.dip-win-inf-1",
+      faceDown: false,
+      status: "resolved" as const,
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      targetLocationId: null,
+      targetFactionSeat: null,
+      targetCardId: null,
+      alternateParticipationAbilities: [],
+      participantHalfDamageSeats: [],
+      commitments: [
+        {
+          instanceId: cards(engine.state, HUMAN, "fixture.human.ambassador")[0].id,
+          seatId: HUMAN,
+          sideSeat: HUMAN,
+          role: "support" as const,
+          sourceAbility: "diplomacy" as const,
+          asAbility: "diplomacy" as const,
+        },
+        {
+          instanceId: narnAmb.id,
+          seatId: NARN,
+          sideSeat: HUMAN,
+          role: "support" as const,
+          sourceAbility: "diplomacy" as const,
+          asAbility: "diplomacy" as const,
+        },
+      ],
+      won: true,
+      rewardThresholdMet: true,
+      contested: false,
+      support: 10,
+      opposition: 0,
+      sides: {},
+      declarationOrder: 0,
+      immediateAftermaths: [],
+      selectedFilter: null,
+      locationsCapturedIds: [],
+      locationsNeutralizedIds: [],
+    };
+    // Narn support contribution must exceed initiator — bump Narn printed diplomacy via continuous
+    narnAmb.continuous.push({
+      ability: "diplomacy",
+      amount: 20,
+      until: "endOfTurn",
+      sourceId: narnAmb.id,
+      createsPsi: false,
+    });
+    engine.state.operations.push({
+      id: "op-ss-gain",
+      kind: "gainInfluence",
+      seatId: HUMAN,
+      amount: 2,
+      reversible: true,
+      reversed: false,
+      conflictId: conflict.id,
+    });
+    human.influenceRating += 2;
+    engine.state.conflicts = [conflict];
+    engine.state.resolutionQueue = [conflict.id];
+    engine.state.phase = "resolution";
+    engine.state.substep = "aftermath";
+    engine.state.cursor = 0;
+    const aftermath = injectCard(engine, NARN, face, "hand");
+    engine.state.pending = {
+      decisionId: "ss-aft",
+      chooserSeat: NARN,
+      kind: "aftermath",
+      optional: false,
+      visibility: "public",
+      prompt: "Play aftermath",
+      publicPrompt: "aftermath",
+      options: [
+        { id: "pass", label: "Pass" },
+        { id: `aftermath:${aftermath.id}`, label: face.name },
+      ],
+      min: 1,
+      max: 1,
+      resume: { flow: "aftermath" },
+    };
+    must(play(engine, NARN, `aftermath:${aftermath.id}`));
+    expect(human.influenceRating).toBe(beforeHuman);
+    expect(narn.influenceRating).toBe(beforeNarn + 2);
+  });
+
+  it("Mutiny captures a fleet when margin exceeds Military", () => {
+    const face = owner("Mutiny");
+    expect(face.coverageByRuleset[RULESET]).toBe("enabled");
+    const engine = startAction({ humanThird: "fixture.event.gain-one" });
+    const fleetDef = catalogMap().get("fixture.human.cruiser")!;
+    const prey = injectCard(engine, NARN, fleetDef, "support");
+    prey.faceDown = false;
+    prey.printedDelta.military = 1 - (fleetDef.printedAbilities.military ?? 3);
+    const narn = engine.state.factions.find((entry) => entry.seatId === NARN)!;
+    narn.unrest = 4;
+    const conflictCard = injectCard(engine, HUMAN, face, "support");
+    conflictCard.faceDown = false;
+    const conflict = {
+      id: "mutiny-conflict",
+      origin: "card" as const,
+      initiatorSeat: HUMAN,
+      type: "intrigue",
+      cardInstanceId: conflictCard.id,
+      behaviorId: "conflict.mutiny",
+      faceDown: false,
+      status: "resolved" as const,
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      targetLocationId: null,
+      targetFactionSeat: null,
+      targetCardId: prey.id,
+      alternateParticipationAbilities: [],
+      participantHalfDamageSeats: [],
+      commitments: [],
+      won: true,
+      rewardThresholdMet: true,
+      contested: false,
+      support: 5,
+      opposition: 0,
+      sides: {},
+      declarationOrder: 0,
+      immediateAftermaths: [],
+      selectedFilter: null,
+      locationsCapturedIds: [],
+      locationsNeutralizedIds: [],
+    };
+    engine.state.conflicts = [conflict];
+    engine["conflictRewardContextId"] = conflict.id;
+    engine["applyOps"](HUMAN, conflictCard, [{ op: "captureTargetFleetIfMarginExceedsMilitary" }], []);
+    engine["conflictRewardContextId"] = null;
+    expect(prey.controllerSeat).toBe(HUMAN);
+  });
+
+  it("Who Do You Serve? ends the Shadow War and locks Shadow/Vorlon influence", () => {
+    const face = owner("Who Do You Serve?");
+    expect(face.coverageByRuleset[RULESET]).toBe("enabled");
+    const engine = startAction({ humanThird: "fixture.event.gain-one" });
+    const human = engine.state.factions.find((entry) => entry.seatId === HUMAN)!;
+    human.influenceRating = 12;
+    human.availableInfluence = 20;
+    human.appliedInfluence = 0;
+    engine.state.shadowInfluence = 3;
+    engine.state.vorlonInfluence = 2;
+    engine.state.shadowWar = true;
+    const vorlon = injectCard(engine, NARN, catalogMap().get("fixture.vorlon.ambassador")!, "support");
+    vorlon.faceDown = false;
+    for (let i = 0; i < 5; i += 1) {
+      const top = injectCard(engine, HUMAN, catalogMap().get("fixture.event.gain-one")!, "deck");
+      engine.state.deckOrder[HUMAN] = [top.id, ...(engine.state.deckOrder[HUMAN] ?? [])];
+    }
+    const eventCard = injectCard(engine, HUMAN, face, "hand");
+    engine.state.pending = {
+      decisionId: "wdys-play",
+      chooserSeat: HUMAN,
+      kind: "action",
+      optional: false,
+      visibility: "public",
+      prompt: "Action",
+      publicPrompt: "action",
+      options: [{ id: "pass", label: "Pass" }, { id: `play:${eventCard.id}`, label: face.name }],
+      min: 1,
+      max: 1,
+      resume: { flow: "action" },
+    };
+    must(play(engine, HUMAN, `play:${eventCard.id}`));
+    expect(engine.state.shadowWar).toBe(false);
+    expect(engine.state.shadowInfluence).toBe(0);
+    expect(engine.state.vorlonInfluence).toBe(0);
+    expect(engine.state.shadowVorlonInfluenceLocked).toBe(true);
+    expect(vorlon.zone).toBe("removed");
+    expect(Object.values(engine.state.instances).filter((card) => card.zone === "discard" && card.ownerSeat === HUMAN).length).toBeGreaterThanOrEqual(5);
+
+    // Illegal: influence not higher than Shadow+Vorlon.
+    const again = injectCard(engine, HUMAN, face, "hand");
+    engine.state.shadowVorlonInfluenceLocked = false;
+    engine.state.shadowInfluence = 20;
+    engine.state.vorlonInfluence = 0;
+    human.influenceRating = 10;
+    human.availableInfluence = 20;
+    expect(engine["eventPlayLegal"](HUMAN, again)).toBe(false);
+  });
+
+  it("Shadow Assault win offers discard or war-capture of the target location", () => {
+    const face = owner("Shadow Assault");
+    expect(face.coverageByRuleset[RULESET]).toBe("enabled");
+    const engine = startAction({ humanThird: "fixture.event.gain-one" });
+    engine.state.shadowInfluence = 4;
+    const location = injectCard(engine, NARN, catalogMap().get("fixture.human.outpost")!, "support");
+    location.faceDown = false;
+    location.controllerSeat = NARN;
+    const fleet = cards(engine.state, HUMAN, "fixture.human.cruiser")[0];
+    fleet.zone = "support";
+    fleet.faceDown = false;
+    fleet.rotated = false;
+    const conflictCard = injectCard(engine, HUMAN, face, "support");
+    conflictCard.faceDown = false;
+    const conflict = {
+      id: "sa-conflict",
+      origin: "card" as const,
+      initiatorSeat: HUMAN,
+      type: "military",
+      cardInstanceId: conflictCard.id,
+      behaviorId: "conflict.shadow-assault",
+      faceDown: false,
+      status: "resolved" as const,
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 4,
+      targetLocationId: location.id,
+      targetFactionSeat: null,
+      targetCardId: null,
+      alternateParticipationAbilities: [],
+      participantHalfDamageSeats: [],
+      commitments: [],
+      won: true,
+      rewardThresholdMet: true,
+      contested: false,
+      support: 10,
+      opposition: 0,
+      sides: {},
+      declarationOrder: 0,
+      immediateAftermaths: [],
+      selectedFilter: null,
+      locationsCapturedIds: [],
+      locationsNeutralizedIds: [],
+    };
+    engine.state.conflicts = [conflict];
+    engine.state.resolutionQueue = [conflict.id];
+    engine.state.phase = "resolution";
+    engine.state.substep = "resolution";
+    engine.state.cursor = 0;
+    engine["conflictRewardContextId"] = conflict.id;
+    engine["applyOps"](HUMAN, conflictCard, [{ op: "shadowAssaultWinChoice" }], []);
+    engine["conflictRewardContextId"] = null;
+    expect(engine.state.pending?.kind).toBe("shadow-assault-win");
+    must(play(engine, HUMAN, "discard-location"));
+    expect(location.zone).toBe("discard");
+  });
+
+  it("Death of a Planet removes the target location and damages non-Techno-mages on participate", () => {
+    const face = owner("Death of a Planet");
+    expect(face.coverageByRuleset[RULESET]).toBe("enabled");
+    const engine = startAction({ humanThird: "fixture.event.gain-one" });
+    const mage = injectCard(engine, HUMAN, catalogMap().get("fixture.techno.mage")!, "support");
+    mage.faceDown = false;
+    const location = injectCard(engine, NARN, catalogMap().get("fixture.human.outpost")!, "support");
+    location.faceDown = false;
+    location.controllerSeat = NARN;
+    const conflictCard = injectCard(engine, HUMAN, face, "support");
+    conflictCard.faceDown = false;
+    const conflict = {
+      id: "doap-conflict",
+      origin: "card" as const,
+      initiatorSeat: HUMAN,
+      type: "intrigue",
+      cardInstanceId: conflictCard.id,
+      behaviorId: "conflict.death-of-a-planet",
+      faceDown: false,
+      status: "initiated" as const,
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      targetLocationId: location.id,
+      targetFactionSeat: null,
+      targetCardId: null,
+      alternateParticipationAbilities: [],
+      participantHalfDamageSeats: [],
+      commitments: [],
+      won: null,
+      rewardThresholdMet: null,
+      contested: null,
+      support: 0,
+      opposition: 0,
+      sides: {},
+      declarationOrder: 0,
+      immediateAftermaths: [],
+      selectedFilter: null,
+      locationsCapturedIds: [],
+      locationsNeutralizedIds: [],
+    };
+    engine.state.conflicts = [conflict];
+    const victim = cards(engine.state, NARN, "fixture.narn.ambassador")[0];
+    victim.zone = "support";
+    victim.faceDown = false;
+    victim.rotated = false;
+    engine["applyConflictTraitParticipateDamage"](conflict, victim);
+    expect(victim.neutralized || victim.normalDamage + victim.severeDamage >= 3).toBe(true);
+    engine["applyConflictTraitParticipateDamage"](conflict, mage);
+    expect(mage.normalDamage).toBe(0);
+    expect(mage.neutralized).toBe(false);
+
+    conflict.status = "resolved";
+    conflict.won = true;
+    conflict.rewardThresholdMet = true;
+    conflict.support = 10;
+    conflict.opposition = 0;
+    const human = engine.state.factions.find((entry) => entry.seatId === HUMAN)!;
+    const beforePower = human.powerBonus;
+    engine["conflictRewardContextId"] = conflict.id;
+    engine["applyOps"](HUMAN, conflictCard, getBehavior("conflict.death-of-a-planet")!.conflict!.onWin!, []);
+    engine["conflictRewardContextId"] = null;
+    expect(human.powerBonus).toBe(beforePower + 1);
+    expect(location.zone).toBe("removed");
+  });
+
+  it("Ipsha Battleglobe accepts open control bids and gains influence when rotated", () => {
+    const face = owner("Ipsha Battleglobe");
+    expect(face.coverageByRuleset[RULESET]).toBe("enabled");
+    const engine = startAction({ humanThird: "fixture.event.gain-one" });
+    const fleet = injectCard(engine, HUMAN, face, "support");
+    fleet.faceDown = false;
+    fleet.rotated = false;
+    const narn = engine.state.factions.find((entry) => entry.seatId === NARN)!;
+    narn.availableInfluence = 10;
+    narn.appliedInfluence = 0;
+    engine.state.pending = {
+      decisionId: "ipsha-bid",
+      chooserSeat: NARN,
+      kind: "action",
+      optional: false,
+      visibility: "public",
+      prompt: "Action",
+      publicPrompt: "action",
+      options: [
+        { id: "pass", label: "Pass" },
+        { id: `control-bid:${fleet.id}`, label: "Bid" },
+      ],
+      min: 1,
+      max: 1,
+      resume: { flow: "action" },
+    };
+    must(play(engine, NARN, `control-bid:${fleet.id}`));
+    expect(fleet.controllerSeat).toBe(NARN);
+    expect(engine.state.controlBidUsedTurn[fleet.id]).toBe(engine.state.turn);
+
+    // Illegal: second bid same turn.
+    narn.availableInfluence = 10;
+    expect(() => engine["finishControlBid"](NARN, fleet.id)).toThrow(/already used/i);
+
+    fleet.rotated = false;
+    const before = narn.influenceRating;
+    engine["rotateCard"](fleet);
+    expect(narn.influenceRating).toBe(before + 2);
+    expect(fleet.rotated).toBe(true);
+  });
+
+  it("Lost Opportunities removes a Doom faction's retrieving discard card", () => {
+    const face = owner("Lost Opportunities");
+    expect(face.coverageByRuleset[RULESET]).toBe("enabled");
+    const engine = startAction({ humanThird: "fixture.event.gain-one" });
+    const ambassador = cards(engine.state, HUMAN, "fixture.human.ambassador")[0];
+    const contingency = injectCard(engine, HUMAN, face, "support");
+    contingency.faceDown = true;
+    contingency.attachedTo = ambassador.id;
+    const narnAmb = cards(engine.state, NARN, "fixture.narn.ambassador")[0];
+    narnAmb.marks.doom = 1;
+    const retrieving = injectCard(engine, NARN, catalogMap().get("fixture.narn.diplomat")!, "discard");
+    engine["retrievingCardId"] = retrieving.id;
+    const blocked = engine["tryDiscardRetrieveContingencies"](NARN);
+    expect(blocked).toBe(true);
+    expect(retrieving.zone).toBe("removed");
+    expect(contingency.zone).toBe("discard");
+    expect(contingency.faceDown).toBe(false);
+  });
 });

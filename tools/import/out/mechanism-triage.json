@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-17T17:51:28.731Z",
+  "generatedAt": "2026-10-17T18:18:49.905Z",
   "ownerCards": 1729,
   "bucketCounts": {
     "damage-attack": 327,
@@ -22,19 +22,19 @@
     "reversal": 6
   },
   "waveCounts": {
-    "politics": 123,
+    "politics": 122,
     "blocked": 844,
-    "conflict-aftermath": 253,
-    "replace-attach": 352,
-    "simple-events": 37,
-    "activated": 65,
+    "conflict-aftermath": 255,
+    "replace-attach": 351,
+    "simple-events": 38,
+    "activated": 67,
     "vanilla": 45,
-    "reversal-uncommon": 10
+    "reversal-uncommon": 7
   },
   "primitiveCounts": {
     "needs-review": 1512,
-    "covered": 191,
-    "needs-new-primitive": 26
+    "covered": 200,
+    "needs-new-primitive": 17
   },
   "decisionGateCounts": {},
   "missingPrimitiveBuckets": [
@@ -42,8 +42,6 @@
     "aftermath-targeting",
     "capture-control",
     "conflict-declare",
-    "contingency",
-    "damage-attack",
     "enhancement-attach",
     "influence-economy",
     "marks",
@@ -55,8 +53,8 @@
     "vote-isa-war-civil"
   ],
   "pool": {
-    "enabledCount": 191,
-    "blockedCount": 1525,
+    "enabledCount": 200,
+    "blockedCount": 1516,
     "overlayLinkedCount": 13,
     "fullyMapped": true
   },
@@ -6089,12 +6087,12 @@
         "outside-game",
         "conflict-declare"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
       "suggestedWave": "conflict-aftermath",
-      "proposedBehaviorId": null,
+      "proposedBehaviorId": "conflict.death-of-a-planet",
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 319,
@@ -11106,12 +11104,12 @@
         "outside-game",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
-      "proposedBehaviorId": null,
+      "suggestedWave": "activated",
+      "proposedBehaviorId": "character.genius-loci",
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 586,
@@ -13524,12 +13522,12 @@
         "capture-control",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
-      "suggestedWave": "replace-attach",
-      "proposedBehaviorId": null,
+      "suggestedWave": "activated",
+      "proposedBehaviorId": "fleet.ipsha-battleglobe",
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 715,
@@ -15743,12 +15741,12 @@
         "outside-game",
         "contingency"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
-      "proposedBehaviorId": null,
+      "suggestedWave": "conflict-aftermath",
+      "proposedBehaviorId": "contingency.lost-opportunities",
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 834,
@@ -17938,12 +17936,12 @@
         "capture-control",
         "conflict-declare"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
       "suggestedWave": "conflict-aftermath",
-      "proposedBehaviorId": null,
+      "proposedBehaviorId": "conflict.mutiny",
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 953,
@@ -20008,12 +20006,12 @@
         "vote-isa-war-civil",
         "capture-control"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
       "suggestedWave": "politics",
-      "proposedBehaviorId": null,
+      "proposedBehaviorId": "location.pakmara-spacelanes",
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 1063,
@@ -24973,12 +24971,12 @@
         "activated-rotate",
         "conflict-declare"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
       "suggestedWave": "conflict-aftermath",
-      "proposedBehaviorId": null,
+      "proposedBehaviorId": "conflict.shadow-assault",
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 1327,
@@ -26473,12 +26471,12 @@
         "aftermath-targeting",
         "reversal"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
-      "proposedBehaviorId": null,
+      "suggestedWave": "conflict-aftermath",
+      "proposedBehaviorId": "aftermath.stolen-spoils",
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 1405,
@@ -31858,12 +31856,12 @@
         "vote-isa-war-civil",
         "outside-game"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
-      "suggestedWave": "politics",
-      "proposedBehaviorId": null,
+      "suggestedWave": "simple-events",
+      "proposedBehaviorId": "event.who-do-you-serve",
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 1688,

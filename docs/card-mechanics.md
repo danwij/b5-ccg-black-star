@@ -223,6 +223,14 @@ Need explicit card text (glossary e.g. Expeditionary Fleet). They do **not** cre
 | Outside-game into hand | `takeOutsideIntoHand` (+ event `target: "outside"`, `oncePerPlayerPerGame`) |
 | Bruder neutralize→remove | `character.removeNeutralizedNeutralTeepFromGame` |
 | War Hero / Wrong Place gates | `requireLocationCapturedThisConflict`; `requireLocationCapturedOrNeutralizedThisConflict` + `locationsNeutralizedIds` |
+| Discard location if captured / Free Trade rating | `location.discardIfCaptured`; `controllerInfluenceWhileFreeTrade` (feeds `powerOf` / `effectiveInfluenceRating`) |
+| Participate damage aura / RFG on leave | `character.damagePeersOnParticipate`; `removeFromGameWhenLeavingPlay` (Genius Loci) |
+| Steal conflict influence (Stolen Spoils) | `stealInitiatorConflictInfluenceGains` + `requireMoreSupportThanInitiator` / `requireFactionMarks`; gains tagged via `conflictId` on operations |
+| Mutiny fleet capture | `conflict.targetFleet` declare prompt; `captureTargetFleetIfMarginExceedsMilitary` |
+| End Shadow War / lock S+V influence | `endShadowWar` + `discardTopOfDeck` (`shadowPlusVorlon`); `shadowVorlonInfluenceLocked` blocks `gainShadowInfluence` / `gainVorlonInfluence` (Who Do You Serve?) |
+| Location-target conflicts | `conflict.targetLocation` declare prompt; `automaticOppositionFrom`; `addTargetPrintedMilitaryToOpposition`; `damageParticipantsWithoutTrait`; `removeConflictTargetFromGame` / `shadowAssaultWinChoice` |
+| Open fleet control bid | `fleet.sponsorAnyFaction` + `openControlBid` + `gainInfluenceWhenRotated` (Ipsha Battleglobe); `controlBidUsedTurn` |
+| Discard-retrieve contingency | `contingency.trigger: "discardRetrieve"` + `removeRetrievingCardFromGame` (Lost Opportunities) |
 | Contingency place / reveal | `ContingencyBehavior` (`attachTo`, `trigger`); action places face-down; optional reveal at trigger (C28 one copy/occurrence). Post-attack window: `hostAttacked` / `hostAttackedAndNeutralized` / `hostNeutralizesAttackTarget` |
 | Contingency severe damage | `dealSevereDamage` (Vicious Blow) |
 | Contingency peer protection | `grantOtherConflictParticipantsCannotBeAttacked` (Front Man / Picket Duty) |

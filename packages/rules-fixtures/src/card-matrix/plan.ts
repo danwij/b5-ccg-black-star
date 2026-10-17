@@ -108,6 +108,19 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
       case "reverseLastTensionChange":
       case "reverseLastUnrestChange":
       case "captureConflictTargetLocation":
+      case "stealInitiatorConflictInfluenceGains":
+        break;
+      case "captureTargetFleetIfMarginExceedsMilitary":
+        addType(into, "fleet");
+        break;
+      case "discardTopOfDeck":
+      case "endShadowWar":
+      case "shadowAssaultWinChoice":
+      case "removeRetrievingCardFromGame":
+        break;
+      case "removeConflictTargetFromGame":
+      case "removeNamedFromTargetDiscard":
+        addType(into, "location");
         break;
       case "grantOtherConflictParticipantsCannotBeAttacked":
         addType(into, "character");
@@ -259,6 +272,11 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
   }
   if (behavior.conflict) {
     addType(into, "character");
+    addType(into, "fleet");
+    if (behavior.conflict.targetLocation) addType(into, "location");
+    if (behavior.conflict.targetFleet) addType(into, "fleet");
+  }
+  if (behavior.fleet?.openControlBid || behavior.fleet?.sponsorAnyFaction) {
     addType(into, "fleet");
   }
   if (behavior.contingency) {

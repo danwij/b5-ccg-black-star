@@ -1,53 +1,53 @@
 # Generated blocked-card inventory
 
-Generated: 2026-10-17T17:51:28.775Z
+Generated: 2026-10-17T18:18:49.975Z
 
 ## Totals
 
 | State | Count |
 | --- | ---: |
-| Enabled | 191 |
-| Blocked | 1525 |
+| Enabled | 200 |
+| Blocked | 1516 |
 | Overlay-linked (normalized) | 13 |
 | Owner printings | 1729 |
 
 ## Blocked by primary type
 
-- **event**: 316
-- **character**: 298
-- **conflict**: 233
+- **event**: 315
+- **character**: 297
+- **conflict**: 230
 - **enhancement**: 229
-- **aftermath**: 159
+- **aftermath**: 158
 - **agenda**: 83
-- **fleet**: 60
+- **fleet**: 59
 - **group**: 57
-- **contingency**: 55
-- **location**: 35
+- **contingency**: 54
+- **location**: 34
 
 ## Blocked by triage bucket (multi-label)
 
-- **activated-rotate**: 424
-- **influence-economy**: 408
-- **marks**: 381
-- **sponsorship-replace**: 313
-- **damage-attack**: 294
-- **conflict-declare**: 233
-- **aftermath-targeting**: 216
+- **activated-rotate**: 421
+- **influence-economy**: 406
+- **marks**: 376
+- **sponsorship-replace**: 312
+- **damage-attack**: 291
+- **conflict-declare**: 230
+- **aftermath-targeting**: 215
 - **enhancement-attach**: 159
 - **complex-unclassified**: 153
 - **agenda**: 128
-- **vote-isa-war-civil**: 117
+- **vote-isa-war-civil**: 115
 - **search-shuffle**: 77
-- **contingency**: 74
+- **contingency**: 73
 - **psi-corps**: 33
-- **outside-game**: 13
-- **capture-control**: 9
-- **reversal**: 3
+- **outside-game**: 9
+- **capture-control**: 5
+- **reversal**: 2
 
 ## Blocked by reason class
 
 - **needs-manual-worksheet**: 1500
-- **needs-engine-primitive**: 25
+- **needs-engine-primitive**: 16
 
 ## Sample blocked rows (first 80 by type then name)
 
@@ -134,4 +134,4 @@ Generated: 2026-10-17T17:51:28.775Z
 | aftermath | Negotiated Surrender | — | Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked |
 | aftermath | New Team | — | Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, aftermath-targeting] wave=replace-attach |
 
-_Full blocked set: 1525 definitions in owner-pool.json with coverage blocked._
+_Full blocked set: 1516 definitions in owner-pool.json with coverage blocked._

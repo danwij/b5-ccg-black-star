@@ -125,7 +125,38 @@ export type EffectOp =
   /** Capture the resolving conflict's `targetLocationId` (Shadow Assault / location conflicts). */
   | { op: "captureConflictTargetLocation" }
   /** Move one owned card from the outside zone into hand (The Great Maker). */
-  | { op: "takeOutsideIntoHand" };
+  | { op: "takeOutsideIntoHand" }
+  /**
+   * Stolen Spoils: reverse initiator influence gains tagged to this conflict and grant that
+   * total to the effect actor instead.
+   */
+  | { op: "stealInitiatorConflictInfluenceGains" }
+  /**
+   * Mutiny: if support−opposition exceeds the target fleet's Military, take control and deal
+   * damage equal to its leader's Leadership (0 if none).
+   */
+  | { op: "captureTargetFleetIfMarginExceedsMilitary" }
+  /**
+   * End the Shadow War: RFG Shadow/Vorlon characters & locations (and named Kosh cards),
+   * discard Shadow/Vorlon fleets, purge marks (optionally spare Drakh), zero S/V influence
+   * and lock further increases, optional Chaos on every Drakh card.
+   */
+  | {
+      op: "endShadowWar";
+      purgeMarksExceptDrakh?: boolean;
+      chaosOnDrakh?: number;
+      includeNamed?: string[];
+    }
+  /** Discard the top N cards of the actor's deck (N = Shadow+Vorlon influence when `shadowPlusVorlon`). */
+  | { op: "discardTopOfDeck"; amount: number | "shadowPlusVorlon" }
+  /** Shadow Assault win: choose discard target location, or rotate a fleet + declare war + capture. */
+  | { op: "shadowAssaultWinChoice" }
+  /** Remove a named card from the targeted faction's discard (Dureena); then that faction loses influence. */
+  | { op: "removeNamedFromTargetDiscard"; names: string[]; loseInfluence: number }
+  /** Contingency: remove the card currently being retrieved from discard (Lost Opportunities). */
+  | { op: "removeRetrievingCardFromGame" }
+  /** Death of a Planet: remove the resolving conflict's location target from the game. */
+  | { op: "removeConflictTargetFromGame" };
 
 export interface EventBehavior {
   influenceCost: number;
@@ -155,6 +186,10 @@ export interface EventBehavior {
   requireTensionTowardTarget?: number;
   /** Each player may play this card only once per match (The Great Maker). */
   oncePerPlayerPerGame?: boolean;
+  /** Who Do You Serve?: actor influence rating must exceed Shadow+Vorlon influence. */
+  requireInfluenceAboveShadowVorlon?: boolean;
+  /** Event play cannot be reversed (Irrevocable). */
+  irrevocable?: boolean;
   /**
    * After choosing the source faction (other race), choose a destination race for a directed
    * tension change (Universe Today Feature).
@@ -293,6 +328,15 @@ export interface CharacterBehavior {
    * from the game (Bruder).
    */
   removeNeutralizedNeutralTeepFromGame?: boolean;
+  /**
+   * Genius Loci: while unneutralized and participating, other characters/fleets take this much
+   * damage when they rotate to participate in the same conflict.
+   */
+  damagePeersOnParticipate?: number;
+  /** Genius Loci: leaving play to discard removes from the game instead. */
+  removeFromGameWhenLeavingPlay?: boolean;
+  /** Dureena: blankText / suppress cannot affect this character. */
+  cannotBeBlanked?: boolean;
 }
 
 export interface GroupBehavior {
@@ -403,6 +447,15 @@ export interface FleetBehavior {
    * printed cost (Markab Fleet).
    */
   sponsorAnyRaceAtDoubleCost?: boolean;
+  /** Any faction may sponsor this fleet at printed cost (Ipsha Battleglobe). */
+  sponsorAnyFaction?: boolean;
+  /**
+   * Any seat may pay `cost` as an action to take control (first such payment each turn).
+   * Ipsha Battleglobe.
+   */
+  openControlBid?: { cost: number };
+  /** Gain this much influence when this fleet rotates (Ipsha Battleglobe). */
+  gainInfluenceWhenRotated?: number;
   /** Sponsor only if controller has race tension ≥ this toward some other race (Reserve Fleet). */
   sponsorRequireTensionTowardOtherRace?: number;
   /**
@@ -425,6 +478,34 @@ export interface ConflictBehavior {
   multiSide: boolean;
   war: boolean;
   automaticOpposition: number;
+  /** Dynamic automatic opposition (Shadow Assault / Beyond the Rim). */
+  automaticOppositionFrom?: "shadowInfluence" | "maxShadowVorlon";
+  /** Faction mark gate to initiate (Shadow Assault). */
+  requireFactionMarks?: { mark: MarkName; amount: number };
+  /** Initiator must control a card with this boldface trait (Death of a Planet → Techno-mage). */
+  requireControlledTrait?: string;
+  /** On declare, grant these marks to the initiator's ambassador. */
+  onInitiateAmbassadorMarks?: { mark: MarkName; amount: number };
+  /**
+   * Mutiny: on declare, choose a fleet of the initiator's race controlled by another seat
+   * whose unrest is in `requireControllerUnrest`.
+   */
+  targetFleet?: {
+    ownRaceOtherController: boolean;
+    requireControllerUnrest?: readonly number[];
+  };
+  /** Target a location controlled by another seat (optionally other race). */
+  targetLocation?: { otherController: boolean; otherRace?: boolean };
+  /**
+   * At resolution scoring, add the target location's printed Military to opposition
+   * (Death of a Planet).
+   */
+  addTargetPrintedMilitaryToOpposition?: boolean;
+  /**
+   * Characters/fleets without this boldface trait take damage when they participate
+   * (Death of a Planet → non-Techno-mages).
+   */
+  damageParticipantsWithoutTrait?: { trait: string; amount: number };
   /** Applied to initiator when the conflict is won (rewardThresholdMet). */
   onWin?: EffectOp[];
   /** Applied to initiator when the conflict is lost. */
@@ -466,6 +547,10 @@ export interface AftermathBehavior {
    * (capturedFromSeat) or that controlled a location neutralized this conflict.
    */
   requireTargetInLocationVictimFaction?: boolean;
+  /** Stolen Spoils / To the Victor: actor's support to the conflict exceeds the initiator's. */
+  requireMoreSupportThanInitiator?: boolean;
+  /** Faction must possess at least this many marks among controlled cards. */
+  requireFactionMarks?: { mark: MarkName; amount: number };
   /** Permanent aftermath: remain in play attached to the target (R1 Aftermath). */
   remainsInPlay?: boolean;
   /** Continuous ability-while bonus granted to the attached host while this aftermath remains. */
@@ -492,7 +577,9 @@ export type ContingencyTrigger =
   | /** After the host, as attacker, neutralizes its attack target. */
     "hostNeutralizesAttackTarget"
   | /** After losing influence while it is not your action (Hidden Treasury). */
-    "loseInfluenceNotYourAction";
+    "loseInfluenceNotYourAction"
+  | /** When a Doom-marked faction retrieves a card from discard (Lost Opportunities). */
+    "discardRetrieve";
 
 export type ContingencyAttachTo =
   | "character"
@@ -516,6 +603,8 @@ export interface ContingencyBehavior {
   requireHostTrait?: string;
   /** Revenge is Sweet: attacker must still be un-neutralized. */
   requireAttackerNotNeutralized?: boolean;
+  /** Lost Opportunities: retrieving faction must have a Doom mark. */
+  requireRetrieverHasDoomMark?: boolean;
   ops: EffectOp[];
 }
 
@@ -542,6 +631,10 @@ export interface LocationBehavior {
    * instead of only conflicts that name this location.
    */
   opposeControllerFactionOrCards?: boolean;
+  /** Pak'ma'ra Spacelanes: discard this location when it is captured. */
+  discardIfCaptured?: boolean;
+  /** While controller has Free Trade, add this to effective influence rating. */
+  controllerInfluenceWhileFreeTrade?: number;
 }
 
 export interface Behavior {
@@ -2347,6 +2440,120 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
         { op: "neutralizeTarget" },
         { op: "dealSevereDamage", amount: 5 },
       ],
+    },
+  }),
+  behavior({
+    id: "location.pakmara-spacelanes",
+    location: {
+      discardIfCaptured: true,
+      controllerInfluenceWhileFreeTrade: 1,
+    },
+  }),
+  behavior({
+    id: "character.genius-loci",
+    character: {
+      damagePeersOnParticipate: 1,
+      removeFromGameWhenLeavingPlay: true,
+    },
+  }),
+  behavior({
+    id: "aftermath.stolen-spoils",
+    aftermath: {
+      needsWon: null,
+      needsParticipant: true,
+      needsSupported: true,
+      conflictTypes: [],
+      immediate: false,
+      useSelectedFilter: false,
+      target: "none",
+      requireFactionMarks: { mark: "shadow", amount: 2 },
+      requireMoreSupportThanInitiator: true,
+      ops: [{ op: "stealInitiatorConflictInfluenceGains" }],
+    },
+  }),
+  behavior({
+    id: "conflict.mutiny",
+    conflict: {
+      conflictType: "intrigue",
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      targetFleet: {
+        ownRaceOtherController: true,
+        requireControllerUnrest: [4, 5],
+      },
+      onWin: [{ op: "captureTargetFleetIfMarginExceedsMilitary" }],
+    },
+  }),
+  behavior({
+    id: "event.who-do-you-serve",
+    event: {
+      influenceCost: 10,
+      target: "none",
+      requireInfluenceAboveShadowVorlon: true,
+      irrevocable: true,
+      ops: [
+        { op: "discardTopOfDeck", amount: "shadowPlusVorlon" },
+        {
+          op: "endShadowWar",
+          purgeMarksExceptDrakh: true,
+          chaosOnDrakh: 1,
+          includeNamed: ["Kosh Naranek", "Ambassador Kosh"],
+        },
+      ],
+    },
+  }),
+  behavior({
+    id: "conflict.shadow-assault",
+    conflict: {
+      conflictType: "military",
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      automaticOppositionFrom: "shadowInfluence",
+      requireFactionMarks: { mark: "shadow", amount: 3 },
+      targetLocation: { otherController: true, otherRace: true },
+      onWin: [{ op: "shadowAssaultWinChoice" }],
+    },
+  }),
+  behavior({
+    id: "conflict.death-of-a-planet",
+    conflict: {
+      conflictType: "intrigue",
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      requireControlledTrait: "Techno-mage",
+      onInitiateAmbassadorMarks: { mark: "doom", amount: 1 },
+      targetLocation: { otherController: true },
+      addTargetPrintedMilitaryToOpposition: true,
+      damageParticipantsWithoutTrait: { trait: "Techno-mage", amount: 3 },
+      onWin: [{ op: "powerBonus", amount: 1 }, { op: "removeConflictTargetFromGame" }],
+    },
+  }),
+  behavior({
+    id: "fleet.ipsha-battleglobe",
+    fleet: {
+      sponsorAnyFaction: true,
+      openControlBid: { cost: 2 },
+      gainInfluenceWhenRotated: 2,
+    },
+  }),
+  behavior({
+    id: "contingency.lost-opportunities",
+    contingency: {
+      trigger: "discardRetrieve",
+      requiresConflictCard: false,
+      attachTo: "character",
+      requireHostAmbassador: true,
+      requireRetrieverHasDoomMark: true,
+      ops: [{ op: "removeRetrievingCardFromGame" }],
     },
   }),
 ];

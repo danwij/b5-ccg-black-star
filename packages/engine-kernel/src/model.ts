@@ -173,6 +173,8 @@ export interface OperationRecord {
   reversible: boolean;
   reversed: boolean;
   irreversibility?: string;
+  /** When set, this gain is attributable to a specific conflict (Stolen Spoils). */
+  conflictId?: string;
 }
 
 /** Ledger entry for an event play (Not Meant to Be / REV). */
@@ -233,6 +235,10 @@ export interface MatchState {
   shadowInfluence: number;
   vorlonInfluence: number;
   shadowWar: boolean;
+  /** After Shadow War ends: Shadow/Vorlon influence cannot increase (Who Do You Serve? / We Say It's Over). */
+  shadowVorlonInfluenceLocked: boolean;
+  /** Turn number when a control-bid was last used on an instance (Ipsha Battleglobe). */
+  controlBidUsedTurn: Record<string, number>;
   isa: { exists: boolean; founderSeat: string | null; members: string[] };
   pending: PendingChoice | null;
   events: PublicEvent[];
@@ -348,6 +354,8 @@ ambassadorInstanceId: null,
     shadowInfluence: 4,
     vorlonInfluence: 4,
     shadowWar: false,
+    shadowVorlonInfluenceLocked: false,
+    controlBidUsedTurn: {},
     isa: { exists: false, founderSeat: null, members: [] },
     pending: null,
     events: [],

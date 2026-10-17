@@ -244,7 +244,12 @@ export function applyInfluence(entry: FactionState, amount: number, payment?: { 
   return null;
 }
 
-export function gainInfluence(state: MatchState, entry: FactionState, amount: number): void {
+export function gainInfluence(
+  state: MatchState,
+  entry: FactionState,
+  amount: number,
+  opts?: { conflictId?: string },
+): void {
   entry.influenceRating += amount;
   state.operations.push({
     id: `op-${state.nextSerial++}`,
@@ -253,7 +258,33 @@ export function gainInfluence(state: MatchState, entry: FactionState, amount: nu
     amount,
     reversible: true,
     reversed: false,
+    conflictId: opts?.conflictId,
   });
+}
+
+/** Effective influence rating including continuous location Free Trade bonuses. */
+export function effectiveInfluenceRating(
+  state: MatchState,
+  entry: FactionState,
+  catalog: Map<string, CardDefinition>,
+): number {
+  let bonus = 0;
+  const hasFreeTrade = state.relations.some(
+    (relation) => relation.kind === "free-trade" && relation.parties.includes(entry.seatId),
+  );
+  if (hasFreeTrade) {
+    for (const card of Object.values(state.instances)) {
+      if (card.controllerSeat !== entry.seatId) continue;
+      if (card.zone !== "support" && card.zone !== "innerCircle") continue;
+      const definition = catalog.get(card.definitionId);
+      if (!definition || definition.primaryType !== "location") continue;
+      const behaviorId =
+        definition.behaviorRefsByRuleset[state.manifest.rulesetId] ?? Object.values(definition.behaviorRefsByRuleset)[0];
+      const amount = getBehavior(behaviorId)?.location?.controllerInfluenceWhileFreeTrade ?? 0;
+      bonus += amount;
+    }
+  }
+  return entry.influenceRating + bonus;
 }
 
 export function loseInfluence(entry: FactionState, amount: number, floor: number): number {
@@ -429,8 +460,14 @@ export function clampTension(value: number): number {
   return Math.max(1, Math.min(5, value));
 }
 
-export function powerOf(entry: FactionState): number {
-  return entry.influenceRating + entry.powerBonus;
+export function powerOf(
+  entry: FactionState,
+  state?: MatchState,
+  catalog?: Map<string, CardDefinition>,
+): number {
+  const rating =
+    state && catalog ? effectiveInfluenceRating(state, entry, catalog) : entry.influenceRating;
+  return rating + entry.powerBonus;
 }
 
 export function roundUpFraction(numerator: number, denominator: number): number {

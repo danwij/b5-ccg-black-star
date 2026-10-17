@@ -338,6 +338,13 @@ function simpleEventBehavior(card: OwnerCardFace): string | null {
   ) {
     return "event.great-maker";
   }
+  if (
+    /^your influence must be higher than combined shadow and vorlon influence\.?\s*discard a number of cards from the top of your deck equal to combined shadow and vorlon influence\.?\s*kosh naranek and all shadow and vorlon locations and characters are removed from the game,? including ambassador kosh\.?\s*discard all shadow and vorlon fleets\.?\s*purge all shadow and vorlon marks not on drakh characters\.?\s*the shadow war is over\.?\s*shadow and vorlon influence drops to zero and cannot increase\.?\s*put a chaos token on every drakh card in play\.?$/i.test(
+      body,
+    )
+  ) {
+    return "event.who-do-you-serve";
+  }
   if (/^move one of your own tension levels up or down 1\.?$/i.test(body)) {
     return "event.tension-own-signed-1";
   }
@@ -464,6 +471,13 @@ function simpleAftermathBehavior(card: OwnerCardFace): string | null {
     )
   ) {
     return "aftermath.wrong-place-and-time";
+  }
+  if (
+    /^requires 2 shadow marks? to play\.?\s*if your faction provided more support to a conflict than the initiator'?s faction,? reverse all influence gains for the initiator from the conflict; you gain this influence instead\.?/i.test(
+      body,
+    )
+  ) {
+    return "aftermath.stolen-spoils";
   }
 
   if (!/\btarget\b/i.test(body) && /\bwon\b/i.test(body)) return "aftermath.won";
@@ -617,6 +631,20 @@ function simpleCharacterBehavior(card: OwnerCardFace): string | null {
     )
   ) {
     return "location.oppose-controller-faction";
+  }
+  if (
+    /^location'?s? military may only be used to oppose conflicts targeting this location\.?\s*while you are in a state of free trade,? your influence rating is increased by an additional \+?1\.?\s*discard this location if it is ever captured\.?$/i.test(
+      body,
+    )
+  ) {
+    return "location.pakmara-spacelanes";
+  }
+  if (
+    /^while genius loci is unneutralized and participating in a conflict,? all other characters and fleets immediately take 1 point of damage when they rotate to participate in that conflict \(before attacks resolve\)\.?\s*if genius loci is discarded from play,? he is removed from the game instead\.?$/i.test(
+      body,
+    )
+  ) {
+    return "character.genius-loci";
   }
 
   return null;
@@ -822,6 +850,13 @@ function simpleFleetBehavior(card: OwnerCardFace): string | null {
     return "fleet.markab-any-double-resist-2";
   }
   if (
+    /^any player may sponsor this fleet\.?\s*apply 2 influence when you rotate ipsha battleglobe\.?\s*the first player each turn to pay 2 influence to the ipsha battleglobe takes control of the fleet\.?\s*a player may apply this cost even if he already controls the fleet\.?$/i.test(
+      body,
+    )
+  ) {
+    return "fleet.ipsha-battleglobe";
+  }
+  if (
     /^cannot attack\. this fleet gains \+?3 military while supporting a military conflict\.?$/i.test(body)
   ) {
     return "fleet.cannot-attack-mil-support-3";
@@ -978,6 +1013,24 @@ function proposedBehavior(card: OwnerCardFace, buckets: MechanismBucket[]): stri
       )
     ) {
       return "conflict.leaving-the-past";
+    } else if (
+      /^target a fleet of your race controlled by another faction\.?\s*that faction must have an unrest of 4 or 5\.?\s*if this conflict succeeds by more than the fleet'?s military,? you gain control of the fleet\.?\s*when you do so,? the fleet suffers damage equal to its leader'?s leadership\.?$/i.test(
+        body,
+      )
+    ) {
+      return "conflict.mutiny";
+    } else if (
+      /^requires three shadow marks to play\.?\s*target a location controlled by a player of another race\.?\s*shadows support the conflict with strength equal to shadow influence\.?\s*if successful,? you may discard the location,? or you may rotate one fleet to start a war against the location'?s owner and you capture the location\.?$/i.test(
+        body,
+      )
+    ) {
+      return "conflict.shadow-assault";
+    } else if (
+      /^you must control a techno-mage to initiate this conflict\.?\s*your ambassador gains a doom marks?\.?\s*target a location controlled by another player\.?\s*at resolution,? this conflict gains additional opposition equal to the target'?s printed military\.?\s*all non-techno-mages take 3 points of damage when they become participants in this conflict \(before attacks are resolved\)\.?\s*if successful,? gain \+?1 power and the location is removed from the game\.?$/i.test(
+        body,
+      )
+    ) {
+      return "conflict.death-of-a-planet";
     }
   }
   if (card.primaryType === "Agenda") {
@@ -1025,6 +1078,13 @@ function proposedBehavior(card: OwnerCardFace, buckets: MechanismBucket[]): stri
       )
     ) {
       return "contingency.revenge-is-sweet";
+    }
+    if (
+      /^play on your ambassador\.?\s*reveal when a faction with a doom marks? attempts to retrieve a card from their discard pile\.?\s*the card being retrieved is removed from the game\.?$/i.test(
+        body,
+      )
+    ) {
+      return "contingency.lost-opportunities";
     }
   }
   return null;

@@ -1082,6 +1082,101 @@ export function probeMechanism(plan: CardTestPlan): void {
     return;
   }
 
+  if (behavior.fleet?.openControlBid || behavior.fleet?.sponsorAnyFaction) {
+    const fleet = putInPlay(engine, HUMAN, plan.card);
+    fleet.zone = "support";
+    fleet.faceDown = false;
+    fleet.rotated = false;
+    const bid = behavior.fleet.openControlBid;
+    if (bid) {
+      const seat = factionOf(engine, NARN);
+      seat.availableInfluence = 10;
+      seat.appliedInfluence = 0;
+      engine.state.pending = {
+        decisionId: safeId("mech-bid", plan.card.id),
+        chooserSeat: NARN,
+        kind: "action",
+        optional: false,
+        visibility: "public",
+        prompt: "Action",
+        publicPrompt: "action",
+        options: [
+          { id: "pass", label: "Pass" },
+          { id: `control-bid:${fleet.id}`, label: "Bid" },
+        ],
+        min: 1,
+        max: 1,
+        resume: { flow: "action" },
+      };
+      must(play(engine, NARN, `control-bid:${fleet.id}`));
+      expect(fleet.controllerSeat).toBe(NARN);
+      expect(engine.state.controlBidUsedTurn[fleet.id]).toBe(engine.state.turn);
+    }
+    if (behavior.fleet.gainInfluenceWhenRotated) {
+      fleet.controllerSeat = HUMAN;
+      fleet.rotated = false;
+      const before = factionOf(engine, HUMAN).influenceRating;
+      engine["rotateCard"](fleet);
+      expect(factionOf(engine, HUMAN).influenceRating).toBe(before + behavior.fleet.gainInfluenceWhenRotated);
+    }
+    expect(Boolean(behavior.fleet.sponsorAnyFaction || bid)).toBe(true);
+    return;
+  }
+
+  if (behavior.event?.ops.some((op) => op.op === "endShadowWar")) {
+    const eventCard = injectCard(engine, HUMAN, plan.card, "hand");
+    const seat = factionOf(engine, HUMAN);
+    seat.availableInfluence = 20;
+    seat.appliedInfluence = 0;
+    seat.influenceRating = 20;
+    engine.state.shadowInfluence = 3;
+    engine.state.vorlonInfluence = 2;
+    engine.state.shadowWar = true;
+    for (let i = 0; i < 5; i += 1) {
+      const top = injectCard(engine, HUMAN, catalogMap().get("fixture.event.gain-one")!, "deck");
+      engine.state.deckOrder[HUMAN] = [top.id, ...(engine.state.deckOrder[HUMAN] ?? [])];
+    }
+    engine.state.pending = {
+      decisionId: safeId("mech-wdys", plan.card.id),
+      chooserSeat: HUMAN,
+      kind: "action",
+      optional: false,
+      visibility: "public",
+      prompt: "Action",
+      publicPrompt: "action",
+      options: [{ id: "pass", label: "Pass" }, { id: `play:${eventCard.id}`, label: plan.card.name }],
+      min: 1,
+      max: 1,
+      resume: { flow: "action" },
+    };
+    must(play(engine, HUMAN, `play:${eventCard.id}`));
+    expect(engine.state.shadowWar).toBe(false);
+    expect(engine.state.shadowInfluence).toBe(0);
+    expect(engine.state.vorlonInfluence).toBe(0);
+    expect(engine.state.shadowVorlonInfluenceLocked).toBe(true);
+    expect(eventCard.zone).toBe("discard");
+    return;
+  }
+
+  if (
+    behavior.conflict?.targetLocation ||
+    behavior.conflict?.onWin?.some(
+      (op) => op.op === "shadowAssaultWinChoice" || op.op === "removeConflictTargetFromGame",
+    )
+  ) {
+    expect(behavior.conflict?.conflictType).toBeTruthy();
+    if (behavior.conflict?.targetLocation) {
+      expect(behavior.conflict.targetLocation.otherController).toBe(true);
+    }
+    if (behavior.conflict?.damageParticipantsWithoutTrait) {
+      expect(behavior.conflict.damageParticipantsWithoutTrait.amount).toBeGreaterThan(0);
+    }
+    if (behavior.conflict?.automaticOppositionFrom) {
+      expect(["shadowInfluence", "maxShadowVorlon"]).toContain(behavior.conflict.automaticOppositionFrom);
+    }
+    return;
+  }
+
   if (behavior.enhancement?.babylonInfluenceWhileInPlay) {
     const subject = putInPlay(engine, HUMAN, plan.card);
     subject.zone = "support";

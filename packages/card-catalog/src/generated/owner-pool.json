@@ -16032,7 +16032,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You must control a Techno-mage to initiate this conflict. Your ambassador gains a Doom Mark. Target a location controlled by another player. At resolution, this conflict gains additional opposition equal to the target's printed Military. All non-Techno-mages take 3 points of damage when they become participants in this conflict (before attacks are resolved). If successful, gain +1 power and the location is removed from the game."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.death-of-a-planet"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "death_of_a_planet.webp"
@@ -16049,9 +16051,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [damage-attack, marks, outside-game, conflict-declare]",
+    "coverageNote": "Owner printing 318 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -29460,7 +29462,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "While Genius Loci is unneutralized and participating in a conflict, all other characters and fleets immediately take 1 point of damage when they rotate to participate in that conflict (before attacks resolve). If Genius Loci is discarded from play, he is removed from the game instead."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.genius-loci"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "genius_loci.webp"
@@ -29477,9 +29481,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [damage-attack, outside-game, activated-rotate]",
+    "coverageNote": "Owner printing 585 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -35910,7 +35914,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Any player may sponsor this fleet.  Apply 2 influence when you rotate Ipsha Battleglobe. The first player each turn to pay 2 influence to the Ipsha Battleglobe takes control of the fleet.  A player may apply this cost even if he already controls the fleet."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.ipsha-battleglobe"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "ipsha_battleglobe.webp"
@@ -35927,9 +35933,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, sponsorship-replace, capture-control, activated-rotate]",
+    "coverageNote": "Owner printing 714 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -41972,7 +41978,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Play on your ambassador.  Reveal when a faction with a Doom Mark attempts to retrieve a card from their discard pile.  The card being retrieved is removed from the game."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "contingency.lost-opportunities"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "lost_opportunities.webp"
@@ -41989,9 +41997,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [marks, outside-game, contingency]",
+    "coverageNote": "Owner printing 833 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -47924,7 +47932,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a fleet of your race controlled by another faction. That faction must have an unrest of 4 or 5. If this conflict succeeds by more than the fleet's Military, you gain control of the fleet. When you do so, the fleet suffers damage equal to its leader's Leadership."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.mutiny"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "mutiny.webp"
@@ -47941,9 +47951,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [damage-attack, capture-control, conflict-declare]",
+    "coverageNote": "Owner printing 952 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -53452,7 +53462,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Location's Military may only be used to oppose conflicts targeting this location. While you are in a state of Free Trade, your influence rating is increased by an additional +1. Discard this location if it is ever captured."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "location.pakmara-spacelanes"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "pak'ma'ra_spacelanes.webp"
@@ -53469,9 +53481,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [vote-isa-war-civil, capture-control]",
+    "coverageNote": "Owner printing 1062 enabled via Phase-4 wave politics; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -66630,7 +66642,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires three Shadow Marks to play.  Target a location controlled by a player of another race.  Shadows support the conflict with strength equal to Shadow influence.  If successful, you may discard the location, or you may rotate one fleet to start a war against the location's owner and you capture the location."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.shadow-assault"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "shadow_assault.webp"
@@ -66647,9 +66661,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [marks, capture-control, activated-rotate, conflict-declare]",
+    "coverageNote": "Owner printing 1326 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -70581,7 +70595,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires 2 Shadow Marks to play.  If your faction provided more support to a conflict than the initiator's faction, reverse all Influence gains for the initiator from the conflict; you gain this Influence instead.  (Discard this aftermath after play.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.stolen-spoils"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "stolen_spoils.webp"
@@ -70598,9 +70614,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, marks, aftermath-targeting, reversal]",
+    "coverageNote": "Owner printing 1404 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -84775,7 +84791,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Unique. Irrevocable. Your influence must be higher than combined Shadow and Vorlon influence. Discard a number of cards from the top of your deck equal to combined Shadow and Vorlon influence. Kosh Naranek and all Shadow and Vorlon locations and characters are removed from the game, including Ambassador Kosh. Discard all Shadow and Vorlon fleets. Purge all Shadow and Vorlon Marks not on Drakh Characters. The Shadow War is over. Shadow and Vorlon influence drops to zero and cannot increase. Put a Chaos Token on every Drakh card in play."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.who-do-you-serve"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "who_do_you_serve.webp"
@@ -84792,9 +84810,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [marks, vote-isa-war-civil, outside-game]",
+    "coverageNote": "Owner printing 1687 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
