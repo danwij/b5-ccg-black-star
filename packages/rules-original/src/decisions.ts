@@ -40,7 +40,7 @@ export const DECISIONS: readonly RuleDecision[] = [
     ],
     selectedInterpretation: "staged-contextual",
     rationale:
-      "The project specification requires staged contextual modifiers and the R1 resolution procedure for conflict doubling. Remaining incompatible card combinations stay unresolved rather than being forced into one formula.",
+      "The project specification requires staged contextual modifiers and the R1 resolution procedure for conflict doubling. Remaining incompatible card combinations stay unresolved rather than being forced into one formula. Identity-class wording (Unique / Limited / Multiple) is not a D01 gate — only ability-doubling or multiply language.",
     testIds: ["MOD05", "MOD04"],
     blockedCoverage: ["cards whose modifier text conflicts with the staged procedure"],
     reviewedBy: null,

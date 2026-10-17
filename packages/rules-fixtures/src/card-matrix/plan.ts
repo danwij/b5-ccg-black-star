@@ -112,7 +112,13 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
       case "generateConflict":
       case "addConflictSupport":
       case "selectAftermathFilter":
+      case "grantAlternateParticipation":
+      case "grantParticipantHalfDamage":
         addType(into, "conflict");
+        break;
+      case "adjustTension":
+      case "adjustUnrest":
+        addType(into, "character");
         break;
       default:
         break;
@@ -173,8 +179,15 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
     }
     if (behavior.enhancement.squadron) addType(into, "fleet");
   }
-  if (behavior.fleet?.cannotAttack) {
+  if (behavior.fleet?.cannotAttack || behavior.fleet?.homeDefenseOnly) {
     addType(into, "character");
+    addType(into, "fleet");
+  }
+  if (behavior.character?.abilityWhile) {
+    addType(into, "character");
+    addType(into, "fleet");
+  }
+  if (behavior.enhancement?.hostHalfDamageWhenAttacked) {
     addType(into, "fleet");
   }
   if (behavior.conflict) {
@@ -213,8 +226,12 @@ function mechanismKeysFor(behavior: Behavior | undefined, vanilla: boolean): str
   if (behavior.character?.cannotAttack) keys.add("flag:cannotAttack");
   if (behavior.character?.cannotBeAttacked) keys.add("flag:cannotBeAttacked");
   if (behavior.fleet?.cannotAttack) keys.add("flag:fleetCannotAttack");
+  if (behavior.fleet?.homeDefenseOnly) keys.add("flag:homeDefenseOnly");
+  if (behavior.fleet?.halfDamageWhenAttacked) keys.add("flag:fleetHalfDamage");
+  if (behavior.character?.abilityWhile) keys.add("flag:abilityWhile");
   if (behavior.enhancement?.hostAttackDamageReduction) keys.add("flag:hostAttackDamageReduction");
   if (behavior.enhancement?.hostAbility) keys.add("flag:hostAbility");
+  if (behavior.enhancement?.hostHalfDamageWhenAttacked) keys.add("flag:hostHalfDamage");
   return [...keys].sort();
 }
 

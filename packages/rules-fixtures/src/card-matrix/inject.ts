@@ -9,8 +9,10 @@ export function injectCard(
   zone: ZoneName = "support",
 ): CardInstance {
   const serial = engine.state.nextSerial++;
+  // Instance ids must not contain ":" — several engine option parsers split on ":".
+  const safeDef = definition.id.replace(/:/g, "-");
   const instance: CardInstance = {
-    id: `matrix-${definition.id}-${serial}`,
+    id: `matrix-${safeDef}-${serial}`,
     definitionId: definition.id,
     ownerSeat: seat,
     controllerSeat: seat,

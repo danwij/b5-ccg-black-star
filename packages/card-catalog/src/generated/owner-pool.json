@@ -43,7 +43,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D01: Needs manual behavior worksheet.",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, sponsorship-replace, vote-isa-war-civil] wave=politics",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -193,7 +193,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[enhancement-attach, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -566,7 +566,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "All players may use Diplomacy to support or oppose a target Intrigue conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.ability-as-dip-on-int"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "a_good_bluff.webp"
@@ -583,9 +585,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 11 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -1467,7 +1469,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D01: Heuristic match to existing primitives; still requires enablement review.",
+    "coverageNote": "Blocked pending D01: Needs manual behavior worksheet.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -1752,7 +1754,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Cannot attack.  This fleet gains +3 Military while supporting a Military conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.cannot-attack-mil-support-3"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "advance_fleet.webp"
@@ -1769,9 +1773,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Owner printing 35 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -1919,7 +1923,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, vote-isa-war-civil, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, vote-isa-war-civil, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -1969,7 +1973,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -2367,7 +2371,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -2417,7 +2421,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -2821,7 +2825,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, aftermath-targeting, activated-rotate, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, aftermath-targeting, activated-rotate, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -3068,7 +3072,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -3176,7 +3180,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D01: Needs manual behavior worksheet.",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, vote-isa-war-civil] wave=politics",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -3583,7 +3587,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[contingency, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[contingency, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -3989,7 +3993,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -4087,7 +4091,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D01: Heuristic match to existing primitives; still requires enablement review.",
+    "coverageNote": "Blocked pending D01: Needs manual behavior worksheet.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -4493,7 +4497,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D01: Heuristic match to existing primitives; still requires enablement review.",
+    "coverageNote": "Blocked pending D01: Needs manual behavior worksheet.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -4700,7 +4704,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[enhancement-attach, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -5307,7 +5311,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, marks, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -5405,7 +5409,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -5503,7 +5507,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, marks, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -5555,7 +5559,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, marks, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -5705,7 +5709,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[search-shuffle, outside-game, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: needs engine primitive for buckets [search-shuffle, outside-game, conflict-declare]",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -6105,7 +6109,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D01: Needs manual behavior worksheet.",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, damage-attack, sponsorship-replace, activated-rotate] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -6614,7 +6618,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, marks, vote-isa-war-civil, capture-control, outside-game, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, marks, vote-isa-war-civil, capture-control, outside-game, conflict-declare]",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -6816,7 +6820,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[capture-control, enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control, enhancement-attach, conflict-declare]",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -6868,7 +6872,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[marks, activated-rotate, enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, activated-rotate, enhancement-attach, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -6899,7 +6903,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Psi Corps Fleet. Black Omega Auxiliary gains +4 Military while you are the target of a Military conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.mil-while-controller-targeted-mil-4"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "black_omega_auxiliary.webp"
@@ -6916,9 +6922,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[psi-corps] wave=politics",
+    "coverageNote": "Owner printing 137 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -7221,7 +7227,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -7373,7 +7379,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[marks, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -7519,7 +7525,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -7624,7 +7630,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D01: Needs manual behavior worksheet.",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, damage-attack, psi-corps, activated-rotate] wave=politics",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -7722,7 +7728,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, aftermath-targeting, activated-rotate, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, aftermath-targeting, activated-rotate, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -8123,7 +8129,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -8258,7 +8264,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple. Halve all damage during attacks before applying it to this fleet."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.half-attack-damage"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "brakiri_cruisers.webp"
@@ -8275,9 +8283,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Owner printing 164 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -9180,7 +9188,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, vote-isa-war-civil, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, vote-isa-war-civil, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -9230,7 +9238,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -9485,7 +9493,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, vote-isa-war-civil, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, vote-isa-war-civil, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -9535,7 +9543,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[contingency, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[contingency, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -9635,7 +9643,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[sponsorship-replace, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -9685,7 +9693,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[aftermath-targeting, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -10363,7 +10371,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, contingency, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, contingency, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -10613,7 +10621,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -10966,7 +10974,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D01: Needs manual behavior worksheet.",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -11438,7 +11446,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Move one of your own tension levels up or down 1."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.tension-own-signed-1"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "changing_opinion.webp"
@@ -11455,9 +11465,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 227 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -12154,7 +12164,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -12237,7 +12247,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple. Can only participate in conflicts targeting you unless you are at war."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.home-defense-unless-war"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "colonial_fleet_(centauri).webp"
@@ -12254,9 +12266,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 243 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -12287,7 +12299,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple. Can only participate in conflicts targeting you unless you are at war."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.home-defense-unless-war"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "colonial_fleet_(human).webp"
@@ -12304,9 +12318,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 244 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -12337,7 +12351,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Can only participate in conflicts targeting you."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.home-defense"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "colonial_fleet_(minbari).webp"
@@ -12354,9 +12370,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 245 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -12387,7 +12403,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple. Can only participate in conflicts targeting you unless you are at war."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.home-defense-unless-war"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "colonial_fleet_(narn).webp"
@@ -12404,9 +12422,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 246 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -12508,7 +12526,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D01: Needs manual behavior worksheet.",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -12759,7 +12777,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D01: Needs manual behavior worksheet.",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -12809,7 +12827,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[sponsorship-replace, aftermath-targeting, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, aftermath-targeting, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -12955,7 +12973,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -13107,7 +13125,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -13499,7 +13517,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[aftermath-targeting, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -13851,7 +13869,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[vote-isa-war-civil, enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil, enhancement-attach, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -14305,7 +14323,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[marks, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -14492,7 +14510,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple.  Rotate and target an Intrigue conflict.  Your characters participating in that conflict take half damage, rounded up, when attacked"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.half-damage-chars-in-int-conflict"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "counterintelligence.webp"
@@ -14509,9 +14529,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked pending D01: Needs manual behavior worksheet.",
+    "coverageNote": "Owner printing 288 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -14609,7 +14629,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[sponsorship-replace, enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, enhancement-attach, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -14953,7 +14973,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -15132,7 +15152,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "All players may use Intrigue to support or oppose a target Military conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.ability-as-int-on-mil"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "cut_supply_lines.webp"
@@ -15149,9 +15171,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 301 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -15963,7 +15985,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[marks, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -16017,7 +16039,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[damage-attack, marks, capture-control, outside-game, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: needs engine primitive for buckets [damage-attack, marks, capture-control, outside-game, conflict-declare]",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -16096,7 +16118,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target character gains +2 Leadership for this turn.  Target character gains an additional +1 Leadership for each Destiny Mark he has."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.temp-lead-2-per-destiny"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "decisive_tactics.webp"
@@ -16113,9 +16137,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked",
+    "coverageNote": "Owner printing 320 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -16364,7 +16388,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D01: Needs manual behavior worksheet.",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, activated-rotate] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -16414,7 +16438,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -16915,7 +16939,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[capture-control, enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control, enhancement-attach, conflict-declare]",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -17063,7 +17087,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -17536,7 +17560,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, aftermath-targeting, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, aftermath-targeting, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -17588,7 +17612,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[outside-game, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: needs engine primitive for buckets [outside-game, conflict-declare]",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -17832,7 +17856,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -17932,7 +17956,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D01: Heuristic match to existing primitives; still requires enablement review.",
+    "coverageNote": "Blocked pending D01: Needs manual behavior worksheet.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -17984,7 +18008,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[enhancement-attach, agenda, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[enhancement-attach, agenda, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -18433,7 +18457,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[agenda, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[agenda, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -19131,7 +19155,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[aftermath-targeting, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -19241,7 +19265,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, marks, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -19291,7 +19315,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -19391,7 +19415,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -19441,7 +19465,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -19744,7 +19768,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, marks, aftermath-targeting, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, aftermath-targeting, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -19844,7 +19868,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, contingency, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, contingency, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -19894,7 +19918,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[marks, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -20453,7 +20477,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D01: Needs engine primitive before enablement.",
+    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control, activated-rotate]",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -20503,7 +20527,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D01: Needs manual behavior worksheet.",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -20695,7 +20719,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Remove 1 point of damage from this fleet each Ready round."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.ready-heal-1"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "drazi_war_fleet.webp"
@@ -20712,9 +20738,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Owner printing 412 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -20896,7 +20922,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If Du'Nar is injured but not neutralized, remove 1 damage token from him during each ready round."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.ready-heal-1"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "du'nar.webp"
@@ -20913,9 +20941,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Owner printing 416 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -21552,7 +21580,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target teep gains +2 Psi for the rest of the turn. He gains an additional +1 Psi for each Conspiracy Mark he has."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.temp-psi-2-per-conspiracy"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "ego_boost.webp"
@@ -21569,9 +21599,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked",
+    "coverageNote": "Owner printing 430 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -21769,7 +21799,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -22331,7 +22361,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[aftermath-targeting, activated-rotate, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, activated-rotate, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -23026,7 +23056,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[sponsorship-replace, vote-isa-war-civil, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, vote-isa-war-civil, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -23124,7 +23154,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, enhancement-attach, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -23224,7 +23254,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -23274,7 +23304,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[sponsorship-replace, aftermath-targeting, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, aftermath-targeting, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -23924,7 +23954,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[vote-isa-war-civil, aftermath-targeting, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil, aftermath-targeting, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -24174,7 +24204,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[marks, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -24224,7 +24254,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[agenda, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[agenda, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -24324,7 +24354,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[damage-attack, marks, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -24376,7 +24406,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, marks, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -24866,7 +24896,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[capture-control, enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control, enhancement-attach, conflict-declare]",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -25121,7 +25151,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[marks, capture-control, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: needs engine primitive for buckets [marks, capture-control, conflict-declare]",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -25863,7 +25893,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -26344,7 +26374,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "This fleet gains +4 Military while participating in a Military conflict that targets you."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.mil-while-part-mil-targeted-4"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "fleet_of_the_line.webp"
@@ -26361,9 +26393,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 525 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -26999,7 +27031,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[vote-isa-war-civil, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -27147,7 +27179,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -27247,7 +27279,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[enhancement-attach, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -27398,7 +27430,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[agenda, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[agenda, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -27596,7 +27628,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[vote-isa-war-civil, aftermath-targeting, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil, aftermath-targeting, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -27648,7 +27680,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[marks, sponsorship-replace, aftermath-targeting, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, aftermath-targeting, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -29025,7 +29057,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple. Can only participate in conflicts targeting you."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.home-defense"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "garrison_fleet.webp"
@@ -29042,9 +29076,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 578 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -29563,7 +29597,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -29613,7 +29647,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, aftermath-targeting, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, aftermath-targeting, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -29765,7 +29799,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[sponsorship-replace, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -30112,7 +30146,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[sponsorship-replace, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -30811,7 +30845,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -31011,7 +31045,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -31272,7 +31306,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -31677,7 +31711,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[sponsorship-replace, search-shuffle, aftermath-targeting, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, search-shuffle, aftermath-targeting, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -32213,7 +32247,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[search-shuffle, capture-control, enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: needs engine primitive for buckets [search-shuffle, capture-control, enhancement-attach, conflict-declare]",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -32409,7 +32443,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[aftermath-targeting, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -32588,7 +32622,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Can only participate in conflicts targeting you."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.home-defense"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "homeworld_fleet_(centauri).webp"
@@ -32605,9 +32641,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 649 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -32638,7 +32674,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Can only participate in conflicts targeting you."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.home-defense"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "homeworld_fleet_(human).webp"
@@ -32655,9 +32693,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 650 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -32688,7 +32726,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Can only participate in conflicts targeting you."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.home-defense"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "homeworld_fleet_(minbari).webp"
@@ -32705,9 +32745,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 651 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -32738,7 +32778,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Can only participate in conflicts targeting you unless you are at war."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.home-defense-unless-war"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "homeworld_fleet_(narn).webp"
@@ -32755,9 +32797,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 652 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -32859,7 +32901,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[sponsorship-replace, outside-game, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: needs engine primitive for buckets [sponsorship-replace, outside-game, conflict-declare]",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -33255,7 +33297,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D01: Needs manual behavior worksheet.",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -33305,7 +33347,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -33405,7 +33447,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[activated-rotate, enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate, enhancement-attach, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -33911,7 +33953,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, marks, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -33963,7 +34005,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, search-shuffle, vote-isa-war-civil, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, search-shuffle, vote-isa-war-civil, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -34063,7 +34105,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -34113,7 +34155,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -34897,7 +34939,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[marks, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -34949,7 +34991,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[marks, sponsorship-replace, enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, enhancement-attach, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -35393,7 +35435,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -35672,7 +35714,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "All players may use Intrigue to support or oppose a target Diplomacy conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.ability-as-int-on-dip"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "intrigues_mature.webp"
@@ -35689,9 +35733,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 711 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -35941,7 +35985,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, contingency, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, contingency, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -37805,7 +37849,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[damage-attack, marks, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -39443,7 +39487,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[damage-attack, activated-rotate, enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate, enhancement-attach, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -39545,7 +39589,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[outside-game, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: needs engine primitive for buckets [outside-game, conflict-declare]",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -39960,7 +40004,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -40560,7 +40604,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -41373,7 +41417,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[sponsorship-replace, search-shuffle, enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, search-shuffle, enhancement-attach, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -41845,7 +41889,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -42913,7 +42957,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -43115,7 +43159,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -43166,7 +43210,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D01: Needs manual behavior worksheet.",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, sponsorship-replace] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -43724,7 +43768,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[vote-isa-war-civil, aftermath-targeting, enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil, aftermath-targeting, enhancement-attach, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -44748,7 +44792,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D01: Needs manual behavior worksheet.",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -44898,7 +44942,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[damage-attack, vote-isa-war-civil, enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, vote-isa-war-civil, enhancement-attach, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -45250,7 +45294,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D01: Needs manual behavior worksheet.",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -45451,7 +45495,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D01: Needs manual behavior worksheet.",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -45499,7 +45543,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D01: Needs manual behavior worksheet.",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -45755,7 +45799,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D01: Needs manual behavior worksheet.",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -45961,7 +46005,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -46109,7 +46153,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, marks, sponsorship-replace, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, sponsorship-replace, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -47181,7 +47225,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, vote-isa-war-civil, enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, vote-isa-war-civil, enhancement-attach, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -47687,7 +47731,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[enhancement-attach, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -47835,7 +47879,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[damage-attack, capture-control, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: needs engine primitive for buckets [damage-attack, capture-control, conflict-declare]",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -48285,7 +48329,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -48551,7 +48595,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, marks, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -48854,7 +48898,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D01: Needs manual behavior worksheet.",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -49566,7 +49610,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D01: Heuristic match to existing primitives; still requires enablement review.",
+    "coverageNote": "Blocked pending D01: Needs manual behavior worksheet.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -50060,7 +50104,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -50215,7 +50259,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D01: Needs engine primitive before enablement.",
+    "coverageNote": "Blocked: needs engine primitive for buckets [marks, capture-control]",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -50565,7 +50609,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[contingency, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[contingency, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -50665,7 +50709,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[damage-attack, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -50925,7 +50969,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[marks, vote-isa-war-civil, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, vote-isa-war-civil, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -51515,7 +51559,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[aftermath-targeting, activated-rotate, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, activated-rotate, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -51965,7 +52009,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -52067,7 +52111,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, marks, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -52165,7 +52209,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, marks, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -52263,7 +52307,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -52513,7 +52557,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, marks, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -52815,7 +52859,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, damage-attack, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, damage-attack, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -53661,7 +53705,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[damage-attack, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -53711,7 +53755,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -53792,7 +53836,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "This fleet gains +3 Military while opposing Military conflicts."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.mil-while-oppose-mil-3"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "patrol_fleet.webp"
@@ -53809,9 +53855,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 1071 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -54155,7 +54201,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -54353,7 +54399,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[marks, enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, enhancement-attach, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -54532,7 +54578,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Increase the tensions between your race and a target race by 1."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.tension-mutual-plus-1"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "personal_insult.webp"
@@ -54549,9 +54597,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 1086 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -54880,7 +54928,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple. Can only participate in conflicts targeting you."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.home-defense"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "picket_fleet_(centauri).webp"
@@ -54897,9 +54947,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 1093 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -54930,7 +54980,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple.  Can only participate in conflicts targeting you."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.home-defense"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "picket_fleet_(human).webp"
@@ -54947,9 +54999,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 1094 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -54980,7 +55032,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple. Can only participate in conflicts targeting you."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.home-defense"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "picket_fleet_(minbari).webp"
@@ -54997,9 +55051,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 1095 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -55030,7 +55084,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple. Can only participate in conflicts targeting you."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.home-defense"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "picket_fleet_(narn).webp"
@@ -55047,9 +55103,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 1096 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -55204,7 +55260,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -55235,7 +55291,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "This fleet gains +5 Military while opposing conflicts which target a location."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.mil-while-oppose-location-5"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "planet_defense_fleet.webp"
@@ -55252,9 +55310,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 1100 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -55304,7 +55362,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[damage-attack, activated-rotate, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -55404,7 +55462,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[agenda, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[agenda, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -55732,7 +55790,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Increase or decrease one race's unrest by 1"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.unrest-signed-1"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "political_realignment.webp"
@@ -55749,9 +55809,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 1110 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -55780,7 +55840,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target character gains +2 Diplomacy for the turn.  In addition, he gains +1 Diplomacy for each Destiny Mark he has."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.temp-dip-2-per-destiny"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "popular_support.webp"
@@ -55797,9 +55859,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked",
+    "coverageNote": "Owner printing 1111 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -56435,7 +56497,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[marks, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -56785,7 +56847,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -57045,7 +57107,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[activated-rotate, enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate, enhancement-attach, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -57097,7 +57159,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[vote-isa-war-civil, aftermath-targeting, capture-control, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: needs engine primitive for buckets [vote-isa-war-civil, aftermath-targeting, capture-control, conflict-declare]",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -57195,7 +57257,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[damage-attack, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -57694,7 +57756,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[activated-rotate, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -57890,7 +57952,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -57990,7 +58052,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[aftermath-targeting, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -58088,7 +58150,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -58186,7 +58248,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[marks, aftermath-targeting, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, aftermath-targeting, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -58382,7 +58444,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D01: Needs manual behavior worksheet.",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, damage-attack, sponsorship-replace, activated-rotate] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -58582,7 +58644,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -58734,7 +58796,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[damage-attack, vote-isa-war-civil, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, vote-isa-war-civil, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -58832,7 +58894,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -59030,7 +59092,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[aftermath-targeting, enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, enhancement-attach, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -59776,7 +59838,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -59877,7 +59939,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, marks, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -60873,7 +60935,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, activated-rotate, enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, activated-rotate, enhancement-attach, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -61321,7 +61383,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[aftermath-targeting, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -61565,7 +61627,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[search-shuffle, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[search-shuffle, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -62271,7 +62333,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, marks, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -62713,7 +62775,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[enhancement-attach, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -63470,7 +63532,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -63520,7 +63582,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[damage-attack, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -63794,7 +63856,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "All players may use Diplomacy to support or oppose a target Military conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.ability-as-dip-on-mil"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "sanctions.webp"
@@ -63811,9 +63875,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 1272 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -64904,7 +64968,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D01: Needs manual behavior worksheet.",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -65050,7 +65114,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[vote-isa-war-civil, activated-rotate, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil, activated-rotate, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -65786,7 +65850,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, marks, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -65884,7 +65948,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[marks, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -66245,7 +66309,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, damage-attack, capture-control, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, damage-attack, capture-control, conflict-declare]",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -66345,7 +66409,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[marks, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -66447,7 +66511,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[marks, enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, enhancement-attach, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -66497,7 +66561,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[marks, capture-control, activated-rotate, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: needs engine primitive for buckets [marks, capture-control, activated-rotate, conflict-declare]",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -66599,7 +66663,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, marks, vote-isa-war-civil, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, vote-isa-war-civil, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -66903,7 +66967,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D01: Needs manual behavior worksheet.",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, sponsorship-replace, activated-rotate, enhancement-attach] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -67053,7 +67117,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[marks, capture-control, enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: needs engine primitive for buckets [marks, capture-control, enhancement-attach, conflict-declare]",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -67887,7 +67951,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -67937,7 +68001,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, marks, aftermath-targeting, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, aftermath-targeting, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -68142,7 +68206,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -68538,7 +68602,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -68640,7 +68704,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[damage-attack, aftermath-targeting, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, aftermath-targeting, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -68789,7 +68853,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D01: Needs manual behavior worksheet.",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, damage-attack, marks, sponsorship-replace, activated-rotate] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -69246,7 +69310,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[marks, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -69377,7 +69441,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "All players may use Military to support or oppose a target Intrigue conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.ability-as-mil-on-int"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "special_ops.webp"
@@ -69394,9 +69460,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 1383 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -69427,7 +69493,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple.  Rotate and target a Diplomacy conflict.  Your characters participating in that conflict take half damage, rounded up when attacked."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.half-damage-chars-in-dip-conflict"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "spin_doctors.webp"
@@ -69444,9 +69512,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked pending D01: Needs manual behavior worksheet.",
+    "coverageNote": "Owner printing 1384 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -69548,7 +69616,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[damage-attack, marks, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -69846,7 +69914,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[capture-control, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control, conflict-declare]",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -69996,7 +70064,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[aftermath-targeting, agenda, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, agenda, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -70192,7 +70260,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[agenda, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[agenda, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -70223,7 +70291,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target fleet suffers only half damage (rounded up) during all attacks as long as your faction has no Doom Marks."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.stealth-half-no-doom"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "stealth_technology.webp"
@@ -70240,9 +70310,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks] wave=blocked",
+    "coverageNote": "Owner printing 1400 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -70490,7 +70560,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[vote-isa-war-civil, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -70567,7 +70637,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "All players may use Leadership to support or oppose a target Diplomacy conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.ability-as-lead-on-dip"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "straight_talk.webp"
@@ -70584,9 +70656,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 1407 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -70636,7 +70708,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -70684,7 +70756,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
+    "coverageNote": "Blocked pending D01: Needs manual behavior worksheet.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -70928,7 +71000,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[marks, sponsorship-replace, vote-isa-war-civil, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, vote-isa-war-civil, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -71127,7 +71199,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked pending D01: Needs manual behavior worksheet.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -71373,7 +71445,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[damage-attack, enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, enhancement-attach, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -71425,7 +71497,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D01: Needs manual behavior worksheet.",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -71573,7 +71645,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D01: Needs manual behavior worksheet.",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -71623,7 +71695,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D01: Needs manual behavior worksheet.",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -71673,7 +71745,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D01: Needs manual behavior worksheet.",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -71771,7 +71843,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[capture-control, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control, conflict-declare]",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -71873,7 +71945,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, agenda, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, agenda, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -71973,7 +72045,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[capture-control, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control, conflict-declare]",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -72476,7 +72548,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -72979,7 +73051,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, damage-attack, enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, damage-attack, enhancement-attach, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -73183,7 +73255,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D01: Needs manual behavior worksheet.",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -73233,7 +73305,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D01: Needs manual behavior worksheet.",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -73434,7 +73506,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -73532,7 +73604,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, enhancement-attach, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -73776,7 +73848,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[damage-attack, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -73826,7 +73898,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[damage-attack, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -73876,7 +73948,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D01: Heuristic match to existing primitives; still requires enablement review.",
+    "coverageNote": "Blocked pending D01: Needs manual behavior worksheet.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -74568,7 +74640,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -75903,7 +75975,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[enhancement-attach, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -76351,7 +76423,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[sponsorship-replace, vote-isa-war-civil, aftermath-targeting, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, vote-isa-war-civil, aftermath-targeting, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -76701,7 +76773,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -76955,7 +77027,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D01: Needs manual behavior worksheet.",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, activated-rotate] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -77055,7 +77127,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[aftermath-targeting, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -77551,7 +77623,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -77859,7 +77931,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D01: Heuristic match to existing primitives; still requires enablement review.",
+    "coverageNote": "Blocked pending D01: Needs manual behavior worksheet.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -78255,7 +78327,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[search-shuffle, agenda, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[search-shuffle, agenda, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -78811,7 +78883,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[vote-isa-war-civil, aftermath-targeting, capture-control, activated-rotate, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: needs engine primitive for buckets [vote-isa-war-civil, aftermath-targeting, capture-control, activated-rotate, conflict-declare]",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -78915,7 +78987,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[marks, search-shuffle, agenda, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, search-shuffle, agenda, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -79263,7 +79335,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, damage-attack, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, damage-attack, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -79513,7 +79585,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -79592,7 +79664,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target character gains +2 Intrigue for the rest of the turn.  He gains an additional +1 Intrigue for each Doom Mark he has."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.temp-int-2-per-doom"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "underworld_connections.webp"
@@ -79609,9 +79683,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked",
+    "coverageNote": "Owner printing 1588 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -80057,7 +80131,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, vote-isa-war-civil, aftermath-targeting, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, vote-isa-war-civil, aftermath-targeting, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -80205,7 +80279,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, agenda, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, agenda, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -81526,7 +81600,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[search-shuffle, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[search-shuffle, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -81664,7 +81738,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Vlur/Nhar gains +2 intrigue while opposing conflicts targeting a card in his faction, or targeting his faction as a whole."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.int-while-oppose-targeted-2"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "vlur-nhar.webp"
@@ -81681,9 +81757,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 1629 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -81784,7 +81860,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D01: Needs manual behavior worksheet.",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, sponsorship-replace] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -81886,7 +81962,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked pending D01: Needs manual behavior worksheet.",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, sponsorship-replace, activated-rotate, enhancement-attach] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -81936,7 +82012,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[marks, sponsorship-replace, enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, enhancement-attach, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -82086,7 +82162,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, marks, vote-isa-war-civil, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, vote-isa-war-civil, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -82136,7 +82212,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[marks, enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, enhancement-attach, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -82838,7 +82914,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, vote-isa-war-civil, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, vote-isa-war-civil, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -83036,7 +83112,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -83182,7 +83258,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -83584,7 +83660,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[aftermath-targeting, capture-control, enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: needs engine primitive for buckets [aftermath-targeting, capture-control, enhancement-attach, conflict-declare]",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -83938,7 +84014,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[marks, vote-isa-war-civil, outside-game, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: needs engine primitive for buckets [marks, vote-isa-war-civil, outside-game, conflict-declare]",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -83988,7 +84064,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[sponsorship-replace, agenda, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, agenda, conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -85204,7 +85280,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -85302,7 +85378,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Heuristic match to existing primitives; still requires enablement review. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

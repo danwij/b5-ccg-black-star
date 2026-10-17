@@ -229,6 +229,75 @@ function simpleEventBehavior(card: OwnerCardFace): string | null {
   if (/^gain \+?1 power\.?$/i.test(body)) return "event.power-plus-1";
   if (/^lose \+?1 power\.?$/i.test(body)) return "event.power-minus-1";
 
+  if (
+    /^target character gains \+?2 leadership for (this|the) turn\. target character gains an additional \+?1 leadership for each destiny mark (he|she|they|it) has\.?$/i.test(
+      body,
+    )
+  ) {
+    return "event.temp-lead-2-per-destiny";
+  }
+  if (
+    /^target teep gains \+?2 psi for the rest of the turn\. (he|she|they|it) gains an additional \+?1 psi for each conspiracy mark (he|she|they|it) has\.?$/i.test(
+      body,
+    )
+  ) {
+    return "event.temp-psi-2-per-conspiracy";
+  }
+  if (
+    /^target character gains \+?2 diplomacy for the turn\. in addition, (he|she|they|it) gains \+?1 diplomacy for each destiny mark (he|she|they|it) has\.?$/i.test(
+      body,
+    )
+  ) {
+    return "event.temp-dip-2-per-destiny";
+  }
+  if (
+    /^target character gains \+?2 intrigue for the rest of the turn\. (he|she|they|it) gains an additional \+?1 intrigue for each doom mark (he|she|they|it) has\.?$/i.test(
+      body,
+    )
+  ) {
+    return "event.temp-int-2-per-doom";
+  }
+
+  if (
+    /^all players may use diplomacy to support or oppose a target intrigue conflict\.?$/i.test(body)
+  ) {
+    return "event.ability-as-dip-on-int";
+  }
+  if (
+    /^all players may use intrigue to support or oppose a target military conflict\.?$/i.test(body)
+  ) {
+    return "event.ability-as-int-on-mil";
+  }
+  if (
+    /^all players may use intrigue to support or oppose a target diplomacy conflict\.?$/i.test(body)
+  ) {
+    return "event.ability-as-int-on-dip";
+  }
+  if (
+    /^all players may use diplomacy to support or oppose a target military conflict\.?$/i.test(body)
+  ) {
+    return "event.ability-as-dip-on-mil";
+  }
+  if (
+    /^all players may use military to support or oppose a target intrigue conflict\.?$/i.test(body)
+  ) {
+    return "event.ability-as-mil-on-int";
+  }
+  if (
+    /^all players may use leadership to support or oppose a target diplomacy conflict\.?$/i.test(body)
+  ) {
+    return "event.ability-as-lead-on-dip";
+  }
+  if (/^increase the tensions between your race and a target race by 1\.?$/i.test(body)) {
+    return "event.tension-mutual-plus-1";
+  }
+  if (/^move one of your own tension levels up or down 1\.?$/i.test(body)) {
+    return "event.tension-own-signed-1";
+  }
+  if (/^increase or decrease one race'?s unrest by 1\.?$/i.test(body)) {
+    return "event.unrest-signed-1";
+  }
+
   if (/^target a fleet\. the target fleet takes only half damage when attacked this turn\.?$/i.test(body)) {
     return "event.half-damage-attack-fleet";
   }
@@ -341,6 +410,20 @@ function simpleCharacterBehavior(card: OwnerCardFace): string | null {
   }
   if (/^you may apply 1 additional influence each turn\.?$/i.test(body)) return "character.extra-apply-1";
   if (/^requires 4 conspiracy marks? to sponsor\.?$/i.test(body)) return "character.sponsor-conspiracy-4";
+  if (
+    /^if .{1,40} is injured but not neutralized, remove 1 damage token from (him|her|them|it) during each ready round\.?$/i.test(
+      body,
+    )
+  ) {
+    return "character.ready-heal-1";
+  }
+  if (
+    /^vlur\/nhar gains \+?2 intrigue while opposing conflicts targeting a card in his faction, or targeting his faction as a whole\.?$/i.test(
+      body,
+    )
+  ) {
+    return "character.int-while-oppose-targeted-2";
+  }
 
   return null;
 }
@@ -372,7 +455,13 @@ function bucketsFor(card: OwnerCardFace): MechanismBucket[] {
 
 function decisionGatesFor(card: OwnerCardFace, buckets: MechanismBucket[]): string[] {
   const gates: string[] = [];
-  if (/\b(double|multipl).*\b(abilit|diplomacy|intrigue|leadership|military|psi)\b/i.test(card.rulesText)) {
+  // D01: ability-doubling / multiply language only — not identity "Multiple." copies.
+  const text = card.rulesText.replace(/^(unique|limited|multiple|irrevocable)\.?\s+/gi, " ");
+  if (
+    /\bdouble\b.*\b(abilit|diplomacy|intrigue|leadership|military|psi)\b/i.test(text) ||
+    /\b(abilit|diplomacy|intrigue|leadership|military|psi)\b.*\bdouble\b/i.test(text) ||
+    /\bmultipl(y|ies|ied)\b.*\b(abilit|diplomacy|intrigue|leadership|military|psi)\b/i.test(text)
+  ) {
     gates.push("D01");
   }
   for (const gate of DECISION_GATES) {
@@ -391,7 +480,8 @@ function assessPrimitive(
   if (gates.includes("D05") && /\bmajor victory\b/i.test(card.rulesText)) return "needs-decision";
   if (behaviorId) return "covered";
   if (buckets.includes("vanilla-body") || buckets.includes("identity-only")) return "covered";
-  if (card.primaryType === "Conflict" && conflictTypeFrom(card)) return "covered";
+  // Conflicts are covered only when a concrete behavior id matches — typed-but-unmatched
+  // reward text must stay needs-review (no silent vanilla conflict enablement).
   if (buckets.includes("reversal") || buckets.includes("capture-control") || buckets.includes("outside-game")) {
     return "needs-new-primitive";
   }
@@ -474,6 +564,20 @@ function simpleGroupBehavior(card: OwnerCardFace): string | null {
   ) {
     return "group.half-damage-fleet-eot";
   }
+  if (
+    /^rotate and target an intrigue conflict\. your characters participating in that conflict take half damage, rounded up,? when attacked\.?$/i.test(
+      body,
+    )
+  ) {
+    return "group.half-damage-chars-in-int-conflict";
+  }
+  if (
+    /^rotate and target a diplomacy conflict\. your characters participating in that conflict take half damage, rounded up,? when attacked\.?$/i.test(
+      body,
+    )
+  ) {
+    return "group.half-damage-chars-in-dip-conflict";
+  }
   return null;
 }
 
@@ -481,6 +585,45 @@ function simpleFleetBehavior(card: OwnerCardFace): string | null {
   if (card.primaryType !== "Fleet") return null;
   const body = stripIdentityPrefix(normalizeText(card.rulesText));
   if (/^cannot attack\.?$/i.test(body)) return "fleet.cannot-attack";
+  if (
+    /^cannot attack\. this fleet gains \+?3 military while supporting a military conflict\.?$/i.test(body)
+  ) {
+    return "fleet.cannot-attack-mil-support-3";
+  }
+  if (/^this fleet gains \+?3 military while opposing military conflicts\.?$/i.test(body)) {
+    return "fleet.mil-while-oppose-mil-3";
+  }
+  if (
+    /^this fleet gains \+?5 military while opposing conflicts which target a location\.?$/i.test(body)
+  ) {
+    return "fleet.mil-while-oppose-location-5";
+  }
+  if (
+    /^this fleet gains \+?4 military while participating in a military conflict that targets you\.?$/i.test(
+      body,
+    )
+  ) {
+    return "fleet.mil-while-part-mil-targeted-4";
+  }
+  if (
+    /^(psi corps fleet\.\s*)?black omega auxiliary gains \+?4 military while you are the target of a military conflict\.?$/i.test(
+      body,
+    )
+  ) {
+    return "fleet.mil-while-controller-targeted-mil-4";
+  }
+  if (/^halve all damage during attacks before applying it to this fleet\.?$/i.test(body)) {
+    return "fleet.half-attack-damage";
+  }
+  if (/^remove 1 point of damage from this fleet each ready round\.?$/i.test(body)) {
+    return "fleet.ready-heal-1";
+  }
+  if (/^can only participate in conflicts targeting you\.?$/i.test(body)) {
+    return "fleet.home-defense";
+  }
+  if (/^can only participate in conflicts targeting you unless you are at war\.?$/i.test(body)) {
+    return "fleet.home-defense-unless-war";
+  }
   return null;
 }
 
@@ -493,6 +636,13 @@ function simpleEnhancementBehavior(card: OwnerCardFace): string | null {
   }
   if (/^reduce any damage target suffers in attacks by 1\.?$/i.test(body)) {
     return "enhancement.refit-1";
+  }
+  if (
+    /^target fleet suffers only half damage \(rounded up\) during all attacks as long as your faction has no doom marks\.?$/i.test(
+      body,
+    )
+  ) {
+    return "enhancement.stealth-half-no-doom";
   }
   return null;
 }

@@ -111,6 +111,14 @@ Shared ops live in `EffectOp` (gain/lose/transfer influence, damage, marks, sear
 4. Passives (Wastelands conspiracy on attack, Carrier Group transfer, Destiny→Dip/Lead, cannot-attack, extra-apply-per-turn) are kernel checks keyed by behavior flags, not free-form text.
 5. Character `onSponsored` ops fire only on ordinary sponsorship entry (not return-to-play / replace).
 
+### Conflict targets, ability-as, and politics (C49 / C17 / C50)
+
+| Concept | Rule |
+| --- | --- |
+| **Conflict target** | Optional selection at initiation. **Targeting you** (R1 glossary You/Your, C49) = conflict targets the player, their race, their faction, or any card(s) in their faction — initiator may be self or another. Engine fields: `targetFactionSeat` / `targetLocationId` (extend if race-only targets appear). |
+| **Ability-as** | Default participation matches conflict type. Non-standard ability in a conflict: record source + as-ability; attacks use committed ability (C16/C17). Glossary **Used As** for attacks is a separate rest-of-turn case (`rule_books/1. B5r13.md`). |
+| **Tension** | Directed 1–5 between faction pairs — how each regards the other (C50). Separate from **unrest** (per-faction 1–5) and from **states** (war, free trade). Engine stores `tensions[from→to]`; `adjustUnrest` exists; tension change ops are not yet a shared EffectOp. |
+
 ### Attacks, damage, and fleets (R1 + spec §7)
 
 Card effects that mention attack, damage, half damage, damage resistance, Strife, neutralization, leading a fleet, or “cannot attack/be attacked” must plug into this pipeline — not invent a parallel combat system.
@@ -157,9 +165,18 @@ Need explicit card text (glossary e.g. Expeditionary Fleet). They do **not** cre
 | --- | --- |
 | Cannot attack | `cannotAttack` on character/fleet behavior |
 | Cannot be attacked | `cannotBeAttacked` or `grantCannotBeAttacked` (EOT) |
-| Half damage when attacked | `grantHalfDamageWhenAttacked` → `resist` (ceil half; optional ability filter) |
+| Half damage when attacked | `grantHalfDamageWhenAttacked` → `resist` (ceil half; optional ability filter); permanent fleet `halfDamageWhenAttacked` |
 | Flat attack damage resist | `grantAttackDamageResist` / enhancement `hostAttackDamageReduction` |
 | +N outgoing during attacks | `grantAttackOutgoingBonus` |
+| +N Military while participating / targeted | `fleet.militaryWhile` (role, conflict type, targets controller/location) |
+| Home-defense only vs conflicts targeting you | `fleet.homeDefenseOnly` (+ `homeDefenseUnlessAtWar`) — C49 / R1 You/Your |
+| Ability-as on a conflict | `grantAlternateParticipation` on conflict |
+| Tension / unrest change | `adjustTension` / `adjustUnrest` (+ event `signedDelta`) |
+| Half damage for your participants in a conflict | `grantParticipantHalfDamage` |
+| Enhancement host half damage (optional no-Doom) | `hostHalfDamageWhenAttacked` / `hostHalfDamageRequiresNoFactionDoom` |
+| Character +N while opposing/supporting targeted | `character.abilityWhile` |
+| Ready-round heal 1 normal damage | `readyHeal` on fleet/character behavior |
+| Temp ability +N per mark | `continuousAbility` with `perMark` / `perMarkAmount` |
 | Strife | +2 outgoing per mark (always) |
 | Participant fleet aftermath damage | `damageParticipantFleets` |
 | Neutralize weak participant fleets | `neutralizeParticipantFleetsMaxMilitary` |
@@ -188,12 +205,24 @@ Sponsorship, put into play, return to play, replace, promote, Consultants deploy
 | Owner face | Character with empty / identity-only rules text |
 | Triage | Bucket `vanilla-body`, wave `vanilla`, covered |
 | Definition | `owner:{KeyID}`, enabled, **no** behavior id |
-| Engine | Ordinary sponsorship, printed abilities, Limited/Unique identity |
+| Engine | Ordinary sponsorship, printed abilities, Limited/Multiple/Unique identity |
 | Blocked cousins | Same type with complex text → `blocked` + note until worksheet + fixtures |
+
+## Identity class (spec §8.1 + R1 glossary + C02)
+
+Check clarifications and errata whenever applying these:
+
+| Class | In play | Notes |
+| --- | --- | --- |
+| **Limited** | At most one copy | Default for characters, groups, fleets, locations unless the card says otherwise |
+| **Multiple** | More than one copy may be in play at once | Marks a character/fleet/location/group as not Limited; other types default Multiple unless restricted |
+| **Unique** | Limited + once-per-game entry | Cancellation/reversal does not free Unique use (C33) |
+
+Deck limit (up to three copies of an identity) is **independent** of in-play Limited/Multiple/Unique (C02). R2: agendas are Multiple unless stated; removing a Limited card from the game blocks later copies, while other Multiple copies may still enter.
 
 ## Decisions and gates
 
-Unresolved or partial decisions in [`decisions.ts`](../packages/rules-original/src/decisions.ts) gate classes of cards (e.g. D01 modifier stacking). Resolved decisions (D02 aftermath default, D04 Crusade 20/70, D06 mercenary tie skip, …) unlock enablement or document intentional skips. Never silently invent a ruling to green a fixture.
+Unresolved or partial decisions in [`decisions.ts`](../packages/rules-original/src/decisions.ts) gate classes of cards (e.g. D01 modifier stacking). Resolved decisions (D02 aftermath default, D04 Crusade 20/70, D06 mercenary tie skip, …) unlock enablement or document intentional skips. Never silently invent a ruling to green a fixture. For each rule change, consult the implementation spec section, local [`rule_books/1. B5r13.md`](../rule_books/1.%20B5r13.md) / [`rule_books/2. Enginechanges.md`](../rule_books/2.%20Enginechanges.md), clarifications (C-series), and R2/R3 before asking.
 
 ## Enabling the next blocked card
 

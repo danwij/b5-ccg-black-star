@@ -179,6 +179,8 @@ describe("Phase 4 entry methods and errata cards", () => {
       automaticOpposition: 0,
       targetLocationId: null,
       targetFactionSeat: null,
+    alternateParticipationAbilities: [],
+    participantHalfDamageSeats: [],
       commitments: [],
       won: null,
       rewardThresholdMet: null,
@@ -248,6 +250,8 @@ describe("Phase 4 mechanism audits", () => {
       automaticOpposition: 0,
       targetLocationId: null,
       targetFactionSeat: null,
+    alternateParticipationAbilities: [],
+    participantHalfDamageSeats: [],
       commitments: [
         {
           instanceId: cards(engine.state, NARN, "fixture.narn.ambassador")[0].id,
@@ -322,6 +326,8 @@ describe("Phase 4 newly enabled published seeds", () => {
       automaticOpposition: 0,
       targetLocationId: null,
       targetFactionSeat: null,
+    alternateParticipationAbilities: [],
+    participantHalfDamageSeats: [],
       commitments: [
         {
           instanceId: narnAmb.id,
@@ -385,6 +391,8 @@ describe("Phase 4 newly enabled published seeds", () => {
       automaticOpposition: 0,
       targetLocationId: null,
       targetFactionSeat: null,
+    alternateParticipationAbilities: [],
+    participantHalfDamageSeats: [],
       commitments: [
         {
           instanceId: carrier.id,

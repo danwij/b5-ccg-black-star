@@ -20,7 +20,7 @@ Useful baseline sections: 2 sources/authority; 4-10 rules; 11 modularity; 12 eng
 
 ## Evidence and status
 
-Use original rulebook v1.3b plus reviewed published updates and dated official rulings for the original profile. Keep Engine/Nexus, proposed errata and house policies distinct. Compilation date is not the date of every included ruling. Preserve unresolved decisions D01-D08 from the baseline until the repository records actual evidence resolving them; do not assume they are permanently unresolved either.
+For each rule, check the implementation-spec section, clarifications/decisions, local `rule_books/1. B5r13.md` (R1) and `rule_books/2. Enginechanges.md` (RE, profile-scoped), then R2/R3 mirrors. Keep Engine functional changes, Nexus, proposed errata and house policies distinct from `published-original-v1`. Compilation date is not the date of every included ruling. Preserve unresolved decisions D01-D08 from the baseline until the repository records actual evidence resolving them; do not assume they are permanently unresolved either.
 
 Imported is not implemented; implemented is not reviewed/tested/enabled. Disable only the affected unsupported card/mechanism in enforced pools and disclose it. Never silently implement an unsupported effect as a no-op.
 

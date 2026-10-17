@@ -7,7 +7,7 @@ import { PUBLISHED_SEED } from "./published-seed";
 /**
  * Decision IDs that no longer block heuristic enablement after Workstream B.
  * D05 remains a soft block for cards that grant generic last-player Major Victory.
- * D01 stays partial and still blocks matching modifier cards.
+ * D01 stays partial and blocks ability-doubling / multiply language only (not identity "Multiple.").
  */
 const RESOLVED_NONBLOCKING = new Set(["D02", "D06", "D07"]);
 

@@ -1,6 +1,53 @@
 import type { AbilityName, CardDefinition, MarkName } from "@b5/rules-api";
-import { getBehavior } from "@b5/card-behaviors";
+import { getBehavior, type AbilityWhileBonus, type MilitaryWhileBonus } from "@b5/card-behaviors";
 import type { CardInstance, FactionState, MatchState } from "./model";
+
+function conflictTargetsController(state: MatchState, conflict: MatchState["conflicts"][number], seatId: string): boolean {
+  if (conflict.targetFactionSeat === seatId) return true;
+  if (conflict.targetLocationId) {
+    const location = state.instances[conflict.targetLocationId];
+    if (location?.controllerSeat === seatId) return true;
+  }
+  return false;
+}
+
+function whileBonusApplies(
+  state: MatchState,
+  card: CardInstance,
+  bonus: Pick<MilitaryWhileBonus, "role" | "conflictType" | "targetsController" | "targetsLocation" | "controllerTargetedWithoutParticipation">,
+): boolean {
+  const active = state.conflicts.filter(
+    (conflict) => conflict.status === "initiated" || conflict.status === "resolved",
+  );
+  for (const conflict of active) {
+    if (bonus.conflictType && conflict.type !== bonus.conflictType) continue;
+    if (bonus.targetsController && !conflictTargetsController(state, conflict, card.controllerSeat)) continue;
+    if (bonus.targetsLocation && !conflict.targetLocationId) continue;
+
+    if (bonus.controllerTargetedWithoutParticipation) {
+      if (conflictTargetsController(state, conflict, card.controllerSeat)) return true;
+      continue;
+    }
+
+    const commitment = conflict.commitments.find(
+      (entry) => entry.instanceId === card.id && entry.role !== "leader",
+    );
+    if (!commitment) continue;
+    if (bonus.role === "support" && commitment.role !== "support") continue;
+    if (bonus.role === "oppose" && commitment.role !== "oppose") continue;
+    return true;
+  }
+  return false;
+}
+
+function militaryWhileBonus(state: MatchState, card: CardInstance, bonus: MilitaryWhileBonus): number {
+  return whileBonusApplies(state, card, bonus) ? bonus.amount : 0;
+}
+
+function abilityWhileBonus(state: MatchState, card: CardInstance, bonus: AbilityWhileBonus, ability: AbilityName): number {
+  if (bonus.ability !== ability) return 0;
+  return whileBonusApplies(state, card, bonus) ? bonus.amount : 0;
+}
 
 export const ABILITIES: readonly AbilityName[] = ["diplomacy", "intrigue", "psi", "military", "leadership"];
 
@@ -121,13 +168,20 @@ export function baseAbility(
 ): number {
   if (card.zeroed) return 0;
   const printed = (definition.printedAbilities[ability] ?? 0) + (card.printedDelta[ability] ?? 0);
+  const continuousAmount = (mod: CardInstance["continuous"][number]): number => {
+    const scaled =
+      mod.perMark && mod.perMarkAmount
+        ? (card.marks[mod.perMark] ?? 0) * mod.perMarkAmount
+        : 0;
+    return mod.amount + scaled;
+  };
   const continuous = card.continuous
     .filter((mod) => mod.ability === ability && continuousActive(state, mod))
-    .reduce((sum, mod) => sum + mod.amount, 0);
+    .reduce((sum, mod) => sum + continuousAmount(mod), 0);
   if (ability === "psi" && (definition.printedAbilities.psi ?? 0) <= 0) {
     const allowed = card.continuous
       .filter((mod) => mod.ability === "psi" && mod.createsPsi && continuousActive(state, mod))
-      .reduce((sum, mod) => sum + mod.amount, 0);
+      .reduce((sum, mod) => sum + continuousAmount(mod), 0);
     return Math.max(0, printed + allowed);
   }
   return Math.max(0, printed + continuous);
@@ -142,12 +196,17 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
   if (behavior?.character?.destinyToDiplomacyLeadership && (ability === "diplomacy" || ability === "leadership")) {
     total += card.marks.destiny ?? 0;
   }
+  if (behavior?.character?.abilityWhile) {
+    total += abilityWhileBonus(state, card, behavior.character.abilityWhile, ability);
+  }
   if (ability === "military" && definition.primaryType === "fleet") {
     const leader = Object.values(state.instances).find((other) => other.leaderOf === card.id);
     if (leader && !leader.neutralized) {
       const leaderDef = catalog.get(leader.definitionId);
       if (leaderDef) total += baseAbility(leader, leaderDef, "leadership", state);
     }
+    const militaryWhile = behavior?.fleet?.militaryWhile;
+    if (militaryWhile) total += militaryWhileBonus(state, card, militaryWhile);
   }
   for (const attached of Object.values(state.instances)) {
     if (attached.attachedTo !== card.id) continue;

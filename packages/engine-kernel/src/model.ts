@@ -15,6 +15,9 @@ export interface ContinuousMod {
   until: "endOfTurn" | "whileSourceInPlay" | "whileSourceRotated";
   sourceId: string;
   createsPsi: boolean;
+  /** When set, add perMarkAmount × current marks of this type on the host. */
+  perMark?: MarkName;
+  perMarkAmount?: number;
 }
 
 export interface CardInstance {
@@ -121,6 +124,10 @@ export interface ConflictState {
   targetLocationId: string | null;
   targetFactionSeat: string | null;
   commitments: Commitment[];
+  /** Abilities that may be used to support/oppose instead of the conflict type (ability-as events). */
+  alternateParticipationAbilities: AbilityName[];
+  /** Seats whose participating characters take half attack damage in this conflict. */
+  participantHalfDamageSeats: string[];
   won: boolean | null;
   rewardThresholdMet: boolean | null;
   contested: boolean | null;

@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { OWNER_POOL } from "@b5/card-catalog";
+import { OWNER_POOL, catalogMap } from "@b5/card-catalog";
 import { getBehavior } from "@b5/card-behaviors";
+import { currentAbility, type Engine } from "@b5/engine-kernel";
 import { HUMAN, NARN, cards, must, play, startAction } from "./helpers";
-import type { Engine } from "@b5/engine-kernel";
 
 function readyOption(engine: Engine, seat: string, optionId: string): void {
   if (engine.state.pending?.chooserSeat === seat && engine.state.pending.options.some((option) => option.id === optionId)) {
@@ -34,6 +34,8 @@ function diplomacyConflict(engine: Engine, humanAttackerId: string, narnTargetId
     automaticOpposition: 0,
     targetLocationId: null,
     targetFactionSeat: null,
+    alternateParticipationAbilities: [],
+    participantHalfDamageSeats: [],
     commitments: [
       {
         instanceId: narnTargetId,
@@ -206,6 +208,8 @@ describe("Phase 4 combat rules interactions", () => {
       automaticOpposition: 0,
       targetLocationId: null,
       targetFactionSeat: null,
+    alternateParticipationAbilities: [],
+    participantHalfDamageSeats: [],
       commitments: [
         {
           instanceId: humanFleet.id,
@@ -326,6 +330,8 @@ describe("Phase 4 combat rules interactions", () => {
       automaticOpposition: 0,
       targetLocationId: null,
       targetFactionSeat: null,
+    alternateParticipationAbilities: [],
+    participantHalfDamageSeats: [],
       commitments: [
         {
           instanceId: narnFleet.id,
@@ -358,5 +364,403 @@ describe("Phase 4 combat rules interactions", () => {
     attacker.rotated = false;
     const leaderAttack = `attack:${attacker.id}:${narnLeader.id}:${conflict.id}`;
     expect(engine.state.pending?.options.some((option) => option.id === leaderAttack)).toBeFalsy();
+  });
+
+  it("fleet militaryWhile adds Military only while opposing a Military conflict", () => {
+    const patrol = OWNER_POOL.find((card) => card.name === "Patrol Fleet");
+    expect(patrol?.behaviorRefsByRuleset["published-original-v1"]).toBe("fleet.mil-while-oppose-mil-3");
+    expect(getBehavior("fleet.mil-while-oppose-mil-3")?.fleet?.militaryWhile?.amount).toBe(3);
+
+    const engine = startAction({ humanThird: "fixture.event.gain-one" });
+    const catalog = catalogMap();
+    const fleet = cards(engine.state, NARN, "fixture.narn.cruiser")[0];
+    fleet.definitionId = patrol!.id;
+    fleet.zone = "support";
+    fleet.faceDown = false;
+    const printed = patrol!.printedAbilities.military ?? 0;
+
+    const idle = currentAbility(engine.state, fleet, patrol!, "military", catalog);
+    expect(idle).toBe(printed);
+
+    engine.state.conflicts = [
+      {
+        id: "conflict-patrol",
+        origin: "card",
+        initiatorSeat: HUMAN,
+        type: "military",
+        cardInstanceId: null,
+        behaviorId: "conflict.military",
+        faceDown: false,
+        status: "initiated",
+        resolveFirst: false,
+        rewardMargin: null,
+        multiSide: false,
+        war: false,
+        automaticOpposition: 0,
+        targetLocationId: null,
+        targetFactionSeat: null,
+    alternateParticipationAbilities: [],
+    participantHalfDamageSeats: [],
+        commitments: [
+          {
+            instanceId: fleet.id,
+            seatId: NARN,
+            sideSeat: NARN,
+            role: "oppose",
+            sourceAbility: "military",
+            asAbility: "military",
+          },
+        ],
+        won: null,
+        rewardThresholdMet: null,
+        contested: null,
+        support: 0,
+        opposition: 1,
+        sides: {},
+        declarationOrder: 0,
+        immediateAftermaths: [],
+        selectedFilter: null,
+      },
+    ];
+    const boosted = currentAbility(engine.state, fleet, patrol!, "military", catalog);
+    expect(boosted).toBe(printed + 3);
+  });
+
+  it("permanent fleet halfDamageWhenAttacked halves attack damage", () => {
+    const brakiri = OWNER_POOL.find((card) => card.name === "Brakiri Cruisers");
+    expect(brakiri?.behaviorRefsByRuleset["published-original-v1"]).toBe("fleet.half-attack-damage");
+    const engine = startAction({ humanThird: "fixture.event.gain-one" });
+    const attacker = cards(engine.state, HUMAN, "fixture.human.ambassador")[0];
+    attacker.printedDelta.diplomacy = 3; // printed 1 + 3 = 4
+    const target = cards(engine.state, NARN, "fixture.narn.cruiser")[0];
+    target.definitionId = brakiri!.id;
+    target.zone = "support";
+    target.faceDown = false;
+    target.printedDelta.military = 8;
+    const conflict = {
+      id: "conflict-brakiri",
+      origin: "card" as const,
+      initiatorSeat: HUMAN,
+      type: "military",
+      cardInstanceId: null,
+      behaviorId: "conflict.military",
+      faceDown: false,
+      status: "initiated" as const,
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      targetLocationId: null,
+      targetFactionSeat: null,
+    alternateParticipationAbilities: [],
+    participantHalfDamageSeats: [],
+      commitments: [
+        {
+          instanceId: target.id,
+          seatId: NARN,
+          sideSeat: NARN,
+          role: "oppose" as const,
+          sourceAbility: "military" as const,
+          asAbility: "military" as const,
+        },
+      ],
+      won: null,
+      rewardThresholdMet: null,
+      contested: null,
+      support: 0,
+      opposition: 1,
+      sides: {},
+      declarationOrder: 0,
+      immediateAftermaths: [],
+      selectedFilter: null,
+    };
+    engine.state.conflicts = [conflict];
+    attacker.rotated = false;
+    // Diplomacy attack against military commitment still needs attacker diplomacy > 0;
+    // use military ability path: bump attacker military via printedDelta on a fleet attacker instead.
+    const humanFleet = cards(engine.state, HUMAN, "fixture.human.cruiser")[0];
+    humanFleet.zone = "support";
+    humanFleet.faceDown = false;
+    humanFleet.printedDelta.military = 3; // printed typically 3 + 3 = 6
+    humanFleet.rotated = false;
+    const attackId = `attack:${humanFleet.id}:${target.id}:${conflict.id}`;
+    readyOption(engine, HUMAN, attackId);
+    const before = target.normalDamage;
+    must(play(engine, HUMAN, attackId));
+    const applied = target.normalDamage - before;
+    expect(applied).toBe(Math.ceil((3 + 3) / 2)); // ceil(6/2)=3 with permanent half
+  });
+
+  it("readyHeal removes one normal damage during Ready", () => {
+    const drazi = OWNER_POOL.find((card) => card.name === "Drazi War Fleet");
+    expect(drazi?.behaviorRefsByRuleset["published-original-v1"]).toBe("fleet.ready-heal-1");
+    const engine = startAction({ humanThird: "fixture.event.gain-one" });
+    const fleet = cards(engine.state, HUMAN, "fixture.human.cruiser")[0];
+    fleet.definitionId = drazi!.id;
+    fleet.zone = "support";
+    fleet.faceDown = false;
+    fleet.normalDamage = 2;
+    engine.state.phase = "ready";
+    engine.state.substep = "sustain";
+    for (const seat of engine.state.factions) seat.conflictDeclared = false;
+    engine.state.pending = {
+      decisionId: "ready-heal",
+      chooserSeat: HUMAN,
+      kind: "sustain",
+      optional: true,
+      visibility: "public",
+      prompt: "Sustain",
+      publicPrompt: "sustain",
+      options: [{ id: "sustain:none", label: "Sustain nothing" }],
+      min: 1,
+      max: 1,
+      resume: { flow: "sustain" },
+    };
+    must(play(engine, HUMAN, "sustain:none"));
+    expect(fleet.normalDamage).toBe(1);
+  });
+
+  it("continuousAbility perMark scales temp boosts by current marks", () => {
+    const popular = OWNER_POOL.find((card) => card.name === "Popular Support");
+    expect(popular?.behaviorRefsByRuleset["published-original-v1"]).toBe("event.temp-dip-2-per-destiny");
+    const engine = startAction({ humanThird: "fixture.event.gain-one" });
+    const target = cards(engine.state, HUMAN, "fixture.human.diplomat")[0] ?? cards(engine.state, HUMAN, "fixture.human.ambassador")[0];
+    target.zone = "support";
+    target.faceDown = false;
+    target.marks.destiny = 2;
+    const event = {
+      id: "evt-popular",
+      definitionId: popular!.id,
+      ownerSeat: HUMAN,
+      controllerSeat: HUMAN,
+      zone: "hand" as const,
+      rotated: false,
+      neutralized: false,
+      neutralizedAtTurn: null,
+      normalDamage: 0,
+      severeDamage: 0,
+      marks: {},
+      entryGeneration: 1,
+      secretKey: "evt-popular",
+      faceDown: true,
+      attachedTo: null,
+      leaderOf: null,
+      sustainLeadership: false,
+      continuous: [] as [],
+      printedDelta: {},
+      zeroed: false,
+      resolutionDouble: false,
+      chaos: 0,
+      suppressed: false,
+      capturedFromSeat: null,
+      captureMethod: null,
+      temporaryUntilEndOfTurn: false,
+      dustNeutralizeAtEot: false,
+      dustStartedZeroPsi: false,
+      storedInstanceIds: [] as string[],
+      storedOnInstanceId: null,
+      lastEntryMethod: null,
+    };
+    engine.state.instances[event.id] = event;
+    // Apply ops through a forced event resolution: inject continuous via play path if available,
+    // otherwise assert behavior shape and mark-scaled math on a synthetic continuous mod.
+    const behavior = getBehavior("event.temp-dip-2-per-destiny")!;
+    expect(behavior.event?.ops[0]).toMatchObject({
+      op: "continuousAbility",
+      ability: "diplomacy",
+      amount: 2,
+      perMark: "destiny",
+      perMarkAmount: 1,
+    });
+    target.continuous.push({
+      ability: "diplomacy",
+      amount: 2,
+      until: "endOfTurn",
+      sourceId: event.id,
+      createsPsi: false,
+      perMark: "destiny",
+      perMarkAmount: 1,
+    });
+    const catalog = catalogMap();
+    const def = catalog.get(target.definitionId)!;
+    const value = currentAbility(engine.state, target, def, "diplomacy", catalog);
+    const baseline = (def.printedAbilities.diplomacy ?? 0) + (target.printedDelta.diplomacy ?? 0);
+    expect(value).toBe(baseline + 2 + 2); // +2 base, +1 per destiny mark × 2
+  });
+
+  it("home-defense fleet can only participate when the conflict targets its controller (C49)", () => {
+    const garrison = OWNER_POOL.find((card) => card.name === "Garrison Fleet");
+    expect(garrison?.behaviorRefsByRuleset["published-original-v1"]).toBe("fleet.home-defense");
+    expect(getBehavior("fleet.home-defense")?.fleet?.homeDefenseOnly).toBe(true);
+
+    const makeConflict = (id: string, targetFactionSeat: string | null) => ({
+      id,
+      origin: "card" as const,
+      initiatorSeat: HUMAN,
+      type: "military",
+      cardInstanceId: null,
+      behaviorId: "conflict.military",
+      faceDown: false,
+      status: "initiated" as const,
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      targetLocationId: null,
+      targetFactionSeat,
+      alternateParticipationAbilities: [] as string[],
+      participantHalfDamageSeats: [] as string[],
+      commitments: [] as Array<{
+        instanceId: string;
+        seatId: string;
+        sideSeat: string;
+        role: "support" | "oppose" | "attack" | "leader";
+        sourceAbility: "military";
+        asAbility: "military";
+      }>,
+      won: null,
+      rewardThresholdMet: null,
+      contested: null,
+      support: 0,
+      opposition: 0,
+      sides: {},
+      declarationOrder: 0,
+      immediateAftermaths: [],
+      selectedFilter: null,
+    });
+
+    const illegalEngine = startAction({ humanThird: "fixture.event.gain-one" });
+    const illegalFleet = cards(illegalEngine.state, NARN, "fixture.narn.cruiser")[0];
+    illegalFleet.definitionId = garrison!.id;
+    illegalFleet.zone = "support";
+    illegalFleet.faceDown = false;
+    illegalFleet.rotated = false;
+    illegalFleet.printedDelta.military = 5;
+    const untargeted = makeConflict("conflict-hd-no", null);
+    illegalEngine.state.conflicts = [untargeted];
+    illegalEngine.state.pending = {
+      decisionId: "hd-no",
+      chooserSeat: NARN,
+      kind: "action",
+      optional: false,
+      visibility: "public",
+      prompt: "Action",
+      publicPrompt: "action",
+      options: [{ id: "pass", label: "Pass" }, { id: `oppose:${illegalFleet.id}:conflict-hd-no`, label: "Oppose" }],
+      min: 1,
+      max: 1,
+      resume: { flow: "action" },
+    };
+    expect(() => must(play(illegalEngine, NARN, `oppose:${illegalFleet.id}:conflict-hd-no`))).toThrow(/not legal/i);
+
+    const legalEngine = startAction({ humanThird: "fixture.event.gain-one" });
+    const legalFleet = cards(legalEngine.state, NARN, "fixture.narn.cruiser")[0];
+    legalFleet.definitionId = garrison!.id;
+    legalFleet.zone = "support";
+    legalFleet.faceDown = false;
+    legalFleet.rotated = false;
+    legalFleet.printedDelta.military = 5;
+    const targeted = makeConflict("conflict-hd-yes", NARN);
+    legalEngine.state.conflicts = [targeted];
+    readyOption(legalEngine, NARN, `oppose:${legalFleet.id}:conflict-hd-yes`);
+    must(play(legalEngine, NARN, `oppose:${legalFleet.id}:conflict-hd-yes`));
+    expect(targeted.commitments.some((c) => c.instanceId === legalFleet.id && c.role === "oppose")).toBe(true);
+  });
+
+  it("ability-as event grants alternate participation ability on the targeted conflict (C17)", () => {
+    const bluff = OWNER_POOL.find((card) => card.name === "A Good Bluff");
+    expect(bluff?.behaviorRefsByRuleset["published-original-v1"]).toBe("event.ability-as-dip-on-int");
+    const engine = startAction({ humanThird: "fixture.event.gain-one" });
+    const seat = engine.state.factions.find((entry) => entry.seatId === HUMAN)!;
+    seat.influenceRating = 20;
+    seat.appliedInfluence = 0;
+    const conflict = {
+      id: "conflict-as-int",
+      origin: "card" as const,
+      initiatorSeat: NARN,
+      type: "intrigue",
+      cardInstanceId: null,
+      behaviorId: "conflict.intrigue",
+      faceDown: false,
+      status: "initiated" as const,
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      targetLocationId: null,
+      targetFactionSeat: HUMAN,
+      alternateParticipationAbilities: [] as string[],
+      participantHalfDamageSeats: [] as string[],
+      commitments: [],
+      won: null,
+      rewardThresholdMet: null,
+      contested: null,
+      support: 0,
+      opposition: 0,
+      sides: {},
+      declarationOrder: 0,
+      immediateAftermaths: [],
+      selectedFilter: null,
+    };
+    engine.state.conflicts = [conflict];
+    const event = {
+      id: "evt-bluff",
+      definitionId: bluff!.id,
+      ownerSeat: HUMAN,
+      controllerSeat: HUMAN,
+      zone: "hand" as const,
+      rotated: false,
+      neutralized: false,
+      neutralizedAtTurn: null,
+      faceDown: false,
+      normalDamage: 0,
+      severeDamage: 0,
+      marks: {},
+      continuous: [],
+      printedDelta: {},
+      zeroed: false,
+      attachedTo: null,
+      leaderOf: null,
+      blanked: false,
+      suppressed: false,
+      temporaryUntilEndOfTurn: false,
+      cannotBeAttackedUntilEot: false,
+      halfDamageWhenAttackedUntilEot: false,
+      halfDamageAbilityFilterUntilEot: null,
+      attackOutgoingBonusUntilEot: 0,
+      attackDamageResistUntilEot: 0,
+      resolutionDouble: false,
+      chaos: 0,
+      entryGeneration: 0,
+      dustStartedZeroPsi: false,
+      storedInstanceIds: [] as string[],
+      storedOnInstanceId: null,
+      lastEntryMethod: null,
+    };
+    engine.state.instances[event.id] = event;
+    engine.state.pending = {
+      decisionId: "as-play",
+      chooserSeat: HUMAN,
+      kind: "action",
+      optional: false,
+      visibility: "public",
+      prompt: "Action",
+      publicPrompt: "action",
+      options: [
+        { id: "pass", label: "Pass" },
+        { id: `play:${event.id}`, label: "A Good Bluff" },
+      ],
+      min: 1,
+      max: 1,
+      resume: { flow: "action" },
+    };
+    must(play(engine, HUMAN, `play:${event.id}`));
+    if (engine.state.pending?.resume.flow === "target") {
+      must(play(engine, HUMAN, conflict.id));
+    }
+    expect(conflict.alternateParticipationAbilities).toContain("diplomacy");
   });
 });

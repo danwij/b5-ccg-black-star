@@ -1,55 +1,54 @@
 # Generated blocked-card inventory
 
-Generated: 2026-10-17T12:45:19.765Z
+Generated: 2026-10-17T14:25:51.578Z
 
 ## Totals
 
 | State | Count |
 | --- | ---: |
-| Enabled | 90 |
-| Blocked | 1626 |
+| Enabled | 128 |
+| Blocked | 1588 |
 | Overlay-linked (normalized) | 13 |
 | Owner printings | 1729 |
 
 ## Blocked by primary type
 
-- **event**: 343
-- **character**: 318
-- **enhancement**: 237
+- **event**: 330
+- **character**: 316
+- **enhancement**: 236
 - **conflict**: 234
 - **aftermath**: 164
 - **agenda**: 84
-- **fleet**: 84
-- **group**: 66
+- **fleet**: 64
+- **group**: 64
 - **contingency**: 60
 - **location**: 36
 
 ## Blocked by triage bucket (multi-label)
 
-- **activated-rotate**: 441
+- **activated-rotate**: 439
 - **influence-economy**: 414
-- **marks**: 392
+- **marks**: 387
 - **sponsorship-replace**: 317
-- **damage-attack**: 312
+- **damage-attack**: 305
 - **capture-control**: 244
 - **conflict-declare**: 234
 - **aftermath-targeting**: 221
-- **complex-unclassified**: 173
 - **enhancement-attach**: 161
+- **complex-unclassified**: 147
 - **agenda**: 129
 - **vote-isa-war-civil**: 118
 - **contingency**: 79
 - **search-shuffle**: 77
-- **psi-corps**: 34
+- **psi-corps**: 33
 - **outside-game**: 16
 - **reversal**: 5
 
 ## Blocked by reason class
 
-- **needs-manual-worksheet**: 1087
-- **needs-engine-primitive**: 237
-- **heuristic-covered-not-enabled**: 216
-- **needs-decision**: 86
+- **needs-manual-worksheet**: 1273
+- **needs-engine-primitive**: 259
+- **needs-decision**: 56
 
 ## Sample blocked rows (first 80 by type then name)
 
@@ -136,4 +135,4 @@ Generated: 2026-10-17T12:45:19.765Z
 | aftermath | Natural Born Leader | — | Blocked: Needs manual behavior worksheet. buckets=[marks, aftermath-targeting] wave=blocked |
 | aftermath | Negotiated Surrender | — | Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked |
 
-_Full blocked set: 1626 definitions in owner-pool.json with coverage blocked._
+_Full blocked set: 1588 definitions in owner-pool.json with coverage blocked._

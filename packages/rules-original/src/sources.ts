@@ -1,15 +1,18 @@
 import type { SourceReference } from "@b5/rules-api";
 
-/** Source register from the project specification. PDF bytes are not in this repository, so sourceHash stays null. */
+/**
+ * Source register from the project specification.
+ * Prefer in-repo `rule_books/` text when settling wording; remote URLs are mirrors.
+ */
 export const SOURCES: readonly SourceReference[] = [
   {
     id: "R1",
     title: "Published rulebook, Psi Corps v1.3b",
     publicationDate: "2000-03-10",
-    locator: "39 pages",
-    url: "https://obj.vassalengine.org/images/6/60/B5r13.pdf",
+    locator: "rule_books/1. B5r13.md (39 pages); includes Severed Dreams and Wheel of Fire",
+    url: "rule_books/1. B5r13.md",
     category: "rulebook",
-    use: "Core rules and glossary. Predates Crusade.",
+    use: "Core rules and glossary. Primary local text for published-original-v1. Predates Crusade. Mirror: https://obj.vassalengine.org/images/6/60/B5r13.pdf",
   },
   {
     id: "R2",
@@ -27,7 +30,16 @@ export const SOURCES: readonly SourceReference[] = [
     locator: "Errata dated 2000-06-09, 2000-06-14, 2000-11-14, 2001-02-20",
     url: "https://b5quest.pbworks.com/w/page/12224393/Published%20Cards%20Errata",
     category: "errata",
-    use: "Published card errata.",
+    use: "Published card errata. Also check local RE published-card section.",
+  },
+  {
+    id: "RE",
+    title: "B5:CCG Engine Rules Summary (local)",
+    publicationDate: "2006-11-10",
+    locator: "rule_books/2. Enginechanges.md",
+    url: "rule_books/2. Enginechanges.md",
+    category: "errata",
+    use: "Three parts: (1) published-card errata — apply with R3; (2) Anla'shok/Vorlons expansion rules — module-scoped; (3) Engine Rules functional changes — excluded from published-original-v1 unless an Engine profile is selected. Dream-card errata only if the printing is in play.",
   },
   {
     id: "R4",
@@ -36,7 +48,7 @@ export const SOURCES: readonly SourceReference[] = [
     locator: "62 pages",
     url: "https://b5quest.pbworks.com/f/rulings.pdf",
     category: "compilation",
-    use: "Index only. No blanket precedence over R1-R3.",
+    use: "Index only. No blanket precedence over R1-R3/RE.",
   },
   {
     id: "R5",
@@ -63,7 +75,7 @@ export const SOURCES: readonly SourceReference[] = [
     locator: "Unofficial rewrite",
     url: "https://b5quest.pbworks.com/w/page/12224348/Engine%20Rules%20Full",
     category: "unofficial",
-    use: "Excluded from published-original-v1.",
+    use: "Excluded from published-original-v1. Prefer local RE for Engine deltas when a profile opts into Engine.",
   },
   {
     id: "R8",

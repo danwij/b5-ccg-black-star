@@ -13,6 +13,9 @@ export type EffectOp =
       amount: number;
       until: "endOfTurn" | "whileSourceInPlay" | "whileSourceRotated";
       createsPsi?: boolean;
+      /** Extra ability equal to perMarkAmount × current marks of this type on the target. */
+      perMark?: MarkName;
+      perMarkAmount?: number;
     }
   | { op: "printedAbility"; ability: AbilityName; amount: number }
   | { op: "zeroAbilityNoDamage" }
@@ -54,6 +57,12 @@ export type EffectOp =
   | { op: "gainVorlonInfluence"; amount: number }
   | { op: "gainBabylonInfluence"; amount: number }
   | { op: "adjustUnrest"; amount: number }
+  /** Directed tension change; mutual adjusts both directions between actor and target races. */
+  | { op: "adjustTension"; amount: number; mutual?: boolean }
+  /** Allow using `ability` to support/oppose the targeted conflict (conflict-scoped). */
+  | { op: "grantAlternateParticipation"; ability: AbilityName }
+  /** Your characters participating in the targeted conflict take half attack damage. */
+  | { op: "grantParticipantHalfDamage" }
   | { op: "grantCannotBeAttacked"; until: "endOfTurn" }
   | { op: "grantHalfDamageWhenAttacked"; until: "endOfTurn"; ability?: AbilityName }
   | { op: "grantAttackOutgoingBonus"; amount: number; until: "endOfTurn" }
@@ -77,6 +86,10 @@ export interface EventBehavior {
     | "any-in-play"
     | "discard-character"
     | "reversible-event";
+  /** When targeting a conflict, require this conflict type. */
+  conflictType?: string;
+  /** After target selection, choose +amount or −amount for the single adjustUnrest/adjustTension op. */
+  signedDelta?: boolean;
   ops: EffectOp[];
 }
 
@@ -93,6 +106,16 @@ export interface ActivatedBehavior {
   /** Conflict type gate (Non-Aligned Aide). */
   conflictType?: string;
   ops: EffectOp[];
+}
+
+/** Contextual ability bonus while a participation/targeting condition holds (characters). */
+export interface AbilityWhileBonus {
+  ability: AbilityName;
+  amount: number;
+  role?: "support" | "oppose" | "any";
+  conflictType?: string;
+  /** Conflict must target this character's controlling faction (or a card they control). */
+  targetsController?: boolean;
 }
 
 export interface CharacterBehavior {
@@ -119,6 +142,10 @@ export interface CharacterBehavior {
   extraApplyPerTurn?: number;
   /** Faction must possess at least this many marks among controlled characters to sponsor. */
   sponsorMarksRequired?: { mark: MarkName; amount: number };
+  /** Remove this many normal damage during each Ready round while not neutralized. */
+  readyHeal?: number;
+  /** Ability bonus while a conflict participation/targeting condition holds. */
+  abilityWhile?: AbilityWhileBonus;
 }
 
 export interface GroupBehavior {
@@ -139,6 +166,27 @@ export interface EnhancementBehavior {
   hostAbility?: { ability: AbilityName; amount: number };
   /** Reduce attack damage the host suffers by this amount. */
   hostAttackDamageReduction?: number;
+  /** Host takes half attack damage (rounded up) while attached. */
+  hostHalfDamageWhenAttacked?: boolean;
+  /** Host half-damage only while the controller's faction has no Doom marks. */
+  hostHalfDamageRequiresNoFactionDoom?: boolean;
+}
+
+/** Contextual Military bonus while a participation/targeting condition holds. */
+export interface MilitaryWhileBonus {
+  amount: number;
+  /** Participation role required; omit when the bonus is not participation-gated. */
+  role?: "support" | "oppose" | "any";
+  conflictType?: string;
+  /** Conflict must target this fleet's controlling faction. */
+  targetsController?: boolean;
+  /** Conflict must target a location. */
+  targetsLocation?: boolean;
+  /**
+   * When true, bonus applies if the controller is the conflict target even if this fleet
+   * is not a participant (Black Omega Auxiliary).
+   */
+  controllerTargetedWithoutParticipation?: boolean;
 }
 
 /** Fleet continuous effects. */
@@ -147,6 +195,19 @@ export interface FleetBehavior {
   carrierGroup?: boolean;
   /** Fleet may not declare ordinary conflict-participant attacks. */
   cannotAttack?: boolean;
+  /** Halve attack damage against this fleet (permanent; before flat resist). */
+  halfDamageWhenAttacked?: boolean;
+  /** Remove this many normal damage during each Ready round while not neutralized. */
+  readyHeal?: number;
+  /** Military bonus while a conflict participation/targeting condition holds. */
+  militaryWhile?: MilitaryWhileBonus;
+  /**
+   * Home-defense: may only participate in conflicts targeting the controller
+   * (R1 glossary You/Your / C49), unless `homeDefenseUnlessAtWar` and the controller is at war.
+   */
+  homeDefenseOnly?: boolean;
+  /** When true with homeDefenseOnly, restriction lifts while the controller is at war with anyone. */
+  homeDefenseUnlessAtWar?: boolean;
 }
 
 /** A Crusade... setup enhancement (D04). */
@@ -1147,6 +1208,252 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
         target: "fleet",
         ops: [{ op: "grantHalfDamageWhenAttacked", until: "endOfTurn" }],
       },
+    },
+  }),
+  behavior({
+    id: "fleet.mil-while-oppose-mil-3",
+    fleet: { militaryWhile: { amount: 3, role: "oppose", conflictType: "military" } },
+  }),
+  behavior({
+    id: "fleet.mil-while-oppose-location-5",
+    fleet: { militaryWhile: { amount: 5, role: "oppose", targetsLocation: true } },
+  }),
+  behavior({
+    id: "fleet.mil-while-part-mil-targeted-4",
+    fleet: {
+      militaryWhile: { amount: 4, role: "any", conflictType: "military", targetsController: true },
+    },
+  }),
+  behavior({
+    id: "fleet.cannot-attack-mil-support-3",
+    fleet: {
+      cannotAttack: true,
+      militaryWhile: { amount: 3, role: "support", conflictType: "military" },
+    },
+  }),
+  behavior({
+    id: "fleet.mil-while-controller-targeted-mil-4",
+    fleet: {
+      militaryWhile: {
+        amount: 4,
+        conflictType: "military",
+        controllerTargetedWithoutParticipation: true,
+      },
+    },
+  }),
+  behavior({
+    id: "fleet.half-attack-damage",
+    fleet: { halfDamageWhenAttacked: true },
+  }),
+  behavior({
+    id: "fleet.ready-heal-1",
+    fleet: { readyHeal: 1 },
+  }),
+  behavior({
+    id: "fleet.home-defense",
+    fleet: { homeDefenseOnly: true },
+  }),
+  behavior({
+    id: "fleet.home-defense-unless-war",
+    fleet: { homeDefenseOnly: true, homeDefenseUnlessAtWar: true },
+  }),
+  behavior({
+    id: "character.ready-heal-1",
+    character: { readyHeal: 1 },
+  }),
+  behavior({
+    id: "character.int-while-oppose-targeted-2",
+    character: {
+      abilityWhile: { ability: "intrigue", amount: 2, role: "oppose", targetsController: true },
+    },
+  }),
+  behavior({
+    id: "event.ability-as-dip-on-int",
+    event: {
+      influenceCost: 1,
+      target: "conflict",
+      conflictType: "intrigue",
+      ops: [{ op: "grantAlternateParticipation", ability: "diplomacy" }],
+    },
+  }),
+  behavior({
+    id: "event.ability-as-int-on-mil",
+    event: {
+      influenceCost: 1,
+      target: "conflict",
+      conflictType: "military",
+      ops: [{ op: "grantAlternateParticipation", ability: "intrigue" }],
+    },
+  }),
+  behavior({
+    id: "event.ability-as-int-on-dip",
+    event: {
+      influenceCost: 1,
+      target: "conflict",
+      conflictType: "diplomacy",
+      ops: [{ op: "grantAlternateParticipation", ability: "intrigue" }],
+    },
+  }),
+  behavior({
+    id: "event.ability-as-dip-on-mil",
+    event: {
+      influenceCost: 1,
+      target: "conflict",
+      conflictType: "military",
+      ops: [{ op: "grantAlternateParticipation", ability: "diplomacy" }],
+    },
+  }),
+  behavior({
+    id: "event.ability-as-mil-on-int",
+    event: {
+      influenceCost: 1,
+      target: "conflict",
+      conflictType: "intrigue",
+      ops: [{ op: "grantAlternateParticipation", ability: "military" }],
+    },
+  }),
+  behavior({
+    id: "event.ability-as-lead-on-dip",
+    event: {
+      influenceCost: 1,
+      target: "conflict",
+      conflictType: "diplomacy",
+      ops: [{ op: "grantAlternateParticipation", ability: "leadership" }],
+    },
+  }),
+  behavior({
+    id: "event.tension-mutual-plus-1",
+    event: {
+      influenceCost: 1,
+      target: "faction",
+      ops: [{ op: "adjustTension", amount: 1, mutual: true }],
+    },
+  }),
+  behavior({
+    id: "event.tension-own-signed-1",
+    event: {
+      influenceCost: 1,
+      target: "faction",
+      signedDelta: true,
+      ops: [{ op: "adjustTension", amount: 1, mutual: false }],
+    },
+  }),
+  behavior({
+    id: "event.unrest-signed-1",
+    event: {
+      influenceCost: 5,
+      target: "faction",
+      signedDelta: true,
+      ops: [{ op: "adjustUnrest", amount: 1 }],
+    },
+  }),
+  behavior({
+    id: "group.half-damage-chars-in-conflict",
+    group: {
+      activated: {
+        rotate: true,
+        target: "conflict",
+        ops: [{ op: "grantParticipantHalfDamage" }],
+      },
+    },
+  }),
+  behavior({
+    id: "group.half-damage-chars-in-int-conflict",
+    group: {
+      activated: {
+        rotate: true,
+        target: "conflict",
+        conflictType: "intrigue",
+        ops: [{ op: "grantParticipantHalfDamage" }],
+      },
+    },
+  }),
+  behavior({
+    id: "group.half-damage-chars-in-dip-conflict",
+    group: {
+      activated: {
+        rotate: true,
+        target: "conflict",
+        conflictType: "diplomacy",
+        ops: [{ op: "grantParticipantHalfDamage" }],
+      },
+    },
+  }),
+  behavior({
+    id: "enhancement.stealth-half-no-doom",
+    enhancement: {
+      attachTo: "fleet",
+      hostHalfDamageWhenAttacked: true,
+      hostHalfDamageRequiresNoFactionDoom: true,
+    },
+  }),
+  behavior({
+    id: "event.temp-lead-2-per-destiny",
+    event: {
+      influenceCost: 0,
+      target: "character",
+      ops: [
+        {
+          op: "continuousAbility",
+          ability: "leadership",
+          amount: 2,
+          until: "endOfTurn",
+          perMark: "destiny",
+          perMarkAmount: 1,
+        },
+      ],
+    },
+  }),
+  behavior({
+    id: "event.temp-psi-2-per-conspiracy",
+    event: {
+      influenceCost: 0,
+      target: "character",
+      ops: [
+        {
+          op: "continuousAbility",
+          ability: "psi",
+          amount: 2,
+          until: "endOfTurn",
+          createsPsi: true,
+          perMark: "conspiracy",
+          perMarkAmount: 1,
+        },
+      ],
+    },
+  }),
+  behavior({
+    id: "event.temp-dip-2-per-destiny",
+    event: {
+      influenceCost: 0,
+      target: "character",
+      ops: [
+        {
+          op: "continuousAbility",
+          ability: "diplomacy",
+          amount: 2,
+          until: "endOfTurn",
+          perMark: "destiny",
+          perMarkAmount: 1,
+        },
+      ],
+    },
+  }),
+  behavior({
+    id: "event.temp-int-2-per-doom",
+    event: {
+      influenceCost: 0,
+      target: "character",
+      ops: [
+        {
+          op: "continuousAbility",
+          ability: "intrigue",
+          amount: 2,
+          until: "endOfTurn",
+          perMark: "doom",
+          perMarkAmount: 1,
+        },
+      ],
     },
   }),
 ];
