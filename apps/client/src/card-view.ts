@@ -308,21 +308,22 @@ export async function composeCard(
 
   if (card.printedCost !== null) {
     if (costIcon) {
-      costIcon.width = 34 * scale;
-      costIcon.height = 46 * scale;
+      costIcon.width = 38 * scale;
+      costIcon.height = 52 * scale;
       costIcon.anchor.set(0.5, 0.5);
       costIcon.x = COST_ANCHOR.x * scale;
       costIcon.y = COST_ANCHOR.y * scale;
       root.addChild(costIcon);
     }
+    // Printed cost is a dark digit on the orange seal — light halo keeps it readable.
     const cost = new Text({
       text: String(card.printedCost),
       style: {
-        fill: "#ffffff",
+        fill: "#140e08",
         fontFamily: "Arial Black, Arial, Helvetica, sans-serif",
-        fontSize: Math.max(12, 16 * scale),
+        fontSize: Math.max(15, 20 * scale),
         fontWeight: "700",
-        stroke: { color: "#000000", width: Math.max(1.5, 2.25 * scale), join: "round" },
+        stroke: { color: "#ffe7a8", width: Math.max(2.5, 3.25 * scale), join: "round" },
       },
     });
     cost.anchor.set(0.5, 0.5);

@@ -5,12 +5,16 @@ export const CARD_FRAME_HEIGHT = 510;
 export const ART_WINDOW = { x: 39, y: 53, width: 303, height: 201 } as const;
 
 /**
- * Ability badges on the left edge of the art window.
- * Native sprites are ~90×51. Four fixed printed slots (not compacted when some are absent).
+ * Ability badges on the left edge of the art window (printed layout).
+ * Measured from a scanned Premier/Crusade character (Mr. Jones): letter disc
+ * sits left of the silver art frame (ART_WINDOW.x = 39); the colored bar and
+ * pointer overlap the frame into the portrait. Centers are ~41px apart with
+ * only a few pixels of gap — tightly packed, not spread through the art.
+ * Four fixed printed slots (not compacted when some are absent).
  * R1: Diplomacy top, Intrigue upper-middle, Psi lower-middle, Leadership bottom.
  * Military shares the Psi slot on characters; on fleets/locations it uses the bottom slot.
  */
-export const ABILITY_STACK = { x: 8, y: 58, width: 52, height: 29, gap: 5 } as const;
+export const ABILITY_STACK = { x: 8, y: 70, width: 66, height: 37, gap: 4 } as const;
 
 export type AbilityKind = "diplomacy" | "intrigue" | "psi" | "military" | "leadership";
 
@@ -48,7 +52,8 @@ export const TYPE_BAR = { y: 258, height: 28 } as const;
 
 export const TEXT_AREA = { x: 28, y: 296, width: 300, bottom: 460 } as const;
 
-export const COST_ANCHOR = { x: 318, y: 478 } as const;
+/** Bottom-right influence seal on the printed frame (sits in the text-box corner). */
+export const COST_ANCHOR = { x: 334, y: 478 } as const;
 
 export const MARK_ANCHOR = { x: 18, y: 478 } as const;
 

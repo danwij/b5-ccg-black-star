@@ -41,4 +41,20 @@ describe("fixed ability slots", () => {
     const step = ABILITY_STACK.height + ABILITY_STACK.gap;
     expect(leadershipY - delennY).toBe(3 * step);
   });
+
+  it("matches printed stack placement against the art window", () => {
+    const artLeft = 39;
+    // Letter disc hangs left of the silver frame; value bar sits on/into the portrait.
+    expect(ABILITY_STACK.x).toBeLessThan(artLeft);
+    expect(ABILITY_STACK.x + ABILITY_STACK.width * 0.48).toBeGreaterThanOrEqual(artLeft);
+    expect(ABILITY_STACK.x + ABILITY_STACK.width).toBeGreaterThan(artLeft + 20);
+    // Top badge sits in the forehead band, not flush with the art-frame top.
+    expect(ABILITY_STACK.y).toBeGreaterThan(53);
+    expect(ABILITY_STACK.y).toBeLessThan(90);
+    // Tight printed spacing: gap is much smaller than badge height.
+    expect(ABILITY_STACK.gap).toBeLessThan(ABILITY_STACK.height * 0.2);
+    // Center-to-center ≈ 41px on the measured Mr. Jones scan.
+    expect(ABILITY_STACK.height + ABILITY_STACK.gap).toBeGreaterThanOrEqual(40);
+    expect(ABILITY_STACK.height + ABILITY_STACK.gap).toBeLessThanOrEqual(44);
+  });
 });
