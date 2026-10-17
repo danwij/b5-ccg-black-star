@@ -21,7 +21,16 @@ import {
   type ContingencyBehavior,
   type EffectOp,
 } from "@b5/card-behaviors";
-import type { CardInstance, ConflictState, EventPlayRecord, FactionState, MatchState, PendingChoice } from "./model";
+import type {
+  CardInstance,
+  ConflictState,
+  EventPlayRecord,
+  FactionState,
+  MatchState,
+  OperationKind,
+  OperationRecord,
+  PendingChoice,
+} from "./model";
 import { activeFactions, createMatchState, tensionKey } from "./model";
 import {
   applyInfluence,
@@ -59,6 +68,8 @@ export class Engine {
   private conflictRewardContextId: string | null = null;
   /** Card id being retrieved from discard (Lost Opportunities contingency context). */
   private retrievingCardId: string | null = null;
+  /** While applying aftermath ops, tag recorded benefits to this aftermath play id. */
+  private aftermathPlayContextId: string | null = null;
 
   constructor(
     matchId: string,
@@ -460,6 +471,10 @@ export class Engine {
     if (kind === "attach-contingency") return this.finishPlaceContingency(actor, String(pending.resume.instanceId), option);
     if (kind === "transfer-squadrons") return this.finishTransferSquadrons(actor, option, pending);
     if (kind === "initiate-conflict-extra") return this.finishInitiateConflictExtra(actor, String(pending.resume.instanceId), option);
+    if (kind === "babylon4-offer") return this.finishBabylon4Offer(actor, option);
+    if (kind === "babylon4-remove") return this.finishBabylon4Remove(actor, optionIds);
+    if (kind === "babylon4-add") return this.finishBabylon4Add(actor, optionIds);
+    if (kind === "babylon4-hand") return this.finishBabylon4Hand(actor, optionIds);
     throw new Error(`Unsupported decision ${kind}.`);
   }
 
@@ -474,6 +489,8 @@ export class Engine {
     if (prefs?.autoDeclineOptional && choice.resume.flow === "tualakh-ability") return choice.options[0]?.id ?? null;
     // Carrier Group transfer is a meaningful optional choice — never auto-decline it.
     if (choice.resume.flow === "transfer-squadrons") return null;
+    // Babylon 4 rebuild prompts are multi-step and meaningful — never auto-decline.
+    if (String(choice.resume.flow ?? "").startsWith("babylon4-")) return null;
     if (choice.optional && prefs?.autoDeclineOptional) {
       const decline = choice.options.find((option) => ["decline", "pass", "none", "keep", "sustain:none"].includes(option.id));
       if (decline && !choice.options.some((option) => option.id.startsWith("reveal:"))) return decline.id;
@@ -1367,6 +1384,15 @@ export class Engine {
     targets: string[],
   ): void {
     const aftermath = this.behavior(card)?.aftermath;
+    const playId = `aftermath-play-${this.state.nextSerial++}`;
+    const opStart = this.state.operations.length;
+    const ops = aftermath?.ops ?? [];
+    // Spotlight / To the Victor are bookkeeping thieves — do not nest them in the replay ledger.
+    const recordPlay =
+      !ops.some(
+        (op) => op.op === "spotlightReplayAftermaths" || op.op === "stealInitiatorNonInfluenceBenefits",
+      );
+    if (recordPlay) this.aftermathPlayContextId = playId;
     if (aftermath?.boostAbilityUsedInConflict && targets[0] && conflict) {
       const host = this.state.instances[targets[0]];
       const commitment = conflict.commitments.find(
@@ -1381,9 +1407,35 @@ export class Engine {
           sourceId: card.id,
           createsPsi: false,
         });
+        this.recordBenefit({
+          kind: "continuousAbility",
+          seatId: host.controllerSeat,
+          amount: aftermath.boostAbilityUsedInConflict,
+          ability,
+          targetInstanceId: host.id,
+          sourceInstanceId: card.id,
+          until: "whileSourceInPlay",
+          createsPsi: false,
+          conflictId: conflict.id,
+        });
       }
     }
-    this.applyOps(actor, card, aftermath?.ops ?? [], targets);
+    this.applyOps(actor, card, ops, targets);
+    this.aftermathPlayContextId = null;
+    if (recordPlay) {
+      const operationIds = this.state.operations.slice(opStart).map((entry) => entry.id);
+      this.state.aftermathPlays.push({
+        id: playId,
+        definitionId: card.definitionId,
+        playerSeat: actor,
+        conflictId: conflict.id,
+        sequence: this.state.sequence,
+        operationIds,
+        targets: [...targets],
+        opsJson: JSON.stringify(ops),
+        reversed: false,
+      });
+    }
     if (aftermath?.remainsInPlay) {
       const hostId = targets[0] ?? this.ambassadorCard(faction(this.state, actor))?.id ?? null;
       card.zone = "support";
@@ -2482,6 +2534,14 @@ export class Engine {
         }
         host.marks[op.mark] = (host.marks[op.mark] ?? 0) + op.amount;
         if (op.ongoing) this.state.grantLinks.push({ sourceInstanceId: source.id, mark: op.mark, amount: op.amount, recipientSeat: host.controllerSeat });
+        this.recordBenefit({
+          kind: "markGrant",
+          seatId: host.controllerSeat,
+          amount: op.amount,
+          mark: op.mark,
+          targetInstanceId: host.id,
+          sourceInstanceId: source.id,
+        });
       } else if (op.op === "purgeMark") {
         if (this.purgeMarkBlocked(op.mark)) {
           throw new Error(`${op.mark} marks cannot be purged while Ulkesh Kosh is in play.`);
@@ -2504,10 +2564,28 @@ export class Engine {
           perMark: op.perMark,
           perMarkAmount: op.perMarkAmount,
         });
+        this.recordBenefit({
+          kind: "continuousAbility",
+          seatId: target.controllerSeat,
+          amount: op.amount,
+          ability: op.ability,
+          targetInstanceId: target.id,
+          sourceInstanceId: source.id,
+          until: op.until,
+          createsPsi: Boolean(op.createsPsi),
+        });
       } else if (op.op === "printedAbility") {
         const target = this.state.instances[targets[0] ?? ""];
         if (!target) throw new Error("Choose a target card.");
         target.printedDelta[op.ability] = (target.printedDelta[op.ability] ?? 0) + op.amount;
+        this.recordBenefit({
+          kind: "printedAbility",
+          seatId: target.controllerSeat,
+          amount: op.amount,
+          ability: op.ability,
+          targetInstanceId: target.id,
+          sourceInstanceId: source.id,
+        });
       } else if (op.op === "zeroAbilityNoDamage") {
         const target = this.state.instances[targets[0] ?? ""];
         if (target) target.zeroed = true;
@@ -2539,7 +2617,10 @@ export class Engine {
       } else if (op.op === "reverseLastGain") this.reverseGain(seat);
       else if (op.op === "tryReverseBuild") this.reverseBuild(seat);
       else if (op.op === "reverseEventPlay") this.reverseEventPlay(actor, targets[0]);
-      else if (op.op === "powerBonus") seat.powerBonus += op.amount;
+      else if (op.op === "powerBonus") {
+        seat.powerBonus += op.amount;
+        this.recordBenefit({ kind: "powerBonus", seatId: actor, amount: op.amount });
+      }
       else if (op.op === "searchDeck") this.openSearch(actor, op.count);
       else if (op.op === "callVote") this.openVote(actor);
       else if (op.op === "foundIsa") {
@@ -2697,15 +2778,18 @@ export class Engine {
           this.log("public", "Shadow influence cannot increase.");
         } else {
           this.state.shadowInfluence += op.amount;
+          this.recordBenefit({ kind: "shadowInfluence", seatId: actor, amount: op.amount });
         }
       } else if (op.op === "gainVorlonInfluence") {
         if (this.state.shadowVorlonInfluenceLocked) {
           this.log("public", "Vorlon influence cannot increase.");
         } else {
           this.state.vorlonInfluence += op.amount;
+          this.recordBenefit({ kind: "vorlonInfluence", seatId: actor, amount: op.amount });
         }
       } else if (op.op === "gainBabylonInfluence") {
         this.state.babylon5Influence += op.amount;
+        this.recordBenefit({ kind: "babylonInfluence", seatId: actor, amount: op.amount });
       } else if (op.op === "adjustUnrest") {
         const targetSeat = targets[0] ? this.targetSeat(targets, actor) : actor;
         const entry = faction(this.state, targetSeat);
@@ -3108,8 +3192,363 @@ export class Engine {
         this.resolveDenshaWin(actor);
       } else if (op.op === "denshaLose") {
         this.resolveDenshaLose(actor);
+      } else if (op.op === "stealInitiatorNonInfluenceBenefits") {
+        this.resolveStealInitiatorNonInfluenceBenefits(actor);
+      } else if (op.op === "spotlightReplayAftermaths") {
+        this.resolveSpotlightReplayAftermaths(actor);
+      } else if (op.op === "babylon4RebuildOffers") {
+        this.beginBabylon4RebuildOffers();
+        return;
       }
     }
+  }
+
+  private recordBenefit(
+    partial: Omit<OperationRecord, "id" | "reversible" | "reversed" | "conflictId" | "aftermathPlayId"> & {
+      conflictId?: string;
+      aftermathPlayId?: string;
+    },
+  ): void {
+    const conflictId = partial.conflictId ?? this.conflictRewardContextId ?? undefined;
+    const aftermathPlayId = partial.aftermathPlayId ?? this.aftermathPlayContextId ?? undefined;
+    if (!conflictId && !aftermathPlayId) return;
+    this.state.operations.push({
+      id: `op-${this.state.nextSerial++}`,
+      reversible: true,
+      reversed: false,
+      conflictId,
+      aftermathPlayId,
+      ...partial,
+    });
+  }
+
+  private isInfluenceBenefitKind(kind: OperationKind): boolean {
+    return (
+      kind === "gainInfluence" ||
+      kind === "babylonInfluence" ||
+      kind === "shadowInfluence" ||
+      kind === "vorlonInfluence"
+    );
+  }
+
+  private benefitBelongsToConflict(entry: OperationRecord, conflictId: string): boolean {
+    if (entry.conflictId === conflictId) return true;
+    if (!entry.aftermathPlayId) return false;
+    return this.state.aftermathPlays.some(
+      (play) => play.id === entry.aftermathPlayId && play.conflictId === conflictId,
+    );
+  }
+
+  private reverseBenefit(entry: OperationRecord, grantToSeat?: string): void {
+    if (entry.reversed || !entry.reversible) return;
+    if (entry.kind === "powerBonus") {
+      faction(this.state, entry.seatId).powerBonus -= entry.amount;
+      if (grantToSeat) faction(this.state, grantToSeat).powerBonus += entry.amount;
+    } else if (entry.kind === "markGrant" && entry.mark && entry.targetInstanceId) {
+      const host = this.state.instances[entry.targetInstanceId];
+      if (host) host.marks[entry.mark] = Math.max(0, (host.marks[entry.mark] ?? 0) - entry.amount);
+      if (grantToSeat) {
+        const dest =
+          this.ambassadorCard(faction(this.state, grantToSeat)) ??
+          controlled(this.state, grantToSeat).find((card) => this.def(card).primaryType === "character");
+        if (dest) dest.marks[entry.mark] = (dest.marks[entry.mark] ?? 0) + entry.amount;
+      }
+    } else if (entry.kind === "babylonInfluence") {
+      this.state.babylon5Influence = Math.max(0, this.state.babylon5Influence - entry.amount);
+    } else if (entry.kind === "shadowInfluence") {
+      this.state.shadowInfluence = Math.max(0, this.state.shadowInfluence - entry.amount);
+    } else if (entry.kind === "vorlonInfluence") {
+      this.state.vorlonInfluence = Math.max(0, this.state.vorlonInfluence - entry.amount);
+    } else if (entry.kind === "printedAbility" && entry.ability && entry.targetInstanceId) {
+      const host = this.state.instances[entry.targetInstanceId];
+      if (host) host.printedDelta[entry.ability] = (host.printedDelta[entry.ability] ?? 0) - entry.amount;
+      if (grantToSeat) {
+        const dest = this.ambassadorCard(faction(this.state, grantToSeat));
+        if (dest) dest.printedDelta[entry.ability] = (dest.printedDelta[entry.ability] ?? 0) + entry.amount;
+      }
+    } else if (entry.kind === "continuousAbility" && entry.ability && entry.targetInstanceId) {
+      const host = this.state.instances[entry.targetInstanceId];
+      if (host) {
+        const idx = host.continuous.findIndex(
+          (mod) =>
+            mod.ability === entry.ability &&
+            mod.amount === entry.amount &&
+            mod.sourceId === entry.sourceInstanceId,
+        );
+        if (idx >= 0) host.continuous.splice(idx, 1);
+      }
+      if (grantToSeat) {
+        const dest = this.ambassadorCard(faction(this.state, grantToSeat));
+        if (dest) {
+          dest.continuous.push({
+            ability: entry.ability,
+            amount: entry.amount,
+            until: entry.until ?? "endOfTurn",
+            sourceId: entry.sourceInstanceId ?? dest.id,
+            createsPsi: Boolean(entry.createsPsi),
+          });
+        }
+      }
+    }
+    entry.reversed = true;
+  }
+
+  private resolveStealInitiatorNonInfluenceBenefits(actor: string): void {
+    const conflict = this.currentResolving() ?? this.state.conflicts.find((entry) => entry.status === "resolved");
+    if (!conflict) throw new Error("There is no resolving conflict.");
+    let count = 0;
+    for (const entry of this.state.operations) {
+      if (entry.reversed || !entry.reversible) continue;
+      if (this.isInfluenceBenefitKind(entry.kind)) continue;
+      if (entry.seatId !== conflict.initiatorSeat) continue;
+      if (!this.benefitBelongsToConflict(entry, conflict.id)) continue;
+      this.reverseBenefit(entry, actor);
+      count += 1;
+    }
+    this.log(
+      "public",
+      count > 0
+        ? `${this.name(actor)} steals ${count} non-influence benefit(s) from the initiator.`
+        : `${this.name(actor)} finds no non-influence benefits to steal.`,
+    );
+  }
+
+  private resolveSpotlightReplayAftermaths(actor: string): void {
+    const conflict = this.currentResolving() ?? this.state.conflicts.find((entry) => entry.status === "resolved");
+    if (!conflict) throw new Error("There is no resolving conflict.");
+    const initiator = conflict.initiatorSeat;
+    const plays = this.state.aftermathPlays
+      .filter((play) => play.conflictId === conflict.id && !play.reversed)
+      .sort((a, b) => a.sequence - b.sequence);
+    for (const play of plays) {
+      const affectedOps = play.operationIds
+        .map((opId) => this.state.operations.find((op) => op.id === opId))
+        .filter((entry): entry is OperationRecord => entry != null && !entry.reversed);
+      const hitsInitiator = affectedOps.some((entry) => {
+        if (entry.seatId === initiator) return true;
+        if (!entry.targetInstanceId) return false;
+        return this.state.instances[entry.targetInstanceId]?.controllerSeat === initiator;
+      });
+      if (!hitsInitiator) continue;
+      for (const entry of affectedOps) {
+        if (entry.seatId === initiator) this.reverseBenefit(entry);
+        else if (entry.targetInstanceId) {
+          const target = this.state.instances[entry.targetInstanceId];
+          if (target?.controllerSeat === initiator) this.reverseBenefit(entry);
+        }
+      }
+      play.reversed = true;
+      try {
+        const ops = JSON.parse(play.opsJson) as EffectOp[];
+        const retargeted = play.targets.map((targetId) => {
+          const original = this.state.instances[targetId];
+          if (!original || original.controllerSeat !== initiator) return targetId;
+          if (this.def(original).primaryType === "character") {
+            return this.ambassadorCard(faction(this.state, actor))?.id ?? targetId;
+          }
+          return targetId;
+        });
+        const source =
+          Object.values(this.state.instances).find(
+            (card) => card.definitionId === play.definitionId && card.zone === "discard",
+          ) ??
+          this.ambassadorCard(faction(this.state, actor)) ??
+          Object.values(this.state.instances).find((card) => card.controllerSeat === actor);
+        if (!source) throw new Error("No source for spotlight replay.");
+        this.applyOps(actor, source, ops, retargeted);
+        this.log("public", `${this.name(actor)} replays aftermath effects onto their faction.`);
+      } catch {
+        this.log("public", `${this.name(actor)} cannot replay an aftermath onto their faction.`);
+      }
+    }
+  }
+
+  private beginBabylon4RebuildOffers(): void {
+    const conflict = this.currentResolving() ?? this.state.conflicts.find((entry) => entry.status === "resolved");
+    if (!conflict) throw new Error("There is no resolving conflict.");
+    const opposed = new Set(
+      conflict.commitments.filter((entry) => entry.role === "oppose").map((entry) => entry.seatId),
+    );
+    const seats = activeFactions(this.state)
+      .map((entry) => entry.seatId)
+      .filter((seatId) => !opposed.has(seatId));
+    if (seats.length === 0) {
+      this.log("public", "No faction is eligible for the Babylon 4 rebuild.");
+      return;
+    }
+    this.state.babylon4Rebuild = { conflictId: conflict.id, seats, index: 0, step: "offer" };
+    this.promptBabylon4Step();
+  }
+
+  private promptBabylon4Step(): void {
+    const rebuild = this.state.babylon4Rebuild;
+    if (!rebuild) return;
+    if (rebuild.index >= rebuild.seats.length) {
+      this.state.babylon4Rebuild = null;
+      this.openAftermath();
+      return;
+    }
+    const seatId = rebuild.seats[rebuild.index]!;
+    if (rebuild.step === "offer") {
+      this.prompt(this.choice({
+        chooserSeat: seatId,
+        kind: "babylon4-offer",
+        optional: true,
+        visibility: "public",
+        prompt: "Accept the Babylon 4 deck rebuild?",
+        publicPrompt: `${this.name(seatId)} may rebuild their deck.`,
+        options: [
+          { id: "accept", label: "Rebuild hand and deck" },
+          { id: "decline", label: "Decline" },
+        ],
+        min: 1,
+        max: 1,
+        resume: { flow: "babylon4-offer" },
+      }));
+      return;
+    }
+    if (rebuild.step === "remove-deck") {
+      const deck = this.deck(seatId);
+      const options = [
+        { id: "none", label: "Remove no cards" },
+        ...deck.map((card) => ({ id: card.id, label: this.def(card).name })),
+      ];
+      this.prompt(this.choice({
+        chooserSeat: seatId,
+        kind: "babylon4-remove",
+        optional: true,
+        visibility: "chooser",
+        prompt: "Remove up to 10 cards from your deck (from the game).",
+        publicPrompt: `${this.name(seatId)} is removing cards from their deck.`,
+        options,
+        min: 1,
+        max: Math.min(11, options.length),
+        resume: { flow: "babylon4-remove" },
+      }));
+      return;
+    }
+    if (rebuild.step === "add-outside") {
+      const outside = Object.values(this.state.instances).filter(
+        (card) => card.ownerSeat === seatId && card.zone === "outside" && !card.storedOnInstanceId,
+      );
+      const options = [
+        { id: "none", label: "Add no cards" },
+        ...outside.map((card) => ({ id: card.id, label: this.def(card).name })),
+      ];
+      this.prompt(this.choice({
+        chooserSeat: seatId,
+        kind: "babylon4-add",
+        optional: true,
+        visibility: "chooser",
+        prompt: "Add up to 10 cards from outside the game into your deck.",
+        publicPrompt: `${this.name(seatId)} is adding outside cards.`,
+        options,
+        min: 1,
+        max: Math.min(11, options.length),
+        resume: { flow: "babylon4-add" },
+      }));
+      return;
+    }
+    // pick-hand
+    const deck = this.deck(seatId);
+    const need = Math.min(5, deck.length);
+    if (need === 0) {
+      this.finishBabylon4Seat(seatId);
+      return;
+    }
+    this.prompt(this.choice({
+      chooserSeat: seatId,
+      kind: "babylon4-hand",
+      optional: false,
+      visibility: "chooser",
+      prompt: `Choose ${need} card(s) for your new hand.`,
+      publicPrompt: `${this.name(seatId)} is selecting a new hand.`,
+      options: deck.map((card) => ({ id: card.id, label: this.def(card).name })),
+      min: need,
+      max: need,
+      resume: { flow: "babylon4-hand" },
+    }));
+  }
+
+  private finishBabylon4Offer(actor: string, option: string): void {
+    const rebuild = this.state.babylon4Rebuild;
+    if (!rebuild || rebuild.seats[rebuild.index] !== actor) throw new Error("Babylon 4 offer mismatch.");
+    if (option === "decline") {
+      rebuild.index += 1;
+      rebuild.step = "offer";
+      this.promptBabylon4Step();
+      return;
+    }
+    // Place hand into deck.
+    for (const card of this.hand(actor)) {
+      card.zone = "deck";
+      card.faceDown = true;
+      this.state.deckOrder[actor] = [...(this.state.deckOrder[actor] ?? []), card.id];
+    }
+    rebuild.step = "remove-deck";
+    this.promptBabylon4Step();
+  }
+
+  private finishBabylon4Remove(actor: string, optionIds: string[]): void {
+    const rebuild = this.state.babylon4Rebuild;
+    if (!rebuild || rebuild.seats[rebuild.index] !== actor) throw new Error("Babylon 4 remove mismatch.");
+    const picks = optionIds.filter((id) => id !== "none").slice(0, 10);
+    for (const id of picks) {
+      const card = this.state.instances[id];
+      if (!card || card.ownerSeat !== actor || card.zone !== "deck") continue;
+      this.removeInstance(card, "removed");
+      this.state.deckOrder[actor] = (this.state.deckOrder[actor] ?? []).filter((entry) => entry !== id);
+    }
+    rebuild.step = "add-outside";
+    this.promptBabylon4Step();
+  }
+
+  private finishBabylon4Add(actor: string, optionIds: string[]): void {
+    const rebuild = this.state.babylon4Rebuild;
+    if (!rebuild || rebuild.seats[rebuild.index] !== actor) throw new Error("Babylon 4 add mismatch.");
+    const picks = optionIds.filter((id) => id !== "none").slice(0, 10);
+    for (const id of picks) {
+      const card = this.state.instances[id];
+      if (!card || card.ownerSeat !== actor || card.zone !== "outside") continue;
+      card.zone = "deck";
+      card.faceDown = true;
+      this.state.deckOrder[actor] = [...(this.state.deckOrder[actor] ?? []), card.id];
+    }
+    rebuild.step = "pick-hand";
+    this.promptBabylon4Step();
+  }
+
+  private finishBabylon4Hand(actor: string, optionIds: string[]): void {
+    const rebuild = this.state.babylon4Rebuild;
+    if (!rebuild || rebuild.seats[rebuild.index] !== actor) throw new Error("Babylon 4 hand mismatch.");
+    for (const id of optionIds) {
+      const card = this.state.instances[id];
+      if (!card || card.ownerSeat !== actor || card.zone !== "deck") continue;
+      card.zone = "hand";
+      card.faceDown = true;
+      card.secretKey = `hand-${card.id}-${this.state.nextSerial++}`;
+      this.state.deckOrder[actor] = (this.state.deckOrder[actor] ?? []).filter((entry) => entry !== id);
+    }
+    this.finishBabylon4Seat(actor);
+  }
+
+  private finishBabylon4Seat(actor: string): void {
+    const order = this.state.deckOrder[actor] ?? [];
+    const shuffled = makeRng(this.state).shuffle([...order], `babylon4:${actor}`);
+    this.state.deckOrder[actor] = shuffled;
+    shuffled.forEach((id, index) => {
+      const card = this.state.instances[id];
+      if (!card) return;
+      card.zone = "deck";
+      card.faceDown = true;
+      card.secretKey = `deck-${actor}-${this.state.nextSerial++}-${index}`;
+    });
+    this.log("public", `${this.name(actor)} finishes the Babylon 4 rebuild and shuffles.`);
+    const rebuild = this.state.babylon4Rebuild;
+    if (!rebuild) return;
+    rebuild.index += 1;
+    rebuild.step = "offer";
+    this.promptBabylon4Step();
   }
 
   private purgeMarkBlocked(mark: MarkName): boolean {

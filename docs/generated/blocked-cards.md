@@ -1,13 +1,13 @@
 # Generated blocked-card inventory
 
-Generated: 2026-10-17T19:32:54.508Z
+Generated: 2026-10-17T19:44:04.808Z
 
 ## Totals
 
 | State | Count |
 | --- | ---: |
-| Enabled | 213 |
-| Blocked | 1503 |
+| Enabled | 216 |
+| Blocked | 1500 |
 | Overlay-linked (normalized) | 13 |
 | Owner printings | 1729 |
 
@@ -16,8 +16,8 @@ Generated: 2026-10-17T19:32:54.508Z
 - **event**: 313
 - **character**: 292
 - **enhancement**: 228
-- **conflict**: 225
-- **aftermath**: 158
+- **conflict**: 224
+- **aftermath**: 156
 - **agenda**: 83
 - **fleet**: 59
 - **group**: 57
@@ -27,26 +27,23 @@ Generated: 2026-10-17T19:32:54.508Z
 ## Blocked by triage bucket (multi-label)
 
 - **activated-rotate**: 418
-- **influence-economy**: 402
-- **marks**: 370
+- **influence-economy**: 401
+- **marks**: 368
 - **sponsorship-replace**: 307
 - **damage-attack**: 291
-- **conflict-declare**: 225
-- **aftermath-targeting**: 215
+- **conflict-declare**: 224
+- **aftermath-targeting**: 213
 - **enhancement-attach**: 158
 - **complex-unclassified**: 153
 - **agenda**: 128
 - **vote-isa-war-civil**: 112
-- **search-shuffle**: 77
+- **search-shuffle**: 76
 - **contingency**: 73
 - **psi-corps**: 32
-- **reversal**: 2
-- **outside-game**: 1
 
 ## Blocked by reason class
 
 - **needs-manual-worksheet**: 1500
-- **needs-engine-primitive**: 3
 
 ## Sample blocked rows (first 80 by type then name)
 
@@ -111,7 +108,6 @@ Generated: 2026-10-17T19:32:54.508Z
 | aftermath | Hidden Agent | — | Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked |
 | aftermath | Hunted | — | Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked |
 | aftermath | In the Line of Duty | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, aftermath-targeting] wave=blocked |
-| aftermath | In the Spotlight | — | Blocked: needs engine primitive for buckets [marks, aftermath-targeting, reversal] |
 | aftermath | Inevitable Destiny | — | Blocked: Needs manual behavior worksheet. buckets=[search-shuffle, aftermath-targeting] wave=blocked |
 | aftermath | Intolerable Interference | — | Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked |
 | aftermath | Isabelle's Quest | — | Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, activated-rotate] wave=blocked |
@@ -132,5 +128,6 @@ Generated: 2026-10-17T19:32:54.508Z
 | aftermath | Natural Born Leader | — | Blocked: Needs manual behavior worksheet. buckets=[marks, aftermath-targeting] wave=blocked |
 | aftermath | Negotiated Surrender | — | Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked |
 | aftermath | New Team | — | Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, aftermath-targeting] wave=replace-attach |
+| aftermath | New Uniforms | — | Blocked: Needs manual behavior worksheet. buckets=[search-shuffle, aftermath-targeting] wave=blocked |
 
-_Full blocked set: 1503 definitions in owner-pool.json with coverage blocked._
+_Full blocked set: 1500 definitions in owner-pool.json with coverage blocked._

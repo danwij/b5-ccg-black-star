@@ -182,16 +182,52 @@ export interface DirectedChangeRecord {
   reversed: boolean;
 }
 
+export type OperationKind =
+  | "gainInfluence"
+  | "buildInfluence"
+  | "uniqueUse"
+  | "damage"
+  | "other"
+  | "powerBonus"
+  | "markGrant"
+  | "babylonInfluence"
+  | "shadowInfluence"
+  | "vorlonInfluence"
+  | "printedAbility"
+  | "continuousAbility";
+
 export interface OperationRecord {
   id: string;
-  kind: "gainInfluence" | "buildInfluence" | "uniqueUse" | "damage" | "other";
+  kind: OperationKind;
   seatId: string;
   amount: number;
   reversible: boolean;
   reversed: boolean;
   irreversibility?: string;
-  /** When set, this gain is attributable to a specific conflict (Stolen Spoils). */
+  /** When set, this gain is attributable to a specific conflict (Stolen Spoils / To the Victor). */
   conflictId?: string;
+  /** Aftermath play that produced this operation (In the Spotlight). */
+  aftermathPlayId?: string;
+  mark?: MarkName;
+  ability?: AbilityName;
+  targetInstanceId?: string;
+  sourceInstanceId?: string;
+  until?: ContinuousMod["until"];
+  createsPsi?: boolean;
+}
+
+/** Ledger entry for an aftermath play (In the Spotlight). */
+export interface AftermathPlayRecord {
+  id: string;
+  definitionId: string;
+  playerSeat: string;
+  conflictId: string;
+  sequence: number;
+  operationIds: string[];
+  targets: string[];
+  /** Serialized EffectOps for optional replay onto another faction. */
+  opsJson: string;
+  reversed: boolean;
 }
 
 /** Ledger entry for an event play (Not Meant to Be / REV). */
@@ -263,6 +299,8 @@ export interface MatchState {
   randomLog: string[];
   operations: OperationRecord[];
   eventPlays: EventPlayRecord[];
+  /** Aftermath plays during the current resolution's aftermath round. */
+  aftermathPlays: AftermathPlayRecord[];
   usedUnique: string[];
   /** Beyond the Rim: identity keys banned from re-entering play. */
   bannedIdentityKeys: string[];
@@ -313,6 +351,15 @@ export interface MatchState {
     kind: "takeOutsideIntoHand";
     actorSeat: string;
     outsideId: string;
+  } | null;
+  /**
+   * Babylon 4 rebuild queue: seats who may rebuild, current seat index, and step.
+   */
+  babylon4Rebuild: {
+    conflictId: string;
+    seats: string[];
+    index: number;
+    step: "offer" | "remove-deck" | "add-outside" | "pick-hand";
   } | null;
 }
 
@@ -392,11 +439,13 @@ ambassadorInstanceId: null,
     randomLog: [],
     operations: [],
     eventPlays: [],
+    aftermathPlays: [],
     usedUnique: [],
     bannedIdentityKeys: [],
     removedPersonalities: [],
     everEnteredNames: [],
     playerVoteEffect: null,
+    babylon4Rebuild: null,
     receipts: {},
     acknowledged: {},
     decksSubmitted: {},

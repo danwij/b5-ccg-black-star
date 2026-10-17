@@ -109,6 +109,9 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
       case "reverseLastUnrestChange":
       case "captureConflictTargetLocation":
       case "stealInitiatorConflictInfluenceGains":
+      case "stealInitiatorNonInfluenceBenefits":
+      case "spotlightReplayAftermaths":
+      case "babylon4RebuildOffers":
         break;
       case "captureTargetFleetIfMarginExceedsMilitary":
         addType(into, "fleet");

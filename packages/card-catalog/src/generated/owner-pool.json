@@ -5694,7 +5694,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Unique. If successful, each player who did not provide opposition to this conflict may place his hand back in his deck, remove up to 10 cards from his deck, add up to 10 cards to his deck from outside the game, and select a new hand of 5 cards of his choice. (He must shuffle his deck afterwards.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.babylon-4"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "babylon_4.webp"
@@ -5711,9 +5713,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [search-shuffle, outside-game, conflict-declare]",
+    "coverageNote": "Owner printing 113 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -34538,7 +34540,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires 3 Vorlon Mark to play.  If your faction provided more support to a conflict than the initiator's faction, Reverse all effects applied to his faction from aftermath cards so far this round; play the aftermath cards on your faction, if possible, in the same order they were played. (Discard this aftermath after play.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.in-the-spotlight"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "in_the_spotlight.webp"
@@ -34555,9 +34559,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [marks, aftermath-targeting, reversal]",
+    "coverageNote": "Owner printing 686 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -77592,7 +77596,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires 3 Shadow Mark to play.  If your faction provided more support to a conflict than the initiator's faction, reverse all non-Influence benefits the initiator gained; you gain these benefits instead.  (Discard this aftermath after play.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.to-the-victor"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "to_the_victor.webp"
@@ -77609,9 +77615,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, marks, aftermath-targeting, reversal]",
+    "coverageNote": "Owner printing 1544 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

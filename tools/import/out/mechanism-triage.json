@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-17T19:32:54.463Z",
+  "generatedAt": "2026-10-17T19:44:04.755Z",
   "ownerCards": 1729,
   "bucketCounts": {
     "damage-attack": 327,
@@ -24,31 +24,26 @@
   "waveCounts": {
     "politics": 120,
     "blocked": 844,
-    "conflict-aftermath": 255,
+    "conflict-aftermath": 257,
     "replace-attach": 349,
     "simple-events": 40,
     "activated": 72,
     "vanilla": 45,
-    "reversal-uncommon": 4
+    "reversal-uncommon": 2
   },
   "primitiveCounts": {
     "needs-review": 1512,
-    "covered": 213,
-    "needs-new-primitive": 4
+    "covered": 216,
+    "needs-new-primitive": 1
   },
   "decisionGateCounts": {},
   "missingPrimitiveBuckets": [
-    "aftermath-targeting",
-    "conflict-declare",
     "influence-economy",
-    "marks",
-    "outside-game",
-    "reversal",
-    "search-shuffle"
+    "reversal"
   ],
   "pool": {
-    "enabledCount": 213,
-    "blockedCount": 1503,
+    "enabledCount": 216,
+    "blockedCount": 1500,
     "overlayLinkedCount": 13,
     "fullyMapped": true
   },
@@ -2206,12 +2201,12 @@
         "outside-game",
         "conflict-declare"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
       "suggestedWave": "conflict-aftermath",
-      "proposedBehaviorId": null,
+      "proposedBehaviorId": "conflict.babylon-4",
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 114,
@@ -12991,12 +12986,12 @@
         "aftermath-targeting",
         "reversal"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
-      "proposedBehaviorId": null,
+      "suggestedWave": "conflict-aftermath",
+      "proposedBehaviorId": "aftermath.in-the-spotlight",
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 687,
@@ -29119,12 +29114,12 @@
         "aftermath-targeting",
         "reversal"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
-      "proposedBehaviorId": null,
+      "suggestedWave": "conflict-aftermath",
+      "proposedBehaviorId": "aftermath.to-the-victor",
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 1545,

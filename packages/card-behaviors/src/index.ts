@@ -203,7 +203,21 @@ export type EffectOp =
   /** Den'sha win: strip Ranger One boldface from the in-play Ranger One; free-play the revealed hand card. */
   | { op: "denshaWin" }
   /** Den'sha loss: discard the revealed Ranger One hand card. */
-  | { op: "denshaLose" };
+  | { op: "denshaLose" }
+  /**
+   * To the Victor: reverse non-influence conflict benefits the initiator gained; grant them
+   * to the effect actor instead.
+   */
+  | { op: "stealInitiatorNonInfluenceBenefits" }
+  /**
+   * In the Spotlight: reverse aftermath effects this round on the initiator's faction, then
+   * replay those aftermaths onto the effect actor's faction when possible.
+   */
+  | { op: "spotlightReplayAftermaths" }
+  /**
+   * Babylon 4: each non-opposing seat may rebuild hand/deck from outside (queued prompts).
+   */
+  | { op: "babylon4RebuildOffers" };
 
 export interface EventBehavior {
   influenceCost: number;
@@ -2920,6 +2934,48 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
       participationRequireBoldTrait: "Ranger",
       onWin: [{ op: "denshaWin" }],
       onLose: [{ op: "denshaLose" }],
+    },
+  }),
+  behavior({
+    id: "conflict.babylon-4",
+    conflict: {
+      conflictType: "intrigue",
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      onWin: [{ op: "babylon4RebuildOffers" }],
+    },
+  }),
+  behavior({
+    id: "aftermath.in-the-spotlight",
+    aftermath: {
+      needsWon: null,
+      needsParticipant: true,
+      needsSupported: true,
+      conflictTypes: [],
+      immediate: false,
+      useSelectedFilter: false,
+      target: "none",
+      requireFactionMarks: { mark: "vorlon", amount: 3 },
+      requireMoreSupportThanInitiator: true,
+      ops: [{ op: "spotlightReplayAftermaths" }],
+    },
+  }),
+  behavior({
+    id: "aftermath.to-the-victor",
+    aftermath: {
+      needsWon: null,
+      needsParticipant: true,
+      needsSupported: true,
+      conflictTypes: [],
+      immediate: false,
+      useSelectedFilter: false,
+      target: "none",
+      requireFactionMarks: { mark: "shadow", amount: 3 },
+      requireMoreSupportThanInitiator: true,
+      ops: [{ op: "stealInitiatorNonInfluenceBenefits" }],
     },
   }),
 ];

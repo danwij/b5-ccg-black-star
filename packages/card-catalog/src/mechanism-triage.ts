@@ -494,6 +494,20 @@ function simpleAftermathBehavior(card: OwnerCardFace): string | null {
   ) {
     return "aftermath.stolen-spoils";
   }
+  if (
+    /^requires 3 vorlon marks? to play\.?\s*if your faction provided more support to a conflict than the initiator'?s faction,? reverse all effects applied to his faction from aftermath cards so far this round; play the aftermath cards on your faction,? if possible,? in the same order they were played\.?/i.test(
+      body,
+    )
+  ) {
+    return "aftermath.in-the-spotlight";
+  }
+  if (
+    /^requires 3 shadow marks? to play\.?\s*if your faction provided more support to a conflict than the initiator'?s faction,? reverse all non-influence benefits the initiator gained; you gain these benefits instead\.?/i.test(
+      body,
+    )
+  ) {
+    return "aftermath.to-the-victor";
+  }
 
   if (!/\btarget\b/i.test(body) && /\bwon\b/i.test(body)) return "aftermath.won";
   if (IDENTITY_ONLY.test(body)) return "aftermath.won";
@@ -1111,6 +1125,12 @@ function proposedBehavior(card: OwnerCardFace, buckets: MechanismBucket[]): stri
       )
     ) {
       return "conflict.densha";
+    } else if (
+      /^if successful,? each player who did not provide opposition to this conflict may place his hand back in his deck,? remove up to 10 cards from his deck,? add up to 10 cards to his deck from outside the game,? and select a new hand of 5 cards of his choice\.?/i.test(
+        body,
+      )
+    ) {
+      return "conflict.babylon-4";
     }
   }
   if (card.primaryType === "Agenda") {

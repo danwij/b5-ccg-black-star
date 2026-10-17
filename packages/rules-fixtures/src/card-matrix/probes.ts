@@ -1193,6 +1193,83 @@ export function probeMechanism(plan: CardTestPlan): void {
   }
 
   if (
+    behavior.aftermath?.ops.some(
+      (op) =>
+        op.op === "stealInitiatorConflictInfluenceGains" ||
+        op.op === "stealInitiatorNonInfluenceBenefits" ||
+        op.op === "spotlightReplayAftermaths",
+    )
+  ) {
+    expect(behavior.aftermath.requireMoreSupportThanInitiator).toBe(true);
+    expect(behavior.aftermath.requireFactionMarks?.amount).toBeGreaterThan(0);
+    return;
+  }
+
+  if (behavior.conflict?.onWin?.some((op) => op.op === "babylon4RebuildOffers")) {
+    expect(behavior.conflict.conflictType).toBe("intrigue");
+    const conflictCard = injectCard(engine, HUMAN, plan.card, "hand");
+    conflictCard.zone = "submitted";
+    conflictCard.faceDown = false;
+    const humanAmb = cards(engine.state, HUMAN, "fixture.human.ambassador")[0];
+    humanAmb.printedDelta.intrigue = 5;
+    const conflict = {
+      id: safeId("mech-b4", plan.card.id),
+      origin: "card" as const,
+      initiatorSeat: HUMAN,
+      type: "intrigue" as const,
+      cardInstanceId: conflictCard.id,
+      behaviorId: plan.behaviorId,
+      faceDown: false,
+      status: "initiated" as const,
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      targetLocationId: null,
+      targetFactionSeat: null,
+      targetCardId: null,
+      alternateParticipationAbilities: [] as string[],
+      participantHalfDamageSeats: [] as string[],
+      commitments: [
+        {
+          instanceId: humanAmb.id,
+          seatId: HUMAN,
+          sideSeat: HUMAN,
+          role: "support" as const,
+          sourceAbility: "intrigue" as const,
+          asAbility: "intrigue" as const,
+        },
+      ],
+      won: null as boolean | null,
+      rewardThresholdMet: null as boolean | null,
+      contested: null as boolean | null,
+      support: 0,
+      opposition: 0,
+      sides: {},
+      declarationOrder: 0,
+      immediateAftermaths: [] as string[],
+      selectedFilter: null,
+      locationsCapturedIds: [] as string[],
+      locationsNeutralizedIds: [] as string[],
+    };
+    engine.state.conflicts = [conflict];
+    engine.state.resolutionQueue = [conflict.id];
+    engine.state.phase = "resolution";
+    engine.state.substep = "attacks";
+    engine.state.cursor = 0;
+    engine["resolveNextConflict"]();
+    expect(engine.state.babylon4Rebuild).not.toBeNull();
+    expect(engine.state.pending?.resume.flow).toBe("babylon4-offer");
+    must(play(engine, HUMAN, "decline"));
+    if (engine.state.pending?.resume.flow === "babylon4-offer") {
+      must(play(engine, NARN, "decline"));
+    }
+    expect(engine.state.babylon4Rebuild).toBeNull();
+    return;
+  }
+
+  if (
     behavior.conflict?.targetLocation ||
     behavior.conflict?.requireIsaInfluenceTwiceShadowVorlon ||
     behavior.conflict?.requireNamedCardInPlay ||
