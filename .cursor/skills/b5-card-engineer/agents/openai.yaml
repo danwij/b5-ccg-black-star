@@ -1,0 +1,4 @@
+interface:
+  display_name: "B5 Card Engineer"
+  short_description: "Implement card text, identities and interactions"
+  default_prompt: "Use $b5-card-engineer to implement or review the relevant Babylon 5 CCG work."

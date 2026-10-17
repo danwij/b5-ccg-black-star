@@ -1,0 +1,131 @@
+import { spawnSync } from "node:child_process";
+import { readdirSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { frameFile, imageSlugVariants, type OwnerCardFace } from "./card-face";
+
+const ABILITY_COLUMNS = [
+  ["Diplomacy", "diplomacy"],
+  ["Intrigue", "intrigue"],
+  ["Psi", "psi"],
+  ["Military", "military"],
+  ["Leadership", "leadership"],
+] as const;
+
+const MARK_COLUMNS = [
+  ["ConspiracyMarks", "conspiracy"],
+  ["DestinyMarks", "destiny"],
+  ["DoomMarks", "doom"],
+  ["StrifeMarks", "strife"],
+  ["ShadowMarks", "shadow"],
+  ["VorlonMarks", "vorlon"],
+] as const;
+
+function lookupMap(rows: Array<{ KeyID: number; label: string }>): Map<number, string> {
+  return new Map(rows.map((row) => [Number(row.KeyID), row.label]));
+}
+
+export interface ValueRange {
+  min: number;
+  max: number;
+}
+
+export type AbilityRangeMap = Record<"cost" | "diplomacy" | "intrigue" | "psi" | "leadership" | "military", ValueRange>;
+
+export interface OwnerCatalogDump {
+  cards: OwnerCardFace[];
+  abilityRanges: AbilityRangeMap;
+}
+
+/**
+ * Loads the owner card dump via a one-shot subprocess that opens data.sqlite
+ * read-only (`mode=ro` + `PRAGMA query_only`). Match persistence never uses this file.
+ */
+function readOwnerDump(databasePath: string): {
+  types: Array<{ KeyID: number; label: string }>;
+  subtypes: Array<{ KeyID: number; label: string }>;
+  races: Array<{ KeyID: number; label: string }>;
+  editions: Array<{ KeyID: number; label: string }>;
+  rarities: Array<{ KeyID: number; label: string }>;
+  abilityRanges: AbilityRangeMap;
+  cards: Array<Record<string, unknown>>;
+} {
+  const reader = join(dirname(fileURLToPath(import.meta.url)), "read-owner-db.mjs");
+  const result = spawnSync(process.execPath, [reader, databasePath], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+  if (result.status !== 0) throw new Error(result.stderr || "Could not read data.sqlite.");
+  return JSON.parse(result.stdout) as ReturnType<typeof readOwnerDump>;
+}
+
+export function loadOwnerCatalog(databasePath: string, imageDirectory: string): OwnerCatalogDump {
+  const files = new Set(readdirSync(imageDirectory).map((name) => name.toLowerCase()));
+  const dump = readOwnerDump(databasePath);
+  const tables = {
+    types: lookupMap(dump.types),
+    subtypes: lookupMap(dump.subtypes),
+    races: lookupMap(dump.races),
+    editions: lookupMap(dump.editions),
+    rarities: lookupMap(dump.rarities),
+  };
+  return {
+    cards: dump.cards.map((row) => toFace(row, tables, files)),
+    abilityRanges: dump.abilityRanges,
+  };
+}
+
+export function loadOwnerCards(databasePath: string, imageDirectory: string): OwnerCardFace[] {
+  return loadOwnerCatalog(databasePath, imageDirectory).cards;
+}
+
+function toFace(
+  row: Record<string, unknown>,
+  tables: {
+    types: Map<number, string>;
+    subtypes: Map<number, string>;
+    races: Map<number, string>;
+    editions: Map<number, string>;
+    rarities: Map<number, string>;
+  },
+  files: Set<string>,
+): OwnerCardFace {
+  const name = String(row.Name);
+  const primaryType = tables.types.get(Number(row.Type)) ?? "Unknown";
+  const raceName = tables.races.get(Number(row.Race)) ?? "";
+  const race = raceName === "" ? null : raceName;
+  const boldText = String(row.BoldText ?? "");
+  const imageKey = row.ImageName ? String(row.ImageName) : name;
+  const imageFile =
+    imageSlugVariants(imageKey)
+      .flatMap((slug) => [".webp", ".jpg", ".png"].map((extension) => `${slug}${extension}`))
+      .find((file) => files.has(file)) ?? null;
+  const abilities: OwnerCardFace["abilities"] = {};
+  for (const [column, ability] of ABILITY_COLUMNS) {
+    const value = Number(row[column] ?? 0);
+    if (value > 0) abilities[ability] = value;
+  }
+  const marks: OwnerCardFace["marks"] = {};
+  for (const [column, mark] of MARK_COLUMNS) {
+    const value = Number(row[column] ?? 0);
+    if (value > 0) marks[mark] = value;
+  }
+  const startingAmbassador = /starting ambassador/i.test(boldText);
+  return {
+    id: `owner:${Number(row.KeyID)}`,
+    printingId: Number(row.KeyID),
+    name,
+    primaryType,
+    subtype: tables.subtypes.get(Number(row.SubType)) ?? "",
+    race,
+    edition: tables.editions.get(Number(row.Edition)) ?? "",
+    rarity: tables.rarities.get(Number(row.Rarity)) ?? "",
+    printedCost: startingAmbassador ? null : Number(row.Cost ?? 0),
+    abilities,
+    marks,
+    boldText,
+    rulesText: String(row.EffectsText ?? ""),
+    flavorText: String(row.FlavorText ?? ""),
+    imageFile,
+    frameFile: frameFile(primaryType, race),
+    coverage: "normalized",
+    enabled: false,
+  };
+}

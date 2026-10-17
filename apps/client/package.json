@@ -1,0 +1,19 @@
+{
+  "name": "@b5/client",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@b5/card-catalog": "0.1.0",
+    "@b5/protocol": "0.1.0",
+    "@b5/rules-api": "0.1.0",
+    "pixi.js": "^8.6.6"
+  },
+  "devDependencies": {
+    "vite": "^6.0.6"
+  }
+}

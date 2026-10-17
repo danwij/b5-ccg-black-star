@@ -1,0 +1,293 @@
+import { Assets, Container, Graphics, Sprite, Text } from "pixi.js";
+import {
+  ABILITY_STACK,
+  abilitySlotY,
+  ART_WINDOW,
+  CARD_FRAME_HEIGHT,
+  CARD_FRAME_WIDTH,
+  COST_ANCHOR,
+  MARK_ANCHOR,
+  TEXT_AREA,
+  TYPE_BAR,
+  type AbilityKind,
+  type OwnerCardFace,
+} from "@b5/card-catalog/face";
+import { abilityValueFontSize, abilityValuePosition } from "./ability-value";
+import { fitCardTextSizes } from "./card-text-fit";
+
+const ABILITY_ICONS = [
+  ["diplomacy", "diplomacy.png"],
+  ["intrigue", "intrigue.png"],
+  ["psi", "psi.png"],
+  ["military", "military.png"],
+  ["leadership", "leadership.png"],
+] as const;
+
+const MARK_ICONS = [
+  ["conspiracy", "conspiracy.png"],
+  ["destiny", "destiny.png"],
+  ["doom", "doom.png"],
+  ["strife", "strife.png"],
+  ["shadow", "shadow.png"],
+  ["vorlon", "vorlon.png"],
+] as const;
+
+async function loadSprite(url: string): Promise<Sprite | null> {
+  try {
+    const texture = await Assets.load(url);
+    return new Sprite(texture);
+  } catch {
+    return null;
+  }
+}
+
+function typeLine(card: OwnerCardFace): string {
+  if (card.race) return `${card.race} ${card.primaryType}`;
+  return card.subtype ? `${card.primaryType} ${card.subtype}` : card.primaryType;
+}
+
+export async function composeCard(card: OwnerCardFace, width: number): Promise<Container> {
+  const scale = width / CARD_FRAME_WIDTH;
+  const height = CARD_FRAME_HEIGHT * scale;
+  const root = new Container();
+
+  const frame = await loadSprite(`/assets/graphics/${card.frameFile}`);
+  if (frame) {
+    frame.width = width;
+    frame.height = height;
+    root.addChild(frame);
+  }
+
+  if (card.imageFile) {
+    const art = await loadSprite(`/assets/cards/${encodeURIComponent(card.imageFile)}`);
+    if (art) {
+      art.x = ART_WINDOW.x * scale;
+      art.y = ART_WINDOW.y * scale;
+      art.width = ART_WINDOW.width * scale;
+      art.height = ART_WINDOW.height * scale;
+      const mask = new Graphics();
+      mask.rect(art.x, art.y, art.width, art.height).fill(0xffffff);
+      art.mask = mask;
+      root.addChild(mask);
+      root.addChild(art);
+    }
+  }
+
+  const name = new Text({
+    text: card.name,
+    style: {
+      fill: "#111111",
+      fontFamily: "Arial, Helvetica, sans-serif",
+      fontSize: Math.max(13, 17 * scale),
+      fontWeight: "700",
+      align: "center",
+      wordWrap: true,
+      wordWrapWidth: width - 36 * scale,
+    },
+  });
+  name.anchor.set(0.5, 0.5);
+  name.x = width / 2;
+  name.y = 28 * scale;
+  root.addChild(name);
+
+  for (const [ability, file] of ABILITY_ICONS) {
+    const value = card.abilities[ability as AbilityKind];
+    if (value === undefined || value === null) continue;
+    const icon = await loadSprite(`/assets/graphics/${file}`);
+    if (!icon) continue;
+    const y = abilitySlotY(ability as AbilityKind, card.primaryType) * scale;
+    const iconW = ABILITY_STACK.width * scale;
+    const iconH = ABILITY_STACK.height * scale;
+    icon.x = ABILITY_STACK.x * scale;
+    icon.y = y;
+    icon.width = iconW;
+    icon.height = iconH;
+    root.addChild(icon);
+    const fontSize = Math.max(10, abilityValueFontSize(value, iconW, iconH));
+    const label = new Text({
+      text: String(value),
+      style: {
+        fill: "#ffffff",
+        fontFamily: "Arial Black, Arial, Helvetica, sans-serif",
+        fontSize,
+        fontWeight: "700",
+        letterSpacing: String(value).length > 1 ? -0.5 * scale : 0,
+        stroke: { color: "#000000", width: Math.max(1.5, 2.25 * scale), join: "round" },
+      },
+    });
+    label.anchor.set(0.5, 0.5);
+    const pos = abilityValuePosition(icon.x, y, iconW, iconH);
+    label.x = pos.x;
+    label.y = pos.y;
+    root.addChild(label);
+  }
+
+  const quote = await loadSprite("/assets/graphics/quote.png");
+  if (quote) {
+    quote.width = 22 * scale;
+    quote.height = 22 * scale;
+    quote.x = 14 * scale;
+    quote.y = (TYPE_BAR.y + 3) * scale;
+    root.addChild(quote);
+  }
+
+  const type = new Text({
+    text: typeLine(card),
+    style: {
+      fill: "#ffffff",
+      fontFamily: "Arial, Helvetica, sans-serif",
+      fontSize: Math.max(11, 13 * scale),
+      fontWeight: "700",
+      align: "center",
+    },
+  });
+  type.anchor.set(0.5, 0.5);
+  type.x = width / 2;
+  type.y = (TYPE_BAR.y + TYPE_BAR.height / 2) * scale;
+  root.addChild(type);
+
+  const textMaxWidth = TEXT_AREA.width * scale;
+  const textMaxHeight = (TEXT_AREA.bottom - TEXT_AREA.y) * scale;
+  const fitted = fitCardTextSizes(
+    { boldText: card.boldText, rulesText: card.rulesText, flavorText: card.flavorText },
+    TEXT_AREA.width,
+    TEXT_AREA.bottom - TEXT_AREA.y,
+  );
+
+  const textLayer = new Container();
+  const textMask = new Graphics();
+  textMask.rect(TEXT_AREA.x * scale, TEXT_AREA.y * scale, textMaxWidth, textMaxHeight).fill(0xffffff);
+  textLayer.mask = textMask;
+  root.addChild(textMask);
+  root.addChild(textLayer);
+
+  const boldNode = card.boldText.trim()
+    ? new Text({
+        text: card.boldText.trim(),
+        style: {
+          fill: "#111111",
+          fontFamily: "Arial, Helvetica, sans-serif",
+          fontSize: 12,
+          fontWeight: "700",
+          align: "center",
+          wordWrap: true,
+          wordWrapWidth: textMaxWidth,
+        },
+      })
+    : null;
+  const rulesNode = card.rulesText.trim()
+    ? new Text({
+        text: card.rulesText.trim(),
+        style: {
+          fill: "#111111",
+          fontFamily: "Arial, Helvetica, sans-serif",
+          fontSize: 12,
+          align: "center",
+          wordWrap: true,
+          wordWrapWidth: textMaxWidth,
+        },
+      })
+    : null;
+  const flavorNode = card.flavorText.trim()
+    ? new Text({
+        text: card.flavorText.trim(),
+        style: {
+          fill: "#222222",
+          fontFamily: "Georgia, Times New Roman, serif",
+          fontSize: 11,
+          fontStyle: "italic",
+          align: "center",
+          wordWrap: true,
+          wordWrapWidth: textMaxWidth,
+        },
+      })
+    : null;
+
+  let bodyFont = Math.max(6, fitted.bodyFontSize * scale);
+  let flavorFont = Math.max(5.5, fitted.flavorFontSize * scale);
+  const minBody = 6 * scale;
+  const minFlavor = 5.5 * scale;
+
+  const layoutText = (): number => {
+    let textY = TEXT_AREA.y * scale;
+    if (boldNode) {
+      boldNode.style.fontSize = bodyFont;
+      boldNode.style.lineHeight = bodyFont * 1.25;
+      boldNode.anchor.set(0.5, 0);
+      boldNode.x = width / 2;
+      boldNode.y = textY;
+      textY += boldNode.height + 4 * scale;
+    }
+    if (rulesNode) {
+      rulesNode.style.fontSize = bodyFont;
+      rulesNode.style.lineHeight = bodyFont * 1.25;
+      rulesNode.anchor.set(0.5, 0);
+      rulesNode.x = width / 2;
+      rulesNode.y = textY;
+      textY += rulesNode.height + fitted.gapAfterBody * scale;
+    }
+    if (flavorNode) {
+      flavorNode.style.fontSize = flavorFont;
+      flavorNode.style.lineHeight = flavorFont * 1.2;
+      flavorNode.anchor.set(0.5, 0);
+      flavorNode.x = width / 2;
+      flavorNode.y = textY;
+      textY += flavorNode.height;
+    }
+    return textY - TEXT_AREA.y * scale;
+  };
+
+  let usedHeight = layoutText();
+  while (usedHeight > textMaxHeight && (bodyFont > minBody || flavorFont > minFlavor)) {
+    if (bodyFont > minBody) bodyFont = Math.max(minBody, bodyFont - 0.5 * scale);
+    if (flavorFont > minFlavor) flavorFont = Math.max(minFlavor, flavorFont - 0.4 * scale);
+    usedHeight = layoutText();
+  }
+
+  if (boldNode) textLayer.addChild(boldNode);
+  if (rulesNode) textLayer.addChild(rulesNode);
+  if (flavorNode) textLayer.addChild(flavorNode);
+
+  let markX = MARK_ANCHOR.x * scale;
+  for (const [mark, file] of MARK_ICONS) {
+    const value = card.marks[mark];
+    if (!value) continue;
+    for (let copy = 0; copy < value; copy += 1) {
+      const icon = await loadSprite(`/assets/graphics/${file}`);
+      if (!icon) continue;
+      icon.width = 28 * scale;
+      icon.height = 28 * scale;
+      icon.x = markX;
+      icon.y = (MARK_ANCHOR.y - 14) * scale;
+      root.addChild(icon);
+      markX += 30 * scale;
+    }
+  }
+
+  if (card.printedCost !== null) {
+    const costIcon = await loadSprite("/assets/graphics/cost.png");
+    if (costIcon) {
+      costIcon.width = 34 * scale;
+      costIcon.height = 46 * scale;
+      costIcon.anchor.set(0.5, 0.5);
+      costIcon.x = COST_ANCHOR.x * scale;
+      costIcon.y = COST_ANCHOR.y * scale;
+      root.addChild(costIcon);
+    }
+    const cost = new Text({
+      text: String(card.printedCost),
+      style: {
+        fill: "#ffffff",
+        fontFamily: "Arial Black, Arial, Helvetica, sans-serif",
+        fontSize: Math.max(12, 16 * scale),
+        fontWeight: "700",
+      },
+    });
+    cost.anchor.set(0.5, 0.5);
+    cost.x = COST_ANCHOR.x * scale;
+    cost.y = COST_ANCHOR.y * scale;
+    root.addChild(cost);
+  }
+
+  return root;
+}

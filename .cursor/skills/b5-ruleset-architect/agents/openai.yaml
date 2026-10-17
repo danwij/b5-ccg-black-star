@@ -1,0 +1,4 @@
+interface:
+  display_name: "B5 Ruleset Architect"
+  short_description: "Design compatible versioned rules and formats"
+  default_prompt: "Use $b5-ruleset-architect to implement or review the relevant Babylon 5 CCG work."

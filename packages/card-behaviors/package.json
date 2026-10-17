@@ -1,0 +1,8 @@
+{
+  "name": "@b5/card-behaviors",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "dependencies": { "@b5/rules-api": "0.1.0" }
+}

@@ -1,0 +1,158 @@
+import type { AbilityName, CardDefinition, MarkName } from "@b5/rules-api";
+import type { CardInstance, FactionState, MatchState } from "./model";
+
+export const ABILITIES: readonly AbilityName[] = ["diplomacy", "intrigue", "psi", "military", "leadership"];
+
+export interface Rng {
+  float(label: string): number;
+  shuffle<T>(items: readonly T[], label: string): T[];
+  state(): number;
+}
+
+export function makeRng(state: MatchState): Rng {
+  return {
+    float(label: string) {
+      state.randomState = (Math.imul(1664525, state.randomState) + 1013904223) >>> 0;
+      state.randomLog.push(`${label}:${state.randomState}`);
+      return state.randomState / 4294967296;
+    },
+    shuffle(items, label) {
+      const arr = [...items];
+      for (let i = arr.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(this.float(label) * (i + 1));
+        const swap = arr[i];
+        arr[i] = arr[j];
+        arr[j] = swap;
+      }
+      return arr;
+    },
+    state: () => state.randomState,
+  };
+}
+
+export function faction(state: MatchState, seatId: string): FactionState {
+  const found = state.factions.find((entry) => entry.seatId === seatId);
+  if (!found) throw new Error(`Unknown seat ${seatId}`);
+  return found;
+}
+
+export function instancesOf(state: MatchState, seatId: string, zone?: CardInstance["zone"]): CardInstance[] {
+  return Object.values(state.instances).filter((card) => card.ownerSeat === seatId && (!zone || card.zone === zone));
+}
+
+export function controlled(state: MatchState, seatId: string, zone?: CardInstance["zone"]): CardInstance[] {
+  return Object.values(state.instances).filter((card) => card.controllerSeat === seatId && (!zone || card.zone === zone));
+}
+
+export function availableOrdinary(entry: FactionState): number {
+  return entry.influenceRating - entry.appliedInfluence;
+}
+
+export function spendable(entry: FactionState): number {
+  return availableOrdinary(entry) + entry.temporaryInfluence;
+}
+
+export function applyInfluence(entry: FactionState, amount: number, payment?: { ordinary?: number; temporary?: number }): string | null {
+  if (amount < 0) return "Influence costs cannot be negative.";
+  if (amount === 0) return null;
+  let ordinary = payment?.ordinary;
+  let temporary = payment?.temporary;
+  if (ordinary === undefined && temporary === undefined) {
+    ordinary = Math.min(availableOrdinary(entry), amount);
+    temporary = amount - ordinary;
+  }
+  ordinary ??= 0;
+  temporary ??= 0;
+  if (ordinary + temporary !== amount) return "Payment does not match the cost.";
+  if (ordinary > availableOrdinary(entry) || temporary > entry.temporaryInfluence) return "Not enough influence.";
+  entry.appliedInfluence += ordinary;
+  entry.temporaryInfluence -= temporary;
+  return null;
+}
+
+export function gainInfluence(state: MatchState, entry: FactionState, amount: number): void {
+  entry.influenceRating += amount;
+  state.operations.push({
+    id: `op-${state.nextSerial++}`,
+    kind: "gainInfluence",
+    seatId: entry.seatId,
+    amount,
+    reversible: true,
+    reversed: false,
+  });
+}
+
+export function loseInfluence(entry: FactionState, amount: number, floor: number): number {
+  const actual = Math.min(amount, Math.max(0, entry.influenceRating - floor));
+  const fromApplied = Math.min(entry.appliedInfluence, actual);
+  entry.appliedInfluence -= fromApplied;
+  entry.influenceRating -= actual;
+  return actual;
+}
+
+export function loseNonPlayer(current: number, amount: number): number {
+  return Math.max(0, current - amount);
+}
+
+export function transferInfluence(from: FactionState, to: FactionState, amount: number): string | null {
+  if (from.influenceRating - amount < 3) return "That transfer would drop the donor below 3 influence.";
+  loseInfluence(from, amount, 3);
+  to.influenceRating += amount;
+  return null;
+}
+
+export function baseAbility(card: CardInstance, definition: CardDefinition, ability: AbilityName): number {
+  if (card.zeroed) return 0;
+  const printed = (definition.printedAbilities[ability] ?? 0) + (card.printedDelta[ability] ?? 0);
+  const continuous = card.continuous.filter((mod) => mod.ability === ability).reduce((sum, mod) => sum + mod.amount, 0);
+  if (ability === "psi" && (definition.printedAbilities.psi ?? 0) <= 0) {
+    const allowed = card.continuous.filter((mod) => mod.ability === "psi" && mod.createsPsi).reduce((sum, mod) => sum + mod.amount, 0);
+    return Math.max(0, printed + allowed);
+  }
+  return Math.max(0, printed + continuous);
+}
+
+export function preDamageAbility(state: MatchState, card: CardInstance, definition: CardDefinition, ability: AbilityName, catalog: Map<string, CardDefinition>): number {
+  let total = baseAbility(card, definition, ability);
+  if (ability === "military" && definition.primaryType === "fleet") {
+    const leader = Object.values(state.instances).find((other) => other.leaderOf === card.id);
+    if (leader && !leader.neutralized) {
+      const leaderDef = catalog.get(leader.definitionId);
+      if (leaderDef) total += baseAbility(leader, leaderDef, "leadership");
+    }
+  }
+  return total;
+}
+
+export function currentAbility(state: MatchState, card: CardInstance, definition: CardDefinition, ability: AbilityName, catalog: Map<string, CardDefinition>): number {
+  if (card.neutralized || card.zeroed) return 0;
+  return Math.max(0, preDamageAbility(state, card, definition, ability, catalog) - card.normalDamage);
+}
+
+export function greatestPreDamage(state: MatchState, card: CardInstance, definition: CardDefinition, catalog: Map<string, CardDefinition>): number {
+  return Math.max(0, ...ABILITIES.map((ability) => preDamageAbility(state, card, definition, ability, catalog)));
+}
+
+export function possessedMarks(card: CardInstance, definition: CardDefinition): Partial<Record<MarkName, number>> {
+  return { ...card.marks };
+}
+
+export function picturedMarks(definition: CardDefinition): Partial<Record<MarkName, number>> {
+  return definition.picturedMarksOnly ? { ...definition.printedMarks } : {};
+}
+
+export function clampTension(value: number): number {
+  return Math.max(1, Math.min(5, value));
+}
+
+export function powerOf(entry: FactionState): number {
+  return entry.influenceRating + entry.powerBonus;
+}
+
+export function roundUpFraction(numerator: number, denominator: number): number {
+  return Math.ceil(numerator / denominator);
+}
+
+export function completedGroups(total: number, size: number): number {
+  return Math.floor(total / size);
+}

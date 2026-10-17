@@ -1,0 +1,4 @@
+interface:
+  display_name: "B5 Validation Engineer"
+  short_description: "Find rules, UI and multiplayer regressions"
+  default_prompt: "Use $b5-validation-engineer to implement or review the relevant Babylon 5 CCG work."

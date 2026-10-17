@@ -1,0 +1,4 @@
+interface:
+  display_name: "B5 Rules Adjudicator"
+  short_description: "Resolve rules and errata with traceable evidence"
+  default_prompt: "Use $b5-rules-adjudicator to implement or review the relevant Babylon 5 CCG work."

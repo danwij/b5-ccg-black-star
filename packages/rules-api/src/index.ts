@@ -1,0 +1,378 @@
+export const ENGINE_API_VERSION = "1.0.0";
+export const STATE_SCHEMA_VERSION = 1;
+
+export type CoverageState =
+  | "imported"
+  | "normalized"
+  | "behavior-implemented"
+  | "rules-reviewed"
+  | "tested"
+  | "enabled"
+  | "blocked";
+
+export type CardType =
+  | "character"
+  | "group"
+  | "fleet"
+  | "location"
+  | "enhancement"
+  | "agenda"
+  | "event"
+  | "contingency"
+  | "conflict"
+  | "aftermath";
+
+export type AbilityName = "diplomacy" | "intrigue" | "psi" | "military" | "leadership";
+
+export type MarkName = "conspiracy" | "destiny" | "doom" | "strife" | "shadow" | "vorlon";
+
+export type IdentityClass = "limited" | "multiple" | "unique";
+
+export type ZoneName =
+  | "submitted"
+  | "deck"
+  | "hand"
+  | "innerCircle"
+  | "support"
+  | "discard"
+  | "removed"
+  | "agenda"
+  | "outside";
+
+export interface SourceReference {
+  id: string;
+  title: string;
+  publicationDate: string | null;
+  locator: string;
+  url: string | null;
+  category: "rulebook" | "rulings" | "errata" | "compilation" | "comparison" | "unofficial" | "technical";
+  use: string;
+}
+
+export interface CardDefinition {
+  id: string;
+  printingIds: readonly string[];
+  name: string;
+  primaryType: CardType;
+  subtypes: readonly string[];
+  printedRace: string | null;
+  species: readonly string[];
+  personalityKey: string | null;
+  identityKey: string;
+  printedCost: number | null;
+  printedAbilities: Readonly<Partial<Record<AbilityName, number>>>;
+  printedMarks: Readonly<Partial<Record<MarkName, number>>>;
+  boldTraits: readonly string[];
+  identityClass: IdentityClass;
+  printedText: string;
+  effectiveTextByRuleset: Readonly<Record<string, string>>;
+  behaviorRefsByRuleset: Readonly<Record<string, string>>;
+  clarificationIds: readonly string[];
+  imageRefs: readonly string[];
+  provenance: readonly SourceReference[];
+  coverageByRuleset: Readonly<Record<string, CoverageState>>;
+  coverageNote: string;
+  startingAmbassador: boolean;
+  raceRestricted: boolean;
+  damageResistance: boolean;
+  marksGranted: Readonly<Partial<Record<MarkName, number>>>;
+  grantOngoing: boolean;
+  picturedMarksOnly: boolean;
+}
+
+export type PackageKind = "ruleset" | "format" | "module" | "card-pool";
+export type ReleaseStatus = "reviewed" | "blocked" | "unavailable";
+
+export type MechanismName =
+  | "deckConstruction"
+  | "setup"
+  | "turnSequence"
+  | "initiative"
+  | "economy"
+  | "sponsorship"
+  | "abilities"
+  | "participation"
+  | "attacks"
+  | "damage"
+  | "identity"
+  | "politics"
+  | "voting"
+  | "aftermaths"
+  | "draws"
+  | "victories"
+  | "elimination"
+  | "effectTiming"
+  | "effectLifetimes";
+
+export interface RulesPackageDescriptor {
+  id: string;
+  version: string;
+  title: string;
+  kind: PackageKind;
+  releaseStatus: ReleaseStatus;
+  blockedReason?: string;
+  engineApi: string;
+  schemaVersion: number;
+  dependsOn: readonly string[];
+  conflictsWith: readonly string[];
+  replaces: readonly MechanismName[];
+  providesBase: boolean;
+  deckMinimum?: number;
+  victoryPower?: number;
+  majorMargin?: number;
+  clientCapabilities: readonly string[];
+  sourceIds: readonly string[];
+  productPreset: boolean;
+}
+
+export interface PackageDigest {
+  id: string;
+  version: string;
+  contentHash: string;
+  releaseStatus: ReleaseStatus;
+}
+
+export interface ResolvedRules {
+  rulesetId: string;
+  rulesetVersion: string;
+  formatId: string;
+  packages: readonly PackageDigest[];
+  decisionsHash: string;
+  cardSemanticsHash: string;
+  phaseGraphHash: string;
+  manifestHash: string;
+  schemaVersion: number;
+  engineApi: string;
+  deckMinimum: number;
+  victoryPower: number;
+  majorMargin: number;
+  mechanismOwners: Readonly<Record<MechanismName, string>>;
+  clientCapabilities: readonly string[];
+  cardPoolId: string;
+}
+
+export interface RuleDecision {
+  templateOnly?: false;
+  decisionId: string;
+  status: "unresolved" | "resolved" | "partial";
+  ruleset: { id: string; version: string };
+  question: string;
+  sources: Array<{
+    title: string;
+    publicationDate: string | null;
+    locator: string;
+    url: string | null;
+    category: string;
+    sourceHash: string | null;
+  }>;
+  affectedCardIds: string[];
+  interpretations: Array<{ id: string; summary: string }>;
+  selectedInterpretation: string | null;
+  rationale: string | null;
+  testIds: string[];
+  blockedCoverage: string[];
+  reviewedBy: string | null;
+}
+
+export interface FactionSetup {
+  seatId: string;
+  race: string;
+  factionId: string;
+  designations: readonly string[];
+  displayName: string;
+}
+
+export interface DeckList {
+  factionRace: string;
+  cards: readonly { definitionId: string; count: number }[];
+}
+
+export type PhaseName =
+  | "setup"
+  | "ready"
+  | "conflict"
+  | "action"
+  | "resolution"
+  | "draw"
+  | "finished";
+
+export interface MatchCommand {
+  matchId: string;
+  commandId: string;
+  expectedVersion: number;
+  kind: string;
+  args: Record<string, unknown>;
+}
+
+export interface PublicEvent {
+  sequence: number;
+  type: string;
+  summary: string;
+  seatId?: string;
+  data?: Record<string, unknown>;
+}
+
+export interface CommandResult {
+  ok: boolean;
+  commandId: string;
+  version: number;
+  error?: { code: string; message: string };
+  events: PublicEvent[];
+}
+
+export interface ChoiceOption {
+  id: string;
+  label: string;
+}
+
+export interface LegalDecisionDescription {
+  decisionId: string;
+  kind: string;
+  optional: boolean;
+  prompt: string;
+  min: number;
+  max: number;
+  options: ChoiceOption[];
+  chooserSeat: string;
+}
+
+export interface PublicCard {
+  viewRef: string;
+  definitionId?: string;
+  name?: string;
+  primaryType?: CardType;
+  ownerSeat: string;
+  controllerSeat: string;
+  zone: ZoneName;
+  rotated: boolean;
+  neutralized: boolean;
+  normalDamage: number;
+  severeDamage: number;
+  marks: Partial<Record<MarkName, number>>;
+  hidden: boolean;
+  attachedTo?: string;
+  leaderOf?: string;
+  abilities?: Partial<Record<AbilityName, number>>;
+  printedCost?: number | null;
+  text?: string;
+  errata?: boolean;
+}
+
+export interface SeatObservation {
+  recipient: string;
+  manifest: ResolvedRules;
+  version: number;
+  turn: number;
+  phase: PhaseName;
+  substep: string;
+  initiative: readonly string[];
+  activeSeat: string | null;
+  factions: Array<{
+    seatId: string;
+    displayName: string;
+    race: string;
+    factionId: string;
+    influenceRating: number;
+    appliedInfluence: number;
+    temporaryInfluence: number;
+    availableInfluence: number;
+    power: number;
+    unrest: number;
+    ambassadorViewRef: string | null;
+    innerCircle: number;
+    eliminated: boolean;
+    forfeitCause: string | null;
+    designations: readonly string[];
+  }>;
+  cards: PublicCard[];
+  hand: PublicCard[];
+  opponentHandCounts: Record<string, number>;
+  deckCounts: Record<string, number>;
+  discardCounts: Record<string, number>;
+  conflicts: Array<{
+    id: string;
+    initiatorSeat: string;
+    type: string;
+    faceDown: boolean;
+    name?: string;
+    status: string;
+    resolveFirst: boolean;
+    support: number;
+    opposition: number;
+    sides: Record<string, number>;
+    won: boolean | null;
+    rewardThresholdMet: boolean | null;
+    contested: boolean | null;
+  }>;
+  tensions: Array<{ from: string; to: string; value: number }>;
+  states: Array<{ id: string; kind: string; parties: string[] }>;
+  globals: {
+    babylon5Influence: number;
+    shadowInfluence: number;
+    vorlonInfluence: number;
+    shadowWar: boolean;
+    isaExists: boolean;
+    isaFounder: string | null;
+    isaMembers: readonly string[];
+  };
+  pending: {
+    decisionId: string;
+    chooserSeat: string;
+    youAreChooser: boolean;
+    publicPrompt: string;
+    decision: LegalDecisionDescription | null;
+  } | null;
+  legalActions: Array<{ id: string; label: string; explanation: string }>;
+  log: PublicEvent[];
+  winners: Array<{ seatId: string; method: string }>;
+  status: string;
+}
+
+export interface AgentDecision {
+  command: MatchCommand;
+}
+
+export interface DecisionBudget {
+  maxSteps: number;
+  deadlineMs: number;
+}
+
+export interface DecisionAgent {
+  agentType: string;
+  agentVersion: string;
+  decide(input: {
+    observation: SeatObservation;
+    decision: LegalDecisionDescription | null;
+    rememberedEvents: readonly PublicEvent[];
+    budget: DecisionBudget;
+  }): Promise<AgentDecision>;
+}
+
+export function canonicalString(value: unknown): string {
+  if (value === null || typeof value !== "object") return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map((item) => canonicalString(item)).join(",")}]`;
+  const obj = value as Record<string, unknown>;
+  return `{${Object.keys(obj)
+    .sort()
+    .map((key) => `${JSON.stringify(key)}:${canonicalString(obj[key])}`)
+    .join(",")}}`;
+}
+
+export function contentHash(value: unknown): string {
+  const input = canonicalString(value);
+  let h = 2166136261;
+  for (let i = 0; i < input.length; i += 1) {
+    h ^= input.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0).toString(16).padStart(8, "0");
+}
+
+export interface ReplayExport {
+  audience: "public" | "seat" | "audit";
+  manifestHash: string;
+  schemaVersion: number;
+  events: PublicEvent[];
+  finalVersion: number;
+  winners: Array<{ seatId: string; method: string }>;
+}

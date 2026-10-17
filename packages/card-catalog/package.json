@@ -1,0 +1,12 @@
+{
+  "name": "@b5/card-catalog",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./owner": "./src/owner-collection.ts",
+    "./face": "./src/card-face.ts"
+  },
+  "dependencies": { "@b5/rules-api": "0.1.0" }
+}

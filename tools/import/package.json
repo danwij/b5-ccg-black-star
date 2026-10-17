@@ -1,0 +1,9 @@
+{
+  "name": "@b5/import",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@b5/card-catalog": "0.1.0"
+  }
+}

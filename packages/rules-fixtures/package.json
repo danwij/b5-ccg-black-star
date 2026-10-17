@@ -1,0 +1,14 @@
+{
+  "name": "@b5/rules-fixtures",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@b5/card-catalog": "0.1.0",
+    "@b5/engine-kernel": "0.1.0",
+    "@b5/rules-api": "0.1.0",
+    "@b5/rules-original": "0.1.0",
+    "@b5/rules-variants": "0.1.0",
+    "@b5/formats": "0.1.0"
+  }
+}
