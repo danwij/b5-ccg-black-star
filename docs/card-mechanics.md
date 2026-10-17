@@ -265,6 +265,11 @@ Need explicit card text (glossary e.g. Expeditionary Fleet). They do **not** cre
 | Lack of Direction | damaged supporting + `hostCannotPromote` |
 | Suppress the Media | `discardOtherPlayersCardsWithTrait` Media |
 | Permanent Losses | other-controller participant + `purgeChosenMarkFromTarget` |
+| Informant | `loseInfluencePerFactionMarks` conspiracy+doom ÷2 |
+| Stim Addiction | `hostDamageWhenRotated: 1` |
+| Pariah | `hostCannotParticipateInControllerInitiated` |
+| Under Pressure | intrigue −3 floor 1 + discard on host-faction intrigue win |
+| Approval of the Grey | Grey Council supporting + `promoteTargetToInnerCircle` |
 | Mutiny fleet capture | `conflict.targetFleet` declare prompt; `captureTargetFleetIfMarginExceedsMilitary` |
 | End Shadow War / lock S+V influence | `endShadowWar` (+ optional exclude/include named, fleet destination, re-entry ban) + `discardTopOfDeck` (`shadowPlusVorlon`); `shadowVorlonInfluenceLocked`; `offerDiscardCardsRequiringShadowVorlonMarks` (Beyond the Rim); ISA / Lorien / Destiny gates + `allowAlternateParticipation` / `uniqueIfWon` (We Say It's Over) |
 | Location-target conflicts | `conflict.targetLocation` declare prompt; `automaticOppositionFrom`; `addTargetPrintedMilitaryToOpposition`; `damageParticipantsWithoutTrait`; `removeConflictTargetFromGame` / `shadowAssaultWinChoice` |

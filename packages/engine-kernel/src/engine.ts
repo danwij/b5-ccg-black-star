@@ -1316,6 +1316,22 @@ export class Engine {
     }
     if (conflict.war) this.bumpWarTension(conflict);
     this.applyConflictCardRewards(conflict);
+    this.discardAftermathsOnHostFactionWin(conflict);
+  }
+
+  /** Under Pressure: discard attached aftermaths when the host's faction wins the matching conflict type. */
+  private discardAftermathsOnHostFactionWin(conflict: ConflictState): void {
+    if (!conflict.won || !conflict.type) return;
+    for (const card of Object.values(this.state.instances)) {
+      if (card.zone !== "support" && card.zone !== "innerCircle") continue;
+      const discardType = this.behavior(card)?.aftermath?.discardWhenHostFactionWinsConflictType;
+      if (!discardType || discardType !== conflict.type) continue;
+      const host = card.attachedTo ? this.state.instances[card.attachedTo] : undefined;
+      if (!host || host.controllerSeat !== conflict.initiatorSeat) continue;
+      this.removeInstance(card, "discard");
+      card.faceDown = false;
+      this.log("public", `${this.def(card).name} is discarded (${this.name(conflict.initiatorSeat)} won ${conflict.type}).`);
+    }
   }
 
   private applyConflictCardRewards(conflict: ConflictState): void {
@@ -2700,15 +2716,42 @@ export class Engine {
       } else if (op.op === "printedAbility") {
         const target = this.state.instances[targets[0] ?? ""];
         if (!target) throw new Error("Choose a target card.");
-        target.printedDelta[op.ability] = (target.printedDelta[op.ability] ?? 0) + op.amount;
-        this.recordBenefit({
-          kind: "printedAbility",
-          seatId: target.controllerSeat,
-          amount: op.amount,
-          ability: op.ability,
-          targetInstanceId: target.id,
-          sourceInstanceId: source.id,
-        });
+        const definition = this.def(target);
+        const before = (definition.printedAbilities[op.ability] ?? 0) + (target.printedDelta[op.ability] ?? 0);
+        const intended = before + op.amount;
+        const after = op.floor !== undefined ? Math.max(op.floor, intended) : intended;
+        const actual = after - before;
+        if (actual !== 0) {
+          target.printedDelta[op.ability] = (target.printedDelta[op.ability] ?? 0) + actual;
+          this.recordBenefit({
+            kind: "printedAbility",
+            seatId: target.controllerSeat,
+            amount: actual,
+            ability: op.ability,
+            targetInstanceId: target.id,
+            sourceInstanceId: source.id,
+          });
+        }
+      } else if (op.op === "promoteTargetToInnerCircle") {
+        const target = this.state.instances[targets[0] ?? ""];
+        if (!target || this.def(target).primaryType !== "character") {
+          throw new Error("Choose a character to promote.");
+        }
+        if (target.zone !== "support") throw new Error("That character is not in the supporting row.");
+        target.zone = "innerCircle";
+        target.faceDown = false;
+        this.log("public", `${this.def(target).name} is promoted to the Inner Circle.`);
+      } else if (op.op === "loseInfluencePerFactionMarks") {
+        const who = op.who ?? "target";
+        const seatId = who === "target" ? this.targetSeat(targets, actor) : actor;
+        const entry = faction(this.state, seatId);
+        let total = 0;
+        for (const mark of op.marks) total += this.factionMarkTotal(entry, mark);
+        const amount = Math.floor(total / op.divisor);
+        if (amount > 0) {
+          loseInfluence(entry, amount, 3);
+          this.log("public", `${this.name(seatId)} loses ${amount} influence (${op.marks.join("/")}).`);
+        }
       } else if (op.op === "zeroAbilityNoDamage") {
         const target = this.state.instances[targets[0] ?? ""];
         if (target) target.zeroed = true;
@@ -3997,6 +4040,18 @@ export class Engine {
       gainInfluence(this.state, faction(this.state, card.controllerSeat), gain);
       this.log("public", `${this.def(card).name} applies ${gain} influence.`);
     }
+    this.applyHostDamageWhenRotated(card);
+  }
+
+  /** Stim Addiction: attached aftermath deals damage each time the host rotates. */
+  private applyHostDamageWhenRotated(card: CardInstance): void {
+    let amount = 0;
+    for (const attached of Object.values(this.state.instances)) {
+      if (attached.attachedTo !== card.id) continue;
+      if (attached.neutralized || (attached.zone !== "support" && attached.zone !== "innerCircle")) continue;
+      amount += this.behavior(attached)?.aftermath?.hostDamageWhenRotated ?? 0;
+    }
+    if (amount > 0) this.damage(card, amount, false);
   }
 
   private resolveEndShadowWar(op: Extract<EffectOp, { op: "endShadowWar" }>): void {
@@ -5253,7 +5308,10 @@ export class Engine {
     return this.legalSponsors(seat).length > 0;
   }
 
-  private hostHasAftermathFlag(card: CardInstance, flag: "hostCannotPromote" | "hostCannotAttack"): boolean {
+  private hostHasAftermathFlag(
+    card: CardInstance,
+    flag: "hostCannotPromote" | "hostCannotAttack" | "hostCannotParticipateInControllerInitiated",
+  ): boolean {
     for (const attached of Object.values(this.state.instances)) {
       if (attached.attachedTo !== card.id) continue;
       if (attached.neutralized || (attached.zone !== "support" && attached.zone !== "innerCircle")) continue;
@@ -5302,6 +5360,12 @@ export class Engine {
   private canParticipate(card: CardInstance, conflict: ConflictState, role: "support" | "oppose"): boolean {
     if (card.rotated || card.neutralized || card.neutralizedAtTurn === this.state.turn) return false;
     if (conflict.status !== "initiated") return false;
+    if (
+      conflict.initiatorSeat === card.controllerSeat &&
+      this.hostHasAftermathFlag(card, "hostCannotParticipateInControllerInitiated")
+    ) {
+      return false;
+    }
     const definition = this.def(card);
     const conflictBehavior = getBehavior(conflict.behaviorId);
     if (conflictBehavior?.conflict?.participationRequireBoldTrait) {

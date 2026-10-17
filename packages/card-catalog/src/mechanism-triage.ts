@@ -661,6 +661,30 @@ function simpleAftermathBehavior(card: OwnerCardFace): string | null {
   ) {
     return "aftermath.permanent-losses";
   }
+  if (
+    /^the target participant character suffers 1 point of damage whenever he rotates\.?/i.test(body)
+  ) {
+    return "aftermath.stim-addiction";
+  }
+  if (
+    /^target non-ambassador character cannot participate in conflicts initiated by his controller\.?/i.test(body)
+  ) {
+    return "aftermath.pariah";
+  }
+  if (
+    /^target participant character loses 3 intrigue \(to a minimum of 1\)\.?\s*discard this aftermath when his faction wins an intrigue conflict\.?/i.test(
+      body,
+    )
+  ) {
+    return "aftermath.under-pressure";
+  }
+  if (
+    /^target one of your supporting characters who is a grey council member\.?\s*promote that character to the inner circle\.?/i.test(
+      body,
+    )
+  ) {
+    return "aftermath.approval-of-the-grey";
+  }
 
   if (!/\btarget\b/i.test(body) && /\bwon\b/i.test(body)) return "aftermath.won";
   if (IDENTITY_ONLY.test(body)) return "aftermath.won";
@@ -1228,6 +1252,12 @@ function proposedBehavior(card: OwnerCardFace, buckets: MechanismBucket[]): stri
       /^if successful,? all other players must discard all media cards they control\.?$/i.test(body)
     ) {
       return "conflict.suppress-the-media";
+    } else if (
+      /^target a player\.?\s*if successful,? the target loses 1 influence for each 2 conspiracy and\/or doom marks? in his faction\.?/i.test(
+        body,
+      )
+    ) {
+      return "conflict.informant";
     } else if (/^if successful,? babylon 5 gains \+?1 influence\.?$/i.test(body)) {
       if (type === "diplomacy") return "conflict.dip-b5-1";
       if (type === "military") return "conflict.mil-b5-1";

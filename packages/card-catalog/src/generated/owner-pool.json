@@ -4176,7 +4176,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target one of your supporting characters who is a Grey Council member. Promote that character to the Inner Circle."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.approval-of-the-grey"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "approval_of_the_grey.webp"
@@ -4193,9 +4195,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, aftermath-targeting] wave=replace-attach",
+    "coverageNote": "Owner printing 83 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -34998,7 +35000,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a player. If successful, the target loses 1 influence for each 2 Conspiracy and/or Doom Marks in his faction."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.informant"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "informant.webp"
@@ -35015,9 +35019,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 695 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -53708,7 +53712,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target non-ambassador character cannot participate in conflicts initiated by his controller."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.pariah"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "pariah.webp"
@@ -53725,9 +53731,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked",
+    "coverageNote": "Owner printing 1066 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -70561,7 +70567,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "The target participant character suffers 1 point of damage whenever he rotates."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.stim-addiction"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "stim_addiction.webp"
@@ -70578,9 +70586,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, aftermath-targeting] wave=blocked",
+    "coverageNote": "Owner printing 1402 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -79462,7 +79470,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target participant character loses 3 Intrigue (to a minimum of 1).  Discard this aftermath when his faction wins an Intrigue conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.under-pressure"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "under_pressure.webp"
@@ -79479,9 +79489,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked",
+    "coverageNote": "Owner printing 1580 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

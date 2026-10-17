@@ -960,6 +960,9 @@ export function probeMechanism(plan: CardTestPlan): void {
     behavior.aftermath?.target !== "any-participant" &&
     !behavior.aftermath?.hostCannotAttack &&
     !behavior.aftermath?.hostCannotPromote &&
+    !behavior.aftermath?.hostDamageWhenRotated &&
+    !behavior.aftermath?.hostCannotParticipateInControllerInitiated &&
+    !behavior.aftermath?.discardWhenHostFactionWinsConflictType &&
     !behavior.aftermath?.requireBoldTrait &&
     !behavior.aftermath?.requireTargetDamaged
   ) {
@@ -1230,8 +1233,11 @@ export function probeMechanism(plan: CardTestPlan): void {
         op.op === "purgeAllFactionMarks" ||
         op.op === "purgeChosenMarkFromTarget" ||
         op.op === "loseInfluencePerFactionDoomMarks" ||
+        op.op === "loseInfluencePerFactionMarks" ||
         op.op === "discardTarget" ||
-        op.op === "continuousAbility",
+        op.op === "continuousAbility" ||
+        op.op === "printedAbility" ||
+        op.op === "promoteTargetToInnerCircle",
     ) ||
     behavior.aftermath?.requireWar ||
     behavior.aftermath?.requireNonInitiatorGainedInfluenceFromConflict ||
@@ -1242,6 +1248,9 @@ export function probeMechanism(plan: CardTestPlan): void {
     behavior.aftermath?.hostPromoteDiscount ||
     behavior.aftermath?.hostCannotAttack ||
     behavior.aftermath?.hostCannotPromote ||
+    behavior.aftermath?.hostDamageWhenRotated ||
+    behavior.aftermath?.hostCannotParticipateInControllerInitiated ||
+    behavior.aftermath?.discardWhenHostFactionWinsConflictType ||
     behavior.aftermath?.target === "other-faction" ||
     behavior.aftermath?.target === "any-faction" ||
     behavior.aftermath?.target === "own-supporting-with-mark" ||
@@ -1275,6 +1284,10 @@ export function probeMechanism(plan: CardTestPlan): void {
           behavior.aftermath.requireTargetDamaged ||
           behavior.aftermath.requireTargetOwnController ||
           behavior.aftermath.requireTargetOtherController ||
+          behavior.aftermath.requireNotAmbassador ||
+          Boolean(behavior.aftermath.hostDamageWhenRotated) ||
+          Boolean(behavior.aftermath.hostCannotParticipateInControllerInitiated) ||
+          Boolean(behavior.aftermath.discardWhenHostFactionWinsConflictType) ||
           Boolean(behavior.aftermath.requireBoldTrait) ||
           behavior.aftermath.ops.some(
             (op) =>
@@ -1283,6 +1296,8 @@ export function probeMechanism(plan: CardTestPlan): void {
               op.op === "dealDamagePerOwnNonNeutralizedInnerCircle" ||
               op.op === "dealDamagePerTargetFactionDoomMarks" ||
               op.op === "continuousAbility" ||
+              op.op === "printedAbility" ||
+              op.op === "promoteTargetToInnerCircle" ||
               op.op === "discardTarget" ||
               op.op === "purgeChosenMarkFromTarget",
           ),
@@ -1298,6 +1313,12 @@ export function probeMechanism(plan: CardTestPlan): void {
 
   if (behavior.conflict?.onWin?.some((op) => op.op === "discardOtherPlayersCardsWithTrait")) {
     expect(behavior.conflict.conflictType).toBe("diplomacy");
+    return;
+  }
+
+  if (behavior.conflict?.onWin?.some((op) => op.op === "loseInfluencePerFactionMarks")) {
+    expect(behavior.conflict.targetFaction?.otherFaction).toBe(true);
+    expect(behavior.conflict.conflictType).toBe("intrigue");
     return;
   }
 

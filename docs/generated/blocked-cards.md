@@ -1,13 +1,13 @@
 # Generated blocked-card inventory
 
-Generated: 2026-10-17T20:36:05.403Z
+Generated: 2026-10-17T20:43:20.593Z
 
 ## Totals
 
 | State | Count |
 | --- | ---: |
-| Enabled | 243 |
-| Blocked | 1473 |
+| Enabled | 248 |
+| Blocked | 1468 |
 | Overlay-linked (normalized) | 13 |
 | Owner printings | 1729 |
 
@@ -16,8 +16,8 @@ Generated: 2026-10-17T20:36:05.403Z
 - **event**: 313
 - **character**: 292
 - **enhancement**: 228
-- **conflict**: 220
-- **aftermath**: 133
+- **conflict**: 219
+- **aftermath**: 129
 - **agenda**: 83
 - **fleet**: 59
 - **group**: 57
@@ -28,11 +28,11 @@ Generated: 2026-10-17T20:36:05.403Z
 
 - **activated-rotate**: 418
 - **influence-economy**: 396
-- **marks**: 357
-- **sponsorship-replace**: 306
-- **damage-attack**: 286
-- **conflict-declare**: 220
-- **aftermath-targeting**: 190
+- **marks**: 356
+- **sponsorship-replace**: 305
+- **damage-attack**: 285
+- **conflict-declare**: 219
+- **aftermath-targeting**: 186
 - **enhancement-attach**: 158
 - **complex-unclassified**: 153
 - **agenda**: 128
@@ -43,7 +43,7 @@ Generated: 2026-10-17T20:36:05.403Z
 
 ## Blocked by reason class
 
-- **needs-manual-worksheet**: 1473
+- **needs-manual-worksheet**: 1468
 
 ## Sample blocked rows (first 80 by type then name)
 
@@ -55,7 +55,6 @@ Generated: 2026-10-17T20:36:05.403Z
 | aftermath | Acclaim | — | Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked |
 | aftermath | Ancient Data Crystal | — | Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, enhancement-attach] wave=replace-attach |
 | aftermath | Ancient Rivals | — | Blocked: Needs manual behavior worksheet. buckets=[marks, aftermath-targeting] wave=blocked |
-| aftermath | Approval of the Grey | — | Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, aftermath-targeting] wave=replace-attach |
 | aftermath | Associates Revealed | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, aftermath-targeting] wave=blocked |
 | aftermath | At a Standstill | — | Blocked: Needs manual behavior worksheet. buckets=[activated-rotate, aftermath-targeting] wave=blocked |
 | aftermath | Battle Tested | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, aftermath-targeting] wave=blocked |
@@ -128,6 +127,7 @@ Generated: 2026-10-17T20:36:05.403Z
 | aftermath | Ostracized | — | Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil, aftermath-targeting] wave=politics |
 | aftermath | Overwhelming Emotions | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, aftermath-targeting] wave=blocked |
 | aftermath | Paralyzing Injury | — | Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked |
-| aftermath | Pariah | — | Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked |
+| aftermath | Paying for Sins | — | Blocked: Needs manual behavior worksheet. buckets=[marks, aftermath-targeting] wave=blocked |
+| aftermath | Permanent Wound | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, aftermath-targeting] wave=blocked |
 
-_Full blocked set: 1473 definitions in owner-pool.json with coverage blocked._
+_Full blocked set: 1468 definitions in owner-pool.json with coverage blocked._

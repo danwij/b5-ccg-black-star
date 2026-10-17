@@ -17,7 +17,11 @@ export type EffectOp =
       perMark?: MarkName;
       perMarkAmount?: number;
     }
-  | { op: "printedAbility"; ability: AbilityName; amount: number }
+  | { op: "printedAbility"; ability: AbilityName; amount: number; floor?: number }
+  /** Approval of the Grey: move targets[0] from support into the Inner Circle for free. */
+  | { op: "promoteTargetToInnerCircle" }
+  /** Informant: targeted seat loses floor(sum of listed marks / divisor) influence. */
+  | { op: "loseInfluencePerFactionMarks"; marks: MarkName[]; divisor: number; who?: "actor" | "target" }
   | { op: "zeroAbilityNoDamage" }
   | { op: "resolutionDouble" }
   | { op: "cancelConflict" }
@@ -766,6 +770,12 @@ export interface AftermathBehavior {
   hostCannotAttack?: boolean;
   /** Attached host cannot be promoted to the Inner Circle while this aftermath remains. */
   hostCannotPromote?: boolean;
+  /** Stim Addiction: host takes this much normal damage each time it rotates. */
+  hostDamageWhenRotated?: number;
+  /** Pariah: host cannot participate in conflicts initiated by its controller. */
+  hostCannotParticipateInControllerInitiated?: boolean;
+  /** Under Pressure: discard this aftermath when the host's faction wins a conflict of this type. */
+  discardWhenHostFactionWinsConflictType?: string;
   /** Own-supporting-with-mark target must have at least one of this mark. */
   requireTargetMark?: MarkName;
   /** Conflict must be a war conflict (`conflict.war`). */
@@ -3439,6 +3449,81 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
       target: "any-participant",
       requireTargetOtherController: true,
       ops: [{ op: "purgeChosenMarkFromTarget" }],
+    },
+  }),
+  behavior({
+    id: "conflict.informant",
+    conflict: {
+      conflictType: "intrigue",
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      targetFaction: { otherFaction: true },
+      onWin: [{ op: "loseInfluencePerFactionMarks", marks: ["conspiracy", "doom"], divisor: 2, who: "target" }],
+    },
+  }),
+  behavior({
+    id: "aftermath.stim-addiction",
+    aftermath: {
+      needsWon: false,
+      needsParticipant: false,
+      needsSupported: false,
+      conflictTypes: [],
+      immediate: false,
+      useSelectedFilter: false,
+      target: "any-participant",
+      remainsInPlay: true,
+      hostDamageWhenRotated: 1,
+      ops: [],
+    },
+  }),
+  behavior({
+    id: "aftermath.pariah",
+    aftermath: {
+      needsWon: false,
+      needsParticipant: false,
+      needsSupported: false,
+      conflictTypes: [],
+      immediate: false,
+      useSelectedFilter: false,
+      target: "any-participant",
+      requireNotAmbassador: true,
+      remainsInPlay: true,
+      hostCannotParticipateInControllerInitiated: true,
+      ops: [],
+    },
+  }),
+  behavior({
+    id: "aftermath.under-pressure",
+    aftermath: {
+      needsWon: false,
+      needsParticipant: false,
+      needsSupported: false,
+      conflictTypes: ["intrigue"],
+      immediate: false,
+      useSelectedFilter: false,
+      target: "any-participant",
+      remainsInPlay: true,
+      discardWhenHostFactionWinsConflictType: "intrigue",
+      ops: [{ op: "printedAbility", ability: "intrigue", amount: -3, floor: 1 }],
+    },
+  }),
+  behavior({
+    id: "aftermath.approval-of-the-grey",
+    aftermath: {
+      needsWon: true,
+      needsParticipant: false,
+      needsSupported: false,
+      conflictTypes: [],
+      immediate: false,
+      useSelectedFilter: false,
+      target: "any-participant",
+      requireTargetOwnController: true,
+      requireTargetSupporting: true,
+      requireBoldTrait: "Grey Council",
+      ops: [{ op: "promoteTargetToInnerCircle" }],
     },
   }),
   behavior({
