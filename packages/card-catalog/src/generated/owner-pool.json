@@ -5498,7 +5498,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You may not initiate this conflict if you have any Shadow Marks. Target a player with Shadow Marks. If successful, he must transfer 1 influence to you and purge 1 Shadow Mark."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.attack-the-underlings"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "attack_the_underlings.webp"
@@ -5515,9 +5517,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 109 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -5550,7 +5552,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Your ambassador gains a Doom Mark.  Target another player's supporting character. If you succeed by 5 or more, discard the target character. If you succeed by 10 or more, gain +1 influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.attacking-pawns"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "attacking_pawns.webp"
@@ -5567,9 +5571,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 110 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -24837,7 +24841,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target another player who has a non-major agenda in play, and an unrest of 4 or higher. Discard the agenda and reduce the targets unrest by 1. (Discard this Aftermath after play.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.failed-goals"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "failed_goals.webp"
@@ -24854,9 +24860,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, agenda] wave=blocked",
+    "coverageNote": "Owner printing 493 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -31377,7 +31383,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target another player's supporting character.  For each 5 strength by which this conflict succeeds, Babylon 5 loses 1 influence.  If you succeed by 10 or more, discard target supporting character."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.hate-crime"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "hate_crime.webp"
@@ -31394,9 +31402,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 622 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -37950,7 +37958,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target one character.  If you win the conflict, that character suffers damage equal to the amount by which you won the conflict.  If you fail, your ambassador gains a Doom Mark."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.kidnapping"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "kidnapping.webp"
@@ -37967,9 +37977,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 752 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -52256,7 +52266,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires 3 Shadow Marks to initiate.  If successful, gain +1 influence and all other factions lose 1 influence.  The Shadows gain +1 influence for each 10 by which this conflict is successful."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.on-all-fronts"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "on_all_fronts.webp"
@@ -52273,9 +52285,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 1036 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -62524,7 +62536,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You may not initiate this conflict if you have any Vorlon Marks. Target a player with Vorlon Marks. If successful, he must transfer 1 influence to you and purge 1 Vorlon Mark."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.resist-control"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "resist_control.webp"
@@ -62541,9 +62555,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 1241 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

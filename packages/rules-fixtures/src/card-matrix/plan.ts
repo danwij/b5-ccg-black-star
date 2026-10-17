@@ -137,8 +137,14 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
       case "halveMutualTensionWithTarget":
       case "discardOtherSupportingCharacterOfActorRace":
       case "discardTargetControlledGroup":
+      case "discardTargetAgenda":
+      case "transferInfluenceFromTarget":
+      case "loseInfluenceExceptActor":
       case "powerBonusExceptActorAndTarget":
       case "discardOtherPlayersCardsWithTrait":
+        break;
+      case "dealDamageEqualToWinMargin":
+        addType(into, "character");
         break;
       case "promoteTargetToInnerCircle":
         addType(into, "character");

@@ -4,8 +4,14 @@ export type EffectOp =
   | { op: "gainInfluence"; amount: number }
   | { op: "loseInfluence"; amount: number }
   | { op: "transferInfluence"; amount: number }
+  /** Attack the Underlings / Resist Control: target transfers influence to the actor. */
+  | { op: "transferInfluenceFromTarget"; amount: number }
   | { op: "dealDamage"; amount: number; attack: boolean }
-  | { op: "addMark"; mark: MarkName; amount: number; ongoing?: boolean }
+  /** Kidnapping: deal (support − opposition) normal damage to targets[0]. */
+  | { op: "dealDamageEqualToWinMargin"; attack?: boolean }
+  | { op: "addMark"; mark: MarkName; amount: number; ongoing?: boolean; toActorAmbassador?: boolean }
+  /** Failed Goals: discard the targeted seat's agenda (optionally non-major only). */
+  | { op: "discardTargetAgenda"; requireNonMajor?: boolean }
   | { op: "purgeMark"; mark: MarkName; amount: number }
   | {
       op: "continuousAbility";
@@ -41,6 +47,8 @@ export type EffectOp =
   | { op: "powerBonus"; amount: number; who?: "actor" | "target" }
   /** Collaboration: every active seat except actor and target gains this power delta. */
   | { op: "powerBonusExceptActorAndTarget"; amount: number }
+  /** On All Fronts: every active seat except the actor loses this much influence. */
+  | { op: "loseInfluenceExceptActor"; amount: number }
   /** Loss of Support: initiator chooses a group controlled by the conflict target and discards it. */
   | { op: "discardTargetControlledGroup" }
   /**
@@ -727,6 +735,8 @@ export interface ConflictBehavior {
   targetCharacter?: {
     supporting: boolean;
     requireNoMark?: MarkName;
+    /** Attacking Pawns / Hate Crime: target must be controlled by another seat. */
+    otherController?: boolean;
   };
   /** Target another faction (Divert Blame / Loss of Support). */
   targetFaction?: {
@@ -734,7 +744,11 @@ export interface ConflictBehavior {
     sameRace?: boolean;
     /** Loss of Support: target unrest must be at least this high. */
     minUnrest?: number;
+    /** Attack the Underlings / Resist Control: target faction must possess these marks. */
+    requireFactionMarks?: { mark: MarkName; amount: number };
   };
+  /** Attack the Underlings / Resist Control: cannot initiate while actor has these marks. */
+  forbidOwnFactionMarks?: { mark: MarkName };
   /**
    * Wargames: after multi-side scoring, the unique leading side gains this much influence
    * (initiator onWin is skipped).
@@ -798,6 +812,12 @@ export interface ConflictBehavior {
   forbidOthersInitiateIfWon?: boolean;
   /** Shine in the Night: extra +1 influence when win margin meets this threshold. */
   bonusGainInfluenceIfWonBy?: number;
+  /** Attacking Pawns / Hate Crime: discard conflict character target when margin meets this. */
+  discardConflictTargetIfWonBy?: number;
+  /** Hate Crime: Babylon 5 loses 1 influence per this many points of win margin. */
+  loseBabylonInfluencePerWinMargin?: number;
+  /** On All Fronts: Shadow influence gains 1 per this many points of win margin. */
+  gainShadowInfluencePerWinMargin?: number;
 }
 
 export interface EnhancementOpenControlByPurge {
@@ -920,6 +940,8 @@ export interface AftermathBehavior {
   discardWhenHostFactionUnrestBelow?: number;
   /** Play only if the target's controller has unrest in [min, max]. */
   requireTargetFactionUnrest?: { min: number; max: number };
+  /** Failed Goals: targeted faction must control a non-major agenda. */
+  requireTargetNonMajorAgenda?: boolean;
   /** Bread and Circuses: target must be a home-faction ambassador (printed race = controller race). */
   requireTargetHomeFactionAmbassador?: boolean;
   /**
@@ -4279,6 +4301,124 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
       target: "none",
       requireInitiatorGainedInfluenceFromConflict: true,
       ops: [{ op: "initiatorPowerBonusRotatingMedia", amount: 1 }],
+    },
+  }),
+  behavior({
+    id: "conflict.attack-the-underlings",
+    conflict: {
+      conflictType: "diplomacy",
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      forbidOwnFactionMarks: { mark: "shadow" },
+      targetFaction: {
+        otherFaction: true,
+        requireFactionMarks: { mark: "shadow", amount: 1 },
+      },
+      onWin: [
+        { op: "transferInfluenceFromTarget", amount: 1 },
+        { op: "purgeFactionMark", mark: "shadow", amount: 1, who: "target" },
+      ],
+    },
+  }),
+  behavior({
+    id: "conflict.resist-control",
+    conflict: {
+      conflictType: "diplomacy",
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      forbidOwnFactionMarks: { mark: "vorlon" },
+      targetFaction: {
+        otherFaction: true,
+        requireFactionMarks: { mark: "vorlon", amount: 1 },
+      },
+      onWin: [
+        { op: "transferInfluenceFromTarget", amount: 1 },
+        { op: "purgeFactionMark", mark: "vorlon", amount: 1, who: "target" },
+      ],
+    },
+  }),
+  behavior({
+    id: "conflict.kidnapping",
+    conflict: {
+      conflictType: "intrigue",
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      targetCharacter: { supporting: false },
+      onWin: [{ op: "dealDamageEqualToWinMargin", attack: false }],
+      onLose: [{ op: "addMark", mark: "doom", amount: 1, toActorAmbassador: true }],
+    },
+  }),
+  behavior({
+    id: "aftermath.failed-goals",
+    aftermath: {
+      needsWon: false,
+      needsParticipant: false,
+      needsSupported: false,
+      conflictTypes: [],
+      immediate: false,
+      useSelectedFilter: false,
+      target: "other-faction",
+      requireTargetFactionUnrest: { min: 4, max: 5 },
+      requireTargetNonMajorAgenda: true,
+      ops: [
+        { op: "discardTargetAgenda", requireNonMajor: true },
+        { op: "adjustUnrest", amount: -1, who: "target" },
+      ],
+    },
+  }),
+  behavior({
+    id: "conflict.attacking-pawns",
+    conflict: {
+      conflictType: "intrigue",
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      onInitiateAmbassadorMarks: { mark: "doom", amount: 1 },
+      targetCharacter: { supporting: true, otherController: true },
+      discardConflictTargetIfWonBy: 5,
+      bonusGainInfluenceIfWonBy: 10,
+    },
+  }),
+  behavior({
+    id: "conflict.hate-crime",
+    conflict: {
+      conflictType: "intrigue",
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      targetCharacter: { supporting: true, otherController: true },
+      loseBabylonInfluencePerWinMargin: 5,
+      discardConflictTargetIfWonBy: 10,
+    },
+  }),
+  behavior({
+    id: "conflict.on-all-fronts",
+    conflict: {
+      conflictType: "military",
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      requireFactionMarks: { mark: "shadow", amount: 3 },
+      gainShadowInfluencePerWinMargin: 10,
+      onWin: [
+        { op: "gainInfluence", amount: 1 },
+        { op: "loseInfluenceExceptActor", amount: 1 },
+      ],
     },
   }),
   behavior({

@@ -618,6 +618,12 @@ export class Engine {
           throw new Error(`Requires ${need.amount} ${need.mark} marks.`);
         }
       }
+      if (behavior.conflict.forbidOwnFactionMarks) {
+        const forbid = behavior.conflict.forbidOwnFactionMarks;
+        if (this.factionMarkTotal(faction(this.state, actor), forbid.mark) > 0) {
+          throw new Error(`Cannot initiate while you have ${forbid.mark} marks.`);
+        }
+      }
       if (behavior.conflict.requireControlledTrait) {
         const trait = behavior.conflict.requireControlledTrait.toLowerCase();
         const has = controlled(this.state, actor).some((card) =>
@@ -829,6 +835,7 @@ export class Engine {
         if (this.def(card).primaryType !== "character") return false;
         if (gate.supporting && card.zone !== "support") return false;
         if (!gate.supporting && card.zone !== "support" && card.zone !== "innerCircle") return false;
+        if (gate.otherController && card.controllerSeat === actor) return false;
         if (gate.requireNoMark && this.markTotal(card, gate.requireNoMark) > 0) return false;
         return true;
       })
@@ -889,6 +896,11 @@ export class Engine {
         if (gate.otherFaction && entry.seatId === actor) return false;
         if (gate.sameRace && entry.race !== actorRace) return false;
         if (gate.minUnrest !== undefined && entry.unrest < gate.minUnrest) return false;
+        if (gate.requireFactionMarks) {
+          if (this.factionMarkTotal(entry, gate.requireFactionMarks.mark) < gate.requireFactionMarks.amount) {
+            return false;
+          }
+        }
         return true;
       })
       .map((entry) => ({ id: `faction-target:${entry.seatId}`, label: entry.displayName }));
@@ -1479,6 +1491,41 @@ export class Engine {
       ) {
         gainInfluence(this.state, faction(this.state, actor), 1, { conflictId: conflict.id });
         this.log("public", `${this.name(actor)} gains 1 influence (${this.def(card).name}).`);
+      }
+      if (
+        conflict.won &&
+        behavior.loseBabylonInfluencePerWinMargin !== undefined &&
+        behavior.loseBabylonInfluencePerWinMargin > 0
+      ) {
+        const amount = Math.floor(margin / behavior.loseBabylonInfluencePerWinMargin);
+        if (amount > 0) {
+          this.state.babylon5Influence = Math.max(0, this.state.babylon5Influence - amount);
+          this.log("public", `Babylon 5 loses ${amount} influence (${this.def(card).name}).`);
+        }
+      }
+      if (
+        conflict.won &&
+        behavior.gainShadowInfluencePerWinMargin !== undefined &&
+        behavior.gainShadowInfluencePerWinMargin > 0 &&
+        !this.state.shadowVorlonInfluenceLocked
+      ) {
+        const amount = Math.floor(margin / behavior.gainShadowInfluencePerWinMargin);
+        if (amount > 0) {
+          this.state.shadowInfluence += amount;
+          this.log("public", `The Shadows gain ${amount} influence (${this.def(card).name}).`);
+        }
+      }
+      if (
+        conflict.won &&
+        behavior.discardConflictTargetIfWonBy !== undefined &&
+        margin >= behavior.discardConflictTargetIfWonBy &&
+        conflict.targetCardId
+      ) {
+        const target = this.state.instances[conflict.targetCardId];
+        if (target && (target.zone === "support" || target.zone === "innerCircle")) {
+          this.removeInstance(target, "discard");
+          this.log("public", `${this.def(target).name} is discarded (${this.def(card).name}).`);
+        }
       }
       if (conflict.rewardThresholdMet && behavior.onWin?.length) {
         if (behavior.uniqueIfWon) this.consumeUnique(card);
@@ -3002,12 +3049,38 @@ export class Engine {
         if (!targetSeat) throw new Error("Choose a faction that can receive influence.");
         const error = transferInfluence(seat, faction(this.state, targetSeat), op.amount);
         if (error) throw new Error(error);
+      } else if (op.op === "transferInfluenceFromTarget") {
+        const fromSeat = this.targetSeat(targets, actor);
+        const error = transferInfluence(faction(this.state, fromSeat), seat, op.amount);
+        if (error) throw new Error(error);
+        this.log("public", `${this.name(fromSeat)} transfers ${op.amount} influence to ${this.name(actor)}.`);
+      } else if (op.op === "loseInfluenceExceptActor") {
+        for (const entry of activeFactions(this.state)) {
+          if (entry.seatId === actor) continue;
+          const actual = loseInfluence(entry, op.amount, 3);
+          if (actual > 0) {
+            this.recordBenefit({ kind: "loseInfluence", seatId: entry.seatId, amount: actual });
+          }
+        }
       } else if (op.op === "dealDamage") {
         const target = this.state.instances[targets[0] ?? ""];
         if (!target) throw new Error("Damage needs a target.");
         this.damage(target, op.amount, op.attack);
+      } else if (op.op === "dealDamageEqualToWinMargin") {
+        const target = this.state.instances[targets[0] ?? ""];
+        if (!target) throw new Error("Damage needs a target.");
+        const conflict =
+          this.state.conflicts.find((entry) => entry.id === this.conflictRewardContextId) ??
+          this.currentResolving() ??
+          this.state.conflicts.find((entry) => entry.status === "resolved");
+        const margin = Math.max(0, (conflict?.support ?? 0) - (conflict?.opposition ?? 0));
+        if (margin > 0) this.damage(target, margin, op.attack ?? false);
       } else if (op.op === "addMark") {
-        const host = targets[0] ? this.state.instances[targets[0]] : this.ambassadorCard(seat);
+        const host = op.toActorAmbassador
+          ? this.ambassadorCard(seat)
+          : targets[0]
+            ? this.state.instances[targets[0]]
+            : this.ambassadorCard(seat);
         if (!host) throw new Error("There is no mark recipient.");
         if (!this.markCompatible(seat, op.mark)) {
           this.log("public", "The mark grant fails.");
@@ -3023,6 +3096,15 @@ export class Engine {
           targetInstanceId: host.id,
           sourceInstanceId: source.id,
         });
+      } else if (op.op === "discardTargetAgenda") {
+        const targetSeatId = this.targetSeat(targets, actor);
+        const agenda = controlled(this.state, targetSeatId, "agenda")[0];
+        if (!agenda) throw new Error("That faction has no agenda.");
+        if (op.requireNonMajor && this.behavior(agenda)?.agenda?.major) {
+          throw new Error("That agenda is major.");
+        }
+        this.removeInstance(agenda, "discard");
+        this.log("public", `${this.name(targetSeatId)}'s agenda is discarded.`);
       } else if (op.op === "purgeMark") {
         if (this.purgeMarkBlocked(op.mark)) {
           throw new Error(`${op.mark} marks cannot be purged while Ulkesh Kosh is in play.`);
@@ -6539,7 +6621,22 @@ export class Engine {
     }
     if (target === "other-faction") {
       return activeFactions(this.state)
-        .filter((entry) => entry.seatId !== actor)
+        .filter((entry) => {
+          if (entry.seatId === actor) return false;
+          if (aftermath?.requireTargetFactionUnrest) {
+            if (
+              entry.unrest < aftermath.requireTargetFactionUnrest.min ||
+              entry.unrest > aftermath.requireTargetFactionUnrest.max
+            ) {
+              return false;
+            }
+          }
+          if (aftermath?.requireTargetNonMajorAgenda) {
+            const agenda = controlled(this.state, entry.seatId, "agenda")[0];
+            if (!agenda || this.behavior(agenda)?.agenda?.major) return false;
+          }
+          return true;
+        })
         .map((entry) => `seat:${entry.seatId}`);
     }
     if (target === "own-supporting-with-mark") {

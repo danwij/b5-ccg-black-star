@@ -1254,8 +1254,10 @@ export function probeMechanism(plan: CardTestPlan): void {
         op.op === "swapAbilitiesFocusEfforts" ||
         op.op === "demoteTargetToSupport" ||
         op.op === "rescueNeutralizedFleetLeader" ||
-        op.op === "promoteTargetToInnerCircle",
+        op.op === "promoteTargetToInnerCircle" ||
+        op.op === "discardTargetAgenda",
     ) ||
+    behavior.aftermath?.requireTargetNonMajorAgenda ||
     behavior.aftermath?.requireWar ||
     behavior.aftermath?.requireNonInitiatorGainedInfluenceFromConflict ||
     behavior.aftermath?.requireConflictTargetLostInfluence ||
@@ -1522,6 +1524,34 @@ export function probeMechanism(plan: CardTestPlan): void {
     return;
   }
 
+  if (behavior.conflict?.onWin?.some((op) => op.op === "transferInfluenceFromTarget")) {
+    expect(behavior.conflict.forbidOwnFactionMarks?.mark).toBeTruthy();
+    expect(behavior.conflict.targetFaction?.requireFactionMarks?.mark).toBe(
+      behavior.conflict.forbidOwnFactionMarks?.mark,
+    );
+    expect(behavior.conflict.onWin.some((op) => op.op === "purgeFactionMark")).toBe(true);
+    return;
+  }
+
+  if (behavior.conflict?.onWin?.some((op) => op.op === "dealDamageEqualToWinMargin")) {
+    expect(behavior.conflict.targetCharacter).toBeTruthy();
+    expect(behavior.conflict.onLose?.some((op) => op.op === "addMark")).toBe(true);
+    return;
+  }
+
+  if (behavior.conflict?.discardConflictTargetIfWonBy !== undefined) {
+    expect(behavior.conflict.targetCharacter?.otherController).toBe(true);
+    expect(behavior.conflict.discardConflictTargetIfWonBy).toBeGreaterThan(0);
+    return;
+  }
+
+  if (behavior.conflict?.onWin?.some((op) => op.op === "loseInfluenceExceptActor")) {
+    expect(behavior.conflict.requireFactionMarks?.mark).toBe("shadow");
+    expect(behavior.conflict.gainShadowInfluencePerWinMargin).toBeGreaterThan(0);
+    expect(behavior.conflict.onWin.some((op) => op.op === "gainInfluence")).toBe(true);
+    return;
+  }
+
   if (behavior.conflict?.targetFaction) {
     expect(behavior.conflict.targetFaction.otherFaction).toBe(true);
     expect(
@@ -1532,7 +1562,8 @@ export function probeMechanism(plan: CardTestPlan): void {
           op.op === "loseInfluence" ||
           op.op === "halveMutualTensionWithTarget" ||
           op.op === "powerBonus" ||
-          op.op === "discardTargetControlledGroup",
+          op.op === "discardTargetControlledGroup" ||
+          op.op === "transferInfluenceFromTarget",
       ),
     ).toBe(true);
     return;

@@ -310,6 +310,12 @@ Need explicit card text (glossary e.g. Expeditionary Fleet). They do **not** cre
 | Casualty Reports | military → discard one supporting fleet leader per seat |
 | At a Standstill | ambassador host → rotate IC when declaring conflicts |
 | Well Publicized | initiator gained influence → rotate Media → initiator +1 power |
+| Attack the Underlings / Resist Control | `forbidOwnFactionMarks` + `targetFaction.requireFactionMarks` + `transferInfluenceFromTarget` + `purgeFactionMark` |
+| Kidnapping | `targetCharacter` + `dealDamageEqualToWinMargin` onWin; `addMark` `toActorAmbassador` onLose |
+| Failed Goals | lost + other-faction unrest ≥4 + non-major agenda → `discardTargetAgenda` + unrest −1 |
+| Attacking Pawns | initiate Doom + other-controller supporting target; `discardConflictTargetIfWonBy: 5`; `bonusGainInfluenceIfWonBy: 10` |
+| Hate Crime | other-controller supporting target; `loseBabylonInfluencePerWinMargin: 5`; discard target at margin ≥10 |
+| On All Fronts | 3 Shadow; onWin +1 / others −1; `gainShadowInfluencePerWinMargin: 10` |
 | Mutiny fleet capture | `conflict.targetFleet` declare prompt; `captureTargetFleetIfMarginExceedsMilitary` |
 | End Shadow War / lock S+V influence | `endShadowWar` (+ optional exclude/include named, fleet destination, re-entry ban) + `discardTopOfDeck` (`shadowPlusVorlon`); `shadowVorlonInfluenceLocked`; `offerDiscardCardsRequiringShadowVorlonMarks` (Beyond the Rim); ISA / Lorien / Destiny gates + `allowAlternateParticipation` / `uniqueIfWon` (We Say It's Over) |
 | Location-target conflicts | `conflict.targetLocation` declare prompt; `automaticOppositionFrom`; `addTargetPrintedMilitaryToOpposition`; `damageParticipantsWithoutTrait`; `removeConflictTargetFromGame` / `shadowAssaultWinChoice` |

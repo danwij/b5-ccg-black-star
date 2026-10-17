@@ -856,6 +856,13 @@ function simpleAftermathBehavior(card: OwnerCardFace): string | null {
   ) {
     return "aftermath.well-publicized";
   }
+  if (
+    /^target another player who has a non-major agenda in play,? and an unrest of 4 or higher\.?\s*discard the agenda and reduce the targets? unrest by 1\.?\s*\(discard this aftermath after play\.?\)\.?/i.test(
+      body,
+    )
+  ) {
+    return "aftermath.failed-goals";
+  }
 
   if (!/\btarget\b/i.test(body) && /\bwon\b/i.test(body)) return "aftermath.won";
   if (IDENTITY_ONLY.test(body)) return "aftermath.won";
@@ -1591,6 +1598,42 @@ function proposedBehavior(card: OwnerCardFace, buckets: MechanismBucket[]): stri
       )
     ) {
       return "conflict.divert-blame";
+    } else if (
+      /^you may not initiate this conflict if you have any shadow marks?\.?\s*target a player with shadow marks?\.?\s*if successful,? he must transfer 1 influence to you and purge 1 shadow marks?\.?$/i.test(
+        body,
+      )
+    ) {
+      return "conflict.attack-the-underlings";
+    } else if (
+      /^you may not initiate this conflict if you have any vorlon marks?\.?\s*target a player with vorlon marks?\.?\s*if successful,? he must transfer 1 influence to you and purge 1 vorlon marks?\.?$/i.test(
+        body,
+      )
+    ) {
+      return "conflict.resist-control";
+    } else if (
+      /^target one character\.?\s*if you win the conflict,? that character suffers damage equal to the amount by which you won the conflict\.?\s*if you fail,? your ambassador gains a doom marks?\.?$/i.test(
+        body,
+      )
+    ) {
+      return "conflict.kidnapping";
+    } else if (
+      /^your ambassador gains a doom marks?\.?\s*target another player'?s supporting character\.?\s*if you succeed by 5 or more,? discard the target character\.?\s*if you succeed by 10 or more,? gain \+?1 influence\.?$/i.test(
+        body,
+      )
+    ) {
+      return "conflict.attacking-pawns";
+    } else if (
+      /^target another player'?s supporting character\.?\s*for each 5 strength by which this conflict succeeds,? babylon 5 loses 1 influence\.?\s*if you succeed by 10 or more,? discard target supporting character\.?$/i.test(
+        body,
+      )
+    ) {
+      return "conflict.hate-crime";
+    } else if (
+      /^requires 3 shadow marks? to initiate\.?\s*if successful,? gain \+?1 influence and all other factions lose 1 influence\.?\s*the shadows gain \+?1 influence for each 10 by which this conflict is successful\.?$/i.test(
+        body,
+      )
+    ) {
+      return "conflict.on-all-fronts";
     }
   }
   if (card.primaryType === "Agenda") {
