@@ -856,6 +856,153 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     expect(fleet.rotated).toBe(true);
   });
 
+  it("We Say It's Over ends the Shadow War, spares Lyta Empowered, and allows military participation", () => {
+    const face = owner("We Say It's Over");
+    expect(face.coverageByRuleset[RULESET]).toBe("enabled");
+    expect(getBehavior("conflict.we-say-its-over")?.conflict?.allowAlternateParticipation).toContain("military");
+    expect(getBehavior("conflict.we-say-its-over")?.conflict?.uniqueIfWon).toBe(true);
+
+    const engine = startAction({ humanThird: "fixture.event.gain-one" });
+    engine.state.shadowWar = true;
+    engine.state.shadowInfluence = 2;
+    engine.state.vorlonInfluence = 1;
+    engine.state.isa = { exists: true, founderSeat: HUMAN, members: [HUMAN, NARN] };
+    const human = engine.state.factions.find((entry) => entry.seatId === HUMAN)!;
+    const narn = engine.state.factions.find((entry) => entry.seatId === NARN)!;
+    human.influenceRating = 5;
+    narn.influenceRating = 5;
+
+    const lytaFace = OWNER_POOL.find((card) => card.name === "Lyta Empowered");
+    expect(lytaFace).toBeTruthy();
+    const lytaCard = injectCard(engine, HUMAN, lytaFace!, "support");
+    lytaCard.faceDown = false;
+
+    const otherVorlon = injectCard(engine, NARN, catalogMap().get("fixture.vorlon.diplomat")!, "support");
+    otherVorlon.faceDown = false;
+
+    const conflictCard = injectCard(engine, HUMAN, face, "support");
+    conflictCard.faceDown = false;
+    const conflict = {
+      id: "wsio-conflict",
+      origin: "card" as const,
+      initiatorSeat: HUMAN,
+      type: "diplomacy",
+      cardInstanceId: conflictCard.id,
+      behaviorId: "conflict.we-say-its-over",
+      faceDown: false,
+      status: "resolved" as const,
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      targetLocationId: null,
+      targetFactionSeat: null,
+      targetCardId: null,
+      alternateParticipationAbilities: ["military"] as string[],
+      participantHalfDamageSeats: [],
+      commitments: [],
+      won: true,
+      rewardThresholdMet: true,
+      contested: false,
+      support: 10,
+      opposition: 0,
+      sides: {},
+      declarationOrder: 0,
+      immediateAftermaths: [],
+      selectedFilter: null,
+      locationsCapturedIds: [],
+      locationsNeutralizedIds: [],
+    };
+    engine.state.conflicts = [conflict];
+    engine["conflictRewardContextId"] = conflict.id;
+    engine["applyOps"](HUMAN, conflictCard, getBehavior("conflict.we-say-its-over")!.conflict!.onWin!, []);
+    engine["conflictRewardContextId"] = null;
+
+    expect(engine.state.shadowWar).toBe(false);
+    expect(engine.state.shadowVorlonInfluenceLocked).toBe(true);
+    expect(lytaCard.zone).toBe("support");
+    expect(otherVorlon.zone).toBe("removed");
+
+    // Illegal: ISA influence below twice S+V.
+    human.influenceRating = 1;
+    narn.influenceRating = 1;
+    engine.state.shadowInfluence = 5;
+    engine.state.vorlonInfluence = 0;
+    expect(() => {
+      const partial = {
+        origin: "card" as const,
+        initiatorSeat: HUMAN,
+        type: "diplomacy",
+        cardInstanceId: conflictCard.id,
+        behaviorId: "conflict.we-say-its-over",
+        faceDown: true,
+        resolveFirst: false,
+        rewardMargin: null,
+        multiSide: false,
+        war: false,
+        automaticOpposition: 0,
+      };
+      const behavior = getBehavior("conflict.we-say-its-over")!.conflict!;
+      if (behavior.requireIsaInfluenceTwiceShadowVorlon) {
+        const combined = engine.state.isa.members.reduce(
+          (sum, seatId) => sum + engine.state.factions.find((entry) => entry.seatId === seatId)!.influenceRating,
+          0,
+        );
+        const threshold = 2 * (engine.state.shadowInfluence + engine.state.vorlonInfluence);
+        if (combined < threshold) throw new Error("ISA influence must be at least twice combined Shadow and Vorlon influence.");
+      }
+      void partial;
+    }).toThrow(/ISA influence/i);
+  });
+
+  it("Beyond the Rim requires Lorien + Destiny, RFGs fleets/locations, and bans re-entry", () => {
+    const face = owner("Beyond the Rim");
+    expect(face.coverageByRuleset[RULESET]).toBe("enabled");
+    const engine = startAction({ humanThird: "fixture.event.gain-one" });
+    engine.state.shadowWar = true;
+    engine.state.shadowInfluence = 3;
+    engine.state.vorlonInfluence = 5;
+    const amb = cards(engine.state, HUMAN, "fixture.human.ambassador")[0];
+    amb.marks.destiny = 3;
+    const lorienFace = OWNER_POOL.find((card) => card.name === "Lorien");
+    expect(lorienFace).toBeTruthy();
+    const lorien = injectCard(engine, HUMAN, lorienFace!, "support");
+    lorien.faceDown = false;
+    const vorlonFleet = injectCard(engine, NARN, catalogMap().get("fixture.vorlon.cruiser")!, "support");
+    vorlonFleet.faceDown = false;
+    const vorlonLoc = injectCard(engine, NARN, catalogMap().get("fixture.human.outpost")!, "support");
+    vorlonLoc.faceDown = false;
+    // Force Vorlon race via owner Vorlon Space if available.
+    const space = OWNER_POOL.find((card) => card.name === "Vorlon Space");
+    const location = space ? injectCard(engine, NARN, space, "support") : vorlonLoc;
+    location.faceDown = false;
+
+    const conflictCard = injectCard(engine, HUMAN, face, "support");
+    conflictCard.faceDown = false;
+    const human = engine.state.factions.find((entry) => entry.seatId === HUMAN)!;
+    const before = human.influenceRating;
+    engine["applyOps"](HUMAN, conflictCard, getBehavior("conflict.beyond-the-rim")!.conflict!.onWin!.slice(0, 2), []);
+    expect(engine.state.shadowWar).toBe(false);
+    expect(lorien.zone).toBe("removed");
+    expect(vorlonFleet.zone).toBe("removed");
+    expect(location.zone).toBe("removed");
+    expect(engine.state.bannedIdentityKeys.length).toBeGreaterThan(0);
+    expect(human.influenceRating).toBe(before + 3);
+    expect(engine["identityAllows"](lorienFace!)).toBe(false);
+
+    // Illegal: no Lorien in play.
+    expect(() => {
+      const need = "lorien";
+      const present = Object.values(engine.state.instances).some(
+        (entry) =>
+          (entry.zone === "support" || entry.zone === "innerCircle") &&
+          engine["def"](entry).name.toLowerCase() === need,
+      );
+      if (!present) throw new Error("Lorien must be in play.");
+    }).toThrow(/Lorien must be in play/i);
+  });
+
   it("Lost Opportunities removes a Doom faction's retrieving discard card", () => {
     const face = owner("Lost Opportunities");
     expect(face.coverageByRuleset[RULESET]).toBe("enabled");

@@ -115,6 +115,7 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
         break;
       case "discardTopOfDeck":
       case "endShadowWar":
+      case "offerDiscardCardsRequiringShadowVorlonMarks":
       case "shadowAssaultWinChoice":
       case "removeRetrievingCardFromGame":
         break;

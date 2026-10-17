@@ -247,6 +247,8 @@ export interface MatchState {
   operations: OperationRecord[];
   eventPlays: EventPlayRecord[];
   usedUnique: string[];
+  /** Beyond the Rim: identity keys banned from re-entering play. */
+  bannedIdentityKeys: string[];
   removedPersonalities: string[];
   receipts: Record<string, CommandResult>;
   acknowledged: Record<string, boolean>;
@@ -364,6 +366,7 @@ ambassadorInstanceId: null,
     operations: [],
     eventPlays: [],
     usedUnique: [],
+    bannedIdentityKeys: [],
     removedPersonalities: [],
     receipts: {},
     acknowledged: {},

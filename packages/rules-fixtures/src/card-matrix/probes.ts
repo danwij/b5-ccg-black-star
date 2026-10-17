@@ -1160,8 +1160,14 @@ export function probeMechanism(plan: CardTestPlan): void {
 
   if (
     behavior.conflict?.targetLocation ||
+    behavior.conflict?.requireIsaInfluenceTwiceShadowVorlon ||
+    behavior.conflict?.requireNamedCardInPlay ||
     behavior.conflict?.onWin?.some(
-      (op) => op.op === "shadowAssaultWinChoice" || op.op === "removeConflictTargetFromGame",
+      (op) =>
+        op.op === "shadowAssaultWinChoice" ||
+        op.op === "removeConflictTargetFromGame" ||
+        op.op === "endShadowWar" ||
+        op.op === "offerDiscardCardsRequiringShadowVorlonMarks",
     )
   ) {
     expect(behavior.conflict?.conflictType).toBeTruthy();
@@ -1173,6 +1179,12 @@ export function probeMechanism(plan: CardTestPlan): void {
     }
     if (behavior.conflict?.automaticOppositionFrom) {
       expect(["shadowInfluence", "maxShadowVorlon"]).toContain(behavior.conflict.automaticOppositionFrom);
+    }
+    if (behavior.conflict?.requireNamedCardInPlay) {
+      expect(behavior.conflict.requireNamedCardInPlay.length).toBeGreaterThan(0);
+    }
+    if (behavior.conflict?.allowAlternateParticipation) {
+      expect(behavior.conflict.allowAlternateParticipation.length).toBeGreaterThan(0);
     }
     return;
   }

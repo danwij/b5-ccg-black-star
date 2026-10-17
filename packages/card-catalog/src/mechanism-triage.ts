@@ -128,7 +128,8 @@ function conflictTypeFrom(card: OwnerCardFace): string | null {
 }
 
 function stripIdentityPrefix(text: string): string {
-  return text.replace(/^((unique|limited|multiple|irrevocable)\.?\s+)*/i, "").trim();
+  // Prefer "unique if won" before bare "unique" (We Say It's Over).
+  return text.replace(/^((unique if won|unique|limited|multiple|irrevocable)\.?\s+)*/i, "").trim();
 }
 
 function simpleEventBehavior(card: OwnerCardFace): string | null {
@@ -1031,6 +1032,18 @@ function proposedBehavior(card: OwnerCardFace, buckets: MechanismBucket[]): stri
       )
     ) {
       return "conflict.death-of-a-planet";
+    } else if (
+      /^the combined influence of all isa members must be at least twice combined shadow and vorlon influence to initiate this conflict\.?\s*military may be used in this conflict\.?\s*if successful,? kosh naranek and all shadow and vorlon locations and characters are removed from the game,? including ambassador kosh,? vorlon space,? and z'?ha'?dum awakened,? but not lyta empowered\.?\s*discard all shadow and vorlon fleets\.?\s*purge all shadow and vorlon marks\.?\s*the shadow war is over\.?\s*shadow and vorlon influence drops to zero and cannot increase\.?$/i.test(
+        body,
+      )
+    ) {
+      return "conflict.we-say-its-over";
+    } else if (
+      /^lorien must be in play and you must have 3 destiny marks to initiate\.?\s*this conflict has automatic opposition equal to the higher of shadow or vorlon influence\.?\s*if successful,? ambassador kosh and all other kosh cards,? lorien and all shadow and vorlon fleets and locations are removed from the game,? and such cards cannot ever \(re\)enter play\.?\s*any player may discard any cards they control which require shadow or vorlon marks\.?\s*purge all shadow and vorlon marks\.?\s*the shadow war is over\.?\s*shadow and vorlon influence drops to zero and cannot increase\.?\s*gain \+?3 influence\.?$/i.test(
+        body,
+      )
+    ) {
+      return "conflict.beyond-the-rim";
     }
   }
   if (card.primaryType === "Agenda") {

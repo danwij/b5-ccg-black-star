@@ -227,7 +227,7 @@ Need explicit card text (glossary e.g. Expeditionary Fleet). They do **not** cre
 | Participate damage aura / RFG on leave | `character.damagePeersOnParticipate`; `removeFromGameWhenLeavingPlay` (Genius Loci) |
 | Steal conflict influence (Stolen Spoils) | `stealInitiatorConflictInfluenceGains` + `requireMoreSupportThanInitiator` / `requireFactionMarks`; gains tagged via `conflictId` on operations |
 | Mutiny fleet capture | `conflict.targetFleet` declare prompt; `captureTargetFleetIfMarginExceedsMilitary` |
-| End Shadow War / lock S+V influence | `endShadowWar` + `discardTopOfDeck` (`shadowPlusVorlon`); `shadowVorlonInfluenceLocked` blocks `gainShadowInfluence` / `gainVorlonInfluence` (Who Do You Serve?) |
+| End Shadow War / lock S+V influence | `endShadowWar` (+ optional exclude/include named, fleet destination, re-entry ban) + `discardTopOfDeck` (`shadowPlusVorlon`); `shadowVorlonInfluenceLocked`; `offerDiscardCardsRequiringShadowVorlonMarks` (Beyond the Rim); ISA / Lorien / Destiny gates + `allowAlternateParticipation` / `uniqueIfWon` (We Say It's Over) |
 | Location-target conflicts | `conflict.targetLocation` declare prompt; `automaticOppositionFrom`; `addTargetPrintedMilitaryToOpposition`; `damageParticipantsWithoutTrait`; `removeConflictTargetFromGame` / `shadowAssaultWinChoice` |
 | Open fleet control bid | `fleet.sponsorAnyFaction` + `openControlBid` + `gainInfluenceWhenRotated` (Ipsha Battleglobe); `controlBidUsedTurn` |
 | Discard-retrieve contingency | `contingency.trigger: "discardRetrieve"` + `removeRetrievingCardFromGame` (Lost Opportunities) |

@@ -137,16 +137,34 @@ export type EffectOp =
    */
   | { op: "captureTargetFleetIfMarginExceedsMilitary" }
   /**
-   * End the Shadow War: RFG Shadow/Vorlon characters & locations (and named Kosh cards),
-   * discard Shadow/Vorlon fleets, purge marks (optionally spare Drakh), zero S/V influence
-   * and lock further increases, optional Chaos on every Drakh card.
+   * End the Shadow War: RFG / discard Shadow/Vorlon material (card-specific options),
+   * purge marks (optionally spare Drakh), zero S/V influence and lock further increases,
+   * optional Chaos on every Drakh card.
    */
   | {
       op: "endShadowWar";
       purgeMarksExceptDrakh?: boolean;
       chaosOnDrakh?: number;
+      /** Exact definition names always removed from the game (in-play). */
       includeNamed?: string[];
+      /** Exact names never removed (We Say It's Over → Lyta Empowered). */
+      excludeNamed?: string[];
+      /** Substring match on definition name (Beyond the Rim → "kosh"). */
+      includeNameIncludes?: string[];
+      /** Default true (Who Do You Serve? / We Say It's Over). Beyond the Rim sets false. */
+      removeShadowVorlonCharacters?: boolean;
+      /** Default true. */
+      removeShadowVorlonLocations?: boolean;
+      /** Default "discard". Beyond the Rim uses "removed". */
+      fleetDestination?: "discard" | "removed";
+      /** Banned identity keys cannot re-enter play (Beyond the Rim). */
+      banRemovedFromReentry?: boolean;
     }
+  /**
+   * Beyond the Rim: each seat may discard controlled cards that require Shadow/Vorlon marks.
+   * Opens sequential optional multi-select prompts.
+   */
+  | { op: "offerDiscardCardsRequiringShadowVorlonMarks" }
   /** Discard the top N cards of the actor's deck (N = Shadow+Vorlon influence when `shadowPlusVorlon`). */
   | { op: "discardTopOfDeck"; amount: number | "shadowPlusVorlon" }
   /** Shadow Assault win: choose discard target location, or rotate a fleet + declare war + capture. */
@@ -484,6 +502,17 @@ export interface ConflictBehavior {
   requireFactionMarks?: { mark: MarkName; amount: number };
   /** Initiator must control a card with this boldface trait (Death of a Planet → Techno-mage). */
   requireControlledTrait?: string;
+  /** A card with this exact definition name must be in play (Beyond the Rim → Lorien). */
+  requireNamedCardInPlay?: string;
+  /**
+   * Combined influence of ISA members must be ≥ twice Shadow+Vorlon influence
+   * (We Say It's Over).
+   */
+  requireIsaInfluenceTwiceShadowVorlon?: boolean;
+  /** Abilities usable as participation sources in addition to the conflict type. */
+  allowAlternateParticipation?: AbilityName[];
+  /** Consume Unique only when the conflict is won (We Say It's Over). */
+  uniqueIfWon?: boolean;
   /** On declare, grant these marks to the initiator's ambassador. */
   onInitiateAmbassadorMarks?: { mark: MarkName; amount: number };
   /**
@@ -2554,6 +2583,56 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
       requireHostAmbassador: true,
       requireRetrieverHasDoomMark: true,
       ops: [{ op: "removeRetrievingCardFromGame" }],
+    },
+  }),
+  behavior({
+    id: "conflict.we-say-its-over",
+    conflict: {
+      conflictType: "diplomacy",
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      requireIsaInfluenceTwiceShadowVorlon: true,
+      allowAlternateParticipation: ["military"],
+      uniqueIfWon: true,
+      onWin: [
+        {
+          op: "endShadowWar",
+          includeNamed: ["Kosh Naranek", "Ambassador Kosh", "Vorlon Space", "Z'ha'dum Awakened"],
+          excludeNamed: ["Lyta Empowered"],
+          purgeMarksExceptDrakh: false,
+        },
+      ],
+    },
+  }),
+  behavior({
+    id: "conflict.beyond-the-rim",
+    conflict: {
+      conflictType: "diplomacy",
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      automaticOppositionFrom: "maxShadowVorlon",
+      requireNamedCardInPlay: "Lorien",
+      requireFactionMarks: { mark: "destiny", amount: 3 },
+      onWin: [
+        {
+          op: "endShadowWar",
+          includeNamed: ["Lorien"],
+          includeNameIncludes: ["kosh"],
+          removeShadowVorlonCharacters: false,
+          removeShadowVorlonLocations: true,
+          fleetDestination: "removed",
+          banRemovedFromReentry: true,
+          purgeMarksExceptDrakh: false,
+        },
+        { op: "gainInfluence", amount: 3 },
+        { op: "offerDiscardCardsRequiringShadowVorlonMarks" },
+      ],
     },
   }),
 ];

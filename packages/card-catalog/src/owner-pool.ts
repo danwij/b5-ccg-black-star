@@ -41,7 +41,12 @@ const ENABLEABLE_WAVES: ReadonlySet<EnableWave> = new Set([
 ]);
 
 function identityClassFrom(text: string, primaryType: CardType): IdentityClass {
-  if (/\bunique\b/i.test(text)) return "unique";
+  // "Unique if won" is not Unique-on-entry (We Say It's Over); conflict.uniqueIfWon handles it.
+  if (/\bunique if won\b/i.test(text)) {
+    /* fall through */
+  } else if (/\bunique\b/i.test(text)) {
+    return "unique";
+  }
   if (/\bmultiple\b/i.test(text)) return "multiple";
   if (/\blimited\b/i.test(text)) return "limited";
   if (

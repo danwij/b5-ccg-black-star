@@ -6603,7 +6603,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Unique.  Irrevocable.  Lorien must be in play and you must have 3 Destiny Marks to initiate.  This conflict has automatic opposition equal to the higher of Shadow or Vorlon influence.  If successful, Ambassador Kosh and all other Kosh cards, Lorien and all Shadow and Vorlon fleets and locations are removed from the game, and such cards cannot ever (re)enter play.  Any player may discard any cards they control which require Shadow or Vorlon Marks.  Purge all Shadow and Vorlon Marks.  The Shadow War is over.  Shadow and Vorlon influence drops to zero and cannot increase.  Gain +3 influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.beyond-the-rim"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "beyond_the_rim.webp"
@@ -6620,9 +6622,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [influence-economy, marks, vote-isa-war-civil, outside-game, conflict-declare]",
+    "coverageNote": "Owner printing 131 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -84130,12 +84132,14 @@
     "boldTraits": [
       "ISA."
     ],
-    "identityClass": "unique",
+    "identityClass": "multiple",
     "printedText": "Irrevocable. Unique if won. The combined influence of all ISA members must be at least twice combined Shadow and Vorlon influence to initiate this conflict. Military may be used in this conflict. If successful, Kosh Naranek and all Shadow and Vorlon locations and characters are removed from the game, including Ambassador Kosh, Vorlon Space, and Z'ha'dum Awakened, but not Lyta Empowered. Discard all Shadow and Vorlon Fleets. Purge all Shadow and Vorlon Marks. The Shadow War is over. Shadow and Vorlon influence drops to zero and cannot increase.",
     "effectiveTextByRuleset": {
       "published-original-v1": "Irrevocable. Unique if won. The combined influence of all ISA members must be at least twice combined Shadow and Vorlon influence to initiate this conflict. Military may be used in this conflict. If successful, Kosh Naranek and all Shadow and Vorlon locations and characters are removed from the game, including Ambassador Kosh, Vorlon Space, and Z'ha'dum Awakened, but not Lyta Empowered. Discard all Shadow and Vorlon Fleets. Purge all Shadow and Vorlon Marks. The Shadow War is over. Shadow and Vorlon influence drops to zero and cannot increase."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.we-say-its-over"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "we_say_it's_over.webp"
@@ -84152,9 +84156,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [marks, vote-isa-war-civil, outside-game, conflict-declare]",
+    "coverageNote": "Owner printing 1674 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

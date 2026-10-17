@@ -375,6 +375,7 @@ export class Engine {
     if (kind === "fleet-conflict-target") return this.finishFleetConflictTarget(actor, option, pending);
     if (kind === "location-conflict-target") return this.finishLocationConflictTarget(actor, option, pending);
     if (kind === "shadow-assault-win") return this.finishShadowAssaultWin(actor, option, pending);
+    if (kind === "discard-sv-mark-cards") return this.finishDiscardSvMarkCards(actor, optionIds, pending);
     if (kind === "aftermath-target") {
       const conflict = this.state.conflicts.find((entry) => entry.id === pending.resume.conflictId);
       const card = this.state.instances[String(pending.resume.instanceId)];
@@ -521,7 +522,9 @@ export class Engine {
         war: behavior.conflict.war,
         automaticOpposition: behavior.conflict.automaticOpposition,
       };
-      if (this.def(card).identityClass === "unique") this.consumeUnique(card);
+      if (this.def(card).identityClass === "unique" && !behavior.conflict.uniqueIfWon) {
+        this.consumeUnique(card);
+      }
       if (behavior.conflict.requireFactionMarks) {
         const need = behavior.conflict.requireFactionMarks;
         if (this.factionMarkTotal(faction(this.state, actor), need.mark) < need.amount) {
@@ -534,6 +537,28 @@ export class Engine {
           this.def(card).boldTraits.some((entry) => entry.toLowerCase().includes(trait)),
         );
         if (!has) throw new Error(`Requires a controlled ${behavior.conflict.requireControlledTrait}.`);
+      }
+      if (behavior.conflict.requireNamedCardInPlay) {
+        const need = behavior.conflict.requireNamedCardInPlay.toLowerCase();
+        const present = Object.values(this.state.instances).some(
+          (entry) =>
+            (entry.zone === "support" || entry.zone === "innerCircle") &&
+            this.def(entry).name.toLowerCase() === need,
+        );
+        if (!present) throw new Error(`${behavior.conflict.requireNamedCardInPlay} must be in play.`);
+      }
+      if (behavior.conflict.requireIsaInfluenceTwiceShadowVorlon) {
+        if (!this.state.isa.exists || this.state.isa.members.length === 0) {
+          throw new Error("Requires the ISA with members in play.");
+        }
+        const combined = this.state.isa.members.reduce(
+          (sum, seatId) => sum + faction(this.state, seatId).influenceRating,
+          0,
+        );
+        const threshold = 2 * (this.state.shadowInfluence + this.state.vorlonInfluence);
+        if (combined < threshold) {
+          throw new Error("ISA influence must be at least twice combined Shadow and Vorlon influence.");
+        }
       }
       if (behavior.conflict.automaticOppositionFrom === "shadowInfluence") {
         partial.automaticOpposition = this.state.shadowInfluence;
@@ -554,6 +579,11 @@ export class Engine {
       if (behavior.conflict.targetLocation) {
         this.promptLocationConflictTarget(actor, partial, behavior.conflict.targetLocation);
         return;
+      }
+      if (behavior.conflict.allowAlternateParticipation?.length) {
+        (partial as { alternateParticipationAbilities?: string[] }).alternateParticipationAbilities = [
+          ...behavior.conflict.allowAlternateParticipation,
+        ];
       }
       if (behavior.conflict.war || behavior.conflict.conflictType === "military") {
         this.promptWarTarget(actor, partial);
@@ -992,6 +1022,7 @@ export class Engine {
     this.conflictRewardContextId = conflict.id;
     try {
       if (conflict.rewardThresholdMet && behavior.onWin?.length) {
+        if (behavior.uniqueIfWon) this.consumeUnique(card);
         this.applyOps(actor, card, behavior.onWin, []);
         this.log("public", `${this.name(actor)} receives the conflict reward from ${this.def(card).name}.`);
       } else if (conflict.won === false && behavior.onLose?.length) {
@@ -2533,6 +2564,9 @@ export class Engine {
         this.log("public", `${this.name(actor)} discards ${take} card(s) from the top of the deck.`);
       } else if (op.op === "endShadowWar") {
         this.resolveEndShadowWar(op);
+      } else if (op.op === "offerDiscardCardsRequiringShadowVorlonMarks") {
+        this.beginDiscardSvMarkCards(0, false);
+        return;
       } else if (op.op === "shadowAssaultWinChoice") {
         this.beginShadowAssaultWinChoice(actor, source);
         return;
@@ -2579,18 +2613,41 @@ export class Engine {
 
   private resolveEndShadowWar(op: Extract<EffectOp, { op: "endShadowWar" }>): void {
     const named = new Set((op.includeNamed ?? ["Kosh Naranek", "Ambassador Kosh"]).map((n) => n.toLowerCase()));
+    const excluded = new Set((op.excludeNamed ?? []).map((n) => n.toLowerCase()));
+    const nameIncludes = (op.includeNameIncludes ?? []).map((n) => n.toLowerCase());
+    const removeCharacters = op.removeShadowVorlonCharacters !== false;
+    const removeLocations = op.removeShadowVorlonLocations !== false;
+    const fleetDestination = op.fleetDestination ?? "discard";
+    const ban = op.banRemovedFromReentry === true;
+
     for (const card of Object.values(this.state.instances)) {
       if (card.zone === "deck" || card.zone === "hand" || card.zone === "discard" || card.zone === "removed") continue;
       const definition = this.def(card);
+      const name = definition.name.toLowerCase();
+      if (excluded.has(name)) continue;
       const race = definition.printedRace;
       const isShadowVorlon = race === "Shadow" || race === "Vorlon";
-      const isNamed = named.has(definition.name.toLowerCase());
-      if ((definition.primaryType === "character" || definition.primaryType === "location") && (isShadowVorlon || isNamed)) {
+      const isNamed = named.has(name) || nameIncludes.some((part) => name.includes(part));
+
+      if (isNamed) {
         this.removeInstance(card, "removed");
+        if (ban) this.banIdentity(definition);
         continue;
       }
-      if (definition.primaryType === "fleet" && isShadowVorlon) {
-        this.removeInstance(card, "discard");
+      if (!isShadowVorlon) continue;
+      if (definition.primaryType === "character" && removeCharacters) {
+        this.removeInstance(card, "removed");
+        if (ban) this.banIdentity(definition);
+        continue;
+      }
+      if (definition.primaryType === "location" && removeLocations) {
+        this.removeInstance(card, "removed");
+        if (ban) this.banIdentity(definition);
+        continue;
+      }
+      if (definition.primaryType === "fleet") {
+        this.removeInstance(card, fleetDestination);
+        if (ban) this.banIdentity(definition);
       }
     }
     for (const card of Object.values(this.state.instances)) {
@@ -2607,6 +2664,68 @@ export class Engine {
     this.state.shadowWar = false;
     this.state.shadowVorlonInfluenceLocked = true;
     this.log("public", "The Shadow War is over. Shadow and Vorlon influence cannot increase.");
+  }
+
+  private banIdentity(definition: CardDefinition): void {
+    if (!this.state.bannedIdentityKeys.includes(definition.identityKey)) {
+      this.state.bannedIdentityKeys.push(definition.identityKey);
+    }
+  }
+
+  private cardRequiresShadowOrVorlonMarks(card: CardInstance): boolean {
+    const definition = this.def(card);
+    const text = `${definition.printedText} ${definition.effectiveTextByRuleset[this.state.manifest.rulesetId] ?? ""}`;
+    if (/requires?\s+\d*\s*(shadow|vorlon)\s+marks?/i.test(text)) return true;
+    const behavior = this.behavior(card);
+    if (behavior?.event?.marksRequired && /shadow|vorlon/i.test(text)) return true;
+    const markGate =
+      behavior?.conflict?.requireFactionMarks ??
+      behavior?.character?.sponsorMarksRequired ??
+      behavior?.aftermath?.requireFactionMarks;
+    if (markGate && (markGate.mark === "shadow" || markGate.mark === "vorlon")) return true;
+    return false;
+  }
+
+  private beginDiscardSvMarkCards(seatIndex: number, afterPrompt: boolean): void {
+    const seats = this.turnOrder();
+    if (seatIndex >= seats.length) {
+      // Only open aftermath when resuming after a prior prompt; otherwise let resolveNextConflict continue.
+      if (afterPrompt) this.openAftermath();
+      return;
+    }
+    const seatId = seats[seatIndex]!;
+    const options = controlled(this.state, seatId)
+      .filter((card) => this.cardRequiresShadowOrVorlonMarks(card))
+      .map((card) => ({ id: card.id, label: `Discard ${this.def(card).name}` }));
+    if (options.length === 0) {
+      this.beginDiscardSvMarkCards(seatIndex + 1, afterPrompt);
+      return;
+    }
+    this.prompt(this.choice({
+      chooserSeat: seatId,
+      kind: "discard-sv-mark-cards",
+      optional: true,
+      visibility: "public",
+      prompt: "Optionally discard cards that require Shadow or Vorlon Marks.",
+      publicPrompt: `${this.name(seatId)} may discard mark-requiring cards.`,
+      options: [...options, { id: "done", label: "Done" }],
+      min: 1,
+      max: Math.max(1, options.length),
+      resume: { flow: "discard-sv-mark-cards", seatIndex },
+    }));
+  }
+
+  private finishDiscardSvMarkCards(actor: string, optionIds: string[], pending: PendingChoice): void {
+    const seatIndex = Number(pending.resume.seatIndex ?? 0);
+    for (const id of optionIds) {
+      if (id === "done") continue;
+      const card = this.state.instances[id];
+      if (!card || card.controllerSeat !== actor) continue;
+      if (!this.cardRequiresShadowOrVorlonMarks(card)) continue;
+      this.removeInstance(card, "discard");
+      this.log("public", `${this.name(actor)} discards ${this.def(card).name}.`);
+    }
+    this.beginDiscardSvMarkCards(seatIndex + 1, true);
   }
 
   private beginShadowAssaultWinChoice(actor: string, source: CardInstance): void {
@@ -3944,6 +4063,7 @@ export class Engine {
   }
 
   private identityAllows(definition: CardDefinition): boolean {
+    if (this.state.bannedIdentityKeys.includes(definition.identityKey)) return false;
     if (definition.identityClass === "unique" && this.state.usedUnique.includes(definition.identityKey)) return false;
     if (definition.personalityKey && this.state.removedPersonalities.includes(definition.personalityKey)) return false;
     if (definition.identityClass === "limited" || definition.identityClass === "unique") {
@@ -4925,7 +5045,30 @@ export class Engine {
     return this.turnOrder().find((seatId) => seatId !== actor) ?? actor;
   }
 
-  private addConflict(partial: Omit<ConflictState, "id" | "commitments" | "won" | "rewardThresholdMet" | "contested" | "support" | "opposition" | "sides" | "declarationOrder" | "immediateAftermaths" | "selectedFilter" | "status" | "targetLocationId" | "targetFactionSeat" | "targetCardId" | "alternateParticipationAbilities" | "participantHalfDamageSeats"> & { status?: ConflictState["status"] }): ConflictState {
+  private addConflict(
+    partial: Omit<
+      ConflictState,
+      | "id"
+      | "commitments"
+      | "won"
+      | "rewardThresholdMet"
+      | "contested"
+      | "support"
+      | "opposition"
+      | "sides"
+      | "declarationOrder"
+      | "immediateAftermaths"
+      | "selectedFilter"
+      | "status"
+      | "targetLocationId"
+      | "targetFactionSeat"
+      | "targetCardId"
+      | "participantHalfDamageSeats"
+    > & {
+      status?: ConflictState["status"];
+      alternateParticipationAbilities?: ConflictState["alternateParticipationAbilities"];
+    },
+  ): ConflictState {
     const conflict: ConflictState = {
       id: `conflict-${this.state.nextSerial++}`,
       commitments: [],
@@ -4942,7 +5085,7 @@ export class Engine {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [],
+      alternateParticipationAbilities: partial.alternateParticipationAbilities ?? [],
       participantHalfDamageSeats: [],
       locationsCapturedIds: [],
       locationsNeutralizedIds: [],
