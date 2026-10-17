@@ -308,14 +308,15 @@ export async function composeCard(
 
   if (card.printedCost !== null) {
     if (costIcon) {
-      costIcon.width = 38 * scale;
-      costIcon.height = 52 * scale;
+      costIcon.width = 32 * scale;
+      costIcon.height = 44 * scale;
       costIcon.anchor.set(0.5, 0.5);
       costIcon.x = COST_ANCHOR.x * scale;
       costIcon.y = COST_ANCHOR.y * scale;
       root.addChild(costIcon);
     }
     // Printed cost is a dark digit on the orange seal — light halo keeps it readable.
+    // Number size is independent of the seal sprite so the digit stays readable.
     const cost = new Text({
       text: String(card.printedCost),
       style: {

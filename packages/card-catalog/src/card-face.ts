@@ -52,8 +52,8 @@ export const TYPE_BAR = { y: 258, height: 28 } as const;
 
 export const TEXT_AREA = { x: 28, y: 296, width: 300, bottom: 460 } as const;
 
-/** Bottom-right influence seal on the printed frame (sits in the text-box corner). */
-export const COST_ANCHOR = { x: 334, y: 478 } as const;
+/** Bottom-right influence seal on the printed frame (inset so it stays inside the border). */
+export const COST_ANCHOR = { x: 322, y: 478 } as const;
 
 export const MARK_ANCHOR = { x: 18, y: 478 } as const;
 
