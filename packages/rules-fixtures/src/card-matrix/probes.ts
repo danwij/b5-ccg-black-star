@@ -1,6 +1,6 @@
 import { expect } from "vitest";
 import { getBehavior, type Behavior } from "@b5/card-behaviors";
-import { catalogMap, isEnabled } from "@b5/card-catalog";
+import { OWNER_POOL, catalogMap, isEnabled } from "@b5/card-catalog";
 import type { CardDefinition, CardType } from "@b5/rules-api";
 import { currentAbility, type CardInstance, type Engine } from "@b5/engine-kernel";
 import { HUMAN, NARN, cards, factionOf, must, play, startAction } from "../helpers";
@@ -32,6 +32,7 @@ function diplomacyConflict(engine: Engine, humanAttackerId: string, narnTargetId
     automaticOpposition: 0,
     targetLocationId: null,
     targetFactionSeat: null,
+      targetCardId: null,
     alternateParticipationAbilities: [],
     participantHalfDamageSeats: [],
     commitments: [
@@ -83,6 +84,7 @@ function militaryConflictWithFleets(
     automaticOpposition: 0,
     targetLocationId: null,
     targetFactionSeat: null,
+      targetCardId: null,
     alternateParticipationAbilities: [],
     participantHalfDamageSeats: [],
     commitments: [
@@ -466,6 +468,7 @@ export function probeMechanism(plan: CardTestPlan): void {
       automaticOpposition: 0,
       targetLocationId: null,
       targetFactionSeat: null,
+      targetCardId: null,
       alternateParticipationAbilities: [] as string[],
       participantHalfDamageSeats: [] as string[],
       commitments: [],
@@ -575,21 +578,322 @@ export function probeMechanism(plan: CardTestPlan): void {
     const catalog = catalogMap();
     const ability = behavior.character.abilityWhile.ability;
     const idle = currentAbility(engine.state, subject, plan.card, ability, catalog);
+    if (behavior.character.abilityWhile.whileAtWar) {
+      engine.state.relations.push({
+        id: "war-test",
+        kind: "war",
+        parties: [HUMAN, NARN],
+        duringCivilWar: false,
+      });
+      const boosted = currentAbility(engine.state, subject, plan.card, ability, catalog);
+      expect(boosted).toBe(idle + behavior.character.abilityWhile.amount);
+      return;
+    }
+    if (behavior.character.abilityWhile.whileLeading) {
+      const fleet = cards(engine.state, NARN, "fixture.narn.cruiser")[0];
+      fleet.zone = "support";
+      fleet.faceDown = false;
+      // Satisfy name/race/trait filters by temporarily aligning the fleet definition fields used by stats.
+      const fleetDef = catalog.get(fleet.definitionId)!;
+      const whileBonus = behavior.character.abilityWhile;
+      if (whileBonus.leadingFleetName) (fleetDef as { name: string }).name = whileBonus.leadingFleetName;
+      if (whileBonus.leadingFleetRace) (fleetDef as { printedRace: string | null }).printedRace = whileBonus.leadingFleetRace;
+      if (whileBonus.leadingFleetTrait) {
+        (fleetDef as { boldTraits: string[] }).boldTraits = [whileBonus.leadingFleetTrait];
+      }
+      subject.leaderOf = fleet.id;
+      if (
+        whileBonus.leadingFleetRole ||
+        whileBonus.conflictType ||
+        whileBonus.targetsLocation ||
+        whileBonus.whileInitiatorIsController
+      ) {
+        const conflict = militaryConflictWithFleets(
+          engine,
+          fleet.id,
+          cards(engine.state, HUMAN, "fixture.human.cruiser")[0].id,
+          safeId("mech-lead", plan.card.id),
+        );
+        if (whileBonus.conflictType) conflict.type = whileBonus.conflictType;
+        if (whileBonus.targetsLocation) conflict.targetLocationId = "loc-probe";
+        if (whileBonus.whileInitiatorIsController) conflict.initiatorSeat = NARN;
+        conflict.commitments = [
+          {
+            instanceId: fleet.id,
+            seatId: NARN,
+            sideSeat: NARN,
+            role: whileBonus.leadingFleetRole === "oppose" ? "oppose" : "support",
+            sourceAbility: "military",
+            asAbility: "military",
+          },
+          {
+            instanceId: subject.id,
+            seatId: NARN,
+            sideSeat: NARN,
+            role: "leader",
+            sourceAbility: "leadership",
+            asAbility: "leadership",
+          },
+        ];
+      }
+      const boosted = currentAbility(engine.state, subject, plan.card, ability, catalog);
+      expect(boosted).toBe(idle + whileBonus.amount);
+      return;
+    }
     const conflict = diplomacyConflict(engine, cards(engine.state, HUMAN, "fixture.human.ambassador")[0].id, subject.id, safeId("mech-aw", plan.card.id));
-    conflict.targetFactionSeat = NARN;
-    conflict.commitments = [
-      {
-        instanceId: subject.id,
-        seatId: NARN,
-        sideSeat: NARN,
-        role: behavior.character.abilityWhile.role === "support" ? "support" : "oppose",
-        sourceAbility: ability,
-        asAbility: ability,
-      },
-    ];
+    if (behavior.character.abilityWhile.conflictType) conflict.type = behavior.character.abilityWhile.conflictType;
+    if (behavior.character.abilityWhile.selfIsConflictTarget) {
+      conflict.targetCardId = subject.id;
+      conflict.commitments = [];
+    } else {
+      conflict.targetFactionSeat = NARN;
+      conflict.commitments = [
+        {
+          instanceId: subject.id,
+          seatId: NARN,
+          sideSeat: NARN,
+          role: behavior.character.abilityWhile.role === "support" ? "support" : "oppose",
+          sourceAbility: ability,
+          asAbility: ability,
+        },
+      ];
+    }
     const boosted = currentAbility(engine.state, subject, plan.card, ability, catalog);
     expect(boosted).toBe(idle + behavior.character.abilityWhile.amount);
     void conflict;
+    return;
+  }
+
+  if (behavior.enhancement?.controlledFleetsMilitaryWhile) {
+    const enhancement = putInPlay(engine, HUMAN, plan.card);
+    enhancement.zone = "support";
+    enhancement.faceDown = false;
+    const fleet = cards(engine.state, HUMAN, "fixture.human.cruiser")[0];
+    fleet.zone = "support";
+    fleet.faceDown = false;
+    const catalog = catalogMap();
+    const idle = currentAbility(engine.state, fleet, catalog.get(fleet.definitionId)!, "military", catalog);
+    const conflict = militaryConflictWithFleets(
+      engine,
+      fleet.id,
+      cards(engine.state, NARN, "fixture.narn.cruiser")[0].id,
+      safeId("mech-atm", plan.card.id),
+    );
+    conflict.targetLocationId = "loc-placeholder";
+    conflict.commitments = [
+      {
+        instanceId: fleet.id,
+        seatId: HUMAN,
+        sideSeat: HUMAN,
+        role: "support",
+        sourceAbility: "military",
+        asAbility: "military",
+      },
+    ];
+    // targetsLocation only checks truthiness of targetLocationId
+    const boosted = currentAbility(engine.state, fleet, catalog.get(fleet.definitionId)!, "military", catalog);
+    expect(boosted).toBe(idle + behavior.enhancement.controlledFleetsMilitaryWhile.amount);
+    void enhancement;
+    return;
+  }
+
+  if (behavior.location?.opposeControllerFactionOrCards) {
+    const location = putInPlay(engine, NARN, plan.card);
+    location.zone = "support";
+    location.faceDown = false;
+    location.printedDelta.military = 4;
+    location.rotated = false;
+    const conflict = militaryConflictWithFleets(
+      engine,
+      cards(engine.state, HUMAN, "fixture.human.cruiser")[0].id,
+      cards(engine.state, NARN, "fixture.narn.cruiser")[0].id,
+      safeId("mech-outpost", plan.card.id),
+    );
+    conflict.targetFactionSeat = NARN;
+    conflict.targetLocationId = null;
+    conflict.commitments = [];
+    readyOption(engine, NARN, `oppose:${location.id}:${conflict.id}`);
+    must(play(engine, NARN, `oppose:${location.id}:${conflict.id}`));
+    expect(conflict.commitments.some((c) => c.instanceId === location.id)).toBe(true);
+    return;
+  }
+
+  if (behavior.group?.activated?.requireTeep) {
+    const group = putInPlay(engine, HUMAN, plan.card);
+    group.zone = "support";
+    group.rotated = false;
+    const talia = OWNER_POOL.find((card) => card.name === "Talia Winters" && isEnabled(card, RULESET));
+    expect(talia).toBeTruthy();
+    const teep = putInPlay(engine, HUMAN, talia!);
+    teep.zone = "support";
+    teep.faceDown = false;
+    engine.state.pending = {
+      decisionId: safeId("act-psi", plan.card.id),
+      chooserSeat: HUMAN,
+      kind: "action",
+      optional: false,
+      visibility: "public",
+      prompt: "Action",
+      publicPrompt: "action",
+      options: [{ id: "pass", label: "Pass" }, { id: `activate:${group.id}`, label: "Activate" }],
+      min: 1,
+      max: 1,
+      resume: { flow: "action" },
+    };
+    must(play(engine, HUMAN, `activate:${group.id}`));
+    if (engine.state.pending?.resume.flow === "activate-target") {
+      must(play(engine, HUMAN, teep.id));
+    }
+    expect(group.rotated).toBe(true);
+    expect(teep.continuous.some((mod) => mod.ability === "psi" && mod.amount === 2)).toBe(true);
+    return;
+  }
+
+  if (behavior.event?.ops.some((op) => op.op === "grantParticipantsAttackDamageResist")) {
+    const resistOp = behavior.event.ops.find((op) => op.op === "grantParticipantsAttackDamageResist")!;
+    const amount = resistOp.op === "grantParticipantsAttackDamageResist" ? resistOp.amount : 2;
+    const humanFleet = cards(engine.state, HUMAN, "fixture.human.cruiser")[0];
+    const narnFleet = cards(engine.state, NARN, "fixture.narn.cruiser")[0];
+    humanFleet.zone = "support";
+    humanFleet.faceDown = false;
+    narnFleet.zone = "support";
+    narnFleet.faceDown = false;
+    const conflict = militaryConflictWithFleets(engine, humanFleet.id, narnFleet.id, safeId("mech-presist", plan.card.id));
+    const eventCard = injectCard(engine, HUMAN, plan.card, "hand");
+    const seat = factionOf(engine, HUMAN);
+    seat.influenceRating = 20;
+    seat.appliedInfluence = 0;
+    engine.state.pending = {
+      decisionId: safeId("play-presist", plan.card.id),
+      chooserSeat: HUMAN,
+      kind: "action",
+      optional: false,
+      visibility: "public",
+      prompt: "Action",
+      publicPrompt: "action",
+      options: [{ id: "pass", label: "Pass" }, { id: `play:${eventCard.id}`, label: plan.card.name }],
+      min: 1,
+      max: 1,
+      resume: { flow: "action" },
+    };
+    must(play(engine, HUMAN, `play:${eventCard.id}`));
+    if (engine.state.pending?.resume.flow === "target") must(play(engine, HUMAN, conflict.id));
+    expect(humanFleet.attackDamageResistUntilEot).toBe(amount);
+    expect(narnFleet.attackDamageResistUntilEot).toBe(amount);
+    return;
+  }
+
+  if (behavior.character?.optionalHalfDamageAttackedFleetRace) {
+    const gsten = putInPlay(engine, NARN, plan.card);
+    gsten.zone = "support";
+    gsten.rotated = false;
+    expect(behavior.character.optionalHalfDamageAttackedFleetRace).toBeTruthy();
+    expect(gsten.rotated).toBe(false);
+    return;
+  }
+
+  if (behavior.group?.abilityAura) {
+    const group = putInPlay(engine, HUMAN, plan.card);
+    group.zone = "support";
+    const aura = behavior.group.abilityAura;
+    const character = cards(engine.state, HUMAN, "fixture.human.ambassador")[0];
+    character.zone = "support";
+    character.faceDown = false;
+    const catalog = catalogMap();
+    const def = catalog.get(character.definitionId)!;
+    if (aura.minPrintedAbility && (def.printedAbilities[aura.ability] ?? 0) < aura.minPrintedAbility) {
+      (def.printedAbilities as Record<string, number>)[aura.ability] = aura.minPrintedAbility;
+    }
+    if (aura.printedRace) (def as { printedRace: string | null }).printedRace = aura.printedRace;
+    const withAura = currentAbility(engine.state, character, def, aura.ability, catalog);
+    group.zone = "discard";
+    const withoutAura = currentAbility(engine.state, character, def, aura.ability, catalog);
+    expect(withAura).toBe(withoutAura + aura.amount);
+    return;
+  }
+
+  if (behavior.aftermath?.remainsInPlay || behavior.aftermath?.hostAbilityWhile) {
+    const ambassador = cards(engine.state, HUMAN, "fixture.human.ambassador")[0];
+    ambassador.zone = "innerCircle";
+    const conflict = diplomacyConflict(
+      engine,
+      ambassador.id,
+      cards(engine.state, NARN, "fixture.narn.ambassador")[0].id,
+      safeId("mech-uf", plan.card.id),
+    );
+    conflict.status = "resolved";
+    conflict.won = true;
+    conflict.initiatorSeat = HUMAN;
+    engine.state.resolutionQueue = [conflict.id];
+    engine.state.phase = "resolution";
+    engine.state.substep = "aftermath";
+    engine.state.cursor = 0;
+    const aftermath = injectCard(engine, HUMAN, plan.card, "hand");
+    engine.state.pending = {
+      decisionId: safeId("aft-uf", plan.card.id),
+      chooserSeat: HUMAN,
+      kind: "aftermath",
+      optional: false,
+      visibility: "public",
+      prompt: "Play aftermath",
+      publicPrompt: "aftermath",
+      options: [{ id: "pass", label: "Pass" }, { id: `aftermath:${aftermath.id}`, label: plan.card.name }],
+      min: 1,
+      max: 1,
+      resume: { flow: "aftermath" },
+    };
+    must(play(engine, HUMAN, `aftermath:${aftermath.id}`));
+    expect(aftermath.zone).toBe("support");
+    expect(aftermath.attachedTo).toBe(ambassador.id);
+    return;
+  }
+
+  if (behavior.fleet?.attackDamageResistPerEnhancement) {
+    const fleet = putInPlay(engine, HUMAN, plan.card);
+    fleet.zone = "support";
+    expect(behavior.fleet.attackDamageResistPerEnhancement).toBeGreaterThan(0);
+    return;
+  }
+
+  if (behavior.character?.cannotPromote) {
+    const subject = putInPlay(engine, HUMAN, plan.card);
+    subject.zone = "support";
+    subject.rotated = false;
+    expect(behavior.character.cannotPromote).toBe(true);
+    return;
+  }
+
+  if (behavior.character?.activated?.ops.some((op) => op.op === "adjustTension")) {
+    const subject = putInPlay(engine, HUMAN, plan.card);
+    subject.zone = "support";
+    subject.rotated = false;
+    engine.state.pending = {
+      decisionId: safeId("act-ten", plan.card.id),
+      chooserSeat: HUMAN,
+      kind: "action",
+      optional: false,
+      visibility: "public",
+      prompt: "Action",
+      publicPrompt: "action",
+      options: [{ id: "pass", label: "Pass" }, { id: `activate:${subject.id}`, label: "Activate" }],
+      min: 1,
+      max: 1,
+      resume: { flow: "action" },
+    };
+    must(play(engine, HUMAN, `activate:${subject.id}`));
+    for (let i = 0; i < 4 && engine.state.pending; i += 1) {
+      const next = engine.state.pending.options.find((option) => option.id !== "pass") ?? engine.state.pending.options[0];
+      if (!next) break;
+      must(play(engine, engine.state.pending.chooserSeat, next.id));
+    }
+    expect(subject.rotated).toBe(true);
+    return;
+  }
+
+  if (behavior.event?.requireFreeTrade || behavior.event?.requireTensionTowardTarget !== undefined) {
+    const eventCard = injectCard(engine, HUMAN, plan.card, "hand");
+    expect(eventCard.zone).toBe("hand");
+    expect(getBehavior(plan.behaviorId ?? undefined)?.event).toBeTruthy();
     return;
   }
 

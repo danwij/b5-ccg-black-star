@@ -288,6 +288,30 @@ function simpleEventBehavior(card: OwnerCardFace): string | null {
   ) {
     return "event.ability-as-lead-on-dip";
   }
+  if (
+    /^all players may use (their )?military to support or oppose a target diplomacy conflict\.?$/i.test(
+      body,
+    )
+  ) {
+    return "event.ability-as-mil-on-dip";
+  }
+  if (
+    /^gain \+?1 influence if you are in a state of free trade with another race\.?$/i.test(body)
+  ) {
+    return "event.trade-windfall";
+  }
+  if (
+    /^requires a tension of 5 towards the target race\.?\s*rotate your ambassador\.?\s*your race and the target race are at war\.?$/i.test(
+      body,
+    )
+  ) {
+    return "event.declaration-of-war";
+  }
+  if (
+    /^target a conflict\. all participants in the target conflict gain 2 damage resistance\.?$/i.test(body)
+  ) {
+    return "event.participants-attack-resist-2";
+  }
   if (/^increase the tensions between your race and a target race by 1\.?$/i.test(body)) {
     return "event.tension-mutual-plus-1";
   }
@@ -369,6 +393,11 @@ function simpleAftermathBehavior(card: OwnerCardFace): string | null {
   if (/^neutralize all participant fleets with military of 2 or less\.?/i.test(body)) {
     return "aftermath.heavy-losses";
   }
+  if (
+    /^your ambassador gains \+?3 diplomacy while supporting conflicts you initiate\.?$/i.test(body)
+  ) {
+    return "aftermath.united-front";
+  }
 
   if (!/\btarget\b/i.test(body) && /\bwon\b/i.test(body)) return "aftermath.won";
   if (IDENTITY_ONLY.test(body)) return "aftermath.won";
@@ -423,6 +452,53 @@ function simpleCharacterBehavior(card: OwnerCardFace): string | null {
     )
   ) {
     return "character.int-while-oppose-targeted-2";
+  }
+  if (/^tonia wallis gains \+?2 diplomacy while your faction is in a state of war\.?$/i.test(body)) {
+    return "character.dip-while-at-war-2";
+  }
+  if (/^g'kar gains \+?2 intrigue while he is the target of an intrigue conflict\.?$/i.test(body)) {
+    return "character.int-while-self-targeted-2";
+  }
+  if (/^rotate to alter the minbari tension toward any race by 1\.?$/i.test(body)) {
+    return "character.tension-signed-1";
+  }
+  if (
+    /^emperor turhan cannot become an inner circle character\.?\s*rotate to alter any centauri tension by 1\.?$/i.test(
+      body,
+    )
+  ) {
+    return "character.cannot-promote-tension-signed-1";
+  }
+  if (
+    /^harkar gains \+?1 leadership while leading a drazi non-aligned fleet\.?$/i.test(body)
+  ) {
+    return "character.lead-while-drazi-na-1";
+  }
+  if (
+    /^warleader shakiri gains \+?1 leadership while leading the warleader'?s fleet\.?$/i.test(body)
+  ) {
+    return "character.lead-while-warleader-fleet-1";
+  }
+  if (
+    /^general franklin gains \+?5 leadership while leading a fleet that is supporting a military conflict that targets a location\.?$/i.test(
+      body,
+    )
+  ) {
+    return "character.lead-while-fleet-support-mil-location-5";
+  }
+  if (
+    /^while ready, you may cause a narn fleet that is attacked to suffer only half damage\.?\s*if this effect is applied rotate g'?sten\.?$/i.test(
+      body,
+    )
+  ) {
+    return "character.optional-half-narn-fleet";
+  }
+  if (
+    /^location'?s? military may only be used to oppose conflicts targeting your faction, or a card in your faction\.?$/i.test(
+      body,
+    )
+  ) {
+    return "location.oppose-controller-faction";
   }
 
   return null;
@@ -565,6 +641,20 @@ function simpleGroupBehavior(card: OwnerCardFace): string | null {
     return "group.half-damage-fleet-eot";
   }
   if (
+    /^rotate this group and target a teep\. that character gains \+?2 psi while this group remains rotated\.?$/i.test(
+      body,
+    )
+  ) {
+    return "group.rotate-boost-psi-2";
+  }
+  if (
+    /^all human characters with 2 or more intrigue gain \+?1 intrigue while this group is in play\.?$/i.test(
+      body,
+    )
+  ) {
+    return "group.human-int-aura-1";
+  }
+  if (
     /^rotate and target an intrigue conflict\. your characters participating in that conflict take half damage, rounded up,? when attacked\.?$/i.test(
       body,
     )
@@ -624,6 +714,11 @@ function simpleFleetBehavior(card: OwnerCardFace): string | null {
   if (/^can only participate in conflicts targeting you unless you are at war\.?$/i.test(body)) {
     return "fleet.home-defense-unless-war";
   }
+  if (
+    /^force omega has \+?1 damage resistance for each fleet enhancement that targets it\.?$/i.test(body)
+  ) {
+    return "fleet.resist-per-enhancement-1";
+  }
   return null;
 }
 
@@ -643,6 +738,11 @@ function simpleEnhancementBehavior(card: OwnerCardFace): string | null {
     )
   ) {
     return "enhancement.stealth-half-no-doom";
+  }
+  if (
+    /^all of your fleets gain \+?2 military while participating in a conflict targeting a location\.?$/i.test(body)
+  ) {
+    return "enhancement.fleets-mil-while-location-2";
   }
   return null;
 }

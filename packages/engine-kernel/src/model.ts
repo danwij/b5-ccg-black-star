@@ -123,6 +123,8 @@ export interface ConflictState {
   automaticOpposition: number;
   targetLocationId: string | null;
   targetFactionSeat: string | null;
+  /** Optional card instance targeted by the conflict (characters, fleets, etc.). */
+  targetCardId: string | null;
   commitments: Commitment[];
   /** Abilities that may be used to support/oppose instead of the conflict type (ability-as events). */
   alternateParticipationAbilities: AbilityName[];

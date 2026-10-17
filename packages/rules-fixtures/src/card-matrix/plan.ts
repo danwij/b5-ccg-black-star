@@ -114,7 +114,12 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
       case "selectAftermathFilter":
       case "grantAlternateParticipation":
       case "grantParticipantHalfDamage":
+      case "grantParticipantsAttackDamageResist":
         addType(into, "conflict");
+        break;
+      case "declareWarState":
+      case "rotateAmbassador":
+      case "freeTrade":
         break;
       case "adjustTension":
       case "adjustUnrest":
@@ -187,8 +192,24 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
     addType(into, "character");
     addType(into, "fleet");
   }
-  if (behavior.enhancement?.hostHalfDamageWhenAttacked) {
+  if (behavior.character?.optionalHalfDamageAttackedFleetRace) {
     addType(into, "fleet");
+  }
+  if (behavior.group?.abilityAura) {
+    addType(into, "character");
+  }
+  if (behavior.aftermath?.hostAbilityWhile || behavior.aftermath?.remainsInPlay) {
+    addType(into, "character");
+  }
+  if (behavior.fleet?.attackDamageResistPerEnhancement) {
+    addType(into, "enhancement");
+  }
+  if (behavior.enhancement?.hostHalfDamageWhenAttacked || behavior.enhancement?.controlledFleetsMilitaryWhile) {
+    addType(into, "fleet");
+  }
+  if (behavior.location?.opposeControllerFactionOrCards) {
+    addType(into, "fleet");
+    addType(into, "character");
   }
   if (behavior.conflict) {
     addType(into, "character");
@@ -232,6 +253,10 @@ function mechanismKeysFor(behavior: Behavior | undefined, vanilla: boolean): str
   if (behavior.enhancement?.hostAttackDamageReduction) keys.add("flag:hostAttackDamageReduction");
   if (behavior.enhancement?.hostAbility) keys.add("flag:hostAbility");
   if (behavior.enhancement?.hostHalfDamageWhenAttacked) keys.add("flag:hostHalfDamage");
+  if (behavior.enhancement?.controlledFleetsMilitaryWhile) keys.add("flag:controlledFleetsMilitaryWhile");
+  if (behavior.location?.opposeControllerFactionOrCards) keys.add("flag:locationOpposeController");
+  if (behavior.character?.abilityWhile?.whileAtWar) keys.add("flag:abilityWhileAtWar");
+  if (behavior.character?.abilityWhile?.selfIsConflictTarget) keys.add("flag:abilityWhileSelfTarget");
   return [...keys].sort();
 }
 

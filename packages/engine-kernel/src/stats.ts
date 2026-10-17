@@ -8,26 +8,126 @@ function conflictTargetsController(state: MatchState, conflict: MatchState["conf
     const location = state.instances[conflict.targetLocationId];
     if (location?.controllerSeat === seatId) return true;
   }
+  if (conflict.targetCardId) {
+    const target = state.instances[conflict.targetCardId];
+    if (target?.controllerSeat === seatId) return true;
+  }
   return false;
+}
+
+function controllerAtWar(state: MatchState, seatId: string): boolean {
+  return state.relations.some((relation) => relation.kind === "war" && relation.parties.includes(seatId));
+}
+
+function fleetMatchesLeadingFilters(
+  state: MatchState,
+  fleet: CardInstance,
+  bonus: Pick<
+    AbilityWhileBonus,
+    "leadingFleetRace" | "leadingFleetTrait" | "leadingFleetName"
+  >,
+  catalog: Map<string, CardDefinition> | undefined,
+): boolean {
+  const definition = catalog?.get(fleet.definitionId);
+  if (!definition) return false;
+  if (bonus.leadingFleetName && definition.name !== bonus.leadingFleetName) return false;
+  if (bonus.leadingFleetRace && definition.printedRace !== bonus.leadingFleetRace) return false;
+  if (bonus.leadingFleetTrait) {
+    const needle = bonus.leadingFleetTrait.toLowerCase();
+    if (!definition.boldTraits.some((trait) => trait.toLowerCase().includes(needle))) return false;
+  }
+  return true;
 }
 
 function whileBonusApplies(
   state: MatchState,
   card: CardInstance,
-  bonus: Pick<MilitaryWhileBonus, "role" | "conflictType" | "targetsController" | "targetsLocation" | "controllerTargetedWithoutParticipation">,
+  bonus: Pick<
+    MilitaryWhileBonus & AbilityWhileBonus,
+    | "role"
+    | "conflictType"
+    | "targetsController"
+    | "targetsLocation"
+    | "controllerTargetedWithoutParticipation"
+    | "selfIsConflictTarget"
+    | "whileAtWar"
+    | "whileLeading"
+    | "leadingFleetRace"
+    | "leadingFleetTrait"
+    | "leadingFleetName"
+    | "leadingFleetRole"
+    | "whileInitiatorIsController"
+  >,
+  catalog?: Map<string, CardDefinition>,
 ): boolean {
+  if (bonus.whileAtWar && !controllerAtWar(state, card.controllerSeat)) return false;
+
   const active = state.conflicts.filter(
     (conflict) => conflict.status === "initiated" || conflict.status === "resolved",
   );
+
+  if (bonus.whileLeading) {
+    const fleetId = card.leaderOf;
+    if (!fleetId) return false;
+    const fleet = state.instances[fleetId];
+    if (!fleet || fleet.neutralized) return false;
+    if (!fleetMatchesLeadingFilters(state, fleet, bonus, catalog)) return false;
+
+    // Leading-only bonuses with no conflict gate (Harkar / Shakiri).
+    if (
+      !bonus.role &&
+      !bonus.leadingFleetRole &&
+      !bonus.conflictType &&
+      !bonus.targetsController &&
+      !bonus.targetsLocation &&
+      !bonus.whileInitiatorIsController
+    ) {
+      return true;
+    }
+
+    for (const conflict of active) {
+      if (bonus.conflictType && conflict.type !== bonus.conflictType) continue;
+      if (bonus.targetsController && !conflictTargetsController(state, conflict, card.controllerSeat)) continue;
+      if (bonus.targetsLocation && !conflict.targetLocationId) continue;
+      if (bonus.whileInitiatorIsController && conflict.initiatorSeat !== card.controllerSeat) continue;
+      const fleetCommitment = conflict.commitments.find(
+        (entry) => entry.instanceId === fleet.id && entry.role !== "leader",
+      );
+      if (!fleetCommitment) continue;
+      if (bonus.leadingFleetRole === "support" && fleetCommitment.role !== "support") continue;
+      if (bonus.leadingFleetRole === "oppose" && fleetCommitment.role !== "oppose") continue;
+      return true;
+    }
+    return false;
+  }
+
+  // War-only bonuses with no conflict participation gate still apply.
+  if (
+    bonus.whileAtWar &&
+    !bonus.role &&
+    !bonus.conflictType &&
+    !bonus.targetsController &&
+    !bonus.targetsLocation &&
+    !bonus.selfIsConflictTarget &&
+    !bonus.controllerTargetedWithoutParticipation &&
+    !bonus.whileInitiatorIsController
+  ) {
+    return true;
+  }
+
   for (const conflict of active) {
     if (bonus.conflictType && conflict.type !== bonus.conflictType) continue;
     if (bonus.targetsController && !conflictTargetsController(state, conflict, card.controllerSeat)) continue;
     if (bonus.targetsLocation && !conflict.targetLocationId) continue;
+    if (bonus.selfIsConflictTarget && conflict.targetCardId !== card.id) continue;
+    if (bonus.whileInitiatorIsController && conflict.initiatorSeat !== card.controllerSeat) continue;
 
     if (bonus.controllerTargetedWithoutParticipation) {
       if (conflictTargetsController(state, conflict, card.controllerSeat)) return true;
       continue;
     }
+
+    if (bonus.selfIsConflictTarget) return true;
 
     const commitment = conflict.commitments.find(
       (entry) => entry.instanceId === card.id && entry.role !== "leader",
@@ -44,9 +144,15 @@ function militaryWhileBonus(state: MatchState, card: CardInstance, bonus: Milita
   return whileBonusApplies(state, card, bonus) ? bonus.amount : 0;
 }
 
-function abilityWhileBonus(state: MatchState, card: CardInstance, bonus: AbilityWhileBonus, ability: AbilityName): number {
+function abilityWhileBonus(
+  state: MatchState,
+  card: CardInstance,
+  bonus: AbilityWhileBonus,
+  ability: AbilityName,
+  catalog?: Map<string, CardDefinition>,
+): number {
   if (bonus.ability !== ability) return 0;
-  return whileBonusApplies(state, card, bonus) ? bonus.amount : 0;
+  return whileBonusApplies(state, card, bonus, catalog) ? bonus.amount : 0;
 }
 
 export const ABILITIES: readonly AbilityName[] = ["diplomacy", "intrigue", "psi", "military", "leadership"];
@@ -197,7 +303,33 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
     total += card.marks.destiny ?? 0;
   }
   if (behavior?.character?.abilityWhile) {
-    total += abilityWhileBonus(state, card, behavior.character.abilityWhile, ability);
+    total += abilityWhileBonus(state, card, behavior.character.abilityWhile, ability, catalog);
+  }
+  // Attached permanent aftermaths (United Front) and group ability auras.
+  for (const other of Object.values(state.instances)) {
+    if (other.neutralized) continue;
+    if (other.zone !== "support" && other.zone !== "innerCircle") continue;
+    const otherDef = catalog.get(other.definitionId);
+    if (!otherDef) continue;
+    const otherBehaviorId =
+      otherDef.behaviorRefsByRuleset[state.manifest.rulesetId] ?? Object.values(otherDef.behaviorRefsByRuleset)[0];
+    const otherBehavior = getBehavior(otherBehaviorId);
+    if (other.attachedTo === card.id && otherBehavior?.aftermath?.hostAbilityWhile) {
+      total += abilityWhileBonus(state, card, otherBehavior.aftermath.hostAbilityWhile, ability, catalog);
+    }
+    const aura = otherBehavior?.group?.abilityAura;
+    if (
+      aura &&
+      aura.ability === ability &&
+      other.controllerSeat === card.controllerSeat &&
+      definition.primaryType === "character"
+    ) {
+      if (aura.printedRace && definition.printedRace !== aura.printedRace) continue;
+      if (aura.minPrintedAbility !== undefined && (definition.printedAbilities[ability] ?? 0) < aura.minPrintedAbility) {
+        continue;
+      }
+      total += aura.amount;
+    }
   }
   if (ability === "military" && definition.primaryType === "fleet") {
     const leader = Object.values(state.instances).find((other) => other.leaderOf === card.id);
@@ -207,6 +339,16 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
     }
     const militaryWhile = behavior?.fleet?.militaryWhile;
     if (militaryWhile) total += militaryWhileBonus(state, card, militaryWhile);
+    for (const other of Object.values(state.instances)) {
+      if (other.controllerSeat !== card.controllerSeat) continue;
+      if (other.neutralized || (other.zone !== "support" && other.zone !== "innerCircle")) continue;
+      const otherDef = catalog.get(other.definitionId);
+      if (!otherDef) continue;
+      const otherBehaviorId =
+        otherDef.behaviorRefsByRuleset[state.manifest.rulesetId] ?? Object.values(otherDef.behaviorRefsByRuleset)[0];
+      const grant = getBehavior(otherBehaviorId)?.enhancement?.controlledFleetsMilitaryWhile;
+      if (grant) total += militaryWhileBonus(state, card, grant);
+    }
   }
   for (const attached of Object.values(state.instances)) {
     if (attached.attachedTo !== card.id) continue;

@@ -33,7 +33,11 @@ export type EffectOp =
   | { op: "beginCivilWar" }
   | { op: "endCivilWar" }
   | { op: "declareWarState" }
+  /** Rotate the actor's ambassador (Declaration of War cost). */
+  | { op: "rotateAmbassador" }
   | { op: "freeTrade" }
+  /** Flat attack damage resist for every current participant of the targeted conflict. */
+  | { op: "grantParticipantsAttackDamageResist"; amount: number; until: "endOfTurn" }
   | { op: "startShadowWar" }
   | { op: "setBabylonInfluence"; amount: number }
   | { op: "sponsorDiscount"; amount: number }
@@ -90,6 +94,10 @@ export interface EventBehavior {
   conflictType?: string;
   /** After target selection, choose +amount or −amount for the single adjustUnrest/adjustTension op. */
   signedDelta?: boolean;
+  /** Play only while the actor has a Free Trade relation with another seat (R1 States / Trade Windfall). */
+  requireFreeTrade?: boolean;
+  /** Play only when the actor's race tension toward the target race is at least this (Declaration of War). */
+  requireTensionTowardTarget?: number;
   ops: EffectOp[];
 }
 
@@ -100,11 +108,15 @@ export interface ActivatedBehavior {
   influenceCost?: number;
   /** Payment: reduce printed ability by amount (D03 Non-Aligned payments). */
   printedPayment?: { ability: AbilityName; amount: number };
-  target: "none" | "character" | "controlled-character" | "fleet" | "conflict" | "discard-fleet";
+  target: "none" | "character" | "controlled-character" | "fleet" | "conflict" | "faction" | "discard-fleet";
   /** Target must have current Intrigue >= this (Non-Aligned Agent). */
   minTargetIntrigue?: number;
   /** Conflict type gate (Non-Aligned Aide). */
   conflictType?: string;
+  /** Target must be a teep (printed Psi > 0 if fully healed). */
+  requireTeep?: boolean;
+  /** After target selection, choose +amount or −amount for the single adjustUnrest/adjustTension op. */
+  signedDelta?: boolean;
   ops: EffectOp[];
 }
 
@@ -116,6 +128,24 @@ export interface AbilityWhileBonus {
   conflictType?: string;
   /** Conflict must target this character's controlling faction (or a card they control). */
   targetsController?: boolean;
+  /** Conflict must name this card as its target (e.g. G'Kar while targeted by Intrigue). */
+  selfIsConflictTarget?: boolean;
+  /** Controller must be at war with at least one faction. */
+  whileAtWar?: boolean;
+  /** Conflict must target a location. */
+  targetsLocation?: boolean;
+  /** Bonus applies while this character leads a fleet. */
+  whileLeading?: boolean;
+  /** Led fleet must have this printedRace. */
+  leadingFleetRace?: string;
+  /** Led fleet boldTraits must include this substring (e.g. Drazi). */
+  leadingFleetTrait?: string;
+  /** Led fleet definition name must match exactly. */
+  leadingFleetName?: string;
+  /** Led fleet must be participating with this role (not the leader commitment). */
+  leadingFleetRole?: "support" | "oppose" | "any";
+  /** Conflict initiator must be this card's controller (United Front). */
+  whileInitiatorIsController?: boolean;
 }
 
 export interface CharacterBehavior {
@@ -146,11 +176,28 @@ export interface CharacterBehavior {
   readyHeal?: number;
   /** Ability bonus while a conflict participation/targeting condition holds. */
   abilityWhile?: AbilityWhileBonus;
+  /** Character may not be promoted to the Inner Circle (Emperor Turhan). */
+  cannotPromote?: boolean;
+  /**
+   * While ready, controller may halve attack damage to a fleet of this printedRace
+   * (G'Sten); applying the effect rotates this character.
+   */
+  optionalHalfDamageAttackedFleetRace?: string;
 }
 
 export interface GroupBehavior {
   consultants?: boolean;
   activated?: ActivatedBehavior;
+  /**
+   * Continuous ability aura while this group is in play (Special Intelligence).
+   * `minPrintedAbility` gates on printed ability of the same name (avoids aura recursion).
+   */
+  abilityAura?: {
+    ability: AbilityName;
+    amount: number;
+    printedRace?: string;
+    minPrintedAbility?: number;
+  };
 }
 
 /** Enhancement continuous / activated effects. */
@@ -170,6 +217,8 @@ export interface EnhancementBehavior {
   hostHalfDamageWhenAttacked?: boolean;
   /** Host half-damage only while the controller's faction has no Doom marks. */
   hostHalfDamageRequiresNoFactionDoom?: boolean;
+  /** All fleets you control gain this Military-while bonus while the enhancement remains in play. */
+  controlledFleetsMilitaryWhile?: MilitaryWhileBonus;
 }
 
 /** Contextual Military bonus while a participation/targeting condition holds. */
@@ -208,6 +257,8 @@ export interface FleetBehavior {
   homeDefenseOnly?: boolean;
   /** When true with homeDefenseOnly, restriction lifts while the controller is at war with anyone. */
   homeDefenseUnlessAtWar?: boolean;
+  /** Flat attack damage resist per enhancement currently attached to this fleet (Force Omega). */
+  attackDamageResistPerEnhancement?: number;
 }
 
 /** A Crusade... setup enhancement (D04). */
@@ -240,6 +291,10 @@ export interface AftermathBehavior {
   target?: "none" | "own-ambassador" | "participant" | "character" | "damaged-fleet" | "all-participant-fleets";
   /** Require a boldface trait substring on the chosen target (e.g. Ambassador's Assistant). */
   requireBoldTrait?: string;
+  /** Permanent aftermath: remain in play attached to the target (R1 Aftermath). */
+  remainsInPlay?: boolean;
+  /** Continuous ability-while bonus granted to the attached host while this aftermath remains. */
+  hostAbilityWhile?: AbilityWhileBonus;
   ops: EffectOp[];
 }
 
@@ -257,6 +312,15 @@ export interface AgendaBehavior {
   onReveal?: EffectOp[];
 }
 
+/** Location continuous effects. */
+export interface LocationBehavior {
+  /**
+   * May oppose conflicts targeting the controller's faction or any card they control (C49),
+   * instead of only conflicts that name this location.
+   */
+  opposeControllerFactionOrCards?: boolean;
+}
+
 export interface Behavior {
   id: string;
   event?: EventBehavior;
@@ -267,6 +331,7 @@ export interface Behavior {
   character?: CharacterBehavior;
   group?: GroupBehavior;
   enhancement?: EnhancementBehavior;
+  location?: LocationBehavior;
   fleet?: FleetBehavior;
   crusade?: CrusadeBehavior;
 }
@@ -1114,6 +1179,44 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
     },
   }),
   behavior({
+    id: "group.rotate-boost-psi-2",
+    group: {
+      activated: {
+        rotate: true,
+        target: "character",
+        requireTeep: true,
+        ops: [{ op: "continuousAbility", ability: "psi", amount: 2, until: "whileSourceRotated" }],
+      },
+    },
+  }),
+  behavior({
+    id: "enhancement.fleets-mil-while-location-2",
+    enhancement: {
+      controlledFleetsMilitaryWhile: { amount: 2, role: "any", targetsLocation: true },
+    },
+  }),
+  behavior({
+    id: "location.oppose-controller-faction",
+    location: { opposeControllerFactionOrCards: true },
+  }),
+  behavior({
+    id: "character.dip-while-at-war-2",
+    character: {
+      abilityWhile: { ability: "diplomacy", amount: 2, whileAtWar: true },
+    },
+  }),
+  behavior({
+    id: "character.int-while-self-targeted-2",
+    character: {
+      abilityWhile: {
+        ability: "intrigue",
+        amount: 2,
+        conflictType: "intrigue",
+        selfIsConflictTarget: true,
+      },
+    },
+  }),
+  behavior({
     id: "enhancement.fleet-mil-1",
     enhancement: {
       attachTo: "fleet",
@@ -1319,6 +1422,139 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
       target: "conflict",
       conflictType: "diplomacy",
       ops: [{ op: "grantAlternateParticipation", ability: "leadership" }],
+    },
+  }),
+  behavior({
+    id: "event.ability-as-mil-on-dip",
+    event: {
+      influenceCost: 1,
+      target: "conflict",
+      conflictType: "diplomacy",
+      ops: [{ op: "grantAlternateParticipation", ability: "military" }],
+    },
+  }),
+  behavior({
+    id: "event.trade-windfall",
+    event: {
+      influenceCost: 7,
+      target: "none",
+      requireFreeTrade: true,
+      ops: [{ op: "gainInfluence", amount: 1 }],
+    },
+  }),
+  behavior({
+    id: "event.declaration-of-war",
+    event: {
+      influenceCost: 0,
+      target: "faction",
+      requireTensionTowardTarget: 5,
+      ops: [{ op: "rotateAmbassador" }, { op: "declareWarState" }],
+    },
+  }),
+  behavior({
+    id: "event.participants-attack-resist-2",
+    event: {
+      influenceCost: 1,
+      target: "conflict",
+      ops: [{ op: "grantParticipantsAttackDamageResist", amount: 2, until: "endOfTurn" }],
+    },
+  }),
+  behavior({
+    id: "character.tension-signed-1",
+    character: {
+      activated: {
+        rotate: true,
+        target: "faction",
+        signedDelta: true,
+        ops: [{ op: "adjustTension", amount: 1, mutual: false }],
+      },
+    },
+  }),
+  behavior({
+    id: "character.cannot-promote-tension-signed-1",
+    character: {
+      cannotPromote: true,
+      activated: {
+        rotate: true,
+        target: "faction",
+        signedDelta: true,
+        ops: [{ op: "adjustTension", amount: 1, mutual: false }],
+      },
+    },
+  }),
+  behavior({
+    id: "fleet.resist-per-enhancement-1",
+    fleet: { attackDamageResistPerEnhancement: 1 },
+  }),
+  behavior({
+    id: "character.lead-while-drazi-na-1",
+    character: {
+      abilityWhile: {
+        ability: "leadership",
+        amount: 1,
+        whileLeading: true,
+        leadingFleetRace: "Non-Aligned",
+        leadingFleetTrait: "Drazi",
+      },
+    },
+  }),
+  behavior({
+    id: "character.lead-while-warleader-fleet-1",
+    character: {
+      abilityWhile: {
+        ability: "leadership",
+        amount: 1,
+        whileLeading: true,
+        leadingFleetName: "Warleader's Fleet",
+      },
+    },
+  }),
+  behavior({
+    id: "character.lead-while-fleet-support-mil-location-5",
+    character: {
+      abilityWhile: {
+        ability: "leadership",
+        amount: 5,
+        whileLeading: true,
+        leadingFleetRole: "support",
+        conflictType: "military",
+        targetsLocation: true,
+      },
+    },
+  }),
+  behavior({
+    id: "character.optional-half-narn-fleet",
+    character: { optionalHalfDamageAttackedFleetRace: "Narn" },
+  }),
+  behavior({
+    id: "group.human-int-aura-1",
+    group: {
+      abilityAura: {
+        ability: "intrigue",
+        amount: 1,
+        printedRace: "Human",
+        minPrintedAbility: 2,
+      },
+    },
+  }),
+  behavior({
+    id: "aftermath.united-front",
+    aftermath: {
+      needsWon: null,
+      needsParticipant: false,
+      needsSupported: false,
+      conflictTypes: [],
+      immediate: false,
+      useSelectedFilter: false,
+      target: "own-ambassador",
+      remainsInPlay: true,
+      hostAbilityWhile: {
+        ability: "diplomacy",
+        amount: 3,
+        role: "support",
+        whileInitiatorIsController: true,
+      },
+      ops: [],
     },
   }),
   behavior({

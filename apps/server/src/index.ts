@@ -32,6 +32,14 @@ const STATIC_TYPES: Record<string, string> = {
   ".woff2": "font/woff2",
 };
 
+/** Owner card art + chrome: filenames are stable content keys. */
+const IMAGE_CACHE_CONTROL = "public, max-age=31536000, immutable";
+const CLIENT_CACHE_CONTROL = "public, max-age=300";
+
+function isImageContentType(type: string): boolean {
+  return type.startsWith("image/");
+}
+
 function clientFile(url: string): { file: string; type: string } | null {
   if (!existsSync(clientDist)) return null;
   let pathname = "/";
@@ -94,7 +102,7 @@ const server = createServer((request, response) => {
   }
   const asset = request.url ? assetFile(request.url) : null;
   if (asset) {
-    response.writeHead(200, { "content-type": asset.type, "cache-control": "public, max-age=86400" });
+    response.writeHead(200, { "content-type": asset.type, "cache-control": IMAGE_CACHE_CONTROL });
     createReadStream(asset.file).pipe(response);
     return;
   }
@@ -111,7 +119,10 @@ const server = createServer((request, response) => {
   }
   const page = request.url ? clientFile(request.url) : null;
   if (page) {
-    response.writeHead(200, { "content-type": page.type, "cache-control": "public, max-age=300" });
+    response.writeHead(200, {
+      "content-type": page.type,
+      "cache-control": isImageContentType(page.type) ? IMAGE_CACHE_CONTROL : CLIENT_CACHE_CONTROL,
+    });
     createReadStream(page.file).pipe(response);
     return;
   }

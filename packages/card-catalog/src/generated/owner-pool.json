@@ -5139,7 +5139,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "All of your fleets gain +2 Military while participating in a conflict targeting a location."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.fleets-mil-while-location-2"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "atmospheric_fighters.webp"
@@ -5156,9 +5158,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 102 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -16220,7 +16222,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires a tension of 5 towards the target race.  Rotate your ambassador.  Your race and the target race are at war."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.declaration-of-war"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "declaration_of_war.webp"
@@ -16237,9 +16241,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 323 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -22676,7 +22680,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Emperor Turhan cannot become an Inner Circle character.  Rotate to alter any Centauri tension by 1."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.cannot-promote-tension-signed-1"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "emperor_turhan.webp"
@@ -22693,9 +22699,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 451 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -26424,7 +26430,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "All players may use their Military to support or oppose a target Diplomacy conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.ability-as-mil-on-dip"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "fleets_on_the_border.webp"
@@ -26441,9 +26449,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 526 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -26964,7 +26972,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Force Omega has +1 damage resistance for each Fleet Enhancement that targets it."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.resist-per-enhancement-1"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "force_omega.webp"
@@ -26981,9 +26991,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Owner printing 537 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -28267,7 +28277,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "G'Kar gains +2 Intrigue while he is the target of an Intrigue conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.int-while-self-targeted-2"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "g'kar.webp"
@@ -28284,9 +28296,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 566 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -28586,7 +28598,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "While ready, you may cause a Narn fleet that is attacked to suffer only half damage.  If this effect is applied rotate G'Sten."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.optional-half-narn-fleet"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "g'sten.webp"
@@ -28603,9 +28617,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 569 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -29210,7 +29224,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "General Franklin gains +5 Leadership while leading a fleet that is supporting a Military conflict that targets a location."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.lead-while-fleet-support-mil-location-5"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "general_franklin.webp"
@@ -29227,9 +29243,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 581 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -31131,7 +31147,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Harkar gains +1 Leadership while leading a Drazi Non-Aligned fleet."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.lead-while-drazi-na-1"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "harkar.webp"
@@ -31148,9 +31166,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 619 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -42121,7 +42139,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a conflict. All participants in the target conflict gain 2 damage resistance."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.participants-attack-resist-2"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "low_level_conflict.webp"
@@ -42138,9 +42158,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Owner printing 837 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -45476,7 +45496,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple.  Location's Military may only be used to oppose conflicts targeting your faction, or a card in your faction."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "location.oppose-controller-faction"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "military_outpost.webp"
@@ -45493,9 +45515,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 904 enabled via Phase-4 wave blocked; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -57639,7 +57661,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate this group and target a teep. That character gains +2 Psi while this group remains rotated."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.rotate-boost-psi-2"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "psi_academy.webp"
@@ -57656,9 +57680,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 1147 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -60574,7 +60598,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate to alter the Minbari tension toward any race by 1."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.tension-signed-1"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "rathenn.webp"
@@ -60591,9 +60617,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 1206 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -69393,7 +69419,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "All Human characters with 2 or more Intrigue gain +1 Intrigue while this group is in play."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.human-int-aura-1"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "special_intelligence.webp"
@@ -69410,9 +69438,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 1382 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -77657,7 +77685,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Tonia Wallis gains +2 Diplomacy while your faction is in a State of War."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.dip-while-at-war-2"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "tonia_wallis.webp"
@@ -77674,9 +77704,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 1548 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -78056,7 +78086,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Gain +1 influence if you are in a state of Free Trade with another race."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.trade-windfall"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "trade_windfall.webp"
@@ -78073,9 +78105,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, vote-isa-war-civil] wave=politics",
+    "coverageNote": "Owner printing 1556 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -79910,7 +79942,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Your ambassador gains +3 Diplomacy while supporting conflicts you initiate."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.united-front"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "united_front.webp"
@@ -79927,9 +79961,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked pending D02 (Needs manual behavior worksheet.)",
+    "coverageNote": "Owner printing 1593 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -83293,7 +83327,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Warleader Shakiri gains +1 Leadership while leading the Warleader's Fleet."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.lead-while-warleader-fleet-1"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "warleader_shakiri.webp"
@@ -83310,9 +83346,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 1660 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,

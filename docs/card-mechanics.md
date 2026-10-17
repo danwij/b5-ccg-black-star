@@ -174,9 +174,20 @@ Need explicit card text (glossary e.g. Expeditionary Fleet). They do **not** cre
 | Tension / unrest change | `adjustTension` / `adjustUnrest` (+ event `signedDelta`) |
 | Half damage for your participants in a conflict | `grantParticipantHalfDamage` |
 | Enhancement host half damage (optional no-Doom) | `hostHalfDamageWhenAttacked` / `hostHalfDamageRequiresNoFactionDoom` |
-| Character +N while opposing/supporting targeted | `character.abilityWhile` |
+| Character +N while opposing/supporting/at war/self-targeted | `character.abilityWhile` |
+| Character +N while leading a (filtered) fleet | `abilityWhile.whileLeading` (+ race/trait/name/fleet role) |
+| Faction enhancement: all fleets +N Military while… | `enhancement.controlledFleetsMilitaryWhile` |
+| Location oppose faction/card targets | `location.opposeControllerFactionOrCards` |
+| Group rotate +2 Psi to teep | `group.rotate-boost-psi-2` (`requireTeep`) |
+| Group continuous ability aura | `group.abilityAura` |
 | Ready-round heal 1 normal damage | `readyHeal` on fleet/character behavior |
 | Temp ability +N per mark | `continuousAbility` with `perMark` / `perMarkAmount` |
+| Flat resist for all conflict participants | `grantParticipantsAttackDamageResist` |
+| Fleet +N resist per attached enhancement | `fleet.attackDamageResistPerEnhancement` |
+| Optional half damage to race fleet when attacked | `optionalHalfDamageAttackedFleetRace` (prompt + rotate) |
+| Permanent aftermath on host | `aftermath.remainsInPlay` + `hostAbilityWhile` |
+| Event requires Free Trade / tension | `requireFreeTrade` / `requireTensionTowardTarget` |
+| Cannot promote to Inner Circle | `character.cannotPromote` |
 | Strife | +2 outgoing per mark (always) |
 | Participant fleet aftermath damage | `damageParticipantFleets` |
 | Neutralize weak participant fleets | `neutralizeParticipantFleetsMaxMilitary` |

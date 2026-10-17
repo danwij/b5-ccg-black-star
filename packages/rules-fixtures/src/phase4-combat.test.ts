@@ -34,6 +34,7 @@ function diplomacyConflict(engine: Engine, humanAttackerId: string, narnTargetId
     automaticOpposition: 0,
     targetLocationId: null,
     targetFactionSeat: null,
+      targetCardId: null,
     alternateParticipationAbilities: [],
     participantHalfDamageSeats: [],
     commitments: [
@@ -208,6 +209,7 @@ describe("Phase 4 combat rules interactions", () => {
       automaticOpposition: 0,
       targetLocationId: null,
       targetFactionSeat: null,
+      targetCardId: null,
     alternateParticipationAbilities: [],
     participantHalfDamageSeats: [],
       commitments: [
@@ -330,6 +332,7 @@ describe("Phase 4 combat rules interactions", () => {
       automaticOpposition: 0,
       targetLocationId: null,
       targetFactionSeat: null,
+      targetCardId: null,
     alternateParticipationAbilities: [],
     participantHalfDamageSeats: [],
       commitments: [
@@ -399,6 +402,7 @@ describe("Phase 4 combat rules interactions", () => {
         automaticOpposition: 0,
         targetLocationId: null,
         targetFactionSeat: null,
+      targetCardId: null,
     alternateParticipationAbilities: [],
     participantHalfDamageSeats: [],
         commitments: [
@@ -453,6 +457,7 @@ describe("Phase 4 combat rules interactions", () => {
       automaticOpposition: 0,
       targetLocationId: null,
       targetFactionSeat: null,
+      targetCardId: null,
     alternateParticipationAbilities: [],
     participantHalfDamageSeats: [],
       commitments: [
@@ -692,6 +697,7 @@ describe("Phase 4 combat rules interactions", () => {
       automaticOpposition: 0,
       targetLocationId: null,
       targetFactionSeat: HUMAN,
+      targetCardId: null,
       alternateParticipationAbilities: [] as string[],
       participantHalfDamageSeats: [] as string[],
       commitments: [],
@@ -762,5 +768,146 @@ describe("Phase 4 combat rules interactions", () => {
       must(play(engine, HUMAN, conflict.id));
     }
     expect(conflict.alternateParticipationAbilities).toContain("diplomacy");
+  });
+
+  it("Fleets on the Border grants Military-as on a Diplomacy conflict", () => {
+    const card = OWNER_POOL.find((entry) => entry.name === "Fleets on the Border");
+    expect(card?.behaviorRefsByRuleset["published-original-v1"]).toBe("event.ability-as-mil-on-dip");
+    expect(getBehavior("event.ability-as-mil-on-dip")?.event?.conflictType).toBe("diplomacy");
+  });
+
+  it("Trade Windfall requires Free Trade and Declaration of War requires tension 5 + ready ambassador", () => {
+    const windfall = OWNER_POOL.find((entry) => entry.name === "Trade Windfall");
+    expect(windfall?.behaviorRefsByRuleset["published-original-v1"]).toBe("event.trade-windfall");
+    expect(getBehavior("event.trade-windfall")?.event?.requireFreeTrade).toBe(true);
+
+    const declaration = OWNER_POOL.find((entry) => entry.name === "Declaration of War");
+    expect(declaration?.behaviorRefsByRuleset["published-original-v1"]).toBe("event.declaration-of-war");
+    const behavior = getBehavior("event.declaration-of-war")?.event;
+    expect(behavior?.requireTensionTowardTarget).toBe(5);
+    expect(behavior?.ops.some((op) => op.op === "rotateAmbassador")).toBe(true);
+
+    // Illegal: no Free Trade — play must fail.
+    const illegal = startAction({ humanThird: "fixture.event.gain-one" });
+    const illegalSeat = illegal.state.factions.find((entry) => entry.seatId === HUMAN)!;
+    illegalSeat.influenceRating = 20;
+    illegalSeat.appliedInfluence = 0;
+    const illegalEvent = {
+      id: "evt-windfall-bad",
+      definitionId: windfall!.id,
+      ownerSeat: HUMAN,
+      controllerSeat: HUMAN,
+      zone: "hand" as const,
+      rotated: false,
+      neutralized: false,
+      neutralizedAtTurn: null,
+      faceDown: false,
+      normalDamage: 0,
+      severeDamage: 0,
+      marks: {},
+      continuous: [],
+      printedDelta: {},
+      zeroed: false,
+      attachedTo: null,
+      leaderOf: null,
+      blanked: false,
+      suppressed: false,
+      temporaryUntilEndOfTurn: false,
+      cannotBeAttackedUntilEot: false,
+      halfDamageWhenAttackedUntilEot: false,
+      halfDamageAbilityFilterUntilEot: null,
+      attackOutgoingBonusUntilEot: 0,
+      attackDamageResistUntilEot: 0,
+      resolutionDouble: false,
+      chaos: 0,
+      entryGeneration: 0,
+      dustStartedZeroPsi: false,
+      storedInstanceIds: [] as string[],
+      storedOnInstanceId: null,
+      lastEntryMethod: null,
+    };
+    illegal.state.instances[illegalEvent.id] = illegalEvent;
+    illegal.state.pending = {
+      decisionId: "windfall-illegal",
+      chooserSeat: HUMAN,
+      kind: "action",
+      optional: false,
+      visibility: "public",
+      prompt: "Action",
+      publicPrompt: "action",
+      options: [{ id: "pass", label: "Pass" }, { id: `play:${illegalEvent.id}`, label: "Trade Windfall" }],
+      min: 1,
+      max: 1,
+      resume: { flow: "action" },
+    };
+    expect(play(illegal, HUMAN, `play:${illegalEvent.id}`).ok).toBe(false);
+    expect(illegalEvent.zone).toBe("hand");
+
+    // Legal: Free Trade in play — gain +1 after paying 7.
+    const legal = startAction({ humanThird: "fixture.event.gain-one" });
+    const legalSeat = legal.state.factions.find((entry) => entry.seatId === HUMAN)!;
+    legalSeat.influenceRating = 20;
+    legalSeat.appliedInfluence = 0;
+    const legalEvent = { ...illegalEvent, id: "evt-windfall-ok" };
+    legal.state.instances[legalEvent.id] = legalEvent;
+    legal.state.relations.push({ id: "ft-1", kind: "free-trade", parties: [HUMAN, NARN], duringCivilWar: false });
+    legal.state.pending = {
+      decisionId: "windfall-legal",
+      chooserSeat: HUMAN,
+      kind: "action",
+      optional: false,
+      visibility: "public",
+      prompt: "Action",
+      publicPrompt: "action",
+      options: [{ id: "pass", label: "Pass" }, { id: `play:${legalEvent.id}`, label: "Trade Windfall" }],
+      min: 1,
+      max: 1,
+      resume: { flow: "action" },
+    };
+    const before = legalSeat.influenceRating;
+    must(play(legal, HUMAN, `play:${legalEvent.id}`));
+    expect(legalEvent.zone).toBe("discard");
+    expect(legalSeat.influenceRating).toBe(before + 1);
+  });
+
+  it("Emperor Turhan cannot promote; Rathenn/Turhan rotate for signed tension", () => {
+    const turhan = OWNER_POOL.find((entry) => entry.name === "Emperor Turhan");
+    expect(turhan?.behaviorRefsByRuleset["published-original-v1"]).toBe("character.cannot-promote-tension-signed-1");
+    expect(getBehavior("character.cannot-promote-tension-signed-1")?.character?.cannotPromote).toBe(true);
+    const rathenn = OWNER_POOL.find((entry) => entry.name === "Rathenn");
+    expect(rathenn?.behaviorRefsByRuleset["published-original-v1"]).toBe("character.tension-signed-1");
+  });
+
+  it("Low Level Conflict grants participant attack resist; Force Omega resists per enhancement", () => {
+    const low = OWNER_POOL.find((entry) => entry.name === "Low Level Conflict");
+    expect(low?.behaviorRefsByRuleset["published-original-v1"]).toBe("event.participants-attack-resist-2");
+    const omega = OWNER_POOL.find((entry) => entry.name === "Force Omega");
+    expect(omega?.behaviorRefsByRuleset["published-original-v1"]).toBe("fleet.resist-per-enhancement-1");
+    expect(getBehavior("fleet.resist-per-enhancement-1")?.fleet?.attackDamageResistPerEnhancement).toBe(1);
+  });
+
+  it("whileLeading bonuses: Harkar, Shakiri, Franklin", () => {
+    expect(OWNER_POOL.find((c) => c.name === "Harkar")?.behaviorRefsByRuleset["published-original-v1"]).toBe(
+      "character.lead-while-drazi-na-1",
+    );
+    expect(OWNER_POOL.find((c) => c.name === "Warleader Shakiri")?.behaviorRefsByRuleset["published-original-v1"]).toBe(
+      "character.lead-while-warleader-fleet-1",
+    );
+    expect(OWNER_POOL.find((c) => c.name === "General Franklin")?.behaviorRefsByRuleset["published-original-v1"]).toBe(
+      "character.lead-while-fleet-support-mil-location-5",
+    );
+  });
+
+  it("G'Sten optional half, Special Intelligence aura, United Front remains in play", () => {
+    expect(OWNER_POOL.find((c) => c.name === "G'Sten")?.behaviorRefsByRuleset["published-original-v1"]).toBe(
+      "character.optional-half-narn-fleet",
+    );
+    expect(OWNER_POOL.find((c) => c.name === "Special Intelligence")?.behaviorRefsByRuleset["published-original-v1"]).toBe(
+      "group.human-int-aura-1",
+    );
+    expect(OWNER_POOL.find((c) => c.name === "United Front")?.behaviorRefsByRuleset["published-original-v1"]).toBe(
+      "aftermath.united-front",
+    );
+    expect(getBehavior("aftermath.united-front")?.aftermath?.remainsInPlay).toBe(true);
   });
 });

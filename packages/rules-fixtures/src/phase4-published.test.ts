@@ -179,6 +179,7 @@ describe("Phase 4 entry methods and errata cards", () => {
       automaticOpposition: 0,
       targetLocationId: null,
       targetFactionSeat: null,
+      targetCardId: null,
     alternateParticipationAbilities: [],
     participantHalfDamageSeats: [],
       commitments: [],
@@ -250,6 +251,7 @@ describe("Phase 4 mechanism audits", () => {
       automaticOpposition: 0,
       targetLocationId: null,
       targetFactionSeat: null,
+      targetCardId: null,
     alternateParticipationAbilities: [],
     participantHalfDamageSeats: [],
       commitments: [
@@ -326,6 +328,7 @@ describe("Phase 4 newly enabled published seeds", () => {
       automaticOpposition: 0,
       targetLocationId: null,
       targetFactionSeat: null,
+      targetCardId: null,
     alternateParticipationAbilities: [],
     participantHalfDamageSeats: [],
       commitments: [
@@ -391,6 +394,7 @@ describe("Phase 4 newly enabled published seeds", () => {
       automaticOpposition: 0,
       targetLocationId: null,
       targetFactionSeat: null,
+      targetCardId: null,
     alternateParticipationAbilities: [],
     participantHalfDamageSeats: [],
       commitments: [
