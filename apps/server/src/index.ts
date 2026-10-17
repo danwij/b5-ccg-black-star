@@ -102,8 +102,8 @@ const server = createServer((request, response) => {
     const chunks: Buffer[] = [];
     request.on("data", (chunk) => chunks.push(chunk));
     request.on("end", () => {
-      const body = JSON.parse(Buffer.concat(chunks).toString() || "{}") as { displayName?: string };
-      const session = gateway.openSession(body.displayName || "Player");
+      const body = JSON.parse(Buffer.concat(chunks).toString() || "{}") as { displayName?: string; token?: string };
+      const session = gateway.openSession(body.displayName || "Player", body.token);
       response.writeHead(200, { "content-type": "application/json" });
       response.end(JSON.stringify(session));
     });

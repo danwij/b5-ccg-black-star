@@ -8,8 +8,8 @@ export interface SessionToken {
 
 export type ClientMessage =
   | { type: "authenticate"; token: string }
-  | { type: "createLobby"; displayName: string; race: string; designations?: string[]; practice?: boolean }
-  | { type: "joinLobby"; lobbyId: string; displayName: string; race: string; designations?: string[] }
+  | { type: "createLobby"; displayName: string; race: string; designations?: string[]; practice?: boolean; privateRoom?: boolean }
+  | { type: "joinLobby"; lobbyId?: string; privateCode?: string; displayName: string; race: string; designations?: string[] }
   | { type: "submitDeck"; lobbyId: string; deck: DeckList }
   | { type: "acknowledge"; lobbyId: string }
   | { type: "selectOpening"; lobbyId: string; ambassadorId: string; otherIds: string[]; secondaryAmbassadorId?: string }
@@ -41,6 +41,9 @@ export interface LobbyView {
   matchId: string | null;
   manifestHash: string | null;
   rulesTitle: string;
+  /** Short join code for private 2-player rooms. */
+  privateCode?: string | null;
+  practice?: boolean;
   unavailablePresets: Array<{ id: string; title: string; reason: string }>;
   seats: LobbySeatView[];
   you: string | null;

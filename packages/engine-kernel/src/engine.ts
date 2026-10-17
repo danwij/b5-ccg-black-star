@@ -274,7 +274,7 @@ export class Engine {
     if (kind === "buy") return this.finishBuy(actor, option);
     if (kind === "forfeit-pick") return this.finishForfeitPick(actor, option);
     if (kind === "chaos") return this.finishChaos(actor, option);
-    if (kind === "order") return this.finishOrder(actor, optionIds);
+    if (kind === "order") return this.finishOrder();
     if (kind === "filter") {
       const conflict = this.state.conflicts.find((entry) => entry.id === pending.resume.conflictId);
       if (conflict && option.startsWith("filter:")) {
@@ -2149,7 +2149,7 @@ export class Engine {
           chooserSeat: pending.chooserSeat,
         }
       : null;
-    if (decision && !chooser) {
+    if (decision && pending && !chooser) {
       decision.options = [];
       decision.prompt = pending.publicPrompt;
     }

@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
-import { starterDeck } from "@b5/card-catalog";
+import { phase2DuelDeck, starterDeck } from "@b5/card-catalog";
 import type { ServerMessage } from "@b5/protocol";
 import { GameGateway } from "./gateway";
 import { MemoryMatchStore } from "./store";
@@ -66,6 +66,45 @@ describe("websocket authority", () => {
     expect(hidden.observation.opponentHandCounts["seat-1"]).toBeGreaterThan(0);
     const spectate = await gateway.handle(human.token, { type: "spectate", matchId });
     expect(JSON.stringify(spectate.direct)).not.toContain("Fixture Diplomat");
+  });
+
+  it("practice lobby reaches a playing duel with board cards for the human seat", async () => {
+    const gateway = new GameGateway(new MemoryMatchStore());
+    const human = gateway.openSession("Sheridan");
+    const created = await gateway.handle(human.token, { type: "createLobby", displayName: "Sheridan", race: "Human", practice: true });
+    const lobby = created.direct.find((message) => message.type === "lobby");
+    if (lobby?.type !== "lobby" || !lobby.lobby.matchId) throw new Error("no practice lobby");
+    expect(lobby.lobby.seats).toHaveLength(2);
+    expect(lobby.lobby.seats.filter((seat) => seat.controller === "computer")).toHaveLength(1);
+
+    await gateway.handle(human.token, { type: "acknowledge", lobbyId: lobby.lobby.lobbyId });
+    await gateway.handle(human.token, { type: "submitDeck", lobbyId: lobby.lobby.lobbyId, deck: starterDeck("Human") });
+    const mid = await gateway.handle(human.token, { type: "requestSnapshot", matchId: lobby.lobby.matchId });
+    const midProjection = mid.projections.find((entry) => entry.token === human.token)?.message;
+    if (midProjection?.type !== "projection") throw new Error("no opening projection");
+    expect(midProjection.observation.status).toBe("setup");
+    expect(midProjection.observation.hand.length).toBeGreaterThan(0);
+
+    const hand = midProjection.observation.hand;
+    const ambassador = hand.find((card) => card.name?.toLowerCase().includes("ambassador"));
+    const character = hand.find((card) => card.primaryType === "character" && card.viewRef !== ambassador?.viewRef);
+    const fleet = hand.find((card) => card.primaryType === "fleet");
+    const event = hand.find((card) => card.primaryType === "event");
+    const started = await gateway.handle(human.token, {
+      type: "selectOpening",
+      lobbyId: lobby.lobby.lobbyId,
+      ambassadorId: ambassador!.viewRef,
+      otherIds: [character!.viewRef, fleet!.viewRef, event!.viewRef],
+    });
+    const live = started.projections.find((entry) => entry.token === human.token)?.message;
+    if (live?.type !== "projection") throw new Error("no live projection");
+    expect(live.observation.status).toBe("playing");
+    expect(live.observation.factions).toHaveLength(2);
+    const ownBoard = live.observation.cards.filter(
+      (card) => card.controllerSeat === live.observation.recipient && (card.zone === "innerCircle" || card.zone === "support"),
+    );
+    expect(ownBoard.length).toBeGreaterThan(0);
+    expect(live.observation.opponentHandCounts["seat-2"]).toBeGreaterThanOrEqual(0);
   });
 
   it("treats a repeated command id as a retry and rejects a stale version", async () => {
@@ -139,5 +178,159 @@ describe("sqlite match store", () => {
     expect(restored).toBe(true);
     const loaded = await store.load(lobby.lobby.matchId);
     expect(loaded?.version).toBeGreaterThan(0);
+  });
+});
+
+async function openPrivateDuel(gateway: GameGateway) {
+  const human = gateway.openSession("Host");
+  const created = await gateway.handle(human.token, {
+    type: "createLobby",
+    displayName: "Host",
+    race: "Human",
+    privateRoom: true,
+  });
+  const lobbyMsg = created.direct.find((message) => message.type === "lobby");
+  if (lobbyMsg?.type !== "lobby" || !lobbyMsg.lobby.privateCode) throw new Error("no private lobby");
+  const guest = gateway.openSession("Guest");
+  const joined = await gateway.handle(guest.token, {
+    type: "joinLobby",
+    privateCode: lobbyMsg.lobby.privateCode,
+    displayName: "Guest",
+    race: "Narn",
+  });
+  const seated = joined.direct.find((message) => message.type === "lobby");
+  if (seated?.type !== "lobby" || !seated.lobby.matchId) throw new Error("guest could not join");
+  return { human, guest, lobbyId: lobbyMsg.lobby.lobbyId, matchId: seated.lobby.matchId, privateCode: lobbyMsg.lobby.privateCode };
+}
+
+async function setupOpenings(gateway: GameGateway, humanToken: string, guestToken: string, lobbyId: string, matchId: string) {
+  for (const [token, race] of [
+    [humanToken, "Human"],
+    [guestToken, "Narn"],
+  ] as const) {
+    await gateway.handle(token, { type: "acknowledge", lobbyId });
+    await gateway.handle(token, { type: "submitDeck", lobbyId, deck: phase2DuelDeck(race) });
+  }
+  for (const token of [humanToken, guestToken]) {
+    const snap = await gateway.handle(token, { type: "requestSnapshot", matchId });
+    const projection = snap.projections.find((entry) => entry.token === token)?.message;
+    if (projection?.type !== "projection") throw new Error("missing opening projection");
+    const hand = projection.observation.hand;
+    const ambassador = hand.find((card) => card.name?.toLowerCase().includes("ambassador"));
+    const character = hand.find((card) => card.primaryType === "character" && card.viewRef !== ambassador?.viewRef);
+    const fleet = hand.find((card) => card.primaryType === "fleet");
+    const event = hand.find((card) => card.primaryType === "event");
+    await gateway.handle(token, {
+      type: "selectOpening",
+      lobbyId,
+      ambassadorId: ambassador!.viewRef,
+      otherIds: [character!.viewRef, fleet!.viewRef, event!.viewRef],
+    });
+  }
+}
+
+describe("Phase-2 private rooms and finish", () => {
+  it("lets a guest join a private table by code", async () => {
+    const gateway = new GameGateway(new MemoryMatchStore());
+    const { privateCode, matchId } = await openPrivateDuel(gateway);
+    expect(privateCode).toMatch(/^[A-Z0-9]{6}$/);
+    expect(matchId).toBeTruthy();
+  });
+
+  it("two humans finish a match through the authority with Phase-2 decks", async () => {
+    const store = new MemoryMatchStore();
+    const gateway = new GameGateway(store);
+    const { human, guest, lobbyId, matchId } = await openPrivateDuel(gateway);
+    await setupOpenings(gateway, human.token, guest.token, lobbyId, matchId);
+
+    const engine = gateway.engineForSeat(human.token);
+    if (!engine) throw new Error("no engine");
+    // Accelerate prior builds (END01 path); remaining plays are legal commands only.
+    const host = engine.state.factions.find((faction) => faction.seatId === "seat-1");
+    const away = engine.state.factions.find((faction) => faction.seatId === "seat-2");
+    if (!host || !away) throw new Error("missing factions");
+    host.influenceRating = 20;
+    away.influenceRating = 4;
+
+    const live = await gateway.handle(human.token, { type: "requestSnapshot", matchId });
+    const projection = live.projections.find((entry) => entry.token === human.token)?.message;
+    if (projection?.type !== "projection" || !projection.observation.pending?.decision) {
+      throw new Error("expected human decision");
+    }
+    const power = projection.observation.pending.decision.options.find((option) => option.label.toLowerCase().includes("surge") || option.id.startsWith("play:"));
+    const playPower =
+      projection.observation.pending.decision.options.find((option) => {
+        const card = [...projection.observation.hand, ...projection.observation.cards].find((entry) => entry.viewRef === option.id.replace(/^play:/, ""));
+        return card?.name?.toLowerCase().includes("surge") || card?.definitionId === "fixture.event.power";
+      }) ?? power;
+    if (!playPower) {
+      // Pass until a surge appears is heavy; fall back to rating 21 + double pass (END06).
+      host.influenceRating = 21;
+    }
+    const decision = projection.observation.pending.decision;
+    const optionId = playPower?.id ?? "pass";
+    await gateway.handle(human.token, {
+      type: "submitCommand",
+      command: {
+        matchId,
+        commandId: "finish-1",
+        expectedVersion: projection.observation.version,
+        kind: "submitChoice",
+        args: { decisionId: decision.decisionId, optionIds: [optionId] },
+      },
+    });
+
+    for (let guard = 0; guard < 40 && gateway.engineForSeat(human.token)?.state.status !== "finished"; guard += 1) {
+      const engineNow = gateway.engineForSeat(human.token);
+      if (!engineNow?.state.pending) break;
+      const seat = engineNow.state.pending.chooserSeat;
+      const token = seat === "seat-1" ? human.token : guest.token;
+      const view = await gateway.handle(token, { type: "requestSnapshot", matchId });
+      const msg = view.projections.find((entry) => entry.token === token)?.message;
+      if (msg?.type !== "projection" || !msg.observation.pending?.decision) break;
+      const pick =
+        msg.observation.pending.decision.options.find((option) => ["pass", "decline", "none", "abstain"].includes(option.id)) ??
+        msg.observation.pending.decision.options[0];
+      await gateway.handle(token, {
+        type: "submitCommand",
+        command: {
+          matchId,
+          commandId: `finish-${guard + 2}`,
+          expectedVersion: msg.observation.version,
+          kind: "submitChoice",
+          args: { decisionId: msg.observation.pending.decision.decisionId, optionIds: [pick.id] },
+        },
+      });
+    }
+
+    const end = gateway.engineForSeat(human.token);
+    expect(end?.state.status).toBe("finished");
+    expect(end?.state.winners.some((winner) => winner.seatId === "seat-1")).toBe(true);
+    const persisted = await store.load(matchId);
+    expect(persisted?.seats?.length).toBe(2);
+    expect(persisted?.privateCode).toBeTruthy();
+  });
+
+  it("reconnects a seat after a cold gateway resume", async () => {
+    const store = new MemoryMatchStore();
+    const gateway = new GameGateway(store);
+    const { human, guest, lobbyId, matchId } = await openPrivateDuel(gateway);
+    await setupOpenings(gateway, human.token, guest.token, lobbyId, matchId);
+    const before = await store.load(matchId);
+    expect(before?.seats?.some((seat) => seat.token === human.token)).toBe(true);
+
+    const cold = new GameGateway(store);
+    const resumed = await cold.resume(matchId);
+    expect(resumed).toBe(true);
+    cold.openSession("Host", human.token);
+    const snap = await cold.handle(human.token, { type: "authenticate", token: human.token });
+    expect(snap.direct.some((message) => message.type === "session")).toBe(true);
+    const view = await cold.handle(human.token, { type: "requestSnapshot", matchId });
+    const projection = view.projections.find((entry) => entry.token === human.token)?.message;
+    expect(projection?.type).toBe("projection");
+    if (projection?.type === "projection") {
+      expect(projection.observation.recipient).toBe("seat-1");
+      expect(projection.observation.status).toBe("playing");
+    }
   });
 });

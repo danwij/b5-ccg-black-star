@@ -1,12 +1,12 @@
 import { randomUUID } from "node:crypto";
-import { catalogMap, starterDeck } from "@b5/card-catalog";
+import { catalogMap, phase2DuelDeck } from "@b5/card-catalog";
 import { Engine, LegalPassAgent } from "@b5/engine-kernel";
 import type { ServerMessage } from "@b5/protocol";
 import type { ClientMessage, LobbyView } from "@b5/protocol";
 import type { DeckList, FactionSetup, MatchCommand } from "@b5/rules-api";
 import { ALTERNATE_FACTION_POWER, CRUSADE_EXPANSION, ENGINE_EDITION, TOURNAMENT_FORMAT } from "@b5/rules-variants";
 import { DEFAULT_SELECTION, PRODUCT_REGISTRY, resolvePackages } from "@b5/rules-original";
-import type { MatchStore } from "./store";
+import type { MatchStore, PersistedLobbySeat } from "./store";
 
 interface SeatRecord {
   token: string;
@@ -23,6 +23,9 @@ interface LobbyRecord {
   seats: SeatRecord[];
   engine: Engine | null;
   matchId: string | null;
+  /** Short code for private 2-player rooms; null for practice. */
+  privateCode: string | null;
+  practice: boolean;
 }
 
 export interface GatewayResult {
@@ -30,41 +33,83 @@ export interface GatewayResult {
   projections: Array<{ token: string; message: ServerMessage }>;
 }
 
+function shortCode(): string {
+  return randomUUID().replace(/-/g, "").slice(0, 6).toUpperCase();
+}
+
 export class GameGateway {
   private sessions = new Map<string, { token: string; displayName: string }>();
   private lobbies = new Map<string, LobbyRecord>();
   private tokenLobby = new Map<string, string>();
+  private codeLobby = new Map<string, string>();
 
   constructor(private readonly store: MatchStore) {}
 
-  openSession(displayName: string): { token: string } {
-    const token = randomUUID();
+  openSession(displayName: string, resumeToken?: string): { token: string } {
+    const token = resumeToken && resumeToken.length > 0 ? resumeToken : randomUUID();
     this.sessions.set(token, { token, displayName });
     return { token };
   }
 
+  /** Rebind a saved seat token after process restart (session row may be missing). */
+  ensureSession(token: string, displayName: string): void {
+    if (!this.sessions.has(token)) this.sessions.set(token, { token, displayName });
+  }
+
+  /** Test/acceptance hook: live engine for a seated token. */
+  engineForSeat(token: string): Engine | null {
+    return this.lobbyFor(token)?.engine ?? null;
+  }
+
   async handle(token: string, message: ClientMessage): Promise<GatewayResult> {
     const direct: ServerMessage[] = [];
+    if (message.type === "authenticate") {
+      await this.rebindToken(message.token);
+      if (!this.sessions.has(message.token)) {
+        return { direct: [{ type: "error", code: "auth", message: "Unknown session." }], projections: [] };
+      }
+      const lobby = this.lobbyFor(message.token);
+      const seatId = lobby?.seats.find((seat) => seat.token === message.token)?.seatId ?? message.token;
+      const result: GatewayResult = { direct: [{ type: "session", token: message.token, seatId }], projections: [] };
+      if (lobby) {
+        result.direct.push({ type: "lobby", lobby: this.lobbyView(lobby, message.token) });
+        if (lobby.matchId && lobby.engine) result.projections = this.projections(lobby);
+      }
+      return result;
+    }
     const session = this.sessions.get(token);
-    if (!session && message.type !== "authenticate") {
+    if (!session) {
       return { direct: [{ type: "error", code: "auth", message: "Authenticate before using the table." }], projections: [] };
     }
-    if (message.type === "authenticate") {
-      if (!this.sessions.has(message.token)) return { direct: [{ type: "error", code: "auth", message: "Unknown session." }], projections: [] };
-      return { direct: [{ type: "session", token: message.token, seatId: message.token }], projections: [] };
-    }
-    if (!session) return { direct: [{ type: "error", code: "auth", message: "Unknown session." }], projections: [] };
     if (message.type === "createLobby") {
-      const lobby = this.createLobby(session.token, message.displayName || session.displayName, message.race, Boolean(message.practice));
+      const lobby = this.createLobby(
+        session.token,
+        message.displayName || session.displayName,
+        message.race,
+        Boolean(message.practice),
+        Boolean(message.privateRoom),
+      );
       direct.push({ type: "lobby", lobby: this.lobbyView(lobby, session.token) });
     } else if (message.type === "joinLobby") {
-      const lobby = this.lobbies.get(message.lobbyId);
-      if (!lobby || (lobby.engine && lobby.engine.state.status !== "setup")) {
-      return { direct: [{ type: "error", code: "lobby", message: "That table is not open." }], projections: [] };
-    }
-      if (lobby.seats.some((seat) => seat.token === session.token)) return { direct: [{ type: "lobby", lobby: this.lobbyView(lobby, session.token) }], projections: [] };
-      if (lobby.seats.filter((seat) => seat.controller === "human").length >= 5) {
-        return { direct: [{ type: "error", code: "lobby", message: "The table is full." }], projections: [] };
+      let lobby = message.lobbyId ? this.lobbies.get(message.lobbyId) : undefined;
+      if (!lobby && message.privateCode) {
+        await this.resumeByPrivateCode(message.privateCode);
+        lobby = this.lobbies.get(this.codeLobby.get(message.privateCode.trim().toUpperCase()) ?? "") ?? this.findByCode(message.privateCode);
+      }
+      if (!lobby || (lobby.engine && lobby.engine.state.status !== "setup" && lobby.engine.state.status !== "playing")) {
+        return { direct: [{ type: "error", code: "lobby", message: "That table is not open." }], projections: [] };
+      }
+      if (lobby.practice) {
+        return { direct: [{ type: "error", code: "lobby", message: "Practice tables are not joinable." }], projections: [] };
+      }
+      if (lobby.seats.some((seat) => seat.token === session.token)) {
+        return { direct: [{ type: "lobby", lobby: this.lobbyView(lobby, session.token) }], projections: this.projections(lobby) };
+      }
+      if (lobby.engine && lobby.engine.state.status === "playing") {
+        return { direct: [{ type: "error", code: "lobby", message: "That match has already started." }], projections: [] };
+      }
+      if (lobby.seats.filter((seat) => seat.controller === "human").length >= 2) {
+        return { direct: [{ type: "error", code: "lobby", message: "This private table is full (2 players)." }], projections: [] };
       }
       lobby.seats.push({
         token: session.token,
@@ -77,16 +122,21 @@ export class GameGateway {
       });
       this.tokenLobby.set(session.token, lobby.id);
       this.ensureEngine(lobby);
+      await this.persist(lobby);
     } else if (message.type === "acknowledge" || message.type === "submitDeck" || message.type === "selectOpening") {
       const lobby = this.requireLobby(session.token, message.lobbyId);
       this.ensureEngine(lobby);
       const seat = lobby.seats.find((entry) => entry.token === session.token);
-      if (!seat || !lobby.engine) return { direct: [{ type: "error", code: "lobby", message: "Wait for another player before preparing a deck." }], projections: [] };
+      if (!seat || !lobby.engine) {
+        return { direct: [{ type: "error", code: "lobby", message: "Wait for another player before preparing a deck." }], projections: [] };
+      }
       if (message.type === "acknowledge") seat.acknowledged = true;
       if (message.type === "submitDeck") seat.deck = message.deck;
       const command = this.lobbyCommand(lobby, message, seat.seatId);
       const result = lobby.engine.apply(seat.seatId, command);
-      if (!result.ok) direct.push({ type: "commandResult", commandId: command.commandId, ok: false, error: result.error?.message, version: result.version });
+      if (!result.ok) {
+        direct.push({ type: "commandResult", commandId: command.commandId, ok: false, error: result.error?.message, version: result.version });
+      }
       await this.persist(lobby);
     } else if (message.type === "submitCommand") {
       const lobby = this.lobbyFor(session.token);
@@ -96,28 +146,52 @@ export class GameGateway {
       const command = { ...message.command, args: { ...message.command.args } };
       delete command.args.actorId;
       const result = lobby.engine.apply(seat.seatId, command);
-      direct.push({ type: "commandResult", commandId: command.commandId, ok: result.ok, error: result.error?.message, version: result.version });
+      direct.push({
+        type: "commandResult",
+        commandId: command.commandId,
+        ok: result.ok,
+        error: result.error?.message,
+        version: result.version,
+      });
       await this.persist(lobby);
       await this.runComputers(lobby);
     } else if (message.type === "requestSnapshot" || message.type === "spectate") {
-      const lobby = [...this.lobbies.values()].find((entry) => entry.matchId === message.matchId);
-      if (!lobby?.engine) return { direct: [{ type: "error", code: "match", message: "Unknown match." }], projections: [] };
+      let lobby = [...this.lobbies.values()].find((entry) => entry.matchId === message.matchId);
+      if (!lobby) {
+        await this.resume(message.matchId);
+        lobby = [...this.lobbies.values()].find((entry) => entry.matchId === message.matchId);
+      }
+      if (!lobby?.engine || !lobby.matchId) {
+        return { direct: [{ type: "error", code: "match", message: "Unknown match." }], projections: [] };
+      }
       if (message.type === "spectate") {
-        direct.push({ type: "projection", matchId: lobby.matchId, sequence: lobby.engine.state.sequence, observation: lobby.engine.project("spectator") });
+        direct.push({
+          type: "projection",
+          matchId: lobby.matchId,
+          sequence: lobby.engine.state.sequence,
+          observation: lobby.engine.project("spectator"),
+        });
         return { direct, projections: [] };
       }
+      this.tokenLobby.set(session.token, lobby.id);
     } else if (message.type === "setPreference") {
       const lobby = this.lobbyFor(session.token);
       const seat = lobby?.seats.find((entry) => entry.token === session.token);
       if (!lobby?.engine || !seat) return { direct: [{ type: "error", code: "match", message: "No active match." }], projections: [] };
       lobby.engine.apply(seat.seatId, this.makeCommand(lobby.engine, "setPreference", { autoDeclineOptional: message.autoDeclineOptional }));
+      await this.persist(lobby);
     }
     const lobby = this.lobbyFor(session.token);
     if (lobby) direct.push({ type: "lobby", lobby: this.lobbyView(lobby, session.token) });
     return { direct, projections: lobby ? this.projections(lobby) : [] };
   }
 
-  private createLobby(token: string, displayName: string, race: string, practice: boolean): LobbyRecord {
+  private findByCode(code: string): LobbyRecord | undefined {
+    const id = this.codeLobby.get(code.trim().toUpperCase());
+    return id ? this.lobbies.get(id) : undefined;
+  }
+
+  private createLobby(token: string, displayName: string, race: string, practice: boolean, privateRoom: boolean): LobbyRecord {
     const seats: SeatRecord[] = [{ token, seatId: "seat-1", displayName, race, controller: "human", acknowledged: false, deck: null }];
     if (practice) {
       seats.push({
@@ -127,12 +201,22 @@ export class GameGateway {
         race: race === "Human" ? "Narn" : "Human",
         controller: "computer",
         acknowledged: true,
-        deck: starterDeck(race === "Human" ? "Narn" : "Human"),
+        deck: phase2DuelDeck(race === "Human" ? "Narn" : "Human"),
       });
     }
-    const lobby: LobbyRecord = { id: randomUUID(), seats, engine: null, matchId: null };
+    const privateCode = practice ? null : shortCode();
+    void privateRoom; // Phase-2 human lobbies are always private join-code rooms.
+    const lobby: LobbyRecord = {
+      id: randomUUID(),
+      seats,
+      engine: null,
+      matchId: null,
+      privateCode,
+      practice,
+    };
     this.lobbies.set(lobby.id, lobby);
     for (const seat of seats) this.tokenLobby.set(seat.token, lobby.id);
+    if (privateCode) this.codeLobby.set(privateCode, lobby.id);
     if (practice) this.ensureEngine(lobby);
     return lobby;
   }
@@ -152,7 +236,9 @@ export class GameGateway {
     lobby.engine = engine;
     lobby.matchId = matchId;
     for (const seat of lobby.seats) {
-      if (seat.controller === "computer") engine.apply(seat.seatId, this.makeCommand(engine, "setPreference", { autoDeclineOptional: true }));
+      if (seat.controller === "computer") {
+        engine.apply(seat.seatId, this.makeCommand(engine, "setPreference", { autoDeclineOptional: true }));
+      }
       if (seat.acknowledged) engine.apply(seat.seatId, this.makeCommand(engine, "acknowledge"));
       if (seat.deck) engine.apply(seat.seatId, this.makeCommand(engine, "submitDeck", { deck: seat.deck }));
       if (seat.controller === "computer" && seat.deck) this.chooseOpening(engine, seat.seatId, seat.race);
@@ -161,12 +247,17 @@ export class GameGateway {
 
   private chooseOpening(engine: Engine, seatId: string, race: string): void {
     const owned = Object.values(engine.state.instances).filter((card) => card.ownerSeat === seatId && card.zone === "submitted");
-    const ambassador = owned.find((card) => catalogMap().get(card.definitionId)?.startingAmbassador && catalogMap().get(card.definitionId)?.printedRace === race);
+    const ambassador = owned.find(
+      (card) => catalogMap().get(card.definitionId)?.startingAmbassador && catalogMap().get(card.definitionId)?.printedRace === race,
+    );
     const character = owned.find((card) => catalogMap().get(card.definitionId)?.primaryType === "character" && card !== ambassador);
     const fleet = owned.find((card) => catalogMap().get(card.definitionId)?.primaryType === "fleet");
     const event = owned.find((card) => catalogMap().get(card.definitionId)?.primaryType === "event");
     if (!ambassador || !character || !fleet || !event) return;
-    engine.apply(seatId, this.makeCommand(engine, "selectOpening", { ambassadorId: ambassador.id, otherIds: [character.id, fleet.id, event.id] }));
+    engine.apply(
+      seatId,
+      this.makeCommand(engine, "selectOpening", { ambassadorId: ambassador.id, otherIds: [character.id, fleet.id, event.id] }),
+    );
   }
 
   private lobbyCommand(lobby: LobbyRecord, message: ClientMessage, seatId: string): MatchCommand {
@@ -198,37 +289,125 @@ export class GameGateway {
         rememberedEvents: observation.log,
         budget: { maxSteps: 10, deadlineMs: 20 },
       });
-      engine.apply(seat.seatId, { ...decision.command, commandId: `computer-${engine.state.version}-${guard}`, matchId: engine.state.matchId });
+      engine.apply(seat.seatId, {
+        ...decision.command,
+        commandId: `computer-${engine.state.version}-${guard}`,
+        matchId: engine.state.matchId,
+      });
       await this.persist(lobby);
     }
   }
 
   private async persist(lobby: LobbyRecord): Promise<void> {
     if (!lobby.engine || !lobby.matchId) return;
-    await this.store.save({ matchId: lobby.matchId, version: lobby.engine.state.version, snapshot: lobby.engine.snapshot() });
+    const seats: PersistedLobbySeat[] = lobby.seats.map((seat) => ({
+      token: seat.token,
+      seatId: seat.seatId,
+      displayName: seat.displayName,
+      race: seat.race,
+      controller: seat.controller,
+    }));
+    await this.store.save({
+      matchId: lobby.matchId,
+      version: lobby.engine.state.version,
+      snapshot: lobby.engine.snapshot(),
+      lobbyId: lobby.id,
+      seats,
+      privateCode: lobby.privateCode,
+    });
     await this.store.append(lobby.matchId, lobby.engine.state.sequence, { version: lobby.engine.state.version });
   }
 
+  /**
+   * Restore a match into memory (process restart / reconnect).
+   * Rebuilds lobby seats and session rows from the persisted roster.
+   */
   async resume(matchId: string): Promise<boolean> {
+    const existing = [...this.lobbies.values()].find((entry) => entry.matchId === matchId);
+    if (existing?.engine) {
+      const saved = await this.store.load(matchId);
+      if (!saved) return false;
+      existing.engine.restore(saved.snapshot);
+      return existing.engine.state.version === saved.version;
+    }
     const saved = await this.store.load(matchId);
+    if (!saved?.lobbyId || !saved.seats?.length) return false;
+    return this.hydrateLobby(saved);
+  }
+
+  async resumeByPrivateCode(code: string): Promise<boolean> {
+    if (!this.store.loadByPrivateCode) return false;
+    const saved = await this.store.loadByPrivateCode(code);
     if (!saved) return false;
-    const lobby = [...this.lobbies.values()].find((entry) => entry.matchId === matchId);
-    if (!lobby?.engine) return false;
-    lobby.engine.restore(saved.snapshot);
-    return lobby.engine.state.version === saved.version;
+    if ([...this.lobbies.values()].some((lobby) => lobby.matchId === saved.matchId)) return true;
+    return this.hydrateLobby(saved);
+  }
+
+  private async rebindToken(token: string): Promise<void> {
+    if (this.sessions.has(token) && this.tokenLobby.has(token)) return;
+    for (const lobby of this.lobbies.values()) {
+      const seat = lobby.seats.find((entry) => entry.token === token);
+      if (seat) {
+        this.ensureSession(token, seat.displayName);
+        this.tokenLobby.set(token, lobby.id);
+        return;
+      }
+    }
+    // Cold start: scan store is not indexed by token; client must requestSnapshot with matchId.
+  }
+
+  private hydrateLobby(saved: NonNullable<Awaited<ReturnType<MatchStore["load"]>>>): boolean {
+    if (!saved.lobbyId || !saved.seats?.length) return false;
+    const seats: SeatRecord[] = saved.seats.map((seat) => ({
+      token: seat.token,
+      seatId: seat.seatId,
+      displayName: seat.displayName,
+      race: seat.race,
+      controller: seat.controller,
+      acknowledged: true,
+      deck: null,
+    }));
+    const lobby: LobbyRecord = {
+      id: saved.lobbyId,
+      seats,
+      engine: null,
+      matchId: saved.matchId,
+      privateCode: saved.privateCode ?? null,
+      practice: seats.some((seat) => seat.controller === "computer"),
+    };
+    const manifest = resolvePackages(DEFAULT_SELECTION, PRODUCT_REGISTRY, { cardSemanticsHash: "sample-enabled" });
+    const setups: FactionSetup[] = seats.map((seat) => ({
+      seatId: seat.seatId,
+      race: seat.race,
+      factionId: `${seat.race.toLowerCase()}-${seat.seatId}`,
+      designations: [],
+      displayName: seat.displayName,
+    }));
+    const engine = new Engine(saved.matchId, manifest, setups, 11, { catalog: catalogMap() });
+    engine.restore(saved.snapshot);
+    lobby.engine = engine;
+    this.lobbies.set(lobby.id, lobby);
+    for (const seat of seats) {
+      this.tokenLobby.set(seat.token, lobby.id);
+      this.ensureSession(seat.token, seat.displayName);
+    }
+    if (lobby.privateCode) this.codeLobby.set(lobby.privateCode, lobby.id);
+    return engine.state.version === saved.version;
   }
 
   private projections(lobby: LobbyRecord): Array<{ token: string; message: ServerMessage }> {
     if (!lobby.engine || !lobby.matchId) return [];
-    return lobby.seats.filter((seat) => seat.controller === "human").map((seat) => ({
-      token: seat.token,
-      message: {
-        type: "projection",
-        matchId: lobby.matchId!,
-        sequence: lobby.engine!.state.sequence,
-        observation: lobby.engine!.project(seat.seatId),
-      },
-    }));
+    return lobby.seats
+      .filter((seat) => seat.controller === "human")
+      .map((seat) => ({
+        token: seat.token,
+        message: {
+          type: "projection",
+          matchId: lobby.matchId!,
+          sequence: lobby.engine!.state.sequence,
+          observation: lobby.engine!.project(seat.seatId),
+        },
+      }));
   }
 
   private lobbyView(lobby: LobbyRecord, token: string): LobbyView {
@@ -238,6 +417,8 @@ export class GameGateway {
       matchId: lobby.matchId,
       manifestHash: lobby.engine?.state.manifest.manifestHash ?? null,
       rulesTitle: "Published original rules",
+      privateCode: lobby.privateCode,
+      practice: lobby.practice,
       unavailablePresets: [ENGINE_EDITION, CRUSADE_EXPANSION, TOURNAMENT_FORMAT, ALTERNATE_FACTION_POWER].map((preset) => ({
         id: preset.id,
         title: preset.title,
@@ -275,5 +456,5 @@ export class GameGateway {
 }
 
 export function defaultDeck(race: string): DeckList {
-  return starterDeck(race);
+  return phase2DuelDeck(race);
 }

@@ -1,0 +1,51 @@
+import { frameFile, type OwnerCardFace } from "@b5/card-catalog/face";
+import type { PublicCard } from "@b5/rules-api";
+
+function titleCase(value: string | undefined): string {
+  if (!value) return "";
+  return value.charAt(0).toUpperCase() + value.slice(1);
+}
+
+/**
+ * Map an authorized public/hand card into the shared OwnerCardFace shape used by composeCard.
+ * Search/catalog and the match table both render through the same face composer.
+ */
+export function ownerFaceFromPublic(card: PublicCard, raceHint: string | null = null): OwnerCardFace {
+  const primaryType = titleCase(card.primaryType) || "Character";
+  const race =
+    raceHint ??
+    (primaryType === "Character" ? "Neutral" : null);
+  return {
+    id: card.definitionId ?? card.viewRef,
+    printingId: 0,
+    name: card.name ?? "Unknown card",
+    primaryType,
+    subtype: "",
+    race: primaryType === "Character" ? race : null,
+    edition: "",
+    rarity: "",
+    printedCost: card.printedCost ?? null,
+    abilities: {
+      diplomacy: card.abilities?.diplomacy,
+      intrigue: card.abilities?.intrigue,
+      psi: card.abilities?.psi,
+      military: card.abilities?.military,
+      leadership: card.abilities?.leadership,
+    },
+    marks: {
+      conspiracy: card.marks.conspiracy,
+      destiny: card.marks.destiny,
+      doom: card.marks.doom,
+      strife: card.marks.strife,
+      shadow: card.marks.shadow,
+      vorlon: card.marks.vorlon,
+    },
+    boldText: "",
+    rulesText: card.text ?? "",
+    flavorText: "",
+    imageFile: null,
+    frameFile: frameFile(primaryType, primaryType === "Character" ? race : null),
+    coverage: "normalized",
+    enabled: false,
+  };
+}

@@ -1,0 +1,369 @@
+import type { PublicCard, SeatObservation } from "@b5/rules-api";
+import { cardOptions, nonCardOptions } from "./choice-targeting";
+
+export type TableBand =
+  | "opponentHand"
+  | "opponentBoard"
+  | "center"
+  | "ownBoard"
+  | "ownHand"
+  | "chrome"
+  | "action";
+
+/** Where a non-you seat sits relative to the local player. */
+export type OpponentTableRole = "facing" | "left" | "right" | "far";
+
+/**
+ * Phase-2 practice uses the classic dual-band board (one opponent across the table).
+ * Three-to-five player tables need a different presentation (side/far lanes or a focus seat);
+ * those matches use `arrangement: "multi-pending"` until that UX is designed.
+ */
+export type TableArrangement = "duel" | "multi-pending";
+
+export interface TableHitBox {
+  id: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  label: string;
+  kind: "card" | "menu" | "action" | "pile" | "seat";
+  band: TableBand;
+  viewRef?: string;
+  seatId?: string;
+}
+
+export interface PlacedCard {
+  card: PublicCard;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+export interface OpponentLane {
+  seatId: string;
+  role: OpponentTableRole;
+  seat: { x: number; y: number; w: number; h: number; label: string };
+  board: PlacedCard[];
+  handBacks: Array<{ x: number; y: number; w: number; h: number; index: number }>;
+  deck: { x: number; y: number; w: number; h: number; label: string };
+}
+
+export interface TableLayoutModel {
+  arrangement: TableArrangement;
+  phone: boolean;
+  cardW: number;
+  cardH: number;
+  hits: TableHitBox[];
+  ownHand: PlacedCard[];
+  ownBoard: PlacedCard[];
+  /** All non-you seats. Duel has length 1 with role `facing`. */
+  opponents: OpponentLane[];
+  ownSeat: { x: number; y: number; w: number; h: number; label: string };
+  ownDeck: { x: number; y: number; w: number; h: number; label: string };
+  ownDiscard: { x: number; y: number; w: number; h: number; label: string };
+  prompt: { x: number; y: number; w: number; h: number; text: string };
+  /** Card viewRefs that are legal targets for the current decision. */
+  legalViewRefs: Set<string>;
+  /** optionId keyed by viewRef for tap-to-choose. */
+  optionByViewRef: Map<string, string>;
+  /** Convenience for duel renderers — facing opponent board, else empty. */
+  opponentBoard: PlacedCard[];
+  opponentHandBacks: Array<{ x: number; y: number; w: number; h: number; index: number }>;
+  opponentSeat: { x: number; y: number; w: number; h: number; label: string };
+  opponentDeck: { x: number; y: number; w: number; h: number; label: string };
+}
+
+function isBoardZone(zone: string): boolean {
+  return zone === "innerCircle" || zone === "support";
+}
+
+function assignOpponentRoles(count: number): OpponentTableRole[] {
+  if (count <= 1) return ["facing"];
+  if (count === 2) return ["left", "right"];
+  if (count === 3) return ["left", "facing", "right"];
+  return ["left", "far", "facing", "right"].slice(0, count) as OpponentTableRole[];
+}
+
+function placeRow(cards: PublicCard[], y: number, maxVisible: number, width: number, margin: number, cardW: number, cardH: number, phone: boolean): PlacedCard[] {
+  const visible = cards.slice(0, maxVisible);
+  const gap = phone ? 6 : 10;
+  const total = visible.length * cardW + Math.max(0, visible.length - 1) * gap;
+  const startX = Math.max(margin + (phone ? 70 : 110), Math.round((width - total) / 2));
+  return visible.map((card, index) => ({
+    card,
+    x: startX + index * (cardW + gap),
+    y,
+    w: cardW,
+    h: cardH,
+  }));
+}
+
+function handBacks(count: number, y: number, width: number, margin: number, cardW: number, cardH: number, phone: boolean, centerX?: number) {
+  const backW = Math.round(cardW * 0.72);
+  const backH = Math.round(cardH * 0.55);
+  const backGap = 6;
+  const visible = Math.min(count, phone ? 7 : 10);
+  const backTotal = visible * backW + Math.max(0, visible - 1) * backGap;
+  const origin = centerX ?? width / 2;
+  const backStart = Math.max(margin + 8, Math.round(origin - backTotal / 2));
+  return Array.from({ length: visible }, (_, index) => ({
+    x: backStart + index * (backW + backGap),
+    y,
+    w: backW,
+    h: backH,
+    index,
+  }));
+}
+
+/**
+ * Match table geometry for the local seat.
+ * Duel (exactly one opponent): Arena-style bands — opponent across, own board, own hand at bottom.
+ * Multi-seat: provisional top dock of opponent seats only; full ring/side lanes are not designed yet.
+ */
+export function layoutMatchTable(width: number, height: number, observation: SeatObservation): TableLayoutModel {
+  const phone = width < 900;
+  const cardW = phone ? 72 : 96;
+  const cardH = Math.round(cardW * (510 / 356));
+  const you = observation.recipient;
+  const ownFaction = observation.factions.find((faction) => faction.seatId === you);
+  const otherFactions = observation.factions.filter((faction) => faction.seatId !== you);
+  const arrangement: TableArrangement = otherFactions.length <= 1 ? "duel" : "multi-pending";
+  const roles = assignOpponentRoles(otherFactions.length);
+
+  const ownHandCards = observation.hand.filter((card) => !card.hidden);
+  const ownBoardCards = observation.cards.filter((card) => card.controllerSeat === you && isBoardZone(card.zone) && !card.hidden);
+
+  const margin = phone ? 10 : 16;
+  const handY = height - cardH - margin;
+  const ownBoardY = handY - cardH - (phone ? 12 : 18);
+  const opponentHandY = margin;
+  const opponentBoardY = opponentHandY + Math.round(cardH * 0.55) + (phone ? 10 : 14);
+  const centerY = Math.round((ownBoardY + opponentBoardY + cardH) / 2) - 24;
+
+  const ownHand = placeRow(ownHandCards, handY, phone ? 6 : 10, width, margin, cardW, cardH, phone);
+  const ownBoard = placeRow(ownBoardCards, ownBoardY, phone ? 5 : 8, width, margin, cardW, cardH, phone);
+
+  const seatW = phone ? 120 : 160;
+  const pileW = phone ? 52 : 64;
+  const pileH = Math.round(pileW * (510 / 356));
+  const ownDeckCount = observation.deckCounts[you] ?? 0;
+  const ownDiscardCount = observation.discardCounts[you] ?? 0;
+
+  const ownSeat = {
+    x: margin,
+    y: handY + Math.round(cardH * 0.15),
+    w: seatW,
+    h: 56,
+    label: `${ownFaction?.displayName ?? "You"} · Infl ${ownFaction?.availableInfluence ?? 0}/${ownFaction?.influenceRating ?? 0}`,
+  };
+  const ownDeck = {
+    x: margin,
+    y: ownBoardY + cardH - pileH,
+    w: pileW,
+    h: pileH,
+    label: `Deck ${ownDeckCount}`,
+  };
+  const ownDiscard = {
+    x: margin + pileW + 8,
+    y: ownBoardY + cardH - pileH,
+    w: pileW,
+    h: pileH,
+    label: `Discard ${ownDiscardCount}`,
+  };
+
+  const opponents: OpponentLane[] = [];
+
+  if (arrangement === "duel" && otherFactions[0]) {
+    const opponent = otherFactions[0];
+    const boardCards = observation.cards.filter(
+      (card) => card.controllerSeat === opponent.seatId && isBoardZone(card.zone) && !card.hidden,
+    );
+    const handCount = observation.opponentHandCounts[opponent.seatId] ?? 0;
+    opponents.push({
+      seatId: opponent.seatId,
+      role: "facing",
+      seat: {
+        x: margin,
+        y: opponentHandY,
+        w: seatW,
+        h: 56,
+        label: `${opponent.displayName} · Infl ${opponent.availableInfluence}/${opponent.influenceRating}`,
+      },
+      board: placeRow(boardCards, opponentBoardY, phone ? 5 : 8, width, margin, cardW, cardH, phone),
+      handBacks: handBacks(handCount, opponentHandY, width, margin, cardW, cardH, phone),
+      deck: {
+        x: width - margin - pileW,
+        y: opponentBoardY,
+        w: pileW,
+        h: pileH,
+        label: `Deck ${observation.deckCounts[opponent.seatId] ?? 0}`,
+      },
+    });
+  } else {
+    // Provisional multi-seat dock: identity + hand count only. Do not stretch the duel mirror
+    // across every opponent — board cards stay inspectable via a single compressed strip later.
+    const dockH = 56;
+    const gap = 8;
+    const dockW = Math.min(seatW, Math.floor((width - margin * 2 - gap * Math.max(0, otherFactions.length - 1)) / Math.max(1, otherFactions.length)));
+    otherFactions.forEach((opponent, index) => {
+      const handCount = observation.opponentHandCounts[opponent.seatId] ?? 0;
+      const x = margin + index * (dockW + gap);
+      opponents.push({
+        seatId: opponent.seatId,
+        role: roles[index] ?? "far",
+        seat: {
+          x,
+          y: opponentHandY,
+          w: dockW,
+          h: dockH,
+          label: `${opponent.displayName} · ${handCount} in hand · Infl ${opponent.availableInfluence}`,
+        },
+        board: [],
+        handBacks: [],
+        deck: {
+          x,
+          y: opponentHandY + dockH + 6,
+          w: Math.min(pileW, dockW),
+          h: Math.round(Math.min(pileW, dockW) * (510 / 356)),
+          label: `Deck ${observation.deckCounts[opponent.seatId] ?? 0}`,
+        },
+      });
+    });
+  }
+
+  const facing = opponents.find((lane) => lane.role === "facing") ?? opponents[0];
+  const promptText =
+    arrangement === "multi-pending"
+      ? `Multi-seat table (${otherFactions.length} opponents) — provisional dock; dual-band layout is for 2-player.`
+      : observation.pending?.youAreChooser
+        ? observation.pending.publicPrompt
+        : `${observation.phase} · turn ${observation.turn}${observation.activeSeat === you ? " · your action" : ""}`;
+  const prompt = {
+    x: phone ? margin : Math.round(width / 2 - 220),
+    y: centerY,
+    w: phone ? width - margin * 2 : 440,
+    h: arrangement === "multi-pending" ? 64 : 48,
+    text: promptText,
+  };
+
+  const hits: TableHitBox[] = [];
+  hits.push({ id: "menu:home", x: width - 150, y: 12, w: 130, h: 36, label: "Leave table", kind: "menu", band: "chrome" });
+  hits.push({ id: "seat:own", ...ownSeat, kind: "seat", band: "chrome", seatId: you });
+  hits.push({ id: "pile:own-deck", ...ownDeck, kind: "pile", band: "chrome" });
+  hits.push({ id: "pile:own-discard", ...ownDiscard, kind: "pile", band: "chrome" });
+
+  for (const lane of opponents) {
+    hits.push({
+      id: `seat:${lane.seatId}`,
+      ...lane.seat,
+      kind: "seat",
+      band: "chrome",
+      seatId: lane.seatId,
+    });
+    hits.push({
+      id: `pile:deck:${lane.seatId}`,
+      ...lane.deck,
+      kind: "pile",
+      band: "chrome",
+      seatId: lane.seatId,
+    });
+    for (const entry of lane.board) {
+      hits.push({
+        id: `card:${entry.card.viewRef}`,
+        x: entry.x,
+        y: entry.y,
+        w: entry.w,
+        h: entry.h,
+        label: entry.card.name ?? "Card",
+        kind: "card",
+        band: "opponentBoard",
+        viewRef: entry.card.viewRef,
+        seatId: lane.seatId,
+      });
+    }
+  }
+
+  for (const entry of ownHand) {
+    hits.push({
+      id: `card:${entry.card.viewRef}`,
+      x: entry.x,
+      y: entry.y,
+      w: entry.w,
+      h: entry.h,
+      label: entry.card.name ?? "Card",
+      kind: "card",
+      band: "ownHand",
+      viewRef: entry.card.viewRef,
+      seatId: you,
+    });
+  }
+  for (const entry of ownBoard) {
+    hits.push({
+      id: `card:${entry.card.viewRef}`,
+      x: entry.x,
+      y: entry.y,
+      w: entry.w,
+      h: entry.h,
+      label: entry.card.name ?? "Card",
+      kind: "card",
+      band: "ownBoard",
+      viewRef: entry.card.viewRef,
+      seatId: you,
+    });
+  }
+
+  const decision = observation.pending?.youAreChooser ? observation.pending.decision : null;
+  const targeted = cardOptions(decision);
+  const legalViewRefs = new Set(targeted.map((entry) => entry.viewRef));
+  const optionByViewRef = new Map(targeted.map((entry) => [entry.viewRef, entry.optionId]));
+  const chromeActions =
+    decision && observation.pending?.youAreChooser
+      ? nonCardOptions(decision)
+      : observation.legalActions.map((action) => ({ id: action.id, label: action.label }));
+  chromeActions.slice(0, phone ? 4 : 8).forEach((action, index) => {
+    hits.push({
+      id: `action:${action.id}`,
+      x: phone ? margin : width - 320,
+      y: phone ? ownBoardY - 52 - index * 44 : 96 + index * 48,
+      w: phone ? width - margin * 2 : 290,
+      h: 40,
+      label: action.label,
+      kind: "action",
+      band: "action",
+    });
+  });
+
+  const emptySeat = { x: 0, y: 0, w: 0, h: 0, label: "" };
+  const emptyPile = { x: 0, y: 0, w: 0, h: 0, label: "" };
+
+  return {
+    arrangement,
+    phone,
+    cardW,
+    cardH,
+    hits,
+    ownHand,
+    ownBoard,
+    opponents,
+    ownSeat,
+    ownDeck,
+    ownDiscard,
+    prompt,
+    legalViewRefs,
+    optionByViewRef,
+    opponentBoard: facing?.board ?? [],
+    opponentHandBacks: facing?.handBacks ?? [],
+    opponentSeat: facing?.seat ?? emptySeat,
+    opponentDeck: facing?.deck ?? emptyPile,
+  };
+}
+
+export function hitTable(hits: readonly TableHitBox[], x: number, y: number): TableHitBox | null {
+  for (let index = hits.length - 1; index >= 0; index -= 1) {
+    const hit = hits[index];
+    if (x >= hit.x && y >= hit.y && x <= hit.x + hit.w && y <= hit.y + hit.h) return hit;
+  }
+  return null;
+}
