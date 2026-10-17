@@ -1806,7 +1806,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a Ranger you control.  The target character gains +1 Intrigue and +1 Leadership."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.ranger-int-lead-1"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "advanced_training.webp"
@@ -1823,9 +1825,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [capture-control]",
+    "coverageNote": "Owner printing 36 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -8320,7 +8322,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple. Babylon 5 gains +1 influence when Brakiri Merchant is sponsored by a Non-Aligned faction."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.on-sponsor-b5-1-if-na"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "brakiri_merchant.webp"
@@ -8337,9 +8341,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 165 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -26732,7 +26736,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate and neutralize your ambassador.  Your ambassador gains a Destiny Mark."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.rotate-neutralize-amb-destiny"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "for_my_people.webp"
@@ -26749,9 +26755,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 532 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -39184,7 +39190,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "A Non-Narn character with a Psi of 0 gains Psi 3.  Cannot be played on an ambassador."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.latent-telepath"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "latent_telepath.webp"
@@ -39201,9 +39209,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 778 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -47192,7 +47200,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "All characters you control who do not have a Strife Mark suffer 1 less damage when attacked."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.monks-resist-1"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "monks.webp"
@@ -47209,9 +47219,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [damage-attack, marks, capture-control]",
+    "coverageNote": "Owner printing 937 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -49015,7 +49025,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate and target a character whose highest ability is 4 or less.  That character rotates for no effect."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.rotate-weak-character"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "narn_rabble.webp"
@@ -49032,9 +49044,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 974 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -60714,7 +60726,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Discard any target non-ambassador character with 3 or more Doom Marks."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.discard-doom-3"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "reaping_iniquity.webp"
@@ -60731,9 +60745,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked",
+    "coverageNote": "Owner printing 1208 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -62260,7 +62274,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You may only sponsor this fleet if you have a tension of 5 towards another race."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.sponsor-tension-5"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "reserve_fleet.webp"
@@ -62277,9 +62293,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Owner printing 1239 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -74083,7 +74099,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target character's non-zero abilities are increased by 2 for the rest of the turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.boost-nonzero-2"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "that's_the_spirit.webp"
@@ -74100,9 +74118,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 1475 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -82913,7 +82931,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Your cost to sponsor any character with Leadership greater than 0 is reduced by 2."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.war-college"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "war_college.webp"
@@ -82930,9 +82950,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Owner printing 1651 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

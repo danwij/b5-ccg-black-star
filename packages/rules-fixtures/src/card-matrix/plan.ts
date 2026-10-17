@@ -119,6 +119,11 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
         break;
       case "declareWarState":
       case "rotateAmbassador":
+      case "neutralizeAmbassador":
+      case "discardTarget":
+      case "boostNonZeroAbilities":
+        addType(into, "character");
+        break;
       case "freeTrade":
         break;
       case "adjustTension":
@@ -203,6 +208,12 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
   }
   if (behavior.group?.abilityAura) {
     addType(into, "character");
+  }
+  if (behavior.group?.sponsorDiscountLeadershipCharacters || behavior.group?.controlledCharactersAttackDamageResist) {
+    addType(into, "character");
+  }
+  if (behavior.fleet?.sponsorRequireTensionTowardOtherRace !== undefined) {
+    addType(into, "fleet");
   }
   if (behavior.aftermath?.hostAbilityWhile || behavior.aftermath?.remainsInPlay) {
     addType(into, "character");

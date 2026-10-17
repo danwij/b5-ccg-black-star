@@ -378,8 +378,15 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
     const attachedBehaviorId =
       attachedDef.behaviorRefsByRuleset[state.manifest.rulesetId] ??
       Object.values(attachedDef.behaviorRefsByRuleset)[0];
-    const hostAbility = getBehavior(attachedBehaviorId)?.enhancement?.hostAbility;
-    if (hostAbility && hostAbility.ability === ability) total += hostAbility.amount;
+    const enhancement = getBehavior(attachedBehaviorId)?.enhancement;
+    const hostAbilities = enhancement?.hostAbilities?.length
+      ? enhancement.hostAbilities
+      : enhancement?.hostAbility
+        ? [enhancement.hostAbility]
+        : [];
+    for (const hostAbility of hostAbilities) {
+      if (hostAbility.ability === ability) total += hostAbility.amount;
+    }
   }
   return total;
 }

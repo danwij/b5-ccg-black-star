@@ -1309,10 +1309,7 @@ export class Engine {
         return false;
       }
       if (card.neutralized) return false;
-      if (enhancement?.requireHostPsiGreaterThan !== undefined) {
-        const psi = currentAbility(this.state, card, this.def(card), "psi", this.deps.catalog);
-        if (psi <= enhancement.requireHostPsiGreaterThan) return false;
-      }
+      if (!this.enhancementHostLegal(enhancement, card)) return false;
       return true;
     });
     if (hosts.length === 0) throw new Error("That enhancement needs a character to attach to.");
@@ -1338,6 +1335,30 @@ export class Engine {
     this.applyAttachEnhancement(actor, instanceId, fleetId, Boolean(pending.resume.openResponses));
   }
 
+  private enhancementHostLegal(
+    enhancement: NonNullable<Behavior["enhancement"]> | undefined,
+    host: CardInstance,
+  ): boolean {
+    if (!enhancement) return true;
+    const definition = this.def(host);
+    if (enhancement.requireHostPsiGreaterThan !== undefined) {
+      const psi = currentAbility(this.state, host, definition, "psi", this.deps.catalog);
+      if (psi <= enhancement.requireHostPsiGreaterThan) return false;
+    }
+    if (enhancement.requireHostTrait) {
+      const needle = enhancement.requireHostTrait.toLowerCase();
+      if (!definition.boldTraits.some((trait) => trait.toLowerCase().includes(needle))) return false;
+    }
+    if (enhancement.requireHostPrintedPsi !== undefined) {
+      if ((definition.printedAbilities.psi ?? 0) !== enhancement.requireHostPrintedPsi) return false;
+    }
+    if (enhancement.forbidAmbassador) {
+      if (this.state.factions.some((seat) => seat.ambassadorInstanceId === host.id)) return false;
+    }
+    if (enhancement.forbidHostRace && definition.printedRace === enhancement.forbidHostRace) return false;
+    return true;
+  }
+
   private applyAttachEnhancement(actor: string, instanceId: string, hostId: string, openResponses: boolean): void {
     const card = this.state.instances[instanceId];
     const host = this.state.instances[hostId];
@@ -1355,11 +1376,8 @@ export class Engine {
     if (!want && enhancement?.squadron && this.def(host).primaryType !== "fleet") {
       throw new Error("Squadron enhancements attach to fleets.");
     }
-    if (enhancement?.requireHostPsiGreaterThan !== undefined) {
-      const psi = currentAbility(this.state, host, this.def(host), "psi", this.deps.catalog);
-      if (psi <= enhancement.requireHostPsiGreaterThan) {
-        throw new Error(`Host must have Psi greater than ${enhancement.requireHostPsiGreaterThan}.`);
-      }
+    if (!this.enhancementHostLegal(enhancement, host)) {
+      throw new Error("That host is not legal for this enhancement.");
     }
     if (enhancement?.exclusiveWeapon) {
       const hasWeapon = Object.values(this.state.instances).some((other) => {
@@ -1492,7 +1510,10 @@ export class Engine {
       }));
       return;
     }
-    const targets = this.targetsFor(actor, targetKind);
+    let targets = this.targetsFor(actor, targetKind);
+    if (targetKind === "character" || targetKind === "controlled-character") {
+      targets = targets.filter((target) => this.eventCharacterTargetLegal(behavior.event, target));
+    }
     if (targetKind !== "none" && targets.length === 0) throw new Error("There is no legal target.");
     if (targetKind === "none" || targets.length === 1) this.finishPlay(actor, card.id, targets[0]?.id ?? null);
     else {
@@ -1509,6 +1530,19 @@ export class Engine {
         resume: { flow: "target", instanceId: card.id, mode: "event" },
       }));
     }
+  }
+
+  private eventCharacterTargetLegal(
+    event: NonNullable<Behavior["event"]>,
+    target: CardInstance,
+  ): boolean {
+    if (event.requireNotAmbassador) {
+      if (this.state.factions.some((seat) => seat.ambassadorInstanceId === target.id)) return false;
+    }
+    if (event.minTargetDoomMarks !== undefined) {
+      if (this.markTotal(target, "doom") < event.minTargetDoomMarks) return false;
+    }
+    return true;
   }
 
   private resolveTarget(actor: string, option: string, pending: PendingChoice): void {
@@ -1742,6 +1776,38 @@ export class Engine {
           throw new Error("Your ambassador must be ready to rotate.");
         }
         ambassador.rotated = true;
+      } else if (op.op === "neutralizeAmbassador") {
+        const ambassador = this.ambassadorCard(seat);
+        if (!ambassador) throw new Error("You have no ambassador.");
+        ambassador.neutralized = true;
+        ambassador.neutralizedAtTurn = this.state.turn;
+      } else if (op.op === "discardTarget") {
+        const target = this.state.instances[targets[0] ?? ""];
+        if (!target || (target.zone !== "support" && target.zone !== "innerCircle")) {
+          throw new Error("Choose a card in play to discard.");
+        }
+        for (const attached of Object.values(this.state.instances).filter((entry) => entry.attachedTo === target.id)) {
+          attached.zone = "discard";
+          attached.faceDown = false;
+          attached.attachedTo = null;
+        }
+        target.zone = "discard";
+        target.faceDown = false;
+        target.attachedTo = null;
+        target.leaderOf = null;
+      } else if (op.op === "boostNonZeroAbilities") {
+        const target = this.state.instances[targets[0] ?? ""];
+        if (!target) throw new Error("Choose a character.");
+        for (const ability of ABILITIES) {
+          if (currentAbility(this.state, target, this.def(target), ability, this.deps.catalog) <= 0) continue;
+          target.continuous.push({
+            ability,
+            amount: op.amount,
+            until: op.until,
+            sourceId: source.id,
+            createsPsi: ability === "psi",
+          });
+        }
       } else if (op.op === "grantParticipantsAttackDamageResist") {
         const conflict =
           this.state.conflicts.find((entry) => entry.id === targets[0]) ??
@@ -2582,7 +2648,8 @@ export class Engine {
     const permanentResist =
       (this.behavior(card)?.character?.attackDamageResist ?? 0) +
       (this.behavior(card)?.fleet?.attackDamageResist ?? 0) +
-      this.ledFleetAttackDamageResist(card);
+      this.ledFleetAttackDamageResist(card) +
+      this.monkAttackDamageResist(card);
     remaining = Math.max(0, remaining - permanentResist);
     for (const attached of Object.values(this.state.instances)) {
       if (attached.attachedTo !== card.id) continue;
@@ -2671,7 +2738,17 @@ export class Engine {
 
   private sponsorCost(seat: FactionState, definition: CardDefinition): number | "illegal" {
     if (definition.printedCost === null) return "illegal";
-    const fleetBehavior = getBehavior(definition.behaviorRefsByRuleset[this.state.manifest.rulesetId])?.fleet;
+    const cardBehavior = getBehavior(definition.behaviorRefsByRuleset[this.state.manifest.rulesetId]);
+    const fleetBehavior = cardBehavior?.fleet;
+    if (fleetBehavior?.sponsorRequireTensionTowardOtherRace !== undefined) {
+      const need = fleetBehavior.sponsorRequireTensionTowardOtherRace;
+      const fromRace = seat.race;
+      const ok = this.state.factions.some((other) => {
+        if (other.seatId === seat.seatId || other.race === fromRace) return false;
+        return (this.state.tensions[tensionKey(fromRace, other.race)] ?? 2) >= need;
+      });
+      if (!ok) return "illegal";
+    }
     if (fleetBehavior?.sponsorAnyRaceAtDoubleCost) {
       const race = definition.printedRace;
       const matching =
@@ -2682,10 +2759,19 @@ export class Engine {
       return matching ? definition.printedCost : definition.printedCost * 2;
     }
     if (definition.raceRestricted && definition.printedRace && definition.printedRace !== seat.race && definition.printedRace !== "Neutral") return "illegal";
+    let cost = definition.printedCost;
     if (definition.primaryType === "character" && definition.printedRace && definition.printedRace !== "Neutral" && definition.printedRace !== seat.race && definition.printedRace !== "Psi Corps") {
-      return definition.printedCost * 2;
+      cost = definition.printedCost * 2;
     }
-    return definition.printedCost;
+    if (definition.primaryType === "character" && (definition.printedAbilities.leadership ?? 0) > 0) {
+      for (const group of controlled(this.state, seat.seatId)) {
+        if (group.zone !== "support" && group.zone !== "innerCircle") continue;
+        if (group.neutralized) continue;
+        const discount = this.behavior(group)?.group?.sponsorDiscountLeadershipCharacters ?? 0;
+        cost = Math.max(0, cost - discount);
+      }
+    }
+    return cost;
   }
 
   private ledFleetAttackDamageResist(fleet: CardInstance): number {
@@ -2695,6 +2781,20 @@ export class Engine {
       if (leader.leaderOf !== fleet.id) continue;
       if (leader.neutralized || (leader.zone !== "support" && leader.zone !== "innerCircle")) continue;
       total += this.behavior(leader)?.character?.ledFleetAttackDamageResist ?? 0;
+    }
+    return total;
+  }
+
+  private monkAttackDamageResist(card: CardInstance): number {
+    if (this.def(card).primaryType !== "character") return 0;
+    let total = 0;
+    for (const group of Object.values(this.state.instances)) {
+      if (group.controllerSeat !== card.controllerSeat) continue;
+      if (group.neutralized || (group.zone !== "support" && group.zone !== "innerCircle")) continue;
+      const aura = this.behavior(group)?.group?.controlledCharactersAttackDamageResist;
+      if (!aura) continue;
+      if (this.markTotal(card, aura.requireNoMark) > 0) continue;
+      total += aura.amount;
     }
     return total;
   }
@@ -2989,7 +3089,10 @@ export class Engine {
       }));
     }
     if (method === "sponsor" && characterBehavior?.onSponsored?.length) {
-      this.applyOps(controller, card, characterBehavior.onSponsored, []);
+      const needRace = characterBehavior.onSponsoredRequireControllerRace;
+      if (!needRace || faction(this.state, controller).race === needRace) {
+        this.applyOps(controller, card, characterBehavior.onSponsored, []);
+      }
     }
   }
 
@@ -3093,6 +3196,10 @@ export class Engine {
           }
           if (activated.targetPrintedRace && this.def(target).printedRace !== activated.targetPrintedRace) {
             return false;
+          }
+          if (activated.maxTargetHighestAbility !== undefined) {
+            const highest = greatestPreDamage(this.state, target, this.def(target), this.deps.catalog);
+            if (highest > activated.maxTargetHighestAbility) return false;
           }
           if (activated.ops.some((op) => op.op === "rotateTarget") && (target.rotated || target.neutralized)) {
             return false;

@@ -339,6 +339,22 @@ function simpleEventBehavior(card: OwnerCardFace): string | null {
     return "event.unrest-signed-1";
   }
 
+  if (
+    /^target character'?s non-zero abilities are increased by 2 for the rest of the turn\.?$/i.test(body)
+  ) {
+    return "event.boost-nonzero-2";
+  }
+  if (
+    /^rotate and neutralize your ambassador\.?\s*your ambassador gains a destiny marks?\.?$/i.test(body)
+  ) {
+    return "event.rotate-neutralize-amb-destiny";
+  }
+  if (
+    /^discard any target non-ambassador character with 3 or more doom marks?\.?$/i.test(body)
+  ) {
+    return "event.discard-doom-3";
+  }
+
   if (/^target a fleet\. the target fleet takes only half damage when attacked this turn\.?$/i.test(body)) {
     return "event.half-damage-attack-fleet";
   }
@@ -457,6 +473,11 @@ function simpleCharacterBehavior(card: OwnerCardFace): string | null {
 
   if (/^babylon 5 gains \+?1 influence when .{1,80} is sponsored\.?$/i.test(body) && !/\bby\b/i.test(body)) {
     return "character.on-sponsor-b5-1";
+  }
+  if (
+    /^babylon 5 gains \+?1 influence when brakiri merchant is sponsored by a non-aligned faction\.?$/i.test(body)
+  ) {
+    return "character.on-sponsor-b5-1-if-na";
   }
   if (/^[a-z'&.\/ -]+ unrest grows by 1 when .{1,60} is sponsored\.?$/i.test(body) && !/\./.test(body.slice(0, -1))) {
     return "character.on-sponsor-unrest-1";
@@ -724,6 +745,25 @@ function simpleGroupBehavior(card: OwnerCardFace): string | null {
   ) {
     return "group.half-damage-chars-in-dip-conflict";
   }
+  if (
+    /^rotate and target a character whose highest ability is 4 or less\.?\s*that character rotates for no effect\.?$/i.test(
+      body,
+    )
+  ) {
+    return "group.rotate-weak-character";
+  }
+  if (
+    /^your cost to sponsor any character with leadership greater than 0 is reduced by 2\.?$/i.test(body)
+  ) {
+    return "group.war-college";
+  }
+  if (
+    /^all characters you control who do not have a strife marks? suffer 1 less damage when attacked\.?$/i.test(
+      body,
+    )
+  ) {
+    return "group.monks-resist-1";
+  }
   return null;
 }
 
@@ -789,6 +829,11 @@ function simpleFleetBehavior(card: OwnerCardFace): string | null {
   ) {
     return "fleet.warleader-ready-lock";
   }
+  if (
+    /^you may only sponsor this fleet if you have a tension of 5 towards another race\.?$/i.test(body)
+  ) {
+    return "fleet.sponsor-tension-5";
+  }
   return null;
 }
 
@@ -826,6 +871,16 @@ function simpleEnhancementBehavior(card: OwnerCardFace): string | null {
     /^all of your fleets gain \+?2 military while participating in a conflict targeting a location\.?$/i.test(body)
   ) {
     return "enhancement.fleets-mil-while-location-2";
+  }
+  if (
+    /^target a ranger you control\.?\s*the target character gains \+?1 intrigue and \+?1 leadership\.?$/i.test(body)
+  ) {
+    return "enhancement.ranger-int-lead-1";
+  }
+  if (
+    /^a non-narn character with a psi of 0 gains psi 3\.?\s*cannot be played on an ambassador\.?$/i.test(body)
+  ) {
+    return "enhancement.latent-telepath";
   }
   return null;
 }

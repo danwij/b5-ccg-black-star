@@ -89,6 +89,12 @@ export type EffectOp =
   | { op: "restoreAppliedInfluence"; amount: number }
   /** Gain influence only while the actor's influence rating is strictly below `below`. */
   | { op: "gainInfluenceIfRatingBelow"; amount: number; below: number }
+  /** Neutralize the actor's ambassador (For My People). */
+  | { op: "neutralizeAmbassador" }
+  /** Discard the targeted in-play card (Reaping Iniquity). */
+  | { op: "discardTarget" }
+  /** +N to each currently non-zero ability until end of turn (That's the Spirit). */
+  | { op: "boostNonZeroAbilities"; amount: number; until: "endOfTurn" }
   | { op: "damageParticipantFleets"; amount: number }
   | { op: "neutralizeParticipantFleetsMaxMilitary"; maxMilitary: number };
 
@@ -122,6 +128,10 @@ export interface EventBehavior {
    * tension change (Universe Today Feature).
    */
   pickTensionDestinationRace?: boolean;
+  /** Character target may not be a starting ambassador (Reaping Iniquity). */
+  requireNotAmbassador?: boolean;
+  /** Character target must have at least this many Doom marks (Reaping Iniquity). */
+  minTargetDoomMarks?: number;
   ops: EffectOp[];
 }
 
@@ -143,6 +153,8 @@ export interface ActivatedBehavior {
   signedDelta?: boolean;
   /** Character target must match this printed race (Hedronn → Minbari). */
   targetPrintedRace?: string;
+  /** Character target's greatest pre-damage ability must be ≤ this (Narn Rabble). */
+  maxTargetHighestAbility?: number;
   /** Faction target may include the activating seat (Mary Ann Cramer "any player"). */
   allowSelfFactionTarget?: boolean;
   /**
@@ -193,6 +205,8 @@ export interface CharacterBehavior {
   onPutIntoPlay?: "choose-keep-ability";
   /** Ops applied once when this character enters by ordinary sponsorship. */
   onSponsored?: EffectOp[];
+  /** Only fire onSponsored when the controller's race matches (Brakiri Merchant → Non-Aligned). */
+  onSponsoredRequireControllerRace?: string;
   activated?: ActivatedBehavior;
   /** Consultants: characters stored for special deployment. */
   consultantsStore?: boolean;
@@ -242,6 +256,12 @@ export interface GroupBehavior {
     printedRace?: string;
     minPrintedAbility?: number;
   };
+  /** Reduce sponsorship cost of characters with printed Leadership > 0 (War College). */
+  sponsorDiscountLeadershipCharacters?: number;
+  /**
+   * Controlled characters without the named mark ignore this much attack damage (Monks).
+   */
+  controlledCharactersAttackDamageResist?: { amount: number; requireNoMark: MarkName };
 }
 
 /** Enhancement continuous / activated effects. */
@@ -255,6 +275,16 @@ export interface EnhancementBehavior {
   attachTo?: "fleet" | "character";
   /** Permanent ability granted to the attached host while this enhancement remains. */
   hostAbility?: { ability: AbilityName; amount: number };
+  /** Multiple permanent abilities on the host (Advanced Training). */
+  hostAbilities?: Array<{ ability: AbilityName; amount: number }>;
+  /** Host boldTraits must include this substring (Advanced Training → Ranger). */
+  requireHostTrait?: string;
+  /** Host printed Psi must equal this (Latent Telepath → 0). */
+  requireHostPrintedPsi?: number;
+  /** Host must not be a starting ambassador (Latent Telepath). */
+  forbidAmbassador?: boolean;
+  /** Host printed race must not be this (Latent Telepath → Narn). */
+  forbidHostRace?: string;
   /** Reduce attack damage the host suffers by this amount. */
   hostAttackDamageReduction?: number;
   /** Host takes half attack damage (rounded up) while attached. */
@@ -316,6 +346,8 @@ export interface FleetBehavior {
    * printed cost (Markab Fleet).
    */
   sponsorAnyRaceAtDoubleCost?: boolean;
+  /** Sponsor only if controller has race tension ≥ this toward some other race (Reserve Fleet). */
+  sponsorRequireTensionTowardOtherRace?: number;
   /**
    * While this fleet is ready, other fleets you control of `race` may not participate,
    * except fleets whose definition name is in `exceptNames` (Warleader's Fleet).
@@ -1654,6 +1686,89 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
     enhancement: {
       attachTo: "character",
       requireHostPsiGreaterThan: 3,
+    },
+  }),
+  behavior({
+    id: "character.on-sponsor-b5-1-if-na",
+    character: {
+      onSponsored: [{ op: "gainBabylonInfluence", amount: 1 }],
+      onSponsoredRequireControllerRace: "Non-Aligned",
+    },
+  }),
+  behavior({
+    id: "event.boost-nonzero-2",
+    event: {
+      influenceCost: 2,
+      target: "character",
+      ops: [{ op: "boostNonZeroAbilities", amount: 2, until: "endOfTurn" }],
+    },
+  }),
+  behavior({
+    id: "event.rotate-neutralize-amb-destiny",
+    event: {
+      influenceCost: 0,
+      target: "none",
+      ops: [
+        { op: "rotateAmbassador" },
+        { op: "neutralizeAmbassador" },
+        { op: "addMark", mark: "destiny", amount: 1 },
+      ],
+    },
+  }),
+  behavior({
+    id: "event.discard-doom-3",
+    event: {
+      influenceCost: 1,
+      target: "character",
+      requireNotAmbassador: true,
+      minTargetDoomMarks: 3,
+      ops: [{ op: "discardTarget" }],
+    },
+  }),
+  behavior({
+    id: "group.rotate-weak-character",
+    group: {
+      activated: {
+        rotate: true,
+        target: "character",
+        maxTargetHighestAbility: 4,
+        ops: [{ op: "rotateTarget" }],
+      },
+    },
+  }),
+  behavior({
+    id: "group.war-college",
+    group: { sponsorDiscountLeadershipCharacters: 2 },
+  }),
+  behavior({
+    id: "enhancement.ranger-int-lead-1",
+    enhancement: {
+      attachTo: "character",
+      requireHostTrait: "Ranger",
+      hostAbilities: [
+        { ability: "intrigue", amount: 1 },
+        { ability: "leadership", amount: 1 },
+      ],
+    },
+  }),
+  behavior({
+    id: "fleet.sponsor-tension-5",
+    fleet: { sponsorRequireTensionTowardOtherRace: 5 },
+  }),
+  behavior({
+    id: "group.monks-resist-1",
+    group: {
+      controlledCharactersAttackDamageResist: { amount: 1, requireNoMark: "strife" },
+    },
+  }),
+  behavior({
+    id: "enhancement.latent-telepath",
+    enhancement: {
+      attachTo: "character",
+      requireHostPrintedPsi: 0,
+      forbidAmbassador: true,
+      forbidHostRace: "Narn",
+      hostAbility: { ability: "psi", amount: 3 },
     },
   }),
   behavior({

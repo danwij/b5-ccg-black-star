@@ -202,6 +202,15 @@ Need explicit card text (glossary e.g. Expeditionary Fleet). They do **not** cre
 | Weapon exclusivity / Psi host gate | `exclusiveWeapon` / `requireHostPsiGreaterThan` |
 | Ability while conflict boldface trait | `abilityWhile.conflictBoldTrait` (+ `anyParticipationRole`) |
 | Event requires Free Trade / tension | `requireFreeTrade` / `requireTensionTowardTarget` |
+| On-sponsor gated by controller race | `onSponsoredRequireControllerRace` |
+| Boost each currently non-zero ability EOT | `boostNonZeroAbilities` |
+| Rotate + neutralize own ambassador | `rotateAmbassador` + `neutralizeAmbassador` |
+| Discard in-play character (Doom gate) | `discardTarget` + `minTargetDoomMarks` / `requireNotAmbassador` |
+| Rotate target with max highest ability | `maxTargetHighestAbility` |
+| Sponsor discount for Leadership characters | `group.sponsorDiscountLeadershipCharacters` |
+| Group aura attack resist without mark | `controlledCharactersAttackDamageResist` |
+| Fleet sponsor needs race tension | `fleet.sponsorRequireTensionTowardOtherRace` |
+| Multi host abilities / Ranger / Latent gates | `hostAbilities` / `requireHostTrait` / `requireHostPrintedPsi` / `forbidAmbassador` / `forbidHostRace` |
 | Strife | +2 outgoing per mark (always) |
 | Participant fleet aftermath damage | `damageParticipantFleets` |
 | Neutralize weak participant fleets | `neutralizeParticipantFleetsMaxMilitary` |

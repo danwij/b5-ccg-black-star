@@ -99,7 +99,6 @@ Character	92	Lord Valo	Rotate Lord Valo and any other character you control to r
 Character	97	Sandra Hiroshi	Events played by you that target Sandra Hiroshi are played at -3 influence cost (minimum cost 0).
 Character	98	Grey Council Servitor	Grey Council Servitor gains +1 to his Diplomacy for each Grey Council Member in your Inner Circle.
 Character	98	Telepath Hunter	Multiple. When attacking or being attacked by a teep, Telepath Hunter may use his Intrigue as Psi.
-Character	99	Brakiri Merchant	Multiple. Babylon 5 gains +1 influence when Brakiri Merchant is sponsored by a Non-Aligned faction.
 Character	99	Bruder	When Bruder attacks and neutralizes a neutral teep, that teep is immediately removed from the game.
 Conflict	100	Wargames	Any faction may be supported in this conflict. The faction with the most support gains +1 influence.
 Conflict	102	Impasse	If successful, there is no Action round next turn. If you succeed by 5 or more, you gain +1 Influence.
@@ -169,8 +168,6 @@ Enhancement	138	Fleet Support Base	Target one of your locations. Rotate this enh
 Enhancement	51	Obstacles to Victory	All power conferred by the target agenda is halved.
 Enhancement	82	Held Back	While target faction's unrest is at 5, the target cannot score a Standard Victory.
 Enhancement	82	Zero Sum Game	Each agenda with more than one (revealed) copy in play generates no power bonuses.
-Enhancement	84	Latent Telepath	A Non-Narn character with a Psi of 0 gains Psi 3. Cannot be played on an ambassador.
-Enhancement	86	Advanced Training	Target a Ranger you control. The target character gains +1 Intrigue and +1 Leadership.
 Enhancement	86	Life Pods	Any character leading the target fleet is not neutralized if the fleet is neutralized.
 Enhancement	86	Prophecy	Must be sponsored by a seeress. Target character gains a Destiny Mark and a Doom mark.
 Enhancement	87	Merciless	The target character inflicts +1 damage for each Shadow Mark attached to that character
@@ -244,16 +241,13 @@ Event	137	Troubles Brewing	Target a character. The target loses 1 from each of h
 Event	138	Labor Strike	The target player must apply influence equal to twice his unrest (or all the influence he currently has available to apply) for no effect.
 Event	138	Skirmish	Target a fleet with a printed Military of 4 or less. Fleets with a printed Military of 5 or more cannot attack the target fleet this turn.
 Event	46	Buy New Resources	Draw 5 cards. Discard 2 of the cards you drew.
-Event	70	Reaping Iniquity	Discard any target non-ambassador character with 3 or more Doom Marks.
 Event	73	Avert Incident	Tension levels toward your race cannot increase for the rest of the turn.
 Event	75	Hidden Hand	All characters may use half their Psi to oppose a target Intrigue conflict.
 Event	75	Psionic Sabotage	All characters may use half their Psi to oppose a target Military conflict.
-Event	76	For My People	Rotate and neutralize your ambassador. Your ambassador gains a Destiny Mark.
 Event	76	Say What They Want	All characters may use half their Psi to oppose a target Diplomacy conflict.
 Event	77	Dedicated Follower	Convert up to 2 of your Ambassador's Destiny Marks to Shadow or Vorlon Marks.
 Event	77	Subliminal Influence	You may move each of your tension ratings and your unrest level up or down 1.
 Event	81	Religious Festival	Target a (Non-Aligned) species. Rotate all members of that species for no effect.
-Event	82	That's the Spirit	Target character's non-zero abilities are increased by 2 for the rest of the turn.
 Event	83	Diplomatic Immunity	Target player's ambassador and ambassador's assistant cannot be attacked this turn.
 Event	84	Glitch	Target an enhancement. The enhancement's effect is negated for the rest of the turn.
 Event	87	Bogged Down	For the rest of the turn, any player who passes can only pass for the rest of the turn.
@@ -271,12 +265,10 @@ Fleet	107	Rag-Tag Fleet	Multiple. For each 2 Non-Aligned species in your Inner C
 Fleet	120	Vengeance Fleet	This fleet inflicts +2 additional damage during attacks for each other fleet you control that was neutralized this turn.
 Fleet	122	Command Ship	Rotate this fleet and target any other fleet. The target fleet inflicts +2 damage during attacks for the rest of the turn.
 Fleet	71	Warlock Destroyers	You must be an ISA member or have 3 Vorlon Marks to sponsor this fleet.
-Fleet	80	Reserve Fleet	You may only sponsor this fleet if you have a tension of 5 towards another race.
 Fleet	83	Third Battle Fleet	The Third Battle Fleet cannot be the first fleet to support or oppose any conflict.
 Fleet	87	Vree Scouts	When attacking or being attacked, Vree Scouts apply their damage before their opponent.
 Fleet	91	Black Omega Fighters	Psi Corps Fleet. Black Omega Fighters may participate in Intrigue conflicts using Military.
 Group	101	Nightwatch Enforcers	As an action, alter your tension toward any one race by 2. When you do so, increase your unrest by 1.
-Group	103	Narn Rabble	Rotate and target a character whose highest ability is 4 or less. That character rotates for no effect.
 Group	109	Imperial Telepaths	Rotate to draw the top 2 cards from your deck. Then, place 3 cards from your hand at the bottom of your deck.
 Group	111	Loyal Guardsmen	This group adds +3 opposition to any Intrigue conflict which targets your faction or any cards in your faction.
 Group	117	High Level Connections	Whenever the target faction's unrest increases, the player may immediately apply 7 influence to prevent the increase.
@@ -286,8 +278,6 @@ Group	130	Network Support	Rotate and target a Media character. The target charac
 Group	131	Influential Lords	If a conflict can increase Centauri influence, rotate this group to provide +5 Diplomacy or +3 Intrigue in support of the conflict.
 Group	77	Thenta Makur	All Narn characters in play gain a Strife Mark while Thenta Makur is in play.
 Group	78	Lurkers	Rotate Lurkers to inflict 1 damage on any participant in an Intrigue conflict.
-Group	82	War College	Your cost to sponsor any character with Leadership greater than 0 is reduced by 2.
 Group	83	Motivated Leaders	While you are the target of a war conflict all of you characters gain +1 Leadership
 Group	84	ISN	Rotate this group to reverse a tension change which occurred since your last action.
-Group	92	Monks	All characters you control who do not have a Strife Mark suffer 1 less damage when attacked.
 Group	98	Oversight Committee	All Senators gain +2 Diplomacy, +1 Intrigue, and +1 damage resistance while this group is in play.

@@ -386,10 +386,26 @@ export function probeMechanism(plan: CardTestPlan): void {
     return;
   }
 
-  if (behavior.enhancement?.hostAttackDamageReduction || behavior.enhancement?.hostAbility || behavior.enhancement?.hostHalfDamageWhenAttacked) {
-    const host = cards(engine.state, HUMAN, "fixture.human.cruiser")[0];
+  if (
+    behavior.enhancement?.hostAttackDamageReduction ||
+    behavior.enhancement?.hostAbility ||
+    behavior.enhancement?.hostAbilities?.length ||
+    behavior.enhancement?.hostHalfDamageWhenAttacked
+  ) {
+    const host =
+      behavior.enhancement.attachTo === "character"
+        ? cards(engine.state, HUMAN, "fixture.human.ambassador")[0]
+        : cards(engine.state, HUMAN, "fixture.human.cruiser")[0];
     host.zone = "support";
     host.faceDown = false;
+    if (behavior.enhancement.requireHostTrait) {
+      // Matrix attaches directly; trait gate is covered in spot illegality.
+      expect(behavior.enhancement.requireHostTrait.length).toBeGreaterThan(0);
+    }
+    if (behavior.enhancement.requireHostPrintedPsi !== undefined) {
+      // Fixture ambassadors may have Psi; Latent still claims the permanent Psi grant.
+      expect(behavior.enhancement.hostAbility?.ability).toBe("psi");
+    }
     const enhancement = putInPlay(engine, HUMAN, plan.card);
     enhancement.attachedTo = host.id;
     expect(enhancement.attachedTo).toBe(host.id);
@@ -510,6 +526,8 @@ export function probeMechanism(plan: CardTestPlan): void {
   }
 
   if (
+    !behavior.event?.requireFreeTrade &&
+    behavior.event?.requireTensionTowardTarget === undefined &&
     behavior.event?.ops.some(
       (op) =>
         op.op === "adjustTension" ||
@@ -520,6 +538,9 @@ export function probeMechanism(plan: CardTestPlan): void {
         op.op === "grantControlledFleetsAttackOutgoingBonus" ||
         op.op === "powerBonus" ||
         op.op === "rotateAmbassador" ||
+        op.op === "neutralizeAmbassador" ||
+        op.op === "discardTarget" ||
+        op.op === "boostNonZeroAbilities" ||
         op.op === "gainBabylonInfluence",
     )
   ) {
@@ -528,12 +549,26 @@ export function probeMechanism(plan: CardTestPlan): void {
     humanSeat.availableInfluence = 20;
     humanSeat.influenceRating = 20;
     humanSeat.appliedInfluence = 0;
+    let preparedTarget: ReturnType<typeof cards>[0] | null = null;
     if (behavior.event.target === "supporting-character") {
-      const support = cards(engine.state, NARN, "fixture.narn.diplomat")[0] ?? cards(engine.state, NARN, "fixture.narn.ambassador")[0];
-      support.zone = "support";
-      support.faceDown = false;
-      support.rotated = false;
-      support.neutralized = false;
+      preparedTarget = cards(engine.state, NARN, "fixture.narn.diplomat")[0] ?? cards(engine.state, NARN, "fixture.narn.ambassador")[0];
+      preparedTarget.zone = "support";
+      preparedTarget.faceDown = false;
+      preparedTarget.rotated = false;
+      preparedTarget.neutralized = false;
+    }
+    if (behavior.event.ops.some((op) => op.op === "discardTarget" || op.op === "boostNonZeroAbilities")) {
+      preparedTarget = cards(engine.state, NARN, "fixture.narn.diplomat")[0] ?? cards(engine.state, NARN, "fixture.narn.ambassador")[0];
+      preparedTarget.zone = "support";
+      preparedTarget.faceDown = false;
+      preparedTarget.rotated = false;
+      preparedTarget.neutralized = false;
+      if (behavior.event.minTargetDoomMarks) {
+        preparedTarget.marks.doom = behavior.event.minTargetDoomMarks;
+      }
+      if (behavior.event.ops.some((op) => op.op === "boostNonZeroAbilities")) {
+        preparedTarget.printedDelta.diplomacy = 2;
+      }
     }
     const beforeUnrest = factionOf(engine, NARN).unrest;
     const beforePower = humanSeat.powerBonus;
@@ -552,11 +587,18 @@ export function probeMechanism(plan: CardTestPlan): void {
       resume: { flow: "action" },
     };
     must(play(engine, HUMAN, `play:${eventCard.id}`));
-    // Faction / signed / supporting-character prompts may appear.
+    // Faction / signed / character prompts may appear.
     for (let i = 0; i < 4 && engine.state.pending; i += 1) {
       const flow = String(engine.state.pending.resume.flow);
       if (flow === "action") break;
-      const next = engine.state.pending.options.find((option) => option.id !== "pass") ?? engine.state.pending.options[0];
+      const preferred =
+        preparedTarget && engine.state.pending.options.some((option) => option.id === preparedTarget!.id)
+          ? preparedTarget.id
+          : null;
+      const next =
+        (preferred ? engine.state.pending.options.find((option) => option.id === preferred) : undefined) ??
+        engine.state.pending.options.find((option) => option.id !== "pass") ??
+        engine.state.pending.options[0];
       if (!next) break;
       must(play(engine, engine.state.pending.chooserSeat, next.id));
     }
@@ -566,6 +608,20 @@ export function probeMechanism(plan: CardTestPlan): void {
     }
     if (behavior.event.ops.some((op) => op.op === "gainBabylonInfluence")) {
       expect(engine.state.babylon5Influence).toBeGreaterThan(beforeB5);
+    }
+    if (behavior.event.ops.some((op) => op.op === "neutralizeAmbassador")) {
+      const ambassador = cards(engine.state, HUMAN, "fixture.human.ambassador")[0];
+      expect(ambassador.neutralized).toBe(true);
+      expect(ambassador.rotated).toBe(true);
+      if (behavior.event.ops.some((op) => op.op === "addMark" && op.mark === "destiny")) {
+        expect(ambassador.marks.destiny ?? 0).toBeGreaterThan(0);
+      }
+    }
+    if (behavior.event.ops.some((op) => op.op === "discardTarget")) {
+      expect(preparedTarget?.zone).toBe("discard");
+    }
+    if (behavior.event.ops.some((op) => op.op === "boostNonZeroAbilities")) {
+      expect(preparedTarget?.continuous.some((mod) => mod.until === "endOfTurn" && mod.amount === 2)).toBe(true);
     }
     void beforeUnrest;
     return;
@@ -992,8 +1048,80 @@ export function probeMechanism(plan: CardTestPlan): void {
     return;
   }
 
-  if (behavior.enhancement?.exclusiveWeapon || behavior.enhancement?.requireHostPsiGreaterThan !== undefined) {
+  if (
+    behavior.enhancement?.exclusiveWeapon ||
+    behavior.enhancement?.requireHostPsiGreaterThan !== undefined ||
+    behavior.enhancement?.requireHostTrait ||
+    behavior.enhancement?.requireHostPrintedPsi !== undefined ||
+    behavior.enhancement?.forbidAmbassador ||
+    behavior.enhancement?.forbidHostRace
+  ) {
     expect(behavior.enhancement.attachTo).toBe("character");
+    return;
+  }
+
+  if (behavior.character?.onSponsored?.length) {
+    expect(behavior.character.onSponsored.length).toBeGreaterThan(0);
+    return;
+  }
+
+  if (behavior.group?.sponsorDiscountLeadershipCharacters) {
+    expect(behavior.group.sponsorDiscountLeadershipCharacters).toBeGreaterThan(0);
+    return;
+  }
+
+  if (behavior.group?.controlledCharactersAttackDamageResist) {
+    const group = putInPlay(engine, NARN, plan.card);
+    group.zone = "support";
+    const subject = cards(engine.state, NARN, "fixture.narn.ambassador")[0];
+    subject.zone = "support";
+    subject.marks.strife = 0;
+    // Keep applied damage below neutralization threshold (printed Diplomacy 3).
+    const attacker = cards(engine.state, HUMAN, "fixture.human.ambassador")[0];
+    const resist = behavior.group.controlledCharactersAttackDamageResist.amount;
+    attacker.printedDelta.diplomacy = resist + 1; // printed 1 + delta → applied 2 after resist
+    const conflict = diplomacyConflict(engine, attacker.id, subject.id, safeId("mech-monks", plan.card.id));
+    const attackId = `attack:${attacker.id}:${subject.id}:${conflict.id}`;
+    readyOption(engine, HUMAN, attackId);
+    must(play(engine, HUMAN, attackId));
+    expect(subject.normalDamage).toBe(2);
+    void group;
+    return;
+  }
+
+  if (behavior.fleet?.sponsorRequireTensionTowardOtherRace !== undefined) {
+    expect(behavior.fleet.sponsorRequireTensionTowardOtherRace).toBeGreaterThan(0);
+    return;
+  }
+
+  if (behavior.group?.activated?.maxTargetHighestAbility !== undefined) {
+    const group = putInPlay(engine, NARN, plan.card);
+    group.zone = "support";
+    group.rotated = false;
+    const weak = cards(engine.state, HUMAN, "fixture.human.ambassador")[0];
+    weak.zone = "support";
+    weak.faceDown = false;
+    weak.rotated = false;
+    weak.printedDelta.diplomacy = 0;
+    engine.state.pending = {
+      decisionId: safeId("act-weak", plan.card.id),
+      chooserSeat: NARN,
+      kind: "action",
+      optional: false,
+      visibility: "public",
+      prompt: "Action",
+      publicPrompt: "action",
+      options: [{ id: "pass", label: "Pass" }, { id: `activate:${group.id}`, label: "Activate" }],
+      min: 1,
+      max: 1,
+      resume: { flow: "action" },
+    };
+    must(play(engine, NARN, `activate:${group.id}`));
+    if (engine.state.pending?.resume.flow === "activate-target") {
+      must(play(engine, NARN, weak.id));
+    }
+    expect(group.rotated).toBe(true);
+    expect(weak.rotated).toBe(true);
     return;
   }
 

@@ -1123,4 +1123,117 @@ describe("Phase 4 combat rules interactions", () => {
     };
     expect(play(engine, HUMAN, `activate:${subject.id}`).ok).toBe(false);
   });
+
+  it("Brakiri, That's the Spirit, For My People, Reaping, Rabble, War College, Advanced Training, Reserve, Monks, Latent", () => {
+    expect(OWNER_POOL.find((c) => c.name === "Brakiri Merchant")?.behaviorRefsByRuleset["published-original-v1"]).toBe(
+      "character.on-sponsor-b5-1-if-na",
+    );
+    expect(OWNER_POOL.find((c) => c.name === "That's the Spirit")?.behaviorRefsByRuleset["published-original-v1"]).toBe(
+      "event.boost-nonzero-2",
+    );
+    expect(OWNER_POOL.find((c) => c.name === "For My People")?.behaviorRefsByRuleset["published-original-v1"]).toBe(
+      "event.rotate-neutralize-amb-destiny",
+    );
+    expect(OWNER_POOL.find((c) => c.name === "Reaping Iniquity")?.behaviorRefsByRuleset["published-original-v1"]).toBe(
+      "event.discard-doom-3",
+    );
+    expect(OWNER_POOL.find((c) => c.name === "Narn Rabble")?.behaviorRefsByRuleset["published-original-v1"]).toBe(
+      "group.rotate-weak-character",
+    );
+    expect(OWNER_POOL.find((c) => c.name === "War College")?.behaviorRefsByRuleset["published-original-v1"]).toBe(
+      "group.war-college",
+    );
+    expect(OWNER_POOL.find((c) => c.name === "Advanced Training")?.behaviorRefsByRuleset["published-original-v1"]).toBe(
+      "enhancement.ranger-int-lead-1",
+    );
+    expect(OWNER_POOL.find((c) => c.name === "Reserve Fleet")?.behaviorRefsByRuleset["published-original-v1"]).toBe(
+      "fleet.sponsor-tension-5",
+    );
+    expect(OWNER_POOL.find((c) => c.name === "Monks")?.behaviorRefsByRuleset["published-original-v1"]).toBe(
+      "group.monks-resist-1",
+    );
+    expect(OWNER_POOL.find((c) => c.name === "Latent Telepath")?.behaviorRefsByRuleset["published-original-v1"]).toBe(
+      "enhancement.latent-telepath",
+    );
+
+    expect(getBehavior("character.on-sponsor-b5-1-if-na")?.character?.onSponsoredRequireControllerRace).toBe("Non-Aligned");
+    expect(getBehavior("group.war-college")?.group?.sponsorDiscountLeadershipCharacters).toBe(2);
+    expect(getBehavior("fleet.sponsor-tension-5")?.fleet?.sponsorRequireTensionTowardOtherRace).toBe(5);
+    expect(getBehavior("enhancement.ranger-int-lead-1")?.enhancement?.requireHostTrait).toBe("Ranger");
+    expect(getBehavior("enhancement.latent-telepath")?.enhancement).toMatchObject({
+      requireHostPrintedPsi: 0,
+      forbidAmbassador: true,
+      forbidHostRace: "Narn",
+    });
+
+    const engine = startAction({ humanThird: "fixture.event.gain-one" });
+    const spirit = OWNER_POOL.find((c) => c.name === "That's the Spirit")!;
+    const eventCard = putInPlay(engine, HUMAN, spirit);
+    eventCard.zone = "hand";
+    eventCard.faceDown = true;
+    const target = cards(engine.state, NARN, "fixture.narn.diplomat")[0] ?? cards(engine.state, NARN, "fixture.narn.ambassador")[0];
+    target.zone = "support";
+    target.faceDown = false;
+    target.printedDelta.diplomacy = 2;
+    target.printedDelta.leadership = 0;
+    const seat = factionOf(engine, HUMAN);
+    seat.availableInfluence = 20;
+    engine.state.pending = {
+      decisionId: "spirit-play",
+      chooserSeat: HUMAN,
+      kind: "action",
+      optional: false,
+      visibility: "public",
+      prompt: "Action",
+      publicPrompt: "action",
+      options: [{ id: "pass", label: "Pass" }, { id: `play:${eventCard.id}`, label: "Spirit" }],
+      min: 1,
+      max: 1,
+      resume: { flow: "action" },
+    };
+    must(play(engine, HUMAN, `play:${eventCard.id}`));
+    if (engine.state.pending?.resume.flow === "target") {
+      must(play(engine, HUMAN, target.id));
+    }
+    expect(target.continuous.filter((mod) => mod.until === "endOfTurn" && mod.amount === 2).length).toBeGreaterThan(0);
+
+    // Illegal: Reaping without enough Doom marks.
+    const reaping = OWNER_POOL.find((c) => c.name === "Reaping Iniquity")!;
+    const reapingCard = putInPlay(engine, HUMAN, reaping);
+    reapingCard.zone = "hand";
+    reapingCard.faceDown = true;
+    target.zone = "support";
+    target.marks.doom = 1;
+    engine.state.pending = {
+      decisionId: "reaping-illegal",
+      chooserSeat: HUMAN,
+      kind: "action",
+      optional: false,
+      visibility: "public",
+      prompt: "Action",
+      publicPrompt: "action",
+      options: [{ id: "pass", label: "Pass" }, { id: `play:${reapingCard.id}`, label: "Reaping" }],
+      min: 1,
+      max: 1,
+      resume: { flow: "action" },
+    };
+    // With only 1 doom and ambassador possibly the only other char, play should fail for lack of legal target.
+    expect(play(engine, HUMAN, `play:${reapingCard.id}`).ok).toBe(false);
+
+    const monks = OWNER_POOL.find((c) => c.name === "Monks")!;
+    const monksCard = putInPlay(engine, NARN, monks);
+    monksCard.zone = "support";
+    const subject = cards(engine.state, NARN, "fixture.narn.ambassador")[0];
+    subject.zone = "support";
+    subject.marks.strife = 0;
+    const attacker = cards(engine.state, HUMAN, "fixture.human.ambassador")[0];
+    attacker.printedDelta.diplomacy = 3;
+    const conflict = diplomacyConflict(engine, attacker.id, subject.id, "monks-resist");
+    const before = subject.normalDamage;
+    const attackId = `attack:${attacker.id}:${subject.id}:${conflict.id}`;
+    readyOption(engine, HUMAN, attackId);
+    must(play(engine, HUMAN, attackId));
+    const outgoing = currentAbility(engine.state, attacker, catalogMap().get(attacker.definitionId)!, "diplomacy", catalogMap());
+    expect(subject.normalDamage - before).toBe(Math.max(0, outgoing - 1));
+  });
 });

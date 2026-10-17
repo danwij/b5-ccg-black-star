@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-17T15:44:53.512Z",
+  "generatedAt": "2026-10-17T15:56:15.718Z",
   "ownerCards": 1729,
   "bucketCounts": {
     "damage-attack": 327,
@@ -23,18 +23,18 @@
   },
   "waveCounts": {
     "politics": 122,
-    "blocked": 728,
+    "blocked": 722,
     "conflict-aftermath": 245,
     "replace-attach": 345,
-    "simple-events": 33,
-    "reversal-uncommon": 155,
-    "activated": 56,
+    "simple-events": 36,
+    "reversal-uncommon": 153,
+    "activated": 61,
     "vanilla": 45
   },
   "primitiveCounts": {
-    "needs-review": 1287,
-    "covered": 165,
-    "needs-new-primitive": 262,
+    "needs-review": 1279,
+    "covered": 175,
+    "needs-new-primitive": 260,
     "needs-decision": 15
   },
   "decisionGateCounts": {
@@ -60,8 +60,8 @@
     "vote-isa-war-civil"
   ],
   "pool": {
-    "enabledCount": 165,
-    "blockedCount": 1551,
+    "enabledCount": 175,
+    "blockedCount": 1541,
     "overlayLinkedCount": 13,
     "fullyMapped": true
   },
@@ -752,12 +752,12 @@
       "buckets": [
         "capture-control"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
-      "proposedBehaviorId": null,
+      "suggestedWave": "replace-attach",
+      "proposedBehaviorId": "enhancement.ranger-int-lead-1",
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 37,
@@ -3221,12 +3221,12 @@
       "buckets": [
         "complex-unclassified"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
-      "suggestedWave": "blocked",
-      "proposedBehaviorId": null,
+      "suggestedWave": "activated",
+      "proposedBehaviorId": "character.on-sponsor-b5-1-if-na",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 166,
@@ -10188,12 +10188,12 @@
         "marks",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
-      "suggestedWave": "blocked",
-      "proposedBehaviorId": null,
+      "suggestedWave": "simple-events",
+      "proposedBehaviorId": "event.rotate-neutralize-amb-destiny",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 533,
@@ -14840,12 +14840,12 @@
       "buckets": [
         "complex-unclassified"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
-      "suggestedWave": "blocked",
-      "proposedBehaviorId": null,
+      "suggestedWave": "replace-attach",
+      "proposedBehaviorId": "enhancement.latent-telepath",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 779,
@@ -17816,12 +17816,12 @@
         "marks",
         "capture-control"
       ],
-      "primitiveCoverage": "needs-new-primitive",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
-      "suggestedWave": "reversal-uncommon",
-      "proposedBehaviorId": null,
+      "suggestedWave": "activated",
+      "proposedBehaviorId": "group.monks-resist-1",
       "overlayLinked": false,
-      "notes": "Needs engine primitive before enablement."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 938,
@@ -18492,12 +18492,12 @@
       "buckets": [
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
-      "suggestedWave": "blocked",
-      "proposedBehaviorId": null,
+      "suggestedWave": "activated",
+      "proposedBehaviorId": "group.rotate-weak-character",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 975,
@@ -22934,12 +22934,12 @@
       "buckets": [
         "marks"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
-      "suggestedWave": "blocked",
-      "proposedBehaviorId": null,
+      "suggestedWave": "simple-events",
+      "proposedBehaviorId": "event.discard-doom-3",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 1209,
@@ -23519,12 +23519,12 @@
       "buckets": [
         "sponsorship-replace"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
-      "suggestedWave": "replace-attach",
-      "proposedBehaviorId": null,
+      "suggestedWave": "activated",
+      "proposedBehaviorId": "fleet.sponsor-tension-5",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 1240,
@@ -28031,12 +28031,12 @@
       "buckets": [
         "complex-unclassified"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
-      "suggestedWave": "blocked",
-      "proposedBehaviorId": null,
+      "suggestedWave": "simple-events",
+      "proposedBehaviorId": "event.boost-nonzero-2",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 1476,
@@ -31421,12 +31421,12 @@
       "buckets": [
         "sponsorship-replace"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
-      "suggestedWave": "replace-attach",
-      "proposedBehaviorId": null,
+      "suggestedWave": "activated",
+      "proposedBehaviorId": "group.war-college",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 1652,
