@@ -33,8 +33,8 @@ describe("catalog filters", () => {
     state.races.add("Minbari");
     state.marks.add("Vorlon");
     state.query = "promote";
-    expect(cardMatchesFilters(face({}), state, new Set(), new Set())).toBe(true);
-    expect(cardMatchesFilters(face({ primaryType: "Event" }), state, new Set(), new Set())).toBe(false);
+    expect(cardMatchesFilters(face({}), state)).toBe(true);
+    expect(cardMatchesFilters(face({ primaryType: "Event" }), state)).toBe(false);
   });
 
   it("does not match flavor/quote text", () => {
@@ -44,8 +44,6 @@ describe("catalog filters", () => {
       cardMatchesFilters(
         face({ rulesText: "Promote effect.", flavorText: "It brings back a lot of memories." }),
         state,
-        new Set(),
-        new Set(),
       ),
     ).toBe(false);
     state.query = "promote";
@@ -53,8 +51,6 @@ describe("catalog filters", () => {
       cardMatchesFilters(
         face({ rulesText: "Promote effect.", flavorText: "It brings back a lot of memories." }),
         state,
-        new Set(),
-        new Set(),
       ),
     ).toBe(true);
   });
@@ -64,18 +60,9 @@ describe("catalog filters", () => {
     state.diplomacyMin = "4";
     state.diplomacyMax = "6";
     state.costMin = "1";
-    expect(cardMatchesFilters(face({}), state, new Set(), new Set())).toBe(false);
-    expect(cardMatchesFilters(face({ printedCost: 3, abilities: { diplomacy: 5 } }), state, new Set(), new Set())).toBe(true);
-    expect(cardMatchesFilters(face({ printedCost: 3, abilities: { diplomacy: 2 } }), state, new Set(), new Set())).toBe(false);
-  });
-
-  it("applies owned and wishlisted tri-state filters", () => {
-    const state = emptyFilterState();
-    state.owned = "yes";
-    state.wishlisted = "no";
-    const card = face({ id: "owner:9" });
-    expect(cardMatchesFilters(card, state, new Set(["owner:9"]), new Set())).toBe(true);
-    expect(cardMatchesFilters(card, state, new Set(["owner:9"]), new Set(["owner:9"]))).toBe(false);
+    expect(cardMatchesFilters(face({}), state)).toBe(false);
+    expect(cardMatchesFilters(face({ printedCost: 3, abilities: { diplomacy: 5 } }), state)).toBe(true);
+    expect(cardMatchesFilters(face({ printedCost: 3, abilities: { diplomacy: 2 } }), state)).toBe(false);
   });
 
   it("collects option lists from the catalog", () => {

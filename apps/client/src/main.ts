@@ -5,10 +5,6 @@ import {
   cardMatchesFilters,
   collectFilterOptions,
   emptyFilterState,
-  loadOwnedIds,
-  loadWishlistedIds,
-  persistOwnedIds,
-  persistWishlistedIds,
   type CatalogFilterState,
 } from "./catalog-filters";
 import { composeCard } from "./card-view";
@@ -28,8 +24,6 @@ const abilityRanges = (await fetch("/catalog/ranges").then((response) => respons
 const filterOptions = collectFilterOptions(catalog, abilityRanges);
 let filters: CatalogFilterState = emptyFilterState();
 let rangeDrag: { key: import("./catalog-filters").RangeKey; which: "min" | "max" } | null = null;
-let ownedIds = loadOwnedIds();
-let wishlistedIds = loadWishlistedIds();
 /** Null until the user runs Search — nothing is shown before that. */
 let results: OwnerCardFace[] | null = null;
 let selected: OwnerCardFace | null = null;
@@ -140,36 +134,12 @@ async function openInspector(card: OwnerCardFace): Promise<void> {
     bridgeField?.focus();
     bridgeField?.select();
   });
-  const ownedBtn = document.createElement("button");
-  ownedBtn.textContent = ownedIds.has(card.id) ? "Unmark owned" : "Mark owned";
-  ownedBtn.addEventListener("click", () => toggleOwned(card));
-  const wishBtn = document.createElement("button");
-  wishBtn.textContent = wishlistedIds.has(card.id) ? "Unwishlist" : "Wishlist";
-  wishBtn.addEventListener("click", () => toggleWishlist(card));
-  a11y.append(closeBtn, copyBtn, ownedBtn, wishBtn, bridgeField);
+  a11y.append(closeBtn, copyBtn, bridgeField);
   app.render();
 }
 
-function toggleOwned(card: OwnerCardFace): void {
-  const next = new Set(ownedIds);
-  if (next.has(card.id)) next.delete(card.id);
-  else next.add(card.id);
-  ownedIds = next;
-  persistOwnedIds(ownedIds);
-  void render();
-}
-
-function toggleWishlist(card: OwnerCardFace): void {
-  const next = new Set(wishlistedIds);
-  if (next.has(card.id)) next.delete(card.id);
-  else next.add(card.id);
-  wishlistedIds = next;
-  persistWishlistedIds(wishlistedIds);
-  void render();
-}
-
 function runSearch(): void {
-  results = catalog.filter((card) => cardMatchesFilters(card, filters, ownedIds, wishlistedIds));
+  results = catalog.filter((card) => cardMatchesFilters(card, filters));
   gridScroll = 0;
   selected = results[0] ?? null;
   void render();

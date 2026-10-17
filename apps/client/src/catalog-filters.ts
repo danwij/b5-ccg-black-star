@@ -12,11 +12,7 @@ export type FilterPanelId =
   | "military"
   | "editions"
   | "rarity"
-  | "cost"
-  | "owned"
-  | "wishlisted";
-
-export type TriFilter = "all" | "yes" | "no";
+  | "cost";
 
 export interface CatalogFilterState {
   openPanels: Set<FilterPanelId>;
@@ -38,8 +34,6 @@ export interface CatalogFilterState {
   leadershipMax: string;
   militaryMin: string;
   militaryMax: string;
-  owned: TriFilter;
-  wishlisted: TriFilter;
   query: string;
 }
 
@@ -56,8 +50,6 @@ export const FILTER_PANEL_LABELS: Record<FilterPanelId, string> = {
   editions: "Edition",
   rarity: "Rarity",
   cost: "Cost",
-  owned: "Owned",
-  wishlisted: "Wishlisted",
 };
 
 export const FILTER_PANEL_ORDER: readonly FilterPanelId[] = [
@@ -73,8 +65,6 @@ export const FILTER_PANEL_ORDER: readonly FilterPanelId[] = [
   "editions",
   "rarity",
   "cost",
-  "owned",
-  "wishlisted",
 ];
 
 const ABILITY_RANGE: Record<AbilityKind, { min: keyof CatalogFilterState; max: keyof CatalogFilterState }> = {
@@ -106,8 +96,6 @@ export function emptyFilterState(): CatalogFilterState {
     leadershipMax: "",
     militaryMin: "",
     militaryMax: "",
-    owned: "all",
-    wishlisted: "all",
     query: "",
   };
 }
@@ -227,19 +215,10 @@ export function panelIsActive(
     case "leadership":
     case "military":
       return rangeIsNarrowed(state, panel, ranges[panel]);
-    case "owned":
-      return state.owned !== "all";
-    case "wishlisted":
-      return state.wishlisted !== "all";
   }
 }
 
-export function cardMatchesFilters(
-  card: OwnerCardFace,
-  state: CatalogFilterState,
-  ownedIds: ReadonlySet<string>,
-  wishlistedIds: ReadonlySet<string>,
-): boolean {
+export function cardMatchesFilters(card: OwnerCardFace, state: CatalogFilterState): boolean {
   const query = state.query.trim().toLowerCase();
   if (query) {
     // Search name, type line, and rules/bold text — not flavor/quote text.
@@ -270,47 +249,7 @@ export function cardMatchesFilters(
     if (!minRaw.trim() && !maxRaw.trim()) continue;
     if (!abilityInRange(card.abilities[ability] ?? 0, minRaw, maxRaw)) return false;
   }
-  const owned = ownedIds.has(card.id);
-  if (state.owned === "yes" && !owned) return false;
-  if (state.owned === "no" && owned) return false;
-  const wish = wishlistedIds.has(card.id);
-  if (state.wishlisted === "yes" && !wish) return false;
-  if (state.wishlisted === "no" && wish) return false;
   return true;
-}
-
-const OWNED_KEY = "b5.catalog.owned";
-const WISH_KEY = "b5.catalog.wishlisted";
-
-export function loadIdSet(storageKey: string): Set<string> {
-  try {
-    const raw = localStorage.getItem(storageKey);
-    if (!raw) return new Set();
-    const parsed = JSON.parse(raw) as unknown;
-    return new Set(Array.isArray(parsed) ? parsed.map(String) : []);
-  } catch {
-    return new Set();
-  }
-}
-
-export function saveIdSet(storageKey: string, ids: ReadonlySet<string>): void {
-  localStorage.setItem(storageKey, JSON.stringify([...ids]));
-}
-
-export function loadOwnedIds(): Set<string> {
-  return loadIdSet(OWNED_KEY);
-}
-
-export function loadWishlistedIds(): Set<string> {
-  return loadIdSet(WISH_KEY);
-}
-
-export function persistOwnedIds(ids: ReadonlySet<string>): void {
-  saveIdSet(OWNED_KEY, ids);
-}
-
-export function persistWishlistedIds(ids: ReadonlySet<string>): void {
-  saveIdSet(WISH_KEY, ids);
 }
 
 export function toggleSetValue(set: Set<string>, value: string): Set<string> {

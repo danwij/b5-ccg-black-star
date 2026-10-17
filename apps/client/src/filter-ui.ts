@@ -1,5 +1,6 @@
 import { Container, Graphics, Text } from "pixi.js";
 import {
+  emptyFilterState,
   FILTER_PANEL_LABELS,
   FILTER_PANEL_ORDER,
   panelIsActive,
@@ -8,7 +9,6 @@ import {
   type CatalogFilterState,
   type FilterPanelId,
   type RangeKey,
-  type TriFilter,
   type ValueRange,
 } from "./catalog-filters";
 
@@ -43,21 +43,6 @@ function checkbox(root: Container, hits: FilterHit[], x: number, y: number, chec
   const h = Math.max(18, text.height + 4);
   hits.push({ id: hitId, x, y, w: PANEL_W - 8, h });
   return h;
-}
-
-function radio(root: Container, hits: FilterHit[], x: number, y: number, selected: boolean, label: string, hitId: string): number {
-  const box = new Graphics();
-  box.circle(x + 8, y + 8, 7).fill(selected ? 0x6aa384 : 0x1b2a22).stroke({ width: 1, color: 0x8a9688 });
-  root.addChild(box);
-  const text = new Text({
-    text: label,
-    style: { fill: "#e8eee4", fontFamily: "Georgia, serif", fontSize: 12 },
-  });
-  text.x = x + 22;
-  text.y = y;
-  root.addChild(text);
-  hits.push({ id: hitId, x, y, w: PANEL_W - 8, h: 18 });
-  return 20;
 }
 
 function heading(root: Container, hits: FilterHit[], title: string, y: number, panel: FilterPanelId): number {
@@ -227,14 +212,6 @@ export function buildFilterUi(
       y += numberRow(content, numberFields, y, "Maximum cost:", "costMax", state.costMax);
     } else if (panel === "diplomacy" || panel === "intrigue" || panel === "psi" || panel === "leadership" || panel === "military") {
       y += rangeSelect(content, hits, y, FILTER_PANEL_LABELS[panel], panel, options.abilityRanges[panel], state);
-    } else if (panel === "owned") {
-      y += radio(content, hits, 8, y, state.owned === "all", "Both", "tri:owned:all");
-      y += radio(content, hits, 8, y, state.owned === "yes", "Owned Cards", "tri:owned:yes");
-      y += radio(content, hits, 8, y, state.owned === "no", "Not Owned Cards", "tri:owned:no");
-    } else if (panel === "wishlisted") {
-      y += radio(content, hits, 8, y, state.wishlisted === "all", "Both", "tri:wishlisted:all");
-      y += radio(content, hits, 8, y, state.wishlisted === "yes", "Wishlisted Cards", "tri:wishlisted:yes");
-      y += radio(content, hits, 8, y, state.wishlisted === "no", "Not Wishlisted Cards", "tri:wishlisted:no");
     }
     y += 10;
   }
@@ -320,36 +297,9 @@ export function applyFilterHit(
     else next.add(value);
     return { ...state, [setKey]: next };
   }
-  if (hitId.startsWith("tri:")) {
-    const [, which, value] = hitId.split(":") as ["tri", "owned" | "wishlisted", TriFilter];
-    return { ...state, [which]: value };
-  }
   return state;
 }
 
 function emptyCopied(query: string): CatalogFilterState {
-  return {
-    openPanels: new Set(),
-    types: new Set(),
-    subtypes: new Set(),
-    marks: new Set(),
-    races: new Set(),
-    editions: new Set(),
-    rarity: new Set(),
-    costMin: "",
-    costMax: "",
-    diplomacyMin: "",
-    diplomacyMax: "",
-    intrigueMin: "",
-    intrigueMax: "",
-    psiMin: "",
-    psiMax: "",
-    leadershipMin: "",
-    leadershipMax: "",
-    militaryMin: "",
-    militaryMax: "",
-    owned: "all",
-    wishlisted: "all",
-    query,
-  };
+  return { ...emptyFilterState(), query };
 }
