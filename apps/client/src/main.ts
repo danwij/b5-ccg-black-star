@@ -23,7 +23,9 @@ const a11y = document.querySelector<HTMLDivElement>("#a11y");
 if (!canvas || !a11y) throw new Error("Missing canvas.");
 
 const app = new Application();
-await app.init({ canvas, resizeTo: window, background: "#102018", antialias: true });
+// Own resize ourselves so DevTools dock, visualViewport, and orientation updates
+// reflow the canvas layout immediately (Pixi resizeTo alone races layout rebuild).
+await app.init({ canvas, background: "#102018", antialias: true, autoDensity: true, resolution: window.devicePixelRatio || 1 });
 app.ticker.stop();
 app.stage.sortableChildren = true;
 
@@ -686,13 +688,69 @@ canvas.addEventListener(
   { passive: false },
 );
 
-window.addEventListener("resize", () => {
+function readViewportSize(): { width: number; height: number } {
+  const vv = window.visualViewport;
+  if (vv && vv.width > 0 && vv.height > 0) {
+    return { width: Math.max(1, Math.round(vv.width)), height: Math.max(1, Math.round(vv.height)) };
+  }
+  return {
+    width: Math.max(1, Math.round(window.innerWidth || document.documentElement.clientWidth || 1)),
+    height: Math.max(1, Math.round(window.innerHeight || document.documentElement.clientHeight || 1)),
+  };
+}
+
+let viewportSyncQueued = false;
+let lastViewportW = 0;
+let lastViewportH = 0;
+let viewportSyncGeneration = 0;
+
+async function applyViewportSync(force = false): Promise<void> {
+  const { width, height } = readViewportSize();
+  const sizeChanged = force || width !== lastViewportW || height !== lastViewportH;
+  const screenChanged = Math.round(app.screen.width) !== width || Math.round(app.screen.height) !== height;
+  if (!sizeChanged && !screenChanged) return;
+  lastViewportW = width;
+  lastViewportH = height;
+  const token = ++viewportSyncGeneration;
+  app.renderer.resize(width, height);
   if (inspector && selected) {
-    void openInspector(selected);
+    await openInspector(selected);
     return;
   }
-  void render();
+  await render();
+  if (token !== viewportSyncGeneration) return;
+  app.render();
+}
+
+let pendingViewportForce = false;
+
+/** Coalesce bursty resize/orientation events, but always after the browser has applied the new metrics. */
+function queueViewportSync(force = false): void {
+  pendingViewportForce = pendingViewportForce || force;
+  if (viewportSyncQueued) return;
+  viewportSyncQueued = true;
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      viewportSyncQueued = false;
+      const forced = pendingViewportForce;
+      pendingViewportForce = false;
+      void applyViewportSync(forced);
+    });
+  });
+}
+
+window.addEventListener("resize", () => queueViewportSync());
+window.addEventListener("orientationchange", () => {
+  queueViewportSync(true);
+  // iOS often reports the old size on the first orientation event.
+  window.setTimeout(() => queueViewportSync(true), 50);
+  window.setTimeout(() => queueViewportSync(true), 250);
 });
+window.visualViewport?.addEventListener("resize", () => queueViewportSync());
+const viewportObserver = new ResizeObserver(() => queueViewportSync());
+viewportObserver.observe(document.documentElement);
+viewportObserver.observe(canvas);
+
 window.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && inspector) {
     event.preventDefault();
@@ -716,4 +774,4 @@ window.addEventListener("keydown", (event) => {
     applyGridScroll(gridScroll - gridView.viewportH * 0.85);
   }
 });
-await render();
+await applyViewportSync(true);
