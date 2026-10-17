@@ -60,7 +60,12 @@ export type EffectOp =
   | { op: "gainShadowInfluence"; amount: number }
   | { op: "gainVorlonInfluence"; amount: number }
   | { op: "gainBabylonInfluence"; amount: number }
-  | { op: "adjustUnrest"; amount: number }
+  /** Unrest change; `who` selects actor vs conflict/aftermath target (default: target if present, else actor). */
+  | { op: "adjustUnrest"; amount: number; who?: "actor" | "target" }
+  | { op: "loseShadowInfluence"; amount: number }
+  | { op: "loseVorlonInfluence"; amount: number }
+  /** Loss of Face: initiator loses influence when conflict support was 0. */
+  | { op: "initiatorLoseInfluenceIfSupportZero"; amount: number }
   /** Directed tension change; mutual adjusts both directions between actor and target races. */
   | { op: "adjustTension"; amount: number; mutual?: boolean }
   /**
@@ -639,6 +644,11 @@ export interface ConflictBehavior {
     supporting: boolean;
     requireNoMark?: MarkName;
   };
+  /** Target another faction (Divert Blame). */
+  targetFaction?: {
+    otherFaction: boolean;
+    sameRace?: boolean;
+  };
   /** Auto-opposition = multiplier × mark total among the target character's controller. */
   automaticOppositionFromTargetFactionMarks?: { mark: MarkName; multiplier: number };
   /**
@@ -694,9 +704,19 @@ export interface AftermathBehavior {
     | "character"
     | "damaged-fleet"
     | "all-participant-fleets"
-    | "participant-fleet";
+    | "participant-fleet"
+    /** Pick another faction (Refugees); options are `seat:<id>`. */
+    | "other-faction"
+    /** Own character who supported the conflict and has `requireTargetMark`. */
+    | "own-supporting-with-mark";
   /** Require a boldface trait substring on the chosen target (e.g. Ambassador's Assistant). */
   requireBoldTrait?: string;
+  /** Own-supporting-with-mark target must have at least one of this mark. */
+  requireTargetMark?: MarkName;
+  /** Conflict must be a war conflict (`conflict.war`). */
+  requireWar?: boolean;
+  /** Some commitment in the conflict must be a character with this mark (Shadow Retribution). */
+  requireConflictParticipantHasMark?: MarkName;
   /** Play only with a non-neutralized participant fleet under the aftermath player (Captured Fleet). */
   requireOwnNonNeutralizedParticipantFleet?: boolean;
   /** Participant-fleet target must match the aftermath player's race. */
@@ -2946,6 +2966,116 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
       war: false,
       automaticOpposition: 0,
       onWin: [{ op: "babylon4RebuildOffers" }],
+    },
+  }),
+  behavior({
+    id: "conflict.divert-blame",
+    conflict: {
+      conflictType: "intrigue",
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      targetFaction: { otherFaction: true, sameRace: true },
+      onWin: [
+        { op: "adjustUnrest", amount: -1, who: "actor" },
+        { op: "adjustUnrest", amount: 1, who: "target" },
+      ],
+    },
+  }),
+  behavior({
+    id: "aftermath.refugees",
+    aftermath: {
+      needsWon: true,
+      needsParticipant: false,
+      needsSupported: false,
+      conflictTypes: [],
+      immediate: false,
+      useSelectedFilter: false,
+      requireWar: true,
+      target: "other-faction",
+      ops: [
+        { op: "loseInfluence", amount: 1 },
+        { op: "gainBabylonInfluence", amount: 1 },
+      ],
+    },
+  }),
+  behavior({
+    id: "aftermath.the-long-night",
+    aftermath: {
+      needsWon: true,
+      needsParticipant: false,
+      needsSupported: false,
+      conflictTypes: [],
+      immediate: false,
+      useSelectedFilter: false,
+      target: "own-supporting-with-mark",
+      requireTargetMark: "shadow",
+      ops: [
+        { op: "gainShadowInfluence", amount: 1 },
+        { op: "addMark", mark: "shadow", amount: 1 },
+      ],
+    },
+  }),
+  behavior({
+    id: "aftermath.vorlons-ascendent",
+    aftermath: {
+      needsWon: true,
+      needsParticipant: false,
+      needsSupported: false,
+      conflictTypes: [],
+      immediate: false,
+      useSelectedFilter: false,
+      target: "own-supporting-with-mark",
+      requireTargetMark: "vorlon",
+      ops: [
+        { op: "gainVorlonInfluence", amount: 1 },
+        { op: "addMark", mark: "vorlon", amount: 1 },
+      ],
+    },
+  }),
+  behavior({
+    id: "aftermath.shadow-retribution",
+    aftermath: {
+      needsWon: null,
+      needsParticipant: false,
+      needsSupported: false,
+      conflictTypes: [],
+      immediate: false,
+      useSelectedFilter: false,
+      requireFactionMarks: { mark: "shadow", amount: 1 },
+      requireConflictParticipantHasMark: "vorlon",
+      target: "none",
+      ops: [{ op: "loseVorlonInfluence", amount: 2 }],
+    },
+  }),
+  behavior({
+    id: "aftermath.the-vorlons-respond",
+    aftermath: {
+      needsWon: null,
+      needsParticipant: false,
+      needsSupported: false,
+      conflictTypes: [],
+      immediate: false,
+      useSelectedFilter: false,
+      requireFactionMarks: { mark: "vorlon", amount: 1 },
+      requireConflictParticipantHasMark: "shadow",
+      target: "none",
+      ops: [{ op: "loseShadowInfluence", amount: 2 }],
+    },
+  }),
+  behavior({
+    id: "aftermath.loss-of-face",
+    aftermath: {
+      needsWon: false,
+      needsParticipant: false,
+      needsSupported: false,
+      conflictTypes: [],
+      immediate: false,
+      useSelectedFilter: false,
+      target: "none",
+      ops: [{ op: "initiatorLoseInfluenceIfSupportZero", amount: 1 }],
     },
   }),
   behavior({

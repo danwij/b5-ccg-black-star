@@ -1,13 +1,13 @@
 # Generated blocked-card inventory
 
-Generated: 2026-10-17T19:44:04.808Z
+Generated: 2026-10-17T20:04:50.272Z
 
 ## Totals
 
 | State | Count |
 | --- | ---: |
-| Enabled | 216 |
-| Blocked | 1500 |
+| Enabled | 223 |
+| Blocked | 1493 |
 | Overlay-linked (normalized) | 13 |
 | Owner printings | 1729 |
 
@@ -16,8 +16,8 @@ Generated: 2026-10-17T19:44:04.808Z
 - **event**: 313
 - **character**: 292
 - **enhancement**: 228
-- **conflict**: 224
-- **aftermath**: 156
+- **conflict**: 223
+- **aftermath**: 150
 - **agenda**: 83
 - **fleet**: 59
 - **group**: 57
@@ -27,12 +27,12 @@ Generated: 2026-10-17T19:44:04.808Z
 ## Blocked by triage bucket (multi-label)
 
 - **activated-rotate**: 418
-- **influence-economy**: 401
-- **marks**: 368
+- **influence-economy**: 397
+- **marks**: 364
 - **sponsorship-replace**: 307
 - **damage-attack**: 291
-- **conflict-declare**: 224
-- **aftermath-targeting**: 213
+- **conflict-declare**: 223
+- **aftermath-targeting**: 207
 - **enhancement-attach**: 158
 - **complex-unclassified**: 153
 - **agenda**: 128
@@ -43,7 +43,7 @@ Generated: 2026-10-17T19:44:04.808Z
 
 ## Blocked by reason class
 
-- **needs-manual-worksheet**: 1500
+- **needs-manual-worksheet**: 1493
 
 ## Sample blocked rows (first 80 by type then name)
 
@@ -120,7 +120,6 @@ Generated: 2026-10-17T19:44:04.808Z
 | aftermath | Led Astray No More | — | Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, agenda] wave=blocked |
 | aftermath | Left Vulnerable | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, aftermath-targeting] wave=blocked |
 | aftermath | Legacy of Power | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, search-shuffle, aftermath-targeting, activated-rot |
-| aftermath | Loss of Face | — | Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked |
 | aftermath | Martyr | — | Blocked: Needs manual behavior worksheet. buckets=[marks, aftermath-targeting] wave=blocked |
 | aftermath | Mass Carnage | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, aftermath-targeting] wave=blocked |
 | aftermath | Master of Deception | — | Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, activated-rotate] wave=blocked |
@@ -129,5 +128,6 @@ Generated: 2026-10-17T19:44:04.808Z
 | aftermath | Negotiated Surrender | — | Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked |
 | aftermath | New Team | — | Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, aftermath-targeting] wave=replace-attach |
 | aftermath | New Uniforms | — | Blocked: Needs manual behavior worksheet. buckets=[search-shuffle, aftermath-targeting] wave=blocked |
+| aftermath | News of Defeat | — | Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked |
 
-_Full blocked set: 1500 definitions in owner-pool.json with coverage blocked._
+_Full blocked set: 1493 definitions in owner-pool.json with coverage blocked._

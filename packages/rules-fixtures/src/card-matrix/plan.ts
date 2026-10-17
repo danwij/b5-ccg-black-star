@@ -112,6 +112,9 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
       case "stealInitiatorNonInfluenceBenefits":
       case "spotlightReplayAftermaths":
       case "babylon4RebuildOffers":
+      case "loseShadowInfluence":
+      case "loseVorlonInfluence":
+      case "initiatorLoseInfluenceIfSupportZero":
         break;
       case "captureTargetFleetIfMarginExceedsMilitary":
         addType(into, "fleet");

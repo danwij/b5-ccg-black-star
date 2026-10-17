@@ -19418,7 +19418,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target another faction of your race. If successful, lower your unrest by 1 and increase the target's unrest by 1."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.divert-blame"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "divert_blame.webp"
@@ -19435,9 +19437,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 386 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -41894,7 +41896,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If the final strength supporting the conflict was 0, the initiator of the conflict loses 1 influence.  (Discard this aftermath after play.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.loss-of-face"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "loss_of_face.webp"
@@ -41911,9 +41915,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked",
+    "coverageNote": "Owner printing 831 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -61374,7 +61378,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Play after a war conflict. Target player loses 1 influence and Babylon 5 gains 1 influence.  (Discard this aftermath after play.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.refugees"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "refugees.webp"
@@ -61391,9 +61397,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked",
+    "coverageNote": "Owner printing 1220 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -66974,7 +66980,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires 1 Shadow Mark to play.  Play on a conflict supported by a character with a Vorlon Mark.  The Vorlons lose 2 Influence.  (Discard this aftermath after play.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.shadow-retribution"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "shadow_retribution.webp"
@@ -66991,9 +66999,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, aftermath-targeting] wave=blocked",
+    "coverageNote": "Owner printing 1332 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -75157,7 +75165,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target one of your characters who supported the conflict who has a Shadow Mark.  The Shadows gain +1 Influence.  The character gains a Shadow Mark."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.the-long-night"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "the_long_night.webp"
@@ -75174,9 +75184,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, aftermath-targeting] wave=blocked",
+    "coverageNote": "Owner printing 1495 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -76148,7 +76158,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires 1 Vorlon Mark to play.  Play on a conflict supported by a character with a Shadow Mark.  The Shadows lose 2 Influence.  (Discard this aftermath after play.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.the-vorlons-respond"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "the_vorlons_respond.webp"
@@ -76165,9 +76177,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, aftermath-targeting] wave=blocked",
+    "coverageNote": "Owner printing 1515 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -82752,7 +82764,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target one of your characters who supported the conflict who has a Vorlon Mark.  The Vorlons gain +1 Influence.  The character gains a Vorlon Mark."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.vorlons-ascendent"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "vorlons_ascendent.webp"
@@ -82769,9 +82783,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, aftermath-targeting] wave=blocked",
+    "coverageNote": "Owner printing 1646 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

@@ -508,6 +508,46 @@ function simpleAftermathBehavior(card: OwnerCardFace): string | null {
   ) {
     return "aftermath.to-the-victor";
   }
+  if (
+    /^play after a war conflict\.?\s*target player loses 1 influence and babylon 5 gains 1 influence\.?/i.test(body)
+  ) {
+    return "aftermath.refugees";
+  }
+  if (
+    /^target one of your characters who supported the conflict who has a shadow marks?\.?\s*the shadows gain \+?1 influence\.?\s*the character gains a shadow marks?\.?/i.test(
+      body,
+    )
+  ) {
+    return "aftermath.the-long-night";
+  }
+  if (
+    /^target one of your characters who supported the conflict who has a vorlon marks?\.?\s*the vorlons gain \+?1 influence\.?\s*the character gains a vorlon marks?\.?/i.test(
+      body,
+    )
+  ) {
+    return "aftermath.vorlons-ascendent";
+  }
+  if (
+    /^requires 1 shadow marks? to play\.?\s*play on a conflict supported by a character with a vorlon marks?\.?\s*the vorlons lose 2 influence\.?/i.test(
+      body,
+    )
+  ) {
+    return "aftermath.shadow-retribution";
+  }
+  if (
+    /^requires 1 vorlon marks? to play\.?\s*play on a conflict supported by a character with a shadow marks?\.?\s*the shadows lose 2 influence\.?/i.test(
+      body,
+    )
+  ) {
+    return "aftermath.the-vorlons-respond";
+  }
+  if (
+    /^if the final strength supporting the conflict was 0,? the initiator of the conflict loses 1 influence\.?/i.test(
+      body,
+    )
+  ) {
+    return "aftermath.loss-of-face";
+  }
 
   if (!/\btarget\b/i.test(body) && /\bwon\b/i.test(body)) return "aftermath.won";
   if (IDENTITY_ONLY.test(body)) return "aftermath.won";
@@ -1131,6 +1171,12 @@ function proposedBehavior(card: OwnerCardFace, buckets: MechanismBucket[]): stri
       )
     ) {
       return "conflict.babylon-4";
+    } else if (
+      /^target another faction of your race\.?\s*if successful,? lower your unrest by 1 and increase the target'?s unrest by 1\.?$/i.test(
+        body,
+      )
+    ) {
+      return "conflict.divert-blame";
     }
   }
   if (card.primaryType === "Agenda") {

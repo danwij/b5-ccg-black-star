@@ -241,6 +241,11 @@ Need explicit card text (glossary e.g. Expeditionary Fleet). They do **not** cre
 | Steal non-influence benefits (To the Victor) | `stealInitiatorNonInfluenceBenefits`; benefit ledger (`powerBonus` / marks / printed / continuous) tagged via `conflictId` or `aftermathPlayId` |
 | Replay aftermaths (In the Spotlight) | `aftermathPlays` ledger + `spotlightReplayAftermaths` (reverse initiator-affecting aftermath ops, re-apply retargeted) |
 | Babylon 4 deck rebuild | `babylon4RebuildOffers` → per non-opposing seat offer / remove≤10 / add outside≤10 / pick hand of 5 / shuffle |
+| Divert Blame | `conflict.targetFaction` (same race) + `adjustUnrest` with `who: actor\|target` |
+| Refugees | `requireWar` + `target: other-faction` + `loseInfluence` on target + `gainBabylonInfluence` |
+| Long Night / Vorlons Ascendent | `target: own-supporting-with-mark` + S/V influence gain + mark |
+| Shadow Retribution / Vorlons Respond | `requireConflictParticipantHasMark` + `loseVorlonInfluence` / `loseShadowInfluence` |
+| Loss of Face | `initiatorLoseInfluenceIfSupportZero` |
 | Mutiny fleet capture | `conflict.targetFleet` declare prompt; `captureTargetFleetIfMarginExceedsMilitary` |
 | End Shadow War / lock S+V influence | `endShadowWar` (+ optional exclude/include named, fleet destination, re-entry ban) + `discardTopOfDeck` (`shadowPlusVorlon`); `shadowVorlonInfluenceLocked`; `offerDiscardCardsRequiringShadowVorlonMarks` (Beyond the Rim); ISA / Lorien / Destiny gates + `allowAlternateParticipation` / `uniqueIfWon` (We Say It's Over) |
 | Location-target conflicts | `conflict.targetLocation` declare prompt; `automaticOppositionFrom`; `addTargetPrintedMilitaryToOpposition`; `damageParticipantsWithoutTrait`; `removeConflictTargetFromGame` / `shadowAssaultWinChoice` |

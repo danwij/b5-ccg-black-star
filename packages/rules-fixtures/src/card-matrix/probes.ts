@@ -1205,6 +1205,35 @@ export function probeMechanism(plan: CardTestPlan): void {
     return;
   }
 
+  if (
+    behavior.aftermath?.ops.some(
+      (op) =>
+        op.op === "loseShadowInfluence" ||
+        op.op === "loseVorlonInfluence" ||
+        op.op === "initiatorLoseInfluenceIfSupportZero" ||
+        op.op === "gainShadowInfluence" ||
+        op.op === "gainVorlonInfluence",
+    ) ||
+    behavior.aftermath?.requireWar ||
+    behavior.aftermath?.target === "other-faction" ||
+    behavior.aftermath?.target === "own-supporting-with-mark"
+  ) {
+    if (behavior.aftermath.requireWar) expect(behavior.aftermath.target).toBe("other-faction");
+    if (behavior.aftermath.target === "own-supporting-with-mark") {
+      expect(behavior.aftermath.requireTargetMark).toBeTruthy();
+    }
+    if (behavior.aftermath.requireConflictParticipantHasMark) {
+      expect(behavior.aftermath.requireFactionMarks?.amount).toBeGreaterThan(0);
+    }
+    return;
+  }
+
+  if (behavior.conflict?.targetFaction) {
+    expect(behavior.conflict.targetFaction.otherFaction).toBe(true);
+    expect(behavior.conflict.onWin?.some((op) => op.op === "adjustUnrest")).toBe(true);
+    return;
+  }
+
   if (behavior.conflict?.onWin?.some((op) => op.op === "babylon4RebuildOffers")) {
     expect(behavior.conflict.conflictType).toBe("intrigue");
     const conflictCard = injectCard(engine, HUMAN, plan.card, "hand");
