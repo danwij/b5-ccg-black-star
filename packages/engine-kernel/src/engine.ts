@@ -386,6 +386,9 @@ export class Engine {
     if (kind === "psi-bid-sign") {
       return this.finishPsiInfluenceBid(actor, String(pending.resume.instanceId), Number(pending.resume.amount), option);
     }
+    if (kind === "densha-reveal") {
+      return this.finishDenshaReveal(actor, option, pending);
+    }
     if (kind === "response") return this.resolveResponse(actor, option, String(pending.resume.trigger ?? ""));
     if (kind === "aftermath") return this.resolveAftermath(actor, option);
     if (kind === "fleet-conflict-target") return this.finishFleetConflictTarget(actor, option, pending);
@@ -604,6 +607,19 @@ export class Engine {
             throw new Error(`Cannot initiate after ${name} has entered play.`);
           }
         }
+      }
+      if (behavior.conflict.requireBoldTraitInPlay) {
+        const trait = behavior.conflict.requireBoldTraitInPlay.toLowerCase();
+        const present = Object.values(this.state.instances).some(
+          (entry) =>
+            (entry.zone === "support" || entry.zone === "innerCircle") &&
+            this.effectiveBoldTraits(entry).some((entryTrait) => entryTrait.toLowerCase().includes(trait)),
+        );
+        if (!present) throw new Error(`Requires ${behavior.conflict.requireBoldTraitInPlay} in play.`);
+      }
+      if (behavior.conflict.requireRevealHandBoldTrait) {
+        this.promptDenshaReveal(actor, partial, behavior.conflict.requireRevealHandBoldTrait);
+        return;
       }
       if (behavior.conflict.automaticOppositionFrom === "shadowInfluence") {
         partial.automaticOpposition = this.state.shadowInfluence;
@@ -2071,6 +2087,13 @@ export class Engine {
         return false;
       }
     }
+    if (behavior.requireFactionMarks) {
+      const need = behavior.requireFactionMarks;
+      if (this.factionMarkTotal(faction(this.state, actor), need.mark) < need.amount) return false;
+    }
+    if (behavior.forbidPsiCorpsFaction) {
+      if (this.state.factions.some((entry) => !entry.eliminated && entry.psiCorps)) return false;
+    }
     return true;
   }
 
@@ -2374,6 +2397,17 @@ export class Engine {
     if (behavior.event.requireInfluenceAboveShadowVorlon) {
       if (seat.influenceRating <= this.state.shadowInfluence + this.state.vorlonInfluence) {
         throw new Error("Your influence must exceed combined Shadow and Vorlon influence.");
+      }
+    }
+    if (behavior.event.requireFactionMarks) {
+      const need = behavior.event.requireFactionMarks;
+      if (this.factionMarkTotal(seat, need.mark) < need.amount) {
+        throw new Error(`Requires ${need.amount} ${need.mark} marks.`);
+      }
+    }
+    if (behavior.event.forbidPsiCorpsFaction) {
+      if (this.state.factions.some((entry) => !entry.eliminated && entry.psiCorps)) {
+        throw new Error("Cannot play while a Psi Corps faction is in the game.");
       }
     }
     if (this.def(card).identityClass === "unique") this.consumeUnique(card);
@@ -3055,6 +3089,25 @@ export class Engine {
         };
         applyDirected(fromRace, toRace, op.amount);
         applyDirected(toRace, fromRace, op.amount);
+      } else if (op.op === "playerVoteTakeOutsideIntoHand") {
+        const outside = this.state.instances[targets[0] ?? ""];
+        if (!outside || outside.ownerSeat !== actor || outside.zone !== "outside") {
+          throw new Error("Choose an outside-game card to show.");
+        }
+        this.log("public", `${this.name(actor)} shows ${this.def(outside).name} from outside the game.`);
+        this.state.playerVoteEffect = {
+          kind: "takeOutsideIntoHand",
+          actorSeat: actor,
+          outsideId: outside.id,
+        };
+        this.openPlayerVote(actor);
+        return;
+      } else if (op.op === "becomePsiCorps") {
+        this.resolveBecomePsiCorps(actor);
+      } else if (op.op === "denshaWin") {
+        this.resolveDenshaWin(actor);
+      } else if (op.op === "denshaLose") {
+        this.resolveDenshaLose(actor);
       }
     }
   }
@@ -3066,6 +3119,176 @@ export class Engine {
       const blocked = this.behavior(card)?.character?.blockPurgeMarksWhileInPlay;
       return Boolean(blocked?.includes(mark));
     });
+  }
+
+  private findCatalogByName(name: string): CardDefinition | undefined {
+    const needle = name.toLowerCase();
+    return [...this.deps.catalog.values()].find((entry) => entry.name.toLowerCase() === needle);
+  }
+
+  private findCatalogByBoldTrait(trait: string): CardDefinition | undefined {
+    const needle = trait.toLowerCase();
+    return [...this.deps.catalog.values()].find((entry) =>
+      entry.boldTraits.some((entryTrait) => entryTrait.toLowerCase().includes(needle)),
+    );
+  }
+
+  private ensureOutsideCard(owner: string, definition: CardDefinition): CardInstance {
+    const existing = Object.values(this.state.instances).find(
+      (card) =>
+        card.ownerSeat === owner &&
+        card.zone === "outside" &&
+        card.definitionId === definition.id &&
+        !card.storedOnInstanceId,
+    );
+    if (existing) return existing;
+    return this.makeInstance(owner, definition.id, "outside");
+  }
+
+  private resolveBecomePsiCorps(actor: string): void {
+    const seat = faction(this.state, actor);
+    if (this.state.factions.some((entry) => !entry.eliminated && entry.psiCorps)) {
+      throw new Error("A Psi Corps faction is already in the game.");
+    }
+    const besterDef = this.findCatalogByName("Alfred Bester");
+    if (!besterDef) throw new Error("Alfred Bester is not in the catalog.");
+    const assistantDef = this.findCatalogByBoldTrait("Psi Corps Ambassador's Assistant");
+    const ambassador = this.ambassadorCard(seat);
+    if (!ambassador) throw new Error("You have no ambassador to replace.");
+    const marks = { ...ambassador.marks };
+    const attachments = Object.values(this.state.instances).filter((card) => card.attachedTo === ambassador.id);
+    ambassador.zone = "removed";
+    ambassador.attachedTo = null;
+    ambassador.leaderOf = null;
+    const bester = this.ensureOutsideCard(actor, besterDef);
+    this.enterPlay(bester, "innerCircle", actor, "replace");
+    bester.marks = marks;
+    for (const attached of attachments) {
+      attached.attachedTo = bester.id;
+      attached.zone = "support";
+    }
+    seat.ambassadorInstanceId = bester.id;
+    this.log("public", `${this.name(actor)} replaces their ambassador with Alfred Bester.`);
+
+    const assistant = controlled(this.state, actor).find(
+      (card) =>
+        (card.zone === "support" || card.zone === "innerCircle") &&
+        this.effectiveBoldTraits(card).some((trait) => /ambassador'?s assistant/i.test(trait)) &&
+        card.id !== bester.id,
+    );
+    if (assistant && assistantDef) {
+      const assistMarks = { ...assistant.marks };
+      const assistAttach = Object.values(this.state.instances).filter((card) => card.attachedTo === assistant.id);
+      assistant.zone = "removed";
+      assistant.attachedTo = null;
+      const replacement = this.ensureOutsideCard(actor, assistantDef);
+      this.enterPlay(replacement, "support", actor, "replace");
+      replacement.marks = assistMarks;
+      for (const attached of assistAttach) {
+        attached.attachedTo = replacement.id;
+        attached.zone = "support";
+      }
+      this.log("public", `${this.name(actor)} replaces ${this.def(assistant).name} with ${assistantDef.name}.`);
+    }
+    seat.psiCorps = true;
+    if (!seat.designations.includes("psi-corps")) seat.designations.push("psi-corps");
+    this.log("public", `${this.name(actor)} is now the Psi Corps faction.`);
+  }
+
+  private denshaRevealCandidates(actor: string, trait: string): CardInstance[] {
+    const needle = trait.toLowerCase();
+    const inPlay = Object.values(this.state.instances).filter(
+      (card) =>
+        (card.zone === "support" || card.zone === "innerCircle") &&
+        this.effectiveBoldTraits(card).some((entry) => entry.toLowerCase().includes(needle)),
+    );
+    const saved = inPlay.map((card) => card.zone);
+    for (const card of inPlay) card.zone = "removed";
+    const candidates = this.hand(actor).filter((card) => {
+      if (this.def(card).primaryType !== "character") return false;
+      if (!this.effectiveBoldTraits(card).some((entry) => entry.toLowerCase().includes(needle))) return false;
+      return this.identityAllows(this.def(card));
+    });
+    inPlay.forEach((card, index) => {
+      card.zone = saved[index]!;
+    });
+    return candidates;
+  }
+
+  private promptDenshaReveal(
+    actor: string,
+    partial: Parameters<Engine["addConflict"]>[0],
+    trait: string,
+  ): void {
+    const candidates = this.denshaRevealCandidates(actor, trait);
+    if (candidates.length === 0) {
+      throw new Error(`Reveal a hand character with ${trait} whom you could play.`);
+    }
+    if (candidates.length === 1) {
+      const conflict = this.addConflict(partial);
+      conflict.revealedCardId = candidates[0].id;
+      this.log("public", `${this.name(actor)} reveals ${this.def(candidates[0]).name}.`);
+      this.state.cursor += 1;
+      this.promptConflict();
+      return;
+    }
+    this.prompt(this.choice({
+      chooserSeat: actor,
+      kind: "densha-reveal",
+      optional: false,
+      visibility: "public",
+      prompt: `Reveal a ${trait} character from your hand.`,
+      publicPrompt: `${this.name(actor)} is revealing a ${trait} character.`,
+      options: candidates.map((card) => ({ id: card.id, label: this.def(card).name })),
+      min: 1,
+      max: 1,
+      resume: { flow: "densha-reveal", partial },
+    }));
+  }
+
+  private finishDenshaReveal(actor: string, option: string, pending: PendingChoice): void {
+    const revealed = this.state.instances[option];
+    if (!revealed || revealed.ownerSeat !== actor || revealed.zone !== "hand") {
+      throw new Error("That reveal is not legal.");
+    }
+    const partial = pending.resume.partial as Parameters<Engine["addConflict"]>[0];
+    const conflict = this.addConflict(partial);
+    conflict.revealedCardId = revealed.id;
+    this.log("public", `${this.name(actor)} reveals ${this.def(revealed).name}.`);
+    this.state.cursor += 1;
+    this.promptConflict();
+  }
+
+  private resolveDenshaWin(actor: string): void {
+    const conflict = this.currentResolving() ?? this.state.conflicts.find((entry) => entry.status === "resolved");
+    if (!conflict) throw new Error("There is no resolving conflict.");
+    const needle = "ranger one";
+    for (const card of Object.values(this.state.instances)) {
+      if (card.zone !== "support" && card.zone !== "innerCircle") continue;
+      for (const trait of this.effectiveBoldTraits(card)) {
+        if (trait.toLowerCase().includes(needle) && !card.suppressedBoldTraits.includes(trait)) {
+          card.suppressedBoldTraits.push(trait);
+          this.log("public", `${this.def(card).name} loses Ranger One text.`);
+        }
+      }
+    }
+    const revealedId = conflict.revealedCardId;
+    const revealed = revealedId ? this.state.instances[revealedId] : undefined;
+    if (revealed && revealed.zone === "hand" && revealed.ownerSeat === actor) {
+      this.enterPlay(revealed, "support", actor, "putIntoPlay");
+      this.log("public", `${this.name(actor)} plays ${this.def(revealed).name} for free.`);
+    }
+  }
+
+  private resolveDenshaLose(actor: string): void {
+    const conflict = this.currentResolving() ?? this.state.conflicts.find((entry) => entry.status === "resolved");
+    const revealedId = conflict?.revealedCardId;
+    const revealed = revealedId ? this.state.instances[revealedId] : undefined;
+    if (revealed && revealed.zone === "hand" && revealed.ownerSeat === actor) {
+      this.removeInstance(revealed, "discard");
+      revealed.faceDown = false;
+      this.log("public", `${this.def(revealed).name} is discarded (Den'sha failed).`);
+    }
   }
 
   /** Rotate a card and apply fleet-on-rotate influence (Ipsha Battleglobe). */
@@ -3902,12 +4125,27 @@ export class Engine {
     const human = activeFactions(this.state).find((seat) => seat.race === "Human")?.seatId;
     const chair = isa ? this.state.isa.founderSeat ?? actor : human ?? actor;
     const order = voters.includes(chair) ? [chair, ...voters.filter((seatId) => seatId !== chair)] : [...voters];
-    this.askVote(order, 0, {}, isa, false);
+    this.askVote(order, 0, {}, isa, false, false);
   }
 
-  private askVote(order: string[], index: number, votes: Record<string, string>, isa: boolean, league: boolean): void {
+  /** Secrets of Success: every active seat votes once at weight 1. */
+  private openPlayerVote(actor: string): void {
+    const order = activeFactions(this.state).map((seat) => seat.seatId);
+    const chair = order.includes(actor) ? actor : order[0];
+    const sorted = order.includes(chair) ? [chair, ...order.filter((seatId) => seatId !== chair)] : order;
+    this.askVote(sorted, 0, {}, false, false, true);
+  }
+
+  private askVote(
+    order: string[],
+    index: number,
+    votes: Record<string, string>,
+    isa: boolean,
+    league: boolean,
+    playerVote = false,
+  ): void {
     if (index >= order.length) {
-      this.finishVoteTally(votes, isa, order, league);
+      this.finishVoteTally(votes, isa, order, league, playerVote);
       return;
     }
     const seatId = order[index];
@@ -3916,7 +4154,13 @@ export class Engine {
       kind: "vote",
       optional: false,
       visibility: "public",
-      prompt: league ? "League tie-break: yes, no, or abstain." : isa ? "ISA vote: yes, no, or abstain." : "Council vote: yes, no, or abstain.",
+      prompt: playerVote
+        ? "Player vote: yes, no, or abstain."
+        : league
+          ? "League tie-break: yes, no, or abstain."
+          : isa
+            ? "ISA vote: yes, no, or abstain."
+            : "Council vote: yes, no, or abstain.",
       publicPrompt: `${this.name(seatId)} is voting.`,
       options: [
         { id: "yes", label: "Yes" },
@@ -3925,7 +4169,7 @@ export class Engine {
       ],
       min: 1,
       max: 1,
-      resume: { flow: "vote", order, index, votes, isa, league },
+      resume: { flow: "vote", order, index, votes, isa, league, playerVote },
     }));
   }
 
@@ -3934,26 +4178,52 @@ export class Engine {
     votes[actor] = option;
     const order = pending.resume.order as string[];
     const index = Number(pending.resume.index) + 1;
-    this.askVote(order, index, votes, Boolean(pending.resume.isa), Boolean(pending.resume.league));
+    this.askVote(
+      order,
+      index,
+      votes,
+      Boolean(pending.resume.isa),
+      Boolean(pending.resume.league),
+      Boolean(pending.resume.playerVote),
+    );
   }
 
-  private finishVoteTally(votes: Record<string, string>, isa: boolean, order: string[], league = false): void {
+  private finishVoteTally(
+    votes: Record<string, string>,
+    isa: boolean,
+    order: string[],
+    league = false,
+    playerVote = false,
+  ): void {
     let yes = 0;
     let no = 0;
     for (const seatId of order) {
-      const weight = isa || league ? 1 : 1 + (faction(this.state, seatId).voteWeight ?? 0);
+      const weight = isa || league || playerVote ? 1 : 1 + (faction(this.state, seatId).voteWeight ?? 0);
       if (votes[seatId] === "yes") yes += weight;
       if (votes[seatId] === "no") no += weight;
     }
-    if (!isa && !league && yes === no) {
+    if (!isa && !league && !playerVote && yes === no) {
       const leagueSeats = activeFactions(this.state).filter((seat) => seat.race === "Non-Aligned" && this.hasSpeciesAmbassador(seat.seatId));
       if (leagueSeats.length > 0) {
-        this.askVote(leagueSeats.map((seat) => seat.seatId), 0, {}, false, true);
+        this.askVote(leagueSeats.map((seat) => seat.seatId), 0, {}, false, true, false);
         return;
       }
     }
     if (league && yes === no) this.log("public", "The League tie vote abstains.");
     else this.log("public", yes > no ? "The measure passes." : "The measure fails.");
+    if (playerVote) {
+      const effect = this.state.playerVoteEffect;
+      this.state.playerVoteEffect = null;
+      if (effect?.kind === "takeOutsideIntoHand" && yes > no) {
+        const outside = this.state.instances[effect.outsideId];
+        if (outside && outside.zone === "outside" && outside.ownerSeat === effect.actorSeat) {
+          outside.zone = "hand";
+          outside.faceDown = true;
+          outside.secretKey = `hand-${outside.id}-${this.state.nextSerial++}`;
+          this.log("public", `${this.name(effect.actorSeat)} takes ${this.def(outside).name} into hand.`);
+        }
+      }
+    }
   }
 
   private queueChaos(actor: string): void {
@@ -4285,10 +4555,20 @@ export class Engine {
     return false;
   }
 
+  private effectiveBoldTraits(card: CardInstance): string[] {
+    const suppressed = new Set(card.suppressedBoldTraits.map((trait) => trait.toLowerCase()));
+    return this.def(card).boldTraits.filter((trait) => !suppressed.has(trait.toLowerCase()));
+  }
+
   private canParticipate(card: CardInstance, conflict: ConflictState, role: "support" | "oppose"): boolean {
     if (card.rotated || card.neutralized || card.neutralizedAtTurn === this.state.turn) return false;
     if (conflict.status !== "initiated") return false;
     const definition = this.def(card);
+    const conflictBehavior = getBehavior(conflict.behaviorId);
+    if (conflictBehavior?.conflict?.participationRequireBoldTrait) {
+      const need = conflictBehavior.conflict.participationRequireBoldTrait.toLowerCase();
+      if (!this.effectiveBoldTraits(card).some((trait) => trait.toLowerCase().includes(need))) return false;
+    }
     const fleetBehavior = this.behavior(card)?.fleet;
     if (fleetBehavior?.homeDefenseOnly) {
       const atWar = fleetBehavior.homeDefenseUnlessAtWar && this.atWar(card.controllerSeat);
@@ -5825,6 +6105,7 @@ export class Engine {
       participantHalfDamageSeats: [],
       locationsCapturedIds: [],
       locationsNeutralizedIds: [],
+      revealedCardId: null,
       origin: partial.origin,
       initiatorSeat: partial.initiatorSeat,
       type: partial.type,
@@ -5860,6 +6141,7 @@ export class Engine {
       attachedTo: null,
       linkedInstanceId: null,
       freeReplaceWithName: null,
+      suppressedBoldTraits: [],
       leaderOf: null,
       sustainLeadership: false,
       continuous: [],

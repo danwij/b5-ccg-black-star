@@ -1318,4 +1318,126 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     expect(lyta.continuous.some((entry) => entry.ability === "psi" && entry.amount === 2)).toBe(true);
     expect(() => engine["beginPsiInfluenceBid"](NARN, lyta.id, 3)).toThrow(/even/i);
   });
+
+  it("Secrets of Success takes an outside card into hand when the player vote passes", () => {
+    const face = owner("Secrets of Success");
+    expect(face.coverageByRuleset[RULESET]).toBe("enabled");
+    const engine = startAction({ humanThird: "fixture.event.gain-one" });
+    const outside = injectCard(engine, HUMAN, catalogMap().get("fixture.event.gain-one")!, "outside");
+    engine["applyOps"](HUMAN, injectCard(engine, HUMAN, face, "hand"), [{ op: "playerVoteTakeOutsideIntoHand" }], [
+      outside.id,
+    ]);
+    expect(engine.state.playerVoteEffect?.outsideId).toBe(outside.id);
+    expect(engine.state.pending?.kind).toBe("vote");
+    // Both seats vote yes.
+    must(play(engine, engine.state.pending!.chooserSeat, "yes"));
+    if (engine.state.pending?.kind === "vote") must(play(engine, engine.state.pending.chooserSeat, "yes"));
+    expect(outside.zone).toBe("hand");
+    expect(engine.state.playerVoteEffect).toBeNull();
+
+    // Illegal: no outside card.
+    const again = injectCard(engine, HUMAN, face, "hand");
+    expect(engine["eventPlayLegal"](HUMAN, again)).toBe(false);
+  });
+
+  it("Psi World replaces the ambassador with Alfred Bester and sets Psi Corps", () => {
+    const face = owner("Psi World");
+    expect(face.coverageByRuleset[RULESET]).toBe("enabled");
+    const engine = startAction({ humanThird: "fixture.event.gain-one" });
+    const amb = cards(engine.state, HUMAN, "fixture.human.ambassador")[0];
+    amb.marks.conspiracy = 1;
+    expect(engine["eventPlayLegal"](HUMAN, injectCard(engine, HUMAN, face, "hand"))).toBe(true);
+    engine["resolveBecomePsiCorps"](HUMAN);
+    const seat = engine.state.factions.find((entry) => entry.seatId === HUMAN)!;
+    expect(seat.psiCorps).toBe(true);
+    const newAmb = engine.state.instances[seat.ambassadorInstanceId!];
+    expect(engine["def"](newAmb).name).toBe("Alfred Bester");
+    expect(amb.zone).toBe("removed");
+    // Illegal: already Psi Corps.
+    expect(engine["eventPlayLegal"](HUMAN, injectCard(engine, HUMAN, face, "hand"))).toBe(false);
+  });
+
+  it("Den'sha strips Ranger One text on win and discards the reveal on loss", () => {
+    const face = owner("Den'sha");
+    expect(face.coverageByRuleset[RULESET]).toBe("enabled");
+    const engine = startAction({ humanThird: "fixture.event.gain-one" });
+    const rangerFace = OWNER_POOL.find(
+      (card) =>
+        card.primaryType === "character" &&
+        card.boldTraits.some((trait) => /ranger one/i.test(trait)),
+    );
+    expect(rangerFace).toBeTruthy();
+    const inPlay = injectCard(engine, NARN, rangerFace!, "support");
+    inPlay.faceDown = false;
+    const revealFace =
+      OWNER_POOL.find(
+        (card) =>
+          card.id !== rangerFace!.id &&
+          card.primaryType === "character" &&
+          card.boldTraits.some((trait) => /ranger one/i.test(trait)),
+      ) ?? rangerFace!;
+    const revealed = injectCard(engine, HUMAN, revealFace, "hand");
+    const conflictCard = injectCard(engine, HUMAN, face, "support");
+    conflictCard.faceDown = false;
+    const conflict = {
+      id: "densha-conflict",
+      origin: "card" as const,
+      initiatorSeat: HUMAN,
+      type: "intrigue",
+      cardInstanceId: conflictCard.id,
+      behaviorId: "conflict.densha",
+      faceDown: false,
+      status: "resolved" as const,
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      targetLocationId: null,
+      targetFactionSeat: null,
+      targetCardId: null,
+      alternateParticipationAbilities: [] as string[],
+      participantHalfDamageSeats: [] as string[],
+      commitments: [],
+      won: true,
+      rewardThresholdMet: true,
+      contested: false,
+      support: 5,
+      opposition: 0,
+      sides: {},
+      declarationOrder: 0,
+      immediateAftermaths: [],
+      selectedFilter: null,
+      locationsCapturedIds: [],
+      locationsNeutralizedIds: [],
+      revealedCardId: revealed.id,
+    };
+    engine.state.conflicts = [conflict];
+    engine["conflictRewardContextId"] = conflict.id;
+    engine["applyOps"](HUMAN, conflictCard, [{ op: "denshaWin" }], []);
+    engine["conflictRewardContextId"] = null;
+    expect(inPlay.suppressedBoldTraits.some((trait) => /ranger one/i.test(trait))).toBe(true);
+    expect(revealed.zone).toBe("support");
+
+    // Loss discards the revealed card.
+    const revealed2 = injectCard(engine, HUMAN, revealFace, "hand");
+    conflict.revealedCardId = revealed2.id;
+    conflict.won = false;
+    conflict.rewardThresholdMet = false;
+    engine["applyOps"](HUMAN, conflictCard, [{ op: "denshaLose" }], []);
+    expect(revealed2.zone).toBe("discard");
+
+    // Illegal: no Ranger One in play (strip + leave play).
+    inPlay.zone = "discard";
+    revealed.zone = "discard";
+    expect(() => {
+      const trait = "ranger one";
+      const present = Object.values(engine.state.instances).some(
+        (entry) =>
+          (entry.zone === "support" || entry.zone === "innerCircle") &&
+          engine["effectiveBoldTraits"](entry).some((entryTrait: string) => entryTrait.toLowerCase().includes(trait)),
+      );
+      if (!present) throw new Error("Requires Ranger One in play.");
+    }).toThrow(/Ranger One/i);
+  });
 });

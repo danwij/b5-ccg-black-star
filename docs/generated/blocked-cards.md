@@ -1,22 +1,22 @@
 # Generated blocked-card inventory
 
-Generated: 2026-10-17T19:17:21.464Z
+Generated: 2026-10-17T19:32:54.508Z
 
 ## Totals
 
 | State | Count |
 | --- | ---: |
-| Enabled | 210 |
-| Blocked | 1506 |
+| Enabled | 213 |
+| Blocked | 1503 |
 | Overlay-linked (normalized) | 13 |
 | Owner printings | 1729 |
 
 ## Blocked by primary type
 
-- **event**: 315
+- **event**: 313
 - **character**: 292
 - **enhancement**: 228
-- **conflict**: 226
+- **conflict**: 225
 - **aftermath**: 158
 - **agenda**: 83
 - **fleet**: 59
@@ -28,25 +28,25 @@ Generated: 2026-10-17T19:17:21.464Z
 
 - **activated-rotate**: 418
 - **influence-economy**: 402
-- **marks**: 371
-- **sponsorship-replace**: 308
+- **marks**: 370
+- **sponsorship-replace**: 307
 - **damage-attack**: 291
-- **conflict-declare**: 226
+- **conflict-declare**: 225
 - **aftermath-targeting**: 215
 - **enhancement-attach**: 158
 - **complex-unclassified**: 153
 - **agenda**: 128
-- **vote-isa-war-civil**: 113
+- **vote-isa-war-civil**: 112
 - **search-shuffle**: 77
 - **contingency**: 73
-- **psi-corps**: 33
-- **outside-game**: 4
+- **psi-corps**: 32
 - **reversal**: 2
+- **outside-game**: 1
 
 ## Blocked by reason class
 
 - **needs-manual-worksheet**: 1500
-- **needs-engine-primitive**: 6
+- **needs-engine-primitive**: 3
 
 ## Sample blocked rows (first 80 by type then name)
 
@@ -133,4 +133,4 @@ Generated: 2026-10-17T19:17:21.464Z
 | aftermath | Negotiated Surrender | — | Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked |
 | aftermath | New Team | — | Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, aftermath-targeting] wave=replace-attach |
 
-_Full blocked set: 1506 definitions in owner-pool.json with coverage blocked._
+_Full blocked set: 1503 definitions in owner-pool.json with coverage blocked._

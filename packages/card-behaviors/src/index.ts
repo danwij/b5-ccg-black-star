@@ -189,7 +189,21 @@ export type EffectOp =
    */
   | { op: "takeNamedOutsideIntoSupport"; name: string; grantFreeReplaceWith?: string }
   /** Honored Position: mutual directed tension change with a named race (both directions). */
-  | { op: "adjustMutualTensionWithRace"; race: string; amount: number };
+  | { op: "adjustMutualTensionWithRace"; race: string; amount: number }
+  /**
+   * Secrets of Success: hold a one-vote-each player vote; on pass, move `targets[0]`
+   * (outside card) into the actor's hand.
+   */
+  | { op: "playerVoteTakeOutsideIntoHand" }
+  /**
+   * Psi World: replace ambassador with Alfred Bester (outside), replace any Ambassador's
+   * Assistant with a Psi Corps Ambassador's Assistant (outside), set psiCorps designation.
+   */
+  | { op: "becomePsiCorps" }
+  /** Den'sha win: strip Ranger One boldface from the in-play Ranger One; free-play the revealed hand card. */
+  | { op: "denshaWin" }
+  /** Den'sha loss: discard the revealed Ranger One hand card. */
+  | { op: "denshaLose" };
 
 export interface EventBehavior {
   influenceCost: number;
@@ -221,6 +235,10 @@ export interface EventBehavior {
   oncePerPlayerPerGame?: boolean;
   /** Who Do You Serve?: actor influence rating must exceed Shadow+Vorlon influence. */
   requireInfluenceAboveShadowVorlon?: boolean;
+  /** Faction must possess at least this many marks among controlled cards (Psi World). */
+  requireFactionMarks?: { mark: MarkName; amount: number };
+  /** Illegal while any seat has the Psi Corps designation (Psi World). */
+  forbidPsiCorpsFaction?: boolean;
   /** Event play cannot be reversed (Irrevocable). */
   irrevocable?: boolean;
   /**
@@ -626,6 +644,15 @@ export interface ConflictBehavior {
   forbidNameIncludesInPlay?: string[];
   /** Cannot initiate while a card with this exact name has ever entered play. */
   forbidEverEnteredNames?: string[];
+  /** A card with this boldface trait substring must be in play (Den'sha → Ranger One). */
+  requireBoldTraitInPlay?: string;
+  /**
+   * On declare, reveal a hand character with this boldface trait that could enter if the
+   * in-play trait holder were removed (Den'sha).
+   */
+  requireRevealHandBoldTrait?: string;
+  /** Only characters whose boldTraits include this substring may participate (Den'sha → Ranger). */
+  participationRequireBoldTrait?: string;
   /** Applied to initiator when the conflict is won (rewardThresholdMet). */
   onWin?: EffectOp[];
   /** Applied to initiator when the conflict is lost. */
@@ -2856,6 +2883,43 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
       canReplaceNamed: ["Lyta Alexander"],
       onReplaceBanTarget: true,
       openPsiInfluenceBid: { evenOnly: true },
+    },
+  }),
+  behavior({
+    id: "event.secrets-of-success",
+    event: {
+      influenceCost: 0,
+      irrevocable: true,
+      target: "outside",
+      ops: [{ op: "playerVoteTakeOutsideIntoHand" }],
+    },
+  }),
+  behavior({
+    id: "event.psi-world",
+    event: {
+      influenceCost: 0,
+      irrevocable: true,
+      marksRequired: 1,
+      requireFactionMarks: { mark: "conspiracy", amount: 1 },
+      forbidPsiCorpsFaction: true,
+      target: "none",
+      ops: [{ op: "becomePsiCorps" }],
+    },
+  }),
+  behavior({
+    id: "conflict.densha",
+    conflict: {
+      conflictType: "intrigue",
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      requireBoldTraitInPlay: "Ranger One",
+      requireRevealHandBoldTrait: "Ranger One",
+      participationRequireBoldTrait: "Ranger",
+      onWin: [{ op: "denshaWin" }],
+      onLose: [{ op: "denshaLose" }],
     },
   }),
 ];

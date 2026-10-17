@@ -1141,6 +1141,22 @@ export function probeMechanism(plan: CardTestPlan): void {
     return;
   }
 
+  if (
+    behavior.event?.ops.some(
+      (op) => op.op === "playerVoteTakeOutsideIntoHand" || op.op === "becomePsiCorps",
+    )
+  ) {
+    expect(behavior.event.irrevocable).toBe(true);
+    if (behavior.event.ops.some((op) => op.op === "playerVoteTakeOutsideIntoHand")) {
+      expect(behavior.event.target).toBe("outside");
+    }
+    if (behavior.event.ops.some((op) => op.op === "becomePsiCorps")) {
+      expect(behavior.event.requireFactionMarks?.mark).toBe("conspiracy");
+      expect(behavior.event.forbidPsiCorpsFaction).toBe(true);
+    }
+    return;
+  }
+
   if (behavior.event?.ops.some((op) => op.op === "endShadowWar")) {
     const eventCard = injectCard(engine, HUMAN, plan.card, "hand");
     const seat = factionOf(engine, HUMAN);
@@ -1182,6 +1198,7 @@ export function probeMechanism(plan: CardTestPlan): void {
     behavior.conflict?.requireNamedCardInPlay ||
     behavior.conflict?.forbidNameIncludesInPlay ||
     behavior.conflict?.forbidEverEnteredNames ||
+    behavior.conflict?.requireBoldTraitInPlay ||
     behavior.conflict?.onWin?.some(
       (op) =>
         op.op === "shadowAssaultWinChoice" ||
@@ -1189,7 +1206,8 @@ export function probeMechanism(plan: CardTestPlan): void {
         op.op === "endShadowWar" ||
         op.op === "offerDiscardCardsRequiringShadowVorlonMarks" ||
         op.op === "takeNamedOutsideIntoSupport" ||
-        op.op === "adjustMutualTensionWithRace",
+        op.op === "adjustMutualTensionWithRace" ||
+        op.op === "denshaWin",
     )
   ) {
     expect(behavior.conflict?.conflictType).toBeTruthy();
@@ -1213,6 +1231,10 @@ export function probeMechanism(plan: CardTestPlan): void {
     }
     if (behavior.conflict?.forbidEverEnteredNames) {
       expect(behavior.conflict.forbidEverEnteredNames.length).toBeGreaterThan(0);
+    }
+    if (behavior.conflict?.requireBoldTraitInPlay) {
+      expect(behavior.conflict.requireRevealHandBoldTrait).toBeTruthy();
+      expect(behavior.conflict.participationRequireBoldTrait).toBeTruthy();
     }
     return;
   }

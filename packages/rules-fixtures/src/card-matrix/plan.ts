@@ -137,6 +137,15 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
         break;
       case "adjustMutualTensionWithRace":
         break;
+      case "playerVoteTakeOutsideIntoHand":
+        break;
+      case "becomePsiCorps":
+        addType(into, "character");
+        break;
+      case "denshaWin":
+      case "denshaLose":
+        addType(into, "character");
+        break;
       case "grantOtherConflictParticipantsCannotBeAttacked":
         addType(into, "character");
         addType(into, "fleet");

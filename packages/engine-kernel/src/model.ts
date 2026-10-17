@@ -44,6 +44,8 @@ export interface CardInstance {
    * Honored Position: this character may be replaced for free by a hand card of this name.
    */
   freeReplaceWithName: string | null;
+  /** Boldface traits suppressed on this instance (Den'sha strips Ranger One). */
+  suppressedBoldTraits: string[];
   leaderOf: string | null;
   sustainLeadership: boolean;
   continuous: ContinuousMod[];
@@ -163,6 +165,8 @@ export interface ConflictState {
   locationsCapturedIds: string[];
   /** Location instance ids neutralized while this conflict is initiated/resolving (Wrong Place). */
   locationsNeutralizedIds: string[];
+  /** Den'sha: hand card revealed at initiation (discarded on loss / free-played on win). */
+  revealedCardId: string | null;
 }
 
 /** Reversible tension/unrest ledger for ISN / Nightwatch Agent. */
@@ -302,6 +306,14 @@ export interface MatchState {
   attackContext: { attackerId: string; targetId: string; conflictId: string } | null;
   /** Tension/unrest changes available to reverse (ISN / Nightwatch). */
   changeLog: DirectedChangeRecord[];
+  /**
+   * Active player-vote effect (Secrets of Success): resolved when the vote tallies.
+   */
+  playerVoteEffect: {
+    kind: "takeOutsideIntoHand";
+    actorSeat: string;
+    outsideId: string;
+  } | null;
 }
 
 export function tensionKey(from: string, to: string): string {
@@ -384,6 +396,7 @@ ambassadorInstanceId: null,
     bannedIdentityKeys: [],
     removedPersonalities: [],
     everEnteredNames: [],
+    playerVoteEffect: null,
     receipts: {},
     acknowledged: {},
     decksSubmitted: {},

@@ -346,6 +346,20 @@ function simpleEventBehavior(card: OwnerCardFace): string | null {
   ) {
     return "event.who-do-you-serve";
   }
+  if (
+    /^show the other players a babylon 5 ccg card of yours from outside the game \(even if there are already 3 or more copies in your deck\)\.?\s*hold a player vote \(each player still in the game votes once,? even if they have no babylon 5 vote\)\.?\s*if the vote passes,? take the card into your hand\.?$/i.test(
+      body,
+    )
+  ) {
+    return "event.secrets-of-success";
+  }
+  if (
+    /^requires 1 conspiracy mark\.?\s*you may not play this event if there is a psi corps faction in the game\.?\s*replace your ambassador with alfred bester and your ambassador'?s assistant \(if any\) with a psi corps ambassador'?s assistant\.?\s*these cards are taken from outside the game\.?\s*you are now the psi corps faction\.?\s*your tensions,? unrest,? and states remain as they were before\.?$/i.test(
+      body,
+    )
+  ) {
+    return "event.psi-world";
+  }
   if (/^move one of your own tension levels up or down 1\.?$/i.test(body)) {
     return "event.tension-own-signed-1";
   }
@@ -1091,6 +1105,12 @@ function proposedBehavior(card: OwnerCardFace, buckets: MechanismBucket[]): stri
       )
     ) {
       return "conflict.honored-position";
+    } else if (
+      /^to initiate this conflict,? ranger one must be in play,? and you must reveal a \"?ranger one\"? \(boldface\) character in your hand whom you could play if the existing ranger one was removed from the game\.?\s*only rangers may participate in this conflict\.?\s*if successful,? the existing ranger one loses his ranger one text \(even if it is boldfaced\),? and you may immediately play your ranger one card for free\.?\s*if unsuccessful,? you must discard the ranger one character that you revealed\.?$/i.test(
+        body,
+      )
+    ) {
+      return "conflict.densha";
     }
   }
   if (card.primaryType === "Agenda") {

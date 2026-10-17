@@ -29,6 +29,7 @@ export function injectCard(
     attachedTo: null,
     linkedInstanceId: null,
     freeReplaceWithName: null,
+    suppressedBoldTraits: [],
     leaderOf: null,
     sustainLeadership: false,
     continuous: [],

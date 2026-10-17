@@ -220,6 +220,9 @@ Need explicit card text (glossary e.g. Expeditionary Fleet). They do **not** cre
 | Mutual tension with a race | `adjustMutualTensionWithRace` |
 | Hand card may replace named in-play | `canReplaceNamed` / `onReplaceBanTarget` |
 | Open even influence → ±Psi EOT | `openPsiInfluenceBid` |
+| Player vote (1 vote each) → outside into hand | `playerVoteTakeOutsideIntoHand` |
+| Become Psi Corps (outside Bester/assistant) | `becomePsiCorps` + `forbidPsiCorpsFaction` |
+| Den'sha Ranger One challenge | `requireBoldTraitInPlay` / reveal / `participationRequireBoldTrait` / `denshaWin`/`denshaLose` |
 | Ability stages (D01) | printedDelta → continuous → damage → `resolutionDouble` at conflict resolution only |
 | Strife | +2 outgoing per mark (always) |
 | Participant fleet aftermath damage | `damageParticipantFleets` |

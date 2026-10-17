@@ -17611,7 +17611,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Limited. To initiate this conflict, Ranger One must be in play, and you must reveal a \"Ranger One\" (boldface) character in your hand whom you could play if the existing Ranger One was removed from the game. Only Rangers may participate in this conflict. If successful, the existing Ranger One loses his Ranger One text (even if it is boldfaced), and you may immediately play your Ranger One card for free. If unsuccessful, you must discard the Ranger One character that you revealed."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.densha"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "den'sha.webp"
@@ -17628,9 +17630,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [outside-game, conflict-declare]",
+    "coverageNote": "Owner printing 350 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -58179,7 +58181,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Irrevocable. Requires 1 Conspiracy Mark. You may not play this event if there is a Psi Corps faction in the game. Replace your ambassador with Alfred Bester and your ambassador's assistant (if any) with a Psi Corps Ambassador's Assistant. These cards are taken from outside the game. You are now the Psi Corps faction. Your tensions, unrest, and states remain as they were before."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.psi-world"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "psi_world.webp"
@@ -58196,9 +58200,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [marks, sponsorship-replace, psi-corps, outside-game]",
+    "coverageNote": "Owner printing 1156 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -65255,7 +65259,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Irrevocable. Show the other players a Babylon 5 CCG card of yours from outside the game (even if there are already 3 or more copies in your deck).  Hold a player vote (each player still in the game votes once, even if they have no Babylon 5 vote). If the vote passes, take the card into your hand."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.secrets-of-success"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "secrets_of_success.webp"
@@ -65272,9 +65278,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: needs engine primitive for buckets [vote-isa-war-civil, outside-game]",
+    "coverageNote": "Owner printing 1298 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
