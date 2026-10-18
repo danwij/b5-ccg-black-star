@@ -350,14 +350,9 @@ export class CatalogScreen {
         this.app.screen.width,
         this.app.screen.height,
         () => this.closeInspector(),
-        () => {
-          void navigator.clipboard?.writeText(handle.plainText);
-          if (this.bridgeField) {
-            this.bridgeField.focus();
-            this.bridgeField.select();
-          }
-        },
+        undefined,
         () => this.handlers.onRender(),
+        { headerText: card.edition, showUtilityRow: false },
       );
       if (token !== this.inspectorToken) {
         handle.dispose();
@@ -378,16 +373,10 @@ export class CatalogScreen {
       document.body.appendChild(this.bridgeField);
       this.a11y.replaceChildren();
       const closeBtn = document.createElement("button");
-      closeBtn.textContent = `Close inspector for ${card.name}`;
+      const edition = card.edition.trim();
+      closeBtn.textContent = edition ? `Close inspector for ${card.name}, ${edition}` : `Close inspector for ${card.name}`;
       closeBtn.addEventListener("click", () => this.closeInspector());
-      const copyBtn = document.createElement("button");
-      copyBtn.textContent = "Copy card text";
-      copyBtn.addEventListener("click", () => {
-        void navigator.clipboard?.writeText(handle.plainText);
-        this.bridgeField?.focus();
-        this.bridgeField?.select();
-      });
-      this.a11y.append(closeBtn, copyBtn, this.bridgeField);
+      this.a11y.append(closeBtn, this.bridgeField);
       this.handlers.onRender();
     } catch {
       if (token === this.inspectorToken) this.setSearchInputInteractive(true);

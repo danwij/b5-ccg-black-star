@@ -9,6 +9,13 @@ export interface CardInspectorHandle {
   dispose: () => void;
 }
 
+export interface CardInspectorOptions {
+  /** Outer-panel header. Defaults to the card name. Catalog passes the printing edition. */
+  headerText?: string;
+  /** Copy control and Esc hint under the card. Catalog large view omits both. */
+  showUtilityRow?: boolean;
+}
+
 function typeLine(card: OwnerCardFace): string {
   if (card.race) return `${card.race} ${card.primaryType}`;
   return card.subtype ? `${card.primaryType} ${card.subtype}` : card.primaryType;
@@ -20,12 +27,14 @@ export async function buildCardInspector(
   width: number,
   height: number,
   onClose: () => void,
-  onCopy: () => void,
+  onCopy?: () => void,
   onArtLoaded?: () => void,
+  options: CardInspectorOptions = {},
 ): Promise<CardInspectorHandle> {
+  const showUtilityRow = options.showUtilityRow !== false && Boolean(onCopy);
   const phone = width < 800;
   const topChrome = 52;
-  const bottomChrome = 60;
+  const bottomChrome = showUtilityRow ? 60 : 20;
   const margin = phone ? 12 : 24;
   const maxCardH = Math.max(200, height - margin * 2 - topChrome - bottomChrome);
   const maxCardW = Math.max(160, width - margin * 2 - 24);
@@ -81,7 +90,7 @@ export async function buildCardInspector(
   root.addChild(closeLabel);
 
   const title = new Text({
-    text: card.name,
+    text: options.headerText ?? card.name,
     style: {
       fill: "#f4e7c5",
       fontFamily: "Georgia, serif",
@@ -102,32 +111,34 @@ export async function buildCardInspector(
   face.on("pointertap", (event) => event.stopPropagation());
   root.addChild(face);
 
-  const copyBtn = new Graphics();
-  const copyY = face.y + cardH + 12;
-  copyBtn.roundRect(panelX + 16, copyY, 120, 32, 4).fill(0x3d5c49);
-  copyBtn.eventMode = "static";
-  copyBtn.cursor = "pointer";
-  copyBtn.on("pointertap", (event) => {
-    event.stopPropagation();
-    onCopy();
-  });
-  root.addChild(copyBtn);
-  const copyLabel = new Text({
-    text: "Copy text",
-    style: { fill: "#f7f3ea", fontFamily: "Georgia, serif", fontSize: 14 },
-  });
-  copyLabel.x = panelX + 34;
-  copyLabel.y = copyY + 7;
-  root.addChild(copyLabel);
+  if (showUtilityRow && onCopy) {
+    const copyBtn = new Graphics();
+    const copyY = face.y + cardH + 12;
+    copyBtn.roundRect(panelX + 16, copyY, 120, 32, 4).fill(0x3d5c49);
+    copyBtn.eventMode = "static";
+    copyBtn.cursor = "pointer";
+    copyBtn.on("pointertap", (event) => {
+      event.stopPropagation();
+      onCopy();
+    });
+    root.addChild(copyBtn);
+    const copyLabel = new Text({
+      text: "Copy text",
+      style: { fill: "#f7f3ea", fontFamily: "Georgia, serif", fontSize: 14 },
+    });
+    copyLabel.x = panelX + 34;
+    copyLabel.y = copyY + 7;
+    root.addChild(copyLabel);
 
-  const hint = new Text({
-    text: "Esc closes",
-    style: { fill: "#8a9688", fontFamily: "Georgia, serif", fontSize: 12 },
-  });
-  hint.anchor.set(1, 0.5);
-  hint.x = panelX + panelW - 16;
-  hint.y = copyY + 16;
-  root.addChild(hint);
+    const hint = new Text({
+      text: "Esc closes",
+      style: { fill: "#8a9688", fontFamily: "Georgia, serif", fontSize: 12 },
+    });
+    hint.anchor.set(1, 0.5);
+    hint.x = panelX + panelW - 16;
+    hint.y = copyY + 16;
+    root.addChild(hint);
+  }
 
   return {
     root,
