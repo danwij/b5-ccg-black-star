@@ -496,7 +496,7 @@ export class Engine {
       this.finishAftermathPlay(actor, card, conflict, [targetId], undefined, reduceAbility, raiseAbility);
       return;
     }
-    if (kind === "sustain") return this.finishSustain(optionIds);
+    if (kind === "sustain") return this.finishSustain(actor, optionIds, pending);
     if (kind === "search") return this.finishSearch(actor, option, pending);
     if (kind === "vote") return this.finishVote(actor, option, pending);
     if (kind === "discard") return this.finishDiscard(actor, optionIds, pending);
@@ -2442,7 +2442,7 @@ export class Engine {
     const losingAbilityBonus = Object.values(this.state.instances).filter((card) => card.normalDamage > 0 &&
       (card.ignoreNormalDamageUntilEot || card.continuous.some((mod) => mod.until === "endOfTurn" && mod.amount > 0)));
     for (const card of Object.values(this.state.instances)) {
-      card.continuous = card.continuous.filter((mod) => mod.until !== "endOfTurn");
+      card.continuous = card.continuous.filter(mod => mod.until !== "endOfTurn" || Boolean(mod.sustainActionId && this.state.instances[mod.sourceId]?.sustainedAbility?.id === mod.sustainActionId && this.canSustainAbility(this.state.instances[mod.sourceId])));
       card.resolutionDouble = false;
       card.combatRestrictions = (card.combatRestrictions ?? []).filter(effect => effect.untilTurn > this.state.turn);
       card.cannotBeAttackedUntilEot = false;
@@ -2545,29 +2545,20 @@ export class Engine {
       this.state.onlyInitiatorMayDeclareUntilTurn = null;
       this.state.onlyInitiatorMayDeclareSeat = null;
     }
-    const leaders = Object.values(this.state.instances).filter((card) => card.sustainLeadership && card.rotated && this.canSustainLeadership(card));
-    if (
-      leaders.length === 0 ||
-      (this.state.forbidSustainUntilTurn !== null && this.state.turn <= this.state.forbidSustainUntilTurn)
-    ) {
-      if (leaders.length > 0) {
-        this.log("public", "Sustain is forbidden (Disruption).");
-      }
-      this.finishReady(new Set());
-      return;
-    }
-    this.prompt(this.choice({
-      chooserSeat: leaders[0].controllerSeat,
-      kind: "sustain",
-      optional: true,
-      visibility: "public",
-      prompt: "Choose leadership to sustain. Sustained cards stay rotated.",
-      publicPrompt: "Sustain decisions are being made.",
-      options: [{ id: "sustain:none", label: "Sustain nothing" }, ...leaders.map((card) => ({ id: `sustain:${card.id}`, label: `Sustain ${this.def(card).name}` }))],
-      min: 1,
-      max: 1,
-      resume: { flow: "sustain" },
-    }));
+    const sources = Object.values(this.state.instances).filter(card => card.rotated && ((card.sustainLeadership && this.canSustainLeadership(card)) || this.canSustainAbility(card)));
+    if (this.state.forbidSustainUntilTurn !== null && this.state.turn <= this.state.forbidSustainUntilTurn) { this.finishReady(new Set()); return; }
+    const forced = sources.filter(card => this.hostReadyInfluenceCost(card) > spendable({ ...faction(this.state, card.controllerSeat), appliedInfluence: 0 }));
+    this.promptSustainSources(sources.filter(card => !forced.includes(card)).map(card => card.id), forced.map(card => card.id));
+  }
+
+  private promptSustainSources(ids: string[], keep: string[]): void {
+    if (!ids.length) { this.finishReady(new Set(keep)); return; }
+    const chooser = this.state.instances[ids[0]].controllerSeat;
+    const own = ids.filter(id => this.state.instances[id].controllerSeat === chooser);
+    this.prompt(this.choice({ chooserSeat: chooser, kind: "sustain", optional: true, visibility: "public",
+      prompt: "Choose actions to sustain. Sustained cards stay rotated.", publicPrompt: "Sustain decisions are being made.",
+      options: [{ id: "sustain:none", label: "Sustain nothing" }, ...own.map(id => ({ id: `sustain:${id}`, label: `Sustain ${this.def(this.state.instances[id]).name}` }))],
+      min: 1, max: own.length, resume: { flow: "sustain", remaining: ids.filter(id => !own.includes(id)), keep } }));
   }
 
   private canSustainLeadership(card: CardInstance): boolean {
@@ -2576,19 +2567,23 @@ export class Engine {
     return this.hostTextBlanked(card) || !this.behavior(card)?.character?.cannotSustainLeadingDamagedFleet || (fleet.normalDamage === 0 && fleet.severeDamage === 0);
   }
 
-  private finishSustain(optionIds: string[]): void {
-    const keep = new Set(optionIds.filter((id) => id.startsWith("sustain:") && id !== "sustain:none").map((id) => id.slice(8)));
-    for (const id of keep) {
-      const source = this.state.instances[id];
-      if (!source || !this.canSustainLeadership(source)) throw new Error("That leadership cannot be sustained.");
+  private finishSustain(actor: string, optionIds: string[], pending: PendingChoice): void {
+    if (optionIds.includes("sustain:none") && optionIds.length > 1) throw new Error("Choose actions or sustain nothing.");
+    const keep = [...(pending.resume.keep as string[] ?? [])];
+    for (const option of optionIds.filter(id => id !== "sustain:none")) {
+      const source = this.state.instances[option.slice(8)];
+      if (!source || source.controllerSeat !== actor || !source.rotated || !((source.sustainLeadership && this.canSustainLeadership(source)) || this.canSustainAbility(source))) throw new Error("That action cannot be sustained.");
+      keep.push(source.id);
     }
-    this.finishReady(keep);
+    this.promptSustainSources((pending.resume.remaining as string[] ?? []), keep);
   }
 
   private finishReady(keep: Set<string>): void {
     // Clear prior-turn applied influence first so Hunted ready costs stick for this turn.
     for (const seat of this.state.factions) seat.appliedInfluence = 0;
     for (const card of Object.values(this.state.instances)) {
+      if (card.rotated && (this.state.forbidSustainUntilTurn === null || this.state.turn > this.state.forbidSustainUntilTurn) && (this.canSustainAbility(card) || (card.sustainLeadership && this.canSustainLeadership(card))) && this.hostReadyInfluenceCost(card) > spendable(faction(this.state, card.controllerSeat))) keep.add(card.id);
+      if (card.sustainedAbility && !keep.has(card.id)) this.stopSustainedAbility(card);
       if (card.rotated && !keep.has(card.id) && !card.neutralized) {
         const readyCost = this.hostReadyInfluenceCost(card);
         if (readyCost > 0) {
@@ -2606,6 +2601,12 @@ export class Engine {
         }
       }
       if (!keep.has(card.id)) card.sustainLeadership = false;
+    }
+    // Declining one boost may neutralize another source which had elected to sustain.
+    for (let pass = 0; pass < Object.keys(this.state.instances).length; pass++) {
+      const invalid = Object.values(this.state.instances).filter(card => card.sustainedAbility && !this.canSustainAbility(card));
+      if (!invalid.length) break;
+      for (const source of invalid) this.stopSustainedAbility(source);
     }
     for (const card of Object.values(this.state.instances)) {
       if (card.neutralized) continue;
@@ -6335,6 +6336,9 @@ export class Engine {
   private pump(): void {
     for (let guard = 0; guard < 5000; guard += 1) {
       if (this.state.status === "finished") return;
+      for (const source of Object.values(this.state.instances)) {
+        if (source.sustainedAbility?.spec.whileRotated && (!source.rotated || source.neutralized || !this.inPlay(source))) this.stopSustainedAbility(source);
+      }
       const hasReadyAura = Object.values(this.state.instances).some((source) => (source.zone === "support" || source.zone === "innerCircle") && this.behavior(source)?.character?.readyCharacterAbilityAura);
       // Live-count bonuses and ability auras can change after any action.
       for (const card of Object.values(this.state.instances)) {
@@ -7844,6 +7848,7 @@ export class Engine {
     card.neutralized = false;
     card.enhancedFactionSeat = undefined;
     card.combatRestrictions = [];
+    card.sustainedAbility = undefined;
     card.entryGeneration += 1;
     card.normalDamage = 0;
     card.severeDamage = 0;
@@ -7998,6 +8003,13 @@ export class Engine {
     if (activated.target === "none") return !target;
     if (!target || (target.zone !== "support" && target.zone !== "innerCircle")) return false;
     if (activated.excludeSelf && target.id === source.id) return false;
+    const boost = activated.sustainedBoost;
+    if (boost) {
+      if (this.def(target).primaryType !== "character") return false;
+      if (boost.targetTrait && !this.effectiveBoldTraits(target).some(trait => trait.toLowerCase().includes(boost.targetTrait!.toLowerCase()))) return false;
+      if (boost.kind === "sourcePsi" && currentAbility(this.state, { ...target, normalDamage: 0, severeDamage: 0, neutralized: false }, this.def(target), "psi", this.deps.catalog) <= 0) return false;
+      if (boost.requireIntrigueTarget && !this.state.conflicts.some(conflict => conflict.status === "initiated" && conflict.type === "intrigue" && conflict.targetCardId === target.id)) return false;
+    }
     if (activated.requireUndamagedTarget && (target.normalDamage > 0 || target.severeDamage > 0 || target.neutralized)) return false;
     if (activated.rotateTargetAndPurgeMark && (target.rotated || target.neutralized || target.neutralizedAtTurn === this.state.turn || this.removableMarks(target).length === 0)) return false;
     const type = this.def(target).primaryType;
@@ -8006,6 +8018,43 @@ export class Engine {
     if (activated.target === "character" || activated.target === "controlled-character") return type === "character" &&
       (activated.target !== "controlled-character" || target.controllerSeat === actor) && (!activated.targetPrintedRace || this.def(target).printedRace === activated.targetPrintedRace);
     return false;
+  }
+
+  private startSustainedBoost(actor: string, source: CardInstance, activated: ActivatedBehavior, targetId: string | null): void {
+    const spec = activated.sustainedBoost!;
+    if (source.sustainedAbility?.spec.whileRotated) this.stopSustainedAbility(source);
+    const targets = spec.allNamed ? Object.values(this.state.instances).filter(card => this.inPlay(card) && this.def(card).name === spec.allNamed) : [this.state.instances[targetId!]];
+    const id = `sustained-ability-${this.state.nextSerial++}`;
+    source.sustainedAbility = { id, generation: source.entryGeneration, spec, targets: targets.map(card => ({ id: card.id, generation: card.entryGeneration })) };
+    const amount = spec.kind === "sourcePsi" ? currentAbility(this.state, source, this.def(source), "psi", this.deps.catalog) : spec.amount!;
+    for (const target of targets) {
+      const abilities: AbilityName[] = spec.kind === "nonzero" ? ["diplomacy", "intrigue", "psi", "leadership", "military"] : [spec.kind === "sourcePsi" ? "psi" : "intrigue"];
+      for (const ability of abilities) {
+        if (spec.kind === "nonzero" && currentAbility(this.state, target, this.def(target), ability, this.deps.catalog) <= 0) continue;
+        if (amount <= 0 || this.hostBlocksAbilityIncreases(target)) continue;
+        target.continuous.push({ ability, amount, until: spec.whileRotated ? "whileSourceRotated" : "endOfTurn", sourceId: source.id, sourceGeneration: source.entryGeneration, sustainActionId: id, createsPsi: false });
+      }
+    }
+  }
+
+  private canSustainAbility(source: CardInstance): boolean {
+    const action = source.sustainedAbility;
+    if (!action || action.generation !== source.entryGeneration || !source.rotated || source.neutralized || !this.inPlay(source) || this.hostTextBlanked(source)) return false;
+    const activated = activatedOf(this.behavior(source));
+    if (!activated?.sustainedBoost || activated.influenceCost || activated.discardSelf || activated.printedPayment) return false;
+    return action.targets.some(ref => {
+      const target = this.state.instances[ref.id];
+      return target && target.entryGeneration === ref.generation && this.inPlay(target) &&
+        (action.spec.allNamed ? this.def(target).name === action.spec.allNamed : this.activatedTargetLegal(source.controllerSeat, source, activated, target)) &&
+        target.continuous.some(mod => mod.sustainActionId === action.id && mod.amount > 0);
+    });
+  }
+
+  private stopSustainedAbility(source: CardInstance): void {
+    const id = source.sustainedAbility?.id;
+    if (id) for (const target of Object.values(this.state.instances)) target.continuous = target.continuous.filter(mod => mod.sustainActionId !== id);
+    source.sustainedAbility = undefined;
+    for (const target of Object.values(this.state.instances)) this.checkNeutralization(target);
   }
 
   private beginActivate(actor: string, instanceId: string): void {
@@ -8065,6 +8114,7 @@ export class Engine {
     if (activated.target === "character" || activated.target === "controlled-character") {
       options = this.targetsFor(actor, activated.target === "controlled-character" ? "controlled-character" : "character")
         .filter((target) => {
+          if (activated.sustainedBoost && !this.activatedTargetLegal(actor, card, activated, target)) return false;
           if (activated.minTargetIntrigue !== undefined) {
             // Agent may target neutralized characters; use printed+delta intrigue (not currentAbility).
             if (baseAbility(target, this.def(target), "intrigue", this.state) < activated.minTargetIntrigue) return false;
@@ -8312,6 +8362,7 @@ export class Engine {
       card.printedDelta[ability] = (card.printedDelta[ability] ?? 0) - activated.printedPayment.amount;
     }
     if (activated.rotate) this.rotateCard(card);
+    if (activated.sustainedBoost) this.startSustainedBoost(actor, card, activated, targetId);
     if (activated.rotateTargetAndPurgeMark && chosenMark && targetId) {
       this.rotateCard(this.state.instances[targetId]);
       this.applyOps(actor, card, [{ op: "purgeMark", mark: chosenMark, amount: 1 }], [targetId]);
@@ -8497,6 +8548,7 @@ export class Engine {
     card.printedDelta = {};
     card.enhancedFactionSeat = undefined;
     card.combatRestrictions = [];
+    card.sustainedAbility = undefined;
     card.entryGeneration += 1;
     if (wasLocation) this.notifyLinkedLocationLeft(locationId);
   }

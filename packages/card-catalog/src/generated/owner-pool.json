@@ -28773,7 +28773,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate to give any other Gaim character +1 to each non-zero ability."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.gaim-merchant"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "gaim_merchant.webp"
@@ -28790,9 +28792,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 570 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -48987,7 +48989,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple.  Rotate this character to cause all Narn Agitators in play to gain +1 to each of their non-zero abilities for the rest of the turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.narn-agitator"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "narn_agitator.webp"
@@ -49004,9 +49008,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 969 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -49801,7 +49805,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate and target a Media character.  The target character gains +3 to all his non-zero abilities while this group remains rotated."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.network-support"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "network_support.webp"
@@ -49818,9 +49824,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 985 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -61977,7 +61983,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate Renegade Telepath as an action to add his current Psi ability to the Psi of another teep you control."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.renegade-telepath"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "renegade_telepath.webp"
@@ -61994,9 +62002,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 1228 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -72721,7 +72729,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate Ta'Lon while one of your characters is the target of an Intrigue conflict.  That character gains +4 Intrigue."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.talon"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "ta'lon.webp"
@@ -72738,9 +72748,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 1441 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,

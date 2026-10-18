@@ -336,6 +336,7 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
       addType(into, "fleet");
     }
   }
+  if (behavior.character?.activated?.sustainedBoost || behavior.group?.activated?.sustainedBoost) { addType(into, "character"); addType(into, "aftermath"); }
   if (behavior.character) {
     const activatedList = [
       ...(behavior.character.activated ? [behavior.character.activated] : []),
@@ -517,6 +518,7 @@ function mechanismKeysFor(behavior: Behavior | undefined, vanilla: boolean): str
     for (const op of ops ?? []) keys.add(`op:${op.op}`);
   };
   if (behavior.enhancement?.factionCost) keys.add("flag:factionCost");
+  if (behavior.character?.activated?.sustainedBoost || behavior.group?.activated?.sustainedBoost) keys.add("flag:sustainedBoost");
   collect(behavior.event?.ops);
   collect(behavior.aftermath?.ops);
   collect(behavior.character?.onSponsored);

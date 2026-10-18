@@ -309,7 +309,7 @@ export function transferInfluence(from: FactionState, to: FactionState, amount: 
 function continuousActive(state: MatchState | undefined, mod: CardInstance["continuous"][number]): boolean {
   if (!state || mod.until === "endOfTurn" || mod.until === "permanent") return true;
   const source = state.instances[mod.sourceId];
-  if (!source || source.neutralized) return false;
+  if (!source || source.neutralized || (mod.sourceGeneration !== undefined && (source.entryGeneration !== mod.sourceGeneration || (source.zone !== "support" && source.zone !== "innerCircle")))) return false;
   if (mod.until === "whileSourceRotated") return source.rotated;
   if (mod.until === "whileSourceInPlay") {
     return source.zone === "support" || source.zone === "innerCircle" || source.zone === "agenda";

@@ -44,6 +44,18 @@ export function finishUtility(setup: ReturnType<typeof utilitySetup>, reveal = f
 
 export function probeUtilityEvent(definition: CardDefinition, counterpart?: CardDefinition) {
   const setup = utilitySetup(definition, counterpart);
+  const blocked = counterpart ? getBehavior(counterpart.behaviorRefsByRuleset["published-original-v1"])?.character?.blockPurgeMarksWhileInPlay ?? [] : [];
+  if ((setup.event.purgeMarkCost && blocked.includes(setup.event.purgeMarkCost)) || setup.event.ops.some(op => op.op === "purgeMark" && blocked.includes(op.mark))) {
+    let result = play(setup.engine, HUMAN, `play:${setup.subject.id}`);
+    for (let guard = 0; result.ok && guard < 10 && setup.engine.state.pending && setup.engine.state.pending.resume.flow !== "action"; guard++) {
+      const pending = setup.engine.state.pending;
+      result = play(setup.engine, pending.chooserSeat, pending.kind === "event-mark-cost" ? setup.secondSource.id : setup.target.id);
+    }
+    expect(result.ok).toBe(false);
+    expect(setup.engine.state.instances[setup.subject.id].zone).toBe("hand");
+    expect(factionOf(setup.engine, HUMAN).appliedInfluence).toBe(0);
+    return;
+  }
   finishUtility(setup);
   const { engine, event, subject, target, firstSource, secondSource } = setup;
   expect(subject.zone).toBe("discard");

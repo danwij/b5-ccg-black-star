@@ -1,32 +1,32 @@
 # Generated blocked-card inventory
 
-Generated: 2026-10-18T15:49:40.417Z
+Generated: 2026-10-18T16:36:00.834Z
 
 ## Totals
 
 | State | Count |
 | --- | ---: |
-| Enabled | 371 |
-| Blocked | 1345 |
+| Enabled | 376 |
+| Blocked | 1340 |
 | Overlay-linked (normalized) | 13 |
 | Owner printings | 1729 |
 
 ## Blocked by primary type
 
 - **event**: 301
-- **character**: 263
+- **character**: 259
 - **enhancement**: 220
 - **conflict**: 189
 - **aftermath**: 101
 - **agenda**: 83
-- **group**: 56
+- **group**: 55
 - **contingency**: 49
 - **fleet**: 49
 - **location**: 34
 
 ## Blocked by triage bucket (multi-label)
 
-- **activated-rotate**: 398
+- **activated-rotate**: 393
 - **influence-economy**: 375
 - **marks**: 330
 - **sponsorship-replace**: 298
@@ -43,7 +43,7 @@ Generated: 2026-10-18T15:49:40.417Z
 
 ## Blocked by reason class
 
-- **needs-manual-worksheet**: 1345
+- **needs-manual-worksheet**: 1340
 
 ## Sample blocked rows (first 80 by type then name)
 
@@ -130,4 +130,4 @@ Generated: 2026-10-18T15:49:40.417Z
 | aftermath | Rivalry | — | Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked |
 | aftermath | Sanctuary | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, aftermath-targeting] wave=blocked |
 
-_Full blocked set: 1345 definitions in owner-pool.json with coverage blocked._
+_Full blocked set: 1340 definitions in owner-pool.json with coverage blocked._

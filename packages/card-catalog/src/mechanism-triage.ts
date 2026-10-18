@@ -902,6 +902,10 @@ function simpleAftermathBehavior(card: OwnerCardFace): string | null {
 function simpleCharacterBehavior(card: OwnerCardFace): string | null {
   if (card.primaryType !== "Character" && card.primaryType !== "Location") return null;
   const body = stripIdentityPrefix(normalizeText(card.rulesText));
+  if (body === stripIdentityPrefix(normalizeText("Rotate Ta'Lon while one of your characters is the target of an Intrigue conflict.  That character gains +4 Intrigue."))) return "character.talon";
+  if (body === stripIdentityPrefix(normalizeText("Rotate Renegade Telepath as an action to add his current Psi ability to the Psi of another teep you control."))) return "character.renegade-telepath";
+  if (body === stripIdentityPrefix(normalizeText("Multiple.  Rotate this character to cause all Narn Agitators in play to gain +1 to each of their non-zero abilities for the rest of the turn."))) return "character.narn-agitator";
+  if (body === stripIdentityPrefix(normalizeText("Rotate to give any other Gaim character +1 to each non-zero ability."))) return "character.gaim-merchant";
   if (body === stripIdentityPrefix(normalizeText("As an action, rotate Yabc Ftoba and apply 4 influence to search your deck for a Brakiri Ambassador and take it into your hand. Or rotate Yabc Ftoba as an action and apply 8 influence to search your deck for any Brakiri character or fleet and take it into your hand."))) return "character.yabc-ftoba";
   if (body === stripIdentityPrefix(normalizeText("As an action, rotate to search your deck for a card which states (in its effect text) that it requires Conspiracy Marks to play, and take it into your hand."))) return "character.special-agent-kendarr";
   if (body === stripIdentityPrefix(normalizeText("Rotate Catherine Sakai and apply 5 influence.  Go through your deck until you find the first location.  Put the location in your hand and shuffle your deck."))) return "character.catherine-sakai";
@@ -1227,6 +1231,7 @@ function suggestWave(
 function simpleGroupBehavior(card: OwnerCardFace): string | null {
   if (card.primaryType !== "Group") return null;
   const body = stripIdentityPrefix(normalizeText(card.rulesText));
+  if (body === stripIdentityPrefix(normalizeText("Rotate and target a Media character.  The target character gains +3 to all his non-zero abilities while this group remains rotated."))) return "group.network-support";
   if (body === stripIdentityPrefix(normalizeText("Rotate and apply 3 influence to search through your deck and take the top Contingency card you find into your hand. (Shuffle your deck afterwards.)"))) return "group.tacticians";
   if (
     /^rotate and target a character\. that character gains \+?2 diplomacy while this group remains rotated\.?$/i.test(

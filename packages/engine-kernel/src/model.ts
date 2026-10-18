@@ -1,4 +1,4 @@
-import type { CombatRestriction } from "@b5/card-behaviors";
+import type { CombatRestriction, SustainedBoostSpec } from "@b5/card-behaviors";
 import type {
   AbilityName,
   CommandResult,
@@ -11,6 +11,8 @@ import type {
 } from "@b5/rules-api";
 
 export interface ContinuousMod {
+  sustainActionId?: string;
+  sourceGeneration?: number;
   ability: AbilityName;
   amount: number;
   until: "endOfTurn" | "whileSourceInPlay" | "whileSourceRotated" | "permanent";
@@ -22,6 +24,7 @@ export interface ContinuousMod {
 }
 
 export interface CardInstance {
+  sustainedAbility?: { id: string; generation: number; spec: SustainedBoostSpec; targets: Array<{ id: string; generation: number }> };
   combatRestrictions?: Array<{ id: string; kind: CombatRestriction; generation: number; untilTurn: number }>;
   /** Faction enhancement target, independent of controller. */
   enhancedFactionSeat?: string;

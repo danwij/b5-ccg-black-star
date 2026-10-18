@@ -403,7 +403,17 @@ export interface EventBehavior {
 }
 
 /** Activated character or enhancement ability (rotate + optional payments). */
+export interface SustainedBoostSpec {
+  kind: "nonzero" | "sourcePsi" | "intrigue";
+  amount?: number;
+  targetTrait?: string;
+  requireIntrigueTarget?: boolean;
+  allNamed?: string;
+  whileRotated?: boolean;
+}
+
 export interface ActivatedBehavior {
+  sustainedBoost?: SustainedBoostSpec;
   requireUndamagedTarget?: boolean;
   rotateTargetAndPurgeMark?: boolean;
   requireRecentUnrestIncrease?: boolean;
@@ -1301,6 +1311,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "character.telepath-recruit", character: { onInitiateAutomaticSupport: { conflictType: "psi", amount: 1 } } }),
   behavior({ id: "character.minister-virini", character: { readyCharacterAbilityAura: { ability: "intrigue", amount: -1, printedRace: "Centauri", zone: "support" } } }),
   behavior({ id: "character.urza-jaddo", character: { racePowerPenaltyPerFactionMarks: { race: "Centauri", mark: "shadow", per: 3 } } }),
+  behavior({ id: "character.gaim-merchant", character: { activated: { rotate: true, target: "character", excludeSelf: true, validateTargets: true, sustainedBoost: { kind: "nonzero", amount: 1, targetTrait: "Gaim" }, ops: [] } } }),
+  behavior({ id: "character.narn-agitator", character: { activated: { rotate: true, target: "none", validateTargets: true, sustainedBoost: { kind: "nonzero", amount: 1, allNamed: "Narn Agitator" }, ops: [] } } }),
+  behavior({ id: "group.network-support", group: { activated: { rotate: true, target: "character", validateTargets: true, sustainedBoost: { kind: "nonzero", amount: 3, targetTrait: "Media", whileRotated: true }, ops: [] } } }),
+  behavior({ id: "character.renegade-telepath", character: { activated: { rotate: true, target: "controlled-character", excludeSelf: true, validateTargets: true, sustainedBoost: { kind: "sourcePsi" }, ops: [] } } }),
+  behavior({ id: "character.talon", character: { activated: { rotate: true, target: "controlled-character", validateTargets: true, sustainedBoost: { kind: "intrigue", amount: 4, requireIntrigueTarget: true }, ops: [] } } }),
   behavior({ id: "event.diplomatic-immunity", event: { influenceCost: 1, target: "faction", recordEffects: true, ops: [{ op: "grantCombatRestriction", restriction: "no-being-attacked", recipients: "target-faction-diplomats" }] } }),
   behavior({ id: "event.inconclusive-strike", event: { influenceCost: 5, target: "character-or-fleet", recordEffects: true, ops: [{ op: "grantCombatRestriction", restriction: "no-attack-damage" }] } }),
   behavior({ id: "event.mysterious-protections", event: { influenceCost: 2, target: "character", rotateControlledTrait: "Techno-mage", recordEffects: true, ops: [{ op: "grantCombatRestriction", restriction: "no-damage-when-attacked" }] } }),

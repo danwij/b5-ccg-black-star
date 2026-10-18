@@ -944,6 +944,83 @@ primitive and catalog regressions pass (4,438 tests including the 39 focused tes
 Regenerated triage, owner coverage and blocked inventory report 371 enabled,
 1,345 blocked and 13 overlay-linked printings.
 
+## Sustainable activated ability boosts (five owner printings)
+
+Enabled in `published-original-v1`: Gaim Merchant (`owner:570`), Narn Agitator
+(`owner:969`), Network Support (`owner:985`), Renegade Telepath (`owner:1228`),
+and Ta'Lon (`owner:1441`). Full normalized-text guards select five typed
+registrations; imported text, identity and artwork are unchanged.
+
+Worksheet and sources: specification section 4's sustain requirements and sections
+12/15–17 (authoritative choices, coverage and tests), C07; R1 (10 March 2000),
+Sustained Actions p.11 (rotation-only costs, ability bonuses, explicit
+while-rotated effects and no EOT interruption), Ready/Rotated Cards, and Psi rules.
+R2 (compiled 17 July 2001), Sustain dated 9 March 1999, p.116/PDF index 115,
+automatically continues an eligible action when its source cannot ready. Its
+Psi Attack entry dated 7 December 1999, p.93/PDF index 92, distinguishes
+interruption by neutralization from later healing. R2 Effect, Duration dated
+16 February 1999, p.35/PDF index 34, preserves a fixed-duration effect after its
+source leaves or is blanked. Title searches found no individual entry for these
+five cards. RE (10 November 2006), published-card errata, contains no change to
+these printings; Engine functional changes are excluded. R3's published-errata
+mirror remains unavailable. No new house rule or unresolved ruling is enabled.
+
+`ActivatedBehavior.sustainedBoost` is a trusted executable descriptor, separate
+from ordinary EffectOps: non-zero abilities, source-current-Psi, or fixed Intrigue;
+trait/control/other-character filters; optional same-name recipient set;
+Intrigue-conflict targeting requirement; and explicit while-rotated duration.
+Activation checks the same target predicate in menu generation, target selection
+and payment. The source rotates, values and recipients are captured, and the kernel
+applies actual modifiers respecting Nowhere But Down and Psi-creation restrictions.
+
+- Gaim Merchant targets another Gaim character, including one controlled by another
+  faction, and gives one to each currently non-zero ability. Gaim membership uses
+  explicit boldface traits, not a guessed species/name mapping.
+- Narn Agitator gives one to each non-zero ability of all in-play Narn Agitators,
+  including itself and other factions' copies. Later arrivals receive no old grant.
+- Network Support targets any Media character and gives three to its currently
+  non-zero abilities while the group remains rotated. An interrupted action does
+  not restart just because the source later heals or rotates again.
+- Renegade Telepath targets another controlled teep, determined with damage removed.
+  It captures the source's current Psi at activation; sustain continues that same
+  bonus rather than recalculating or adding another copy.
+- Ta'Lon targets a controlled character that is actually the target of an initiated
+  Intrigue conflict. Merely participating does not qualify. A resolved conflict
+  no longer satisfies that targeting condition when sustain is checked.
+
+`CardInstance.sustainedAbility` records the action, original recipient generations
+and descriptor. Continuous modifiers carry an action ID and source generation.
+Eligible turn bonuses survive EOT into Ready without a capacity gap. Each
+controller chooses only their own eligible sources, may select several, or decline;
+serialized continuations preserve already chosen sources and remaining choosers.
+Old leadership-only sustain snapshots still resume with default empty continuation
+fields. A source that cannot afford its Ready cost sustains automatically without
+a redundant optional choice, unless sustaining is forbidden. Declining removes only
+that action's grants; Ready resolves any dependent source neutralizations before
+continuing. New entry generations cannot inherit or renew the original action.
+
+Turn-duration grants survive source departure until EOT but cannot renew without
+a legal source/recipient. While-rotated grants stop on source readiness,
+neutralization or departure. Blanking prevents a new activation or renewal;
+existing fixed-duration effects retain their duration. Ended conflicts, changed
+control and departed/re-entered recipients are rechecked. Activated card actions
+are not event plays and cannot be reversed with Not Meant to Be.
+
+`phase4-sustained-boosts.test.ts` has 42 focused tests covering commands, illegal
+sources/targets, current-value snapshots, global recipient selection, zero abilities,
+Nowhere But Down, no-gap sustain, decline, multi-controller and multiple-source
+choices, automatic sustain, Disruption, interrupted/dependent actions, source and
+recipient departure/generation, saved continuations and event-reversal exclusion.
+`sustained-boost-fixtures.ts` exercises all five matrix layers, including real
+sampled aftermath attachments. The enlarged character sample also reaches Ulkesh
+Kosh in the older utility-event fixture; that fixture now expects his existing
+Vorlon-purge prohibition and verifies atomic rejection instead of assuming success.
+
+All 4,242 matrix tests and 217 relevant Ready/leadership, utility-event, primitive,
+combat and catalog regressions pass (4,501 including the 42 focused tests).
+Regenerated triage, owner coverage and blocked inventory report 376 enabled,
+1,340 blocked and 13 overlay-linked printings.
+
 ## Related sources
 
 
