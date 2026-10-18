@@ -137,6 +137,11 @@ function simpleEventBehavior(card: OwnerCardFace): string | null {
   const text = normalizeText(card.rulesText);
   if (!text || IDENTITY_ONLY.test(text)) return "event.noop-identity";
   const body = stripIdentityPrefix(text);
+  if (body === stripIdentityPrefix(normalizeText("Inflict 2 points of damage on each Ambassador's Assistant in play. If you have less than 10 influence, gain +1 influence."))) return "event.airlock-mishap";
+  if (body === stripIdentityPrefix(normalizeText("Target an enhancement.  The enhancement's effect is negated for the rest of the turn."))) return "event.glitch";
+  if (body === stripIdentityPrefix(normalizeText("The target player must apply influence equal to twice his unrest (or all the influence he currently has available to apply) for no effect."))) return "event.labor-strike";
+  if (body === stripIdentityPrefix(normalizeText("Target any character.  If that character has 2 or more marks of the same type, purge one of those marks."))) return "event.misdirected-force";
+  if (body === stripIdentityPrefix(normalizeText("Target a player.  For each 3 cards in his hand, he must immediately apply 1 influence for no effect, up to a limit of his available influence."))) return "event.squandered-chances";
   if (body === stripIdentityPrefix(normalizeText("Target player's ambassador and ambassador's assistant cannot be attacked this turn."))) return "event.diplomatic-immunity";
   if (body === stripIdentityPrefix(normalizeText("Target a character or fleet.  The target inflicts and receives no damage during attacks this turn."))) return "event.inconclusive-strike";
   if (body === stripIdentityPrefix(normalizeText("Rotate a technomage.  Target a character.  The target character takes no damage when attacked for the rest of the turn."))) return "event.mysterious-protections";

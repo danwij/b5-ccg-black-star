@@ -128,6 +128,7 @@ function toDefinition(face: OwnerCardFace, entry: TriageEntry): CardDefinition {
       ? face.boldText.split(/[,;]/).map((part) => part.trim()).filter(Boolean)
       : [],
     identityClass: identityClassFrom(`${face.rulesText} ${face.boldText}`, primaryType),
+    ...(/^(?:(?:unique|limited|multiple)\.?\s+)*irrevocable\b/i.test(face.rulesText.trim()) ? { irrevocable: true } : {}),
     printedText: text,
     effectiveTextByRuleset: { [RULESET]: text },
     behaviorRefsByRuleset: behaviorId ? { [RULESET]: behaviorId } : {},

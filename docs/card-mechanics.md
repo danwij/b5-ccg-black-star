@@ -1100,8 +1100,9 @@ R1 v1.3b (2000-03-10), Enhancements and glossary Teep, governs sponsorship, raci
 restrictions, targeting and lifecycle. D01/C20 preserve contextual abilities and
 neutralized-card text. R2 *Mark, Purge* (1999-09-07, PDF p69 / zero-based p68)
 specifically distinguishes Book's pictured source from the recipient's purgable
-Destiny. `purgedHostMarks` records recipient depletion without purging the source
-icon and resets when the attachment moves to a new recipient. R2 *Mark,
+Destiny. Recipient grant depletion is tracked without purging the source
+icon; the scoped-events batch below replaces the initial per-source accounting
+with aggregate recipient depletion, as required by Misdirected Force. R2 *Mark,
 Enhancement* (1999-08-25, same page) supports losing a grant while the enhancement
 is blanked and granting it again after unblanking. Mark-choice, target purge and
 faction-purge paths now consume recipient grants. The new grant descriptors also
@@ -1121,6 +1122,70 @@ ability-value semantics. Regenerated triage, owner pool and inventory report
 386 enabled, 1,330 blocked and 13 overlay-linked printings.
 All 50 focused tests, 4,372 matrix tests and 370 relevant combat, mark,
 participation, sponsorship and catalog regressions pass.
+
+## Scoped event batch (2026-10-18)
+
+Enabled exactly five owner printings in `published-original-v1`: Airlock Mishap
+(`owner:52`), Glitch (`owner:590`), Labor Strike (`owner:766`), Misdirected Force
+(`owner:924`) and Squandered Chances (`owner:1389`). Full-text guards select typed
+event behaviors at their actual printed costs (1, 6, 1, 6 and 1 respectively).
+Raw text/artwork remain unchanged. Target choices use the existing event decision
+API, with final legality and payment rechecked before effects. No new client-only
+choices or callbacks are required.
+
+Airlock's reusable trait-damage operation selects actual boldface Ambassador's
+Assistants across all factions, excluding characters that merely act as one.
+Damage is nonattack damage, with recipients selected before neutralization checks;
+its influence gain checks the actor's rating after the damage. R2 Airlock Mishap
+(2000-05-02 and 2000-08-28, PDF p6) supplies the distinguishing assistant examples.
+R1 glossary Boldface and R2 Boldface text (2000-05-04, PDF p13) preserve an
+Assistant's designation when ordinary effect text is blanked.
+
+`forceApplyInfluence` computes twice current unrest or completed groups of three
+cards in the selected player's hand when the choice resolves. Both events permit
+self-targeting. Squandered Chances excludes the event being played from that hand.
+Application is capped at available ordinary plus temporary influence and leaves
+rating/power unchanged (R1 influence, C06). The operation records actual amounts
+from each pool. Not Meant to Be refunds those printed-text applications within the
+same resource turn, retaining the original printed card cost; it cannot refund an
+old application against a later turn's refreshed resources. R2 Not Meant to Be
+(1999-07-30, PDF p82) distinguishes printed-text application from the cost bubble.
+
+`textSuppressions` stores independent operation IDs, turn limits and recipient
+entry generations. Glitch negates an enhancement's text through end of turn,
+including a conflict that remains in play as an enhancement. It preserves identity
+and attachment, rejects Irrevocable targets, and does not permit a duplicate
+same-name enhancement on a host. Typed immutable `irrevocable` metadata is compiled
+from the leading printed keyword during normalization, separately from behavior
+text. Shared engine/stat calculations honor each suppression; reversal removes
+only its operation, and reentry cannot inherit an old suppression. Removing an
+ability bonus rechecks the host's damage. Sources: R1 glossary Irrevocable,
+Enhancements; R2 Glitch (1999-01-25, PDF p47).
+
+R2 Misdirected Force (1998-01-01, PDF p74) removes one of *every* mark type present
+at least twice, with no mark-type or source choice. Protected mark types retain
+their prohibition. It also establishes that marks have no source identity: losing
+either of two granting attachments still removes a mark after a purge. Recipient
+`purgedAttachedMarks` therefore replaces the preceding batch's initial per-source
+tracking. Aggregate depletion is clamped when grants leave or become inactive,
+preventing mark debt; reattachment can grant a fresh mark. Reversal restores only
+the aggregate depletion, rather than creating an independent permanent mark.
+Book and PPG regression fixtures now assert that recipient representation.
+
+Airlock records actual normal damage with recipient generations. Event reversal
+removes that normal damage without undoing secondary neutralization or severe
+damage, following R2 Not Meant to Be/Lashing Out (1999-07-06, PDF p82). Glitch,
+purge and application histories use the same serialized event-effect ledger.
+Local published errata contained no entries for these five; the R3 mirror remained
+unavailable. Existing reviewed decisions C06/C20/C24 and D01 remain in effect.
+
+All 48 focused tests, 4,418 five-layer matrix tests and 325 relevant mark,
+attachment, combat, primitive and catalog regressions pass. Fixtures cover paid
+commands, illegal payments and targets, live versus snapshot quantities, current
+controller/zone/generation checks, target-choice save/resume, overlapping effects,
+source-independent mark loss and event reversal. Regenerated triage, owner pool
+and blocked inventory report 391 enabled, 1,325 blocked and 13 overlay-linked
+printings. No additional owner printings were enabled by the metadata normalization.
 
 ## Related sources
 

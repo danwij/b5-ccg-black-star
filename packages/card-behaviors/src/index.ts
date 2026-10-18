@@ -6,6 +6,10 @@ export type DeckSearchFilter = "location" | "contingency" | "conspiracy-requirem
 export type CombatRestriction = "no-attack" | "no-being-attacked" | "no-attack-damage" | "no-damage-when-attacked" | "no-large-fleet-attackers";
 
 export type EffectOp =
+  | { op: "forceApplyInfluence"; basis: "twiceUnrest" | "handThirds" }
+  | { op: "damageCharactersWithTrait"; trait: string; amount: number }
+  | { op: "suppressTextUntilEot" }
+  | { op: "purgeOneOfEachRepeatedMark" }
   | { op: "reduceAllAbilities"; amount: number; until: "endOfTurn" }
   | { op: "removeNormalDamage"; amount: number }
   | { op: "retrieveDiscardToHand" }
@@ -346,6 +350,7 @@ export type EffectOp =
   | { op: "discardOtherSupportingCharacterOfActorRace" };
 
 export interface EventBehavior {
+  allowSelfFactionTarget?: boolean;
   rotateControlledTrait?: string;
   maxTargetPrintedMilitary?: number;
   /** Rotate the ambassador and a separate controlled character with this trait. */
@@ -362,6 +367,7 @@ export interface EventBehavior {
     | "character"
     | "controlled-character"
     | "character-or-fleet"
+    | "enhancement"
     | "fleet"
     | "faction"
     | "conflict"
@@ -1291,6 +1297,11 @@ function behavior(entry: Behavior): Behavior {
 }
 
 const BASE_BEHAVIORS: readonly Behavior[] = [
+  behavior({ id: "event.airlock-mishap", event: { influenceCost: 1, recordEffects: true, target: "none", ops: [{ op: "damageCharactersWithTrait", trait: "Ambassador's Assistant", amount: 2 }, { op: "gainInfluenceIfRatingBelow", below: 10, amount: 1 }] } }),
+  behavior({ id: "event.labor-strike", event: { influenceCost: 1, recordEffects: true, target: "faction", allowSelfFactionTarget: true, ops: [{ op: "forceApplyInfluence", basis: "twiceUnrest" }] } }),
+  behavior({ id: "event.squandered-chances", event: { influenceCost: 1, recordEffects: true, target: "faction", allowSelfFactionTarget: true, ops: [{ op: "forceApplyInfluence", basis: "handThirds" }] } }),
+  behavior({ id: "event.glitch", event: { influenceCost: 6, recordEffects: true, target: "enhancement", ops: [{ op: "suppressTextUntilEot" }] } }),
+  behavior({ id: "event.misdirected-force", event: { influenceCost: 6, recordEffects: true, target: "character", ops: [{ op: "purgeOneOfEachRepeatedMark" }] } }),
   behavior({ id: "enhancement.book-of-gquan", enhancement: { hostGrantsPrintedMarks: true, attachTo: "character", hostControl: "any", allowNeutralizedHost: true, uniquePerHost: true, requireHostRace: "Narn", requireSponsorRace: "Narn", hostAbilities: [{ ability: "diplomacy", amount: 2 }, { ability: "leadership", amount: 1 }] } }),
   behavior({ id: "enhancement.energy-mines", enhancement: { attachTo: "fleet", hostControl: "any", allowNeutralizedHost: true, uniquePerHost: true, requireHostRace: "Narn", requireSponsorRace: "Narn", opponentFleetDamageBeforeAttack: 1 } }),
   behavior({ id: "enhancement.ppg-rifle", enhancement: { hostGrantsPrintedMarks: true, attachTo: "character", hostControl: "any", allowNeutralizedHost: true, uniquePerHost: true, exclusiveWeapon: true, hostAttackOutgoingBonus: 1 } }),

@@ -44,6 +44,7 @@ import {
   completedGroups,
   controlled,
   currentAbility,
+  cardTextBlanked,
   faction,
   gainInfluence,
   greatestPreDamage,
@@ -111,7 +112,9 @@ export class Engine {
     try {
       const error = this.dispatch(actorSeatId, command);
       if (error) return fail(error.code, error.message);
+      this.reconcileAttachedMarkPurges();
       this.pump();
+      this.reconcileAttachedMarkPurges();
       this.state.version += 1;
       const result: CommandResult = {
         ok: true,
@@ -2160,7 +2163,6 @@ export class Engine {
       const hostId = effectTargets[0] ?? this.ambassadorCard(faction(this.state, actor))?.id ?? null;
       card.zone = "support";
       card.faceDown = false;
-      if (card.attachedTo !== hostId) card.purgedHostMarks = {};
       card.attachedTo = hostId;
       card.controllerSeat = actor;
       if (aftermath.hostCannotHealNextTurn && hostId) {
@@ -2457,6 +2459,7 @@ export class Engine {
       card.continuous = card.continuous.filter(mod => mod.until !== "endOfTurn" || Boolean(mod.sustainActionId && this.state.instances[mod.sourceId]?.sustainedAbility?.id === mod.sustainActionId && this.canSustainAbility(this.state.instances[mod.sourceId])));
       card.resolutionDouble = false;
       card.combatRestrictions = (card.combatRestrictions ?? []).filter(effect => effect.untilTurn > this.state.turn);
+      card.textSuppressions = (card.textSuppressions ?? []).filter(effect => effect.turn > this.state.turn);
       card.cannotBeAttackedUntilEot = false;
       card.halfDamageWhenAttackedUntilEot = false;
       card.halfDamageAbilityFilterUntilEot = null;
@@ -2908,9 +2911,8 @@ export class Engine {
       if (hasWeapon) throw new Error("May not be used with any other Weapon enhancement.");
     }
     // Carrier Group may host any number of each squadron; fixtures allow multiples on non-carriers too.
-    if (card.attachedTo !== host.id) card.purgedHostMarks = {};
     card.attachedTo = host.id;
-    if (enhancement?.blankHostWhileAttached) host.purgedHostMarks = {};
+    this.reconcileAttachedMarkPurges();
     this.log("public", `${this.def(card).name} attaches to ${this.def(host).name}.`);
     if (enhancement?.requireLinkedLocation) {
       this.promptAttachLinkedLocation(actor, instanceId, openResponses);
@@ -3178,7 +3180,7 @@ export class Engine {
     }
     if (targetKind === "faction") {
       // Tension events typically need another race; unrest can name any race including self.
-      const allowSelf = behavior.event.ops.some((op) => op.op === "adjustUnrest");
+      const allowSelf = behavior.event.allowSelfFactionTarget || behavior.event.ops.some((op) => op.op === "adjustUnrest");
       const otherRaceOnly = Boolean(behavior.event.pickTensionDestinationRace);
       const actorRace = faction(this.state, actor).race;
       const seats = this.turnOrder().filter((seatId) => {
@@ -3344,8 +3346,9 @@ export class Engine {
         !this.targetsFor(actor, behavior.event.target).some((entry) => entry.id === targetId)) throw new Error("Choose a matching card in your discard pile.");
     if (behavior.event.target === "character" && !this.targetsFor(actor, "character").some((entry) => entry.id === targetId)) throw new Error("Choose an in-play character.");
     if (behavior.event.requireSupportingLocationConflict && (!targetId || !this.state.instances[targetId] || !this.supportsLocationConflict(this.state.instances[targetId]!))) throw new Error("Choose a fleet supporting a location-targeting conflict.");
-    if (["character", "character-or-fleet", "fleet"].includes(behavior.event.target) && !this.targetsFor(actor, behavior.event.target).some(target => target.id === targetId)) throw new Error("Choose a matching in-play target.");
+    if (["character", "character-or-fleet", "fleet", "enhancement"].includes(behavior.event.target) && !this.targetsFor(actor, behavior.event.target).some(target => target.id === targetId)) throw new Error("Choose a matching in-play target.");
     if (behavior.event.maxTargetPrintedMilitary !== undefined && (!targetId || this.def(this.state.instances[targetId]).primaryType !== "fleet" || (this.def(this.state.instances[targetId]).printedAbilities.military ?? 0) > behavior.event.maxTargetPrintedMilitary)) throw new Error("That fleet's printed Military is too high.");
+    if (behavior.event.allowSelfFactionTarget && (!targetId || !activeFactions(this.state).some(entry => entry.ambassadorInstanceId === targetId || `seat:${entry.seatId}` === targetId))) throw new Error("Choose an active player.");
     const rotationTrait = behavior.event.rotateAmbassadorAndTrait ?? behavior.event.rotateControlledTrait;
     if (rotationTrait) {
       const ambassador = this.state.instances[seat.ambassadorInstanceId ?? ""];
@@ -3529,9 +3532,9 @@ export class Engine {
           this.state.conflicts.find((entry) => entry.status === "resolved");
         const margin = Math.max(0, (conflict?.support ?? 0) - (conflict?.opposition ?? 0));
         const extraTurns = Math.floor(margin / op.perMargin);
-        target.purgedHostMarks = {};
         target.suppressed = true;
         target.suppressedUntilTurn = this.state.turn + extraTurns;
+        this.reconcileAttachedMarkPurges();
         this.log(
           "public",
           `${this.def(target).name} is blanked through the end of turn ${target.suppressedUntilTurn}.`,
@@ -3595,6 +3598,33 @@ export class Engine {
           targetInstanceId: host.id,
           sourceInstanceId: source.id,
         });
+      } else if (op.op === "forceApplyInfluence") {
+        const recipient = faction(this.state, this.targetSeat(targets, actor));
+        const requested = op.basis === "twiceUnrest" ? 2 * recipient.unrest : Math.floor(this.hand(recipient.seatId).filter(card => card.id !== source.id).length / 3);
+        const amount = Math.min(Math.max(0, spendable(recipient)), requested);
+        const ordinaryBefore = recipient.appliedInfluence, temporaryBefore = recipient.temporaryInfluence;
+        const error = applyInfluence(recipient, amount); if (error) throw new Error(error);
+        this.recordBenefit({ kind: "forcedApplication", seatId: recipient.seatId, amount, ordinaryApplied: recipient.appliedInfluence - ordinaryBefore, temporaryApplied: temporaryBefore - recipient.temporaryInfluence, effectTurn: this.state.turn });
+      } else if (op.op === "damageCharactersWithTrait") {
+        const recipients = Object.values(this.state.instances).filter(target => this.inPlay(target) && this.def(target).primaryType === "character" && this.def(target).boldTraits.some(trait => trait.toLowerCase().includes(op.trait.toLowerCase())) && !target.suppressedBoldTraits.some(trait => trait.toLowerCase().includes(op.trait.toLowerCase())));
+        for (const target of recipients) {
+          if (target.neutralized) continue;
+          this.addNormalDamage(target, op.amount);
+          this.recordBenefit({ kind: "damage", seatId: target.controllerSeat, amount: op.amount, targetInstanceId: target.id, targetEntryGeneration: target.entryGeneration });
+        }
+        for (const target of recipients) this.checkNeutralization(target);
+      } else if (op.op === "suppressTextUntilEot") {
+        const target = this.state.instances[targets[0] ?? ""]; if (!target || !this.inPlay(target) || (this.def(target).primaryType !== "enhancement" && !this.behavior(target)?.enhancement) || this.def(target).irrevocable) throw new Error("Choose an in-play enhancement that can be negated.");
+        const id = `text-suppression-${this.state.nextSerial++}`;
+        target.textSuppressions = [...(target.textSuppressions ?? []), { id, sourceId: source.id, turn: this.state.turn, generation: target.entryGeneration }];
+        this.reconcileAttachedMarkPurges();
+        this.recordBenefit({ kind: "textSuppression", seatId: target.controllerSeat, amount: 1, targetInstanceId: target.id, targetEntryGeneration: target.entryGeneration, combatRestrictionId: id });
+        const host = target.attachedTo ? this.state.instances[target.attachedTo] : undefined; if (host && this.inPlay(host)) this.checkNeutralization(host);
+      } else if (op.op === "purgeOneOfEachRepeatedMark") {
+        const target = this.state.instances[targets[0] ?? ""]; if (!target || !this.inPlay(target) || this.def(target).primaryType !== "character") throw new Error("Choose an in-play character.");
+        const marks: MarkName[] = ["destiny", "doom", "conspiracy", "strife", "shadow", "vorlon"];
+        const repeated = marks.filter(mark => this.markTotal(target, mark) >= 2 && !this.purgeMarkBlocked(mark));
+        for (const mark of repeated) this.applyOps(actor, source, [{ op: "purgeMark", mark, amount: 1 }], [target.id]);
       } else if (op.op === "discardTargetAgenda") {
         const targetSeatId = this.targetSeat(targets, actor);
         const agenda = controlled(this.state, targetSeatId, "agenda")[0];
@@ -3616,16 +3646,11 @@ export class Engine {
           const printed = Math.max(0, (this.def(host).printedMarks[op.mark] ?? 0) - (host.purgedPrintedMarks?.[op.mark] ?? 0));
           const removedPrinted = Math.min(printed, Math.max(0, op.amount - removed));
           if (removedPrinted > 0) host.purgedPrintedMarks = { ...host.purgedPrintedMarks, [op.mark]: (host.purgedPrintedMarks?.[op.mark] ?? 0) + removedPrinted };
-          let remaining = Math.max(0, op.amount - removed - removedPrinted);
-          let removedAttached = 0;
-          for (const attachment of Object.values(this.state.instances)) {
-            if (!remaining || attachment.attachedTo !== host.id || !this.inPlay(attachment) || attachment.neutralized || (this.behavior(attachment)?.enhancement?.hostGrantsPrintedMarks && this.hostTextBlanked(attachment))) continue;
-            const have = Math.max(0, (attachment.marks[op.mark] ?? 0) + (this.def(attachment).printedMarks[op.mark] ?? 0) - (attachment.purgedHostMarks?.[op.mark] ?? 0));
-            const take = Math.min(remaining, have);
-            attachment.purgedHostMarks = { ...attachment.purgedHostMarks, [op.mark]: (attachment.purgedHostMarks?.[op.mark] ?? 0) + take };
-            remaining -= take; removedAttached += take;
-          }
-          this.recordBenefit({ kind: "markGrant", seatId: host.controllerSeat, amount: -removed - removedPrinted - removedAttached,
+          const remaining = Math.max(0, op.amount - removed - removedPrinted);
+          const removedAttached = Math.min(remaining, this.attachedMarkTotal(host, op.mark));
+          if (removedAttached) host.purgedAttachedMarks = { ...host.purgedAttachedMarks, [op.mark]: (host.purgedAttachedMarks?.[op.mark] ?? 0) + removedAttached };
+          if (removedAttached) this.recordBenefit({ kind: "attachedMarkPurge", seatId: host.controllerSeat, amount: removedAttached, mark: op.mark, targetInstanceId: host.id, targetEntryGeneration: host.entryGeneration });
+          this.recordBenefit({ kind: "markGrant", seatId: host.controllerSeat, amount: -removed - removedPrinted,
             mark: op.mark, targetInstanceId: host.id, sourceInstanceId: source.id });
         }
       } else if (op.op === "continuousAbility") {
@@ -3942,8 +3967,8 @@ export class Engine {
         if (target && this.behavior(target)?.character?.cannotBeBlanked) {
           this.log("public", `${this.def(target).name} cannot be blanked.`);
         } else if (target) {
-          target.purgedHostMarks = {};
           target.suppressed = true;
+          this.reconcileAttachedMarkPurges();
         }
       } else if (op.op === "returnToPlayFromDiscard") {
         this.returnToPlayFromDiscard();
@@ -4579,7 +4604,6 @@ export class Engine {
         source.zone = "support";
         source.faceDown = false;
         source.controllerSeat = actor;
-        if (source.attachedTo !== host.id) source.purgedHostMarks = {};
         source.attachedTo = host.id;
         this.log("public", `${this.def(source).name} becomes an enhancement on ${this.def(host).name}.`);
       } else if (op.op === "attachSelfAsFactionEnhancement") {
@@ -4701,7 +4725,22 @@ export class Engine {
 
   private reverseBenefit(entry: OperationRecord, grantToSeat?: string): void {
     if (entry.reversed || !entry.reversible) return;
-    if (entry.kind === "discardRetrieval" && entry.targetInstanceId) {
+    if (entry.kind === "attachedMarkPurge" && entry.targetInstanceId && entry.mark) {
+      const target = this.state.instances[entry.targetInstanceId];
+      if (target?.entryGeneration === entry.targetEntryGeneration && this.inPlay(target)) target.purgedAttachedMarks = { ...target.purgedAttachedMarks, [entry.mark]: Math.max(0, (target.purgedAttachedMarks?.[entry.mark] ?? 0) - entry.amount) };
+    } else if (entry.kind === "forcedApplication") {
+      if (entry.effectTurn === this.state.turn) {
+        const recipient = faction(this.state, entry.seatId);
+        recipient.appliedInfluence = Math.max(0, recipient.appliedInfluence - (entry.ordinaryApplied ?? 0));
+        recipient.temporaryInfluence += entry.temporaryApplied ?? 0;
+      }
+    } else if (entry.kind === "textSuppression" && entry.targetInstanceId) {
+      const target = this.state.instances[entry.targetInstanceId];
+      if (target?.entryGeneration === entry.targetEntryGeneration) target.textSuppressions = (target.textSuppressions ?? []).filter(effect => effect.id !== entry.combatRestrictionId);
+    } else if (entry.kind === "damage" && entry.targetInstanceId) {
+      const target = this.state.instances[entry.targetInstanceId];
+      if (target?.entryGeneration === entry.targetEntryGeneration && this.inPlay(target)) target.normalDamage = Math.max(0, target.normalDamage - entry.amount);
+    } else if (entry.kind === "discardRetrieval" && entry.targetInstanceId) {
       const card = this.state.instances[entry.targetInstanceId];
       if (card?.zone === "hand" && card.ownerSeat === entry.seatId) {
         card.zone = "discard"; card.faceDown = false;
@@ -5072,7 +5111,6 @@ export class Engine {
     this.enterPlay(bester, "innerCircle", actor, "replace");
     bester.marks = marks;
     for (const attached of attachments) {
-      if (attached.attachedTo !== bester.id) attached.purgedHostMarks = {};
       attached.attachedTo = bester.id;
       attached.zone = "support";
     }
@@ -5094,7 +5132,6 @@ export class Engine {
       this.enterPlay(replacement, "support", actor, "replace");
       replacement.marks = assistMarks;
       for (const attached of assistAttach) {
-        if (attached.attachedTo !== replacement.id) attached.purgedHostMarks = {};
         attached.attachedTo = replacement.id;
         attached.zone = "support";
       }
@@ -6234,7 +6271,6 @@ export class Engine {
     for (const squadron of Object.values(this.state.instances).filter(
       (card) => card.attachedTo === from.id && this.behavior(card)?.enhancement?.squadron,
     )) {
-      if (squadron.attachedTo !== carrier.id) squadron.purgedHostMarks = {};
       squadron.attachedTo = carrier.id;
     }
     this.log("public", `Squadron enhancements transfer from ${this.def(from).name} to ${this.def(carrier).name}.`);
@@ -6324,7 +6360,6 @@ export class Engine {
     }
     card.zone = "support";
     card.faceDown = true;
-    if (card.attachedTo !== host.id) card.purgedHostMarks = {};
     card.attachedTo = host.id;
     card.controllerSeat = actor;
     this.log("public", `${this.name(actor)} places a contingency under ${this.def(host).name}.`);
@@ -6945,10 +6980,12 @@ export class Engine {
       const bestowed = this.behavior(card)?.enhancement?.hostGrantsPrintedMarks;
       if (bestowed && card.attachedTo) continue;
       total += (card.marks[mark] ?? 0) + (bestowed ? 0 : Math.max(0, (this.def(card).printedMarks[mark] ?? 0) - (card.purgedPrintedMarks?.[mark] ?? 0)));
+      let granted = 0;
       for (const attached of Object.values(this.state.instances)) {
         if (attached.attachedTo !== card.id || !this.inPlay(attached) || attached.neutralized || this.hostTextBlanked(attached) || !this.behavior(attached)?.enhancement?.hostGrantsPrintedMarks) continue;
-        total += Math.max(0, (attached.marks[mark] ?? 0) + (this.def(attached).printedMarks[mark] ?? 0) - (attached.purgedHostMarks?.[mark] ?? 0));
+        granted += (attached.marks[mark] ?? 0) + (this.def(attached).printedMarks[mark] ?? 0);
       }
+      total += Math.max(0, granted - (card.purgedAttachedMarks?.[mark] ?? 0));
     }
     return total;
   }
@@ -7123,12 +7160,7 @@ export class Engine {
 
   /** Forced Impairment: host text is blank while a blanking enhancement remains attached. */
   private hostTextBlanked(card: CardInstance): boolean {
-    if (card.suppressed) return true;
-    return Object.values(this.state.instances).some((attached) => {
-      if (attached.attachedTo !== card.id) return false;
-      if (attached.neutralized || (attached.zone !== "support" && attached.zone !== "innerCircle")) return false;
-      return Boolean(this.behavior(attached)?.enhancement?.blankHostWhileAttached);
-    });
+    return cardTextBlanked(this.state, card, this.deps.catalog);
   }
 
   /** News of Defeat: a fleet of this seat was neutralized or left play while committed. */
@@ -7143,15 +7175,25 @@ export class Engine {
     });
   }
 
-  private markTotal(card: CardInstance, mark: MarkName): number {
-    let total = (card.marks[mark] ?? 0) + Math.max(0, (this.def(card).printedMarks[mark] ?? 0) - (card.purgedPrintedMarks?.[mark] ?? 0));
+  private attachedMarkTotal(card: CardInstance, mark: MarkName, raw = false): number {
+    let total = 0;
     for (const attached of Object.values(this.state.instances)) {
-      if (attached.attachedTo !== card.id) continue;
-      if (attached.neutralized || (attached.zone !== "support" && attached.zone !== "innerCircle")) continue;
+      if (attached.attachedTo !== card.id || !this.inPlay(attached) || attached.neutralized) continue;
       if (this.behavior(attached)?.enhancement?.hostGrantsPrintedMarks && this.hostTextBlanked(attached)) continue;
-      total += Math.max(0, (attached.marks[mark] ?? 0) + (this.def(attached).printedMarks[mark] ?? 0) - (attached.purgedHostMarks?.[mark] ?? 0));
+      total += (attached.marks[mark] ?? 0) + (this.def(attached).printedMarks[mark] ?? 0);
     }
-    return total;
+    return raw ? total : Math.max(0, total - (card.purgedAttachedMarks?.[mark] ?? 0));
+  }
+
+  private reconcileAttachedMarkPurges(): void {
+    for (const card of Object.values(this.state.instances)) {
+      if (!card.purgedAttachedMarks) continue;
+      for (const mark of Object.keys(card.purgedAttachedMarks) as MarkName[]) card.purgedAttachedMarks[mark] = Math.min(card.purgedAttachedMarks[mark] ?? 0, this.attachedMarkTotal(card, mark, true));
+    }
+  }
+
+  private markTotal(card: CardInstance, mark: MarkName): number {
+    return (card.marks[mark] ?? 0) + Math.max(0, (this.def(card).printedMarks[mark] ?? 0) - (card.purgedPrintedMarks?.[mark] ?? 0)) + this.attachedMarkTotal(card, mark);
   }
 
   /** Stored Babylon 5 influence plus continuous enhancement bonuses still in play. */
@@ -7968,8 +8010,9 @@ export class Engine {
     card.normalDamage = 0;
     card.severeDamage = 0;
     card.ignoreNormalDamageUntilEot = false;
+    card.purgedAttachedMarks = {};
     card.purgedPrintedMarks = {};
-    card.purgedHostMarks = {};
+    card.textSuppressions = [];
     card.continuous = [];
     card.printedDelta = {};
     card.zeroed = false;
@@ -8586,7 +8629,6 @@ export class Engine {
     this.enterPlay(reborn, "innerCircle", actor, "replace");
     reborn.marks = marks;
     for (const attached of attachments) {
-      if (attached.attachedTo !== reborn.id) attached.purgedHostMarks = {};
       attached.attachedTo = reborn.id;
       attached.zone = "support";
     }
@@ -8669,6 +8711,7 @@ export class Engine {
     card.sustainedAbility = undefined;
     card.neutralizedAtGeneration = null;
     card.entryGeneration += 1;
+    this.reconcileAttachedMarkPurges();
     if (wasLocation) this.notifyLinkedLocationLeft(locationId);
   }
 
@@ -9275,6 +9318,7 @@ export class Engine {
     );
     if (target === "any-in-play") return inPlay;
     if (target === "character") return inPlay.filter((card) => this.def(card).primaryType === "character");
+    if (target === "enhancement") return inPlay.filter(card => (this.def(card).primaryType === "enhancement" || Boolean(this.behavior(card)?.enhancement)) && !this.def(card).irrevocable);
     if (target === "fleet") return inPlay.filter((card) => this.def(card).primaryType === "fleet");
     if (target === "character-or-fleet") {
       return inPlay.filter((card) => {

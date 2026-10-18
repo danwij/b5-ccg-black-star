@@ -7,6 +7,7 @@ const RULESET = "published-original-v1";
 /** Target-ish strings from event / aftermath / activated behaviors. */
 type BehaviorTarget =
   | "none"
+  | "enhancement"
   | "character"
   | "controlled-character"
   | "character-or-fleet"
@@ -53,6 +54,9 @@ function addType(into: Set<CardType>, type: CardType): void {
 
 function typesFromTarget(target: BehaviorTarget | undefined, into: Set<CardType>): void {
   switch (target) {
+    case "enhancement":
+      addType(into, "enhancement");
+      break;
     case "character":
     case "controlled-character":
     case "discard-character":
@@ -324,6 +328,8 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
   }
 
   if (behavior.event?.rotateAmbassadorAndTrait || behavior.event?.rotateControlledTrait) addType(into, "character");
+  if (behavior.event?.ops.some(op => op.op === "suppressTextUntilEot")) addType(into, "conflict");
+  if (behavior.event?.ops.some(op => op.op === "damageCharactersWithTrait")) addType(into, "character");
   if (behavior.event) {
     typesFromTarget(behavior.event.target, into);
     typesFromOps(behavior.event.ops, into);

@@ -2602,7 +2602,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Inflict 2 points of damage on each Ambassador's Assistant in play. If you have less than 10 influence, gain +1 influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.airlock-mishap"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "airlock_mishap.webp"
@@ -2619,9 +2621,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, damage-attack] wave=blocked",
+    "coverageNote": "Owner printing 52 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -4132,6 +4134,7 @@
     },
     "boldTraits": [],
     "identityClass": "limited",
+    "irrevocable": true,
     "printedText": "Irrevocable. Limited. Target one of your characters. He gains a Doom Mark. During the ready round, rotate to reveal the top 5 cards in your deck. The target gains a number of Destiny, Doom, Conspiracy, and Strife Marks equal to those pictured on the revealed cards, but during the Draw Round he must purge the same number of Destiny, Conspiracy, and Strife Marks as he gained (or as many as possible of that type if he does not have enough). Return the revealed cards to the top of your deck in any order.",
     "effectiveTextByRuleset": {
       "published-original-v1": "Irrevocable. Limited. Target one of your characters. He gains a Doom Mark. During the ready round, rotate to reveal the top 5 cards in your deck. The target gains a number of Destiny, Doom, Conspiracy, and Strife Marks equal to those pictured on the revealed cards, but during the Draw Round he must purge the same number of Destiny, Conspiracy, and Strife Marks as he gained (or as many as possible of that type if he does not have enough). Return the revealed cards to the top of your deck in any order."
@@ -6623,6 +6626,7 @@
     "printedMarks": {},
     "boldTraits": [],
     "identityClass": "unique",
+    "irrevocable": true,
     "printedText": "Unique.  Irrevocable.  Lorien must be in play and you must have 3 Destiny Marks to initiate.  This conflict has automatic opposition equal to the higher of Shadow or Vorlon influence.  If successful, Ambassador Kosh and all other Kosh cards, Lorien and all Shadow and Vorlon fleets and locations are removed from the game, and such cards cannot ever (re)enter play.  Any player may discard any cards they control which require Shadow or Vorlon Marks.  Purge all Shadow and Vorlon Marks.  The Shadow War is over.  Shadow and Vorlon influence drops to zero and cannot increase.  Gain +3 influence.",
     "effectiveTextByRuleset": {
       "published-original-v1": "Unique.  Irrevocable.  Lorien must be in play and you must have 3 Destiny Marks to initiate.  This conflict has automatic opposition equal to the higher of Shadow or Vorlon influence.  If successful, Ambassador Kosh and all other Kosh cards, Lorien and all Shadow and Vorlon fleets and locations are removed from the game, and such cards cannot ever (re)enter play.  Any player may discard any cards they control which require Shadow or Vorlon Marks.  Purge all Shadow and Vorlon Marks.  The Shadow War is over.  Shadow and Vorlon influence drops to zero and cannot increase.  Gain +3 influence."
@@ -15268,6 +15272,7 @@
     "printedMarks": {},
     "boldTraits": [],
     "identityClass": "unique",
+    "irrevocable": true,
     "printedText": "Irrevocable. Target a non-Unique supporting character you control. When you sponsor this card, you may reduce any one of the target's base abilities to raise another non-zero base ability by an equal amount. Each Ready Round, place a damage token on the character. This damage cannot be healed in any way. If the target is neutralized, remove him from the game. This enhancement cannot be targeted by events.",
     "effectiveTextByRuleset": {
       "published-original-v1": "Irrevocable. Target a non-Unique supporting character you control. When you sponsor this card, you may reduce any one of the target's base abilities to raise another non-zero base ability by an equal amount. Each Ready Round, place a damage token on the character. This damage cannot be healed in any way. If the target is neutralized, remove him from the game. This enhancement cannot be targeted by events."
@@ -16246,6 +16251,7 @@
       "ISA."
     ],
     "identityClass": "multiple",
+    "irrevocable": true,
     "printedText": "Irrevocable. The following cards have their effect text blanked when played or controlled by an ISA member: Chosen of God, Defense in Depth, Full Mobilization, Seizing Advantage, Show the Colors, War Footing, all Agendas which require or picture Shadow Marks or Vorlon Marks, and all race-specific Agendas with the word \"count\" in their effect text.",
     "effectiveTextByRuleset": {
       "published-original-v1": "Irrevocable. The following cards have their effect text blanked when played or controlled by an ISA member: Chosen of God, Defense in Depth, Full Mobilization, Seizing Advantage, Show the Colors, War Footing, all Agendas which require or picture Shadow Marks or Vorlon Marks, and all race-specific Agendas with the word \"count\" in their effect text."
@@ -20093,6 +20099,7 @@
     "printedMarks": {},
     "boldTraits": [],
     "identityClass": "multiple",
+    "irrevocable": true,
     "printedText": "Irrevocable. Target a Neutral Character or Vorlon Character with a printed Psi of 15 or higher.  Rotate the target as an action to rotate all characters with a base Psi of zero for no effect, except for ambassadors, ambassadors' assistants, and those with Destiny Marks.",
     "effectiveTextByRuleset": {
       "published-original-v1": "Irrevocable. Target a Neutral Character or Vorlon Character with a printed Psi of 15 or higher.  Rotate the target as an action to rotate all characters with a base Psi of zero for no effect, except for ambassadors, ambassadors' assistants, and those with Destiny Marks."
@@ -29826,7 +29833,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target an enhancement.  The enhancement's effect is negated for the rest of the turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.glitch"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "glitch.webp"
@@ -29843,9 +29852,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[enhancement-attach] wave=replace-attach",
+    "coverageNote": "Owner printing 590 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -33950,6 +33959,7 @@
     "printedMarks": {},
     "boldTraits": [],
     "identityClass": "limited",
+    "irrevocable": true,
     "printedText": "Irrevocable. Limited. ISA. Target the ambassador of an ISA member. The target gains +4 Diplomacy, +2 Intrigue, +2 Leadership, and the text ISA President. The target's controller gets an additional vote in ISA Votes. The target may participate in any conflict that targets or was initiated by an ISA member, regardless of restrictions on which race or faction may participate. Discard this card if you are not an ISA member.",
     "effectiveTextByRuleset": {
       "published-original-v1": "Irrevocable. Limited. ISA. Target the ambassador of an ISA member. The target gains +4 Diplomacy, +2 Intrigue, +2 Leadership, and the text ISA President. The target's controller gets an additional vote in ISA Votes. The target may participate in any conflict that targets or was initiated by an ISA member, regardless of restrictions on which race or faction may participate. Discard this card if you are not an ISA member."
@@ -35648,6 +35658,7 @@
     "printedMarks": {},
     "boldTraits": [],
     "identityClass": "multiple",
+    "irrevocable": true,
     "printedText": "Irrevocable. If the ISA does not exist, target all non-Drakh factions. In any order you choose, ask each player whether or not he wishes to join the ISA. If at least one player in addition to yourself agrees to join: The ISA is formed, all players who agreed to join are members, you are the ISA Founder, and this card becomes an Irrevocable Global Aftermath with the following text: As an action, a non-Drakh player may apply 5 influence to call an ISA vote which, if it passes, admits that player to the ISA. Each ISA member counts +1 to his influence rating for each race that belongs to the ISA other than his own. ISA members cannot initiate Military Conflicts that either: target another ISA member or a card controlled by an ISA member; and/or could lower Babylon 5's influence. Each player who is not an ISA member has the amount of power he needs to win increased by +2 for each ISA member. If the ISA ever has only 1 member, discard this card; the ISA no longer exists.",
     "effectiveTextByRuleset": {
       "published-original-v1": "Irrevocable. If the ISA does not exist, target all non-Drakh factions. In any order you choose, ask each player whether or not he wishes to join the ISA. If at least one player in addition to yourself agrees to join: The ISA is formed, all players who agreed to join are members, you are the ISA Founder, and this card becomes an Irrevocable Global Aftermath with the following text: As an action, a non-Drakh player may apply 5 influence to call an ISA vote which, if it passes, admits that player to the ISA. Each ISA member counts +1 to his influence rating for each race that belongs to the ISA other than his own. ISA members cannot initiate Military Conflicts that either: target another ISA member or a card controlled by an ISA member; and/or could lower Babylon 5's influence. Each player who is not an ISA member has the amount of power he needs to win increased by +2 for each ISA member. If the ISA ever has only 1 member, discard this card; the ISA no longer exists."
@@ -38747,7 +38758,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "The target player must apply influence equal to twice his unrest (or all the influence he currently has available to apply) for no effect."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.labor-strike"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "labor_strike.webp"
@@ -38764,9 +38777,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
+    "coverageNote": "Owner printing 766 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -46754,7 +46767,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target any character.  If that character has 2 or more marks of the same type, purge one of those marks."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.misdirected-force"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "misdirected_force.webp"
@@ -46771,9 +46786,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 924 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -48842,6 +48857,7 @@
     "printedMarks": {},
     "boldTraits": [],
     "identityClass": "multiple",
+    "irrevocable": true,
     "printedText": "Irrevocable. Requires 5 Shadow Marks. Apply 11 influence and target another player. Aftermaths cannot be played at resolution of this conflict. If successful: gain +2 influence, the target must neutralize one of his characters and one of his fleets (if possible), this conflict returns to your hand, and you may target the same player with it next turn, for free, with no requirements, as an additional conflict. If you win this conflict 5 times against the same player, he is eliminated from the game. If unsuccessful, remove this card from the game.",
     "effectiveTextByRuleset": {
       "published-original-v1": "Irrevocable. Requires 5 Shadow Marks. Apply 11 influence and target another player. Aftermaths cannot be played at resolution of this conflict. If successful: gain +2 influence, the target must neutralize one of his characters and one of his fleets (if possible), this conflict returns to your hand, and you may target the same player with it next turn, for free, with no requirements, as an additional conflict. If you win this conflict 5 times against the same player, he is eliminated from the game. If unsuccessful, remove this card from the game."
@@ -58391,6 +58407,7 @@
     "printedMarks": {},
     "boldTraits": [],
     "identityClass": "multiple",
+    "irrevocable": true,
     "printedText": "Irrevocable. Requires 1 Conspiracy Mark. You may not play this event if there is a Psi Corps faction in the game. Replace your ambassador with Alfred Bester and your ambassador's assistant (if any) with a Psi Corps Ambassador's Assistant. These cards are taken from outside the game. You are now the Psi Corps faction. Your tensions, unrest, and states remain as they were before.",
     "effectiveTextByRuleset": {
       "published-original-v1": "Irrevocable. Requires 1 Conspiracy Mark. You may not play this event if there is a Psi Corps faction in the game. Replace your ambassador with Alfred Bester and your ambassador's assistant (if any) with a Psi Corps Ambassador's Assistant. These cards are taken from outside the game. You are now the Psi Corps faction. Your tensions, unrest, and states remain as they were before."
@@ -60739,6 +60756,7 @@
     "printedMarks": {},
     "boldTraits": [],
     "identityClass": "multiple",
+    "irrevocable": true,
     "printedText": "Irrevocable. This aftermath can only be played as an aftermath to a Babylon 4 Conflict. Discard target participant neutralized non-ambassador character.",
     "effectiveTextByRuleset": {
       "published-original-v1": "Irrevocable. This aftermath can only be played as an aftermath to a Babylon 4 Conflict. Discard target participant neutralized non-ambassador character."
@@ -65501,6 +65519,7 @@
     "printedMarks": {},
     "boldTraits": [],
     "identityClass": "multiple",
+    "irrevocable": true,
     "printedText": "Irrevocable. Show the other players a Babylon 5 CCG card of yours from outside the game (even if there are already 3 or more copies in your deck).  Hold a player vote (each player still in the game votes once, even if they have no Babylon 5 vote). If the vote passes, take the card into your hand.",
     "effectiveTextByRuleset": {
       "published-original-v1": "Irrevocable. Show the other players a Babylon 5 CCG card of yours from outside the game (even if there are already 3 or more copies in your deck).  Hold a player vote (each player still in the game votes once, even if they have no Babylon 5 vote). If the vote passes, take the card into your hand."
@@ -67018,6 +67037,7 @@
     "printedMarks": {},
     "boldTraits": [],
     "identityClass": "limited",
+    "irrevocable": true,
     "printedText": "Limited.  Irrevocable.  Requires 1 Shadow Mark to initiate, and the Shadow War must be in effect.  Each turn, the Shadow Cloud targets the location with the lowest Military in the faction with the most Vorlon Marks, or (if none), in any faction with no Shadow Marks.  This conflict has automatic support equal to 75 plus Shadow influence.  If successful, remove the target location from the game, and this conflict is automatically reinitiated next turn (as an additional conflict).  If unsuccessful, the Shadows lose one quarter of their influence.",
     "effectiveTextByRuleset": {
       "published-original-v1": "Limited.  Irrevocable.  Requires 1 Shadow Mark to initiate, and the Shadow War must be in effect.  Each turn, the Shadow Cloud targets the location with the lowest Military in the faction with the most Vorlon Marks, or (if none), in any faction with no Shadow Marks.  This conflict has automatic support equal to 75 plus Shadow influence.  If successful, remove the target location from the game, and this conflict is automatically reinitiated next turn (as an additional conflict).  If unsuccessful, the Shadows lose one quarter of their influence."
@@ -70141,7 +70161,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a player.  For each 3 cards in his hand, he must immediately apply 1 influence for no effect, up to a limit of his available influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.squandered-chances"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "squandered_chances.webp"
@@ -70158,9 +70180,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
+    "coverageNote": "Owner printing 1389 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -71383,6 +71405,7 @@
     "printedMarks": {},
     "boldTraits": [],
     "identityClass": "multiple",
+    "irrevocable": true,
     "printedText": "Irrevocable.  Intrigue may be used in this conflict.  May only be initiated if the Shadow War is in progress and your ambassador must have 3 or more Destiny Marks.  Target the Shadows or the Vorlons.  If successful, your target loses 2 influence for each Destiny Mark in your faction, and you may now sponsor Lorien.  If unsuccessful, remove your ambassador from play; your ambassador's assistant becomes your new ambassador if in play; otherwise, you are eliminated from the game.",
     "effectiveTextByRuleset": {
       "published-original-v1": "Irrevocable.  Intrigue may be used in this conflict.  May only be initiated if the Shadow War is in progress and your ambassador must have 3 or more Destiny Marks.  Target the Shadows or the Vorlons.  If successful, your target loses 2 influence for each Destiny Mark in your faction, and you may now sponsor Lorien.  If unsuccessful, remove your ambassador from play; your ambassador's assistant becomes your new ambassador if in play; otherwise, you are eliminated from the game."
@@ -74995,6 +75018,7 @@
     "printedMarks": {},
     "boldTraits": [],
     "identityClass": "multiple",
+    "irrevocable": true,
     "printedText": "Irrevocable. To play this aftermath you must have a number of Destiny Marks at least equal to the combined number of Destiny Marks controlled by all other players; minimum of 2. You may sponsor Lorien, and when promoting Lorien, you may reduce your cost to promote him to zero by simultaneously demoting another non-ambassador Inner Circle character, but not the character who rotated to promote Lorien.",
     "effectiveTextByRuleset": {
       "published-original-v1": "Irrevocable. To play this aftermath you must have a number of Destiny Marks at least equal to the combined number of Destiny Marks controlled by all other players; minimum of 2. You may sponsor Lorien, and when promoting Lorien, you may reduce your cost to promote him to zero by simultaneously demoting another non-ambassador Inner Circle character, but not the character who rotated to promote Lorien."
@@ -75091,6 +75115,7 @@
     "printedMarks": {},
     "boldTraits": [],
     "identityClass": "multiple",
+    "irrevocable": true,
     "printedText": "Irrevocable. Select 1 card of your choice from outside the game and place that card in your hand. Each player may play this card only once per game.",
     "effectiveTextByRuleset": {
       "published-original-v1": "Irrevocable. Select 1 card of your choice from outside the game and place that card in your hand. Each player may play this card only once per game."
@@ -75543,6 +75568,7 @@
     "printedMarks": {},
     "boldTraits": [],
     "identityClass": "multiple",
+    "irrevocable": true,
     "printedText": "Irrevocable. Target an ambassador with 5 or more marks of the same type. Each turn, no supporting characters in your faction may rotate until the target has rotated. Supporting characters in your faction may only take the same type of action as the target, and if that action is to participate in a conflict, they must participate in the same conflict as the target. You may discard this card by purging a number of non-Doom Marks from the target equal to twice your unrest.",
     "effectiveTextByRuleset": {
       "published-original-v1": "Irrevocable. Target an ambassador with 5 or more marks of the same type. Each turn, no supporting characters in your faction may rotate until the target has rotated. Supporting characters in your faction may only take the same type of action as the target, and if that action is to participate in a conflict, they must participate in the same conflict as the target. You may discard this card by purging a number of non-Doom Marks from the target equal to twice your unrest."
@@ -75937,6 +75963,7 @@
       "ISA. Ranger."
     ],
     "identityClass": "multiple",
+    "irrevocable": true,
     "printedText": "Irrevocable while the ISA has 3 or more members. Must be sponsored by an ISA member. Any ISA member may sponsor Babylon 5 fleets at normal cost, ignoring all other sponsoring requirements. If a Babylon 5 Fleet is controlled by a non-ISA member, he must immediately transfer control of it to an ISA member if possible. All Babylon 5 Fleets and all cards with the boldface text Ranger gain the boldface text ISA even if not in play.",
     "effectiveTextByRuleset": {
       "published-original-v1": "Irrevocable while the ISA has 3 or more members. Must be sponsored by an ISA member. Any ISA member may sponsor Babylon 5 fleets at normal cost, ignoring all other sponsoring requirements. If a Babylon 5 Fleet is controlled by a non-ISA member, he must immediately transfer control of it to an ISA member if possible. All Babylon 5 Fleets and all cards with the boldface text Ranger gain the boldface text ISA even if not in play."
@@ -76188,6 +76215,7 @@
       "Legacy."
     ],
     "identityClass": "multiple",
+    "irrevocable": true,
     "printedText": "Irrevocable. Must be sponsored by a Techno-mage. Discard this card if you control no Techno-mages. Your Techno-mage characters and fleets have +1 damage resistance. As an action, rotate this card to take from your discard pile a contingency that must target a Techno-mage or an event that requires you to control a Techno-mage to play it. Place that card on the bottom of your deck or Crusade pile.",
     "effectiveTextByRuleset": {
       "published-original-v1": "Irrevocable. Must be sponsored by a Techno-mage. Discard this card if you control no Techno-mages. Your Techno-mage characters and fleets have +1 damage resistance. As an action, rotate this card to take from your discard pile a contingency that must target a Techno-mage or an event that requires you to control a Techno-mage to play it. Place that card on the bottom of your deck or Crusade pile."
@@ -77190,6 +77218,7 @@
     "printedMarks": {},
     "boldTraits": [],
     "identityClass": "unique",
+    "irrevocable": true,
     "printedText": "Unique. Irrevocable. Apply 10 influence when you first initiate Thirdspace. This conflict has 10 automatic support for each player in the game. If successful, this conflict re-initiates independently each turn until it loses. Each turn this conflict is successful, each player loses 1 influence and this card gains a token for each player still in the game. If, at any time, a faction has less influence than the number of tokens on Thirdspace, it is eliminated.",
     "effectiveTextByRuleset": {
       "published-original-v1": "Unique. Irrevocable. Apply 10 influence when you first initiate Thirdspace. This conflict has 10 automatic support for each player in the game. If successful, this conflict re-initiates independently each turn until it loses. Each turn this conflict is successful, each player loses 1 influence and this card gains a token for each player still in the game. If, at any time, a faction has less influence than the number of tokens on Thirdspace, it is eliminated."
@@ -80216,6 +80245,7 @@
     "printedMarks": {},
     "boldTraits": [],
     "identityClass": "multiple",
+    "irrevocable": true,
     "printedText": "Irrevocable. Return to play, as a supporting card for you, a character in your discard pile who can only be brought into play through replacement. (There can be no other copy of that character in play.) The character must have been in play earlier in the game.",
     "effectiveTextByRuleset": {
       "published-original-v1": "Irrevocable. Return to play, as a supporting card for you, a character in your discard pile who can only be brought into play through replacement. (There can be no other copy of that character in play.) The character must have been in play earlier in the game."
@@ -82609,6 +82639,7 @@
     "printedMarks": {},
     "boldTraits": [],
     "identityClass": "limited",
+    "irrevocable": true,
     "printedText": "Limited. Irrevocable. Requires 1 Vorlon Mark to initiate, and the Shadow War must be in effect.  Each turn, the Vorlon Planet Killer targets the location with the lowest Military in the faction with the most Shadow Marks, or (if none), in any faction with no Vorlon Marks.  This conflict has automatic support equal to 75 plus Vorlon influence.  If successful, remove the target location from the game, and this conflict is automatically reinitiated next turn (as an additional conflict).  If unsuccessful, the Vorlons lose one quarter of their influence.",
     "effectiveTextByRuleset": {
       "published-original-v1": "Limited. Irrevocable. Requires 1 Vorlon Mark to initiate, and the Shadow War must be in effect.  Each turn, the Vorlon Planet Killer targets the location with the lowest Military in the faction with the most Shadow Marks, or (if none), in any faction with no Vorlon Marks.  This conflict has automatic support equal to 75 plus Vorlon influence.  If successful, remove the target location from the game, and this conflict is automatically reinitiated next turn (as an additional conflict).  If unsuccessful, the Vorlons lose one quarter of their influence."
@@ -84479,6 +84510,7 @@
       "ISA."
     ],
     "identityClass": "multiple",
+    "irrevocable": true,
     "printedText": "Irrevocable. Unique if won. The combined influence of all ISA members must be at least twice combined Shadow and Vorlon influence to initiate this conflict. Military may be used in this conflict. If successful, Kosh Naranek and all Shadow and Vorlon locations and characters are removed from the game, including Ambassador Kosh, Vorlon Space, and Z'ha'dum Awakened, but not Lyta Empowered. Discard all Shadow and Vorlon Fleets. Purge all Shadow and Vorlon Marks. The Shadow War is over. Shadow and Vorlon influence drops to zero and cannot increase.",
     "effectiveTextByRuleset": {
       "published-original-v1": "Irrevocable. Unique if won. The combined influence of all ISA members must be at least twice combined Shadow and Vorlon influence to initiate this conflict. Military may be used in this conflict. If successful, Kosh Naranek and all Shadow and Vorlon locations and characters are removed from the game, including Ambassador Kosh, Vorlon Space, and Z'ha'dum Awakened, but not Lyta Empowered. Discard all Shadow and Vorlon Fleets. Purge all Shadow and Vorlon Marks. The Shadow War is over. Shadow and Vorlon influence drops to zero and cannot increase."
@@ -84583,6 +84615,7 @@
       "Legacy."
     ],
     "identityClass": "multiple",
+    "irrevocable": true,
     "printedText": "Irrevocable. Target your faction. Demote all of your non-ambassador, non-Techno-mage characters. Non-Techno-mage characters cannot join your Inner Circle by any means. Rotate to promote a Techno-mage character you control for free. When a Techno-mage character you control is attacked, you may immediately rotate this card and another Techno-mage character you control to reduce the damage inflicted by 5.",
     "effectiveTextByRuleset": {
       "published-original-v1": "Irrevocable. Target your faction. Demote all of your non-ambassador, non-Techno-mage characters. Non-Techno-mage characters cannot join your Inner Circle by any means. Rotate to promote a Techno-mage character you control for free. When a Techno-mage character you control is attacked, you may immediately rotate this card and another Techno-mage character you control to reduce the damage inflicted by 5."
@@ -85143,6 +85176,7 @@
     "printedMarks": {},
     "boldTraits": [],
     "identityClass": "unique",
+    "irrevocable": true,
     "printedText": "Unique. Irrevocable. Your influence must be higher than combined Shadow and Vorlon influence. Discard a number of cards from the top of your deck equal to combined Shadow and Vorlon influence. Kosh Naranek and all Shadow and Vorlon locations and characters are removed from the game, including Ambassador Kosh. Discard all Shadow and Vorlon fleets. Purge all Shadow and Vorlon Marks not on Drakh Characters. The Shadow War is over. Shadow and Vorlon influence drops to zero and cannot increase. Put a Chaos Token on every Drakh card in play.",
     "effectiveTextByRuleset": {
       "published-original-v1": "Unique. Irrevocable. Your influence must be higher than combined Shadow and Vorlon influence. Discard a number of cards from the top of your deck equal to combined Shadow and Vorlon influence. Kosh Naranek and all Shadow and Vorlon locations and characters are removed from the game, including Ambassador Kosh. Discard all Shadow and Vorlon fleets. Purge all Shadow and Vorlon Marks not on Drakh Characters. The Shadow War is over. Shadow and Vorlon influence drops to zero and cannot increase. Put a Chaos Token on every Drakh card in play."
@@ -86421,6 +86455,7 @@
     "printedMarks": {},
     "boldTraits": [],
     "identityClass": "multiple",
+    "irrevocable": true,
     "printedText": "Irrevocable. Cannot be played by a Drakh player. Search through your deck for a Drakh Ambassador who could be sponsored by a Drakh player and replace your ambassador with that Drakh Ambassador. This action overrides the normal restrictions against Drakh cards entering play. You may use any of the Drakh Ambassador's effect text as if you had just sponsored him. You are now a Drakh faction, as if you had just sponsored a Drakh Ambassador.",
     "effectiveTextByRuleset": {
       "published-original-v1": "Irrevocable. Cannot be played by a Drakh player. Search through your deck for a Drakh Ambassador who could be sponsored by a Drakh player and replace your ambassador with that Drakh Ambassador. This action overrides the normal restrictions against Drakh cards entering play. You may use any of the Drakh Ambassador's effect text as if you had just sponsored him. You are now a Drakh faction, as if you had just sponsored a Drakh Ambassador."

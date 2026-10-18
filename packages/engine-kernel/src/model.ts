@@ -24,13 +24,14 @@ export interface ContinuousMod {
 }
 
 export interface CardInstance {
+  /** Aggregate depleted attachment grants: marks have no source identity. */
+  purgedAttachedMarks?: Partial<Record<MarkName, number>>;
+  textSuppressions?: Array<{ id: string; sourceId: string; turn: number; generation: number }>;
   sustainedAbility?: { id: string; generation: number; spec: SustainedBoostSpec; targets: Array<{ id: string; generation: number }> };
   combatRestrictions?: Array<{ id: string; kind: CombatRestriction; generation: number; untilTurn: number }>;
   /** Faction enhancement target, independent of controller. */
   enhancedFactionSeat?: string;
   purgedPrintedMarks?: Partial<Record<MarkName, number>>;
-  /** Marks purged from this attachment's current recipient, not its pictured source. */
-  purgedHostMarks?: Partial<Record<MarkName, number>>;
   ignoreNormalDamageUntilEot?: boolean;
   id: string;
   definitionId: string;
@@ -214,6 +215,9 @@ export interface DirectedChangeRecord {
 }
 
 export type OperationKind =
+  | "attachedMarkPurge"
+  | "forcedApplication"
+  | "textSuppression"
   | "gainInfluence"
   | "loseInfluence"
   | "buildInfluence"
@@ -231,6 +235,9 @@ export type OperationKind =
   | "combatRestriction";
 
 export interface OperationRecord {
+  effectTurn?: number;
+  ordinaryApplied?: number;
+  temporaryApplied?: number;
   combatRestrictionId?: string;
   targetEntryGeneration?: number;
   id: string;

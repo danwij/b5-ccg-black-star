@@ -91,7 +91,7 @@ describe("attachment combat / R1 Enhancements, Attacks, Teep; R2 Mark, Purge 199
     expect(chooseAction(e, HUMAN, `sponsor:${source.id}`).ok).toBe(false); expect(source.zone).toBe("hand");
   });
   it("Book: blanking and unblanking re-establishes its grant after a purge (R2 1999-08-25)", () => {
-    const s = attachmentSetup("owner:160"); s.subject.purgedHostMarks = { destiny: 1 };
+    const s = attachmentSetup("owner:160"); s.host.purgedAttachedMarks = { destiny: 1 };
     const marks = () => (s.engine as unknown as { markTotal(card: typeof s.host, mark: "destiny"): number }).markTotal(s.host, "destiny");
     expect(marks()).toBe(0);
     (s.engine as unknown as { applyOps(actor: string, source: typeof s.subject, ops: unknown[], targets: string[]): void }).applyOps(NARN, s.subject, [{ op: "blankText" }], [s.subject.id]);
@@ -113,7 +113,7 @@ describe("attachment combat / R1 Enhancements, Attacks, Teep; R2 Mark, Purge 199
     const total = () => (s.engine as unknown as { factionMarkTotal(seat: ReturnType<typeof factionOf>, mark: "destiny"): number }).factionMarkTotal(factionOf(s.engine, NARN), "destiny");
     expect(total()).toBe(1);
     (s.engine as unknown as { applyOps(actor: string, source: typeof s.subject, ops: unknown[], targets: string[]): void }).applyOps(NARN, s.subject, [{ op: "purgeFactionMark", mark: "destiny", amount: 1 }], []);
-    expect(total()).toBe(0); expect(s.subject.purgedHostMarks?.destiny).toBe(1);
+    expect(total()).toBe(0); expect(s.host.purgedAttachedMarks?.destiny).toBe(1);
   });
   it("PPG: Weapon exclusivity rejects another Weapon target before attachment", () => {
     const s = attachmentSetup("owner:1059"); const other = injectCard(s.engine, NARN, attachmentCard("owner:1059"), "support");

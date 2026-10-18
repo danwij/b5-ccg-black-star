@@ -1,3 +1,4 @@
+import { scopedEventIds, probeScopedEvent } from "../scoped-event-fixtures";
 import { attachmentCombatIds, probeAttachmentCombat } from "../attachment-combat-fixtures";
 import { orderedCombatIds, probeOrderedCombat } from "../ordered-combat-fixtures";
 import { sustainedBoostIds, probeSustainedBoost } from "../sustained-boost-fixtures";
@@ -252,6 +253,7 @@ export function probeCore(plan: CardTestPlan): void {
  * Also asserts the nearest illegal neighbor when a target kind exists.
  */
 export function probeMechanism(plan: CardTestPlan): void {
+  if (scopedEventIds.includes(plan.card.id)) { probeScopedEvent(plan.card); return; }
   if (attachmentCombatIds.includes(plan.card.id)) { probeAttachmentCombat(plan.card); return; }
   if (orderedCombatIds.includes(plan.card.id)) { probeOrderedCombat(plan.card); return; }
   if (sustainedBoostIds.includes(plan.card.id)) { probeSustainedBoost(plan.card); return; }
@@ -2097,6 +2099,7 @@ export function probeMechanism(plan: CardTestPlan): void {
  * Asserts type eligibility and, for fleet-AOE aftermaths, that each fleet is a participant target.
  */
 export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefinition, interactType: CardType): void {
+  if (scopedEventIds.includes(plan.card.id)) { probeScopedEvent(plan.card, counterpart); return; }
   if (attachmentCombatIds.includes(plan.card.id)) { probeAttachmentCombat(plan.card, counterpart); return; }
   if (orderedCombatIds.includes(plan.card.id)) { probeOrderedCombat(plan.card, counterpart); return; }
   if (sustainedBoostIds.includes(plan.card.id)) { probeSustainedBoost(plan.card, counterpart); return; }

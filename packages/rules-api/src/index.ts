@@ -65,6 +65,8 @@ export interface CardDefinition {
   printedMarks: Readonly<Partial<Record<MarkName, number>>>;
   boldTraits: readonly string[];
   identityClass: IdentityClass;
+  /** Printed immutable keyword, independent of effect-text suppression. */
+  irrevocable?: boolean;
   printedText: string;
   effectiveTextByRuleset: Readonly<Record<string, string>>;
   behaviorRefsByRuleset: Readonly<Record<string, string>>;
