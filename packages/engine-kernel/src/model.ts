@@ -29,6 +29,8 @@ export interface CardInstance {
   /** Faction enhancement target, independent of controller. */
   enhancedFactionSeat?: string;
   purgedPrintedMarks?: Partial<Record<MarkName, number>>;
+  /** Marks purged from this attachment's current recipient, not its pictured source. */
+  purgedHostMarks?: Partial<Record<MarkName, number>>;
   ignoreNormalDamageUntilEot?: boolean;
   id: string;
   definitionId: string;

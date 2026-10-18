@@ -8094,7 +8094,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Limited.  Target character gains +2 Diplomacy and +1 Leadership while enhanced by this card.  Character gains a Destiny Mark."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.book-of-gquan"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "book_of_g'quan.webp"
@@ -8111,9 +8113,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked",
+    "coverageNote": "Owner printing 160 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -22884,7 +22886,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "All fleets attacking or being attacked by the target fleet suffer 1 point of damage before the attack is resolved."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.energy-mines"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "energy_mines.webp"
@@ -22901,9 +22905,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Owner printing 453 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -53518,7 +53522,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Cannot be used with any other Weapon enhancement.  Character gains a Strife Mark.  In addition, character inflicts an additional +1 damage when attacking."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.ppg-rifle"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "ppg_rifle.webp"
@@ -53535,9 +53541,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Owner printing 1059 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -64405,7 +64411,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "When attacking, Sara inflicts 2 extra damage for each teep in your faction that was neutralized this turn. Sara suffers 1 additional point of severe damage when she is neutralized."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.sara"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "sara.webp"
@@ -64422,9 +64430,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Owner printing 1276 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -77082,7 +77090,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "The target fleet gains +1 Military.  As an action, the controller of the fleet may return this card to its owner's hand."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.third-squadron"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "third_squadron.webp"
@@ -77099,9 +77109,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 1528 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

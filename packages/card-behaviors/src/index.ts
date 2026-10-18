@@ -510,6 +510,7 @@ export interface AbilityWhileBonus {
 }
 
 export interface CharacterBehavior {
+  attackBonusPerTeepNeutralizedThisTurn?: number;
   firstStrike?: boolean;
   cannotBeAttackedByDoomCharacters?: boolean;
   noReturnDamageWhenAttackingDoomCharacter?: boolean;
@@ -657,6 +658,14 @@ export interface GroupBehavior {
 
 /** Enhancement continuous / activated effects. */
 export interface EnhancementBehavior {
+  /** Host-controller action; no rotation or cost. */
+  hostMayReturnToOwnerHand?: boolean;
+  /** The printed mark is bestowed by active enhancement text, not printed on the recipient. */
+  hostGrantsPrintedMarks?: boolean;
+  hostAttackOutgoingBonus?: number;
+  opponentFleetDamageBeforeAttack?: number;
+  requireHostRace?: string;
+  requireSponsorRace?: string;
   hostFirstStrikeWhenLedByHigherLeadership?: boolean;
   /** Live faction/global sponsorship and promotion cost modifier. */
   factionCost?: {
@@ -1282,6 +1291,11 @@ function behavior(entry: Behavior): Behavior {
 }
 
 const BASE_BEHAVIORS: readonly Behavior[] = [
+  behavior({ id: "enhancement.book-of-gquan", enhancement: { hostGrantsPrintedMarks: true, attachTo: "character", hostControl: "any", allowNeutralizedHost: true, uniquePerHost: true, requireHostRace: "Narn", requireSponsorRace: "Narn", hostAbilities: [{ ability: "diplomacy", amount: 2 }, { ability: "leadership", amount: 1 }] } }),
+  behavior({ id: "enhancement.energy-mines", enhancement: { attachTo: "fleet", hostControl: "any", allowNeutralizedHost: true, uniquePerHost: true, requireHostRace: "Narn", requireSponsorRace: "Narn", opponentFleetDamageBeforeAttack: 1 } }),
+  behavior({ id: "enhancement.ppg-rifle", enhancement: { hostGrantsPrintedMarks: true, attachTo: "character", hostControl: "any", allowNeutralizedHost: true, uniquePerHost: true, exclusiveWeapon: true, hostAttackOutgoingBonus: 1 } }),
+  behavior({ id: "enhancement.third-squadron", enhancement: { attachTo: "fleet", hostControl: "any", allowNeutralizedHost: true, uniquePerHost: true, hostAbility: { ability: "military", amount: 1 }, hostMayReturnToOwnerHand: true } }),
+  behavior({ id: "character.sara", character: { attackBonusPerTeepNeutralizedThisTurn: 2, extraSevereOnNeutralization: 1 } }),
   behavior({ id: "event.spend-three", event: { influenceCost: 3, target: "none", ops: [] } }),
   behavior({ id: "event.gain-one", event: { influenceCost: 0, target: "none", ops: [{ op: "gainInfluence", amount: 1 }] } }),
   behavior({ id: "event.lose-two", event: { influenceCost: 0, target: "none", ops: [{ op: "loseInfluence", amount: 2 }] } }),

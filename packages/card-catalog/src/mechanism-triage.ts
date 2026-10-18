@@ -902,6 +902,7 @@ function simpleAftermathBehavior(card: OwnerCardFace): string | null {
 function simpleCharacterBehavior(card: OwnerCardFace): string | null {
   if (card.primaryType !== "Character" && card.primaryType !== "Location") return null;
   const body = stripIdentityPrefix(normalizeText(card.rulesText));
+  if (body === stripIdentityPrefix(normalizeText("When attacking, Sara inflicts 2 extra damage for each teep in your faction that was neutralized this turn. Sara suffers 1 additional point of severe damage when she is neutralized."))) return "character.sara";
   if (body === stripIdentityPrefix(normalizeText("When attacking or being attacked, Draal applies his damage before his opponent."))) return "character.draal-first-strike";
   if (body === stripIdentityPrefix(normalizeText("When Chen Hikaru participates in a conflict, your ambassador suffers damage equal to Chen Hikaru's Doom Marks."))) return "character.chen-hikaru";
   if (body === stripIdentityPrefix(normalizeText("Andre Sabbat cannot be attacked by characters with Doom Marks. When Andre Sabbat attacks a character who has a Doom Mark, Andre Sabbat takes no damage."))) return "character.andre-sabbat";
@@ -1420,6 +1421,10 @@ function simpleFleetBehavior(card: OwnerCardFace): string | null {
 function simpleEnhancementBehavior(card: OwnerCardFace): string | null {
   if (card.primaryType !== "Enhancement") return null;
   const body = stripIdentityPrefix(normalizeText(card.rulesText));
+  if (body === stripIdentityPrefix(normalizeText("Limited.  Target character gains +2 Diplomacy and +1 Leadership while enhanced by this card.  Character gains a Destiny Mark."))) return "enhancement.book-of-gquan";
+  if (body === stripIdentityPrefix(normalizeText("All fleets attacking or being attacked by the target fleet suffer 1 point of damage before the attack is resolved."))) return "enhancement.energy-mines";
+  if (body === stripIdentityPrefix(normalizeText("Cannot be used with any other Weapon enhancement.  Character gains a Strife Mark.  In addition, character inflicts an additional +1 damage when attacking."))) return "enhancement.ppg-rifle";
+  if (body === stripIdentityPrefix(normalizeText("The target fleet gains +1 Military.  As an action, the controller of the fleet may return this card to its owner's hand."))) return "enhancement.third-squadron";
   if (body === stripIdentityPrefix(normalizeText("If the target player is at war, his cost to sponsor fleets and any characters with Leadership 2 or higher is reduced by 1."))) return "enhancement.draft";
   if (body === stripIdentityPrefix(normalizeText("The cost for the target faction to sponsor groups loyal to his own race increases by his unrest."))) return "enhancement.growing-skepticism";
   if (body === stripIdentityPrefix(normalizeText("While the target's unrest is 3 or greater, the cost for him to sponsor any fleet increases by +1."))) return "enhancement.low-morale";

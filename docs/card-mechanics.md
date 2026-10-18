@@ -1063,6 +1063,65 @@ All 45 focused tests, 4,322 matrix tests and 283 combat, participation, primitiv
 and contingency regressions pass.
 Coverage after regeneration: 381 enabled, 1,335 blocked, 13 overlay-linked printings.
 
+## Attachment combat batch (2026-10-18)
+
+Enabled exactly five printings in `published-original-v1`: Book of G'Quan
+(`owner:160`), Energy Mines (`owner:453`), PPG Rifle (`owner:1059`), Sara
+(`owner:1276`) and Third Squadron (`owner:1528`). Full normalized-text guards
+select typed authoritative behaviors; raw text and artwork remain unchanged.
+
+The worksheet uses ordinary sponsorship, attachment targeting and live source
+lifetimes. Book and Energy Mines require Narn sponsors and Narn hosts, including
+eligible cards in another faction. Identity restrictions and one copy per host are
+rechecked. Book grants +2 Diplomacy and +1 Leadership. PPG retains Weapon
+exclusivity and its Strife grant, with a separate +1 outgoing damage only when its
+host attacks. Strife still supplies its normal damage on defense. Blanking an
+enhancement disables its text bonuses and grants; blanking its character host does
+not erase the attachment's independent text.
+
+`opponentFleetDamageBeforeAttack` applies simultaneous mine pulses before normal
+or first-strike exchange values are calculated, after the existing pre-attack
+response window. A pulse can neutralize an opponent before it deals exchange
+damage. The pulse is normal nonattack damage, separate from attack resistance and
+exchange-prevention effects. Sara reuses the turn/entry-generation neutralization
+history: her offensive bonus counts current in-play teeps in her faction, including
+healed teeps with that history, and excludes departed, foreign, older-turn and new
+entries. Teep status uses fully-healed Psi (R1 glossary), not zero current Psi after
+neutralization. Her extra severe damage uses the existing neutralization boundary.
+
+`hostMayReturnToOwnerHand` adds an ordinary semantic action for the fleet's current
+controller, including when the enhancement has another owner. It requires no
+rotation or influence. Execution rechecks the live host, source and controller,
+returns Third Squadron to its owner's private hand, tears down its attachment,
+and rechecks damage after the Military bonus disappears. The action is available
+through the same legal-action API used by clients and future bots.
+
+R1 v1.3b (2000-03-10), Enhancements and glossary Teep, governs sponsorship, racial
+restrictions, targeting and lifecycle. D01/C20 preserve contextual abilities and
+neutralized-card text. R2 *Mark, Purge* (1999-09-07, PDF p69 / zero-based p68)
+specifically distinguishes Book's pictured source from the recipient's purgable
+Destiny. `purgedHostMarks` records recipient depletion without purging the source
+icon and resets when the attachment moves to a new recipient. R2 *Mark,
+Enhancement* (1999-08-25, same page) supports losing a grant while the enhancement
+is blanked and granting it again after unblanking. Mark-choice, target purge and
+faction-purge paths now consume recipient grants. The new grant descriptors also
+keep faction totals with the recipient rather than counting an unattached pictured
+source. R2 contained no dedicated Energy Mines, Sara or Third Squadron entries;
+the PPG/The Hive entry (PDF p122) retains the original attachment host.
+Local published errata had no entries for these five; the R3 mirror was unavailable.
+
+`phase4-attachment-combat.test.ts` exercises paid sponsorship and host choices,
+illegal actors/types/races/Weapons, attack versus defense, blanking, source/host
+departure, mine lethality and Vree Scouts ordering, mark purge/reattachment,
+neutralization history, extra severe damage, host-controller return, hidden-hand
+ownership, snapshot replay and exclusion from Not Meant to Be event reversal.
+The shared matrix probe consumes sampled character/fleet hosts and teep histories.
+Spoo and Vorlon Enhancement remain blocked; this batch does not resolve their
+ability-value semantics. Regenerated triage, owner pool and inventory report
+386 enabled, 1,330 blocked and 13 overlay-linked printings.
+All 50 focused tests, 4,372 matrix tests and 370 relevant combat, mark,
+participation, sponsorship and catalog regressions pass.
+
 ## Related sources
 
 
