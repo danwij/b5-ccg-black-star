@@ -646,6 +646,9 @@ export interface CharacterBehavior {
 }
 
 export interface GroupBehavior {
+  sponsorMarksRequired?: { mark: MarkName; amount: number };
+  initiativeInfluenceBonus?: number;
+  promotionIgnoreInnerCircleTrait?: string;
   sponsorDiscountTrait?: { trait: string; amount: number };
   consultants?: boolean;
   activated?: ActivatedBehavior;
@@ -1262,6 +1265,8 @@ export interface AgendaBehavior {
 
 /** Location continuous effects. */
 export interface LocationBehavior {
+  characterSponsorDiscount?: { amount: number; unlessRaceAmbassadorInPlay?: boolean; usableWhileCaptured?: boolean };
+  promotionDiscount?: number;
   activated?: ActivatedBehavior;
   /** Limited racial homeworld: one per printed race, regardless of controller. */
   racialHomeworld?: boolean;
@@ -1368,6 +1373,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "fleet.vree-scouts", fleet: { firstStrike: true } }),
   behavior({ id: "fleet.vengeance", fleet: { attackBonusPerOtherFleetNeutralizedThisTurn: 2 } }),
   behavior({ id: "fixture.enhancement.alexander-combat", enhancement: { attachTo: "fleet", hostFirstStrikeWhenLedByHigherLeadership: true } }),
+  behavior({ id: "location.melat", location: { characterSponsorDiscount: { amount: 1, usableWhileCaptured: true } } }),
+  behavior({ id: "location.minbari-protectorate", location: { characterSponsorDiscount: { amount: 2, unlessRaceAmbassadorInPlay: true } } }),
+  behavior({ id: "location.proxima-iii", location: { promotionDiscount: 2 } }),
+  behavior({ id: "group.nest-of-vipers", group: { promotionIgnoreInnerCircleTrait: "Nightwatch" } }),
+  behavior({ id: "group.rangers-surveillance", group: { sponsorMarksRequired: { mark: "vorlon", amount: 1 }, initiativeInfluenceBonus: 10 } }),
   behavior({ id: "group.commercial-telepaths", group: { activated: { rotate: true, target: "character", validateTargets: true, sustainedBoost: { kind: "ability", ability: "diplomacy", targetHalfPsi: true, exclusiveTargetKey: "commercial-telepaths", whileRotated: true }, ops: [] } } }),
   behavior({ id: "group.military-telepaths", group: { activated: { rotate: true, target: "character", validateTargets: true, sustainedBoost: { kind: "ability", ability: "leadership", targetHalfPsi: true, exclusiveTargetKey: "military-telepaths", whileRotated: true }, ops: [] } } }),
   behavior({ id: "group.secret-police", group: { activated: { rotate: true, target: "character", validateTargets: true, sustainedBoost: { kind: "ability", ability: "intrigue", targetHalfPsi: true, exclusiveTargetKey: "secret-police", whileRotated: true }, ops: [] } } }),

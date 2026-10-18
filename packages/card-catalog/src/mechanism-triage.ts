@@ -1099,6 +1099,9 @@ function simpleCharacterBehavior(card: OwnerCardFace): string | null {
     return "location.oppose-controller-faction";
   }
   if (/^location'?s? military may only be used to oppose conflicts targeting this location\.?\s*rotate this location and target one of your characters\.?\s*that character gains \+?2 diplomacy while this location remains rotated\.?$/i.test(body)) return "location.mars-colony";
+  if (/^location'?s? military may only be used to oppose conflicts targeting this location\.?\s*you may sponsor characters at -1 influence cost\.?\s*this ability may be used by the controller,? even if this location is conquered\.?$/i.test(body)) return "location.melat";
+  if (/^location'?s? military may only be used to oppose conflicts targeting this location\.?\s*while this location is in play,? reduce your cost to sponsor neutral characters and characters from any race whose ambassador is not in play by 2\.?$/i.test(body)) return "location.minbari-protectorate";
+  if (/^location'?s? military may only be used to oppose conflicts targeting this location\.?\s*your cost to promote any character to your inner circle is reduced by 2 \(to a minimum cost of 0\)\.?$/i.test(body)) return "location.proxima-iii";
   if (["owner:219", "owner:427", "owner:906", "owner:973", "owner:1731"].includes(card.id) &&
       /^location'?s? military may only be used to oppose conflicts targeting this location\.?\s*whenever you gain influence from a conflict,? rotate this location to gain \+?1 additional influence\.?$/i.test(body)) {
     return "location.racial-homeworld";
@@ -1249,6 +1252,8 @@ function suggestWave(
 function simpleGroupBehavior(card: OwnerCardFace): string | null {
   if (card.primaryType !== "Group") return null;
   const body = stripIdentityPrefix(normalizeText(card.rulesText));
+  if (/^when determining the cost to promote a nightwatch character to your inner circle,? ignore all other nightwatch characters in your inner circle\.?$/i.test(body)) return "group.nest-of-vipers";
+  if (/^requires 1 vorlon mark to sponsor\.?\s*while this group is in play,? you gain \+?10 influence for initiative determination only\.?$/i.test(body)) return "group.rangers-surveillance";
   if (/^rotate this group and target a character who is not targeted by commercial telepaths\.?\s*that character gains a bonus to his diplomacy equal to half his psi,? rounded up,? while this group remains rotated\.?$/i.test(body)) return "group.commercial-telepaths";
   if (/^rotate this group and target a character who is not targeted by military telepaths\.?\s*that character gains a bonus to his leadership equal to half his psi,? rounded up,? while this group remains rotated\.?$/i.test(body)) return "group.military-telepaths";
   if (/^rotate this group and target a character who is not targeted by secret police\.?\s*this character gains a bonus to his intrigue equal to half his psi,? rounded up,? while this group remains rotated\.?$/i.test(body)) return "group.secret-police";

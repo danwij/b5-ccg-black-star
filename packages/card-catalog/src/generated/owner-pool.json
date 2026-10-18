@@ -45356,7 +45356,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Location's Military may only be used to oppose conflicts targeting this location.  You may sponsor characters at -1 influence cost.  This ability may be used by the controller, even if this location is conquered."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "location.melat"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "melat.webp"
@@ -45373,11 +45375,11 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Owner printing 896 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
-    "raceRestricted": false,
+    "raceRestricted": true,
     "damageResistance": false,
     "marksGranted": {},
     "grantOngoing": false,
@@ -46173,7 +46175,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Location's Military may only be used to oppose conflicts targeting this location.  While this location is in play, reduce your cost to sponsor neutral characters and characters from any race whose ambassador is not in play by 2."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "location.minbari-protectorate"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "minbari_protectorate.webp"
@@ -46190,11 +46194,11 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Owner printing 912 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
-    "raceRestricted": false,
+    "raceRestricted": true,
     "damageResistance": false,
     "marksGranted": {},
     "grantOngoing": false,
@@ -49805,7 +49809,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple. When determining the cost to promote a Nightwatch character to your Inner Circle, ignore all other Nightwatch characters in your Inner Circle."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.nest-of-vipers"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "nest_of_vipers.webp"
@@ -49822,9 +49828,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Owner printing 984 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -57941,7 +57947,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Location's Military may only be used to oppose conflicts targeting this location.  Your cost to promote any character to your Inner Circle is reduced by 2 (to a minimum cost of 0)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "location.proxima-iii"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "proxima_iii.webp"
@@ -57958,11 +57966,11 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Owner printing 1146 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
-    "raceRestricted": false,
+    "raceRestricted": true,
     "damageResistance": false,
     "marksGranted": {},
     "grantOngoing": false,
@@ -60734,7 +60742,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires 1 Vorlon Mark to sponsor.  While this group is in play, you gain +10 influence for initiative determination only."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.rangers-surveillance"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "rangers_surveillance.webp"
@@ -60751,9 +60761,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Owner printing 1202 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

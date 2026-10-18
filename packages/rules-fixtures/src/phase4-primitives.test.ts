@@ -1290,8 +1290,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const seat = engine.state.factions.find((entry) => entry.seatId === HUMAN)!;
     seat.influenceRating = 20;
     seat.appliedInfluence = 0;
-    // Race-restricted Vorlon: only a Vorlon faction may sponsor (marks gate is separate).
-    expect(engine["sponsorCost"](seat, face)).toBe("illegal");
+    // R1 p15: foreign character costs double; the Vorlon mark gate remains separate.
+    expect(engine["sponsorCost"](seat, face)).toBe(12);
     seat.race = "Vorlon";
     const amb = cards(engine.state, HUMAN, "fixture.human.ambassador")[0];
     amb.zone = "innerCircle";

@@ -473,6 +473,8 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
   if (behavior.enhancement?.hostHalfDamageWhenAttacked || behavior.enhancement?.controlledFleetsMilitaryWhile) {
     addType(into, "fleet");
   }
+  if (behavior.location?.characterSponsorDiscount || behavior.location?.promotionDiscount || behavior.group?.promotionIgnoreInnerCircleTrait) addType(into, "character");
+  if (behavior.group?.sponsorMarksRequired) for (const type of ["character", "fleet", "group", "location", "enhancement", "agenda"] as const) addType(into, type);
   if (behavior.group?.sponsorDiscountTrait) for (const type of ["character", "fleet", "group", "enhancement", "agenda", "location"] as const) addType(into, type);
   if (behavior.location?.rotateForConflictInfluenceBonus) addType(into, "conflict");
   if (behavior.location?.opposeControllerFactionOrCards) {
@@ -582,6 +584,10 @@ function mechanismKeysFor(behavior: Behavior | undefined, vanilla: boolean): str
   if (behavior.enhancement?.requireHostPsiGreaterThan !== undefined) keys.add("flag:requireHostPsiGreaterThan");
   if (behavior.enhancement?.requireLinkedLocation) keys.add("flag:requireLinkedLocation");
   if (behavior.enhancement?.hostCannotLeadFleets) keys.add("flag:hostCannotLeadFleets");
+  if (behavior.location?.characterSponsorDiscount) keys.add("flag:locationCharacterCost");
+  if (behavior.location?.promotionDiscount) keys.add("flag:locationPromotionCost");
+  if (behavior.group?.promotionIgnoreInnerCircleTrait) keys.add("flag:traitPromotionCount");
+  if (behavior.group?.initiativeInfluenceBonus) keys.add("flag:initiativeInfluence");
   if (behavior.group?.sponsorDiscountTrait) keys.add("flag:sponsorDiscountTrait");
   if (behavior.location?.rotateForConflictInfluenceBonus) keys.add("flag:homeworldConflictInfluence");
   if (behavior.location?.opposeControllerFactionOrCards) keys.add("flag:locationOpposeController");

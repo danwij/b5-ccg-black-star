@@ -2726,7 +2726,7 @@ export class Engine {
     const rng = makeRng(this.state);
     const ranked = activeFactions(this.state).map((seat) => ({
       seatId: seat.seatId,
-      rating: seat.influenceRating,
+      rating: seat.influenceRating + controlled(this.state, seat.seatId).reduce((bonus, card) => bonus + (this.inPlay(card) && !card.neutralized && !this.hostTextBlanked(card) ? this.behavior(card)?.group?.initiativeInfluenceBonus ?? 0 : 0), 0),
       abilities: (["diplomacy", "intrigue", "psi", "leadership"] as const).map((ability) => this.ambassadorAbility(seat, ability)),
       tie: rng.float(`initiative:${seat.seatId}`),
     }));
@@ -5459,6 +5459,7 @@ export class Engine {
     const markGate =
       resolved?.conflict?.requireFactionMarks ??
       resolved?.character?.sponsorMarksRequired ??
+      resolved?.group?.sponsorMarksRequired ??
       resolved?.aftermath?.requireFactionMarks;
     if (markGate && (markGate.mark === "shadow" || markGate.mark === "vorlon")) return true;
     return false;
@@ -7084,6 +7085,7 @@ export class Engine {
       return false;
     }
     if (definition.startingAmbassador) return false;
+    if (definition.boldTraits.some(trait => /ranger/i.test(trait)) && this.factionHasMark(seat, "shadow")) return false;
     if (this.behavior(card)?.location?.racialHomeworld) {
       if (definition.printedRace !== seat.race) return false;
     }
@@ -7095,8 +7097,9 @@ export class Engine {
         this.inPlay(other) && this.def(other).identityKey === definition.identityKey)) return false;
     const characterBehavior = this.behavior(card)?.character;
     if (characterBehavior?.cannotSponsor) return false;
-    if (characterBehavior?.sponsorMarksRequired) {
-      const need = characterBehavior.sponsorMarksRequired;
+    const sponsorMarks = characterBehavior?.sponsorMarksRequired ?? this.behavior(card)?.group?.sponsorMarksRequired;
+    if (sponsorMarks) {
+      const need = sponsorMarks;
       if (this.factionMarkTotal(seat, need.mark) < need.amount) return false;
     }
     if (characterBehavior?.sponsorIntoFactionWithMarks) {
@@ -7130,8 +7133,27 @@ export class Engine {
       this.def(other).identityKey === this.def(source).identityKey)).map((seat) => seat.seatId);
   }
 
+  /** Melat ignores capture suppression, but not independent text blanking. */
+  private locationCostTextActive(source: CardInstance): boolean {
+    const effect = this.behavior(source)?.location?.characterSponsorDiscount;
+    return !cardTextBlanked(this.state, effect?.usableWhileCaptured && source.capturedFromSeat && source.suppressedUntilTurn === null ? { ...source, suppressed: false } : source, this.deps.catalog);
+  }
+
   private factionCostDelta(seat: FactionState, definition: CardDefinition, promotion = false): number {
     let delta = 0;
+    for (const source of controlled(this.state, seat.seatId)) {
+      const location = this.behavior(source)?.location;
+      if (!location || !this.inPlay(source) || source.neutralized || !this.locationCostTextActive(source)) continue;
+      if (promotion) delta -= location.promotionDiscount ?? 0;
+      else if (definition.primaryType === "character" && location.characterSponsorDiscount) {
+        const effect = location.characterSponsorDiscount;
+        const raceAmbassadorInPlay = definition.printedRace && definition.printedRace !== "Neutral" && this.state.factions.some(entry => {
+          const ambassador = this.ambassadorCard(entry);
+          return ambassador && this.inPlay(ambassador) && this.def(ambassador).printedRace === definition.printedRace;
+        });
+        if (!effect.unlessRaceAmbassadorInPlay || !raceAmbassadorInPlay) delta -= effect.amount;
+      }
+    }
     if (!promotion) for (const source of controlled(this.state, seat.seatId)) {
       const discount = this.behavior(source)?.group?.sponsorDiscountTrait;
       if (!discount || !this.inPlay(source) || source.neutralized || this.hostTextBlanked(source)) continue;
@@ -7192,7 +7214,7 @@ export class Engine {
     if (cardBehavior?.character?.sponsorAnyFaction) {
       return Math.max(0, definition.printedCost + this.factionCostDelta(seat, definition));
     }
-    if (definition.raceRestricted && definition.printedRace && definition.printedRace !== seat.race && definition.printedRace !== "Neutral" && !(definition.primaryType === "enhancement" && this.legalSponsors(seat).some(sponsor => this.enhancementUniversalRace(sponsor)))) return "illegal";
+    if (definition.primaryType !== "character" && definition.raceRestricted && definition.printedRace && definition.printedRace !== seat.race && definition.printedRace !== "Neutral" && !(definition.primaryType === "enhancement" && this.legalSponsors(seat).some(sponsor => this.enhancementUniversalRace(sponsor)))) return "illegal";
     let cost = definition.printedCost;
     if (definition.primaryType === "character" && definition.printedRace && definition.printedRace !== "Neutral" && definition.printedRace !== seat.race && definition.printedRace !== "Psi Corps") {
       cost = definition.printedCost * 2;
@@ -7301,6 +7323,12 @@ export class Engine {
     const base = definition.printedCost ?? 0;
     const racial = definition.printedRace && definition.printedRace !== "Neutral" && definition.printedRace !== seat.race ? base * 2 : base;
     let cost = racial + controlled(this.state, seat.seatId, "innerCircle").length;
+    const ignoredTraits = new Set(controlled(this.state, seat.seatId).filter(source => this.inPlay(source) && !source.neutralized && !this.hostTextBlanked(source))
+      .map(source => this.behavior(source)?.group?.promotionIgnoreInnerCircleTrait).filter((trait): trait is string => Boolean(trait)));
+    for (const trait of ignoredTraits) {
+      const hasTrait = (entry: CardInstance) => this.effectiveBoldTraits(entry).some(value => value.toLowerCase().includes(trait.toLowerCase()));
+      if (hasTrait(card)) cost -= controlled(this.state, seat.seatId, "innerCircle").filter(other => other.id !== card.id && hasTrait(other)).length;
+    }
     for (const attached of Object.values(this.state.instances)) {
       if (attached.attachedTo !== card.id) continue;
       if (attached.neutralized || (attached.zone !== "support" && attached.zone !== "innerCircle")) continue;

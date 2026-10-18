@@ -107,8 +107,8 @@ describe("faction cost enhancements / R1 Enhancements, Fractions, Sponsoring and
     const s = costSetup("owner:404"); war(s.engine);
     expect(sponsorCost(s.engine, HUMAN, costCard("owner:840"))).toBe(4);
     expect(sponsorCost(s.engine, HUMAN, costCard("owner:661"))).toBe(2);
-    expect(sponsorCost(s.engine, HUMAN, costCard("owner:215"))).toBe("illegal");
-    expect(sponsorCost(s.engine, HUMAN, { ...costCard("owner:215"), raceRestricted: false })).toBe(5);
+    // R1 p15: foreign character loyalty doubles cost; it is not a sponsorship prohibition.
+    expect(sponsorCost(s.engine, HUMAN, costCard("owner:215"))).toBe(5);
   });
   it("Draft and Low Morale: opposing modifiers combine before zero floor, and do not refund previous costs", () => {
     const s = costSetup("owner:404"); war(s.engine); factionOf(s.engine, HUMAN).unrest = 3;

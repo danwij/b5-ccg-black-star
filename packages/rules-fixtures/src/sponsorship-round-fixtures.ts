@@ -32,7 +32,8 @@ export function probeSponsorshipRound(definition: CardDefinition, counterpart?: 
   const human = factionOf(s.engine, HUMAN);
   const before = human.appliedInfluence; const unrest = human.unrest;
   sponsorRound(s); expect(s.subject.zone).toBe("support"); expect(s.sponsor.rotated).toBe(true);
-  if (definition.id === "owner:846") expect(human.appliedInfluence - before).toBe(5);
+  // Lyta costs 8 minus three Vorlon marks; Melat additionally reduces character sponsorship by one.
+  if (definition.id === "owner:846") expect(human.appliedInfluence - before).toBe(counterpart?.id === "owner:896" ? 4 : 5);
   if (definition.id === "owner:1277") expect(human.appliedInfluence - before).toBe(3);
   if (definition.id === "owner:1693") expect(human.unrest).toBe(unrest + 1);
   if (definition.id === "owner:167") {
