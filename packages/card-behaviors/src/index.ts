@@ -1,5 +1,8 @@
 import type { AbilityName, MarkName } from "@b5/rules-api";
 
+/** Reviewed predicates for a filtered main-deck search. */
+export type DeckSearchFilter = "location" | "contingency" | "conspiracy-requirement" | "brakiri-ambassador" | "brakiri-character-or-fleet" | "character";
+
 export type EffectOp =
   | { op: "reduceAllAbilities"; amount: number; until: "endOfTurn" }
   | { op: "removeNormalDamage"; amount: number }
@@ -71,6 +74,7 @@ export type EffectOp =
    */
   | { op: "swapAbilitiesFocusEfforts" }
   | { op: "searchDeck"; count: number }
+  | { op: "filteredDeckSearch"; filter: DeckSearchFilter; selection: "first" | "choose"; count: number }
   | { op: "callVote" }
   | { op: "foundIsa" }
   | { op: "joinIsa" }
@@ -339,6 +343,8 @@ export type EffectOp =
   | { op: "discardOtherSupportingCharacterOfActorRace" };
 
 export interface EventBehavior {
+  /** Rotate the ambassador and a separate controlled character with this trait. */
+  rotateAmbassadorAndTrait?: string;
   requireSupportingLocationConflict?: boolean;
   recordEffects?: boolean;
   /** Mandatory printed-text purge; player chooses a controlled in-play source. */
@@ -1290,6 +1296,14 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "character.telepath-recruit", character: { onInitiateAutomaticSupport: { conflictType: "psi", amount: 1 } } }),
   behavior({ id: "character.minister-virini", character: { readyCharacterAbilityAura: { ability: "intrigue", amount: -1, printedRace: "Centauri", zone: "support" } } }),
   behavior({ id: "character.urza-jaddo", character: { racePowerPenaltyPerFactionMarks: { race: "Centauri", mark: "shadow", per: 3 } } }),
+  behavior({ id: "character.catherine-sakai", character: { activated: { rotate: true, influenceCost: 5, target: "none", validateTargets: true, ops: [{ op: "filteredDeckSearch", filter: "location", selection: "first", count: 1 }] } } }),
+  behavior({ id: "character.special-agent-kendarr", character: { activated: { rotate: true, target: "none", validateTargets: true, ops: [{ op: "filteredDeckSearch", filter: "conspiracy-requirement", selection: "choose", count: 1 }] } } }),
+  behavior({ id: "group.tacticians", group: { activated: { rotate: true, influenceCost: 3, target: "none", validateTargets: true, ops: [{ op: "filteredDeckSearch", filter: "contingency", selection: "first", count: 1 }] } } }),
+  behavior({ id: "character.yabc-ftoba", character: { activatedChoices: [
+    { choiceId: "ambassador", label: "Apply 4 influence: search for a Brakiri Ambassador", rotate: true, influenceCost: 4, target: "none", validateTargets: true, ops: [{ op: "filteredDeckSearch", filter: "brakiri-ambassador", selection: "choose", count: 1 }] },
+    { choiceId: "character-or-fleet", label: "Apply 8 influence: search for a Brakiri character or fleet", rotate: true, influenceCost: 8, target: "none", validateTargets: true, ops: [{ op: "filteredDeckSearch", filter: "brakiri-character-or-fleet", selection: "choose", count: 1 }] }
+  ] } }),
+  behavior({ id: "event.faces-in-stone", event: { influenceCost: 5, target: "none", rotateAmbassadorAndTrait: "Techno-mage", ops: [{ op: "filteredDeckSearch", filter: "character", selection: "first", count: 3 }] } }),
   behavior({ id: "enhancement.draft", enhancement: { factionCost: { scope: "target", cardType: "fleet-or-leader", amount: -1, atWar: true } } }),
   behavior({ id: "enhancement.growing-skepticism", enhancement: { factionCost: { scope: "target", cardType: "group", ownRace: true, perUnrest: true } } }),
   behavior({ id: "enhancement.low-morale", enhancement: { factionCost: { scope: "target", cardType: "fleet", amount: 1, minUnrest: 3 } } }),

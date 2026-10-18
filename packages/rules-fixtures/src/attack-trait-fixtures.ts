@@ -1,3 +1,4 @@
+import { getBehavior } from "@b5/card-behaviors";
 import { expect } from "vitest";
 import { OWNER_POOL, catalogMap } from "@b5/card-catalog";
 import { currentAbility } from "@b5/engine-kernel";
@@ -22,6 +23,9 @@ export function attackTraitSetup(id: string, counterpart?: CardDefinition) {
   const conflict = conflictFor(s.engine, s.subject.id, ability);
   const leader = id === "owner:852" ? injectCard(s.engine, NARN, counterpart?.primaryType === "character" ? counterpart : catalogMap().get("fixture.narn.ambassador")!, "innerCircle") : undefined;
   if (leader) { leader.leaderOf = peer.id; leader.zeroed = true; leader.marks.destiny = 2; leader.marks.vorlon = 1; }
+  // David participates only in conflicts his controller initiates or is targeted by.
+  // Keep sampled combat legal while preserving that restriction.
+  if ([peer, leader].some(card => card && getBehavior(catalogMap().get(card.definitionId)!.behaviorRefsByRuleset["published-original-v1"])?.character?.participationRequiresOwnOrTargetedConflict)) conflict.targetFactionSeat = NARN;
   return { ...s, peer, leader, conflict, ability };
 }
 export function attackSubject(s: ReturnType<typeof attackTraitSetup>) {

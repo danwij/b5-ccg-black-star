@@ -806,6 +806,73 @@ character, fleet and group purchases and mark-source types. The matrix passes
 3,982 tests; focused plus sponsorship, passive, primitive and catalog regressions
 pass 242 tests. Coverage is 361 enabled, 1,355 blocked, 13 overlay-linked.
 
+## Filtered main-deck searches (five owner printings)
+
+Enabled in `published-original-v1`: Catherine Sakai (`owner:209`), Faces in Stone
+(`owner:490`), Special Agent Kendarr (`owner:1381`), Tacticians (`owner:1444`),
+and Yabc Ftoba (`owner:1710`). Exact full-text guards select typed registrations.
+The imported text, identities, assets and other printings remain unchanged.
+
+Authority and worksheet: project specification sections 8 (cards), 10 (reversal),
+12 (authoritative effects/choices), and 15–17 (coverage/tests); clarification C39;
+R1 (10 March 2000), Additional Rules and Clarifications p.34 (ordinary deck
+searches always reshuffle), glossary “Shuffle your deck”, and Action Round
+rotation/payment rules. RE (10 November 2006), published-card errata contains no
+change to these five cards; its Engine functional changes are excluded. R2
+(compiled 17 July 2001) contains no title-specific entries for these five cards.
+Its A Better Place / Forget Something? / Stealing Secrets entry dated 22 August
+2000, p.1, states that a shuffle-causing effect cannot be reversed (REV01). The R3
+published errata mirror remains unavailable; no external card transcription replaces
+owner data. No new disputed ruling or house interpretation is introduced.
+
+`filteredDeckSearch` specifies a reviewed `DeckSearchFilter`, `first` versus
+`choose`, and count. The main deck's authoritative order determines the first
+matches. The chosen cards enter hand; all remaining main-deck cards are shuffled
+with deterministic match RNG and receive new hidden references. Zero matches
+still completes the paid search and shuffle. This is not a draw, deck-exhaustion
+trigger, discard retrieval or implicit Crusade-pile search.
+
+- Catherine rotates and applies five influence to retrieve the first location.
+- Tacticians rotates and applies three to retrieve the first contingency.
+- Kendarr rotates and chooses one card with an explicit Conspiracy-mark requirement
+  in its effective effect text. The reviewed text predicate matches requirement
+  sentences, excluding mere mentions of other cards' requirements (e.g. Lise
+  Hampton and Kendarr himself). In the present owner corpus the qualifying
+  printings are 34, 312, 383, 696, 941, 1156, 1159, 1412 and 1531.
+- Yabc's two activated choices remain distinct: four influence for one Brakiri
+  Ambassador, or eight for one Brakiri character/fleet. Brakiri membership comes
+  from explicit boldface traits; it is not inferred from names or absent species
+  metadata. Brakiri locations do not qualify. Affordability is rechecked at payment.
+- Faces in Stone applies five influence and rotates the ambassador plus a separate
+  controlled Techno-mage. The trait payment is a public list choice when multiple
+  eligible characters exist. Both rotations and influence are rechecked before
+  commitment. It takes the first three characters (or all available if fewer),
+  remains Unique, and records its search/shuffle as irreversible for Not Meant to Be.
+
+`filtered-deck-search` is a mandatory chooser-private list decision for a
+non-determined selection. Snapshots preserve eligible instance IDs and filter;
+resolution rechecks current main-deck membership and eligibility. After the paid
+search begins, departure of its activating source does not cancel the independent
+selection. Costs and source readiness are checked before deck information is
+exposed. Search completion resumes the deferred action exactly once. Legal-action
+generation handles validated abilities with no target and the affordability of
+multiple activated modes; blanked/departed/neutralized sources remain unavailable.
+`event-rotation-cost` preserves Faces in Stone's unpaid continuation across snapshots.
+
+`phase4-filtered-searches.test.ts` has 43 focused tests: normal/illegal commands,
+first-versus-chosen results, empty/no-match decks, costs, mode/rotation selection,
+source departure/blanking, stale candidates, private observations, deterministic
+snapshot recovery and reversal exclusion. `filtered-search-fixtures.ts` runs all
+five matrix layers with sampled candidate printings. Expanding the character pool
+selected David in an older combat fixture; `attack-trait-fixtures.ts` now supplies
+a conflict targeting his faction when sampling his participation restriction,
+rather than attempting an illegal attack. The rules restriction is unchanged.
+
+Validation: 4,082 matrix tests, 43 focused tests and 266 relevant activation,
+primitive, combat, participation and catalog regressions pass (4,391 total).
+Regenerated triage, owner coverage and blocked inventory report 366 enabled,
+1,350 blocked and 13 overlay-linked printings.
+
 ## Related sources
 
 

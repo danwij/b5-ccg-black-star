@@ -10602,7 +10602,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate Catherine Sakai and apply 5 influence.  Go through your deck until you find the first location.  Put the location in your hand and shuffle your deck."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.catherine-sakai"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "catherine_sakai.webp"
@@ -10619,9 +10621,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, search-shuffle, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 209 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -24731,7 +24733,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Unique. Rotate your ambassador and a Techno-mage character you control. Search your deck and take the first three characters you find into your hand.  (Shuffle your deck afterwards.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.faces-in-stone"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "faces_in_stone.webp"
@@ -24748,9 +24752,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[search-shuffle, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 490 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -69705,7 +69709,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "As an action, rotate to search your deck for a card which states (in its effect text) that it requires Conspiracy Marks to play, and take it into your hand."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.special-agent-kendarr"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "special_agent_kendarr.webp"
@@ -69722,9 +69728,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, search-shuffle, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 1381 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -72853,7 +72859,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate and apply 3 influence to search through your deck and take the top Contingency card you find into your hand. (Shuffle your deck afterwards.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.tacticians"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "tacticians.webp"
@@ -72870,9 +72878,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, search-shuffle, contingency, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 1444 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -86275,7 +86283,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "As an action, rotate Yabc Ftoba and apply 4 influence to search your deck for a Brakiri Ambassador and take it into your hand. Or rotate Yabc Ftoba as an action and apply 8 influence to search your deck for any Brakiri character or fleet and take it into your hand."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.yabc-ftoba"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "yabc_ftoba.webp"
@@ -86292,9 +86302,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, search-shuffle, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 1710 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,

@@ -1,34 +1,34 @@
 # Generated blocked-card inventory
 
-Generated: 2026-10-18T14:36:31.319Z
+Generated: 2026-10-18T15:18:57.067Z
 
 ## Totals
 
 | State | Count |
 | --- | ---: |
-| Enabled | 361 |
-| Blocked | 1355 |
+| Enabled | 366 |
+| Blocked | 1350 |
 | Overlay-linked (normalized) | 13 |
 | Owner printings | 1729 |
 
 ## Blocked by primary type
 
-- **event**: 307
-- **character**: 266
+- **event**: 306
+- **character**: 263
 - **enhancement**: 220
 - **conflict**: 189
 - **aftermath**: 101
 - **agenda**: 83
-- **group**: 57
+- **group**: 56
 - **contingency**: 49
 - **fleet**: 49
 - **location**: 34
 
 ## Blocked by triage bucket (multi-label)
 
-- **activated-rotate**: 404
-- **influence-economy**: 378
-- **marks**: 332
+- **activated-rotate**: 399
+- **influence-economy**: 375
+- **marks**: 331
 - **sponsorship-replace**: 298
 - **damage-attack**: 256
 - **conflict-declare**: 189
@@ -37,13 +37,13 @@ Generated: 2026-10-18T14:36:31.319Z
 - **complex-unclassified**: 135
 - **agenda**: 125
 - **vote-isa-war-civil**: 111
-- **search-shuffle**: 75
-- **contingency**: 67
+- **search-shuffle**: 70
+- **contingency**: 66
 - **psi-corps**: 30
 
 ## Blocked by reason class
 
-- **needs-manual-worksheet**: 1355
+- **needs-manual-worksheet**: 1350
 
 ## Sample blocked rows (first 80 by type then name)
 
@@ -130,4 +130,4 @@ Generated: 2026-10-18T14:36:31.319Z
 | aftermath | Rivalry | — | Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked |
 | aftermath | Sanctuary | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, aftermath-targeting] wave=blocked |
 
-_Full blocked set: 1355 definitions in owner-pool.json with coverage blocked._
+_Full blocked set: 1350 definitions in owner-pool.json with coverage blocked._

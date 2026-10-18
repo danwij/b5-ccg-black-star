@@ -20,6 +20,7 @@ import {
   type ContingencyAttachTo,
   type ContingencyBehavior,
   type EffectOp,
+  type DeckSearchFilter,
 } from "@b5/card-behaviors";
 import type {
   CardInstance,
@@ -388,6 +389,15 @@ export class Engine {
     }
     if (kind === "sponsor-destination") {
       return this.beginSponsor(actor, String(pending.resume.instanceId), option);
+    }
+    if (pending.resume.flow === "filtered-deck-search") {
+      const filter = pending.resume.filter as DeckSearchFilter;
+      if (!(pending.resume.ids as string[]).includes(option) || !this.deck(actor).some((entry) => entry.id === option && this.matchesDeckSearch(entry, filter))) throw new Error("That card is not a legal search selection.");
+      this.finishFilteredSearch(actor, [option]);
+      return;
+    }
+    if (pending.resume.flow === "event-rotation-cost") {
+      return this.finishPlay(actor, String(pending.resume.instanceId), null, undefined, undefined, undefined, option);
     }
     if (pending.resume.flow === "enhance-faction") {
       const source = this.state.instances[String(pending.resume.instanceId)];
@@ -1292,7 +1302,11 @@ export class Engine {
         if (behavior?.fleet?.activated || activatedOf(behavior)?.validateTargets) {
           const activated = activatedOf(behavior)!;
           if (card.neutralizedAtTurn === this.state.turn || this.hostTextBlanked(card)) continue;
-          if (!Object.values(this.state.instances).some((target) => this.activatedTargetLegal(seatId, card, activated, target))) continue;
+          if (spendable(seat) < (activated.influenceCost ?? 0)) continue;
+          if (activated.target !== "none" && !Object.values(this.state.instances).some((target) => this.activatedTargetLegal(seatId, card, activated, target))) continue;
+        }
+        if (behavior?.character?.activatedChoices?.every(choice => choice.validateTargets)) {
+          if (card.neutralizedAtTurn === this.state.turn || this.hostTextBlanked(card) || !behavior.character.activatedChoices.some(choice => spendable(seat) >= (choice.influenceCost ?? 0))) continue;
         }
         options.push({ id: `activate:${card.id}`, label: `Use ability on ${this.def(card).name}.` });
       }
@@ -2945,7 +2959,11 @@ export class Engine {
 
   private eventPlayLegal(actor: string, card: CardInstance): boolean {
     const behavior = this.behavior(card)?.event;
-    if (!behavior) return false;
+    if (!behavior || !this.identityAllows(this.def(card))) return false;
+    if (behavior.rotateAmbassadorAndTrait) {
+      const ambassador = this.state.instances[faction(this.state, actor).ambassadorInstanceId ?? ""];
+      if (!ambassador || !this.searchCostCharacterReady(actor, ambassador) || !this.searchRotationCandidates(actor, behavior.rotateAmbassadorAndTrait).length) return false;
+    }
     if (behavior.requireSupportingLocationConflict && !this.targetsFor(actor, "fleet").some((target) => this.supportsLocationConflict(target))) return false;
     if (behavior.purgeMarkCost && (this.purgeMarkBlocked(behavior.purgeMarkCost) || this.markCostSources(actor, behavior.purgeMarkCost).length === 0)) return false;
     if ((behavior.target === "discard-event" || behavior.target === "discard-character") && this.targetsFor(actor, behavior.target).length === 0) return false;
@@ -3215,10 +3233,12 @@ export class Engine {
     signedAmount?: number,
     destinationRace?: string,
     markSourceId?: string,
+    rotationCostId?: string,
   ): void {
     const card = this.mustControlHand(actor, instanceId);
     const behavior = this.behavior(card);
     if (!behavior?.event) throw new Error("That card is not an event.");
+    if (!this.identityAllows(this.def(card))) throw new Error("That event identity cannot be played again.");
     const seat = faction(this.state, actor);
     const isReversal = behavior.event.ops.some((op) => op.op === "reverseEventPlay");
     let influencePaid = behavior.event.influenceCost;
@@ -3296,6 +3316,20 @@ export class Engine {
         !this.targetsFor(actor, behavior.event.target).some((entry) => entry.id === targetId)) throw new Error("Choose a matching card in your discard pile.");
     if (behavior.event.target === "character" && !this.targetsFor(actor, "character").some((entry) => entry.id === targetId)) throw new Error("Choose an in-play character.");
     if (behavior.event.requireSupportingLocationConflict && (!targetId || !this.state.instances[targetId] || !this.supportsLocationConflict(this.state.instances[targetId]!))) throw new Error("Choose a fleet supporting a location-targeting conflict.");
+    const rotationTrait = behavior.event.rotateAmbassadorAndTrait;
+    if (rotationTrait) {
+      const ambassador = this.state.instances[seat.ambassadorInstanceId ?? ""];
+      if (!ambassador || !this.searchCostCharacterReady(actor, ambassador)) throw new Error("Your ambassador must be ready to rotate.");
+      const candidates = this.searchRotationCandidates(actor, rotationTrait);
+      if (!rotationCostId) {
+        if (!candidates.length) throw new Error("A separate ready character with the required trait must rotate.");
+        this.prompt(this.choice({ chooserSeat: actor, kind: "list", optional: false, visibility: "public",
+          prompt: "Choose a character to rotate with your ambassador.", publicPrompt: `${this.name(actor)} is choosing a rotation payment.`,
+          options: candidates.map((entry) => ({ id: entry.id, label: this.def(entry).name })), min: 1, max: 1,
+          resume: { flow: "event-rotation-cost", instanceId } })); return;
+      }
+      if (!candidates.some((entry) => entry.id === rotationCostId)) throw new Error("That character cannot pay the rotation cost.");
+    }
     const paymentError = applyInfluence(seat, influencePaid);
     if (paymentError) throw new Error(paymentError);
     if (behavior.event.requireFreeTrade) {
@@ -3329,6 +3363,10 @@ export class Engine {
         throw new Error("Cannot play while a Psi Corps faction is in the game.");
       }
     }
+    if (rotationTrait && rotationCostId) {
+      this.rotateCard(this.state.instances[seat.ambassadorInstanceId!]);
+      this.rotateCard(this.state.instances[rotationCostId]);
+    }
     if (this.def(card).identityClass === "unique") this.consumeUnique(card);
     const targets = targetId ? [targetId] : [];
     if (destinationRace) targets.push(`race:${destinationRace}`);
@@ -3351,7 +3389,7 @@ export class Engine {
     this.log("public", `${this.name(actor)} plays ${this.def(card).name}.`);
     if (!isReversal) {
       const operationIds = this.state.operations.slice(opStart).map((op) => op.id);
-      const hasSearch = behavior.event.ops.some((op) => op.op === "searchDeck");
+      const hasSearch = behavior.event.ops.some((op) => op.op === "searchDeck" || op.op === "filteredDeckSearch");
       this.state.eventPlays.push({
         id: `event-play-${this.state.nextSerial++}`,
         definitionId: card.definitionId,
@@ -3724,6 +3762,7 @@ export class Engine {
         return;
       }
       else if (op.op === "searchDeck") this.openSearch(actor, op.count);
+      else if (op.op === "filteredDeckSearch") this.openFilteredSearch(actor, op);
       else if (op.op === "callVote") this.openVote(actor);
       else if (op.op === "foundIsa") {
         this.state.isa = { exists: true, founderSeat: actor, members: [actor] };
@@ -6391,6 +6430,58 @@ export class Engine {
     return [];
   }
 
+  private searchCostCharacterReady(actor: string, card: CardInstance): boolean {
+    return card.controllerSeat === actor && this.inPlay(card) && this.def(card).primaryType === "character" &&
+      !card.rotated && !card.neutralized && card.neutralizedAtTurn !== this.state.turn;
+  }
+
+  private searchRotationCandidates(actor: string, trait: string): CardInstance[] {
+    return Object.values(this.state.instances).filter((entry) => entry.id !== faction(this.state, actor).ambassadorInstanceId &&
+      this.searchCostCharacterReady(actor, entry) && !this.hostTextBlanked(entry) &&
+      this.effectiveBoldTraits(entry).some((text) => text.toLowerCase().includes(trait.toLowerCase())));
+  }
+
+  private matchesDeckSearch(card: CardInstance, filter: DeckSearchFilter): boolean {
+    const definition = this.def(card);
+    if (filter === "location" || filter === "contingency" || filter === "character") return definition.primaryType === filter;
+    if (filter === "conspiracy-requirement") {
+      // An explicit printed requirement, not an effect mentioning other cards' requirements.
+      const text = definition.effectiveTextByRuleset[this.state.manifest.rulesetId] ?? "";
+      return /(?:^|[.!?]\s*)requires?\s+(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s+conspiracy\s+marks?\b/i.test(text);
+    }
+    const traits = definition.boldTraits.join(" ");
+    if (filter === "brakiri-ambassador") return definition.primaryType === "character" && /\bBrakiri Ambassador\b/i.test(traits);
+    return (definition.primaryType === "character" || definition.primaryType === "fleet") && /\bBrakiri\b/i.test(traits);
+  }
+
+  private openFilteredSearch(actor: string, op: Extract<EffectOp, { op: "filteredDeckSearch" }>): void {
+    const matches = this.deck(actor).filter((card) => this.matchesDeckSearch(card, op.filter));
+    if (op.selection === "first" || matches.length === 0) {
+      this.finishFilteredSearch(actor, matches.slice(0, op.count).map((card) => card.id));
+      return;
+    }
+    this.prompt(this.choice({ chooserSeat: actor, kind: "list", optional: false, visibility: "chooser",
+      prompt: "Choose a matching card from your deck.", publicPrompt: `${this.name(actor)} is searching their deck.`,
+      options: matches.map((card) => ({ id: card.id, label: this.def(card).name })), min: 1, max: 1,
+      resume: { flow: "filtered-deck-search", filter: op.filter, ids: matches.map((card) => card.id) } }));
+  }
+
+  private finishFilteredSearch(actor: string, ids: string[]): void {
+    for (const id of ids) {
+      const card = this.state.instances[id]; card.zone = "hand"; card.faceDown = true;
+      card.secretKey = `hand-${actor}-${this.state.nextSerial++}`;
+    }
+    const selected = new Set(ids);
+    const rest = this.deck(actor).filter((card) => !selected.has(card.id)).map((card) => card.id);
+    const shuffled = makeRng(this.state).shuffle(rest, `filtered-search:${actor}`);
+    this.state.deckOrder[actor] = shuffled;
+    shuffled.forEach((id, index) => {
+      const card = this.state.instances[id]; card.zone = "deck"; card.faceDown = true;
+      card.secretKey = `deck-${actor}-${this.state.nextSerial++}-${index}`;
+    });
+    this.log("public", `${this.name(actor)} takes ${ids.length} card(s) into hand and shuffles their deck.`);
+  }
+
   private openSearch(actor: string, count: number): void {
     const deck = this.deck(actor);
     const looked = deck.slice(0, Math.min(count, deck.length));
@@ -7871,6 +7962,7 @@ export class Engine {
   }
 
   private activatedTargetLegal(actor: string, source: CardInstance, activated: ActivatedBehavior, target: CardInstance | undefined): boolean {
+    if (activated.target === "none") return !target;
     if (!target || (target.zone !== "support" && target.zone !== "innerCircle")) return false;
     if (activated.excludeSelf && target.id === source.id) return false;
     if (activated.requireUndamagedTarget && (target.normalDamage > 0 || target.severeDamage > 0 || target.neutralized)) return false;
@@ -7888,7 +7980,7 @@ export class Engine {
     const behavior = this.behavior(card);
     if (!card || card.controllerSeat !== actor) throw new Error("That ability is not available.");
     if (card.rotated || card.neutralized) throw new Error("That card cannot use its ability.");
-    if ((behavior?.fleet?.activated || (activatedOf(behavior)?.validateTargets || activatedOf(behavior)?.requireRecentUnrestIncrease)) && (card.neutralizedAtTurn === this.state.turn || this.hostTextBlanked(card) ||
+    if ((behavior?.fleet?.activated || (activatedOf(behavior)?.validateTargets || activatedOf(behavior)?.requireRecentUnrestIncrease || characterActivatedChoices(behavior).some(choice => choice.validateTargets))) && (card.neutralizedAtTurn === this.state.turn || this.hostTextBlanked(card) ||
         (card.zone !== "support" && card.zone !== "innerCircle"))) throw new Error("That fleet cannot use its ability.");
     if (behavior?.character?.initiateConflictExtra) {
       this.beginInitiateConflictExtra(actor, instanceId);
@@ -7906,7 +7998,7 @@ export class Engine {
         options: choices.map((choice, index) => ({
           id: choice.choiceId ?? `choice:${index}`,
           label: choice.label ?? `Ability ${index + 1}`,
-        })),
+        })).filter((_, index) => spendable(faction(this.state, actor)) >= (choices[index].influenceCost ?? 0)),
         min: 1,
         max: 1,
         resume: { flow: "activate-choice", instanceId },
@@ -8213,7 +8305,8 @@ export class Engine {
     }
     this.log("public", `${this.name(actor)} uses ${this.def(card).name}'s ability.`);
     this.noteChance(actor, true);
-    this.afterAction(actor, true);
+    if (this.state.pending) this.defer(actor, true);
+    else this.afterAction(actor, true);
   }
 
   private beginInitiateConflictExtra(actor: string, instanceId: string): void {

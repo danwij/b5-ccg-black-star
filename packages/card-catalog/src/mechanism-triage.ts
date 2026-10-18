@@ -137,6 +137,7 @@ function simpleEventBehavior(card: OwnerCardFace): string | null {
   const text = normalizeText(card.rulesText);
   if (!text || IDENTITY_ONLY.test(text)) return "event.noop-identity";
   const body = stripIdentityPrefix(text);
+  if (body === stripIdentityPrefix(normalizeText("Unique. Rotate your ambassador and a Techno-mage character you control. Search your deck and take the first three characters you find into your hand.  (Shuffle your deck afterwards.)"))) return "event.faces-in-stone";
   // Reviewed temporary-modifier / damage-removal wave: exact full printing text.
   if (body === stripIdentityPrefix(normalizeText("Target a fleet that is supporting a conflict targeting a location.  The fleet gains +5 Military for the rest of the turn."))) return "event.bombing-run";
 
@@ -896,6 +897,9 @@ function simpleAftermathBehavior(card: OwnerCardFace): string | null {
 function simpleCharacterBehavior(card: OwnerCardFace): string | null {
   if (card.primaryType !== "Character" && card.primaryType !== "Location") return null;
   const body = stripIdentityPrefix(normalizeText(card.rulesText));
+  if (body === stripIdentityPrefix(normalizeText("As an action, rotate Yabc Ftoba and apply 4 influence to search your deck for a Brakiri Ambassador and take it into your hand. Or rotate Yabc Ftoba as an action and apply 8 influence to search your deck for any Brakiri character or fleet and take it into your hand."))) return "character.yabc-ftoba";
+  if (body === stripIdentityPrefix(normalizeText("As an action, rotate to search your deck for a card which states (in its effect text) that it requires Conspiracy Marks to play, and take it into your hand."))) return "character.special-agent-kendarr";
+  if (body === stripIdentityPrefix(normalizeText("Rotate Catherine Sakai and apply 5 influence.  Go through your deck until you find the first location.  Put the location in your hand and shuffle your deck."))) return "character.catherine-sakai";
   if (body === stripIdentityPrefix(normalizeText("If Ambitious Captain is leading a damaged fleet, he cannot sustain his action."))) return "character.ambitious-captain";
   if (body === stripIdentityPrefix(normalizeText("Cannot have contingencies played on her. If you have 5 or less influence, gain +1 influence when you rotate Miziri Tal to build influence."))) return "character.miziri-tal";
   if (body === stripIdentityPrefix(normalizeText("Rotate Lord Valo and any other character you control to remove one mark from that character."))) return "character.lord-valo";
@@ -1218,6 +1222,7 @@ function suggestWave(
 function simpleGroupBehavior(card: OwnerCardFace): string | null {
   if (card.primaryType !== "Group") return null;
   const body = stripIdentityPrefix(normalizeText(card.rulesText));
+  if (body === stripIdentityPrefix(normalizeText("Rotate and apply 3 influence to search through your deck and take the top Contingency card you find into your hand. (Shuffle your deck afterwards.)"))) return "group.tacticians";
   if (
     /^rotate and target a character\. that character gains \+?2 diplomacy while this group remains rotated\.?$/i.test(
       body,
