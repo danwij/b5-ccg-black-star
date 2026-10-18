@@ -516,6 +516,10 @@ export interface AbilityWhileBonus {
 }
 
 export interface CharacterBehavior {
+  enhancementUniversalRace?: boolean;
+  enhancementOnSelfDiscount?: number;
+  ownEventOnSelfDiscount?: number;
+  mandatoryFreeDrawCount?: number;
   attackBonusPerTeepNeutralizedThisTurn?: number;
   firstStrike?: boolean;
   cannotBeAttackedByDoomCharacters?: boolean;
@@ -1297,6 +1301,10 @@ function behavior(entry: Behavior): Behavior {
 }
 
 const BASE_BEHAVIORS: readonly Behavior[] = [
+  behavior({ id: "character.bester-free-draw", character: { cannotPromote: true, mandatoryFreeDrawCount: 2 } }),
+  behavior({ id: "character.drigo", character: { enhancementOnSelfDiscount: 2 } }),
+  behavior({ id: "character.sandra-hiroshi", character: { ownEventOnSelfDiscount: 3 } }),
+  behavior({ id: "character.max-eilerson", character: { enhancementUniversalRace: true } }),
   behavior({ id: "event.airlock-mishap", event: { influenceCost: 1, recordEffects: true, target: "none", ops: [{ op: "damageCharactersWithTrait", trait: "Ambassador's Assistant", amount: 2 }, { op: "gainInfluenceIfRatingBelow", below: 10, amount: 1 }] } }),
   behavior({ id: "event.labor-strike", event: { influenceCost: 1, recordEffects: true, target: "faction", allowSelfFactionTarget: true, ops: [{ op: "forceApplyInfluence", basis: "twiceUnrest" }] } }),
   behavior({ id: "event.squandered-chances", event: { influenceCost: 1, recordEffects: true, target: "faction", allowSelfFactionTarget: true, ops: [{ op: "forceApplyInfluence", basis: "handThirds" }] } }),

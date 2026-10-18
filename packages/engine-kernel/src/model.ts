@@ -24,6 +24,8 @@ export interface ContinuousMod {
 }
 
 export interface CardInstance {
+  sponsorshipHostId?: string;
+  sponsorshipHostGeneration?: number;
   /** Aggregate depleted attachment grants: marks have no source identity. */
   purgedAttachedMarks?: Partial<Record<MarkName, number>>;
   textSuppressions?: Array<{ id: string; sourceId: string; turn: number; generation: number }>;

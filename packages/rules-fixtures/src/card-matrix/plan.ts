@@ -342,6 +342,8 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
       addType(into, "fleet");
     }
   }
+  if (behavior.character?.enhancementUniversalRace || behavior.character?.enhancementOnSelfDiscount) addType(into, "enhancement");
+  if (behavior.character?.ownEventOnSelfDiscount) addType(into, "event");
   if (behavior.character?.attackBonusPerTeepNeutralizedThisTurn) addType(into, "character");
   if (behavior.character?.firstStrike || behavior.character?.cannotBeAttackedByDoomCharacters || behavior.character?.onParticipateAmbassadorDamagePerDoom) addType(into, "character");
   if (behavior.character?.onParticipateAmbassadorDamagePerDoom) addType(into, "fleet");

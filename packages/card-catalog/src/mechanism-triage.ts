@@ -907,6 +907,10 @@ function simpleAftermathBehavior(card: OwnerCardFace): string | null {
 function simpleCharacterBehavior(card: OwnerCardFace): string | null {
   if (card.primaryType !== "Character" && card.primaryType !== "Location") return null;
   const body = stripIdentityPrefix(normalizeText(card.rulesText));
+  if (body === stripIdentityPrefix(normalizeText("You must draw 2 free cards (instead of 1) per turn while you control Bester.  Bester cannot become an Inner Circle character."))) return "character.bester-free-draw";
+  if (body === stripIdentityPrefix(normalizeText("You may play character enhancements on Drigo at -2 influence cost."))) return "character.drigo";
+  if (body === stripIdentityPrefix(normalizeText("Max Eilerson may sponsor enhancements as if he were a member of every race. Max Eilerson may have enhancements target him as if he were a member of every race."))) return "character.max-eilerson";
+  if (body === stripIdentityPrefix(normalizeText("Events played by you that target Sandra Hiroshi are played at -3 influence cost (minimum cost 0)."))) return "character.sandra-hiroshi";
   if (body === stripIdentityPrefix(normalizeText("When attacking, Sara inflicts 2 extra damage for each teep in your faction that was neutralized this turn. Sara suffers 1 additional point of severe damage when she is neutralized."))) return "character.sara";
   if (body === stripIdentityPrefix(normalizeText("When attacking or being attacked, Draal applies his damage before his opponent."))) return "character.draal-first-strike";
   if (body === stripIdentityPrefix(normalizeText("When Chen Hikaru participates in a conflict, your ambassador suffers damage equal to Chen Hikaru's Doom Marks."))) return "character.chen-hikaru";

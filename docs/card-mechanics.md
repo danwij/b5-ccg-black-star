@@ -1187,6 +1187,74 @@ source-independent mark loss and event reversal. Regenerated triage, owner pool
 and blocked inventory report 391 enabled, 1,325 blocked and 13 overlay-linked
 printings. No additional owner printings were enabled by the metadata normalization.
 
+## Sponsorship permission and draw batch (2026-10-18)
+
+Enabled exactly five owner printings in `published-original-v1`: Bester
+(`owner:127`), Drigo (`owner:413`), Max Eilerson (`owner:885`, on ledge), Max
+Eilerson (`owner:886`, close-up) and Sandra Hiroshi (`owner:1275`). Full normalized
+text guards map them to typed behaviors. The Max printings have matching text,
+cost, abilities and racial designation; normalization now gives them one gameplay
+identity and personality while preserving both printing IDs and images. The second
+printing cannot bypass Limited/personality entry restrictions. No other printings
+were enabled by this mapping.
+
+`enhancementUniversalRace` grants Max eligibility as sponsor and recipient of racial
+enhancements. It does not change his Neutral loyalty or bypass species, caste,
+Ranger, type, mark, readiness or other printed requirements. Sponsor selection and
+final attachment validation share the permission. An eligible ready Max in the
+Inner Circle permits ordinary-cost racial sponsorship from a different faction;
+a supporting or rotated Max cannot sponsor. Blanking prevents new uses but does
+not discard an enhancement legally sponsored earlier. Sources: R1 v1.3b
+(2000-03-10), Enhancements; R2 Max Eilerson (2000-08-22 and 2000-12-08, PDF p71).
+
+`enhancementOnSelfDiscount` applies Drigo's two-influence reduction only when his
+controller sponsors a character enhancement on him. The new serialized
+`sponsor-enhancement-host` decision selects the host and quoted price before
+payment when a target-dependent discount is available. It offers affordable legal
+hosts, then preserves sponsor choice. Source hand status, host/controller, entry
+generation, text, price and sponsor readiness are checked at commitment. A host
+leaving or losing its discount before payment cannot spend the old quoted amount.
+Normal sponsorship/attachment paths remain authoritative; no post-payment refund
+stands in for the lower cost. Zero is the cost floor.
+
+`ownEventOnSelfDiscount` similarly reduces events played by Sandra's controller
+that target her, with a zero floor. Event target labels expose actual prices, and
+action labels show a range when the target changes the price. Other targets or
+other players retain normal costs. The event ledger records actual influence paid,
+so Not Meant to Be uses that discounted cost and reverses the printed event effects
+without undoing the cost. Sandra's existing event target restrictions remain in
+force. R1 sponsorship/payment rules and reviewed event-reversal policy apply;
+R2 has no dedicated Sandra cost entry.
+
+`mandatoryFreeDrawCount` replaces the ordinary one-card free draw with Bester's
+mandatory two, before any paid draw is offered. Equal replacement counts use their
+maximum, rather than adding. R2 Bester/Diplomatic Advantage (1998-11-23, PDF p12)
+confirms two rather than three or four. The agenda itself remains blocked pending
+its other text. Bester's Inner Circle entry prohibition uses the existing promotion
+legality hook. R2 Bester (1999-10-01, same page) also confirms that the non-ambassador
+Psi Cop is not a Psi Corps character and needs no Conspiracy payment to sponsor.
+
+The free-draw continuation serializes the remaining count. R1 Draw Round Step 3
+(p14) requires one Inner Circle discard when the mandatory draw cannot be fulfilled,
+not a discard for each missing card; resolving that choice completes the failed
+draw requirement. It rechecks current ownership, zone and the protected ambassador.
+Neutralized supporting Bester leaves during Draw cleanup before free draws are
+calculated. Exhaustion and forfeit retain the existing reviewed D05 behavior.
+
+`phase4-sponsorship-permissions.test.ts` covers real sponsorship/promotion, the
+Draw Round discard command, illegal payments/sponsors/targets, price rechecks,
+controller changes, blanking/departure, host and sponsor save/resume, mandatory
+versus paid draws, exhaustion continuations, cross-printing identity, trait
+restrictions and Sandra/Not Meant to Be. Matrix probes consume sampled enhancements
+and events, including Seat of Power's linked-location continuation.
+
+All 38 focused tests, 4,463 five-layer matrix tests and 265 relevant sponsorship,
+event, attachment, primitive and catalog regressions pass. Regenerated triage,
+owner coverage and blocked inventory report 396 enabled, 1,320 blocked and 13
+overlay-linked printings. Local published errata had no corrections for the selected
+texts; the R3 mirror was unavailable. Dan Randall remains blocked pending a precise
+forced-payment shortfall ruling; this batch does not infer one.
+
 ## Related sources
 
 

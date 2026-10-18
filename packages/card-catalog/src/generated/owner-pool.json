@@ -6422,7 +6422,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You must draw 2 free cards (instead of 1) per turn while you control Bester.  Bester cannot become an Inner Circle character."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.bester-free-draw"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "bester.webp"
@@ -6439,9 +6441,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 127 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -20885,7 +20887,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You may play character enhancements on Drigo at -2 influence cost."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.drigo"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "drigo.webp"
@@ -20902,9 +20906,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 413 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -44767,8 +44771,8 @@
     "subtypes": [],
     "printedRace": "Neutral",
     "species": [],
-    "personalityKey": "owner-personality-885",
-    "identityKey": "owner:885",
+    "personalityKey": "personality.max-eilerson",
+    "identityKey": "identity.max-eilerson",
     "printedCost": 7,
     "printedAbilities": {
       "diplomacy": 2,
@@ -44783,7 +44787,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Max Eilerson may sponsor enhancements as if he were a member of every race. Max Eilerson may have enhancements target him as if he were a member of every race."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.max-eilerson"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "max_eilerson_(on_ledge).webp"
@@ -44800,9 +44806,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Owner printing 885 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -44820,8 +44826,8 @@
     "subtypes": [],
     "printedRace": "Neutral",
     "species": [],
-    "personalityKey": "owner-personality-886",
-    "identityKey": "owner:886",
+    "personalityKey": "personality.max-eilerson",
+    "identityKey": "identity.max-eilerson",
     "printedCost": 7,
     "printedAbilities": {
       "diplomacy": 2,
@@ -44836,7 +44842,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Max Eilerson may sponsor enhancements as if he were a member of every race. Max Eilerson may have enhancements target him as if he were a member of every race."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.max-eilerson"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "max_eilerson_(close-up).webp"
@@ -44853,9 +44861,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Owner printing 886 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -64378,7 +64386,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Events played by you that target Sandra Hiroshi are played at -3 influence cost (minimum cost 0)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.sandra-hiroshi"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "sandra_hiroshi.webp"
@@ -64395,9 +64405,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 1275 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,

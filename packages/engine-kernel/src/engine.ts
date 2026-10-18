@@ -410,6 +410,7 @@ export class Engine {
       this.openResponses("characterSponsored");
       return;
     }
+    if (kind === "sponsor-enhancement-host") return this.beginSponsor(actor, String(pending.resume.instanceId), undefined, option);
     if (kind === "sponsor-pick") {
       if (pending.resume.mode === "promote") return this.finishPromote(actor, String(pending.resume.instanceId), option);
       return this.finishSponsor(
@@ -1197,7 +1198,10 @@ export class Engine {
         options.push({ id: `sponsor:${card.id}`, label: `Sponsor ${definition.name} for ${cost === "illegal" ? "?" : cost} influence. Sponsor rotates.` });
       }
       if (behavior?.event && this.eventPlayLegal(seatId, card)) {
-        options.push({ id: `play:${card.id}`, label: `Play ${definition.name}. Influence ${behavior.event.influenceCost}.` });
+        const quoted = this.targetsFor(seatId, behavior.event.target).filter(target => this.eventCharacterTargetLegal(behavior.event!, target)).map(target => this.eventInfluenceCost(seatId, card, target.id));
+        const low = Math.min(behavior.event.influenceCost, ...quoted);
+        const price = low === behavior.event.influenceCost ? `${low}` : `${low}–${behavior.event.influenceCost}, depending on target`;
+        options.push({ id: `play:${card.id}`, label: `Play ${definition.name}. Influence ${price}.` });
       }
       if (behavior?.contingency) options.push({ id: `place:${card.id}`, label: `Place ${definition.name} face down.` });
       if (definition.primaryType === "agenda" && !controlled(this.state, seatId, "agenda").length) {
@@ -2339,7 +2343,9 @@ export class Engine {
     return true;
   }
 
-  private requiredDraw(actor: string): void {
+  private requiredDraw(actor: string, remaining?: number): void {
+    const count = remaining ?? Math.max(1, ...controlled(this.state, actor).filter(card => this.inPlay(card) && !this.hostTextBlanked(card)).map(card => this.behavior(card)?.character?.mandatoryFreeDrawCount ?? 1));
+    if (count <= 0) { this.offerBuy(actor); return; }
     const deck = this.deck(actor);
     if (deck.length === 0) {
       const sacrifices = controlled(this.state, actor, "innerCircle").filter((card) => card.id !== faction(this.state, actor).ambassadorInstanceId);
@@ -2362,17 +2368,17 @@ export class Engine {
         options: sacrifices.map((card) => ({ id: card.id, label: this.def(card).name })),
         min: 1,
         max: 1,
-        resume: { flow: "forfeit-pick" },
+        resume: { flow: "forfeit-pick", remaining: count },
       }));
       return;
     }
     this.drawOne(actor, deck);
-    this.offerBuy(actor);
+    this.requiredDraw(actor, count - 1);
   }
 
   private finishForfeitPick(actor: string, option: string): void {
     const card = this.state.instances[option];
-    if (!card || card.id === faction(this.state, actor).ambassadorInstanceId) throw new Error("The ambassador cannot be discarded for the draw.");
+    if (!card || card.controllerSeat !== actor || card.zone !== "innerCircle" || card.id === faction(this.state, actor).ambassadorInstanceId) throw new Error("Choose a current Inner Circle character other than the ambassador.");
     card.zone = "discard";
     this.log("public", `${this.name(actor)} discards ${this.def(card).name} for a failed draw.`);
     this.nextDrawSeat();
@@ -2684,8 +2690,21 @@ export class Engine {
     return currentAbility(this.state, card, this.def(card), ability, this.deps.catalog);
   }
 
-  private beginSponsor(actor: string, instanceId: string, destinationSeat?: string): void {
+  private beginSponsor(actor: string, instanceId: string, destinationSeat?: string, enhancementHostId?: string): void {
     const card = this.mustControlHand(actor, instanceId);
+    if (!this.canSponsor(faction(this.state, actor), card)) throw new Error("That sponsorship is not legal.");
+    const enhancement = this.behavior(card)?.enhancement;
+    if (enhancement?.attachTo === "character") {
+      const hosts = Object.values(this.state.instances).filter(host => this.enhancementAttachmentLegal(card, host));
+      if (enhancementHostId) {
+        const host = hosts.find(entry => entry.id === enhancementHostId); if (!host) throw new Error("That enhancement host is no longer legal.");
+        card.sponsorshipHostId = host.id; card.sponsorshipHostGeneration = host.entryGeneration;
+      } else if (hosts.some(host => this.enhancementHostDiscount(actor, host) > 0)) {
+        const affordable = hosts.filter(host => { const cost = this.sponsorCost(faction(this.state, actor), this.def(card), host.id); return typeof cost === "number" && spendable(faction(this.state, actor)) >= cost; });
+        if (!affordable.length) throw new Error("No affordable enhancement host.");
+        this.prompt(this.choice({ chooserSeat: actor, kind: "target", optional: false, visibility: "public", prompt: "Choose the enhancement target and cost.", publicPrompt: `${this.name(actor)} is choosing an enhancement target.`, options: affordable.map(host => ({ id: host.id, label: `${this.def(host).name}: ${this.sponsorCost(faction(this.state, actor), this.def(card), host.id)} influence` })), min: 1, max: 1, resume: { flow: "sponsor-enhancement-host", instanceId } })); return;
+      }
+    }
     const destMark = this.behavior(card)?.character?.sponsorIntoFactionWithMarks;
     if (destMark && !destinationSeat) {
       const destinations = this.state.factions.filter(
@@ -2745,7 +2764,9 @@ export class Engine {
     }
     if (!this.canSponsor(seat, card) || !sponsor || !this.legalSponsors(seat).some(entry => entry.id === sponsor.id) || !this.enhancementSponsorLegal(card, sponsor) || sponsor.controllerSeat !== actor) throw new Error("That sponsorship is not legal.");
     if (definition.subtypes.includes("Drakh")) throw new Error("Drakh cards cannot enter by ordinary sponsorship.");
-    const cost = this.sponsorCost(seat, definition);
+    const hostId = card.sponsorshipHostId;
+    if (hostId && (!this.state.instances[hostId] || this.state.instances[hostId].entryGeneration !== card.sponsorshipHostGeneration || !this.enhancementAttachmentLegal(card, this.state.instances[hostId]))) throw new Error("The chosen enhancement host changed.");
+    const cost = this.sponsorCost(seat, definition, hostId);
     if (cost === "illegal") throw new Error("That card's cost is undefined or the race restriction fails.");
     const payable = Math.max(0, cost - (definition.primaryType === "agenda" ? 0 : seat.sponsorDiscount));
     const paymentError = applyInfluence(seat, payable);
@@ -2764,6 +2785,7 @@ export class Engine {
     );
     this.defer(actor, true);
     const enhancement = this.behavior(card)?.enhancement;
+    if (hostId) { this.applyAttachEnhancement(actor, card.id, hostId, true); return; }
     if (enhancement?.factionCost?.scope === "target") {
       const targets = this.legalFactionEnhancementTargets(card);
       if (!targets.length) throw new Error("That faction enhancement has no legal target.");
@@ -2802,6 +2824,8 @@ export class Engine {
     if (effect.hostControl !== "any" && host.controllerSeat !== source.controllerSeat) return false;
     if (host.neutralized && !effect.allowNeutralizedHost) return false;
     if (!this.enhancementHostLegal(effect, host)) return false;
+    const race = this.def(source).raceRestricted ? this.def(source).printedRace : null;
+    if (race && race !== "Neutral" && this.def(host).printedRace !== race && !this.enhancementUniversalRace(host)) return false;
     if (effect.exclusiveWeapon && Object.values(this.state.instances).some(other => other.id !== source.id && other.attachedTo === host.id && this.inPlay(other) && this.def(other).boldTraits.some(trait => /weapon/i.test(trait)))) return false;
     if (effect.uniquePerHost && Object.values(this.state.instances).some((other) => other.id !== source.id &&
       other.attachedTo === host.id && (other.zone === "support" || other.zone === "innerCircle") && this.def(other).identityKey === this.def(source).identityKey)) return false;
@@ -2863,7 +2887,7 @@ export class Engine {
   ): boolean {
     if (!enhancement) return true;
     const definition = this.def(host);
-    if (enhancement.requireHostRace && definition.printedRace !== enhancement.requireHostRace) return false;
+    if (enhancement.requireHostRace && definition.printedRace !== enhancement.requireHostRace && !this.enhancementUniversalRace(host)) return false;
     if (enhancement.requireHostPsiGreaterThan !== undefined) {
       const psi = currentAbility(this.state, host, definition, "psi", this.deps.catalog);
       if (psi <= enhancement.requireHostPsiGreaterThan) return false;
@@ -3230,12 +3254,18 @@ export class Engine {
         visibility: "public",
         prompt: "Choose a target.",
         publicPrompt: `${this.name(actor)} is choosing a target.`,
-        options: targets.map((target) => ({ id: target.id, label: this.def(target).name })),
+        options: targets.map((target) => ({ id: target.id, label: `${this.def(target).name}: ${this.eventInfluenceCost(actor, card, target.id)} influence` })),
         min: 1,
         max: 1,
         resume: { flow: "target", instanceId: card.id, mode: "event" },
       }));
     }
+  }
+
+  private eventInfluenceCost(actor: string, source: CardInstance, targetId: string | null): number {
+    const target = targetId ? this.state.instances[targetId] : undefined;
+    const discount = target?.controllerSeat === actor && this.inPlay(target) && !this.hostTextBlanked(target) ? this.behavior(target)?.character?.ownEventOnSelfDiscount ?? 0 : 0;
+    return Math.max(0, (this.behavior(source)?.event?.influenceCost ?? 0) - discount);
   }
 
   private eventCharacterTargetLegal(
@@ -3271,7 +3301,7 @@ export class Engine {
     if (!this.identityAllows(this.def(card))) throw new Error("That event identity cannot be played again.");
     const seat = faction(this.state, actor);
     const isReversal = behavior.event.ops.some((op) => op.op === "reverseEventPlay");
-    let influencePaid = behavior.event.influenceCost;
+    let influencePaid = this.eventInfluenceCost(actor, card, targetId);
     if (isReversal) {
       const play = this.state.eventPlays.find((entry) => entry.id === targetId);
       if (!play || !this.eligibleReversiblePlays(actor).some((entry) => entry.id === play.id)) {
@@ -7066,7 +7096,7 @@ export class Engine {
     return delta;
   }
 
-  private sponsorCost(seat: FactionState, definition: CardDefinition): number | "illegal" {
+  private sponsorCost(seat: FactionState, definition: CardDefinition, hostId?: string): number | "illegal" {
     if (definition.printedCost === null) return "illegal";
     const cardBehavior = getBehavior(definition.behaviorRefsByRuleset[this.state.manifest.rulesetId]);
     const fleetBehavior = cardBehavior?.fleet;
@@ -7102,7 +7132,7 @@ export class Engine {
     if (cardBehavior?.character?.sponsorAnyFaction) {
       return Math.max(0, definition.printedCost + this.factionCostDelta(seat, definition));
     }
-    if (definition.raceRestricted && definition.printedRace && definition.printedRace !== seat.race && definition.printedRace !== "Neutral") return "illegal";
+    if (definition.raceRestricted && definition.printedRace && definition.printedRace !== seat.race && definition.printedRace !== "Neutral" && !(definition.primaryType === "enhancement" && this.legalSponsors(seat).some(sponsor => this.enhancementUniversalRace(sponsor)))) return "illegal";
     let cost = definition.printedCost;
     if (definition.primaryType === "character" && definition.printedRace && definition.printedRace !== "Neutral" && definition.printedRace !== seat.race && definition.printedRace !== "Psi Corps") {
       cost = definition.printedCost * 2;
@@ -7123,7 +7153,12 @@ export class Engine {
       cost -= count;
     }
     if (character?.sponsorDiscountOwnUnrestRace === seat.race) cost -= seat.unrest;
-    return Math.max(0, cost + this.factionCostDelta(seat, definition));
+    let hostDiscount = 0;
+    if (cardBehavior?.enhancement?.attachTo === "character") {
+      const source = this.hand(seat.seatId).find(entry => entry.definitionId === definition.id);
+      if (source) hostDiscount = Math.max(0, ...Object.values(this.state.instances).filter(host => (!hostId || host.id === hostId) && this.enhancementAttachmentLegal(source, host)).map(host => this.enhancementHostDiscount(seat.seatId, host)));
+    }
+    return Math.max(0, cost + this.factionCostDelta(seat, definition) - hostDiscount);
   }
 
   private ledFleetAttackDamageResist(fleet: CardInstance): number {
@@ -7967,9 +8002,17 @@ export class Engine {
     return true;
   }
 
+  private enhancementUniversalRace(card: CardInstance): boolean {
+    return this.inPlay(card) && !this.hostTextBlanked(card) && Boolean(this.behavior(card)?.character?.enhancementUniversalRace);
+  }
+
+  private enhancementHostDiscount(actor: string, host: CardInstance): number {
+    return host.controllerSeat === actor && this.inPlay(host) && !this.hostTextBlanked(host) ? this.behavior(host)?.character?.enhancementOnSelfDiscount ?? 0 : 0;
+  }
+
   private enhancementSponsorLegal(source: CardInstance, sponsor: CardInstance): boolean {
-    const race = this.behavior(source)?.enhancement?.requireSponsorRace;
-    return !race || this.def(sponsor).printedRace === race;
+    const race = this.behavior(source)?.enhancement?.requireSponsorRace ?? (this.def(source).primaryType === "enhancement" && this.def(source).raceRestricted ? this.def(source).printedRace : null);
+    return !race || this.def(sponsor).printedRace === race || this.enhancementUniversalRace(sponsor);
   }
 
   private legalSponsors(seat: FactionState): CardInstance[] {
@@ -8010,6 +8053,7 @@ export class Engine {
     card.normalDamage = 0;
     card.severeDamage = 0;
     card.ignoreNormalDamageUntilEot = false;
+    card.sponsorshipHostId = undefined; card.sponsorshipHostGeneration = undefined;
     card.purgedAttachedMarks = {};
     card.purgedPrintedMarks = {};
     card.textSuppressions = [];

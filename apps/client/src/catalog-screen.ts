@@ -63,6 +63,9 @@ export class CatalogScreen {
   private filterHits: FilterHit[] = [];
   private gridHits: FilterHit[] = [];
   private searchFocused = false;
+  private searchCaret: Graphics | null = null;
+  private searchCaretBaseX = 0;
+  private searchCaretMaxOffset = 0;
   private rangeDrag: { key: RangeKey; which: "min" | "max" } | null = null;
   private scrollDrag: { mode: "thumb" | "grab"; lastY: number } | null = null;
   private gridView: GridView | null = null;
@@ -73,8 +76,13 @@ export class CatalogScreen {
   private cachedCardW = 0;
   private scrollSyncQueued = false;
   private readonly search: HTMLInputElement;
+  private readonly searchTextStyle = { fill: "#f7f3ea", fontFamily: "Georgia, serif", fontSize: 14 } as const;
   private readonly filterOptions: ReturnType<typeof collectFilterOptions>;
   private active = false;
+  private readonly onSearchSelectionChange = (): void => {
+    if (!this.active || !this.searchFocused || document.activeElement !== this.search) return;
+    this.syncSearchCaret();
+  };
 
   constructor(
     private readonly app: Application,
@@ -118,13 +126,16 @@ export class CatalogScreen {
   activate(): void {
     this.active = true;
     if (!this.search.isConnected) document.body.appendChild(this.search);
+    document.addEventListener("selectionchange", this.onSearchSelectionChange);
   }
 
   deactivate(): void {
     this.active = false;
+    document.removeEventListener("selectionchange", this.onSearchSelectionChange);
     this.closeInspector();
     this.search.blur();
     this.search.remove();
+    this.searchCaret = null;
     for (const input of this.numberInputs.values()) input.remove();
     this.numberInputs.clear();
     this.root.removeChildren();
@@ -165,7 +176,7 @@ export class CatalogScreen {
       return true;
     }
     if (gridHit?.id === "action:focus-search") {
-      this.search.focus();
+      this.focusSearchAt(point.x);
       return true;
     }
     if (gridHit?.id === "action:search") {
@@ -353,6 +364,47 @@ export class CatalogScreen {
     this.gridScroll = 0;
     this.selected = this.results[0] ?? null;
     void this.render();
+  }
+
+  private measureSearchPrefixWidth(prefix: string): number {
+    if (!prefix) return 0;
+    const probe = new Text({ text: prefix, style: this.searchTextStyle });
+    const width = probe.width;
+    probe.destroy();
+    return width;
+  }
+
+  private syncSearchCaret(): void {
+    if (!this.searchCaret || this.searchCaret.destroyed || !this.searchFocused) return;
+    const query = this.search.value;
+    const index = Math.max(0, Math.min(this.search.selectionStart ?? query.length, query.length));
+    const textW = this.measureSearchPrefixWidth(query.slice(0, index));
+    const offset = Math.min(textW + (index > 0 ? 1 : 0), this.searchCaretMaxOffset);
+    this.searchCaret.position.set(this.searchCaretBaseX + offset, 0);
+  }
+
+  private caretIndexAtOffset(query: string, offsetX: number): number {
+    if (!query || offsetX <= 0) return 0;
+    let best = 0;
+    let bestDist = Math.abs(offsetX);
+    for (let i = 1; i <= query.length; i += 1) {
+      const width = this.measureSearchPrefixWidth(query.slice(0, i));
+      const dist = Math.abs(width - offsetX);
+      if (dist < bestDist) {
+        best = i;
+        bestDist = dist;
+      }
+    }
+    return best;
+  }
+
+  private focusSearchAt(pointX?: number): void {
+    this.search.focus();
+    if (pointX != null && this.searchCaretBaseX > 0) {
+      const index = this.caretIndexAtOffset(this.search.value, pointX - this.searchCaretBaseX);
+      this.search.setSelectionRange(index, index);
+    }
+    this.syncSearchCaret();
   }
 
   private clearFaceCache(): void {
@@ -613,7 +665,7 @@ export class CatalogScreen {
       .stroke({ width: this.searchFocused ? 2 : 1, color: this.searchFocused ? 0xf4e7c5 : 0x3d5c49 });
     searchBox.eventMode = "static";
     searchBox.cursor = "text";
-    searchBox.on("pointertap", () => this.search.focus());
+    searchBox.on("pointertap", (event) => this.focusSearchAt(event.global.x));
     this.root.addChild(searchBox);
     const queryShown = this.filters.query || (this.searchFocused ? "" : "Name or effect text");
     const searchLabel = new Text({
@@ -627,11 +679,16 @@ export class CatalogScreen {
     searchLabel.x = resultsX + 12;
     searchLabel.y = 62;
     this.root.addChild(searchLabel);
+    this.searchCaretBaseX = resultsX + 12;
+    this.searchCaretMaxOffset = Math.max(0, searchW - 28);
     if (this.searchFocused) {
       const caret = new Graphics();
-      const caretX = resultsX + 12 + Math.min(searchLabel.width + 1, searchW - 28);
-      caret.rect(caretX, 58, 2, 22).fill(0xf4e7c5);
+      caret.rect(0, 58, 2, 22).fill(0xf4e7c5);
+      this.searchCaret = caret;
       this.root.addChild(caret);
+      this.syncSearchCaret();
+    } else {
+      this.searchCaret = null;
     }
     this.search.style.left = `${resultsX}px`;
     this.search.style.top = `52px`;
