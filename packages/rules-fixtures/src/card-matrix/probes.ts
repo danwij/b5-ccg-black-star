@@ -1,3 +1,4 @@
+import { sponsorshipRoundIds, probeSponsorshipRound } from "../sponsorship-round-fixtures";
 import { attackTraitIds, probeAttackTrait } from "../attack-trait-fixtures";
 import { tacticalIds, probeTactical } from "../tactical-activation-fixtures";
 import { securityFleetIds, probeSecurityFleet } from "../security-fleet-fixtures";
@@ -243,6 +244,7 @@ export function probeCore(plan: CardTestPlan): void {
  * Also asserts the nearest illegal neighbor when a target kind exists.
  */
 export function probeMechanism(plan: CardTestPlan): void {
+  if (sponsorshipRoundIds.includes(plan.card.id)) { probeSponsorshipRound(plan.card); return; }
   if (attackTraitIds.includes(plan.card.id)) { probeAttackTrait(plan.card); return; }
   if (tacticalIds.includes(plan.card.id)) { probeTactical(plan.card); return; }
   if (securityFleetIds.includes(plan.card.id)) { probeSecurityFleet(plan.card); return; }
@@ -2079,6 +2081,7 @@ export function probeMechanism(plan: CardTestPlan): void {
  * Asserts type eligibility and, for fleet-AOE aftermaths, that each fleet is a participant target.
  */
 export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefinition, interactType: CardType): void {
+  if (sponsorshipRoundIds.includes(plan.card.id)) { probeSponsorshipRound(plan.card, counterpart); return; }
   if (attackTraitIds.includes(plan.card.id)) { probeAttackTrait(plan.card, counterpart); return; }
   if (tacticalIds.includes(plan.card.id)) { probeTactical(plan.card, counterpart); return; }
   if (securityFleetIds.includes(plan.card.id)) { probeSecurityFleet(plan.card, counterpart); return; }

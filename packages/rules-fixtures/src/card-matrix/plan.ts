@@ -368,6 +368,10 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
   }
   if (behavior.character?.afterSurvivingAttackAbility || behavior.character?.extraSevereOnNeutralization || behavior.character?.attackerUnrestOnAttacked || behavior.character?.maxDamageWhenAttackedExceptPsi) addType(into, "character");
   if (behavior.fleet?.extraDamageWhenAttackedPerLeaderMarks) { addType(into, "fleet"); addType(into, "character"); }
+  if (behavior.character?.sponsorDiscountPerFactionMark) {
+    for (const type of ["character", "fleet", "group", "location", "enhancement", "agenda"] as const) addType(into, type);
+  }
+  if (behavior.fleet?.readyDamageIfDamaged) addType(into, "fleet");
   if (behavior.character?.ignoresDamageAbilityReduction || behavior.character?.participationRequiresOwnOrTargetedConflict) {
     addType(into, "character");
   }
@@ -506,6 +510,9 @@ function mechanismKeysFor(behavior: Behavior | undefined, vanilla: boolean): str
   if (behavior.character?.attackerUnrestOnAttacked) keys.add("flag:attackerUnrestOnAttacked");
   if (behavior.character?.maxDamageWhenAttackedExceptPsi) keys.add("flag:maxDamageWhenAttackedExceptPsi");
   if (behavior.fleet?.extraDamageWhenAttackedPerLeaderMarks) keys.add("flag:extraDamageWhenAttackedPerLeaderMarks");
+  if (behavior.character?.sponsorDiscountPerFactionMark) keys.add("flag:sponsorDiscountPerFactionMark");
+  if (behavior.character?.sponsorDiscountOwnUnrestRace) keys.add("flag:sponsorDiscountOwnUnrestRace");
+  if (behavior.fleet?.readyDamageIfDamaged) keys.add("flag:readyDamageIfDamaged");
   if (behavior.character?.cannotAttack) keys.add("flag:cannotAttack");
   if (behavior.character?.cannotBeAttacked) keys.add("flag:cannotBeAttacked");
   if (behavior.character?.cannotPromote) keys.add("flag:cannotPromote");

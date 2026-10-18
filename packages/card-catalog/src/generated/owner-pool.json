@@ -6979,7 +6979,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Psi Corps Fleet. Black Omega Fighters may participate in Intrigue conflicts using Military."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.black-omega-fighters"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "black_omega_fighters.webp"
@@ -6996,9 +6998,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[psi-corps] wave=politics",
+    "coverageNote": "Owner printing 138 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -8451,7 +8453,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "This fleet suffers 1 less point of damage when attacking or being attacked. At the beginning of the Ready round, if this fleet is damaged it suffers 1 point of damage."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.brakiri-war"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "brakiri_war_fleet.webp"
@@ -8468,9 +8472,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Owner printing 167 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -42771,7 +42775,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "The cost to play Lyta Alexander is reduced by the number of Vorlon marks in your faction."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.lyta-vorlon-discount"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "lyta_alexander.webp"
@@ -42788,9 +42794,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked",
+    "coverageNote": "Owner printing 846 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -64403,7 +64409,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Sarah cannot attack.  The cost for the Human player to sponsor Sarah is reduced by an amount equal to Human unrest."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.sarah"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "sarah.webp"
@@ -64420,9 +64428,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Owner printing 1277 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -85383,7 +85391,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Human unrest grows by 1 when William Morgan Clark is sponsored.  William Morgan Clark cannot become an Inner Circle character."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.clark-unrest"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "william_morgan_clark.webp"
@@ -85400,9 +85410,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 1693 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,

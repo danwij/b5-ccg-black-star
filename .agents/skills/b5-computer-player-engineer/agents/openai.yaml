@@ -1,0 +1,4 @@
+interface:
+  display_name: "B5 Computer Player Engineer"
+  short_description: "Develop legal fair-information computer players"
+  default_prompt: "Use $b5-computer-player-engineer to implement or review the relevant Babylon 5 CCG work."

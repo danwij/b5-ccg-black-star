@@ -105,7 +105,7 @@ export type EffectOp =
   | { op: "gainVorlonInfluence"; amount: number }
   | { op: "gainBabylonInfluence"; amount: number }
   /** Unrest change; `who` selects actor vs conflict/aftermath target (default: target if present, else actor). */
-  | { op: "adjustUnrest"; amount: number; who?: "actor" | "target" }
+  | { op: "adjustUnrest"; amount: number; who?: "actor" | "target"; race?: string }
   | { op: "loseShadowInfluence"; amount: number }
   | { op: "loseVorlonInfluence"; amount: number }
   /** Loss of Face: initiator loses influence when conflict support was 0. */
@@ -484,6 +484,8 @@ export interface AbilityWhileBonus {
 }
 
 export interface CharacterBehavior {
+  sponsorDiscountPerFactionMark?: MarkName;
+  sponsorDiscountOwnUnrestRace?: string;
   afterSurvivingAttackAbility?: { ability: AbilityName; amount: number };
   extraSevereOnNeutralization?: number;
   attackerUnrestOnAttacked?: number;
@@ -707,6 +709,7 @@ export interface MilitaryWhileBonus {
 
 /** Fleet continuous effects. */
 export interface FleetBehavior {
+  readyDamageIfDamaged?: number;
   extraDamageWhenAttackedPerLeaderMarks?: MarkName[];
   activated?: ActivatedBehavior;
   sponsorMinSameRaceFactions?: number;
@@ -1250,6 +1253,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "character.grey-council-servitor", character: { abilityPerInnerCircle: { ability: "diplomacy", trait: "Grey Council Member" } } }),
   behavior({ id: "character.zack-allan", character: { abilityPerInnerCircle: { ability: "intrigue", race: "Human" } } }),
   behavior({ id: "character.kelsey", character: { cannotAttackMundaneRace: "Human" } }),
+  behavior({ id: "character.lyta-vorlon-discount", character: { sponsorDiscountPerFactionMark: "vorlon" } }),
+  behavior({ id: "character.sarah", character: { cannotAttack: true, sponsorDiscountOwnUnrestRace: "Human" } }),
+  behavior({ id: "character.clark-unrest", character: { cannotPromote: true, onSponsored: [{ op: "adjustUnrest", amount: 1, race: "Human" }] } }),
+  behavior({ id: "fleet.brakiri-war", fleet: { attackDamageResist: 1, readyDamageIfDamaged: 1 } }),
+  behavior({ id: "fleet.black-omega-fighters", fleet: { participationUsingMilitary: ["intrigue"] } }),
   behavior({ id: "character.adira-tyree", character: { afterSurvivingAttackAbility: { ability: "intrigue", amount: 1 } } }),
   behavior({ id: "character.dhaliri", character: { extraSevereOnNeutralization: 1 } }),
   behavior({ id: "character.kalika", character: { attackerUnrestOnAttacked: 1 } }),

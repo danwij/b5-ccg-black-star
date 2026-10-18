@@ -2466,6 +2466,11 @@ export class Engine {
   private beginReady(): void {
     this.state.phase = "ready";
     this.state.substep = "sustain";
+    for (const card of Object.values(this.state.instances)) {
+      if ((card.zone !== "support" && card.zone !== "innerCircle") || card.neutralized || card.normalDamage <= 0 || this.hostTextBlanked(card)) continue;
+      const damage = this.behavior(card)?.fleet?.readyDamageIfDamaged ?? 0;
+      if (damage > 0) { this.addNormalDamage(card, damage); this.checkNeutralization(card); }
+    }
     this.state.readyRounds += 1;
     for (const seat of this.state.factions) {
       seat.conflictDeclared = false;
@@ -3918,10 +3923,12 @@ export class Engine {
       } else if (op.op === "adjustUnrest") {
         const who = op.who ?? (targets[0] ? "target" : "actor");
         const targetSeat = who === "target" ? this.targetSeat(targets, actor) : actor;
-        const entry = faction(this.state, targetSeat);
-        const before = entry.unrest;
-        entry.unrest = clampTension(entry.unrest + op.amount);
-        this.recordUnrestChange(targetSeat, entry.unrest - before);
+        const recipients = op.race ? activeFactions(this.state).filter((entry) => entry.race === op.race) : [faction(this.state, targetSeat)];
+        for (const entry of recipients) {
+          const before = entry.unrest;
+          entry.unrest = clampTension(entry.unrest + op.amount);
+          this.recordUnrestChange(entry.seatId, entry.unrest - before);
+        }
       } else if (op.op === "loseShadowInfluence") {
         const before = this.state.shadowInfluence;
         this.state.shadowInfluence = Math.max(0, this.state.shadowInfluence - op.amount);
@@ -6554,8 +6561,7 @@ export class Engine {
     if (halfApplies) remaining = Math.ceil(remaining / 2);
     remaining = Math.max(0, remaining - (card.attackDamageResistUntilEot ?? 0));
     const permanentResist =
-      (this.behavior(card)?.character?.attackDamageResist ?? 0) +
-      (this.behavior(card)?.fleet?.attackDamageResist ?? 0) +
+      (this.hostTextBlanked(card) ? 0 : (this.behavior(card)?.character?.attackDamageResist ?? 0) + (this.behavior(card)?.fleet?.attackDamageResist ?? 0)) +
       this.ledFleetAttackDamageResist(card) +
       this.monkAttackDamageResist(card);
     remaining = Math.max(0, remaining - permanentResist);
@@ -6743,7 +6749,15 @@ export class Engine {
         cost = Math.max(0, cost - discount);
       }
     }
-    return cost;
+    const character = cardBehavior?.character;
+    if (character?.sponsorDiscountPerFactionMark) {
+      const mark = character.sponsorDiscountPerFactionMark;
+      const count = controlled(this.state, seat.seatId).filter((card) => card.zone === "support" || card.zone === "innerCircle" || card.zone === "agenda")
+        .reduce((sum, card) => sum + (card.marks[mark] ?? 0), 0);
+      cost -= count;
+    }
+    if (character?.sponsorDiscountOwnUnrestRace === seat.race) cost -= seat.unrest;
+    return Math.max(0, cost);
   }
 
   private ledFleetAttackDamageResist(fleet: CardInstance): number {
@@ -6832,7 +6846,7 @@ export class Engine {
   private canPromote(seat: FactionState, card: CardInstance | undefined): boolean {
     if (!card || card.zone !== "support" || this.def(card).primaryType !== "character") return false;
     if (card.neutralized || card.rotated) return false;
-    if (this.behavior(card)?.character?.cannotPromote) return false;
+    if (!this.hostTextBlanked(card) && this.behavior(card)?.character?.cannotPromote) return false;
     if (this.hostHasAftermathFlag(card, "hostCannotPromote")) return false;
     if (spendable(seat) < this.promotionCost(seat, card)) return false;
     return this.legalSponsors(seat).length > 0;
@@ -7023,7 +7037,7 @@ export class Engine {
     ) {
       return true;
     }
-    if (this.behavior(card)?.character?.cannotAttack || this.behavior(card)?.fleet?.cannotAttack) return true;
+    if (!this.hostTextBlanked(card) && (this.behavior(card)?.character?.cannotAttack || this.behavior(card)?.fleet?.cannotAttack)) return true;
     if (this.hostHasAftermathFlag(card, "hostCannotAttack")) return true;
     if (this.def(card).primaryType === "fleet") {
       const leader = Object.values(this.state.instances).find((entry) => entry.leaderOf === card.id);

@@ -1,0 +1,4 @@
+interface:
+  display_name: "B5 Multiplayer Engineer"
+  short_description: "Protect hidden state and recover ordered matches"
+  default_prompt: "Use $b5-multiplayer-engineer to implement or review the relevant Babylon 5 CCG work."

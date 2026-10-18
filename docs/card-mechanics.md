@@ -604,6 +604,50 @@ exchange, damage-composition and snapshot tests. `attack-trait-fixtures.ts` supp
 sponsorship and attack commands for all five matrix layers, sampling character opponents,
 fleet opponents and fleet leaders as appropriate.
 
+### Sponsorship discounts and Ready damage
+
+Reviewed `published-original-v1` printings: Lyta Alexander (`owner:846`), Sarah (`owner:1277`),
+William Morgan Clark (`owner:1693`), Brakiri War Fleet (`owner:167`), and Black Omega Fighters
+(`owner:138`). Exact owner-text guards enable these printings only. Bester (`owner:127`) stays
+blocked pending the required-draw continuation and empty-deck ruling needed for a two-card draw.
+
+Sources reviewed: specification sections 5.1/5.5/6.1, R1 (2000-03-10) Ready Round, Sponsoring
+Cards with a Race Type, promotion and glossary Damage/Damage Resistance/Double; project
+clarifications and decisions; local RE published errata (2006-11-10); R2 compiled 2001-07-17,
+including Sarah (1999-08-30, printed page 102), When sponsored (1999-04-12, page 2) and
+Tension/Unrest (1999-07-06). The R3 mirror was inaccessible; local RE supplied the published
+errata cross-check, with no matching correction for these printings. R2 is available at
+https://obj.vassalengine.org/images/b/b1/Rulings.pdf.
+
+- `sponsorDiscountPerFactionMark` counts Lyta's controller's actual Vorlon marks on in-play
+  faction cards once, including neutralized hosts and attachments. Hand, deck, discard and
+  opposing faction marks do not qualify. The live count is checked when a sponsor is chosen
+  and payment commits. Costs floor at zero; sponsor rotation remains required. The discount
+  does not apply to promotion.
+- `sponsorDiscountOwnUnrestRace` reduces Sarah's sponsorship cost by the sponsoring Human
+  faction's current unrest, per R2's multiple-Human ruling. It does not reduce promotion.
+  Her separate prohibition on attacking applies while her text is active.
+- Race-scoped `adjustUnrest` lets Clark's ordinary-sponsorship trigger raise each active Human
+  faction's unrest by one, capped normally and recorded in unrest history. Put-into-play is
+  distinct from sponsorship. Departure does not undo the completed increase. His prohibition
+  on promotion is removed by blanking, as is Sarah's attack prohibition.
+- `readyDamageIfDamaged` applies Brakiri War Fleet's one normal damage at the beginning of
+  Ready, before readying/healing. It can neutralize the fleet and its leaders at that boundary.
+  Attack resistance does not prevent this non-attack damage. Undamaged, departed, blanked or
+  already-neutralized fleets do not acquire damage through this hook. Its one-point attack
+  resistance works both as attacker and defender and stops while blanked.
+- Black Omega Fighters reuse `participationUsingMilitary` for Intrigue support or opposition.
+  Military remains the committed ability for live contribution and attacks; the conflict's
+  type stays Intrigue. Blanking removes this permission. The imported Psi Corps Fleet identity
+  and sponsorship restrictions remain authoritative.
+
+These effects create no reversible event play and introduce no new optional choices. Existing
+sponsor choices retain their serialized continuation, with live cost and affordability rechecks.
+`phase4-sponsorship-rounds.test.ts` contains 36 focused cases covering legal/illegal sponsorship,
+zero costs, live source departure, multiple Human factions, promotion separation, blanking,
+Ready timing, combat composition and snapshot recovery. `sponsorship-round-fixtures.ts` drives
+the five-layer matrix with sampled in-play mark hosts, fleets and combat counterparts.
+
 ## Related sources
 
 

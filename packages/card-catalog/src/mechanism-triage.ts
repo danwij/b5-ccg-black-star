@@ -896,6 +896,9 @@ function simpleAftermathBehavior(card: OwnerCardFace): string | null {
 function simpleCharacterBehavior(card: OwnerCardFace): string | null {
   if (card.primaryType !== "Character" && card.primaryType !== "Location") return null;
   const body = stripIdentityPrefix(normalizeText(card.rulesText));
+  if (body === stripIdentityPrefix(normalizeText("Human unrest grows by 1 when William Morgan Clark is sponsored.  William Morgan Clark cannot become an Inner Circle character."))) return "character.clark-unrest";
+  if (body === stripIdentityPrefix(normalizeText("Sarah cannot attack.  The cost for the Human player to sponsor Sarah is reduced by an amount equal to Human unrest."))) return "character.sarah";
+  if (body === stripIdentityPrefix(normalizeText("The cost to play Lyta Alexander is reduced by the number of Vorlon marks in your faction."))) return "character.lyta-vorlon-discount";
   if (body === stripIdentityPrefix(normalizeText("When Matthew Stoner is attacked using any ability other than Psi, he takes a maximum of 1 point of damage from the attack."))) return "character.matthew-stoner";
   if (body === stripIdentityPrefix(normalizeText("If Kalika Qwal'mizra is attacked, increase the unrest of the faction of the attacker by 1."))) return "character.kalika";
   if (body === stripIdentityPrefix(normalizeText("When Dhaliri is neutralized, he suffers 1 additional point of severe damage."))) return "character.dhaliri";
@@ -1297,6 +1300,8 @@ function simpleGroupBehavior(card: OwnerCardFace): string | null {
 function simpleFleetBehavior(card: OwnerCardFace): string | null {
   if (card.primaryType !== "Fleet") return null;
   const body = stripIdentityPrefix(normalizeText(card.rulesText));
+  if (body === stripIdentityPrefix(normalizeText("Psi Corps Fleet. Black Omega Fighters may participate in Intrigue conflicts using Military."))) return "fleet.black-omega-fighters";
+  if (body === stripIdentityPrefix(normalizeText("This fleet suffers 1 less point of damage when attacking or being attacked. At the beginning of the Ready round, if this fleet is damaged it suffers 1 point of damage."))) return "fleet.brakiri-war";
   if (body === stripIdentityPrefix(normalizeText("When attacked, this fleet suffers additional damage equal to the combined Destiny Marks and Vorlon Marks attached to the attacking fleet's leader."))) return "fleet.main-battlefleet";
   // Reviewed temporary-modifier / damage-removal wave: exact full printing text.
   if (body === stripIdentityPrefix(normalizeText("Rotate this fleet and target any other fleet.  The target fleet inflicts +2 damage during attacks for the rest of the turn."))) return "fleet.command-ship";
