@@ -171,6 +171,9 @@ Need explicit card text (glossary e.g. Expeditionary Fleet). They do **not** cre
 | +N Military while participating / targeted | `fleet.militaryWhile` (role, conflict type, targets controller/location) |
 | Home-defense only vs conflicts targeting you | `fleet.homeDefenseOnly` (+ `homeDefenseUnlessAtWar`) — C49 / R1 You/Your |
 | Ability-as on a conflict | `grantAlternateParticipation` on conflict |
+| Half-Psi oppose on a conflict | `grantAlternateOpposition` (`half`) → `halfAlternateOppositionAbilities` + commitment `halfContribution` |
+| Character half ability-as | `character.useHalfAbilityAs` (ceil half source as listed abilities) |
+| Clear leadership, stay rotated | `clearLeadership` + event `requireLeadingFleet` |
 | Tension / unrest change | `adjustTension` / `adjustUnrest` (+ event `signedDelta`) |
 | Half damage for your participants in a conflict | `grantParticipantHalfDamage` |
 | Enhancement host half damage (optional no-Doom) | `hostHalfDamageWhenAttacked` / `hostHalfDamageRequiresNoFactionDoom` |
@@ -1332,3 +1335,18 @@ Exactly five blocked owner printings become enabled for `published-original-v1`:
 Authority: project specification continuous abilities, sponsorship/promotion, targeting and damage sections; reviewed C49 faction-or-controlled-card targeting; R1 *Psi Corps v1.3b*, 10 March 2000, Card Anatomy (four character abilities/Psi-zero restriction), Sponsoring p15, automatic opposition/participation and damage/neutralization rules, and alternate-faction racial versus faction scope. Local RE published errata has no correction for these five printings; no Engine-only functional change is applied. The [R2 dated packet](https://obj.vassalengine.org/images/b/b1/Rulings.pdf), compiled 17 July 2001, was checked for all five names (retrieved 18 October 2026); no separate overriding entry for their printed clauses was found. The 6 July 1999 Tension/Unrest entry (PDF p120) confirms sponsorship remains legal at capped unrest. Taralenn II entries concern acting-as abilities and do not change these ordinary caste stat modifiers. R3 remains unavailable as previously recorded; no absent erratum was inferred.
 
 Validation: `phase4-faction-groups.test.ts` exercises all five paid entries, invalid activation/cost, source blanking/departure/neutralization/control transfer, snapshots, self/card/faction protection without participants, current/canceled/resolved war targeting, caste/race/control filters, caste composition, source-loss and entry-time neutralization, unrest scope/cap/entry methods, and real discounted payment/rotation. Matrix type dependencies cover affected characters, fleets, conflicts and the in-play card types protected by Guardsmen. Final validation: **55 focused tests + 4,843 five-layer matrix cases + 321 relevant regressions = 5,219 passing tests across 8 files**. The existing repository-wide typecheck baseline remains; no diagnostics were introduced in the new fixtures or changed mechanism regions.
+
+## Half-Psi opposition / Strategic Reassignment batch (2026-10-19)
+
+Exactly five blocked owner printings become enabled for `published-original-v1`: Hidden Hand (`owner:635`), Psionic Sabotage (`owner:1158`), Say What They Want (`owner:1278`), Underground Telepath (`owner:1585`), and Strategic Reassignment (`owner:1410`). Printed text/artwork are unchanged. Full-text triage guards select typed behaviors at printed cost 1 for the four events and ordinary sponsorship for the character.
+
+### Worksheet and implementation
+
+- Half-Psi oppose events: each targets an initiated conflict of the printed type and grants `grantAlternateOpposition` with `ability: "psi"` and `half: true`. Only opposition may use Psi; support still requires the conflict type (or other participation alts). Contribution uses `ceil(current Psi / 2)` via commitment `halfContribution`, matching the project's half-Psi rounding used by Commercial Telepaths / Telepathic Revenge. Attacks against that participant use the committed Psi (C17). Wrong conflict type or no matching conflict blocks play before influence is paid.
+- Underground Telepath: `useHalfAbilityAs: { source: "psi", as: ["intrigue"] }`. When Intrigue would be the participation ability and printed/current Intrigue is zero (or Psi is explicitly requested), half Psi participates as Intrigue. Blanking removes the permission. Diplomacy and other conflict types are not covered.
+- Strategic Reassignment: targets a controlled character who currently leads a fleet (`requireLeadingFleet`). `clearLeadership` clears `leaderOf` and sustain-leadership, removes leader commitments from open conflicts, and leaves the character rotated.
+- Reversal: these events do not manufacture lasting modifiers beyond conflict-scoped opposition flags or a leadership clear; Not Meant to Be does not re-lead a fleet. Snapshots preserve half-opposition flags and commitment halfContribution.
+
+Authority: R1 participation / Used As; C16/C17 ability-as; project ability-as table. Local RE published errata has no correction for these five; Engine-only changes are not applied. R2 packet checked for the five names; no overriding half-Psi rounding erratum for these exact texts was found. R3 remains unavailable as previously recorded.
+
+Validation: `phase4-half-psi.test.ts` (18 focused) plus five-layer matrix probes for `grantAlternateOpposition`, `useHalfAbilityAs`, and `clearLeadership`. Regenerated coverage: **421 enabled / 1,295 blocked / 13 overlay-linked**. Matrix + combat regressions: **4,929 passing**.

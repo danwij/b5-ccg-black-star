@@ -158,6 +158,13 @@ function simpleEventBehavior(card: OwnerCardFace): string | null {
   if (body === normalizeText("Purge a Shadow Mark. Target any character. That character must purge a Vorlon mark. The Shadows gain +1 influence.")) return "event.shadows-fall";
   if (body === normalizeText("Purge a Destiny Mark. Increase Babylon 5's influence by +1 and decrease Shadow and Vorlon Influence by 1.")) return "event.the-greater-good";
 
+  // Reviewed half-Psi opposition / leadership utility wave: exact full printing text.
+  if (body === normalizeText("All characters may use half their Psi to oppose a target Intrigue conflict.")) return "event.hidden-hand";
+  if (body === normalizeText("All characters may use half their Psi to oppose a target Military conflict.")) return "event.psionic-sabotage";
+  if (body === normalizeText("All characters may use half their Psi to oppose a target Diplomacy conflict.")) return "event.say-what-they-want";
+  if (body === normalizeText("Target one of your characters leading a fleet. He is no longer leading the fleet, but he remains rotated.")) {
+    return "event.strategic-reassignment";
+  }
 
   const gain = body.match(/^gain (\d+) influence\.?$/i);
   if (gain) return `event.gain-${gain[1]}`;
@@ -953,6 +960,7 @@ function simpleCharacterBehavior(card: OwnerCardFace): string | null {
   // Reviewed combat/ability wave: exact owner text, no partial matches.
   if (body === stripIdentityPrefix(normalizeText("Cynthia & Rosa's abilities are not reduced by damage, unless the damage is enough to neutralize this character."))) return "character.cynthia-and-rosa";
   if (body === stripIdentityPrefix(normalizeText("David many only participate in conflicts  initiated by you, or that target you or a card in your faction."))) return "character.david";
+  if (body === stripIdentityPrefix(normalizeText("Underground Telepath may use half his Psi as Intrigue."))) return "character.underground-telepath";
 
   if (/^rotate( this (character|location))? to gain 1 influence\.?$/i.test(body)) return "character.rotate-gain-1";
   if (/^rotate( this (character|location))? to draw (a|1) cards?\.?$/i.test(body)) return "character.rotate-draw-1";

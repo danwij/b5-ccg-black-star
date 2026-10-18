@@ -154,6 +154,8 @@ export interface Commitment {
   role: "support" | "oppose" | "attack" | "leader";
   sourceAbility: AbilityName;
   asAbility: AbilityName;
+  /** Contribute ceil(sourceAbility/2) (half-Psi participation / opposition events). */
+  halfContribution?: boolean;
 }
 
 export interface ConflictState {
@@ -181,6 +183,8 @@ export interface ConflictState {
   alternateParticipationAbilities: AbilityName[];
   /** Abilities that may be used only to oppose (Mind Games). */
   alternateOppositionAbilities?: AbilityName[];
+  /** Subset of alternate opposition abilities that contribute at half strength (Hidden Hand). */
+  halfAlternateOppositionAbilities?: AbilityName[];
   /** Seats whose participating characters take half attack damage in this conflict. */
   participantHalfDamageSeats: string[];
   won: boolean | null;

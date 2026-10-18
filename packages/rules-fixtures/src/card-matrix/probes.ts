@@ -19,6 +19,12 @@ import { securityFleetIds, probeSecurityFleet } from "../security-fleet-fixtures
 import { characterCountIds, probeCharacterCountWave } from "../character-count-fixtures";
 import { passiveWaveNames, probePassiveWave } from "../passive-wave-fixtures";
 import { probeUtilityEvent } from "../utility-event-fixtures";
+import {
+  halfPsiEventNames,
+  probeHalfPsiEvent,
+  probeStrategicReassignment,
+  probeUndergroundTelepath,
+} from "../half-psi-fixtures";
 import { expect } from "vitest";
 import { getBehavior, type Behavior } from "@b5/card-behaviors";
 import { OWNER_POOL, catalogMap, isEnabled } from "@b5/card-catalog";
@@ -278,6 +284,12 @@ export function probeMechanism(plan: CardTestPlan): void {
   if (securityFleetIds.includes(plan.card.id)) { probeSecurityFleet(plan.card); return; }
   if (characterCountIds.includes(plan.card.id)) { probeCharacterCountWave(plan.card); return; }
   if (passiveWaveNames.includes(plan.card.name)) { probePassiveWave(plan.card); return; }
+  if (halfPsiEventNames.includes(plan.card.name as (typeof halfPsiEventNames)[number])) {
+    probeHalfPsiEvent(plan.card);
+    return;
+  }
+  if (plan.card.name === "Underground Telepath") { probeUndergroundTelepath(plan.card); return; }
+  if (plan.card.name === "Strategic Reassignment") { probeStrategicReassignment(plan.card); return; }
   const engine = startAction({ humanThird: "fixture.event.gain-one" });
   const behavior = plan.behavior;
 
@@ -554,9 +566,14 @@ export function probeMechanism(plan: CardTestPlan): void {
     return;
   }
 
-  if (behavior.event?.ops.some((op) => op.op === "grantAlternateParticipation")) {
-    const op = behavior.event.ops.find((entry) => entry.op === "grantAlternateParticipation");
-    expect(op && op.op === "grantAlternateParticipation").toBe(true);
+  if (
+    behavior.event?.ops.some(
+      (op) => op.op === "grantAlternateParticipation" || op.op === "grantAlternateOpposition",
+    )
+  ) {
+    const participation = behavior.event.ops.find((entry) => entry.op === "grantAlternateParticipation");
+    const opposition = behavior.event.ops.find((entry) => entry.op === "grantAlternateOpposition");
+    expect(Boolean(participation || opposition)).toBe(true);
     const conflictType = behavior.event.conflictType ?? "intrigue";
     const conflict = {
       id: safeId("mech-as", plan.card.id),
@@ -576,6 +593,8 @@ export function probeMechanism(plan: CardTestPlan): void {
       targetFactionSeat: null,
       targetCardId: null,
       alternateParticipationAbilities: [] as string[],
+      alternateOppositionAbilities: [] as string[],
+      halfAlternateOppositionAbilities: [] as string[],
       participantHalfDamageSeats: [] as string[],
       commitments: [],
       won: null,
@@ -613,7 +632,103 @@ export function probeMechanism(plan: CardTestPlan): void {
     if (engine.state.pending?.resume.flow === "target") {
       must(play(engine, HUMAN, conflict.id));
     }
-    expect(conflict.alternateParticipationAbilities.length).toBeGreaterThan(0);
+    if (participation) expect(conflict.alternateParticipationAbilities.length).toBeGreaterThan(0);
+    if (opposition) {
+      expect((conflict.alternateOppositionAbilities ?? []).length).toBeGreaterThan(0);
+      if (opposition.op === "grantAlternateOpposition" && opposition.half) {
+        expect((conflict.halfAlternateOppositionAbilities ?? []).includes(opposition.ability)).toBe(true);
+      }
+    }
+    return;
+  }
+
+  if (behavior.event?.ops.some((op) => op.op === "clearLeadership")) {
+    const leader = cards(engine.state, HUMAN, "fixture.human.ambassador")[0];
+    const fleet = cards(engine.state, HUMAN, "fixture.human.cruiser")[0];
+    fleet.zone = "support";
+    leader.zone = "innerCircle";
+    leader.rotated = true;
+    leader.leaderOf = fleet.id;
+    leader.sustainLeadership = true;
+    const eventCard = injectCard(engine, HUMAN, plan.card, "hand");
+    factionOf(engine, HUMAN).influenceRating = 20;
+    factionOf(engine, HUMAN).appliedInfluence = 0;
+    engine.state.pending = {
+      decisionId: safeId("clear-lead", plan.card.id),
+      chooserSeat: HUMAN,
+      kind: "action",
+      optional: false,
+      visibility: "public",
+      prompt: "Action",
+      publicPrompt: "action",
+      options: [{ id: `play:${eventCard.id}`, label: plan.card.name }],
+      min: 1,
+      max: 1,
+      resume: { flow: "action" },
+    };
+    must(play(engine, HUMAN, `play:${eventCard.id}`));
+    if (engine.state.pending?.resume.flow === "target") must(play(engine, HUMAN, leader.id));
+    expect(leader.leaderOf).toBeNull();
+    expect(leader.rotated).toBe(true);
+    expect(leader.sustainLeadership).toBe(false);
+    return;
+  }
+
+  if (behavior.character?.useHalfAbilityAs) {
+    const subject = injectCard(engine, HUMAN, plan.card, "support");
+    subject.printedDelta.intrigue = -(plan.card.printedAbilities.intrigue ?? 0);
+    subject.rotated = false;
+    const conflict = {
+      id: safeId("half-as", plan.card.id),
+      origin: "card" as const,
+      initiatorSeat: NARN,
+      type: behavior.character.useHalfAbilityAs.as[0] ?? "intrigue",
+      cardInstanceId: null,
+      behaviorId: "conflict.intrigue",
+      faceDown: false,
+      status: "initiated" as const,
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      targetLocationId: null,
+      targetFactionSeat: null,
+      targetCardId: null,
+      alternateParticipationAbilities: [] as string[],
+      participantHalfDamageSeats: [] as string[],
+      commitments: [],
+      won: null,
+      rewardThresholdMet: null,
+      contested: null,
+      support: 0,
+      opposition: 0,
+      sides: {},
+      declarationOrder: 0,
+      immediateAftermaths: [],
+      selectedFilter: null,
+      locationsCapturedIds: [],
+      locationsNeutralizedIds: [],
+    };
+    engine.state.conflicts = [conflict];
+    engine.state.pending = {
+      decisionId: safeId("half-oppose", plan.card.id),
+      chooserSeat: HUMAN,
+      kind: "action",
+      optional: false,
+      visibility: "public",
+      prompt: "Action",
+      publicPrompt: "action",
+      options: [{ id: `oppose:${subject.id}:${conflict.id}`, label: "Oppose" }],
+      min: 1,
+      max: 1,
+      resume: { flow: "action" },
+    };
+    must(play(engine, HUMAN, `oppose:${subject.id}:${conflict.id}`));
+    const commitment = conflict.commitments.find((entry) => entry.instanceId === subject.id);
+    expect(commitment?.sourceAbility).toBe(behavior.character.useHalfAbilityAs.source);
+    expect(commitment?.asAbility).toBe(behavior.character.useHalfAbilityAs.as[0]);
+    expect(commitment?.halfContribution).toBe(true);
     return;
   }
 

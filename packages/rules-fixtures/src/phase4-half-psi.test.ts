@@ -1,0 +1,123 @@
+import { describe, expect, it } from "vitest";
+import { catalogMap } from "@b5/card-catalog";
+import { currentAbility } from "@b5/engine-kernel";
+import { HUMAN, NARN, cards, factionOf, must, play } from "./helpers";
+import { injectCard } from "./card-matrix/inject";
+import { chooseAction, conflictFor } from "./passive-wave-fixtures";
+import {
+  finishHalfPsiEvent,
+  halfPsiCard,
+  halfPsiConflictType,
+  halfPsiEventNames,
+  halfPsiSetup,
+  probeHalfPsiEvent,
+  probeStrategicReassignment,
+  probeUndergroundTelepath,
+  strategicSetup,
+  undergroundSetup,
+} from "./half-psi-fixtures";
+
+describe("Half-Psi opposition / Strategic Reassignment: R1 Used As / Participation; C17", () => {
+  it.each(halfPsiEventNames)("%s grants half-Psi opposition on the matching conflict type", (name) => {
+    probeHalfPsiEvent(halfPsiCard(name));
+  });
+
+  it.each(halfPsiEventNames)("%s rejects a wrong conflict type", (name) => {
+    const setup = halfPsiSetup(halfPsiCard(name));
+    const wrong = name === "Hidden Hand" ? "diplomacy" : name === "Say What They Want" ? "intrigue" : "intrigue";
+    const target = cards(setup.engine.state, NARN, "fixture.narn.ambassador")[0];
+    const conflict = conflictFor(setup.engine, target.id, wrong);
+    conflict.initiatorSeat = NARN;
+    expect(chooseAction(setup.engine, HUMAN, `play:${setup.subject.id}`).ok).toBe(false);
+    expect(factionOf(setup.engine, HUMAN).appliedInfluence).toBe(0);
+    expect(setup.engine.state.instances[setup.subject.id].zone).toBe("hand");
+  });
+
+  it.each(halfPsiEventNames)("%s does not allow half-Psi support, only opposition", (name) => {
+    const setup = halfPsiSetup(halfPsiCard(name));
+    const conflict = finishHalfPsiEvent(setup, halfPsiConflictType[name]);
+    expect(chooseAction(setup.engine, HUMAN, `support:${setup.teep.id}:${conflict.id}`).ok).toBe(false);
+    expect(setup.engine.state.instances[setup.teep.id].rotated).toBe(false);
+  });
+
+  it("Hidden Hand rounds half Psi up and keeps the committed ability for attacks", () => {
+    const setup = halfPsiSetup(halfPsiCard("Hidden Hand"));
+    setup.teep.printedDelta.psi = 5 - (catalogMap().get(setup.teep.definitionId)?.printedAbilities.psi ?? 0);
+    const conflict = finishHalfPsiEvent(setup, "intrigue");
+    must(chooseAction(setup.engine, HUMAN, `oppose:${setup.teep.id}:${conflict.id}`));
+    const psi = currentAbility(setup.engine.state, setup.teep, catalogMap().get(setup.teep.definitionId)!, "psi", catalogMap());
+    expect(psi % 2).toBe(1);
+    (setup.engine as unknown as { scoreConflict(value: typeof conflict): void }).scoreConflict(conflict);
+    expect(conflict.opposition).toBe(Math.ceil(psi / 2));
+    // Half-Psi opposition commits Psi, so attacks use Psi (C17 Used As).
+    const attacker = cards(setup.engine.state, NARN, "fixture.narn.ambassador")[0];
+    attacker.rotated = false;
+    attacker.printedDelta.psi = 20;
+    must(chooseAction(setup.engine, NARN, `attack:${attacker.id}:${setup.teep.id}:${conflict.id}`));
+    expect(setup.teep.normalDamage > 0 || setup.teep.neutralized).toBe(true);
+  });
+
+  it("blanked Underground Telepath loses half-Psi Intrigue and cannot oppose without Intrigue", () => {
+    const s = undergroundSetup();
+    s.subject.suppressed = true;
+    const target = cards(s.engine.state, NARN, "fixture.narn.ambassador")[0];
+    const conflict = conflictFor(s.engine, target.id, "intrigue");
+    conflict.initiatorSeat = NARN;
+    conflict.commitments = [];
+    expect(chooseAction(s.engine, HUMAN, `oppose:${s.subject.id}:${conflict.id}`).ok).toBe(false);
+  });
+
+  it("Underground Telepath executes half-Psi as Intrigue through sponsorship", () => {
+    probeUndergroundTelepath(halfPsiCard("Underground Telepath"));
+  });
+
+  it("Underground Telepath cannot use half Psi as Diplomacy", () => {
+    const s = undergroundSetup();
+    s.subject.printedDelta.diplomacy = -(s.definition.printedAbilities.diplomacy ?? 0);
+    const target = cards(s.engine.state, NARN, "fixture.narn.ambassador")[0];
+    const conflict = conflictFor(s.engine, target.id, "diplomacy");
+    conflict.initiatorSeat = NARN;
+    conflict.commitments = [];
+    expect(chooseAction(s.engine, HUMAN, `oppose:${s.subject.id}:${conflict.id}`).ok).toBe(false);
+  });
+
+  it("Strategic Reassignment clears leadership without readying", () => {
+    probeStrategicReassignment(halfPsiCard("Strategic Reassignment"));
+  });
+
+  it("Strategic Reassignment rejects a character who is not leading", () => {
+    const s = strategicSetup();
+    s.leader.leaderOf = null;
+    expect(chooseAction(s.engine, HUMAN, `play:${s.subject.id}`).ok).toBe(false);
+    expect(factionOf(s.engine, HUMAN).appliedInfluence).toBe(0);
+  });
+
+  it("Strategic Reassignment rejects another player's leader", () => {
+    const s = strategicSetup();
+    s.leader.controllerSeat = NARN;
+    s.leader.ownerSeat = NARN;
+    expect(chooseAction(s.engine, HUMAN, `play:${s.subject.id}`).ok).toBe(false);
+  });
+
+  it("Strategic Reassignment removes leader commitments from an open conflict", () => {
+    const s = strategicSetup();
+    const conflict = conflictFor(s.engine, s.fleet.id, "military");
+    conflict.commitments = [
+      { instanceId: s.fleet.id, seatId: HUMAN, sideSeat: HUMAN, role: "support", sourceAbility: "military", asAbility: "military" },
+      { instanceId: s.leader.id, seatId: HUMAN, sideSeat: HUMAN, role: "leader", sourceAbility: "leadership", asAbility: "leadership" },
+    ];
+    must(chooseAction(s.engine, HUMAN, `play:${s.subject.id}`));
+    if (s.engine.state.pending?.resume.flow === "target") must(play(s.engine, HUMAN, s.leader.id));
+    expect(conflict.commitments.some((entry) => entry.instanceId === s.leader.id)).toBe(false);
+    expect(conflict.commitments.some((entry) => entry.instanceId === s.fleet.id)).toBe(true);
+  });
+
+  it("half-Psi opposition resumes from a serialized snapshot", () => {
+    const setup = halfPsiSetup(halfPsiCard("Hidden Hand"));
+    const conflict = finishHalfPsiEvent(setup, "intrigue");
+    const snapshot = JSON.parse(JSON.stringify(setup.engine.snapshot()));
+    setup.engine.restore(snapshot);
+    must(chooseAction(setup.engine, HUMAN, `oppose:${setup.teep.id}:${conflict.id}`));
+    expect(setup.engine.state.conflicts[0].commitments.some((entry) => entry.halfContribution)).toBe(true);
+  });
+});

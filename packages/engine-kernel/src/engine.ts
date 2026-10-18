@@ -1834,6 +1834,7 @@ export class Engine {
     const card = this.state.instances[commitment.instanceId];
     if (!card || card.neutralized) return 0;
     let value = currentAbility(this.state, card, this.def(card), commitment.sourceAbility, this.deps.catalog);
+    if (commitment.halfContribution) value = Math.ceil(value / 2);
     if (card.resolutionDouble && this.state.phase === "resolution") value *= 2;
     if (conflict.status === "canceled") return 0;
     return value;
@@ -3121,6 +3122,18 @@ export class Engine {
     if (behavior.forbidPsiCorpsFaction) {
       if (this.state.factions.some((entry) => !entry.eliminated && entry.psiCorps)) return false;
     }
+    if (behavior.requireLeadingFleet) {
+      const leaders = this.targetsFor(actor, "controlled-character").filter((target) =>
+        this.eventCharacterTargetLegal(behavior, target),
+      );
+      if (leaders.length === 0) return false;
+    }
+    if (behavior.target === "conflict" && behavior.conflictType) {
+      const matching = this.state.conflicts.some(
+        (conflict) => conflict.status === "initiated" && conflict.type === behavior.conflictType,
+      );
+      if (!matching) return false;
+    }
     return true;
   }
 
@@ -3333,6 +3346,7 @@ export class Engine {
     if (event.minTargetDoomMarks !== undefined) {
       if (this.markTotal(target, "doom") < event.minTargetDoomMarks) return false;
     }
+    if (event.requireLeadingFleet && !target.leaderOf) return false;
     return true;
   }
 
@@ -4294,6 +4308,28 @@ export class Engine {
         if (!conflict.alternateParticipationAbilities.includes(op.ability)) {
           conflict.alternateParticipationAbilities.push(op.ability);
         }
+      } else if (op.op === "grantAlternateOpposition") {
+        const conflict =
+          this.state.conflicts.find((entry) => entry.id === targets[0]) ??
+          this.state.conflicts.find((entry) => entry.status === "initiated");
+        if (!conflict) throw new Error("Choose a conflict.");
+        const opposition = conflict.alternateOppositionAbilities ?? (conflict.alternateOppositionAbilities = []);
+        if (!opposition.includes(op.ability)) opposition.push(op.ability);
+        if (op.half) {
+          const half = conflict.halfAlternateOppositionAbilities ?? (conflict.halfAlternateOppositionAbilities = []);
+          if (!half.includes(op.ability)) half.push(op.ability);
+        }
+      } else if (op.op === "clearLeadership") {
+        const target = this.state.instances[targets[0] ?? ""];
+        if (!target?.leaderOf) throw new Error("Choose a character leading a fleet.");
+        target.leaderOf = null;
+        target.sustainLeadership = false;
+        for (const conflict of this.state.conflicts) {
+          conflict.commitments = conflict.commitments.filter(
+            (commitment) => !(commitment.instanceId === target.id && commitment.role === "leader"),
+          );
+        }
+        this.log("public", `${this.def(target).name} is no longer leading a fleet.`);
       } else if (op.op === "grantParticipantHalfDamage") {
         const conflict =
           this.state.conflicts.find((entry) => entry.id === targets[0]) ??
@@ -6034,7 +6070,7 @@ export class Engine {
     const card = this.state.instances[instanceId];
     const conflict = this.state.conflicts.find((entry) => entry.id === conflictId);
     if (!card || !conflict || !this.canParticipate(card, conflict, role === "support" ? "support" : "oppose")) throw new Error("That participation is not legal.");
-    const ability = this.participationAbility(card, conflict);
+    const ability = this.participationAbility(card, conflict, role === "support" ? "support" : "oppose");
     this.rotateCard(card);
     conflict.commitments.push({
       instanceId: card.id,
@@ -6043,6 +6079,7 @@ export class Engine {
       role: role === "support" ? "support" : "oppose",
       sourceAbility: ability.source,
       asAbility: ability.as,
+      ...(ability.half ? { halfContribution: true } : {}),
     });
     this.applyParticipationEntry(conflict, card, true);
     this.joinFleetLeaders(conflict, card);
@@ -7468,7 +7505,16 @@ export class Engine {
         return false;
       }
     }
-    if (definition.primaryType === "character" && conflict.type === "military") return false;
+    if (definition.primaryType === "character" && conflict.type === "military") {
+      // Characters have no Military; they may join only via an alternate ability (C17 / half-Psi oppose).
+      const alts = [
+        ...conflict.alternateParticipationAbilities,
+        ...(role === "oppose" ? (conflict.alternateOppositionAbilities ?? []) : []),
+      ];
+      const halfAs = !this.hostTextBlanked(card) ? this.behavior(card)?.character?.useHalfAbilityAs : undefined;
+      const halfCoversMilitary = Boolean(halfAs?.as.includes("military"));
+      if (!alts.some((ability) => ability !== "military") && !halfCoversMilitary) return false;
+    }
     if (definition.primaryType === "location" && role === "support") return false;
     if (definition.primaryType === "location") {
       const locationBehavior = this.behavior(card)?.location;
@@ -7487,7 +7533,7 @@ export class Engine {
     card: CardInstance,
     conflict: ConflictState,
     role: "support" | "oppose" = "support",
-  ): { source: AbilityName; as: AbilityName } {
+  ): { source: AbilityName; as: AbilityName; half?: boolean } {
     const fallback = (["diplomacy", "intrigue", "psi", "military", "leadership"] as const).includes(conflict.type as AbilityName)
       ? (conflict.type as AbilityName)
       : "diplomacy";
@@ -7495,16 +7541,29 @@ export class Engine {
     const fleetAlternate = !this.hostTextBlanked(card) && this.behavior(card)?.fleet?.participationUsingMilitary?.includes(conflict.type);
     if (fleetAlternate && (!requested || requested === "military")) return { source: "military", as: "military" };
     const asRequested = this.state.currentArgs.asAbility as AbilityName | undefined;
+    const halfAs =
+      !this.hostTextBlanked(card) ? this.behavior(card)?.character?.useHalfAbilityAs : undefined;
+    const halfAsApplies = Boolean(halfAs && halfAs.as.includes(fallback));
     if (requested && ABILITIES.includes(requested)) {
       const oppositionAlts = conflict.alternateOppositionAbilities ?? [];
       const allowed =
         requested === fallback ||
         conflict.alternateParticipationAbilities.includes(requested) ||
-        (role === "oppose" && oppositionAlts.includes(requested));
+        (role === "oppose" && oppositionAlts.includes(requested)) ||
+        (halfAsApplies && halfAs!.source === requested);
       if (allowed) {
+        const half =
+          (halfAsApplies && halfAs!.source === requested) ||
+          (role === "oppose" && (conflict.halfAlternateOppositionAbilities ?? []).includes(requested));
         return {
           source: requested,
-          as: asRequested && ABILITIES.includes(asRequested) ? asRequested : requested,
+          as:
+            halfAsApplies && halfAs!.source === requested
+              ? fallback
+              : asRequested && ABILITIES.includes(asRequested)
+                ? asRequested
+                : requested,
+          ...(half ? { half: true } : {}),
         };
       }
     }
@@ -7512,13 +7571,21 @@ export class Engine {
     if (currentAbility(this.state, card, definition, fallback, this.deps.catalog) > 0) {
       return { source: fallback, as: fallback };
     }
+    if (
+      halfAsApplies &&
+      currentAbility(this.state, card, definition, halfAs!.source, this.deps.catalog) > 0
+    ) {
+      return { source: halfAs!.source, as: fallback, half: true };
+    }
     const alternates = [
       ...conflict.alternateParticipationAbilities,
       ...(role === "oppose" ? (conflict.alternateOppositionAbilities ?? []) : []),
     ];
     for (const alternate of alternates) {
       if (currentAbility(this.state, card, definition, alternate, this.deps.catalog) > 0) {
-        return { source: alternate, as: alternate };
+        const half =
+          role === "oppose" && (conflict.halfAlternateOppositionAbilities ?? []).includes(alternate);
+        return { source: alternate, as: alternate, ...(half ? { half: true } : {}) };
       }
     }
     return { source: fallback, as: fallback };
@@ -9547,6 +9614,7 @@ export class Engine {
       status?: ConflictState["status"];
       alternateParticipationAbilities?: ConflictState["alternateParticipationAbilities"];
       alternateOppositionAbilities?: ConflictState["alternateOppositionAbilities"];
+      halfAlternateOppositionAbilities?: ConflictState["halfAlternateOppositionAbilities"];
     },
   ): ConflictState {
     const conflict: ConflictState = {
@@ -9567,6 +9635,7 @@ export class Engine {
       targetCardId: null,
       alternateParticipationAbilities: partial.alternateParticipationAbilities ?? [],
       alternateOppositionAbilities: partial.alternateOppositionAbilities ?? [],
+      halfAlternateOppositionAbilities: partial.halfAlternateOppositionAbilities ?? [],
       participantHalfDamageSeats: [],
       locationsCapturedIds: [],
       locationsNeutralizedIds: [],

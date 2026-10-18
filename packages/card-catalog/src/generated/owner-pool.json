@@ -32121,7 +32121,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "All characters may use half their Psi to oppose a target Intrigue conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.hidden-hand"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "hidden_hand.webp"
@@ -32138,9 +32140,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 635 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -58548,7 +58550,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "All characters may use half their Psi to oppose a target Military conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.psionic-sabotage"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "psionic_sabotage.webp"
@@ -58565,9 +58569,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 1158 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -64573,7 +64577,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "All characters may use half their Psi to oppose a target Diplomacy conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.say-what-they-want"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "say_what_they_want.webp"
@@ -64590,9 +64596,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 1278 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -71257,7 +71263,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target one of your characters leading a fleet. He is no longer leading the fleet, but he remains rotated."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.strategic-reassignment"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "strategic_reassignment.webp"
@@ -71274,9 +71282,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 1410 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -80045,7 +80053,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Underground Telepath may use half his Psi as Intrigue."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.underground-telepath"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "underground_telepath.webp"
@@ -80062,9 +80072,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 1585 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

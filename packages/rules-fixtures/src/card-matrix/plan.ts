@@ -283,9 +283,14 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
       case "addConflictSupport":
       case "selectAftermathFilter":
       case "grantAlternateParticipation":
+      case "grantAlternateOpposition":
       case "grantParticipantHalfDamage":
       case "grantParticipantsAttackDamageResist":
         addType(into, "conflict");
+        break;
+      case "clearLeadership":
+        addType(into, "character");
+        addType(into, "fleet");
         break;
       case "declareWarState":
       case "rotateAmbassador":
@@ -410,6 +415,14 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
   if (behavior.character?.cannotHostContingency) addType(into, "contingency");
   if (behavior.character?.ignoresDamageAbilityReduction || behavior.character?.participationRequiresOwnOrTargetedConflict) {
     addType(into, "character");
+  }
+  if (behavior.character?.useHalfAbilityAs) {
+    addType(into, "character");
+    addType(into, "conflict");
+  }
+  if (behavior.event?.requireLeadingFleet) {
+    addType(into, "character");
+    addType(into, "fleet");
   }
   if (behavior.character?.abilityPerInnerCircle || behavior.character?.cannotAttackMundaneRace) addType(into, "character");
   if (behavior.character?.abilityPerMarksInPlay) {
@@ -612,6 +625,8 @@ function mechanismKeysFor(behavior: Behavior | undefined, vanilla: boolean): str
   if (behavior.character?.abilityPerInnerCircle) keys.add("flag:abilityPerInnerCircle");
   if (behavior.character?.abilityPerMarksInPlay) keys.add("flag:abilityPerMarksInPlay");
   if (behavior.character?.cannotAttackMundaneRace) keys.add("flag:cannotAttackMundaneRace");
+  if (behavior.character?.useHalfAbilityAs) keys.add("flag:useHalfAbilityAs");
+  if (behavior.event?.requireLeadingFleet) keys.add("flag:requireLeadingFleet");
   if (behavior.fleet?.activated) keys.add("flag:fleetActivated");
   if (behavior.fleet?.sponsorMinSameRaceFactions) keys.add("flag:sponsorMinSameRaceFactions");
   if (behavior.fleet?.sponsorRequireIsaOrVorlonMarks) keys.add("flag:sponsorRequireIsaOrVorlonMarks");

@@ -179,6 +179,13 @@ export type EffectOp =
   | { op: "adjustTensionBetweenFactions"; amount: number }
   /** Allow using `ability` to support/oppose the targeted conflict (conflict-scoped). */
   | { op: "grantAlternateParticipation"; ability: AbilityName }
+  /**
+   * Allow using `ability` only to oppose the targeted conflict.
+   * When `half` is set, opposition strength is ceil(current ability / 2).
+   */
+  | { op: "grantAlternateOpposition"; ability: AbilityName; half?: boolean }
+  /** End leadership of the targeted character without readying them (Strategic Reassignment). */
+  | { op: "clearLeadership" }
   /** Your characters participating in the targeted conflict take half attack damage. */
   | { op: "grantParticipantHalfDamage" }
   | { op: "grantCannotBeAttacked"; until: "endOfTurn" }
@@ -405,6 +412,8 @@ export interface EventBehavior {
   requireNotAmbassador?: boolean;
   /** Character target must have at least this many Doom marks (Reaping Iniquity). */
   minTargetDoomMarks?: number;
+  /** Character target must currently lead a fleet (Strategic Reassignment). */
+  requireLeadingFleet?: boolean;
   ops: EffectOp[];
 }
 
@@ -550,6 +559,11 @@ export interface CharacterBehavior {
   cannotAttackMundaneRace?: string;
   ignoresDamageAbilityReduction?: boolean;
   participationRequiresOwnOrTargetedConflict?: boolean;
+  /**
+   * May use half of `source` (ceil) as any listed ability for participation
+   * (Underground Telepath → half Psi as Intrigue).
+   */
+  useHalfAbilityAs?: { source: AbilityName; as: AbilityName[] };
   /** Fires when the character enters by put-into-play / sponsorship (not return-to-play). */
   onPutIntoPlay?: "choose-keep-ability";
   /** Ops applied once when this character enters by ordinary sponsorship. */
@@ -1434,6 +1448,43 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "enhancement.life-pods", enhancement: { attachTo: "fleet", hostControl: "any", allowNeutralizedHost: true, uniquePerHost: true, protectsFleetLeaders: true } }),
   behavior({ id: "character.cynthia-and-rosa", character: { ignoresDamageAbilityReduction: true } }),
   behavior({ id: "character.david", character: { participationRequiresOwnOrTargetedConflict: true } }),
+  behavior({ id: "character.underground-telepath", character: { useHalfAbilityAs: { source: "psi", as: ["intrigue"] } } }),
+  behavior({
+    id: "event.hidden-hand",
+    event: {
+      influenceCost: 1,
+      target: "conflict",
+      conflictType: "intrigue",
+      ops: [{ op: "grantAlternateOpposition", ability: "psi", half: true }],
+    },
+  }),
+  behavior({
+    id: "event.psionic-sabotage",
+    event: {
+      influenceCost: 1,
+      target: "conflict",
+      conflictType: "military",
+      ops: [{ op: "grantAlternateOpposition", ability: "psi", half: true }],
+    },
+  }),
+  behavior({
+    id: "event.say-what-they-want",
+    event: {
+      influenceCost: 1,
+      target: "conflict",
+      conflictType: "diplomacy",
+      ops: [{ op: "grantAlternateOpposition", ability: "psi", half: true }],
+    },
+  }),
+  behavior({
+    id: "event.strategic-reassignment",
+    event: {
+      influenceCost: 1,
+      target: "controlled-character",
+      requireLeadingFleet: true,
+      ops: [{ op: "clearLeadership" }],
+    },
+  }),
   behavior({ id: "event.carpe-diem", event: { influenceCost: 5, target: "discard-event", ops: [{ op: "retrieveDiscardToHand" }] } }),
   behavior({ id: "event.recalled-to-service", event: { influenceCost: 5, target: "discard-character", ops: [{ op: "retrieveDiscardToHand" }] } }),
   behavior({ id: "event.light-shines", event: { influenceCost: 3, target: "character", purgeMarkCost: "vorlon", ops: [{ op: "purgeMark", mark: "shadow", amount: 1 }, { op: "gainVorlonInfluence", amount: 1 }] } }),
