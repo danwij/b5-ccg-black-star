@@ -76,6 +76,7 @@ export class CatalogScreen {
   private scrollSyncQueued = false;
   private readonly search: HTMLInputElement;
   private readonly filterOptions: ReturnType<typeof collectFilterOptions>;
+  private overlayHost: Container | null = null;
   private active = false;
 
   constructor(
@@ -132,6 +133,7 @@ export class CatalogScreen {
   activate(): void {
     this.active = true;
     this.setSearchInputInteractive(true);
+    this.ensureOverlayAttached();
     if (!this.search.isConnected) document.body.appendChild(this.search);
   }
 
@@ -150,7 +152,15 @@ export class CatalogScreen {
   }
 
   attachOverlay(stage: Container): void {
-    stage.addChild(this.overlay);
+    this.overlayHost = stage;
+    this.ensureOverlayAttached();
+  }
+
+  /** Home deactivation removes the inspector layer; put it back before any card can open. */
+  private ensureOverlayAttached(): void {
+    const host = this.overlayHost;
+    if (!host || this.overlay.parent === host) return;
+    host.addChild(this.overlay);
   }
 
   async show(): Promise<void> {
@@ -315,10 +325,11 @@ export class CatalogScreen {
     this.handlers.onRender();
   }
 
-  private setSearchInputInteractive(visible: boolean): void {
-    this.search.style.visibility = visible ? "visible" : "hidden";
-    this.search.style.pointerEvents = visible ? "auto" : "none";
-    if (!visible) this.search.blur();
+  private setSearchInputInteractive(interactive: boolean): void {
+    // Keep the text visible. Hiding the overlay input made a failed inspector look like a wiped field.
+    this.search.style.visibility = "visible";
+    this.search.style.pointerEvents = interactive ? "auto" : "none";
+    if (!interactive) this.search.blur();
   }
 
   private closeInspector(): void {
@@ -328,7 +339,7 @@ export class CatalogScreen {
   }
 
   private async openInspector(card: OwnerCardFace): Promise<void> {
-    // Single open path: dismiss any prior inspector, keep search visible until this one mounts.
+    this.ensureOverlayAttached();
     this.dismissInspector();
     this.search.blur();
     this.selected = card;
