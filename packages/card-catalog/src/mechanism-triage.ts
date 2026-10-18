@@ -863,6 +863,20 @@ function simpleAftermathBehavior(card: OwnerCardFace): string | null {
   ) {
     return "aftermath.failed-goals";
   }
+  if (
+    /^no character in the target ambassador'?s faction may rotate to lead a fleet unless there is no ready character in the faction with more leadership\.?/i.test(
+      body,
+    )
+  ) {
+    return "aftermath.chain-of-command";
+  }
+  if (
+    /^target a player who lost a fleet in the conflict\.?\s*his ambassador loses 1 point from an ability of your choice\.?/i.test(
+      body,
+    )
+  ) {
+    return "aftermath.news-of-defeat";
+  }
 
   if (!/\btarget\b/i.test(body) && /\bwon\b/i.test(body)) return "aftermath.won";
   if (IDENTITY_ONLY.test(body)) return "aftermath.won";
@@ -1658,6 +1672,36 @@ function proposedBehavior(card: OwnerCardFace, buckets: MechanismBucket[]): stri
       )
     ) {
       return "conflict.forget-something";
+    } else if (
+      /^target an agenda\.?\s*the agenda is blanked for the rest of the turn\.?\s*this effect is extended by 1 turn for each 5 by which this conflict is successful\.?$/i.test(
+        body,
+      )
+    ) {
+      return "conflict.diplomatic-intrusion";
+    } else if (
+      /^if you do not support with at least one character with psi above 0,? this conflict fails\.?\s*psi may be used as intrigue in this conflict\.?\s*if successful,? reveal all hidden agendas besides your own\.?$/i.test(
+        body,
+      )
+    ) {
+      return "conflict.psi-interrogation";
+    } else if (
+      /^target one character not in play in another player'?s discard pile\.?\s*if you succeed by at least that character'?s influence cost,? bring the target into play as a supporting character for you\.?$/i.test(
+        body,
+      )
+    ) {
+      return "conflict.witness-protection";
+    } else if (
+      /^target one card\.?\s*if successful,? this conflict becomes an enhancement on the target card\.?\s*while enhanced by this card,? treat the card as if its effect text were blank\.?$/i.test(
+        body,
+      )
+    ) {
+      return "conflict.forced-impairment";
+    } else if (
+      /^if successful,? this card becomes a faction enhancement for you which reduces all damage your characters suffer when attacked during an intrigue conflict by 2\.?$/i.test(
+        body,
+      )
+    ) {
+      return "conflict.supplement-security";
     }
   }
   if (card.primaryType === "Agenda") {

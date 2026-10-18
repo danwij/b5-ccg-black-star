@@ -978,7 +978,8 @@ export function probeMechanism(plan: CardTestPlan): void {
     !behavior.aftermath?.hostCannotParticipate &&
     !behavior.aftermath?.discardAtStartOfNextAftermathRound &&
     !behavior.aftermath?.requireBoldTrait &&
-    !behavior.aftermath?.requireTargetDamaged
+    !behavior.aftermath?.requireTargetDamaged &&
+    !behavior.aftermath?.hostFactionLeadRequiresHighestReadyLeadership
   ) {
     const ambassador = cards(engine.state, HUMAN, "fixture.human.ambassador")[0];
     ambassador.zone = "innerCircle";
@@ -1284,6 +1285,7 @@ export function probeMechanism(plan: CardTestPlan): void {
     behavior.aftermath?.hostCannotHealNextTurn ||
     behavior.aftermath?.hostCannotParticipate ||
     behavior.aftermath?.discardAtStartOfNextAftermathRound ||
+    behavior.aftermath?.requireTargetLostFleetInConflict ||
     behavior.aftermath?.target === "other-faction" ||
     behavior.aftermath?.target === "any-faction" ||
     behavior.aftermath?.target === "own-supporting-with-mark" ||
@@ -1360,6 +1362,16 @@ export function probeMechanism(plan: CardTestPlan): void {
     if (behavior.aftermath.hostFactionMustRotateIcToInitiate) {
       expect(behavior.aftermath.remainsInPlay).toBe(true);
       expect(behavior.aftermath.target).toBe("any-ambassador");
+    }
+    if (behavior.aftermath.hostFactionLeadRequiresHighestReadyLeadership) {
+      expect(behavior.aftermath.remainsInPlay).toBe(true);
+      expect(behavior.aftermath.target).toBe("any-ambassador");
+      expect(behavior.aftermath.needsWon).toBe(false);
+      expect(behavior.aftermath.conflictTypes).toContain("military");
+    }
+    if (behavior.aftermath.requireTargetLostFleetInConflict) {
+      expect(behavior.aftermath.target).toBe("other-faction");
+      expect(behavior.aftermath.ops.some((op) => op.op === "reduceAmbassadorPrintedAbilityChosen")).toBe(true);
     }
     if (behavior.aftermath.requireInitiatorGainedInfluenceFromConflict) {
       expect(
@@ -1572,6 +1584,45 @@ export function probeMechanism(plan: CardTestPlan): void {
   if (behavior.conflict?.participationRequireActorRaceFleets) {
     expect(behavior.conflict.onInitiateSetUnrest).toBe(5);
     expect(behavior.conflict.reduceUnrestPerWinMargin).toBe(20);
+    return;
+  }
+
+  if (behavior.conflict?.failUnlessInitiatorSupportedWithPsi) {
+    expect(behavior.conflict.allowAlternateParticipation).toContain("psi");
+    expect(behavior.conflict.onWin?.some((op) => op.op === "revealHiddenAgendasExceptActor")).toBe(true);
+    return;
+  }
+
+  if (behavior.conflict?.onWin?.some((op) => op.op === "blankConflictTargetExtendedByMargin")) {
+    expect(behavior.conflict.targetAgenda).toBeTruthy();
+    return;
+  }
+
+  if (behavior.conflict?.onWin?.some((op) => op.op === "takeConflictTargetFromDiscardToSupportIfMarginGeCost")) {
+    expect(behavior.conflict.targetDiscardCharacter?.otherOwner).toBe(true);
+    return;
+  }
+
+  if (behavior.aftermath?.hostFactionLeadRequiresHighestReadyLeadership) {
+    expect(behavior.aftermath.remainsInPlay).toBe(true);
+    expect(behavior.aftermath.target).toBe("any-ambassador");
+    return;
+  }
+
+  if (behavior.conflict?.targetAnyInPlay) {
+    expect(behavior.conflict.onWin?.some((op) => op.op === "attachSelfAsEnhancementOnConflictTarget")).toBe(true);
+    expect(behavior.enhancement?.blankHostWhileAttached).toBe(true);
+    return;
+  }
+
+  if (behavior.conflict?.onWin?.some((op) => op.op === "attachSelfAsFactionEnhancement")) {
+    expect(behavior.enhancement?.controlledCharactersAttackDamageResist?.amount).toBeGreaterThan(0);
+    return;
+  }
+
+  if (behavior.aftermath?.requireTargetLostFleetInConflict) {
+    expect(behavior.aftermath.target).toBe("other-faction");
+    expect(behavior.aftermath.ops.some((op) => op.op === "reduceAmbassadorPrintedAbilityChosen")).toBe(true);
     return;
   }
 

@@ -8531,6 +8531,635 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     engine2["resolveNextConflict"]();
     expect(agenda2.zone).toBe("agenda");
   });
+
+  it("Chain of Command blocks leading when a ready higher-Leadership character exists", () => {
+    const face = owner("Chain of Command");
+    expect(face.coverageByRuleset[RULESET]).toBe("enabled");
+    const engine = startAction({ humanThird: "fixture.event.gain-one" });
+    const amb = cards(engine.state, NARN, "fixture.narn.ambassador")[0];
+    const low = injectCard(engine, NARN, catalogMap().get("fixture.narn.diplomat")!, "support");
+    low.faceDown = false;
+    low.printedDelta.leadership = 1;
+    const high = injectCard(engine, NARN, catalogMap().get("fixture.human.officer")!, "support");
+    high.faceDown = false;
+    high.controllerSeat = NARN;
+    high.printedDelta.leadership = 4;
+    const fleet = cards(engine.state, NARN, "fixture.narn.cruiser")[0];
+    fleet.zone = "support";
+    fleet.faceDown = false;
+    const aftermath = injectCard(engine, HUMAN, face, "support");
+    aftermath.faceDown = false;
+    aftermath.attachedTo = amb.id;
+    expect(engine["chainOfCommandBlocksLead"](low)).toBe(true);
+    expect(engine["chainOfCommandBlocksLead"](high)).toBe(false);
+    expect(() => engine["lead"](NARN, low.id, fleet.id)).toThrow(/Chain of Command/i);
+    engine["lead"](NARN, high.id, fleet.id);
+    expect(high.leaderOf).toBe(fleet.id);
+
+    // Illegal without the aftermath: lead gate is inactive.
+    const engine2 = startAction({ humanThird: "fixture.event.gain-one" });
+    const low2 = injectCard(engine2, NARN, catalogMap().get("fixture.narn.diplomat")!, "support");
+    low2.faceDown = false;
+    low2.printedDelta.leadership = 1;
+    const high2 = injectCard(engine2, NARN, catalogMap().get("fixture.human.officer")!, "support");
+    high2.faceDown = false;
+    high2.controllerSeat = NARN;
+    high2.printedDelta.leadership = 4;
+    expect(engine2["chainOfCommandBlocksLead"](low2)).toBe(false);
+  });
+
+  it("Diplomatic Intrusion blanks an agenda through the rest of the turn, extended per 5 margin", () => {
+    const face = owner("Diplomatic Intrusion");
+    expect(face.coverageByRuleset[RULESET]).toBe("enabled");
+    const engine = startAction({ humanThird: "fixture.event.gain-one" });
+    const agenda = injectCard(engine, NARN, owner("Imperialism"), "agenda");
+    agenda.faceDown = false;
+    const amb = cards(engine.state, NARN, "fixture.narn.ambassador")[0];
+    const beforeLead = currentAbility(engine.state, amb, engine["def"](amb), "leadership", catalogMap());
+    const conflictCard = injectCard(engine, HUMAN, face, "hand");
+    conflictCard.zone = "submitted";
+    conflictCard.faceDown = false;
+    const support = cards(engine.state, HUMAN, "fixture.human.ambassador")[0];
+    support.printedDelta.diplomacy = 6;
+    const conflict = {
+      id: "di-conflict",
+      origin: "card" as const,
+      initiatorSeat: HUMAN,
+      type: "diplomacy" as const,
+      cardInstanceId: conflictCard.id,
+      behaviorId: "conflict.diplomatic-intrusion",
+      faceDown: false,
+      status: "initiated" as const,
+      resolveFirst: false,
+      rewardMargin: null as number | null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      targetLocationId: null,
+      targetFactionSeat: null,
+      targetCardId: agenda.id,
+      alternateParticipationAbilities: [] as string[],
+      participantHalfDamageSeats: [] as string[],
+      commitments: [
+        {
+          instanceId: support.id,
+          seatId: HUMAN,
+          sideSeat: HUMAN,
+          role: "support" as const,
+          sourceAbility: "diplomacy" as const,
+          asAbility: "diplomacy" as const,
+        },
+      ],
+      won: null as boolean | null,
+      rewardThresholdMet: null as boolean | null,
+      contested: null as boolean | null,
+      support: 0,
+      opposition: 0,
+      sides: {},
+      declarationOrder: 0,
+      immediateAftermaths: [] as string[],
+      selectedFilter: null,
+      locationsCapturedIds: [] as string[],
+      locationsNeutralizedIds: [] as string[],
+    };
+    engine.state.conflicts = [conflict];
+    engine.state.resolutionQueue = [conflict.id];
+    engine.state.phase = "resolution";
+    engine.state.substep = "attacks";
+    engine.state.cursor = 0;
+    engine.state.turn = 3;
+    engine["resolveNextConflict"]();
+    expect(agenda.suppressed).toBe(true);
+    expect(agenda.suppressedUntilTurn).toBe(4);
+    expect(currentAbility(engine.state, amb, engine["def"](amb), "leadership", catalogMap())).toBe(beforeLead - 2);
+
+    // Illegal: losing does not blank.
+    const engine2 = startAction({ humanThird: "fixture.event.gain-one" });
+    const agenda2 = injectCard(engine2, NARN, owner("Imperialism"), "agenda");
+    agenda2.faceDown = false;
+    const card2 = injectCard(engine2, HUMAN, face, "hand");
+    card2.zone = "submitted";
+    card2.faceDown = false;
+    const weak = cards(engine2.state, HUMAN, "fixture.human.ambassador")[0];
+    weak.printedDelta.diplomacy = -1;
+    const oppose = cards(engine2.state, NARN, "fixture.narn.ambassador")[0];
+    oppose.printedDelta.diplomacy = 3;
+    const lost = {
+      ...conflict,
+      id: "di-lost",
+      cardInstanceId: card2.id,
+      targetCardId: agenda2.id,
+      commitments: [
+        {
+          instanceId: weak.id,
+          seatId: HUMAN,
+          sideSeat: HUMAN,
+          role: "support" as const,
+          sourceAbility: "diplomacy" as const,
+          asAbility: "diplomacy" as const,
+        },
+        {
+          instanceId: oppose.id,
+          seatId: NARN,
+          sideSeat: NARN,
+          role: "oppose" as const,
+          sourceAbility: "diplomacy" as const,
+          asAbility: "diplomacy" as const,
+        },
+      ],
+    };
+    engine2.state.conflicts = [lost];
+    engine2.state.resolutionQueue = [lost.id];
+    engine2.state.phase = "resolution";
+    engine2.state.substep = "attacks";
+    engine2.state.cursor = 0;
+    engine2["resolveNextConflict"]();
+    expect(lost.won).toBe(false);
+    expect(agenda2.suppressed).toBe(false);
+    expect(agenda2.suppressedUntilTurn).toBeNull();
+  });
+
+  it("Psi Interrogation fails without Psi support and reveals others' hidden agendas when won", () => {
+    const face = owner("Psi Interrogation");
+    expect(face.coverageByRuleset[RULESET]).toBe("enabled");
+    const engine = startAction({ humanThird: "fixture.event.gain-one" });
+    const hidden = injectCard(engine, NARN, owner("Imperialism"), "agenda");
+    hidden.faceDown = true;
+    const ownHidden = injectCard(engine, HUMAN, owner("Imperialism"), "agenda");
+    ownHidden.faceDown = true;
+    const teep = injectCard(engine, HUMAN, catalogMap().get("fixture.psi.character")!, "support");
+    teep.faceDown = false;
+    teep.printedDelta.psi = 3;
+    const conflictCard = injectCard(engine, HUMAN, face, "hand");
+    conflictCard.zone = "submitted";
+    conflictCard.faceDown = false;
+    const conflict = {
+      id: "psi-int",
+      origin: "card" as const,
+      initiatorSeat: HUMAN,
+      type: "intrigue" as const,
+      cardInstanceId: conflictCard.id,
+      behaviorId: "conflict.psi-interrogation",
+      faceDown: false,
+      status: "initiated" as const,
+      resolveFirst: false,
+      rewardMargin: null as number | null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      targetLocationId: null,
+      targetFactionSeat: null,
+      targetCardId: null,
+      alternateParticipationAbilities: ["psi"] as string[],
+      participantHalfDamageSeats: [] as string[],
+      commitments: [
+        {
+          instanceId: teep.id,
+          seatId: HUMAN,
+          sideSeat: HUMAN,
+          role: "support" as const,
+          sourceAbility: "psi" as const,
+          asAbility: "intrigue" as const,
+        },
+      ],
+      won: null as boolean | null,
+      rewardThresholdMet: null as boolean | null,
+      contested: null as boolean | null,
+      support: 0,
+      opposition: 0,
+      sides: {},
+      declarationOrder: 0,
+      immediateAftermaths: [] as string[],
+      selectedFilter: null,
+      locationsCapturedIds: [] as string[],
+      locationsNeutralizedIds: [] as string[],
+    };
+    engine.state.conflicts = [conflict];
+    engine.state.resolutionQueue = [conflict.id];
+    engine.state.phase = "resolution";
+    engine.state.substep = "attacks";
+    engine.state.cursor = 0;
+    engine["resolveNextConflict"]();
+    expect(conflict.won).toBe(true);
+    expect(hidden.faceDown).toBe(false);
+    expect(ownHidden.faceDown).toBe(true);
+
+    // Illegal: intrigue support without Psi still fails the conflict.
+    const engine2 = startAction({ humanThird: "fixture.event.gain-one" });
+    const spy = cards(engine2.state, HUMAN, "fixture.human.ambassador")[0];
+    spy.printedDelta.intrigue = 5;
+    spy.printedDelta.psi = 0;
+    const card2 = injectCard(engine2, HUMAN, face, "hand");
+    card2.zone = "submitted";
+    card2.faceDown = false;
+    const noPsi = {
+      ...conflict,
+      id: "psi-int-fail",
+      cardInstanceId: card2.id,
+      commitments: [
+        {
+          instanceId: spy.id,
+          seatId: HUMAN,
+          sideSeat: HUMAN,
+          role: "support" as const,
+          sourceAbility: "intrigue" as const,
+          asAbility: "intrigue" as const,
+        },
+      ],
+    };
+    engine2.state.conflicts = [noPsi];
+    engine2.state.resolutionQueue = [noPsi.id];
+    engine2.state.phase = "resolution";
+    engine2.state.substep = "attacks";
+    engine2.state.cursor = 0;
+    engine2["resolveNextConflict"]();
+    expect(noPsi.won).toBe(false);
+  });
+
+  it("Witness Protection brings a discard character into support when margin meets cost", () => {
+    const face = owner("Witness Protection");
+    expect(face.coverageByRuleset[RULESET]).toBe("enabled");
+    const engine = startAction({ humanThird: "fixture.event.gain-one" });
+    const prey = injectCard(engine, NARN, catalogMap().get("fixture.narn.diplomat")!, "discard");
+    const cost = catalogMap().get("fixture.narn.diplomat")!.printedCost ?? 2;
+    const amb = cards(engine.state, HUMAN, "fixture.human.ambassador")[0];
+    amb.printedDelta.intrigue = cost + 1;
+    const conflictCard = injectCard(engine, HUMAN, face, "hand");
+    conflictCard.zone = "submitted";
+    conflictCard.faceDown = false;
+    const conflict = {
+      id: "wp-protect",
+      origin: "card" as const,
+      initiatorSeat: HUMAN,
+      type: "intrigue" as const,
+      cardInstanceId: conflictCard.id,
+      behaviorId: "conflict.witness-protection",
+      faceDown: false,
+      status: "initiated" as const,
+      resolveFirst: false,
+      rewardMargin: null as number | null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      targetLocationId: null,
+      targetFactionSeat: null,
+      targetCardId: prey.id,
+      alternateParticipationAbilities: [] as string[],
+      participantHalfDamageSeats: [] as string[],
+      commitments: [
+        {
+          instanceId: amb.id,
+          seatId: HUMAN,
+          sideSeat: HUMAN,
+          role: "support" as const,
+          sourceAbility: "intrigue" as const,
+          asAbility: "intrigue" as const,
+        },
+      ],
+      won: null as boolean | null,
+      rewardThresholdMet: null as boolean | null,
+      contested: null as boolean | null,
+      support: 0,
+      opposition: 0,
+      sides: {},
+      declarationOrder: 0,
+      immediateAftermaths: [] as string[],
+      selectedFilter: null,
+      locationsCapturedIds: [] as string[],
+      locationsNeutralizedIds: [] as string[],
+    };
+    engine.state.conflicts = [conflict];
+    engine.state.resolutionQueue = [conflict.id];
+    engine.state.phase = "resolution";
+    engine.state.substep = "attacks";
+    engine.state.cursor = 0;
+    engine["resolveNextConflict"]();
+    expect(prey.zone).toBe("support");
+    expect(prey.controllerSeat).toBe(HUMAN);
+
+    // Illegal: win with margin below printed cost leaves the character in discard.
+    const engine2 = startAction({ humanThird: "fixture.event.gain-one" });
+    const prey2 = injectCard(engine2, NARN, catalogMap().get("fixture.narn.diplomat")!, "discard");
+    const weak = cards(engine2.state, HUMAN, "fixture.human.ambassador")[0];
+    // Printed intrigue 1; keep total = cost - 1 so the conflict still wins.
+    weak.printedDelta.intrigue = cost - 2;
+    const card2 = injectCard(engine2, HUMAN, face, "hand");
+    card2.zone = "submitted";
+    card2.faceDown = false;
+    const low = {
+      ...conflict,
+      id: "wp-low",
+      cardInstanceId: card2.id,
+      targetCardId: prey2.id,
+      commitments: [
+        {
+          instanceId: weak.id,
+          seatId: HUMAN,
+          sideSeat: HUMAN,
+          role: "support" as const,
+          sourceAbility: "intrigue" as const,
+          asAbility: "intrigue" as const,
+        },
+      ],
+    };
+    engine2.state.conflicts = [low];
+    engine2.state.resolutionQueue = [low.id];
+    engine2.state.phase = "resolution";
+    engine2.state.substep = "attacks";
+    engine2.state.cursor = 0;
+    engine2["resolveNextConflict"]();
+    expect(low.won).toBe(true);
+    expect(low.support - low.opposition).toBeLessThan(cost);
+    expect(prey2.zone).toBe("discard");
+  });
+
+  it("Forced Impairment attaches and blanks the target's effect text", () => {
+    const face = owner("Forced Impairment");
+    expect(face.coverageByRuleset[RULESET]).toBe("enabled");
+    const engine = startAction({ humanThird: "fixture.event.gain-one" });
+    const agenda = injectCard(engine, NARN, owner("Imperialism"), "agenda");
+    agenda.faceDown = false;
+    const amb = cards(engine.state, NARN, "fixture.narn.ambassador")[0];
+    const beforeLead = currentAbility(engine.state, amb, engine["def"](amb), "leadership", catalogMap());
+    const conflictCard = injectCard(engine, HUMAN, face, "hand");
+    conflictCard.zone = "submitted";
+    conflictCard.faceDown = false;
+    const support = cards(engine.state, HUMAN, "fixture.human.ambassador")[0];
+    support.printedDelta.intrigue = 3;
+    const conflict = {
+      id: "fi-conflict",
+      origin: "card" as const,
+      initiatorSeat: HUMAN,
+      type: "intrigue" as const,
+      cardInstanceId: conflictCard.id,
+      behaviorId: "conflict.forced-impairment",
+      faceDown: false,
+      status: "initiated" as const,
+      resolveFirst: false,
+      rewardMargin: null as number | null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      targetLocationId: null,
+      targetFactionSeat: null,
+      targetCardId: agenda.id,
+      alternateParticipationAbilities: [] as string[],
+      participantHalfDamageSeats: [] as string[],
+      commitments: [
+        {
+          instanceId: support.id,
+          seatId: HUMAN,
+          sideSeat: HUMAN,
+          role: "support" as const,
+          sourceAbility: "intrigue" as const,
+          asAbility: "intrigue" as const,
+        },
+      ],
+      won: null as boolean | null,
+      rewardThresholdMet: null as boolean | null,
+      contested: null as boolean | null,
+      support: 0,
+      opposition: 0,
+      sides: {},
+      declarationOrder: 0,
+      immediateAftermaths: [] as string[],
+      selectedFilter: null,
+      locationsCapturedIds: [] as string[],
+      locationsNeutralizedIds: [] as string[],
+    };
+    engine.state.conflicts = [conflict];
+    engine.state.resolutionQueue = [conflict.id];
+    engine.state.phase = "resolution";
+    engine.state.substep = "attacks";
+    engine.state.cursor = 0;
+    engine["resolveNextConflict"]();
+    expect(conflictCard.zone).toBe("support");
+    expect(conflictCard.attachedTo).toBe(agenda.id);
+    expect(engine["hostTextBlanked"](agenda)).toBe(true);
+    expect(currentAbility(engine.state, amb, engine["def"](amb), "leadership", catalogMap())).toBe(beforeLead - 2);
+    engine["cleanupConflict"](conflict);
+    expect(conflictCard.zone).toBe("support");
+
+    // Illegal: losing does not attach.
+    const engine2 = startAction({ humanThird: "fixture.event.gain-one" });
+    const agenda2 = injectCard(engine2, NARN, owner("Imperialism"), "agenda");
+    agenda2.faceDown = false;
+    const card2 = injectCard(engine2, HUMAN, face, "hand");
+    card2.zone = "submitted";
+    card2.faceDown = false;
+    const weak = cards(engine2.state, HUMAN, "fixture.human.ambassador")[0];
+    weak.printedDelta.intrigue = -1;
+    const oppose = cards(engine2.state, NARN, "fixture.narn.ambassador")[0];
+    oppose.printedDelta.intrigue = 3;
+    const lost = {
+      ...conflict,
+      id: "fi-lost",
+      cardInstanceId: card2.id,
+      targetCardId: agenda2.id,
+      commitments: [
+        {
+          instanceId: weak.id,
+          seatId: HUMAN,
+          sideSeat: HUMAN,
+          role: "support" as const,
+          sourceAbility: "intrigue" as const,
+          asAbility: "intrigue" as const,
+        },
+        {
+          instanceId: oppose.id,
+          seatId: NARN,
+          sideSeat: NARN,
+          role: "oppose" as const,
+          sourceAbility: "intrigue" as const,
+          asAbility: "intrigue" as const,
+        },
+      ],
+    };
+    engine2.state.conflicts = [lost];
+    engine2.state.resolutionQueue = [lost.id];
+    engine2.state.phase = "resolution";
+    engine2.state.substep = "attacks";
+    engine2.state.cursor = 0;
+    engine2["resolveNextConflict"]();
+    expect(lost.won).toBe(false);
+    expect(card2.attachedTo).toBeNull();
+  });
+
+  it("Supplement Security becomes a faction enhancement that resists Intrigue attack damage", () => {
+    const face = owner("Supplement Security");
+    expect(face.coverageByRuleset[RULESET]).toBe("enabled");
+    const engine = startAction({ humanThird: "fixture.event.gain-one" });
+    const conflictCard = injectCard(engine, HUMAN, face, "hand");
+    conflictCard.zone = "submitted";
+    conflictCard.faceDown = false;
+    const amb = cards(engine.state, HUMAN, "fixture.human.ambassador")[0];
+    amb.printedDelta.diplomacy = 3;
+    const conflict = {
+      id: "ss-conflict",
+      origin: "card" as const,
+      initiatorSeat: HUMAN,
+      type: "diplomacy" as const,
+      cardInstanceId: conflictCard.id,
+      behaviorId: "conflict.supplement-security",
+      faceDown: false,
+      status: "initiated" as const,
+      resolveFirst: false,
+      rewardMargin: null as number | null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      targetLocationId: null,
+      targetFactionSeat: null,
+      targetCardId: null,
+      alternateParticipationAbilities: [] as string[],
+      participantHalfDamageSeats: [] as string[],
+      commitments: [
+        {
+          instanceId: amb.id,
+          seatId: HUMAN,
+          sideSeat: HUMAN,
+          role: "support" as const,
+          sourceAbility: "diplomacy" as const,
+          asAbility: "diplomacy" as const,
+        },
+      ],
+      won: null as boolean | null,
+      rewardThresholdMet: null as boolean | null,
+      contested: null as boolean | null,
+      support: 0,
+      opposition: 0,
+      sides: {},
+      declarationOrder: 0,
+      immediateAftermaths: [] as string[],
+      selectedFilter: null,
+      locationsCapturedIds: [] as string[],
+      locationsNeutralizedIds: [] as string[],
+    };
+    engine.state.conflicts = [conflict];
+    engine.state.resolutionQueue = [conflict.id];
+    engine.state.phase = "resolution";
+    engine.state.substep = "attacks";
+    engine.state.cursor = 0;
+    engine["resolveNextConflict"]();
+    expect(conflictCard.zone).toBe("support");
+    expect(conflictCard.attachedTo).toBeNull();
+    const victim = cards(engine.state, HUMAN, "fixture.human.diplomat")[0];
+    victim.zone = "support";
+    victim.faceDown = false;
+    engine.state.conflicts = [
+      {
+        ...conflict,
+        id: "ss-intrigue",
+        type: "intrigue",
+        status: "initiated",
+        cardInstanceId: null,
+        behaviorId: "conflict.intrigue",
+        won: null,
+      },
+    ];
+    expect(engine["monkAttackDamageResist"](victim)).toBe(2);
+    engine.state.conflicts[0]!.type = "diplomacy";
+    expect(engine["monkAttackDamageResist"](victim)).toBe(0);
+  });
+
+  it("News of Defeat lowers a chosen ambassador ability after a lost fleet", () => {
+    const face = owner("News of Defeat");
+    expect(face.coverageByRuleset[RULESET]).toBe("enabled");
+    const engine = startAction({ humanThird: "fixture.event.gain-one" });
+    const narnAmb = cards(engine.state, NARN, "fixture.narn.ambassador")[0];
+    const before = currentAbility(engine.state, narnAmb, engine["def"](narnAmb), "diplomacy", catalogMap());
+    const fleet = cards(engine.state, NARN, "fixture.narn.cruiser")[0];
+    fleet.zone = "support";
+    fleet.faceDown = false;
+    fleet.neutralized = true;
+    const humanFleet = cards(engine.state, HUMAN, "fixture.human.cruiser")[0];
+    humanFleet.zone = "support";
+    humanFleet.faceDown = false;
+    const conflict = {
+      id: "nod-conflict",
+      origin: "card" as const,
+      initiatorSeat: HUMAN,
+      type: "military" as const,
+      cardInstanceId: null,
+      behaviorId: "conflict.military",
+      faceDown: false,
+      status: "resolved" as const,
+      resolveFirst: false,
+      rewardMargin: null as number | null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      targetLocationId: null,
+      targetFactionSeat: null,
+      targetCardId: null,
+      alternateParticipationAbilities: [] as string[],
+      participantHalfDamageSeats: [] as string[],
+      commitments: [
+        {
+          instanceId: humanFleet.id,
+          seatId: HUMAN,
+          sideSeat: HUMAN,
+          role: "support" as const,
+          sourceAbility: "military" as const,
+          asAbility: "military" as const,
+        },
+        {
+          instanceId: fleet.id,
+          seatId: NARN,
+          sideSeat: NARN,
+          role: "oppose" as const,
+          sourceAbility: "military" as const,
+          asAbility: "military" as const,
+        },
+      ],
+      won: true,
+      rewardThresholdMet: true,
+      contested: true,
+      support: 4,
+      opposition: 0,
+      sides: {},
+      declarationOrder: 0,
+      immediateAftermaths: [] as string[],
+      selectedFilter: null,
+      locationsCapturedIds: [] as string[],
+      locationsNeutralizedIds: [] as string[],
+    };
+    engine.state.conflicts = [conflict];
+    engine.state.resolutionQueue = [conflict.id];
+    engine.state.phase = "resolution";
+    engine.state.substep = "aftermath";
+    engine.state.cursor = 0;
+    const aftermath = injectCard(engine, HUMAN, face, "hand");
+    engine.state.pending = {
+      decisionId: "nod-aft",
+      chooserSeat: HUMAN,
+      kind: "aftermath",
+      optional: false,
+      visibility: "public",
+      prompt: "Play aftermath",
+      publicPrompt: "aftermath",
+      options: [
+        { id: "pass", label: "Pass" },
+        { id: `aftermath:${aftermath.id}`, label: face.name },
+      ],
+      min: 1,
+      max: 1,
+      resume: { flow: "aftermath" },
+    };
+    must(play(engine, HUMAN, `aftermath:${aftermath.id}`));
+    if (engine.state.pending?.kind === "aftermath-target") {
+      must(play(engine, HUMAN, `seat:${NARN}`));
+    }
+    if (engine.state.pending?.kind === "news-of-defeat-ability") {
+      must(play(engine, HUMAN, "ability:diplomacy"));
+    }
+    expect(currentAbility(engine.state, narnAmb, engine["def"](narnAmb), "diplomacy", catalogMap())).toBe(before - 1);
+
+    // Illegal: no lost fleet for the target faction.
+    fleet.neutralized = false;
+    const copy = injectCard(engine, HUMAN, face, "hand");
+    expect(engine["aftermathLegal"](HUMAN, copy, conflict)).toBe(false);
+  });
 });
 
 function clampUnrest(value: number): number {

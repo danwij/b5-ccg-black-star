@@ -320,6 +320,13 @@ Need explicit card text (glossary e.g. Expeditionary Fleet). They do **not** cre
 | Terrorist Strike | same-race controlled location loyal to you → margin damage |
 | With an Iron Fist | actor-race fleets only; unrest set to 5; −1 unrest per 20 margin |
 | Forget Something? | non-major agenda target; margin ≥5 → `returnConflictTargetToOwnerDeck` |
+| Chain of Command | lost military → ambassador host; `hostFactionLeadRequiresHighestReadyLeadership` |
+| Diplomatic Intrusion | blank agenda; `blankConflictTargetExtendedByMargin` (rest of turn +1/5) |
+| Psi Interrogation | Psi-as-Intrigue; fail without Psi support; reveal others' hidden agendas |
+| Witness Protection | discard character target; margin ≥ cost → into your support |
+| Forced Impairment | target any in-play card; `attachSelfAsEnhancementOnConflictTarget` + `blankHostWhileAttached` |
+| Supplement Security | `attachSelfAsFactionEnhancement`; characters −2 attack damage during Intrigue conflicts |
+| News of Defeat | lost-fleet faction; choose ambassador ability −1 (`reduceAmbassadorPrintedAbilityChosen`) |
 | Mutiny fleet capture | `conflict.targetFleet` declare prompt; `captureTargetFleetIfMarginExceedsMilitary` |
 | End Shadow War / lock S+V influence | `endShadowWar` (+ optional exclude/include named, fleet destination, re-entry ban) + `discardTopOfDeck` (`shadowPlusVorlon`); `shadowVorlonInfluenceLocked`; `offerDiscardCardsRequiringShadowVorlonMarks` (Beyond the Rim); ISA / Lorien / Destiny gates + `allowAlternateParticipation` / `uniqueIfWon` (We Say It's Over) |
 | Location-target conflicts | `conflict.targetLocation` declare prompt; `automaticOppositionFrom`; `addTargetPrintedMilitaryToOpposition`; `damageParticipantsWithoutTrait`; `removeConflictTargetFromGame` / `shadowAssaultWinChoice` |

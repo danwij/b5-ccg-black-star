@@ -16,6 +16,12 @@ export type EffectOp =
   | { op: "returnConflictTargetToOwnerDeck" }
   /** Doomed Conspiracy: each of the target faction's characters gains Doom equal to its Conspiracy. */
   | { op: "grantDoomEqualToConspiracyOnTargetFactionCharacters" }
+  /** Diplomatic Intrusion: blank target; duration is rest of turn + 1 turn per `perMargin` win margin. */
+  | { op: "blankConflictTargetExtendedByMargin"; perMargin: number }
+  /** Psi Interrogation: reveal face-down agendas controlled by other seats. */
+  | { op: "revealHiddenAgendasExceptActor" }
+  /** Witness Protection: if margin ≥ printed cost, put conflict discard target into your support. */
+  | { op: "takeConflictTargetFromDiscardToSupportIfMarginGeCost" }
   | { op: "purgeMark"; mark: MarkName; amount: number }
   | {
       op: "continuousAbility";
@@ -271,8 +277,15 @@ export type EffectOp =
   | { op: "sponsorTargetFromDiscardToSupport" }
   /** Doctor Sheridan: clear suppression on `targets[0]` until end of turn. */
   | { op: "clearSuppressionUntilEot" }
-  /** Shadow Symbiont: attach this conflict card to the conflict's character target as an enhancement. */
+  /** Shadow Symbiont / Forced Impairment: attach this conflict card to the conflict target as an enhancement. */
   | { op: "attachSelfAsEnhancementOnConflictTarget" }
+  /** Supplement Security: leave this conflict card in support as an unattached faction enhancement. */
+  | { op: "attachSelfAsFactionEnhancement" }
+  /**
+   * News of Defeat: rewritten in finishAftermathPlay after the actor picks an ability —
+   * reduce the target faction ambassador's chosen printed ability by `amount`.
+   */
+  | { op: "reduceAmbassadorPrintedAbilityChosen"; amount: number }
   /** Ulkesh: remove named in-play cards from the game (optionally ban re-entry). */
   | { op: "removeNamedFromPlay"; names: string[]; banFromReentry?: boolean }
   /**
@@ -570,7 +583,11 @@ export interface GroupBehavior {
   /**
    * Controlled characters without the named mark ignore this much attack damage (Monks).
    */
-  controlledCharactersAttackDamageResist?: { amount: number; requireNoMark: MarkName };
+  controlledCharactersAttackDamageResist?: {
+    amount: number;
+    requireNoMark: MarkName;
+    duringConflictType?: "diplomacy" | "intrigue" | "military" | "psi";
+  };
 }
 
 /** Enhancement continuous / activated effects. */
@@ -582,6 +599,17 @@ export interface EnhancementBehavior {
   squadron?: boolean;
   /** Host type required when sponsored (prompts attach). */
   attachTo?: "fleet" | "character";
+  /** Forced Impairment: host effect text is blank while this enhancement remains attached. */
+  blankHostWhileAttached?: boolean;
+  /**
+   * Supplement Security: controlled characters ignore this much attack damage
+   * (optionally only during a conflict type).
+   */
+  controlledCharactersAttackDamageResist?: {
+    amount: number;
+    requireNoMark?: MarkName;
+    duringConflictType?: "diplomacy" | "intrigue" | "military" | "psi";
+  };
   /** Permanent ability granted to the attached host while this enhancement remains. */
   hostAbility?: { ability: AbilityName; amount: number };
   /** Multiple permanent abilities on the host (Advanced Training). */
@@ -742,8 +770,12 @@ export interface ConflictBehavior {
     /** Terrorist Strike: controlling faction's race must match the initiator's race. */
     sameRaceController?: boolean;
   };
-  /** Forget Something?: target another seat's agenda. */
-  targetAgenda?: { otherController: boolean; requireNonMajor?: boolean };
+  /** Forget Something? / Diplomatic Intrusion: target an agenda. */
+  targetAgenda?: { otherController?: boolean; requireNonMajor?: boolean };
+  /** Witness Protection: target a character in another seat's discard. */
+  targetDiscardCharacter?: { otherOwner: boolean };
+  /** Forced Impairment: target any in-play card (not in hand/deck/discard). */
+  targetAnyInPlay?: boolean;
   /** Target a supporting character (Shadow Symbiont). */
   targetCharacter?: {
     supporting: boolean;
@@ -808,6 +840,11 @@ export interface ConflictBehavior {
   onInitiateSetUnrest?: number;
   /** With an Iron Fist: on win, reduce unrest by floor(margin / per). */
   reduceUnrestPerWinMargin?: number;
+  /**
+   * Psi Interrogation: if the initiator did not support with a character whose Psi &gt; 0,
+   * the conflict fails regardless of totals.
+   */
+  failUnlessInitiatorSupportedWithPsi?: boolean;
   /** Applied to initiator when the conflict is won (rewardThresholdMet). */
   onWin?: EffectOp[];
   /** Applied to initiator when the conflict is lost. */
@@ -961,6 +998,16 @@ export interface AftermathBehavior {
   requireTargetFactionUnrest?: { min: number; max: number };
   /** Failed Goals: targeted faction must control a non-major agenda. */
   requireTargetNonMajorAgenda?: boolean;
+  /**
+   * News of Defeat: targeted faction must have a fleet participant that is neutralized
+   * or no longer in play.
+   */
+  requireTargetLostFleetInConflict?: boolean;
+  /**
+   * Chain of Command: characters in the host's faction may lead a fleet only if no ready
+   * character in that faction has strictly higher Leadership.
+   */
+  hostFactionLeadRequiresHighestReadyLeadership?: boolean;
   /** Bread and Circuses: target must be a home-faction ambassador (printed race = controller race). */
   requireTargetHomeFactionAmbassador?: boolean;
   /**
@@ -4498,6 +4545,106 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
       automaticOpposition: 0,
       targetAgenda: { otherController: true, requireNonMajor: true },
       onWin: [{ op: "returnConflictTargetToOwnerDeck" }],
+    },
+  }),
+  behavior({
+    id: "aftermath.chain-of-command",
+    aftermath: {
+      needsWon: false,
+      needsParticipant: false,
+      needsSupported: false,
+      conflictTypes: ["military"],
+      immediate: false,
+      useSelectedFilter: false,
+      target: "any-ambassador",
+      remainsInPlay: true,
+      hostFactionLeadRequiresHighestReadyLeadership: true,
+      ops: [],
+    },
+  }),
+  behavior({
+    id: "conflict.diplomatic-intrusion",
+    conflict: {
+      conflictType: "diplomacy",
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      targetAgenda: {},
+      onWin: [{ op: "blankConflictTargetExtendedByMargin", perMargin: 5 }],
+    },
+  }),
+  behavior({
+    id: "conflict.psi-interrogation",
+    conflict: {
+      conflictType: "intrigue",
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      allowAlternateParticipation: ["psi"],
+      failUnlessInitiatorSupportedWithPsi: true,
+      onWin: [{ op: "revealHiddenAgendasExceptActor" }],
+    },
+  }),
+  behavior({
+    id: "conflict.witness-protection",
+    conflict: {
+      conflictType: "intrigue",
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      targetDiscardCharacter: { otherOwner: true },
+      onWin: [{ op: "takeConflictTargetFromDiscardToSupportIfMarginGeCost" }],
+    },
+  }),
+  behavior({
+    id: "conflict.forced-impairment",
+    conflict: {
+      conflictType: "intrigue",
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      targetAnyInPlay: true,
+      onWin: [{ op: "attachSelfAsEnhancementOnConflictTarget" }],
+    },
+    enhancement: {
+      blankHostWhileAttached: true,
+    },
+  }),
+  behavior({
+    id: "conflict.supplement-security",
+    conflict: {
+      conflictType: "diplomacy",
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      onWin: [{ op: "attachSelfAsFactionEnhancement" }],
+    },
+    enhancement: {
+      controlledCharactersAttackDamageResist: { amount: 2, duringConflictType: "intrigue" },
+    },
+  }),
+  behavior({
+    id: "aftermath.news-of-defeat",
+    aftermath: {
+      needsWon: null,
+      needsParticipant: true,
+      needsSupported: false,
+      conflictTypes: ["military"],
+      immediate: false,
+      useSelectedFilter: false,
+      target: "other-faction",
+      requireTargetLostFleetInConflict: true,
+      ops: [{ op: "reduceAmbassadorPrintedAbilityChosen", amount: 1 }],
     },
   }),
   behavior({

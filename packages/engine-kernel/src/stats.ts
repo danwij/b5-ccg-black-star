@@ -387,7 +387,20 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
         total += aura.amount;
       }
     }
-    if (other.zone === "agenda" && other.controllerSeat === card.controllerSeat) {
+    if (
+      other.zone === "agenda" &&
+      other.controllerSeat === card.controllerSeat &&
+      !other.suppressed &&
+      !Object.values(state.instances).some((attached) => {
+        if (attached.attachedTo !== other.id) return false;
+        if (attached.neutralized || (attached.zone !== "support" && attached.zone !== "innerCircle")) return false;
+        const blank = getBehavior(
+          catalog.get(attached.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId] ??
+            Object.values(catalog.get(attached.definitionId)?.behaviorRefsByRuleset ?? {})[0],
+        )?.enhancement?.blankHostWhileAttached;
+        return Boolean(blank);
+      })
+    ) {
       const bonus = otherBehavior?.agenda?.ambassadorAbilityBonus;
       if (
         bonus &&

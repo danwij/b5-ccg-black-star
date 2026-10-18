@@ -145,7 +145,26 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
       case "grantDoomEqualToConspiracyOnTargetFactionCharacters":
         break;
       case "returnConflictTargetToOwnerDeck":
+      case "blankConflictTargetExtendedByMargin":
         addType(into, "agenda");
+        break;
+      case "revealHiddenAgendasExceptActor":
+        addType(into, "agenda");
+        break;
+      case "takeConflictTargetFromDiscardToSupportIfMarginGeCost":
+        addType(into, "character");
+        break;
+      case "attachSelfAsEnhancementOnConflictTarget":
+        addType(into, "character");
+        addType(into, "agenda");
+        addType(into, "enhancement");
+        break;
+      case "attachSelfAsFactionEnhancement":
+        addType(into, "character");
+        break;
+      case "reduceAmbassadorPrintedAbilityChosen":
+        addType(into, "character");
+        addType(into, "fleet");
         break;
       case "dealDamageEqualToWinMargin":
         addType(into, "character");
@@ -194,10 +213,6 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
       case "sponsorTargetFromDiscardToSupport":
       case "clearSuppressionUntilEot":
         addType(into, "location");
-        break;
-      case "attachSelfAsEnhancementOnConflictTarget":
-        addType(into, "character");
-        addType(into, "enhancement");
         break;
       case "removeNamedFromPlay":
         addType(into, "character");
@@ -407,6 +422,27 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
     if (behavior.conflict.targetFleet) addType(into, "fleet");
     if (behavior.conflict.targetCharacter) addType(into, "character");
     if (behavior.conflict.targetAgenda) addType(into, "agenda");
+    if (behavior.conflict.targetDiscardCharacter) addType(into, "character");
+    if (behavior.conflict.targetAnyInPlay) {
+      addType(into, "character");
+      addType(into, "agenda");
+      addType(into, "fleet");
+    }
+  }
+  if (behavior.aftermath?.hostFactionLeadRequiresHighestReadyLeadership) {
+    addType(into, "character");
+    addType(into, "fleet");
+  }
+  if (behavior.aftermath?.requireTargetLostFleetInConflict) {
+    addType(into, "fleet");
+    addType(into, "character");
+  }
+  if (behavior.enhancement?.controlledCharactersAttackDamageResist) {
+    addType(into, "character");
+  }
+  if (behavior.enhancement?.blankHostWhileAttached) {
+    addType(into, "character");
+    addType(into, "agenda");
   }
   if (behavior.fleet?.openControlBid || behavior.fleet?.sponsorAnyFaction) {
     addType(into, "fleet");

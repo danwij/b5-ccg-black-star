@@ -67,6 +67,11 @@ export interface CardInstance {
    * When set, `suppressed` was cleared and should be recomputed at EOT.
    */
   suppressionClearedUntilEot: boolean;
+  /**
+   * Diplomatic Intrusion: blanked text clears at end of this turn number
+   * (`expireEndOfTurn` when `state.turn` equals this value).
+   */
+  suppressedUntilTurn: number | null;
   /** Day of the Dead / temporary return-to-play (discarded at end of turn). */
   temporaryUntilEndOfTurn: boolean;
   /** Dust: neutralize at end of turn. */

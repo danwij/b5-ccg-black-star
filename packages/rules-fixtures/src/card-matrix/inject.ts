@@ -42,6 +42,7 @@ export function injectCard(
     captureMethod: null,
     controlUntilEotPriorSeat: null,
     suppressionClearedUntilEot: false,
+    suppressedUntilTurn: null,
     temporaryUntilEndOfTurn: false,
     dustNeutralizeAtEot: false,
     dustStartedZeroPsi: false,

@@ -11190,7 +11190,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "No character in the target ambassador's faction may rotate to lead a fleet unless there is no ready character in the faction with more leadership."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.chain-of-command"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "chain_of_command.webp"
@@ -11207,9 +11209,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate, aftermath-targeting] wave=blocked",
+    "coverageNote": "Owner printing 221 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -18486,7 +18488,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target an agenda.  The agenda is blanked for the rest of the turn.  This effect is extended by 1 turn for each 5 by which this conflict is successful."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.diplomatic-intrusion"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "diplomatic_intrusion.webp"
@@ -18503,9 +18507,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[agenda, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 367 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -27340,7 +27344,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target one card.  If successful, this conflict becomes an enhancement on the target card.  While enhanced by this card, treat the card as if its effect text were blank."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.forced-impairment"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "forced_impairment.webp"
@@ -27357,9 +27363,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 543 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -50059,7 +50065,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a player who lost a fleet in the conflict.  His ambassador loses 1 point from an ability of your choice."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.news-of-defeat"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "news_of_defeat.webp"
@@ -50076,9 +50084,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked",
+    "coverageNote": "Owner printing 992 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -58137,7 +58145,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If you do not support with at least one character with Psi above 0, this conflict fails.  Psi may be used as Intrigue in this conflict.  If successful, reveal all hidden agendas besides your own."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.psi-interrogation"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "psi_interrogation.webp"
@@ -58154,9 +58164,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 1153 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -71696,7 +71706,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If successful, this card becomes a faction enhancement for you which reduces all damage your characters suffer when attacked during an Intrigue conflict by 2."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.supplement-security"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "supplement_security.webp"
@@ -71713,9 +71725,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 1423 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -85697,7 +85709,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target one character not in play in another player's discard pile.  If you succeed by at least that character's influence cost, bring the target into play as a supporting character for you."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.witness-protection"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "witness_protection.webp"
@@ -85714,9 +85728,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 1701 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
