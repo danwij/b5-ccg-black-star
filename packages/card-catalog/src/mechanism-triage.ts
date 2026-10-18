@@ -1098,6 +1098,10 @@ function simpleCharacterBehavior(card: OwnerCardFace): string | null {
   ) {
     return "location.oppose-controller-faction";
   }
+  if (["owner:219", "owner:427", "owner:906", "owner:973", "owner:1731"].includes(card.id) &&
+      /^location'?s? military may only be used to oppose conflicts targeting this location\.?\s*whenever you gain influence from a conflict,? rotate this location to gain \+?1 additional influence\.?$/i.test(body)) {
+    return "location.racial-homeworld";
+  }
   if (
     /^location'?s? military may only be used to oppose conflicts targeting this location\.?\s*while you are in a state of free trade,? your influence rating is increased by an additional \+?1\.?\s*discard this location if it is ever captured\.?$/i.test(
       body,

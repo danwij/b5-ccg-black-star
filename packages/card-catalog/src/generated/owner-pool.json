@@ -11117,7 +11117,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Location's Military may only be used to oppose conflicts targeting this location.  Whenever you gain influence from a conflict, rotate this location to gain +1 additional influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "location.racial-homeworld"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "centauri_prime.webp"
@@ -11134,11 +11136,11 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 219 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
-    "raceRestricted": false,
+    "raceRestricted": true,
     "damageResistance": false,
     "marksGranted": {},
     "grantOngoing": false,
@@ -21555,7 +21557,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Location's Military may only be used to oppose conflicts targeting this location.  Whenever you gain influence from a conflict, rotate this location to gain +1 additional influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "location.racial-homeworld"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "earth.webp"
@@ -21572,11 +21576,11 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 427 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
-    "raceRestricted": false,
+    "raceRestricted": true,
     "damageResistance": false,
     "marksGranted": {},
     "grantOngoing": false,
@@ -45849,7 +45853,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Location's Military may only be used to oppose conflicts targeting this location.  Whenever you gain influence from a conflict, rotate this location to gain +1 additional influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "location.racial-homeworld"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "minbar.webp"
@@ -45866,11 +45872,11 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 906 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
-    "raceRestricted": false,
+    "raceRestricted": true,
     "damageResistance": false,
     "marksGranted": {},
     "grantOngoing": false,
@@ -49225,7 +49231,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Location's Military may only be used to oppose conflicts targeting this location.  Whenever you gain influence from a conflict, rotate this location to gain +1 additional influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "location.racial-homeworld"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "narn_homeworld.webp"
@@ -49242,11 +49250,11 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 973 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
-    "raceRestricted": false,
+    "raceRestricted": true,
     "damageResistance": false,
     "marksGranted": {},
     "grantOngoing": false,
@@ -87461,7 +87469,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Location's Military may only be used to oppose conflicts targeting this location. Whenever you gain influence from a conflict, rotate this location to gain +1 additional influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "location.racial-homeworld"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "zhabar.webp"
@@ -87478,11 +87488,11 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 1731 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
-    "raceRestricted": false,
+    "raceRestricted": true,
     "damageResistance": false,
     "marksGranted": {},
     "grantOngoing": false,

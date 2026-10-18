@@ -1257,6 +1257,10 @@ export interface AgendaBehavior {
 
 /** Location continuous effects. */
 export interface LocationBehavior {
+  /** Limited racial homeworld: one per printed race, regardless of controller. */
+  racialHomeworld?: boolean;
+  /** Optional rotation immediately after a conflict grants controller influence. */
+  rotateForConflictInfluenceBonus?: number;
   /**
    * May oppose conflicts targeting the controller's faction or any card they control (C49),
    * instead of only conflicts that name this location.
@@ -1305,6 +1309,7 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "character.drigo", character: { enhancementOnSelfDiscount: 2 } }),
   behavior({ id: "character.sandra-hiroshi", character: { ownEventOnSelfDiscount: 3 } }),
   behavior({ id: "character.max-eilerson", character: { enhancementUniversalRace: true } }),
+  behavior({ id: "location.racial-homeworld", location: { racialHomeworld: true, rotateForConflictInfluenceBonus: 1 } }),
   behavior({ id: "event.airlock-mishap", event: { influenceCost: 1, recordEffects: true, target: "none", ops: [{ op: "damageCharactersWithTrait", trait: "Ambassador's Assistant", amount: 2 }, { op: "gainInfluenceIfRatingBelow", below: 10, amount: 1 }] } }),
   behavior({ id: "event.labor-strike", event: { influenceCost: 1, recordEffects: true, target: "faction", allowSelfFactionTarget: true, ops: [{ op: "forceApplyInfluence", basis: "twiceUnrest" }] } }),
   behavior({ id: "event.squandered-chances", event: { influenceCost: 1, recordEffects: true, target: "faction", allowSelfFactionTarget: true, ops: [{ op: "forceApplyInfluence", basis: "handThirds" }] } }),

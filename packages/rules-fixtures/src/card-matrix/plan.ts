@@ -473,6 +473,7 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
   if (behavior.enhancement?.hostHalfDamageWhenAttacked || behavior.enhancement?.controlledFleetsMilitaryWhile) {
     addType(into, "fleet");
   }
+  if (behavior.location?.rotateForConflictInfluenceBonus) addType(into, "conflict");
   if (behavior.location?.opposeControllerFactionOrCards) {
     addType(into, "fleet");
     addType(into, "character");
@@ -580,6 +581,7 @@ function mechanismKeysFor(behavior: Behavior | undefined, vanilla: boolean): str
   if (behavior.enhancement?.requireHostPsiGreaterThan !== undefined) keys.add("flag:requireHostPsiGreaterThan");
   if (behavior.enhancement?.requireLinkedLocation) keys.add("flag:requireLinkedLocation");
   if (behavior.enhancement?.hostCannotLeadFleets) keys.add("flag:hostCannotLeadFleets");
+  if (behavior.location?.rotateForConflictInfluenceBonus) keys.add("flag:homeworldConflictInfluence");
   if (behavior.location?.opposeControllerFactionOrCards) keys.add("flag:locationOpposeController");
   if (behavior.character?.abilityWhile?.whileAtWar) keys.add("flag:abilityWhileAtWar");
   if (behavior.character?.abilityWhile?.selfIsConflictTarget) keys.add("flag:abilityWhileSelfTarget");

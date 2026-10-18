@@ -237,6 +237,10 @@ export type OperationKind =
   | "combatRestriction";
 
 export interface OperationRecord {
+  /** Homeworld offers already resolved for this gain; serialized for save/replay. */
+  homeworldOffers?: string[];
+  homeworldCandidates?: Array<{ instanceId: string; generation: number }>;
+  homeworldBonus?: boolean;
   effectTurn?: number;
   ordinaryApplied?: number;
   temporaryApplied?: number;

@@ -344,6 +344,7 @@ export class Engine {
     }
     const option = optionIds[0] ?? "decline";
     const kind = String(pending.resume.flow ?? pending.kind);
+    if (kind === "homeworld-bonus") return this.finishHomeworldBonus(actor, option, pending);
     if (kind === "declare") return this.resolveDeclare(actor, option);
     if (kind === "war-target") return this.resolveWarTarget(actor, option, pending);
     if (kind === "action" || kind === "mercenary-action") return this.resolveAction(actor, option, kind === "mercenary-action");
@@ -1834,7 +1835,57 @@ export class Engine {
     return value;
   }
 
+  private homeworldBonusLegal(card: CardInstance, actor: string): boolean {
+    return this.inPlay(card) && card.controllerSeat === actor && !card.rotated && !card.neutralized &&
+      !this.hostTextBlanked(card) && (this.behavior(card)?.location?.rotateForConflictInfluenceBonus ?? 0) > 0;
+  }
+
+  /** R1 Resolution step 1 / Triggered Effects: offer before any aftermath. */
+  private promptHomeworldBonus(): boolean {
+    const conflict = this.currentResolving();
+    if (!conflict || conflict.status !== "resolved") return false;
+    for (const seat of this.turnOrder()) {
+      for (const gain of this.state.operations) {
+        if (gain.kind !== "gainInfluence" || gain.conflictId !== conflict.id || gain.seatId !== seat ||
+            gain.amount <= 0 || gain.reversed || gain.homeworldBonus || gain.aftermathPlayId) continue;
+        gain.homeworldCandidates ??= Object.values(this.state.instances)
+          .filter(card => this.homeworldBonusLegal(card, seat))
+          .map(card => ({ instanceId: card.id, generation: card.entryGeneration }));
+        for (const candidate of gain.homeworldCandidates) {
+          const card = this.state.instances[candidate.instanceId];
+          const key = `${candidate.instanceId}@${candidate.generation}`;
+          if (!card || card.entryGeneration !== candidate.generation || !this.homeworldBonusLegal(card, seat) || gain.homeworldOffers?.includes(key)) continue;
+          this.prompt(this.choice({ chooserSeat: seat, kind: "homeworld-bonus", optional: true, visibility: "public",
+            prompt: `Rotate ${this.def(card).name} to gain additional influence?`,
+            publicPrompt: `${this.name(seat)} may rotate ${this.def(card).name}.`,
+            options: [{ id: "decline", label: "Decline" }, { id: card.id, label: `Rotate ${this.def(card).name}: gain ${this.behavior(card)!.location!.rotateForConflictInfluenceBonus} influence` }],
+            min: 1, max: 1, resume: { flow: "homeworld-bonus", operationId: gain.id, instanceId: card.id, generation: card.entryGeneration, conflictId: conflict.id } }));
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  private finishHomeworldBonus(actor: string, option: string, pending: PendingChoice): void {
+    const gain = this.state.operations.find(op => op.id === pending.resume.operationId);
+    const card = this.state.instances[String(pending.resume.instanceId)];
+    const key = `${pending.resume.instanceId}@${pending.resume.generation}`;
+    if (!gain || gain.reversed || gain.seatId !== actor || gain.conflictId !== pending.resume.conflictId || gain.homeworldOffers?.includes(key)) throw new Error("That conflict gain is no longer available.");
+    if (option !== "decline") {
+      if (!card || option !== card.id || card.entryGeneration !== pending.resume.generation || !this.homeworldBonusLegal(card, actor)) throw new Error("That homeworld cannot rotate.");
+      this.rotateCard(card);
+      gainInfluence(this.state, faction(this.state, actor), this.behavior(card)!.location!.rotateForConflictInfluenceBonus!);
+      const bonus = this.state.operations.at(-1)!;
+      bonus.homeworldBonus = true; bonus.sourceInstanceId = card.id;
+      this.log("public", `${this.name(actor)} gains ${bonus.amount} additional influence (${this.def(card).name}).`);
+    }
+    (gain.homeworldOffers ??= []).push(key);
+    this.openAftermath();
+  }
+
   private openAftermath(): void {
+    if (this.promptHomeworldBonus()) return;
     this.discardAftermathsFlaggedForNextRound();
     this.state.substep = "aftermath";
     this.state.aftermathMarks = [];
@@ -3498,11 +3549,11 @@ export class Engine {
       } else if (op.op === "transferInfluence") {
         const targetSeat = targets[0] ? this.state.instances[targets[0]]?.controllerSeat : this.turnOrder().find((id) => id !== actor);
         if (!targetSeat) throw new Error("Choose a faction that can receive influence.");
-        const error = transferInfluence(seat, faction(this.state, targetSeat), op.amount);
+        const error = transferInfluence(seat, faction(this.state, targetSeat), op.amount, this.conflictRewardContextId ? { state: this.state, conflictId: this.conflictRewardContextId } : undefined);
         if (error) throw new Error(error);
       } else if (op.op === "transferInfluenceFromTarget") {
         const fromSeat = this.targetSeat(targets, actor);
-        const error = transferInfluence(faction(this.state, fromSeat), seat, op.amount);
+        const error = transferInfluence(faction(this.state, fromSeat), seat, op.amount, this.conflictRewardContextId ? { state: this.state, conflictId: this.conflictRewardContextId } : undefined);
         if (error) throw new Error(error);
         this.log("public", `${this.name(fromSeat)} transfers ${op.amount} influence to ${this.name(actor)}.`);
       } else if (op.op === "loseInfluenceExceptActor") {
@@ -4609,11 +4660,12 @@ export class Engine {
         if (!location || location.zone !== "discard" || this.def(location).primaryType !== "location") {
           throw new Error("Choose a location in a discard pile.");
         }
-        location.zone = "support";
-        location.faceDown = false;
-        location.controllerSeat = actor;
-        location.ownerSeat = location.ownerSeat; // ownership unchanged
-        location.lastEntryMethod = "sponsor";
+        if (!this.identityAllows(this.def(location))) throw new Error("That location identity cannot enter play.");
+        this.enterPlay(location, "support", actor, "sponsor");
+        location.suppressed = false;
+        location.capturedFromSeat = null;
+        location.captureMethod = null;
+        location.suppressionClearedUntilEot = false;
         this.log("public", `${this.name(actor)} sponsors ${this.def(location).name} from discard.`);
       } else if (op.op === "clearSuppressionUntilEot") {
         const location = this.state.instances[targets[0] ?? ""];
@@ -7032,6 +7084,9 @@ export class Engine {
       return false;
     }
     if (definition.startingAmbassador) return false;
+    if (this.behavior(card)?.location?.racialHomeworld) {
+      if (definition.printedRace !== seat.race) return false;
+    }
     if (this.behavior(card)?.enhancement?.hostControl === "any" &&
         !Object.values(this.state.instances).some((host) => this.enhancementAttachmentLegal(card, host))) return false;
     const costEffect = this.behavior(card)?.enhancement?.factionCost;
@@ -8020,6 +8075,9 @@ export class Engine {
   }
 
   private identityAllows(definition: CardDefinition): boolean {
+    const homeworld = getBehavior(definition.behaviorRefsByRuleset[this.state.manifest.rulesetId])?.location?.racialHomeworld;
+    if (homeworld && Object.values(this.state.instances).some(other => this.inPlay(other) &&
+        this.def(other).printedRace === definition.printedRace && this.behavior(other)?.location?.racialHomeworld)) return false;
     if (this.state.bannedIdentityKeys.includes(definition.identityKey)) return false;
     if (definition.identityClass === "unique" && this.state.usedUnique.includes(definition.identityKey)) return false;
     if (definition.personalityKey && this.state.removedPersonalities.includes(definition.personalityKey)) return false;
@@ -8393,6 +8451,7 @@ export class Engine {
             entry.zone === "discard" &&
             entry.ownerSeat !== actor &&
             this.def(entry).primaryType === "location" &&
+            this.identityAllows(this.def(entry)) &&
             this.def(entry).printedCost !== null,
         )
         .map((entry) => ({ id: entry.id, label: this.def(entry).name }));
@@ -8402,7 +8461,7 @@ export class Engine {
           if (this.def(entry).primaryType !== "location") return false;
           if (!entry.capturedFromSeat) return false;
           const traits = this.def(entry).boldTraits.join(" ");
-          if (/homeworld/i.test(traits) || /homeworld/i.test(this.def(entry).name)) return false;
+          if (this.behavior(entry)?.location?.racialHomeworld || /homeworld/i.test(traits) || /homeworld/i.test(this.def(entry).name)) return false;
           return true;
         })
         .map((entry) => ({ id: entry.id, label: this.def(entry).name }));
@@ -8547,6 +8606,10 @@ export class Engine {
         },
       }));
       return;
+    }
+    if (activated.target === "discard-location-other") {
+      const target = this.state.instances[targetId ?? ""];
+      if (!target || target.zone !== "discard" || target.ownerSeat === actor || this.def(target).primaryType !== "location" || !this.identityAllows(this.def(target))) throw new Error("That discarded location cannot be sponsored.");
     }
     if (activated.influenceCost) {
       const paymentError = applyInfluence(faction(this.state, actor), activated.influenceCost);
@@ -9284,7 +9347,7 @@ export class Engine {
     const lost = Math.min(1, Math.max(0, loser.influenceRating - 3));
     if (lost > 0) {
       loser.influenceRating -= lost;
-      winner.influenceRating += lost;
+      gainInfluence(this.state, winner, lost, { conflictId: conflict.id });
       this.log("public", `${this.name(winner.seatId)} gains ${lost} influence from the uncontested war.`);
     }
   }

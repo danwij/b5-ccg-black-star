@@ -299,10 +299,11 @@ export function loseNonPlayer(current: number, amount: number): number {
   return Math.max(0, current - amount);
 }
 
-export function transferInfluence(from: FactionState, to: FactionState, amount: number): string | null {
+export function transferInfluence(from: FactionState, to: FactionState, amount: number, conflictGain?: { state: MatchState; conflictId: string }): string | null {
   if (from.influenceRating - amount < 3) return "That transfer would drop the donor below 3 influence.";
   loseInfluence(from, amount, 3);
-  to.influenceRating += amount;
+  if (conflictGain) gainInfluence(conflictGain.state, to, amount, { conflictId: conflictGain.conflictId });
+  else to.influenceRating += amount;
   return null;
 }
 
