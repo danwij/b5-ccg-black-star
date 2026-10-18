@@ -203,10 +203,7 @@ export class CatalogScreen {
     if (gridHit?.id.startsWith("card:") && this.results) {
       const id = gridHit.id.slice(5);
       const card = this.results.find((entry) => entry.id === id);
-      if (card) {
-        this.search.blur();
-        void this.openInspector(card);
-      }
+      if (card) void this.openInspector(card);
       return true;
     }
     if (this.gridView && this.results && point.x >= this.gridView.resultsX && point.y >= this.gridView.gridTop) {
@@ -331,54 +328,59 @@ export class CatalogScreen {
   }
 
   private async openInspector(card: OwnerCardFace): Promise<void> {
+    // Single open path: dismiss any prior inspector, keep search visible until this one mounts.
     this.dismissInspector();
-    this.setSearchInputInteractive(false);
+    this.search.blur();
     this.selected = card;
     const token = ++this.inspectorToken;
-    const handle = await buildCardInspector(
-      card,
-      this.app.screen.width,
-      this.app.screen.height,
-      () => this.closeInspector(),
-      () => {
+    try {
+      const handle = await buildCardInspector(
+        card,
+        this.app.screen.width,
+        this.app.screen.height,
+        () => this.closeInspector(),
+        () => {
+          void navigator.clipboard?.writeText(handle.plainText);
+          if (this.bridgeField) {
+            this.bridgeField.focus();
+            this.bridgeField.select();
+          }
+        },
+        () => this.handlers.onRender(),
+      );
+      if (token !== this.inspectorToken) {
+        handle.dispose();
+        return;
+      }
+      this.inspector = handle;
+      this.overlay.addChild(handle.root);
+      this.setSearchInputInteractive(false);
+      this.bridgeField = document.createElement("textarea");
+      this.bridgeField.readOnly = true;
+      this.bridgeField.value = handle.plainText;
+      this.bridgeField.setAttribute("aria-label", `Card text for ${card.name}`);
+      this.bridgeField.style.position = "absolute";
+      this.bridgeField.style.opacity = "0";
+      this.bridgeField.style.pointerEvents = "none";
+      this.bridgeField.style.width = "1px";
+      this.bridgeField.style.height = "1px";
+      document.body.appendChild(this.bridgeField);
+      this.a11y.replaceChildren();
+      const closeBtn = document.createElement("button");
+      closeBtn.textContent = `Close inspector for ${card.name}`;
+      closeBtn.addEventListener("click", () => this.closeInspector());
+      const copyBtn = document.createElement("button");
+      copyBtn.textContent = "Copy card text";
+      copyBtn.addEventListener("click", () => {
         void navigator.clipboard?.writeText(handle.plainText);
-        if (this.bridgeField) {
-          this.bridgeField.focus();
-          this.bridgeField.select();
-        }
-      },
-      () => this.handlers.onRender(),
-    );
-    if (token !== this.inspectorToken) {
-      handle.dispose();
-      this.setSearchInputInteractive(true);
-      return;
+        this.bridgeField?.focus();
+        this.bridgeField?.select();
+      });
+      this.a11y.append(closeBtn, copyBtn, this.bridgeField);
+      this.handlers.onRender();
+    } catch {
+      if (token === this.inspectorToken) this.setSearchInputInteractive(true);
     }
-    this.inspector = handle;
-    this.overlay.addChild(handle.root);
-    this.bridgeField = document.createElement("textarea");
-    this.bridgeField.readOnly = true;
-    this.bridgeField.value = handle.plainText;
-    this.bridgeField.setAttribute("aria-label", `Card text for ${card.name}`);
-    this.bridgeField.style.position = "absolute";
-    this.bridgeField.style.opacity = "0";
-    this.bridgeField.style.pointerEvents = "none";
-    this.bridgeField.style.width = "1px";
-    this.bridgeField.style.height = "1px";
-    document.body.appendChild(this.bridgeField);
-    this.a11y.replaceChildren();
-    const closeBtn = document.createElement("button");
-    closeBtn.textContent = `Close inspector for ${card.name}`;
-    closeBtn.addEventListener("click", () => this.closeInspector());
-    const copyBtn = document.createElement("button");
-    copyBtn.textContent = "Copy card text";
-    copyBtn.addEventListener("click", () => {
-      void navigator.clipboard?.writeText(handle.plainText);
-      this.bridgeField?.focus();
-      this.bridgeField?.select();
-    });
-    this.a11y.append(closeBtn, copyBtn, this.bridgeField);
-    this.handlers.onRender();
   }
 
   private runSearch(): void {
@@ -414,7 +416,10 @@ export class CatalogScreen {
     const bounds = canvas.getBoundingClientRect();
     const scaleX = bounds.width / Math.max(1, this.app.screen.width);
     const scaleY = bounds.height / Math.max(1, this.app.screen.height);
-    if (this.search.value !== this.filters.query) this.search.value = this.filters.query;
+    // Never clobber in-progress typing; only pull value when the field is not focused.
+    if (document.activeElement !== this.search && this.search.value !== this.filters.query) {
+      this.search.value = this.filters.query;
+    }
     this.search.style.left = `${bounds.left + resultsX * scaleX}px`;
     this.search.style.top = `${bounds.top + 52 * scaleY}px`;
     this.search.style.width = `${searchW * scaleX}px`;
@@ -538,13 +543,11 @@ export class CatalogScreen {
       const row = Math.floor(index / cols);
       face.x = resultsX + col * (cardW + gap);
       face.y = row * rowH;
-      face.eventMode = "static";
+      // Hits go through canvas gridHits only — a Pixi pointertap here double-fired openInspector
+      // and cancelled the first open, leaving the search overlay hidden.
+      face.eventMode = "none";
       face.cursor = "pointer";
       face.removeAllListeners();
-      face.on("pointertap", () => {
-        this.search.blur();
-        void this.openInspector(card);
-      });
       if (face.parent !== content) content.addChild(face);
       keep.add(face);
     }
