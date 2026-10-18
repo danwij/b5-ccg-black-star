@@ -1964,8 +1964,9 @@ export function probeMechanism(plan: CardTestPlan): void {
 
   if (behavior.contingency) {
     const hostType = behavior.contingency.attachTo ?? "character";
-    const host =
-      hostType === "fleet"
+    const host = behavior.contingency.requireHostTeep
+      ? injectCard(engine, HUMAN, OWNER_POOL.find((card) => card.primaryType === "character" && (card.printedAbilities.psi ?? 0) > 0 && isEnabled(card))!, "innerCircle")
+      : hostType === "fleet"
         ? cards(engine.state, HUMAN, "fixture.human.cruiser")[0]
         : cards(engine.state, HUMAN, "fixture.human.ambassador")[0];
     host.zone = hostType === "fleet" ? "support" : "innerCircle";
@@ -1993,6 +1994,47 @@ export function probeMechanism(plan: CardTestPlan): void {
     }
     expect(subject.faceDown).toBe(true);
     expect(subject.attachedTo).toBeTruthy();
+    if (behavior.contingency.ops.some((op) => op.op === "modifyPendingAttack")) {
+      const attackingHost = behavior.contingency.trigger === "hostAboutToAttack";
+      const peer = hostType === "fleet"
+        ? injectCard(engine, NARN, catalogMap().get("fixture.human.cruiser")!, "support")
+        : cards(engine.state, NARN, "fixture.narn.ambassador")[0];
+      peer.faceDown = false;
+      peer.rotated = host.rotated = false;
+      const attacker = attackingHost ? host : peer;
+      const target = attackingHost ? peer : host;
+      const conflict = diplomacyConflict(engine, attacker.id, target.id, safeId("ctg-attack", plan.card.id));
+      for (const commitment of conflict.commitments) {
+        commitment.seatId = target.controllerSeat;
+        commitment.sideSeat = target.controllerSeat;
+      }
+      if (hostType === "fleet") {
+        conflict.type = "military";
+        for (const commitment of conflict.commitments) {
+          commitment.sourceAbility = "military" as typeof commitment.sourceAbility;
+          commitment.asAbility = "military" as typeof commitment.asAbility;
+        }
+      } else attacker.printedDelta.diplomacy = 5;
+      const actor = attacker.controllerSeat;
+      const attack = `attack:${attacker.id}:${target.id}:${conflict.id}`;
+      engine.state.pending = {
+        decisionId: safeId("ctg-attack-choice", plan.card.id), chooserSeat: actor, kind: "action",
+        optional: false, visibility: "public", prompt: "Attack", publicPrompt: "Attack",
+        options: [{ id: attack, label: "Attack" }], min: 1, max: 1, resume: { flow: "action" },
+      };
+      must(play(engine, actor, attack));
+      expect(engine.state.pending?.resume.trigger).toBe("preAttack");
+      let revealed = false;
+      for (let guard = 0; guard < 20 && engine.state.pending?.kind === "response"; guard++) {
+        const pending = engine.state.pending!;
+        const reveal = pending.options.find((entry) => entry.id === `reveal:${subject.id}`);
+        if (reveal) revealed = true;
+        must(play(engine, pending.chooserSeat, reveal?.id ?? "decline"));
+      }
+      expect(revealed).toBe(true);
+      expect(subject.zone).toBe("discard");
+      expect(engine.state.attackContext).toBeNull();
+    }
     // Illegal: wrong-type host rejected when attachTo is specific.
     if (hostType === "character") {
       expect(counterpartMatchesTarget({ ...plan.card, primaryType: "fleet" } as CardDefinition, "fleet")).toBe(true);

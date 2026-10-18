@@ -1717,6 +1717,13 @@ function proposedBehavior(card: OwnerCardFace, buckets: MechanismBucket[]): stri
   if (buckets.includes("contingency") && card.primaryType === "Contingency") {
     const body = stripIdentityPrefix(normalizeText(card.rulesText));
     if (!body || IDENTITY_ONLY.test(body) || /^optional\.?$/i.test(body)) return "contingency.a";
+    // Reviewed R1 attack contingencies; exact text guards prevent partial enablement.
+    if (body === stripIdentityPrefix(normalizeText("Play on a teep. Reveal when this teep is attacked. No damage is applied (to either participant). (The attacker remains rotated.)"))) return "contingency.danger-sense";
+    if (body === stripIdentityPrefix(normalizeText("Reveal when the fleet is attacked.  The attacking fleet only inflicts damage equal to its printed Military minus its damage."))) return "contingency.entrap";
+    if (body === stripIdentityPrefix(normalizeText("Reveal when the character attacks if he is not the target of a Weapon enhancement.  The character inflicts +2 additional damage on his target."))) return "contingency.improvised-weapon";
+    if (body === stripIdentityPrefix(normalizeText("Play on teep. Reveal when this teep is attacked using an ability other than Psi. The attacker gains a Doom Mark.  The attacker also takes extra damage equal to half this teep's Psi."))) return "contingency.telepathic-revenge";
+    if (body === stripIdentityPrefix(normalizeText("Reveal when one of your characters is attacked by a character whose race has a tension toward your race of 2 or less. Neither character suffers damage from the attack."))) return "contingency.why-are-you-hitting-me";
+
     if (
       /^reveal after the character is attacked and neutralized\.?\s*the character gains a strife marks?\.?$/i.test(body)
     ) {

@@ -399,7 +399,25 @@ Resolved decisions in [`decisions.ts`](../packages/rules-original/src/decisions.
 | `npm run coverage:cards` | Print coverage / pool summary JSON |
 | `npx vitest run packages/rules-fixtures packages/card-catalog` | Regression for catalog + Phase 4 |
 
+### Pre-damage attack contingencies (R1 Contingency Cards; C28; C48)
+
+Danger Sense, Why Are You Hitting Me?, Improvised Weapon, Entrap, and Telepathic Revenge
+use `hostAboutToBeAttacked` / `hostAboutToAttack` and `modifyPendingAttack`.
+The attacker rotates and becomes an attack participant before optional reveals. Serializable
+`attackContext` retains the pending exchange and its modifiers across choices and snapshots.
+Damage then uses the ordinary simultaneous exchange, resistance, and neutralization pipeline.
+Existing post-attack contingencies follow the exchange. Different contingencies may answer
+the same occurrence, but only one copy of each definition may reveal (C28).
+
+Prevention affects both sides without undoing rotation or participation. Entrap uses printed
+Military minus normal damage, excluding ability bonuses and Strife. Improvised Weapon requires
+no attached Weapon enhancement. Telepathic Revenge checks the committed attack ability, adds
+Doom to the attacker, and adds half the defender's current Psi, rounded up (C48), to return damage.
+Why Are You Hitting Me? checks the attacking character's race tension toward the defending faction's race.
+All modifiers expire with this attack. Exact reviewed text guards control owner-pool enablement.
+
 ## Related sources
+
 
 - Project spec §15 (coverage) and §16 (clarifications/errata) — `Babylon5_CCG_Canvas_Rules_Implementation_Spec.md`
 - Card engineer skill — `.cursor/skills/b5-card-engineer/SKILL.md`

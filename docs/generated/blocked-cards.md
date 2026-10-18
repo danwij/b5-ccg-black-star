@@ -1,13 +1,13 @@
 # Generated blocked-card inventory
 
-Generated: 2026-10-17T23:00:09.649Z
+Generated: 2026-10-18T08:32:06.946Z
 
 ## Totals
 
 | State | Count |
 | --- | ---: |
-| Enabled | 306 |
-| Blocked | 1410 |
+| Enabled | 311 |
+| Blocked | 1405 |
 | Overlay-linked (normalized) | 13 |
 | Owner printings | 1729 |
 
@@ -21,29 +21,29 @@ Generated: 2026-10-17T23:00:09.649Z
 - **agenda**: 83
 - **fleet**: 59
 - **group**: 57
-- **contingency**: 54
+- **contingency**: 49
 - **location**: 34
 
 ## Blocked by triage bucket (multi-label)
 
 - **activated-rotate**: 414
 - **influence-economy**: 382
-- **marks**: 343
+- **marks**: 342
 - **sponsorship-replace**: 305
-- **damage-attack**: 276
+- **damage-attack**: 271
 - **conflict-declare**: 189
 - **aftermath-targeting**: 158
-- **enhancement-attach**: 156
+- **enhancement-attach**: 155
 - **complex-unclassified**: 153
 - **agenda**: 125
 - **vote-isa-war-civil**: 112
 - **search-shuffle**: 75
-- **contingency**: 73
+- **contingency**: 68
 - **psi-corps**: 31
 
 ## Blocked by reason class
 
-- **needs-manual-worksheet**: 1410
+- **needs-manual-worksheet**: 1405
 
 ## Sample blocked rows (first 80 by type then name)
 
@@ -130,4 +130,4 @@ Generated: 2026-10-17T23:00:09.649Z
 | aftermath | Rivalry | — | Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked |
 | aftermath | Sanctuary | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, aftermath-targeting] wave=blocked |
 
-_Full blocked set: 1410 definitions in owner-pool.json with coverage blocked._
+_Full blocked set: 1405 definitions in owner-pool.json with coverage blocked._

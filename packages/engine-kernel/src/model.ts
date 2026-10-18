@@ -374,7 +374,11 @@ export interface MatchState {
   currentArgs: Record<string, unknown>;
   deckBottomsArePrivate: true;
   /** Active ordinary attack while contingency response windows run (postAttack). */
-  attackContext: { attackerId: string; targetId: string; conflictId: string } | null;
+  attackContext: {
+    attackerId: string; targetId: string; conflictId: string;
+    attackOption?: string; actor?: string; forceHalfOnTarget?: boolean;
+    preventDamage?: boolean; attackBonus?: number; entrap?: boolean; revenge?: boolean;
+  } | null;
   /** Tension/unrest changes available to reverse (ISN / Nightwatch). */
   changeLog: DirectedChangeRecord[];
   /**

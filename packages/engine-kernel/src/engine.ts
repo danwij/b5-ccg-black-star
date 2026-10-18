@@ -4141,6 +4141,17 @@ export class Engine {
           if (this.def(peer).primaryType !== op.peerType) continue;
           peer.cannotBeAttackedUntilEot = true;
         }
+      } else if (op.op === "modifyPendingAttack") {
+        const ctx = this.state.attackContext;
+        if (!ctx?.attackOption) throw new Error("That effect needs a pending attack.");
+        if (op.effect === "preventDamage") ctx.preventDamage = true;
+        if (op.effect === "improvisedWeapon") ctx.attackBonus = (ctx.attackBonus ?? 0) + 2;
+        if (op.effect === "entrap") ctx.entrap = true;
+        if (op.effect === "telepathicRevenge") {
+          ctx.revenge = true;
+          const attacker = this.state.instances[ctx.attackerId];
+          attacker.marks.doom = (attacker.marks.doom ?? 0) + 1;
+        }
       } else if (op.op === "neutralizeAttackerIfReady") {
         const ctx = this.state.attackContext;
         const attacker = ctx ? this.state.instances[ctx.attackerId] : undefined;
@@ -5707,7 +5718,7 @@ export class Engine {
       }));
       return;
     }
-    this.resolveAttackDamage(actor, option, false);
+    this.beginAttackDamage(actor, option, false);
   }
 
   private optionalHalfFleetSource(target: CardInstance): CardInstance | undefined {
@@ -5735,7 +5746,23 @@ export class Engine {
       applyHalf = true;
       this.log("public", `${this.def(source).name} halves the attack damage.`);
     }
-    this.resolveAttackDamage(attackerSeat, attackOption, applyHalf);
+    this.beginAttackDamage(attackerSeat, attackOption, applyHalf);
+  }
+
+  private beginAttackDamage(actor: string, option: string, forceHalfOnTarget: boolean): void {
+    const [, attackerId, targetId, conflictId] = option.split(":");
+    const attacker = this.state.instances[attackerId];
+    const conflict = this.state.conflicts.find((entry) => entry.id === conflictId)!;
+    const commitment = conflict.commitments.find((entry) => entry.instanceId === targetId && entry.role !== "leader");
+    const ability = commitment?.asAbility ?? this.participationAbility(attacker, conflict).source;
+    this.rotateCard(attacker);
+    conflict.commitments.push({ instanceId: attackerId, seatId: actor, sideSeat: actor, role: "attack", sourceAbility: ability, asAbility: ability });
+    this.state.attackContext = { attackerId, targetId, conflictId, actor, attackOption: option, forceHalfOnTarget };
+    if (this.anyContingencyMatches("preAttack")) {
+      this.openResponses("preAttack");
+      return;
+    }
+    this.resolveAttackDamage(actor, option, forceHalfOnTarget);
   }
 
   private resolveAttackDamage(actor: string, option: string, forceHalfOnTarget: boolean): void {
@@ -5765,8 +5792,11 @@ export class Engine {
     ) {
       outgoingReturn += target.marks.conspiracy ?? 0;
     }
-    this.rotateCard(attacker);
-    conflict.commitments.push({ instanceId: attacker.id, seatId: actor, sideSeat: actor, role: "attack", sourceAbility: attackAbility, asAbility: attackAbility });
+    const reaction = this.state.attackContext;
+    if (reaction?.entrap) outgoingAttack = Math.max(0, (this.def(attacker).printedAbilities.military ?? 0) - attacker.normalDamage);
+    outgoingAttack += reaction?.attackBonus ?? 0;
+    if (reaction?.revenge) outgoingReturn += Math.ceil(this.outgoingDamage(target, "psi") / 2);
+    if (reaction?.preventDamage) outgoingAttack = outgoingReturn = 0;
     this.addNormalDamage(target, this.resist(target, outgoingAttack, attackAbility, forceHalfOnTarget));
     this.addNormalDamage(attacker, this.resist(attacker, outgoingReturn, attackAbility));
     this.checkNeutralization(target);
@@ -6012,6 +6042,27 @@ export class Engine {
     const behavior = this.behavior(card)?.contingency;
     if (!behavior) return false;
     if (trigger === "characterSponsored") return behavior.trigger === "characterSponsored";
+    if (trigger === "preAttack") {
+      const ctx = this.state.attackContext;
+      if (!ctx?.attackOption || !card.attachedTo) return false;
+      const hostId = behavior.trigger === "hostAboutToAttack" ? ctx.attackerId : ctx.targetId;
+      if (behavior.trigger !== "hostAboutToAttack" && behavior.trigger !== "hostAboutToBeAttacked") return false;
+      if (card.attachedTo !== hostId) return false;
+      const attacker = this.state.instances[ctx.attackerId];
+      const target = this.state.instances[ctx.targetId];
+      const conflict = this.state.conflicts.find((entry) => entry.id === ctx.conflictId);
+      const ability = conflict?.commitments.find((entry) => entry.instanceId === target.id && entry.role !== "leader")?.asAbility;
+      if (behavior.requireAttackAbilityNotPsi && ability === "psi") return false;
+      if (behavior.requireAttackerRaceTensionAtMost !== undefined) {
+        const from = this.def(attacker).printedRace;
+        const to = faction(this.state, target.controllerSeat).race;
+        if (!from || (this.state.tensions[tensionKey(from, to)] ?? 2) > behavior.requireAttackerRaceTensionAtMost) return false;
+      }
+      if (behavior.requireHostWithoutWeapon && Object.values(this.state.instances).some((entry) =>
+        entry.attachedTo === hostId && (entry.zone === "support" || entry.zone === "innerCircle") &&
+        this.def(entry).primaryType === "enhancement" && this.def(entry).boldTraits.some((trait) => /^weapon\.?$/i.test(trait)))) return false;
+      return true;
+    }
     if (trigger === "postAttack") {
       const ctx = this.state.attackContext;
       if (!ctx || !card.attachedTo) return false;
@@ -6084,6 +6135,11 @@ export class Engine {
 
   private finishResponseWindow(trigger: string): void {
     this.state.responseQueue = [];
+    if (trigger === "preAttack" && this.state.attackContext) {
+      const ctx = this.state.attackContext;
+      this.resolveAttackDamage(ctx.actor!, ctx.attackOption!, ctx.forceHalfOnTarget ?? false);
+      return;
+    }
     if (trigger === "postAttack" && this.state.attackContext) {
       const { attackerId, targetId } = this.state.attackContext;
       const target = this.state.instances[targetId];
@@ -6111,6 +6167,10 @@ export class Engine {
       const targets = this.contingencyRevealTargets(behavior, hostId);
       this.applyOps(actor, card, behavior?.ops ?? [], targets);
       this.log("public", `${this.name(actor)} reveals ${this.def(card).name}.`);
+    }
+    if (option.startsWith("reveal:")) {
+      this.promptResponse(trigger);
+      return;
     }
     this.state.responseIndex += 1;
     if (this.state.responseIndex >= this.state.responseQueue.length) {

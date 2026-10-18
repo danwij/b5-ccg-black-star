@@ -449,7 +449,8 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
   }
   if (behavior.contingency) {
     typesFromOps(behavior.contingency.ops, into);
-    addType(into, "character");
+    addType(into, behavior.contingency.attachTo === "fleet" ? "fleet" : "character");
+    if (behavior.contingency.requireHostWithoutWeapon) addType(into, "enhancement");
   }
   if (behavior.agenda) {
     typesFromOps(behavior.agenda.onReveal, into);

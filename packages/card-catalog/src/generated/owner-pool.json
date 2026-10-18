@@ -15605,7 +15605,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Play on a teep. Reveal when this teep is attacked. No damage is applied (to either participant). (The attacker remains rotated.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "contingency.danger-sense"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "danger_sense.webp"
@@ -15622,9 +15624,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, contingency] wave=blocked",
+    "coverageNote": "Owner printing 309 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -23057,7 +23059,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Reveal when the fleet is attacked.  The attacking fleet only inflicts damage equal to its printed Military minus its damage."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "contingency.entrap"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "entrap.webp"
@@ -23074,9 +23078,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, contingency] wave=blocked",
+    "coverageNote": "Owner printing 457 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -34454,7 +34458,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Reveal when the character attacks if he is not the target of a Weapon enhancement.  The character inflicts +2 additional damage on his target."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "contingency.improvised-weapon"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "improvised_weapon.webp"
@@ -34471,9 +34477,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, enhancement-attach, contingency] wave=replace-attach",
+    "coverageNote": "Owner printing 683 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -73725,7 +73731,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Play on teep. Reveal when this teep is attacked using an ability other than Psi. The attacker gains a Doom Mark.  The attacker also takes extra damage equal to half this teep's Psi."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "contingency.telepathic-revenge"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "telepathic_revenge.webp"
@@ -73742,9 +73750,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, contingency] wave=blocked",
+    "coverageNote": "Owner printing 1463 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -85151,7 +85159,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Reveal when one of your characters is attacked by a character whose race has a tension toward your race of 2 or less. Neither character suffers damage from the attack."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "contingency.why-are-you-hitting-me"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "why_are_you_hitting_me.webp"
@@ -85168,9 +85178,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, contingency] wave=blocked",
+    "coverageNote": "Owner printing 1690 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

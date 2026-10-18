@@ -1,6 +1,8 @@
 import type { AbilityName, MarkName } from "@b5/rules-api";
 
 export type EffectOp =
+  /** R1 contingencies: modify only the pending attack, before its simultaneous damage exchange. */
+  | { op: "modifyPendingAttack"; effect: "preventDamage" | "improvisedWeapon" | "entrap" | "telepathicRevenge" }
   | { op: "gainInfluence"; amount: number }
   | { op: "loseInfluence"; amount: number }
   | { op: "transferInfluence"; amount: number }
@@ -1080,6 +1082,8 @@ export interface AftermathBehavior {
 
 /** Contingency reveal timing (R1 Contingency Cards; C28 one copy per occurrence). */
 export type ContingencyTrigger =
+  | "hostAboutToBeAttacked"
+  | "hostAboutToAttack"
   | "characterSponsored"
   | /** After the host is the target of an ordinary conflict attack. */
     "hostAttacked"
@@ -1102,6 +1106,9 @@ export type ContingencyAttachTo =
   | "any";
 
 export interface ContingencyBehavior {
+  requireAttackAbilityNotPsi?: boolean;
+  requireAttackerRaceTensionAtMost?: number;
+  requireHostWithoutWeapon?: boolean;
   trigger: ContingencyTrigger;
   requiresConflictCard: boolean;
   /** Legal host type when placing face-down (R1: subtype / race restrictions). */
@@ -1338,6 +1345,31 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
       attachTo: "conflict",
       ops: [],
     },
+  }),
+  behavior({
+    id: "contingency.danger-sense",
+    contingency: { trigger: "hostAboutToBeAttacked", requiresConflictCard: false, attachTo: "character", requireHostTeep: true,
+      ops: [{ op: "modifyPendingAttack", effect: "preventDamage" }] },
+  }),
+  behavior({
+    id: "contingency.why-are-you-hitting-me",
+    contingency: { trigger: "hostAboutToBeAttacked", requiresConflictCard: false, attachTo: "character", requireAttackerRaceTensionAtMost: 2,
+      ops: [{ op: "modifyPendingAttack", effect: "preventDamage" }] },
+  }),
+  behavior({
+    id: "contingency.improvised-weapon",
+    contingency: { trigger: "hostAboutToAttack", requiresConflictCard: false, attachTo: "character", requireHostWithoutWeapon: true,
+      ops: [{ op: "modifyPendingAttack", effect: "improvisedWeapon" }] },
+  }),
+  behavior({
+    id: "contingency.entrap",
+    contingency: { trigger: "hostAboutToBeAttacked", requiresConflictCard: false, attachTo: "fleet",
+      ops: [{ op: "modifyPendingAttack", effect: "entrap" }] },
+  }),
+  behavior({
+    id: "contingency.telepathic-revenge",
+    contingency: { trigger: "hostAboutToBeAttacked", requiresConflictCard: false, attachTo: "character", requireHostTeep: true, requireAttackAbilityNotPsi: true,
+      ops: [{ op: "modifyPendingAttack", effect: "telepathicRevenge" }] },
   }),
   behavior({
     id: "contingency.hard-lessons",
