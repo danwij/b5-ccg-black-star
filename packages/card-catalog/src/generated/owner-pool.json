@@ -10280,7 +10280,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Select an event in your discard pile.  Show that card to your opponents.  Put that event in your hand."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.carpe-diem"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "carpe_diem.webp"
@@ -10297,9 +10299,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 203 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -40641,7 +40643,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Purge a Vorlon mark. Target any character. That character must purge a Shadow Mark. The Vorlons gain +1 influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.light-shines"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "light_shines.webp"
@@ -40658,9 +40662,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks] wave=blocked",
+    "coverageNote": "Owner printing 805 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -61096,7 +61100,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Select a character in your discard pile.  Show that card to your opponents.  Put that character in your hand."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.recalled-to-service"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "recalled_to_service.webp"
@@ -61113,9 +61119,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 1211 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -67566,7 +67572,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Purge a Shadow Mark. Target any character. That character must purge a Vorlon mark. The Shadows gain +1 influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.shadows-fall"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "shadows_fall.webp"
@@ -67583,9 +67591,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks] wave=blocked",
+    "coverageNote": "Owner printing 1341 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -75019,7 +75027,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Purge a Destiny Mark. Increase Babylon 5's influence by +1 and decrease Shadow and Vorlon Influence by 1."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.the-greater-good"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "the_greater_good.webp"
@@ -75036,9 +75046,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked",
+    "coverageNote": "Owner printing 1489 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

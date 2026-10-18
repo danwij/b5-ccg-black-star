@@ -1,3 +1,4 @@
+import { probeUtilityEvent } from "../utility-event-fixtures";
 import { expect } from "vitest";
 import { getBehavior, type Behavior } from "@b5/card-behaviors";
 import { OWNER_POOL, catalogMap, isEnabled } from "@b5/card-catalog";
@@ -157,6 +158,8 @@ function counterpartMatchesTarget(counterpart: CardDefinition, targetKind: strin
     case "own-ambassador":
     case "participant":
       return counterpart.primaryType === "character";
+    case "discard-event":
+      return counterpart.primaryType === "event";
     case "fleet":
     case "discard-fleet":
     case "damaged-fleet":
@@ -238,6 +241,10 @@ export function probeMechanism(plan: CardTestPlan): void {
   const engine = startAction({ humanThird: "fixture.event.gain-one" });
   const behavior = plan.behavior;
 
+  if (behavior?.event?.purgeMarkCost || behavior?.event?.ops.some((op) => op.op === "retrieveDiscardToHand")) {
+    probeUtilityEvent(plan.card);
+    return;
+  }
   if (plan.vanilla || !behavior) {
     const body = putInPlay(engine, HUMAN, plan.card);
     expect(body.neutralized).toBe(false);
@@ -2062,6 +2069,11 @@ export function probeMechanism(plan: CardTestPlan): void {
  * Asserts type eligibility and, for fleet-AOE aftermaths, that each fleet is a participant target.
  */
 export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefinition, interactType: CardType): void {
+  if (plan.behavior?.event?.purgeMarkCost || plan.behavior?.event?.ops.some((op) => op.op === "retrieveDiscardToHand")) {
+    probeUtilityEvent(plan.card, counterpart);
+    return;
+  }
+
   expect(counterpart.primaryType).toBe(interactType);
   expect(isEnabled(counterpart, RULESET)).toBe(true);
 

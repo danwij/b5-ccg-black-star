@@ -206,6 +206,7 @@ export type OperationKind =
   | "other"
   | "powerBonus"
   | "markGrant"
+  | "discardRetrieval"
   | "babylonInfluence"
   | "shadowInfluence"
   | "vorlonInfluence"
@@ -374,6 +375,7 @@ export interface MatchState {
   currentArgs: Record<string, unknown>;
   deckBottomsArePrivate: true;
   /** Active ordinary attack while contingency response windows run (postAttack). */
+  pendingDiscardRetrieval?: { cardId: string; seatId: string };
   attackContext: {
     attackerId: string; targetId: string; conflictId: string;
     attackOption?: string; actor?: string; forceHalfOnTarget?: boolean;

@@ -416,6 +416,30 @@ Doom to the attacker, and adds half the defender's current Psi, rounded up (C48)
 Why Are You Hitting Me? checks the attacking character's race tension toward the defending faction's race.
 All modifiers expire with this attack. Exact reviewed text guards control owner-pool enablement.
 
+### Utility events: purge payments and discard retrieval
+
+Reviewed owner printings `owner:203` (Carpe Diem), `owner:1211` (Recalled to Service),
+`owner:805` (Light Shines), `owner:1341` (Shadows Fall), and `owner:1489` (The Greater Good)
+use exact full-text triage guards under `published-original-v1`. No printing text is changed.
+
+- **Purge payments:** `event.purgeMarkCost` requires a controlled in-play card with the
+  specified mark (R1 Requirements / Marks). The player selects the source, including a
+  neutralized source (C20). Recheck control, zone, mark, purge prohibitions, and target before
+  committing the printed influence cost and effects. A character need not possess the opposing
+  mark to be targeted by Light Shines or Shadows Fall; purging an absent mark removes zero.
+- **Retrieval:** `discard-event` / `discard-character` select only the actor's discard cards
+  of that type. `retrieveDiscardToHand` reveals the selected identity publicly, then retains
+  `pendingDiscardRetrieval` through the optional Lost Opportunities response window. Its Doom
+  requirement and C28 one-copy-per-occurrence rule apply. Declining completes retrieval into
+  a hidden hand; revealing removes the selected card instead. Retrieval is not sponsorship.
+- **Reversal:** record actual printed-text mark and global-influence changes for these purge
+  events, including changes capped at zero. Printed influence payments remain spent. Retrieval
+  reversal returns the known card to discard only if it is still in that player's hand; it does
+  not undo a separate contingency's removal. Use operation deltas, never a whole-state rollback.
+- **Validation:** `phase4-utility-events.test.ts` supplies named legality, source selection,
+  C20/Ulkesh, visibility, optional response, snapshot, and reversal cases. The five-layer matrix
+  executes the same command paths and samples character/event counterparts.
+
 ## Related sources
 
 

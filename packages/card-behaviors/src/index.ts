@@ -1,6 +1,7 @@
 import type { AbilityName, MarkName } from "@b5/rules-api";
 
 export type EffectOp =
+  | { op: "retrieveDiscardToHand" }
   /** R1 contingencies: modify only the pending attack, before its simultaneous damage exchange. */
   | { op: "modifyPendingAttack"; effect: "preventDamage" | "improvisedWeapon" | "entrap" | "telepathicRevenge" }
   | { op: "gainInfluence"; amount: number }
@@ -334,6 +335,8 @@ export type EffectOp =
   | { op: "discardOtherSupportingCharacterOfActorRace" };
 
 export interface EventBehavior {
+  /** Mandatory printed-text purge; player chooses a controlled in-play source. */
+  purgeMarkCost?: MarkName;
   influenceCost: number;
   /** Marks required to play this event (feeds Not Meant to Be cost). */
   marksRequired?: number;
@@ -348,6 +351,7 @@ export interface EventBehavior {
     | "location"
     | "any-in-play"
     | "discard-character"
+    | "discard-event"
     | "supporting-character"
     | "reversible-event"
     | "outside";
@@ -1199,6 +1203,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "event.call-vote", event: { influenceCost: 0, target: "none", ops: [{ op: "callVote" }] } }),
   behavior({ id: "event.grant-shadow", event: { influenceCost: 0, target: "none", ops: [{ op: "addMark", mark: "shadow", amount: 1 }] } }),
   behavior({ id: "event.grant-strife-ongoing", event: { influenceCost: 0, target: "character", ops: [{ op: "addMark", mark: "strife", amount: 1, ongoing: true }] } }),
+  behavior({ id: "event.carpe-diem", event: { influenceCost: 5, target: "discard-event", ops: [{ op: "retrieveDiscardToHand" }] } }),
+  behavior({ id: "event.recalled-to-service", event: { influenceCost: 5, target: "discard-character", ops: [{ op: "retrieveDiscardToHand" }] } }),
+  behavior({ id: "event.light-shines", event: { influenceCost: 3, target: "character", purgeMarkCost: "vorlon", ops: [{ op: "purgeMark", mark: "shadow", amount: 1 }, { op: "gainVorlonInfluence", amount: 1 }] } }),
+  behavior({ id: "event.shadows-fall", event: { influenceCost: 3, target: "character", purgeMarkCost: "shadow", ops: [{ op: "purgeMark", mark: "vorlon", amount: 1 }, { op: "gainShadowInfluence", amount: 1 }] } }),
+  behavior({ id: "event.the-greater-good", event: { influenceCost: 0, target: "none", purgeMarkCost: "destiny", ops: [{ op: "gainBabylonInfluence", amount: 1 }, { op: "loseShadowInfluence", amount: 1 }, { op: "loseVorlonInfluence", amount: 1 }] } }),
   behavior({ id: "event.purge-strife", event: { influenceCost: 0, target: "character", ops: [{ op: "purgeMark", mark: "strife", amount: 1 }] } }),
   behavior({ id: "event.boost-diplomacy", event: { influenceCost: 0, target: "character", ops: [{ op: "continuousAbility", ability: "diplomacy", amount: 2, until: "endOfTurn" }] } }),
   behavior({ id: "event.boost-psi", event: { influenceCost: 0, target: "character", ops: [{ op: "continuousAbility", ability: "psi", amount: 1, until: "endOfTurn" }] } }),

@@ -137,6 +137,13 @@ function simpleEventBehavior(card: OwnerCardFace): string | null {
   const text = normalizeText(card.rulesText);
   if (!text || IDENTITY_ONLY.test(text)) return "event.noop-identity";
   const body = stripIdentityPrefix(text);
+  // Reviewed utility events: full owner text must match before enabling.
+  if (body === normalizeText("Select an event in your discard pile.  Show that card to your opponents.  Put that event in your hand.")) return "event.carpe-diem";
+  if (body === normalizeText("Purge a Vorlon mark. Target any character. That character must purge a Shadow Mark. The Vorlons gain +1 influence.")) return "event.light-shines";
+  if (body === normalizeText("Select a character in your discard pile.  Show that card to your opponents.  Put that character in your hand.")) return "event.recalled-to-service";
+  if (body === normalizeText("Purge a Shadow Mark. Target any character. That character must purge a Vorlon mark. The Shadows gain +1 influence.")) return "event.shadows-fall";
+  if (body === normalizeText("Purge a Destiny Mark. Increase Babylon 5's influence by +1 and decrease Shadow and Vorlon Influence by 1.")) return "event.the-greater-good";
+
 
   const gain = body.match(/^gain (\d+) influence\.?$/i);
   if (gain) return `event.gain-${gain[1]}`;

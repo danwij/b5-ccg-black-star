@@ -68,6 +68,7 @@ export class Engine {
   private conflictRewardContextId: string | null = null;
   /** Card id being retrieved from discard (Lost Opportunities contingency context). */
   private retrievingCardId: string | null = null;
+  private recordingEventEffects = false;
   /** While applying aftermath ops, tag recorded benefits to this aftermath play id. */
   private aftermathPlayContextId: string | null = null;
 
@@ -336,6 +337,7 @@ export class Engine {
     if (kind === "declare") return this.resolveDeclare(actor, option);
     if (kind === "war-target") return this.resolveWarTarget(actor, option, pending);
     if (kind === "action" || kind === "mercenary-action") return this.resolveAction(actor, option, kind === "mercenary-action");
+    if (kind === "event-mark-cost") return this.finishPlay(actor, String(pending.resume.instanceId), pending.resume.targetId ? String(pending.resume.targetId) : null, undefined, undefined, option);
     if (kind === "target") return this.resolveTarget(actor, option, pending);
     if (kind === "tension-destination") {
       if (pending.resume.mode === "activate") {
@@ -2865,9 +2867,16 @@ export class Engine {
     if (openResponses) this.openResponses("characterSponsored");
   }
 
+  private markCostSources(actor: string, mark: MarkName): CardInstance[] {
+    return controlled(this.state, actor).filter((card) =>
+      (card.zone === "support" || card.zone === "innerCircle" || card.zone === "agenda") && (card.marks[mark] ?? 0) > 0);
+  }
+
   private eventPlayLegal(actor: string, card: CardInstance): boolean {
     const behavior = this.behavior(card)?.event;
     if (!behavior) return false;
+    if (behavior.purgeMarkCost && (this.purgeMarkBlocked(behavior.purgeMarkCost) || this.markCostSources(actor, behavior.purgeMarkCost).length === 0)) return false;
+    if ((behavior.target === "discard-event" || behavior.target === "discard-character") && this.targetsFor(actor, behavior.target).length === 0) return false;
     if (
       this.state.forbidEventsUntilTurn !== null &&
       this.state.turn <= this.state.forbidEventsUntilTurn
@@ -3132,6 +3141,7 @@ export class Engine {
     targetId: string | null,
     signedAmount?: number,
     destinationRace?: string,
+    markSourceId?: string,
   ): void {
     const card = this.mustControlHand(actor, instanceId);
     const behavior = this.behavior(card);
@@ -3197,6 +3207,21 @@ export class Engine {
       }));
       return;
     }
+    if (!this.eventPlayLegal(actor, card)) throw new Error("That event's requirements are not met.");
+    const markCost = behavior.event.purgeMarkCost;
+    if (markCost && !markSourceId) {
+      const sources = this.markCostSources(actor, markCost);
+      this.prompt(this.choice({ chooserSeat: actor, kind: "event-mark-cost", optional: false,
+        visibility: "public", prompt: `Choose a card to purge a ${markCost} mark from.`,
+        publicPrompt: `${this.name(actor)} is choosing a mark to purge.`,
+        options: sources.map((entry) => ({ id: entry.id, label: this.def(entry).name })), min: 1, max: 1,
+        resume: { flow: "event-mark-cost", instanceId, targetId: targetId ?? "" } }));
+      return;
+    }
+    if (markCost && !this.markCostSources(actor, markCost).some((entry) => entry.id === markSourceId)) throw new Error("Choose a legal mark source.");
+    if ((behavior.event.target === "discard-event" || behavior.event.target === "discard-character") &&
+        !this.targetsFor(actor, behavior.event.target).some((entry) => entry.id === targetId)) throw new Error("Choose a matching card in your discard pile.");
+    if (behavior.event.target === "character" && !this.targetsFor(actor, "character").some((entry) => entry.id === targetId)) throw new Error("Choose an in-play character.");
     const paymentError = applyInfluence(seat, influencePaid);
     if (paymentError) throw new Error(paymentError);
     if (behavior.event.requireFreeTrade) {
@@ -3242,7 +3267,11 @@ export class Engine {
               : op,
           );
     const opStart = this.state.operations.length;
-    this.applyOps(actor, card, ops, targets);
+    this.recordingEventEffects = Boolean(markCost);
+    try {
+      if (markCost) this.applyOps(actor, card, [{ op: "purgeMark", mark: markCost, amount: 1 }], [markSourceId!]);
+      this.applyOps(actor, card, ops, targets);
+    } finally { this.recordingEventEffects = false; }
     card.zone = "discard";
     card.faceDown = false;
     this.log("public", `${this.name(actor)} plays ${this.def(card).name}.`);
@@ -3268,6 +3297,7 @@ export class Engine {
     }
     this.noteChance(actor, true);
     this.defer(actor, true);
+    if (this.state.pendingDiscardRetrieval) this.openResponses("discardRetrieve");
   }
 
   private eligibleReversiblePlays(actor: string): EventPlayRecord[] {
@@ -3436,7 +3466,12 @@ export class Engine {
           throw new Error(`${op.mark} marks cannot be purged while Ulkesh Kosh is in play.`);
         }
         const host = this.state.instances[targets[0] ?? ""];
-        if (host) host.marks[op.mark] = Math.max(0, (host.marks[op.mark] ?? 0) - op.amount);
+        if (host) {
+          const before = host.marks[op.mark] ?? 0;
+          host.marks[op.mark] = Math.max(0, before - op.amount);
+          this.recordBenefit({ kind: "markGrant", seatId: host.controllerSeat, amount: host.marks[op.mark]! - before,
+            mark: op.mark, targetInstanceId: host.id, sourceInstanceId: source.id });
+        }
       } else if (op.op === "continuousAbility") {
         const target = this.state.instances[targets[0] ?? ""] ?? source;
         const definition = this.def(target);
@@ -3766,6 +3801,13 @@ export class Engine {
         target.severeDamage = 0;
       } else if (op.op === "consultantsDeploy") {
         this.consultantsDeploy(actor, targets[0]);
+      } else if (op.op === "retrieveDiscardToHand") {
+        const picked = this.state.instances[targets[0] ?? ""];
+        if (!picked || picked.ownerSeat !== actor || picked.zone !== "discard") throw new Error("Choose a card in your discard pile.");
+        this.log("public", `${this.name(actor)} reveals ${this.def(picked).name} from discard.`);
+        this.state.pendingDiscardRetrieval = { cardId: picked.id, seatId: actor };
+        this.state.operations.push({ id: `op-${this.state.nextSerial++}`, kind: "discardRetrieval", seatId: actor,
+          amount: 1, reversible: true, reversed: false, targetInstanceId: picked.id, sourceInstanceId: source.id });
       } else if (op.op === "returnTopFleetToHand") {
         const fleet = Object.values(this.state.instances)
           .filter((card) => card.ownerSeat === actor && card.zone === "discard" && this.def(card).primaryType === "fleet" && this.def(card).printedRace === op.race)
@@ -3842,10 +3884,14 @@ export class Engine {
         entry.unrest = clampTension(entry.unrest + op.amount);
         this.recordUnrestChange(targetSeat, entry.unrest - before);
       } else if (op.op === "loseShadowInfluence") {
+        const before = this.state.shadowInfluence;
         this.state.shadowInfluence = Math.max(0, this.state.shadowInfluence - op.amount);
         this.log("public", `Shadow influence falls by ${op.amount}.`);
+        this.recordBenefit({ kind: "shadowInfluence", seatId: actor, amount: this.state.shadowInfluence - before });
       } else if (op.op === "loseVorlonInfluence") {
+        const before = this.state.vorlonInfluence;
         this.state.vorlonInfluence = Math.max(0, this.state.vorlonInfluence - op.amount);
+        this.recordBenefit({ kind: "vorlonInfluence", seatId: actor, amount: this.state.vorlonInfluence - before });
         this.log("public", `Vorlon influence falls by ${op.amount}.`);
       } else if (op.op === "initiatorLoseInfluenceIfSupportZero") {
         const conflict = this.currentResolving() ?? this.state.conflicts.find((entry) => entry.status === "resolved");
@@ -4298,7 +4344,8 @@ export class Engine {
         loseInfluence(faction(this.state, targetSeat), op.loseInfluence, 3);
         this.log("public", `${this.def(candidate).name} is removed from the game.`);
       } else if (op.op === "removeRetrievingCardFromGame") {
-        const card = this.retrievingCardId ? this.state.instances[this.retrievingCardId] : undefined;
+        const retrievingId = this.state.pendingDiscardRetrieval?.cardId ?? this.retrievingCardId;
+        const card = retrievingId ? this.state.instances[retrievingId] : undefined;
         if (!card) throw new Error("There is no retrieving card.");
         this.removeInstance(card, "removed");
         this.retrievingCardId = null;
@@ -4430,7 +4477,7 @@ export class Engine {
   ): void {
     const conflictId = partial.conflictId ?? this.conflictRewardContextId ?? undefined;
     const aftermathPlayId = partial.aftermathPlayId ?? this.aftermathPlayContextId ?? undefined;
-    if (!conflictId && !aftermathPlayId) return;
+    if (!conflictId && !aftermathPlayId && !this.recordingEventEffects) return;
     this.state.operations.push({
       id: `op-${this.state.nextSerial++}`,
       reversible: true,
@@ -4461,7 +4508,13 @@ export class Engine {
 
   private reverseBenefit(entry: OperationRecord, grantToSeat?: string): void {
     if (entry.reversed || !entry.reversible) return;
-    if (entry.kind === "powerBonus") {
+    if (entry.kind === "discardRetrieval" && entry.targetInstanceId) {
+      const card = this.state.instances[entry.targetInstanceId];
+      if (card?.zone === "hand" && card.ownerSeat === entry.seatId) {
+        card.zone = "discard"; card.faceDown = false;
+        this.log("public", `${this.def(card).name} returns to discard (event reversed).`);
+      }
+    } else if (entry.kind === "powerBonus") {
       faction(this.state, entry.seatId).powerBonus -= entry.amount;
       if (grantToSeat) faction(this.state, grantToSeat).powerBonus += entry.amount;
     } else if (entry.kind === "markGrant" && entry.mark && entry.targetInstanceId) {
@@ -6041,6 +6094,10 @@ export class Engine {
   private contingencyMatchesTrigger(card: CardInstance, trigger: string): boolean {
     const behavior = this.behavior(card)?.contingency;
     if (!behavior) return false;
+    if (trigger === "discardRetrieve" && this.state.pendingDiscardRetrieval) {
+      return behavior.trigger === "discardRetrieve" && (!behavior.requireRetrieverHasDoomMark ||
+        this.factionMarkTotal(faction(this.state, this.state.pendingDiscardRetrieval.seatId), "doom") > 0);
+    }
     if (trigger === "characterSponsored") return behavior.trigger === "characterSponsored";
     if (trigger === "preAttack") {
       const ctx = this.state.attackContext;
@@ -6135,6 +6192,15 @@ export class Engine {
 
   private finishResponseWindow(trigger: string): void {
     this.state.responseQueue = [];
+    if (trigger === "discardRetrieve" && this.state.pendingDiscardRetrieval) {
+      const picked = this.state.instances[this.state.pendingDiscardRetrieval.cardId];
+      if (picked?.zone === "discard") {
+        picked.zone = "hand"; picked.faceDown = true; picked.controllerSeat = picked.ownerSeat;
+        picked.attachedTo = null; picked.secretKey = `hand-${picked.id}-${this.state.nextSerial++}`;
+      }
+      delete this.state.pendingDiscardRetrieval;
+      return;
+    }
     if (trigger === "preAttack" && this.state.attackContext) {
       const ctx = this.state.attackContext;
       this.resolveAttackDamage(ctx.actor!, ctx.attackOption!, ctx.forceHalfOnTarget ?? false);
@@ -7954,7 +8020,7 @@ export class Engine {
       if (op.kind === "gainInfluence") {
         loseInfluence(faction(this.state, op.seatId), op.amount, 3);
         op.reversed = true;
-      }
+      } else this.reverseBenefit(op);
     }
     play.reversed = true;
     this.log("public", `${this.name(actor)} reverses ${this.deps.catalog.get(play.definitionId)?.name ?? "an event"} (Not Meant to Be).`);
@@ -8634,6 +8700,9 @@ export class Engine {
       return Object.values(this.state.instances).filter(
         (card) => card.ownerSeat === actor && card.zone === "outside" && !card.storedOnInstanceId,
       );
+    }
+    if (target === "discard-event") {
+      return Object.values(this.state.instances).filter((card) => card.zone === "discard" && card.ownerSeat === actor && this.def(card).primaryType === "event");
     }
     if (target === "discard-character") {
       return Object.values(this.state.instances).filter(

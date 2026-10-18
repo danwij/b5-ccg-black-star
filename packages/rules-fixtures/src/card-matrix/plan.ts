@@ -16,6 +16,7 @@ type BehaviorTarget =
   | "location"
   | "any-in-play"
   | "discard-character"
+  | "discard-event"
   | "discard-fleet"
   | "reversible-event"
   | "own-ambassador"
@@ -57,6 +58,9 @@ function typesFromTarget(target: BehaviorTarget | undefined, into: Set<CardType>
     case "own-ambassador":
     case "participant":
       addType(into, "character");
+      break;
+    case "discard-event":
+      addType(into, "event");
       break;
     case "fleet":
     case "discard-fleet":
