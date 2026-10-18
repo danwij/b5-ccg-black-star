@@ -6471,7 +6471,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Bester may not rotate to support a conflict you initiate unless another character has already participated."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.bester-prior-participant"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "bester_(ambassador).webp"
@@ -6488,9 +6490,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 128 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": true,
     "raceRestricted": true,
     "damageResistance": false,
@@ -46668,7 +46670,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "All Centauri supporting characters are-1 Intrigue while this character is Ready."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.minister-virini"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "minister_virini.webp"
@@ -46685,9 +46689,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 923 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -73640,7 +73644,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple.  Any Psi conflict you initiate begins with 1 automatic support."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.telepath-recruit"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "telepath_recruit.webp"
@@ -73657,9 +73663,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 1460 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -76924,7 +76930,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "The Third Battle Fleet cannot be the first fleet to support or oppose any conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.third-battle"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "third_battle_fleet_(centauri).webp"
@@ -76941,9 +76949,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 1526 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -81059,7 +81067,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "The Centauri player loses 1 power for each 3 Shadow Marks in his faction while Urza Jaddo is in play."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.urza-jaddo"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "urza_jaddo.webp"
@@ -81076,9 +81086,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked",
+    "coverageNote": "Owner printing 1608 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,

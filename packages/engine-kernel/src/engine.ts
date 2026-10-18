@@ -1099,11 +1099,22 @@ export class Engine {
     this.promptConflict();
   }
 
+  private applyInitiationSupport(conflict: ConflictState): void {
+    if (conflict.initiationAutomaticSupport !== undefined) return;
+    conflict.initiationAutomaticSupport = controlled(this.state, conflict.initiatorSeat)
+      .filter((card) => (card.zone === "support" || card.zone === "innerCircle") && !this.hostTextBlanked(card))
+      .reduce((sum, card) => {
+        const bonus = this.behavior(card)?.character?.onInitiateAutomaticSupport;
+        return sum + (bonus?.conflictType === conflict.type ? bonus.amount : 0);
+      }, 0);
+  }
+
   private revealConflicts(): void {
     const declared = this.state.conflicts.filter((conflict) => conflict.status === "declared").sort((a, b) => a.declarationOrder - b.declarationOrder);
     for (const conflict of declared) {
       conflict.faceDown = false;
       conflict.status = "initiated";
+      this.applyInitiationSupport(conflict);
       if (conflict.cardInstanceId) {
         const card = this.state.instances[conflict.cardInstanceId];
         card.faceDown = false;
@@ -1499,6 +1510,7 @@ export class Engine {
   private scoreConflict(conflict: ConflictState): void {
     if (conflict.multiSide) {
       const sides: Record<string, number> = {};
+      if (conflict.initiationAutomaticSupport) sides[conflict.initiatorSeat] = conflict.initiationAutomaticSupport;
       for (const commitment of conflict.commitments) {
         sides[commitment.sideSeat] = (sides[commitment.sideSeat] ?? 0) + this.contribution(commitment, conflict);
       }
@@ -1536,7 +1548,7 @@ export class Engine {
       }
       return;
     }
-    let support = 0;
+    let support = conflict.initiationAutomaticSupport ?? 0;
     let opposition = conflict.automaticOpposition;
     const conflictCard = conflict.cardInstanceId ? this.state.instances[conflict.cardInstanceId] : undefined;
     const conflictBehavior = this.behavior(conflictCard)?.conflict;
@@ -6207,11 +6219,12 @@ export class Engine {
   private pump(): void {
     for (let guard = 0; guard < 5000; guard += 1) {
       if (this.state.status === "finished") return;
-      // Live-count bonuses can fall after marks, control, traits, or Inner Circle membership change.
+      const hasReadyAura = Object.values(this.state.instances).some((source) => (source.zone === "support" || source.zone === "innerCircle") && this.behavior(source)?.character?.readyCharacterAbilityAura);
+      // Live-count bonuses and ability auras can change after any action.
       for (const card of Object.values(this.state.instances)) {
         if (card.zone !== "support" && card.zone !== "innerCircle") continue;
         const character = this.behavior(card)?.character;
-        if (character?.abilityPerInnerCircle || character?.abilityPerMarksInPlay || this.behavior(card)?.fleet?.militaryIfNamedInPlay) this.checkNeutralization(card);
+        if (hasReadyAura || character?.abilityPerInnerCircle || character?.abilityPerMarksInPlay || this.behavior(card)?.fleet?.militaryIfNamedInPlay) this.checkNeutralization(card);
       }
       const pending = this.state.pending;
       if (pending) {
@@ -6923,6 +6936,13 @@ export class Engine {
 
   private canParticipate(card: CardInstance, conflict: ConflictState, role: "support" | "oppose"): boolean {
     if (!this.participationTextAllows(card, conflict)) return false;
+    if (card.zone !== "support" && card.zone !== "innerCircle") return false;
+    if (!this.hostTextBlanked(card)) {
+      if (role === "support" && conflict.initiatorSeat === card.controllerSeat && this.behavior(card)?.character?.supportOwnConflictRequiresPriorCharacter &&
+          !conflict.commitments.some((entry) => entry.instanceId !== card.id && this.state.instances[entry.instanceId] && this.def(this.state.instances[entry.instanceId]).primaryType === "character")) return false;
+      if (this.behavior(card)?.fleet?.participationRequiresPriorFleetSameRole &&
+          !conflict.commitments.some((entry) => entry.instanceId !== card.id && entry.role === role && this.state.instances[entry.instanceId] && (this.state.instances[entry.instanceId].zone === "support" || this.state.instances[entry.instanceId].zone === "innerCircle") && this.def(this.state.instances[entry.instanceId]).primaryType === "fleet")) return false;
+    }
     if (card.rotated || card.neutralized || card.neutralizedAtTurn === this.state.turn) return false;
     if (conflict.status !== "initiated") return false;
     const rotateCost = this.hostRotateInfluenceCost(card);
@@ -8940,6 +8960,7 @@ export class Engine {
       automaticOpposition: partial.automaticOpposition,
     };
     this.state.conflicts.push(conflict);
+    if (conflict.status === "initiated") this.applyInitiationSupport(conflict);
     return conflict;
   }
 
@@ -9157,7 +9178,7 @@ export class Engine {
         appliedInfluence: seat.appliedInfluence,
         temporaryInfluence: seat.temporaryInfluence,
         availableInfluence: availableOrdinary(seat),
-        power: powerOf(seat),
+        power: powerOf(seat, this.state, this.deps.catalog),
         unrest: seat.unrest,
         ambassadorViewRef: seat.ambassadorInstanceId,
         innerCircle: controlled(this.state, seat.seatId, "innerCircle").length,

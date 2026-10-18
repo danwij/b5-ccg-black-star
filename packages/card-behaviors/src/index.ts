@@ -484,6 +484,11 @@ export interface AbilityWhileBonus {
 }
 
 export interface CharacterBehavior {
+  supportOwnConflictRequiresPriorCharacter?: boolean;
+  onInitiateAutomaticSupport?: { conflictType: string; amount: number };
+  readyCharacterAbilityAura?: { ability: AbilityName; amount: number; printedRace: string; zone: "support" };
+  racePowerPenaltyPerFactionMarks?: { race: string; mark: MarkName; per: number };
+
   sponsorDiscountPerFactionMark?: MarkName;
   sponsorDiscountOwnUnrestRace?: string;
   afterSurvivingAttackAbility?: { ability: AbilityName; amount: number };
@@ -709,6 +714,7 @@ export interface MilitaryWhileBonus {
 
 /** Fleet continuous effects. */
 export interface FleetBehavior {
+  participationRequiresPriorFleetSameRole?: boolean;
   readyDamageIfDamaged?: number;
   extraDamageWhenAttackedPerLeaderMarks?: MarkName[];
   activated?: ActivatedBehavior;
@@ -1253,6 +1259,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "character.grey-council-servitor", character: { abilityPerInnerCircle: { ability: "diplomacy", trait: "Grey Council Member" } } }),
   behavior({ id: "character.zack-allan", character: { abilityPerInnerCircle: { ability: "intrigue", race: "Human" } } }),
   behavior({ id: "character.kelsey", character: { cannotAttackMundaneRace: "Human" } }),
+  behavior({ id: "character.bester-prior-participant", character: { supportOwnConflictRequiresPriorCharacter: true } }),
+  behavior({ id: "fleet.third-battle", fleet: { participationRequiresPriorFleetSameRole: true } }),
+  behavior({ id: "character.telepath-recruit", character: { onInitiateAutomaticSupport: { conflictType: "psi", amount: 1 } } }),
+  behavior({ id: "character.minister-virini", character: { readyCharacterAbilityAura: { ability: "intrigue", amount: -1, printedRace: "Centauri", zone: "support" } } }),
+  behavior({ id: "character.urza-jaddo", character: { racePowerPenaltyPerFactionMarks: { race: "Centauri", mark: "shadow", per: 3 } } }),
   behavior({ id: "character.lyta-vorlon-discount", character: { sponsorDiscountPerFactionMark: "vorlon" } }),
   behavior({ id: "character.sarah", character: { cannotAttack: true, sponsorDiscountOwnUnrestRace: "Human" } }),
   behavior({ id: "character.clark-unrest", character: { cannotPromote: true, onSponsored: [{ op: "adjustUnrest", amount: 1, race: "Human" }] } }),

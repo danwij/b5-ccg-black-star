@@ -379,6 +379,12 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
       total += Math.floor(count / marks.per);
     }
   }
+  for (const source of Object.values(state.instances)) {
+    if (source.rotated || source.neutralized || (source.zone !== "support" && source.zone !== "innerCircle") || cardTextBlanked(state, source, catalog)) continue;
+    const sourceDef = catalog.get(source.definitionId);
+    const aura = sourceDef && getBehavior(sourceDef.behaviorRefsByRuleset[state.manifest.rulesetId])?.character?.readyCharacterAbilityAura;
+    if (aura?.ability === ability && definition.primaryType === "character" && definition.printedRace === aura.printedRace && card.zone === aura.zone) total += aura.amount;
+  }
   // Attached permanent aftermaths (United Front), group ability auras, and agenda ambassador bonuses.
   for (const other of Object.values(state.instances)) {
     if (other.neutralized) continue;
@@ -559,7 +565,19 @@ export function powerOf(
 ): number {
   const rating =
     state && catalog ? effectiveInfluenceRating(state, entry, catalog) : entry.influenceRating;
-  return rating + entry.powerBonus;
+  let penalty = 0;
+  if (state && catalog) {
+    for (const source of Object.values(state.instances)) {
+      if ((source.zone !== "support" && source.zone !== "innerCircle") || cardTextBlanked(state, source, catalog)) continue;
+      const definition = catalog.get(source.definitionId);
+      const effect = definition && getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId])?.character?.racePowerPenaltyPerFactionMarks;
+      if (effect?.race !== entry.race) continue;
+      const count = controlled(state, entry.seatId).filter((card) => card.zone === "support" || card.zone === "innerCircle" || card.zone === "agenda")
+        .reduce((sum, card) => sum + (card.marks[effect.mark] ?? 0), 0);
+      penalty += Math.floor(count / effect.per);
+    }
+  }
+  return rating + entry.powerBonus - penalty;
 }
 
 export function roundUpFraction(numerator: number, denominator: number): number {

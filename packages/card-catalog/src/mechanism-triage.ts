@@ -896,6 +896,10 @@ function simpleAftermathBehavior(card: OwnerCardFace): string | null {
 function simpleCharacterBehavior(card: OwnerCardFace): string | null {
   if (card.primaryType !== "Character" && card.primaryType !== "Location") return null;
   const body = stripIdentityPrefix(normalizeText(card.rulesText));
+  if (body === stripIdentityPrefix(normalizeText("The Centauri player loses 1 power for each 3 Shadow Marks in his faction while Urza Jaddo is in play."))) return "character.urza-jaddo";
+  if (body === stripIdentityPrefix(normalizeText("All Centauri supporting characters are-1 Intrigue while this character is Ready."))) return "character.minister-virini";
+  if (body === stripIdentityPrefix(normalizeText("Multiple.  Any Psi conflict you initiate begins with 1 automatic support."))) return "character.telepath-recruit";
+  if (body === stripIdentityPrefix(normalizeText("Bester may not rotate to support a conflict you initiate unless another character has already participated."))) return "character.bester-prior-participant";
   if (body === stripIdentityPrefix(normalizeText("Human unrest grows by 1 when William Morgan Clark is sponsored.  William Morgan Clark cannot become an Inner Circle character."))) return "character.clark-unrest";
   if (body === stripIdentityPrefix(normalizeText("Sarah cannot attack.  The cost for the Human player to sponsor Sarah is reduced by an amount equal to Human unrest."))) return "character.sarah";
   if (body === stripIdentityPrefix(normalizeText("The cost to play Lyta Alexander is reduced by the number of Vorlon marks in your faction."))) return "character.lyta-vorlon-discount";
@@ -1300,6 +1304,7 @@ function simpleGroupBehavior(card: OwnerCardFace): string | null {
 function simpleFleetBehavior(card: OwnerCardFace): string | null {
   if (card.primaryType !== "Fleet") return null;
   const body = stripIdentityPrefix(normalizeText(card.rulesText));
+  if (body === stripIdentityPrefix(normalizeText("The Third Battle Fleet cannot be the first fleet to support or oppose any conflict."))) return "fleet.third-battle";
   if (body === stripIdentityPrefix(normalizeText("Psi Corps Fleet. Black Omega Fighters may participate in Intrigue conflicts using Military."))) return "fleet.black-omega-fighters";
   if (body === stripIdentityPrefix(normalizeText("This fleet suffers 1 less point of damage when attacking or being attacked. At the beginning of the Ready round, if this fleet is damaged it suffers 1 point of damage."))) return "fleet.brakiri-war";
   if (body === stripIdentityPrefix(normalizeText("When attacked, this fleet suffers additional damage equal to the combined Destiny Marks and Vorlon Marks attached to the attacking fleet's leader."))) return "fleet.main-battlefleet";

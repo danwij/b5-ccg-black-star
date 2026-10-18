@@ -648,6 +648,54 @@ zero costs, live source departure, multiple Human factions, promotion separation
 Ready timing, combat composition and snapshot recovery. `sponsorship-round-fixtures.ts` drives
 the five-layer matrix with sampled in-play mark hosts, fleets and combat counterparts.
 
+### Participation history, initiation support and live passives
+
+Reviewed `published-original-v1` printings: Bester (`owner:128`, the Human Psi Corps
+starting ambassador), Third Battle Fleet (`owner:1526`), Telepath Recruit (`owner:1460`),
+Minister Virini (`owner:923`), and Urza Jaddo (`owner:1608`). Complete text guards preserve
+their separate identities; the two-free-draw Bester (`owner:127`) remains blocked.
+
+Evidence: specification sections 5/6/10, project clarifications/decisions, R1 (2000-03-10)
+Participants, supporting row, readiness, damage and power; local RE published errata
+(2006-11-10), with no matching correction; R2 compiled 2001-07-17, Third Battle Fleet
+(1999-03-16, printed page 124), Telepath Recruit (2000-07-05, page 120), and Supporting
+(1999-11-02, page 2). R3's mirror remains inaccessible; RE supplies the local published
+errata cross-check. R2: https://obj.vassalengine.org/images/b/b1/Rulings.pdf.
+
+- `supportOwnConflictRequiresPriorCharacter` restricts Bester only when supporting a
+  conflict his controller initiated. Another character's prior support, opposition,
+  attack or leadership qualifies, including another faction's character. A fleet alone
+  or Bester himself does not qualify. This historical condition survives that character's
+  departure; opposing or supporting another initiator is unrestricted by this text.
+- `participationRequiresPriorFleetSameRole` applies Third Battle Fleet's sourced distinction:
+  another in-play fleet must already be supporting for support, or opposing for opposition.
+  An attacker or opposite-role fleet does not unlock it. Blanking removes either card's
+  text restriction. Legality listing and command resolution use the same checks.
+- `onInitiateAutomaticSupport` snapshots one support per controlled in-play Recruit when
+  a Psi conflict is initiated, including generated and additional conflicts. Declared
+  cards acquire the snapshot at reveal/initiation. Later arrival does not add support;
+  departure does not subtract it. Neutralization does not blank the Recruit's text.
+  Optional `initiationAutomaticSupport` preserves old snapshot compatibility and guards
+  against double application. Ordinary and multi-side scoring include it without creating
+  a commitment, participant, or contested conflict. A reusable synthetic Psi conflict
+  fixture exercises real declaration choices without unrelated targeting requirements.
+- `readyCharacterAbilityAura` gives Virini a global -1 Intrigue aura over Centauri characters
+  in the supporting row, regardless of their controller or conflict participation. It
+  does not affect Inner Circle characters. Rotation, neutralization, blanking or departure
+  stops the aura. Values floor through the normal ability pipeline; dynamic checks also
+  neutralize damaged recipients whose capacity falls to their accumulated damage.
+- `racePowerPenaltyPerFactionMarks` makes Urza's penalty a live power adjustment for every
+  Centauri faction, using completed groups of three actual in-play Shadow marks in that
+  faction. It does not change Influence Rating or spendable influence. Source control and
+  neutralization do not remove a while-in-play effect; blanking or departure does. Power
+  projections and victory checks share the derived calculation.
+
+These mandatory passives create no reversible event play or new optional decision type.
+`phase4-participation-passives.test.ts` contains 34 focused legal/illegal, historical-role,
+blanking/departure, automatic-strength, multi-side, power/victory and snapshot cases. The
+five-layer matrix uses `participation-passive-fixtures.ts` for sampled characters, fleets,
+conflict printings, and all ten card types as in-play mark hosts where applicable.
+
 ## Related sources
 
 

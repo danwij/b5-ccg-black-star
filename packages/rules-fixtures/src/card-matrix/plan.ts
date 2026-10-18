@@ -372,6 +372,10 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
     for (const type of ["character", "fleet", "group", "location", "enhancement", "agenda"] as const) addType(into, type);
   }
   if (behavior.fleet?.readyDamageIfDamaged) addType(into, "fleet");
+  if (behavior.character?.supportOwnConflictRequiresPriorCharacter || behavior.character?.onInitiateAutomaticSupport || behavior.character?.readyCharacterAbilityAura) addType(into, "character");
+  if (behavior.character?.onInitiateAutomaticSupport) addType(into, "conflict");
+  if (behavior.fleet?.participationRequiresPriorFleetSameRole) addType(into, "fleet");
+  if (behavior.character?.racePowerPenaltyPerFactionMarks) for (const type of ["character", "fleet", "location", "group", "enhancement", "agenda", "event", "conflict", "contingency", "aftermath"] as const) addType(into, type);
   if (behavior.character?.ignoresDamageAbilityReduction || behavior.character?.participationRequiresOwnOrTargetedConflict) {
     addType(into, "character");
   }
@@ -513,6 +517,11 @@ function mechanismKeysFor(behavior: Behavior | undefined, vanilla: boolean): str
   if (behavior.character?.sponsorDiscountPerFactionMark) keys.add("flag:sponsorDiscountPerFactionMark");
   if (behavior.character?.sponsorDiscountOwnUnrestRace) keys.add("flag:sponsorDiscountOwnUnrestRace");
   if (behavior.fleet?.readyDamageIfDamaged) keys.add("flag:readyDamageIfDamaged");
+  if (behavior.character?.supportOwnConflictRequiresPriorCharacter) keys.add("flag:priorCharacterSupport");
+  if (behavior.character?.onInitiateAutomaticSupport) keys.add("flag:initiationAutomaticSupport");
+  if (behavior.character?.readyCharacterAbilityAura) keys.add("flag:readyCharacterAbilityAura");
+  if (behavior.character?.racePowerPenaltyPerFactionMarks) keys.add("flag:racePowerPenaltyPerFactionMarks");
+  if (behavior.fleet?.participationRequiresPriorFleetSameRole) keys.add("flag:priorFleetSameRole");
   if (behavior.character?.cannotAttack) keys.add("flag:cannotAttack");
   if (behavior.character?.cannotBeAttacked) keys.add("flag:cannotBeAttacked");
   if (behavior.character?.cannotPromote) keys.add("flag:cannotPromote");

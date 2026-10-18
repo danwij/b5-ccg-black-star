@@ -641,6 +641,7 @@ const events: CardDefinition[] = EVENT_SPECS.map(([id, name, behaviorId, text]) 
 
 const conflicts: CardDefinition[] = [
   ["fixture.conflict.diplomacy", "Fixture Diplomacy Conflict", "conflict.diplomacy", "Diplomacy conflict."],
+  ["fixture.conflict.psi", "Fixture Psi Conflict", "conflict.psi", "Psi conflict."],
   ["fixture.conflict.military", "Fixture Military Conflict", "conflict.military", "Military conflict. Reward margin five."],
   ["fixture.conflict.first", "Fixture Priority Conflict", "conflict.resolve-first", "Resolve this conflict first."],
   ["fixture.conflict.multi", "Fixture Council Conflict", "conflict.multi", "Each faction is its own side."],

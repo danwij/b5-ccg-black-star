@@ -155,6 +155,8 @@ export interface ConflictState {
   multiSide: boolean;
   war: boolean;
   automaticOpposition: number;
+  /** Snapshot of initiation-only card support; no participant is created. */
+  initiationAutomaticSupport?: number;
   targetLocationId: string | null;
   targetFactionSeat: string | null;
   /** Optional card instance targeted by the conflict (characters, fleets, etc.). */
