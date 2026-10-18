@@ -510,7 +510,7 @@ export function currentAbility(state: MatchState, card: CardInstance, definition
   if (card.neutralized || card.zeroed) return 0;
   if (hostZeroHighestAbility(state, card, definition, ability, catalog)) return 0;
   const behavior = getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId]);
-  const ignoresDamage = behavior?.character?.ignoresDamageAbilityReduction && !cardTextBlanked(state, card, catalog);
+  const ignoresDamage = card.ignoreNormalDamageUntilEot || (behavior?.character?.ignoresDamageAbilityReduction && !cardTextBlanked(state, card, catalog));
   return Math.max(0, preDamageAbility(state, card, definition, ability, catalog) - (ignoresDamage ? 0 : card.normalDamage));
 }
 

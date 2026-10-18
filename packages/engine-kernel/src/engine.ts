@@ -333,6 +333,10 @@ export class Engine {
   }
 
   private resolveOption(actor: string, pending: PendingChoice, optionIds: string[]): void {
+    if (pending.resume.flow === "build-pick") { this.build(actor, optionIds[0]); return; }
+    if (pending.resume.flow === "activate-purge-mark") {
+      this.finishActivate(actor, String(pending.resume.instanceId), String(pending.resume.targetId), undefined, undefined, undefined, optionIds[0] as MarkName); return;
+    }
     const option = optionIds[0] ?? "decline";
     const kind = String(pending.resume.flow ?? pending.kind);
     if (kind === "declare") return this.resolveDeclare(actor, option);
@@ -1276,6 +1280,8 @@ export class Engine {
       if (card.rotated || card.neutralized) continue;
       const behavior = this.behavior(card);
       if (activatedOf(behavior) || characterActivatedChoices(behavior).length > 0) {
+        const check = activatedOf(behavior);
+        if (check?.requireRecentUnrestIncrease && (this.hostTextBlanked(card) || card.neutralizedAtTurn === this.state.turn || spendable(seat) < (check.influenceCost ?? 0) || !activeFactions(this.state).some((entry) => this.unrestIncreasedSinceAction(seatId, entry.seatId)))) continue;
         if (behavior?.fleet?.activated || activatedOf(behavior)?.validateTargets) {
           const activated = activatedOf(behavior)!;
           if (card.neutralizedAtTurn === this.state.turn || this.hostTextBlanked(card)) continue;
@@ -2412,7 +2418,7 @@ export class Engine {
 
   private expireEndOfTurn(): void {
     const losingAbilityBonus = Object.values(this.state.instances).filter((card) => card.normalDamage > 0 &&
-      card.continuous.some((mod) => mod.until === "endOfTurn" && mod.amount > 0));
+      (card.ignoreNormalDamageUntilEot || card.continuous.some((mod) => mod.until === "endOfTurn" && mod.amount > 0)));
     for (const card of Object.values(this.state.instances)) {
       card.continuous = card.continuous.filter((mod) => mod.until !== "endOfTurn");
       card.resolutionDouble = false;
@@ -2421,6 +2427,7 @@ export class Engine {
       card.halfDamageAbilityFilterUntilEot = null;
       card.attackDamageResistUntilEot = 0;
       card.attackOutgoingBonusUntilEot = 0;
+      card.ignoreNormalDamageUntilEot = false;
       card.normalDamageRemovedThisTurn = 0;
       if (card.dustStartedZeroPsi) {
         card.zeroed = true;
@@ -2515,7 +2522,7 @@ export class Engine {
       this.state.onlyInitiatorMayDeclareUntilTurn = null;
       this.state.onlyInitiatorMayDeclareSeat = null;
     }
-    const leaders = Object.values(this.state.instances).filter((card) => card.sustainLeadership && card.rotated);
+    const leaders = Object.values(this.state.instances).filter((card) => card.sustainLeadership && card.rotated && this.canSustainLeadership(card));
     if (
       leaders.length === 0 ||
       (this.state.forbidSustainUntilTurn !== null && this.state.turn <= this.state.forbidSustainUntilTurn)
@@ -2540,8 +2547,18 @@ export class Engine {
     }));
   }
 
+  private canSustainLeadership(card: CardInstance): boolean {
+    const fleet = card.leaderOf ? this.state.instances[card.leaderOf] : undefined;
+    if (!fleet || card.neutralized || (card.zone !== "support" && card.zone !== "innerCircle") || (fleet.zone !== "support" && fleet.zone !== "innerCircle")) return false;
+    return this.hostTextBlanked(card) || !this.behavior(card)?.character?.cannotSustainLeadingDamagedFleet || (fleet.normalDamage === 0 && fleet.severeDamage === 0);
+  }
+
   private finishSustain(optionIds: string[]): void {
     const keep = new Set(optionIds.filter((id) => id.startsWith("sustain:") && id !== "sustain:none").map((id) => id.slice(8)));
+    for (const id of keep) {
+      const source = this.state.instances[id];
+      if (!source || !this.canSustainLeadership(source)) throw new Error("That leadership cannot be sustained.");
+    }
     this.finishReady(keep);
   }
 
@@ -3509,8 +3526,12 @@ export class Engine {
         const host = this.state.instances[targets[0] ?? ""];
         if (host) {
           const before = host.marks[op.mark] ?? 0;
-          host.marks[op.mark] = Math.max(0, before - op.amount);
-          this.recordBenefit({ kind: "markGrant", seatId: host.controllerSeat, amount: host.marks[op.mark]! - before,
+          const removed = Math.min(before, op.amount);
+          host.marks[op.mark] = before - removed;
+          const printed = Math.max(0, (this.def(host).printedMarks[op.mark] ?? 0) - (host.purgedPrintedMarks?.[op.mark] ?? 0));
+          const removedPrinted = Math.min(printed, Math.max(0, op.amount - removed));
+          if (removedPrinted > 0) host.purgedPrintedMarks = { ...host.purgedPrintedMarks, [op.mark]: (host.purgedPrintedMarks?.[op.mark] ?? 0) + removedPrinted };
+          this.recordBenefit({ kind: "markGrant", seatId: host.controllerSeat, amount: -removed - removedPrinted,
             mark: op.mark, targetInstanceId: host.id, sourceInstanceId: source.id });
         }
       } else if (op.op === "continuousAbility") {
@@ -4288,6 +4309,13 @@ export class Engine {
         this.state.tensions[change.tensionKey] = clampTension(before - change.amount);
         change.reversed = true;
         this.log("public", `${this.name(actor)} reverses a tension change.`);
+      } else if (op.op === "ignoreNormalDamageUntilEot") {
+        const target = this.state.instances[targets[0]]; target.ignoreNormalDamageUntilEot = true;
+
+      } else if (op.op === "lowerRecentUnrest") {
+        const entry = faction(this.state, this.targetSeat(targets, actor));
+        if (!this.unrestIncreasedSinceAction(actor, entry.seatId)) throw new Error("No eligible unrest increase.");
+        const before = entry.unrest; entry.unrest = clampTension(entry.unrest - 1); this.recordUnrestChange(entry.seatId, entry.unrest - before);
       } else if (op.op === "reverseLastUnrestChange") {
         const since = faction(this.state, actor).lastSubstantiveSequence;
         const change = [...this.state.changeLog]
@@ -4882,7 +4910,7 @@ export class Engine {
   private purgeMarkBlocked(mark: MarkName): boolean {
     return Object.values(this.state.instances).some((card) => {
       if (card.zone !== "support" && card.zone !== "innerCircle") return false;
-      if (card.neutralized) return false;
+      if (this.hostTextBlanked(card)) return false;
       const blocked = this.behavior(card)?.character?.blockPurgeMarksWhileInPlay;
       return Boolean(blocked?.includes(mark));
     });
@@ -5660,15 +5688,23 @@ export class Engine {
     this.afterAction(actor, true);
   }
 
-  private build(actor: string): void {
+  private build(actor: string, sponsorId?: string): void {
     const seat = faction(this.state, actor);
     if (!this.canBuild(seat)) throw new Error("Building is not legal.");
-    const sponsor = this.legalSponsors(seat)[0];
+    const sponsors = this.legalSponsors(seat);
+    if (!sponsorId && sponsors.length > 1) {
+      this.prompt(this.choice({ chooserSeat: actor, kind: "list", optional: false, visibility: "public", prompt: "Choose a character to build influence.", publicPrompt: `${this.name(actor)} is choosing a builder.`, options: sponsors.map((source) => ({ id: source.id, label: this.def(source).name })), min: 1, max: 1, resume: { flow: "build-pick" } })); return;
+    }
+    const sponsor = sponsorId ? sponsors.find((source) => source.id === sponsorId) : sponsors[0];
+    if (!sponsor) throw new Error("Choose a ready Inner Circle character.");
+    const bonusAtMost = this.hostTextBlanked(sponsor) ? undefined : this.behavior(sponsor)?.character?.buildInfluenceBonusAtMost;
+    const earnsBonus = bonusAtMost !== undefined && seat.influenceRating <= bonusAtMost;
     const paymentError = applyInfluence(seat, 3);
     if (paymentError) throw new Error(paymentError);
     sponsor.rotated = true;
     seat.influenceRating += 1;
     this.state.operations.push({ id: `op-${this.state.nextSerial++}`, kind: "buildInfluence", seatId: actor, amount: 1, reversible: false, reversed: false, irreversibility: "Building influence is protected." });
+    if (earnsBonus) gainInfluence(this.state, seat, 1);
     this.log("public", `${this.name(actor)} builds influence to ${seat.influenceRating}.`);
     this.noteChance(actor, true);
     this.afterAction(actor, true);
@@ -6130,6 +6166,7 @@ export class Engine {
       "any";
     const ambassadorId = faction(this.state, actor).ambassadorInstanceId;
     return controlled(this.state, actor).filter((host) => {
+      if (!this.hostTextBlanked(host) && this.behavior(host)?.character?.cannotHostContingency) return false;
       if (host.zone !== "innerCircle" && host.zone !== "support" && host.zone !== "agenda") return false;
       if (host.id === card.id) return false;
       const type = this.def(host).primaryType;
@@ -6621,6 +6658,7 @@ export class Engine {
   }
 
   private checkNeutralization(card: CardInstance): void {
+    if (card.ignoreNormalDamageUntilEot) return;
     if (card.neutralized || card.zone === "deck" || card.zone === "hand" || card.zone === "discard") return;
     const definition = this.def(card);
     const threshold = greatestPreDamage(this.state, card, definition, this.deps.catalog);
@@ -6669,7 +6707,7 @@ export class Engine {
   }
 
   private factionMarkTotal(seat: FactionState, mark: MarkName): number {
-    return controlled(this.state, seat.seatId).reduce((sum, card) => sum + (card.marks[mark] ?? 0) + (this.def(card).printedMarks[mark] ?? 0), 0);
+    return controlled(this.state, seat.seatId).filter((card) => card.zone === "support" || card.zone === "innerCircle" || card.zone === "agenda").reduce((sum, card) => sum + (card.marks[mark] ?? 0) + Math.max(0, (this.def(card).printedMarks[mark] ?? 0) - (card.purgedPrintedMarks?.[mark] ?? 0)), 0);
   }
 
   private canSponsor(seat: FactionState, card: CardInstance): boolean {
@@ -6828,7 +6866,7 @@ export class Engine {
   }
 
   private markTotal(card: CardInstance, mark: MarkName): number {
-    let total = (card.marks[mark] ?? 0) + (this.def(card).printedMarks[mark] ?? 0);
+    let total = (card.marks[mark] ?? 0) + Math.max(0, (this.def(card).printedMarks[mark] ?? 0) - (card.purgedPrintedMarks?.[mark] ?? 0));
     for (const attached of Object.values(this.state.instances)) {
       if (attached.attachedTo !== card.id) continue;
       if (attached.neutralized || (attached.zone !== "support" && attached.zone !== "innerCircle")) continue;
@@ -7633,6 +7671,8 @@ export class Engine {
     card.entryGeneration += 1;
     card.normalDamage = 0;
     card.severeDamage = 0;
+    card.ignoreNormalDamageUntilEot = false;
+    card.purgedPrintedMarks = {};
     card.continuous = [];
     card.printedDelta = {};
     card.zeroed = false;
@@ -7769,9 +7809,20 @@ export class Engine {
     this.afterAction(actor, true);
   }
 
+  private removableMarks(target: CardInstance): MarkName[] {
+    return [...new Set([...Object.keys(target.marks), ...Object.keys(this.def(target).printedMarks)])].filter((mark) =>
+      (target.marks[mark as MarkName] ?? 0) + Math.max(0, (this.def(target).printedMarks[mark as MarkName] ?? 0) - (target.purgedPrintedMarks?.[mark as MarkName] ?? 0)) > 0 && !this.purgeMarkBlocked(mark as MarkName)) as MarkName[];
+  }
+
+  private unrestIncreasedSinceAction(actor: string, seatId: string): boolean {
+    return this.state.changeLog.some((entry) => entry.kind === "unrest" && entry.unrestSeatId === seatId && entry.amount > 0 && !entry.reversed && (entry.turn ?? this.state.turn) === this.state.turn && entry.sequence > faction(this.state, actor).lastSubstantiveSequence);
+  }
+
   private activatedTargetLegal(actor: string, source: CardInstance, activated: ActivatedBehavior, target: CardInstance | undefined): boolean {
     if (!target || (target.zone !== "support" && target.zone !== "innerCircle")) return false;
     if (activated.excludeSelf && target.id === source.id) return false;
+    if (activated.requireUndamagedTarget && (target.normalDamage > 0 || target.severeDamage > 0 || target.neutralized)) return false;
+    if (activated.rotateTargetAndPurgeMark && (target.rotated || target.neutralized || target.neutralizedAtTurn === this.state.turn || this.removableMarks(target).length === 0)) return false;
     const type = this.def(target).primaryType;
     if (activated.target === "fleet-or-location") return (type === "fleet" || type === "location") && target.controllerSeat === actor;
     if (activated.target === "fleet") return type === "fleet" && (activated.fleetTargetAnyFaction || target.controllerSeat === actor);
@@ -7785,7 +7836,7 @@ export class Engine {
     const behavior = this.behavior(card);
     if (!card || card.controllerSeat !== actor) throw new Error("That ability is not available.");
     if (card.rotated || card.neutralized) throw new Error("That card cannot use its ability.");
-    if ((behavior?.fleet?.activated || activatedOf(behavior)?.validateTargets) && (card.neutralizedAtTurn === this.state.turn || this.hostTextBlanked(card) ||
+    if ((behavior?.fleet?.activated || (activatedOf(behavior)?.validateTargets || activatedOf(behavior)?.requireRecentUnrestIncrease)) && (card.neutralizedAtTurn === this.state.turn || this.hostTextBlanked(card) ||
         (card.zone !== "support" && card.zone !== "innerCircle"))) throw new Error("That fleet cannot use its ability.");
     if (behavior?.character?.initiateConflictExtra) {
       this.beginInitiateConflictExtra(actor, instanceId);
@@ -7926,6 +7977,7 @@ export class Engine {
         .map((entry) => ({ id: entry.id, label: this.def(entry).name }));
     }
     const choiceId = activated.choiceId ?? choiceKey;
+    if (activated.requireRecentUnrestIncrease) options = options.filter((option) => this.unrestIncreasedSinceAction(actor, this.targetSeat([option.id], actor)));
     if (activated.validateTargets || behavior?.fleet?.activated) options = options.filter((option) => this.activatedTargetLegal(actor, card, activated, this.state.instances[option.id]));
     if (options.length === 0) throw new Error("There is no legal target for that ability.");
     if (options.length === 1) {
@@ -7980,6 +8032,7 @@ export class Engine {
     signedAmount?: number,
     destinationFactionSeat?: string,
     activatedOverride?: ActivatedBehavior,
+    chosenMark?: MarkName,
   ): void {
     const card = this.state.instances[instanceId];
     const behavior = this.behavior(card);
@@ -7989,6 +8042,19 @@ export class Engine {
       if (card.controllerSeat !== actor || card.rotated || card.neutralized || card.neutralizedAtTurn === this.state.turn || this.hostTextBlanked(card) ||
           (card.zone !== "support" && card.zone !== "innerCircle")) throw new Error("That card cannot use its ability.");
       if (!this.activatedTargetLegal(actor, card, activated, targetId ? this.state.instances[targetId] : undefined)) throw new Error("Choose a legal target.");
+    }
+    if (activated.requireRecentUnrestIncrease) {
+      if (card.controllerSeat !== actor || card.rotated || card.neutralized || card.neutralizedAtTurn === this.state.turn || this.hostTextBlanked(card) || (card.zone !== "support" && card.zone !== "innerCircle")) throw new Error("That character cannot act.");
+      if (!targetId || !this.unrestIncreasedSinceAction(actor, this.targetSeat([targetId], actor))) throw new Error("That unrest did not increase since your last action.");
+    }
+    if (activated.rotateTargetAndPurgeMark) {
+      const target = this.state.instances[targetId ?? ""];
+      if (!target) throw new Error("Choose a character.");
+      const marks = this.removableMarks(target);
+      if (!chosenMark) {
+        this.prompt(this.choice({ chooserSeat: actor, kind: "list", optional: false, visibility: "public", prompt: "Choose one mark to remove.", publicPrompt: `${this.name(actor)} is choosing a mark to remove.`, options: marks.map((mark) => ({ id: mark, label: mark })), min: 1, max: 1, resume: { flow: "activate-purge-mark", instanceId, targetId } })); return;
+      }
+      if (!marks.includes(chosenMark)) throw new Error("That mark cannot be removed.");
     }
     if (activated.pickTensionDestinationFaction && !destinationFactionSeat && targetId) {
       const fromSeat = this.targetSeat([targetId], actor);
@@ -8069,6 +8135,10 @@ export class Engine {
       card.printedDelta[ability] = (card.printedDelta[ability] ?? 0) - activated.printedPayment.amount;
     }
     if (activated.rotate) this.rotateCard(card);
+    if (activated.rotateTargetAndPurgeMark && chosenMark && targetId) {
+      this.rotateCard(this.state.instances[targetId]);
+      this.applyOps(actor, card, [{ op: "purgeMark", mark: chosenMark, amount: 1 }], [targetId]);
+    }
     if (behavior?.character?.replaceSheridanReborn) {
       this.replaceWithSheridanReborn(actor, card);
     } else {
@@ -8479,7 +8549,7 @@ export class Engine {
   }
 
   private factionHasMark(seat: FactionState, mark: "shadow" | "vorlon"): boolean {
-    return controlled(this.state, seat.seatId).some((card) => (card.marks[mark] ?? 0) > 0 || (this.def(card).marksGranted[mark] ?? 0) > 0);
+    return this.factionMarkTotal(seat, mark) > 0;
   }
 
   private conspiracyCount(seat: FactionState): number {
@@ -9034,6 +9104,7 @@ export class Engine {
       id: `chg-${this.state.nextSerial++}`,
       kind: "unrest",
       unrestSeatId: seatId,
+      turn: this.state.turn,
       amount,
       sequence: this.state.sequence,
       reversed: false,

@@ -696,6 +696,56 @@ blanking/departure, automatic-strength, multi-side, power/victory and snapshot c
 five-layer matrix uses `participation-passive-fixtures.ts` for sampled characters, fleets,
 conflict printings, and all ten card types as in-play mark hosts where applicable.
 
+### Utility character activation and choice wave
+
+Reviewed `published-original-v1` printings: Ambitious Captain (`owner:70`), ISN Reporter
+(`owner:672`), Katz (`owner:747`), Lord Valo (`owner:828`), and Miziri Tal (`owner:930`).
+Complete owner-text guards enable exactly these five. Candidate Dan Randall remains blocked
+for the insufficient-forced-payment ruling; Napar'ishu remains blocked for the required
+Drakh-assistant action; Captain Pierce remains blocked for the unspecified protection duration.
+
+Evidence: specification action/cost, sustain, damage and influence sections; project
+clarifications C12/C24/C25 and reviewed decisions; R1 (2000-03-10) Sustained Actions,
+Marks and Build Influence; local RE published errata (2006-11-10), with no matching correction;
+R2 compiled 2001-07-17, Katz (1999-08-10, printed page 58), Lord Valo (2000-04-09 and
+2000-02-25, page 66), Mark/Purge and mark-history entries. The inaccessible R3 mirror
+was cross-checked against local RE. R2: https://obj.vassalengine.org/images/b/b1/Rulings.pdf.
+
+- `cannotSustainLeadingDamagedFleet` filters Ambitious Captain's Ready sustain candidates
+  using both normal and severe damage. Healthy fleets remain eligible. Resolution rechecks
+  stale choices before Ready processing. Blanking removes his restriction; ordinary
+  leadership continues through the shared leadership pipeline.
+- `requireRecentUnrestIncrease` gives ISN Reporter a faction chooser, including his own
+  faction, limited to ratings that increased since his controller's last substantive action
+  this turn. History now records the turn. The seven-influence payment and rotation happen
+  only after source, window and affordability checks. `lowerRecentUnrest` lowers the chosen
+  rating by one; it neither reverses the entire historical increase nor marks that entry
+  reversed. Earlier-turn entries do not qualify.
+- `ignoreNormalDamageUntilEot` implements Katz's undamaged Minbari target gate and explicit
+  duration. Normal damage still accumulates, but does not reduce abilities or neutralize the
+  target until expiration. Expiration rechecks capacity and severe excess. It does not block
+  explicit neutralization. Source departure does not end the duration; recipient re-entry
+  resets it. This is not an ability bonus eligible for sustained rotation.
+- `rotateTargetAndPurgeMark` makes Valo's other controlled character a mandatory second
+  rotation payment, with a serialized mark chooser. Source, target readiness/control and
+  removable marks are checked again before both rotations. Global purge prohibitions apply,
+  including Ulkesh while neutralized; blanking disables his text. Removals can also consume
+  printed starting marks via an instance mask without changing immutable printing data.
+  Mark requirement/compatibility queries respect the removed mark, including a Shadow
+  character's last mark. Mark costs still use their separate legal-source filtering.
+- `cannotHostContingency` prohibits placement on Miziri while her text is active, without
+  discarding already attached contingencies when blanking ends. A shared serialized builder
+  chooser lets the player select which ready Inner Circle character rotates. Miziri's bonus
+  checks the Influence Rating before building (five qualifies; six does not). Her extra
+  ordinary gain is recorded separately from the protected build and can be reversed alone.
+
+The 36 tests in `phase4-utility-characters.test.ts` cover complete command paths, illegal and
+stale costs/targets, blanking, source/recipient departure, sustain, mark choice and prohibition,
+Katz expiration, building versus gain reversal, and target/mark/builder snapshot recovery.
+`utility-character-fixtures.ts` supplies all five matrix layers, including sampled character
+recipients, led fleets and contingency-placement restrictions. No new optional response
+window is introduced; all new choices use the existing public list/target decision API.
+
 ## Related sources
 
 

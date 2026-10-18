@@ -376,6 +376,8 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
   if (behavior.character?.onInitiateAutomaticSupport) addType(into, "conflict");
   if (behavior.fleet?.participationRequiresPriorFleetSameRole) addType(into, "fleet");
   if (behavior.character?.racePowerPenaltyPerFactionMarks) for (const type of ["character", "fleet", "location", "group", "enhancement", "agenda", "event", "conflict", "contingency", "aftermath"] as const) addType(into, type);
+  if (behavior.character?.cannotSustainLeadingDamagedFleet) addType(into, "fleet");
+  if (behavior.character?.cannotHostContingency) addType(into, "contingency");
   if (behavior.character?.ignoresDamageAbilityReduction || behavior.character?.participationRequiresOwnOrTargetedConflict) {
     addType(into, "character");
   }
@@ -522,6 +524,11 @@ function mechanismKeysFor(behavior: Behavior | undefined, vanilla: boolean): str
   if (behavior.character?.readyCharacterAbilityAura) keys.add("flag:readyCharacterAbilityAura");
   if (behavior.character?.racePowerPenaltyPerFactionMarks) keys.add("flag:racePowerPenaltyPerFactionMarks");
   if (behavior.fleet?.participationRequiresPriorFleetSameRole) keys.add("flag:priorFleetSameRole");
+  if (behavior.character?.cannotSustainLeadingDamagedFleet) keys.add("flag:cannotSustainLeadingDamagedFleet");
+  if (behavior.character?.cannotHostContingency) keys.add("flag:cannotHostContingency");
+  if (behavior.character?.buildInfluenceBonusAtMost !== undefined) keys.add("flag:buildInfluenceBonusAtMost");
+  if (behavior.character?.activated?.rotateTargetAndPurgeMark) keys.add("flag:rotateTargetAndPurgeMark");
+  if (behavior.character?.activated?.requireRecentUnrestIncrease) keys.add("flag:recentUnrestIncrease");
   if (behavior.character?.cannotAttack) keys.add("flag:cannotAttack");
   if (behavior.character?.cannotBeAttacked) keys.add("flag:cannotBeAttacked");
   if (behavior.character?.cannotPromote) keys.add("flag:cannotPromote");

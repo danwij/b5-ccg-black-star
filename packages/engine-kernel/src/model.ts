@@ -21,6 +21,8 @@ export interface ContinuousMod {
 }
 
 export interface CardInstance {
+  purgedPrintedMarks?: Partial<Record<MarkName, number>>;
+  ignoreNormalDamageUntilEot?: boolean;
   id: string;
   definitionId: string;
   ownerSeat: string;
@@ -189,6 +191,7 @@ export interface ConflictState {
 
 /** Reversible tension/unrest ledger for ISN / Nightwatch Agent. */
 export interface DirectedChangeRecord {
+  turn?: number;
   id: string;
   kind: "tension" | "unrest";
   /** Tension map key, when kind is tension. */

@@ -3526,7 +3526,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If Ambitious Captain is leading a damaged fleet, he cannot sustain his action."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.ambitious-captain"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "ambitious_captain.webp"
@@ -3543,9 +3545,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 70 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -34032,7 +34034,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate ISN Reporter and apply 7 influence to lower by 1 any unrest rating which increased since your last action this turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.isn-reporter"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "isn_reporter.webp"
@@ -34049,9 +34053,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 672 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -37744,7 +37748,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate Katz and target an undamaged Minbari character. Until the end of this turn, that character ignores all effects of damage tokens on him."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.katz"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "katz.webp"
@@ -37761,9 +37767,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 747 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -41858,7 +41864,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate Lord Valo and any other character you control to remove one mark from that character."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.lord-valo"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "lord_valo.webp"
@@ -41875,9 +41883,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 828 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -47036,7 +47044,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Cannot have contingencies played on her. If you have 5 or less influence, gain +1 influence when you rotate Miziri Tal to build influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.miziri-tal"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "miziri_tal.webp"
@@ -47053,9 +47063,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, contingency, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 930 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,

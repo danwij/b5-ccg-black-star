@@ -93,6 +93,8 @@ export type EffectOp =
   | { op: "forceWarByOther" }
   | { op: "thresholdReduction"; amount: number }
   | { op: "blankText" }
+  | { op: "ignoreNormalDamageUntilEot" }
+  | { op: "lowerRecentUnrest" }
   | { op: "returnToPlayFromDiscard" }
   | { op: "dustBoost" }
   | { op: "selectAftermathFilter" }
@@ -391,6 +393,9 @@ export interface EventBehavior {
 
 /** Activated character or enhancement ability (rotate + optional payments). */
 export interface ActivatedBehavior {
+  requireUndamagedTarget?: boolean;
+  rotateTargetAndPurgeMark?: boolean;
+  requireRecentUnrestIncrease?: boolean;
   validateTargets?: boolean;
   excludeSelf?: boolean;
   fleetTargetAnyFaction?: boolean;
@@ -484,6 +489,9 @@ export interface AbilityWhileBonus {
 }
 
 export interface CharacterBehavior {
+  cannotSustainLeadingDamagedFleet?: boolean;
+  cannotHostContingency?: boolean;
+  buildInfluenceBonusAtMost?: number;
   supportOwnConflictRequiresPriorCharacter?: boolean;
   onInitiateAutomaticSupport?: { conflictType: string; amount: number };
   readyCharacterAbilityAura?: { ability: AbilityName; amount: number; printedRace: string; zone: "support" };
@@ -1259,6 +1267,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "character.grey-council-servitor", character: { abilityPerInnerCircle: { ability: "diplomacy", trait: "Grey Council Member" } } }),
   behavior({ id: "character.zack-allan", character: { abilityPerInnerCircle: { ability: "intrigue", race: "Human" } } }),
   behavior({ id: "character.kelsey", character: { cannotAttackMundaneRace: "Human" } }),
+  behavior({ id: "character.ambitious-captain", character: { cannotSustainLeadingDamagedFleet: true } }),
+  behavior({ id: "character.isn-reporter", character: { activated: { rotate: true, influenceCost: 7, target: "faction", allowSelfFactionTarget: true, requireRecentUnrestIncrease: true, ops: [{ op: "lowerRecentUnrest" }] } } }),
+  behavior({ id: "character.katz", character: { activated: { rotate: true, target: "character", targetPrintedRace: "Minbari", validateTargets: true, requireUndamagedTarget: true, ops: [{ op: "ignoreNormalDamageUntilEot" }] } } }),
+  behavior({ id: "character.lord-valo", character: { activated: { rotate: true, target: "controlled-character", validateTargets: true, excludeSelf: true, rotateTargetAndPurgeMark: true, ops: [] } } }),
+  behavior({ id: "character.miziri-tal", character: { cannotHostContingency: true, buildInfluenceBonusAtMost: 5 } }),
   behavior({ id: "character.bester-prior-participant", character: { supportOwnConflictRequiresPriorCharacter: true } }),
   behavior({ id: "fleet.third-battle", fleet: { participationRequiresPriorFleetSameRole: true } }),
   behavior({ id: "character.telepath-recruit", character: { onInitiateAutomaticSupport: { conflictType: "psi", amount: 1 } } }),

@@ -896,6 +896,11 @@ function simpleAftermathBehavior(card: OwnerCardFace): string | null {
 function simpleCharacterBehavior(card: OwnerCardFace): string | null {
   if (card.primaryType !== "Character" && card.primaryType !== "Location") return null;
   const body = stripIdentityPrefix(normalizeText(card.rulesText));
+  if (body === stripIdentityPrefix(normalizeText("If Ambitious Captain is leading a damaged fleet, he cannot sustain his action."))) return "character.ambitious-captain";
+  if (body === stripIdentityPrefix(normalizeText("Cannot have contingencies played on her. If you have 5 or less influence, gain +1 influence when you rotate Miziri Tal to build influence."))) return "character.miziri-tal";
+  if (body === stripIdentityPrefix(normalizeText("Rotate Lord Valo and any other character you control to remove one mark from that character."))) return "character.lord-valo";
+  if (body === stripIdentityPrefix(normalizeText("Rotate Katz and target an undamaged Minbari character. Until the end of this turn, that character ignores all effects of damage tokens on him."))) return "character.katz";
+  if (body === stripIdentityPrefix(normalizeText("Rotate ISN Reporter and apply 7 influence to lower by 1 any unrest rating which increased since your last action this turn."))) return "character.isn-reporter";
   if (body === stripIdentityPrefix(normalizeText("The Centauri player loses 1 power for each 3 Shadow Marks in his faction while Urza Jaddo is in play."))) return "character.urza-jaddo";
   if (body === stripIdentityPrefix(normalizeText("All Centauri supporting characters are-1 Intrigue while this character is Ready."))) return "character.minister-virini";
   if (body === stripIdentityPrefix(normalizeText("Multiple.  Any Psi conflict you initiate begins with 1 automatic support."))) return "character.telepath-recruit";
