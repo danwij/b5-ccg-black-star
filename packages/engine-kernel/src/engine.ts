@@ -5863,6 +5863,7 @@ export class Engine {
     for (const conflict of this.state.conflicts.filter((entry) => entry.status === "initiated")) {
       if (conflict.commitments.some((commitment) => commitment.instanceId === fleet.id)) {
         conflict.commitments.push({ instanceId: character.id, seatId: actor, sideSeat: actor, role: "leader", sourceAbility: "leadership", asAbility: "leadership" });
+        this.applyParticipationEntry(conflict, character, true);
       }
     }
     this.noteChance(actor, true);
@@ -5884,10 +5885,27 @@ export class Engine {
       sourceAbility: ability.source,
       asAbility: ability.as,
     });
-    this.applyParticipateDamageAuras(conflict, card);
-    this.applyConflictTraitParticipateDamage(conflict, card);
+    this.applyParticipationEntry(conflict, card, true);
+    this.joinFleetLeaders(conflict, card);
     this.noteChance(actor, true);
     this.afterAction(actor, true);
+  }
+
+  private applyParticipationEntry(conflict: ConflictState, joining: CardInstance, rotated: boolean): void {
+    if (this.behavior(joining)?.character?.onParticipateAmbassadorDamagePerDoom && !this.hostTextBlanked(joining)) {
+      const ambassador = this.ambassadorCard(faction(this.state, joining.controllerSeat));
+      if (ambassador) { this.addNormalDamage(ambassador, this.markTotal(joining, "doom")); this.checkNeutralization(ambassador); }
+    }
+    if (rotated) { this.applyParticipateDamageAuras(conflict, joining); this.applyConflictTraitParticipateDamage(conflict, joining); }
+  }
+
+  private joinFleetLeaders(conflict: ConflictState, fleet: CardInstance): void {
+    if (this.def(fleet).primaryType !== "fleet") return;
+    for (const leader of Object.values(this.state.instances).filter(card => card.leaderOf === fleet.id && this.inPlay(card) && !card.neutralized)) {
+      if (conflict.commitments.some(commitment => commitment.instanceId === leader.id)) continue;
+      conflict.commitments.push({ instanceId: leader.id, seatId: leader.controllerSeat, sideSeat: leader.controllerSeat, role: "leader", sourceAbility: "leadership", asAbility: "leadership" });
+      this.applyParticipationEntry(conflict, leader, false);
+    }
   }
 
   /** Genius Loci: damage new participants while an unneutralized source is already participating. */
@@ -5993,12 +6011,22 @@ export class Engine {
     }
     this.rotateCard(attacker);
     conflict.commitments.push({ instanceId: attackerId, seatId: actor, sideSeat: actor, role: "attack", sourceAbility: ability, asAbility: ability });
+    this.applyParticipationEntry(conflict, attacker, true);
+    this.joinFleetLeaders(conflict, attacker);
+    if (attacker.neutralized) { this.noteChance(actor, true); this.afterAction(actor, true); return; }
     this.state.attackContext = { attackerId, targetId, conflictId, actor, attackOption: option, forceHalfOnTarget };
     if (this.anyContingencyMatches("preAttack")) {
       this.openResponses("preAttack");
       return;
     }
     this.resolveAttackDamage(actor, option, forceHalfOnTarget);
+  }
+
+  private appliesFirstStrike(card: CardInstance, opponent: CardInstance, wasAttacked: boolean): boolean {
+    if (!this.hostTextBlanked(card) && (this.behavior(card)?.character?.firstStrike || this.behavior(card)?.fleet?.firstStrike)) return true;
+    if (!wasAttacked || !this.activeHostEnhancements(card).some(effect => effect.hostFirstStrikeWhenLedByHigherLeadership)) return false;
+    const leadership = (fleet: CardInstance) => Object.values(this.state.instances).filter(leader => leader.leaderOf === fleet.id && this.inPlay(leader)).reduce((total, leader) => total + currentAbility(this.state, leader, this.def(leader), "leadership", this.deps.catalog), 0);
+    return leadership(card) > leadership(opponent);
   }
 
   private resolveAttackDamage(actor: string, option: string, forceHalfOnTarget: boolean): void {
@@ -6009,32 +6037,48 @@ export class Engine {
     if (!attacker || !target || !conflict) throw new Error("That attack is not legal.");
     const targetCommitment = conflict.commitments.find((commitment) => commitment.instanceId === target.id && commitment.role !== "leader");
     const attackAbility = targetCommitment?.asAbility ?? this.participationAbility(attacker, conflict).source;
-    let outgoingAttack =
-      this.outgoingDamage(attacker, attackAbility) +
-      2 * this.markTotal(attacker, "strife") +
-      (attacker.attackOutgoingBonusUntilEot ?? 0);
-    if (this.def(attacker).primaryType === "character" && this.controllerHasWastelands(attacker.controllerSeat)) {
-      outgoingAttack += this.markTotal(attacker, "conspiracy");
-    }
-    let outgoingReturn = targetCommitment
-      ? this.outgoingDamage(target, targetCommitment.asAbility) +
-        2 * this.markTotal(target, "strife") +
-        (target.attackOutgoingBonusUntilEot ?? 0)
-      : 0;
-    if (
-      targetCommitment &&
-      this.def(target).primaryType === "character" &&
-      this.controllerHasWastelands(target.controllerSeat)
-    ) {
-      outgoingReturn += target.marks.conspiracy ?? 0;
-    }
     const reaction = this.state.attackContext;
-    if (reaction?.entrap) outgoingAttack = Math.max(0, (this.def(attacker).printedAbilities.military ?? 0) - attacker.normalDamage);
-    outgoingAttack += reaction?.attackBonus ?? 0;
-    if (reaction?.revenge) outgoingReturn += Math.ceil(this.outgoingDamage(target, "psi") / 2);
-    if (reaction?.preventDamage) outgoingAttack = outgoingReturn = 0;
-    this.addNormalDamage(target, reaction?.preventDamage ? 0 : this.resist(target, outgoingAttack, attackAbility, forceHalfOnTarget, attacker, true));
-    this.addNormalDamage(attacker, this.resist(attacker, outgoingReturn, attackAbility, false, target, false));
+    const strengths = () => {
+      let outgoingAttack =
+        this.outgoingDamage(attacker, attackAbility) +
+        2 * this.markTotal(attacker, "strife") +
+        (attacker.attackOutgoingBonusUntilEot ?? 0);
+      if (this.def(attacker).primaryType === "character" && this.controllerHasWastelands(attacker.controllerSeat)) {
+        outgoingAttack += this.markTotal(attacker, "conspiracy");
+      }
+      let outgoingReturn = targetCommitment
+        ? this.outgoingDamage(target, targetCommitment.asAbility) +
+          2 * this.markTotal(target, "strife") +
+          (target.attackOutgoingBonusUntilEot ?? 0)
+        : 0;
+      if (
+        targetCommitment &&
+        this.def(target).primaryType === "character" &&
+        this.controllerHasWastelands(target.controllerSeat)
+      ) {
+        outgoingReturn += target.marks.conspiracy ?? 0;
+      }
+
+      if (reaction?.entrap) outgoingAttack = Math.max(0, (this.def(attacker).printedAbilities.military ?? 0) - attacker.normalDamage);
+      outgoingAttack += reaction?.attackBonus ?? 0;
+      if (reaction?.revenge) outgoingReturn += Math.ceil(this.outgoingDamage(target, "psi") / 2);
+      if (reaction?.preventDamage) outgoingAttack = outgoingReturn = 0;
+      return { attack: outgoingAttack, returned: outgoingReturn };
+    };
+    const hitTarget = (amount: number) => this.addNormalDamage(target, reaction?.preventDamage ? 0 : this.resist(target, amount, attackAbility, forceHalfOnTarget, attacker, true));
+    const hitAttacker = (amount: number) => this.addNormalDamage(attacker, this.resist(attacker, amount, attackAbility, false, target, false));
+    const attackerFirst = this.appliesFirstStrike(attacker, target, false);
+    const targetFirst = this.appliesFirstStrike(target, attacker, true);
+    const initial = strengths();
+    if (attackerFirst && !targetFirst) {
+      hitTarget(initial.attack); this.checkNeutralization(target);
+      if (!target.neutralized && this.inPlay(target)) hitAttacker(strengths().returned);
+    } else if (targetFirst && !attackerFirst) {
+      hitAttacker(initial.returned); this.checkNeutralization(attacker);
+      if (!attacker.neutralized && this.inPlay(attacker)) hitTarget(strengths().attack);
+    } else {
+      hitTarget(initial.attack); hitAttacker(initial.returned);
+    }
     this.checkNeutralization(target);
     this.checkNeutralization(attacker);
     for (const survivor of [attacker, target]) {
@@ -6715,6 +6759,7 @@ export class Engine {
   }
 
   private resist(card: CardInstance, amount: number, attackAbility?: AbilityName, forceHalf = false, opponent?: CardInstance, wasAttacked = false): number {
+    if (!wasAttacked && opponent && !this.hostTextBlanked(card) && this.behavior(card)?.character?.noReturnDamageWhenAttackingDoomCharacter && this.def(opponent).primaryType === "character" && this.markTotal(opponent, "doom") > 0) return 0;
     if (this.hasCombatRestriction(card, "no-attack-damage") || (opponent && this.hasCombatRestriction(opponent, "no-attack-damage")) || (wasAttacked && this.hasCombatRestriction(card, "no-damage-when-attacked"))) return 0;
     if (this.def(card).damageResistance) return 0;
     let remaining = amount;
@@ -6790,6 +6835,7 @@ export class Engine {
     const extra = this.hostTextBlanked(card) ? 0 : (this.behavior(card)?.character?.extraSevereOnNeutralization ?? 0);
     card.neutralized = true;
     card.neutralizedAtTurn = this.state.turn;
+    card.neutralizedAtGeneration = card.entryGeneration;
     card.severeDamage += extra;
   }
 
@@ -6835,6 +6881,8 @@ export class Engine {
   private outgoingDamage(card: CardInstance, ability: AbilityName): number {
     if (card.neutralized) return 0;
     let total = currentAbility(this.state, card, this.def(card), ability, this.deps.catalog);
+    const perFleet = this.hostTextBlanked(card) ? 0 : this.behavior(card)?.fleet?.attackBonusPerOtherFleetNeutralizedThisTurn ?? 0;
+    if (perFleet) total += perFleet * Object.values(this.state.instances).filter(other => other.id !== card.id && other.controllerSeat === card.controllerSeat && this.inPlay(other) && this.def(other).primaryType === "fleet" && other.neutralizedAtTurn === this.state.turn && (other.neutralizedAtGeneration === undefined || other.neutralizedAtGeneration === other.entryGeneration)).length;
     for (const enhancement of this.activeHostEnhancements(card)) {
       const bonus = enhancement.hostAttackOutgoingPerMark;
       if (bonus) total += (card.marks[bonus.mark] ?? 0) * bonus.amount;
@@ -7304,6 +7352,7 @@ export class Engine {
       .filter((target) => target && (target.zone === "support" || target.zone === "innerCircle") && !target.neutralized && target.controllerSeat !== attacker.controllerSeat)
       .filter((target) => !this.cannotBeAttacked(target))
       .filter((target) => {
+        if (!this.hostTextBlanked(target) && this.behavior(target)?.character?.cannotBeAttackedByDoomCharacters && this.def(attacker).primaryType === "character" && this.markTotal(attacker, "doom") > 0) return false;
         if (this.hasCombatRestriction(target, "no-large-fleet-attackers") && this.def(attacker).primaryType === "fleet" && (this.def(attacker).printedAbilities.military ?? 0) >= 5) return false;
 
         const restrictedRace = this.behavior(attacker)?.character?.cannotAttackMundaneRace;
@@ -7849,6 +7898,7 @@ export class Engine {
     card.enhancedFactionSeat = undefined;
     card.combatRestrictions = [];
     card.sustainedAbility = undefined;
+    card.neutralizedAtGeneration = null;
     card.entryGeneration += 1;
     card.normalDamage = 0;
     card.severeDamage = 0;
@@ -8549,6 +8599,7 @@ export class Engine {
     card.enhancedFactionSeat = undefined;
     card.combatRestrictions = [];
     card.sustainedAbility = undefined;
+    card.neutralizedAtGeneration = null;
     card.entryGeneration += 1;
     if (wasLocation) this.notifyLinkedLocationLeft(locationId);
   }

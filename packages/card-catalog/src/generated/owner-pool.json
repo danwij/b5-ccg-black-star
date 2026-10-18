@@ -3831,7 +3831,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Andre Sabbat cannot be attacked by characters with Doom Marks. When Andre Sabbat attacks a character who has a Doom Mark, Andre Sabbat takes no damage."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.andre-sabbat"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "andre_sabbat.webp"
@@ -3848,9 +3850,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks] wave=blocked",
+    "coverageNote": "Owner printing 76 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -11701,7 +11703,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "When Chen Hikaru participates in a conflict, your ambassador suffers damage equal to Chen Hikaru's Doom Marks."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.chen-hikaru"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "chen_hikaru.webp"
@@ -11718,9 +11722,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks] wave=blocked",
+    "coverageNote": "Owner printing 231 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -20299,7 +20303,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "When attacking or being attacked, Draal applies his damage before his opponent."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.draal-first-strike"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "draal.webp"
@@ -20316,9 +20322,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Owner printing 403 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -81620,7 +81626,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "This fleet inflicts +2 additional damage during attacks for each other fleet you control that was neutralized this turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.vengeance"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "vengeance_fleet.webp"
@@ -81637,9 +81645,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Owner printing 1618 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -83148,7 +83156,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "When attacking or being attacked, Vree Scouts apply their damage before their opponent."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.vree-scouts"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "vree_scouts.webp"
@@ -83165,9 +83175,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Owner printing 1648 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,

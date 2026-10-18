@@ -6,6 +6,8 @@ import { PUBLISHED_SEED } from "./published-seed";
 const enabled = "Synthetic card with a reviewed behavior and fixture coverage. Not a published printing.";
 
 export const FIXTURE_CARDS: readonly CardDefinition[] = [
+  defineCard({ id: "fixture.enhancement.alexander-combat", name: "Fixture Alexander Combat Clause", primaryType: "enhancement", printedCost: 0,
+    text: "Fixture for Alexander's conditional first-strike combat clause only.", behaviorId: "fixture.enhancement.alexander-combat", coverage: "enabled", note: enabled }),
   defineCard({
     id: "fixture.human.ambassador",
     name: "Fixture Human Ambassador",

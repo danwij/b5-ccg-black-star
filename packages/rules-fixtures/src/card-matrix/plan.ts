@@ -336,6 +336,9 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
       addType(into, "fleet");
     }
   }
+  if (behavior.character?.firstStrike || behavior.character?.cannotBeAttackedByDoomCharacters || behavior.character?.onParticipateAmbassadorDamagePerDoom) addType(into, "character");
+  if (behavior.character?.onParticipateAmbassadorDamagePerDoom) addType(into, "fleet");
+  if (behavior.fleet?.firstStrike || behavior.fleet?.attackBonusPerOtherFleetNeutralizedThisTurn) { addType(into, "fleet"); addType(into, "character"); addType(into, "enhancement"); }
   if (behavior.character?.activated?.sustainedBoost || behavior.group?.activated?.sustainedBoost) { addType(into, "character"); addType(into, "aftermath"); }
   if (behavior.character) {
     const activatedList = [

@@ -1021,6 +1021,48 @@ combat and catalog regressions pass (4,501 including the 42 focused tests).
 Regenerated triage, owner coverage and blocked inventory report 376 enabled,
 1,340 blocked and 13 overlay-linked printings.
 
+## Ordered combat and participation batch (2026-10-18)
+
+Enabled exactly five owner printings: Andre Sabbat (`owner:76`), Chen Hikaru
+(`owner:231`), Draal (`owner:403`), Vengeance Fleet (`owner:1618`) and Vree Scouts
+(`owner:1648`). Full normalized text guards select typed character/fleet behaviors;
+raw owner text and artwork remain unchanged. Sponsorship and printed requirements
+use the existing authoritative entry pipeline. These are mandatory passive effects,
+so the existing attack, participation and leader choices supply all player decisions.
+
+`firstStrike` orders damage within the existing attack exchange. A surviving
+opponent returns its current, damage-reduced strength; a neutralized opponent
+returns none. Two first strikers use simultaneous pre-damage strengths. Resistance,
+Strife, attack contingencies and post-attack effects retain their existing pipeline.
+R1 (2000-03-10), Attacks/Damage, supplies current abilities and neutralization;
+R2 Draal (1998-07-01, PDF p33) confirms no return from a neutralized opponent.
+R2 Vree Scouts/Alexander (2000-02-14, PDF p135) supplies the simultaneous pair.
+A clearly named synthetic Alexander combat-clause fixture covers that pair through
+`hostFirstStrikeWhenLedByHigherLeadership`; actual Alexander (`owner:53`) remains
+blocked pending its other text, including Flagship and Ready transfer.
+
+Andre's typed restrictions reject Doom-marked character attackers and prevent
+return damage when he attacks a Doom character. Current marks include printed and
+attached marks. Blanking disables both protections. Chen's participation-entry hook
+deals normal nonattack damage equal to his current Doom to his current controller's
+ambassador, including joining as a leader and an existing leader's fleet joining.
+Rotate-only participation auras do not falsely fire for an already rotated leader.
+
+Vengeance's outgoing-damage hook adds two for each other currently controlled,
+in-play fleet neutralized this turn. Healing does not erase the history; leaving
+play, another controller, an older turn or a new entry generation excludes it.
+Neutralization stamps the entry generation, which is serialized with snapshots.
+All effects depend on live source text and use existing damage/neutralization;
+combat and participation damage are outside event-benefit reversal.
+
+`phase4-ordered-combat.test.ts` covers real sponsorship/commands, unavailable sources,
+Doom legality, blanking, current marks, first-strike survivors and neutralization,
+Strife, the named Alexander pair, leader participation, fleet history and replay.
+The shared matrix probe consumes sampled characters, fleets and enhancements.
+All 45 focused tests, 4,322 matrix tests and 283 combat, participation, primitive
+and contingency regressions pass.
+Coverage after regeneration: 381 enabled, 1,335 blocked, 13 overlay-linked printings.
+
 ## Related sources
 
 

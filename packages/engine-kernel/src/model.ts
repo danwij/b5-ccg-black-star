@@ -38,6 +38,7 @@ export interface CardInstance {
   rotated: boolean;
   neutralized: boolean;
   neutralizedAtTurn: number | null;
+  neutralizedAtGeneration?: number | null;
   normalDamage: number;
   severeDamage: number;
   marks: Partial<Record<MarkName, number>>;

@@ -902,6 +902,9 @@ function simpleAftermathBehavior(card: OwnerCardFace): string | null {
 function simpleCharacterBehavior(card: OwnerCardFace): string | null {
   if (card.primaryType !== "Character" && card.primaryType !== "Location") return null;
   const body = stripIdentityPrefix(normalizeText(card.rulesText));
+  if (body === stripIdentityPrefix(normalizeText("When attacking or being attacked, Draal applies his damage before his opponent."))) return "character.draal-first-strike";
+  if (body === stripIdentityPrefix(normalizeText("When Chen Hikaru participates in a conflict, your ambassador suffers damage equal to Chen Hikaru's Doom Marks."))) return "character.chen-hikaru";
+  if (body === stripIdentityPrefix(normalizeText("Andre Sabbat cannot be attacked by characters with Doom Marks. When Andre Sabbat attacks a character who has a Doom Mark, Andre Sabbat takes no damage."))) return "character.andre-sabbat";
   if (body === stripIdentityPrefix(normalizeText("Rotate Ta'Lon while one of your characters is the target of an Intrigue conflict.  That character gains +4 Intrigue."))) return "character.talon";
   if (body === stripIdentityPrefix(normalizeText("Rotate Renegade Telepath as an action to add his current Psi ability to the Psi of another teep you control."))) return "character.renegade-telepath";
   if (body === stripIdentityPrefix(normalizeText("Multiple.  Rotate this character to cause all Narn Agitators in play to gain +1 to each of their non-zero abilities for the rest of the turn."))) return "character.narn-agitator";
@@ -1324,6 +1327,8 @@ function simpleGroupBehavior(card: OwnerCardFace): string | null {
 function simpleFleetBehavior(card: OwnerCardFace): string | null {
   if (card.primaryType !== "Fleet") return null;
   const body = stripIdentityPrefix(normalizeText(card.rulesText));
+  if (body === stripIdentityPrefix(normalizeText("When attacking or being attacked, Vree Scouts apply their damage before their opponent."))) return "fleet.vree-scouts";
+  if (body === stripIdentityPrefix(normalizeText("This fleet inflicts +2 additional damage during attacks for each other fleet you control that was neutralized this turn."))) return "fleet.vengeance";
   if (body === stripIdentityPrefix(normalizeText("The Third Battle Fleet cannot be the first fleet to support or oppose any conflict."))) return "fleet.third-battle";
   if (body === stripIdentityPrefix(normalizeText("Psi Corps Fleet. Black Omega Fighters may participate in Intrigue conflicts using Military."))) return "fleet.black-omega-fighters";
   if (body === stripIdentityPrefix(normalizeText("This fleet suffers 1 less point of damage when attacking or being attacked. At the beginning of the Ready round, if this fleet is damaged it suffers 1 point of damage."))) return "fleet.brakiri-war";

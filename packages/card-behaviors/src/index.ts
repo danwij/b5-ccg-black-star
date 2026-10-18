@@ -510,6 +510,10 @@ export interface AbilityWhileBonus {
 }
 
 export interface CharacterBehavior {
+  firstStrike?: boolean;
+  cannotBeAttackedByDoomCharacters?: boolean;
+  noReturnDamageWhenAttackingDoomCharacter?: boolean;
+  onParticipateAmbassadorDamagePerDoom?: boolean;
   cannotSustainLeadingDamagedFleet?: boolean;
   cannotHostContingency?: boolean;
   buildInfluenceBonusAtMost?: number;
@@ -653,6 +657,7 @@ export interface GroupBehavior {
 
 /** Enhancement continuous / activated effects. */
 export interface EnhancementBehavior {
+  hostFirstStrikeWhenLedByHigherLeadership?: boolean;
   /** Live faction/global sponsorship and promotion cost modifier. */
   factionCost?: {
     scope: "target" | "global";
@@ -756,6 +761,8 @@ export interface MilitaryWhileBonus {
 
 /** Fleet continuous effects. */
 export interface FleetBehavior {
+  firstStrike?: boolean;
+  attackBonusPerOtherFleetNeutralizedThisTurn?: number;
   participationRequiresPriorFleetSameRole?: boolean;
   readyDamageIfDamaged?: number;
   extraDamageWhenAttackedPerLeaderMarks?: MarkName[];
@@ -1311,6 +1318,12 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "character.telepath-recruit", character: { onInitiateAutomaticSupport: { conflictType: "psi", amount: 1 } } }),
   behavior({ id: "character.minister-virini", character: { readyCharacterAbilityAura: { ability: "intrigue", amount: -1, printedRace: "Centauri", zone: "support" } } }),
   behavior({ id: "character.urza-jaddo", character: { racePowerPenaltyPerFactionMarks: { race: "Centauri", mark: "shadow", per: 3 } } }),
+  behavior({ id: "character.andre-sabbat", character: { cannotBeAttackedByDoomCharacters: true, noReturnDamageWhenAttackingDoomCharacter: true } }),
+  behavior({ id: "character.chen-hikaru", character: { onParticipateAmbassadorDamagePerDoom: true } }),
+  behavior({ id: "character.draal-first-strike", character: { firstStrike: true } }),
+  behavior({ id: "fleet.vree-scouts", fleet: { firstStrike: true } }),
+  behavior({ id: "fleet.vengeance", fleet: { attackBonusPerOtherFleetNeutralizedThisTurn: 2 } }),
+  behavior({ id: "fixture.enhancement.alexander-combat", enhancement: { attachTo: "fleet", hostFirstStrikeWhenLedByHigherLeadership: true } }),
   behavior({ id: "character.gaim-merchant", character: { activated: { rotate: true, target: "character", excludeSelf: true, validateTargets: true, sustainedBoost: { kind: "nonzero", amount: 1, targetTrait: "Gaim" }, ops: [] } } }),
   behavior({ id: "character.narn-agitator", character: { activated: { rotate: true, target: "none", validateTargets: true, sustainedBoost: { kind: "nonzero", amount: 1, allNamed: "Narn Agitator" }, ops: [] } } }),
   behavior({ id: "group.network-support", group: { activated: { rotate: true, target: "character", validateTargets: true, sustainedBoost: { kind: "nonzero", amount: 3, targetTrait: "Media", whileRotated: true }, ops: [] } } }),
