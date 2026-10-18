@@ -410,7 +410,11 @@ export interface EventBehavior {
 
 /** Activated character or enhancement ability (rotate + optional payments). */
 export interface SustainedBoostSpec {
-  kind: "nonzero" | "sourcePsi" | "intrigue";
+  kind: "nonzero" | "sourcePsi" | "intrigue" | "ability" | "all";
+  ability?: AbilityName;
+  targetHalfPsi?: boolean;
+  /** Only one active source of this family may target a character. */
+  exclusiveTargetKey?: string;
   amount?: number;
   targetTrait?: string;
   requireIntrigueTarget?: boolean;
@@ -642,6 +646,7 @@ export interface CharacterBehavior {
 }
 
 export interface GroupBehavior {
+  sponsorDiscountTrait?: { trait: string; amount: number };
   consultants?: boolean;
   activated?: ActivatedBehavior;
   /**
@@ -1257,6 +1262,7 @@ export interface AgendaBehavior {
 
 /** Location continuous effects. */
 export interface LocationBehavior {
+  activated?: ActivatedBehavior;
   /** Limited racial homeworld: one per printed race, regardless of controller. */
   racialHomeworld?: boolean;
   /** Optional rotation immediately after a conflict grants controller influence. */
@@ -1289,7 +1295,7 @@ export interface Behavior {
 
 /** Activated ability from character, enhancement, or group behavior. */
 export function activatedOf(behavior: Behavior | undefined): ActivatedBehavior | undefined {
-  return behavior?.character?.activated ?? behavior?.enhancement?.activated ?? behavior?.group?.activated ?? behavior?.fleet?.activated;
+  return behavior?.character?.activated ?? behavior?.enhancement?.activated ?? behavior?.group?.activated ?? behavior?.fleet?.activated ?? behavior?.location?.activated;
 }
 
 /** All activated options on a character (single `activated` or `activatedChoices`). */
@@ -1362,6 +1368,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "fleet.vree-scouts", fleet: { firstStrike: true } }),
   behavior({ id: "fleet.vengeance", fleet: { attackBonusPerOtherFleetNeutralizedThisTurn: 2 } }),
   behavior({ id: "fixture.enhancement.alexander-combat", enhancement: { attachTo: "fleet", hostFirstStrikeWhenLedByHigherLeadership: true } }),
+  behavior({ id: "group.commercial-telepaths", group: { activated: { rotate: true, target: "character", validateTargets: true, sustainedBoost: { kind: "ability", ability: "diplomacy", targetHalfPsi: true, exclusiveTargetKey: "commercial-telepaths", whileRotated: true }, ops: [] } } }),
+  behavior({ id: "group.military-telepaths", group: { activated: { rotate: true, target: "character", validateTargets: true, sustainedBoost: { kind: "ability", ability: "leadership", targetHalfPsi: true, exclusiveTargetKey: "military-telepaths", whileRotated: true }, ops: [] } } }),
+  behavior({ id: "group.secret-police", group: { activated: { rotate: true, target: "character", validateTargets: true, sustainedBoost: { kind: "ability", ability: "intrigue", targetHalfPsi: true, exclusiveTargetKey: "secret-police", whileRotated: true }, ops: [] } } }),
+  behavior({ id: "location.mars-colony", location: { activated: { rotate: true, target: "controlled-character", validateTargets: true, sustainedBoost: { kind: "ability", ability: "diplomacy", amount: 2, whileRotated: true }, ops: [] } } }),
+  behavior({ id: "group.anlashok", group: { sponsorDiscountTrait: { trait: "Ranger", amount: 2 }, activated: { rotate: true, target: "character", validateTargets: true, sustainedBoost: { kind: "all", amount: 2, targetTrait: "Ranger", whileRotated: true }, ops: [] } } }),
   behavior({ id: "character.gaim-merchant", character: { activated: { rotate: true, target: "character", excludeSelf: true, validateTargets: true, sustainedBoost: { kind: "nonzero", amount: 1, targetTrait: "Gaim" }, ops: [] } } }),
   behavior({ id: "character.narn-agitator", character: { activated: { rotate: true, target: "none", validateTargets: true, sustainedBoost: { kind: "nonzero", amount: 1, allNamed: "Narn Agitator" }, ops: [] } } }),
   behavior({ id: "group.network-support", group: { activated: { rotate: true, target: "character", validateTargets: true, sustainedBoost: { kind: "nonzero", amount: 3, targetTrait: "Media", whileRotated: true }, ops: [] } } }),

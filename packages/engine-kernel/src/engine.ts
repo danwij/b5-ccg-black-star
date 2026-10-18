@@ -7132,6 +7132,11 @@ export class Engine {
 
   private factionCostDelta(seat: FactionState, definition: CardDefinition, promotion = false): number {
     let delta = 0;
+    if (!promotion) for (const source of controlled(this.state, seat.seatId)) {
+      const discount = this.behavior(source)?.group?.sponsorDiscountTrait;
+      if (!discount || !this.inPlay(source) || source.neutralized || this.hostTextBlanked(source)) continue;
+      if (definition.boldTraits.some(trait => trait.toLowerCase().includes(discount.trait.toLowerCase()))) delta -= discount.amount;
+    }
     for (const source of Object.values(this.state.instances)) {
       if (!this.inPlay(source) || this.hostTextBlanked(source)) continue;
       const effect = this.behavior(source)?.enhancement?.factionCost;
@@ -8270,6 +8275,11 @@ export class Engine {
       if (this.def(target).primaryType !== "character") return false;
       if (boost.targetTrait && !this.effectiveBoldTraits(target).some(trait => trait.toLowerCase().includes(boost.targetTrait!.toLowerCase()))) return false;
       if (boost.kind === "sourcePsi" && currentAbility(this.state, { ...target, normalDamage: 0, severeDamage: 0, neutralized: false }, this.def(target), "psi", this.deps.catalog) <= 0) return false;
+      if (boost.exclusiveTargetKey && Object.values(this.state.instances).some(other => {
+        const action = other.sustainedAbility;
+        return other.id !== source.id && this.inPlay(other) && other.rotated && !other.neutralized && action?.generation === other.entryGeneration &&
+          action.spec.exclusiveTargetKey === boost.exclusiveTargetKey && action.targets.some(ref => ref.id === target.id && ref.generation === target.entryGeneration);
+      })) return false;
       if (boost.requireIntrigueTarget && !this.state.conflicts.some(conflict => conflict.status === "initiated" && conflict.type === "intrigue" && conflict.targetCardId === target.id)) return false;
     }
     if (activated.requireUndamagedTarget && (target.normalDamage > 0 || target.severeDamage > 0 || target.neutralized)) return false;
@@ -8290,11 +8300,12 @@ export class Engine {
     source.sustainedAbility = { id, generation: source.entryGeneration, spec, targets: targets.map(card => ({ id: card.id, generation: card.entryGeneration })) };
     const amount = spec.kind === "sourcePsi" ? currentAbility(this.state, source, this.def(source), "psi", this.deps.catalog) : spec.amount!;
     for (const target of targets) {
-      const abilities: AbilityName[] = spec.kind === "nonzero" ? ["diplomacy", "intrigue", "psi", "leadership", "military"] : [spec.kind === "sourcePsi" ? "psi" : "intrigue"];
+      const targetAmount = spec.targetHalfPsi ? roundUpFraction(currentAbility(this.state, target, this.def(target), "psi", this.deps.catalog), 2) : amount;
+      const abilities: AbilityName[] = spec.kind === "nonzero" ? ["diplomacy", "intrigue", "psi", "leadership", "military"] : spec.kind === "all" ? ["diplomacy", "intrigue", "psi", "leadership"] : [spec.kind === "sourcePsi" ? "psi" : spec.kind === "ability" ? spec.ability! : "intrigue"];
       for (const ability of abilities) {
         if (spec.kind === "nonzero" && currentAbility(this.state, target, this.def(target), ability, this.deps.catalog) <= 0) continue;
-        if (amount <= 0 || this.hostBlocksAbilityIncreases(target)) continue;
-        target.continuous.push({ ability, amount, until: spec.whileRotated ? "whileSourceRotated" : "endOfTurn", sourceId: source.id, sourceGeneration: source.entryGeneration, sustainActionId: id, createsPsi: false });
+        if (targetAmount <= 0 || this.hostBlocksAbilityIncreases(target)) continue;
+        target.continuous.push({ ability, amount: targetAmount, until: spec.whileRotated ? "whileSourceRotated" : "endOfTurn", sourceId: source.id, sourceGeneration: source.entryGeneration, sustainActionId: id, createsPsi: false });
       }
     }
   }
@@ -8308,7 +8319,7 @@ export class Engine {
       const target = this.state.instances[ref.id];
       return target && target.entryGeneration === ref.generation && this.inPlay(target) &&
         (action.spec.allNamed ? this.def(target).name === action.spec.allNamed : this.activatedTargetLegal(source.controllerSeat, source, activated, target)) &&
-        target.continuous.some(mod => mod.sustainActionId === action.id && mod.amount > 0);
+        (Boolean(action.spec.exclusiveTargetKey) || target.continuous.some(mod => mod.sustainActionId === action.id && mod.amount > 0));
     });
   }
 

@@ -1098,6 +1098,7 @@ function simpleCharacterBehavior(card: OwnerCardFace): string | null {
   ) {
     return "location.oppose-controller-faction";
   }
+  if (/^location'?s? military may only be used to oppose conflicts targeting this location\.?\s*rotate this location and target one of your characters\.?\s*that character gains \+?2 diplomacy while this location remains rotated\.?$/i.test(body)) return "location.mars-colony";
   if (["owner:219", "owner:427", "owner:906", "owner:973", "owner:1731"].includes(card.id) &&
       /^location'?s? military may only be used to oppose conflicts targeting this location\.?\s*whenever you gain influence from a conflict,? rotate this location to gain \+?1 additional influence\.?$/i.test(body)) {
     return "location.racial-homeworld";
@@ -1248,6 +1249,10 @@ function suggestWave(
 function simpleGroupBehavior(card: OwnerCardFace): string | null {
   if (card.primaryType !== "Group") return null;
   const body = stripIdentityPrefix(normalizeText(card.rulesText));
+  if (/^rotate this group and target a character who is not targeted by commercial telepaths\.?\s*that character gains a bonus to his diplomacy equal to half his psi,? rounded up,? while this group remains rotated\.?$/i.test(body)) return "group.commercial-telepaths";
+  if (/^rotate this group and target a character who is not targeted by military telepaths\.?\s*that character gains a bonus to his leadership equal to half his psi,? rounded up,? while this group remains rotated\.?$/i.test(body)) return "group.military-telepaths";
+  if (/^rotate this group and target a character who is not targeted by secret police\.?\s*this character gains a bonus to his intrigue equal to half his psi,? rounded up,? while this group remains rotated\.?$/i.test(body)) return "group.secret-police";
+  if (/^your cost to sponsor any ranger card is reduced by 2\.?\s*rotate and target a ranger character\.?\s*the target character gains \+?2 to each of his abilities while this group remains rotated\.?$/i.test(body)) return "group.anlashok";
   if (body === stripIdentityPrefix(normalizeText("Rotate and target a Media character.  The target character gains +3 to all his non-zero abilities while this group remains rotated."))) return "group.network-support";
   if (body === stripIdentityPrefix(normalizeText("Rotate and apply 3 influence to search through your deck and take the top Contingency card you find into your hand. (Shuffle your deck afterwards.)"))) return "group.tacticians";
   if (

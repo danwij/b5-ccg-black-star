@@ -348,7 +348,7 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
   if (behavior.character?.firstStrike || behavior.character?.cannotBeAttackedByDoomCharacters || behavior.character?.onParticipateAmbassadorDamagePerDoom) addType(into, "character");
   if (behavior.character?.onParticipateAmbassadorDamagePerDoom) addType(into, "fleet");
   if (behavior.fleet?.firstStrike || behavior.fleet?.attackBonusPerOtherFleetNeutralizedThisTurn) { addType(into, "fleet"); addType(into, "character"); addType(into, "enhancement"); }
-  if (behavior.character?.activated?.sustainedBoost || behavior.group?.activated?.sustainedBoost) { addType(into, "character"); addType(into, "aftermath"); }
+  if (behavior.character?.activated?.sustainedBoost || behavior.group?.activated?.sustainedBoost || behavior.location?.activated?.sustainedBoost) { addType(into, "character"); addType(into, "aftermath"); }
   if (behavior.character) {
     const activatedList = [
       ...(behavior.character.activated ? [behavior.character.activated] : []),
@@ -473,6 +473,7 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
   if (behavior.enhancement?.hostHalfDamageWhenAttacked || behavior.enhancement?.controlledFleetsMilitaryWhile) {
     addType(into, "fleet");
   }
+  if (behavior.group?.sponsorDiscountTrait) for (const type of ["character", "fleet", "group", "enhancement", "agenda", "location"] as const) addType(into, type);
   if (behavior.location?.rotateForConflictInfluenceBonus) addType(into, "conflict");
   if (behavior.location?.opposeControllerFactionOrCards) {
     addType(into, "fleet");
@@ -531,7 +532,7 @@ function mechanismKeysFor(behavior: Behavior | undefined, vanilla: boolean): str
     for (const op of ops ?? []) keys.add(`op:${op.op}`);
   };
   if (behavior.enhancement?.factionCost) keys.add("flag:factionCost");
-  if (behavior.character?.activated?.sustainedBoost || behavior.group?.activated?.sustainedBoost) keys.add("flag:sustainedBoost");
+  if (behavior.character?.activated?.sustainedBoost || behavior.group?.activated?.sustainedBoost || behavior.location?.activated?.sustainedBoost) keys.add("flag:sustainedBoost");
   collect(behavior.event?.ops);
   collect(behavior.aftermath?.ops);
   collect(behavior.character?.onSponsored);
@@ -581,6 +582,7 @@ function mechanismKeysFor(behavior: Behavior | undefined, vanilla: boolean): str
   if (behavior.enhancement?.requireHostPsiGreaterThan !== undefined) keys.add("flag:requireHostPsiGreaterThan");
   if (behavior.enhancement?.requireLinkedLocation) keys.add("flag:requireLinkedLocation");
   if (behavior.enhancement?.hostCannotLeadFleets) keys.add("flag:hostCannotLeadFleets");
+  if (behavior.group?.sponsorDiscountTrait) keys.add("flag:sponsorDiscountTrait");
   if (behavior.location?.rotateForConflictInfluenceBonus) keys.add("flag:homeworldConflictInfluence");
   if (behavior.location?.opposeControllerFactionOrCards) keys.add("flag:locationOpposeController");
   if (behavior.character?.abilityWhile?.whileAtWar) keys.add("flag:abilityWhileAtWar");

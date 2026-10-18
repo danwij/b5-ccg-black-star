@@ -3885,7 +3885,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Your cost to sponsor any Ranger card is reduced by 2. Rotate and target a Ranger character. The target character gains +2 to each of his abilities while this group remains rotated."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.anlashok"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "anla'shok.webp"
@@ -3902,9 +3904,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, activated-rotate] wave=replace-attach",
+    "coverageNote": "Owner printing 77 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -12830,7 +12832,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple.  Rotate this group and target a character who is not targeted by Commercial Telepaths.  That character gains a bonus to his Diplomacy equal to half his Psi, rounded up, while this group remains rotated."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.commercial-telepaths"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "commercial_telepaths.webp"
@@ -12847,9 +12851,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 253 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -43964,7 +43968,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Location's Military may only be used to oppose conflicts targeting this location.  Rotate this location and target one of your characters.  That character gains +2 Diplomacy while this location remains rotated."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "location.mars-colony"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "mars_colony.webp"
@@ -43981,11 +43987,11 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 869 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
-    "raceRestricted": false,
+    "raceRestricted": true,
     "damageResistance": false,
     "marksGranted": {},
     "grantOngoing": false,
@@ -45803,7 +45809,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple. Rotate this group and target a character who is not targeted by Military Telepaths.  That character gains a bonus to his Leadership equal to half his Psi, rounded up, while this group remains rotated."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.military-telepaths"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "military_telepaths.webp"
@@ -45820,9 +45828,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 905 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -65347,7 +65355,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple.  Rotate this group and target a character who is not targeted by Secret Police.  This character gains a bonus to his Intrigue equal to half his Psi, rounded up, while this group remains rotated."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.secret-police"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "secret_police.webp"
@@ -65364,9 +65374,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 1294 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
