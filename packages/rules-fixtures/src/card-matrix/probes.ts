@@ -1,3 +1,4 @@
+import { combatEventIds, probeCombatEvent } from "../combat-event-fixtures";
 import { filteredSearchIds, probeFilteredSearch } from "../filtered-search-fixtures";
 import { factionCostIds, probeFactionCost } from "../faction-cost-fixtures";
 import { utilityCharacterIds, probeUtilityCharacter } from "../utility-character-fixtures";
@@ -248,6 +249,7 @@ export function probeCore(plan: CardTestPlan): void {
  * Also asserts the nearest illegal neighbor when a target kind exists.
  */
 export function probeMechanism(plan: CardTestPlan): void {
+  if (combatEventIds.includes(plan.card.id)) { probeCombatEvent(plan.card); return; }
   if (filteredSearchIds.includes(plan.card.id)) { probeFilteredSearch(plan.card); return; }
   if (factionCostIds.includes(plan.card.id)) { probeFactionCost(plan.card); return; }
   if (utilityCharacterIds.includes(plan.card.id)) { probeUtilityCharacter(plan.card); return; }
@@ -2089,6 +2091,7 @@ export function probeMechanism(plan: CardTestPlan): void {
  * Asserts type eligibility and, for fleet-AOE aftermaths, that each fleet is a participant target.
  */
 export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefinition, interactType: CardType): void {
+  if (combatEventIds.includes(plan.card.id)) { probeCombatEvent(plan.card, counterpart); return; }
   if (filteredSearchIds.includes(plan.card.id)) { probeFilteredSearch(plan.card, counterpart); return; }
   if (factionCostIds.includes(plan.card.id)) { probeFactionCost(plan.card, counterpart); return; }
   if (utilityCharacterIds.includes(plan.card.id)) { probeUtilityCharacter(plan.card, counterpart); return; }

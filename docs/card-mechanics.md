@@ -873,6 +873,77 @@ primitive, combat, participation and catalog regressions pass (4,391 total).
 Regenerated triage, owner coverage and blocked inventory report 366 enabled,
 1,350 blocked and 13 overlay-linked printings.
 
+## Temporary combat protection events (five owner printings)
+
+Enabled in `published-original-v1`: Diplomatic Immunity (`owner:366`), Inconclusive
+Strike (`owner:688`), Mysterious Protections (`owner:957`), Skirmish (`owner:1365`),
+and Written in the Stars (`owner:1706`). Full normalized text guards select the
+five typed registrations and actual printed influence costs (1, 5, 2, 0 and 6).
+
+Worksheet and authority: project specification sections 7–8 (attacks/card classes),
+10 (reversal), 12 (kernel/continuations), 15–17 (coverage/tests); R1 (10 March 2000),
+Event Cards (Action Round, appropriate targets, event duration), Attacking and
+The Effects of Damage (simultaneous attack exchange and neutralization), glossary
+“Cannot”, “Printed” and “You/Your”. R2, compiled 17 July 2001, Inconclusive Strike
+entries dated 22 May 2000 and 19 May 1999, p.53 (PDF index 52), distinguish being
+attackable from taking damage and apply the effect only to subsequent attacks.
+Title searches found no specific entry for the other four events. RE (10 November
+2006), published-card errata, contains no change to these five printings; Engine
+functional changes are excluded. R3's published-errata mirror remains unavailable.
+The owner's text and artwork are preserved. R2 Boldface Text (4 May 2000,
+p.13/PDF index 12) and Changeling Net / Forced Impairment (14 January 1999,
+p.17/PDF index 16) preserve standalone boldface traits while ordinary effect text
+is blanked. The shared trait rotation chooser therefore accepts a ready, blanked
+Techno-mage; this also corrects that boundary for Faces in Stone.
+
+`grantCombatRestriction` applies typed, independently identified grants to explicit
+recipients for the current turn. `CardInstance.combatRestrictions` stores each
+kind, entry generation and expiration turn. Each grant records a reversible
+`combatRestriction` operation with its target generation and unique grant ID.
+The event may leave play without cancelling its effect; recipient blanking does
+not remove an independent event grant. Reversing one event removes its recorded
+grants only, leaving overlapping grants intact. Departed/re-entered recipients
+cannot inherit an old grant. End-of-turn cleanup removes expired grants.
+
+- Diplomatic Immunity selects a player and protects that faction's current
+  ambassador and in-play Ambassador's Assistants from being attacked. Ordinary
+  characters and other factions are excluded. It does not prevent those protected
+  cards from declaring attacks.
+- Inconclusive Strike targets any character or fleet. It remains attackable and
+  may attack, but inflicts and receives zero damage during subsequent attacks.
+  Previous damage is retained. The damage pipeline prevents the entire exchange,
+  including Strife and other attack additions, before ordinary damage is applied.
+- Mysterious Protections targets a character and rotates a controlled Techno-mage
+  as a cost. The ambassador may pay this cost if eligible. The protected character
+  takes zero damage when attacked, returns normal damage, and can take return
+  damage when it attacks. Ordinary event damage remains possible.
+- Skirmish targets a fleet with printed Military at most four and forbids attackers
+  that are fleets with printed Military at least five. Current Military changes
+  neither threshold. It does not prevent attacks by otherwise legal small fleets.
+- Written in the Stars applies both attack prohibitions to the currently controlled
+  characters possessing Destiny at play. Recipient selection is a one-time event
+  application, not a new continuously evaluated faction aura. The same rule applies
+  to Diplomatic Immunity's selected recipients.
+
+`rotateControlledTrait` generalizes the existing event rotation chooser without
+adding Faces in Stone's separate ambassador cost. `event-rotation-cost` now retains
+its chosen target and rechecks both that target and the payment card before
+committing. Snapshots preserve this unpaid continuation. Fleet target filters and
+payment rechecks share the printed-Military cutoff. Attack target generation and
+command validation consult the same restriction grants.
+
+`phase4-combat-events.test.ts` contains 39 focused tests for paid command paths,
+illegal/stale targets and costs, both damage directions, prior damage, Strife,
+non-attack damage, fleet/character targets, printed-vs-current thresholds,
+assistant/mark recipient selection, source departure/blanking, generation isolation,
+end-of-turn expiry, snapshots, overlapping grants and actual Not Meant to Be
+reversal. `combat-event-fixtures.ts` supplies all five matrix layers with sampled
+character/fleet recipients, including rejection of oversized Skirmish targets.
+All 4,162 matrix tests and 237 relevant combat, attack-trait, rotation/search,
+primitive and catalog regressions pass (4,438 tests including the 39 focused tests).
+Regenerated triage, owner coverage and blocked inventory report 371 enabled,
+1,345 blocked and 13 overlay-linked printings.
+
 ## Related sources
 
 

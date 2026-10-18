@@ -1,3 +1,4 @@
+import type { CombatRestriction } from "@b5/card-behaviors";
 import type {
   AbilityName,
   CommandResult,
@@ -21,6 +22,7 @@ export interface ContinuousMod {
 }
 
 export interface CardInstance {
+  combatRestrictions?: Array<{ id: string; kind: CombatRestriction; generation: number; untilTurn: number }>;
   /** Faction enhancement target, independent of controller. */
   enhancedFactionSeat?: string;
   purgedPrintedMarks?: Partial<Record<MarkName, number>>;
@@ -219,9 +221,12 @@ export type OperationKind =
   | "shadowInfluence"
   | "vorlonInfluence"
   | "printedAbility"
-  | "continuousAbility";
+  | "continuousAbility"
+  | "combatRestriction";
 
 export interface OperationRecord {
+  combatRestrictionId?: string;
+  targetEntryGeneration?: number;
   id: string;
   kind: OperationKind;
   seatId: string;

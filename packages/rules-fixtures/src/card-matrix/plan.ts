@@ -118,6 +118,9 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
   if (!ops) return;
   for (const op of ops) {
     switch (op.op) {
+      case "grantCombatRestriction":
+        addType(into, "character"); addType(into, "fleet");
+        break;
       case "filteredDeckSearch":
         if (op.filter === "location" || op.filter === "contingency" || op.filter === "character") addType(into, op.filter);
         else if (op.filter === "brakiri-ambassador") addType(into, "character");
@@ -320,7 +323,7 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
     return [];
   }
 
-  if (behavior.event?.rotateAmbassadorAndTrait) addType(into, "character");
+  if (behavior.event?.rotateAmbassadorAndTrait || behavior.event?.rotateControlledTrait) addType(into, "character");
   if (behavior.event) {
     typesFromTarget(behavior.event.target, into);
     typesFromOps(behavior.event.ops, into);

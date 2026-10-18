@@ -3,6 +3,8 @@ import type { AbilityName, MarkName } from "@b5/rules-api";
 /** Reviewed predicates for a filtered main-deck search. */
 export type DeckSearchFilter = "location" | "contingency" | "conspiracy-requirement" | "brakiri-ambassador" | "brakiri-character-or-fleet" | "character";
 
+export type CombatRestriction = "no-attack" | "no-being-attacked" | "no-attack-damage" | "no-damage-when-attacked" | "no-large-fleet-attackers";
+
 export type EffectOp =
   | { op: "reduceAllAbilities"; amount: number; until: "endOfTurn" }
   | { op: "removeNormalDamage"; amount: number }
@@ -73,6 +75,7 @@ export type EffectOp =
    * Focus Your Efforts: reduce one ability (≥2) by 2 and raise another by 2 (choice prompt).
    */
   | { op: "swapAbilitiesFocusEfforts" }
+  | { op: "grantCombatRestriction"; restriction: CombatRestriction; recipients?: "controlled-destiny-characters" | "target-faction-diplomats" }
   | { op: "searchDeck"; count: number }
   | { op: "filteredDeckSearch"; filter: DeckSearchFilter; selection: "first" | "choose"; count: number }
   | { op: "callVote" }
@@ -343,6 +346,8 @@ export type EffectOp =
   | { op: "discardOtherSupportingCharacterOfActorRace" };
 
 export interface EventBehavior {
+  rotateControlledTrait?: string;
+  maxTargetPrintedMilitary?: number;
   /** Rotate the ambassador and a separate controlled character with this trait. */
   rotateAmbassadorAndTrait?: string;
   requireSupportingLocationConflict?: boolean;
@@ -1296,6 +1301,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "character.telepath-recruit", character: { onInitiateAutomaticSupport: { conflictType: "psi", amount: 1 } } }),
   behavior({ id: "character.minister-virini", character: { readyCharacterAbilityAura: { ability: "intrigue", amount: -1, printedRace: "Centauri", zone: "support" } } }),
   behavior({ id: "character.urza-jaddo", character: { racePowerPenaltyPerFactionMarks: { race: "Centauri", mark: "shadow", per: 3 } } }),
+  behavior({ id: "event.diplomatic-immunity", event: { influenceCost: 1, target: "faction", recordEffects: true, ops: [{ op: "grantCombatRestriction", restriction: "no-being-attacked", recipients: "target-faction-diplomats" }] } }),
+  behavior({ id: "event.inconclusive-strike", event: { influenceCost: 5, target: "character-or-fleet", recordEffects: true, ops: [{ op: "grantCombatRestriction", restriction: "no-attack-damage" }] } }),
+  behavior({ id: "event.mysterious-protections", event: { influenceCost: 2, target: "character", rotateControlledTrait: "Techno-mage", recordEffects: true, ops: [{ op: "grantCombatRestriction", restriction: "no-damage-when-attacked" }] } }),
+  behavior({ id: "event.skirmish", event: { influenceCost: 0, target: "fleet", maxTargetPrintedMilitary: 4, recordEffects: true, ops: [{ op: "grantCombatRestriction", restriction: "no-large-fleet-attackers" }] } }),
+  behavior({ id: "event.written-in-stars", event: { influenceCost: 6, target: "none", recordEffects: true, ops: [{ op: "grantCombatRestriction", restriction: "no-attack", recipients: "controlled-destiny-characters" }, { op: "grantCombatRestriction", restriction: "no-being-attacked", recipients: "controlled-destiny-characters" }] } }),
   behavior({ id: "character.catherine-sakai", character: { activated: { rotate: true, influenceCost: 5, target: "none", validateTargets: true, ops: [{ op: "filteredDeckSearch", filter: "location", selection: "first", count: 1 }] } } }),
   behavior({ id: "character.special-agent-kendarr", character: { activated: { rotate: true, target: "none", validateTargets: true, ops: [{ op: "filteredDeckSearch", filter: "conspiracy-requirement", selection: "choose", count: 1 }] } } }),
   behavior({ id: "group.tacticians", group: { activated: { rotate: true, influenceCost: 3, target: "none", validateTargets: true, ops: [{ op: "filteredDeckSearch", filter: "contingency", selection: "first", count: 1 }] } } }),

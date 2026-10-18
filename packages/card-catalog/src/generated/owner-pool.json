@@ -18468,7 +18468,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target player's ambassador and ambassador's assistant cannot be attacked this turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.diplomatic-immunity"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "diplomatic_immunity.webp"
@@ -18485,9 +18487,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 366 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -34746,7 +34748,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a character or fleet.  The target inflicts and receives no damage during attacks this turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.inconclusive-strike"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "inconclusive_strike.webp"
@@ -34763,9 +34767,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Owner printing 688 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -48356,7 +48360,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate a technomage.  Target a character.  The target character takes no damage when attacked for the rest of the turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.mysterious-protections"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "mysterious_protections.webp"
@@ -48373,9 +48379,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 957 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -68895,7 +68901,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a fleet with a printed Military of 4 or less. Fleets with a printed Military of 5 or more cannot attack the target fleet this turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.skirmish"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "skirmish.webp"
@@ -68912,9 +68920,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Owner printing 1365 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -86075,7 +86083,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "All characters you control who have a Destiny Mark may not attack or be attacked for the rest of this turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.written-in-stars"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "written_in_the_stars.webp"
@@ -86092,9 +86102,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks] wave=blocked",
+    "coverageNote": "Owner printing 1706 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

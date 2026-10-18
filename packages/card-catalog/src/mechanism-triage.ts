@@ -137,6 +137,11 @@ function simpleEventBehavior(card: OwnerCardFace): string | null {
   const text = normalizeText(card.rulesText);
   if (!text || IDENTITY_ONLY.test(text)) return "event.noop-identity";
   const body = stripIdentityPrefix(text);
+  if (body === stripIdentityPrefix(normalizeText("Target player's ambassador and ambassador's assistant cannot be attacked this turn."))) return "event.diplomatic-immunity";
+  if (body === stripIdentityPrefix(normalizeText("Target a character or fleet.  The target inflicts and receives no damage during attacks this turn."))) return "event.inconclusive-strike";
+  if (body === stripIdentityPrefix(normalizeText("Rotate a technomage.  Target a character.  The target character takes no damage when attacked for the rest of the turn."))) return "event.mysterious-protections";
+  if (body === stripIdentityPrefix(normalizeText("Target a fleet with a printed Military of 4 or less. Fleets with a printed Military of 5 or more cannot attack the target fleet this turn."))) return "event.skirmish";
+  if (body === stripIdentityPrefix(normalizeText("All characters you control who have a Destiny Mark may not attack or be attacked for the rest of this turn."))) return "event.written-in-stars";
   if (body === stripIdentityPrefix(normalizeText("Unique. Rotate your ambassador and a Techno-mage character you control. Search your deck and take the first three characters you find into your hand.  (Shuffle your deck afterwards.)"))) return "event.faces-in-stone";
   // Reviewed temporary-modifier / damage-removal wave: exact full printing text.
   if (body === stripIdentityPrefix(normalizeText("Target a fleet that is supporting a conflict targeting a location.  The fleet gains +5 Military for the rest of the turn."))) return "event.bombing-run";
