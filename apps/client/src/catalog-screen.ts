@@ -63,7 +63,9 @@ export class CatalogScreen {
   private filterHits: FilterHit[] = [];
   private gridHits: FilterHit[] = [];
   private searchFocused = false;
+  private searchChrome: Container | null = null;
   private searchCaret: Graphics | null = null;
+  private searchLayout: { resultsX: number; searchW: number } | null = null;
   private searchCaretBaseX = 0;
   private searchCaretMaxOffset = 0;
   private rangeDrag: { key: RangeKey; which: "min" | "max" } | null = null;
@@ -76,7 +78,6 @@ export class CatalogScreen {
   private cachedCardW = 0;
   private scrollSyncQueued = false;
   private readonly search: HTMLInputElement;
-  private readonly searchTextStyle = { fill: "#f7f3ea", fontFamily: "Georgia, serif", fontSize: 14 } as const;
   private readonly filterOptions: ReturnType<typeof collectFilterOptions>;
   private active = false;
   private readonly onSearchSelectionChange = (): void => {
@@ -99,27 +100,48 @@ export class CatalogScreen {
     this.search.placeholder = "Name or effect text";
     this.search.style.position = "absolute";
     this.search.style.opacity = "0";
+    this.search.style.pointerEvents = "none";
+    this.search.style.border = "0";
+    this.search.style.padding = "0";
     this.search.style.width = "280px";
     this.search.style.height = "36px";
     this.search.style.left = "280px";
     this.search.style.top = "52px";
     this.search.addEventListener("input", () => {
       this.filters = { ...this.filters, query: this.search.value };
-      void this.render();
+      this.rebuildSearchChrome();
     });
     this.search.addEventListener("keydown", (event) => {
       if (event.key === "Enter") {
         event.preventDefault();
         this.runSearch();
+        return;
+      }
+      // Arrow/Home/End update selection after this handler; sync on the next frame.
+      if (
+        event.key === "ArrowLeft" ||
+        event.key === "ArrowRight" ||
+        event.key === "ArrowUp" ||
+        event.key === "ArrowDown" ||
+        event.key === "Home" ||
+        event.key === "End"
+      ) {
+        requestAnimationFrame(() => this.syncSearchCaret());
       }
     });
+    this.search.addEventListener("keyup", () => this.syncSearchCaret());
+    this.search.addEventListener("click", () => this.syncSearchCaret());
+    this.search.addEventListener("select", () => this.syncSearchCaret());
     this.search.addEventListener("focus", () => {
       this.searchFocused = true;
-      void this.render();
+      this.rebuildSearchChrome();
     });
     this.search.addEventListener("blur", () => {
       this.searchFocused = false;
-      void this.render();
+      // Defer chrome refresh so a card pointerdown can resolve hits before we repaint.
+      queueMicrotask(() => {
+        if (!this.searchFocused) this.rebuildSearchChrome();
+      });
     });
   }
 
@@ -135,7 +157,9 @@ export class CatalogScreen {
     this.closeInspector();
     this.search.blur();
     this.search.remove();
+    this.searchChrome = null;
     this.searchCaret = null;
+    this.searchLayout = null;
     for (const input of this.numberInputs.values()) input.remove();
     this.numberInputs.clear();
     this.root.removeChildren();
@@ -197,7 +221,10 @@ export class CatalogScreen {
     if (gridHit?.id.startsWith("card:") && this.results) {
       const id = gridHit.id.slice(5);
       const card = this.results.find((entry) => entry.id === id);
-      if (card) void this.openInspector(card);
+      if (card) {
+        this.search.blur();
+        void this.openInspector(card);
+      }
       return true;
     }
     if (this.gridView && this.results && point.x >= this.gridView.resultsX && point.y >= this.gridView.gridTop) {
@@ -300,18 +327,22 @@ export class CatalogScreen {
     this.bridgeField = null;
   }
 
-  private closeInspector(): void {
+  private dismissInspector(): void {
     this.inspectorToken += 1;
     this.inspector?.dispose();
     this.inspector = null;
     this.clearInspectorBridge();
     this.overlay.removeChildren();
     this.handlers.onRender();
+  }
+
+  private closeInspector(): void {
+    this.dismissInspector();
     void this.render();
   }
 
   private async openInspector(card: OwnerCardFace): Promise<void> {
-    this.closeInspector();
+    this.dismissInspector();
     this.selected = card;
     const token = ++this.inspectorToken;
     const handle = await buildCardInspector(
@@ -368,7 +399,10 @@ export class CatalogScreen {
 
   private measureSearchPrefixWidth(prefix: string): number {
     if (!prefix) return 0;
-    const probe = new Text({ text: prefix, style: this.searchTextStyle });
+    const probe = new Text({
+      text: prefix,
+      style: { fill: "#f7f3ea", fontFamily: "Georgia, serif", fontSize: 14 },
+    });
     const width = probe.width;
     probe.destroy();
     return width;
@@ -381,6 +415,7 @@ export class CatalogScreen {
     const textW = this.measureSearchPrefixWidth(query.slice(0, index));
     const offset = Math.min(textW + (index > 0 ? 1 : 0), this.searchCaretMaxOffset);
     this.searchCaret.position.set(this.searchCaretBaseX + offset, 0);
+    this.handlers.onRender();
   }
 
   private caretIndexAtOffset(query: string, offsetX: number): number {
@@ -404,7 +439,54 @@ export class CatalogScreen {
       const index = this.caretIndexAtOffset(this.search.value, pointX - this.searchCaretBaseX);
       this.search.setSelectionRange(index, index);
     }
-    this.syncSearchCaret();
+    this.rebuildSearchChrome();
+  }
+
+  /** Update only the search field chrome — never tear down the card grid. */
+  private rebuildSearchChrome(): void {
+    if (!this.active || !this.searchLayout) return;
+    const { resultsX, searchW } = this.searchLayout;
+    if (!this.searchChrome || this.searchChrome.destroyed) {
+      this.searchChrome = new Container();
+      this.root.addChild(this.searchChrome);
+    }
+    this.searchChrome.removeChildren();
+    this.searchCaret = null;
+
+    const searchBox = new Graphics();
+    searchBox
+      .roundRect(resultsX, 52, searchW, 36, 4)
+      .fill(this.searchFocused ? 0x24352c : 0x1b2a22)
+      .stroke({ width: this.searchFocused ? 2 : 1, color: this.searchFocused ? 0xf4e7c5 : 0x3d5c49 });
+    searchBox.eventMode = "static";
+    searchBox.cursor = "text";
+    searchBox.on("pointertap", (event) => this.focusSearchAt(event.global.x));
+    this.searchChrome.addChild(searchBox);
+
+    const queryShown = this.filters.query || (this.searchFocused ? "" : "Name or effect text");
+    const searchLabel = new Text({
+      text: queryShown,
+      style: {
+        fill: this.filters.query || this.searchFocused ? "#f7f3ea" : "#8a9688",
+        fontFamily: "Georgia, serif",
+        fontSize: 14,
+      },
+    });
+    searchLabel.x = resultsX + 12;
+    searchLabel.y = 62;
+    this.searchChrome.addChild(searchLabel);
+
+    this.searchCaretBaseX = resultsX + 12;
+    this.searchCaretMaxOffset = Math.max(0, searchW - 28);
+    if (this.searchFocused) {
+      const caret = new Graphics();
+      caret.rect(0, 58, 2, 22).fill(0xf4e7c5);
+      this.searchCaret = caret;
+      this.searchChrome.addChild(caret);
+      this.syncSearchCaret();
+      return;
+    }
+    this.handlers.onRender();
   }
 
   private clearFaceCache(): void {
@@ -526,6 +608,7 @@ export class CatalogScreen {
       face.cursor = "pointer";
       face.removeAllListeners();
       face.on("pointertap", () => {
+        this.search.blur();
         void this.openInspector(card);
       });
       if (face.parent !== content) content.addChild(face);
@@ -638,6 +721,8 @@ export class CatalogScreen {
     this.root.removeChildren();
     this.gridView = null;
     this.gridHits = [];
+    this.searchChrome = null;
+    this.searchCaret = null;
     const width = this.app.screen.width;
     const height = this.app.screen.height;
     const phone = width < 900;
@@ -658,38 +743,8 @@ export class CatalogScreen {
     this.root.addChild(title);
 
     const searchW = Math.min(320, resultsW - 120);
-    const searchBox = new Graphics();
-    searchBox
-      .roundRect(resultsX, 52, searchW, 36, 4)
-      .fill(this.searchFocused ? 0x24352c : 0x1b2a22)
-      .stroke({ width: this.searchFocused ? 2 : 1, color: this.searchFocused ? 0xf4e7c5 : 0x3d5c49 });
-    searchBox.eventMode = "static";
-    searchBox.cursor = "text";
-    searchBox.on("pointertap", (event) => this.focusSearchAt(event.global.x));
-    this.root.addChild(searchBox);
-    const queryShown = this.filters.query || (this.searchFocused ? "" : "Name or effect text");
-    const searchLabel = new Text({
-      text: queryShown,
-      style: {
-        fill: this.filters.query || this.searchFocused ? "#f7f3ea" : "#8a9688",
-        fontFamily: "Georgia, serif",
-        fontSize: 14,
-      },
-    });
-    searchLabel.x = resultsX + 12;
-    searchLabel.y = 62;
-    this.root.addChild(searchLabel);
-    this.searchCaretBaseX = resultsX + 12;
-    this.searchCaretMaxOffset = Math.max(0, searchW - 28);
-    if (this.searchFocused) {
-      const caret = new Graphics();
-      caret.rect(0, 58, 2, 22).fill(0xf4e7c5);
-      this.searchCaret = caret;
-      this.root.addChild(caret);
-      this.syncSearchCaret();
-    } else {
-      this.searchCaret = null;
-    }
+    this.searchLayout = { resultsX, searchW };
+    this.rebuildSearchChrome();
     this.search.style.left = `${resultsX}px`;
     this.search.style.top = `52px`;
     this.search.style.width = `${searchW}px`;
