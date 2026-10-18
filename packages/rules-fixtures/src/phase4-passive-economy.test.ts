@@ -87,4 +87,25 @@ describe("passive faction economy / R1 promotion and initiative; R2 Protectorate
     expect(s.engine["sponsorCost"](factionOf(s.engine, NARN), economyCard("owner:1197"))).toBe(6);
   });
 
+  it("a discount disappearing changes future quotes without refunding past sponsorship or promotion", () => {
+    for (const id of ["owner:896", "owner:1146"]) { const s = probePassiveEconomy(economyCard(id)); const paid = factionOf(s.engine, HUMAN).appliedInfluence; s.subject.zone = "discard"; expect(factionOf(s.engine, HUMAN).appliedInfluence).toBe(paid); }
+  });
+  it("Surveillance's mark belongs to the faction; foreign marks do not qualify and sponsorship does not purge it", () => {
+    const s = economySetup("owner:1202"); expect(s.sponsor.marks.vorlon).toBe(1); s.subject.zone = "hand"; s.sponsor.rotated = false; s.sponsor.marks.vorlon = 0;
+    const foreign = injectCard(s.engine, NARN, catalogMap().get("fixture.narn.ambassador")!, "support"); foreign.marks.vorlon = 1; expect(s.engine["canSponsor"](factionOf(s.engine, HUMAN), s.subject)).toBe(false);
+    const own = injectCard(s.engine, HUMAN, catalogMap().get("fixture.human.diplomat")!, "support"); own.marks.vorlon = 1; own.neutralized = true; expect(s.engine["canSponsor"](factionOf(s.engine, HUMAN), s.subject)).toBe(true);
+  });
+
+  it("a fresh sponsored location entry clears old capture suppression and restores its own passive", () => {
+    const s = economySetup("owner:1146"); s.engine["transferControl"](s.subject, NARN, { asLocationCapture: true }); const generation = s.subject.entryGeneration;
+    s.engine["removeInstance"](s.subject, "discard"); s.subject.zone = "hand"; s.subject.faceDown = true; s.sponsor.rotated = false;
+    must(chooseAction(s.engine, HUMAN, `sponsor:${s.subject.id}`)); if (s.engine.state.pending?.resume.flow === "sponsor-pick") must(play(s.engine, HUMAN, s.sponsor.id));
+    // Leaving and entering each advance the generation.
+    expect(s.subject.entryGeneration).toBe(generation + 2); expect(s.subject.suppressed).toBe(false); expect(s.subject.capturedFromSeat).toBeNull(); expect(quote(s)).toBe(5);
+  });
+  it("Surveillance's bonus is applied by the actual Ready-round initiative boundary", () => {
+    const s = economySetup("owner:1202"); factionOf(s.engine, NARN).influenceRating = 105; s.engine["beginReady"]();
+    expect(s.engine.state.phase).toBe("conflict"); expect(s.engine.state.initiative).toEqual([NARN, HUMAN]); expect(factionOf(s.engine, HUMAN).influenceRating).toBe(100);
+  });
+
 });

@@ -8152,6 +8152,10 @@ export class Engine {
     card.printedDelta = {};
     card.zeroed = false;
     card.lastEntryMethod = method;
+    if (this.def(card).primaryType === "location") {
+      card.suppressed = false; card.suppressedUntilTurn = null;
+      card.capturedFromSeat = null; card.captureMethod = null; card.suppressionClearedUntilEot = false;
+    }
     const enteredName = this.def(card).name;
     if (!this.state.everEnteredNames.some((name) => name.toLowerCase() === enteredName.toLowerCase())) {
       this.state.everEnteredNames.push(enteredName);
