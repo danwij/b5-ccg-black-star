@@ -164,4 +164,20 @@ describe("match table layout", () => {
     const hand = layout.ownHand[0];
     expect(hitTable(layout.hits, hand.x + 8, hand.y + 8)?.id).toBe("card:h1");
   });
+
+  it("lays out All/DM chat chrome when social is enabled", () => {
+    const layout = layoutMatchTable(1200, 800, baseObservation(), {
+      enabled: true,
+      you: "seat-1",
+      channel: "all",
+      humans: [
+        { seatId: "seat-1", displayName: "Host" },
+        { seatId: "seat-2", displayName: "Guest" },
+      ],
+    });
+    expect(layout.chat).not.toBeNull();
+    expect(layout.chat?.tabs.some((tab) => tab.id === "all")).toBe(true);
+    expect(layout.chat?.tabs.some((tab) => tab.id === "seat-2")).toBe(true);
+    expect(hitTable(layout.hits, layout.chat!.mic.x + 2, layout.chat!.mic.y + 2)?.id).toBe("chat:mic");
+  });
 });

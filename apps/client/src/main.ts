@@ -6,6 +6,7 @@ import { HomeScreen } from "./home-screen";
 import { LobbyScreen } from "./lobby-screen";
 import { MatchSession } from "./match-session";
 import { ownerFaceFromPublic } from "./public-card-face";
+import type { ChatChannelId } from "./table-layout";
 import { TableScreen } from "./table-screen";
 
 type AppMode = "home" | "catalog" | "lobby" | "table";
@@ -41,6 +42,9 @@ const home = new HomeScreen();
 const lobby = new LobbyScreen();
 let table: TableScreen | null = null;
 let session: MatchSession | null = null;
+let chatChannel: ChatChannelId = "all";
+let chatDraft = "";
+let socialPaintQueued = false;
 
 const catalogScreen = new CatalogScreen(app, a11y, catalog, abilityRanges, {
   onLeave: () => void setMode("home"),
@@ -121,6 +125,17 @@ function disposeSession(): void {
   session = null;
   table?.dispose();
   table = null;
+  chatChannel = "all";
+  chatDraft = "";
+}
+
+function queueSocialPaint(): void {
+  if (socialPaintQueued || mode !== "table") return;
+  socialPaintQueued = true;
+  requestAnimationFrame(() => {
+    socialPaintQueued = false;
+    void refresh();
+  });
 }
 
 function leaveMatch(): void {
@@ -148,6 +163,29 @@ function ensureTable(): TableScreen {
       void openInspector(fromCatalog ?? ownerFaceFromPublic(card, race));
     },
     onRender: () => paint(),
+    onChatChannel: (channel) => {
+      chatChannel = channel;
+      void refresh();
+    },
+    onSeatChat: (seatId) => {
+      chatChannel = seatId;
+      void refresh();
+    },
+    onChatSend: (text) => {
+      if (!session?.socialEnabled()) return;
+      const channel = chatChannel === "all" ? "all" : { dm: chatChannel };
+      session.sendChat(channel, text);
+      chatDraft = "";
+      table?.setComposeDraft("");
+      void refresh();
+    },
+    onMicToggle: () => {
+      session?.toggleMicMute();
+      void refresh();
+    },
+    onChatComposeFocus: () => {
+      table?.focusCompose();
+    },
   });
   return table;
 }
@@ -220,12 +258,40 @@ async function refresh(): Promise<void> {
   if (mode === "table" && session?.observation) {
     const screen = ensureTable();
     stage.addChild(screen.root);
-    await screen.show(width, height, session.observation, statusMessage);
+    chatDraft = screen.getComposeDraft() || chatDraft;
+    const socialEnabled = session.socialEnabled();
+    await screen.show(width, height, session.observation, statusMessage, {
+      enabled: socialEnabled,
+      channel: chatChannel,
+      messages: session.chatMessages,
+      draft: chatDraft,
+      speakingSeats: session.speakingSeats,
+      micMuted: session.isMicMuted(),
+      voiceStatus: session.voiceStatus,
+      humans: session.lobby?.seats.filter((seat) => seat.controller === "human").map((seat) => ({
+        seatId: seat.seatId,
+        displayName: seat.displayName,
+      })) ?? [],
+      catalog,
+    });
+    if (socialEnabled) screen.positionChatInput(canvas, width, height);
     a11y.replaceChildren();
     const leave = document.createElement("button");
     leave.textContent = "Leave table";
     leave.addEventListener("click", () => leaveMatch());
     a11y.append(leave);
+    if (socialEnabled) {
+      const mic = document.createElement("button");
+      mic.textContent = session.isMicMuted() ? "Unmute microphone" : "Mute microphone";
+      mic.addEventListener("click", () => {
+        session?.toggleMicMute();
+        void refresh();
+      });
+      const focusChat = document.createElement("button");
+      focusChat.textContent = "Focus chat";
+      focusChat.addEventListener("click", () => screen.focusCompose());
+      a11y.append(mic, focusChat);
+    }
     for (const action of session.observation.legalActions.slice(0, 8)) {
       const button = document.createElement("button");
       button.textContent = action.label;
@@ -259,11 +325,21 @@ function bindSessionListeners(): MatchSession {
     onObservation: (observation) => {
       if (observation.status !== "setup") {
         void setMode("table");
+        void session?.ensureVoice();
         return;
       }
       void session?.advancePracticeSetup();
       void refresh();
     },
+    onChatMessage: () => queueSocialPaint(),
+    onChatHistory: () => queueSocialPaint(),
+    onChatError: (message) => {
+      statusMessage = message;
+      void refresh();
+    },
+    onVoiceSpeaking: () => queueSocialPaint(),
+    onVoiceMute: () => queueSocialPaint(),
+    onVoiceStatus: () => queueSocialPaint(),
   });
 }
 

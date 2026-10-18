@@ -335,6 +335,114 @@ describe("Phase-2 private rooms and finish", () => {
   });
 });
 
+describe("in-match chat and voice signaling", () => {
+  it("delivers All chat to both humans and keeps DMs private", async () => {
+    const gateway = new GameGateway(new MemoryMatchStore());
+    const { human, guest, lobbyId, matchId } = await openPrivateDuel(gateway);
+    await setupOpenings(gateway, human.token, guest.token, lobbyId, matchId);
+
+    const all = await gateway.handle(human.token, {
+      type: "sendChat",
+      matchId,
+      channel: "all",
+      text: "Hello table",
+      clientMsgId: "c1",
+    });
+    expect(all.direct).toHaveLength(0);
+    expect(all.projections).toHaveLength(2);
+    expect(all.projections.every((entry) => entry.message.type === "chatMessage")).toBe(true);
+
+    const dm = await gateway.handle(human.token, {
+      type: "sendChat",
+      matchId,
+      channel: { dm: "seat-2" },
+      text: "Private note",
+      clientMsgId: "c2",
+    });
+    expect(dm.projections.map((entry) => entry.token).sort()).toEqual([guest.token, human.token].sort());
+    expect(dm.projections.every((entry) => entry.message.type === "chatMessage")).toBe(true);
+
+    // A third token must not receive DM fan-out (only seated humans).
+    const outsider = gateway.openSession("Spy");
+    const spyAttempt = await gateway.handle(outsider.token, {
+      type: "sendChat",
+      matchId,
+      channel: "all",
+      text: "intrude",
+      clientMsgId: "c3",
+    });
+    expect(spyAttempt.direct.some((message) => message.type === "chatError")).toBe(true);
+  });
+
+  it("rejects practice-table chat and spoofed self-DM", async () => {
+    const gateway = new GameGateway(new MemoryMatchStore());
+    const human = gateway.openSession("Sheridan");
+    const created = await gateway.handle(human.token, { type: "createLobby", displayName: "Sheridan", race: "Human", practice: true });
+    const lobby = created.direct.find((message) => message.type === "lobby");
+    if (lobby?.type !== "lobby" || !lobby.lobby.matchId) throw new Error("no practice");
+    await gateway.handle(human.token, { type: "acknowledge", lobbyId: lobby.lobby.lobbyId });
+    await gateway.handle(human.token, { type: "submitDeck", lobbyId: lobby.lobby.lobbyId, deck: starterDeck("Human") });
+    const mid = await gateway.handle(human.token, { type: "requestSnapshot", matchId: lobby.lobby.matchId });
+    const midProjection = mid.projections.find((entry) => entry.token === human.token)?.message;
+    if (midProjection?.type !== "projection") throw new Error("no opening");
+    const hand = midProjection.observation.hand;
+    const ambassador = hand.find((card) => card.name?.toLowerCase().includes("ambassador"));
+    const character = hand.find((card) => card.primaryType === "character" && card.viewRef !== ambassador?.viewRef);
+    const fleet = hand.find((card) => card.primaryType === "fleet");
+    const event = hand.find((card) => card.primaryType === "event");
+    await gateway.handle(human.token, {
+      type: "selectOpening",
+      lobbyId: lobby.lobby.lobbyId,
+      ambassadorId: ambassador!.viewRef,
+      otherIds: [character!.viewRef, fleet!.viewRef, event!.viewRef],
+    });
+
+    const practiceChat = await gateway.handle(human.token, {
+      type: "sendChat",
+      matchId: lobby.lobby.matchId,
+      channel: "all",
+      text: "alone",
+      clientMsgId: "p1",
+    });
+    expect(practiceChat.direct.some((message) => message.type === "chatError")).toBe(true);
+
+    const { human: host, guest, lobbyId, matchId } = await openPrivateDuel(gateway);
+    await setupOpenings(gateway, host.token, guest.token, lobbyId, matchId);
+    const selfDm = await gateway.handle(host.token, {
+      type: "sendChat",
+      matchId,
+      channel: { dm: "seat-1" },
+      text: "to myself",
+      clientMsgId: "s1",
+    });
+    expect(selfDm.direct.some((message) => message.type === "chatError")).toBe(true);
+  });
+
+  it("forwards voice signaling and speaking between human seats", async () => {
+    const gateway = new GameGateway(new MemoryMatchStore());
+    const { human, guest, lobbyId, matchId } = await openPrivateDuel(gateway);
+    await setupOpenings(gateway, human.token, guest.token, lobbyId, matchId);
+
+    const ready = await gateway.handle(human.token, { type: "voiceReady", matchId });
+    expect(ready.direct.some((message) => message.type === "voicePeer")).toBe(true);
+    expect(ready.projections.some((entry) => entry.token === guest.token && entry.message.type === "voicePeer")).toBe(true);
+
+    const signal = await gateway.handle(human.token, {
+      type: "voiceSignal",
+      matchId,
+      toSeatId: "seat-2",
+      signal: { kind: "offer", sdp: "v=0" },
+    });
+    expect(signal.projections).toHaveLength(1);
+    expect(signal.projections[0]?.token).toBe(guest.token);
+    expect(signal.projections[0]?.message).toMatchObject({ type: "voiceSignal", fromSeatId: "seat-1" });
+
+    const speaking = await gateway.handle(human.token, { type: "voiceSpeaking", matchId, speaking: true });
+    expect(speaking.projections).toHaveLength(2);
+    expect(speaking.projections.every((entry) => entry.message.type === "voiceSpeaking")).toBe(true);
+  });
+});
+
 describe("Phase 3 race and designation gates", () => {
   it("accepts ordinary races with politics designations and freezes Phase-3 modules", async () => {
     const gateway = new GameGateway(new MemoryMatchStore());

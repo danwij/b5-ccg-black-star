@@ -7,11 +7,11 @@ import {
   starterDeck,
 } from "@b5/card-catalog";
 import { Engine, LegalPassAgent } from "@b5/engine-kernel";
-import type { ServerMessage } from "@b5/protocol";
-import type { ClientMessage, LobbyView } from "@b5/protocol";
+import type { ClientMessage, LobbyView, ServerMessage } from "@b5/protocol";
 import type { DeckList, FactionSetup, MatchCommand } from "@b5/rules-api";
 import { ALTERNATE_FACTION_POWER, CRUSADE_EXPANSION, ENGINE_EDITION, TOURNAMENT_FORMAT } from "@b5/rules-variants";
 import { PHASE3_SELECTION, PRODUCT_REGISTRY, resolvePackages } from "@b5/rules-original";
+import { ChatRoom, parseIceServers } from "./chat-room";
 import type { MatchStore, PersistedLobbySeat } from "./store";
 
 interface SeatRecord {
@@ -33,6 +33,10 @@ interface LobbyRecord {
   /** Short code for private 2-player rooms; null for practice. */
   privateCode: string | null;
   practice: boolean;
+  /** Ephemeral in-match chat; not persisted with engine events. */
+  chat: ChatRoom;
+  /** Mic mute flags for human seats (voice presence). */
+  voiceMuted: Map<string, boolean>;
 }
 
 export interface GatewayResult {
@@ -49,6 +53,7 @@ export class GameGateway {
   private lobbies = new Map<string, LobbyRecord>();
   private tokenLobby = new Map<string, string>();
   private codeLobby = new Map<string, string>();
+  private readonly iceServers = parseIceServers(process.env.B5_ICE_SERVERS);
 
   constructor(private readonly store: MatchStore) {}
 
@@ -80,7 +85,13 @@ export class GameGateway {
       const result: GatewayResult = { direct: [{ type: "session", token: message.token, seatId }], projections: [] };
       if (lobby) {
         result.direct.push({ type: "lobby", lobby: this.lobbyView(lobby, message.token) });
-        if (lobby.matchId && lobby.engine) result.projections = this.projections(lobby);
+        if (lobby.matchId && lobby.engine) {
+          result.projections = this.projections(lobby);
+          const seat = lobby.seats.find((entry) => entry.token === message.token);
+          if (seat && this.humanChatEligible(lobby)) {
+            result.direct.push({ type: "chatHistory", matchId: lobby.matchId, messages: lobby.chat.historyFor(seat.seatId) });
+          }
+        }
       }
       return result;
     }
@@ -199,16 +210,169 @@ export class GameGateway {
         return { direct, projections: [] };
       }
       this.tokenLobby.set(session.token, lobby.id);
+      if (lobby.matchId && this.humanChatEligible(lobby)) {
+        const seat = lobby.seats.find((entry) => entry.token === session.token);
+        if (seat) direct.push({ type: "chatHistory", matchId: lobby.matchId, messages: lobby.chat.historyFor(seat.seatId) });
+      }
     } else if (message.type === "setPreference") {
       const lobby = this.lobbyFor(session.token);
       const seat = lobby?.seats.find((entry) => entry.token === session.token);
       if (!lobby?.engine || !seat) return { direct: [{ type: "error", code: "match", message: "No active match." }], projections: [] };
       lobby.engine.apply(seat.seatId, this.makeCommand(lobby.engine, "setPreference", { autoDeclineOptional: message.autoDeclineOptional }));
       await this.persist(lobby);
+    } else if (
+      message.type === "sendChat" ||
+      message.type === "voiceReady" ||
+      message.type === "voiceSignal" ||
+      message.type === "voiceSpeaking" ||
+      message.type === "voiceMute"
+    ) {
+      return this.handleSocial(session.token, message);
     }
     const lobby = this.lobbyFor(session.token);
     if (lobby) direct.push({ type: "lobby", lobby: this.lobbyView(lobby, session.token) });
     return { direct, projections: lobby ? this.projections(lobby) : [] };
+  }
+
+  private handleSocial(
+    token: string,
+    message: Extract<
+      ClientMessage,
+      | { type: "sendChat" }
+      | { type: "voiceReady" }
+      | { type: "voiceSignal" }
+      | { type: "voiceSpeaking" }
+      | { type: "voiceMute" }
+    >,
+  ): GatewayResult {
+    const lobby = this.lobbyFor(token);
+    const seat = lobby?.seats.find((entry) => entry.token === token);
+    if (!lobby?.matchId || !lobby.engine || !seat || seat.controller !== "human") {
+      return {
+        direct: [{ type: "chatError", code: "match", message: "No active human seat for chat/voice.", clientMsgId: message.type === "sendChat" ? message.clientMsgId : undefined }],
+        projections: [],
+      };
+    }
+    if (message.matchId !== lobby.matchId) {
+      return {
+        direct: [{ type: "chatError", code: "match", message: "Match mismatch.", clientMsgId: message.type === "sendChat" ? message.clientMsgId : undefined }],
+        projections: [],
+      };
+    }
+    if (!this.humanChatEligible(lobby)) {
+      return {
+        direct: [{ type: "chatError", code: "lobby", message: "Chat and voice need at least two human seats.", clientMsgId: message.type === "sendChat" ? message.clientMsgId : undefined }],
+        projections: [],
+      };
+    }
+
+    if (message.type === "sendChat") {
+      const channel = message.channel;
+      if (channel !== "all" && typeof channel === "object" && "dm" in channel) {
+        const target = lobby.seats.find((entry) => entry.seatId === channel.dm);
+        if (!target || target.controller !== "human") {
+          return { direct: [{ type: "chatError", code: "target", message: "Cannot message that seat.", clientMsgId: message.clientMsgId }], projections: [] };
+        }
+        if (target.seatId === seat.seatId) {
+          return { direct: [{ type: "chatError", code: "target", message: "Cannot DM yourself.", clientMsgId: message.clientMsgId }], projections: [] };
+        }
+      } else if (channel !== "all") {
+        return { direct: [{ type: "chatError", code: "channel", message: "Unknown chat channel.", clientMsgId: message.clientMsgId }], projections: [] };
+      }
+      const pushed = lobby.chat.push(lobby.matchId, seat.seatId, channel, message.text, message.clientMsgId);
+      if ("error" in pushed) {
+        return { direct: [{ type: "chatError", code: "reject", message: pushed.error, clientMsgId: message.clientMsgId }], projections: [] };
+      }
+      const payload: ServerMessage = { type: "chatMessage", message: pushed };
+      const recipients =
+        channel === "all"
+          ? lobby.seats.filter((entry) => entry.controller === "human")
+          : lobby.seats.filter(
+              (entry) => entry.controller === "human" && (entry.seatId === seat.seatId || entry.seatId === channel.dm),
+            );
+      return {
+        direct: [],
+        projections: recipients.map((entry) => ({ token: entry.token, message: payload })),
+      };
+    }
+
+    if (message.type === "voiceReady") {
+      const peers = lobby.seats
+        .filter((entry) => entry.controller === "human")
+        .map((entry) => ({ seatId: entry.seatId, muted: lobby.voiceMuted.get(entry.seatId) ?? false }));
+      const peerMsg: ServerMessage = {
+        type: "voicePeer",
+        matchId: lobby.matchId,
+        peers,
+        iceServers: this.iceServers,
+        you: seat.seatId,
+      };
+      return {
+        direct: [peerMsg],
+        projections: lobby.seats
+          .filter((entry) => entry.controller === "human" && entry.token !== token)
+          .map((entry) => ({
+            token: entry.token,
+            message: {
+              type: "voicePeer",
+              matchId: lobby.matchId!,
+              peers,
+              iceServers: this.iceServers,
+              you: entry.seatId,
+            },
+          })),
+      };
+    }
+
+    if (message.type === "voiceSignal") {
+      const target = lobby.seats.find((entry) => entry.seatId === message.toSeatId && entry.controller === "human");
+      if (!target || target.seatId === seat.seatId) {
+        return { direct: [{ type: "error", code: "voice", message: "Invalid voice peer." }], projections: [] };
+      }
+      return {
+        direct: [],
+        projections: [
+          {
+            token: target.token,
+            message: { type: "voiceSignal", matchId: lobby.matchId, fromSeatId: seat.seatId, signal: message.signal },
+          },
+        ],
+      };
+    }
+
+    if (message.type === "voiceSpeaking") {
+      const payload: ServerMessage = {
+        type: "voiceSpeaking",
+        matchId: lobby.matchId,
+        seatId: seat.seatId,
+        speaking: Boolean(message.speaking),
+      };
+      return {
+        direct: [],
+        projections: lobby.seats
+          .filter((entry) => entry.controller === "human")
+          .map((entry) => ({ token: entry.token, message: payload })),
+      };
+    }
+
+    // voiceMute
+    lobby.voiceMuted.set(seat.seatId, Boolean(message.muted));
+    const mutePayload: ServerMessage = {
+      type: "voiceMute",
+      matchId: lobby.matchId,
+      seatId: seat.seatId,
+      muted: Boolean(message.muted),
+    };
+    return {
+      direct: [],
+      projections: lobby.seats
+        .filter((entry) => entry.controller === "human")
+        .map((entry) => ({ token: entry.token, message: mutePayload })),
+    };
+  }
+
+  private humanChatEligible(lobby: LobbyRecord): boolean {
+    return lobby.seats.filter((seat) => seat.controller === "human").length >= 2 && lobby.engine?.state.status === "playing";
   }
 
   private findByCode(code: string): LobbyRecord | undefined {
@@ -251,6 +415,8 @@ export class GameGateway {
       matchId: null,
       privateCode,
       practice,
+      chat: new ChatRoom(),
+      voiceMuted: new Map(),
     };
     this.lobbies.set(lobby.id, lobby);
     for (const seat of seats) this.tokenLobby.set(seat.token, lobby.id);
@@ -421,6 +587,8 @@ export class GameGateway {
       matchId: saved.matchId,
       privateCode: saved.privateCode ?? null,
       practice: seats.some((seat) => seat.controller === "computer"),
+      chat: new ChatRoom(),
+      voiceMuted: new Map(),
     };
     const manifest = resolvePackages(PHASE3_SELECTION, PRODUCT_REGISTRY, { cardSemanticsHash: "sample-enabled" });
     const setups: FactionSetup[] = seats.map((seat) => ({

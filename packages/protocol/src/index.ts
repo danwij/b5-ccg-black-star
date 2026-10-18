@@ -6,6 +6,14 @@ export interface SessionToken {
   displayName: string;
 }
 
+/** All-table chat, or a whisper to one human seat. */
+export type ChatChannel = "all" | { dm: string };
+
+export type VoiceSignalPayload =
+  | { kind: "offer"; sdp: string }
+  | { kind: "answer"; sdp: string }
+  | { kind: "ice"; candidate: string; sdpMid: string | null; sdpMLineIndex: number | null };
+
 export type ClientMessage =
   | { type: "authenticate"; token: string }
   | { type: "createLobby"; displayName: string; race: string; designations?: string[]; practice?: boolean; privateRoom?: boolean }
@@ -17,14 +25,45 @@ export type ClientMessage =
   | { type: "submitCommand"; command: MatchCommand }
   | { type: "requestSnapshot"; matchId: string }
   | { type: "spectate"; matchId: string }
-  | { type: "setPreference"; matchId: string; autoDeclineOptional: boolean };
+  | { type: "setPreference"; matchId: string; autoDeclineOptional: boolean }
+  | { type: "sendChat"; matchId: string; channel: ChatChannel; text: string; clientMsgId: string }
+  | { type: "voiceReady"; matchId: string }
+  | { type: "voiceSignal"; matchId: string; toSeatId: string; signal: VoiceSignalPayload }
+  | { type: "voiceSpeaking"; matchId: string; speaking: boolean }
+  | { type: "voiceMute"; matchId: string; muted: boolean };
+
+export interface ChatMessageView {
+  messageId: string;
+  matchId: string;
+  fromSeatId: string;
+  channel: ChatChannel;
+  text: string;
+  sentAt: number;
+  clientMsgId?: string;
+}
+
+export type IceServerConfig = { urls: string | string[]; username?: string; credential?: string };
 
 export type ServerMessage =
   | { type: "session"; token: string; seatId: string }
   | { type: "lobby"; lobby: LobbyView }
   | { type: "projection"; matchId: string; sequence: number; observation: SeatObservation }
   | { type: "commandResult"; commandId: string; ok: boolean; error?: string; version: number }
-  | { type: "error"; code: string; message: string };
+  | { type: "error"; code: string; message: string }
+  | { type: "chatMessage"; message: ChatMessageView }
+  | { type: "chatHistory"; matchId: string; messages: ChatMessageView[] }
+  | { type: "chatError"; code: string; message: string; clientMsgId?: string }
+  | {
+      type: "voicePeer";
+      matchId: string;
+      peers: Array<{ seatId: string; muted: boolean }>;
+      iceServers: IceServerConfig[];
+      /** Local seat should create offers toward seats with a lower seatId (mesh bootstrap). */
+      you: string;
+    }
+  | { type: "voiceSignal"; matchId: string; fromSeatId: string; signal: VoiceSignalPayload }
+  | { type: "voiceSpeaking"; matchId: string; seatId: string; speaking: boolean }
+  | { type: "voiceMute"; matchId: string; seatId: string; muted: boolean };
 
 export interface LobbySeatView {
   seatId: string;
