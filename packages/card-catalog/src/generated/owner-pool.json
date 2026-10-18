@@ -20398,7 +20398,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If the target player is at war, his cost to sponsor fleets and any characters with Leadership 2 or higher is reduced by 1."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.draft"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "draft.webp"
@@ -20415,9 +20417,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Owner printing 404 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -30658,7 +30660,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "The cost for the target faction to sponsor groups loyal to his own race increases by his unrest."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.growing-skepticism"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "growing_skepticism.webp"
@@ -30675,9 +30679,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Owner printing 607 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -42381,7 +42385,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "While the target's unrest is 3 or greater, the cost for him to sponsor any fleet increases by +1."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.low-morale"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "low_morale.webp"
@@ -42398,9 +42404,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Owner printing 838 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -61854,7 +61860,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "All neutral groups cost an additional amount of influence to sponsor equal to the sponsor's faction's number of Shadow and Vorlon Marks."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.reluctant-allies"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "reluctant_allies.webp"
@@ -61871,9 +61879,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Owner printing 1226 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -79470,7 +79478,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "While the target's unrest is 3 or greater, the cost for him to sponsor or promote any character increases by +1."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.uncertain-followers"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "uncertain_followers.webp"
@@ -79487,9 +79497,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Owner printing 1576 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

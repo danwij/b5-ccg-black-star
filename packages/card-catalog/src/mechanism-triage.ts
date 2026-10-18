@@ -1400,6 +1400,16 @@ function simpleFleetBehavior(card: OwnerCardFace): string | null {
 function simpleEnhancementBehavior(card: OwnerCardFace): string | null {
   if (card.primaryType !== "Enhancement") return null;
   const body = stripIdentityPrefix(normalizeText(card.rulesText));
+  if (body === stripIdentityPrefix(normalizeText("If the target player is at war, his cost to sponsor fleets and any characters with Leadership 2 or higher is reduced by 1."))) return "enhancement.draft";
+  if (body === stripIdentityPrefix(normalizeText("The cost for the target faction to sponsor groups loyal to his own race increases by his unrest."))) return "enhancement.growing-skepticism";
+  if (body === stripIdentityPrefix(normalizeText("While the target's unrest is 3 or greater, the cost for him to sponsor any fleet increases by +1."))) return "enhancement.low-morale";
+  if (body === stripIdentityPrefix(normalizeText("All neutral groups cost an additional amount of influence to sponsor equal to the sponsor's faction's number of Shadow and Vorlon Marks."))) return "enhancement.reluctant-allies";
+  if (body === stripIdentityPrefix(normalizeText("While the target's unrest is 3 or greater, the cost for him to sponsor or promote any character increases by +1."))) return "enhancement.uncertain-followers";
+  if (body === stripIdentityPrefix(normalizeText("If the target player is at war, his cost to sponsor fleets and any characters with Leadership 2 or higher is reduced by 1."))) return "enhancement.draft";
+  if (body === stripIdentityPrefix(normalizeText("The cost for the target faction to sponsor groups loyal to his own race increases by his unrest."))) return "enhancement.growing-skepticism";
+  if (body === stripIdentityPrefix(normalizeText("While the target's unrest is 3 or greater, the cost for him to sponsor any fleet increases by +1."))) return "enhancement.low-morale";
+  if (body === stripIdentityPrefix(normalizeText("All neutral groups cost an additional amount of influence to sponsor equal to the sponsor's faction's number of Shadow and Vorlon Marks."))) return "enhancement.reluctant-allies";
+  if (body === stripIdentityPrefix(normalizeText("While the target's unrest is 3 or greater, the cost for him to sponsor or promote any character increases by +1."))) return "enhancement.uncertain-followers";
   // Reviewed combat/ability wave: exact owner text, no partial matches.
   if (body === stripIdentityPrefix(normalizeText("The target character gains +1 Diplomacy.  For each 7 points of Babylon 5 influence, the target character gains an additional +1 Diplomacy."))) return "enhancement.diplomatic-channels";
   if (body === stripIdentityPrefix(normalizeText("Any character leading the target fleet is not neutralized if the fleet is neutralized."))) return "enhancement.life-pods";

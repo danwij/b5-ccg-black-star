@@ -21,6 +21,8 @@ export interface ContinuousMod {
 }
 
 export interface CardInstance {
+  /** Faction enhancement target, independent of controller. */
+  enhancedFactionSeat?: string;
   purgedPrintedMarks?: Partial<Record<MarkName, number>>;
   ignoreNormalDamageUntilEot?: boolean;
   id: string;

@@ -347,6 +347,12 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
     typesFromTarget(behavior.group.activated.target, into);
     typesFromOps(behavior.group.activated.ops, into);
   }
+  if (behavior.enhancement?.factionCost) {
+    const effect = behavior.enhancement.factionCost;
+    if (effect.cardType === "fleet-or-leader") { addType(into, "fleet"); addType(into, "character"); }
+    else addType(into, effect.cardType);
+    if (effect.perFactionMarks) for (const type of ["character", "fleet", "group", "enhancement", "location", "agenda"] as const) addType(into, type);
+  }
   if (behavior.enhancement) {
     if (behavior.enhancement.attachTo === "fleet") addType(into, "fleet");
     if (behavior.enhancement.attachTo === "character") addType(into, "character");
@@ -500,6 +506,7 @@ function mechanismKeysFor(behavior: Behavior | undefined, vanilla: boolean): str
   const collect = (ops: readonly EffectOp[] | undefined) => {
     for (const op of ops ?? []) keys.add(`op:${op.op}`);
   };
+  if (behavior.enhancement?.factionCost) keys.add("flag:factionCost");
   collect(behavior.event?.ops);
   collect(behavior.aftermath?.ops);
   collect(behavior.character?.onSponsored);

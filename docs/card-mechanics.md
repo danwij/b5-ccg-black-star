@@ -746,6 +746,66 @@ Katz expiration, building versus gain reversal, and target/mark/builder snapshot
 recipients, led fleets and contingency-placement restrictions. No new optional response
 window is introduced; all new choices use the existing public list/target decision API.
 
+## Live faction sponsorship costs (five owner printings)
+
+Enabled in `published-original-v1`: Draft (`owner:404`), Growing Skepticism
+(`owner:607`), Low Morale (`owner:838`), Reluctant Allies (`owner:1226`), and
+Uncertain Followers (`owner:1576`). Exact normalized full-text guards select the
+five typed registrations; no other printing is enabled by this batch.
+
+Worksheet and authority: project specification sections 4 (unrest/war), 8 (card
+classes/enhancements), 15–17 (coverage/validation); R1, 10 March 2000,
+“Sponsoring Characters”, “Promoting Characters”, “Enhancement Cards”, and glossary
+“Fractions”, “Global”, “Neutral”, “You/Your”. R1 separates sponsorship from
+promotion and applies racial multiplication before additive modifiers. Its enhancement
+rules allow one copy of an enhancement per target, including one global copy.
+R2, compiled 17 July 2001, Enhancements entry dated 10 February 1999, p.36,
+separates the sponsoring controller from the targeted faction's you/your. Searches
+of R2 for these five titles found no card-specific ruling. Local RE, 10 November
+2006, published-card errata contains no change to these printings; its Engine
+functional changes are not applied. The R3 mirror remains unavailable. This review
+uses the owner's supplied effective text, not an external card transcription.
+
+`EnhancementBehavior.factionCost` describes scope, eligible card type, fixed or
+unrest/mark-derived delta, war/unrest gates, racial filters and explicit promotion
+permission. The kernel evaluates modifiers from in-play, unblanked sources using
+the paying faction's live state at preview and payment. Rotation/neutralization
+alone do not blank ongoing enhancement text. Sponsorship-only modifiers never
+alter promotion or replacement. Racial multipliers precede these additive deltas;
+costs floor at zero after their combination. Existing temporary sponsorship
+allowances apply subsequently at payment.
+
+- Draft requires an actual war relation and affects fleets or characters with
+  Leadership at least two. It grants no promotion discount.
+- Growing Skepticism adds current unrest only for groups loyal to the targeted
+  faction's own race, excluding Neutral/unaffiliated groups.
+- Low Morale adds one for fleet sponsorship at unrest three or higher.
+- Uncertain Followers adds one for character sponsorship and promotion at that
+  threshold, including live rechecks during a serialized sponsor selection.
+- Reluctant Allies affects all factions' Neutral groups (the catalog represents
+  unqualified Neutral groups with an absent race). It counts the paying faction's
+  current Shadow plus Vorlon marks, including printed marks minus purged printed
+  marks and excluding departed cards.
+
+Faction sponsorship opens a mandatory public `enhance-faction` list choice using
+`legalFactionEnhancementTargets`. `CardInstance.enhancedFactionSeat` persists the
+chosen faction independently of the source controller and appears in public
+observations. Snapshots preserve both the choice continuation and resolved target.
+Duplicate copies cannot enhance the same faction; a global copy blocks another
+global copy even while blanked. New entry clears an old faction target. Departure
+or blanking stops the live modifier without refunding already paid costs. These
+continuous cost modifiers introduce no reversible event effect or extra response
+window.
+
+`phase4-faction-costs.test.ts` has 41 focused tests covering paid command paths,
+affordability, illegal/duplicate targets, threshold changes, source departure,
+blanking, neutralization, printed/purged marks, snapshots, live sponsor/promotion
+payment rechecks, foreign-race multiplication, modifier composition and prior-cost
+non-refund. `faction-cost-fixtures.ts` supplies all five matrix layers, with sampled
+character, fleet and group purchases and mark-source types. The matrix passes
+3,982 tests; focused plus sponsorship, passive, primitive and catalog regressions
+pass 242 tests. Coverage is 361 enabled, 1,355 blocked, 13 overlay-linked.
+
 ## Related sources
 
 

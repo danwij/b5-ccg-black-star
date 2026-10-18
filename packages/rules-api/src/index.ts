@@ -251,6 +251,7 @@ export interface PublicCard {
   severeDamage: number;
   marks: Partial<Record<MarkName, number>>;
   hidden: boolean;
+  enhancedFactionSeat?: string;
   attachedTo?: string;
   leaderOf?: string;
   abilities?: Partial<Record<AbilityName, number>>;

@@ -632,6 +632,19 @@ export interface GroupBehavior {
 
 /** Enhancement continuous / activated effects. */
 export interface EnhancementBehavior {
+  /** Live faction/global sponsorship and promotion cost modifier. */
+  factionCost?: {
+    scope: "target" | "global";
+    cardType: "character" | "fleet" | "group" | "fleet-or-leader";
+    amount?: number;
+    minUnrest?: number;
+    atWar?: boolean;
+    ownRace?: boolean;
+    neutralOnly?: boolean;
+    perUnrest?: boolean;
+    perFactionMarks?: MarkName[];
+    promotion?: boolean;
+  };
   hostControl?: "any";
   allowNeutralizedHost?: boolean;
   uniquePerHost?: boolean;
@@ -1277,6 +1290,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "character.telepath-recruit", character: { onInitiateAutomaticSupport: { conflictType: "psi", amount: 1 } } }),
   behavior({ id: "character.minister-virini", character: { readyCharacterAbilityAura: { ability: "intrigue", amount: -1, printedRace: "Centauri", zone: "support" } } }),
   behavior({ id: "character.urza-jaddo", character: { racePowerPenaltyPerFactionMarks: { race: "Centauri", mark: "shadow", per: 3 } } }),
+  behavior({ id: "enhancement.draft", enhancement: { factionCost: { scope: "target", cardType: "fleet-or-leader", amount: -1, atWar: true } } }),
+  behavior({ id: "enhancement.growing-skepticism", enhancement: { factionCost: { scope: "target", cardType: "group", ownRace: true, perUnrest: true } } }),
+  behavior({ id: "enhancement.low-morale", enhancement: { factionCost: { scope: "target", cardType: "fleet", amount: 1, minUnrest: 3 } } }),
+  behavior({ id: "enhancement.uncertain-followers", enhancement: { factionCost: { scope: "target", cardType: "character", amount: 1, minUnrest: 3, promotion: true } } }),
+  behavior({ id: "enhancement.reluctant-allies", enhancement: { factionCost: { scope: "global", cardType: "group", neutralOnly: true, perFactionMarks: ["shadow", "vorlon"] } } }),
   behavior({ id: "character.lyta-vorlon-discount", character: { sponsorDiscountPerFactionMark: "vorlon" } }),
   behavior({ id: "character.sarah", character: { cannotAttack: true, sponsorDiscountOwnUnrestRace: "Human" } }),
   behavior({ id: "character.clark-unrest", character: { cannotPromote: true, onSponsored: [{ op: "adjustUnrest", amount: 1, race: "Human" }] } }),

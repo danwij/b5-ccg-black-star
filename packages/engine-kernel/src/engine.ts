@@ -389,6 +389,13 @@ export class Engine {
     if (kind === "sponsor-destination") {
       return this.beginSponsor(actor, String(pending.resume.instanceId), option);
     }
+    if (pending.resume.flow === "enhance-faction") {
+      const source = this.state.instances[String(pending.resume.instanceId)];
+      if (!source || source.controllerSeat !== actor || source.zone !== "support" || !this.legalFactionEnhancementTargets(source).includes(option)) throw new Error("That faction enhancement target is not legal.");
+      source.enhancedFactionSeat = option;
+      this.openResponses("characterSponsored");
+      return;
+    }
     if (kind === "sponsor-pick") {
       if (pending.resume.mode === "promote") return this.finishPromote(actor, String(pending.resume.instanceId), option);
       return this.finishSponsor(
@@ -2725,6 +2732,15 @@ export class Engine {
     );
     this.defer(actor, true);
     const enhancement = this.behavior(card)?.enhancement;
+    if (enhancement?.factionCost?.scope === "target") {
+      const targets = this.legalFactionEnhancementTargets(card);
+      if (!targets.length) throw new Error("That faction enhancement has no legal target.");
+      this.prompt(this.choice({ chooserSeat: actor, kind: "list", optional: false, visibility: "public",
+        prompt: "Choose a faction to enhance.", publicPrompt: `${this.name(actor)} is choosing a faction to enhance.`,
+        options: targets.map((id) => ({ id, label: this.name(id) })), min: 1, max: 1,
+        resume: { flow: "enhance-faction", instanceId: card.id } }));
+      return;
+    }
     if (enhancement?.squadron || enhancement?.attachTo === "fleet") {
       this.promptAttachEnhancement(destinationSeat, card.id, true);
       return;
@@ -6724,6 +6740,10 @@ export class Engine {
     if (definition.startingAmbassador) return false;
     if (this.behavior(card)?.enhancement?.hostControl === "any" &&
         !Object.values(this.state.instances).some((host) => this.enhancementAttachmentLegal(card, host))) return false;
+    const costEffect = this.behavior(card)?.enhancement?.factionCost;
+    if (costEffect?.scope === "target" && this.legalFactionEnhancementTargets(card).length === 0) return false;
+    if (costEffect?.scope === "global" && Object.values(this.state.instances).some((other) => other.id !== card.id &&
+        this.inPlay(other) && this.def(other).identityKey === definition.identityKey)) return false;
     const characterBehavior = this.behavior(card)?.character;
     if (characterBehavior?.cannotSponsor) return false;
     if (characterBehavior?.sponsorMarksRequired) {
@@ -6749,6 +6769,37 @@ export class Engine {
     const cost = this.sponsorCost(seat, definition);
     if (typeof cost === "number" && spendable(seat) < Math.max(0, cost - seat.sponsorDiscount)) return false;
     return this.legalSponsors(seat).length > 0;
+  }
+
+  private inPlay(card: CardInstance): boolean {
+    return card.zone === "support" || card.zone === "innerCircle" || card.zone === "agenda";
+  }
+
+  private legalFactionEnhancementTargets(source: CardInstance): string[] {
+    return activeFactions(this.state).filter((seat) => !Object.values(this.state.instances).some((other) =>
+      other.id !== source.id && this.inPlay(other) && other.enhancedFactionSeat === seat.seatId &&
+      this.def(other).identityKey === this.def(source).identityKey)).map((seat) => seat.seatId);
+  }
+
+  private factionCostDelta(seat: FactionState, definition: CardDefinition, promotion = false): number {
+    let delta = 0;
+    for (const source of Object.values(this.state.instances)) {
+      if (!this.inPlay(source) || this.hostTextBlanked(source)) continue;
+      const effect = this.behavior(source)?.enhancement?.factionCost;
+      if (!effect || (promotion && !effect.promotion)) continue;
+      if (effect.scope === "target" && source.enhancedFactionSeat !== seat.seatId) continue;
+      if (effect.minUnrest !== undefined && seat.unrest < effect.minUnrest) continue;
+      if (effect.atWar && !this.atWar(seat.seatId)) continue;
+      if (effect.ownRace && definition.printedRace !== seat.race) continue;
+      if (effect.neutralOnly && definition.printedRace && definition.printedRace !== "Neutral") continue;
+      if (effect.cardType === "fleet-or-leader") {
+        if (definition.primaryType !== "fleet" && !(definition.primaryType === "character" && (definition.printedAbilities.leadership ?? 0) >= 2)) continue;
+      } else if (definition.primaryType !== effect.cardType) continue;
+      delta += effect.amount ?? 0;
+      if (effect.perUnrest) delta += seat.unrest;
+      for (const mark of effect.perFactionMarks ?? []) delta += this.factionMarkTotal(seat, mark);
+    }
+    return delta;
   }
 
   private sponsorCost(seat: FactionState, definition: CardDefinition): number | "illegal" {
@@ -6779,13 +6830,13 @@ export class Engine {
         race === "Neutral" ||
         race === seat.race ||
         (race === "Non-Aligned" && seat.race === "Non-Aligned");
-      return matching ? definition.printedCost : definition.printedCost * 2;
+      return Math.max(0, (matching ? definition.printedCost : definition.printedCost * 2) + this.factionCostDelta(seat, definition));
     }
     if (fleetBehavior?.sponsorAnyFaction) {
-      return definition.printedCost;
+      return Math.max(0, definition.printedCost + this.factionCostDelta(seat, definition));
     }
     if (cardBehavior?.character?.sponsorAnyFaction) {
-      return definition.printedCost;
+      return Math.max(0, definition.printedCost + this.factionCostDelta(seat, definition));
     }
     if (definition.raceRestricted && definition.printedRace && definition.printedRace !== seat.race && definition.printedRace !== "Neutral") return "illegal";
     let cost = definition.printedCost;
@@ -6797,7 +6848,7 @@ export class Engine {
         if (group.zone !== "support" && group.zone !== "innerCircle") continue;
         if (group.neutralized) continue;
         const discount = this.behavior(group)?.group?.sponsorDiscountLeadershipCharacters ?? 0;
-        cost = Math.max(0, cost - discount);
+        cost -= discount;
       }
     }
     const character = cardBehavior?.character;
@@ -6808,7 +6859,7 @@ export class Engine {
       cost -= count;
     }
     if (character?.sponsorDiscountOwnUnrestRace === seat.race) cost -= seat.unrest;
-    return Math.max(0, cost);
+    return Math.max(0, cost + this.factionCostDelta(seat, definition));
   }
 
   private ledFleetAttackDamageResist(fleet: CardInstance): number {
@@ -6889,9 +6940,9 @@ export class Engine {
       if (attached.attachedTo !== card.id) continue;
       if (attached.neutralized || (attached.zone !== "support" && attached.zone !== "innerCircle")) continue;
       const discount = this.behavior(attached)?.aftermath?.hostPromoteDiscount ?? 0;
-      cost = Math.max(0, cost - discount);
+      cost -= discount;
     }
-    return cost;
+    return Math.max(0, cost + this.factionCostDelta(seat, definition, true));
   }
 
   private canPromote(seat: FactionState, card: CardInstance | undefined): boolean {
@@ -7668,6 +7719,7 @@ export class Engine {
     card.faceDown = this.behavior(card)?.agenda?.hidden ?? false;
     card.rotated = false;
     card.neutralized = false;
+    card.enhancedFactionSeat = undefined;
     card.entryGeneration += 1;
     card.normalDamage = 0;
     card.severeDamage = 0;
@@ -8317,6 +8369,7 @@ export class Engine {
     card.leaderOf = null;
     card.continuous = [];
     card.printedDelta = {};
+    card.enhancedFactionSeat = undefined;
     card.entryGeneration += 1;
     if (wasLocation) this.notifyLinkedLocationLeft(locationId);
   }
@@ -9206,6 +9259,7 @@ export class Engine {
       severeDamage: reveal || !card.faceDown ? card.severeDamage : 0,
       marks: reveal || !card.faceDown ? card.marks : {},
       hidden: !reveal,
+      enhancedFactionSeat: reveal ? card.enhancedFactionSeat : undefined,
       attachedTo: card.attachedTo ?? undefined,
       leaderOf: card.leaderOf ?? undefined,
       abilities: reveal ? Object.fromEntries((["diplomacy", "intrigue", "psi", "military", "leadership"] as const).map((ability) => [ability, currentAbility(this.state, card, this.def(card), ability, this.deps.catalog)])) : undefined,
