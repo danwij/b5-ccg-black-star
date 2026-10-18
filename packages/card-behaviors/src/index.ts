@@ -1,6 +1,8 @@
 import type { AbilityName, MarkName } from "@b5/rules-api";
 
 export type EffectOp =
+  | { op: "reduceAllAbilities"; amount: number; until: "endOfTurn" }
+  | { op: "removeNormalDamage"; amount: number }
   | { op: "retrieveDiscardToHand" }
   /** R1 contingencies: modify only the pending attack, before its simultaneous damage exchange. */
   | { op: "modifyPendingAttack"; effect: "preventDamage" | "improvisedWeapon" | "entrap" | "telepathicRevenge" }
@@ -335,6 +337,8 @@ export type EffectOp =
   | { op: "discardOtherSupportingCharacterOfActorRace" };
 
 export interface EventBehavior {
+  requireSupportingLocationConflict?: boolean;
+  recordEffects?: boolean;
   /** Mandatory printed-text purge; player chooses a controlled in-play source. */
   purgeMarkCost?: MarkName;
   influenceCost: number;
@@ -387,6 +391,9 @@ export interface EventBehavior {
 
 /** Activated character or enhancement ability (rotate + optional payments). */
 export interface ActivatedBehavior {
+  validateTargets?: boolean;
+  excludeSelf?: boolean;
+  fleetTargetAnyFaction?: boolean;
   rotate: boolean;
   /** Flat influence payment before the ability resolves (Wastelands). */
   influenceCost?: number;
@@ -399,6 +406,7 @@ export interface ActivatedBehavior {
     | "character"
     | "controlled-character"
     | "fleet"
+    | "fleet-or-location"
     | "conflict"
     | "faction"
     | "discard-fleet"
@@ -476,6 +484,17 @@ export interface AbilityWhileBonus {
 }
 
 export interface CharacterBehavior {
+  afterSurvivingAttackAbility?: { ability: AbilityName; amount: number };
+  extraSevereOnNeutralization?: number;
+  attackerUnrestOnAttacked?: number;
+  maxDamageWhenAttackedExceptPsi?: number;
+  /** Live count of controlled Inner Circle characters matching the printed race / effective trait. */
+  abilityPerInnerCircle?: { ability: AbilityName; race?: string; trait?: string };
+  /** Live marks across all factions' in-play cards; completed groups, not fractional rounding. */
+  abilityPerMarksInPlay?: { ability: AbilityName; mark: MarkName; per: number };
+  cannotAttackMundaneRace?: string;
+  ignoresDamageAbilityReduction?: boolean;
+  participationRequiresOwnOrTargetedConflict?: boolean;
   /** Fires when the character enters by put-into-play / sponsorship (not return-to-play). */
   onPutIntoPlay?: "choose-keep-ability";
   /** Ops applied once when this character enters by ordinary sponsorship. */
@@ -598,6 +617,13 @@ export interface GroupBehavior {
 
 /** Enhancement continuous / activated effects. */
 export interface EnhancementBehavior {
+  hostControl?: "any";
+  allowNeutralizedHost?: boolean;
+  uniquePerHost?: boolean;
+  /** Diplomatic Channels: completed groups of effective Babylon 5 influence. */
+  hostAbilityPerBabylonInfluence?: { ability: AbilityName; base: number; per: number };
+  hostAttackOutgoingPerMark?: { mark: MarkName; amount: number };
+  protectsFleetLeaders?: boolean;
   activated?: ActivatedBehavior;
   /** Wastelands: attack bonus equal to Conspiracy marks; one copy controlled. */
   wastelands?: boolean;
@@ -681,6 +707,12 @@ export interface MilitaryWhileBonus {
 
 /** Fleet continuous effects. */
 export interface FleetBehavior {
+  extraDamageWhenAttackedPerLeaderMarks?: MarkName[];
+  activated?: ActivatedBehavior;
+  sponsorMinSameRaceFactions?: number;
+  sponsorRequireIsaOrVorlonMarks?: number;
+  participationUsingMilitary?: string[];
+  militaryIfNamedInPlay?: { name: string; amount: number };
   /** Carrier Group: unlimited squadron copies; optional transfer on co-participating neutralize. */
   carrierGroup?: boolean;
   /** Fleet may not declare ordinary conflict-participant attacks. */
@@ -1176,7 +1208,7 @@ export interface Behavior {
 
 /** Activated ability from character, enhancement, or group behavior. */
 export function activatedOf(behavior: Behavior | undefined): ActivatedBehavior | undefined {
-  return behavior?.character?.activated ?? behavior?.enhancement?.activated ?? behavior?.group?.activated;
+  return behavior?.character?.activated ?? behavior?.enhancement?.activated ?? behavior?.group?.activated ?? behavior?.fleet?.activated;
 }
 
 /** All activated options on a character (single `activated` or `activatedChoices`). */
@@ -1203,6 +1235,31 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "event.call-vote", event: { influenceCost: 0, target: "none", ops: [{ op: "callVote" }] } }),
   behavior({ id: "event.grant-shadow", event: { influenceCost: 0, target: "none", ops: [{ op: "addMark", mark: "shadow", amount: 1 }] } }),
   behavior({ id: "event.grant-strife-ongoing", event: { influenceCost: 0, target: "character", ops: [{ op: "addMark", mark: "strife", amount: 1, ongoing: true }] } }),
+  behavior({ id: "fleet.command-ship", fleet: { activated: { rotate: true, target: "fleet", fleetTargetAnyFaction: true, excludeSelf: true, validateTargets: true, ops: [{ op: "grantAttackOutgoingBonus", amount: 2, until: "endOfTurn" }] } } }),
+  behavior({ id: "character.lorkans", character: { activated: { rotate: true, target: "controlled-character", validateTargets: true, ops: [{ op: "grantAttackOutgoingBonus", amount: 2, until: "endOfTurn" }] } } }),
+  behavior({ id: "character.minbari-telepath", character: { activated: { rotate: true, target: "character", validateTargets: true, ops: [{ op: "reduceAllAbilities", amount: 2, until: "endOfTurn" }] } } }),
+  behavior({ id: "character.robert-conner", character: { activated: { rotate: true, target: "fleet-or-location", validateTargets: true, ops: [{ op: "removeNormalDamage", amount: 2 }] } } }),
+  behavior({ id: "event.bombing-run", event: { influenceCost: 1, target: "fleet", requireSupportingLocationConflict: true, recordEffects: true, ops: [{ op: "continuousAbility", ability: "military", amount: 5, until: "endOfTurn" }] } }),
+  behavior({ id: "fleet.security-centauri", fleet: { sponsorMinSameRaceFactions: 2, participationUsingMilitary: ["intrigue"] } }),
+  behavior({ id: "fleet.security-human", fleet: { sponsorMinSameRaceFactions: 2, activated: { rotate: true, target: "character", targetPrintedRace: "Human", ops: [{ op: "dealDamage", amount: 1, attack: false }] } } }),
+  behavior({ id: "fleet.security-minbari", fleet: { sponsorMinSameRaceFactions: 2, militaryIfNamedInPlay: { name: "Grey Council Fleet", amount: 2 } } }),
+  behavior({ id: "fleet.security-narn", fleet: { sponsorMinSameRaceFactions: 2, participationUsingMilitary: ["diplomacy"] } }),
+  behavior({ id: "fleet.warlock-destroyers", fleet: { sponsorRequireIsaOrVorlonMarks: 3 } }),
+  behavior({ id: "character.julie-musante", character: { ignoresDamageAbilityReduction: true } }),
+  behavior({ id: "character.agents-durkani-and-lyssa", character: { ignoresDamageAbilityReduction: true, abilityPerMarksInPlay: { ability: "intrigue", mark: "conspiracy", per: 2 } } }),
+  behavior({ id: "character.grey-council-servitor", character: { abilityPerInnerCircle: { ability: "diplomacy", trait: "Grey Council Member" } } }),
+  behavior({ id: "character.zack-allan", character: { abilityPerInnerCircle: { ability: "intrigue", race: "Human" } } }),
+  behavior({ id: "character.kelsey", character: { cannotAttackMundaneRace: "Human" } }),
+  behavior({ id: "character.adira-tyree", character: { afterSurvivingAttackAbility: { ability: "intrigue", amount: 1 } } }),
+  behavior({ id: "character.dhaliri", character: { extraSevereOnNeutralization: 1 } }),
+  behavior({ id: "character.kalika", character: { attackerUnrestOnAttacked: 1 } }),
+  behavior({ id: "character.matthew-stoner", character: { maxDamageWhenAttackedExceptPsi: 1 } }),
+  behavior({ id: "fleet.main-battlefleet", fleet: { extraDamageWhenAttackedPerLeaderMarks: ["destiny", "vorlon"] } }),
+  behavior({ id: "enhancement.diplomatic-channels", enhancement: { attachTo: "character", hostControl: "any", allowNeutralizedHost: true, uniquePerHost: true, hostAbilityPerBabylonInfluence: { ability: "diplomacy", base: 1, per: 7 } } }),
+  behavior({ id: "enhancement.merciless", enhancement: { attachTo: "character", hostControl: "any", allowNeutralizedHost: true, uniquePerHost: true, hostAttackOutgoingPerMark: { mark: "shadow", amount: 1 } } }),
+  behavior({ id: "enhancement.life-pods", enhancement: { attachTo: "fleet", hostControl: "any", allowNeutralizedHost: true, uniquePerHost: true, protectsFleetLeaders: true } }),
+  behavior({ id: "character.cynthia-and-rosa", character: { ignoresDamageAbilityReduction: true } }),
+  behavior({ id: "character.david", character: { participationRequiresOwnOrTargetedConflict: true } }),
   behavior({ id: "event.carpe-diem", event: { influenceCost: 5, target: "discard-event", ops: [{ op: "retrieveDiscardToHand" }] } }),
   behavior({ id: "event.recalled-to-service", event: { influenceCost: 5, target: "discard-character", ops: [{ op: "retrieveDiscardToHand" }] } }),
   behavior({ id: "event.light-shines", event: { influenceCost: 3, target: "character", purgeMarkCost: "vorlon", ops: [{ op: "purgeMark", mark: "shadow", amount: 1 }, { op: "gainVorlonInfluence", amount: 1 }] } }),

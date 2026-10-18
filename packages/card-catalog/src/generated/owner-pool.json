@@ -1650,7 +1650,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "After every time Adira Tyree attacks or is attacked without being neutralized, she gains +1 Intrigue."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.adira-tyree"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "adira_tyree.webp"
@@ -1667,9 +1669,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 33 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -2306,7 +2308,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "This character has +1 Intrigue for every 2 Conspiracy Marks in the game.  Damage to this character does not reduce its abilities."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.agents-durkani-and-lyssa"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "agents_durkani_&_lyssa.webp"
@@ -2323,9 +2327,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks] wave=blocked",
+    "coverageNote": "Owner printing 46 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -8028,7 +8032,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a fleet that is supporting a conflict targeting a location.  The fleet gains +5 Military for the rest of the turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.bombing-run"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "bombing_run.webp"
@@ -8045,9 +8051,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 159 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -12645,7 +12651,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate this fleet and target any other fleet.  The target fleet inflicts +2 damage during attacks for the rest of the turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.command-ship"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "command_ship.webp"
@@ -12662,9 +12670,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 250 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -15299,7 +15307,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Cynthia & Rosa's abilities are not reduced by damage, unless the damage is enough to neutralize this character."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.cynthia-and-rosa"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "cynthia_&_rosa.webp"
@@ -15316,9 +15326,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Owner printing 303 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -15814,7 +15824,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "David many only participate in conflicts  initiated by you, or that target you or a card in your faction."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.david"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "david.webp"
@@ -15831,9 +15843,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 313 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -18146,7 +18158,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "When Dhaliri is neutralized, he suffers 1 additional point of severe damage."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.dhaliri"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "dhaliri.webp"
@@ -18163,9 +18177,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Owner printing 360 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -18344,7 +18358,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "The target character gains +1 Diplomacy.  For each 7 points of Babylon 5 influence, the target character gains an additional +1 Diplomacy."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.diplomatic-channels"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "diplomatic_channels.webp"
@@ -18361,9 +18377,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 364 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -30434,7 +30450,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Grey Council Servitor gains +1 to his Diplomacy for each Grey Council Member in your Inner Circle."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.grey-council-servitor"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "grey_council_servitor.webp"
@@ -30451,9 +30469,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 603 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -37403,7 +37421,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Damage to Julie Musante does not reduce her abilities, unless the damage is enough to neutralize her."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.julie-musante"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "julie_musante.webp"
@@ -37420,9 +37440,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Owner printing 741 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -37662,7 +37682,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If Kalika Qwal'mizra is attacked, increase the unrest of the faction of the attacker by 1."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.kalika"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "kalika_qwal'mizra.webp"
@@ -37679,9 +37701,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 746 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -37772,7 +37794,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Kelsey cannot attack Human characters who do not have Psi."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.kelsey"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "kelsey.webp"
@@ -37789,9 +37813,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Owner printing 748 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -40595,7 +40619,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Any character leading the target fleet is not neutralized if the fleet is neutralized."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.life-pods"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "life_pods.webp"
@@ -40612,9 +40638,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 804 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -41930,7 +41956,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple. Rotate Lorkans as an action and target a character you control: For the rest of this turn, the target inflicts +2 damage during attacks."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.lorkans"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "lorkans.webp"
@@ -41947,9 +41975,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 830 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -43008,7 +43036,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "When attacked, this fleet suffers additional damage equal to the combined Destiny Marks and Vorlon Marks attached to the attacking fleet's leader."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.main-battlefleet"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "main_battlefleet.webp"
@@ -43025,9 +43055,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks] wave=blocked",
+    "coverageNote": "Owner printing 852 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -44643,7 +44673,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "When Matthew Stoner is attacked using any ability other than Psi, he takes a maximum of 1 point of damage from the attack."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.matthew-stoner"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "matthew_stoner.webp"
@@ -44660,9 +44692,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Owner printing 884 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -45349,7 +45381,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "The target character inflicts +1 damage for each Shadow Mark attached to that character"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.merciless"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "merciless.webp"
@@ -45366,9 +45400,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks] wave=blocked",
+    "coverageNote": "Owner printing 898 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -46114,7 +46148,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate Minbari Telepath to reduce a target character's abilities by 2 for the rest of the turn (minimum 0)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.minbari-telepath"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "minbari_telepath.webp"
@@ -46131,9 +46167,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 913 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -63420,7 +63456,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "As an action, rotate Robert Conner to remove 2 points of damage from a fleet or location you control."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.robert-conner"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "robert_conner.webp"
@@ -63437,9 +63475,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 1258 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -65651,7 +65689,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "May only be sponsored if there are at least two Centauri factions in the game. This fleet may support or oppose Intrigue conflicts (using its Military)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.security-centauri"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "security_fleet_(centauri).webp"
@@ -65668,9 +65708,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 1303 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -65701,7 +65741,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "May only be sponsored if there are at least two Human factions in the game. Rotate this fleet to cause an Human character to suffer 1 point of damage."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.security-human"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "security_fleet_(human).webp"
@@ -65718,9 +65760,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 1304 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -65751,7 +65793,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "May only be sponsored if there are at least two Minbari factions in the game. This fleet gains +2 Military if the Grey Council Fleet is in play."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.security-minbari"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "security_fleet_(minbari).webp"
@@ -65768,9 +65812,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 1305 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -65801,7 +65845,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "May only be sponsored if there are at least two Narn factions in the game. This fleet may support or oppose Diplomacy conflicts (using its Military)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.security-narn"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "security_fleet_(narn).webp"
@@ -65818,9 +65864,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 1306 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -83747,7 +83793,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You must be an ISA member or have 3 Vorlon Marks to sponsor this fleet."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.warlock-destroyers"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "warlock_destroyers.webp"
@@ -83764,9 +83812,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, vote-isa-war-civil] wave=politics",
+    "coverageNote": "Owner printing 1662 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -86824,7 +86872,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Zack Allan gains +1 Intrigue for each Inner Circle character you control who is Human."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.zack-allan"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "zack_allan.webp"
@@ -86841,9 +86891,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 1720 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,

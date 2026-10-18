@@ -440,6 +440,170 @@ use exact full-text triage guards under `published-original-v1`. No printing tex
   C20/Ulkesh, visibility, optional response, snapshot, and reversal cases. The five-layer matrix
   executes the same command paths and samples character/event counterparts.
 
+### Dynamic ability and combat passives (five-card wave)
+
+The reviewed `published-original-v1` printings are Diplomatic Channels (`owner:364`),
+Merciless (`owner:898`), Life Pods (`owner:804`), Cynthia & Rosa (`owner:303`), and David
+(`owner:313`). Exact complete owner-text guards map these printings to typed behaviors.
+No owner text or art changes, and no matching published errata was found in local RE.
+
+- `hostAbilityPerBabylonInfluence` recalculates Diplomacy from effective Babylon 5 influence:
+  +1 plus one per completed group of seven (C48), including continuous influence modifiers.
+- `hostAttackOutgoingPerMark` adds damage in both directions of an attack, before ordinary
+  half damage and resistance. It uses the enhanced character's current Shadow marks.
+- `protectsFleetLeaders` prevents only the collateral neutralization of leaders when the
+  fleet neutralizes, including direct fleet-neutralization effects. It does not protect a
+  leader from direct damage or transfer the fleet's excess severe damage (C25).
+- `ignoresDamageAbilityReduction` keeps Cynthia & Rosa's abilities intact below the normal
+  neutralization threshold; neutralization still zeroes their abilities. Blanking disables
+  this exception, and normal damage still accumulates (R1 Damage / C20).
+- `participationRequiresOwnOrTargetedConflict` checks David for support, opposition, attacks,
+  and entry via leadership. A led fleet cannot carry him into an otherwise prohibited conflict.
+  Targeting uses the existing faction/card/location interpretation of You/Your (C49).
+
+The three enhancements allow any eligible faction's host, including a neutralized host, and
+reject duplicate enhancement identities on one host (R1 Enhancement Cards). Their passives
+are source-dependent and stop when the source leaves or is blanked. Sponsorship and attachment
+remain separate steps with authoritative target rechecks. These passives create no event play
+to reverse. Named command-path, illegal-host, blanking, source departure, combat composition,
+leadership, and snapshot cases are in `phase4-passive-wave.test.ts`; the five-layer matrix also
+runs their mechanism and sampled counterpart paths through `passive-wave-fixtures.ts`.
+
+### Character-count passives (five-card wave)
+
+The reviewed printings under `published-original-v1` are Agents Durkani & Lyssa (`owner:46`),
+Grey Council Servitor (`owner:603`), Julie Musante (`owner:741`), Kelsey (`owner:748`), and
+Zack Allan (`owner:1720`). Full-text triage guards enable only these five complete behaviors;
+owner provenance is unchanged. Local R1 Marks / Damage / Mundane and reviewed C20/C48 supply
+counting and neutralization rules; no matching erratum was found in local RE.
+
+- `abilityPerInnerCircle` counts the subject controller's current Inner Circle characters by
+  printed race or effective bold trait. Zack counts Human characters, including himself while
+  in that zone. Servitor counts Grey Council Members. Neutralized members still count (C20);
+  a blanked/suppressed Grey Council title does not. Control and zone changes recalculate live.
+- `abilityPerMarksInPlay` sums current possessed marks once across all factions' in-play cards,
+  then counts completed groups (C48). Agents gain one Intrigue per two Conspiracy marks.
+  Marks in hands, decks, discards, removed/outside zones, and Crusade piles do not count.
+  Neutralization and blanking do not themselves purge a card's existing marks.
+- Agents and Julie reuse `ignoresDamageAbilityReduction`: normal damage accumulates, abilities
+  remain intact below threshold, and ordinary neutralization still zeroes abilities. Blanking
+  disables the text. Live-count recipients are checked at command/choice settling boundaries
+  so a declining count can cause neutralization without waiting for another damage event.
+- `cannotAttackMundaneRace` filters Kelsey's Human character targets by their fully-healed Psi
+  (R1 Mundane), so damage reducing a teep's current Psi to zero does not make that teep immune.
+  Blanking Kelsey's text removes the restriction while retaining the ordinary attack action.
+
+These continuous passives create no event play to reverse. The focused fixture suite
+`phase4-character-counts.test.ts` covers command paths, count boundaries, illegal targets,
+blanking, control/zone changes, damage, promotion, and snapshots. The five-layer matrix uses
+`character-count-fixtures.ts`, including stratified samples of all six source card types for
+Agents' global mark count and character samples for the other interactions.
+
+### Racial Security Fleets and Warlock Destroyers
+
+Reviewed `published-original-v1` printings: Centauri Security Fleet (`owner:1303`), Human
+Security Fleet (`owner:1304`), Minbari Security Fleet (`owner:1305`), Narn Security Fleet
+(`owner:1306`), and Warlock Destroyers (`owner:1662`). Exact full-text matchers preserve
+these separate racial identities despite the four shared names. No matching published erratum
+was found in local RE; normal sponsorship, C17 used-ability attacks, C20 and C24 apply.
+
+- `sponsorMinSameRaceFactions` counts active factions of the printing's race, including the
+  sponsoring faction. Eliminated factions do not count. This is a sponsorship requirement,
+  not an ongoing condition on a fleet already in play.
+- `sponsorRequireIsaOrVorlonMarks` accepts current ISA membership or the requisite number of
+  actual Vorlon marks on the sponsor's in-play cards, counted once. Marks are not spent.
+- `participationUsingMilitary` records Military as both source and committed ability while
+  the conflict keeps its original type. The Centauri/Narn fleets can support or oppose their
+  respective Intrigue/Diplomacy conflicts; strength and attacks use committed Military.
+- Fleet `activated` behaviors use the shared rotation, target-selection, and EffectOp API.
+  Human Security Fleet deals one non-attack damage to a Human character (C24), including a
+  character in another faction. Authority rechecks source readiness, neutralization this turn,
+  blanking, zone, target type/race, and target presence before rotation or damage.
+- `militaryIfNamedInPlay` provides one +2 Military bonus while any Grey Council Fleet remains
+  in play. Control, neutralization, or blanking of the named fleet does not remove its name.
+  Blanking the Security Fleet disables its bonus. A declining bonus rechecks neutralization.
+
+Named tests in `phase4-security-fleets.test.ts` exercise sponsorship boundaries, both ISA/mark
+alternatives, support/opposition and combat composition, non-attack damage versus resistance,
+stale/illegal target choices, and serialized activation recovery. The five-layer matrix samples
+fleet and character counterparts via `security-fleet-fixtures.ts`. These sponsorship/passive/
+activated effects create no event play eligible for event reversal.
+
+### Tactical activations and Bombing Run
+
+Reviewed `published-original-v1` printings: Command Ship (`owner:250`), Lorkans
+(`owner:830`), Minbari Telepath (`owner:913`), Robert Conner (`owner:1258`), and
+Bombing Run (`owner:159`). Exact full-text guards enable only these printings. Local
+R1 attack, damage, repair and Sustained Actions rules and C24 apply; no matching
+published erratum was found in local RE.
+
+- Command Ship rotates to give any other fleet +2 outgoing attack damage this turn;
+  Lorkans gives that bonus to a controlled character. Damage bonuses compose with
+  attack multipliers and resistance and persist until end of turn after source departure.
+- `reduceAllAbilities` applies Minbari Telepath's -2 to every ability, including abilities
+  currently reduced to zero by damage. All modifiers are installed before checking
+  neutralization, so severe damage uses the final capacity. Negative Psi does not create
+  Psi, but affects later Psi creation. Modifiers expire at end of turn.
+- `removeNormalDamage` lets Robert Conner remove two normal damage from a controlled
+  fleet or location. Severe damage and neutralization are unchanged. A shared per-turn
+  removal counter enforces Catastrophic Damage across this action and ordinary repair;
+  full repair discards the applicable aftermath and the counter resets at turn end.
+- Validated activations share authoritative source and target checks at action listing,
+  target selection and resolution. Stale choices fail before rotation or costs.
+- Bombing Run requires a fleet supporting an initiated conflict targeting a location.
+  Listing, target selection and resolution enforce that condition. Its +5 Military
+  modifier is recorded for event reversal; reversal removes that benefit without
+  refunding influence. Reversal and expiration recheck damage capacity and neutralization.
+
+These activations do not qualify for sustained ability bonuses: outgoing damage is
+not an ability bonus, Telepath reduces abilities, and Conner removes damage. None has
+an explicit while-rotated duration. Bombing Run is an event with an explicit turn duration.
+
+The 26 tests in `phase4-tactical-activations.test.ts` cover legal and illegal commands,
+stale choices, source departure, combat composition, damage-capacity boundaries, repair
+limits, reversal, expiration and serialized pending choices. The five-layer matrix uses
+`tactical-activation-fixtures.ts` for sampled character, fleet and location interactions.
+
+### Attack-trigger and damage-boundary wave
+
+Reviewed `published-original-v1` printings: Adira Tyree (`owner:33`), Dhaliri (`owner:360`),
+Kalika Qwal'mizra (`owner:746`), Matthew Stoner (`owner:884`), and Main Battlefleet
+(`owner:852`). Complete owner-text guards retain their identities. R1 **Attack a Conflict
+Participant**, **Resolving Attacks**, and **The Effects of Damage**, together with C24's
+attack/non-attack distinction, govern these hooks. No matching published erratum was found
+in local RE.
+
+- `afterSurvivingAttackAbility` installs Adira's +1 Intrigue after the simultaneous exchange
+  and neutralization checks, whether she attacked or was attacked. It cannot rescue her
+  from that exchange or increase return damage retroactively. A typed `permanent` continuous
+  modifier preserves the actual gain through turn expiration and subsequent blanking;
+  Nowhere But Down prevents a new gain. This does not alter printed Intrigue.
+- `extraSevereOnNeutralization` runs through one idempotent transition shared by normal
+  damage, forced neutralization and fleet-leader neutralization. Dhaliri receives one extra
+  severe damage per transition, including at exact equality; repeated checks add nothing.
+  Blanking disables the trigger. Neutralization itself does not blank effect text.
+- `attackerUnrestOnAttacked` raises the attacking controller's unrest when the attack is
+  declared, capped normally and recorded in unrest history. Kalika does not trigger for her
+  own attack. Damage prevention does not undo the declaration; serialized response recovery
+  does not fire it again.
+- `maxDamageWhenAttackedExceptPsi` caps Matthew's final incoming non-Psi attack damage at
+  one, after Strife, halving and resistance. Zero damage stays zero. It does not cap Psi
+  attacks, ordinary non-attack damage, or return damage during his own attack.
+- `extraDamageWhenAttackedPerLeaderMarks` adds Main Battlefleet's attacking leader's current
+  Destiny and Vorlon marks before the defender's damage mitigation. Fleet marks and the
+  defending fleet's leader do not qualify. Printed marks and attached mark grants use the
+  same mark authority as combat; departed or unlinked leaders do not supply the extra damage.
+
+All five effects are mandatory and introduce no optional choices or reversible event play.
+The existing attack continuation owns any contingency choices. Attacks validate controller
+and in-play source/recipient presence before declaration; departed sources or participants
+cannot rotate, receive damage, or fire these triggers from a stale commitment.
+
+`phase4-attack-traits.test.ts` has 39 legal, illegal, timing, blanking, departure, simultaneous
+exchange, damage-composition and snapshot tests. `attack-trait-fixtures.ts` supplies actual
+sponsorship and attack commands for all five matrix layers, sampling character opponents,
+fleet opponents and fleet leaders as appropriate.
+
 ## Related sources
 
 

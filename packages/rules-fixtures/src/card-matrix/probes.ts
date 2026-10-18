@@ -1,3 +1,8 @@
+import { attackTraitIds, probeAttackTrait } from "../attack-trait-fixtures";
+import { tacticalIds, probeTactical } from "../tactical-activation-fixtures";
+import { securityFleetIds, probeSecurityFleet } from "../security-fleet-fixtures";
+import { characterCountIds, probeCharacterCountWave } from "../character-count-fixtures";
+import { passiveWaveNames, probePassiveWave } from "../passive-wave-fixtures";
 import { probeUtilityEvent } from "../utility-event-fixtures";
 import { expect } from "vitest";
 import { getBehavior, type Behavior } from "@b5/card-behaviors";
@@ -238,6 +243,11 @@ export function probeCore(plan: CardTestPlan): void {
  * Also asserts the nearest illegal neighbor when a target kind exists.
  */
 export function probeMechanism(plan: CardTestPlan): void {
+  if (attackTraitIds.includes(plan.card.id)) { probeAttackTrait(plan.card); return; }
+  if (tacticalIds.includes(plan.card.id)) { probeTactical(plan.card); return; }
+  if (securityFleetIds.includes(plan.card.id)) { probeSecurityFleet(plan.card); return; }
+  if (characterCountIds.includes(plan.card.id)) { probeCharacterCountWave(plan.card); return; }
+  if (passiveWaveNames.includes(plan.card.name)) { probePassiveWave(plan.card); return; }
   const engine = startAction({ humanThird: "fixture.event.gain-one" });
   const behavior = plan.behavior;
 
@@ -2069,6 +2079,11 @@ export function probeMechanism(plan: CardTestPlan): void {
  * Asserts type eligibility and, for fleet-AOE aftermaths, that each fleet is a participant target.
  */
 export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefinition, interactType: CardType): void {
+  if (attackTraitIds.includes(plan.card.id)) { probeAttackTrait(plan.card, counterpart); return; }
+  if (tacticalIds.includes(plan.card.id)) { probeTactical(plan.card, counterpart); return; }
+  if (securityFleetIds.includes(plan.card.id)) { probeSecurityFleet(plan.card, counterpart); return; }
+  if (characterCountIds.includes(plan.card.id)) { probeCharacterCountWave(plan.card, counterpart); return; }
+  if (passiveWaveNames.includes(plan.card.name)) { probePassiveWave(plan.card, counterpart); return; }
   if (plan.behavior?.event?.purgeMarkCost || plan.behavior?.event?.ops.some((op) => op.op === "retrieveDiscardToHand")) {
     probeUtilityEvent(plan.card, counterpart);
     return;

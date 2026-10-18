@@ -18,6 +18,7 @@ type BehaviorTarget =
   | "discard-character"
   | "discard-event"
   | "discard-fleet"
+  | "fleet-or-location"
   | "reversible-event"
   | "own-ambassador"
   | "participant"
@@ -71,6 +72,9 @@ function typesFromTarget(target: BehaviorTarget | undefined, into: Set<CardType>
       break;
     case "supporting-character":
       addType(into, "character");
+      break;
+    case "fleet-or-location":
+      addType(into, "fleet"); addType(into, "location");
       break;
     case "character-or-fleet":
       addType(into, "character");
@@ -352,9 +356,24 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
     }
     if (behavior.enhancement.squadron) addType(into, "fleet");
   }
+  if (behavior.fleet?.activated) {
+    typesFromTarget(behavior.fleet.activated.target, into);
+    typesFromOps(behavior.fleet.activated.ops, into);
+  }
+  if (behavior.fleet?.participationUsingMilitary || behavior.fleet?.militaryIfNamedInPlay) addType(into, "fleet");
+  if (behavior.fleet?.sponsorRequireIsaOrVorlonMarks) addType(into, "character");
   if (behavior.fleet?.cannotAttack || behavior.fleet?.homeDefenseOnly) {
     addType(into, "character");
     addType(into, "fleet");
+  }
+  if (behavior.character?.afterSurvivingAttackAbility || behavior.character?.extraSevereOnNeutralization || behavior.character?.attackerUnrestOnAttacked || behavior.character?.maxDamageWhenAttackedExceptPsi) addType(into, "character");
+  if (behavior.fleet?.extraDamageWhenAttackedPerLeaderMarks) { addType(into, "fleet"); addType(into, "character"); }
+  if (behavior.character?.ignoresDamageAbilityReduction || behavior.character?.participationRequiresOwnOrTargetedConflict) {
+    addType(into, "character");
+  }
+  if (behavior.character?.abilityPerInnerCircle || behavior.character?.cannotAttackMundaneRace) addType(into, "character");
+  if (behavior.character?.abilityPerMarksInPlay) {
+    for (const type of ["character", "fleet", "group", "enhancement", "agenda", "location"] as const) addType(into, type);
   }
   if (behavior.character?.abilityWhile) {
     addType(into, "character");
@@ -475,12 +494,18 @@ function mechanismKeysFor(behavior: Behavior | undefined, vanilla: boolean): str
   collect(behavior.aftermath?.ops);
   collect(behavior.character?.onSponsored);
   collect(behavior.character?.activated?.ops);
+  collect(behavior.fleet?.activated?.ops);
   collect(behavior.group?.activated?.ops);
   collect(behavior.enhancement?.activated?.ops);
   collect(behavior.agenda?.onReveal);
   collect(behavior.contingency?.ops);
   collect(behavior.conflict?.onWin);
   collect(behavior.conflict?.onLose);
+  if (behavior.character?.afterSurvivingAttackAbility) keys.add("flag:afterSurvivingAttackAbility");
+  if (behavior.character?.extraSevereOnNeutralization) keys.add("flag:extraSevereOnNeutralization");
+  if (behavior.character?.attackerUnrestOnAttacked) keys.add("flag:attackerUnrestOnAttacked");
+  if (behavior.character?.maxDamageWhenAttackedExceptPsi) keys.add("flag:maxDamageWhenAttackedExceptPsi");
+  if (behavior.fleet?.extraDamageWhenAttackedPerLeaderMarks) keys.add("flag:extraDamageWhenAttackedPerLeaderMarks");
   if (behavior.character?.cannotAttack) keys.add("flag:cannotAttack");
   if (behavior.character?.cannotBeAttacked) keys.add("flag:cannotBeAttacked");
   if (behavior.character?.cannotPromote) keys.add("flag:cannotPromote");
@@ -511,6 +536,14 @@ function mechanismKeysFor(behavior: Behavior | undefined, vanilla: boolean): str
   if (behavior.character?.canReplaceNamed) keys.add("flag:canReplaceNamed");
   if (behavior.conflict?.forbidNameIncludesInPlay) keys.add("flag:forbidNameIncludesInPlay");
   if (behavior.conflict?.forbidEverEnteredNames) keys.add("flag:forbidEverEnteredNames");
+  if (behavior.character?.abilityPerInnerCircle) keys.add("flag:abilityPerInnerCircle");
+  if (behavior.character?.abilityPerMarksInPlay) keys.add("flag:abilityPerMarksInPlay");
+  if (behavior.character?.cannotAttackMundaneRace) keys.add("flag:cannotAttackMundaneRace");
+  if (behavior.fleet?.activated) keys.add("flag:fleetActivated");
+  if (behavior.fleet?.sponsorMinSameRaceFactions) keys.add("flag:sponsorMinSameRaceFactions");
+  if (behavior.fleet?.sponsorRequireIsaOrVorlonMarks) keys.add("flag:sponsorRequireIsaOrVorlonMarks");
+  if (behavior.fleet?.participationUsingMilitary) keys.add("flag:participationUsingMilitary");
+  if (behavior.fleet?.militaryIfNamedInPlay) keys.add("flag:militaryIfNamedInPlay");
   return [...keys].sort();
 }
 

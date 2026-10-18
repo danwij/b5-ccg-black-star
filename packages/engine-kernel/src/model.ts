@@ -12,7 +12,7 @@ import type {
 export interface ContinuousMod {
   ability: AbilityName;
   amount: number;
-  until: "endOfTurn" | "whileSourceInPlay" | "whileSourceRotated";
+  until: "endOfTurn" | "whileSourceInPlay" | "whileSourceRotated" | "permanent";
   sourceId: string;
   createsPsi: boolean;
   /** When set, add perMarkAmount × current marks of this type on the host. */
@@ -94,6 +94,7 @@ export interface CardInstance {
   attackDamageResistUntilEot?: number;
   /** End-of-turn: bonus to outgoing attack damage. */
   attackOutgoingBonusUntilEot?: number;
+  normalDamageRemovedThisTurn?: number;
   /** Slow Recovery: host cannot heal while `state.turn` equals this value. */
   cannotHealUntilTurn?: number | null;
   /** Slow Recovery / timed aftermaths: discard when EOT runs on this turn number. */

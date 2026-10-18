@@ -137,6 +137,9 @@ function simpleEventBehavior(card: OwnerCardFace): string | null {
   const text = normalizeText(card.rulesText);
   if (!text || IDENTITY_ONLY.test(text)) return "event.noop-identity";
   const body = stripIdentityPrefix(text);
+  // Reviewed temporary-modifier / damage-removal wave: exact full printing text.
+  if (body === stripIdentityPrefix(normalizeText("Target a fleet that is supporting a conflict targeting a location.  The fleet gains +5 Military for the rest of the turn."))) return "event.bombing-run";
+
   // Reviewed utility events: full owner text must match before enabling.
   if (body === normalizeText("Select an event in your discard pile.  Show that card to your opponents.  Put that event in your hand.")) return "event.carpe-diem";
   if (body === normalizeText("Purge a Vorlon mark. Target any character. That character must purge a Shadow Mark. The Vorlons gain +1 influence.")) return "event.light-shines";
@@ -893,6 +896,26 @@ function simpleAftermathBehavior(card: OwnerCardFace): string | null {
 function simpleCharacterBehavior(card: OwnerCardFace): string | null {
   if (card.primaryType !== "Character" && card.primaryType !== "Location") return null;
   const body = stripIdentityPrefix(normalizeText(card.rulesText));
+  if (body === stripIdentityPrefix(normalizeText("When Matthew Stoner is attacked using any ability other than Psi, he takes a maximum of 1 point of damage from the attack."))) return "character.matthew-stoner";
+  if (body === stripIdentityPrefix(normalizeText("If Kalika Qwal'mizra is attacked, increase the unrest of the faction of the attacker by 1."))) return "character.kalika";
+  if (body === stripIdentityPrefix(normalizeText("When Dhaliri is neutralized, he suffers 1 additional point of severe damage."))) return "character.dhaliri";
+  if (body === stripIdentityPrefix(normalizeText("After every time Adira Tyree attacks or is attacked without being neutralized, she gains +1 Intrigue."))) return "character.adira-tyree";
+  // Reviewed temporary-modifier / damage-removal wave: exact full printing text.
+  if (body === stripIdentityPrefix(normalizeText("Multiple. Rotate Lorkans as an action and target a character you control: For the rest of this turn, the target inflicts +2 damage during attacks."))) return "character.lorkans";
+  if (body === stripIdentityPrefix(normalizeText("Rotate Minbari Telepath to reduce a target character's abilities by 2 for the rest of the turn (minimum 0)."))) return "character.minbari-telepath";
+  if (body === stripIdentityPrefix(normalizeText("As an action, rotate Robert Conner to remove 2 points of damage from a fleet or location you control."))) return "character.robert-conner";
+
+  // Reviewed character-count wave, guarded by complete owner text.
+  if (body === stripIdentityPrefix(normalizeText("This character has +1 Intrigue for every 2 Conspiracy Marks in the game.  Damage to this character does not reduce its abilities."))) return "character.agents-durkani-and-lyssa";
+  if (body === stripIdentityPrefix(normalizeText("Grey Council Servitor gains +1 to his Diplomacy for each Grey Council Member in your Inner Circle."))) return "character.grey-council-servitor";
+  if (body === stripIdentityPrefix(normalizeText("Damage to Julie Musante does not reduce her abilities, unless the damage is enough to neutralize her."))) return "character.julie-musante";
+  if (body === stripIdentityPrefix(normalizeText("Kelsey cannot attack Human characters who do not have Psi."))) return "character.kelsey";
+  if (body === stripIdentityPrefix(normalizeText("Zack Allan gains +1 Intrigue for each Inner Circle character you control who is Human."))) return "character.zack-allan";
+
+  // Reviewed combat/ability wave: exact owner text, no partial matches.
+  if (body === stripIdentityPrefix(normalizeText("Cynthia & Rosa's abilities are not reduced by damage, unless the damage is enough to neutralize this character."))) return "character.cynthia-and-rosa";
+  if (body === stripIdentityPrefix(normalizeText("David many only participate in conflicts  initiated by you, or that target you or a card in your faction."))) return "character.david";
+
   if (/^rotate( this (character|location))? to gain 1 influence\.?$/i.test(body)) return "character.rotate-gain-1";
   if (/^rotate( this (character|location))? to draw (a|1) cards?\.?$/i.test(body)) return "character.rotate-draw-1";
   if (/^rotate to draw (a|1) cards?\.?$/i.test(body)) return "character.rotate-draw-1";
@@ -1274,6 +1297,17 @@ function simpleGroupBehavior(card: OwnerCardFace): string | null {
 function simpleFleetBehavior(card: OwnerCardFace): string | null {
   if (card.primaryType !== "Fleet") return null;
   const body = stripIdentityPrefix(normalizeText(card.rulesText));
+  if (body === stripIdentityPrefix(normalizeText("When attacked, this fleet suffers additional damage equal to the combined Destiny Marks and Vorlon Marks attached to the attacking fleet's leader."))) return "fleet.main-battlefleet";
+  // Reviewed temporary-modifier / damage-removal wave: exact full printing text.
+  if (body === stripIdentityPrefix(normalizeText("Rotate this fleet and target any other fleet.  The target fleet inflicts +2 damage during attacks for the rest of the turn."))) return "fleet.command-ship";
+
+  // Reviewed Security Fleet / Warlock wave: retain racial printing identities.
+  if (body === stripIdentityPrefix(normalizeText("May only be sponsored if there are at least two Centauri factions in the game. This fleet may support or oppose Intrigue conflicts (using its Military)."))) return "fleet.security-centauri";
+  if (body === stripIdentityPrefix(normalizeText("May only be sponsored if there are at least two Human factions in the game. Rotate this fleet to cause an Human character to suffer 1 point of damage."))) return "fleet.security-human";
+  if (body === stripIdentityPrefix(normalizeText("May only be sponsored if there are at least two Minbari factions in the game. This fleet gains +2 Military if the Grey Council Fleet is in play."))) return "fleet.security-minbari";
+  if (body === stripIdentityPrefix(normalizeText("May only be sponsored if there are at least two Narn factions in the game. This fleet may support or oppose Diplomacy conflicts (using its Military)."))) return "fleet.security-narn";
+  if (body === stripIdentityPrefix(normalizeText("You must be an ISA member or have 3 Vorlon Marks to sponsor this fleet."))) return "fleet.warlock-destroyers";
+
   if (/^cannot attack\.?$/i.test(body)) return "fleet.cannot-attack";
   if (
     /^any player may sponsor this fleet at double normal influence cost\.?\s*this fleet ignores 2 points of damage from each attack\.?$/i.test(
@@ -1351,6 +1385,11 @@ function simpleFleetBehavior(card: OwnerCardFace): string | null {
 function simpleEnhancementBehavior(card: OwnerCardFace): string | null {
   if (card.primaryType !== "Enhancement") return null;
   const body = stripIdentityPrefix(normalizeText(card.rulesText));
+  // Reviewed combat/ability wave: exact owner text, no partial matches.
+  if (body === stripIdentityPrefix(normalizeText("The target character gains +1 Diplomacy.  For each 7 points of Babylon 5 influence, the target character gains an additional +1 Diplomacy."))) return "enhancement.diplomatic-channels";
+  if (body === stripIdentityPrefix(normalizeText("Any character leading the target fleet is not neutralized if the fleet is neutralized."))) return "enhancement.life-pods";
+  if (body === stripIdentityPrefix(normalizeText("The target character inflicts +1 damage for each Shadow Mark attached to that character"))) return "enhancement.merciless";
+
   if (/^target fleet gains \+?1 military\.?$/i.test(body)) return "enhancement.fleet-mil-1";
   if (/^unique\.?\s*babylon 5 gains \+?4 influence\.?$/i.test(body) || /^babylon 5 gains \+?4 influence\.?$/i.test(body)) {
     return "enhancement.b5-inf-4";

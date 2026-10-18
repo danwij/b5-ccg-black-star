@@ -307,7 +307,7 @@ export function transferInfluence(from: FactionState, to: FactionState, amount: 
 }
 
 function continuousActive(state: MatchState | undefined, mod: CardInstance["continuous"][number]): boolean {
-  if (!state || mod.until === "endOfTurn") return true;
+  if (!state || mod.until === "endOfTurn" || mod.until === "permanent") return true;
   const source = state.instances[mod.sourceId];
   if (!source || source.neutralized) return false;
   if (mod.until === "whileSourceRotated") return source.rotated;
@@ -355,6 +355,29 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
   }
   if (behavior?.character?.abilityWhile) {
     total += abilityWhileBonus(state, card, behavior.character.abilityWhile, ability, catalog);
+  }
+  if (!cardTextBlanked(state, card, catalog)) {
+    const inner = behavior?.character?.abilityPerInnerCircle;
+    if (inner?.ability === ability) {
+      total += Object.values(state.instances).filter((member) => {
+        if (member.zone !== "innerCircle" || member.controllerSeat !== card.controllerSeat) return false;
+        const definition = catalog.get(member.definitionId);
+        if (definition?.primaryType !== "character") return false;
+        if (inner.race && definition.printedRace !== inner.race) return false;
+        if (inner.trait) {
+          if (cardTextBlanked(state, member, catalog)) return false;
+          const suppressed = new Set(member.suppressedBoldTraits.map((trait) => trait.toLowerCase()));
+          if (!definition.boldTraits.some((trait) => !suppressed.has(trait.toLowerCase()) && trait.toLowerCase().includes(inner.trait!.toLowerCase()))) return false;
+        }
+        return true;
+      }).length;
+    }
+    const marks = behavior?.character?.abilityPerMarksInPlay;
+    if (marks?.ability === ability) {
+      const count = Object.values(state.instances).filter((source) => source.zone === "support" || source.zone === "innerCircle" || source.zone === "agenda")
+        .reduce((sum, source) => sum + (source.marks[marks.mark] ?? 0), 0);
+      total += Math.floor(count / marks.per);
+    }
   }
   // Attached permanent aftermaths (United Front), group ability auras, and agenda ambassador bonuses.
   for (const other of Object.values(state.instances)) {
@@ -418,6 +441,9 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
       const leaderDef = catalog.get(leader.definitionId);
       if (leaderDef) total += baseAbility(leader, leaderDef, "leadership", state);
     }
+    const named = !cardTextBlanked(state, card, catalog) ? behavior?.fleet?.militaryIfNamedInPlay : undefined;
+    if (named && Object.values(state.instances).some((source) =>
+      (source.zone === "support" || source.zone === "innerCircle") && catalog.get(source.definitionId)?.name === named.name)) total += named.amount;
     const militaryWhile = behavior?.fleet?.militaryWhile;
     if (militaryWhile) total += militaryWhileBonus(state, card, militaryWhile);
     for (const other of Object.values(state.instances)) {
@@ -439,7 +465,9 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
     const attachedBehaviorId =
       attachedDef.behaviorRefsByRuleset[state.manifest.rulesetId] ??
       Object.values(attachedDef.behaviorRefsByRuleset)[0];
-    const enhancement = getBehavior(attachedBehaviorId)?.enhancement;
+    const enhancement = cardTextBlanked(state, attached, catalog) ? undefined : getBehavior(attachedBehaviorId)?.enhancement;
+    const scaled = enhancement?.hostAbilityPerBabylonInfluence;
+    if (scaled?.ability === ability) total += scaled.base + Math.floor(effectiveBabylonInfluence(state, catalog) / scaled.per);
     const hostAbilities = enhancement?.hostAbilities?.length
       ? enhancement.hostAbilities
       : enhancement?.hostAbility
@@ -452,10 +480,32 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
   return total;
 }
 
+export function cardTextBlanked(state: MatchState, card: CardInstance, catalog: Map<string, CardDefinition>): boolean {
+  if (card.suppressed) return true;
+  return Object.values(state.instances).some((source) => {
+    if (source.attachedTo !== card.id || source.neutralized || source.suppressed || (source.zone !== "support" && source.zone !== "innerCircle")) return false;
+    const definition = catalog.get(source.definitionId);
+    return Boolean(definition && getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId])?.enhancement?.blankHostWhileAttached);
+  });
+}
+
+export function effectiveBabylonInfluence(state: MatchState, catalog: Map<string, CardDefinition>): number {
+  let total = state.babylon5Influence;
+  for (const source of Object.values(state.instances)) {
+    if (source.neutralized || (source.zone !== "support" && source.zone !== "innerCircle" && source.zone !== "agenda")) continue;
+    if (cardTextBlanked(state, source, catalog)) continue;
+    const definition = catalog.get(source.definitionId);
+    if (definition) total += getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId])?.enhancement?.babylonInfluenceWhileInPlay ?? 0;
+  }
+  return total;
+}
+
 export function currentAbility(state: MatchState, card: CardInstance, definition: CardDefinition, ability: AbilityName, catalog: Map<string, CardDefinition>): number {
   if (card.neutralized || card.zeroed) return 0;
   if (hostZeroHighestAbility(state, card, definition, ability, catalog)) return 0;
-  return Math.max(0, preDamageAbility(state, card, definition, ability, catalog) - card.normalDamage);
+  const behavior = getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId]);
+  const ignoresDamage = behavior?.character?.ignoresDamageAbilityReduction && !cardTextBlanked(state, card, catalog);
+  return Math.max(0, preDamageAbility(state, card, definition, ability, catalog) - (ignoresDamage ? 0 : card.normalDamage));
 }
 
 /** Protests: attached aftermath zeroes the host's highest ability value(s). */
