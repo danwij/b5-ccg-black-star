@@ -1252,6 +1252,11 @@ function suggestWave(
 function simpleGroupBehavior(card: OwnerCardFace): string | null {
   if (card.primaryType !== "Group") return null;
   const body = stripIdentityPrefix(normalizeText(card.rulesText));
+  if (/^this group adds \+?3 opposition to any intrigue conflict which targets your faction or any cards in your faction\.?$/i.test(body)) return "group.loyal-guardsmen";
+  if (/^while you are the target of a war conflict all of you characters gain \+?1 leadership\.?$/i.test(body)) return "group.motivated-leaders";
+  if (/^increase your unrest by 1 when sponsored\.?\s*all your worker and warrior caste minbari are -1 to each ability\.?\s*all your religious caste minbari gain \+?1 diplomacy and \+?1 leadership\.?$/i.test(body)) return "group.religious-caste";
+  if (/^increase your unrest by 1 when sponsored\.?\s*all your religious and worker caste minbari are -1 to each ability\.?\s*all your warrior caste minbari gain \+?1 intrigue and \+?1 leadership\.?$/i.test(body)) return "group.warrior-caste";
+  if (/^increase minbari unrest by 1 when sponsored\.?\s*the cost for you to sponsor any minbari fleet or minbari character with leadership is reduced by 2\.?$/i.test(body)) return "group.wind-swords";
   if (/^when determining the cost to promote a nightwatch character to your inner circle,? ignore all other nightwatch characters in your inner circle\.?$/i.test(body)) return "group.nest-of-vipers";
   if (/^requires 1 vorlon mark to sponsor\.?\s*while this group is in play,? you gain \+?10 influence for initiative determination only\.?$/i.test(body)) return "group.rangers-surveillance";
   if (/^rotate this group and target a character who is not targeted by commercial telepaths\.?\s*that character gains a bonus to his diplomacy equal to half his psi,? rounded up,? while this group remains rotated\.?$/i.test(body)) return "group.commercial-telepaths";

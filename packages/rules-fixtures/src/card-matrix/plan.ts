@@ -366,6 +366,7 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
       addType(into, "fleet");
     }
   }
+  typesFromOps(behavior.group?.onSponsored, into);
   if (behavior.group?.activated) {
     typesFromTarget(behavior.group.activated.target, into);
     typesFromOps(behavior.group.activated.ops, into);
@@ -475,6 +476,9 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
   }
   if (behavior.location?.characterSponsorDiscount || behavior.location?.promotionDiscount || behavior.group?.promotionIgnoreInnerCircleTrait) addType(into, "character");
   if (behavior.group?.sponsorMarksRequired) for (const type of ["character", "fleet", "group", "location", "enhancement", "agenda"] as const) addType(into, type);
+  if (behavior.group?.characterAbilityAuras) { addType(into, "character"); if (behavior.group.characterAbilityAuras.some(aura => aura.whileControllerTargetOfWar)) addType(into, "conflict"); }
+  if (behavior.group?.sponsorDiscountRaceFleetOrLeader) { addType(into, "fleet"); addType(into, "character"); }
+  if (behavior.group?.automaticOppositionWhenControllerTargeted) for (const type of ["character", "fleet", "group", "enhancement", "agenda", "location", "conflict", "aftermath", "contingency"] as const) addType(into, type);
   if (behavior.group?.sponsorDiscountTrait) for (const type of ["character", "fleet", "group", "enhancement", "agenda", "location"] as const) addType(into, type);
   if (behavior.location?.rotateForConflictInfluenceBonus) addType(into, "conflict");
   if (behavior.location?.opposeControllerFactionOrCards) {
@@ -538,6 +542,7 @@ function mechanismKeysFor(behavior: Behavior | undefined, vanilla: boolean): str
   collect(behavior.event?.ops);
   collect(behavior.aftermath?.ops);
   collect(behavior.character?.onSponsored);
+  collect(behavior.group?.onSponsored);
   collect(behavior.character?.activated?.ops);
   collect(behavior.fleet?.activated?.ops);
   collect(behavior.group?.activated?.ops);
@@ -588,6 +593,10 @@ function mechanismKeysFor(behavior: Behavior | undefined, vanilla: boolean): str
   if (behavior.location?.promotionDiscount) keys.add("flag:locationPromotionCost");
   if (behavior.group?.promotionIgnoreInnerCircleTrait) keys.add("flag:traitPromotionCount");
   if (behavior.group?.initiativeInfluenceBonus) keys.add("flag:initiativeInfluence");
+  if (behavior.group?.characterAbilityAuras) keys.add("flag:groupCharacterAuras");
+  if (behavior.group?.onSponsored) keys.add("flag:groupOnSponsored");
+  if (behavior.group?.automaticOppositionWhenControllerTargeted) keys.add("flag:controllerAutomaticOpposition");
+  if (behavior.group?.sponsorDiscountRaceFleetOrLeader) keys.add("flag:raceFleetOrLeaderCost");
   if (behavior.group?.sponsorDiscountTrait) keys.add("flag:sponsorDiscountTrait");
   if (behavior.location?.rotateForConflictInfluenceBonus) keys.add("flag:homeworldConflictInfluence");
   if (behavior.location?.opposeControllerFactionOrCards) keys.add("flag:locationOpposeController");

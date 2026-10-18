@@ -646,6 +646,10 @@ export interface CharacterBehavior {
 }
 
 export interface GroupBehavior {
+  onSponsored?: EffectOp[];
+  characterAbilityAuras?: Array<{ abilities: AbilityName[]; amount: number; printedRace?: string; traitsAny?: string[]; whileControllerTargetOfWar?: boolean }>;
+  sponsorDiscountRaceFleetOrLeader?: { race: string; amount: number };
+  automaticOppositionWhenControllerTargeted?: { conflictType: string; amount: number };
   sponsorMarksRequired?: { mark: MarkName; amount: number };
   initiativeInfluenceBonus?: number;
   promotionIgnoreInnerCircleTrait?: string;
@@ -1373,6 +1377,15 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "fleet.vree-scouts", fleet: { firstStrike: true } }),
   behavior({ id: "fleet.vengeance", fleet: { attackBonusPerOtherFleetNeutralizedThisTurn: 2 } }),
   behavior({ id: "fixture.enhancement.alexander-combat", enhancement: { attachTo: "fleet", hostFirstStrikeWhenLedByHigherLeadership: true } }),
+  behavior({ id: "group.loyal-guardsmen", group: { automaticOppositionWhenControllerTargeted: { conflictType: "intrigue", amount: 3 } } }),
+  behavior({ id: "group.motivated-leaders", group: { characterAbilityAuras: [{ abilities: ["leadership"], amount: 1, whileControllerTargetOfWar: true }] } }),
+  behavior({ id: "group.religious-caste", group: { onSponsored: [{ op: "adjustUnrest", amount: 1 }], characterAbilityAuras: [
+    { abilities: ["diplomacy", "intrigue", "psi", "leadership"], amount: -1, printedRace: "Minbari", traitsAny: ["Worker Caste", "Warrior Caste"] },
+    { abilities: ["diplomacy", "leadership"], amount: 1, printedRace: "Minbari", traitsAny: ["Religious Caste"] }] } }),
+  behavior({ id: "group.warrior-caste", group: { onSponsored: [{ op: "adjustUnrest", amount: 1 }], characterAbilityAuras: [
+    { abilities: ["diplomacy", "intrigue", "psi", "leadership"], amount: -1, printedRace: "Minbari", traitsAny: ["Religious Caste", "Worker Caste"] },
+    { abilities: ["intrigue", "leadership"], amount: 1, printedRace: "Minbari", traitsAny: ["Warrior Caste"] }] } }),
+  behavior({ id: "group.wind-swords", group: { onSponsored: [{ op: "adjustUnrest", amount: 1, race: "Minbari" }], sponsorDiscountRaceFleetOrLeader: { race: "Minbari", amount: 2 } } }),
   behavior({ id: "location.melat", location: { characterSponsorDiscount: { amount: 1, usableWhileCaptured: true } } }),
   behavior({ id: "location.minbari-protectorate", location: { characterSponsorDiscount: { amount: 2, unlessRaceAmbassadorInPlay: true } } }),
   behavior({ id: "location.proxima-iii", location: { promotionDiscount: 2 } }),

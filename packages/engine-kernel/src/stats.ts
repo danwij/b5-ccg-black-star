@@ -402,7 +402,17 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
     ) {
       total += abilityWhileBonus(state, card, otherBehavior.aftermath.hostAbilityWhile, ability, catalog);
     }
-    if (other.zone === "support" || other.zone === "innerCircle") {
+    if ((other.zone === "support" || other.zone === "innerCircle") && !cardTextBlanked(state, other, catalog)) {
+      if (definition.primaryType === "character" && other.controllerSeat === card.controllerSeat && (card.zone === "support" || card.zone === "innerCircle")) {
+        for (const aura of otherBehavior?.group?.characterAbilityAuras ?? []) {
+          if (!aura.abilities.includes(ability) || (aura.printedRace && definition.printedRace !== aura.printedRace)) continue;
+          const traits = definition.boldTraits.filter(trait => !card.suppressedBoldTraits.some(value => value.toLowerCase() === trait.toLowerCase()));
+          if (aura.traitsAny && !aura.traitsAny.some(need => traits.some(trait => trait.toLowerCase().includes(need.toLowerCase())))) continue;
+          if (aura.whileControllerTargetOfWar && !state.conflicts.some(conflict => conflict.war && (conflict.status === "initiated" || conflict.status === "resolved") &&
+              (conflict.targetFactionSeat === card.controllerSeat || (conflict.targetLocationId && state.instances[conflict.targetLocationId]?.controllerSeat === card.controllerSeat) || (conflict.targetCardId && state.instances[conflict.targetCardId]?.controllerSeat === card.controllerSeat)))) continue;
+          total += aura.amount;
+        }
+      }
       const aura = otherBehavior?.group?.abilityAura;
       if (
         aura &&

@@ -1597,6 +1597,10 @@ export class Engine {
     }
     let support = conflict.initiationAutomaticSupport ?? 0;
     let opposition = conflict.automaticOpposition;
+    for (const source of Object.values(this.state.instances)) {
+      const effect = this.behavior(source)?.group?.automaticOppositionWhenControllerTargeted;
+      if (effect && effect.conflictType === conflict.type && this.inPlay(source) && !source.neutralized && !this.hostTextBlanked(source) && this.conflictTargetsController(conflict, source.controllerSeat)) opposition += effect.amount;
+    }
     const conflictCard = conflict.cardInstanceId ? this.state.instances[conflict.cardInstanceId] : undefined;
     const conflictBehavior = this.behavior(conflictCard)?.conflict;
     if (conflictBehavior?.automaticSupportFromTargetFactionMarks && conflict.targetFactionSeat) {
@@ -6550,7 +6554,7 @@ export class Engine {
       for (const source of Object.values(this.state.instances)) {
         if (source.sustainedAbility?.spec.whileRotated && (!source.rotated || source.neutralized || !this.inPlay(source))) this.stopSustainedAbility(source);
       }
-      const hasReadyAura = Object.values(this.state.instances).some((source) => (source.zone === "support" || source.zone === "innerCircle") && this.behavior(source)?.character?.readyCharacterAbilityAura);
+      const hasReadyAura = Object.values(this.state.instances).some((source) => ((source.zone === "support" || source.zone === "innerCircle") && this.behavior(source)?.character?.readyCharacterAbilityAura) || this.behavior(source)?.group?.characterAbilityAuras?.length || this.behavior(source)?.group?.abilityAura);
       // Live-count bonuses and ability auras can change after any action.
       for (const card of Object.values(this.state.instances)) {
         if (card.zone !== "support" && card.zone !== "innerCircle") continue;
@@ -7141,6 +7145,11 @@ export class Engine {
 
   private factionCostDelta(seat: FactionState, definition: CardDefinition, promotion = false): number {
     let delta = 0;
+    if (!promotion) for (const source of controlled(this.state, seat.seatId)) {
+      const effect = this.behavior(source)?.group?.sponsorDiscountRaceFleetOrLeader;
+      if (effect && this.inPlay(source) && !source.neutralized && !this.hostTextBlanked(source) && definition.printedRace === effect.race &&
+          (definition.primaryType === "fleet" || (definition.primaryType === "character" && (definition.printedAbilities.leadership ?? 0) > 0))) delta -= effect.amount;
+    }
     for (const source of controlled(this.state, seat.seatId)) {
       const location = this.behavior(source)?.location;
       if (!location || !this.inPlay(source) || source.neutralized || !this.locationCostTextActive(source)) continue;
@@ -8181,6 +8190,7 @@ export class Engine {
         resume: { flow: "tualakh-ability", instanceId: card.id, openResponses: false },
       }));
     }
+    if (method === "sponsor" && this.behavior(card)?.group?.onSponsored?.length) this.applyOps(controller, card, this.behavior(card)!.group!.onSponsored!, []);
     if (method === "sponsor" && characterBehavior?.onSponsored?.length) {
       const needRace = characterBehavior.onSponsoredRequireControllerRace;
       if (!needRace || faction(this.state, controller).race === needRace) {

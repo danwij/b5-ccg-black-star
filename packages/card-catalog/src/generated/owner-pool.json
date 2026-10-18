@@ -42480,7 +42480,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "This group adds +3 opposition to any Intrigue conflict which targets your faction or any cards in your faction."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.loyal-guardsmen"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "loyal_guardsmen.webp"
@@ -42497,9 +42499,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 839 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -47714,7 +47716,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "While you are the target of a war conflict all of you characters gain +1 Leadership"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.motivated-leaders"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "motivated_leaders.webp"
@@ -47731,9 +47735,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 942 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -61842,7 +61846,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Increase your unrest by 1 when sponsored.  All your worker and warrior caste Minbari are -1 to each ability.  All your religious caste Minbari gain +1 Diplomacy and +1 Leadership."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.religious-caste"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "religious_caste.webp"
@@ -61859,9 +61865,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 1224 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -84048,7 +84054,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Increase your unrest by 1 when sponsored.  All your religious and worker caste Minbari are -1 to each ability.  All your warrior caste Minbari gain +1 Intrigue and +1 Leadership."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.warrior-caste"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "warrior_caste.webp"
@@ -84065,9 +84073,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 1664 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -85639,7 +85647,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Increase Minbari unrest by 1 when sponsored.  The cost for you to sponsor any Minbari fleet or Minbari character with Leadership is reduced by 2."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.wind-swords"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "wind_swords.webp"
@@ -85656,9 +85666,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Owner printing 1695 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
