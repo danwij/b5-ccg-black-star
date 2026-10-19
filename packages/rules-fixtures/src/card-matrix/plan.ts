@@ -338,6 +338,7 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
     return [];
   }
 
+  if (behavior.character?.activated?.ops.some(op => op.op === "damagePerTargetDoomAndLostAftermath")) addType(into, "aftermath");
   if (behavior.event?.rotateAmbassadorAndTrait || behavior.event?.rotateControlledTrait) addType(into, "character");
   if (behavior.event?.ops.some(op => op.op === "suppressTextUntilEot")) addType(into, "conflict");
   if (behavior.event?.ops.some(op => op.op === "damageCharactersWithTrait")) addType(into, "character");

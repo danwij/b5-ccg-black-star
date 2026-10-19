@@ -1,3 +1,4 @@
+import { penaltyIds, probePenalty } from "../targeted-penalty-fixtures";
 import { targetedActionIds, probeTargetedAction } from "../targeted-action-fixtures";
 import { markEventIds, probeMarkEvent } from "../mark-event-fixtures";
 import { fleetAidIds, probeFleetAid } from "../fleet-aid-fixtures";
@@ -267,6 +268,7 @@ export function probeCore(plan: CardTestPlan): void {
  * Also asserts the nearest illegal neighbor when a target kind exists.
  */
 export function probeMechanism(plan: CardTestPlan): void {
+  if (penaltyIds.includes(plan.card.id)) { probePenalty(plan.card); return; }
   if (targetedActionIds.includes(plan.card.id)) { probeTargetedAction(plan.card); return; }
   if (markEventIds.includes(plan.card.id)) { probeMarkEvent(plan.card); return; }
   if (fleetAidIds.includes(plan.card.id)) { probeFleetAid(plan.card); return; }
@@ -2230,6 +2232,7 @@ export function probeMechanism(plan: CardTestPlan): void {
  * Asserts type eligibility and, for fleet-AOE aftermaths, that each fleet is a participant target.
  */
 export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefinition, interactType: CardType): void {
+  if (penaltyIds.includes(plan.card.id)) { probePenalty(plan.card, counterpart); return; }
   if (targetedActionIds.includes(plan.card.id)) { probeTargetedAction(plan.card, counterpart); return; }
   if (markEventIds.includes(plan.card.id)) { probeMarkEvent(plan.card, counterpart); return; }
   if (fleetAidIds.includes(plan.card.id)) { probeFleetAid(plan.card, counterpart); return; }

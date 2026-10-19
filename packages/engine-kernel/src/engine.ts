@@ -3120,7 +3120,7 @@ export class Engine {
         return false;
       }
     }
-    if ((behavior.targetMarkRequired || behavior.controlledFleetMilitaryPerUnrest !== undefined) &&
+    if ((behavior.requireTargetAmbassador || behavior.requireUnmarkedTargetInMarkedFaction || behavior.targetMarkRequired || behavior.controlledFleetMilitaryPerUnrest !== undefined) &&
         !this.targetsFor(actor, behavior.target).some(target => this.eventAdditionalTargetLegal(actor, behavior, target))) return false;
     if (behavior.requireConflictCard && !this.state.conflicts.some(conflict =>
       (conflict.status === "initiated" || conflict.status === "declared") && conflict.cardInstanceId && this.inPlay(this.state.instances[conflict.cardInstanceId]))) return false;
@@ -3350,6 +3350,11 @@ export class Engine {
   }
 
   private eventAdditionalTargetLegal(actor: string, event: NonNullable<Behavior["event"]>, target: CardInstance): boolean {
+    if (event.requireTargetAmbassador && !this.state.factions.some(seat => seat.ambassadorInstanceId === target.id)) return false;
+    if (event.requireUnmarkedTargetInMarkedFaction) {
+      if (target.controllerSeat === actor || event.requireUnmarkedTargetInMarkedFaction.some(mark => this.markTotal(target, mark) > 0) ||
+          !event.requireUnmarkedTargetInMarkedFaction.some(mark => this.factionMarkTotal(faction(this.state, target.controllerSeat), mark) > 0)) return false;
+    }
     if (event.targetMarkRequired && this.markTotal(target, event.targetMarkRequired) < 1) return false;
     if (event.controlledFleetMilitaryPerUnrest !== undefined && (this.def(target).primaryType !== "fleet" ||
       target.controllerSeat !== actor || target.neutralized || currentAbility(this.state, target, this.def(target), "military", this.deps.catalog) <
@@ -3452,9 +3457,9 @@ export class Engine {
       return;
     }
     if (!this.eventPlayLegal(actor, card)) throw new Error("That event's requirements are not met.");
-    if (behavior.event.targetMarkRequired || behavior.event.controlledFleetMilitaryPerUnrest !== undefined) {
+    if (behavior.event.requireTargetAmbassador || behavior.event.requireUnmarkedTargetInMarkedFaction || behavior.event.targetMarkRequired || behavior.event.controlledFleetMilitaryPerUnrest !== undefined) {
       const target = this.state.instances[targetId ?? ""];
-      if (!target || !this.inPlay(target) || !this.eventAdditionalTargetLegal(actor, behavior.event, target)) throw new Error("Choose a legal target.");
+      if (!target || !this.inPlay(target) || (behavior.event.target === "character" && this.def(target).primaryType !== "character") || !this.eventAdditionalTargetLegal(actor, behavior.event, target)) throw new Error("Choose a legal target.");
     }
     if (behavior.event.requireConflictCard && !this.state.conflicts.some(conflict => conflict.id === targetId &&
       (conflict.status === "initiated" || conflict.status === "declared") && conflict.cardInstanceId && this.inPlay(this.state.instances[conflict.cardInstanceId]))) throw new Error("Choose a conflict card in play.");
@@ -3622,7 +3627,23 @@ export class Engine {
       } else if (op.op === "dealDamage") {
         const target = this.state.instances[targets[0] ?? ""];
         if (!target) throw new Error("Damage needs a target.");
-        this.damage(target, op.amount, op.attack);
+        const applied = target.neutralized ? 0 : op.attack ? this.resist(target, op.amount) : op.amount;
+        const damageBefore = target.normalDamage;
+        this.addNormalDamage(target, applied);
+        this.recordBenefit({ kind: "damage", seatId: target.controllerSeat, amount: target.normalDamage - damageBefore, targetInstanceId: target.id, targetEntryGeneration: target.entryGeneration });
+        this.checkNeutralization(target);
+      } else if (op.op === "damagePerTargetDoomAndLostAftermath") {
+        const target = this.state.instances[targets[0] ?? ""];
+        if (!target) throw new Error("Choose a character.");
+        const lost = Object.values(this.state.instances).filter(card => card.attachedTo === target.id && this.inPlay(card) && this.def(card).primaryType === "aftermath" && this.def(card).subtypes.some(type => type.toLowerCase().includes("lost"))).length;
+        this.damage(target, this.markTotal(target, "doom") + lost, false);
+      } else if (op.op === "halveTargetAbilities") {
+        const target = this.state.instances[targets[0] ?? ""];
+        if (!target) throw new Error("Choose an ambassador.");
+        // R1 glossary Double, etc.: sequential instantaneous changes, rounded up.
+        const reductions = ABILITIES.map(ability => ({ ability, amount: -Math.floor(currentAbility(this.state, target, this.def(target), ability, this.deps.catalog) / 2) }));
+        for (const reduction of reductions) this.applyOps(actor, source, [{ op: "continuousAbility", ...reduction, until: "endOfTurn", createsPsi: reduction.ability === "psi" }], [target.id]);
+        this.checkNeutralization(target);
       } else if (op.op === "dealDamageEqualToWinMargin") {
         const target = this.state.instances[targets[0] ?? ""];
         if (!target) throw new Error("Damage needs a target.");
@@ -3775,7 +3796,7 @@ export class Engine {
         });
       } else if (op.op === "forceApplyInfluence") {
         const recipient = faction(this.state, this.targetSeat(targets, actor));
-        const requested = op.basis === "twiceUnrest" ? 2 * recipient.unrest : Math.floor(this.hand(recipient.seatId).filter(card => card.id !== source.id).length / 3);
+        const requested = op.basis === "fixed" ? op.amount : op.basis === "twiceUnrest" ? 2 * recipient.unrest : Math.floor(this.hand(recipient.seatId).filter(card => card.id !== source.id).length / 3);
         const amount = Math.min(Math.max(0, spendable(recipient)), requested);
         const ordinaryBefore = recipient.appliedInfluence, temporaryBefore = recipient.temporaryInfluence;
         const error = applyInfluence(recipient, amount); if (error) throw new Error(error);
@@ -4062,8 +4083,8 @@ export class Engine {
       } else if (op.op === "reduceAllAbilities") {
         const target = this.state.instances[targets[0] ?? ""];
         if (!target) throw new Error("Choose a character.");
-        for (const ability of ABILITIES) target.continuous.push({ ability, amount: -Math.abs(op.amount), until: op.until,
-          sourceId: source.id, createsPsi: ability === "psi" });
+        const factor = op.perTargetFactionMark ? this.factionMarkTotal(faction(this.state, target.controllerSeat), op.perTargetFactionMark) : 1;
+        for (const ability of ABILITIES) this.applyOps(actor, source, [{ op: "continuousAbility", ability, amount: -Math.abs(op.amount) * factor, until: op.until, createsPsi: ability === "psi" }], [target.id]);
         this.checkNeutralization(target);
       } else if (op.op === "removeNormalDamage") {
         const target = this.state.instances[targets[0] ?? ""];
@@ -8542,10 +8563,12 @@ export class Engine {
 
   private activatedTargetLegal(actor: string, source: CardInstance, activated: ActivatedBehavior, target: CardInstance | undefined, targetId = target?.id): boolean {
     if (activated.target === "none") return !target;
+    if (activated.target === "faction") return activeFactions(this.state).some(seat => seat.seatId === (target?.controllerSeat ?? targetId?.replace(/^seat:/, "")) && (activated.allowSelfFactionTarget || seat.seatId !== actor));
     if (activated.target === "conflict") return this.state.conflicts.some(conflict => conflict.id === targetId && conflict.status === "initiated" && (!activated.conflictType || conflict.type === activated.conflictType));
     if (!target || !this.inPlay(target)) return false;
     if (activated.excludeSelf && target.id === source.id) return false;
     if (activated.requireTargetTrait && !this.effectiveBoldTraits(target).some(trait => trait.toLowerCase().includes(activated.requireTargetTrait!.toLowerCase()))) return false;
+    if (activated.forbidOwnTarget && target.controllerSeat === actor) return false;
     if (activated.requireTargetMark && this.markTotal(target, activated.requireTargetMark) < 1) return false;
     if (activated.targetParticipatingConflictType && !this.state.conflicts.some(conflict => conflict.status === "initiated" && conflict.type === activated.targetParticipatingConflictType && conflict.commitments.some(value => value.instanceId === target.id))) return false;
     if (activated.target === "any-in-play") return !(this.def(target).primaryType === "agenda" && target.faceDown);

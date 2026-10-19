@@ -15598,7 +15598,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate Dan Randall and apply 3 influence to force another player to apply 4 influence (for no effect)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.dan-randall"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "dan_randall.webp"
@@ -15615,9 +15617,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 308 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -16818,7 +16820,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "All of the target ambassador's abilities are halved.  This effect expires at the end of the turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.defame-ambassador"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "defame_ambassador.webp"
@@ -16835,9 +16839,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 333 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -75446,7 +75450,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a character with neither Shadow nor Doom marks who is controlled by a player with Shadow or Doom marks.  The target character takes 3 damage"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.the-just-suffer"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "the_just_suffer.webp"
@@ -75463,9 +75469,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks] wave=blocked",
+    "coverageNote": "Owner printing 1493 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -79060,7 +79066,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a character.  The target loses 1 from each of his abilities for the rest of the turn for each Doom Mark in the character's faction."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.troubles-brewing"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "troubles_brewing.webp"
@@ -79077,9 +79085,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked",
+    "coverageNote": "Owner printing 1565 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -81187,7 +81195,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate Ur'nammu and target a character. The target suffers 1 damage for each Lost Aftermath attached to him and 1 damage for each Doom Mark attached to him."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.urnammu"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "ur'nammu.webp"
@@ -81204,9 +81214,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, aftermath-targeting, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 1607 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,

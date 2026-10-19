@@ -6,6 +6,8 @@ export type DeckSearchFilter = "location" | "contingency" | "conspiracy-requirem
 export type CombatRestriction = "no-attack" | "no-being-attacked" | "no-attack-damage" | "no-damage-when-attacked" | "no-large-fleet-attackers";
 
 export type EffectOp =
+  | { op: "halveTargetAbilities" }
+  | { op: "damagePerTargetDoomAndLostAftermath" }
   | { op: "rotateTargetIfReady" }
   | { op: "boostConflictParticipantCharacters"; role: "support" | "oppose"; ability: AbilityName; amount: number }
   | { op: "temporaryMark"; mark: MarkName; amount: number }
@@ -13,10 +15,11 @@ export type EffectOp =
   | { op: "discardConflictCard" }
   | { op: "garrisonDuty" }
   | { op: "forceApplyInfluence"; basis: "twiceUnrest" | "handThirds" }
+  | { op: "forceApplyInfluence"; basis: "fixed"; amount: number }
   | { op: "damageCharactersWithTrait"; trait: string; amount: number }
   | { op: "suppressTextUntilEot"; anyCard?: boolean }
   | { op: "purgeOneOfEachRepeatedMark" }
-  | { op: "reduceAllAbilities"; amount: number; until: "endOfTurn" }
+  | { op: "reduceAllAbilities"; amount: number; perTargetFactionMark?: MarkName; until: "endOfTurn" }
   | { op: "removeNormalDamage"; amount: number }
   | { op: "retrieveDiscardToHand" }
   /** R1 contingencies: modify only the pending attack, before its simultaneous damage exchange. */
@@ -363,6 +366,8 @@ export type EffectOp =
   | { op: "discardOtherSupportingCharacterOfActorRace" };
 
 export interface EventBehavior {
+  requireTargetAmbassador?: boolean;
+  requireUnmarkedTargetInMarkedFaction?: MarkName[];
   chooseParticipantRole?: boolean;
   targetMarkRequired?: MarkName;
   controlledFleetMilitaryPerUnrest?: number;
@@ -447,6 +452,7 @@ export interface SustainedBoostSpec {
 }
 
 export interface ActivatedBehavior {
+  forbidOwnTarget?: boolean;
   requireTargetTrait?: string;
   requireTargetMark?: MarkName;
   targetParticipatingConflictType?: string;
@@ -1363,6 +1369,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "location.racial-homeworld", location: { racialHomeworld: true, rotateForConflictInfluenceBonus: 1 } }),
   behavior({ id: "group.lurkers", group: { activated: { rotate: true, target: "any-in-play", targetParticipatingConflictType: "intrigue", validateTargets: true, ops: [{ op: "dealDamage", amount: 1, attack: false }] } } }),
   behavior({ id: "character.na-mel", character: { activated: { rotate: true, discardSelf: true, target: "conflict", conflictType: "intrigue", validateTargets: true, ops: [{ op: "cancelConflict" }] } } }),
+  behavior({ id: "character.dan-randall", character: { activated: { rotate: true, influenceCost: 3, target: "faction", validateTargets: true, ops: [{ op: "forceApplyInfluence", basis: "fixed", amount: 4 }] } } }),
+  behavior({ id: "character.urnammu", character: { activated: { rotate: true, target: "character", forbidOwnTarget: true, validateTargets: true, ops: [{ op: "damagePerTargetDoomAndLostAftermath" }] } } }),
+  behavior({ id: "event.defame-ambassador", event: { influenceCost: 1, recordEffects: true, target: "character", requireTargetAmbassador: true, ops: [{ op: "halveTargetAbilities" }] } }),
+  behavior({ id: "event.troubles-brewing", event: { influenceCost: 3, recordEffects: true, target: "character", ops: [{ op: "reduceAllAbilities", amount: 1, perTargetFactionMark: "doom", until: "endOfTurn" }] } }),
+  behavior({ id: "event.the-just-suffer", event: { influenceCost: 2, recordEffects: true, target: "character", requireUnmarkedTargetInMarkedFaction: ["shadow", "doom"], ops: [{ op: "dealDamage", amount: 3, attack: false }] } }),
   behavior({ id: "group.star-chamber", group: { ambassadorGrantsPrintedMarks: true, activated: { rotate: true, target: "character", requireTargetMark: "conspiracy", validateTargets: true, sustainedBoost: { kind: "ability", ability: "intrigue", targetMarkAmount: "conspiracy" }, ops: [] } } }),
   behavior({ id: "group.voice-of-the-resistance", group: { activated: { rotate: true, influenceCost: 3, target: "any-in-play", requireTargetTrait: "Media", validateTargets: true, ops: [{ op: "rotateTargetIfReady" }, { op: "suppressTextUntilEot", anyCard: true }] } } }),
   behavior({ id: "event.security-override", event: { influenceCost: 2, recordEffects: true, target: "conflict", conflictType: "intrigue", chooseParticipantRole: true, ops: [{ op: "boostConflictParticipantCharacters", role: "support", ability: "intrigue", amount: 1 }] } }),

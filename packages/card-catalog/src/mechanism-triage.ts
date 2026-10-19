@@ -137,6 +137,9 @@ function simpleEventBehavior(card: OwnerCardFace): string | null {
   const text = normalizeText(card.rulesText);
   if (!text || IDENTITY_ONLY.test(text)) return "event.noop-identity";
   const body = stripIdentityPrefix(text);
+  if (body === stripIdentityPrefix(normalizeText("All of the target ambassador's abilities are halved.  This effect expires at the end of the turn."))) return "event.defame-ambassador";
+  if (body === stripIdentityPrefix(normalizeText("Target a character.  The target loses 1 from each of his abilities for the rest of the turn for each Doom Mark in the character's faction."))) return "event.troubles-brewing";
+  if (body === stripIdentityPrefix(normalizeText("Target a character with neither Shadow nor Doom marks who is controlled by a player with Shadow or Doom marks.  The target character takes 3 damage"))) return "event.the-just-suffer";
   if (body === stripIdentityPrefix(normalizeText("Target an Intrigue conflict. All characters currently supporting or opposing (your choice) the conflict gain +1 Intrigue for the rest of the turn."))) return "event.security-override";
   if (body === stripIdentityPrefix(normalizeText("Target any card with a Strife Mark. It gains an additional Strife Mark for the rest of the turn."))) return "event.big-guns";
   if (body === stripIdentityPrefix(normalizeText("All ambassadors with Shadow or Vorlon marks gain an additional mark of the same type. The Shadows gain +1 Influence."))) return "event.evidence-of-shadows";
@@ -920,6 +923,8 @@ function simpleAftermathBehavior(card: OwnerCardFace): string | null {
 function simpleCharacterBehavior(card: OwnerCardFace): string | null {
   if (card.primaryType !== "Character" && card.primaryType !== "Location") return null;
   const body = stripIdentityPrefix(normalizeText(card.rulesText));
+  if (body === stripIdentityPrefix(normalizeText("Rotate Dan Randall and apply 3 influence to force another player to apply 4 influence (for no effect)."))) return "character.dan-randall";
+  if (body === stripIdentityPrefix(normalizeText("Rotate Ur'nammu and target a character. The target suffers 1 damage for each Lost Aftermath attached to him and 1 damage for each Doom Mark attached to him."))) return "character.urnammu";
   if (body === stripIdentityPrefix(normalizeText("Rotate and discard Kha'Ri Operative to negate one Intrigue conflict (it does not resolve)."))) return "character.na-mel";
   if (body === stripIdentityPrefix(normalizeText("You must draw 2 free cards (instead of 1) per turn while you control Bester.  Bester cannot become an Inner Circle character."))) return "character.bester-free-draw";
   if (body === stripIdentityPrefix(normalizeText("You may play character enhancements on Drigo at -2 influence cost."))) return "character.drigo";
