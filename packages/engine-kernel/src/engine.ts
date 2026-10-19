@@ -18,6 +18,7 @@ import {
   type AftermathBehavior,
   type ActivatedBehavior,
   type VariableInfluenceSpec,
+  type TurnRuleKind,
   type Behavior,
   type ContingencyAttachTo,
   type ContingencyBehavior,
@@ -850,9 +851,9 @@ export class Engine {
     const options = [{ id: "decline", label: "Decline to declare a conflict" }];
     for (const card of this.hand(seatId)) {
       const behavior = this.behavior(card);
-      if (behavior?.conflict) options.push({ id: `declare:${card.id}`, label: `Declare ${this.def(card).name}` });
+      if (behavior?.conflict && !this.activeTurnRules("no-conflicts").length) options.push({ id: `declare:${card.id}`, label: `Declare ${this.def(card).name}` });
     }
-    if (this.atWar(seatId)) options.push({ id: "declare-war", label: "Declare a Military war conflict" });
+    if (this.atWar(seatId) && !this.activeTurnRules("no-conflicts").length) options.push({ id: "declare-war", label: "Declare a Military war conflict" });
     this.prompt(this.choice({
       chooserSeat: seatId,
       kind: "declare",
@@ -868,6 +869,7 @@ export class Engine {
   }
 
   private resolveDeclare(actor: string, option: string): void {
+    if (option !== "decline" && this.activeTurnRules("no-conflicts").length) throw new Error("No conflicts may be initiated this turn.");
     const seat = faction(this.state, actor);
     if (seat.conflictDeclared) throw new Error("You already used your conflict declaration.");
     if (
@@ -1415,6 +1417,19 @@ export class Engine {
     this.promptAction(false);
   }
 
+  private activeTurnRules(kind: TurnRuleKind) {
+    return (this.state.turnRules ?? []).filter(effect => effect.kind === kind && effect.startTurn <= this.state.turn && effect.endTurn >= this.state.turn);
+  }
+
+  private boggedDown(seatId: string): boolean { return this.activeTurnRules("bogged-down").some(effect => effect.passedSeats.includes(seatId)); }
+
+  private setTension(key: string, proposed: number): number {
+    const before = this.state.tensions[key] ?? 2, target = key.split("->")[1];
+    const race = this.state.factions.find(seat => seat.factionId === target)?.race ?? target;
+    const after = proposed > before && this.activeTurnRules("avert-tension").some(effect => effect.race === race) ? before : clampTension(proposed);
+    this.state.tensions[key] = after; return after;
+  }
+
   private promptAction(mercenary: boolean): void {
     const seats = this.turnOrder();
     if (seats.length === 0) return this.finishMatchNoPlayers();
@@ -1439,8 +1454,9 @@ export class Engine {
     }));
   }
 
-  private actionOptions(seatId: string): Array<{ id: string; label: string }> {
+  private actionOptions(seatId: string, mercenary = false): Array<{ id: string; label: string }> {
     const options = [{ id: "pass", label: "Pass" }];
+    if (!mercenary && this.boggedDown(seatId)) return options;
     for (const source of Object.values(this.state.instances)) {
       if (this.canReturnHostEnhancement(seatId, source)) options.push({ id: `return-enhancement:${source.id}`, label: `Return ${this.def(source).name} to its owner's hand.` });
     }
@@ -1564,6 +1580,8 @@ export class Engine {
       if ((card.rotated && !activatedOf(behavior)?.allowRotated) || card.neutralized) continue;
       if (activatedOf(behavior) || characterActivatedChoices(behavior).length > 0) {
         const check = activatedOf(behavior);
+        if (this.activeTurnRules("no-conflicts").length && characterActivatedChoices(behavior).length && characterActivatedChoices(behavior).every(choice => choice.ops.some(op => op.op === "generateConflict"))) continue;
+        if (this.activeTurnRules("no-conflicts").length && check?.ops.some(op => op.op === "generateConflict")) continue;
         if (check?.requireRecentUnrestIncrease && (this.hostTextBlanked(card) || card.neutralizedAtTurn === this.state.turn || spendable(seat) < (check.influenceCost ?? 0) || !activeFactions(this.state).some((entry) => this.unrestIncreasedSinceAction(seatId, entry.seatId)))) continue;
         if (behavior?.fleet?.activated || activatedOf(behavior)?.validateTargets) {
           const activated = activatedOf(behavior)!;
@@ -1645,11 +1663,13 @@ export class Engine {
   }
 
   private mercenaryOptions(seatId: string): Array<{ id: string; label: string }> {
-    return this.actionOptions(seatId).filter((option) => option.id !== "bid" && !option.id.startsWith("bid:"));
+    return this.actionOptions(seatId, true).filter((option) => option.id !== "bid" && !option.id.startsWith("bid:"));
   }
 
   private resolveAction(actor: string, option: string, mercenary: boolean): void {
+    if (!mercenary && option !== "pass" && this.boggedDown(actor)) throw new Error("You can only pass for the rest of this turn (Bogged Down).");
     if (option === "pass") {
+      for (const effect of this.activeTurnRules("bogged-down")) if (!effect.passedSeats.includes(actor)) effect.passedSeats.push(actor);
       this.noteChance(actor, false);
       this.defer(actor, false, mercenary ? "after-mercenary" : "after-action");
       this.queueChaos(actor);
@@ -2835,6 +2855,7 @@ export class Engine {
     for (const card of losingAbilityBonus) {
       if (card.zone === "support" || card.zone === "innerCircle") this.checkNeutralization(card);
     }
+    this.state.turnRules = (this.state.turnRules ?? []).filter(effect => effect.endTurn > this.state.turn);
   }
 
   private beginReady(): void {
@@ -3333,6 +3354,7 @@ export class Engine {
   private eventPlayLegal(actor: string, card: CardInstance): boolean {
     const behavior = this.behavior(card)?.event;
     if (!behavior || !this.identityAllows(this.def(card))) return false;
+    if (this.activeTurnRules("no-conflicts").length && (this.behavior(card)?.id === "event.news-of-galactic-import" || behavior.ops.some(op => op.op === "generateConflict"))) return false;
     if (behavior.rotateAmbassadorAndTrait || behavior.rotateControlledTrait || behavior.rotateControlledMinPsi !== undefined) {
       const ambassador = this.state.instances[faction(this.state, actor).ambassadorInstanceId ?? ""];
       if (behavior.rotateAmbassadorAndTrait && (!ambassador || !this.searchCostCharacterReady(actor, ambassador))) return false;
@@ -3966,6 +3988,12 @@ export class Engine {
   private applyOps(actor: string, source: CardInstance, ops: EffectOp[], targets: string[]): void {
     const seat = faction(this.state, actor);
     for (const op of ops) {
+      if (op.op === "turnRule") {
+        const id = "turn-rule-" + this.state.nextSerial++, turn = this.state.turn + (op.nextTurn ? 1 : 0);
+        (this.state.turnRules ??= []).push({ id, kind: op.kind, sourceId: source.id, startTurn: turn, endTurn: turn, race: op.kind === "avert-tension" ? seat.race : undefined, passedSeats: [] });
+        this.recordBenefit({ kind: "turnRule", ruleEffectId: id, seatId: actor, amount: 1 }); continue;
+      }
+
       if (op.op === "gainInfluence") {
         gainInfluence(this.state, seat, op.amount, {
           conflictId: this.conflictRewardContextId ?? undefined,
@@ -3977,11 +4005,13 @@ export class Engine {
           this.recordBenefit({ kind: "loseInfluence", seatId: victim, amount: actual });
         }
       } else if (op.op === "transferInfluence") {
+        if (this.activeTurnRules("block-transfers").length) continue;
         const targetSeat = targets[0] ? this.state.instances[targets[0]]?.controllerSeat : this.turnOrder().find((id) => id !== actor);
         if (!targetSeat) throw new Error("Choose a faction that can receive influence.");
         const error = transferInfluence(seat, faction(this.state, targetSeat), op.amount, this.conflictRewardContextId ? { state: this.state, conflictId: this.conflictRewardContextId } : undefined);
         if (error) throw new Error(error);
       } else if (op.op === "transferInfluenceFromTarget") {
+        if (this.activeTurnRules("block-transfers").length) continue;
         const fromSeat = this.targetSeat(targets, actor);
         const error = transferInfluence(faction(this.state, fromSeat), seat, op.amount, this.conflictRewardContextId ? { state: this.state, conflictId: this.conflictRewardContextId } : undefined);
         if (error) throw new Error(error);
@@ -4500,8 +4530,8 @@ export class Engine {
           const key = tensionKey(from, to);
           const before = this.state.tensions[key] ?? 2;
           const after = clampTension(Math.floor(before / 2));
-          this.state.tensions[key] = after;
-          this.recordTensionChange(key, after - before);
+          this.setTension(key, after);
+          this.recordTensionChange(key, (this.state.tensions[key] ?? 2) - before);
         };
         halve(fromRace, toRace);
         halve(toRace, fromRace);
@@ -4772,7 +4802,7 @@ export class Engine {
         const applyDirected = (from: string, to: string, delta: number) => {
           const key = tensionKey(from, to);
           const before = this.state.tensions[key] ?? 2;
-          this.state.tensions[key] = clampTension(before + delta);
+          this.setTension(key, before + delta);
           this.recordTensionChange(key, (this.state.tensions[key] ?? 2) - before);
         };
         applyDirected(fromRace, toRace, op.amount);
@@ -4785,7 +4815,7 @@ export class Engine {
         if (!toRace) throw new Error("Choose a destination race.");
         const key = tensionKey(fromRace, toRace);
         const before = this.state.tensions[key] ?? 2;
-        this.state.tensions[key] = clampTension(before + op.amount);
+        this.setTension(key, before + op.amount);
         this.recordTensionChange(key, (this.state.tensions[key] ?? 2) - before);
       } else if (op.op === "adjustTensionBetweenFactions") {
         const fromSeat = this.targetSeat([targets[0] ?? ""], actor);
@@ -4797,7 +4827,7 @@ export class Engine {
         if (fromId === toId) throw new Error("Choose two different factions.");
         const key = tensionKey(fromId, toId);
         const before = this.state.tensions[key] ?? 2;
-        this.state.tensions[key] = clampTension(before + op.amount);
+        this.setTension(key, before + op.amount);
         this.recordTensionChange(key, (this.state.tensions[key] ?? 2) - before);
       } else if (op.op === "grantAlternateParticipation") {
         const conflict =
@@ -5081,7 +5111,7 @@ export class Engine {
           .find((entry) => entry.kind === "tension" && !entry.reversed && entry.sequence > since && entry.tensionKey);
         if (!change?.tensionKey) throw new Error("There is no tension change to reverse.");
         const before = this.state.tensions[change.tensionKey] ?? 2;
-        this.state.tensions[change.tensionKey] = clampTension(before - change.amount);
+        this.setTension(change.tensionKey, before - change.amount);
         change.reversed = true;
         this.log("public", `${this.name(actor)} reverses a tension change.`);
       } else if (op.op === "ignoreNormalDamageUntilEot") {
@@ -5293,7 +5323,7 @@ export class Engine {
           const key = tensionKey(from, to);
           if (!(key in this.state.tensions)) this.state.tensions[key] = 2;
           const before = this.state.tensions[key] ?? 2;
-          this.state.tensions[key] = clampTension(before + delta);
+          this.setTension(key, before + delta);
           this.recordTensionChange(key, (this.state.tensions[key] ?? 2) - before);
         };
         applyDirected(fromRace, toRace, op.amount);
@@ -5366,6 +5396,10 @@ export class Engine {
   }
 
   private reverseBenefit(entry: OperationRecord, grantToSeat?: string): void {
+    if (entry.kind === "turnRule") {
+      this.state.turnRules = (this.state.turnRules ?? []).filter(effect => effect.id !== entry.ruleEffectId);
+      entry.reversed = true; return;
+    }
     if (entry.reversed || !entry.reversible) return;
     if (entry.kind === "garrisonDuty" && entry.targetInstanceId) {
       const target = this.state.instances[entry.targetInstanceId];
@@ -8609,14 +8643,15 @@ export class Engine {
     if (!card || card.zone !== "hand" || card.ownerSeat !== seatId) return false;
     const behavior = this.behavior(card)?.aftermath;
     if (!behavior || conflict.status === "canceled" || conflict.won === null) return false;
+    const ignoreOutcome = this.state.phase === "resolution" && this.activeTurnRules("ignore-aftermath-outcome").length > 0;
     if (behavior.useSelectedFilter) {
       if (!conflict.selectedFilter) return false;
       if (conflict.selectedFilter.type !== conflict.type && conflict.selectedFilter.type !== "diplomacy") {
         // Selected type must match the filter, not automatically the conflict's original type.
       }
-      if (conflict.type !== conflict.selectedFilter.type || conflict.won !== conflict.selectedFilter.won) return false;
+      if (conflict.type !== conflict.selectedFilter.type || (!ignoreOutcome && conflict.won !== conflict.selectedFilter.won)) return false;
     }
-    if (behavior.needsWon !== null && conflict.won !== behavior.needsWon && !behavior.useSelectedFilter) return false;
+    if (!ignoreOutcome && behavior.needsWon !== null && conflict.won !== behavior.needsWon && !behavior.useSelectedFilter) return false;
     if (
       !behavior.useSelectedFilter &&
       behavior.needsWon === true &&
@@ -9095,7 +9130,7 @@ export class Engine {
         options: choices.map((choice, index) => ({
           id: choice.choiceId ?? `choice:${index}`,
           label: choice.label ?? `Ability ${index + 1}`,
-        })).filter((_, index) => spendable(faction(this.state, actor)) >= (choices[index].influenceCost ?? 0)),
+        })).filter((_, index) => spendable(faction(this.state, actor)) >= (choices[index].influenceCost ?? 0) && (!this.activeTurnRules("no-conflicts").length || !choices[index].ops.some(op => op.op === "generateConflict"))),
         min: 1,
         max: 1,
         resume: { flow: "activate-choice", instanceId },
@@ -9121,6 +9156,7 @@ export class Engine {
       choices.find((choice, index) => (choice.choiceId ?? `choice:${index}`) === choiceKey) ??
       activatedOf(behavior);
     if (!card || !activated) throw new Error("That ability is not available.");
+    if (this.activeTurnRules("no-conflicts").length && activated.ops.some(op => op.op === "generateConflict")) throw new Error("No conflicts may be initiated this turn.");
     if (activated.target === "none") {
       this.finishActivate(actor, instanceId, null, undefined, undefined, activated);
       return;
@@ -9991,7 +10027,7 @@ export class Engine {
         for (const direction of [other.race] as const) {
           const left = this.state.tensions[tensionKey(a.factionId, direction)] ?? this.state.tensions[tensionKey(race, direction)] ?? 2;
           const right = this.state.tensions[tensionKey(b.factionId, direction)] ?? this.state.tensions[tensionKey(race, direction)] ?? 2;
-          this.state.tensions[tensionKey(race, direction)] = clampTension(Math.ceil((left + right) / 2));
+          this.setTension(tensionKey(race, direction), Math.ceil((left + right) / 2));
         }
       }
     }
@@ -10122,7 +10158,7 @@ export class Engine {
     const to = faction(this.state, conflict.targetFactionSeat).race;
     const key = tensionKey(from, to);
     const before = this.state.tensions[key] ?? 2;
-    this.state.tensions[key] = clampTension(before + 1);
+    this.setTension(key, before + 1);
     this.recordTensionChange(key, (this.state.tensions[key] ?? 2) - before);
   }
 
@@ -10261,6 +10297,7 @@ export class Engine {
       halfAlternateOppositionAbilities?: ConflictState["halfAlternateOppositionAbilities"];
     },
   ): ConflictState {
+    if (this.activeTurnRules("no-conflicts").length) throw new Error("No conflicts may be initiated this turn.");
     const conflict: ConflictState = {
       id: `conflict-${this.state.nextSerial++}`,
       commitments: [],

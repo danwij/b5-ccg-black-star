@@ -1,4 +1,4 @@
-import type { CombatRestriction, SustainedBoostSpec } from "@b5/card-behaviors";
+import type { TurnRuleKind, CombatRestriction, SustainedBoostSpec } from "@b5/card-behaviors";
 import type {
   AbilityName,
   CommandResult,
@@ -224,6 +224,7 @@ export interface DirectedChangeRecord {
 }
 
 export type OperationKind =
+  | "turnRule"
   | "handDiscard"
   | "effectTextApplication"
   | "damageRemoval"
@@ -252,6 +253,7 @@ export type OperationKind =
   | "combatRestriction";
 
 export interface OperationRecord {
+  ruleEffectId?: string;
   repairRemoval?: boolean;
   severeRemoval?: boolean;
   effectSequence?: number;
@@ -353,7 +355,18 @@ export interface GrantLink {
   recipientSeat: string;
 }
 
+export interface TurnRuleEffect {
+  id: string;
+  kind: TurnRuleKind;
+  sourceId: string;
+  startTurn: number;
+  endTurn: number;
+  race?: string;
+  passedSeats: string[];
+}
+
 export interface MatchState {
+  turnRules?: TurnRuleEffect[];
   matchId: string;
   version: number;
   manifest: ResolvedRules;

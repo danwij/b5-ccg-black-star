@@ -5,7 +5,10 @@ export type DeckSearchFilter = "location" | "contingency" | "conspiracy-requirem
 
 export type CombatRestriction = "no-attack" | "no-being-attacked" | "no-attack-damage" | "no-damage-when-attacked" | "no-large-fleet-attackers";
 
+export type TurnRuleKind = "avert-tension" | "block-transfers" | "bogged-down" | "ignore-aftermath-outcome" | "no-conflicts";
+
 export type EffectOp =
+  | { op: "turnRule"; kind: TurnRuleKind; nextTurn?: boolean }
   | { op: "inspectCards"; zone: "hand" | "deck"; amount?: number; optionalOtherPlayer?: boolean }
   | { op: "drawThenDiscardDrawn"; draw: number; discard: number }
   | { op: "discardHandTypeOrShow"; cardType: "character" | "fleet" | "group" | "event" | "enhancement" | "aftermath"; amount: number }
@@ -1390,6 +1393,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "location.racial-homeworld", location: { racialHomeworld: true, rotateForConflictInfluenceBonus: 1 } }),
   behavior({ id: "group.lurkers", group: { activated: { rotate: true, target: "any-in-play", targetParticipatingConflictType: "intrigue", validateTargets: true, ops: [{ op: "dealDamage", amount: 1, attack: false }] } } }),
   behavior({ id: "character.na-mel", character: { activated: { rotate: true, discardSelf: true, target: "conflict", conflictType: "intrigue", validateTargets: true, ops: [{ op: "cancelConflict" }] } } }),
+  behavior({ id: "event.avert-incident", event: { influenceCost: 4, target: "none", recordEffects: true, ops: [{ op: "turnRule", kind: "avert-tension" }] } }),
+  behavior({ id: "event.block-progress", event: { influenceCost: 1, target: "none", recordEffects: true, ops: [{ op: "turnRule", kind: "block-transfers" }] } }),
+  behavior({ id: "event.bogged-down", event: { influenceCost: 3, target: "none", recordEffects: true, ops: [{ op: "turnRule", kind: "bogged-down" }] } }),
+  behavior({ id: "event.in-chaos-uncertainty", event: { influenceCost: 8, target: "none", recordEffects: true, marksRequired: 2, requireFactionMarks: { mark: "shadow", amount: 2 }, ops: [{ op: "turnRule", kind: "ignore-aftermath-outcome" }] } }),
+  behavior({ id: "event.news-of-galactic-import", event: { influenceCost: 1, target: "none", recordEffects: true, ops: [{ op: "turnRule", kind: "no-conflicts", nextTurn: true }] } }),
   behavior({ id: "enhancement.prophecy", enhancement: { attachTo: "character", hostControl: "any", allowNeutralizedHost: true, uniquePerHost: true, requireSponsorTrait: "Seeress", hostGrantsPrintedMarks: true } }),
   behavior({ id: "enhancement.bureaucratic-controls", enhancement: { sponsorMarksRequired: { mark: "shadow", amount: 1 }, factionBuildLimit: 9 } }),
   behavior({ id: "enhancement.spoo", enhancement: { attachTo: "character", hostControl: "any", allowNeutralizedHost: true, uniquePerHost: true, hostHighestAbilityBonus: 1 } }),

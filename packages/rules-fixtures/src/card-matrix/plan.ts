@@ -341,6 +341,11 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
   if (behavior.character?.activated?.ops.some(op => op.op === "damagePerTargetDoomAndLostAftermath")) addType(into, "aftermath");
   if (behavior.event?.variableInfluence || behavior.character?.activated?.variableInfluence) addType(into, "aftermath");
   if (behavior.event?.ops.some(op => op.op === "inspectCards" || op.op === "drawThenDiscardDrawn")) for (const type of ["character", "fleet", "group", "event", "enhancement", "aftermath", "agenda", "contingency", "conflict", "location"] as CardType[]) addType(into, type);
+  const turnRule = behavior.event?.ops.find(op => op.op === "turnRule");
+  if (turnRule?.op === "turnRule") {
+    if (turnRule.kind === "ignore-aftermath-outcome") addType(into, "aftermath");
+    else for (const type of ["event", "character", "fleet", "group", "agenda", "conflict", "enhancement"] as const) addType(into, type);
+  }
   const handOp = behavior.event?.ops.find(op => op.op === "discardHandTypeOrShow");
   if (handOp?.op === "discardHandTypeOrShow") addType(into, handOp.cardType);
   if (behavior.event?.variableInfluence?.kind === "discardHand") addType(into, behavior.event.variableInfluence.cardType);

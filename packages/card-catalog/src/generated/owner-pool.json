@@ -5667,7 +5667,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Tension levels toward your race cannot increase for the rest of the turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.avert-incident"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "avert_incident.webp"
@@ -5684,9 +5686,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 112 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -7498,7 +7500,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Card effects allowing the transfer of influence cannot be used for the rest of the turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.block-progress"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "block_progress.webp"
@@ -7515,9 +7519,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
+    "coverageNote": "Owner printing 147 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -7952,7 +7956,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "For the rest of the turn, any player who passes can only pass for the rest of the turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.bogged-down"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "bogged_down.webp"
@@ -7969,9 +7975,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 157 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -34608,7 +34614,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires 2 Shadow Mark to play.  Ignore Won and Lost requirements for all Aftermaths during the resolution round this turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.in-chaos-uncertainty"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "in_chaos,_uncertainty.webp"
@@ -34625,9 +34633,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked",
+    "coverageNote": "Owner printing 684 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -50299,7 +50307,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "No conflicts may be played next turn.  News of Galactic Import cannot be played next turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.news-of-galactic-import"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "news_of_galactic_import.webp"
@@ -50316,9 +50326,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 993 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

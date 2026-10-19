@@ -137,6 +137,11 @@ function simpleEventBehavior(card: OwnerCardFace): string | null {
   const text = normalizeText(card.rulesText);
   if (!text || IDENTITY_ONLY.test(text)) return "event.noop-identity";
   const body = stripIdentityPrefix(text);
+  if (body === stripIdentityPrefix(normalizeText("Tension levels toward your race cannot increase for the rest of the turn."))) return "event.avert-incident";
+  if (body === stripIdentityPrefix(normalizeText("Card effects allowing the transfer of influence cannot be used for the rest of the turn."))) return "event.block-progress";
+  if (body === stripIdentityPrefix(normalizeText("For the rest of the turn, any player who passes can only pass for the rest of the turn."))) return "event.bogged-down";
+  if (body === stripIdentityPrefix(normalizeText("Requires 2 Shadow Mark to play.  Ignore Won and Lost requirements for all Aftermaths during the resolution round this turn."))) return "event.in-chaos-uncertainty";
+  if (body === stripIdentityPrefix(normalizeText("No conflicts may be played next turn.  News of Galactic Import cannot be played next turn."))) return "event.news-of-galactic-import";
   if (body === stripIdentityPrefix(normalizeText("Requires 1 Vorlon Mark to play.  Target a player and apply any amount of Influence. The target player must discard 1 aftermath from his hand for each 4 Influence you apply. If the target cannot discard enough aftermaths, he must show you his hand."))) return "event.uncertain-futures";
   if (body === stripIdentityPrefix(normalizeText("Rotate a character you control with a Psi of 4 or more to look at all cards in another player's hand."))) return "event.minds-eye";
   if (body === stripIdentityPrefix(normalizeText("Rotate a Seeress.  Look at the top 10 cards in your deck, but do not change their order."))) return "event.things-to-come";
