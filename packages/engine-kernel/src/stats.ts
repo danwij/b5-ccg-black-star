@@ -538,6 +538,7 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
       if (hostAbility.ability === ability) total += hostAbility.amount;
     }
   }
+  if (ability === "psi" && (definition.printedAbilities.psi ?? 0) <= 0 && total > 0) total += card.continuous.filter(mod => mod.ability === "psi" && mod.requiresExistingPsi && continuousActive(state, mod)).reduce((sum, mod) => sum + mod.amount, 0);
   return total;
 }
 

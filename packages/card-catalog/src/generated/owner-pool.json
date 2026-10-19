@@ -16428,7 +16428,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Convert up to 2 of your Ambassador's Destiny Marks to Shadow or Vorlon Marks."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.dedicated-follower"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "dedicated_follower.webp"
@@ -16445,9 +16447,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked",
+    "coverageNote": "Owner printing 325 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -41179,7 +41181,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "All characters in play with one Destiny Mark gain +3 to all their abilities for the rest of the turn. All characters with more than one Destiny Mark gain an additional +2 (+5 total) to all their abilities for the rest of the turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.living-legends"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "living_legends.webp"
@@ -41196,9 +41200,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked",
+    "coverageNote": "Owner printing 813 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -56800,7 +56804,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target Drakh Character you control gains Chaos tokens equal to his Shadow Marks plus one. Draw a card."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.power-of-darkness"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "power_of_darkness.webp"
@@ -56817,9 +56823,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked",
+    "coverageNote": "Owner printing 1122 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -73362,7 +73368,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a character. The effects of this event depend on the character's race. Narn: Gain +1 to each ability until end of turn. Human: Gain +1 damage resistance until end of turn. Centauri: Take 1 point of damage. Minbari: Gain a Strife Mark until end of turn. Non-Aligned (except Pak'ma'ra): target's controller must apply 1 influence (if possible)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.taree"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "taree.webp"
@@ -73379,9 +73387,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, damage-attack, marks] wave=blocked",
+    "coverageNote": "Owner printing 1450 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -77823,7 +77831,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target any character who has both Doom Marks and Destiny marks. Convert one of those marks into the other type."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.time-of-decision"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "time_of_decision.webp"
@@ -77840,9 +77850,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked",
+    "coverageNote": "Owner printing 1539 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

@@ -11,6 +11,7 @@ import type {
 } from "@b5/rules-api";
 
 export interface ContinuousMod {
+  requiresExistingPsi?: boolean;
   sustainActionId?: string;
   sourceGeneration?: number;
   ability: AbilityName;
@@ -251,7 +252,9 @@ export type OperationKind =
   | "vorlonInfluence"
   | "printedAbility"
   | "continuousAbility"
-  | "combatRestriction";
+  | "combatRestriction"
+  | "attackResistance"
+  | "chaos";
 
 export interface OperationRecord {
   ruleEffectId?: string;

@@ -1,3 +1,4 @@
+import { raceMarkIds, probeRaceMark } from "../race-mark-fixtures";
 import { enhancementPolicyIds, probeEnhancementPolicy } from "../enhancement-policy-fixtures";
 import { characterTimingIds, probeCharacterTiming } from "../character-timing-fixtures";
 import { turnRuleIds, probeTurnRule } from "../turn-rule-fixtures";
@@ -275,6 +276,7 @@ export function probeCore(plan: CardTestPlan): void {
  * Also asserts the nearest illegal neighbor when a target kind exists.
  */
 export function probeMechanism(plan: CardTestPlan): void {
+  if (raceMarkIds.includes(plan.card.id)) { probeRaceMark(plan.card); return; }
   if (enhancementPolicyIds.includes(plan.card.id)) { probeEnhancementPolicy(plan.card); return; }
   if (characterTimingIds.includes(plan.card.id)) { probeCharacterTiming(plan.card); return; }
   if (turnRuleIds.includes(plan.card.id)) { probeTurnRule(plan.card); return; }
@@ -2246,6 +2248,7 @@ export function probeMechanism(plan: CardTestPlan): void {
  * Asserts type eligibility and, for fleet-AOE aftermaths, that each fleet is a participant target.
  */
 export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefinition, interactType: CardType): void {
+  if (raceMarkIds.includes(plan.card.id)) { probeRaceMark(plan.card, counterpart); return; }
   if (enhancementPolicyIds.includes(plan.card.id)) { probeEnhancementPolicy(plan.card, counterpart); return; }
   if (characterTimingIds.includes(plan.card.id)) { probeCharacterTiming(plan.card, counterpart); return; }
   if (turnRuleIds.includes(plan.card.id)) { probeTurnRule(plan.card, counterpart); return; }

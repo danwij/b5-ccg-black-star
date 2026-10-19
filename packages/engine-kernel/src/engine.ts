@@ -795,6 +795,18 @@ export class Engine {
       if (pending.resume.openResponses) this.openResponses("characterSponsored");
       return;
     }
+    if (kind === "event-ambassador-conversion") {
+      const source = this.state.instances[String(pending.resume.instanceId)], target = this.state.instances[String(pending.resume.targetId)];
+      if (!source || !target || source.entryGeneration !== pending.resume.sourceGeneration || target.entryGeneration !== pending.resume.targetGeneration || faction(this.state, actor).ambassadorInstanceId !== target.id) throw new Error("That ambassador conversion refers to an earlier entry.");
+      const [amount, to] = option.split(":");
+      return this.finishPlay(actor, source.id, target.id, undefined, undefined, undefined, undefined, undefined, undefined, to as MarkName, Number(amount));
+    }
+    if (kind === "event-mark-conversion") {
+      const source = this.state.instances[String(pending.resume.instanceId)], target = this.state.instances[String(pending.resume.targetId)];
+      if (!source || !target || source.entryGeneration !== pending.resume.sourceGeneration || target.entryGeneration !== pending.resume.targetGeneration) throw new Error("That conversion refers to an earlier entry.");
+      if (option !== "doom" && option !== "destiny") throw new Error("Choose Doom or Destiny.");
+      return this.finishPlay(actor, source.id, target.id, undefined, undefined, undefined, undefined, undefined, undefined, option);
+    }
     if (kind === "activate-target") {
       const choiceId = pending.resume.choiceId ? String(pending.resume.choiceId) : undefined;
       const card = this.state.instances[String(pending.resume.instanceId)];
@@ -3363,6 +3375,7 @@ export class Engine {
   private eventPlayLegal(actor: string, card: CardInstance): boolean {
     const behavior = this.behavior(card)?.event;
     if (!behavior || !this.identityAllows(this.def(card))) return false;
+    if (behavior.requireDrakhFaction && !faction(this.state, actor).drakh) return false;
     if (this.activeTurnRules("no-conflicts").length && (this.behavior(card)?.id === "event.news-of-galactic-import" || behavior.ops.some(op => op.op === "generateConflict"))) return false;
     if (behavior.rotateAmbassadorAndTrait || behavior.rotateControlledTrait || behavior.rotateControlledMinPsi !== undefined) {
       const ambassador = this.state.instances[faction(this.state, actor).ambassadorInstanceId ?? ""];
@@ -3412,7 +3425,7 @@ export class Engine {
         return false;
       }
     }
-    if ((behavior.variableInfluence || behavior.requireTargetAmbassador || behavior.requireUnmarkedTargetInMarkedFaction || behavior.targetMarkRequired || behavior.controlledFleetMilitaryPerUnrest !== undefined) &&
+    if ((behavior.variableInfluence || behavior.requireTargetAmbassador || behavior.requireUnmarkedTargetInMarkedFaction || behavior.targetMarkRequired || behavior.controlledFleetMilitaryPerUnrest !== undefined || behavior.requireTargetMarksAll || behavior.targetPrintedRace || behavior.ops.some(op => op.op === "raceDrink")) &&
         !(behavior.target === "faction" ? activeFactions(this.state).flatMap(seat => seat.ambassadorInstanceId ? [this.state.instances[seat.ambassadorInstanceId]] : []) : this.targetsFor(actor, behavior.target)).some(target => this.eventAdditionalTargetLegal(actor, behavior, target))) return false;
     if (behavior.requireConflictCard && !this.state.conflicts.some(conflict =>
       (conflict.status === "initiated" || conflict.status === "declared") && conflict.cardInstanceId && this.inPlay(this.state.instances[conflict.cardInstanceId]))) return false;
@@ -3731,6 +3744,9 @@ export class Engine {
   }
 
   private eventAdditionalTargetLegal(actor: string, event: NonNullable<Behavior["event"]>, target: CardInstance): boolean {
+    if (event.targetPrintedRace && this.def(target).printedRace !== event.targetPrintedRace) return false;
+    if (event.requireTargetMarksAll?.some(mark => this.markTotal(target, mark) < 1)) return false;
+    if (event.ops.some(op => op.op === "raceDrink" && this.def(target).printedRace === op.damageRace) && target.controllerSeat === actor) return false;
     if (event.variableInfluence && !this.variableTargetLegal(actor, event.variableInfluence, target)) return false;
     if (event.requireTargetAmbassador && !this.state.factions.some(seat => seat.ambassadorInstanceId === target.id)) return false;
     if (event.requireUnmarkedTargetInMarkedFaction) {
@@ -3773,6 +3789,8 @@ export class Engine {
     rotationCostId?: string,
     participantRole?: "support" | "oppose",
     variableAmount?: number,
+    conversionTo?: MarkName,
+    conversionAmount?: number,
   ): void {
     const card = this.mustControlHand(actor, instanceId);
     const behavior = this.behavior(card);
@@ -3840,10 +3858,26 @@ export class Engine {
       return;
     }
     if (!this.eventPlayLegal(actor, card)) throw new Error("That event's requirements are not met.");
-    if (behavior.event.variableInfluence || behavior.event.requireTargetAmbassador || behavior.event.requireUnmarkedTargetInMarkedFaction || behavior.event.targetMarkRequired || behavior.event.controlledFleetMilitaryPerUnrest !== undefined) {
+    if (behavior.event.variableInfluence || behavior.event.requireTargetAmbassador || behavior.event.requireUnmarkedTargetInMarkedFaction || behavior.event.targetMarkRequired || behavior.event.controlledFleetMilitaryPerUnrest !== undefined || behavior.event.requireTargetMarksAll || behavior.event.targetPrintedRace || behavior.event.ops.some(op => op.op === "raceDrink")) {
       const target = this.state.instances[targetId ?? ""];
       if (!target || !this.inPlay(target) || (behavior.event.target === "character" && this.def(target).primaryType !== "character") || !this.eventAdditionalTargetLegal(actor, behavior.event, target)) throw new Error("Choose a legal target.");
     }
+    if (behavior.event.ambassadorDestinyConversion) {
+      const target = this.ambassadorCard(seat); if (!target || !this.inPlay(target)) throw new Error("There is no ambassador.");
+      targetId = target.id;
+      const cap = Math.min(2, this.markTotal(target, "destiny"));
+      if (conversionAmount === undefined) {
+        const options = [{ id: "0:shadow", label: "Convert no marks" }];
+        for (const to of ["shadow", "vorlon"]) if (this.markCompatible(seat, to)) for (let amount = 1; amount <= cap; amount++) options.push({ id: amount + ":" + to, label: "Convert " + amount + " Destiny to " + to });
+        this.prompt(this.choice({ chooserSeat: actor, kind: "list", optional: false, visibility: "public", prompt: "Choose how many marks to convert and their type.", publicPrompt: this.name(actor) + " is choosing an ambassador conversion.", options, min: 1, max: 1, resume: { flow: "event-ambassador-conversion", instanceId, targetId, sourceGeneration: card.entryGeneration, targetGeneration: target.entryGeneration } })); return;
+      }
+      if (!Number.isInteger(conversionAmount) || conversionAmount < 0 || conversionAmount > cap || (conversionTo !== "shadow" && conversionTo !== "vorlon") || (conversionAmount > 0 && !this.markCompatible(seat, conversionTo))) throw new Error("That conversion is not legal.");
+    }
+    if (behavior.event.chooseDoomDestinyConversion && !conversionTo) {
+      const target = this.state.instances[targetId!];
+      this.prompt(this.choice({ chooserSeat: actor, kind: "list", optional: false, visibility: "public", prompt: "Choose one mark to convert.", publicPrompt: this.name(actor) + " is choosing a mark conversion.", options: [{ id: "destiny", label: "Convert one Doom to Destiny" }, { id: "doom", label: "Convert one Destiny to Doom" }], min: 1, max: 1, resume: { flow: "event-mark-conversion", instanceId, targetId: target.id, sourceGeneration: card.entryGeneration, targetGeneration: target.entryGeneration } })); return;
+    }
+    if (behavior.event.chooseDoomDestinyConversion && conversionTo && conversionTo !== "doom" && conversionTo !== "destiny") throw new Error("Choose Doom or Destiny.");
     if (behavior.event.requireConflictCard && !this.state.conflicts.some(conflict => conflict.id === targetId &&
       (conflict.status === "initiated" || conflict.status === "declared") && conflict.cardInstanceId && this.inPlay(this.state.instances[conflict.cardInstanceId]))) throw new Error("Choose a conflict card in play.");
     if (behavior.event.chooseParticipantRole && !participantRole) {
@@ -3956,7 +3990,7 @@ export class Engine {
     try {
       if (behavior.event.variableInfluence) this.recordBenefit({ kind: "effectTextApplication", seatId: actor, amount: effectTextPaid, ordinaryApplied: ordinaryForEffect, temporaryApplied: effectTextPaid - ordinaryForEffect, effectTurn: this.state.turn });
       if (markCost) this.applyOps(actor, card, [{ op: "purgeMark", mark: markCost, amount: 1 }], [markSourceId!]);
-      this.applyOps(actor, card, [...ops, ...(behavior.event.variableInfluence ? this.variableInfluenceOps(behavior.event.variableInfluence, this.state.instances[targetId!], variableAmount!) : [])].map(op => op.op === "boostConflictParticipantCharacters" && participantRole ? { ...op, role: participantRole } : op), targets);
+      this.applyOps(actor, card, [...ops, ...(conversionTo ? [{ op: "convertMark" as const, from: behavior.event.ambassadorDestinyConversion ? "destiny" as const : conversionTo === "doom" ? "destiny" as const : "doom" as const, to: conversionTo, amount: conversionAmount ?? 1 }] : []), ...(behavior.event.variableInfluence ? this.variableInfluenceOps(behavior.event.variableInfluence, this.state.instances[targetId!], variableAmount!) : [])].map(op => op.op === "boostConflictParticipantCharacters" && participantRole ? { ...op, role: participantRole } : op), targets);
     } finally { this.recordingEventEffects = false; }
     card.zone = "discard";
     card.faceDown = false;
@@ -3994,9 +4028,40 @@ export class Engine {
     );
   }
 
+  private boostCharacterAbilities(actor: string, source: CardInstance, target: CardInstance, amount: number): void {
+    const abilities: AbilityName[] = ["diplomacy", "intrigue", "leadership", "psi"];
+    if (this.def(target).printedAbilities.military !== undefined) abilities.push("military");
+    for (const ability of abilities) this.applyOps(actor, source, [{ op: "continuousAbility", ability, amount, until: "endOfTurn", requiresExistingPsi: ability === "psi" }], [target.id]);
+  }
+
   private applyOps(actor: string, source: CardInstance, ops: EffectOp[], targets: string[]): void {
     const seat = faction(this.state, actor);
     for (const op of ops) {
+      if (op.op === "convertMark") {
+        const target = this.state.instances[targets[0]], amount = Math.min(op.amount, this.markTotal(target, op.from));
+        if (amount > 0 && !this.markCompatible(faction(this.state, target.controllerSeat), op.to)) throw new Error("That converted mark is not compatible.");
+        this.applyOps(actor, source, [{ op: "purgeMark", mark: op.from, amount }], [target.id]);
+        target.marks[op.to] = (target.marks[op.to] ?? 0) + amount;
+        this.recordBenefit({ kind: "markGrant", amount, mark: op.to, seatId: target.controllerSeat, targetInstanceId: target.id, targetEntryGeneration: target.entryGeneration }); continue;
+      }
+      if (op.op === "raceDrink") {
+        const target = this.state.instances[targets[0]], race = this.def(target).printedRace;
+        if (race === op.boostRace) this.boostCharacterAbilities(actor, source, target, 1);
+        else if (race === op.damageRace) this.applyOps(actor, source, [{ op: "dealDamage", amount: 1, attack: false }], [target.id]);
+        else if (race === "Human") this.applyOps(actor, source, [{ op: "grantAttackDamageResist", amount: 1, until: "endOfTurn" }], [target.id]);
+        else if (race === "Minbari") this.applyOps(actor, source, [{ op: "temporaryMark", mark: "strife", amount: 1 }], [target.id]);
+        else if (race === "Non-Aligned" && !hasCharacterTrait(target, this.def(target), "Pak'ma'ra")) this.applyOps(actor, source, [{ op: "forceApplyInfluence", basis: "fixed", amount: 1 }], [target.id]);
+        continue;
+      }
+      if (op.op === "boostCharactersPerDestiny") {
+        const recipients = Object.values(this.state.instances).filter(target => this.inPlay(target) && this.def(target).primaryType === "character").map(target => ({ target, marks: this.markTotal(target, "destiny") }));
+        for (const { target, marks } of recipients) if (marks > 0) this.boostCharacterAbilities(actor, source, target, marks === 1 ? 3 : 5);
+        continue;
+      }
+      if (op.op === "grantChaosPerTargetMarks") {
+        const target = this.state.instances[targets[0]], amount = op.base + this.markTotal(target, op.mark); target.chaos += amount;
+        this.recordBenefit({ kind: "chaos", amount, seatId: target.controllerSeat, targetInstanceId: target.id, targetEntryGeneration: target.entryGeneration }); continue;
+      }
       if (op.op === "turnRule") {
         const id = "turn-rule-" + this.state.nextSerial++, turn = this.state.turn + (op.nextTurn ? 1 : 0);
         (this.state.turnRules ??= []).push({ id, kind: op.kind, sourceId: source.id, startTurn: turn, endTurn: turn, race: op.kind === "avert-tension" ? op.race ?? seat.race : undefined, fromRace: op.fromRace, passedSeats: [] });
@@ -4262,13 +4327,13 @@ export class Engine {
           const removedAttached = Math.min(remaining, this.attachedMarkTotal(host, op.mark));
           if (removedAttached) host.purgedAttachedMarks = { ...host.purgedAttachedMarks, [op.mark]: (host.purgedAttachedMarks?.[op.mark] ?? 0) + removedAttached };
           if (removedAttached) this.recordBenefit({ kind: "attachedMarkPurge", seatId: host.controllerSeat, amount: removedAttached, mark: op.mark, targetInstanceId: host.id, targetEntryGeneration: host.entryGeneration });
-          this.recordBenefit({ kind: "markGrant", seatId: host.controllerSeat, amount: -removed - removedPrinted,
+          this.recordBenefit({ kind: "markGrant", targetEntryGeneration: host.entryGeneration, seatId: host.controllerSeat, amount: -removed - removedPrinted,
             mark: op.mark, targetInstanceId: host.id, sourceInstanceId: source.id });
         }
       } else if (op.op === "continuousAbility") {
         const target = this.state.instances[targets[0] ?? ""] ?? source;
         const definition = this.def(target);
-        if (op.ability === "psi" && (definition.printedAbilities.psi ?? 0) <= 0 && !op.createsPsi) {
+        if (op.ability === "psi" && (definition.printedAbilities.psi ?? 0) <= 0 && !op.createsPsi && !(op.requiresExistingPsi && preDamageAbility(this.state, target, definition, "psi", this.deps.catalog) > 0)) {
           this.log("public", "A generic bonus does not create Psi.");
           continue;
         }
@@ -4282,6 +4347,7 @@ export class Engine {
           until: op.until,
           sourceId: source.id,
           createsPsi: Boolean(op.createsPsi),
+          requiresExistingPsi: op.requiresExistingPsi,
           perMark: op.perMark,
           perMarkAmount: op.perMarkAmount,
         });
@@ -4923,6 +4989,7 @@ export class Engine {
         if (!target) throw new Error("Choose a target.");
         if (op.until === "endOfTurn") {
           target.attackDamageResistUntilEot = (target.attackDamageResistUntilEot ?? 0) + op.amount;
+          this.recordBenefit({ kind: "attackResistance", amount: op.amount, seatId: target.controllerSeat, targetInstanceId: target.id, targetEntryGeneration: target.entryGeneration, effectTurn: this.state.turn });
         }
       } else if (op.op === "damageParticipantFleets") {
         const conflict = this.currentResolving();
@@ -5410,6 +5477,15 @@ export class Engine {
   }
 
   private reverseBenefit(entry: OperationRecord, grantToSeat?: string): void {
+    if ((entry.kind === "attackResistance" || entry.kind === "chaos") && entry.targetInstanceId) {
+      if (entry.reversed || !entry.reversible) return;
+      const target = this.state.instances[entry.targetInstanceId];
+      if (target && this.inPlay(target) && target.entryGeneration === entry.targetEntryGeneration) {
+        if (entry.kind === "chaos") target.chaos = Math.max(0, target.chaos - entry.amount);
+        else if (entry.effectTurn === this.state.turn) target.attackDamageResistUntilEot = Math.max(0, (target.attackDamageResistUntilEot ?? 0) - entry.amount);
+      }
+      entry.reversed = true; return;
+    }
     if (entry.kind === "turnRule") {
       this.state.turnRules = (this.state.turnRules ?? []).filter(effect => effect.id !== entry.ruleEffectId);
       entry.reversed = true; return;

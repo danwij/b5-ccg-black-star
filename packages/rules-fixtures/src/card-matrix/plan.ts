@@ -344,6 +344,7 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
   if (behavior.character?.innerCircleAbilityAura) addType(into, "character");
   if (behavior.character?.sponsorAsRaceFactionCount || behavior.character?.activated?.requireLeadingFleet) addType(into, "fleet");
   if (behavior.character?.activated?.ops.some(op => op.op === "turnRule")) addType(into, "character");
+  if (behavior.event?.ops.some(op => op.op === "raceDrink" || op.op === "boostCharactersPerDestiny" || op.op === "grantChaosPerTargetMarks") || behavior.event?.chooseDoomDestinyConversion || behavior.event?.ambassadorDestinyConversion) addType(into, "character");
   const turnRule = behavior.event?.ops.find(op => op.op === "turnRule");
   if (turnRule?.op === "turnRule") {
     if (turnRule.kind === "ignore-aftermath-outcome") addType(into, "aftermath");

@@ -8,6 +8,10 @@ export type CombatRestriction = "no-attack" | "no-being-attacked" | "no-attack-d
 export type TurnRuleKind = "avert-tension" | "block-transfers" | "bogged-down" | "ignore-aftermath-outcome" | "no-conflicts";
 
 export type EffectOp =
+  | { op: "convertMark"; from: MarkName; to: MarkName; amount: number }
+  | { op: "raceDrink"; boostRace: "Centauri" | "Narn"; damageRace: "Centauri" | "Narn" }
+  | { op: "boostCharactersPerDestiny" }
+  | { op: "grantChaosPerTargetMarks"; mark: MarkName; base: number }
   | { op: "turnRule"; kind: TurnRuleKind; nextTurn?: boolean; race?: string; fromRace?: string }
   | { op: "inspectCards"; zone: "hand" | "deck"; amount?: number; optionalOtherPlayer?: boolean }
   | { op: "drawThenDiscardDrawn"; draw: number; discard: number }
@@ -60,6 +64,7 @@ export type EffectOp =
       amount: number;
       until: "endOfTurn" | "whileSourceInPlay" | "whileSourceRotated";
       createsPsi?: boolean;
+      requiresExistingPsi?: boolean;
       /** Extra ability equal to perMarkAmount × current marks of this type on the target. */
       perMark?: MarkName;
       perMarkAmount?: number;
@@ -384,6 +389,11 @@ export interface EventBehavior {
   requireTargetAmbassador?: boolean;
   requireUnmarkedTargetInMarkedFaction?: MarkName[];
   chooseParticipantRole?: boolean;
+  chooseDoomDestinyConversion?: boolean;
+  ambassadorDestinyConversion?: boolean;
+  requireTargetMarksAll?: MarkName[];
+  targetPrintedRace?: string;
+  requireDrakhFaction?: boolean;
   targetMarkRequired?: MarkName;
   controlledFleetMilitaryPerUnrest?: number;
   requireConflictCard?: boolean;
@@ -1407,6 +1417,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "character.lyndisty", character: { activated: { rotate: true, target: "character", targetPrintedRace: "Narn", forbidOwnTarget: true, requireDamagedNotNeutralizedThisTurn: true, validateTargets: true, ops: [{ op: "dealDamage", amount: 3, attack: false }] } } }),
   behavior({ id: "character.luhf-syhf", character: { innerCircleAbilityAura: { ability: "diplomacy", amount: -1, excludeTrait: "Pak'ma'ra" } } }),
   behavior({ id: "character.llort-bodyguard", character: { sponsorAsRaceFactionCount: { race: "Non-Aligned", count: 2 } } }),
+  behavior({ id: "event.dedicated-follower", event: { influenceCost: 4, target: "none", ambassadorDestinyConversion: true, recordEffects: true, ops: [] } }),
+  behavior({ id: "event.taree", event: { influenceCost: 5, target: "character", recordEffects: true, ops: [{ op: "raceDrink", boostRace: "Narn", damageRace: "Centauri" }] } }),
+  behavior({ id: "event.living-legends", event: { influenceCost: 3, target: "none", recordEffects: true, ops: [{ op: "boostCharactersPerDestiny" }] } }),
+  behavior({ id: "event.time-of-decision", event: { influenceCost: 3, target: "character", requireTargetMarksAll: ["doom", "destiny"], chooseDoomDestinyConversion: true, recordEffects: true, ops: [] } }),
+  behavior({ id: "event.power-of-darkness", event: { influenceCost: 3, target: "controlled-character", targetPrintedRace: "Drakh", requireDrakhFaction: true, recordEffects: true, irreversibleEffectReason: "A drawn card cannot be unrevealed (REV03).", ops: [{ op: "grantChaosPerTargetMarks", mark: "shadow", base: 1 }, { op: "drawCards", amount: 1 }] } }),
   behavior({ id: "event.avert-incident", event: { influenceCost: 4, target: "none", recordEffects: true, ops: [{ op: "turnRule", kind: "avert-tension" }] } }),
   behavior({ id: "event.block-progress", event: { influenceCost: 1, target: "none", recordEffects: true, ops: [{ op: "turnRule", kind: "block-transfers" }] } }),
   behavior({ id: "event.bogged-down", event: { influenceCost: 3, target: "none", recordEffects: true, ops: [{ op: "turnRule", kind: "bogged-down" }] } }),

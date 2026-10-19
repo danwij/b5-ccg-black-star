@@ -137,6 +137,11 @@ function simpleEventBehavior(card: OwnerCardFace): string | null {
   const text = normalizeText(card.rulesText);
   if (!text || IDENTITY_ONLY.test(text)) return "event.noop-identity";
   const body = stripIdentityPrefix(text);
+  if (body === stripIdentityPrefix(normalizeText("Convert up to 2 of your Ambassador's Destiny Marks to Shadow or Vorlon Marks."))) return "event.dedicated-follower";
+  if (body === stripIdentityPrefix(normalizeText("Target a character. The effects of this event depend on the character's race. Narn: Gain +1 to each ability until end of turn. Human: Gain +1 damage resistance until end of turn. Centauri: Take 1 point of damage. Minbari: Gain a Strife Mark until end of turn. Non-Aligned (except Pak'ma'ra): target's controller must apply 1 influence (if possible)."))) return "event.taree";
+  if (body === stripIdentityPrefix(normalizeText("All characters in play with one Destiny Mark gain +3 to all their abilities for the rest of the turn. All characters with more than one Destiny Mark gain an additional +2 (+5 total) to all their abilities for the rest of the turn."))) return "event.living-legends";
+  if (body === stripIdentityPrefix(normalizeText("Target any character who has both Doom Marks and Destiny marks. Convert one of those marks into the other type."))) return "event.time-of-decision";
+  if (body === stripIdentityPrefix(normalizeText("Target Drakh Character you control gains Chaos tokens equal to his Shadow Marks plus one. Draw a card."))) return "event.power-of-darkness";
   if (body === stripIdentityPrefix(normalizeText("Tension levels toward your race cannot increase for the rest of the turn."))) return "event.avert-incident";
   if (body === stripIdentityPrefix(normalizeText("Card effects allowing the transfer of influence cannot be used for the rest of the turn."))) return "event.block-progress";
   if (body === stripIdentityPrefix(normalizeText("For the rest of the turn, any player who passes can only pass for the rest of the turn."))) return "event.bogged-down";
