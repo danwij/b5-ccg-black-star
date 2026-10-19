@@ -42699,7 +42699,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate Lurkers to inflict 1 damage on any participant in an Intrigue conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.lurkers"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "lurkers.webp"
@@ -42716,9 +42718,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 843 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -48741,7 +48743,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate and discard Kha'Ri Operative to negate one Intrigue conflict (it does not resolve)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.na-mel"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "na'mel.webp"
@@ -48758,9 +48762,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 963 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -66086,7 +66090,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target an Intrigue conflict. All characters currently supporting or opposing (your choice) the conflict gain +1 Intrigue for the rest of the turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.security-override"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "security_override.webp"
@@ -66103,9 +66109,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 1308 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -70325,7 +70331,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Your ambassador gains a Conspiracy Mark. Rotate and target a character with Conspiracy Marks. The target gains +1 Intrigue for each of his Conspiracy Marks.  This bonus lasts until the end of this turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.star-chamber"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "star_chamber.webp"
@@ -70342,9 +70350,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 1391 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -82360,7 +82368,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate this group, apply 3 influence and target a Media card.  Rotate the target (if ready) for no effect.  In addition, its effect text is blanked for the rest of the turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.voice-of-the-resistance"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "voice_of_the_resistance.webp"
@@ -82377,9 +82387,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 1630 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

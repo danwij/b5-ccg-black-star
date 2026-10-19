@@ -6,13 +6,15 @@ export type DeckSearchFilter = "location" | "contingency" | "conspiracy-requirem
 export type CombatRestriction = "no-attack" | "no-being-attacked" | "no-attack-damage" | "no-damage-when-attacked" | "no-large-fleet-attackers";
 
 export type EffectOp =
+  | { op: "rotateTargetIfReady" }
+  | { op: "boostConflictParticipantCharacters"; role: "support" | "oppose"; ability: AbilityName; amount: number }
   | { op: "temporaryMark"; mark: MarkName; amount: number }
   | { op: "repeatAmbassadorShadowVorlonMarks" }
   | { op: "discardConflictCard" }
   | { op: "garrisonDuty" }
   | { op: "forceApplyInfluence"; basis: "twiceUnrest" | "handThirds" }
   | { op: "damageCharactersWithTrait"; trait: string; amount: number }
-  | { op: "suppressTextUntilEot" }
+  | { op: "suppressTextUntilEot"; anyCard?: boolean }
   | { op: "purgeOneOfEachRepeatedMark" }
   | { op: "reduceAllAbilities"; amount: number; until: "endOfTurn" }
   | { op: "removeNormalDamage"; amount: number }
@@ -361,6 +363,7 @@ export type EffectOp =
   | { op: "discardOtherSupportingCharacterOfActorRace" };
 
 export interface EventBehavior {
+  chooseParticipantRole?: boolean;
   targetMarkRequired?: MarkName;
   controlledFleetMilitaryPerUnrest?: number;
   requireConflictCard?: boolean;
@@ -431,6 +434,7 @@ export interface SustainedBoostSpec {
   kind: "nonzero" | "sourcePsi" | "intrigue" | "ability" | "all";
   ability?: AbilityName;
   targetHalfPsi?: boolean;
+  targetMarkAmount?: MarkName;
   /** Only one active source of this family may target a character. */
   exclusiveTargetKey?: string;
   amount?: number;
@@ -443,6 +447,9 @@ export interface SustainedBoostSpec {
 }
 
 export interface ActivatedBehavior {
+  requireTargetTrait?: string;
+  requireTargetMark?: MarkName;
+  targetParticipatingConflictType?: string;
   sustainedBoost?: SustainedBoostSpec;
   requireUndamagedTarget?: boolean;
   rotateTargetAndPurgeMark?: boolean;
@@ -459,6 +466,7 @@ export interface ActivatedBehavior {
   printedPayment?: { ability: AbilityName; amount: number };
   target:
     | "none"
+    | "any-in-play"
     | "character"
     | "controlled-character"
     | "fleet"
@@ -671,6 +679,7 @@ export interface CharacterBehavior {
 }
 
 export interface GroupBehavior {
+  ambassadorGrantsPrintedMarks?: boolean;
   onSponsored?: EffectOp[];
   characterAbilityAuras?: Array<{ abilities: AbilityName[]; amount: number; printedRace?: string; traitsAny?: string[]; whileControllerTargetOfWar?: boolean }>;
   sponsorDiscountRaceFleetOrLeader?: { race: string; amount: number };
@@ -1352,6 +1361,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "character.sandra-hiroshi", character: { ownEventOnSelfDiscount: 3 } }),
   behavior({ id: "character.max-eilerson", character: { enhancementUniversalRace: true } }),
   behavior({ id: "location.racial-homeworld", location: { racialHomeworld: true, rotateForConflictInfluenceBonus: 1 } }),
+  behavior({ id: "group.lurkers", group: { activated: { rotate: true, target: "any-in-play", targetParticipatingConflictType: "intrigue", validateTargets: true, ops: [{ op: "dealDamage", amount: 1, attack: false }] } } }),
+  behavior({ id: "character.na-mel", character: { activated: { rotate: true, discardSelf: true, target: "conflict", conflictType: "intrigue", validateTargets: true, ops: [{ op: "cancelConflict" }] } } }),
+  behavior({ id: "group.star-chamber", group: { ambassadorGrantsPrintedMarks: true, activated: { rotate: true, target: "character", requireTargetMark: "conspiracy", validateTargets: true, sustainedBoost: { kind: "ability", ability: "intrigue", targetMarkAmount: "conspiracy" }, ops: [] } } }),
+  behavior({ id: "group.voice-of-the-resistance", group: { activated: { rotate: true, influenceCost: 3, target: "any-in-play", requireTargetTrait: "Media", validateTargets: true, ops: [{ op: "rotateTargetIfReady" }, { op: "suppressTextUntilEot", anyCard: true }] } } }),
+  behavior({ id: "event.security-override", event: { influenceCost: 2, recordEffects: true, target: "conflict", conflictType: "intrigue", chooseParticipantRole: true, ops: [{ op: "boostConflictParticipantCharacters", role: "support", ability: "intrigue", amount: 1 }] } }),
   behavior({ id: "event.big-guns", event: { influenceCost: 1, recordEffects: true, target: "any-in-play", targetMarkRequired: "strife", ops: [{ op: "temporaryMark", mark: "strife", amount: 1 }] } }),
   behavior({ id: "event.evidence-of-shadows", event: { influenceCost: 5, recordEffects: true, target: "none", ops: [{ op: "repeatAmbassadorShadowVorlonMarks" }, { op: "gainShadowInfluence", amount: 1 }] } }),
   behavior({ id: "event.like-unto-the-gods", event: { influenceCost: 1, target: "none", requireAllMajorAgendasBeforeShadowWar: true, irreversibleEffectReason: "The Shadow War ends only when an effect specifically says so (R2 1999-12-09).", ops: [{ op: "startShadowWar" }] } }),

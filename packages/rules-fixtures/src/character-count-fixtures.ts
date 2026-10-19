@@ -33,8 +33,11 @@ export function probeCharacterCountWave(definition: CardDefinition, counterpart?
   if (definition.id === "owner:46") {
     const peer = injectCard(engine, NARN, counterpart ?? catalogMap().get("fixture.narn.ambassador")!, "support");
     peer.marks.conspiracy = 3; subject.marks.conspiracy = 1;
-    expect(countRating(s, "intrigue")).toBe(5);
-    subject.normalDamage = 2; expect(countRating(s, "intrigue")).toBe(5);
+    const peerDefinition = catalogMap().get(peer.definitionId)!;
+    const printed = getBehavior(peerDefinition.behaviorRefsByRuleset["published-original-v1"])?.enhancement?.hostGrantsPrintedMarks ? 0 : peerDefinition.printedMarks.conspiracy ?? 0;
+    const expected = 3 + Math.floor((4 + printed) / 2);
+    expect(countRating(s, "intrigue")).toBe(expected);
+    subject.normalDamage = 2; expect(countRating(s, "intrigue")).toBe(expected);
     peer.zone = "discard"; expect(countRating(s, "intrigue")).toBe(3);
   } else if (definition.id === "owner:603" || definition.id === "owner:1720") {
     const ability = definition.id === "owner:603" ? "diplomacy" : "intrigue";

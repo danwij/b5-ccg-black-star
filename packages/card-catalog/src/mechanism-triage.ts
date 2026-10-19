@@ -137,6 +137,7 @@ function simpleEventBehavior(card: OwnerCardFace): string | null {
   const text = normalizeText(card.rulesText);
   if (!text || IDENTITY_ONLY.test(text)) return "event.noop-identity";
   const body = stripIdentityPrefix(text);
+  if (body === stripIdentityPrefix(normalizeText("Target an Intrigue conflict. All characters currently supporting or opposing (your choice) the conflict gain +1 Intrigue for the rest of the turn."))) return "event.security-override";
   if (body === stripIdentityPrefix(normalizeText("Target any card with a Strife Mark. It gains an additional Strife Mark for the rest of the turn."))) return "event.big-guns";
   if (body === stripIdentityPrefix(normalizeText("All ambassadors with Shadow or Vorlon marks gain an additional mark of the same type. The Shadows gain +1 Influence."))) return "event.evidence-of-shadows";
   if (body === stripIdentityPrefix(normalizeText("If every player has a Major Agenda in play, and the Shadow War has not yet begun, the Shadow War begins immediately."))) return "event.like-unto-the-gods";
@@ -919,6 +920,7 @@ function simpleAftermathBehavior(card: OwnerCardFace): string | null {
 function simpleCharacterBehavior(card: OwnerCardFace): string | null {
   if (card.primaryType !== "Character" && card.primaryType !== "Location") return null;
   const body = stripIdentityPrefix(normalizeText(card.rulesText));
+  if (body === stripIdentityPrefix(normalizeText("Rotate and discard Kha'Ri Operative to negate one Intrigue conflict (it does not resolve)."))) return "character.na-mel";
   if (body === stripIdentityPrefix(normalizeText("You must draw 2 free cards (instead of 1) per turn while you control Bester.  Bester cannot become an Inner Circle character."))) return "character.bester-free-draw";
   if (body === stripIdentityPrefix(normalizeText("You may play character enhancements on Drigo at -2 influence cost."))) return "character.drigo";
   if (body === stripIdentityPrefix(normalizeText("Max Eilerson may sponsor enhancements as if he were a member of every race. Max Eilerson may have enhancements target him as if he were a member of every race."))) return "character.max-eilerson";
@@ -1265,6 +1267,9 @@ function suggestWave(
 function simpleGroupBehavior(card: OwnerCardFace): string | null {
   if (card.primaryType !== "Group") return null;
   const body = stripIdentityPrefix(normalizeText(card.rulesText));
+  if (body === stripIdentityPrefix(normalizeText("Rotate this group, apply 3 influence and target a Media card. Rotate the target (if ready) for no effect. In addition, its effect text is blanked for the rest of the turn."))) return "group.voice-of-the-resistance";
+  if (body === stripIdentityPrefix(normalizeText("Your ambassador gains a Conspiracy Mark. Rotate and target a character with Conspiracy Marks. The target gains +1 Intrigue for each of his Conspiracy Marks. This bonus lasts until the end of this turn."))) return "group.star-chamber";
+  if (body === stripIdentityPrefix(normalizeText("Rotate Lurkers to inflict 1 damage on any participant in an Intrigue conflict."))) return "group.lurkers";
   if (/^this group adds \+?3 opposition to any intrigue conflict which targets your faction or any cards in your faction\.?$/i.test(body)) return "group.loyal-guardsmen";
   if (/^while you are the target of a war conflict all of you characters gain \+?1 leadership\.?$/i.test(body)) return "group.motivated-leaders";
   if (/^increase your unrest by 1 when sponsored\.?\s*all your worker and warrior caste minbari are -1 to each ability\.?\s*all your religious caste minbari gain \+?1 diplomacy and \+?1 leadership\.?$/i.test(body)) return "group.religious-caste";

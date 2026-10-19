@@ -31,9 +31,9 @@ describe("Character count wave (R1 Marks / Neutralization / Mundane; C20 C48)", 
   it("Agents count a printed mark once and do not create Psi", () => {
     const s = setup("owner:46");
     const definition = OWNER_POOL.find((card) => (card.printedMarks.conspiracy ?? 0) > 0)!;
-    const peer = injectCard(s.engine, NARN, definition, "support");
+    const peer = injectCard(s.engine, NARN, definition, "support"); peer.marks = {};
     s.subject.marks.conspiracy = 1;
-    expect(countRating(s, "intrigue")).toBe(3 + Math.floor(((peer.marks.conspiracy ?? 0) + 1) / 2));
+    expect(countRating(s, "intrigue")).toBe(3 + Math.floor(((definition.printedMarks.conspiracy ?? 0) + 1) / 2));
     expect(countRating(s, "psi")).toBe(0);
   });
 

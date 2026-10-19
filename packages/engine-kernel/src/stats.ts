@@ -2,6 +2,31 @@ import type { AbilityName, CardDefinition, MarkName } from "@b5/rules-api";
 import { getBehavior, type AbilityWhileBonus, type MilitaryWhileBonus } from "@b5/card-behaviors";
 import type { CardInstance, FactionState, MatchState } from "./model";
 
+/** Shared possessed faction-mark accounting, including source-bestowed and purged grants. */
+export function factionMarkCount(state: MatchState, seat: FactionState, mark: MarkName, catalog: Map<string, CardDefinition>): number {
+  const inPlay = (card: CardInstance) => ["support", "innerCircle", "agenda"].includes(card.zone);
+  const definition = (card: CardInstance) => catalog.get(card.definitionId)!;
+  const behavior = (card: CardInstance) => getBehavior(definition(card).behaviorRefsByRuleset[state.manifest.rulesetId]);
+  const temporary = (card: CardInstance) => (card.temporaryMarkGrants ?? []).filter(grant => grant.mark === mark && grant.turn >= state.turn).reduce((sum, grant) => sum + grant.amount, 0);
+  const instances = Object.values(state.instances);
+  let total = 0;
+  for (const card of instances.filter(card => card.controllerSeat === seat.seatId && inPlay(card))) {
+    const bestowed = behavior(card)?.enhancement?.hostGrantsPrintedMarks;
+    const groupBestowed = behavior(card)?.group?.ambassadorGrantsPrintedMarks;
+    if (bestowed && card.attachedTo) continue;
+    total += (card.marks[mark] ?? 0) + (bestowed || groupBestowed ? 0 : Math.max(0, (definition(card).printedMarks[mark] ?? 0) - (card.purgedPrintedMarks?.[mark] ?? 0)));
+    let granted = temporary(card);
+    if (card.id === seat.ambassadorInstanceId) granted += instances.filter(source => inPlay(source) && source.controllerSeat === seat.seatId &&
+      behavior(source)?.group?.ambassadorGrantsPrintedMarks && !cardTextBlanked(state, source, catalog)).reduce((sum, source) => sum + (definition(source).printedMarks[mark] ?? 0), 0);
+    for (const attached of instances) {
+      if (attached.attachedTo !== card.id || !inPlay(attached) || attached.neutralized || cardTextBlanked(state, attached, catalog) || !behavior(attached)?.enhancement?.hostGrantsPrintedMarks) continue;
+      granted += (attached.marks[mark] ?? 0) + (definition(attached).printedMarks[mark] ?? 0) + temporary(attached);
+    }
+    total += Math.max(0, granted - (card.purgedAttachedMarks?.[mark] ?? 0));
+  }
+  return total;
+}
+
 function conflictTargetsController(state: MatchState, conflict: MatchState["conflicts"][number], seatId: string): boolean {
   if (conflict.targetFactionSeat === seatId) return true;
   if (conflict.targetLocationId) {
@@ -375,8 +400,7 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
     }
     const marks = behavior?.character?.abilityPerMarksInPlay;
     if (marks?.ability === ability) {
-      const count = Object.values(state.instances).filter((source) => source.zone === "support" || source.zone === "innerCircle" || source.zone === "agenda")
-        .reduce((sum, source) => sum + (source.marks[marks.mark] ?? 0), 0);
+      const count = state.factions.reduce((sum, seat) => sum + factionMarkCount(state, seat, marks.mark, catalog), 0);
       total += Math.floor(count / marks.per);
     }
   }

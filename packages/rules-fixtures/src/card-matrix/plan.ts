@@ -122,6 +122,7 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
   if (!ops) return;
   for (const op of ops) {
     switch (op.op) {
+      case "boostConflictParticipantCharacters": addType(into, "character"); addType(into, "conflict"); break;
       case "temporaryMark":
         for (const type of ["character", "fleet", "group", "conflict", "enhancement", "aftermath", "agenda", "contingency", "location"] as const) addType(into, type);
         break;
@@ -358,6 +359,10 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
   if (behavior.character?.firstStrike || behavior.character?.cannotBeAttackedByDoomCharacters || behavior.character?.onParticipateAmbassadorDamagePerDoom) addType(into, "character");
   if (behavior.character?.onParticipateAmbassadorDamagePerDoom) addType(into, "fleet");
   if (behavior.fleet?.firstStrike || behavior.fleet?.attackBonusPerOtherFleetNeutralizedThisTurn) { addType(into, "fleet"); addType(into, "character"); addType(into, "enhancement"); }
+  if (behavior.group?.ambassadorGrantsPrintedMarks) addType(into, "character");
+  const activated = behavior.group?.activated ?? behavior.character?.activated;
+  if (activated?.targetParticipatingConflictType) addType(into, "conflict");
+  if (activated?.target === "any-in-play") for (const type of ["character", "fleet", "group", "enhancement", "aftermath", "agenda", "contingency", "conflict", "location"] as const) addType(into, type);
   if (behavior.fleet?.activated?.sustainedBoost) { addType(into, "fleet"); addType(into, "conflict"); addType(into, "character"); }
   if (behavior.fleet?.sponsorDiscountPerControlledTrait) addType(into, "character");
   if (behavior.event?.requireAllMajorAgendasBeforeShadowWar) addType(into, "agenda");
