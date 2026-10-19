@@ -4,12 +4,13 @@ import { buildCardInspector, type CardInspectorHandle } from "./card-inspector";
 import { CatalogScreen } from "./catalog-screen";
 import { HomeScreen } from "./home-screen";
 import { LobbyScreen } from "./lobby-screen";
+import { MechanicLabScreen, type LabStartRequest } from "./mechanic-lab-screen";
 import { MatchSession } from "./match-session";
 import { ownerFaceFromPublic } from "./public-card-face";
 import type { ChatChannelId } from "./table-layout";
 import { TableScreen } from "./table-screen";
 
-type AppMode = "home" | "catalog" | "lobby" | "table";
+type AppMode = "home" | "catalog" | "lab" | "lobby" | "table";
 
 const canvasEl = document.querySelector<HTMLCanvasElement>("#table");
 const a11yEl = document.querySelector<HTMLDivElement>("#a11y");
@@ -51,6 +52,11 @@ const catalogScreen = new CatalogScreen(app, a11y, catalog, abilityRanges, {
   onRender: () => app.render(),
 });
 catalogScreen.attachOverlay(app.stage);
+const labScreen = new MechanicLabScreen(app, a11y, catalog, {
+  onLeave: () => void setMode("home"),
+  onStart: (request) => void startLab(request),
+  onRender: () => paint(),
+});
 
 function paint(): void {
   app.render();
@@ -186,6 +192,9 @@ function ensureTable(): TableScreen {
     onChatComposeFocus: () => {
       table?.focusCompose();
     },
+    onLabSeat: (seatId) => {
+      session?.setLabSeat(seatId);
+    },
   });
   return table;
 }
@@ -217,7 +226,10 @@ async function refresh(): Promise<void> {
     const catalogBtn = document.createElement("button");
     catalogBtn.textContent = "Card catalog";
     catalogBtn.addEventListener("click", () => void setMode("catalog"));
-    a11y.append(practiceBtn, hostBtn, joinBtn, catalogBtn);
+    const labBtn = document.createElement("button");
+    labBtn.textContent = "Mechanic lab";
+    labBtn.addEventListener("click", () => void setMode("lab"));
+    a11y.append(practiceBtn, hostBtn, joinBtn, catalogBtn, labBtn);
     if (canReconnect) {
       const reconnectBtn = document.createElement("button");
       reconnectBtn.textContent = "Reconnect to match";
@@ -229,13 +241,23 @@ async function refresh(): Promise<void> {
   }
 
   if (mode === "catalog") {
+    labScreen.deactivate();
     catalogScreen.activate();
     stage.addChild(catalogScreen.root);
     await catalogScreen.show();
     return;
   }
 
+  if (mode === "lab") {
+    catalogScreen.deactivate();
+    labScreen.activate();
+    stage.addChild(labScreen.root);
+    await labScreen.show(width, height, statusMessage);
+    return;
+  }
+
   catalogScreen.deactivate();
+  labScreen.deactivate();
 
   if (mode === "lobby") {
     lobby.show(width, height, session?.lobby ?? null, session?.observation ?? null, statusMessage);
@@ -273,13 +295,25 @@ async function refresh(): Promise<void> {
         displayName: seat.displayName,
       })) ?? [],
       catalog,
-    });
+    }, session.lobby?.lab ? {
+      note: session.lobby.labNote || "Mechanic lab",
+      seats: session.lobby.seats.map((seat) => ({ seatId: seat.seatId, label: seat.displayName })),
+      activeSeatId: session.lobby.you ?? session.observation.recipient,
+    } : null);
     if (socialEnabled) screen.positionChatInput(canvas, width, height);
     a11y.replaceChildren();
     const leave = document.createElement("button");
     leave.textContent = "Leave table";
     leave.addEventListener("click", () => leaveMatch());
     a11y.append(leave);
+    if (session.lobby?.lab) {
+      for (const seat of session.lobby.seats) {
+        const view = document.createElement("button");
+        view.textContent = session.lobby.you === seat.seatId ? `Viewing ${seat.displayName}` : `View ${seat.displayName}`;
+        view.addEventListener("click", () => session?.setLabSeat(seat.seatId));
+        a11y.append(view);
+      }
+    }
     if (socialEnabled) {
       const mic = document.createElement("button");
       mic.textContent = session.isMicMuted() ? "Unmute microphone" : "Mute microphone";
@@ -304,6 +338,7 @@ async function refresh(): Promise<void> {
 
 async function setMode(next: AppMode): Promise<void> {
   if (mode === "catalog" && next !== "catalog") catalogScreen.deactivate();
+  if (mode === "lab" && next !== "lab") labScreen.deactivate();
   mode = next;
   await refresh();
 }
@@ -341,6 +376,19 @@ function bindSessionListeners(): MatchSession {
     onVoiceMute: () => queueSocialPaint(),
     onVoiceStatus: () => queueSocialPaint(),
   });
+}
+
+async function startLab(request: LabStartRequest): Promise<void> {
+  disposeSession();
+  statusMessage = "Opening mechanic lab…";
+  session = bindSessionListeners();
+  try {
+    await session.startLab({ type: "createLab", ...request });
+  } catch (error) {
+    statusMessage = error instanceof Error ? error.message : "Could not open the mechanic lab.";
+    disposeSession();
+    await setMode("lab");
+  }
 }
 
 async function startPractice(): Promise<void> {
@@ -417,6 +465,10 @@ canvas.addEventListener("pointerdown", (event) => {
     catalogScreen.handlePointerDown(point, event, canvas);
     return;
   }
+  if (mode === "lab") {
+    labScreen.handlePointer(point.x, point.y);
+    return;
+  }
   if (mode === "home") {
     const action = home.hit(point.x, point.y);
     if (action === "practice") void startPractice();
@@ -424,6 +476,7 @@ canvas.addEventListener("pointerdown", (event) => {
     if (action === "join") void startJoin();
     if (action === "reconnect") void startReconnect();
     if (action === "catalog") void setMode("catalog");
+    if (action === "lab") void setMode("lab");
     return;
   }
   if (mode === "lobby") {
@@ -470,6 +523,7 @@ window.addEventListener("keydown", (event) => {
     return;
   }
   if (mode === "catalog") catalogScreen.handleKey(event);
+  if (mode === "lab") labScreen.handleKey(event);
 });
 
 function readViewportSize(): { width: number; height: number } {

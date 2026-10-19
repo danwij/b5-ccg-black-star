@@ -64,6 +64,51 @@ import {
 
 export interface EngineDeps {
   catalog: Map<string, CardDefinition>;
+  /** When set on a new match, lab install is allowed once. */
+  lab?: boolean;
+}
+
+export interface LabPlacement {
+  key: string;
+  definitionId: string;
+  seatId: string;
+  zone: "play" | "hand" | "discard";
+  hostKey?: string;
+}
+
+export interface LabInstallRequest {
+  extraInfluence: number;
+  note: string;
+  placements: readonly LabPlacement[];
+}
+
+const LAB_AMBASSADORS: Record<string, readonly string[]> = {
+  Human: ["fixture.human.ambassador"],
+  Narn: ["fixture.narn.ambassador"],
+  Minbari: ["fixture.minbari.ambassador"],
+  Centauri: ["fixture.centauri.ambassador"],
+  Vorlon: ["fixture.vorlon.ambassador"],
+  "Non-Aligned": ["fixture.na.drazi", "fixture.na.vree"],
+};
+
+function labAmbassadorIds(race: string): readonly string[] {
+  const ids = LAB_AMBASSADORS[race];
+  if (!ids) throw new Error(`No starting ambassador is registered for ${race}.`);
+  return ids;
+}
+
+function labEnterPlayZone(definition: CardDefinition): "support" | "agenda" | null {
+  if (
+    definition.primaryType === "character" ||
+    definition.primaryType === "fleet" ||
+    definition.primaryType === "group" ||
+    definition.primaryType === "location" ||
+    definition.primaryType === "enhancement"
+  ) {
+    return "support";
+  }
+  if (definition.primaryType === "agenda") return "agenda";
+  return null;
 }
 
 const COUNCIL = new Set(["Human", "Minbari", "Centauri", "Narn", "Vorlon"]);
@@ -87,6 +132,7 @@ export class Engine {
     existing?: MatchState,
   ) {
     this.state = existing ?? createMatchState(matchId, manifest, seats, seed);
+    if (!existing && deps.lab) this.state.lab = true;
   }
 
   snapshot(): MatchState {
@@ -95,6 +141,149 @@ export class Engine {
 
   restore(snapshot: MatchState): void {
     this.state = structuredClone(snapshot);
+  }
+
+  /**
+   * Place a mechanic-lab board and open the Action round.
+   * Refused unless this match was created as a lab, and refused again after the first install.
+   * In-play cards use enterPlay as putIntoPlay so entry effects run and sponsorship effects do not.
+   */
+  installLab(request: LabInstallRequest): void {
+    if (this.state.lab !== true) throw new Error("Lab install is only available in a mechanic lab.");
+    if (this.state.labInstalled) throw new Error("This mechanic lab has already been installed.");
+    const backup = structuredClone(this.state);
+    try {
+      this.placeLab(request);
+    } catch (error) {
+      this.state = backup;
+      throw error;
+    }
+  }
+
+  private placeLab(request: LabInstallRequest): void {
+    if (!Number.isInteger(request.extraInfluence) || request.extraInfluence < 0 || request.extraInfluence > 60) {
+      throw new Error("Extra influence must be a whole number from 0 to 60.");
+    }
+    if (request.placements.length > 24) throw new Error("A mechanic lab can place at most 24 cards.");
+    const keys = new Set<string>();
+    for (const placement of request.placements) {
+      if (!placement.key || keys.has(placement.key)) throw new Error("Each lab placement needs a unique key.");
+      keys.add(placement.key);
+      if (!this.state.factions.some((seat) => seat.seatId === placement.seatId)) {
+        throw new Error(`Unknown lab seat ${placement.seatId}.`);
+      }
+      if (placement.zone !== "play" && placement.zone !== "hand" && placement.zone !== "discard") {
+        throw new Error(`Unknown lab zone ${placement.zone}.`);
+      }
+    }
+    const resolved = request.placements.map((placement) => ({
+      placement,
+      definition: this.assertLabDefinition(placement.definitionId),
+    }));
+    for (const entry of resolved) {
+      if (entry.placement.zone === "play" && !labEnterPlayZone(entry.definition)) {
+        throw new Error(`${entry.definition.name} cannot be put into play. Place it in hand or discard.`);
+      }
+      if (entry.definition.primaryType === "enhancement" && entry.placement.zone === "play" && !entry.placement.hostKey) {
+        throw new Error("Enhancements require a host that is already in play on that seat.");
+      }
+    }
+    const inPlayIdentities = new Set<string>();
+    const claimIdentity = (definition: CardDefinition): void => {
+      if (definition.identityClass !== "limited" && definition.identityClass !== "unique") return;
+      if (inPlayIdentities.has(definition.identityKey)) throw new Error(`${definition.name} is already in play.`);
+      inPlayIdentities.add(definition.identityKey);
+    };
+    const byKey = new Map<string, CardInstance>();
+    for (const seat of this.state.factions) {
+      const ambassadorIds = labAmbassadorIds(seat.race);
+      ambassadorIds.forEach((definitionId, index) => {
+        const definition = this.assertLabDefinition(definitionId);
+        claimIdentity(definition);
+        const card = this.makeInstance(seat.seatId, definition.id, "innerCircle");
+        card.faceDown = false;
+        card.lastEntryMethod = null;
+        if (index === 0) {
+          seat.ambassadorInstanceId = card.id;
+          byKey.set(`ambassador:${seat.seatId}`, card);
+        } else {
+          byKey.set(`ambassador:${seat.seatId}:secondary`, card);
+        }
+      });
+    }
+    const playBodies = resolved.filter((entry) => entry.placement.zone === "play" && entry.definition.primaryType !== "enhancement");
+    const enhancements = resolved.filter((entry) => entry.placement.zone === "play" && entry.definition.primaryType === "enhancement");
+    const stored = resolved.filter((entry) => entry.placement.zone !== "play");
+    for (const entry of playBodies) {
+      claimIdentity(entry.definition);
+      const zone = labEnterPlayZone(entry.definition);
+      if (!zone) throw new Error(`${entry.definition.name} cannot be put into play.`);
+      const card = this.makeInstance(entry.placement.seatId, entry.definition.id, zone);
+      this.enterPlay(card, zone, entry.placement.seatId, "putIntoPlay");
+      byKey.set(entry.placement.key, card);
+    }
+    for (const entry of stored) {
+      const zone = entry.placement.zone === "discard" ? "discard" : "hand";
+      const card = this.makeInstance(entry.placement.seatId, entry.definition.id, zone);
+      card.faceDown = zone === "hand";
+      card.lastEntryMethod = null;
+      byKey.set(entry.placement.key, card);
+    }
+    for (const entry of enhancements) {
+      const hostKey = entry.placement.hostKey ?? "";
+      const host = byKey.get(hostKey);
+      if (!host) throw new Error("Enhancements require a host that is already in play on that seat.");
+      if (host.zone !== "support" && host.zone !== "innerCircle") {
+        throw new Error("Enhancements require a host that is already in play on that seat.");
+      }
+      if (host.controllerSeat !== entry.placement.seatId) {
+        throw new Error("Enhancements require a host that is already in play on that seat.");
+      }
+      claimIdentity(entry.definition);
+      const card = this.makeInstance(entry.placement.seatId, entry.definition.id, "support");
+      this.enterPlay(card, "support", entry.placement.seatId, "putIntoPlay");
+      this.applyAttachEnhancement(entry.placement.seatId, card.id, host.id, false);
+      byKey.set(entry.placement.key, card);
+    }
+    const drawId = "fixture.event.gain-one";
+    this.assertLabDefinition(drawId);
+    for (const seat of this.state.factions) {
+      const order: string[] = [];
+      for (let copy = 0; copy < 8; copy += 1) {
+        const card = this.makeInstance(seat.seatId, drawId, "deck");
+        card.faceDown = true;
+        order.push(card.id);
+      }
+      this.state.deckOrder[seat.seatId] = order;
+    }
+    for (const seat of this.state.factions) seat.temporaryInfluence += request.extraInfluence;
+    this.state.labInstalled = true;
+    this.state.labNote = request.note;
+    this.state.labViewSeat = this.state.factions[0]?.seatId ?? null;
+    this.state.turn = 1;
+    this.state.status = "playing";
+    this.state.phase = "action";
+    this.state.substep = "actions";
+    this.state.initiative = this.state.factions.map((seat) => seat.seatId);
+    this.state.configFrozen = true;
+    this.state.cursor = 0;
+    this.state.passMarks = [];
+    this.log("public", "Mechanic lab is ready.");
+    if (!this.state.pending) {
+      this.promptAction(false);
+      this.state.labBooted = true;
+    }
+  }
+
+  private assertLabDefinition(definitionId: string): CardDefinition {
+    const definition = this.deps.catalog.get(definitionId);
+    if (!definition) throw new Error(`Unknown card ${definitionId}.`);
+    const ruleset = this.state.manifest.rulesetId;
+    const coverage = definition.coverageByRuleset[ruleset];
+    if (coverage !== "enabled") throw new Error(`${definition.name} is ${coverage ?? "not enabled"} and cannot be placed.`);
+    const behaviorId = definition.behaviorRefsByRuleset[ruleset];
+    if (behaviorId && !getBehavior(behaviorId)) throw new Error(`${definition.name} behavior ${behaviorId} does not resolve.`);
+    return definition;
   }
 
   apply(actorSeatId: string, command: MatchCommand): CommandResult {
@@ -6858,7 +7047,22 @@ export class Engine {
         continue;
       }
       const next = this.state.resumeStack.pop();
-      if (!next) return;
+      if (!next) {
+        if (
+          this.state.lab === true &&
+          this.state.labInstalled === true &&
+          this.state.labBooted !== true &&
+          this.state.status === "playing" &&
+          this.state.phase === "action" &&
+          !this.state.pending &&
+          this.state.responseQueue.length === 0
+        ) {
+          this.state.labBooted = true;
+          this.promptAction(false);
+          continue;
+        }
+        return;
+      }
       if (next.type === "after-mercenary") this.afterMercenary();
       else this.afterAction(next.actor, next.substantive);
     }

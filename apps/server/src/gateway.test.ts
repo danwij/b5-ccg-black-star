@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
-import { phase2DuelDeck, starterDeck } from "@b5/card-catalog";
+import { phase2DuelDeck, starterDeck, ownerPoolBlocked } from "@b5/card-catalog";
 import type { ServerMessage } from "@b5/protocol";
 import { GameGateway } from "./gateway";
 import { MemoryMatchStore } from "./store";
@@ -474,5 +474,70 @@ describe("Phase 3 race and designation gates", () => {
       practice: true,
     });
     expect(created.direct.some((message) => message.type === "error")).toBe(true);
+  });
+
+  it("projects either lab seat from one token and refuses lab install on practice", async () => {
+    const gateway = new GameGateway(new MemoryMatchStore());
+    const player = gateway.openSession("Sheridan");
+    const practice = await gateway.handle(player.token, {
+      type: "createLobby",
+      displayName: "Sheridan",
+      race: "Human",
+      practice: true,
+    });
+    expect(practice.direct.some((message) => message.type === "error")).toBe(false);
+    const practiceEngine = gateway.engineForSeat(player.token);
+    expect(() => practiceEngine?.installLab({ extraInfluence: 0, note: "", placements: [] })).toThrow(/mechanic lab/i);
+    const switched = await gateway.handle(player.token, { type: "setLabSeat", seatId: "seat-2" });
+    expect(switched.direct.some((message) => message.type === "error" && message.message.match(/lab/i))).toBe(true);
+
+    const labPlayer = gateway.openSession("Lab");
+    const opened = await gateway.handle(labPlayer.token, {
+      type: "createLab",
+      displayName: "Lab",
+      races: ["Human", "Narn"],
+      extraInfluence: 30,
+      subjectId: "owner:422",
+      placements: [
+        { key: "dust", definitionId: "owner:422", seatId: "seat-1", zone: "hand" },
+        { key: "hidden", definitionId: "published.dust", seatId: "seat-2", zone: "hand" },
+      ],
+    });
+    const lobby = opened.direct.find((message) => message.type === "lobby");
+    if (lobby?.type !== "lobby") throw new Error(opened.direct.map((entry) => JSON.stringify(entry)).join(" "));
+    expect(lobby.lobby.lab).toBe(true);
+    expect(lobby.lobby.practice).toBeFalsy();
+    expect(lobby.lobby.you).toBe("seat-1");
+    expect(lobby.lobby.labNote).toMatch(/event\.dust/);
+    const first = opened.projections.find((entry) => entry.token === labPlayer.token)?.message;
+    if (first?.type !== "projection") throw new Error("missing lab projection");
+    expect(first.observation.recipient).toBe("seat-1");
+    expect(first.observation.hand.some((card) => card.name === "Dust")).toBe(true);
+    expect(first.observation.factions.find((seat) => seat.seatId === "seat-1")?.temporaryInfluence).toBe(30);
+    expect(first.observation.phase).toBe("action");
+
+    const viewed = await gateway.handle(labPlayer.token, { type: "setLabSeat", seatId: "seat-2" });
+    const second = viewed.projections.find((entry) => entry.token === labPlayer.token)?.message;
+    if (second?.type !== "projection") throw new Error("missing switched projection");
+    expect(second.observation.recipient).toBe("seat-2");
+    expect(second.observation.hand).toHaveLength(1);
+    expect(second.observation.hand[0]?.name).toBe("Dust");
+    const back = await gateway.handle(labPlayer.token, { type: "setLabSeat", seatId: "seat-1" });
+    const third = back.projections.find((entry) => entry.token === labPlayer.token)?.message;
+    if (third?.type !== "projection") throw new Error("missing return projection");
+    expect(third.observation.recipient).toBe("seat-1");
+    expect(third.observation.hand).toHaveLength(1);
+
+    const blocked = ownerPoolBlocked()[0];
+    const denied = await gateway.handle(gateway.openSession("Blocked").token, {
+      type: "createLab",
+      displayName: "Blocked",
+      races: ["Human", "Narn"],
+      extraInfluence: 0,
+      subjectId: blocked.id,
+      placements: [{ key: "nope", definitionId: blocked.id, seatId: "seat-1", zone: "hand" }],
+    });
+    expect(denied.direct.some((message) => message.type === "error")).toBe(true);
+    expect(denied.projections).toHaveLength(0);
   });
 });

@@ -2,6 +2,7 @@ import { createReadStream, existsSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { basename, extname, join, normalize } from "node:path";
 import { loadOwnerCatalog } from "@b5/card-catalog/owner";
+import { summarizeMechanic } from "@b5/card-catalog/mechanic";
 import { WebSocketServer } from "ws";
 import type { ClientMessage } from "@b5/protocol";
 import { GameGateway } from "./gateway";
@@ -98,6 +99,12 @@ const server = createServer((request, response) => {
   if (request.url === "/catalog/ranges") {
     response.writeHead(200, { "content-type": "application/json" });
     response.end(JSON.stringify(ownerCatalog.abilityRanges));
+    return;
+  }
+  if (request.url?.startsWith("/lab/mechanic")) {
+    const id = new URL(request.url, "http://127.0.0.1").searchParams.get("id") ?? "";
+    response.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
+    response.end(JSON.stringify(summarizeMechanic(id)));
     return;
   }
   const asset = request.url ? assetFile(request.url) : null;

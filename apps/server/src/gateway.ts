@@ -6,7 +6,8 @@ import {
   phase2DuelDeck,
   starterDeck,
 } from "@b5/card-catalog";
-import { Engine, LegalPassAgent } from "@b5/engine-kernel";
+import { summarizeMechanic } from "@b5/card-catalog/mechanic";
+import { Engine, LegalPassAgent, type LabPlacement } from "@b5/engine-kernel";
 import type { ClientMessage, LobbyView, ServerMessage } from "@b5/protocol";
 import type { DeckList, FactionSetup, MatchCommand } from "@b5/rules-api";
 import { ALTERNATE_FACTION_POWER, CRUSADE_EXPANSION, ENGINE_EDITION, TOURNAMENT_FORMAT } from "@b5/rules-variants";
@@ -33,6 +34,8 @@ interface LobbyRecord {
   /** Short code for private 2-player rooms; null for practice. */
   privateCode: string | null;
   practice: boolean;
+  /** Mechanic lab. One token plays both seats. Not joinable and not a scripted practice table. */
+  lab: boolean;
   /** Ephemeral in-match chat; not persisted with engine events. */
   chat: ChatRoom;
   /** Mic mute flags for human seats (voice presence). */
@@ -99,7 +102,28 @@ export class GameGateway {
     if (!session) {
       return { direct: [{ type: "error", code: "auth", message: "Authenticate before using the table." }], projections: [] };
     }
-    if (message.type === "createLobby") {
+    if (message.type === "createLab") {
+      try {
+        const lobby = await this.createLab(session.token, message);
+        direct.push({ type: "lobby", lobby: this.lobbyView(lobby, session.token) });
+      } catch (error) {
+        return {
+          direct: [{ type: "error", code: "lab", message: error instanceof Error ? error.message : "Could not open the mechanic lab." }],
+          projections: [],
+        };
+      }
+    } else if (message.type === "setLabSeat") {
+      const lobby = this.lobbyFor(session.token);
+      if (!lobby?.lab || !lobby.engine) {
+        return { direct: [{ type: "error", code: "lab", message: "Mechanic lab seat switch is only available in a lab." }], projections: [] };
+      }
+      const seat = lobby.seats.find((entry) => entry.seatId === message.seatId && entry.token === session.token);
+      if (!seat) {
+        return { direct: [{ type: "error", code: "lab", message: "That seat is not in this lab." }], projections: [] };
+      }
+      lobby.engine.state.labViewSeat = seat.seatId;
+      await this.persist(lobby);
+    } else if (message.type === "createLobby") {
       try {
         const lobby = this.createLobby(
           session.token,
@@ -127,6 +151,9 @@ export class GameGateway {
       }
       if (lobby.practice) {
         return { direct: [{ type: "error", code: "lobby", message: "Practice tables are not joinable." }], projections: [] };
+      }
+      if (lobby.lab) {
+        return { direct: [{ type: "error", code: "lobby", message: "Mechanic labs are not joinable." }], projections: [] };
       }
       if (lobby.seats.some((seat) => seat.token === session.token)) {
         return { direct: [{ type: "lobby", lobby: this.lobbyView(lobby, session.token) }], projections: this.projections(lobby) };
@@ -177,7 +204,7 @@ export class GameGateway {
     } else if (message.type === "submitCommand") {
       const lobby = this.lobbyFor(session.token);
       if (!lobby?.engine) return { direct: [{ type: "error", code: "match", message: "No active match." }], projections: [] };
-      const seat = lobby.seats.find((entry) => entry.token === session.token);
+      const seat = this.actingSeat(lobby, session.token);
       if (!seat) return { direct: [{ type: "error", code: "auth", message: "You are not seated." }], projections: [] };
       const command = { ...message.command, args: { ...message.command.args } };
       delete command.args.actorId;
@@ -216,7 +243,7 @@ export class GameGateway {
       }
     } else if (message.type === "setPreference") {
       const lobby = this.lobbyFor(session.token);
-      const seat = lobby?.seats.find((entry) => entry.token === session.token);
+      const seat = lobby ? this.actingSeat(lobby, session.token) : undefined;
       if (!lobby?.engine || !seat) return { direct: [{ type: "error", code: "match", message: "No active match." }], projections: [] };
       lobby.engine.apply(seat.seatId, this.makeCommand(lobby.engine, "setPreference", { autoDeclineOptional: message.autoDeclineOptional }));
       await this.persist(lobby);
@@ -372,12 +399,76 @@ export class GameGateway {
   }
 
   private humanChatEligible(lobby: LobbyRecord): boolean {
+    if (lobby.lab) return false;
     return lobby.seats.filter((seat) => seat.controller === "human").length >= 2 && lobby.engine?.state.status === "playing";
+  }
+
+  /** Lab commands follow the viewed seat. Other tables follow the token's own seat. */
+  private actingSeat(lobby: LobbyRecord, token: string): SeatRecord | undefined {
+    if (lobby.lab && lobby.engine?.state.labViewSeat) {
+      const active = lobby.seats.find((entry) => entry.seatId === lobby.engine?.state.labViewSeat && entry.token === token);
+      if (active) return active;
+    }
+    return lobby.seats.find((entry) => entry.token === token);
   }
 
   private findByCode(code: string): LobbyRecord | undefined {
     const id = this.codeLobby.get(code.trim().toUpperCase());
     return id ? this.lobbies.get(id) : undefined;
+  }
+
+  private async createLab(token: string, message: Extract<ClientMessage, { type: "createLab" }>): Promise<LobbyRecord> {
+    if (this.tokenLobby.has(token)) throw new Error("Leave the current table before opening a mechanic lab.");
+    const races = message.races;
+    if (!races || races.length !== 2) throw new Error("A mechanic lab needs two seats.");
+    const [race1, race2] = [assertPlayableRace(races[0]), assertPlayableRace(races[1])];
+    const resolved: LabPlacement[] = (message.placements ?? []).map((placement) => {
+      const summary = summarizeMechanic(placement.definitionId);
+      if (!summary.placeable || !summary.playableDefinitionId) {
+        throw new Error(summary.placeableReason || `${placement.definitionId} cannot be placed.`);
+      }
+      return {
+        key: placement.key,
+        definitionId: summary.playableDefinitionId,
+        seatId: placement.seatId,
+        zone: placement.zone,
+        hostKey: placement.hostKey,
+      };
+    });
+    const subject = message.subjectId ? summarizeMechanic(message.subjectId) : null;
+    const note = subject?.found
+      ? `${subject.name}: ${subject.behaviorId ?? (subject.placeable ? "vanilla" : "no behavior")} · ${subject.coverage}`
+      : "Mechanic lab";
+    const seats: SeatRecord[] = [
+      { token, seatId: "seat-1", displayName: race1, race: race1, designations: [], controller: "human", acknowledged: true, deck: null },
+      { token, seatId: "seat-2", displayName: race2, race: race2, designations: [], controller: "human", acknowledged: true, deck: null },
+    ];
+    const manifest = resolvePackages(PHASE3_SELECTION, PRODUCT_REGISTRY, { cardSemanticsHash: "sample-enabled" });
+    const setups: FactionSetup[] = seats.map((seat) => ({
+      seatId: seat.seatId,
+      race: seat.race,
+      factionId: `${seat.race.toLowerCase()}-${seat.seatId}`,
+      designations: seat.designations,
+      displayName: seat.displayName,
+    }));
+    const matchId = randomUUID();
+    const engine = new Engine(matchId, manifest, setups, 11, { catalog: catalogMap(), lab: true });
+    engine.installLab({ extraInfluence: message.extraInfluence, note, placements: resolved });
+    const lobby: LobbyRecord = {
+      id: randomUUID(),
+      seats,
+      engine,
+      matchId,
+      privateCode: null,
+      practice: false,
+      lab: true,
+      chat: new ChatRoom(),
+      voiceMuted: new Map(),
+    };
+    this.lobbies.set(lobby.id, lobby);
+    this.tokenLobby.set(token, lobby.id);
+    await this.persist(lobby);
+    return lobby;
   }
 
   private createLobby(
@@ -415,6 +506,7 @@ export class GameGateway {
       matchId: null,
       privateCode,
       practice,
+      lab: false,
       chat: new ChatRoom(),
       voiceMuted: new Map(),
     };
@@ -587,6 +679,7 @@ export class GameGateway {
       matchId: saved.matchId,
       privateCode: saved.privateCode ?? null,
       practice: seats.some((seat) => seat.controller === "computer"),
+      lab: false,
       chat: new ChatRoom(),
       voiceMuted: new Map(),
     };
@@ -601,6 +694,7 @@ export class GameGateway {
     const engine = new Engine(saved.matchId, manifest, setups, 11, { catalog: catalogMap() });
     engine.restore(saved.snapshot);
     lobby.engine = engine;
+    lobby.lab = engine.state.lab === true;
     this.lobbies.set(lobby.id, lobby);
     for (const seat of seats) {
       this.tokenLobby.set(seat.token, lobby.id);
@@ -612,6 +706,22 @@ export class GameGateway {
 
   private projections(lobby: LobbyRecord): Array<{ token: string; message: ServerMessage }> {
     if (!lobby.engine || !lobby.matchId) return [];
+    if (lobby.lab) {
+      const seatId = lobby.engine.state.labViewSeat ?? lobby.seats[0]?.seatId;
+      const token = lobby.seats.find((seat) => seat.seatId === seatId)?.token;
+      if (!seatId || !token) return [];
+      return [
+        {
+          token,
+          message: {
+            type: "projection",
+            matchId: lobby.matchId,
+            sequence: lobby.engine.state.sequence,
+            observation: lobby.engine.project(seatId),
+          },
+        },
+      ];
+    }
     return lobby.seats
       .filter((seat) => seat.controller === "human")
       .map((seat) => ({
@@ -634,6 +744,8 @@ export class GameGateway {
       rulesTitle: "Published original + Phase 3 politics modules",
       privateCode: lobby.privateCode,
       practice: lobby.practice,
+      lab: lobby.lab,
+      labNote: lobby.lab ? lobby.engine?.state.labNote || "Mechanic lab" : null,
       unavailablePresets: [ENGINE_EDITION, CRUSADE_EXPANSION, TOURNAMENT_FORMAT, ALTERNATE_FACTION_POWER]
         .filter((preset) => preset.releaseStatus !== "reviewed")
         .map((preset) => ({
@@ -650,7 +762,10 @@ export class GameGateway {
         acknowledged: Boolean(lobby.engine?.state.acknowledged[seat.seatId]),
         controller: seat.controller,
       })),
-      you: lobby.seats.find((seat) => seat.token === token)?.seatId ?? null,
+      you:
+        lobby.lab && lobby.engine?.state.labViewSeat
+          ? lobby.engine.state.labViewSeat
+          : lobby.seats.find((seat) => seat.token === token)?.seatId ?? null,
       deckErrors: {},
     };
   }

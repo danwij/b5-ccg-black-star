@@ -60,6 +60,17 @@ export class MatchSession {
     this.send({ type: "createLobby", displayName, race, practice: false, privateRoom: true });
   }
 
+  async startLab(request: Extract<ClientMessage, { type: "createLab" }>): Promise<void> {
+    await this.beginSession(request.displayName || "Mechanic lab");
+    this.deckSubmitted = true;
+    this.openingSubmitted = true;
+    this.send(request);
+  }
+
+  setLabSeat(seatId: string): void {
+    this.send({ type: "setLabSeat", seatId });
+  }
+
   async joinPrivate(privateCode: string, displayName = "Player", race = "Narn"): Promise<void> {
     await this.beginSession(displayName);
     this.send({ type: "joinLobby", privateCode: privateCode.trim().toUpperCase(), displayName, race });
@@ -125,6 +136,7 @@ export class MatchSession {
 
   /** True when All/DM chat and table voice are available (≥2 humans, match playing). */
   socialEnabled(): boolean {
+    if (this.lobby?.lab) return false;
     if (!this.lobby?.matchId || this.observation?.status !== "playing") return false;
     return this.lobby.seats.filter((seat) => seat.controller === "human").length >= 2;
   }
@@ -179,7 +191,7 @@ export class MatchSession {
   }
 
   async advancePracticeSetup(): Promise<void> {
-    if (!this.lobby) return;
+    if (!this.lobby || this.lobby.lab) return;
     // Private rooms wait for the second seat before submitting decks.
     if (!this.lobby.practice && this.lobby.seats.filter((seat) => seat.controller === "human").length < 2) return;
     if (!this.deckSubmitted) {
@@ -300,14 +312,20 @@ export class MatchSession {
       this.lobby = message.lobby;
       if (message.lobby.matchId) sessionStorage.setItem(STORAGE_MATCH, message.lobby.matchId);
       this.listeners.onLobby?.(message.lobby);
-      const code = message.lobby.privateCode ? ` · code ${message.lobby.privateCode}` : "";
-      this.listeners.onStatus?.(
-        message.lobby.status === "playing"
-          ? "Match in progress"
-          : message.lobby.status === "finished"
-            ? "Match finished"
-            : `Lobby ${message.lobby.status}${code}`,
-      );
+      if (message.lobby.lab) {
+        if (!this.observation) {
+          this.listeners.onStatus?.(message.lobby.labNote ? `Mechanic lab · ${message.lobby.labNote}` : "Mechanic lab");
+        }
+      } else {
+        const code = message.lobby.privateCode ? ` · code ${message.lobby.privateCode}` : "";
+        this.listeners.onStatus?.(
+          message.lobby.status === "playing"
+            ? "Match in progress"
+            : message.lobby.status === "finished"
+              ? "Match finished"
+              : `Lobby ${message.lobby.status}${code}`,
+        );
+      }
       if (message.lobby.matchId && !this.observation) {
         this.send({ type: "requestSnapshot", matchId: message.lobby.matchId });
       }

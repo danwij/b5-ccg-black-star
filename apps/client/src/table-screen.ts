@@ -24,6 +24,7 @@ export type TableScreenHandlers = {
   onChatComposeFocus?: () => void;
   onMicToggle?: () => void;
   onSeatChat?: (seatId: string) => void;
+  onLabSeat?: (seatId: string) => void;
 };
 
 export type TableSocialView = {
@@ -36,6 +37,12 @@ export type TableSocialView = {
   voiceStatus: string;
   humans: Array<{ seatId: string; displayName: string }>;
   catalog: readonly OwnerCardFace[];
+};
+
+export type TableLabView = {
+  note: string;
+  seats: Array<{ seatId: string; label: string }>;
+  activeSeatId: string;
 };
 
 /**
@@ -77,6 +84,7 @@ export class TableScreen {
     observation: SeatObservation,
     status: string,
     social: TableSocialView | null = null,
+    lab: TableLabView | null = null,
   ): Promise<void> {
     const token = ++this.renderToken;
     this.chrome.removeChildren();
@@ -90,9 +98,10 @@ export class TableScreen {
             channel: social.channel,
           }
         : null;
-    const layout = layoutMatchTable(width, height, observation, socialOpts);
+    const labInset = lab ? (width < 800 ? 72 : 44) : 0;
+    const layout = layoutMatchTable(width, height, observation, socialOpts, labInset);
     this.layout = layout;
-    this.hits = layout.hits;
+    this.hits = [...layout.hits];
     this.draft = social?.draft ?? this.draft;
 
     const felt = new Graphics();
@@ -101,6 +110,7 @@ export class TableScreen {
       felt.circle(width / 2, layout.prompt.y + 24, Math.min(width, height) * 0.22).stroke({ width: 2, color: 0x2a3d32, alpha: 0.7 });
     }
     this.chrome.addChild(felt);
+    if (lab) this.drawLabBar(width, labInset, lab);
 
     const catalog = social?.catalog ?? [];
     const speaking = social?.speakingSeats ?? new Set<string>();
@@ -208,11 +218,60 @@ export class TableScreen {
     this.handlers.onRender?.();
   }
 
+  private drawLabBar(width: number, inset: number, lab: TableLabView): void {
+    const bar = new Graphics();
+    bar.rect(0, 0, width, inset).fill({ color: 0x1a2420, alpha: 0.96 });
+    this.chrome.addChild(bar);
+    let x = 12;
+    for (const seat of lab.seats) {
+      const active = seat.seatId === lab.activeSeatId;
+      const w = 148;
+      this.hits.push({
+        id: `lab:seat:${seat.seatId}`,
+        x,
+        y: 8,
+        w,
+        h: 32,
+        label: seat.label,
+        kind: "menu",
+        band: "chrome",
+      });
+      const button = new Graphics();
+      button.roundRect(x, 8, w, 32, 4).fill(active ? 0x5d7a52 : 0x3d5c49);
+      this.chrome.addChild(button);
+      const text = new Text({
+        text: active ? `Viewing ${seat.label}` : `View ${seat.label}`,
+        style: { fill: "#f7f3ea", fontFamily: "Georgia, serif", fontSize: 13 },
+      });
+      text.x = x + 8;
+      text.y = 14;
+      this.chrome.addChild(text);
+      x += w + 8;
+    }
+    const note = new Text({
+      text: lab.note,
+      style: {
+        fill: "#f4e7c5",
+        fontFamily: "Georgia, serif",
+        fontSize: 13,
+        wordWrap: true,
+        wordWrapWidth: Math.max(80, width - x - 170),
+      },
+    });
+    note.x = x;
+    note.y = inset > 44 ? 44 : 14;
+    this.chrome.addChild(note);
+  }
+
   handlePointer(x: number, y: number): void {
     const hit = hitTable(this.hits, x, y);
     if (!hit) return;
     if (hit.id === "menu:home") {
       this.handlers.onLeave();
+      return;
+    }
+    if (hit.id.startsWith("lab:seat:")) {
+      this.handlers.onLabSeat?.(hit.id.slice("lab:seat:".length));
       return;
     }
     if (hit.id.startsWith("chat:tab:")) {

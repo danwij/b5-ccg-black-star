@@ -1,7 +1,7 @@
 import { Container, Graphics, Text } from "pixi.js";
 import { hitTest, type HitBox } from "./layout";
 
-export type HomeAction = "practice" | "catalog" | "host" | "join" | "reconnect";
+export type HomeAction = "practice" | "catalog" | "lab" | "host" | "join" | "reconnect";
 
 /**
  * Canvas home: practice, private 2-player room, catalog, and reconnect.
@@ -27,7 +27,7 @@ export class HomeScreen {
     y += 48;
 
     const blurb = new Text({
-      text: "Practice versus a scripted seat, host a private 2-player table, or browse the card catalog.",
+      text: "Practice versus a scripted seat, host a private 2-player table, inspect card mechanics, or browse the catalog.",
       style: { fill: "#c8d2c4", fontFamily: "Georgia, serif", fontSize: 16, wordWrap: true, wordWrapWidth: panelW },
     });
     blurb.x = x;
@@ -40,9 +40,10 @@ export class HomeScreen {
       { id: "menu:host", x, y: y + 56, w: panelW, h: 48, label: "Host private table", kind: "menu" },
       { id: "menu:join", x, y: y + 112, w: panelW, h: 48, label: "Join with code", kind: "menu" },
       { id: "menu:catalog", x, y: y + 168, w: panelW, h: 48, label: "Card catalog", kind: "menu" },
+      { id: "menu:lab", x, y: y + 224, w: panelW, h: 48, label: "Mechanic lab", kind: "menu" },
     ];
     if (canReconnect) {
-      this.hits.push({ id: "menu:reconnect", x, y: y + 224, w: panelW, h: 48, label: "Reconnect to match", kind: "menu" });
+      this.hits.push({ id: "menu:reconnect", x, y: y + 280, w: panelW, h: 48, label: "Reconnect to match", kind: "menu" });
     }
     for (const hit of this.hits) {
       const row = new Graphics();
@@ -63,7 +64,7 @@ export class HomeScreen {
         style: { fill: "#8a9688", fontFamily: "Georgia, serif", fontSize: 14, wordWrap: true, wordWrapWidth: panelW },
       });
       note.x = x;
-      note.y = y + (canReconnect ? 290 : 236);
+      note.y = y + (canReconnect ? 346 : 292);
       this.root.addChild(note);
     }
   }
@@ -74,6 +75,7 @@ export class HomeScreen {
     if (box?.id === "menu:host") return "host";
     if (box?.id === "menu:join") return "join";
     if (box?.id === "menu:catalog") return "catalog";
+    if (box?.id === "menu:lab") return "lab";
     if (box?.id === "menu:reconnect") return "reconnect";
     return null;
   }

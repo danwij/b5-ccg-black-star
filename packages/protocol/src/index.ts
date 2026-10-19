@@ -17,6 +17,21 @@ export type VoiceSignalPayload =
 export type ClientMessage =
   | { type: "authenticate"; token: string }
   | { type: "createLobby"; displayName: string; race: string; designations?: string[]; practice?: boolean; privateRoom?: boolean }
+  | {
+      type: "createLab";
+      displayName: string;
+      races: [string, string];
+      extraInfluence: number;
+      subjectId: string;
+      placements: Array<{
+        key: string;
+        definitionId: string;
+        seatId: string;
+        zone: "play" | "hand" | "discard";
+        hostKey?: string;
+      }>;
+    }
+  | { type: "setLabSeat"; seatId: string }
   | { type: "joinLobby"; lobbyId?: string; privateCode?: string; displayName: string; race: string; designations?: string[] }
   | { type: "submitDeck"; lobbyId: string; deck: DeckList }
   | { type: "acknowledge"; lobbyId: string }
@@ -84,6 +99,10 @@ export interface LobbyView {
   /** Short join code for private 2-player rooms. */
   privateCode?: string | null;
   practice?: boolean;
+  /** Mechanic lab: one browser plays both seats. Not a private or practice table. */
+  lab?: boolean;
+  /** Subject mechanic line for the lab banner. */
+  labNote?: string | null;
   unavailablePresets: Array<{ id: string; title: string; reason: string }>;
   seats: LobbySeatView[];
   you: string | null;

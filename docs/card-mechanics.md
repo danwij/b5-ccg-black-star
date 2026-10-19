@@ -111,6 +111,10 @@ Shared ops live in `EffectOp` (gain/lose/transfer influence, damage, marks, sear
 4. Passives (Wastelands conspiracy on attack, Carrier Group transfer, Destiny→Dip/Lead, cannot-attack, extra-apply-per-turn) are kernel checks keyed by behavior flags, not free-form text.
 5. Character `onSponsored` ops fire only on ordinary sponsorship entry (not return-to-play / replace).
 
+### Mechanic lab
+
+Home → **Mechanic lab** is a manual canvas sandbox. It reads a compiled mechanic from `GET /lab/mechanic?id=` (`summarizeMechanic` in `@b5/card-catalog/mechanic`) and can place enabled cards on a two-seat table. Overlay-linked owner printings resolve to the `published.*` definition. Blocked cards stay inspectable and cannot be placed. The table is the normal match, bannered as a lab, with one browser switching seats. In-play cards enter through `putIntoPlay`. Each seat also receives its starting ambassador and a short draw deck of Fixture Windfall so an empty deck does not forfeit the faction at the end of the turn. Extra influence is temporary, so it can pay costs without raising power. The card-matrix harness is unchanged.
+
 ### Conflict targets, ability-as, and politics (C49 / C17 / C50)
 
 | Concept | Rule |

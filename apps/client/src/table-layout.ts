@@ -94,6 +94,16 @@ export interface TableLayoutModel {
   chat: ChatPanelLayout | null;
 }
 
+function influenceText(
+  seat: { availableInfluence: number; influenceRating?: number; temporaryInfluence: number } | undefined,
+  withRating: boolean,
+): string {
+  if (!seat) return withRating ? "Infl 0/0" : "Infl 0";
+  const temp = seat.temporaryInfluence > 0 ? `+${seat.temporaryInfluence} temp` : "";
+  if (!withRating) return `Infl ${seat.availableInfluence}${temp}`;
+  return `Infl ${seat.availableInfluence}${temp}/${seat.influenceRating ?? 0}`;
+}
+
 function isBoardZone(zone: string): boolean {
   return zone === "innerCircle" || zone === "support";
 }
@@ -146,6 +156,7 @@ export function layoutMatchTable(
   height: number,
   observation: SeatObservation,
   social: TableSocialLayoutOpts | null = null,
+  topInset = 0,
 ): TableLayoutModel {
   const phone = width < 900;
   const cardW = phone ? 72 : 96;
@@ -162,7 +173,7 @@ export function layoutMatchTable(
   const margin = phone ? 10 : 16;
   const handY = height - cardH - margin;
   const ownBoardY = handY - cardH - (phone ? 12 : 18);
-  const opponentHandY = margin;
+  const opponentHandY = margin + topInset;
   const opponentBoardY = opponentHandY + Math.round(cardH * 0.55) + (phone ? 10 : 14);
   const centerY = Math.round((ownBoardY + opponentBoardY + cardH) / 2) - 24;
 
@@ -181,7 +192,7 @@ export function layoutMatchTable(
     y: handY + Math.round(cardH * 0.15),
     w: seatW,
     h: seatH,
-    label: `${ownFaction?.displayName ?? "You"} · Infl ${ownFaction?.availableInfluence ?? 0}/${ownFaction?.influenceRating ?? 0}`,
+    label: `${ownFaction?.displayName ?? "You"} · ${influenceText(ownFaction, true)}`,
   };
   const ownDeck = {
     x: margin,
@@ -214,7 +225,7 @@ export function layoutMatchTable(
         y: opponentHandY,
         w: seatW,
         h: seatH,
-        label: `${opponent.displayName} · Infl ${opponent.availableInfluence}/${opponent.influenceRating}`,
+        label: `${opponent.displayName} · ${influenceText(opponent, true)}`,
       },
       board: placeRow(boardCards, opponentBoardY, phone ? 5 : 8, width, margin, cardW, cardH, phone),
       handBacks: handBacks(handCount, opponentHandY, width, margin, cardW, cardH, phone),
@@ -243,7 +254,7 @@ export function layoutMatchTable(
           y: opponentHandY,
           w: dockW,
           h: dockH,
-          label: `${opponent.displayName} · ${handCount} in hand · Infl ${opponent.availableInfluence}`,
+          label: `${opponent.displayName} · ${handCount} in hand · ${influenceText(opponent, false)}`,
         },
         board: [],
         handBacks: [],

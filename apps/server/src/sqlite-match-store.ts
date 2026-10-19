@@ -20,8 +20,6 @@ CREATE TABLE IF NOT EXISTS match_events (
   payload TEXT NOT NULL,
   PRIMARY KEY (match_id, sequence)
 );
-
-CREATE INDEX IF NOT EXISTS idx_match_private_code ON match_snapshots(private_code);
 `;
 
 /**
@@ -36,6 +34,7 @@ export class SqliteMatchStore implements MatchStore {
     this.db = new DatabaseSync(databasePath);
     this.db.exec(SCHEMA);
     this.migrate();
+    this.db.exec("CREATE INDEX IF NOT EXISTS idx_match_private_code ON match_snapshots(private_code)");
   }
 
   private migrate(): void {

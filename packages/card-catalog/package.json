@@ -6,7 +6,11 @@
   "exports": {
     ".": "./src/index.ts",
     "./owner": "./src/owner-collection.ts",
-    "./face": "./src/card-face.ts"
+    "./face": "./src/card-face.ts",
+    "./mechanic": "./src/mechanic-summary.ts"
   },
-  "dependencies": { "@b5/rules-api": "0.1.0" }
+  "dependencies": {
+    "@b5/rules-api": "0.1.0",
+    "@b5/card-behaviors": "0.1.0"
+  }
 }

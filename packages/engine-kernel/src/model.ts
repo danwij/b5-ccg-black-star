@@ -459,6 +459,16 @@ export interface MatchState {
     index: number;
     step: "offer" | "remove-deck" | "add-outside" | "pick-hand";
   } | null;
+  /** Mechanic lab match. Absent on snapshots saved before the lab existed. */
+  lab?: boolean;
+  /** Lab board has been installed once. A second install is refused. */
+  labInstalled?: boolean;
+  /** The action prompt has been opened after lab install. */
+  labBooted?: boolean;
+  /** Seat whose observation the lab browser is viewing. */
+  labViewSeat?: string | null;
+  /** Short mechanic line shown on the lab table. */
+  labNote?: string;
 }
 
 export function tensionKey(from: string, to: string): string {
@@ -584,6 +594,11 @@ ambassadorInstanceId: null,
     deckBottomsArePrivate: true,
     attackContext: null,
     changeLog: [],
+    lab: false,
+    labInstalled: false,
+    labBooted: false,
+    labViewSeat: null,
+    labNote: "",
   };
 }
 
