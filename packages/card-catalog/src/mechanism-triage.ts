@@ -1287,6 +1287,7 @@ function suggestWave(
 function simpleGroupBehavior(card: OwnerCardFace): string | null {
   if (card.primaryType !== "Group") return null;
   const body = stripIdentityPrefix(normalizeText(card.rulesText));
+  if (body === stripIdentityPrefix(normalizeText("All Senators gain +2 Diplomacy, +1 Intrigue, and +1 damage resistance while this group is in play."))) return "group.oversight-committee";
   if (body === stripIdentityPrefix(normalizeText("Rotate this group, apply 3 influence and target a Media card. Rotate the target (if ready) for no effect. In addition, its effect text is blanked for the rest of the turn."))) return "group.voice-of-the-resistance";
   if (body === stripIdentityPrefix(normalizeText("Your ambassador gains a Conspiracy Mark. Rotate and target a character with Conspiracy Marks. The target gains +1 Intrigue for each of his Conspiracy Marks. This bonus lasts until the end of this turn."))) return "group.star-chamber";
   if (body === stripIdentityPrefix(normalizeText("Rotate Lurkers to inflict 1 damage on any participant in an Intrigue conflict."))) return "group.lurkers";
@@ -1492,6 +1493,9 @@ function simpleFleetBehavior(card: OwnerCardFace): string | null {
 function simpleEnhancementBehavior(card: OwnerCardFace): string | null {
   if (card.primaryType !== "Enhancement") return null;
   const body = stripIdentityPrefix(normalizeText(card.rulesText));
+  if (body === stripIdentityPrefix(normalizeText("Must be sponsored by a seeress.  Target character gains a Destiny Mark and a Doom mark."))) return "enhancement.prophecy";
+  if (body === stripIdentityPrefix(normalizeText("Requires 1 Shadow Mark.  Target faction cannot perform a build influence action if its influence is 9 or higher (rather than 10)."))) return "enhancement.bureaucratic-controls";
+  if (body === stripIdentityPrefix(normalizeText("The target character gains +1 to his highest ability (you choose one of the tied abilities, if tied)."))) return "enhancement.spoo";
   if (body === stripIdentityPrefix(normalizeText("Limited.  Target character gains +2 Diplomacy and +1 Leadership while enhanced by this card.  Character gains a Destiny Mark."))) return "enhancement.book-of-gquan";
   if (body === stripIdentityPrefix(normalizeText("All fleets attacking or being attacked by the target fleet suffer 1 point of damage before the attack is resolved."))) return "enhancement.energy-mines";
   if (body === stripIdentityPrefix(normalizeText("Cannot be used with any other Weapon enhancement.  Character gains a Strife Mark.  In addition, character inflicts an additional +1 damage when attacking."))) return "enhancement.ppg-rifle";
@@ -1873,6 +1877,7 @@ function proposedBehavior(card: OwnerCardFace, buckets: MechanismBucket[]): stri
   }
   if (card.primaryType === "Agenda") {
     const body = stripIdentityPrefix(normalizeText(card.rulesText));
+    if (body === stripIdentityPrefix(normalizeText("Each character you control gains +1 Diplomacy.  Count every 4 points of Babylon 5's influence as 1 power."))) return "agenda.hope-of-peace";
     if (
       /^your ambassador gains \+?2 leadership\.?\s*gain \+?2 influence for each location you capture\.?\s*lose 2 influence if a location you control is captured\.?\s*you may use captured locations as if they were your own\.?$/i.test(
         body,

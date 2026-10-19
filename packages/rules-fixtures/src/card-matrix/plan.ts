@@ -365,6 +365,9 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
   if (behavior.character?.firstStrike || behavior.character?.cannotBeAttackedByDoomCharacters || behavior.character?.onParticipateAmbassadorDamagePerDoom) addType(into, "character");
   if (behavior.character?.onParticipateAmbassadorDamagePerDoom) addType(into, "fleet");
   if (behavior.fleet?.firstStrike || behavior.fleet?.attackBonusPerOtherFleetNeutralizedThisTurn) { addType(into, "fleet"); addType(into, "character"); addType(into, "enhancement"); }
+  if (behavior.enhancement?.requireSponsorTrait || behavior.enhancement?.factionBuildLimit !== undefined || behavior.agenda?.controlledCharactersAbilityBonus) addType(into, "character");
+  if (behavior.enhancement?.sponsorMarksRequired) for (const type of ["character", "fleet", "group", "location", "enhancement", "agenda"] as const) addType(into, type);
+  if (behavior.agenda?.powerPerBabylonInfluence) addType(into, "enhancement");
   if (behavior.group?.ambassadorGrantsPrintedMarks) addType(into, "character");
   const activated = behavior.group?.activated ?? behavior.character?.activated;
   if (activated?.targetParticipatingConflictType) addType(into, "conflict");

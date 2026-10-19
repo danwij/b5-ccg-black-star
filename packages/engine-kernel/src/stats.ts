@@ -2,6 +2,13 @@ import type { AbilityName, CardDefinition, MarkName } from "@b5/rules-api";
 import { getBehavior, type AbilityWhileBonus, type MilitaryWhileBonus } from "@b5/card-behaviors";
 import type { CardInstance, FactionState, MatchState } from "./model";
 
+/** R2 Oversight Committee, 30 Nov 1999: Senator Young qualifies by his title. */
+export function hasCharacterTrait(card: CardInstance, definition: CardDefinition, trait: string): boolean {
+  if (definition.primaryType !== "character") return false;
+  if (trait.toLowerCase() === "senator" && /^senator\b/i.test(definition.name)) return true;
+  return definition.boldTraits.some(text => !card.suppressedBoldTraits.some(suppressed => suppressed.toLowerCase() === text.toLowerCase()) && text.toLowerCase().includes(trait.toLowerCase()));
+}
+
 /** Shared possessed faction-mark accounting, including source-bestowed and purged grants. */
 export function factionMarkCount(state: MatchState, seat: FactionState, mark: MarkName, catalog: Map<string, CardDefinition>): number {
   const inPlay = (card: CardInstance) => ["support", "innerCircle", "agenda"].includes(card.zone);
@@ -371,6 +378,9 @@ export function baseAbility(
 }
 
 export function preDamageAbility(state: MatchState, card: CardInstance, definition: CardDefinition, ability: AbilityName, catalog: Map<string, CardDefinition>): number {
+  // R2 Nowhere But Down, 12 August 1999: positive card bonuses have no effect while targeted.
+  const blocksIncrease = Object.values(state.instances).some(source => source.attachedTo === card.id && !source.neutralized && (source.zone === "support" || source.zone === "innerCircle") && !cardTextBlanked(state, source, catalog) && getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.aftermath?.hostCannotIncreaseAbilitiesExceptHealing);
+
   let total = baseAbility(card, definition, ability, state);
   const behaviorId =
     definition.behaviorRefsByRuleset[state.manifest.rulesetId] ??
@@ -426,17 +436,19 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
     ) {
       total += abilityWhileBonus(state, card, otherBehavior.aftermath.hostAbilityWhile, ability, catalog);
     }
-    if ((other.zone === "support" || other.zone === "innerCircle") && !cardTextBlanked(state, other, catalog)) {
-      if (definition.primaryType === "character" && other.controllerSeat === card.controllerSeat && (card.zone === "support" || card.zone === "innerCircle")) {
+    if ((other.zone === "support" || other.zone === "innerCircle" || other.zone === "agenda") && !cardTextBlanked(state, other, catalog)) {
+      if (definition.primaryType === "character" && (card.zone === "support" || card.zone === "innerCircle")) {
         for (const aura of otherBehavior?.group?.characterAbilityAuras ?? []) {
-          if (!aura.abilities.includes(ability) || (aura.printedRace && definition.printedRace !== aura.printedRace)) continue;
+          if ((blocksIncrease && aura.amount > 0) || (aura.scope !== "all" && other.controllerSeat !== card.controllerSeat) || !aura.abilities.includes(ability) || (aura.printedRace && definition.printedRace !== aura.printedRace)) continue;
           const traits = definition.boldTraits.filter(trait => !card.suppressedBoldTraits.some(value => value.toLowerCase() === trait.toLowerCase()));
-          if (aura.traitsAny && !aura.traitsAny.some(need => traits.some(trait => trait.toLowerCase().includes(need.toLowerCase())))) continue;
+          if (aura.traitsAny && !aura.traitsAny.some(need => hasCharacterTrait(card, definition, need))) continue;
           if (aura.whileControllerTargetOfWar && !state.conflicts.some(conflict => conflict.war && (conflict.status === "initiated" || conflict.status === "resolved") &&
               (conflict.targetFactionSeat === card.controllerSeat || (conflict.targetLocationId && state.instances[conflict.targetLocationId]?.controllerSeat === card.controllerSeat) || (conflict.targetCardId && state.instances[conflict.targetCardId]?.controllerSeat === card.controllerSeat)))) continue;
           total += aura.amount;
         }
       }
+      const characterBonus = otherBehavior?.agenda?.controlledCharactersAbilityBonus;
+      if (other.zone === "agenda" && !other.faceDown && other.controllerSeat === card.controllerSeat && definition.primaryType === "character" && (card.zone === "support" || card.zone === "innerCircle") && characterBonus?.ability === ability && !(blocksIncrease && characterBonus.amount > 0)) total += characterBonus.amount;
       const aura = otherBehavior?.group?.abilityAura;
       if (
         aura &&
@@ -507,6 +519,7 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
       attachedDef.behaviorRefsByRuleset[state.manifest.rulesetId] ??
       Object.values(attachedDef.behaviorRefsByRuleset)[0];
     const enhancement = cardTextBlanked(state, attached, catalog) ? undefined : getBehavior(attachedBehaviorId)?.enhancement;
+    if (!blocksIncrease && enhancement?.hostHighestAbilityBonus && attached.hostAbilitySelection?.ability === ability && attached.hostAbilitySelection.hostGeneration === card.entryGeneration) total += enhancement.hostHighestAbilityBonus;
     const scaled = enhancement?.hostAbilityPerBabylonInfluence;
     if (scaled?.ability === ability) total += scaled.base + Math.floor(effectiveBabylonInfluence(state, catalog) / scaled.per);
     const hostAbilities = enhancement?.hostAbilities?.length
@@ -612,7 +625,13 @@ export function powerOf(
       penalty += Math.floor(count / effect.per);
     }
   }
-  return rating + entry.powerBonus - penalty;
+  let agendaPower = 0;
+  if (state && catalog) for (const source of Object.values(state.instances)) {
+    if (source.controllerSeat !== entry.seatId || source.zone !== "agenda" || source.faceDown || source.neutralized || cardTextBlanked(state, source, catalog)) continue;
+    const definition = catalog.get(source.definitionId), per = definition && getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId])?.agenda?.powerPerBabylonInfluence;
+    if (per) agendaPower += Math.floor(effectiveBabylonInfluence(state, catalog) / per);
+  }
+  return rating + entry.powerBonus + agendaPower - penalty;
 }
 
 export function roundUpFraction(numerator: number, denominator: number): number {

@@ -1,3 +1,4 @@
+import { hasCharacterTrait } from "./stats";
 import type {
   AbilityName,
   CardDefinition,
@@ -566,6 +567,11 @@ export class Engine {
       this.removeInstance(card, "discard");
       this.promptDrawnDiscard(actor, String(pending.resume.sourceId), pending.resume.ids as string[], Number(pending.resume.remaining), pending.resume.entries as Array<{ id: string; key: string; generation: number }>); return;
     }
+    if (pending.resume.flow === "enhancement-highest-ability") {
+      const source = this.state.instances[String(pending.resume.instanceId)], host = this.state.instances[String(pending.resume.hostId)];
+      if (!source || !host || source.entryGeneration !== pending.resume.sourceGeneration || host.entryGeneration !== pending.resume.hostGeneration) throw new Error("That enhancement or host has left play.");
+      this.applyAttachEnhancement(actor, source.id, host.id, Boolean(pending.resume.openResponses), optionIds[0] as AbilityName); return;
+    }
     if (pending.resume.flow === "hand-inspection") {
       if (optionIds[0] === "done") return;
       if (!optionIds[0].startsWith("page:")) throw new Error("Finish reviewing the hand.");
@@ -653,7 +659,7 @@ export class Engine {
     }
     if (pending.resume.flow === "enhance-faction") {
       const source = this.state.instances[String(pending.resume.instanceId)];
-      if (!source || source.controllerSeat !== actor || source.zone !== "support" || !this.legalFactionEnhancementTargets(source).includes(option)) throw new Error("That faction enhancement target is not legal.");
+      if (!source || source.controllerSeat !== actor || source.zone !== "support" || (pending.resume.sourceGeneration !== undefined && source.entryGeneration !== pending.resume.sourceGeneration) || !this.legalFactionEnhancementTargets(source).includes(option)) throw new Error("That faction enhancement target is not legal.");
       source.enhancedFactionSeat = option;
       this.openResponses("characterSponsored");
       return;
@@ -3091,13 +3097,13 @@ export class Engine {
     this.defer(actor, true);
     const enhancement = this.behavior(card)?.enhancement;
     if (hostId) { this.applyAttachEnhancement(actor, card.id, hostId, true); return; }
-    if (enhancement?.factionCost?.scope === "target") {
+    if ((enhancement?.factionCost?.scope === "target" || enhancement?.factionBuildLimit !== undefined)) {
       const targets = this.legalFactionEnhancementTargets(card);
       if (!targets.length) throw new Error("That faction enhancement has no legal target.");
       this.prompt(this.choice({ chooserSeat: actor, kind: "list", optional: false, visibility: "public",
         prompt: "Choose a faction to enhance.", publicPrompt: `${this.name(actor)} is choosing a faction to enhance.`,
         options: targets.map((id) => ({ id, label: this.name(id) })), min: 1, max: 1,
-        resume: { flow: "enhance-faction", instanceId: card.id } }));
+        resume: { flow: "enhance-faction", instanceId: card.id, sourceGeneration: card.entryGeneration } }));
       return;
     }
     if (enhancement?.squadron || enhancement?.attachTo === "fleet") {
@@ -3211,7 +3217,7 @@ export class Engine {
     return true;
   }
 
-  private applyAttachEnhancement(actor: string, instanceId: string, hostId: string, openResponses: boolean): void {
+  private applyAttachEnhancement(actor: string, instanceId: string, hostId: string, openResponses: boolean, chosenAbility?: AbilityName): void {
     const card = this.state.instances[instanceId];
     const host = this.state.instances[hostId];
     const enhancement = this.behavior(card)?.enhancement;
@@ -3238,6 +3244,17 @@ export class Engine {
         return this.def(other).boldTraits.some((trait) => /weapon/i.test(trait));
       });
       if (hasWeapon) throw new Error("May not be used with any other Weapon enhancement.");
+    }
+    if (enhancement?.hostHighestAbilityBonus) {
+      const abilities = (["diplomacy", "intrigue", "psi", "leadership"] as AbilityName[]).filter(ability => ability !== "psi" || currentAbility(this.state, host, this.def(host), "psi", this.deps.catalog) > 0);
+      const highest = Math.max(...abilities.map(ability => currentAbility(this.state, host, this.def(host), ability, this.deps.catalog)));
+      const choices = abilities.filter(ability => currentAbility(this.state, host, this.def(host), ability, this.deps.catalog) === highest);
+      if (!chosenAbility && choices.length > 1) {
+        this.prompt(this.choice({ chooserSeat: actor, kind: "list", optional: false, visibility: "public", prompt: "Choose a tied highest ability to enhance.", publicPrompt: this.name(actor) + " is choosing an ability.", options: choices.map(ability => ({ id: ability, label: ability })), min: 1, max: 1, resume: { flow: "enhancement-highest-ability", instanceId, hostId, sourceGeneration: card.entryGeneration, hostGeneration: host.entryGeneration, openResponses } })); return;
+      }
+      const ability = chosenAbility ?? choices[0];
+      if (!choices.includes(ability)) throw new Error("Choose a current highest ability.");
+      card.hostAbilitySelection = { ability, hostGeneration: host.entryGeneration };
     }
     // Carrier Group may host any number of each squadron; fixtures allow multiples on non-carriers too.
     card.attachedTo = host.id;
@@ -6060,6 +6077,7 @@ export class Engine {
       resolved?.conflict?.requireFactionMarks ??
       resolved?.character?.sponsorMarksRequired ??
       resolved?.group?.sponsorMarksRequired ??
+      resolved?.enhancement?.sponsorMarksRequired ??
       resolved?.aftermath?.requireFactionMarks;
     if (markGate && (markGate.mark === "shadow" || markGate.mark === "vorlon")) return true;
     return false;
@@ -7709,12 +7727,12 @@ export class Engine {
     if (this.behavior(card)?.enhancement?.hostControl === "any" &&
         !Object.values(this.state.instances).some((host) => this.enhancementAttachmentLegal(card, host))) return false;
     const costEffect = this.behavior(card)?.enhancement?.factionCost;
-    if (costEffect?.scope === "target" && this.legalFactionEnhancementTargets(card).length === 0) return false;
+    if ((costEffect?.scope === "target" || this.behavior(card)?.enhancement?.factionBuildLimit !== undefined) && this.legalFactionEnhancementTargets(card).length === 0) return false;
     if (costEffect?.scope === "global" && Object.values(this.state.instances).some((other) => other.id !== card.id &&
         this.inPlay(other) && this.def(other).identityKey === definition.identityKey)) return false;
     const characterBehavior = this.behavior(card)?.character;
     if (characterBehavior?.cannotSponsor) return false;
-    const sponsorMarks = characterBehavior?.sponsorMarksRequired ?? this.behavior(card)?.group?.sponsorMarksRequired;
+    const sponsorMarks = characterBehavior?.sponsorMarksRequired ?? this.behavior(card)?.group?.sponsorMarksRequired ?? this.behavior(card)?.enhancement?.sponsorMarksRequired;
     if (sponsorMarks) {
       const need = sponsorMarks;
       if (this.factionMarkTotal(seat, need.mark) < need.amount) return false;
@@ -7888,8 +7906,9 @@ export class Engine {
       (entry) => entry.status === "initiated" || entry.status === "resolved",
     )?.type;
     for (const source of Object.values(this.state.instances)) {
-      if (source.controllerSeat !== card.controllerSeat) continue;
       if (source.neutralized || (source.zone !== "support" && source.zone !== "innerCircle")) continue;
+      if (!this.hostTextBlanked(source) && hasCharacterTrait(card, this.def(card), "Senator")) total += this.behavior(source)?.group?.senatorAttackDamageResist ?? 0;
+      if (source.controllerSeat !== card.controllerSeat) continue;
       const aura =
         this.behavior(source)?.group?.controlledCharactersAttackDamageResist ??
         this.behavior(source)?.enhancement?.controlledCharactersAttackDamageResist;
@@ -8009,7 +8028,8 @@ export class Engine {
   }
 
   private canBuild(seat: FactionState): boolean {
-    return seat.influenceRating < 10 && spendable(seat) >= 3 && this.legalSponsors(seat).length > 0;
+    const limits = Object.values(this.state.instances).filter(source => this.inPlay(source) && !source.neutralized && !this.hostTextBlanked(source) && source.enhancedFactionSeat === seat.seatId).map(source => this.behavior(source)?.enhancement?.factionBuildLimit ?? 10);
+    return seat.influenceRating < Math.min(10, ...limits) && spendable(seat) >= 3 && this.legalSponsors(seat).length > 0;
   }
 
   private canHeal(card: CardInstance | undefined): boolean {
@@ -8774,6 +8794,8 @@ export class Engine {
 
   private enhancementSponsorLegal(source: CardInstance, sponsor: CardInstance): boolean {
     const race = this.behavior(source)?.enhancement?.requireSponsorRace ?? (this.def(source).primaryType === "enhancement" && this.def(source).raceRestricted ? this.def(source).printedRace : null);
+    const trait = this.behavior(source)?.enhancement?.requireSponsorTrait;
+    if (trait && !this.effectiveBoldTraits(sponsor).some(text => text.toLowerCase().includes(trait.toLowerCase()))) return false;
     return !race || this.def(sponsor).printedRace === race || this.enhancementUniversalRace(sponsor);
   }
 
@@ -9550,6 +9572,7 @@ export class Engine {
     for (const attached of Object.values(this.state.instances).filter((other) => other.attachedTo === card.id)) attached.zone = "discard";
     card.zone = dest;
     card.attachedTo = null;
+    card.hostAbilitySelection = undefined;
     card.linkedInstanceId = null;
     card.leaderOf = null;
     card.continuous = [];

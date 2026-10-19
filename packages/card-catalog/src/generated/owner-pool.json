@@ -9023,7 +9023,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires 1 Shadow Mark.  Target faction cannot perform a build influence action if its influence is 9 or higher (rather than 10)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.bureaucratic-controls"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "bureaucratic_controls.webp"
@@ -9040,9 +9042,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks] wave=blocked",
+    "coverageNote": "Owner printing 178 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -53404,7 +53406,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "All Senators gain +2 Diplomacy, +1 Intrigue, and +1 damage resistance while this group is in play."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.oversight-committee"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "oversight_committee.webp"
@@ -53421,9 +53425,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Owner printing 1055 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -57731,7 +57735,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Must be sponsored by a seeress.  Target character gains a Destiny Mark and a Doom mark."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.prophecy"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "prophecy.webp"
@@ -57748,9 +57754,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked",
+    "coverageNote": "Owner printing 1141 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -70155,7 +70161,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "The target character gains +1 to his highest ability (you choose one of the tied abilities, if tied)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.spoo"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "spoo.webp"
@@ -70172,9 +70180,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 1387 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -75424,7 +75432,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Each character you control gains +1 Diplomacy.  Count every 4 points of Babylon 5's influence as 1 power."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.hope-of-peace"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "the_hope_of_peace.webp"
@@ -75441,9 +75451,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[agenda] wave=blocked",
+    "coverageNote": "Owner printing 1492 enabled via Phase-4 wave blocked; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

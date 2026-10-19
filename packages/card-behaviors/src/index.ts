@@ -699,9 +699,10 @@ export interface CharacterBehavior {
 }
 
 export interface GroupBehavior {
+  senatorAttackDamageResist?: number;
   ambassadorGrantsPrintedMarks?: boolean;
   onSponsored?: EffectOp[];
-  characterAbilityAuras?: Array<{ abilities: AbilityName[]; amount: number; printedRace?: string; traitsAny?: string[]; whileControllerTargetOfWar?: boolean }>;
+  characterAbilityAuras?: Array<{ scope?: "all"; abilities: AbilityName[]; amount: number; printedRace?: string; traitsAny?: string[]; whileControllerTargetOfWar?: boolean }>;
   sponsorDiscountRaceFleetOrLeader?: { race: string; amount: number };
   automaticOppositionWhenControllerTargeted?: { conflictType: string; amount: number };
   sponsorMarksRequired?: { mark: MarkName; amount: number };
@@ -735,6 +736,10 @@ export interface GroupBehavior {
 /** Enhancement continuous / activated effects. */
 export interface EnhancementBehavior {
   /** Host-controller action; no rotation or cost. */
+  hostHighestAbilityBonus?: number;
+  requireSponsorTrait?: string;
+  sponsorMarksRequired?: { mark: MarkName; amount: number };
+  factionBuildLimit?: number;
   hostMayReturnToOwnerHand?: boolean;
   /** The printed mark is bestowed by active enhancement text, not printed on the recipient. */
   hostGrantsPrintedMarks?: boolean;
@@ -1308,6 +1313,8 @@ export interface ContingencyBehavior {
 }
 
 export interface AgendaBehavior {
+  controlledCharactersAbilityBonus?: { ability: AbilityName; amount: number };
+  powerPerBabylonInfluence?: number;
   hidden: boolean;
   major: boolean;
   blocksStandardVictory: boolean;
@@ -1383,6 +1390,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "location.racial-homeworld", location: { racialHomeworld: true, rotateForConflictInfluenceBonus: 1 } }),
   behavior({ id: "group.lurkers", group: { activated: { rotate: true, target: "any-in-play", targetParticipatingConflictType: "intrigue", validateTargets: true, ops: [{ op: "dealDamage", amount: 1, attack: false }] } } }),
   behavior({ id: "character.na-mel", character: { activated: { rotate: true, discardSelf: true, target: "conflict", conflictType: "intrigue", validateTargets: true, ops: [{ op: "cancelConflict" }] } } }),
+  behavior({ id: "enhancement.prophecy", enhancement: { attachTo: "character", hostControl: "any", allowNeutralizedHost: true, uniquePerHost: true, requireSponsorTrait: "Seeress", hostGrantsPrintedMarks: true } }),
+  behavior({ id: "enhancement.bureaucratic-controls", enhancement: { sponsorMarksRequired: { mark: "shadow", amount: 1 }, factionBuildLimit: 9 } }),
+  behavior({ id: "enhancement.spoo", enhancement: { attachTo: "character", hostControl: "any", allowNeutralizedHost: true, uniquePerHost: true, hostHighestAbilityBonus: 1 } }),
+  behavior({ id: "group.oversight-committee", group: { characterAbilityAuras: [{ scope: "all", abilities: ["diplomacy"], amount: 2, traitsAny: ["Senator"] }, { scope: "all", abilities: ["intrigue"], amount: 1, traitsAny: ["Senator"] }], senatorAttackDamageResist: 1 } }),
+  behavior({ id: "agenda.hope-of-peace", agenda: { hidden: false, major: false, blocksStandardVictory: false, controlledCharactersAbilityBonus: { ability: "diplomacy", amount: 1 }, powerPerBabylonInfluence: 4 } }),
   behavior({ id: "event.uncertain-futures", event: { influenceCost: 0, target: "faction", allowSelfFactionTarget: true, recordEffects: true, marksRequired: 1, requireFactionMarks: { mark: "vorlon", amount: 1 }, variableInfluence: { kind: "discardHand", cardType: "aftermath", perPoint: 4 }, ops: [] } }),
   behavior({ id: "event.minds-eye", event: { influenceCost: 4, target: "faction", recordEffects: true, rotateControlledMinPsi: 4, ops: [{ op: "inspectCards", zone: "hand" }] } }),
   behavior({ id: "event.things-to-come", event: { influenceCost: 1, target: "none", recordEffects: true, rotateControlledTrait: "Seeress", ops: [{ op: "inspectCards", zone: "deck", amount: 10 }] } }),
