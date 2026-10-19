@@ -137,6 +137,11 @@ function simpleEventBehavior(card: OwnerCardFace): string | null {
   const text = normalizeText(card.rulesText);
   if (!text || IDENTITY_ONLY.test(text)) return "event.noop-identity";
   const body = stripIdentityPrefix(text);
+  if (body === stripIdentityPrefix(normalizeText("Requires 1 Shadow Mark to play.  Target a player. The target player must discard a group from his hand.  If he cannot discard a group, he must show you his hand."))) return "event.hidden-corruption";
+  if (body === stripIdentityPrefix(normalizeText("Requires 1 Shadow Mark to play.  Target a player. The target player must discard a fleet from his hand.  If he cannot discard a fleet, he must show you his hand."))) return "event.lost-in-shadows";
+  if (body === stripIdentityPrefix(normalizeText("Requires 1 Shadow Mark to play.  Target a player. The target player must discard a character from his hand.  If he cannot discard a character, he must show you his hand."))) return "event.unheralded-losses";
+  if (body === stripIdentityPrefix(normalizeText("Requires 1 Vorlon Mark to play.  Target a player and apply any amount of Influence. The target player must discard 1 event from his hand for each 3 Influence you apply. If the target cannot discard enough events, he must show you his hand."))) return "event.reducing-risk";
+  if (body === stripIdentityPrefix(normalizeText("Requires 1 Vorlon Mark to play.  Target a player and apply any amount of Influence. The target player must discard 1 enhancement from his hand for each 5 Influence you apply.  If the target cannot discard enough enhancements, he must show you his hand."))) return "event.stripped-bare";
   if (body === stripIdentityPrefix(normalizeText("Target one fleet you control.  Repair as much damage as you wish, at a cost of 2 Influence per point of damage repaired."))) return "event.emergency-repairs";
   if (body === stripIdentityPrefix(normalizeText("Target a non-neutralized character.  Heal as much damage as you wish, at a cost of 1 Influence per point of damage healed."))) return "event.rapid-recovery";
   if (body === stripIdentityPrefix(normalizeText("Target a character.  Character's Intrigue is reduced for the rest of the turn by 1 per influence you apply (to a minimum of 1)."))) return "event.seduction";

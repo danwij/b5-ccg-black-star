@@ -6,6 +6,7 @@ export type DeckSearchFilter = "location" | "contingency" | "conspiracy-requirem
 export type CombatRestriction = "no-attack" | "no-being-attacked" | "no-attack-damage" | "no-damage-when-attacked" | "no-large-fleet-attackers";
 
 export type EffectOp =
+  | { op: "discardHandTypeOrShow"; cardType: "character" | "fleet" | "group" | "event" | "enhancement" | "aftermath"; amount: number }
   | { op: "removeDamage"; amount: number; kind: "normal" | "severe"; repair?: boolean }
   | { op: "halveTargetAbilities" }
   | { op: "damagePerTargetDoomAndLostAftermath" }
@@ -368,6 +369,7 @@ export type EffectOp =
 
 /** Player-selected influence, compiled to typed effects after final validation. */
 export type VariableInfluenceSpec =
+  | { kind: "discardHand"; cardType: "event" | "enhancement"; perPoint: number }
   | { kind: "repair" | "healNormal" | "removeSevere"; perPoint: number }
   | { kind: "ability"; ability: AbilityName; perPoint: number; direction: 1 | -1; floor?: number; cap?: number };
 
@@ -1378,6 +1380,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "location.racial-homeworld", location: { racialHomeworld: true, rotateForConflictInfluenceBonus: 1 } }),
   behavior({ id: "group.lurkers", group: { activated: { rotate: true, target: "any-in-play", targetParticipatingConflictType: "intrigue", validateTargets: true, ops: [{ op: "dealDamage", amount: 1, attack: false }] } } }),
   behavior({ id: "character.na-mel", character: { activated: { rotate: true, discardSelf: true, target: "conflict", conflictType: "intrigue", validateTargets: true, ops: [{ op: "cancelConflict" }] } } }),
+  behavior({ id: "event.hidden-corruption", event: { influenceCost: 5, target: "faction", allowSelfFactionTarget: true, recordEffects: true, marksRequired: 1, requireFactionMarks: { mark: "shadow", amount: 1 }, ops: [{ op: "discardHandTypeOrShow", cardType: "group", amount: 1 }] } }),
+  behavior({ id: "event.lost-in-shadows", event: { influenceCost: 6, target: "faction", allowSelfFactionTarget: true, recordEffects: true, marksRequired: 1, requireFactionMarks: { mark: "shadow", amount: 1 }, ops: [{ op: "discardHandTypeOrShow", cardType: "fleet", amount: 1 }] } }),
+  behavior({ id: "event.unheralded-losses", event: { influenceCost: 6, target: "faction", allowSelfFactionTarget: true, recordEffects: true, marksRequired: 1, requireFactionMarks: { mark: "shadow", amount: 1 }, ops: [{ op: "discardHandTypeOrShow", cardType: "character", amount: 1 }] } }),
+  behavior({ id: "event.reducing-risk", event: { influenceCost: 0, target: "faction", allowSelfFactionTarget: true, recordEffects: true, marksRequired: 1, requireFactionMarks: { mark: "vorlon", amount: 1 }, variableInfluence: { kind: "discardHand", cardType: "event", perPoint: 3 }, ops: [] } }),
+  behavior({ id: "event.stripped-bare", event: { influenceCost: 0, target: "faction", allowSelfFactionTarget: true, recordEffects: true, marksRequired: 1, requireFactionMarks: { mark: "vorlon", amount: 1 }, variableInfluence: { kind: "discardHand", cardType: "enhancement", perPoint: 5 }, ops: [] } }),
   behavior({ id: "event.emergency-repairs", event: { influenceCost: 0, target: "fleet", recordEffects: true, variableInfluence: { kind: "repair", perPoint: 2 }, ops: [] } }),
   behavior({ id: "event.rapid-recovery", event: { influenceCost: 0, target: "character", recordEffects: true, variableInfluence: { kind: "healNormal", perPoint: 1 }, ops: [] } }),
   behavior({ id: "event.seduction", event: { influenceCost: 0, target: "character", recordEffects: true, variableInfluence: { kind: "ability", ability: "intrigue", perPoint: 1, direction: -1, floor: 1 }, ops: [] } }),

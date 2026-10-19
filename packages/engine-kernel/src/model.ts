@@ -223,6 +223,7 @@ export interface DirectedChangeRecord {
 }
 
 export type OperationKind =
+  | "handDiscard"
   | "effectTextApplication"
   | "damageRemoval"
   | "garrisonDuty"
@@ -311,6 +312,7 @@ export interface AftermathPlayRecord {
 
 /** Ledger entry for an event play (Not Meant to Be / REV). */
 export interface EventPlayRecord {
+  sourceInstanceId?: string;
   id: string;
   definitionId: string;
   playerSeat: string;

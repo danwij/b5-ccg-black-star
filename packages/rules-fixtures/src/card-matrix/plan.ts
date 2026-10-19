@@ -340,6 +340,9 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
 
   if (behavior.character?.activated?.ops.some(op => op.op === "damagePerTargetDoomAndLostAftermath")) addType(into, "aftermath");
   if (behavior.event?.variableInfluence || behavior.character?.activated?.variableInfluence) addType(into, "aftermath");
+  const handOp = behavior.event?.ops.find(op => op.op === "discardHandTypeOrShow");
+  if (handOp?.op === "discardHandTypeOrShow") addType(into, handOp.cardType);
+  if (behavior.event?.variableInfluence?.kind === "discardHand") addType(into, behavior.event.variableInfluence.cardType);
   if (behavior.event?.rotateAmbassadorAndTrait || behavior.event?.rotateControlledTrait) addType(into, "character");
   if (behavior.event?.ops.some(op => op.op === "suppressTextUntilEot")) addType(into, "conflict");
   if (behavior.event?.ops.some(op => op.op === "damageCharactersWithTrait")) addType(into, "character");

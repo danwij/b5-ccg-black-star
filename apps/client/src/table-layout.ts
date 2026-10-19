@@ -217,6 +217,7 @@ export function layoutMatchTable(
       (card) => card.controllerSeat === opponent.seatId && isBoardZone(card.zone) && !card.hidden,
     );
     const handCount = observation.opponentHandCounts[opponent.seatId] ?? 0;
+    const shownHand = observation.cards.filter(card => card.ownerSeat === opponent.seatId && card.zone === "hand" && !card.hidden);
     opponents.push({
       seatId: opponent.seatId,
       role: "facing",
@@ -227,8 +228,8 @@ export function layoutMatchTable(
         h: seatH,
         label: `${opponent.displayName} · ${influenceText(opponent, true)}`,
       },
-      board: placeRow(boardCards, opponentBoardY, phone ? 5 : 8, width, margin, cardW, cardH, phone),
-      handBacks: handBacks(handCount, opponentHandY, width, margin, cardW, cardH, phone),
+      board: placeRow(shownHand.length ? shownHand : boardCards, opponentBoardY, phone ? 5 : 8, width, margin, cardW, cardH, phone),
+      handBacks: shownHand.length ? [] : handBacks(handCount, opponentHandY, width, margin, cardW, cardH, phone),
       deck: {
         x: width - margin - pileW,
         y: opponentBoardY,
@@ -256,7 +257,7 @@ export function layoutMatchTable(
           h: dockH,
           label: `${opponent.displayName} · ${handCount} in hand · ${influenceText(opponent, false)}`,
         },
-        board: [],
+        board: placeRow(observation.cards.filter(card => card.ownerSeat === opponent.seatId && card.zone === "hand" && !card.hidden), opponentBoardY, 3, width, margin, cardW, cardH, phone),
         handBacks: [],
         deck: {
           x,
@@ -271,6 +272,7 @@ export function layoutMatchTable(
 
   const facing = opponents.find((lane) => lane.role === "facing") ?? opponents[0];
   const promptText =
+    observation.pending?.youAreChooser && observation.pending.decision?.kind === "hand-inspection" ? observation.pending.decision.prompt :
     arrangement === "multi-pending"
       ? `Multi-seat table (${otherFactions.length} opponents) — provisional dock; dual-band layout is for 2-player.`
       : observation.pending?.youAreChooser

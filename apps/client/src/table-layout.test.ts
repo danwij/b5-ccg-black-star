@@ -181,3 +181,20 @@ describe("match table layout", () => {
     expect(hitTable(layout.hits, layout.chat!.mic.x + 2, layout.chat!.mic.y + 2)?.id).toBe("chat:mic");
   });
 });
+
+
+describe("private shown-hand geometry", () => {
+  it.each([[1200, 800], [390, 844], [320, 700]])("%s by %s keeps every shown card inspectable", (width, height) => {
+    const observation = baseObservation();
+    observation.cards.push(...Array.from({ length: 3 }, (_, index) => ({ ...observation.hand[0], viewRef: "shown-" + index, ownerSeat: "seat-2", controllerSeat: "seat-2", zone: "hand" as const })));
+    observation.pending = { decisionId: "review", chooserSeat: "seat-1", youAreChooser: true, publicPrompt: "Reviewing a hand", decision: { decisionId: "review", kind: "hand-inspection", optional: false, prompt: "Review shown cards", chooserSeat: "seat-1", min: 1, max: 1, options: [{ id: "done", label: "Finished reviewing" }] } };
+    const layout = layoutMatchTable(width, height, observation);
+    expect(layout.opponentHandBacks).toHaveLength(0);
+    for (const index of [0, 1, 2]) {
+      const card = layout.opponents[0].board.find(entry => entry.card.viewRef === "shown-" + index)!;
+      expect(card).toBeDefined(); expect(card.x).toBeGreaterThanOrEqual(0); expect(card.x + card.w).toBeLessThanOrEqual(width);
+      expect(hitTable(layout.hits, card.x + card.w / 2, card.y + card.h / 2)?.viewRef).toBe(card.card.viewRef);
+    }
+    expect(layout.ownHand.map(entry => entry.card.viewRef)).toEqual(["h1"]);
+  });
+});
