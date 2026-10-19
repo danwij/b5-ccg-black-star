@@ -9321,7 +9321,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Draw 5 cards. Discard 2 of the cards you drew."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.buy-new-resources"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "buy_new_resources.webp"
@@ -9338,9 +9340,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 184 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -13626,7 +13628,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target character you control gains a Conspiracy Mark. You may look at one randomly-selected card in another player's hand."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.conspiracy"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "conspiracy.webp"
@@ -13643,9 +13647,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked",
+    "coverageNote": "Owner printing 269 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -75723,7 +75727,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate a character you control with a Psi of 4 or more to look at all cards in another player's hand."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.minds-eye"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "the_mind's_eye.webp"
@@ -75740,9 +75746,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 1498 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -77068,7 +77074,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate a Seeress.  Look at the top 10 cards in your deck, but do not change their order."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.things-to-come"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "things_to_come.webp"
@@ -77085,9 +77093,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[search-shuffle, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 1525 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -79703,7 +79711,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires 1 Vorlon Mark to play.  Target a player and apply any amount of Influence. The target player must discard 1 aftermath from his hand for each 4 Influence you apply. If the target cannot discard enough aftermaths, he must show you his hand."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.uncertain-futures"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "uncertain_futures.webp"
@@ -79720,9 +79730,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, aftermath-targeting] wave=blocked",
+    "coverageNote": "Owner printing 1577 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

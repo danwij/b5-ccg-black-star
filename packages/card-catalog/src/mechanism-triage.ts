@@ -137,6 +137,11 @@ function simpleEventBehavior(card: OwnerCardFace): string | null {
   const text = normalizeText(card.rulesText);
   if (!text || IDENTITY_ONLY.test(text)) return "event.noop-identity";
   const body = stripIdentityPrefix(text);
+  if (body === stripIdentityPrefix(normalizeText("Requires 1 Vorlon Mark to play.  Target a player and apply any amount of Influence. The target player must discard 1 aftermath from his hand for each 4 Influence you apply. If the target cannot discard enough aftermaths, he must show you his hand."))) return "event.uncertain-futures";
+  if (body === stripIdentityPrefix(normalizeText("Rotate a character you control with a Psi of 4 or more to look at all cards in another player's hand."))) return "event.minds-eye";
+  if (body === stripIdentityPrefix(normalizeText("Rotate a Seeress.  Look at the top 10 cards in your deck, but do not change their order."))) return "event.things-to-come";
+  if (body === stripIdentityPrefix(normalizeText("Target character you control gains a Conspiracy Mark. You may look at one randomly-selected card in another player's hand."))) return "event.conspiracy";
+  if (body === stripIdentityPrefix(normalizeText("Draw 5 cards. Discard 2 of the cards you drew."))) return "event.buy-new-resources";
   if (body === stripIdentityPrefix(normalizeText("Requires 1 Shadow Mark to play.  Target a player. The target player must discard a group from his hand.  If he cannot discard a group, he must show you his hand."))) return "event.hidden-corruption";
   if (body === stripIdentityPrefix(normalizeText("Requires 1 Shadow Mark to play.  Target a player. The target player must discard a fleet from his hand.  If he cannot discard a fleet, he must show you his hand."))) return "event.lost-in-shadows";
   if (body === stripIdentityPrefix(normalizeText("Requires 1 Shadow Mark to play.  Target a player. The target player must discard a character from his hand.  If he cannot discard a character, he must show you his hand."))) return "event.unheralded-losses";

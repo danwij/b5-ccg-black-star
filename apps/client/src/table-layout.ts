@@ -197,7 +197,8 @@ export function layoutMatchTable(
   const centerY = Math.round((ownBoardY + opponentBoardY + cardH) / 2) - 24;
 
   const ownHand = placeRow(ownHandCards, handY, phone ? 6 : 10, width, margin, cardW, cardH, phone);
-  const ownBoard = placeRow(ownBoardCards, ownBoardY, phone ? 5 : 8, width, margin, cardW, cardH, phone);
+  const shownDeck = observation.cards.filter(card => card.ownerSeat === you && card.zone === "deck" && !card.hidden);
+  const ownBoard = placeRow(shownDeck.length ? shownDeck : ownBoardCards, ownBoardY, phone ? 5 : 8, width, margin, cardW, cardH, phone);
 
   const seatW = phone ? 140 : 180;
   const seatH = 64;

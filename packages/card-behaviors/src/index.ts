@@ -6,6 +6,8 @@ export type DeckSearchFilter = "location" | "contingency" | "conspiracy-requirem
 export type CombatRestriction = "no-attack" | "no-being-attacked" | "no-attack-damage" | "no-damage-when-attacked" | "no-large-fleet-attackers";
 
 export type EffectOp =
+  | { op: "inspectCards"; zone: "hand" | "deck"; amount?: number; optionalOtherPlayer?: boolean }
+  | { op: "drawThenDiscardDrawn"; draw: number; discard: number }
   | { op: "discardHandTypeOrShow"; cardType: "character" | "fleet" | "group" | "event" | "enhancement" | "aftermath"; amount: number }
   | { op: "removeDamage"; amount: number; kind: "normal" | "severe"; repair?: boolean }
   | { op: "halveTargetAbilities" }
@@ -369,7 +371,7 @@ export type EffectOp =
 
 /** Player-selected influence, compiled to typed effects after final validation. */
 export type VariableInfluenceSpec =
-  | { kind: "discardHand"; cardType: "event" | "enhancement"; perPoint: number }
+  | { kind: "discardHand"; cardType: "event" | "enhancement" | "aftermath"; perPoint: number }
   | { kind: "repair" | "healNormal" | "removeSevere"; perPoint: number }
   | { kind: "ability"; ability: AbilityName; perPoint: number; direction: 1 | -1; floor?: number; cap?: number };
 
@@ -384,6 +386,7 @@ export interface EventBehavior {
   requireAllMajorAgendasBeforeShadowWar?: boolean;
   irreversibleEffectReason?: string;
   allowSelfFactionTarget?: boolean;
+  rotateControlledMinPsi?: number;
   rotateControlledTrait?: string;
   maxTargetPrintedMilitary?: number;
   /** Rotate the ambassador and a separate controlled character with this trait. */
@@ -1380,6 +1383,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "location.racial-homeworld", location: { racialHomeworld: true, rotateForConflictInfluenceBonus: 1 } }),
   behavior({ id: "group.lurkers", group: { activated: { rotate: true, target: "any-in-play", targetParticipatingConflictType: "intrigue", validateTargets: true, ops: [{ op: "dealDamage", amount: 1, attack: false }] } } }),
   behavior({ id: "character.na-mel", character: { activated: { rotate: true, discardSelf: true, target: "conflict", conflictType: "intrigue", validateTargets: true, ops: [{ op: "cancelConflict" }] } } }),
+  behavior({ id: "event.uncertain-futures", event: { influenceCost: 0, target: "faction", allowSelfFactionTarget: true, recordEffects: true, marksRequired: 1, requireFactionMarks: { mark: "vorlon", amount: 1 }, variableInfluence: { kind: "discardHand", cardType: "aftermath", perPoint: 4 }, ops: [] } }),
+  behavior({ id: "event.minds-eye", event: { influenceCost: 4, target: "faction", recordEffects: true, rotateControlledMinPsi: 4, ops: [{ op: "inspectCards", zone: "hand" }] } }),
+  behavior({ id: "event.things-to-come", event: { influenceCost: 1, target: "none", recordEffects: true, rotateControlledTrait: "Seeress", ops: [{ op: "inspectCards", zone: "deck", amount: 10 }] } }),
+  behavior({ id: "event.conspiracy", event: { influenceCost: 1, target: "controlled-character", recordEffects: true, ops: [{ op: "addMark", mark: "conspiracy", amount: 1 }, { op: "inspectCards", zone: "hand", amount: 1, optionalOtherPlayer: true }] } }),
+  behavior({ id: "event.buy-new-resources", event: { influenceCost: 6, target: "none", recordEffects: true, irreversibleEffectReason: "Drawing hidden cards cannot be reversed (REV03).", ops: [{ op: "drawThenDiscardDrawn", draw: 5, discard: 2 }] } }),
   behavior({ id: "event.hidden-corruption", event: { influenceCost: 5, target: "faction", allowSelfFactionTarget: true, recordEffects: true, marksRequired: 1, requireFactionMarks: { mark: "shadow", amount: 1 }, ops: [{ op: "discardHandTypeOrShow", cardType: "group", amount: 1 }] } }),
   behavior({ id: "event.lost-in-shadows", event: { influenceCost: 6, target: "faction", allowSelfFactionTarget: true, recordEffects: true, marksRequired: 1, requireFactionMarks: { mark: "shadow", amount: 1 }, ops: [{ op: "discardHandTypeOrShow", cardType: "fleet", amount: 1 }] } }),
   behavior({ id: "event.unheralded-losses", event: { influenceCost: 6, target: "faction", allowSelfFactionTarget: true, recordEffects: true, marksRequired: 1, requireFactionMarks: { mark: "shadow", amount: 1 }, ops: [{ op: "discardHandTypeOrShow", cardType: "character", amount: 1 }] } }),

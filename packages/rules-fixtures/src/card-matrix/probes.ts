@@ -1,3 +1,4 @@
+import { inspectionIds, probeInspection } from "../inspection-fixtures";
 import { handPressureIds, probeHandPressure } from "../hand-pressure-fixtures";
 import { variableIds, probeVariable } from "../variable-influence-fixtures";
 import { penaltyIds, probePenalty } from "../targeted-penalty-fixtures";
@@ -270,6 +271,7 @@ export function probeCore(plan: CardTestPlan): void {
  * Also asserts the nearest illegal neighbor when a target kind exists.
  */
 export function probeMechanism(plan: CardTestPlan): void {
+  if (inspectionIds.includes(plan.card.id)) { probeInspection(plan.card); return; }
   if (handPressureIds.includes(plan.card.id)) { probeHandPressure(plan.card); return; }
   if (variableIds.includes(plan.card.id)) { probeVariable(plan.card); return; }
   if (penaltyIds.includes(plan.card.id)) { probePenalty(plan.card); return; }
@@ -2236,6 +2238,7 @@ export function probeMechanism(plan: CardTestPlan): void {
  * Asserts type eligibility and, for fleet-AOE aftermaths, that each fleet is a participant target.
  */
 export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefinition, interactType: CardType): void {
+  if (inspectionIds.includes(plan.card.id)) { probeInspection(plan.card, counterpart); return; }
   if (handPressureIds.includes(plan.card.id)) { probeHandPressure(plan.card, counterpart); return; }
   if (variableIds.includes(plan.card.id)) { probeVariable(plan.card, counterpart); return; }
   if (penaltyIds.includes(plan.card.id)) { probePenalty(plan.card, counterpart); return; }

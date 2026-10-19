@@ -545,10 +545,31 @@ export class Engine {
       this.beginTypedHandDiscard(String(pending.resume.effectActor), sourceId, actor, String(pending.resume.cardType), Number(pending.resume.remaining) - 1);
       return;
     }
+    if (pending.resume.flow === "optional-hand-inspection") {
+      if (optionIds[0] === "decline") return;
+      const seatId = optionIds[0];
+      if (!activeFactions(this.state).some(seat => seat.seatId === seatId && seatId !== actor)) throw new Error("Choose another active player.");
+      const hand = this.hand(seatId);
+      const picked = makeRng(this.state).shuffle(hand, "inspect-random:" + this.state.sequence).slice(0, Number(pending.resume.amount));
+      this.beginCardInspection(actor, String(pending.resume.sourceId), picked, "hand"); return;
+    }
+    if (pending.resume.flow === "drawn-discard") {
+      const card = this.state.instances[optionIds[0]], ids = pending.resume.ids as string[];
+      if (!card || !ids.includes(card.id) || !(pending.resume.entries as Array<{ id: string; key: string; generation: number }>).some(entry => entry.id === card.id && entry.key === card.secretKey && entry.generation === card.entryGeneration) || card.ownerSeat !== actor || card.zone !== "hand") throw new Error("Choose one of the cards just drawn.");
+      card.zone = "discard"; card.faceDown = false;
+      this.log("public", this.name(actor) + " discards " + this.def(card).name + ".");
+      this.promptDrawnDiscard(actor, String(pending.resume.sourceId), ids.filter(id => id !== card.id), Number(pending.resume.remaining) - 1, pending.resume.entries as Array<{ id: string; key: string; generation: number }>); return;
+    }
+    if (pending.resume.flow === "event-draw-exhaustion") {
+      const card = this.state.instances[optionIds[0]];
+      if (!card || card.controllerSeat !== actor || card.zone !== "innerCircle" || card.id === faction(this.state, actor).ambassadorInstanceId) throw new Error("Choose an Inner Circle character other than your ambassador.");
+      this.removeInstance(card, "discard");
+      this.promptDrawnDiscard(actor, String(pending.resume.sourceId), pending.resume.ids as string[], Number(pending.resume.remaining), pending.resume.entries as Array<{ id: string; key: string; generation: number }>); return;
+    }
     if (pending.resume.flow === "hand-inspection") {
       if (optionIds[0] === "done") return;
       if (!optionIds[0].startsWith("page:")) throw new Error("Finish reviewing the hand.");
-      this.promptHandInspection(actor, String(pending.resume.sourceId), pending.resume.cards as Array<{ id: string; key: string; generation: number }>, Number(optionIds[0].slice(5)));
+      this.promptHandInspection(actor, String(pending.resume.sourceId), pending.resume.cards as Array<{ id: string; key: string; generation: number }>, Number(optionIds[0].slice(5)), pending.resume.zone === "deck" ? "deck" : "hand");
       return;
     }
     if (pending.resume.flow === "variable-influence") {
@@ -3295,10 +3316,10 @@ export class Engine {
   private eventPlayLegal(actor: string, card: CardInstance): boolean {
     const behavior = this.behavior(card)?.event;
     if (!behavior || !this.identityAllows(this.def(card))) return false;
-    if (behavior.rotateAmbassadorAndTrait || behavior.rotateControlledTrait) {
+    if (behavior.rotateAmbassadorAndTrait || behavior.rotateControlledTrait || behavior.rotateControlledMinPsi !== undefined) {
       const ambassador = this.state.instances[faction(this.state, actor).ambassadorInstanceId ?? ""];
       if (behavior.rotateAmbassadorAndTrait && (!ambassador || !this.searchCostCharacterReady(actor, ambassador))) return false;
-      if (!this.searchRotationCandidates(actor, (behavior.rotateAmbassadorAndTrait ?? behavior.rotateControlledTrait)!, Boolean(behavior.rotateAmbassadorAndTrait)).length) return false;
+      if (!this.eventRotationCandidates(actor, behavior).length) return false;
     }
     if (behavior.maxTargetPrintedMilitary !== undefined && !this.targetsFor(actor, "fleet").some(target => (this.def(target).printedAbilities.military ?? 0) <= behavior.maxTargetPrintedMilitary!)) return false;
     if (behavior.requireSupportingLocationConflict && !this.targetsFor(actor, "fleet").some((target) => this.supportsLocationConflict(target))) return false;
@@ -3631,14 +3652,28 @@ export class Engine {
     this.promptHandInspection(actor, sourceId, hand.map(card => ({ id: card.id, key: card.secretKey, generation: card.entryGeneration })), 0);
   }
 
-  private promptHandInspection(actor: string, sourceId: string, cards: Array<{ id: string; key: string; generation: number }>, page: number): void {
+  private promptHandInspection(actor: string, sourceId: string, cards: Array<{ id: string; key: string; generation: number }>, page: number, zone: "hand" | "deck" = "hand"): void {
     const pages = Math.ceil(cards.length / 3);
     if (!Number.isInteger(page) || page < 0 || page >= pages) throw new Error("Choose a hand page.");
     const options: Array<{ id: string; label: string }> = [];
     if (page > 0) options.push({ id: "page:" + (page - 1), label: "Previous cards" });
     if (page + 1 < pages) options.push({ id: "page:" + (page + 1), label: "Next cards" });
     options.push({ id: "done", label: "Finished reviewing" });
-    this.prompt(this.choice({ chooserSeat: actor, kind: "hand-inspection", optional: false, visibility: "chooser", prompt: "Review the shown hand (page " + (page + 1) + " of " + pages + "). Tap a card to inspect it.", publicPrompt: this.name(actor) + " is reviewing a shown hand.", options, min: 1, max: 1, resume: { flow: "hand-inspection", sourceId, cards, page } }));
+    this.prompt(this.choice({ chooserSeat: actor, kind: "hand-inspection", optional: false, visibility: "chooser", prompt: "Review the shown " + zone + " (page " + (page + 1) + " of " + pages + "). Tap a card to inspect it.", publicPrompt: this.name(actor) + " is reviewing shown cards.", options, min: 1, max: 1, resume: { flow: "hand-inspection", sourceId, cards, page, zone } }));
+  }
+
+  private beginCardInspection(actor: string, sourceId: string, cards: CardInstance[], zone: "hand" | "deck"): void {
+    if (!cards.length) return;
+    const play = this.state.eventPlays.slice().reverse().find(entry => entry.sourceInstanceId === sourceId);
+    if (play) play.irreversibleReason = "Private information cannot be unrevealed (REV03).";
+    this.log("chooser", "Shown cards: " + cards.map(card => this.def(card).name).join(", ") + ".", actor);
+    this.promptHandInspection(actor, sourceId, cards.map(card => ({ id: card.id, key: card.secretKey, generation: card.entryGeneration })), 0, zone);
+  }
+
+  private promptDrawnDiscard(actor: string, sourceId: string, ids: string[], remaining: number, entries = ids.map(id => ({ id, key: this.state.instances[id].secretKey, generation: this.state.instances[id].entryGeneration }))): void {
+    const choices = ids.map(id => this.state.instances[id]).filter(card => card && card.zone === "hand" && card.ownerSeat === actor && entries.some(entry => entry.id === card.id && entry.key === card.secretKey && entry.generation === card.entryGeneration));
+    if (remaining <= 0 || !choices.length) return;
+    this.prompt(this.choice({ chooserSeat: actor, kind: "hand-discard", optional: false, visibility: "chooser", prompt: "Discard a card just drawn (" + remaining + " remaining).", publicPrompt: this.name(actor) + " is choosing from drawn cards.", options: choices.map(card => ({ id: card.id, label: this.def(card).name })), min: 1, max: 1, resume: { flow: "drawn-discard", sourceId, ids, entries, remaining } }));
   }
 
   private eventInfluenceCost(actor: string, source: CardInstance, targetId: string | null): number {
@@ -3787,14 +3822,18 @@ export class Engine {
         !this.targetsFor(actor, behavior.event.target).some((entry) => entry.id === targetId)) throw new Error("Choose a matching card in your discard pile.");
     if (behavior.event.target === "character" && !this.targetsFor(actor, "character").some((entry) => entry.id === targetId)) throw new Error("Choose an in-play character.");
     if (behavior.event.requireSupportingLocationConflict && (!targetId || !this.state.instances[targetId] || !this.supportsLocationConflict(this.state.instances[targetId]!))) throw new Error("Choose a fleet supporting a location-targeting conflict.");
-    if (["character", "character-or-fleet", "fleet", "enhancement"].includes(behavior.event.target) && !this.targetsFor(actor, behavior.event.target).some(target => target.id === targetId)) throw new Error("Choose a matching in-play target.");
+    if (["character", "controlled-character", "character-or-fleet", "fleet", "enhancement"].includes(behavior.event.target) && !this.targetsFor(actor, behavior.event.target).some(target => target.id === targetId)) throw new Error("Choose a matching in-play target.");
     if (behavior.event.maxTargetPrintedMilitary !== undefined && (!targetId || this.def(this.state.instances[targetId]).primaryType !== "fleet" || (this.def(this.state.instances[targetId]).printedAbilities.military ?? 0) > behavior.event.maxTargetPrintedMilitary)) throw new Error("That fleet's printed Military is too high.");
     if (behavior.event.allowSelfFactionTarget && (!targetId || !activeFactions(this.state).some(entry => entry.ambassadorInstanceId === targetId || `seat:${entry.seatId}` === targetId))) throw new Error("Choose an active player.");
+    if (behavior.event.target === "faction") {
+      const allowSelf = behavior.event.allowSelfFactionTarget || behavior.event.ops.some(op => op.op === "adjustUnrest");
+      if (!activeFactions(this.state).some(entry => (allowSelf || entry.seatId !== actor) && (entry.ambassadorInstanceId === targetId || `seat:${entry.seatId}` === targetId))) throw new Error("Choose an active eligible player.");
+    }
     const rotationTrait = behavior.event.rotateAmbassadorAndTrait ?? behavior.event.rotateControlledTrait;
-    if (rotationTrait) {
+    if (rotationTrait || behavior.event.rotateControlledMinPsi !== undefined) {
       const ambassador = this.state.instances[seat.ambassadorInstanceId ?? ""];
       if (behavior.event.rotateAmbassadorAndTrait && (!ambassador || !this.searchCostCharacterReady(actor, ambassador))) throw new Error("Your ambassador must be ready to rotate.");
-      const candidates = this.searchRotationCandidates(actor, rotationTrait, Boolean(behavior.event.rotateAmbassadorAndTrait));
+      const candidates = this.eventRotationCandidates(actor, behavior.event);
       if (!rotationCostId) {
         if (!candidates.length) throw new Error("A separate ready character with the required trait must rotate.");
         this.prompt(this.choice({ chooserSeat: actor, kind: "list", optional: false, visibility: "public",
@@ -3849,7 +3888,7 @@ export class Engine {
         throw new Error("Cannot play while a Psi Corps faction is in the game.");
       }
     }
-    if (rotationTrait && rotationCostId) {
+    if ((rotationTrait || behavior.event.rotateControlledMinPsi !== undefined) && rotationCostId) {
       if (behavior.event.rotateAmbassadorAndTrait) this.rotateCard(this.state.instances[seat.ambassadorInstanceId!]);
       this.rotateCard(this.state.instances[rotationCostId]);
     }
@@ -4559,6 +4598,21 @@ export class Engine {
         if (!conflict) throw new Error("Choose a conflict.");
         conflict.support += op.amount;
         conflict.sides[actor] = (conflict.sides[actor] ?? 0) + op.amount;
+      } else if (op.op === "inspectCards") {
+        if (op.optionalOtherPlayer) {
+          this.prompt(this.choice({ chooserSeat: actor, kind: "list", optional: true, visibility: "chooser", prompt: "You may inspect a random card in another player's hand.", publicPrompt: this.name(actor) + " may inspect a hand.", options: [{ id: "decline", label: "Decline inspection" }, ...activeFactions(this.state).filter(seat => seat.seatId !== actor).map(seat => ({ id: seat.seatId, label: this.name(seat.seatId) }))], min: 1, max: 1, resume: { flow: "optional-hand-inspection", sourceId: source.id, amount: op.amount ?? 1 } }));
+        } else {
+          const cards = op.zone === "deck" ? (this.state.deckOrder[actor] ?? []).map(id => this.state.instances[id]).filter(card => card?.zone === "deck").slice(0, op.amount) : this.hand(this.targetSeat(targets, actor)).filter(card => card.id !== source.id);
+          this.beginCardInspection(actor, source.id, cards, op.zone);
+        }
+      } else if (op.op === "drawThenDiscardDrawn") {
+        const drawn = this.deck(actor).slice(0, op.draw);
+        for (const card of drawn) this.drawOne(actor, this.deck(actor));
+        if (drawn.length < op.draw) {
+          const sacrifices = controlled(this.state, actor, "innerCircle").filter(card => card.id !== faction(this.state, actor).ambassadorInstanceId && this.def(card).primaryType === "character");
+          if (!sacrifices.length) { const seat = faction(this.state, actor); seat.eliminated = true; seat.forfeitCause = "deck-exhaustion"; this.log("public", this.name(actor) + " forfeits after failing to draw."); }
+          else this.prompt(this.choice({ chooserSeat: actor, kind: "forfeit-pick", optional: false, visibility: "public", prompt: "Discard an Inner Circle character other than your ambassador for the failed draw.", publicPrompt: this.name(actor) + " must discard an Inner Circle character.", options: sacrifices.map(card => ({ id: card.id, label: this.def(card).name })), min: 1, max: 1, resume: { flow: "event-draw-exhaustion", sourceId: source.id, ids: drawn.map(card => card.id), entries: drawn.map(card => ({ id: card.id, key: card.secretKey, generation: card.entryGeneration })), remaining: op.discard } }));
+        } else this.promptDrawnDiscard(actor, source.id, drawn.map(card => card.id), op.discard);
       } else if (op.op === "drawCards") {
         const drawSeat = (op.who ?? "actor") === "target" ? this.targetSeat(targets, actor) : actor;
         const order = this.state.deckOrder[drawSeat] ?? [];
@@ -7234,6 +7288,11 @@ export class Engine {
   private searchCostCharacterReady(actor: string, card: CardInstance): boolean {
     return card.controllerSeat === actor && this.inPlay(card) && this.def(card).primaryType === "character" &&
       !card.rotated && !card.neutralized && card.neutralizedAtTurn !== this.state.turn;
+  }
+
+  private eventRotationCandidates(actor: string, event: NonNullable<Behavior["event"]>): CardInstance[] {
+    if (event.rotateControlledMinPsi !== undefined) return Object.values(this.state.instances).filter(card => this.searchCostCharacterReady(actor, card) && currentAbility(this.state, card, this.def(card), "psi", this.deps.catalog) >= event.rotateControlledMinPsi!);
+    return this.searchRotationCandidates(actor, (event.rotateAmbassadorAndTrait ?? event.rotateControlledTrait)!, Boolean(event.rotateAmbassadorAndTrait));
   }
 
   private searchRotationCandidates(actor: string, trait: string, excludeAmbassador = true): CardInstance[] {
@@ -10369,9 +10428,10 @@ export class Engine {
   project(recipient: string): SeatObservation {
     const you = recipient === "spectator" ? null : recipient;
     const inspected = (card: CardInstance): boolean => this.state.pending?.resume.flow === "hand-inspection" && this.state.pending.chooserSeat === you &&
-      ((this.state.pending.resume.cards ?? []) as Array<{ id: string; key: string; generation: number }>).slice(Number(this.state.pending.resume.page ?? 0) * 3, Number(this.state.pending.resume.page ?? 0) * 3 + 3).some(entry => entry.id === card.id && entry.key === card.secretKey && entry.generation === card.entryGeneration && card.zone === "hand");
+      ((this.state.pending.resume.cards ?? []) as Array<{ id: string; key: string; generation: number }>).slice(Number(this.state.pending.resume.page ?? 0) * 3, Number(this.state.pending.resume.page ?? 0) * 3 + 3).some(entry => entry.id === card.id && entry.key === card.secretKey && entry.generation === card.entryGeneration && card.zone === (this.state.pending?.resume.zone ?? "hand"));
     const visible = (card: CardInstance): boolean => {
-      if (card.zone === "deck" || card.zone === "submitted") return false;
+      if (card.zone === "deck") return inspected(card);
+      if (card.zone === "submitted") return false;
       if (card.zone === "hand") return card.ownerSeat === you || inspected(card);
       if (card.faceDown && card.attachedTo) return card.controllerSeat === you;
       if (card.faceDown && card.zone !== "discard") {
@@ -10446,7 +10506,10 @@ export class Engine {
         forfeitCause: seat.forfeitCause,
         designations: seat.designations,
       })),
-      cards: Object.values(this.state.instances).filter((card) => visible(card) && (card.zone !== "hand" || inspected(card))).map((card) => toPublic(card, inspected(card) || !card.faceDown || card.controllerSeat === you || card.neutralized)),
+      cards: Object.values(this.state.instances).filter((card) => visible(card) && (card.zone !== "hand" || inspected(card))).sort((a, b) => {
+        const order = inspected(a) || inspected(b) ? ((this.state.pending?.resume.cards ?? []) as Array<{ id: string }>).map(entry => entry.id) : [];
+        return order.indexOf(a.id) - order.indexOf(b.id);
+      }).map((card) => toPublic(card, inspected(card) || !card.faceDown || card.controllerSeat === you || card.neutralized)),
       hand: you
         ? [...this.hand(you), ...Object.values(this.state.instances).filter((card) => card.ownerSeat === you && card.zone === "submitted")].map((card) => toPublic(card, true))
         : [],

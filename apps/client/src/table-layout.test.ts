@@ -225,3 +225,14 @@ describe("complete private choice paging", () => {
     expect(layout.hits.filter(hit => hit.kind === "action").map(hit => hit.id)).toContain("action:local:actions:next");
   });
 });
+
+
+describe("private deck inspection geometry", () => {
+  it.each([[1200, 800], [390, 844], [320, 700]])("%s by %s shows three ordered deck cards with inspect hits", (width, height) => {
+    const observation = baseObservation();
+    observation.cards.push(...Array.from({ length: 3 }, (_, index) => ({ ...observation.hand[0], viewRef: "peek-" + index, zone: "deck" as const })));
+    observation.pending = { decisionId: "peek", chooserSeat: "seat-1", youAreChooser: true, publicPrompt: "Reviewing cards", decision: { decisionId: "peek", kind: "hand-inspection", optional: false, prompt: "Review the shown deck", chooserSeat: "seat-1", min: 1, max: 1, options: [{ id: "done", label: "Finished reviewing" }] } };
+    const layout = layoutMatchTable(width, height, observation); expect(layout.ownBoard.map(card => card.card.viewRef)).toEqual(["peek-0", "peek-1", "peek-2"]);
+    for (const card of layout.ownBoard) expect(hitTable(layout.hits, card.x + card.w / 2, card.y + card.h / 2)?.viewRef).toBe(card.card.viewRef);
+  });
+});
