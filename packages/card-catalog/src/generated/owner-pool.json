@@ -19712,7 +19712,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate Doctor Lilian Hobbs and apply any amount of influence.  For each 3 influence applied, remove one point of severe damage from any character."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.lilian-hobbs"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "doctor_lilian_hobbs.webp"
@@ -19729,9 +19731,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, damage-attack, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 390 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -22377,7 +22379,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target one fleet you control.  Repair as much damage as you wish, at a cost of 2 Influence per point of damage repaired."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.emergency-repairs"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "emergency_repairs.webp"
@@ -22394,9 +22398,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Owner printing 443 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -45530,7 +45534,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "For every 2 influence you apply, Miagi Hidoshi gains +1 Diplomacy for the rest of the turn, up to a maximum ability of 10 Diplomacy."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.miagi-hidoshi"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "miagi_hidoshi.webp"
@@ -45547,9 +45553,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
+    "coverageNote": "Owner printing 899 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -60921,7 +60927,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a non-neutralized character.  Heal as much damage as you wish, at a cost of 1 Influence per point of damage healed."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.rapid-recovery"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "rapid_recovery.webp"
@@ -60938,9 +60946,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Owner printing 1205 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -66194,7 +66202,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a character.  Character's Intrigue is reduced for the rest of the turn by 1 per influence you apply (to a minimum of 1)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.seduction"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "seduction.webp"
@@ -66211,9 +66221,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
+    "coverageNote": "Owner printing 1310 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

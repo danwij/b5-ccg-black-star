@@ -339,6 +339,7 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
   }
 
   if (behavior.character?.activated?.ops.some(op => op.op === "damagePerTargetDoomAndLostAftermath")) addType(into, "aftermath");
+  if (behavior.event?.variableInfluence || behavior.character?.activated?.variableInfluence) addType(into, "aftermath");
   if (behavior.event?.rotateAmbassadorAndTrait || behavior.event?.rotateControlledTrait) addType(into, "character");
   if (behavior.event?.ops.some(op => op.op === "suppressTextUntilEot")) addType(into, "conflict");
   if (behavior.event?.ops.some(op => op.op === "damageCharactersWithTrait")) addType(into, "character");
@@ -562,6 +563,7 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
 function mechanismKeysFor(behavior: Behavior | undefined, vanilla: boolean): string[] {
   if (vanilla || !behavior) return ["vanilla-body"];
   const keys = new Set<string>([`behavior:${behavior.id}`]);
+  if (behavior?.event?.variableInfluence || behavior?.character?.activated?.variableInfluence) keys.add("flag:variableInfluence");
   const collect = (ops: readonly EffectOp[] | undefined) => {
     for (const op of ops ?? []) keys.add(`op:${op.op}`);
   };

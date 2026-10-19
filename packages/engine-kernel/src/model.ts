@@ -223,6 +223,7 @@ export interface DirectedChangeRecord {
 }
 
 export type OperationKind =
+  | "damageRemoval"
   | "garrisonDuty"
   | "temporaryMarkGrant"
   | "conflictDiscard"
@@ -248,6 +249,8 @@ export type OperationKind =
   | "combatRestriction";
 
 export interface OperationRecord {
+  repairRemoval?: boolean;
+  severeRemoval?: boolean;
   effectSequence?: number;
   discardedConflict?: { id: string; status: ConflictState["status"]; zone: CardInstance["zone"]; faceDown: boolean };
   clearedLeadership?: {

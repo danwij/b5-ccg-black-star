@@ -137,6 +137,9 @@ function simpleEventBehavior(card: OwnerCardFace): string | null {
   const text = normalizeText(card.rulesText);
   if (!text || IDENTITY_ONLY.test(text)) return "event.noop-identity";
   const body = stripIdentityPrefix(text);
+  if (body === stripIdentityPrefix(normalizeText("Target one fleet you control.  Repair as much damage as you wish, at a cost of 2 Influence per point of damage repaired."))) return "event.emergency-repairs";
+  if (body === stripIdentityPrefix(normalizeText("Target a non-neutralized character.  Heal as much damage as you wish, at a cost of 1 Influence per point of damage healed."))) return "event.rapid-recovery";
+  if (body === stripIdentityPrefix(normalizeText("Target a character.  Character's Intrigue is reduced for the rest of the turn by 1 per influence you apply (to a minimum of 1)."))) return "event.seduction";
   if (body === stripIdentityPrefix(normalizeText("All of the target ambassador's abilities are halved.  This effect expires at the end of the turn."))) return "event.defame-ambassador";
   if (body === stripIdentityPrefix(normalizeText("Target a character.  The target loses 1 from each of his abilities for the rest of the turn for each Doom Mark in the character's faction."))) return "event.troubles-brewing";
   if (body === stripIdentityPrefix(normalizeText("Target a character with neither Shadow nor Doom marks who is controlled by a player with Shadow or Doom marks.  The target character takes 3 damage"))) return "event.the-just-suffer";
@@ -923,6 +926,8 @@ function simpleAftermathBehavior(card: OwnerCardFace): string | null {
 function simpleCharacterBehavior(card: OwnerCardFace): string | null {
   if (card.primaryType !== "Character" && card.primaryType !== "Location") return null;
   const body = stripIdentityPrefix(normalizeText(card.rulesText));
+  if (body === stripIdentityPrefix(normalizeText("Rotate Doctor Lilian Hobbs and apply any amount of influence.  For each 3 influence applied, remove one point of severe damage from any character."))) return "character.lilian-hobbs";
+  if (body === stripIdentityPrefix(normalizeText("For every 2 influence you apply, Miagi Hidoshi gains +1 Diplomacy for the rest of the turn, up to a maximum ability of 10 Diplomacy."))) return "character.miagi-hidoshi";
   if (body === stripIdentityPrefix(normalizeText("Rotate Dan Randall and apply 3 influence to force another player to apply 4 influence (for no effect)."))) return "character.dan-randall";
   if (body === stripIdentityPrefix(normalizeText("Rotate Ur'nammu and target a character. The target suffers 1 damage for each Lost Aftermath attached to him and 1 damage for each Doom Mark attached to him."))) return "character.urnammu";
   if (body === stripIdentityPrefix(normalizeText("Rotate and discard Kha'Ri Operative to negate one Intrigue conflict (it does not resolve)."))) return "character.na-mel";

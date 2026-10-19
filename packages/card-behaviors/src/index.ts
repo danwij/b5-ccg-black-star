@@ -6,6 +6,7 @@ export type DeckSearchFilter = "location" | "contingency" | "conspiracy-requirem
 export type CombatRestriction = "no-attack" | "no-being-attacked" | "no-attack-damage" | "no-damage-when-attacked" | "no-large-fleet-attackers";
 
 export type EffectOp =
+  | { op: "removeDamage"; amount: number; kind: "normal" | "severe"; repair?: boolean }
   | { op: "halveTargetAbilities" }
   | { op: "damagePerTargetDoomAndLostAftermath" }
   | { op: "rotateTargetIfReady" }
@@ -365,7 +366,13 @@ export type EffectOp =
    */
   | { op: "discardOtherSupportingCharacterOfActorRace" };
 
+/** Player-selected influence, compiled to typed effects after final validation. */
+export type VariableInfluenceSpec =
+  | { kind: "repair" | "healNormal" | "removeSevere"; perPoint: number }
+  | { kind: "ability"; ability: AbilityName; perPoint: number; direction: 1 | -1; floor?: number; cap?: number };
+
 export interface EventBehavior {
+  variableInfluence?: VariableInfluenceSpec;
   requireTargetAmbassador?: boolean;
   requireUnmarkedTargetInMarkedFaction?: MarkName[];
   chooseParticipantRole?: boolean;
@@ -452,6 +459,8 @@ export interface SustainedBoostSpec {
 }
 
 export interface ActivatedBehavior {
+  variableInfluence?: VariableInfluenceSpec;
+  allowRotated?: boolean;
   forbidOwnTarget?: boolean;
   requireTargetTrait?: string;
   requireTargetMark?: MarkName;
@@ -1369,6 +1378,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "location.racial-homeworld", location: { racialHomeworld: true, rotateForConflictInfluenceBonus: 1 } }),
   behavior({ id: "group.lurkers", group: { activated: { rotate: true, target: "any-in-play", targetParticipatingConflictType: "intrigue", validateTargets: true, ops: [{ op: "dealDamage", amount: 1, attack: false }] } } }),
   behavior({ id: "character.na-mel", character: { activated: { rotate: true, discardSelf: true, target: "conflict", conflictType: "intrigue", validateTargets: true, ops: [{ op: "cancelConflict" }] } } }),
+  behavior({ id: "event.emergency-repairs", event: { influenceCost: 0, target: "fleet", recordEffects: true, variableInfluence: { kind: "repair", perPoint: 2 }, ops: [] } }),
+  behavior({ id: "event.rapid-recovery", event: { influenceCost: 0, target: "character", recordEffects: true, variableInfluence: { kind: "healNormal", perPoint: 1 }, ops: [] } }),
+  behavior({ id: "event.seduction", event: { influenceCost: 0, target: "character", recordEffects: true, variableInfluence: { kind: "ability", ability: "intrigue", perPoint: 1, direction: -1, floor: 1 }, ops: [] } }),
+  behavior({ id: "character.lilian-hobbs", character: { activated: { rotate: true, target: "character", validateTargets: true, variableInfluence: { kind: "removeSevere", perPoint: 3 }, ops: [] } } }),
+  behavior({ id: "character.miagi-hidoshi", character: { activated: { rotate: false, allowRotated: true, target: "none", validateTargets: true, variableInfluence: { kind: "ability", ability: "diplomacy", perPoint: 2, direction: 1, cap: 10 }, ops: [] } } }),
   behavior({ id: "character.dan-randall", character: { activated: { rotate: true, influenceCost: 3, target: "faction", validateTargets: true, ops: [{ op: "forceApplyInfluence", basis: "fixed", amount: 4 }] } } }),
   behavior({ id: "character.urnammu", character: { activated: { rotate: true, target: "character", forbidOwnTarget: true, validateTargets: true, ops: [{ op: "damagePerTargetDoomAndLostAftermath" }] } } }),
   behavior({ id: "event.defame-ambassador", event: { influenceCost: 1, recordEffects: true, target: "character", requireTargetAmbassador: true, ops: [{ op: "halveTargetAbilities" }] } }),
