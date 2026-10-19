@@ -24,6 +24,8 @@ export interface ContinuousMod {
 }
 
 export interface CardInstance {
+  neutralizedAtSequence?: number;
+  temporaryMarkGrants?: Array<{ id: string; mark: MarkName; amount: number; turn: number }>;
   sponsorshipHostId?: string;
   sponsorshipHostGeneration?: number;
   /** Aggregate depleted attachment grants: marks have no source identity. */
@@ -221,6 +223,9 @@ export interface DirectedChangeRecord {
 }
 
 export type OperationKind =
+  | "garrisonDuty"
+  | "temporaryMarkGrant"
+  | "conflictDiscard"
   | "oppositionPermission"
   | "leadershipClear"
   | "attachedMarkPurge"
@@ -243,6 +248,8 @@ export type OperationKind =
   | "combatRestriction";
 
 export interface OperationRecord {
+  effectSequence?: number;
+  discardedConflict?: { id: string; status: ConflictState["status"]; zone: CardInstance["zone"]; faceDown: boolean };
   clearedLeadership?: {
     fleetId: string;
     fleetGeneration: number;

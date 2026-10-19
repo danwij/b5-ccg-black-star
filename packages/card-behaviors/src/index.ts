@@ -6,6 +6,10 @@ export type DeckSearchFilter = "location" | "contingency" | "conspiracy-requirem
 export type CombatRestriction = "no-attack" | "no-being-attacked" | "no-attack-damage" | "no-damage-when-attacked" | "no-large-fleet-attackers";
 
 export type EffectOp =
+  | { op: "temporaryMark"; mark: MarkName; amount: number }
+  | { op: "repeatAmbassadorShadowVorlonMarks" }
+  | { op: "discardConflictCard" }
+  | { op: "garrisonDuty" }
   | { op: "forceApplyInfluence"; basis: "twiceUnrest" | "handThirds" }
   | { op: "damageCharactersWithTrait"; trait: string; amount: number }
   | { op: "suppressTextUntilEot" }
@@ -357,6 +361,11 @@ export type EffectOp =
   | { op: "discardOtherSupportingCharacterOfActorRace" };
 
 export interface EventBehavior {
+  targetMarkRequired?: MarkName;
+  controlledFleetMilitaryPerUnrest?: number;
+  requireConflictCard?: boolean;
+  requireAllMajorAgendasBeforeShadowWar?: boolean;
+  irreversibleEffectReason?: string;
   allowSelfFactionTarget?: boolean;
   rotateControlledTrait?: string;
   maxTargetPrintedMilitary?: number;
@@ -1343,6 +1352,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "character.sandra-hiroshi", character: { ownEventOnSelfDiscount: 3 } }),
   behavior({ id: "character.max-eilerson", character: { enhancementUniversalRace: true } }),
   behavior({ id: "location.racial-homeworld", location: { racialHomeworld: true, rotateForConflictInfluenceBonus: 1 } }),
+  behavior({ id: "event.big-guns", event: { influenceCost: 1, recordEffects: true, target: "any-in-play", targetMarkRequired: "strife", ops: [{ op: "temporaryMark", mark: "strife", amount: 1 }] } }),
+  behavior({ id: "event.evidence-of-shadows", event: { influenceCost: 5, recordEffects: true, target: "none", ops: [{ op: "repeatAmbassadorShadowVorlonMarks" }, { op: "gainShadowInfluence", amount: 1 }] } }),
+  behavior({ id: "event.like-unto-the-gods", event: { influenceCost: 1, target: "none", requireAllMajorAgendasBeforeShadowWar: true, irreversibleEffectReason: "The Shadow War ends only when an effect specifically says so (R2 1999-12-09).", ops: [{ op: "startShadowWar" }] } }),
+  behavior({ id: "event.you-are-not-ready", event: { influenceCost: 1, marksRequired: 3, requireFactionMarks: { mark: "vorlon", amount: 3 }, requireConflictCard: true, target: "conflict", recordEffects: true, ops: [{ op: "discardConflictCard" }, { op: "gainVorlonInfluence", amount: 2 }] } }),
+  behavior({ id: "event.garrison-duty", event: { influenceCost: 0, recordEffects: true, target: "fleet", controlledFleetMilitaryPerUnrest: 2, ops: [{ op: "garrisonDuty" }] } }),
   behavior({ id: "event.airlock-mishap", event: { influenceCost: 1, recordEffects: true, target: "none", ops: [{ op: "damageCharactersWithTrait", trait: "Ambassador's Assistant", amount: 2 }, { op: "gainInfluenceIfRatingBelow", below: 10, amount: 1 }] } }),
   behavior({ id: "event.labor-strike", event: { influenceCost: 1, recordEffects: true, target: "faction", allowSelfFactionTarget: true, ops: [{ op: "forceApplyInfluence", basis: "twiceUnrest" }] } }),
   behavior({ id: "event.squandered-chances", event: { influenceCost: 1, recordEffects: true, target: "faction", allowSelfFactionTarget: true, ops: [{ op: "forceApplyInfluence", basis: "handThirds" }] } }),

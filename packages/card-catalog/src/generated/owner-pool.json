@@ -6739,7 +6739,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target any card with a Strife Mark. It gains an additional Strife Mark for the rest of the turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.big-guns"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "big_guns.webp"
@@ -6756,9 +6758,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked",
+    "coverageNote": "Owner printing 133 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -23520,7 +23522,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "All ambassadors with Shadow or Vorlon marks gain an additional mark of the same type.  The Shadows gain +1 Influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.evidence-of-shadows"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "evidence_of_shadows.webp"
@@ -23537,9 +23541,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks] wave=blocked",
+    "coverageNote": "Owner printing 465 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -29174,7 +29178,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Neutralize a fleet you control with a military ability of at least twice your current unrest. Reduce your current unrest by 1."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.garrison-duty"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "garrison_duty.webp"
@@ -29191,9 +29197,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 577 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -40784,7 +40790,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If every player has a Major Agenda in play, and the Shadow War has not yet begun, the Shadow War begins immediately."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.like-unto-the-gods"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "like_unto_the_gods.webp"
@@ -40801,9 +40809,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil, agenda] wave=politics",
+    "coverageNote": "Owner printing 806 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -86576,7 +86584,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires 3 Vorlon Marks to play.  Discard 1 conflict in play.  It does not resolve.  The Vorlons gain 2 influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.you-are-not-ready"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "you_are_not_ready.webp"
@@ -86593,9 +86603,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks] wave=blocked",
+    "coverageNote": "Owner printing 1713 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

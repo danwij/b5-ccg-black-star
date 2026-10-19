@@ -137,6 +137,11 @@ function simpleEventBehavior(card: OwnerCardFace): string | null {
   const text = normalizeText(card.rulesText);
   if (!text || IDENTITY_ONLY.test(text)) return "event.noop-identity";
   const body = stripIdentityPrefix(text);
+  if (body === stripIdentityPrefix(normalizeText("Target any card with a Strife Mark. It gains an additional Strife Mark for the rest of the turn."))) return "event.big-guns";
+  if (body === stripIdentityPrefix(normalizeText("All ambassadors with Shadow or Vorlon marks gain an additional mark of the same type. The Shadows gain +1 Influence."))) return "event.evidence-of-shadows";
+  if (body === stripIdentityPrefix(normalizeText("If every player has a Major Agenda in play, and the Shadow War has not yet begun, the Shadow War begins immediately."))) return "event.like-unto-the-gods";
+  if (body === stripIdentityPrefix(normalizeText("Requires 3 Vorlon Marks to play. Discard 1 conflict in play. It does not resolve. The Vorlons gain 2 influence."))) return "event.you-are-not-ready";
+  if (body === stripIdentityPrefix(normalizeText("Neutralize a fleet you control with a military ability of at least twice your current unrest. Reduce your current unrest by 1."))) return "event.garrison-duty";
   if (body === stripIdentityPrefix(normalizeText("Inflict 2 points of damage on each Ambassador's Assistant in play. If you have less than 10 influence, gain +1 influence."))) return "event.airlock-mishap";
   if (body === stripIdentityPrefix(normalizeText("Target an enhancement.  The enhancement's effect is negated for the rest of the turn."))) return "event.glitch";
   if (body === stripIdentityPrefix(normalizeText("The target player must apply influence equal to twice his unrest (or all the influence he currently has available to apply) for no effect."))) return "event.labor-strike";

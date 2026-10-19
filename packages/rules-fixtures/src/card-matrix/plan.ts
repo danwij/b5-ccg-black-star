@@ -122,6 +122,11 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
   if (!ops) return;
   for (const op of ops) {
     switch (op.op) {
+      case "temporaryMark":
+        for (const type of ["character", "fleet", "group", "conflict", "enhancement", "aftermath", "agenda", "contingency", "location"] as const) addType(into, type);
+        break;
+      case "repeatAmbassadorShadowVorlonMarks": addType(into, "character"); break;
+      case "discardConflictCard": addType(into, "conflict"); break;
       case "grantCombatRestriction":
         addType(into, "character"); addType(into, "fleet");
         break;
@@ -355,6 +360,8 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
   if (behavior.fleet?.firstStrike || behavior.fleet?.attackBonusPerOtherFleetNeutralizedThisTurn) { addType(into, "fleet"); addType(into, "character"); addType(into, "enhancement"); }
   if (behavior.fleet?.activated?.sustainedBoost) { addType(into, "fleet"); addType(into, "conflict"); addType(into, "character"); }
   if (behavior.fleet?.sponsorDiscountPerControlledTrait) addType(into, "character");
+  if (behavior.event?.requireAllMajorAgendasBeforeShadowWar) addType(into, "agenda");
+  if (behavior.event?.controlledFleetMilitaryPerUnrest !== undefined) { addType(into, "fleet"); addType(into, "character"); }
   if (behavior.character?.activated?.sustainedBoost || behavior.group?.activated?.sustainedBoost || behavior.location?.activated?.sustainedBoost) { addType(into, "character"); addType(into, "aftermath"); }
   if (behavior.character) {
     const activatedList = [

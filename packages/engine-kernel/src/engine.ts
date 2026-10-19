@@ -2522,6 +2522,7 @@ export class Engine {
       card.resolutionDouble = false;
       card.combatRestrictions = (card.combatRestrictions ?? []).filter(effect => effect.untilTurn > this.state.turn);
       card.textSuppressions = (card.textSuppressions ?? []).filter(effect => effect.turn > this.state.turn);
+      card.temporaryMarkGrants = (card.temporaryMarkGrants ?? []).filter(grant => grant.turn > this.state.turn);
       card.cannotBeAttackedUntilEot = false;
       card.halfDamageWhenAttackedUntilEot = false;
       card.halfDamageAbilityFilterUntilEot = null;
@@ -3115,6 +3116,12 @@ export class Engine {
         return false;
       }
     }
+    if ((behavior.targetMarkRequired || behavior.controlledFleetMilitaryPerUnrest !== undefined) &&
+        !this.targetsFor(actor, behavior.target).some(target => this.eventAdditionalTargetLegal(actor, behavior, target))) return false;
+    if (behavior.requireConflictCard && !this.state.conflicts.some(conflict =>
+      (conflict.status === "initiated" || conflict.status === "declared") && conflict.cardInstanceId && this.inPlay(this.state.instances[conflict.cardInstanceId]))) return false;
+    if (behavior.requireAllMajorAgendasBeforeShadowWar && (this.state.shadowWar || !activeFactions(this.state).every(seat =>
+      controlled(this.state, seat.seatId, "agenda").some(card => !card.faceDown && Boolean(this.behavior(card)?.agenda?.major))))) return false;
     if (behavior.requireFactionMarks) {
       const need = behavior.requireFactionMarks;
       if (this.factionMarkTotal(faction(this.state, actor), need.mark) < need.amount) return false;
@@ -3249,7 +3256,8 @@ export class Engine {
       const conflicts = this.state.conflicts.filter(
         (entry) =>
           (entry.status === "initiated" || entry.status === "declared") &&
-          (!requiredType || entry.type === requiredType),
+          (!requiredType || entry.type === requiredType) &&
+          (!behavior.event.requireConflictCard || Boolean(entry.cardInstanceId && this.inPlay(this.state.instances[entry.cardInstanceId]))),
       );
       if (conflicts.length === 0) throw new Error("There is no legal target.");
       if (conflicts.length === 1) {
@@ -3307,10 +3315,11 @@ export class Engine {
       return;
     }
     let targets = this.targetsFor(actor, targetKind);
+    targets = targets.filter(target => this.eventAdditionalTargetLegal(actor, behavior.event!, target));
     if (behavior.event.maxTargetPrintedMilitary !== undefined) targets = targets.filter(target => this.def(target).primaryType === "fleet" && (this.def(target).printedAbilities.military ?? 0) <= behavior.event!.maxTargetPrintedMilitary!);
     if (behavior.event.requireSupportingLocationConflict) targets = targets.filter((target) => this.supportsLocationConflict(target));
     if (targetKind === "character" || targetKind === "controlled-character") {
-      targets = targets.filter((target) => this.eventCharacterTargetLegal(behavior.event, target));
+      targets = targets.filter((target) => this.eventCharacterTargetLegal(behavior.event!, target));
     }
     if (targetKind !== "none" && targets.length === 0) throw new Error("There is no legal target.");
     if (targetKind === "none" || targets.length === 1) this.finishPlay(actor, card.id, targets[0]?.id ?? null);
@@ -3334,6 +3343,14 @@ export class Engine {
     const target = targetId ? this.state.instances[targetId] : undefined;
     const discount = target?.controllerSeat === actor && this.inPlay(target) && !this.hostTextBlanked(target) ? this.behavior(target)?.character?.ownEventOnSelfDiscount ?? 0 : 0;
     return Math.max(0, (this.behavior(source)?.event?.influenceCost ?? 0) - discount);
+  }
+
+  private eventAdditionalTargetLegal(actor: string, event: NonNullable<Behavior["event"]>, target: CardInstance): boolean {
+    if (event.targetMarkRequired && this.markTotal(target, event.targetMarkRequired) < 1) return false;
+    if (event.controlledFleetMilitaryPerUnrest !== undefined && (this.def(target).primaryType !== "fleet" ||
+      target.controllerSeat !== actor || target.neutralized || currentAbility(this.state, target, this.def(target), "military", this.deps.catalog) <
+        event.controlledFleetMilitaryPerUnrest * faction(this.state, actor).unrest)) return false;
+    return true;
   }
 
   private eventCharacterTargetLegal(
@@ -3430,6 +3447,12 @@ export class Engine {
       return;
     }
     if (!this.eventPlayLegal(actor, card)) throw new Error("That event's requirements are not met.");
+    if (behavior.event.targetMarkRequired || behavior.event.controlledFleetMilitaryPerUnrest !== undefined) {
+      const target = this.state.instances[targetId ?? ""];
+      if (!target || !this.inPlay(target) || !this.eventAdditionalTargetLegal(actor, behavior.event, target)) throw new Error("Choose a legal target.");
+    }
+    if (behavior.event.requireConflictCard && !this.state.conflicts.some(conflict => conflict.id === targetId &&
+      (conflict.status === "initiated" || conflict.status === "declared") && conflict.cardInstanceId && this.inPlay(this.state.instances[conflict.cardInstanceId]))) throw new Error("Choose a conflict card in play.");
     const markCost = behavior.event.purgeMarkCost;
     if (markCost && !markSourceId) {
       const sources = this.markCostSources(actor, markCost);
@@ -3531,11 +3554,11 @@ export class Engine {
         influencePaid,
         marksRequired: behavior.event.marksRequired ?? 0,
         operationIds,
-        irreversibleReason: behavior.event.irrevocable
+        irreversibleReason: behavior.event.irreversibleEffectReason ?? (behavior.event.irrevocable
           ? "Irrevocable."
           : hasSearch
             ? "Search and shuffle are irreversible (REV01)."
-            : undefined,
+            : undefined),
         reversed: false,
       });
     }
@@ -3676,6 +3699,32 @@ export class Engine {
         target.severeDamage = 0;
         target.lastEntryMethod = "putIntoPlay";
         this.log("public", `${this.name(actor)} brings ${this.def(target).name} into support.`);
+      } else if (op.op === "garrisonDuty") {
+        const target = this.state.instances[targets[0]];
+        this.markNeutralized(target); this.neutralizeFleetLeaders(target);
+        const before = seat.unrest; seat.unrest = clampTension(seat.unrest - 1);
+        this.recordUnrestChange(actor, seat.unrest - before);
+        this.recordBenefit({ kind: "garrisonDuty", seatId: actor, amount: seat.unrest - before,
+          targetInstanceId: target.id, targetEntryGeneration: target.entryGeneration, effectSequence: target.neutralizedAtSequence });
+      } else if (op.op === "temporaryMark") {
+        const target = this.state.instances[targets[0]];
+        const id = `temporary-mark-${this.state.nextSerial++}`;
+        (target.temporaryMarkGrants ??= []).push({ id, mark: op.mark, amount: op.amount, turn: this.state.turn });
+        this.recordBenefit({ kind: "temporaryMarkGrant", seatId: target.controllerSeat, amount: op.amount, mark: op.mark,
+          targetInstanceId: target.id, targetEntryGeneration: target.entryGeneration, combatRestrictionId: id });
+      } else if (op.op === "repeatAmbassadorShadowVorlonMarks") {
+        const recipients = activeFactions(this.state).flatMap(seat => {
+          const ambassador = this.ambassadorCard(seat);
+          return ambassador ? [ambassador] : [];
+        });
+        const grants = recipients.flatMap(host => (["shadow", "vorlon"] as const).filter(mark => this.markTotal(host, mark) > 0).map(mark => ({ host, mark })));
+        for (const { host, mark } of grants) this.applyOps(host.controllerSeat, source, [{ op: "addMark", mark, amount: 1 }], [host.id]);
+      } else if (op.op === "discardConflictCard") {
+        const conflict = this.state.conflicts.find(value => value.id === targets[0])!;
+        const card = this.state.instances[conflict.cardInstanceId!];
+        this.recordBenefit({ kind: "conflictDiscard", seatId: actor, amount: 1, targetInstanceId: card.id,
+          targetEntryGeneration: card.entryGeneration, discardedConflict: { id: conflict.id, status: conflict.status, zone: card.zone, faceDown: card.faceDown } });
+        conflict.status = "canceled"; conflict.won = null; card.zone = "discard"; card.faceDown = false;
       } else if (op.op === "addMark") {
         const host = op.toActorAmbassador
           ? this.ambassadorCard(seat)
@@ -3691,6 +3740,7 @@ export class Engine {
         if (op.ongoing) this.state.grantLinks.push({ sourceInstanceId: source.id, mark: op.mark, amount: op.amount, recipientSeat: host.controllerSeat });
         this.recordBenefit({
           kind: "markGrant",
+          targetEntryGeneration: host.entryGeneration,
           seatId: host.controllerSeat,
           amount: op.amount,
           mark: op.mark,
@@ -4562,6 +4612,7 @@ export class Engine {
         if (!target.neutralized) {
           this.markNeutralized(target);
           target.neutralizedAtTurn = this.state.turn;
+          if (this.def(target).primaryType === "fleet") this.neutralizeFleetLeaders(target);
         }
       } else if (op.op === "removeFromGame") {
         const target = this.state.instances[targets[0] ?? ""];
@@ -4867,7 +4918,21 @@ export class Engine {
 
   private reverseBenefit(entry: OperationRecord, grantToSeat?: string): void {
     if (entry.reversed || !entry.reversible) return;
-    if (entry.kind === "leadershipClear" && entry.targetInstanceId && entry.clearedLeadership) {
+    if (entry.kind === "garrisonDuty" && entry.targetInstanceId) {
+      const target = this.state.instances[entry.targetInstanceId];
+      const seat = faction(this.state, entry.seatId); const before = seat.unrest;
+      seat.unrest = clampTension(seat.unrest - entry.amount); this.recordUnrestChange(entry.seatId, seat.unrest - before);
+      if (target && this.inPlay(target) && target.entryGeneration === entry.targetEntryGeneration && target.neutralizedAtSequence === entry.effectSequence) target.neutralized = false;
+    } else if (entry.kind === "temporaryMarkGrant" && entry.targetInstanceId) {
+      const target = this.state.instances[entry.targetInstanceId];
+      if (target?.entryGeneration === entry.targetEntryGeneration) target.temporaryMarkGrants = (target.temporaryMarkGrants ?? []).filter(grant => grant.id !== entry.combatRestrictionId);
+    } else if (entry.kind === "conflictDiscard" && entry.targetInstanceId && entry.discardedConflict) {
+      const saved = entry.discardedConflict; const card = this.state.instances[entry.targetInstanceId];
+      const conflict = this.state.conflicts.find(value => value.id === saved.id);
+      if (conflict?.status === "canceled" && card?.zone === "discard" && card.entryGeneration === entry.targetEntryGeneration) {
+        conflict.status = saved.status; card.zone = saved.zone; card.faceDown = saved.faceDown;
+      }
+    } else if (entry.kind === "leadershipClear" && entry.targetInstanceId && entry.clearedLeadership) {
       const target = this.state.instances[entry.targetInstanceId];
       const prior = entry.clearedLeadership;
       const fleet = this.state.instances[prior.fleetId];
@@ -4925,7 +4990,7 @@ export class Engine {
       if (grantToSeat) faction(this.state, grantToSeat).powerBonus += entry.amount;
     } else if (entry.kind === "markGrant" && entry.mark && entry.targetInstanceId) {
       const host = this.state.instances[entry.targetInstanceId];
-      if (host) host.marks[entry.mark] = Math.max(0, (host.marks[entry.mark] ?? 0) - entry.amount);
+      if (host && (entry.targetEntryGeneration === undefined || host.entryGeneration === entry.targetEntryGeneration)) host.marks[entry.mark] = Math.max(0, (host.marks[entry.mark] ?? 0) - entry.amount);
       if (grantToSeat) {
         const dest =
           this.ambassadorCard(faction(this.state, grantToSeat)) ??
@@ -7093,6 +7158,7 @@ export class Engine {
     card.neutralized = true;
     card.neutralizedAtTurn = this.state.turn;
     card.neutralizedAtGeneration = card.entryGeneration;
+    card.neutralizedAtSequence = this.state.sequence;
     card.severeDamage += extra;
     for (const source of Object.values(this.state.instances)) {
       const action = source.sustainedAbility;
@@ -7160,10 +7226,11 @@ export class Engine {
       const bestowed = this.behavior(card)?.enhancement?.hostGrantsPrintedMarks;
       if (bestowed && card.attachedTo) continue;
       total += (card.marks[mark] ?? 0) + (bestowed ? 0 : Math.max(0, (this.def(card).printedMarks[mark] ?? 0) - (card.purgedPrintedMarks?.[mark] ?? 0)));
-      let granted = 0;
+      let granted = (card.temporaryMarkGrants ?? []).filter(grant => grant.mark === mark && grant.turn >= this.state.turn).reduce((sum, grant) => sum + grant.amount, 0);
       for (const attached of Object.values(this.state.instances)) {
         if (attached.attachedTo !== card.id || !this.inPlay(attached) || attached.neutralized || this.hostTextBlanked(attached) || !this.behavior(attached)?.enhancement?.hostGrantsPrintedMarks) continue;
         granted += (attached.marks[mark] ?? 0) + (this.def(attached).printedMarks[mark] ?? 0);
+        granted += (attached.temporaryMarkGrants ?? []).filter(grant => grant.mark === mark && grant.turn >= this.state.turn).reduce((sum, grant) => sum + grant.amount, 0);
       }
       total += Math.max(0, granted - (card.purgedAttachedMarks?.[mark] ?? 0));
     }
@@ -7399,12 +7466,22 @@ export class Engine {
     });
   }
 
+  private visibleAppliedMarks(card: CardInstance): CardInstance["marks"] {
+    const marks = { ...card.marks };
+    for (const mark of ["strife", "shadow", "vorlon", "destiny", "doom", "conspiracy"] as const) {
+      const amount = (card.temporaryMarkGrants ?? []).filter(grant => grant.mark === mark && grant.turn >= this.state.turn).reduce((sum, grant) => sum + grant.amount, 0);
+      if (amount) marks[mark] = (marks[mark] ?? 0) + Math.max(0, amount - (card.purgedAttachedMarks?.[mark] ?? 0));
+    }
+    return marks;
+  }
+
   private attachedMarkTotal(card: CardInstance, mark: MarkName, raw = false): number {
-    let total = 0;
+    let total = (card.temporaryMarkGrants ?? []).filter(grant => grant.mark === mark && grant.turn >= this.state.turn).reduce((sum, grant) => sum + grant.amount, 0);
     for (const attached of Object.values(this.state.instances)) {
       if (attached.attachedTo !== card.id || !this.inPlay(attached) || attached.neutralized) continue;
       if (this.behavior(attached)?.enhancement?.hostGrantsPrintedMarks && this.hostTextBlanked(attached)) continue;
       total += (attached.marks[mark] ?? 0) + (this.def(attached).printedMarks[mark] ?? 0);
+      total += (attached.temporaryMarkGrants ?? []).filter(grant => grant.mark === mark && grant.turn >= this.state.turn).reduce((sum, grant) => sum + grant.amount, 0);
     }
     return raw ? total : Math.max(0, total - (card.purgedAttachedMarks?.[mark] ?? 0));
   }
@@ -8284,6 +8361,7 @@ export class Engine {
     card.ignoreNormalDamageUntilEot = false;
     card.sponsorshipHostId = undefined; card.sponsorshipHostGeneration = undefined;
     card.purgedAttachedMarks = {};
+    card.temporaryMarkGrants = [];
     card.purgedPrintedMarks = {};
     card.textSuppressions = [];
     card.continuous = [];
@@ -9895,7 +9973,7 @@ export class Engine {
       neutralized: card.neutralized,
       normalDamage: reveal || !card.faceDown ? card.normalDamage : 0,
       severeDamage: reveal || !card.faceDown ? card.severeDamage : 0,
-      marks: reveal || !card.faceDown ? card.marks : {},
+      marks: reveal || !card.faceDown ? this.visibleAppliedMarks(card) : {},
       hidden: !reveal,
       enhancedFactionSeat: reveal ? card.enhancedFactionSeat : undefined,
       attachedTo: card.attachedTo ?? undefined,
