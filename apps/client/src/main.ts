@@ -326,7 +326,12 @@ async function refresh(): Promise<void> {
       focusChat.addEventListener("click", () => screen.focusCompose());
       a11y.append(mic, focusChat);
     }
-    for (const action of session.observation.legalActions.slice(0, 8)) {
+    for (const card of [...session.observation.cards.filter(card => card.zone === "hand" && !card.hidden), ...(session.observation.pending?.decision?.kind === "hand-discard" ? session.observation.hand : [])]) {
+      const inspect = document.createElement("button"); inspect.textContent = "Inspect " + card.name;
+      inspect.addEventListener("click", () => { const race = session?.observation?.factions.find(seat => seat.seatId === card.controllerSeat)?.race ?? null; void openInspector(catalog.find(face => face.id === card.definitionId) ?? ownerFaceFromPublic(card, race)); });
+      a11y.append(inspect);
+    }
+    for (const action of session.observation.legalActions) {
       const button = document.createElement("button");
       button.textContent = action.label;
       button.addEventListener("click", () => void session?.chooseLegalAction(action.id));

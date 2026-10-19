@@ -59,6 +59,9 @@ export class TableScreen {
   private renderToken = 0;
   private chatInput: HTMLInputElement | null = null;
   private draft = "";
+  private actionPage = 0;
+  private actionContext = "";
+  private redraw: (() => void) | null = null;
 
   constructor(private readonly handlers: TableScreenHandlers) {
     this.root.addChild(this.chrome);
@@ -87,6 +90,9 @@ export class TableScreen {
     lab: TableLabView | null = null,
   ): Promise<void> {
     const token = ++this.renderToken;
+    const context = observation.recipient + ":" + (observation.pending?.decisionId ?? observation.version);
+    if (context !== this.actionContext) { this.actionPage = 0; this.actionContext = context; }
+    this.redraw = () => { void this.show(width, height, observation, status, social, lab); };
     this.chrome.removeChildren();
     this.faces.removeChildren();
     const socialOpts: TableSocialLayoutOpts | null =
@@ -99,8 +105,9 @@ export class TableScreen {
           }
         : null;
     const labInset = lab ? (width < 800 ? 72 : 44) : 0;
-    const layout = layoutMatchTable(width, height, observation, socialOpts, labInset);
+    const layout = layoutMatchTable(width, height, observation, socialOpts, labInset, this.actionPage);
     this.layout = layout;
+    this.actionPage = layout.actionPage;
     this.hits = [...layout.hits];
     this.draft = social?.draft ?? this.draft;
 
@@ -152,6 +159,7 @@ export class TableScreen {
     const finished = observation.status === "finished";
     const promptBody = finished
       ? status || `Victory: ${observation.winners.map((winner) => winner.seatId).join(", ") || "match over"}`
+      : observation.pending?.youAreChooser && ["hand-inspection", "hand-discard"].includes(observation.pending.decision?.kind ?? "") ? layout.prompt.text
       : layout.arrangement === "multi-pending"
         ? layout.prompt.text
         : status || layout.prompt.text;
@@ -266,6 +274,10 @@ export class TableScreen {
   handlePointer(x: number, y: number): void {
     const hit = hitTable(this.hits, x, y);
     if (!hit) return;
+    if (hit.id === "action:local:actions:next" || hit.id === "action:local:actions:previous") {
+      this.actionPage += hit.id.endsWith(":next") ? 1 : -1;
+      this.redraw?.(); return;
+    }
     if (hit.id === "menu:home") {
       this.handlers.onLeave();
       return;
@@ -316,6 +328,8 @@ export class TableScreen {
 
   dispose(): void {
     this.renderToken += 1;
+    this.redraw = null;
+    this.actionContext = ""; this.actionPage = 0;
     this.clearChatInput();
     this.root.destroy({ children: true });
   }

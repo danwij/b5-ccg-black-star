@@ -93,4 +93,13 @@ describe("Hand pressure / R2 Reducing Risk 19 March 1999, REV03 privacy", () => 
     expect(s.engine.project(HUMAN).cards.some(card => card.viewRef === s.other.id)).toBe(true); s.other.secretKey += "-new";
     expect(s.engine.project(HUMAN).cards.some(card => card.viewRef === s.other.id)).toBe(false);
   });
+  it("Required Shadow marks are possessed, not purged, and add the reversal surcharge", () => {
+    const s = handPressureSetup("owner:634"); beginPressure(s); must(play(s.engine, NARN, s.peer.id));
+    const ambassador = s.engine.state.instances[factionOf(s.engine, HUMAN).ambassadorInstanceId!]; expect(ambassador.marks.shadow).toBe(1);
+    reverseScoped(s); expect(factionOf(s.engine, HUMAN).appliedInfluence).toBe(5); expect(factionOf(s.engine, NARN).appliedInfluence).toBe(7);
+  });
+  it("Variable reversal price uses all influence actually applied, including a remainder", () => {
+    const s = handPressureSetup("owner:1217"); beginPressure(s, 4); must(play(s.engine, NARN, s.peer.id)); reverseScoped(s);
+    expect(factionOf(s.engine, HUMAN).appliedInfluence).toBe(0); expect(factionOf(s.engine, NARN).appliedInfluence).toBe(6);
+  });
 });

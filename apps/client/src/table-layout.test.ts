@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SeatObservation } from "@b5/rules-api";
-import { hitTable, layoutMatchTable } from "./table-layout";
+import { hitTable, layoutMatchTable, pageTableActions } from "./table-layout";
 
 function baseObservation(extraFactions: SeatObservation["factions"] = []): SeatObservation {
   return {
@@ -184,6 +184,13 @@ describe("match table layout", () => {
 
 
 describe("private shown-hand geometry", () => {
+  it.each([[1200, 700], [390, 844]])("%s by %s keeps multi-seat shown cards clear of other decks", (width, height) => {
+    const observation = baseObservation(); observation.factions.push({ ...observation.factions[1], seatId: "seat-3" });
+    observation.cards.push(...Array.from({ length: 3 }, (_, index) => ({ ...observation.hand[0], viewRef: "shown-" + index, ownerSeat: "seat-2", controllerSeat: "seat-2", zone: "hand" as const })));
+    observation.pending = { decisionId: "review", chooserSeat: "seat-1", youAreChooser: true, publicPrompt: "Reviewing a hand", decision: { decisionId: "review", kind: "hand-inspection", optional: false, prompt: "Review shown cards", chooserSeat: "seat-1", min: 1, max: 1, options: [{ id: "done", label: "Finished reviewing" }] } };
+    const layout = layoutMatchTable(width, height, observation); expect(layout.prompt.text).toBe("Review shown cards");
+    for (const card of layout.opponents[0].board) { expect(card.y + card.h).toBeLessThanOrEqual(layout.prompt.y); expect(hitTable(layout.hits, card.x + card.w / 2, card.y + card.h / 2)?.viewRef).toBe(card.card.viewRef); }
+  });
   it.each([[1200, 800], [390, 844], [320, 700]])("%s by %s keeps every shown card inspectable", (width, height) => {
     const observation = baseObservation();
     observation.cards.push(...Array.from({ length: 3 }, (_, index) => ({ ...observation.hand[0], viewRef: "shown-" + index, ownerSeat: "seat-2", controllerSeat: "seat-2", zone: "hand" as const })));
@@ -196,5 +203,25 @@ describe("private shown-hand geometry", () => {
       expect(hitTable(layout.hits, card.x + card.w / 2, card.y + card.h / 2)?.viewRef).toBe(card.card.viewRef);
     }
     expect(layout.ownHand.map(entry => entry.card.viewRef)).toEqual(["h1"]);
+  });
+});
+
+
+describe("complete private choice paging", () => {
+  it.each([true, false])("keeps every option reachable, phone=%s", phone => {
+    const actions = Array.from({ length: 41 }, (_, index) => ({ id: String(index), label: "Apply " + index }));
+    const pages = pageTableActions(actions, phone).pages;
+    const reached = Array.from({ length: pages }, (_, page) => pageTableActions(actions, phone, page).choices).flat();
+    expect(reached).toEqual(actions);
+    expect(pageTableActions(actions, phone, 999).page).toBe(pages - 1);
+    expect(pageTableActions(actions, phone, -1).page).toBe(0);
+  });
+  it("shows the discard cards corresponding to the current mobile choice page", () => {
+    const observation = baseObservation(); observation.hand = Array.from({ length: 9 }, (_, index) => ({ ...observation.hand[0], viewRef: "hand-" + index }));
+    observation.pending = { decisionId: "discard", chooserSeat: "seat-1", youAreChooser: true, publicPrompt: "Choosing discards", decision: { decisionId: "discard", kind: "hand-discard", optional: false, prompt: "Choose a card", chooserSeat: "seat-1", min: 1, max: 1, options: observation.hand.map(card => ({ id: card.viewRef, label: card.name! })) } };
+    const layout = layoutMatchTable(390, 844, observation, null, 0, 3);
+    expect(layout.ownHand.map(entry => entry.card.viewRef)).toEqual(["hand-6", "hand-7"]);
+    expect(layout.hits.filter(hit => hit.kind === "action").map(hit => hit.id)).toContain("action:hand-7");
+    expect(layout.hits.filter(hit => hit.kind === "action").map(hit => hit.id)).toContain("action:local:actions:next");
   });
 });

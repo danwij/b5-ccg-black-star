@@ -69,6 +69,8 @@ export interface ChatPanelLayout {
 }
 
 export interface TableLayoutModel {
+  actionPage: number;
+  actionPages: number;
   arrangement: TableArrangement;
   phone: boolean;
   cardW: number;
@@ -115,6 +117,18 @@ function assignOpponentRoles(count: number): OpponentTableRole[] {
   return ["left", "far", "facing", "right"].slice(0, count) as OpponentTableRole[];
 }
 
+export function pageTableActions(actions: Array<{ id: string; label: string }>, phone: boolean, requestedPage = 0) {
+  const limit = phone ? 4 : 8;
+  const size = actions.length > limit ? limit - 2 : limit;
+  const pages = Math.max(1, Math.ceil(actions.length / size));
+  const page = Math.max(0, Math.min(pages - 1, Math.floor(requestedPage)));
+  const choices = actions.slice(page * size, (page + 1) * size);
+  const options = [...choices];
+  if (page > 0) options.push({ id: "local:actions:previous", label: "Previous choices" });
+  if (page + 1 < pages) options.push({ id: "local:actions:next", label: "Next choices" });
+  return { choices, options, page, pages };
+}
+
 function placeRow(cards: PublicCard[], y: number, maxVisible: number, width: number, margin: number, cardW: number, cardH: number, phone: boolean): PlacedCard[] {
   const visible = cards.slice(0, maxVisible);
   const gap = phone ? 6 : 10;
@@ -157,6 +171,7 @@ export function layoutMatchTable(
   observation: SeatObservation,
   social: TableSocialLayoutOpts | null = null,
   topInset = 0,
+  actionPage = 0,
 ): TableLayoutModel {
   const phone = width < 900;
   const cardW = phone ? 72 : 96;
@@ -167,7 +182,11 @@ export function layoutMatchTable(
   const arrangement: TableArrangement = otherFactions.length <= 1 ? "duel" : "multi-pending";
   const roles = assignOpponentRoles(otherFactions.length);
 
-  const ownHandCards = observation.hand.filter((card) => !card.hidden);
+  const decision = observation.pending?.youAreChooser ? observation.pending.decision : null;
+  const chromeActions = decision && observation.pending?.youAreChooser ? nonCardOptions(decision) : observation.legalActions.map(action => ({ id: action.id, label: action.label }));
+  const pagedActions = pageTableActions(chromeActions, phone, actionPage);
+  const discardPage = decision?.kind === "hand-discard" ? new Set(pagedActions.choices.map(option => option.id)) : null;
+  const ownHandCards = observation.hand.filter((card) => !card.hidden && (!discardPage || discardPage.has(card.viewRef)));
   const ownBoardCards = observation.cards.filter((card) => card.controllerSeat === you && isBoardZone(card.zone) && !card.hidden);
 
   const margin = phone ? 10 : 16;
@@ -257,7 +276,10 @@ export function layoutMatchTable(
           h: dockH,
           label: `${opponent.displayName} · ${handCount} in hand · ${influenceText(opponent, false)}`,
         },
-        board: placeRow(observation.cards.filter(card => card.ownerSeat === opponent.seatId && card.zone === "hand" && !card.hidden), opponentBoardY, 3, width, margin, cardW, cardH, phone),
+        board: placeRow(observation.cards.filter(card => card.ownerSeat === opponent.seatId && card.zone === "hand" && !card.hidden),
+          opponentHandY + dockH + 6 + pileH + 6, 3, width, margin,
+          Math.round(Math.min(cardH, Math.max(64, centerY - (opponentHandY + dockH + 6 + pileH) - 12)) * 356 / 510),
+          Math.min(cardH, Math.max(64, centerY - (opponentHandY + dockH + 6 + pileH) - 12)), phone),
         handBacks: [],
         deck: {
           x,
@@ -352,15 +374,10 @@ export function layoutMatchTable(
     });
   }
 
-  const decision = observation.pending?.youAreChooser ? observation.pending.decision : null;
   const targeted = cardOptions(decision);
   const legalViewRefs = new Set(targeted.map((entry) => entry.viewRef));
   const optionByViewRef = new Map(targeted.map((entry) => [entry.viewRef, entry.optionId]));
-  const chromeActions =
-    decision && observation.pending?.youAreChooser
-      ? nonCardOptions(decision)
-      : observation.legalActions.map((action) => ({ id: action.id, label: action.label }));
-  chromeActions.slice(0, phone ? 4 : 8).forEach((action, index) => {
+  pagedActions.options.forEach((action, index) => {
     hits.push({
       id: `action:${action.id}`,
       x: phone ? margin : width - 320,
@@ -478,6 +495,8 @@ export function layoutMatchTable(
   }
 
   return {
+    actionPage: pagedActions.page,
+    actionPages: pagedActions.pages,
     arrangement,
     phone,
     cardW,

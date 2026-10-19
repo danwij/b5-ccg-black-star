@@ -3619,7 +3619,7 @@ export class Engine {
     const hand = this.hand(targetSeat).filter(card => card.id !== sourceId);
     const matches = hand.filter(card => this.def(card).primaryType === cardType);
     if (matches.length) {
-      this.prompt(this.choice({ chooserSeat: targetSeat, kind: "list", optional: false, visibility: "chooser", prompt: "Choose a " + cardType + " to discard (" + remaining + " remaining).", publicPrompt: this.name(targetSeat) + " is choosing cards to discard.",
+      this.prompt(this.choice({ chooserSeat: targetSeat, kind: "hand-discard", optional: false, visibility: "chooser", prompt: "Choose a " + cardType + " to discard (" + remaining + " remaining).", publicPrompt: this.name(targetSeat) + " is choosing cards to discard.",
         options: matches.map(card => ({ id: card.id, label: this.def(card).name })), min: 1, max: 1,
         resume: { flow: "typed-hand-discard", sourceId, effectActor: actor, cardType, remaining } }));
       return;
