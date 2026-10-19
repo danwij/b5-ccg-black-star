@@ -1,3 +1,4 @@
+import { getBehavior } from "@b5/card-behaviors";
 import { expect } from "vitest";
 import { catalogMap, OWNER_POOL } from "@b5/card-catalog";
 import type { CardDefinition } from "@b5/rules-api";
@@ -48,7 +49,7 @@ export function probeFactionCost(definition: CardDefinition, counterpart?: CardD
   if (definition.id === "owner:1226" && counterpart && counterpart.primaryType !== "group") {
     const neutral = defaultPurchase(definition.id); const before = sponsorCost(engine, HUMAN, neutral) as number;
     const marked = injectCard(engine, HUMAN, counterpart, "support"); marked.marks = { shadow: 1 }; marked.suppressed = true;
-    expect(sponsorCost(engine, HUMAN, neutral)).toBe(before + 1 + (counterpart.printedMarks.shadow ?? 0) + (counterpart.printedMarks.vorlon ?? 0));
+    expect(sponsorCost(engine, HUMAN, neutral)).toBe(before + 1 + (getBehavior(counterpart.behaviorRefsByRuleset["published-original-v1"])?.enhancement?.hostGrantsPrintedMarks ? 0 : (counterpart.printedMarks.shadow ?? 0) + (counterpart.printedMarks.vorlon ?? 0)));
     marked.zone = "discard"; expect(sponsorCost(engine, HUMAN, neutral)).toBe(before);
   }
   // Every matrix layer also traverses a real paid sponsorship, using a supported body.

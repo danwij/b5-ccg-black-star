@@ -2058,7 +2058,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "The cost for each player to play cards that require Shadow Marks is increased by an amount equal to twice his unrest."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.afraid-of-the-dark"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "afraid_of_the_dark.webp"
@@ -2075,9 +2077,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked",
+    "coverageNote": "Owner printing 41 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -8983,7 +8985,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "When purchasing additional cards during the Draw round, the cost for the target to purchase additional cards increases by +1 Influence for each 4 cards in his hand."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.bureaucracy"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "bureaucracy.webp"
@@ -9000,9 +9004,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 177 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -19939,7 +19943,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Draw a card when you sponsor this enhancement. The cost for each player to draw additional cards during the Draw Round is increased by an amount equal to 1 less than his Unrest."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.domestic-concerns"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "domestic_concerns.webp"
@@ -19956,9 +19962,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Owner printing 394 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -30880,7 +30886,7 @@
     "species": [],
     "personalityKey": null,
     "identityKey": "owner:610",
-    "printedCost": 0,
+    "printedCost": null,
     "printedAbilities": {},
     "printedMarks": {},
     "boldTraits": [],
@@ -30889,7 +30895,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "The cost to sponsor this enhancement is equal to the number of players in the game. Each player's power is reduced by an amount equal to 1 less than his Unrest."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.guerillas"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "guerillas.webp"
@@ -30903,12 +30911,21 @@
         "url": null,
         "category": "errata",
         "use": "Phase-4 owner-pool enablement"
+      },
+      {
+        "id": "R2-guerillas-cost",
+        "title": "Babylon 5 Rulings Update",
+        "publicationDate": "1999-08-12",
+        "locator": "Guerillas; PDF p48 (compiled 17 July 2001)",
+        "url": "https://obj.vassalengine.org/images/b/b1/Rulings.pdf",
+        "category": "rulings",
+        "use": "Undefined cost for cost-referencing effects; calculate sponsorship price separately."
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Owner printing 610 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -74584,7 +74601,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "The target player cannot check to see if he has fulfilled the requirements for victory (he cannot perform step 5 of the Draw round) unless he Won a conflict during the turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.test-of-merit"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "test_of_merit.webp"
@@ -74601,9 +74620,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 1474 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

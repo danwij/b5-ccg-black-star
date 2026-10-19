@@ -111,6 +111,8 @@ function toDefinition(face: OwnerCardFace, entry: TriageEntry): CardDefinition {
           ? `Blocked pending ${gates.join("/")}: ${entry.notes}`
           : blockedReason(entry, face.rulesText);
 
+  const guerillasVariableCost = face.id === "owner:610" && face.name === "Guerillas" && face.rulesText === "The cost to sponsor this enhancement is equal to the number of players in the game. Each player's power is reduced by an amount equal to 1 less than his Unrest.";
+
   return {
     id: face.id,
     printingIds: [`owner:${face.printingId}`],
@@ -121,7 +123,8 @@ function toDefinition(face: OwnerCardFace, entry: TriageEntry): CardDefinition {
     species: [],
     personalityKey: [885, 886].includes(Number(face.printingId)) ? "personality.max-eilerson" : primaryType === "character" ? `owner-personality-${face.printingId}` : null,
     identityKey: [885, 886].includes(Number(face.printingId)) ? "identity.max-eilerson" : face.id,
-    printedCost: face.printedCost,
+    // R2 Guerillas, 12 August 1999: sponsorship is variable; cost references are undefined.
+    printedCost: guerillasVariableCost ? null : face.printedCost,
     printedAbilities: face.abilities as Partial<Record<AbilityName, number>>,
     printedMarks: face.marks as Partial<Record<MarkName, number>>,
     boldTraits: face.boldText
@@ -144,6 +147,7 @@ function toDefinition(face: OwnerCardFace, entry: TriageEntry): CardDefinition {
         category: "errata",
         use: "Phase-4 owner-pool enablement",
       },
+      ...(guerillasVariableCost ? [{ id: "R2-guerillas-cost", title: "Babylon 5 Rulings Update", publicationDate: "1999-08-12", locator: "Guerillas; PDF p48 (compiled 17 July 2001)", url: "https://obj.vassalengine.org/images/b/b1/Rulings.pdf", category: "rulings" as const, use: "Undefined cost for cost-referencing effects; calculate sponsorship price separately." }] : []),
     ],
     coverageByRuleset: { [RULESET]: coverage },
     coverageNote: note,

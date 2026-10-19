@@ -756,6 +756,13 @@ export interface GroupBehavior {
 
 /** Enhancement continuous / activated effects. */
 export interface EnhancementBehavior {
+  global?: boolean;
+  shadowRequirementUnrestSurcharge?: boolean;
+  paidDrawCost?: "hand-groups-of-four" | "unrest-minus-one";
+  sponsorCostPerPlayer?: boolean;
+  globalPowerPenaltyUnrestMinusOne?: boolean;
+  requiresConflictWinToCheckVictory?: boolean;
+  onSponsored?: EffectOp[];
   blocksStandardVictoryAtUnrest?: number;
   hostCannotAttackOwnRaceInConflict?: boolean;
   hostCannotBeAttackedExceptPsiParticipation?: boolean;
@@ -1411,6 +1418,11 @@ function behavior(entry: Behavior): Behavior {
 }
 
 const BASE_BEHAVIORS: readonly Behavior[] = [
+  behavior({ id: "enhancement.afraid-of-the-dark", enhancement: { global: true, shadowRequirementUnrestSurcharge: true } }),
+  behavior({ id: "enhancement.bureaucracy", enhancement: { paidDrawCost: "hand-groups-of-four" } }),
+  behavior({ id: "enhancement.domestic-concerns", enhancement: { global: true, paidDrawCost: "unrest-minus-one", onSponsored: [{ op: "drawCards", amount: 1 }] } }),
+  behavior({ id: "enhancement.guerillas", enhancement: { global: true, sponsorCostPerPlayer: true, globalPowerPenaltyUnrestMinusOne: true } }),
+  behavior({ id: "enhancement.test-of-merit", enhancement: { requiresConflictWinToCheckVictory: true } }),
   behavior({ id: "character.bester-free-draw", character: { cannotPromote: true, mandatoryFreeDrawCount: 2 } }),
   behavior({ id: "character.drigo", character: { enhancementOnSelfDiscount: 2 } }),
   behavior({ id: "character.sandra-hiroshi", character: { ownEventOnSelfDiscount: 3 } }),

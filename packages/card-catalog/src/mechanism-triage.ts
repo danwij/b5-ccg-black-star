@@ -1513,6 +1513,11 @@ function simpleFleetBehavior(card: OwnerCardFace): string | null {
 function simpleEnhancementBehavior(card: OwnerCardFace): string | null {
   if (card.primaryType !== "Enhancement") return null;
   const body = stripIdentityPrefix(normalizeText(card.rulesText));
+  if (body === stripIdentityPrefix(normalizeText("The cost for each player to play cards that require Shadow Marks is increased by an amount equal to twice his unrest."))) return "enhancement.afraid-of-the-dark";
+  if (body === stripIdentityPrefix(normalizeText("When purchasing additional cards during the Draw round, the cost for the target to purchase additional cards increases by +1 Influence for each 4 cards in his hand."))) return "enhancement.bureaucracy";
+  if (body === stripIdentityPrefix(normalizeText("Draw a card when you sponsor this enhancement. The cost for each player to draw additional cards during the Draw Round is increased by an amount equal to 1 less than his Unrest."))) return "enhancement.domestic-concerns";
+  if (body === stripIdentityPrefix(normalizeText("The cost to sponsor this enhancement is equal to the number of players in the game. Each player's power is reduced by an amount equal to 1 less than his Unrest."))) return "enhancement.guerillas";
+  if (body === stripIdentityPrefix(normalizeText("The target player cannot check to see if he has fulfilled the requirements for victory (he cannot perform step 5 of the Draw round) unless he Won a conflict during the turn."))) return "enhancement.test-of-merit";
   if (body === stripIdentityPrefix(normalizeText("While target faction's unrest is at 5, the target cannot score a Standard Victory."))) return "enhancement.held-back";
   if (body === stripIdentityPrefix(normalizeText("While participating in a conflict, the target character cannot attack other characters loyal to his race."))) return "enhancement.ethnocentric";
   if (body === stripIdentityPrefix(normalizeText("Must be sponsored by a Techno-mage. Target a Techno-mage. The target cannot be attacked, except while participating in a Psi Conflict."))) return "enhancement.invisibility";

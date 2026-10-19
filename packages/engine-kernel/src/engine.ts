@@ -919,6 +919,7 @@ export class Engine {
       if (!card || card.zone !== "hand" || card.ownerSeat !== actor) throw new Error("That conflict is not in your hand.");
       const behavior = this.behavior(card);
       if (!behavior?.conflict) throw new Error("That card does not declare a conflict.");
+      this.payShadowCardSurcharge(actor, card);
       card.zone = "support";
       card.faceDown = true;
       const partial = {
@@ -1486,8 +1487,9 @@ export class Engine {
       }
       if (behavior?.event && this.eventPlayLegal(seatId, card)) {
         const quoted = this.targetsFor(seatId, behavior.event.target).filter(target => this.eventCharacterTargetLegal(behavior.event!, target)).map(target => this.eventInfluenceCost(seatId, card, target.id));
-        const low = Math.min(behavior.event.influenceCost, ...quoted);
-        const price = low === behavior.event.influenceCost ? `${low}` : `${low}–${behavior.event.influenceCost}, depending on target`;
+        const high = this.eventInfluenceCost(seatId, card, null);
+        const low = Math.min(high, ...quoted);
+        const price = low === high ? `${low}` : `${low}–${high}, depending on target`;
         options.push({ id: `play:${card.id}`, label: behavior.event.variableInfluence ? `Play ${definition.name}. Choose influence to apply.` : `Play ${definition.name}. Influence ${price}.` });
       }
       if (behavior?.contingency) options.push({ id: `place:${card.id}`, label: `Place ${definition.name} face down.` });
@@ -2460,6 +2462,7 @@ export class Engine {
           : [op],
       );
     }
+    this.payShadowCardSurcharge(actor, card);
     // Spotlight / To the Victor are bookkeeping thieves — do not nest them in the replay ledger.
     const recordPlay =
       !ops.some(
@@ -2731,9 +2734,20 @@ export class Engine {
     this.nextDrawSeat();
   }
 
+  private paidDrawCost(actor: string): number {
+    const seat = faction(this.state, actor); let cost = 3;
+    for (const source of Object.values(this.state.instances)) {
+      if (!this.inPlay(source) || this.hostTextBlanked(source)) continue;
+      const effect = this.behavior(source)?.enhancement?.paidDrawCost;
+      if (effect === "unrest-minus-one") cost += seat.unrest - 1;
+      if (effect === "hand-groups-of-four" && source.enhancedFactionSeat === actor) cost += Math.floor(this.hand(actor).length / 4);
+    }
+    return Math.max(0, cost);
+  }
+
   private offerBuy(actor: string): void {
     const seat = faction(this.state, actor);
-    if (this.deck(actor).length === 0 || spendable(seat) < 3) {
+    if (this.deck(actor).length === 0 || spendable(seat) < this.paidDrawCost(actor)) {
       this.nextDrawSeat();
       return;
     }
@@ -2742,9 +2756,9 @@ export class Engine {
       kind: "buy",
       optional: true,
       visibility: "public",
-      prompt: "Buy another card for 3 influence, or decline.",
+      prompt: `Buy another card for ${this.paidDrawCost(actor)} influence, or decline.`,
       publicPrompt: `${this.name(actor)} may buy a card.`,
-      options: [{ id: "decline", label: "Decline" }, { id: "buy", label: "Apply 3 influence and draw" }],
+      options: [{ id: "decline", label: "Decline" }, { id: "buy", label: `Apply ${this.paidDrawCost(actor)} influence and draw` }],
       min: 1,
       max: 1,
       resume: { flow: "buy" },
@@ -2754,7 +2768,7 @@ export class Engine {
   private finishBuy(actor: string, option: string): void {
     if (option === "buy") {
       const seat = faction(this.state, actor);
-      const paymentError = applyInfluence(seat, 3);
+      const paymentError = applyInfluence(seat, this.paidDrawCost(actor));
       if (paymentError) throw new Error(paymentError);
       const deck = this.deck(actor);
       if (deck.length === 0) throw new Error("There is no card to buy.");
@@ -2776,7 +2790,7 @@ export class Engine {
     const winners: Array<{ seatId: string; method: string }> = [];
     const power = (seat: FactionState) => powerOf(seat, this.state, this.deps.catalog);
     for (const seat of active) {
-      if (this.state.shadowWar || !seat.standardVictoryEligible) continue;
+      if (this.state.shadowWar || !seat.standardVictoryEligible || this.victoryCheckBlocked(seat)) continue;
       const seatPower = power(seat);
       const minimum = this.state.manifest.victoryPower - seat.thresholdReduction;
       const ahead = active.filter((other) => other.seatId !== seat.seatId).every((other) => seatPower > power(other) - seat.thresholdReduction);
@@ -2788,7 +2802,7 @@ export class Engine {
     if (this.effectiveBabylonInfluence() >= 20 && !this.state.shadowWar) {
       const best = Math.max(...active.map((seat) => power(seat)));
       const leaders = active.filter((seat) => power(seat) === best);
-      if (leaders.length === 1 && leaders[0].standardVictoryEligible && !this.standardVictoryBlocked(leaders[0]) && !winners.some((winner) => winner.seatId === leaders[0].seatId)) {
+      if (leaders.length === 1 && leaders[0].standardVictoryEligible && !this.victoryCheckBlocked(leaders[0]) && !this.standardVictoryBlocked(leaders[0]) && !winners.some((winner) => winner.seatId === leaders[0].seatId)) {
         winners.push({ seatId: leaders[0].seatId, method: "babylon-5" });
       }
     }
@@ -3135,7 +3149,7 @@ export class Engine {
     this.defer(actor, true);
     const enhancement = this.behavior(card)?.enhancement;
     if (hostId) { this.applyAttachEnhancement(actor, card.id, hostId, true); return; }
-    if ((enhancement?.factionCost?.scope === "target" || enhancement?.factionBuildLimit !== undefined || enhancement?.blocksStandardVictoryAtUnrest !== undefined)) {
+    if ((enhancement?.factionCost?.scope === "target" || enhancement?.factionBuildLimit !== undefined || enhancement?.blocksStandardVictoryAtUnrest !== undefined || enhancement?.paidDrawCost === "hand-groups-of-four" || enhancement?.requiresConflictWinToCheckVictory)) {
       const targets = this.legalFactionEnhancementTargets(card);
       if (!targets.length) throw new Error("That faction enhancement has no legal target.");
       this.prompt(this.choice({ chooserSeat: actor, kind: "list", optional: false, visibility: "public",
@@ -3740,7 +3754,7 @@ export class Engine {
   private eventInfluenceCost(actor: string, source: CardInstance, targetId: string | null): number {
     const target = targetId ? this.state.instances[targetId] : undefined;
     const discount = target?.controllerSeat === actor && this.inPlay(target) && !this.hostTextBlanked(target) ? this.behavior(target)?.character?.ownEventOnSelfDiscount ?? 0 : 0;
-    return Math.max(0, (this.behavior(source)?.event?.influenceCost ?? 0) - discount);
+    return Math.max(0, (this.behavior(source)?.event?.influenceCost ?? 0) + this.shadowCardSurcharge(faction(this.state, actor), this.def(source)) - discount);
   }
 
   private eventAdditionalTargetLegal(actor: string, event: NonNullable<Behavior["event"]>, target: CardInstance): boolean {
@@ -7119,7 +7133,7 @@ export class Engine {
     if (!this.def(card).subtypes.includes("Drakh")) throw new Error("That is not a Drakh ambassador.");
     const sponsor = this.legalSponsors(seat)[0];
     if (!sponsor) throw new Error("A ready Inner Circle character must sponsor it.");
-    const paymentError = applyInfluence(seat, this.def(card).printedCost ?? 0);
+    const paymentError = applyInfluence(seat, (this.def(card).printedCost ?? 0) + this.shadowCardSurcharge(seat, this.def(card)));
     if (paymentError) throw new Error(paymentError);
     sponsor.rotated = true;
     this.enterPlay(card, "innerCircle", actor, "sponsor");
@@ -7184,6 +7198,7 @@ export class Engine {
     if (!host || !this.contingencyHosts(actor, card, behavior).some((entry) => entry.id === hostId)) {
       throw new Error("That host is not legal for the contingency.");
     }
+    this.payShadowCardSurcharge(actor, card);
     card.zone = "support";
     card.faceDown = true;
     card.attachedTo = host.id;
@@ -7855,8 +7870,8 @@ export class Engine {
     if (this.behavior(card)?.enhancement?.attachTo &&
         !Object.values(this.state.instances).some((host) => this.enhancementAttachmentLegal(card, host))) return false;
     const costEffect = this.behavior(card)?.enhancement?.factionCost;
-    if ((costEffect?.scope === "target" || this.behavior(card)?.enhancement?.factionBuildLimit !== undefined || this.behavior(card)?.enhancement?.blocksStandardVictoryAtUnrest !== undefined) && this.legalFactionEnhancementTargets(card).length === 0) return false;
-    if (costEffect?.scope === "global" && Object.values(this.state.instances).some((other) => other.id !== card.id &&
+    if ((costEffect?.scope === "target" || this.behavior(card)?.enhancement?.factionBuildLimit !== undefined || this.behavior(card)?.enhancement?.blocksStandardVictoryAtUnrest !== undefined || this.behavior(card)?.enhancement?.paidDrawCost === "hand-groups-of-four" || this.behavior(card)?.enhancement?.requiresConflictWinToCheckVictory) && this.legalFactionEnhancementTargets(card).length === 0) return false;
+    if ((costEffect?.scope === "global" || this.behavior(card)?.enhancement?.global) && Object.values(this.state.instances).some((other) => other.id !== card.id &&
         this.inPlay(other) && this.def(other).identityKey === definition.identityKey)) return false;
     const characterBehavior = this.behavior(card)?.character;
     if (characterBehavior?.cannotSponsor) return false;
@@ -7888,6 +7903,10 @@ export class Engine {
 
   private inPlay(card: CardInstance): boolean {
     return card.zone === "support" || card.zone === "innerCircle" || card.zone === "agenda";
+  }
+
+  private victoryCheckBlocked(seat: FactionState): boolean {
+    return Object.values(this.state.instances).some(source => this.inPlay(source) && !this.hostTextBlanked(source) && source.enhancedFactionSeat === seat.seatId && this.behavior(source)?.enhancement?.requiresConflictWinToCheckVictory) && !this.state.conflicts.some(conflict => conflict.status === "resolved" && conflict.initiatorSeat === seat.seatId && conflict.won === true);
   }
 
   private standardVictoryBlocked(seat: FactionState): boolean {
@@ -7967,9 +7986,23 @@ export class Engine {
     return count;
   }
 
+  private payShadowCardSurcharge(actor: string, card: CardInstance): void {
+    const seat = faction(this.state, actor), error = applyInfluence(seat, this.shadowCardSurcharge(seat, this.def(card)));
+    if (error) throw new Error(error);
+  }
+
+  private shadowCardSurcharge(seat: FactionState, definition: CardDefinition): number {
+    const resolved = getBehavior(definition.behaviorRefsByRuleset[this.state.manifest.rulesetId]);
+    const gate = resolved?.event?.requireFactionMarks ?? resolved?.conflict?.requireFactionMarks ?? resolved?.character?.sponsorMarksRequired ?? resolved?.group?.sponsorMarksRequired ?? resolved?.enhancement?.sponsorMarksRequired ?? resolved?.aftermath?.requireFactionMarks;
+    const requiresShadow = (gate?.mark === "shadow" && gate.amount > 0) || resolved?.event?.purgeMarkCost === "shadow";
+    if (!requiresShadow) return 0;
+    return 2 * seat.unrest * Object.values(this.state.instances).filter(source => this.inPlay(source) && !this.hostTextBlanked(source) && this.behavior(source)?.enhancement?.shadowRequirementUnrestSurcharge).length;
+  }
+
   private sponsorCost(seat: FactionState, definition: CardDefinition, hostId?: string): number | "illegal" {
-    if (definition.printedCost === null) return "illegal";
     const cardBehavior = getBehavior(definition.behaviorRefsByRuleset[this.state.manifest.rulesetId]);
+    if (definition.printedCost === null && !cardBehavior?.enhancement?.sponsorCostPerPlayer) return "illegal";
+    const baseCost = cardBehavior?.enhancement?.sponsorCostPerPlayer ? activeFactions(this.state).length : definition.printedCost!;
     const fleetBehavior = cardBehavior?.fleet;
     if (fleetBehavior?.sponsorMinSameRaceFactions !== undefined &&
         this.sponsorshipRaceFactionCount(seat.seatId, definition.printedRace) < fleetBehavior.sponsorMinSameRaceFactions) return "illegal";
@@ -7995,16 +8028,16 @@ export class Engine {
         race === "Neutral" ||
         race === seat.race ||
         (race === "Non-Aligned" && seat.race === "Non-Aligned");
-      return Math.max(0, (matching ? definition.printedCost : definition.printedCost * 2) + this.factionCostDelta(seat, definition));
+      return Math.max(0, (matching ? baseCost : baseCost * 2) + this.factionCostDelta(seat, definition) + this.shadowCardSurcharge(seat, definition));
     }
     if (fleetBehavior?.sponsorAnyFaction) {
-      return Math.max(0, definition.printedCost + this.factionCostDelta(seat, definition));
+      return Math.max(0, baseCost + this.factionCostDelta(seat, definition) + this.shadowCardSurcharge(seat, definition));
     }
     if (cardBehavior?.character?.sponsorAnyFaction) {
-      return Math.max(0, definition.printedCost + this.factionCostDelta(seat, definition));
+      return Math.max(0, baseCost + this.factionCostDelta(seat, definition) + this.shadowCardSurcharge(seat, definition));
     }
     if (definition.primaryType !== "character" && definition.raceRestricted && definition.printedRace && definition.printedRace !== seat.race && definition.printedRace !== "Neutral" && !(definition.primaryType === "enhancement" && this.legalSponsors(seat).some(sponsor => this.enhancementUniversalRace(sponsor)))) return "illegal";
-    let cost = definition.printedCost;
+    let cost = baseCost;
     if (definition.primaryType === "enhancement" && controlled(this.state, seat.seatId).some(source => this.inPlay(source) && this.behavior(source)?.location?.halveEnhancementSponsorCost && this.locationCostTextActive(source))) cost = Math.ceil(cost / 2);
     if (fleetBehavior?.sponsorDiscountPerControlledTrait) {
       const discount = fleetBehavior.sponsorDiscountPerControlledTrait;
@@ -8012,7 +8045,7 @@ export class Engine {
         this.effectiveBoldTraits(card).some(trait => trait.replace(/\.$/, "").toLowerCase() === discount.trait.toLowerCase())).length;
     }
     if (definition.primaryType === "character" && definition.printedRace && definition.printedRace !== "Neutral" && definition.printedRace !== seat.race && definition.printedRace !== "Psi Corps") {
-      cost = definition.printedCost * 2;
+      cost = baseCost * 2;
     }
     if (definition.primaryType === "character" && (definition.printedAbilities.leadership ?? 0) > 0) {
       for (const group of controlled(this.state, seat.seatId)) {
@@ -8035,7 +8068,7 @@ export class Engine {
       const source = this.hand(seat.seatId).find(entry => entry.definitionId === definition.id);
       if (source) hostDiscount = Math.max(0, ...Object.values(this.state.instances).filter(host => (!hostId || host.id === hostId) && this.enhancementAttachmentLegal(source, host)).map(host => this.enhancementHostDiscount(seat.seatId, host)));
     }
-    return Math.max(0, cost + this.factionCostDelta(seat, definition) - hostDiscount);
+    return Math.max(0, cost + this.factionCostDelta(seat, definition) + this.shadowCardSurcharge(seat, definition) - hostDiscount);
   }
 
   private ledFleetAttackDamageResist(fleet: CardInstance): number {
@@ -8762,6 +8795,7 @@ export class Engine {
     if (!card || card.zone !== "hand" || card.ownerSeat !== seatId) return false;
     const behavior = this.behavior(card)?.aftermath;
     if (!behavior || conflict.status === "canceled" || conflict.won === null) return false;
+    if (spendable(faction(this.state, seatId)) < this.shadowCardSurcharge(faction(this.state, seatId), this.def(card))) return false;
     const ignoreOutcome = this.state.phase === "resolution" && this.activeTurnRules("ignore-aftermath-outcome").length > 0;
     if (behavior.useSelectedFilter) {
       if (!conflict.selectedFilter) return false;
@@ -9033,6 +9067,7 @@ export class Engine {
         resume: { flow: "tualakh-ability", instanceId: card.id, openResponses: false },
       }));
     }
+    if (method === "sponsor" && this.behavior(card)?.enhancement?.onSponsored?.length) this.applyOps(controller, card, this.behavior(card)!.enhancement!.onSponsored!, []);
     if (method === "sponsor" && this.behavior(card)?.group?.onSponsored?.length) this.applyOps(controller, card, this.behavior(card)!.group!.onSponsored!, []);
     if (method === "sponsor" && characterBehavior?.onSponsored?.length) {
       const needRace = characterBehavior.onSponsoredRequireControllerRace;
@@ -9627,7 +9662,7 @@ export class Engine {
       throw new Error("That additional conflict is not legal.");
     }
     const prior = this.state.actionOrdinal[actor] ?? 0;
-    const paymentError = applyInfluence(faction(this.state, actor), 3 * prior);
+    const paymentError = applyInfluence(faction(this.state, actor), 3 * prior + this.shadowCardSurcharge(faction(this.state, actor), this.def(conflictCard)));
     if (paymentError) throw new Error(paymentError);
     sheridan.rotated = true;
     conflictCard.zone = "support";

@@ -633,6 +633,7 @@ export function powerOf(
     for (const source of Object.values(state.instances)) {
       if ((source.zone !== "support" && source.zone !== "innerCircle") || cardTextBlanked(state, source, catalog)) continue;
       const definition = catalog.get(source.definitionId);
+      if (definition && getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId])?.enhancement?.globalPowerPenaltyUnrestMinusOne) penalty += entry.unrest - 1;
       const effect = definition && getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId])?.character?.racePowerPenaltyPerFactionMarks;
       if (effect?.race !== entry.race) continue;
       const count = controlled(state, entry.seatId).filter((card) => card.zone === "support" || card.zone === "innerCircle" || card.zone === "agenda")
