@@ -15,6 +15,9 @@ type BehaviorTarget =
   | "faction"
   | "conflict"
   | "location"
+  | "group"
+  | "discard-location-other"
+  | "captured-non-homeworld-location"
   | "any-in-play"
   | "discard-character"
   | "discard-event"
@@ -84,6 +87,11 @@ function typesFromTarget(target: BehaviorTarget | undefined, into: Set<CardType>
       addType(into, "character");
       addType(into, "fleet");
       break;
+    case "group":
+      addType(into, "group");
+      break;
+    case "discard-location-other":
+    case "captured-non-homeworld-location":
     case "location":
       addType(into, "location");
       break;
@@ -345,6 +353,10 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
   if (behavior.character?.sponsorAsRaceFactionCount || behavior.character?.activated?.requireLeadingFleet) addType(into, "fleet");
   if (behavior.character?.activated?.ops.some(op => op.op === "turnRule")) addType(into, "character");
   if (behavior.event?.ops.some(op => op.op === "raceDrink" || op.op === "boostCharactersPerDestiny" || op.op === "grantChaosPerTargetMarks") || behavior.event?.chooseDoomDestinyConversion || behavior.event?.ambassadorDestinyConversion) addType(into, "character");
+  if (behavior.location?.activated) { typesFromTarget(behavior.location.activated.target, into); typesFromOps(behavior.location.activated.ops, into); }
+  if (behavior.location?.halveEnhancementSponsorCost) addType(into, "enhancement");
+  if (behavior.location?.controlledFleetMilitaryOnDefense) { addType(into, "fleet"); addType(into, "conflict"); }
+  if (behavior.location?.activated?.requireAmbassadorSupporting) addType(into, "character");
   const turnRule = behavior.event?.ops.find(op => op.op === "turnRule");
   if (turnRule?.op === "turnRule") {
     if (turnRule.kind === "ignore-aftermath-outcome") addType(into, "aftermath");
@@ -378,7 +390,7 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
   if (behavior.enhancement?.sponsorMarksRequired) for (const type of ["character", "fleet", "group", "location", "enhancement", "agenda"] as const) addType(into, type);
   if (behavior.agenda?.powerPerBabylonInfluence) addType(into, "enhancement");
   if (behavior.group?.ambassadorGrantsPrintedMarks) addType(into, "character");
-  const activated = behavior.group?.activated ?? behavior.character?.activated;
+  const activated = behavior.group?.activated ?? behavior.character?.activated ?? behavior.location?.activated;
   if (activated?.targetParticipatingConflictType) addType(into, "conflict");
   if (activated?.target === "any-in-play") for (const type of ["character", "fleet", "group", "enhancement", "aftermath", "agenda", "contingency", "conflict", "location"] as const) addType(into, type);
   if (behavior.fleet?.activated?.sustainedBoost) { addType(into, "fleet"); addType(into, "conflict"); addType(into, "character"); }

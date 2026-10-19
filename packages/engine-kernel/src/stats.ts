@@ -496,6 +496,13 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
     }
   }
   if (ability === "military" && definition.primaryType === "fleet") {
+    for (const source of Object.values(state.instances)) {
+      if ((source.zone !== "support" && source.zone !== "innerCircle") || source.controllerSeat !== card.controllerSeat || cardTextBlanked(state, source, catalog)) continue;
+      const sourceDef = catalog.get(source.definitionId), aura = sourceDef && getBehavior(sourceDef.behaviorRefsByRuleset[state.manifest.rulesetId])?.location?.controlledFleetMilitaryOnDefense;
+      if (!aura || definition.printedRace !== aura.printedRace) continue;
+      const targetedParticipant = state.conflicts.some(conflict => (conflict.status === "initiated" || conflict.status === "resolved") && conflictTargetsController(state, conflict, card.controllerSeat) && conflict.commitments.some(commitment => commitment.instanceId === card.id));
+      if (state.attackContext?.targetId === card.id || targetedParticipant) total += aura.amount;
+    }
     const leader = Object.values(state.instances).find((other) => other.leaderOf === card.id);
     if (leader && !leader.neutralized) {
       const leaderDef = catalog.get(leader.definitionId);

@@ -7293,12 +7293,14 @@ export class Engine {
       for (const source of Object.values(this.state.instances)) {
         if (source.sustainedAbility?.spec.whileRotated && (!source.rotated || source.neutralized || !this.inPlay(source))) this.stopSustainedAbility(source);
       }
+      for (const card of Object.values(this.state.instances)) if (this.inPlay(card) && card.neutralized && !this.hostTextBlanked(card) && this.behavior(card)?.location?.removeWhenNeutralized) { this.banIdentity(this.def(card)); this.removeInstance(card, "removed"); }
+      const hasLocationDefense = Object.values(this.state.instances).some(source => this.behavior(source)?.location?.controlledFleetMilitaryOnDefense);
       const hasReadyAura = Object.values(this.state.instances).some((source) => ((source.zone === "support" || source.zone === "innerCircle") && this.behavior(source)?.character?.readyCharacterAbilityAura) || this.behavior(source)?.group?.characterAbilityAuras?.length || this.behavior(source)?.group?.abilityAura);
       // Live-count bonuses and ability auras can change after any action.
       for (const card of Object.values(this.state.instances)) {
         if (card.zone !== "support" && card.zone !== "innerCircle") continue;
         const character = this.behavior(card)?.character;
-        if (hasReadyAura || character?.abilityPerInnerCircle || character?.abilityPerMarksInPlay || this.behavior(card)?.fleet?.militaryIfNamedInPlay) this.checkNeutralization(card);
+        if (hasReadyAura || (hasLocationDefense && this.def(card).primaryType === "fleet") || character?.abilityPerInnerCircle || character?.abilityPerMarksInPlay || this.behavior(card)?.fleet?.militaryIfNamedInPlay) this.checkNeutralization(card);
       }
       const pending = this.state.pending;
       if (pending) {
@@ -7776,6 +7778,7 @@ export class Engine {
       this.markNeutralized(source);
       this.neutralizeFleetLeaders(source);
     }
+    if (this.inPlay(card) && !this.hostTextBlanked(card) && this.behavior(card)?.location?.removeWhenNeutralized) { this.banIdentity(this.def(card)); this.removeInstance(card, "removed"); }
   }
 
   private checkNeutralization(card: CardInstance): void {
@@ -8002,6 +8005,7 @@ export class Engine {
     }
     if (definition.primaryType !== "character" && definition.raceRestricted && definition.printedRace && definition.printedRace !== seat.race && definition.printedRace !== "Neutral" && !(definition.primaryType === "enhancement" && this.legalSponsors(seat).some(sponsor => this.enhancementUniversalRace(sponsor)))) return "illegal";
     let cost = definition.printedCost;
+    if (definition.primaryType === "enhancement" && controlled(this.state, seat.seatId).some(source => this.inPlay(source) && this.behavior(source)?.location?.halveEnhancementSponsorCost && this.locationCostTextActive(source))) cost = Math.ceil(cost / 2);
     if (fleetBehavior?.sponsorDiscountPerControlledTrait) {
       const discount = fleetBehavior.sponsorDiscountPerControlledTrait;
       cost -= discount.amount * controlled(this.state, seat.seatId).filter(card => this.inPlay(card) &&
@@ -9146,7 +9150,13 @@ export class Engine {
     return this.state.changeLog.some((entry) => entry.kind === "unrest" && entry.unrestSeatId === seatId && entry.amount > 0 && !entry.reversed && (entry.turn ?? this.state.turn) === this.state.turn && entry.sequence > faction(this.state, actor).lastSubstantiveSequence);
   }
 
+  private ambassadorSupporting(actor: string): boolean {
+    const ambassador = this.ambassadorCard(faction(this.state, actor));
+    return Boolean(ambassador && this.inPlay(ambassador) && ambassador.controllerSeat === actor && !ambassador.neutralized && this.state.conflicts.some(conflict => conflict.status === "initiated" && conflict.commitments.some(commitment => commitment.instanceId === ambassador.id && commitment.role === "support")));
+  }
+
   private activatedTargetLegal(actor: string, source: CardInstance, activated: ActivatedBehavior, target: CardInstance | undefined, targetId = target?.id): boolean {
+    if (activated.requireAmbassadorSupporting && !this.ambassadorSupporting(actor)) return false;
     if (activated.requireLeadingFleet) {
       const fleet = source.leaderOf ? this.state.instances[source.leaderOf] : undefined;
       if (!fleet || !this.inPlay(fleet) || fleet.neutralized || fleet.controllerSeat !== actor || this.def(fleet).primaryType !== "fleet") return false;
@@ -9175,6 +9185,7 @@ export class Engine {
       if (boost.requireIntrigueTarget && !this.state.conflicts.some(conflict => conflict.status === "initiated" && conflict.type === "intrigue" && conflict.targetCardId === target.id)) return false;
     }
     if (activated.requireDamagedNotNeutralizedThisTurn && (target.lastNormalDamageTurn !== this.state.turn || target.neutralized || target.neutralizedAtTurn === this.state.turn)) return false;
+    if (activated.requireTargetCurrentAbility && currentAbility(this.state, target, this.def(target), activated.requireTargetCurrentAbility.ability, this.deps.catalog) !== activated.requireTargetCurrentAbility.equals) return false;
     if (activated.requireUndamagedTarget && (target.normalDamage > 0 || target.severeDamage > 0 || target.neutralized)) return false;
     if (activated.rotateTargetAndPurgeMark && (target.rotated || target.neutralized || target.neutralizedAtTurn === this.state.turn || this.removableMarks(target).length === 0)) return false;
     const type = this.def(target).primaryType;
@@ -9189,7 +9200,7 @@ export class Engine {
   private startSustainedBoost(actor: string, source: CardInstance, activated: ActivatedBehavior, targetId: string | null): void {
     const spec = activated.sustainedBoost!;
     if (source.sustainedAbility?.spec.whileRotated) this.stopSustainedAbility(source);
-    const targets = spec.allNamed ? Object.values(this.state.instances).filter(card => this.inPlay(card) && this.def(card).name === spec.allNamed) : [this.state.instances[targetId!]];
+    const targets = spec.actorAmbassador ? [this.ambassadorCard(faction(this.state, actor))!] : spec.allNamed ? Object.values(this.state.instances).filter(card => this.inPlay(card) && this.def(card).name === spec.allNamed) : [this.state.instances[targetId!]];
     const id = `sustained-ability-${this.state.nextSerial++}`;
     source.sustainedAbility = { id, generation: source.entryGeneration, spec, targets: targets.map(card => ({ id: card.id, generation: card.entryGeneration })) };
     const amount = spec.kind === "sourcePsi" ? currentAbility(this.state, source, this.def(source), "psi", this.deps.catalog) : spec.amount!;
@@ -9216,7 +9227,7 @@ export class Engine {
     return action.targets.some(ref => {
       const target = this.state.instances[ref.id];
       return target && target.entryGeneration === ref.generation && this.inPlay(target) &&
-        (action.spec.allNamed ? this.def(target).name === action.spec.allNamed : this.activatedTargetLegal(source.controllerSeat, source, activated, target)) &&
+        (action.spec.actorAmbassador ? faction(this.state, source.controllerSeat).ambassadorInstanceId === target.id && this.activatedTargetLegal(source.controllerSeat, source, activated, undefined) : action.spec.allNamed ? this.def(target).name === action.spec.allNamed : this.activatedTargetLegal(source.controllerSeat, source, activated, activated.requireTargetCurrentAbility ? { ...target, continuous: target.continuous.filter(mod => mod.sustainActionId !== action.id) } : target)) &&
         (Boolean(action.spec.exclusiveTargetKey) || target.continuous.some(mod => mod.sustainActionId === action.id && mod.amount > 0));
     });
   }

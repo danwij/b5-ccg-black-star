@@ -462,6 +462,7 @@ export interface EventBehavior {
 
 /** Activated character or enhancement ability (rotate + optional payments). */
 export interface SustainedBoostSpec {
+  actorAmbassador?: boolean;
   kind: "nonzero" | "sourcePsi" | "intrigue" | "ability" | "all";
   ability?: AbilityName;
   targetHalfPsi?: boolean;
@@ -478,6 +479,8 @@ export interface SustainedBoostSpec {
 }
 
 export interface ActivatedBehavior {
+  requireAmbassadorSupporting?: boolean;
+  requireTargetCurrentAbility?: { ability: AbilityName; equals: number };
   requireLeadingFleet?: boolean;
   requireDamagedNotNeutralizedThisTurn?: boolean;
   variableInfluence?: VariableInfluenceSpec;
@@ -1354,6 +1357,9 @@ export interface AgendaBehavior {
 
 /** Location continuous effects. */
 export interface LocationBehavior {
+  removeWhenNeutralized?: boolean;
+  halveEnhancementSponsorCost?: boolean;
+  controlledFleetMilitaryOnDefense?: { printedRace: string; amount: number };
   characterSponsorDiscount?: { amount: number; unlessRaceAmbassadorInPlay?: boolean; usableWhileCaptured?: boolean };
   promotionDiscount?: number;
   activated?: ActivatedBehavior;
@@ -1417,6 +1423,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "character.lyndisty", character: { activated: { rotate: true, target: "character", targetPrintedRace: "Narn", forbidOwnTarget: true, requireDamagedNotNeutralizedThisTurn: true, validateTargets: true, ops: [{ op: "dealDamage", amount: 3, attack: false }] } } }),
   behavior({ id: "character.luhf-syhf", character: { innerCircleAbilityAura: { ability: "diplomacy", amount: -1, excludeTrait: "Pak'ma'ra" } } }),
   behavior({ id: "character.llort-bodyguard", character: { sponsorAsRaceFactionCount: { race: "Non-Aligned", count: 2 } } }),
+  behavior({ id: "location.balus", location: { removeWhenNeutralized: true, activated: { rotate: true, target: "none", validateTargets: true, ops: [{ op: "drawCards", amount: 1 }] } } }),
+  behavior({ id: "location.immolan-v", location: { activated: { rotate: true, target: "none", requireAmbassadorSupporting: true, validateTargets: true, sustainedBoost: { kind: "ability", ability: "intrigue", amount: 3, actorAmbassador: true }, ops: [] } } }),
+  behavior({ id: "location.centauri-beta-i", location: { activated: { rotate: true, target: "character", targetPrintedRace: "Centauri", requireTargetCurrentAbility: { ability: "leadership", equals: 0 }, validateTargets: true, sustainedBoost: { kind: "ability", ability: "leadership", amount: 3 }, ops: [] } } }),
+  behavior({ id: "location.tolonius-vii", location: { halveEnhancementSponsorCost: true } }),
+  behavior({ id: "location.border-world", location: { controlledFleetMilitaryOnDefense: { printedRace: "Minbari", amount: 1 } } }),
   behavior({ id: "event.dedicated-follower", event: { influenceCost: 4, target: "none", ambassadorDestinyConversion: true, recordEffects: true, ops: [] } }),
   behavior({ id: "event.taree", event: { influenceCost: 5, target: "character", recordEffects: true, ops: [{ op: "raceDrink", boostRace: "Narn", damageRace: "Centauri" }] } }),
   behavior({ id: "event.living-legends", event: { influenceCost: 3, target: "none", recordEffects: true, ops: [{ op: "boostCharactersPerDestiny" }] } }),

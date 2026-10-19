@@ -43,7 +43,7 @@ export function probeEnhancementPolicy(definition: CardDefinition, counterpart?:
     expect(s.engine["cannotBeAttacked"](s.host)).toBe(true); conflictFor(s.engine, s.host.id, "psi"); expect(s.engine["cannotBeAttacked"](s.host)).toBe(false);
     if (counterpart?.primaryType === "character" && s.sampled.id !== s.host.id) expect(s.engine["enhancementAttachmentLegal"](s.subject, s.sampled)).toBe(false);
   } else if (definition.id === "owner:1237") {
-    const def = counterpart?.primaryType === "enhancement" ? counterpart : policyCard("owner:461"); const cost = s.engine["sponsorCost"](factionOf(s.engine, HUMAN), def); expect(cost).not.toBe("illegal"); expect(cost).toBe(Math.max(0, def.printedCost! - 1));
+    const def = counterpart?.primaryType === "enhancement" ? counterpart : policyCard("owner:461"); const cost = s.engine["sponsorCost"](factionOf(s.engine, HUMAN), def); expect(cost).not.toBe("illegal"); s.subject.suppressed = true; const baseline = s.engine["sponsorCost"](factionOf(s.engine, HUMAN), def); s.subject.suppressed = false; expect(baseline).not.toBe("illegal"); expect(cost).toBe(Math.max(0, (baseline as number) - 1));
   } else { expect(policyMilitary(s)).toBe(military + 10); expect(s.engine["markTotal"](s.host, "shadow")).toBe(1); expect(s.engine["factionMarkTotal"](factionOf(s.engine, HUMAN), "shadow")).toBe(4); }
   return s;
 }

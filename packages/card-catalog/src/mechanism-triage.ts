@@ -1148,6 +1148,11 @@ function simpleCharacterBehavior(card: OwnerCardFace): string | null {
   ) {
     return "location.oppose-controller-faction";
   }
+  if (body === stripIdentityPrefix(normalizeText("Location's Military may only be used to oppose conflicts targeting this location. Rotate to draw a card. If neutralized, remove Balus from the game."))) return "location.balus";
+  if (body === stripIdentityPrefix(normalizeText("Location's Military may only be used to oppose conflicts targeting this location. Rotate this location while your ambassador is supporting a conflict to give him +3 Intrigue for the rest of the turn."))) return "location.immolan-v";
+  if (body === stripIdentityPrefix(normalizeText("Location's Military may only be used to oppose conflicts targeting this location. Rotate and target a Centauri character with a Leadership of 0. That character has a Leadership of 3 for the rest of the turn."))) return "location.centauri-beta-i";
+  if (body === stripIdentityPrefix(normalizeText("Location's Military may only be used to oppose conflicts targeting this location. While this location is in play, you may sponsor enhancements at half cost (rounded up)."))) return "location.tolonius-vii";
+  if (body === stripIdentityPrefix(normalizeText("Location's Military may only be used to oppose conflicts targeting this location. All Minbari fleets you control gain +1 Military while they are participating in a conflict targeting your faction, or while they are being attacked."))) return "location.border-world";
   if (/^location'?s? military may only be used to oppose conflicts targeting this location\.?\s*rotate this location and target one of your characters\.?\s*that character gains \+?2 diplomacy while this location remains rotated\.?$/i.test(body)) return "location.mars-colony";
   if (/^location'?s? military may only be used to oppose conflicts targeting this location\.?\s*you may sponsor characters at -1 influence cost\.?\s*this ability may be used by the controller,? even if this location is conquered\.?$/i.test(body)) return "location.melat";
   if (/^location'?s? military may only be used to oppose conflicts targeting this location\.?\s*while this location is in play,? reduce your cost to sponsor neutral characters and characters from any race whose ambassador is not in play by 2\.?$/i.test(body)) return "location.minbari-protectorate";
