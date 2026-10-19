@@ -19,6 +19,7 @@ import {
   type ActivatedBehavior,
   type VariableInfluenceSpec,
   type TurnRuleKind,
+  type ConflictPolicyKind,
   type Behavior,
   type ContingencyAttachTo,
   type ContingencyBehavior,
@@ -45,6 +46,7 @@ import {
   baseAbility,
   clampTension,
   completedGroups,
+  conflictSupporterCount,
   controlled,
   currentAbility,
   cardTextBlanked,
@@ -1436,6 +1438,12 @@ export class Engine {
     this.promptAction(false);
   }
 
+  private activeConflictPolicies(kind: ConflictPolicyKind) {
+    return (this.state.conflictPolicies ?? []).filter(effect => effect.kind === kind && effect.startTurn <= this.state.turn && effect.endTurn >= this.state.turn);
+  }
+
+  private aftermathProtected(seatId: string): boolean { return this.activeConflictPolicies("protect-aftermath").some(effect => effect.seatId === seatId); }
+
   private activeTurnRules(kind: TurnRuleKind) {
     return (this.state.turnRules ?? []).filter(effect => effect.kind === kind && effect.startTurn <= this.state.turn && effect.endTurn >= this.state.turn);
   }
@@ -1849,6 +1857,7 @@ export class Engine {
   }
 
   private scoreConflict(conflict: ConflictState): void {
+    conflict.supportingParticipantCount = conflictSupporterCount(this.state, conflict);
     if (conflict.multiSide) {
       const sides: Record<string, number> = {};
       if (conflict.initiationAutomaticSupport) sides[conflict.initiatorSeat] = conflict.initiationAutomaticSupport;
@@ -1857,7 +1866,7 @@ export class Engine {
       }
       conflict.sides = sides;
       conflict.support = sides[conflict.initiatorSeat] ?? 0;
-      conflict.opposition = 0;
+      conflict.opposition = conflict.type === "intrigue" ? 5 * this.activeConflictPolicies("intrigue-opposition").length : 0;
       const best = Math.max(0, ...Object.values(sides));
       const leaders = Object.entries(sides).filter(([, value]) => value === best && best > 0);
       conflict.won =
@@ -1890,7 +1899,7 @@ export class Engine {
       return;
     }
     let support = conflict.initiationAutomaticSupport ?? 0;
-    let opposition = conflict.automaticOpposition;
+    let opposition = conflict.automaticOpposition + (conflict.type === "intrigue" ? 5 * this.activeConflictPolicies("intrigue-opposition").length : 0);
     for (const source of Object.values(this.state.instances)) {
       const effect = this.behavior(source)?.group?.automaticOppositionWhenControllerTargeted;
       if (effect && effect.conflictType === conflict.type && this.inPlay(source) && !source.neutralized && !this.hostTextBlanked(source) && this.conflictTargetsController(conflict, source.controllerSeat)) opposition += effect.amount;
@@ -2332,6 +2341,7 @@ export class Engine {
     raiseAbility?: AbilityName,
   ): void {
     const aftermath = this.behavior(card)?.aftermath;
+    if ((targets.length ? targets.some(id => this.aftermathProtected(this.targetSeat([id], actor))) : this.aftermathProtected(actor) && !aftermath?.ops.some(op => op.op === "offerDiscardedConflict"))) throw new Error("Status Quo protects that aftermath target.");
     if (aftermath?.validateTargetEntries && (!this.aftermathLegal(actor, card, conflict) || targets.some(id => !this.aftermathTargets(actor, conflict, aftermath.target ?? "none", aftermath.requireBoldTrait, aftermath).includes(id)))) throw new Error("That aftermath target is no longer legal.");
     const playId = `aftermath-play-${this.state.nextSerial++}`;
     const opStart = this.state.operations.length;
@@ -2903,6 +2913,7 @@ export class Engine {
       if (card.zone === "support" || card.zone === "innerCircle") this.checkNeutralization(card);
     }
     this.state.turnRules = (this.state.turnRules ?? []).filter(effect => effect.endTurn > this.state.turn);
+    this.state.conflictPolicies = (this.state.conflictPolicies ?? []).filter(effect => effect.endTurn > this.state.turn);
   }
 
   private beginReady(): void {
@@ -3614,7 +3625,7 @@ export class Engine {
         })),
         min: 1,
         max: 1,
-        resume: { flow: "target", instanceId: card.id, mode: "event" },
+        resume: { flow: "target", instanceId: card.id, mode: "event", sourceGeneration: card.entryGeneration },
       }));
       return;
     }
@@ -3641,7 +3652,7 @@ export class Engine {
         options: conflicts.map((conflict) => ({ id: conflict.id, label: `${conflict.type} (${conflict.id})` })),
         min: 1,
         max: 1,
-        resume: { flow: "target", instanceId: card.id, mode: "event" },
+        resume: { flow: "target", instanceId: card.id, mode: "event", sourceGeneration: card.entryGeneration },
       }));
       return;
     }
@@ -3677,7 +3688,7 @@ export class Engine {
         options: factions.map((entry) => ({ id: entry.id, label: entry.label })),
         min: 1,
         max: 1,
-        resume: { flow: "target", instanceId: card.id, mode: "event" },
+        resume: { flow: "target", instanceId: card.id, mode: "event", sourceGeneration: card.entryGeneration },
       }));
       return;
     }
@@ -3701,7 +3712,7 @@ export class Engine {
         options: targets.map((target) => ({ id: target.id, label: `${this.def(target).name}: ${this.eventInfluenceCost(actor, card, target.id)} influence` })),
         min: 1,
         max: 1,
-        resume: { flow: "target", instanceId: card.id, mode: "event" },
+        resume: { flow: "target", instanceId: card.id, mode: "event", sourceGeneration: card.entryGeneration },
       }));
     }
   }
@@ -3795,10 +3806,17 @@ export class Engine {
     this.prompt(this.choice({ chooserSeat: actor, kind: "hand-discard", optional: false, visibility: "chooser", prompt: "Discard a card just drawn (" + remaining + " remaining).", publicPrompt: this.name(actor) + " is choosing from drawn cards.", options: choices.map(card => ({ id: card.id, label: this.def(card).name })), min: 1, max: 1, resume: { flow: "drawn-discard", sourceId, ids, entries, remaining } }));
   }
 
+  private eventEffectTextCost(source: CardInstance): number {
+    const kind = this.behavior(source)?.event?.effectTextCost;
+    if (kind === "intrigue-conflicts") return 5 * this.state.conflicts.filter(conflict => (conflict.status === "initiated" || conflict.status === "resolved") && conflict.type === "intrigue").length;
+    if (kind === "ready-neutral-characters") return Object.values(this.state.instances).filter(card => this.inPlay(card) && this.def(card).primaryType === "character" && (!this.def(card).printedRace || this.def(card).printedRace === "Neutral") && !card.rotated && !card.neutralized).length;
+    return 0;
+  }
+
   private eventInfluenceCost(actor: string, source: CardInstance, targetId: string | null): number {
     const target = targetId ? this.state.instances[targetId] : undefined;
     const discount = target?.controllerSeat === actor && this.inPlay(target) && !this.hostTextBlanked(target) ? this.behavior(target)?.character?.ownEventOnSelfDiscount ?? 0 : 0;
-    return Math.max(0, (this.behavior(source)?.event?.influenceCost ?? 0) + this.shadowCardSurcharge(faction(this.state, actor), this.def(source)) - discount);
+    return Math.max(0, (this.behavior(source)?.event?.influenceCost ?? 0) + this.eventEffectTextCost(source) + this.shadowCardSurcharge(faction(this.state, actor), this.def(source)) - discount);
   }
 
   private eventAdditionalTargetLegal(actor: string, event: NonNullable<Behavior["event"]>, target: CardInstance): boolean {
@@ -3833,6 +3851,7 @@ export class Engine {
   }
 
   private resolveTarget(actor: string, option: string, pending: PendingChoice): void {
+    if (pending.resume.sourceGeneration !== undefined && this.state.instances[String(pending.resume.instanceId)]?.entryGeneration !== pending.resume.sourceGeneration) throw new Error("That event source changed.");
     if (pending.resume.mode === "event") this.finishPlay(actor, String(pending.resume.instanceId), option);
     else throw new Error("Unknown target choice.");
   }
@@ -3983,8 +4002,8 @@ export class Engine {
       }
       if (!candidates.some((entry) => entry.id === rotationCostId)) throw new Error("That character cannot pay the rotation cost.");
     }
-    let effectTextPaid = 0;
-    const printedPaid = influencePaid;
+    let effectTextPaid = this.eventEffectTextCost(card);
+    const printedPaid = influencePaid - effectTextPaid;
     if (behavior.event.variableInfluence) {
       const target = this.state.instances[targetId ?? ""];
       if (!target || !this.variableTargetLegal(actor, behavior.event.variableInfluence, target)) throw new Error("Choose a legal target.");
@@ -4046,7 +4065,7 @@ export class Engine {
     const opStart = this.state.operations.length;
     this.recordingEventEffects = Boolean(markCost || behavior.event.recordEffects);
     try {
-      if (behavior.event.variableInfluence) this.recordBenefit({ kind: "effectTextApplication", seatId: actor, amount: effectTextPaid, ordinaryApplied: ordinaryForEffect, temporaryApplied: effectTextPaid - ordinaryForEffect, effectTurn: this.state.turn });
+      if (behavior.event.variableInfluence || behavior.event.effectTextCost) this.recordBenefit({ kind: "effectTextApplication", seatId: actor, amount: effectTextPaid, ordinaryApplied: ordinaryForEffect, temporaryApplied: effectTextPaid - ordinaryForEffect, effectTurn: this.state.turn });
       if (markCost) this.applyOps(actor, card, [{ op: "purgeMark", mark: markCost, amount: 1 }], [markSourceId!]);
       this.applyOps(actor, card, [...ops, ...(conversionTo ? [{ op: "convertMark" as const, from: behavior.event.ambassadorDestinyConversion ? "destiny" as const : conversionTo === "doom" ? "destiny" as const : "doom" as const, to: conversionTo, amount: conversionAmount ?? 1 }] : []), ...(behavior.event.variableInfluence ? this.variableInfluenceOps(behavior.event.variableInfluence, this.state.instances[targetId!], variableAmount!) : [])].map(op => op.op === "boostConflictParticipantCharacters" && participantRole ? { ...op, role: participantRole } : op), targets);
     } finally { this.recordingEventEffects = false; }
@@ -4119,6 +4138,13 @@ export class Engine {
       if (op.op === "grantChaosPerTargetMarks") {
         const target = this.state.instances[targets[0]], amount = op.base + this.markTotal(target, op.mark); target.chaos += amount;
         this.recordBenefit({ kind: "chaos", amount, seatId: target.controllerSeat, targetInstanceId: target.id, targetEntryGeneration: target.entryGeneration }); continue;
+      }
+      if (op.op === "conflictPolicy") {
+        const conflictId = (op.kind === "exclude-neutral" || op.kind === "insufficient-support") ? targets[0] : undefined;
+        if (conflictId && !this.state.conflicts.some(conflict => conflict.id === conflictId && conflict.status === "initiated")) throw new Error("Choose an active conflict.");
+        const id = "conflict-policy-" + this.state.nextSerial++;
+        (this.state.conflictPolicies ??= []).push({ id, sourceId: source.id, kind: op.kind, startTurn: this.state.turn, endTurn: this.state.turn + (op.throughNextTurn ? 1 : 0), seatId: actor, conflictId });
+        this.recordBenefit({ kind: "conflictPolicy", ruleEffectId: id, seatId: actor, amount: 1 }); continue;
       }
       if (op.op === "turnRule") {
         const id = "turn-rule-" + this.state.nextSerial++, turn = this.state.turn + (op.nextTurn ? 1 : 0);
@@ -4933,7 +4959,7 @@ export class Engine {
         seat.appliedInfluence -= restored;
       } else if (op.op === "gainInfluenceIfRatingBelow") {
         if (seat.influenceRating < op.below) {
-          gainInfluence(this.state, seat, op.amount);
+          gainInfluence(this.state, seat, op.amount, { conflictId: this.conflictRewardContextId ?? undefined });
         }
       } else if (op.op === "grantControlledFleetsAttackOutgoingBonus") {
         for (const card of Object.values(this.state.instances)) {
@@ -5556,6 +5582,10 @@ export class Engine {
         if (entry.kind === "chaos") target.chaos = Math.max(0, target.chaos - entry.amount);
         else if (entry.effectTurn === this.state.turn) target.attackDamageResistUntilEot = Math.max(0, (target.attackDamageResistUntilEot ?? 0) - entry.amount);
       }
+      entry.reversed = true; return;
+    }
+    if (entry.kind === "conflictPolicy") {
+      this.state.conflictPolicies = (this.state.conflictPolicies ?? []).filter(effect => effect.id !== entry.ruleEffectId);
       entry.reversed = true; return;
     }
     if (entry.kind === "turnRule") {
@@ -6839,7 +6869,7 @@ export class Engine {
     character.sustainLeadership = true;
     for (const conflict of this.state.conflicts.filter((entry) => entry.status === "initiated")) {
       if (conflict.commitments.some((commitment) => commitment.instanceId === fleet.id)) {
-        conflict.commitments.push({ instanceId: character.id, seatId: actor, sideSeat: actor, role: "leader", sourceAbility: "leadership", asAbility: "leadership" });
+        conflict.commitments.push({ instanceId: character.id, seatId: actor, sideSeat: actor, role: "leader", leadingFleetId: fleet.id, entryGeneration: character.entryGeneration, sourceAbility: "leadership", asAbility: "leadership" });
         this.applyParticipationEntry(conflict, character, true);
       }
     }
@@ -6883,7 +6913,7 @@ export class Engine {
     if (this.def(fleet).primaryType !== "fleet") return;
     for (const leader of Object.values(this.state.instances).filter(card => card.leaderOf === fleet.id && this.inPlay(card) && !card.neutralized)) {
       if (conflict.commitments.some(commitment => commitment.instanceId === leader.id)) continue;
-      conflict.commitments.push({ instanceId: leader.id, seatId: leader.controllerSeat, sideSeat: leader.controllerSeat, role: "leader", sourceAbility: "leadership", asAbility: "leadership" });
+      conflict.commitments.push({ instanceId: leader.id, seatId: leader.controllerSeat, sideSeat: leader.controllerSeat, role: "leader", leadingFleetId: fleet.id, entryGeneration: leader.entryGeneration, sourceAbility: "leadership", asAbility: "leadership" });
       this.applyParticipationEntry(conflict, leader, false);
     }
   }
@@ -8005,7 +8035,7 @@ export class Engine {
   }
 
   private factionCostDelta(seat: FactionState, definition: CardDefinition, promotion = false): number {
-    let delta = 0;
+    let delta = !promotion && definition.primaryType === "character" && (!definition.printedRace || definition.printedRace === "Neutral") ? 2 * this.activeConflictPolicies("neutral-sponsor-cost").length : 0;
     const agenda = this.activeAgenda(seat);
     const controlledCards = controlled(this.state, seat.seatId).filter(card => this.inPlay(card));
     if (!promotion && definition.primaryType === "fleet" && agenda?.fleetDiscountWhenNone && !controlledCards.some(card => this.def(card).primaryType === "fleet")) delta -= agenda.fleetDiscountWhenNone;
@@ -8346,6 +8376,7 @@ export class Engine {
 
   private participationTextAllows(card: CardInstance, conflict: ConflictState): boolean {
     const participants = [card, ...Object.values(this.state.instances).filter((leader) => leader.leaderOf === card.id)];
+    if (this.activeConflictPolicies("exclude-neutral").some(effect => effect.conflictId === conflict.id) && participants.some(participant => !this.def(participant).printedRace || this.def(participant).printedRace === "Neutral")) return false;
     return participants.every((participant) => !this.behavior(participant)?.character?.participationRequiresOwnOrTargetedConflict ||
       this.hostTextBlanked(participant) || conflict.initiatorSeat === participant.controllerSeat || this.conflictTargetsController(conflict, participant.controllerSeat));
   }
@@ -8571,7 +8602,11 @@ export class Engine {
       .filter((card): card is CardInstance => Boolean(card) && this.def(card).primaryType === "fleet");
   }
 
-  private aftermathTargets(
+  private aftermathTargets(...args: Parameters<Engine["unprotectedAftermathTargets"]>): string[] {
+    return this.unprotectedAftermathTargets(...args).filter(id => !this.aftermathProtected(this.targetSeat([id], args[0])));
+  }
+
+  private unprotectedAftermathTargets(
     actor: string,
     conflict: ConflictState,
     target:
@@ -8888,6 +8923,8 @@ export class Engine {
     if (!card || card.zone !== "hand" || card.ownerSeat !== seatId) return false;
     const behavior = this.behavior(card)?.aftermath;
     if (!behavior || conflict.status === "canceled" || conflict.won === null) return false;
+    if (this.aftermathProtected(seatId) && (!behavior.target || behavior.target === "none") && !behavior.ops.some(op => op.op === "offerDiscardedConflict")) return false;
+    if (behavior.target && behavior.target !== "none" && this.aftermathTargets(seatId, conflict, behavior.target, behavior.requireBoldTrait, behavior).length === 0) return false;
     if (this.def(card).identityClass === "unique" && !this.identityAllows(this.def(card))) return false;
     if (behavior.requireBabylon4Conflict && !this.conflictIsBabylon4(conflict)) return false;
     if (behavior.requireShadowWarAndNoElderMarks && (!this.state.shadowWar || this.factionMarkTotal(faction(this.state, seatId), "shadow") > 0 || this.factionMarkTotal(faction(this.state, seatId), "vorlon") > 0)) return false;

@@ -1,4 +1,4 @@
-import type { TurnRuleKind, CombatRestriction, SustainedBoostSpec } from "@b5/card-behaviors";
+import type { ConflictPolicyKind, TurnRuleKind, CombatRestriction, SustainedBoostSpec } from "@b5/card-behaviors";
 import type {
   AbilityName,
   CommandResult,
@@ -154,6 +154,7 @@ export interface FactionState {
 }
 
 export interface Commitment {
+  leadingFleetId?: string;
   entryGeneration?: number;
   instanceId: string;
   seatId: string;
@@ -166,6 +167,7 @@ export interface Commitment {
 }
 
 export interface ConflictState {
+  supportingParticipantCount?: number;
   fleetSupportEntries?: Array<{ id: string; generation: number }>;
   neutralizedCharacterEntries?: Array<{ id: string; generation: number; seatId: string; multiple: boolean }>;
   id: string;
@@ -230,6 +232,7 @@ export interface DirectedChangeRecord {
 }
 
 export type OperationKind =
+  | "conflictPolicy"
   | "readySkip"
   | "turnRule"
   | "handDiscard"
@@ -376,7 +379,18 @@ export interface TurnRuleEffect {
   passedSeats: string[];
 }
 
+export interface ConflictPolicyEffect {
+  id: string;
+  sourceId: string;
+  kind: ConflictPolicyKind;
+  startTurn: number;
+  endTurn: number;
+  seatId: string;
+  conflictId?: string;
+}
+
 export interface MatchState {
+  conflictPolicies?: ConflictPolicyEffect[];
   turnRules?: TurnRuleEffect[];
   matchId: string;
   version: number;

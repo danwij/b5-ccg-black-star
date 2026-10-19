@@ -35357,7 +35357,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a conflict. At resolution, if the conflict is supported by 3 or fewer participants, the initiator gains no influence from the conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.insufficient-support"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "insufficient_support.webp"
@@ -35374,9 +35376,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 698 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -41425,7 +41427,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "All Intrigue conflicts have +5 Intrigue added to their opposition total.  You must apply 5 influence per Intrigue conflict in play."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.lockdown"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "lockdown.webp"
@@ -41442,9 +41446,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
+    "coverageNote": "Owner printing 817 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -70700,7 +70704,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires 1 Vorlon Mark to play.  No aftermaths may be played which target you or your faction this turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.status-quo"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "status_quo.webp"
@@ -70717,9 +70723,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked",
+    "coverageNote": "Owner printing 1396 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -74281,7 +74287,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Apply one influence for each ready Neutral character. Target a conflict. No more Neutral characters can participate in the conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.tense-situation"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "tense_situation.webp"
@@ -74298,9 +74306,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
+    "coverageNote": "Owner printing 1467 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -79868,7 +79876,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "The cost for any player to sponsor Neutral characters is increased by 2 for the rest of this turn and for all of the next turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.uncertain-times"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "uncertain_times.webp"
@@ -79885,9 +79895,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Owner printing 1578 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

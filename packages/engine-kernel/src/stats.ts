@@ -276,12 +276,22 @@ export function applyInfluence(entry: FactionState, amount: number, payment?: { 
   return null;
 }
 
+export function conflictSupporterCount(state: MatchState, conflict: MatchState["conflicts"][number]): number {
+  const live = (entry: MatchState["conflicts"][number]["commitments"][number]) => {
+    const card = state.instances[entry.instanceId];
+    return card && (card.zone === "support" || card.zone === "innerCircle") && (entry.entryGeneration === undefined || entry.entryGeneration === card.entryGeneration);
+  };
+  return new Set(conflict.commitments.filter(entry => live(entry) && (entry.role === "support" || (entry.role === "leader" && conflict.commitments.some(fleet => fleet.role === "support" && live(fleet) && fleet.instanceId === (entry.leadingFleetId ?? state.instances[entry.instanceId]?.leaderOf))))).map(entry => entry.instanceId)).size;
+}
+
 export function gainInfluence(
   state: MatchState,
   entry: FactionState,
   amount: number,
   opts?: { conflictId?: string },
 ): void {
+  const conflict = opts?.conflictId ? state.conflicts.find(entry => entry.id === opts.conflictId) : undefined;
+  if (conflict && conflict.initiatorSeat === entry.seatId && (conflict.supportingParticipantCount ?? conflictSupporterCount(state, conflict)) <= 3 && state.conflictPolicies?.some(effect => effect.kind === "insufficient-support" && effect.conflictId === conflict.id && effect.startTurn <= state.turn && effect.endTurn >= state.turn)) return;
   entry.influenceRating += amount;
   state.operations.push({
     id: `op-${state.nextSerial++}`,

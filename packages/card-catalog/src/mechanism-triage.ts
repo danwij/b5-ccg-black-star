@@ -133,6 +133,11 @@ function stripIdentityPrefix(text: string): string {
 }
 
 function simpleEventBehavior(card: OwnerCardFace): string | null {
+  if (card.name === "Status Quo" && stripIdentityPrefix(normalizeText(card.rulesText)) === stripIdentityPrefix(normalizeText("Requires 1 Vorlon Mark to play.  No aftermaths may be played which target you or your faction this turn."))) return "event.status-quo";
+  if (card.name === "Tense Situation" && stripIdentityPrefix(normalizeText(card.rulesText)) === stripIdentityPrefix(normalizeText("Apply one influence for each ready Neutral character. Target a conflict. No more Neutral characters can participate in the conflict."))) return "event.tense-situation";
+  if (card.name === "Insufficient Support" && stripIdentityPrefix(normalizeText(card.rulesText)) === stripIdentityPrefix(normalizeText("Target a conflict. At resolution, if the conflict is supported by 3 or fewer participants, the initiator gains no influence from the conflict."))) return "event.insufficient-support";
+  if (card.name === "Lockdown" && stripIdentityPrefix(normalizeText(card.rulesText)) === stripIdentityPrefix(normalizeText("All Intrigue conflicts have +5 Intrigue added to their opposition total.  You must apply 5 influence per Intrigue conflict in play."))) return "event.lockdown";
+  if (card.name === "Uncertain Times" && stripIdentityPrefix(normalizeText(card.rulesText)) === stripIdentityPrefix(normalizeText("The cost for any player to sponsor Neutral characters is increased by 2 for the rest of this turn and for all of the next turn."))) return "event.uncertain-times";
   if (card.primaryType !== "Event") return null;
   const text = normalizeText(card.rulesText);
   if (!text || IDENTITY_ONLY.test(text)) return "event.noop-identity";

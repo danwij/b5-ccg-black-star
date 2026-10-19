@@ -5,9 +5,12 @@ export type DeckSearchFilter = "location" | "contingency" | "conspiracy-requirem
 
 export type CombatRestriction = "no-attack" | "no-being-attacked" | "no-attack-damage" | "no-damage-when-attacked" | "no-large-fleet-attackers";
 
+export type ConflictPolicyKind = "protect-aftermath" | "exclude-neutral" | "insufficient-support" | "intrigue-opposition" | "neutral-sponsor-cost";
+
 export type TurnRuleKind = "avert-tension" | "block-transfers" | "bogged-down" | "ignore-aftermath-outcome" | "no-conflicts";
 
 export type EffectOp =
+  | { op: "conflictPolicy"; kind: ConflictPolicyKind; throughNextTurn?: boolean }
   | { op: "convertMark"; from: MarkName; to: MarkName; amount: number }
   | { op: "raceDrink"; boostRace: "Centauri" | "Narn"; damageRace: "Centauri" | "Narn" }
   | { op: "boostCharactersPerDestiny" }
@@ -387,6 +390,7 @@ export type VariableInfluenceSpec =
   | { kind: "ability"; ability: AbilityName; perPoint: number; direction: 1 | -1; floor?: number; cap?: number };
 
 export interface EventBehavior {
+  effectTextCost?: "ready-neutral-characters" | "intrigue-conflicts";
   variableInfluence?: VariableInfluenceSpec;
   requireTargetAmbassador?: boolean;
   requireUnmarkedTargetInMarkedFaction?: MarkName[];
@@ -1485,6 +1489,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "event.block-progress", event: { influenceCost: 1, target: "none", recordEffects: true, ops: [{ op: "turnRule", kind: "block-transfers" }] } }),
   behavior({ id: "event.bogged-down", event: { influenceCost: 3, target: "none", recordEffects: true, ops: [{ op: "turnRule", kind: "bogged-down" }] } }),
   behavior({ id: "event.in-chaos-uncertainty", event: { influenceCost: 8, target: "none", recordEffects: true, marksRequired: 2, requireFactionMarks: { mark: "shadow", amount: 2 }, ops: [{ op: "turnRule", kind: "ignore-aftermath-outcome" }] } }),
+  behavior({ id: "event.status-quo", event: { influenceCost: 4, target: "none", marksRequired: 1, requireFactionMarks: { mark: "vorlon", amount: 1 }, recordEffects: true, ops: [{ op: "conflictPolicy", kind: "protect-aftermath" }] } }),
+  behavior({ id: "event.tense-situation", event: { influenceCost: 0, target: "conflict", effectTextCost: "ready-neutral-characters", recordEffects: true, ops: [{ op: "conflictPolicy", kind: "exclude-neutral" }] } }),
+  behavior({ id: "event.insufficient-support", event: { influenceCost: 4, target: "conflict", recordEffects: true, ops: [{ op: "conflictPolicy", kind: "insufficient-support" }] } }),
+  behavior({ id: "event.lockdown", event: { influenceCost: 0, target: "none", effectTextCost: "intrigue-conflicts", recordEffects: true, ops: [{ op: "conflictPolicy", kind: "intrigue-opposition" }] } }),
+  behavior({ id: "event.uncertain-times", event: { influenceCost: 0, target: "none", recordEffects: true, ops: [{ op: "conflictPolicy", kind: "neutral-sponsor-cost", throughNextTurn: true }] } }),
   behavior({ id: "event.news-of-galactic-import", event: { influenceCost: 1, target: "none", recordEffects: true, ops: [{ op: "turnRule", kind: "no-conflicts", nextTurn: true }] } }),
   behavior({ id: "enhancement.held-back", enhancement: { blocksStandardVictoryAtUnrest: 5 } }),
   behavior({ id: "enhancement.ethnocentric", enhancement: { attachTo: "character", hostControl: "any", allowNeutralizedHost: true, uniquePerHost: true, hostCannotAttackOwnRaceInConflict: true } }),
