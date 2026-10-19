@@ -341,6 +341,9 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
   if (behavior.character?.activated?.ops.some(op => op.op === "damagePerTargetDoomAndLostAftermath")) addType(into, "aftermath");
   if (behavior.event?.variableInfluence || behavior.character?.activated?.variableInfluence) addType(into, "aftermath");
   if (behavior.event?.ops.some(op => op.op === "inspectCards" || op.op === "drawThenDiscardDrawn")) for (const type of ["character", "fleet", "group", "event", "enhancement", "aftermath", "agenda", "contingency", "conflict", "location"] as CardType[]) addType(into, type);
+  if (behavior.character?.innerCircleAbilityAura) addType(into, "character");
+  if (behavior.character?.sponsorAsRaceFactionCount || behavior.character?.activated?.requireLeadingFleet) addType(into, "fleet");
+  if (behavior.character?.activated?.ops.some(op => op.op === "turnRule")) addType(into, "character");
   const turnRule = behavior.event?.ops.find(op => op.op === "turnRule");
   if (turnRule?.op === "turnRule") {
     if (turnRule.kind === "ignore-aftermath-outcome") addType(into, "aftermath");

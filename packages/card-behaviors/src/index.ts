@@ -8,10 +8,11 @@ export type CombatRestriction = "no-attack" | "no-being-attacked" | "no-attack-d
 export type TurnRuleKind = "avert-tension" | "block-transfers" | "bogged-down" | "ignore-aftermath-outcome" | "no-conflicts";
 
 export type EffectOp =
-  | { op: "turnRule"; kind: TurnRuleKind; nextTurn?: boolean }
+  | { op: "turnRule"; kind: TurnRuleKind; nextTurn?: boolean; race?: string; fromRace?: string }
   | { op: "inspectCards"; zone: "hand" | "deck"; amount?: number; optionalOtherPlayer?: boolean }
   | { op: "drawThenDiscardDrawn"; draw: number; discard: number }
   | { op: "discardHandTypeOrShow"; cardType: "character" | "fleet" | "group" | "event" | "enhancement" | "aftermath"; amount: number }
+  | { op: "repairLedFleet"; leadershipMultiplier: number }
   | { op: "removeDamage"; amount: number; kind: "normal" | "severe"; repair?: boolean }
   | { op: "halveTargetAbilities" }
   | { op: "damagePerTargetDoomAndLostAftermath" }
@@ -467,6 +468,8 @@ export interface SustainedBoostSpec {
 }
 
 export interface ActivatedBehavior {
+  requireLeadingFleet?: boolean;
+  requireDamagedNotNeutralizedThisTurn?: boolean;
   variableInfluence?: VariableInfluenceSpec;
   allowRotated?: boolean;
   forbidOwnTarget?: boolean;
@@ -571,6 +574,8 @@ export interface AbilityWhileBonus {
 }
 
 export interface CharacterBehavior {
+  sponsorAsRaceFactionCount?: { race: string; count: number };
+  innerCircleAbilityAura?: { ability: AbilityName; amount: number; excludeTrait: string };
   enhancementUniversalRace?: boolean;
   enhancementOnSelfDiscount?: number;
   ownEventOnSelfDiscount?: number;
@@ -1393,6 +1398,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "location.racial-homeworld", location: { racialHomeworld: true, rotateForConflictInfluenceBonus: 1 } }),
   behavior({ id: "group.lurkers", group: { activated: { rotate: true, target: "any-in-play", targetParticipatingConflictType: "intrigue", validateTargets: true, ops: [{ op: "dealDamage", amount: 1, attack: false }] } } }),
   behavior({ id: "character.na-mel", character: { activated: { rotate: true, discardSelf: true, target: "conflict", conflictType: "intrigue", validateTargets: true, ops: [{ op: "cancelConflict" }] } } }),
+  behavior({ id: "character.jeffrey-sinclair", character: { activated: { rotate: true, target: "none", validateTargets: true, ops: [{ op: "turnRule", kind: "avert-tension", race: "Human", fromRace: "Minbari" }] } } }),
+  behavior({ id: "character.lennan", character: { activated: { rotate: false, allowRotated: true, discardSelf: true, target: "none", requireLeadingFleet: true, validateTargets: true, ops: [{ op: "repairLedFleet", leadershipMultiplier: 2 }] } } }),
+  behavior({ id: "character.lyndisty", character: { activated: { rotate: true, target: "character", targetPrintedRace: "Narn", forbidOwnTarget: true, requireDamagedNotNeutralizedThisTurn: true, validateTargets: true, ops: [{ op: "dealDamage", amount: 3, attack: false }] } } }),
+  behavior({ id: "character.luhf-syhf", character: { innerCircleAbilityAura: { ability: "diplomacy", amount: -1, excludeTrait: "Pak'ma'ra" } } }),
+  behavior({ id: "character.llort-bodyguard", character: { sponsorAsRaceFactionCount: { race: "Non-Aligned", count: 2 } } }),
   behavior({ id: "event.avert-incident", event: { influenceCost: 4, target: "none", recordEffects: true, ops: [{ op: "turnRule", kind: "avert-tension" }] } }),
   behavior({ id: "event.block-progress", event: { influenceCost: 1, target: "none", recordEffects: true, ops: [{ op: "turnRule", kind: "block-transfers" }] } }),
   behavior({ id: "event.bogged-down", event: { influenceCost: 3, target: "none", recordEffects: true, ops: [{ op: "turnRule", kind: "bogged-down" }] } }),

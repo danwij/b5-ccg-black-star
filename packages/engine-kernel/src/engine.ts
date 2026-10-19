@@ -798,6 +798,9 @@ export class Engine {
     if (kind === "activate-target") {
       const choiceId = pending.resume.choiceId ? String(pending.resume.choiceId) : undefined;
       const card = this.state.instances[String(pending.resume.instanceId)];
+      const generations = pending.resume.targetGenerations as Record<string, number> | undefined;
+      if ((pending.resume.sourceGeneration !== undefined && card?.entryGeneration !== pending.resume.sourceGeneration) ||
+          (generations?.[option] !== undefined && this.state.instances[option]?.entryGeneration !== generations[option])) throw new Error("That ability choice refers to an earlier card entry.");
       const choices = characterActivatedChoices(this.behavior(card));
       const selected = choiceId
         ? choices.find((choice, index) => (choice.choiceId ?? `choice:${index}`) === choiceId)
@@ -1424,9 +1427,10 @@ export class Engine {
   private boggedDown(seatId: string): boolean { return this.activeTurnRules("bogged-down").some(effect => effect.passedSeats.includes(seatId)); }
 
   private setTension(key: string, proposed: number): number {
-    const before = this.state.tensions[key] ?? 2, target = key.split("->")[1];
+    const before = this.state.tensions[key] ?? 2, [origin, target] = key.split("->");
+    const fromRace = this.state.factions.find(seat => seat.factionId === origin)?.race ?? origin;
     const race = this.state.factions.find(seat => seat.factionId === target)?.race ?? target;
-    const after = proposed > before && this.activeTurnRules("avert-tension").some(effect => effect.race === race) ? before : clampTension(proposed);
+    const after = proposed > before && this.activeTurnRules("avert-tension").some(effect => effect.race === race && (!effect.fromRace || effect.fromRace === fromRace)) ? before : clampTension(proposed);
     this.state.tensions[key] = after; return after;
   }
 
@@ -1587,6 +1591,7 @@ export class Engine {
           const activated = activatedOf(behavior)!;
           if (card.neutralizedAtTurn === this.state.turn || this.hostTextBlanked(card)) continue;
           if (spendable(seat) < (activated.influenceCost ?? 0)) continue;
+          if (activated.target === "none" && !this.activatedTargetLegal(seatId, card, activated, undefined)) continue;
           if (activated.target !== "none" && !(activated.target === "conflict" ? this.state.conflicts.some(conflict => this.activatedTargetLegal(seatId, card, activated, undefined, conflict.id)) : Object.values(this.state.instances).some((target) => this.activatedTargetLegal(seatId, card, activated, target)))) continue;
         }
         if (behavior?.character?.activatedChoices?.every(choice => choice.validateTargets)) {
@@ -3990,7 +3995,7 @@ export class Engine {
     for (const op of ops) {
       if (op.op === "turnRule") {
         const id = "turn-rule-" + this.state.nextSerial++, turn = this.state.turn + (op.nextTurn ? 1 : 0);
-        (this.state.turnRules ??= []).push({ id, kind: op.kind, sourceId: source.id, startTurn: turn, endTurn: turn, race: op.kind === "avert-tension" ? seat.race : undefined, passedSeats: [] });
+        (this.state.turnRules ??= []).push({ id, kind: op.kind, sourceId: source.id, startTurn: turn, endTurn: turn, race: op.kind === "avert-tension" ? op.race ?? seat.race : undefined, fromRace: op.fromRace, passedSeats: [] });
         this.recordBenefit({ kind: "turnRule", ruleEffectId: id, seatId: actor, amount: 1 }); continue;
       }
 
@@ -4488,6 +4493,11 @@ export class Engine {
         const factor = op.perTargetFactionMark ? this.factionMarkTotal(faction(this.state, target.controllerSeat), op.perTargetFactionMark) : 1;
         for (const ability of ABILITIES) this.applyOps(actor, source, [{ op: "continuousAbility", ability, amount: -Math.abs(op.amount) * factor, until: op.until, createsPsi: ability === "psi" }], [target.id]);
         this.checkNeutralization(target);
+      } else if (op.op === "repairLedFleet") {
+        const fleet = source.leaderOf ? this.state.instances[source.leaderOf] : undefined;
+        if (!fleet || !this.inPlay(fleet) || fleet.controllerSeat !== actor || this.def(fleet).primaryType !== "fleet" || fleet.neutralized) throw new Error("That character must lead a non-neutralized fleet.");
+        const amount = op.leadershipMultiplier * currentAbility(this.state, source, this.def(source), "leadership", this.deps.catalog);
+        this.applyOps(actor, source, [{ op: "removeNormalDamage", amount }], [fleet.id]);
       } else if (op.op === "removeDamage") {
         const target = this.state.instances[targets[0] ?? ""];
         if (!target) throw new Error("Choose a damage recipient.");
@@ -7668,6 +7678,7 @@ export class Engine {
     if (amount <= 0) return;
     if (card.neutralized) return;
     card.normalDamage += amount;
+    card.lastNormalDamageTurn = this.state.turn;
   }
 
   private markNeutralized(card: CardInstance): void {
@@ -7852,12 +7863,22 @@ export class Engine {
     return delta;
   }
 
+  private sponsorshipRaceFactionCount(actor: string, race: string | null): number {
+    let count = activeFactions(this.state).filter(entry => entry.race === race).length;
+    for (const source of controlled(this.state, actor)) {
+      if (!this.inPlay(source) || this.hostTextBlanked(source)) continue;
+      const override = this.behavior(source)?.character?.sponsorAsRaceFactionCount;
+      if (override?.race === race) count = Math.max(count, override.count);
+    }
+    return count;
+  }
+
   private sponsorCost(seat: FactionState, definition: CardDefinition, hostId?: string): number | "illegal" {
     if (definition.printedCost === null) return "illegal";
     const cardBehavior = getBehavior(definition.behaviorRefsByRuleset[this.state.manifest.rulesetId]);
     const fleetBehavior = cardBehavior?.fleet;
     if (fleetBehavior?.sponsorMinSameRaceFactions !== undefined &&
-        activeFactions(this.state).filter((entry) => entry.race === definition.printedRace).length < fleetBehavior.sponsorMinSameRaceFactions) return "illegal";
+        this.sponsorshipRaceFactionCount(seat.seatId, definition.printedRace) < fleetBehavior.sponsorMinSameRaceFactions) return "illegal";
     if (fleetBehavior?.sponsorRequireIsaOrVorlonMarks !== undefined) {
       const member = this.state.isa.exists && this.state.isa.members.includes(seat.seatId);
       const marks = controlled(this.state, seat.seatId).filter((card) => card.zone === "support" || card.zone === "innerCircle" || card.zone === "agenda")
@@ -8873,6 +8894,7 @@ export class Engine {
     card.neutralizedAtGeneration = null;
     card.entryGeneration += 1;
     card.normalDamage = 0;
+    card.lastNormalDamageTurn = undefined;
     card.severeDamage = 0;
     card.ignoreNormalDamageUntilEot = false;
     card.sponsorshipHostId = undefined; card.sponsorshipHostGeneration = undefined;
@@ -9031,6 +9053,10 @@ export class Engine {
   }
 
   private activatedTargetLegal(actor: string, source: CardInstance, activated: ActivatedBehavior, target: CardInstance | undefined, targetId = target?.id): boolean {
+    if (activated.requireLeadingFleet) {
+      const fleet = source.leaderOf ? this.state.instances[source.leaderOf] : undefined;
+      if (!fleet || !this.inPlay(fleet) || fleet.neutralized || fleet.controllerSeat !== actor || this.def(fleet).primaryType !== "fleet") return false;
+    }
     if (activated.target === "none") return !target;
     if (activated.target === "faction") return activeFactions(this.state).some(seat => seat.seatId === (target?.controllerSeat ?? targetId?.replace(/^seat:/, "")) && (activated.allowSelfFactionTarget || seat.seatId !== actor));
     if (activated.target === "conflict") return this.state.conflicts.some(conflict => conflict.id === targetId && conflict.status === "initiated" && (!activated.conflictType || conflict.type === activated.conflictType));
@@ -9054,6 +9080,7 @@ export class Engine {
       })) return false;
       if (boost.requireIntrigueTarget && !this.state.conflicts.some(conflict => conflict.status === "initiated" && conflict.type === "intrigue" && conflict.targetCardId === target.id)) return false;
     }
+    if (activated.requireDamagedNotNeutralizedThisTurn && (target.lastNormalDamageTurn !== this.state.turn || target.neutralized || target.neutralizedAtTurn === this.state.turn)) return false;
     if (activated.requireUndamagedTarget && (target.normalDamage > 0 || target.severeDamage > 0 || target.neutralized)) return false;
     if (activated.rotateTargetAndPurgeMark && (target.rotated || target.neutralized || target.neutralizedAtTurn === this.state.turn || this.removableMarks(target).length === 0)) return false;
     const type = this.def(target).primaryType;
@@ -9118,6 +9145,8 @@ export class Engine {
       this.beginInitiateConflictExtra(actor, instanceId);
       return;
     }
+    const initial = activatedOf(behavior);
+    if (initial?.target === "none" && !this.activatedTargetLegal(actor, card, initial, undefined)) throw new Error("That ability is not legal.");
     const choices = characterActivatedChoices(behavior);
     if (choices.length > 1) {
       this.prompt(this.choice({
@@ -9275,7 +9304,7 @@ export class Engine {
       options,
       min: 1,
       max: 1,
-      resume: { flow: "activate-target", instanceId, choiceId },
+      resume: { flow: "activate-target", instanceId, choiceId, sourceGeneration: card.entryGeneration, targetGenerations: Object.fromEntries(options.filter(option => this.state.instances[option.id]).map(option => [option.id, this.state.instances[option.id].entryGeneration])) },
     }));
   }
 

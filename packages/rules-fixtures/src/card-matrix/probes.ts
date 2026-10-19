@@ -1,3 +1,4 @@
+import { characterTimingIds, probeCharacterTiming } from "../character-timing-fixtures";
 import { turnRuleIds, probeTurnRule } from "../turn-rule-fixtures";
 import { continuousSourceIds, probeContinuousSource } from "../continuous-source-fixtures";
 import { inspectionIds, probeInspection } from "../inspection-fixtures";
@@ -273,6 +274,7 @@ export function probeCore(plan: CardTestPlan): void {
  * Also asserts the nearest illegal neighbor when a target kind exists.
  */
 export function probeMechanism(plan: CardTestPlan): void {
+  if (characterTimingIds.includes(plan.card.id)) { probeCharacterTiming(plan.card); return; }
   if (turnRuleIds.includes(plan.card.id)) { probeTurnRule(plan.card); return; }
   if (continuousSourceIds.includes(plan.card.id)) { probeContinuousSource(plan.card); return; }
   if (inspectionIds.includes(plan.card.id)) { probeInspection(plan.card); return; }
@@ -2242,6 +2244,7 @@ export function probeMechanism(plan: CardTestPlan): void {
  * Asserts type eligibility and, for fleet-AOE aftermaths, that each fleet is a participant target.
  */
 export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefinition, interactType: CardType): void {
+  if (characterTimingIds.includes(plan.card.id)) { probeCharacterTiming(plan.card, counterpart); return; }
   if (turnRuleIds.includes(plan.card.id)) { probeTurnRule(plan.card, counterpart); return; }
   if (continuousSourceIds.includes(plan.card.id)) { probeContinuousSource(plan.card, counterpart); return; }
   if (inspectionIds.includes(plan.card.id)) { probeInspection(plan.card, counterpart); return; }

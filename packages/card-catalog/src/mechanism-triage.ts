@@ -971,6 +971,11 @@ function simpleCharacterBehavior(card: OwnerCardFace): string | null {
   if (body === stripIdentityPrefix(normalizeText("Multiple.  Any Psi conflict you initiate begins with 1 automatic support."))) return "character.telepath-recruit";
   if (body === stripIdentityPrefix(normalizeText("Bester may not rotate to support a conflict you initiate unless another character has already participated."))) return "character.bester-prior-participant";
   if (body === stripIdentityPrefix(normalizeText("Human unrest grows by 1 when William Morgan Clark is sponsored.  William Morgan Clark cannot become an Inner Circle character."))) return "character.clark-unrest";
+  if (body === stripIdentityPrefix(normalizeText("Rotate Jeffrey Sinclair to prevent the Minbari tension toward the Humans from increasing for the rest of the turn."))) return "character.jeffrey-sinclair";
+  if (body === stripIdentityPrefix(normalizeText("You may discard Lennan to repair twice his Leadership in damage to a fleet he is leading."))) return "character.lennan";
+  if (body === stripIdentityPrefix(normalizeText("Rotate Lyndisty to increase the damage on any Narn character who has been damaged but not neutralized this turn by 3."))) return "character.lyndisty";
+  if (body === stripIdentityPrefix(normalizeText("All non-Pak'ma'ra characters in your Inner Circle lose 1 Diplomacy while Luhf/Syhf is in your Inner Circle."))) return "character.luhf-syhf";
+  if (body === stripIdentityPrefix(normalizeText("You may sponsor cards as if two Non-Aligned factions were in the game."))) return "character.llort-bodyguard";
   if (body === stripIdentityPrefix(normalizeText("Sarah cannot attack.  The cost for the Human player to sponsor Sarah is reduced by an amount equal to Human unrest."))) return "character.sarah";
   if (body === stripIdentityPrefix(normalizeText("The cost to play Lyta Alexander is reduced by the number of Vorlon marks in your faction."))) return "character.lyta-vorlon-discount";
   if (body === stripIdentityPrefix(normalizeText("When Matthew Stoner is attacked using any ability other than Psi, he takes a maximum of 1 point of damage from the attack."))) return "character.matthew-stoner";

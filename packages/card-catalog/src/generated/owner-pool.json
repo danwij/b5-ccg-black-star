@@ -36993,7 +36993,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate Jeffrey Sinclair to prevent the Minbari tension toward the Humans from increasing for the rest of the turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.jeffrey-sinclair"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "jeffrey_sinclair.webp"
@@ -37010,10 +37012,10 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
-    "startingAmbassador": false,
+    "coverageNote": "Owner printing 731 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
+    "startingAmbassador": true,
     "raceRestricted": true,
     "damageResistance": false,
     "marksGranted": {},
@@ -40102,7 +40104,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You may discard Lennan to repair twice his Leadership in damage to a fleet he is leading."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.lennan"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "lennan.webp"
@@ -40119,9 +40123,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Owner printing 791 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -41224,7 +41228,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple. You may sponsor cards as if two Non-Aligned factions were in the game."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.llort-bodyguard"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "llort_bodyguard.webp"
@@ -41241,9 +41247,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Owner printing 814 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -42625,7 +42631,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "All non-Pak'ma'ra characters in your Inner Circle lose 1 Diplomacy while Luhf/Syhf is in your Inner Circle."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.luhf-syhf"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "luhf-syhf.webp"
@@ -42642,9 +42650,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 841 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -42827,7 +42835,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate Lyndisty to increase the damage on any Narn character who has been damaged but not neutralized this turn by 3."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.lyndisty"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "lyndisty.webp"
@@ -42844,9 +42854,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 845 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,

@@ -48,6 +48,7 @@ export interface CardInstance {
   neutralizedAtTurn: number | null;
   neutralizedAtGeneration?: number | null;
   normalDamage: number;
+  lastNormalDamageTurn?: number;
   severeDamage: number;
   marks: Partial<Record<MarkName, number>>;
   entryGeneration: number;
@@ -356,6 +357,7 @@ export interface GrantLink {
 }
 
 export interface TurnRuleEffect {
+  fromRace?: string;
   id: string;
   kind: TurnRuleKind;
   sourceId: string;

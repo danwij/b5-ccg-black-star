@@ -420,6 +420,13 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
     const aura = sourceDef && getBehavior(sourceDef.behaviorRefsByRuleset[state.manifest.rulesetId])?.character?.readyCharacterAbilityAura;
     if (aura?.ability === ability && definition.primaryType === "character" && definition.printedRace === aura.printedRace && card.zone === aura.zone) total += aura.amount;
   }
+  // Passive text survives neutralization (C20); only live Inner Circle membership and text matter.
+  if (definition.primaryType === "character" && card.zone === "innerCircle") for (const source of Object.values(state.instances)) {
+    if (source.zone !== "innerCircle" || source.controllerSeat !== card.controllerSeat || cardTextBlanked(state, source, catalog)) continue;
+    const sourceDef = catalog.get(source.definitionId);
+    const aura = sourceDef && getBehavior(sourceDef.behaviorRefsByRuleset[state.manifest.rulesetId])?.character?.innerCircleAbilityAura;
+    if (aura?.ability === ability && !hasCharacterTrait(card, definition, aura.excludeTrait)) total += aura.amount;
+  }
   // Attached permanent aftermaths (United Front), group ability auras, and agenda ambassador bonuses.
   for (const other of Object.values(state.instances)) {
     if (other.neutralized) continue;

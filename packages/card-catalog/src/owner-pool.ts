@@ -147,7 +147,7 @@ function toDefinition(face: OwnerCardFace, entry: TriageEntry): CardDefinition {
     ],
     coverageByRuleset: { [RULESET]: coverage },
     coverageNote: note,
-    startingAmbassador: /starting ambassador/i.test(face.boldText),
+    startingAmbassador: /starting ambassador/i.test(face.boldText) || (face.id === "owner:731" && /^Starting Human Ambassador\.$/i.test(face.boldText)),
     raceRestricted: Boolean(face.race && face.race !== "Neutral" && (["character", "fleet", "group"].includes(primaryType) || [219, 427, 869, 896, 906, 912, 973, 1146, 1731].includes(Number(face.printingId)))),
     damageResistance: false,
     marksGranted: {},
