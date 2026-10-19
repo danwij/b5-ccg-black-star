@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { catalogMap } from "@b5/card-catalog";
 import { currentAbility } from "@b5/engine-kernel";
 import { HUMAN, NARN, cards, factionOf, must, play } from "./helpers";
+import { reverseScoped } from "./scoped-event-fixtures";
 import { injectCard } from "./card-matrix/inject";
 import { chooseAction, conflictFor } from "./passive-wave-fixtures";
 import {
@@ -110,6 +111,69 @@ describe("Half-Psi opposition / Strategic Reassignment: R1 Used As / Participati
     if (s.engine.state.pending?.resume.flow === "target") must(play(s.engine, HUMAN, s.leader.id));
     expect(conflict.commitments.some((entry) => entry.instanceId === s.leader.id)).toBe(false);
     expect(conflict.commitments.some((entry) => entry.instanceId === s.fleet.id)).toBe(true);
+  });
+
+  it.each(halfPsiEventNames)("%s: Not Meant to Be removes permission and retains printed payment (R2 1999-07-30)", (name) => {
+    const setup = halfPsiSetup(halfPsiCard(name));
+    const conflict = finishHalfPsiEvent(setup, halfPsiConflictType[name]);
+    const paid = factionOf(setup.engine, HUMAN).appliedInfluence;
+    reverseScoped(setup);
+    expect(conflict.alternateOppositionAbilities ?? []).not.toContain("psi");
+    expect(conflict.halfAlternateOppositionAbilities ?? []).not.toContain("psi");
+    expect(factionOf(setup.engine, HUMAN).appliedInfluence).toBe(paid);
+    expect(factionOf(setup.engine, NARN).appliedInfluence).toBe(paid);
+    expect(chooseAction(setup.engine, HUMAN, `oppose:${setup.teep.id}:${conflict.id}`).ok).toBe(false);
+  });
+
+  it("reversing one of two grants preserves the other across snapshot restore", () => {
+    const setup = halfPsiSetup(halfPsiCard("Hidden Hand"));
+    finishHalfPsiEvent(setup, "intrigue");
+    const extra = injectCard(setup.engine, HUMAN, setup.definition, "hand");
+    must(chooseAction(setup.engine, HUMAN, `play:${extra.id}`));
+    const conflictId = setup.engine.state.conflicts[0].id;
+    if (setup.engine.state.pending?.resume.flow === "target") must(play(setup.engine, HUMAN, conflictId));
+    setup.engine.restore(JSON.parse(JSON.stringify(setup.engine.snapshot())));
+    reverseScoped(setup);
+    expect(setup.engine.state.conflicts[0].halfAlternateOppositionAbilities).toContain("psi");
+    reverseScoped(setup);
+    expect(setup.engine.state.conflicts[0].alternateOppositionAbilities).not.toContain("psi");
+    expect(setup.engine.state.conflicts[0].halfAlternateOppositionAbilities).not.toContain("psi");
+  });
+
+  it("reversal preserves a preexisting full-Psi opposition permission", () => {
+    const setup = halfPsiSetup(halfPsiCard("Hidden Hand"));
+    const target = cards(setup.engine.state, NARN, "fixture.narn.ambassador")[0];
+    const conflict = conflictFor(setup.engine, target.id, "intrigue");
+    conflict.alternateOppositionAbilities = ["psi"];
+    must(chooseAction(setup.engine, HUMAN, `play:${setup.subject.id}`));
+    if (setup.engine.state.pending?.resume.flow === "target") must(play(setup.engine, HUMAN, conflict.id));
+    reverseScoped(setup);
+    expect(conflict.alternateOppositionAbilities).toContain("psi");
+    expect(conflict.halfAlternateOppositionAbilities).not.toContain("psi");
+  });
+
+  it("Strategic Reassignment reversal restores leadership and open commitments, retaining rotation and cost", () => {
+    const setup = strategicSetup();
+    const conflict = conflictFor(setup.engine, setup.fleet.id, "military");
+    conflict.commitments.push({ instanceId: setup.leader.id, seatId: HUMAN, sideSeat: HUMAN,
+      role: "leader", sourceAbility: "leadership", asAbility: "leadership" });
+    must(chooseAction(setup.engine, HUMAN, `play:${setup.subject.id}`));
+    if (setup.engine.state.pending?.resume.flow === "target") must(play(setup.engine, HUMAN, setup.leader.id));
+    setup.engine.restore(JSON.parse(JSON.stringify(setup.engine.snapshot())));
+    reverseScoped(setup);
+    const leader = setup.engine.state.instances[setup.leader.id];
+    expect(leader.leaderOf).toBe(setup.fleet.id);
+    expect(leader.sustainLeadership).toBe(true);
+    expect(leader.rotated).toBe(true);
+    expect(setup.engine.state.conflicts[0].commitments.some(value => value.instanceId === leader.id && value.role === "leader")).toBe(true);
+    expect(factionOf(setup.engine, HUMAN).appliedInfluence).toBe(1);
+  });
+
+  it.each(["leader", "fleet"] as const)("Strategic Reassignment reversal cannot restore a departed/reentered %s", (recipient) => {
+    const setup = probeStrategicReassignment(halfPsiCard("Strategic Reassignment"));
+    setup[recipient].entryGeneration++;
+    reverseScoped(setup);
+    expect(setup.engine.state.instances[setup.leader.id].leaderOf).toBeNull();
   });
 
   it("half-Psi opposition resumes from a serialized snapshot", () => {

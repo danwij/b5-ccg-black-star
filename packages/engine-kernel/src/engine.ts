@@ -4314,6 +4314,15 @@ export class Engine {
           this.state.conflicts.find((entry) => entry.status === "initiated");
         if (!conflict) throw new Error("Choose a conflict.");
         const opposition = conflict.alternateOppositionAbilities ?? (conflict.alternateOppositionAbilities = []);
+        const priorGrant = this.state.operations.find(entry => entry.kind === "oppositionPermission" &&
+          entry.targetConflictId === conflict.id && entry.ability === op.ability && !entry.reversed);
+        this.recordBenefit({
+          kind: "oppositionPermission", seatId: actor, amount: 1, ability: op.ability,
+          targetConflictId: conflict.id, halfOppositionGrant: Boolean(op.half),
+          oppositionBaseline: priorGrant?.oppositionBaseline ?? opposition.includes(op.ability),
+          halfOppositionBaseline: priorGrant?.halfOppositionBaseline ??
+            (conflict.halfAlternateOppositionAbilities ?? []).includes(op.ability),
+        });
         if (!opposition.includes(op.ability)) opposition.push(op.ability);
         if (op.half) {
           const half = conflict.halfAlternateOppositionAbilities ?? (conflict.halfAlternateOppositionAbilities = []);
@@ -4322,6 +4331,17 @@ export class Engine {
       } else if (op.op === "clearLeadership") {
         const target = this.state.instances[targets[0] ?? ""];
         if (!target?.leaderOf) throw new Error("Choose a character leading a fleet.");
+        const fleet = this.state.instances[target.leaderOf];
+        this.recordBenefit({ kind: "leadershipClear", seatId: actor, amount: 1,
+          targetInstanceId: target.id, targetEntryGeneration: target.entryGeneration,
+          clearedLeadership: {
+            fleetId: target.leaderOf, fleetGeneration: fleet.entryGeneration,
+            sustained: target.sustainLeadership,
+            commitments: this.state.conflicts.flatMap(conflict => conflict.commitments
+              .filter(commitment => commitment.instanceId === target.id && commitment.role === "leader")
+              .map(commitment => ({ conflictId: conflict.id, commitment: { ...commitment } }))),
+          },
+        });
         target.leaderOf = null;
         target.sustainLeadership = false;
         for (const conflict of this.state.conflicts) {
@@ -4847,7 +4867,36 @@ export class Engine {
 
   private reverseBenefit(entry: OperationRecord, grantToSeat?: string): void {
     if (entry.reversed || !entry.reversible) return;
-    if (entry.kind === "attachedMarkPurge" && entry.targetInstanceId && entry.mark) {
+    if (entry.kind === "leadershipClear" && entry.targetInstanceId && entry.clearedLeadership) {
+      const target = this.state.instances[entry.targetInstanceId];
+      const prior = entry.clearedLeadership;
+      const fleet = this.state.instances[prior.fleetId];
+      if (target && fleet && target.entryGeneration === entry.targetEntryGeneration &&
+          fleet.entryGeneration === prior.fleetGeneration && this.inPlay(target) && this.inPlay(fleet) &&
+          !target.neutralized && !fleet.neutralized && !target.leaderOf &&
+          target.controllerSeat === fleet.controllerSeat &&
+          !Object.values(this.state.instances).some(card => card.leaderOf === fleet.id)) {
+        target.leaderOf = fleet.id;
+        target.sustainLeadership = prior.sustained;
+        for (const saved of prior.commitments) {
+          const conflict = this.state.conflicts.find(value => value.id === saved.conflictId);
+          if (conflict?.status === "initiated" && !conflict.commitments.some(value => value.instanceId === target.id)) {
+            conflict.commitments.push({ ...saved.commitment });
+          }
+        }
+      }
+    } else if (entry.kind === "oppositionPermission" && entry.targetConflictId && entry.ability) {
+      const conflict = this.state.conflicts.find(value => value.id === entry.targetConflictId);
+      if (conflict) {
+        const remaining = this.state.operations.filter(value => value.id !== entry.id &&
+          value.kind === "oppositionPermission" && value.targetConflictId === entry.targetConflictId &&
+          value.ability === entry.ability && !value.reversed);
+        conflict.alternateOppositionAbilities = (conflict.alternateOppositionAbilities ?? []).filter(value => value !== entry.ability);
+        conflict.halfAlternateOppositionAbilities = (conflict.halfAlternateOppositionAbilities ?? []).filter(value => value !== entry.ability);
+        if (entry.oppositionBaseline || remaining.length) conflict.alternateOppositionAbilities.push(entry.ability);
+        if (entry.halfOppositionBaseline || remaining.some(value => value.halfOppositionGrant)) conflict.halfAlternateOppositionAbilities.push(entry.ability);
+      }
+    } else if (entry.kind === "attachedMarkPurge" && entry.targetInstanceId && entry.mark) {
       const target = this.state.instances[entry.targetInstanceId];
       if (target?.entryGeneration === entry.targetEntryGeneration && this.inPlay(target)) target.purgedAttachedMarks = { ...target.purgedAttachedMarks, [entry.mark]: Math.max(0, (target.purgedAttachedMarks?.[entry.mark] ?? 0) - entry.amount) };
     } else if (entry.kind === "forcedApplication") {

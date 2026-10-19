@@ -221,6 +221,8 @@ export interface DirectedChangeRecord {
 }
 
 export type OperationKind =
+  | "oppositionPermission"
+  | "leadershipClear"
   | "attachedMarkPurge"
   | "forcedApplication"
   | "textSuppression"
@@ -241,6 +243,17 @@ export type OperationKind =
   | "combatRestriction";
 
 export interface OperationRecord {
+  clearedLeadership?: {
+    fleetId: string;
+    fleetGeneration: number;
+    sustained: boolean;
+    commitments: Array<{ conflictId: string; commitment: Commitment }>;
+  };
+  /** Event permission ownership; baseline excludes other event grants. */
+  targetConflictId?: string;
+  oppositionBaseline?: boolean;
+  halfOppositionBaseline?: boolean;
+  halfOppositionGrant?: boolean;
   /** Homeworld offers already resolved for this gain; serialized for save/replay. */
   homeworldOffers?: string[];
   homeworldCandidates?: Array<{ instanceId: string; generation: number }>;

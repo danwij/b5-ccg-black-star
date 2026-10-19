@@ -1452,6 +1452,7 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({
     id: "event.hidden-hand",
     event: {
+      recordEffects: true,
       influenceCost: 1,
       target: "conflict",
       conflictType: "intrigue",
@@ -1461,6 +1462,7 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({
     id: "event.psionic-sabotage",
     event: {
+      recordEffects: true,
       influenceCost: 1,
       target: "conflict",
       conflictType: "military",
@@ -1470,6 +1472,7 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({
     id: "event.say-what-they-want",
     event: {
+      recordEffects: true,
       influenceCost: 1,
       target: "conflict",
       conflictType: "diplomacy",
@@ -1479,6 +1482,7 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({
     id: "event.strategic-reassignment",
     event: {
+      recordEffects: true,
       influenceCost: 1,
       target: "controlled-character",
       requireLeadingFleet: true,

@@ -27,7 +27,7 @@ export function useScoped(s: ReturnType<typeof scopedSetup>, targetId?: string) 
   must(chooseAction(s.engine, HUMAN, `play:${s.subject.id}`));
   if (s.engine.state.pending?.resume.flow === "target") must(play(s.engine, HUMAN, targetId ?? (s.definition.id === "owner:766" || s.definition.id === "owner:1389" ? factionOf(s.engine, NARN).ambassadorInstanceId! : s.target.id)));
 }
-export function reverseScoped(s: ReturnType<typeof scopedSetup>, actor = NARN, eventId = s.definition.id) {
+export function reverseScoped(s: Pick<ReturnType<typeof scopedSetup>, "engine" | "definition">, actor = NARN, eventId = s.definition.id) {
   factionOf(s.engine, actor).influenceRating = 30; s.engine.state.lastChanceSequence[actor] = -1;
   const reversal = injectCard(s.engine, actor, catalogMap().get("published.not-meant-to-be")!, "hand");
   must(chooseAction(s.engine, actor, `play:${reversal.id}`));
