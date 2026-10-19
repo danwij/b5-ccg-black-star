@@ -646,6 +646,8 @@ export function powerOf(
     if (source.controllerSeat !== entry.seatId || source.zone !== "agenda" || source.faceDown || source.neutralized || cardTextBlanked(state, source, catalog)) continue;
     const definition = catalog.get(source.definitionId), per = definition && getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId])?.agenda?.powerPerBabylonInfluence;
     if (per) agendaPower += Math.floor(effectiveBabylonInfluence(state, catalog) / per);
+    const threshold = definition && getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId])?.agenda?.powerPerReadyCharacterAbilityThreshold;
+    if (threshold) agendaPower += controlled(state, entry.seatId).filter(card => (card.zone === "support" || card.zone === "innerCircle") && !card.rotated && !card.neutralized && catalog.get(card.definitionId)?.primaryType === "character" && ["diplomacy", "intrigue", "psi", "leadership"].some(ability => currentAbility(state, card, catalog.get(card.definitionId)!, ability as AbilityName, catalog) >= threshold)).length;
   }
   return rating + entry.powerBonus + agendaPower - penalty;
 }

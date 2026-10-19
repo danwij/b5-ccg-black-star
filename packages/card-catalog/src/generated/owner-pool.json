@@ -8935,7 +8935,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You may sponsor this agenda without rotating any characters.  You may sponsor and promote characters without rotating an Inner Circle character."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.build-infrastructure"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "build_infrastructure.webp"
@@ -8952,9 +8954,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, agenda] wave=replace-attach",
+    "coverageNote": "Owner printing 176 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -43653,7 +43655,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You may sponsor this agenda without rotating any characters.  Rotate this agenda to put a card from your hand on the bottom of your deck, then draw a new card."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.managed-growth"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "managed_growth.webp"
@@ -43670,9 +43674,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, activated-rotate, agenda] wave=replace-attach",
+    "coverageNote": "Owner printing 861 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -45758,7 +45762,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You may sponsor this agenda without rotating any characters.  If you have no fleets in your faction, your cost to sponsor a fleet is reduced by 4."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.military-buildup"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "military_buildup.webp"
@@ -45775,9 +45781,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, agenda] wave=replace-attach",
+    "coverageNote": "Owner printing 902 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -48216,7 +48222,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You may sponsor this agenda without rotating any characters.  If you have 4 or fewer characters in your faction, your cost to sponsor or promote each character is reduced by 2."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.muster-support"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "muster_support.webp"
@@ -48233,9 +48241,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, agenda] wave=replace-attach",
+    "coverageNote": "Owner printing 951 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -72386,7 +72394,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Your cost to sponsor any character with an ability of 6 or higher is reduced by 2.  Count each of your ready characters with an ability of 6 or more as 1 power."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.support-of-the-mighty"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "support_of_the_mighty.webp"
@@ -72403,9 +72413,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, agenda] wave=replace-attach",
+    "coverageNote": "Owner printing 1430 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

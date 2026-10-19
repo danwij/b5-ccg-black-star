@@ -667,6 +667,7 @@ export class Engine {
       return;
     }
     if (kind === "sponsor-enhancement-host") return this.beginSponsor(actor, String(pending.resume.instanceId), undefined, option);
+    if (pending.resume.flow === "agenda-cycle-hand") return this.finishCycleHand(actor, option, pending);
     if (kind === "sponsor-pick") {
       if (pending.resume.mode === "promote") return this.finishPromote(actor, String(pending.resume.instanceId), option);
       return this.finishSponsor(
@@ -1485,7 +1486,7 @@ export class Engine {
       const behavior = this.behavior(card);
       if (this.canSponsor(seat, card)) {
         const cost = this.sponsorCost(seat, definition);
-        options.push({ id: `sponsor:${card.id}`, label: `Sponsor ${definition.name} for ${cost === "illegal" ? "?" : cost} influence. Sponsor rotates.` });
+        options.push({ id: `sponsor:${card.id}`, label: `Sponsor ${definition.name} for ${cost === "illegal" ? "?" : cost} influence.${this.factionMaySponsor(seat, card) ? " No character rotates." : " Sponsor rotates."}` });
       }
       if (behavior?.event && this.eventPlayLegal(seatId, card)) {
         const quoted = this.targetsFor(seatId, behavior.event.target).filter(target => this.eventCharacterTargetLegal(behavior.event!, target)).map(target => this.eventInfluenceCost(seatId, card, target.id));
@@ -1495,9 +1496,6 @@ export class Engine {
         options.push({ id: `play:${card.id}`, label: behavior.event.variableInfluence ? `Play ${definition.name}. Choose influence to apply.` : `Play ${definition.name}. Influence ${price}.` });
       }
       if (behavior?.contingency) options.push({ id: `place:${card.id}`, label: `Place ${definition.name} face down.` });
-      if (definition.primaryType === "agenda" && !controlled(this.state, seatId, "agenda").length) {
-        options.push({ id: `sponsor:${card.id}`, label: `Sponsor agenda ${definition.name}.` });
-      }
       if (definition.subtypes.includes("Drakh") && definition.boldTraits.includes("Ambassador")) {
         options.push({ id: `drakh:${card.id}`, label: "Sponsor the Drakh ambassador by its special method." });
       }
@@ -1593,6 +1591,7 @@ export class Engine {
       if (spendable(seat) >= 1) options.push({ id: `bid:${card.id}`, label: `Bid 1 influence on ${this.def(card).name}.` });
     }
     const agenda = controlled(this.state, seatId, "agenda")[0];
+    if (agenda && this.canCycleHand(seatId, agenda)) options.push({ id: `activate:${agenda.id}`, label: "Rotate Managed Growth: put a hand card on the bottom of your deck, then draw." });
     if (agenda?.faceDown) options.push({ id: `reveal-agenda:${agenda.id}`, label: "Reveal your agenda." });
     for (const card of controlled(this.state, seatId)) {
       if (card.zone !== "innerCircle" && card.zone !== "support") continue;
@@ -3074,6 +3073,17 @@ export class Engine {
     return currentAbility(this.state, card, this.def(card), ability, this.deps.catalog);
   }
 
+  private activeAgenda(seat: FactionState) {
+    const card = controlled(this.state, seat.seatId, "agenda")[0];
+    return card && !card.faceDown && !card.neutralized && !this.hostTextBlanked(card) ? this.behavior(card)?.agenda : undefined;
+  }
+
+  private factionMaySponsor(seat: FactionState, card: CardInstance): boolean {
+    const def = this.def(card);
+    if (def.primaryType === "agenda") return !controlled(this.state, seat.seatId, "agenda").length && !!this.behavior(card)?.agenda?.sponsorWithoutRotation;
+    return def.primaryType === "character" && !def.subtypes.includes("Drakh") && !!this.activeAgenda(seat)?.characterEntryWithoutRotation;
+  }
+
   private beginSponsor(actor: string, instanceId: string, destinationSeat?: string, enhancementHostId?: string): void {
     const card = this.mustControlHand(actor, instanceId);
     if (!this.canSponsor(faction(this.state, actor), card)) throw new Error("That sponsorship is not legal.");
@@ -3116,6 +3126,7 @@ export class Engine {
       return;
     }
     const sponsors = this.legalSponsors(faction(this.state, actor)).filter(sponsor => this.enhancementSponsorLegal(card, sponsor));
+    if (this.factionMaySponsor(faction(this.state, actor), card)) { this.finishSponsor(actor, card.id, "faction", destinationSeat ?? actor); return; }
     if (sponsors.length === 0) throw new Error("No ready Inner Circle character can sponsor.");
     if (sponsors.length === 1) this.finishSponsor(actor, card.id, sponsors[0].id, destinationSeat ?? actor);
     else {
@@ -3146,7 +3157,8 @@ export class Engine {
         throw new Error(`That faction needs ${destMark.mark} marks.`);
       }
     }
-    if (!this.canSponsor(seat, card) || !sponsor || !this.legalSponsors(seat).some(entry => entry.id === sponsor.id) || !this.enhancementSponsorLegal(card, sponsor) || sponsor.controllerSeat !== actor) throw new Error("That sponsorship is not legal.");
+    const factionSponsor = sponsorId === "faction" && this.factionMaySponsor(seat, card);
+    if (!this.canSponsor(seat, card) || (!factionSponsor && (!sponsor || !this.legalSponsors(seat).some(entry => entry.id === sponsor.id) || !this.enhancementSponsorLegal(card, sponsor) || sponsor.controllerSeat !== actor))) throw new Error("That sponsorship is not legal.");
     if (definition.subtypes.includes("Drakh")) throw new Error("Drakh cards cannot enter by ordinary sponsorship.");
     const hostId = card.sponsorshipHostId;
     if (hostId && (!this.state.instances[hostId] || this.state.instances[hostId].entryGeneration !== card.sponsorshipHostGeneration || !this.enhancementAttachmentLegal(card, this.state.instances[hostId]))) throw new Error("The chosen enhancement host changed.");
@@ -3155,7 +3167,11 @@ export class Engine {
     const payable = Math.max(0, cost - (definition.primaryType === "agenda" ? 0 : seat.sponsorDiscount));
     const paymentError = applyInfluence(seat, payable);
     if (paymentError) throw new Error(paymentError);
-    sponsor.rotated = true;
+    if (!factionSponsor) sponsor.rotated = true;
+    if (definition.primaryType === "agenda") for (const prior of controlled(this.state, actor, "agenda")) {
+      if (this.def(prior).identityClass === "limited" || this.def(prior).identityClass === "unique") this.banIdentity(this.def(prior));
+      this.removeInstance(prior, "removed");
+    }
     this.enterPlay(card, definition.primaryType === "agenda" ? "agenda" : "support", destinationSeat, "sponsor");
     const controllerSeat = faction(this.state, destinationSeat);
     if (definition.marksGranted.shadow || definition.marksGranted.vorlon) {
@@ -6688,6 +6704,7 @@ export class Engine {
     const seat = faction(this.state, actor);
     if (!this.canPromote(seat, card)) throw new Error("That promotion is not legal.");
     const sponsors = this.legalSponsors(seat);
+    if (this.activeAgenda(seat)?.characterEntryWithoutRotation) { this.finishPromote(actor, instanceId, "faction"); return; }
     if (sponsors.length !== 1) {
       this.prompt(this.choice({
         chooserSeat: actor,
@@ -6710,10 +6727,11 @@ export class Engine {
     const card = this.state.instances[instanceId];
     const seat = faction(this.state, actor);
     const sponsor = this.state.instances[sponsorId];
-    if (!this.canPromote(seat, card) || !sponsor) throw new Error("That promotion is not legal.");
+    const factionSponsor = sponsorId === "faction" && !!this.activeAgenda(seat)?.characterEntryWithoutRotation;
+    if (!this.canPromote(seat, card) || (!factionSponsor && (!sponsor || !this.legalSponsors(seat).some(entry => entry.id === sponsor.id)))) throw new Error("That promotion is not legal.");
     const paymentError = applyInfluence(seat, this.promotionCost(seat, card));
     if (paymentError) throw new Error(paymentError);
-    sponsor.rotated = true;
+    if (!factionSponsor) sponsor.rotated = true;
     card.zone = "innerCircle";
     this.log("public", `${this.name(actor)} promotes ${this.def(card).name}.`);
     this.noteChance(actor, true);
@@ -7909,6 +7927,10 @@ export class Engine {
       return false;
     }
     if (definition.startingAmbassador) return false;
+    if (definition.primaryType === "agenda") {
+      const old = controlled(this.state, seat.seatId, "agenda")[0];
+      if (old && this.behavior(old)?.agenda?.major && !this.behavior(card)?.agenda?.major) return false;
+    }
     if (definition.boldTraits.some(trait => /ranger/i.test(trait)) && this.factionHasMark(seat, "shadow")) return false;
     if (this.behavior(card)?.location?.racialHomeworld) {
       if (definition.printedRace !== seat.race) return false;
@@ -7943,8 +7965,8 @@ export class Engine {
     if (definition.marksGranted.shadow && this.factionHasMark(seat, "vorlon")) return false;
     if (definition.marksGranted.vorlon && this.factionHasMark(seat, "shadow")) return false;
     const cost = this.sponsorCost(seat, definition);
-    if (typeof cost === "number" && spendable(seat) < Math.max(0, cost - seat.sponsorDiscount)) return false;
-    return this.legalSponsors(seat).some(sponsor => this.enhancementSponsorLegal(card, sponsor));
+    if (typeof cost === "number" && spendable(seat) < Math.max(0, cost - (definition.primaryType === "agenda" ? 0 : seat.sponsorDiscount))) return false;
+    return this.factionMaySponsor(seat, card) || this.legalSponsors(seat).some(sponsor => this.enhancementSponsorLegal(card, sponsor));
   }
 
   private inPlay(card: CardInstance): boolean {
@@ -7974,6 +7996,13 @@ export class Engine {
 
   private factionCostDelta(seat: FactionState, definition: CardDefinition, promotion = false): number {
     let delta = 0;
+    const agenda = this.activeAgenda(seat);
+    const controlledCards = controlled(this.state, seat.seatId).filter(card => this.inPlay(card));
+    if (!promotion && definition.primaryType === "fleet" && agenda?.fleetDiscountWhenNone && !controlledCards.some(card => this.def(card).primaryType === "fleet")) delta -= agenda.fleetDiscountWhenNone;
+    if (definition.primaryType === "character") {
+      if (agenda?.characterDiscountAtMost && controlledCards.filter(card => this.def(card).primaryType === "character").length <= agenda.characterDiscountAtMost.count) delta -= agenda.characterDiscountAtMost.amount;
+      if (!promotion && agenda?.sponsorCharacterAbilityThreshold && Object.values(definition.printedAbilities).some(value => value >= agenda.sponsorCharacterAbilityThreshold!.ability)) delta -= agenda.sponsorCharacterAbilityThreshold.amount;
+    }
     if (!promotion && definition.primaryType === "enhancement") {
       const stations = Object.values(this.state.instances).filter(source => this.inPlay(source) && this.behavior(source)?.enhancement?.researchStationDiscount);
       const count = stations.filter(source => source.controllerSeat === seat.seatId).length;
@@ -8235,7 +8264,7 @@ export class Engine {
     if (!this.hostTextBlanked(card) && this.behavior(card)?.character?.cannotPromote) return false;
     if (this.hostHasAftermathFlag(card, "hostCannotPromote")) return false;
     if (spendable(seat) < this.promotionCost(seat, card)) return false;
-    return this.legalSponsors(seat).length > 0;
+    return !!this.activeAgenda(seat)?.characterEntryWithoutRotation || this.legalSponsors(seat).length > 0;
   }
 
   private hostHasAftermathFlag(
@@ -9331,9 +9360,31 @@ export class Engine {
     for (const target of Object.values(this.state.instances)) this.checkNeutralization(target);
   }
 
+  private canCycleHand(actor: string, source: CardInstance): boolean {
+    return source.controllerSeat === actor && source.zone === "agenda" && !source.faceDown && !source.rotated && !source.neutralized && !this.hostTextBlanked(source) && !!this.behavior(source)?.agenda?.cycleHandCard && this.hand(actor).length > 0;
+  }
+
+  private beginCycleHand(actor: string, source: CardInstance): void {
+    if (!this.canCycleHand(actor, source)) throw new Error("That agenda cannot cycle a card.");
+    const entries = this.hand(actor).map(card => ({ id: card.id, generation: card.entryGeneration, key: card.secretKey }));
+    this.prompt(this.choice({ chooserSeat: actor, kind: "list", optional: false, visibility: "chooser", prompt: "Choose a card to put on the bottom of your deck.", publicPrompt: `${this.name(actor)} is choosing a hand card.`, options: entries.map(entry => ({ id: entry.id, label: this.def(this.state.instances[entry.id]).name })), min: 1, max: 1, resume: { flow: "agenda-cycle-hand", sourceId: source.id, sourceGeneration: source.entryGeneration, entries } }));
+  }
+
+  private finishCycleHand(actor: string, option: string, pending: PendingChoice): void {
+    const source = this.state.instances[String(pending.resume.sourceId)], card = this.state.instances[option];
+    const entries = pending.resume.entries as Array<{ id: string; generation: number; key: string }>;
+    if (!source || source.entryGeneration !== pending.resume.sourceGeneration || !this.canCycleHand(actor, source) || !card || card.ownerSeat !== actor || card.zone !== "hand" || !entries.some(entry => entry.id === option && entry.generation === card.entryGeneration && entry.key === card.secretKey)) throw new Error("That hand card or agenda changed.");
+    source.rotated = true;
+    card.zone = "deck"; card.entryGeneration += 1; card.faceDown = true; card.secretKey = `deck-${this.state.nextSerial++}`;
+    this.state.deckOrder[actor] = [...(this.state.deckOrder[actor] ?? []).filter(id => id !== card.id), card.id];
+    this.drawOne(actor, this.deck(actor));
+    this.noteChance(actor, true); this.afterAction(actor, true);
+  }
+
   private beginActivate(actor: string, instanceId: string): void {
     const card = this.state.instances[instanceId];
     const behavior = this.behavior(card);
+    if (behavior?.agenda?.cycleHandCard) { this.beginCycleHand(actor, card); return; }
     if (!card || card.controllerSeat !== actor) throw new Error("That ability is not available.");
     if ((card.rotated && !activatedOf(behavior)?.allowRotated) || card.neutralized) throw new Error("That card cannot use its ability.");
     if ((behavior?.fleet?.activated || (activatedOf(behavior)?.validateTargets || activatedOf(behavior)?.requireRecentUnrestIncrease || characterActivatedChoices(behavior).some(choice => choice.validateTargets))) && (card.neutralizedAtTurn === this.state.turn || this.hostTextBlanked(card) ||

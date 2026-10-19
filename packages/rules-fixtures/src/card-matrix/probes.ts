@@ -1,3 +1,4 @@
+import { agendaEconomyIds, probeAgendaEconomy } from "../agenda-economy-fixtures";
 import { aftermathStateIds, probeAftermathState } from "../aftermath-state-fixtures";
 import { economyPolicyIds, probeEconomyPolicy } from "../economy-policy-fixtures";
 import { locationActionIds, probeLocationAction } from "../location-action-fixtures";
@@ -283,6 +284,7 @@ export function probeMechanism(plan: CardTestPlan): void {
   if (economyPolicyIds.includes(plan.card.id)) { probeEconomyPolicy(plan.card); return; }
   if (locationActionIds.includes(plan.card.id)) { probeLocationAction(plan.card); return; }
   if (raceMarkIds.includes(plan.card.id)) { probeRaceMark(plan.card); return; }
+  if (agendaEconomyIds.includes(plan.card.id)) { probeAgendaEconomy(plan.card); return; }
   if (enhancementPolicyIds.includes(plan.card.id)) { probeEnhancementPolicy(plan.card); return; }
   if (characterTimingIds.includes(plan.card.id)) { probeCharacterTiming(plan.card); return; }
   if (turnRuleIds.includes(plan.card.id)) { probeTurnRule(plan.card); return; }
@@ -2258,6 +2260,7 @@ export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefini
   if (economyPolicyIds.includes(plan.card.id)) { probeEconomyPolicy(plan.card, counterpart); return; }
   if (locationActionIds.includes(plan.card.id)) { probeLocationAction(plan.card, counterpart); return; }
   if (raceMarkIds.includes(plan.card.id)) { probeRaceMark(plan.card, counterpart); return; }
+  if (agendaEconomyIds.includes(plan.card.id)) { probeAgendaEconomy(plan.card, counterpart); return; }
   if (enhancementPolicyIds.includes(plan.card.id)) { probeEnhancementPolicy(plan.card, counterpart); return; }
   if (characterTimingIds.includes(plan.card.id)) { probeCharacterTiming(plan.card, counterpart); return; }
   if (turnRuleIds.includes(plan.card.id)) { probeTurnRule(plan.card, counterpart); return; }

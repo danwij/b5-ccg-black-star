@@ -1361,6 +1361,13 @@ export interface ContingencyBehavior {
 }
 
 export interface AgendaBehavior {
+  sponsorWithoutRotation?: boolean;
+  characterEntryWithoutRotation?: boolean;
+  cycleHandCard?: boolean;
+  fleetDiscountWhenNone?: number;
+  characterDiscountAtMost?: { count: number; amount: number };
+  sponsorCharacterAbilityThreshold?: { ability: number; amount: number };
+  powerPerReadyCharacterAbilityThreshold?: number;
   controlledCharactersAbilityBonus?: { ability: AbilityName; amount: number };
   powerPerBabylonInfluence?: number;
   hidden: boolean;
@@ -1480,6 +1487,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "enhancement.bureaucratic-controls", enhancement: { sponsorMarksRequired: { mark: "shadow", amount: 1 }, factionBuildLimit: 9 } }),
   behavior({ id: "enhancement.spoo", enhancement: { attachTo: "character", hostControl: "any", allowNeutralizedHost: true, uniquePerHost: true, hostHighestAbilityBonus: 1 } }),
   behavior({ id: "group.oversight-committee", group: { characterAbilityAuras: [{ scope: "all", abilities: ["diplomacy"], amount: 2, traitsAny: ["Senator"] }, { scope: "all", abilities: ["intrigue"], amount: 1, traitsAny: ["Senator"] }], senatorAttackDamageResist: 1 } }),
+  behavior({ id: "agenda.build-infrastructure", agenda: { hidden: false, major: false, blocksStandardVictory: false, sponsorWithoutRotation: true, characterEntryWithoutRotation: true } }),
+  behavior({ id: "agenda.managed-growth", agenda: { hidden: false, major: false, blocksStandardVictory: false, sponsorWithoutRotation: true, cycleHandCard: true } }),
+  behavior({ id: "agenda.military-buildup", agenda: { hidden: false, major: false, blocksStandardVictory: false, sponsorWithoutRotation: true, fleetDiscountWhenNone: 4 } }),
+  behavior({ id: "agenda.muster-support", agenda: { hidden: false, major: false, blocksStandardVictory: false, sponsorWithoutRotation: true, characterDiscountAtMost: { count: 4, amount: 2 } } }),
+  behavior({ id: "agenda.support-of-the-mighty", agenda: { hidden: false, major: false, blocksStandardVictory: false, sponsorCharacterAbilityThreshold: { ability: 6, amount: 2 }, powerPerReadyCharacterAbilityThreshold: 6 } }),
   behavior({ id: "agenda.hope-of-peace", agenda: { hidden: false, major: false, blocksStandardVictory: false, controlledCharactersAbilityBonus: { ability: "diplomacy", amount: 1 }, powerPerBabylonInfluence: 4 } }),
   behavior({ id: "event.uncertain-futures", event: { influenceCost: 0, target: "faction", allowSelfFactionTarget: true, recordEffects: true, marksRequired: 1, requireFactionMarks: { mark: "vorlon", amount: 1 }, variableInfluence: { kind: "discardHand", cardType: "aftermath", perPoint: 4 }, ops: [] } }),
   behavior({ id: "event.minds-eye", event: { influenceCost: 4, target: "faction", recordEffects: true, rotateControlledMinPsi: 4, ops: [{ op: "inspectCards", zone: "hand" }] } }),

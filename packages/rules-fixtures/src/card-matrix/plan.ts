@@ -589,6 +589,10 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
     if (behavior.contingency.requireHostWithoutWeapon) addType(into, "enhancement");
   }
   if (behavior.agenda) {
+    if (behavior.agenda.characterEntryWithoutRotation || behavior.agenda.characterDiscountAtMost || behavior.agenda.sponsorCharacterAbilityThreshold || behavior.agenda.powerPerReadyCharacterAbilityThreshold) addType(into, "character");
+    if (behavior.agenda.fleetDiscountWhenNone) addType(into, "fleet");
+    if (behavior.agenda.sponsorWithoutRotation) addType(into, "agenda");
+    if (behavior.agenda.cycleHandCard) for (const type of ["character", "fleet", "group", "event", "enhancement", "aftermath", "agenda", "contingency", "conflict", "location"] as CardType[]) addType(into, type);
     typesFromOps(behavior.agenda.onReveal, into);
   }
 

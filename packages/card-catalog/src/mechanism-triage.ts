@@ -1912,6 +1912,11 @@ function proposedBehavior(card: OwnerCardFace, buckets: MechanismBucket[]): stri
   }
   if (card.primaryType === "Agenda") {
     const body = stripIdentityPrefix(normalizeText(card.rulesText));
+    if (card.name === "Build Infrastructure" && body === stripIdentityPrefix(normalizeText("You may sponsor this agenda without rotating any characters.  You may sponsor and promote characters without rotating an Inner Circle character."))) return "agenda.build-infrastructure";
+    if (card.name === "Managed Growth" && body === stripIdentityPrefix(normalizeText("You may sponsor this agenda without rotating any characters.  Rotate this agenda to put a card from your hand on the bottom of your deck, then draw a new card."))) return "agenda.managed-growth";
+    if (card.name === "Military Buildup" && body === stripIdentityPrefix(normalizeText("You may sponsor this agenda without rotating any characters.  If you have no fleets in your faction, your cost to sponsor a fleet is reduced by 4."))) return "agenda.military-buildup";
+    if (card.name === "Muster Support" && body === stripIdentityPrefix(normalizeText("You may sponsor this agenda without rotating any characters.  If you have 4 or fewer characters in your faction, your cost to sponsor or promote each character is reduced by 2."))) return "agenda.muster-support";
+    if (card.name === "Support of the Mighty" && body === stripIdentityPrefix(normalizeText("Your cost to sponsor any character with an ability of 6 or higher is reduced by 2.  Count each of your ready characters with an ability of 6 or more as 1 power."))) return "agenda.support-of-the-mighty";
     if (body === stripIdentityPrefix(normalizeText("Each character you control gains +1 Diplomacy.  Count every 4 points of Babylon 5's influence as 1 power."))) return "agenda.hope-of-peace";
     if (
       /^your ambassador gains \+?2 leadership\.?\s*gain \+?2 influence for each location you capture\.?\s*lose 2 influence if a location you control is captured\.?\s*you may use captured locations as if they were your own\.?$/i.test(
