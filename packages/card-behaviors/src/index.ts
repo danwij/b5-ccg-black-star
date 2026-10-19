@@ -429,6 +429,8 @@ export interface SustainedBoostSpec {
   requireIntrigueTarget?: boolean;
   allNamed?: string;
   whileRotated?: boolean;
+  /** Fleet aid ends with source rotation; neutralizing recipient also neutralizes source. */
+  neutralizeSourceWithTarget?: boolean;
 }
 
 export interface ActivatedBehavior {
@@ -806,6 +808,8 @@ export interface MilitaryWhileBonus {
 
 /** Fleet continuous effects. */
 export interface FleetBehavior {
+  cannotSupport?: boolean;
+  sponsorDiscountPerControlledTrait?: { trait: string; amount: number };
   firstStrike?: boolean;
   attackBonusPerOtherFleetNeutralizedThisTurn?: number;
   participationRequiresPriorFleetSameRole?: boolean;
@@ -1442,6 +1446,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "character.dhaliri", character: { extraSevereOnNeutralization: 1 } }),
   behavior({ id: "character.kalika", character: { attackerUnrestOnAttacked: 1 } }),
   behavior({ id: "character.matthew-stoner", character: { maxDamageWhenAttackedExceptPsi: 1 } }),
+  behavior({ id: "fleet.support-centauri", fleet: { cannotAttack: true, cannotSupport: false, activated: { rotate: true, target: "fleet", fleetTargetAnyFaction: true, excludeSelf: true, targetPrintedRace: "Centauri", validateTargets: true, sustainedBoost: { kind: "ability", ability: "military", amount: 2, whileRotated: true, neutralizeSourceWithTarget: true }, ops: [] } } }),
+  behavior({ id: "fleet.support-human", fleet: { cannotAttack: true, cannotSupport: true, activated: { rotate: true, target: "fleet", fleetTargetAnyFaction: true, excludeSelf: true, targetPrintedRace: "Human", validateTargets: true, sustainedBoost: { kind: "ability", ability: "military", amount: 2, whileRotated: true, neutralizeSourceWithTarget: true }, ops: [] } } }),
+  behavior({ id: "fleet.support-minbari", fleet: { cannotAttack: true, cannotSupport: true, activated: { rotate: true, target: "fleet", fleetTargetAnyFaction: true, excludeSelf: true, targetPrintedRace: "Minbari", validateTargets: true, sustainedBoost: { kind: "ability", ability: "military", amount: 2, whileRotated: true, neutralizeSourceWithTarget: true }, ops: [] } } }),
+  behavior({ id: "fleet.support-narn", fleet: { cannotAttack: false, cannotSupport: true, activated: { rotate: true, target: "fleet", fleetTargetAnyFaction: true, excludeSelf: true, targetPrintedRace: "Narn", validateTargets: true, sustainedBoost: { kind: "ability", ability: "military", amount: 2, whileRotated: true, neutralizeSourceWithTarget: true }, ops: [] } } }),
+  behavior({ id: "fleet.drakh-armada", fleet: { readyHeal: 1, sponsorDiscountPerControlledTrait: { trait: "Drakh Ambassador", amount: 2 } } }),
   behavior({ id: "fleet.main-battlefleet", fleet: { extraDamageWhenAttackedPerLeaderMarks: ["destiny", "vorlon"] } }),
   behavior({ id: "enhancement.diplomatic-channels", enhancement: { attachTo: "character", hostControl: "any", allowNeutralizedHost: true, uniquePerHost: true, hostAbilityPerBabylonInfluence: { ability: "diplomacy", base: 1, per: 7 } } }),
   behavior({ id: "enhancement.merciless", enhancement: { attachTo: "character", hostControl: "any", allowNeutralizedHost: true, uniquePerHost: true, hostAttackOutgoingPerMark: { mark: "shadow", amount: 1 } } }),

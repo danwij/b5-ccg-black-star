@@ -1,3 +1,4 @@
+import { fleetAidIds, probeFleetAid } from "../fleet-aid-fixtures";
 import { factionGroupIds, probeFactionGroup } from "../faction-group-fixtures";
 import { passiveEconomyIds, probePassiveEconomy } from "../passive-economy-fixtures";
 import { telepathGroupIds, probeTelepathGroup } from "../telepath-group-fixtures";
@@ -264,6 +265,7 @@ export function probeCore(plan: CardTestPlan): void {
  * Also asserts the nearest illegal neighbor when a target kind exists.
  */
 export function probeMechanism(plan: CardTestPlan): void {
+  if (fleetAidIds.includes(plan.card.id)) { probeFleetAid(plan.card); return; }
   if (factionGroupIds.includes(plan.card.id)) { probeFactionGroup(plan.card); return; }
   if (passiveEconomyIds.includes(plan.card.id)) { probePassiveEconomy(plan.card); return; }
   if (telepathGroupIds.includes(plan.card.id)) { probeTelepathGroup(plan.card); return; }
@@ -2224,6 +2226,7 @@ export function probeMechanism(plan: CardTestPlan): void {
  * Asserts type eligibility and, for fleet-AOE aftermaths, that each fleet is a participant target.
  */
 export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefinition, interactType: CardType): void {
+  if (fleetAidIds.includes(plan.card.id)) { probeFleetAid(plan.card, counterpart); return; }
   if (factionGroupIds.includes(plan.card.id)) { probeFactionGroup(plan.card, counterpart); return; }
   if (passiveEconomyIds.includes(plan.card.id)) { probePassiveEconomy(plan.card, counterpart); return; }
   if (telepathGroupIds.includes(plan.card.id)) { probeTelepathGroup(plan.card, counterpart); return; }

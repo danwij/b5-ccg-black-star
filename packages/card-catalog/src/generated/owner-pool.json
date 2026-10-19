@@ -20479,7 +20479,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Reduce your cost to sponsor this fleet by 2 for each Drakh Ambassador you control. Remove 1 point of damage from this fleet during each Ready Round."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.drakh-armada"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "drakh_armada.webp"
@@ -20496,9 +20498,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Owner printing 405 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -72059,7 +72061,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Cannot attack.  Rotate to enhance any other Centauri Fleet; while the Support Fleet is rotated, that fleet gains +2 Military.  This fleet is neutralized if the fleet it is enhancing is neutralized."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.support-centauri"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "support_fleet_(centauri).webp"
@@ -72076,9 +72080,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 1426 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -72109,7 +72113,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple. Cannot support or attack.  Rotate to enhance any other Human Fleet; while the Support Fleet is rotated, that fleet gains +2 Military.  This fleet is neutralized if the fleet it is enhancing is neutralized."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.support-human"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "support_fleet_(human).webp"
@@ -72126,9 +72132,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 1427 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -72159,7 +72165,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple. Cannot support or attack.  Rotate to enhance any other Minbari Fleet; while the Support Fleet is rotated, that fleet gains +2 Military.  This fleet is neutralized if the fleet it is enhancing is neutralized."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.support-minbari"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "support_fleet_(minbari).webp"
@@ -72176,9 +72184,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 1428 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -72209,7 +72217,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple. Cannot support.  Rotate to enhance any other Narn Fleet; while the Support Fleet is rotated, that fleet gains +2 Military. This fleet is neutralized if the fleet it is enhancing is neutralized."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.support-narn"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "support_fleet_(narn).webp"
@@ -72226,9 +72236,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 1429 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,

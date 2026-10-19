@@ -1380,6 +1380,11 @@ function simpleFleetBehavior(card: OwnerCardFace): string | null {
   if (body === stripIdentityPrefix(normalizeText("May only be sponsored if there are at least two Narn factions in the game. This fleet may support or oppose Diplomacy conflicts (using its Military)."))) return "fleet.security-narn";
   if (body === stripIdentityPrefix(normalizeText("You must be an ISA member or have 3 Vorlon Marks to sponsor this fleet."))) return "fleet.warlock-destroyers";
 
+  if (body === stripIdentityPrefix(normalizeText("Cannot attack. Rotate to enhance any other Centauri Fleet; while the Support Fleet is rotated, that fleet gains +2 Military. This fleet is neutralized if the fleet it is enhancing is neutralized."))) return "fleet.support-centauri";
+  if (body === stripIdentityPrefix(normalizeText("Cannot support or attack. Rotate to enhance any other Human Fleet; while the Support Fleet is rotated, that fleet gains +2 Military. This fleet is neutralized if the fleet it is enhancing is neutralized."))) return "fleet.support-human";
+  if (body === stripIdentityPrefix(normalizeText("Cannot support or attack. Rotate to enhance any other Minbari Fleet; while the Support Fleet is rotated, that fleet gains +2 Military. This fleet is neutralized if the fleet it is enhancing is neutralized."))) return "fleet.support-minbari";
+  if (body === stripIdentityPrefix(normalizeText("Cannot support. Rotate to enhance any other Narn Fleet; while the Support Fleet is rotated, that fleet gains +2 Military. This fleet is neutralized if the fleet it is enhancing is neutralized."))) return "fleet.support-narn";
+  if (body === stripIdentityPrefix(normalizeText("Reduce your cost to sponsor this fleet by 2 for each Drakh Ambassador you control. Remove 1 point of damage from this fleet during each Ready Round."))) return "fleet.drakh-armada";
   if (/^cannot attack\.?$/i.test(body)) return "fleet.cannot-attack";
   if (
     /^any player may sponsor this fleet at double normal influence cost\.?\s*this fleet ignores 2 points of damage from each attack\.?$/i.test(

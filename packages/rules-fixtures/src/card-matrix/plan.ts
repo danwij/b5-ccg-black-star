@@ -353,6 +353,8 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
   if (behavior.character?.firstStrike || behavior.character?.cannotBeAttackedByDoomCharacters || behavior.character?.onParticipateAmbassadorDamagePerDoom) addType(into, "character");
   if (behavior.character?.onParticipateAmbassadorDamagePerDoom) addType(into, "fleet");
   if (behavior.fleet?.firstStrike || behavior.fleet?.attackBonusPerOtherFleetNeutralizedThisTurn) { addType(into, "fleet"); addType(into, "character"); addType(into, "enhancement"); }
+  if (behavior.fleet?.activated?.sustainedBoost) { addType(into, "fleet"); addType(into, "conflict"); addType(into, "character"); }
+  if (behavior.fleet?.sponsorDiscountPerControlledTrait) addType(into, "character");
   if (behavior.character?.activated?.sustainedBoost || behavior.group?.activated?.sustainedBoost || behavior.location?.activated?.sustainedBoost) { addType(into, "character"); addType(into, "aftermath"); }
   if (behavior.character) {
     const activatedList = [
@@ -550,6 +552,8 @@ function mechanismKeysFor(behavior: Behavior | undefined, vanilla: boolean): str
   const collect = (ops: readonly EffectOp[] | undefined) => {
     for (const op of ops ?? []) keys.add(`op:${op.op}`);
   };
+  if (behavior.fleet?.activated?.sustainedBoost) keys.add("flag:fleetAid");
+  if (behavior.fleet?.sponsorDiscountPerControlledTrait) keys.add("flag:sponsorDiscountPerControlledTrait");
   if (behavior.enhancement?.factionCost) keys.add("flag:factionCost");
   if (behavior.character?.activated?.sustainedBoost || behavior.group?.activated?.sustainedBoost || behavior.location?.activated?.sustainedBoost) keys.add("flag:sustainedBoost");
   collect(behavior.event?.ops);
