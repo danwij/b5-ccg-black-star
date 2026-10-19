@@ -91,7 +91,20 @@ export function frameFile(primaryType: string, race: string | null): string {
   return TYPE_FRAMES[primaryType] ?? "neutral.jpg";
 }
 
+export interface CardRuling {
+  id: string;
+  kind: "errata" | "clarification";
+  text: string;
+  ruleset: string;
+  sourceTitle: string;
+  sourceUrl: string;
+  locator: string;
+  /** Date of the ruling, not the compilation date. */
+  rulingDate: string | null;
+}
+
 export interface OwnerCardFace {
+  rulings?: CardRuling[];
   id: string;
   printingId: number;
   name: string;

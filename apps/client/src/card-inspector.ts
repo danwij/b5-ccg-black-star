@@ -29,7 +29,7 @@ export function enlargedCardSize(
 ): { cardW: number; cardH: number } {
   const showUtilityRow = options.showUtilityRow ?? false;
   const phone = width < 800;
-  const topChrome = 52;
+  const topChrome = 96;
   const bottomChrome = showUtilityRow ? 60 : 20;
   const margin = phone ? 12 : 24;
   const maxCardH = Math.max(200, height - margin * 2 - topChrome - bottomChrome);
@@ -52,7 +52,7 @@ export async function buildCardInspector(
 ): Promise<CardInspectorHandle> {
   const showUtilityRow = options.showUtilityRow !== false && Boolean(onCopy);
   const phone = width < 800;
-  const topChrome = 52;
+  const topChrome = 96;
   const bottomChrome = showUtilityRow ? 60 : 20;
   const margin = phone ? 12 : 24;
   const { cardW, cardH } = enlargedCardSize(width, height, { showUtilityRow });
@@ -72,6 +72,7 @@ export async function buildCardInspector(
 
   const root = new Container();
   root.eventMode = "static";
+  root.sortableChildren = true;
   root.zIndex = 1000;
 
   const dim = new Graphics();
@@ -126,6 +127,89 @@ export async function buildCardInspector(
   face.on("pointertap", (event) => event.stopPropagation());
   root.addChild(face);
 
+  const rulings = card.rulings ?? [];
+  let removeRulingKeyboard = () => {};
+  if (rulings.length) {
+    let controls: Array<{ control: Container; action: () => void }> = [];
+    let focused = -1;
+    const button = (parent: Container, label: string, x: number, y: number, w: number, action: () => void) => {
+      const control = new Container();
+      control.addChild(new Graphics().roundRect(0, 0, w, 36, 4).fill(0x3d5c49));
+      const caption = new Text({ text: label, style: { fill: "#f7f3ea", fontSize: 14, fontFamily: "Arial" } });
+      caption.position.set(10, 9);
+      control.addChild(caption);
+      control.position.set(x, y);
+      control.eventMode = "static";
+      control.cursor = "pointer";
+      control.on("pointertap", (event) => { event.stopPropagation(); action(); });
+      parent.addChild(control);
+      controls.push({ control, action });
+    };
+    let page = 0;
+    const overlay = new Container();
+    overlay.zIndex = 10;
+    overlay.visible = false;
+    root.addChild(overlay);
+    const showRuling = () => {
+      controls = controls.filter(({ control }) => control.parent !== overlay);
+      focused = -1;
+      overlay.removeChildren().forEach((child) => child.destroy({ children: true }));
+      overlay.visible = true;
+      const background = new Graphics().roundRect(panelX, panelY, panelW, panelH, 8).fill(0x1a2420);
+      background.eventMode = "static";
+      background.on("pointertap", (event) => event.stopPropagation());
+      overlay.addChild(background);
+      const ruling = rulings[page]!;
+      const viewport = new Container();
+      viewport.position.set(panelX + 16, panelY + 58);
+      const viewHeight = Math.max(40, panelH - 166);
+      const mask = new Graphics().rect(panelX + 16, panelY + 58, panelW - 32, viewHeight).fill(0xffffff);
+      overlay.addChild(mask, viewport);
+      viewport.mask = mask;
+      const content = new Text({
+        text: `${ruling.kind.toUpperCase()} ${page + 1}/${rulings.length}\n${card.name}\n\n${ruling.text}\n\nRuleset: ${ruling.ruleset}\n${ruling.sourceTitle}\n${ruling.locator}\nRuling date: ${ruling.rulingDate ?? "not recorded"}`,
+        style: { fill: "#f7f3ea", fontSize: 16, fontFamily: "Arial", wordWrap: true, wordWrapWidth: panelW - 40 },
+      });
+      viewport.addChild(content);
+      const scroll = (amount: number) => { content.y = Math.max(Math.min(0, viewHeight - content.height), Math.min(0, content.y + amount)); };
+      button(overlay, "Back to card", panelX + 16, panelY + 12, 130, () => { overlay.visible = false; });
+      button(overlay, "↑", panelX + panelW - 100, panelY + 12, 36, () => scroll(120));
+      button(overlay, "↓", panelX + panelW - 56, panelY + 12, 36, () => scroll(-120));
+      button(overlay, "Open citation", panelX + 16, panelY + panelH - 100, 140, () => {
+        const url = new URL(ruling.sourceUrl, window.location.origin);
+        if (url.protocol === "https:" || (url.origin === window.location.origin && url.pathname.startsWith("/sources/"))) {
+          window.open(url.href, "_blank", "noopener,noreferrer");
+        }
+      });
+      button(overlay, "Previous", panelX + 16, panelY + panelH - 52, 100, () => { page = (page + rulings.length - 1) % rulings.length; showRuling(); });
+      button(overlay, "Next", panelX + panelW - 116, panelY + panelH - 52, 100, () => { page = (page + 1) % rulings.length; showRuling(); });
+    };
+    button(root, `Rulings (${rulings.length}) · open`, panelX + 16, panelY + 54, 210, showRuling);
+    // Keep the ruling panel above the card and its trigger.
+    root.setChildIndex(overlay, root.children.length - 1);
+    const keyboard = (event: KeyboardEvent) => {
+      const available = controls.filter(({ control }) => overlay.visible ? control.parent === overlay : control.parent === root);
+      if (event.key === "Tab") {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        focused = (focused + (event.shiftKey ? -1 : 1) + available.length) % available.length;
+        controls.forEach(({ control }) => { control.alpha = 1; });
+        available[focused]!.control.alpha = 0.65;
+      } else if ((event.key === "Enter" || event.key === " ") && focused >= 0) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        available[focused]?.action();
+      } else if (event.key === "Escape" && overlay.visible) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        overlay.visible = false;
+        focused = -1;
+      }
+    };
+    window.addEventListener("keydown", keyboard, true);
+    removeRulingKeyboard = () => window.removeEventListener("keydown", keyboard, true);
+  }
+
   if (showUtilityRow && onCopy) {
     const copyBtn = new Graphics();
     const copyY = face.y + cardH + 12;
@@ -159,6 +243,7 @@ export async function buildCardInspector(
     root,
     plainText,
     dispose: () => {
+      removeRulingKeyboard();
       root.destroy({ children: true });
     },
   };

@@ -39,6 +39,9 @@ const dump = {
     military: { min: Number(rangeRow.militaryMin ?? 0), max: Number(rangeRow.militaryMax ?? 0) },
   },
   cards: database.prepare("SELECT * FROM CardInformation ORDER BY Name, KeyID").all(),
+  rulings: database.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='CardRuling'").get()
+    ? database.prepare("SELECT cr.printingId, r.* FROM CardRuling cr JOIN Ruling r ON r.id = cr.rulingId ORDER BY r.rulingDate DESC, r.id").all()
+    : [],
 };
 database.close();
 process.stdout.write(JSON.stringify(dump));

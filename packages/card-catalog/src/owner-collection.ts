@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { frameFile, imageSlugVariants, type OwnerCardFace } from "./card-face";
+import { frameFile, imageSlugVariants, type OwnerCardFace, type CardRuling } from "./card-face";
 
 const ABILITY_COLUMNS = [
   ["Diplomacy", "diplomacy"],
@@ -49,6 +49,7 @@ function readOwnerDump(databasePath: string): {
   rarities: Array<{ KeyID: number; label: string }>;
   abilityRanges: AbilityRangeMap;
   cards: Array<Record<string, unknown>>;
+  rulings: Array<CardRuling & { printingId: number }>;
 } {
   const reader = join(dirname(fileURLToPath(import.meta.url)), "read-owner-db.mjs");
   const result = spawnSync(process.execPath, [reader, databasePath], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
@@ -67,7 +68,11 @@ export function loadOwnerCatalog(databasePath: string, imageDirectory: string): 
     rarities: lookupMap(dump.rarities),
   };
   return {
-    cards: dump.cards.map((row) => toFace(row, tables, files)),
+    cards: dump.cards.map((row) => ({
+      ...toFace(row, tables, files),
+      rulings: dump.rulings.filter((ruling) => ruling.printingId === Number(row.KeyID))
+        .map(({ printingId, ...ruling }) => ruling),
+    })),
     abilityRanges: dump.abilityRanges,
   };
 }

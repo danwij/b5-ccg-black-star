@@ -86,6 +86,11 @@ const gateway = new GameGateway(store);
 const sockets = new Map<string, Set<import("ws").WebSocket>>();
 
 const server = createServer((request, response) => {
+  if (request.url === "/sources/published-card-errata.pdf") {
+    response.writeHead(200, { "content-type": "application/pdf" });
+    createReadStream(join(root, "rule_books", "2. Enginechanges.pdf")).pipe(response);
+    return;
+  }
   if (request.url === "/health") {
     response.writeHead(200, { "content-type": "application/json" });
     response.end(JSON.stringify({ ok: true, cards: ownerCards.length, store: "sqlite", matchDb: matchDbPath }));

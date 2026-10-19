@@ -28,4 +28,36 @@ describe("owner card collection", () => {
     });
     expect(delenn?.boldText).toContain("Starting Ambassador");
   });
+
+  it("loads cited published errata separately from printed text", () => {
+    for (const name of ["Elizabeth Trent", "Full Mobilization", "Eyes and Ears"]) {
+      const printings = cards.filter((card) => card.name === name);
+      expect(printings.length).toBeGreaterThan(0);
+      for (const card of printings) {
+        const errata = card.rulings!.filter((ruling) => ruling.id.startsWith("RE:published:"));
+        expect(errata).toHaveLength(1);
+        expect(errata[0]).toMatchObject({
+          kind: "errata", ruleset: "published-original-v1", rulingDate: null,
+          sourceUrl: "/sources/published-card-errata.pdf#page=1",
+        });
+        expect(errata[0]!.locator).toContain(name);
+        expect(card.rulesText.length).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it("maps dated packet entries to the correct printing variant with page citations", () => {
+    const promoter = cards.find((card) => card.printingId === 343)!;
+    const ruling = promoter.rulings!.find((entry) => entry.id === "R2:p30:e6");
+    expect(ruling).toMatchObject({
+      rulingDate: "2000-02-19", sourceUrl: "https://obj.vassalengine.org/images/b/b1/Rulings.pdf#page=30",
+    });
+    expect(ruling!.text).toContain("round both halves");
+    for (const card of cards.filter((card) => card.name === "Delenn" && card.printingId !== 343)) {
+      expect(card.rulings!.some((entry) => entry.id === "R2:p30:e6")).toBe(false);
+    }
+    for (const name of ["Non-Aligned Aide", "Non-Aligned Agent", "Non-Aligned Captain"]) {
+      expect(cards.find((card) => card.name === name)!.rulings!.some((entry) => entry.id === "R2:p81:e3")).toBe(true);
+    }
+  });
 });
