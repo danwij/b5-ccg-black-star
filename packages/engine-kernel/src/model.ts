@@ -223,6 +223,7 @@ export interface DirectedChangeRecord {
 }
 
 export type OperationKind =
+  | "effectTextApplication"
   | "damageRemoval"
   | "garrisonDuty"
   | "temporaryMarkGrant"

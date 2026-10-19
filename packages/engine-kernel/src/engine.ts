@@ -3752,13 +3752,18 @@ export class Engine {
       }
       if (!candidates.some((entry) => entry.id === rotationCostId)) throw new Error("That character cannot pay the rotation cost.");
     }
+    let effectTextPaid = 0;
+    const printedPaid = influencePaid;
     if (behavior.event.variableInfluence) {
       const target = this.state.instances[targetId ?? ""];
       if (!target || !this.variableTargetLegal(actor, behavior.event.variableInfluence, target)) throw new Error("Choose a legal target.");
       if (variableAmount === undefined) { this.promptVariableInfluence(actor, card, target, behavior.event.variableInfluence, "event"); return; }
       this.validateVariableInfluence(actor, target, behavior.event.variableInfluence, variableAmount, this.variableEventDiscount(actor, target));
-      influencePaid += Math.max(0, variableAmount - this.variableEventDiscount(actor, target));
+      effectTextPaid = Math.max(0, variableAmount - this.variableEventDiscount(actor, target));
+      influencePaid += effectTextPaid;
     }
+    // R2 Not Meant to Be, 30 July 1999: only orange-bubble payment is retained.
+    const ordinaryForEffect = Math.min(effectTextPaid, Math.max(0, spendable(seat) - seat.temporaryInfluence - printedPaid));
     const paymentError = applyInfluence(seat, influencePaid);
     if (paymentError) throw new Error(paymentError);
     if (behavior.event.requireFreeTrade) {
@@ -3810,6 +3815,7 @@ export class Engine {
     const opStart = this.state.operations.length;
     this.recordingEventEffects = Boolean(markCost || behavior.event.recordEffects);
     try {
+      if (behavior.event.variableInfluence) this.recordBenefit({ kind: "effectTextApplication", seatId: actor, amount: effectTextPaid, ordinaryApplied: ordinaryForEffect, temporaryApplied: effectTextPaid - ordinaryForEffect, effectTurn: this.state.turn });
       if (markCost) this.applyOps(actor, card, [{ op: "purgeMark", mark: markCost, amount: 1 }], [markSourceId!]);
       this.applyOps(actor, card, [...ops, ...(behavior.event.variableInfluence ? this.variableInfluenceOps(behavior.event.variableInfluence, this.state.instances[targetId!], variableAmount!) : [])].map(op => op.op === "boostConflictParticipantCharacters" && participantRole ? { ...op, role: participantRole } : op), targets);
     } finally { this.recordingEventEffects = false; }
@@ -5281,7 +5287,7 @@ export class Engine {
     } else if (entry.kind === "attachedMarkPurge" && entry.targetInstanceId && entry.mark) {
       const target = this.state.instances[entry.targetInstanceId];
       if (target?.entryGeneration === entry.targetEntryGeneration && this.inPlay(target)) target.purgedAttachedMarks = { ...target.purgedAttachedMarks, [entry.mark]: Math.max(0, (target.purgedAttachedMarks?.[entry.mark] ?? 0) - entry.amount) };
-    } else if (entry.kind === "forcedApplication") {
+    } else if ((entry.kind === "forcedApplication" || entry.kind === "effectTextApplication")) {
       if (entry.effectTurn === this.state.turn) {
         const recipient = faction(this.state, entry.seatId);
         recipient.appliedInfluence = Math.max(0, recipient.appliedInfluence - (entry.ordinaryApplied ?? 0));

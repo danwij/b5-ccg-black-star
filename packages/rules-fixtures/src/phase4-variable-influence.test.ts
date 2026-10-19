@@ -52,9 +52,9 @@ describe("Variable influence payments / R1 costs, healing and R2 Miagi", () => {
     const s = variableSetup("owner:1310"); useVariable(s, 20); expect(variableRating(s, "intrigue")).toBe(1); s.target.continuous.push({ sourceId: s.target.id, ability: "intrigue", amount: 2, until: "endOfTurn", createsPsi: false }); expect(variableRating(s, "intrigue")).toBe(3);
     const next = variableSetup("owner:1310"); next.target.printedDelta.intrigue = -30; useVariable(next, 5); expect(variableRating(next, "intrigue")).toBe(0);
   });
-  it.each(["owner:443", "owner:1205", "owner:1310"])("%s reversal restores direct effects and retains actual payment", id => {
+  it.each(["owner:443", "owner:1205", "owner:1310"])("%s reversal restores direct effects and refunds effect-text payment", id => {
     const s = variableSetup(id); const before = variableRating(s, "intrigue"); useVariable(s); const cost = factionOf(s.engine, HUMAN).appliedInfluence; reverseScoped(s);
-    expect(factionOf(s.engine, HUMAN).appliedInfluence).toBe(cost); if (id === "owner:1310") expect(variableRating(s, "intrigue")).toBe(before); else expect(s.target.normalDamage).toBe(3);
+    expect(cost).toBeGreaterThan(0); expect(factionOf(s.engine, HUMAN).appliedInfluence).toBe(0); if (id === "owner:1310") expect(variableRating(s, "intrigue")).toBe(before); else expect(s.target.normalDamage).toBe(3);
   });
   it.each(["owner:443", "owner:1205", "owner:1310"])("%s reversal cannot affect a new recipient entry", id => {
     const s = variableSetup(id); useVariable(s); s.target.entryGeneration++; s.target.normalDamage = 0; s.target.continuous = []; reverseScoped(s); expect(s.target.normalDamage).toBe(0);
@@ -83,5 +83,36 @@ describe("Variable influence payments / R1 costs, healing and R2 Miagi", () => {
   it("A variable payment can consume both ordinary and temporary allowance", () => {
     const s = variableSetup("owner:390"); factionOf(s.engine, HUMAN).appliedInfluence = 39; factionOf(s.engine, HUMAN).temporaryInfluence = 5; useVariable(s, 6);
     expect(factionOf(s.engine, HUMAN).appliedInfluence).toBe(40); expect(factionOf(s.engine, HUMAN).temporaryInfluence).toBe(0); expect(s.target.severeDamage).toBe(1);
+  });
+  it("Reversal refunds the actual mix of ordinary and temporary effect-text payment", () => {
+    const s = variableSetup("owner:443"); factionOf(s.engine, HUMAN).appliedInfluence = 39; factionOf(s.engine, HUMAN).temporaryInfluence = 3;
+    useVariable(s, 4); expect(factionOf(s.engine, HUMAN).appliedInfluence).toBe(40); expect(factionOf(s.engine, HUMAN).temporaryInfluence).toBe(0);
+    reverseScoped(s); expect(factionOf(s.engine, HUMAN).appliedInfluence).toBe(39); expect(factionOf(s.engine, HUMAN).temporaryInfluence).toBe(3);
+    expect(factionOf(s.engine, NARN).appliedInfluence).toBe(4);
+  });
+  it("Refund is independent of a recipient's new entry", () => {
+    const s = variableSetup("owner:1205"); useVariable(s, 2); s.target.entryGeneration++; s.target.normalDamage = 0; reverseScoped(s);
+    expect(s.target.normalDamage).toBe(0); expect(factionOf(s.engine, HUMAN).appliedInfluence).toBe(0);
+  });
+  it("Refund is independent of a departed recipient", () => {
+    const s = variableSetup("owner:1205"); useVariable(s, 2); s.target.zone = "discard"; reverseScoped(s);
+    expect(s.target.zone).toBe("discard"); expect(factionOf(s.engine, HUMAN).appliedInfluence).toBe(0);
+  });
+  it("Sandra's discount never creates a refund larger than the actual payment", () => {
+    const s = variableSetup("owner:1205", OWNER_POOL.find(card => card.name === "Sandra Hiroshi")!); s.target.controllerSeat = HUMAN;
+    factionOf(s.engine, HUMAN).appliedInfluence = 5; useVariable(s, 3); reverseScoped(s);
+    expect(factionOf(s.engine, HUMAN).appliedInfluence).toBe(5); expect(factionOf(s.engine, HUMAN).temporaryInfluence).toBe(0);
+  });
+  it("An expired turn's payment cannot recreate temporary influence", () => {
+    const s = variableSetup("owner:1205"); factionOf(s.engine, HUMAN).appliedInfluence = 40; factionOf(s.engine, HUMAN).temporaryInfluence = 2;
+    useVariable(s, 2); const op = s.engine.state.operations.find(entry => entry.kind === "effectTextApplication")!;
+    s.engine.state.turn++; factionOf(s.engine, HUMAN).appliedInfluence = 0; s.engine["reverseBenefit"](op);
+    expect(factionOf(s.engine, HUMAN).temporaryInfluence).toBe(0); expect(factionOf(s.engine, HUMAN).appliedInfluence).toBe(0);
+  });
+  it("Orange-bubble event payment remains spent when its direct effects reverse", () => {
+    const s = variableSetup("owner:1205"); const event = OWNER_POOL.find(card => card.id === "owner:333")!;
+    const source = injectCard(s.engine, HUMAN, event, "hand"); factionOf(s.engine, NARN).ambassadorInstanceId = s.target.id;
+    must(chooseAction(s.engine, HUMAN, "play:" + source.id)); must(play(s.engine, HUMAN, s.target.id)); reverseScoped({ engine: s.engine, definition: event });
+    expect(factionOf(s.engine, HUMAN).appliedInfluence).toBe(1);
   });
 });
