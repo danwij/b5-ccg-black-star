@@ -1,6 +1,7 @@
 import { Application, Container, Graphics, Text } from "pixi.js";
 import type { OwnerCardFace } from "@b5/card-catalog/face";
 import type { MechanicSummary } from "@b5/card-catalog/mechanic";
+import { enlargedCardSize } from "./card-inspector";
 import { composeCard } from "./card-view";
 import { hitTest, type HitBox } from "./layout";
 
@@ -52,6 +53,7 @@ export class MechanicLabScreen {
   private serial = 1;
   private face: Container | null = null;
   private faceFor: string | null = null;
+  private faceWidth = 0;
   private faceToken = 0;
   private localStatus = "";
   private status = "";
@@ -108,6 +110,7 @@ export class MechanicLabScreen {
     this.face?.destroy({ children: true });
     this.face = null;
     this.faceFor = null;
+    this.faceWidth = 0;
     this.root.removeChildren();
   }
 
@@ -185,7 +188,6 @@ export class MechanicLabScreen {
     this.summary = null;
     this.summaryFor = "";
     void this.loadSummary(card);
-    void this.ensureFace(card);
     this.draw();
   }
 
@@ -199,10 +201,10 @@ export class MechanicLabScreen {
     this.draw();
   }
 
-  private async ensureFace(card: OwnerCardFace): Promise<void> {
-    if (this.faceFor === card.id && this.face) return;
+  private async ensureFace(card: OwnerCardFace, cardW: number): Promise<void> {
+    if (this.faceFor === card.id && this.faceWidth === cardW && this.face) return;
     const token = ++this.faceToken;
-    const face = await composeCard(card, 168, () => this.handlers.onRender());
+    const face = await composeCard(card, cardW, () => this.handlers.onRender());
     if (token !== this.faceToken) {
       face.destroy({ children: true });
       return;
@@ -210,6 +212,7 @@ export class MechanicLabScreen {
     this.face?.destroy({ children: true });
     this.face = face;
     this.faceFor = card.id;
+    this.faceWidth = cardW;
     this.draw();
   }
 
@@ -295,12 +298,28 @@ export class MechanicLabScreen {
     this.hits = [];
     const phone = width < 980;
     const margin = 16;
-    const leftW = phone ? width - margin * 2 : 300;
-    const rightW = phone ? width - margin * 2 : 360;
+    const faceSize = this.selected ? enlargedCardSize(width, height) : null;
+    if (this.selected && faceSize) void this.ensureFace(this.selected, faceSize.cardW);
+    const cardW = faceSize?.cardW ?? 0;
+    const cardH = faceSize?.cardH ?? 0;
+    let leftW = phone ? width - margin * 2 : 260;
+    let rightW = phone ? width - margin * 2 : 340;
+    if (!phone && cardW > 0) {
+      const gaps = 24;
+      let spare = width - margin * 2 - leftW - rightW - gaps - (cardW + 24);
+      if (spare < 160) {
+        const takeRight = Math.min(Math.max(0, 160 - spare), rightW - 280);
+        rightW -= takeRight;
+        spare += takeRight;
+      }
+      if (spare < 0) {
+        leftW -= Math.min(-spare, leftW - 200);
+      }
+    }
     const leftX = margin;
     const rightX = phone ? margin : width - rightW - margin;
     const midX = phone ? margin : leftX + leftW + 12;
-    const midW = phone ? width - margin * 2 : Math.max(220, rightX - midX - 12);
+    const midW = phone ? width - margin * 2 : Math.max(cardW + 24, rightX - midX - 12);
     const resultsY = 108;
     const results = this.results();
 
@@ -332,13 +351,16 @@ export class MechanicLabScreen {
       this.button(`result:${card.id}`, leftX, y, leftW, 30, card.name, selected ? 0x5d7a52 : 0x24352c);
     });
 
-    this.drawSummary(midX, phone ? listTop + listH + 12 : resultsY, midW, phone ? 220 : height - resultsY - 24);
-    this.drawBench(rightX, phone ? height - 280 : resultsY, rightW, phone ? 260 : height - resultsY - 24, this.localStatus || this.status);
+    const summaryTop = phone ? listTop + Math.min(listH, results.length * 34) + 12 : resultsY;
+    const summaryH = phone ? Math.max(cardH + 80, 220) : height - resultsY - 24;
+    this.drawSummary(midX, summaryTop, midW, summaryH, cardW, cardH);
+    const benchTop = phone ? summaryTop + summaryH + 12 : resultsY;
+    this.drawBench(rightX, benchTop, rightW, phone ? 260 : height - resultsY - 24, this.localStatus || this.status);
     this.syncA11y(results);
     this.handlers.onRender();
   }
 
-  private drawSummary(x: number, y: number, width: number, height: number): void {
+  private drawSummary(x: number, y: number, width: number, height: number, cardW: number, cardH: number): void {
     const panel = new Graphics();
     panel.roundRect(x, y, width, height, 8).fill({ color: 0x1a2420, alpha: 0.92 });
     this.root.addChild(panel);
@@ -360,30 +382,27 @@ export class MechanicLabScreen {
         lines.push(`Effective: ${clip(summary.effectiveText, 360)}`);
       }
     }
-    const textX = this.face && this.selected && width > 380 ? x + 184 : x + 12;
-    const textW = Math.max(120, x + width - textX - 12);
+    const showFace = Boolean(this.face && this.selected && this.faceFor === this.selected.id && this.faceWidth === cardW && cardW > 0);
+    const faceX = x + 12;
+    const faceY = y + 12;
+    const beside = showFace && width - (cardW + 36) >= 160;
+    const textX = beside ? faceX + cardW + 12 : x + 12;
+    const textY = beside || !showFace ? y + 12 : faceY + cardH + 12;
+    const textW = Math.max(120, beside ? x + width - textX - 12 : width - 24);
+    const textOffset = summary?.placeable ? 44 : 0;
     const body = new Text({
       text: lines.join("\n"),
       style: { fill: "#f7f3ea", fontFamily: "Georgia, serif", fontSize: 14, wordWrap: true, wordWrapWidth: textW },
     });
     body.x = textX;
-    body.y = y + 12;
+    body.y = textY + textOffset;
     this.root.addChild(body);
-    if (this.face && this.selected && this.faceFor === this.selected.id) {
-      this.face.x = x + 12;
-      this.face.y = y + 12;
+    if (showFace && this.face) {
+      this.face.x = faceX;
+      this.face.y = faceY;
       this.root.addChild(this.face);
     }
-    if (summary?.placeable) this.button("menu:add", x + 12, y + height - 48, 160, 36, "Add to bench");
-    else if (summary) {
-      const blocked = new Text({
-        text: "This card cannot be placed.",
-        style: { fill: "#e0b4a0", fontFamily: "Georgia, serif", fontSize: 14 },
-      });
-      blocked.x = x + 12;
-      blocked.y = y + height - 36;
-      this.root.addChild(blocked);
-    }
+    if (summary?.placeable) this.button("menu:add", textX, textY, 160, 36, "Add to bench");
   }
 
   private drawBench(x: number, y: number, width: number, height: number, status: string): void {

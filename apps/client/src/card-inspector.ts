@@ -21,6 +21,25 @@ function typeLine(card: OwnerCardFace): string {
   return card.subtype ? `${card.primaryType} ${card.subtype}` : card.primaryType;
 }
 
+/** Card-search enlarged face. Catalog passes showUtilityRow false. */
+export function enlargedCardSize(
+  width: number,
+  height: number,
+  options: { showUtilityRow?: boolean } = {},
+): { cardW: number; cardH: number } {
+  const showUtilityRow = options.showUtilityRow ?? false;
+  const phone = width < 800;
+  const topChrome = 52;
+  const bottomChrome = showUtilityRow ? 60 : 20;
+  const margin = phone ? 12 : 24;
+  const maxCardH = Math.max(200, height - margin * 2 - topChrome - bottomChrome);
+  const maxCardW = Math.max(160, width - margin * 2 - 24);
+  const byHeight = maxCardH * (CARD_FRAME_WIDTH / CARD_FRAME_HEIGHT);
+  const cardW = Math.min(phone ? maxCardW : 440, maxCardW, byHeight);
+  const cardH = cardW * (CARD_FRAME_HEIGHT / CARD_FRAME_WIDTH);
+  return { cardW, cardH };
+}
+
 /** Canvas inspector: large composed card face with compact chrome (not a full-height empty panel). */
 export async function buildCardInspector(
   card: OwnerCardFace,
@@ -36,11 +55,7 @@ export async function buildCardInspector(
   const topChrome = 52;
   const bottomChrome = showUtilityRow ? 60 : 20;
   const margin = phone ? 12 : 24;
-  const maxCardH = Math.max(200, height - margin * 2 - topChrome - bottomChrome);
-  const maxCardW = Math.max(160, width - margin * 2 - 24);
-  const byHeight = maxCardH * (CARD_FRAME_WIDTH / CARD_FRAME_HEIGHT);
-  const cardW = Math.min(phone ? maxCardW : 440, maxCardW, byHeight);
-  const cardH = cardW * (CARD_FRAME_HEIGHT / CARD_FRAME_WIDTH);
+  const { cardW, cardH } = enlargedCardSize(width, height, { showUtilityRow });
 
   const panelW = Math.min(width - margin * 2, Math.max(cardW + 40, phone ? width - margin * 2 : cardW + 48));
   const panelH = Math.min(height - margin * 2, cardH + topChrome + bottomChrome);
