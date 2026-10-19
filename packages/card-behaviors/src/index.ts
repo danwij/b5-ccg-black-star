@@ -20,6 +20,8 @@ export type EffectOp =
   | { op: "removeDamage"; amount: number; kind: "normal" | "severe"; repair?: boolean }
   | { op: "halveTargetAbilities" }
   | { op: "damagePerTargetDoomAndLostAftermath" }
+  | { op: "skipNextReady" }
+  | { op: "offerDiscardedConflict" }
   | { op: "rotateTargetIfReady" }
   | { op: "boostConflictParticipantCharacters"; role: "support" | "oppose"; ability: AbilityName; amount: number }
   | { op: "temporaryMark"; mark: MarkName; amount: number }
@@ -1103,6 +1105,20 @@ export interface EnhancementOpenControlByPurge {
 }
 
 export interface AftermathBehavior {
+  uniquePerHost?: boolean;
+  anyPlayerMayPlay?: boolean;
+  requireTargetInitiatorFaction?: boolean;
+  validateTargetEntries?: boolean;
+  allowParticipantLeaders?: boolean;
+  requireTargetSupportingRow?: boolean;
+  forbidTargetNeutralized?: boolean;
+  targetAllControlledCharacters?: boolean;
+  requireTitleWords?: string[];
+  requireOwnMultipleNeutralizedInConflict?: boolean;
+  requireShadowWarAndNoElderMarks?: boolean;
+  requireTargetSupportedElderConflict?: boolean;
+  requireBabylon4Conflict?: boolean;
+  hostReadyDoublePrintedCostAndDiscard?: boolean;
   needsWon: boolean | null;
   needsParticipant: boolean;
   needsSupported: boolean;
@@ -1418,6 +1434,11 @@ function behavior(entry: Behavior): Behavior {
 }
 
 const BASE_BEHAVIORS: readonly Behavior[] = [
+  behavior({"id": "aftermath.crisis-of-self", "aftermath": {"uniquePerHost": true,"requireTargetInitiatorFaction": true,"needsParticipant": false, "needsSupported": false, "conflictTypes": [], "immediate": false, "useSelectedFilter": false, "validateTargetEntries": true, "needsWon": false, "target": "any-participant", "requireNotAmbassador": true, "allowParticipantLeaders": true, "remainsInPlay": true, "hostReadyDoublePrintedCostAndDiscard": true, "ops": [{"op": "rotateTargetIfReady"}]}}),
+  behavior({"id": "aftermath.disenchantment", "aftermath": {"requireTargetInitiatorFaction": true,"needsParticipant": false, "needsSupported": false, "conflictTypes": [], "immediate": false, "useSelectedFilter": false, "validateTargetEntries": true, "needsWon": false, "target": "any-participant", "requireNotAmbassador": true, "requireTargetInnerCircle": true, "allowParticipantLeaders": true, "ops": [{"op": "demoteTargetToSupport"}, {"op": "skipNextReady"}]}}),
+  behavior({"id": "aftermath.first-one-intervention", "aftermath": {"anyPlayerMayPlay": true,"needsParticipant": true, "needsSupported": false, "conflictTypes": [], "immediate": false, "useSelectedFilter": false, "validateTargetEntries": true, "needsWon": false, "target": "participant-fleet", "requireShadowWarAndNoElderMarks": true, "requireTargetSupportedElderConflict": true, "ops": [{"op": "neutralizeTarget"}]}}),
+  behavior({"id": "aftermath.with-a-sacrifice", "aftermath": {"needsParticipant": false, "needsSupported": false, "conflictTypes": [], "immediate": false, "useSelectedFilter": false, "validateTargetEntries": true, "needsWon": true, "target": "character", "targetAllControlledCharacters": true, "requireTitleWords": ["Lord", "Lady"], "requireTargetSupportingRow": true, "forbidTargetNeutralized": true, "requireOwnMultipleNeutralizedInConflict": true, "ops": [{"op": "promoteTargetToInnerCircle"}]}}),
+  behavior({"id": "aftermath.flashback", "aftermath": {"needsParticipant": false, "needsSupported": false, "conflictTypes": [], "immediate": false, "useSelectedFilter": false, "validateTargetEntries": true, "needsWon": null, "target": "none", "requireBabylon4Conflict": true, "ops": [{"op": "offerDiscardedConflict"}]}}),
   behavior({ id: "enhancement.afraid-of-the-dark", enhancement: { global: true, shadowRequirementUnrestSurcharge: true } }),
   behavior({ id: "enhancement.bureaucracy", enhancement: { paidDrawCost: "hand-groups-of-four" } }),
   behavior({ id: "enhancement.domestic-concerns", enhancement: { global: true, paidDrawCost: "unrest-minus-one", onSponsored: [{ op: "drawCards", amount: 1 }] } }),

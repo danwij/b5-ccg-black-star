@@ -66,6 +66,7 @@ export interface CardInstance {
   freeReplaceWithName: string | null;
   /** Boldface traits suppressed on this instance (Den'sha strips Ranger One). */
   suppressedBoldTraits: string[];
+  readySkips?: Array<{ id: string; turn: number; generation: number }>;
   leaderOf: string | null;
   sustainLeadership: boolean;
   continuous: ContinuousMod[];
@@ -153,6 +154,7 @@ export interface FactionState {
 }
 
 export interface Commitment {
+  entryGeneration?: number;
   instanceId: string;
   seatId: string;
   sideSeat: string;
@@ -164,6 +166,8 @@ export interface Commitment {
 }
 
 export interface ConflictState {
+  fleetSupportEntries?: Array<{ id: string; generation: number }>;
+  neutralizedCharacterEntries?: Array<{ id: string; generation: number; seatId: string; multiple: boolean }>;
   id: string;
   origin: "card" | "agenda" | "war";
   initiatorSeat: string;
@@ -226,6 +230,7 @@ export interface DirectedChangeRecord {
 }
 
 export type OperationKind =
+  | "readySkip"
   | "turnRule"
   | "handDiscard"
   | "effectTextApplication"
@@ -257,6 +262,7 @@ export type OperationKind =
   | "chaos";
 
 export interface OperationRecord {
+  retrievalHandKey?: string;
   ruleEffectId?: string;
   repairRemoval?: boolean;
   severeRemoval?: boolean;

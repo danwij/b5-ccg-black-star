@@ -15006,7 +15006,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Cannot target an ambassador. Rotate target participant character if he is ready.  Owner must apply twice the character's influence cost to ready him. Discard this aftermath when this cost is applied."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.crisis-of-self"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "crisis_of_self.webp"
@@ -15023,9 +15025,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, aftermath-targeting, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 296 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -19170,7 +19172,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Demote target participant Inner Circle character, other than an ambassador, to a supporting character.  The target character does not ready during the next ready round.  (Discard this aftermath after play.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.disenchantment"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "disenchantment.webp"
@@ -19187,9 +19191,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked",
+    "coverageNote": "Owner printing 379 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -26107,7 +26111,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You must have no Shadow or Vorlon Marks and the Shadow War must be in effect.  Neutralize one target participant fleet.  The fleet must have supported a conflict requiring Shadow or Vorlon Marks to initiate."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.first-one-intervention"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "first_one_intervention.webp"
@@ -26124,9 +26130,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, vote-isa-war-civil, aftermath-targeting] wave=politics",
+    "coverageNote": "Owner printing 516 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -26457,7 +26463,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Unique. You may only play this card as an aftermath to a Babylon 4 Conflict. The initiator may return one non-Unique conflict card in any discard pile to its owner's hand. (Discard this aftermath after play.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.flashback"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "flashback.webp"
@@ -26474,9 +26482,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked",
+    "coverageNote": "Owner printing 523 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -85904,7 +85912,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Play when a multiple character you control was neutralized during the conflict. Promote one target Lord or Lady character to your Inner Circle for free.  (Discard this aftermath after play.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.with-a-sacrifice"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "with_a_sacrifice.webp"
@@ -85921,9 +85931,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, aftermath-targeting] wave=replace-attach",
+    "coverageNote": "Owner printing 1697 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

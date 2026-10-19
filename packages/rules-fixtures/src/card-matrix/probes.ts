@@ -1,3 +1,4 @@
+import { aftermathStateIds, probeAftermathState } from "../aftermath-state-fixtures";
 import { economyPolicyIds, probeEconomyPolicy } from "../economy-policy-fixtures";
 import { locationActionIds, probeLocationAction } from "../location-action-fixtures";
 import { raceMarkIds, probeRaceMark } from "../race-mark-fixtures";
@@ -278,6 +279,7 @@ export function probeCore(plan: CardTestPlan): void {
  * Also asserts the nearest illegal neighbor when a target kind exists.
  */
 export function probeMechanism(plan: CardTestPlan): void {
+  if (aftermathStateIds.includes(plan.card.id)) { probeAftermathState(plan.card); return; }
   if (economyPolicyIds.includes(plan.card.id)) { probeEconomyPolicy(plan.card); return; }
   if (locationActionIds.includes(plan.card.id)) { probeLocationAction(plan.card); return; }
   if (raceMarkIds.includes(plan.card.id)) { probeRaceMark(plan.card); return; }
@@ -2252,6 +2254,7 @@ export function probeMechanism(plan: CardTestPlan): void {
  * Asserts type eligibility and, for fleet-AOE aftermaths, that each fleet is a participant target.
  */
 export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefinition, interactType: CardType): void {
+  if (aftermathStateIds.includes(plan.card.id)) { probeAftermathState(plan.card, counterpart); return; }
   if (economyPolicyIds.includes(plan.card.id)) { probeEconomyPolicy(plan.card, counterpart); return; }
   if (locationActionIds.includes(plan.card.id)) { probeLocationAction(plan.card, counterpart); return; }
   if (raceMarkIds.includes(plan.card.id)) { probeRaceMark(plan.card, counterpart); return; }

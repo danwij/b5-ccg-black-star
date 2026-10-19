@@ -354,6 +354,8 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
   if (behavior.character?.activated?.ops.some(op => op.op === "turnRule")) addType(into, "character");
   if (behavior.event?.ops.some(op => op.op === "raceDrink" || op.op === "boostCharactersPerDestiny" || op.op === "grantChaosPerTargetMarks") || behavior.event?.chooseDoomDestinyConversion || behavior.event?.ambassadorDestinyConversion) addType(into, "character");
   if (behavior.location?.activated) { typesFromTarget(behavior.location.activated.target, into); typesFromOps(behavior.location.activated.ops, into); }
+  if (behavior.aftermath?.requireOwnMultipleNeutralizedInConflict || behavior.aftermath?.requireBabylon4Conflict || behavior.aftermath?.requireTargetSupportedElderConflict) addType(into, "conflict");
+  if (behavior.aftermath?.requireShadowWarAndNoElderMarks) for (const type of ["character", "fleet", "group", "enhancement", "agenda"] as CardType[]) addType(into, type);
   if (behavior.enhancement?.shadowRequirementUnrestSurcharge || behavior.enhancement?.paidDrawCost === "hand-groups-of-four") for (const type of ["character", "fleet", "group", "event", "enhancement", "aftermath", "agenda", "contingency", "conflict", "location"] as CardType[]) addType(into, type);
   if (behavior.enhancement?.globalPowerPenaltyUnrestMinusOne) addType(into, "agenda");
   if (behavior.enhancement?.requiresConflictWinToCheckVictory) addType(into, "conflict");

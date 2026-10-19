@@ -471,6 +471,11 @@ function simpleAftermathBehavior(card: OwnerCardFace): string | null {
   if (card.primaryType !== "Aftermath") return null;
   const body = stripIdentityPrefix(normalizeText(card.rulesText));
   if (!body) return "aftermath.won";
+  if (body === stripIdentityPrefix(normalizeText("Cannot target an ambassador. Rotate target participant character if he is ready.  Owner must apply twice the character's influence cost to ready him. Discard this aftermath when this cost is applied."))) return "aftermath.crisis-of-self";
+  if (body === stripIdentityPrefix(normalizeText("Demote target participant Inner Circle character, other than an ambassador, to a supporting character.  The target character does not ready during the next ready round.  (Discard this aftermath after play.)"))) return "aftermath.disenchantment";
+  if (body === stripIdentityPrefix(normalizeText("You must have no Shadow or Vorlon Marks and the Shadow War must be in effect.  Neutralize one target participant fleet.  The fleet must have supported a conflict requiring Shadow or Vorlon Marks to initiate."))) return "aftermath.first-one-intervention";
+  if (body === stripIdentityPrefix(normalizeText("Unique. You may only play this card as an aftermath to a Babylon 4 Conflict. The initiator may return one non-Unique conflict card in any discard pile to its owner's hand. (Discard this aftermath after play.)"))) return "aftermath.flashback";
+  if (body === stripIdentityPrefix(normalizeText("Play when a multiple character you control was neutralized during the conflict. Promote one target Lord or Lady character to your Inner Circle for free.  (Discard this aftermath after play.)"))) return "aftermath.with-a-sacrifice";
 
   if (/^(target )?ambassador loses 2 diplomacy\.?$/i.test(body)) return "aftermath.amb-lose-dip-2";
   if (/^(target )?ambassador gains \+?1 intrigue and \+?1 diplomacy\.?$/i.test(body)) return "aftermath.amb-int-dip-1";
