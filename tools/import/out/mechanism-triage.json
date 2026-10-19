@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-19T19:25:00.723Z",
+  "generatedAt": "2026-10-19T20:32:38.388Z",
   "ownerCards": 1729,
   "bucketCounts": {
     "damage-attack": 327,
@@ -22,18 +22,18 @@
     "reversal": 6
   },
   "waveCounts": {
-    "politics": 115,
-    "blocked": 635,
+    "activated": 172,
+    "blocked": 633,
     "conflict-aftermath": 322,
     "replace-attach": 348,
     "simple-events": 93,
-    "activated": 169,
+    "politics": 114,
     "vanilla": 45,
     "reversal-uncommon": 2
   },
   "primitiveCounts": {
-    "needs-review": 1227,
-    "covered": 501,
+    "covered": 506,
+    "needs-review": 1222,
     "needs-new-primitive": 1
   },
   "decisionGateCounts": {},
@@ -42,8 +42,8 @@
     "reversal"
   ],
   "pool": {
-    "enabledCount": 501,
-    "blockedCount": 1215,
+    "enabledCount": 506,
+    "blockedCount": 1210,
     "overlayLinkedCount": 13,
     "fullyMapped": true
   },
@@ -61,12 +61,12 @@
         "sponsorship-replace",
         "vote-isa-war-civil"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
-      "suggestedWave": "politics",
-      "proposedBehaviorId": null,
+      "suggestedWave": "activated",
+      "proposedBehaviorId": "character.mr-jones",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 1,
@@ -14783,12 +14783,12 @@
         "sponsorship-replace",
         "agenda"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
-      "proposedBehaviorId": null,
+      "proposedBehaviorId": "agenda.leading-the-races",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 783,
@@ -17509,12 +17509,12 @@
       "buckets": [
         "complex-unclassified"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
-      "suggestedWave": "blocked",
-      "proposedBehaviorId": null,
+      "suggestedWave": "activated",
+      "proposedBehaviorId": "character.mister-welles",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 930,
@@ -18573,12 +18573,12 @@
       "buckets": [
         "agenda"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
       "suggestedWave": "blocked",
-      "proposedBehaviorId": null,
+      "proposedBehaviorId": "agenda.never-again",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 988,
@@ -19039,12 +19039,12 @@
       "buckets": [
         "damage-attack"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
-      "suggestedWave": "blocked",
-      "proposedBehaviorId": null,
+      "suggestedWave": "activated",
+      "proposedBehaviorId": "character.non-aligned-fanatic",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 1013,

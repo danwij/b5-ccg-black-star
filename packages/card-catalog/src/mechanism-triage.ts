@@ -949,6 +949,9 @@ function simpleAftermathBehavior(card: OwnerCardFace): string | null {
 }
 
 function simpleCharacterBehavior(card: OwnerCardFace): string | null {
+  if (card.name === "\"Mr. Jones\"" && stripIdentityPrefix(normalizeText(card.rulesText)) === stripIdentityPrefix(normalizeText("Multiple. Any ISA member may sponsor \"Mr. Jones\" at normal cost. \"Mr. Jones\" inflicts +2 damage and has +2 damage resistance during attacks using Psi."))) return "character.mr-jones";
+  if (card.name === "Non-Aligned Fanatic" && stripIdentityPrefix(normalizeText(card.rulesText)) === stripIdentityPrefix(normalizeText("Multiple. This character cannot be sponsored if there are not at least 2 Non-Aligned factions in the game. Non-Aligned Fanatic inflicts +2 damage whenever he attacks a Non-Aligned character."))) return "character.non-aligned-fanatic";
+  if (card.name === "Mister Welles" && stripIdentityPrefix(normalizeText(card.rulesText)) === stripIdentityPrefix(normalizeText("Mister Welles gains +1 Diplomacy and +1 Intrigue for each Human Nightwatch character in your Inner Circle. Mister Welles loses 3 Diplomacy for each character you control who is not Human."))) return "character.mister-welles";
   if (card.primaryType !== "Character" && card.primaryType !== "Location") return null;
   const body = stripIdentityPrefix(normalizeText(card.rulesText));
   if (body === stripIdentityPrefix(normalizeText("Rotate Doctor Lilian Hobbs and apply any amount of influence.  For each 3 influence applied, remove one point of severe damage from any character."))) return "character.lilian-hobbs";
@@ -1912,6 +1915,8 @@ function proposedBehavior(card: OwnerCardFace, buckets: MechanismBucket[]): stri
   }
   if (card.primaryType === "Agenda") {
     const body = stripIdentityPrefix(normalizeText(card.rulesText));
+    if (card.name === "Never Again" && body === stripIdentityPrefix(normalizeText("All of your fleets gain +2 Military while you are the target of a Military conflict.  Count each ready fleet you have with an unmodified Military greater than 4 as 1 power."))) return "agenda.never-again";
+    if (card.name === "Leading the Races" && body === stripIdentityPrefix(normalizeText("For each Destiny Mark your ambassador has, the cost for you to sponsor any character is reduced by 1.  Count each racial type (including Neutral characters and Non-Aligned) represented by a character in your Inner Circle as 1 power."))) return "agenda.leading-the-races";
     if (card.name === "Build Infrastructure" && body === stripIdentityPrefix(normalizeText("You may sponsor this agenda without rotating any characters.  You may sponsor and promote characters without rotating an Inner Circle character."))) return "agenda.build-infrastructure";
     if (card.name === "Managed Growth" && body === stripIdentityPrefix(normalizeText("You may sponsor this agenda without rotating any characters.  Rotate this agenda to put a card from your hand on the bottom of your deck, then draw a new card."))) return "agenda.managed-growth";
     if (card.name === "Military Buildup" && body === stripIdentityPrefix(normalizeText("You may sponsor this agenda without rotating any characters.  If you have no fleets in your faction, your cost to sponsor a fleet is reduced by 4."))) return "agenda.military-buildup";

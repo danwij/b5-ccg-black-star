@@ -588,6 +588,11 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
     addType(into, behavior.contingency.attachTo === "fleet" ? "fleet" : "character");
     if (behavior.contingency.requireHostWithoutWeapon) addType(into, "enhancement");
   }
+  if (behavior.character?.countedAbilityModifiers?.length || behavior.character?.attackModifiers) addType(into, "character");
+  if (behavior.character?.attackModifiers?.ability) addType(into, "fleet");
+  if (behavior.agenda?.characterDiscountPerAmbassadorMark || behavior.agenda?.powerPerInnerCircleRace) addType(into, "character");
+  if (behavior.agenda?.powerPerReadyFleetUnmodifiedAbove !== undefined || behavior.agenda?.fleetMilitaryWhenControllerTargeted) addType(into, "fleet");
+  if (behavior.agenda?.fleetMilitaryWhenControllerTargeted) addType(into, "conflict");
   if (behavior.agenda) {
     if (behavior.agenda.characterEntryWithoutRotation || behavior.agenda.characterDiscountAtMost || behavior.agenda.sponsorCharacterAbilityThreshold || behavior.agenda.powerPerReadyCharacterAbilityThreshold) addType(into, "character");
     if (behavior.agenda.fleetDiscountWhenNone) addType(into, "fleet");

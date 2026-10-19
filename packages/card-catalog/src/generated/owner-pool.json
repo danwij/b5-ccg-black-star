@@ -24,7 +24,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple. Any ISA member may sponsor \"Mr. Jones\" at normal cost. \"Mr. Jones\" inflicts +2 damage and has +2 damage resistance during attacks using Psi."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.mr-jones"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "mr._jones.webp"
@@ -41,9 +43,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, sponsorship-replace, vote-isa-war-civil] wave=politics",
+    "coverageNote": "Owner printing 946 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -39686,7 +39688,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "For each Destiny Mark your ambassador has, the cost for you to sponsor any character is reduced by 1.  Count each racial type (including Neutral characters and Non-Aligned) represented by a character in your Inner Circle as 1 power."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.leading-the-races"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "leading_the_races.webp"
@@ -39703,9 +39707,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, agenda] wave=replace-attach",
+    "coverageNote": "Owner printing 782 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -47161,7 +47165,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Mister Welles gains +1 Diplomacy and +1 Intrigue for each Human Nightwatch character in your Inner Circle. Mister Welles loses 3 Diplomacy for each character you control who is not Human."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.mister-welles"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "mister_welles.webp"
@@ -47178,9 +47184,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 929 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -50070,7 +50076,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "All of your fleets gain +2 Military while you are the target of a Military conflict.  Count each ready fleet you have with an unmodified Military greater than 4 as 1 power."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.never-again"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "never_again.webp"
@@ -50087,9 +50095,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[agenda] wave=blocked",
+    "coverageNote": "Owner printing 987 enabled via Phase-4 wave blocked; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -51339,7 +51347,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple. This character cannot be sponsored if there are not at least 2 Non-Aligned factions in the game. Non-Aligned Fanatic inflicts +2 damage whenever he attacks a Non-Aligned character."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.non-aligned-fanatic"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "non-aligned_fanatic.webp"
@@ -51356,9 +51366,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Owner printing 1012 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,

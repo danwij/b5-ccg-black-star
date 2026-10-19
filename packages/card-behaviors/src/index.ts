@@ -589,6 +589,10 @@ export interface AbilityWhileBonus {
 }
 
 export interface CharacterBehavior {
+  sponsorAtNormalCostIfIsa?: boolean;
+  sponsorMinRaceFactions?: { race: string; count: number };
+  countedAbilityModifiers?: Array<{ ability: AbilityName; amount: number; zone?: "innerCircle"; race?: string; notRace?: string; trait?: string }>;
+  attackModifiers?: { ability?: AbilityName; opponentRace?: string; opponentType?: "character" | "fleet"; attackerOnly?: boolean; outgoing?: number; resist?: number };
   sponsorAsRaceFactionCount?: { race: string; count: number };
   innerCircleAbilityAura?: { ability: AbilityName; amount: number; excludeTrait: string };
   enhancementUniversalRace?: boolean;
@@ -1361,6 +1365,10 @@ export interface ContingencyBehavior {
 }
 
 export interface AgendaBehavior {
+  characterDiscountPerAmbassadorMark?: MarkName;
+  powerPerInnerCircleRace?: boolean;
+  powerPerReadyFleetUnmodifiedAbove?: number;
+  fleetMilitaryWhenControllerTargeted?: { conflictType: string; amount: number };
   sponsorWithoutRotation?: boolean;
   characterEntryWithoutRotation?: boolean;
   cycleHandCard?: boolean;
@@ -1487,6 +1495,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "enhancement.bureaucratic-controls", enhancement: { sponsorMarksRequired: { mark: "shadow", amount: 1 }, factionBuildLimit: 9 } }),
   behavior({ id: "enhancement.spoo", enhancement: { attachTo: "character", hostControl: "any", allowNeutralizedHost: true, uniquePerHost: true, hostHighestAbilityBonus: 1 } }),
   behavior({ id: "group.oversight-committee", group: { characterAbilityAuras: [{ scope: "all", abilities: ["diplomacy"], amount: 2, traitsAny: ["Senator"] }, { scope: "all", abilities: ["intrigue"], amount: 1, traitsAny: ["Senator"] }], senatorAttackDamageResist: 1 } }),
+  behavior({ id: "agenda.leading-the-races", agenda: { hidden: false, major: false, blocksStandardVictory: false, characterDiscountPerAmbassadorMark: "destiny", powerPerInnerCircleRace: true } }),
+  behavior({ id: "agenda.never-again", agenda: { hidden: false, major: false, blocksStandardVictory: false, fleetMilitaryWhenControllerTargeted: { conflictType: "military", amount: 2 }, powerPerReadyFleetUnmodifiedAbove: 4 } }),
+  behavior({ id: "character.mister-welles", character: { countedAbilityModifiers: [{ ability: "diplomacy", amount: 1, zone: "innerCircle", race: "Human", trait: "Nightwatch" }, { ability: "intrigue", amount: 1, zone: "innerCircle", race: "Human", trait: "Nightwatch" }, { ability: "diplomacy", amount: -3, notRace: "Human" }] } }),
+  behavior({ id: "character.non-aligned-fanatic", character: { sponsorMinRaceFactions: { race: "Non-Aligned", count: 2 }, attackModifiers: { opponentRace: "Non-Aligned", opponentType: "character", attackerOnly: true, outgoing: 2 } } }),
+  behavior({ id: "character.mr-jones", character: { sponsorAtNormalCostIfIsa: true, attackModifiers: { ability: "psi", outgoing: 2, resist: 2 } } }),
   behavior({ id: "agenda.build-infrastructure", agenda: { hidden: false, major: false, blocksStandardVictory: false, sponsorWithoutRotation: true, characterEntryWithoutRotation: true } }),
   behavior({ id: "agenda.managed-growth", agenda: { hidden: false, major: false, blocksStandardVictory: false, sponsorWithoutRotation: true, cycleHandCard: true } }),
   behavior({ id: "agenda.military-buildup", agenda: { hidden: false, major: false, blocksStandardVictory: false, sponsorWithoutRotation: true, fleetDiscountWhenNone: 4 } }),

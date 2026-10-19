@@ -3073,6 +3073,13 @@ export class Engine {
     return currentAbility(this.state, card, this.def(card), ability, this.deps.catalog);
   }
 
+  private characterAttackModifier(card: CardInstance, opponent: CardInstance | undefined, ability: AbilityName | undefined, attacking: boolean, field: "outgoing" | "resist"): number {
+    const effect = this.hostTextBlanked(card) ? undefined : this.behavior(card)?.character?.attackModifiers;
+    if (!effect || (effect.ability && effect.ability !== ability) || (effect.attackerOnly && !attacking) ||
+        (effect.opponentRace && (!opponent || this.def(opponent).printedRace !== effect.opponentRace)) || (effect.opponentType && (!opponent || this.def(opponent).primaryType !== effect.opponentType))) return 0;
+    return effect[field] ?? 0;
+  }
+
   private activeAgenda(seat: FactionState) {
     const card = controlled(this.state, seat.seatId, "agenda")[0];
     return card && !card.faceDown && !card.neutralized && !this.hostTextBlanked(card) ? this.behavior(card)?.agenda : undefined;
@@ -7043,7 +7050,8 @@ export class Engine {
       }
 
       if (reaction?.entrap) outgoingAttack = Math.max(0, (this.def(attacker).printedAbilities.military ?? 0) - attacker.normalDamage);
-      outgoingAttack += reaction?.attackBonus ?? 0;
+      outgoingAttack += (reaction?.attackBonus ?? 0) + this.characterAttackModifier(attacker, target, attackAbility, true, "outgoing");
+      if (targetCommitment) outgoingReturn += this.characterAttackModifier(target, attacker, attackAbility, false, "outgoing");
       if (reaction?.revenge) outgoingReturn += Math.ceil(this.outgoingDamage(target, "psi") / 2);
       if (reaction?.preventDamage) outgoingAttack = outgoingReturn = 0;
       return { attack: outgoingAttack, returned: outgoingReturn };
@@ -7370,13 +7378,13 @@ export class Engine {
         if (source.sustainedAbility?.spec.whileRotated && (!source.rotated || source.neutralized || !this.inPlay(source))) this.stopSustainedAbility(source);
       }
       for (const card of Object.values(this.state.instances)) if (this.inPlay(card) && card.neutralized && !this.hostTextBlanked(card) && this.behavior(card)?.location?.removeWhenNeutralized) { this.banIdentity(this.def(card)); this.removeInstance(card, "removed"); }
-      const hasLocationDefense = Object.values(this.state.instances).some(source => this.behavior(source)?.location?.controlledFleetMilitaryOnDefense);
+      const hasLocationDefense = Object.values(this.state.instances).some(source => this.behavior(source)?.location?.controlledFleetMilitaryOnDefense || this.behavior(source)?.agenda?.fleetMilitaryWhenControllerTargeted);
       const hasReadyAura = Object.values(this.state.instances).some((source) => ((source.zone === "support" || source.zone === "innerCircle") && this.behavior(source)?.character?.readyCharacterAbilityAura) || this.behavior(source)?.group?.characterAbilityAuras?.length || this.behavior(source)?.group?.abilityAura);
       // Live-count bonuses and ability auras can change after any action.
       for (const card of Object.values(this.state.instances)) {
         if (card.zone !== "support" && card.zone !== "innerCircle") continue;
         const character = this.behavior(card)?.character;
-        if (hasReadyAura || (hasLocationDefense && this.def(card).primaryType === "fleet") || character?.abilityPerInnerCircle || character?.abilityPerMarksInPlay || this.behavior(card)?.fleet?.militaryIfNamedInPlay) this.checkNeutralization(card);
+        if (hasReadyAura || (hasLocationDefense && this.def(card).primaryType === "fleet") || character?.countedAbilityModifiers?.length || character?.abilityPerInnerCircle || character?.abilityPerMarksInPlay || this.behavior(card)?.fleet?.militaryIfNamedInPlay) this.checkNeutralization(card);
       }
       const pending = this.state.pending;
       if (pending) {
@@ -7803,7 +7811,7 @@ export class Engine {
       (this.hostTextBlanked(card) ? 0 : (this.behavior(card)?.character?.attackDamageResist ?? 0) + (this.behavior(card)?.fleet?.attackDamageResist ?? 0)) +
       this.ledFleetAttackDamageResist(card) +
       this.monkAttackDamageResist(card);
-    remaining = Math.max(0, remaining - permanentResist);
+    remaining = Math.max(0, remaining - permanentResist - this.characterAttackModifier(card, opponent, attackAbility, !wasAttacked, "resist"));
     for (const attached of Object.values(this.state.instances)) {
       if (attached.attachedTo !== card.id) continue;
       if (attached.neutralized || (attached.zone !== "support" && attached.zone !== "innerCircle")) continue;
@@ -7943,6 +7951,8 @@ export class Engine {
         this.inPlay(other) && this.def(other).identityKey === definition.identityKey)) return false;
     const characterBehavior = this.behavior(card)?.character;
     if (characterBehavior?.cannotSponsor) return false;
+    const raceNeed = characterBehavior?.sponsorMinRaceFactions;
+    if (raceNeed && activeFactions(this.state).filter(entry => entry.race === raceNeed.race).length < raceNeed.count) return false;
     const sponsorMarks = characterBehavior?.sponsorMarksRequired ?? this.behavior(card)?.group?.sponsorMarksRequired ?? this.behavior(card)?.enhancement?.sponsorMarksRequired;
     if (sponsorMarks) {
       const need = sponsorMarks;
@@ -8000,6 +8010,8 @@ export class Engine {
     const controlledCards = controlled(this.state, seat.seatId).filter(card => this.inPlay(card));
     if (!promotion && definition.primaryType === "fleet" && agenda?.fleetDiscountWhenNone && !controlledCards.some(card => this.def(card).primaryType === "fleet")) delta -= agenda.fleetDiscountWhenNone;
     if (definition.primaryType === "character") {
+      const ambassador = this.ambassadorCard(seat);
+      if (!promotion && agenda?.characterDiscountPerAmbassadorMark && ambassador && this.inPlay(ambassador)) delta -= this.markTotal(ambassador, agenda.characterDiscountPerAmbassadorMark);
       if (agenda?.characterDiscountAtMost && controlledCards.filter(card => this.def(card).primaryType === "character").length <= agenda.characterDiscountAtMost.count) delta -= agenda.characterDiscountAtMost.amount;
       if (!promotion && agenda?.sponsorCharacterAbilityThreshold && Object.values(definition.printedAbilities).some(value => value >= agenda.sponsorCharacterAbilityThreshold!.ability)) delta -= agenda.sponsorCharacterAbilityThreshold.amount;
     }
@@ -8108,6 +8120,7 @@ export class Engine {
     if (fleetBehavior?.sponsorAnyFaction) {
       return Math.max(0, baseCost + this.factionCostDelta(seat, definition) + this.shadowCardSurcharge(seat, definition));
     }
+    if (cardBehavior?.character?.sponsorAtNormalCostIfIsa && this.state.isa.exists && this.state.isa.members.includes(seat.seatId)) return Math.max(0, baseCost + this.factionCostDelta(seat, definition) + this.shadowCardSurcharge(seat, definition));
     if (cardBehavior?.character?.sponsorAnyFaction) {
       return Math.max(0, baseCost + this.factionCostDelta(seat, definition) + this.shadowCardSurcharge(seat, definition));
     }

@@ -408,6 +408,15 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
         return true;
       }).length;
     }
+    for (const mod of behavior?.character?.countedAbilityModifiers ?? []) {
+      if (mod.ability !== ability || (mod.amount > 0 && blocksIncrease)) continue;
+      const count = Object.values(state.instances).filter(member => {
+        const def = catalog.get(member.definitionId);
+        return member.controllerSeat === card.controllerSeat && (member.zone === "support" || member.zone === "innerCircle") && (!mod.zone || member.zone === mod.zone) && def?.primaryType === "character" &&
+          (!mod.race || def.printedRace === mod.race) && (!mod.notRace || def.printedRace !== mod.notRace) && (!mod.trait || (!cardTextBlanked(state, member, catalog) && hasCharacterTrait(member, def, mod.trait)));
+      }).length;
+      total += count * mod.amount;
+    }
     const marks = behavior?.character?.abilityPerMarksInPlay;
     if (marks?.ability === ability) {
       const count = state.factions.reduce((sum, seat) => sum + factionMarkCount(state, seat, marks.mark, catalog), 0);
@@ -502,6 +511,10 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
       if (!aura || definition.printedRace !== aura.printedRace) continue;
       const targetedParticipant = state.conflicts.some(conflict => (conflict.status === "initiated" || conflict.status === "resolved") && conflictTargetsController(state, conflict, card.controllerSeat) && conflict.commitments.some(commitment => commitment.instanceId === card.id));
       if (state.attackContext?.targetId === card.id || targetedParticipant) total += aura.amount;
+    }
+    for (const source of controlled(state, card.controllerSeat, "agenda")) {
+      const aura = getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.agenda?.fleetMilitaryWhenControllerTargeted;
+      if (aura && !source.faceDown && !cardTextBlanked(state, source, catalog) && state.conflicts.some(conflict => (conflict.status === "initiated" || conflict.status === "resolved") && conflict.type === aura.conflictType && conflictTargetsController(state, conflict, card.controllerSeat))) total += aura.amount;
     }
     const leader = Object.values(state.instances).find((other) => other.leaderOf === card.id);
     if (leader && !leader.neutralized) {
@@ -646,6 +659,9 @@ export function powerOf(
     if (source.controllerSeat !== entry.seatId || source.zone !== "agenda" || source.faceDown || source.neutralized || cardTextBlanked(state, source, catalog)) continue;
     const definition = catalog.get(source.definitionId), per = definition && getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId])?.agenda?.powerPerBabylonInfluence;
     if (per) agendaPower += Math.floor(effectiveBabylonInfluence(state, catalog) / per);
+    const agenda = definition && getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId])?.agenda;
+    if (agenda?.powerPerInnerCircleRace) agendaPower += new Set(controlled(state, entry.seatId, "innerCircle").filter(card => catalog.get(card.definitionId)?.primaryType === "character").map(card => catalog.get(card.definitionId)!.printedRace ?? "Neutral")).size;
+    if (agenda?.powerPerReadyFleetUnmodifiedAbove !== undefined) agendaPower += controlled(state, entry.seatId).filter(card => (card.zone === "support" || card.zone === "innerCircle") && !card.rotated && !card.neutralized && catalog.get(card.definitionId)?.primaryType === "fleet" && (catalog.get(card.definitionId)!.printedAbilities.military ?? 0) > agenda.powerPerReadyFleetUnmodifiedAbove!).length;
     const threshold = definition && getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId])?.agenda?.powerPerReadyCharacterAbilityThreshold;
     if (threshold) agendaPower += controlled(state, entry.seatId).filter(card => (card.zone === "support" || card.zone === "innerCircle") && !card.rotated && !card.neutralized && catalog.get(card.definitionId)?.primaryType === "character" && ["diplomacy", "intrigue", "psi", "leadership"].some(ability => currentAbility(state, card, catalog.get(card.definitionId)!, ability as AbilityName, catalog) >= threshold)).length;
   }
