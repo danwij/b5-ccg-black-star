@@ -588,6 +588,10 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
     addType(into, behavior.contingency.attachTo === "fleet" ? "fleet" : "character");
     if (behavior.contingency.requireHostWithoutWeapon) addType(into, "enhancement");
   }
+  if (behavior.enhancement?.attachTo === "any-in-play" || behavior.enhancement?.protectHostFromOtherEvents) for (const type of ["character", "fleet", "group", "location", "enhancement", "agenda", "conflict", "event"] as CardType[]) addType(into, type);
+  if (behavior.enhancement?.hostAttackResistPerInnerCircleTrait || behavior.enhancement?.requireHostAmbassadorRace) addType(into, "character");
+  if (behavior.enhancement?.restoreCapturedLocationText) addType(into, "location");
+  if (behavior.enhancement?.blockFleetRepair) { addType(into, "fleet"); addType(into, "location"); }
   if (behavior.event?.ops.some(op => op.op === "conflictPolicy" && op.kind === "protect-aftermath")) { addType(into, "aftermath"); addType(into, "character"); addType(into, "fleet"); }
   if (behavior.event?.ops.some(op => op.op === "conflictPolicy" && ["exclude-neutral", "insufficient-support", "intrigue-opposition"].includes(op.kind))) { addType(into, "conflict"); addType(into, "character"); addType(into, "fleet"); }
   if (behavior.event?.ops.some(op => op.op === "conflictPolicy" && op.kind === "neutral-sponsor-cost")) addType(into, "character");

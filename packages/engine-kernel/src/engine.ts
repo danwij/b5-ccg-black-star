@@ -1455,7 +1455,9 @@ export class Engine {
     const fromRace = this.state.factions.find(seat => seat.factionId === origin)?.race ?? origin;
     const race = this.state.factions.find(seat => seat.factionId === target)?.race ?? target;
     const after = proposed > before && this.activeTurnRules("avert-tension").some(effect => effect.race === race && (!effect.fromRace || effect.fromRace === fromRace)) ? before : clampTension(proposed);
-    this.state.tensions[key] = after; return after;
+    const caps = Object.values(this.state.instances).filter(source => this.inPlay(source) && !this.hostTextBlanked(source)).map(source => this.behavior(source)?.enhancement?.tensionCap).filter(cap => cap && cap.from === fromRace && cap.toward === race);
+    const capped = after > before ? Math.max(before, Math.min(after, ...caps.map(cap => cap!.max))) : after;
+    this.state.tensions[key] = capped; return capped;
   }
 
   private promptAction(mercenary: boolean): void {
@@ -3204,7 +3206,7 @@ export class Engine {
     this.defer(actor, true);
     const enhancement = this.behavior(card)?.enhancement;
     if (hostId) { this.applyAttachEnhancement(actor, card.id, hostId, true); return; }
-    if ((enhancement?.factionCost?.scope === "target" || enhancement?.factionBuildLimit !== undefined || enhancement?.blocksStandardVictoryAtUnrest !== undefined || enhancement?.paidDrawCost === "hand-groups-of-four" || enhancement?.requiresConflictWinToCheckVictory)) {
+    if ((enhancement?.factionCost?.scope === "target" || enhancement?.factionBuildLimit !== undefined || enhancement?.blocksStandardVictoryAtUnrest !== undefined || enhancement?.paidDrawCost === "hand-groups-of-four" || enhancement?.requiresConflictWinToCheckVictory || enhancement?.blockFleetRepair)) {
       const targets = this.legalFactionEnhancementTargets(card);
       if (!targets.length) throw new Error("That faction enhancement has no legal target.");
       this.prompt(this.choice({ chooserSeat: actor, kind: "list", optional: false, visibility: "public",
@@ -3217,7 +3219,7 @@ export class Engine {
       this.promptAttachEnhancement(destinationSeat, card.id, true);
       return;
     }
-    if (enhancement?.attachTo === "character" || enhancement?.attachTo === "location") {
+    if (enhancement?.attachTo === "character" || enhancement?.attachTo === "location" || enhancement?.attachTo === "any-in-play") {
       this.promptAttachEnhancementToCharacter(destinationSeat, card.id, true);
       return;
     }
@@ -3237,9 +3239,13 @@ export class Engine {
   private enhancementAttachmentLegal(source: CardInstance, host: CardInstance): boolean {
     const effect = this.behavior(source)?.enhancement;
     if (!effect) return false;
-    if (host.zone !== "support" && host.zone !== "innerCircle") return false;
-    if (effect.attachTo && this.def(host).primaryType !== effect.attachTo) return false;
+    if (host.id === source.id || (host.zone !== "support" && host.zone !== "innerCircle" && !(effect.attachTo === "any-in-play" && host.zone === "agenda"))) return false;
+    if (effect.attachTo && effect.attachTo !== "any-in-play" && this.def(host).primaryType !== effect.attachTo) return false;
     if (effect.hostControl !== "any" && host.controllerSeat !== source.controllerSeat) return false;
+    if (effect.hostGrantsPrintedMarks) {
+      const recipient = faction(this.state, host.controllerSeat), marks = this.def(source).printedMarks;
+      if ((marks.vorlon && this.factionHasMark(recipient, "shadow")) || (marks.shadow && this.factionHasMark(recipient, "vorlon"))) return false;
+    }
     if (host.neutralized && !effect.allowNeutralizedHost) return false;
     if (!this.enhancementHostLegal(effect, host)) return false;
     const race = this.def(source).raceRestricted ? this.def(source).printedRace : null;
@@ -3275,7 +3281,7 @@ export class Engine {
   private promptAttachEnhancementToCharacter(actor: string, instanceId: string, openResponses: boolean): void {
     const enhancement = this.behavior(this.state.instances[instanceId])?.enhancement;
     const source = this.state.instances[instanceId];
-    const hosts = Object.values(this.state.instances).filter((card) => this.def(card).primaryType === (this.behavior(source)?.enhancement?.attachTo ?? "character") && this.enhancementAttachmentLegal(source, card));
+    const hosts = Object.values(this.state.instances).filter((card) => (enhancement?.attachTo === "any-in-play" || this.def(card).primaryType === (enhancement?.attachTo ?? "character")) && this.enhancementAttachmentLegal(source, card));
     if (hosts.length === 0) throw new Error("That enhancement needs a matching host to attach to.");
     if (hosts.length === 1) {
       this.applyAttachEnhancement(actor, instanceId, hosts[0].id, openResponses);
@@ -3308,6 +3314,8 @@ export class Engine {
   ): boolean {
     if (!enhancement) return true;
     const definition = this.def(host);
+    if (enhancement.requireForeignRaceLocation && (!definition.printedRace || definition.printedRace === "Neutral" || definition.printedRace === faction(this.state, host.controllerSeat).race)) return false;
+    if (enhancement.requireHostAmbassadorRace && !this.state.factions.some(seat => seat.ambassadorInstanceId === host.id && seat.race === enhancement.requireHostAmbassadorRace)) return false;
     if (enhancement.requireHostRace && definition.printedRace !== enhancement.requireHostRace && !this.enhancementUniversalRace(host)) return false;
     if (enhancement.requireHostPsiGreaterThan !== undefined) {
       const psi = currentAbility(this.state, host, definition, "psi", this.deps.catalog);
@@ -3634,7 +3642,7 @@ export class Engine {
       const conflicts = this.state.conflicts.filter(
         (entry) =>
           (entry.status === "initiated" || entry.status === "declared") &&
-          (!requiredType || entry.type === requiredType) &&
+          (!requiredType || entry.type === requiredType) && !this.eventHostProtected(actor, entry.id, "conflict") &&
           (!behavior.event.requireConflictCard || Boolean(entry.cardInstanceId && this.inPlay(this.state.instances[entry.cardInstanceId]))),
       );
       if (conflicts.length === 0) throw new Error("There is no legal target.");
@@ -3720,7 +3728,7 @@ export class Engine {
   private variableTargetLegal(actor: string, spec: VariableInfluenceSpec, target: CardInstance): boolean {
     if (!this.inPlay(target)) return false;
     if (spec.kind === "discardHand") return activeFactions(this.state).some(seat => seat.ambassadorInstanceId === target.id);
-    if (spec.kind === "repair") return this.def(target).primaryType === "fleet" && target.controllerSeat === actor && !target.neutralized;
+    if (spec.kind === "repair") return this.def(target).primaryType === "fleet" && target.controllerSeat === actor && !target.neutralized && !this.fleetRepairBlocked(target);
     if (spec.kind === "healNormal") return this.def(target).primaryType === "character" && !target.neutralized && target.cannotHealUntilTurn !== this.state.turn;
     return this.def(target).primaryType === "character";
   }
@@ -3819,7 +3827,19 @@ export class Engine {
     return Math.max(0, (this.behavior(source)?.event?.influenceCost ?? 0) + this.eventEffectTextCost(source) + this.shadowCardSurcharge(faction(this.state, actor), this.def(source)) - discount);
   }
 
+  private eventHostProtected(actor: string, targetId: string | null, targetKind?: string): boolean {
+    if (!targetId || targetKind === "faction") return false;
+    const target = this.state.instances[targetId] ?? this.state.instances[this.state.conflicts.find(conflict => conflict.id === targetId)?.cardInstanceId ?? ""];
+    return !!target && actor !== target.controllerSeat && Object.values(this.state.instances).some(source => source.attachedTo === target.id && this.inPlay(source) && !source.neutralized && !this.hostTextBlanked(source) && this.behavior(source)?.enhancement?.protectHostFromOtherEvents);
+  }
+
+  private fleetRepairBlocked(card: CardInstance): boolean {
+    return this.def(card).primaryType === "fleet" && Object.values(this.state.instances).some(source => this.inPlay(source) && !this.hostTextBlanked(source) && source.enhancedFactionSeat === card.controllerSeat && this.behavior(source)?.enhancement?.blockFleetRepair);
+  }
+
   private eventAdditionalTargetLegal(actor: string, event: NonNullable<Behavior["event"]>, target: CardInstance): boolean {
+    if (this.eventHostProtected(actor, target.id, event.target)) return false;
+    if (event.ops.some(op => op.op === "removeNormalDamage" || (op.op === "removeDamage" && op.repair)) && this.fleetRepairBlocked(target)) return false;
     if (event.targetPrintedRace && this.def(target).printedRace !== event.targetPrintedRace) return false;
     if (event.requireTargetMarksAll?.some(mark => this.markTotal(target, mark) < 1)) return false;
     if (event.ops.some(op => op.op === "raceDrink" && this.def(target).printedRace === op.damageRace) && target.controllerSeat === actor) return false;
@@ -3872,6 +3892,8 @@ export class Engine {
     const card = this.mustControlHand(actor, instanceId);
     const behavior = this.behavior(card);
     if (!behavior?.event) throw new Error("That card is not an event.");
+    if (this.eventHostProtected(actor, targetId, behavior.event.target)) throw new Error("That card is protected from your events.");
+    if (targetId && this.state.instances[targetId] && behavior.event.ops.some(op => op.op === "removeNormalDamage" || (op.op === "removeDamage" && op.repair)) && this.fleetRepairBlocked(this.state.instances[targetId])) throw new Error("That fleet cannot be repaired.");
     if (!this.identityAllows(this.def(card))) throw new Error("That event identity cannot be played again.");
     const seat = faction(this.state, actor);
     const isReversal = behavior.event.ops.some((op) => op.op === "reverseEventPlay");
@@ -4664,6 +4686,7 @@ export class Engine {
       } else if (op.op === "removeDamage") {
         const target = this.state.instances[targets[0] ?? ""];
         if (!target) throw new Error("Choose a damage recipient.");
+        if (op.repair && this.fleetRepairBlocked(target)) continue;
         const amount = Math.min(op.amount, op.kind === "severe" ? target.severeDamage : target.normalDamage);
         if (op.kind === "severe") target.severeDamage -= amount;
         else target.normalDamage -= amount;
@@ -4672,6 +4695,7 @@ export class Engine {
       } else if (op.op === "removeNormalDamage") {
         const target = this.state.instances[targets[0] ?? ""];
         if (!target) throw new Error("Choose a fleet or location.");
+        if (this.fleetRepairBlocked(target)) continue;
         const cap = this.hostRepairMaxPerTurn(target);
         const remaining = cap > 0 ? Math.max(0, cap - (target.normalDamageRemovedThisTurn ?? 0)) : op.amount;
         const removed = Math.min(op.amount, remaining, target.normalDamage);
@@ -7408,6 +7432,10 @@ export class Engine {
         if (source.sustainedAbility?.spec.whileRotated && (!source.rotated || source.neutralized || !this.inPlay(source))) this.stopSustainedAbility(source);
       }
       for (const card of Object.values(this.state.instances)) if (this.inPlay(card) && card.neutralized && !this.hostTextBlanked(card) && this.behavior(card)?.location?.removeWhenNeutralized) { this.banIdentity(this.def(card)); this.removeInstance(card, "removed"); }
+      for (const source of Object.values(this.state.instances)) {
+        const effect = this.behavior(source)?.enhancement?.blockFleetRepair;
+        if (effect && this.inPlay(source) && source.enhancedFactionSeat && !this.hostTextBlanked(source) && controlled(this.state, source.enhancedFactionSeat).filter(card => this.inPlay(card) && this.def(card).primaryType === "location" && this.def(card).printedRace === faction(this.state, source.enhancedFactionSeat!).race).length >= effect.discardAtLoyalLocations) this.removeInstance(source, "discard");
+      }
       const hasLocationDefense = Object.values(this.state.instances).some(source => this.behavior(source)?.location?.controlledFleetMilitaryOnDefense || this.behavior(source)?.agenda?.fleetMilitaryWhenControllerTargeted);
       const hasReadyAura = Object.values(this.state.instances).some((source) => ((source.zone === "support" || source.zone === "innerCircle") && this.behavior(source)?.character?.readyCharacterAbilityAura) || this.behavior(source)?.group?.characterAbilityAuras?.length || this.behavior(source)?.group?.abilityAura);
       // Live-count bonuses and ability auras can change after any action.
@@ -7841,6 +7869,8 @@ export class Engine {
       (this.hostTextBlanked(card) ? 0 : (this.behavior(card)?.character?.attackDamageResist ?? 0) + (this.behavior(card)?.fleet?.attackDamageResist ?? 0)) +
       this.ledFleetAttackDamageResist(card) +
       this.monkAttackDamageResist(card);
+    const badgeResist = this.activeHostEnhancements(card).reduce((sum, effect) => sum + (effect.hostAttackResistPerInnerCircleTrait ? controlled(this.state, card.controllerSeat, "innerCircle").filter(member => this.def(member).primaryType === "character" && !this.hostTextBlanked(member) && hasCharacterTrait(member, this.def(member), effect.hostAttackResistPerInnerCircleTrait!)).length : 0), 0);
+    remaining = Math.max(0, remaining - badgeResist);
     remaining = Math.max(0, remaining - permanentResist - this.characterAttackModifier(card, opponent, attackAbility, !wasAttacked, "resist"));
     for (const attached of Object.values(this.state.instances)) {
       if (attached.attachedTo !== card.id) continue;
@@ -7976,7 +8006,7 @@ export class Engine {
     if (this.behavior(card)?.enhancement?.attachTo &&
         !Object.values(this.state.instances).some((host) => this.enhancementAttachmentLegal(card, host))) return false;
     const costEffect = this.behavior(card)?.enhancement?.factionCost;
-    if ((costEffect?.scope === "target" || this.behavior(card)?.enhancement?.factionBuildLimit !== undefined || this.behavior(card)?.enhancement?.blocksStandardVictoryAtUnrest !== undefined || this.behavior(card)?.enhancement?.paidDrawCost === "hand-groups-of-four" || this.behavior(card)?.enhancement?.requiresConflictWinToCheckVictory) && this.legalFactionEnhancementTargets(card).length === 0) return false;
+    if ((costEffect?.scope === "target" || this.behavior(card)?.enhancement?.factionBuildLimit !== undefined || this.behavior(card)?.enhancement?.blocksStandardVictoryAtUnrest !== undefined || this.behavior(card)?.enhancement?.paidDrawCost === "hand-groups-of-four" || this.behavior(card)?.enhancement?.requiresConflictWinToCheckVictory || this.behavior(card)?.enhancement?.blockFleetRepair) && this.legalFactionEnhancementTargets(card).length === 0) return false;
     if ((costEffect?.scope === "global" || this.behavior(card)?.enhancement?.global) && Object.values(this.state.instances).some((other) => other.id !== card.id &&
         this.inPlay(other) && this.def(other).identityKey === definition.identityKey)) return false;
     const characterBehavior = this.behavior(card)?.character;
@@ -8023,7 +8053,7 @@ export class Engine {
   }
 
   private legalFactionEnhancementTargets(source: CardInstance): string[] {
-    return activeFactions(this.state).filter((seat) => !Object.values(this.state.instances).some((other) =>
+    return activeFactions(this.state).filter((seat) => (!this.behavior(source)?.enhancement?.blockFleetRepair || controlled(this.state, seat.seatId).filter(card => this.inPlay(card) && this.def(card).primaryType === "location").length < this.behavior(source)!.enhancement!.blockFleetRepair!.sponsorBelowLocations) && !Object.values(this.state.instances).some((other) =>
       other.id !== source.id && this.inPlay(other) && other.enhancedFactionSeat === seat.seatId &&
       this.def(other).identityKey === this.def(source).identityKey)).map((seat) => seat.seatId);
   }
@@ -8154,7 +8184,7 @@ export class Engine {
     if (cardBehavior?.character?.sponsorAnyFaction) {
       return Math.max(0, baseCost + this.factionCostDelta(seat, definition) + this.shadowCardSurcharge(seat, definition));
     }
-    if (definition.primaryType !== "character" && definition.raceRestricted && definition.printedRace && definition.printedRace !== seat.race && definition.printedRace !== "Neutral" && !(definition.primaryType === "enhancement" && this.legalSponsors(seat).some(sponsor => this.enhancementUniversalRace(sponsor)))) return "illegal";
+    if (definition.primaryType !== "character" && definition.raceRestricted && definition.printedRace && definition.printedRace !== seat.race && definition.printedRace !== "Neutral" && !(definition.primaryType === "enhancement" && this.legalSponsors(seat).some(sponsor => this.def(sponsor).printedRace === definition.printedRace || this.enhancementUniversalRace(sponsor)))) return "illegal";
     let cost = baseCost;
     if (definition.primaryType === "enhancement" && controlled(this.state, seat.seatId).some(source => this.inPlay(source) && this.behavior(source)?.location?.halveEnhancementSponsorCost && this.locationCostTextActive(source))) cost = Math.ceil(cost / 2);
     if (fleetBehavior?.sponsorDiscountPerControlledTrait) {
@@ -8347,6 +8377,7 @@ export class Engine {
 
   private canRepair(seat: FactionState, card: CardInstance): boolean {
     const type = this.def(card).primaryType;
+    if (this.fleetRepairBlocked(card)) return false;
     if ((type !== "fleet" && type !== "location") || card.neutralized || card.rotated || card.normalDamage <= 0) {
       return false;
     }
@@ -9331,11 +9362,13 @@ export class Engine {
     if (activated.requireLeadingFleet) {
       const fleet = source.leaderOf ? this.state.instances[source.leaderOf] : undefined;
       if (!fleet || !this.inPlay(fleet) || fleet.neutralized || fleet.controllerSeat !== actor || this.def(fleet).primaryType !== "fleet") return false;
+      if (activated.ops.some(op => op.op === "repairLedFleet") && this.fleetRepairBlocked(fleet)) return false;
     }
     if (activated.target === "none") return !target;
     if (activated.target === "faction") return activeFactions(this.state).some(seat => seat.seatId === (target?.controllerSeat ?? targetId?.replace(/^seat:/, "")) && (activated.allowSelfFactionTarget || seat.seatId !== actor));
     if (activated.target === "conflict") return this.state.conflicts.some(conflict => conflict.id === targetId && conflict.status === "initiated" && (!activated.conflictType || conflict.type === activated.conflictType));
     if (!target || !this.inPlay(target)) return false;
+    if (activated.ops.some(op => op.op === "removeNormalDamage" || (op.op === "removeDamage" && op.repair)) && this.fleetRepairBlocked(target)) return false;
     if (activated.variableInfluence && !this.variableTargetLegal(actor, activated.variableInfluence, target)) return false;
     if (activated.excludeSelf && target.id === source.id) return false;
     if (activated.requireTargetTrait && !this.effectiveBoldTraits(target).some(trait => trait.toLowerCase().includes(activated.requireTargetTrait!.toLowerCase()))) return false;

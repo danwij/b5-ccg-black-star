@@ -573,7 +573,8 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
 }
 
 export function cardTextBlanked(state: MatchState, card: CardInstance, catalog: Map<string, CardDefinition>): boolean {
-  if (card.suppressed || card.textSuppressions?.some(effect => effect.generation === card.entryGeneration && effect.turn >= state.turn)) return true;
+  const restoredCapture = card.capturedFromSeat && card.suppressedUntilTurn === null && Object.values(state.instances).some(source => source.attachedTo === card.id && (source.zone === "support" || source.zone === "innerCircle") && !source.neutralized && !cardTextBlanked(state, source, catalog) && getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.enhancement?.restoreCapturedLocationText);
+  if ((card.suppressed && !restoredCapture) || card.textSuppressions?.some(effect => effect.generation === card.entryGeneration && effect.turn >= state.turn)) return true;
   return Object.values(state.instances).some((source) => {
     if (source.attachedTo !== card.id || source.neutralized || source.suppressed || source.textSuppressions?.some(effect => effect.generation === source.entryGeneration && effect.turn >= state.turn) || (source.zone !== "support" && source.zone !== "innerCircle")) return false;
     const definition = catalog.get(source.definitionId);

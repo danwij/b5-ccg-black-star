@@ -21457,7 +21457,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a player who controls less than 3 locations. The target may not repair his fleets. Discard this enhancement if the target controls 3 or more locations loyal to his race."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.dwindling-resources"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "dwindling_resources.webp"
@@ -21474,9 +21476,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[enhancement-attach] wave=replace-attach",
+    "coverageNote": "Owner printing 424 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -21803,7 +21805,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target any non-ambassador card in play.  The targeted card cannot be targeted by events played by anyone besides the card's controller."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.egyptian-god"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "egyptian_god_of_frustration.webp"
@@ -21820,9 +21824,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 431 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -24270,7 +24274,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target another race's location you control.  Treat target location as if you had originally sponsored it (you gain all benefits of the location's effect text)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.exploitation"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "exploitation.webp"
@@ -24287,9 +24293,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 479 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -74741,7 +74747,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Psi Corps Enhancement. Target a Psi Corps character you control. The target gains a Conspiracy Mark. The target gains +1 damage resistance for each Psi Cop in your Inner Circle."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.badge-gloves"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "the_badge_&_the_gloves.webp"
@@ -74758,9 +74766,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, psi-corps, enhancement-attach] wave=politics",
+    "coverageNote": "Owner printing 1476 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -79063,7 +79071,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target the Minbari ambassador.  The ambassador gains +2 Diplomacy while in possession of this item.  Minbari tension toward the Humans cannot rise above 4 while this item is in play.  Character gains a Destiny Mark and a Vorlon Mark."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.triluminary"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "triluminary.webp"
@@ -79080,9 +79090,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked",
+    "coverageNote": "Owner printing 1562 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

@@ -766,6 +766,13 @@ export interface GroupBehavior {
 
 /** Enhancement continuous / activated effects. */
 export interface EnhancementBehavior {
+  protectHostFromOtherEvents?: boolean;
+  restoreCapturedLocationText?: boolean;
+  requireForeignRaceLocation?: boolean;
+  requireHostAmbassadorRace?: string;
+  hostAttackResistPerInnerCircleTrait?: string;
+  tensionCap?: { from: string; toward: string; max: number };
+  blockFleetRepair?: { sponsorBelowLocations: number; discardAtLoyalLocations: number };
   global?: boolean;
   shadowRequirementUnrestSurcharge?: boolean;
   paidDrawCost?: "hand-groups-of-four" | "unrest-minus-one";
@@ -816,7 +823,7 @@ export interface EnhancementBehavior {
   /** Squadron enhancement: attaches to a fleet. */
   squadron?: boolean;
   /** Host type required when sponsored (prompts attach). */
-  attachTo?: "fleet" | "character" | "location";
+  attachTo?: "fleet" | "character" | "location" | "any-in-play";
   /** Forced Impairment: host effect text is blank while this enhancement remains attached. */
   blankHostWhileAttached?: boolean;
   /**
@@ -1496,6 +1503,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "event.uncertain-times", event: { influenceCost: 0, target: "none", recordEffects: true, ops: [{ op: "conflictPolicy", kind: "neutral-sponsor-cost", throughNextTurn: true }] } }),
   behavior({ id: "event.news-of-galactic-import", event: { influenceCost: 1, target: "none", recordEffects: true, ops: [{ op: "turnRule", kind: "no-conflicts", nextTurn: true }] } }),
   behavior({ id: "enhancement.held-back", enhancement: { blocksStandardVictoryAtUnrest: 5 } }),
+  behavior({ id: "enhancement.egyptian-god", enhancement: { attachTo: "any-in-play", hostControl: "any", allowNeutralizedHost: true, uniquePerHost: true, forbidAmbassador: true, protectHostFromOtherEvents: true } }),
+  behavior({ id: "enhancement.exploitation", enhancement: { attachTo: "location", allowNeutralizedHost: true, uniquePerHost: true, requireForeignRaceLocation: true, restoreCapturedLocationText: true } }),
+  behavior({ id: "enhancement.badge-gloves", enhancement: { attachTo: "character", allowNeutralizedHost: true, uniquePerHost: true, requireHostTrait: "Psi Corps", hostGrantsPrintedMarks: true, hostAttackResistPerInnerCircleTrait: "Psi Cop" } }),
+  behavior({ id: "enhancement.triluminary", enhancement: { attachTo: "character", hostControl: "any", allowNeutralizedHost: true, uniquePerHost: true, requireHostAmbassadorRace: "Minbari", hostGrantsPrintedMarks: true, hostAbility: { ability: "diplomacy", amount: 2 }, tensionCap: { from: "Minbari", toward: "Human", max: 4 } } }),
+  behavior({ id: "enhancement.dwindling-resources", enhancement: { blockFleetRepair: { sponsorBelowLocations: 3, discardAtLoyalLocations: 3 } } }),
   behavior({ id: "enhancement.ethnocentric", enhancement: { attachTo: "character", hostControl: "any", allowNeutralizedHost: true, uniquePerHost: true, hostCannotAttackOwnRaceInConflict: true } }),
   behavior({ id: "enhancement.invisibility", enhancement: { attachTo: "character", hostControl: "any", allowNeutralizedHost: true, uniquePerHost: true, requireSponsorTrait: "Techno-mage", requireHostTrait: "Techno-mage", hostCannotBeAttackedExceptPsiParticipation: true } }),
   behavior({ id: "enhancement.research-station", enhancement: { attachTo: "location", hostControl: "any", allowNeutralizedHost: true, uniquePerHost: true, researchStationDiscount: true } }),

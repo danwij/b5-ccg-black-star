@@ -14,7 +14,7 @@ export function policySetup(id: string, counterpart?: CardDefinition) {
   const location = id === "owner:1237" || id === "owner:1327";
   const hostDef: CardDefinition = counterpart?.primaryType === (location ? "location" : "character") && (id !== "owner:713" || counterpart.boldTraits.some(trait => /Techno-mage/i.test(trait))) ? counterpart : location ? catalogMap().get("fixture.human.outpost")! : mageDef;
   const host = injectCard(engine, HUMAN, hostDef, "support"); host.marks = {};
-  const sampled = counterpart && counterpart.id !== hostDef.id ? injectCard(engine, HUMAN, counterpart, counterpart.primaryType === "agenda" ? "agenda" : "support") : host;
+  const sampled = counterpart && counterpart.id !== hostDef.id ? injectCard(engine, id === "owner:1327" ? NARN : HUMAN, counterpart, counterpart.primaryType === "agenda" ? "agenda" : "support") : host;
   const subject = injectCard(engine, HUMAN, definition, "hand"); subject.marks = {};
   return { engine, definition, subject, sponsor, host, hostDef, sampled };
 }

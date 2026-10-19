@@ -1524,6 +1524,11 @@ function simpleFleetBehavior(card: OwnerCardFace): string | null {
 }
 
 function simpleEnhancementBehavior(card: OwnerCardFace): string | null {
+  if (card.name === "Egyptian God of Frustration" && stripIdentityPrefix(normalizeText(card.rulesText)) === stripIdentityPrefix(normalizeText("Target any non-ambassador card in play.  The targeted card cannot be targeted by events played by anyone besides the card's controller."))) return "enhancement.egyptian-god";
+  if (card.name === "Exploitation" && stripIdentityPrefix(normalizeText(card.rulesText)) === stripIdentityPrefix(normalizeText("Target another race's location you control.  Treat target location as if you had originally sponsored it (you gain all benefits of the location's effect text)."))) return "enhancement.exploitation";
+  if (card.name === "The Badge & The Gloves" && stripIdentityPrefix(normalizeText(card.rulesText)) === stripIdentityPrefix(normalizeText("Psi Corps Enhancement. Target a Psi Corps character you control. The target gains a Conspiracy Mark. The target gains +1 damage resistance for each Psi Cop in your Inner Circle."))) return "enhancement.badge-gloves";
+  if (card.name === "Triluminary" && stripIdentityPrefix(normalizeText(card.rulesText)) === stripIdentityPrefix(normalizeText("Target the Minbari ambassador.  The ambassador gains +2 Diplomacy while in possession of this item.  Minbari tension toward the Humans cannot rise above 4 while this item is in play.  Character gains a Destiny Mark and a Vorlon Mark."))) return "enhancement.triluminary";
+  if (card.name === "Dwindling Resources" && stripIdentityPrefix(normalizeText(card.rulesText)) === stripIdentityPrefix(normalizeText("Target a player who controls less than 3 locations. The target may not repair his fleets. Discard this enhancement if the target controls 3 or more locations loyal to his race."))) return "enhancement.dwindling-resources";
   if (card.primaryType !== "Enhancement") return null;
   const body = stripIdentityPrefix(normalizeText(card.rulesText));
   if (body === stripIdentityPrefix(normalizeText("The cost for each player to play cards that require Shadow Marks is increased by an amount equal to twice his unrest."))) return "enhancement.afraid-of-the-dark";
