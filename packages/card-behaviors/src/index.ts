@@ -743,6 +743,10 @@ export interface GroupBehavior {
 
 /** Enhancement continuous / activated effects. */
 export interface EnhancementBehavior {
+  blocksStandardVictoryAtUnrest?: number;
+  hostCannotAttackOwnRaceInConflict?: boolean;
+  hostCannotBeAttackedExceptPsiParticipation?: boolean;
+  researchStationDiscount?: boolean;
   /** Host-controller action; no rotation or cost. */
   hostHighestAbilityBonus?: number;
   requireSponsorTrait?: string;
@@ -782,7 +786,7 @@ export interface EnhancementBehavior {
   /** Squadron enhancement: attaches to a fleet. */
   squadron?: boolean;
   /** Host type required when sponsored (prompts attach). */
-  attachTo?: "fleet" | "character";
+  attachTo?: "fleet" | "character" | "location";
   /** Forced Impairment: host effect text is blank while this enhancement remains attached. */
   blankHostWhileAttached?: boolean;
   /**
@@ -1408,6 +1412,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "event.bogged-down", event: { influenceCost: 3, target: "none", recordEffects: true, ops: [{ op: "turnRule", kind: "bogged-down" }] } }),
   behavior({ id: "event.in-chaos-uncertainty", event: { influenceCost: 8, target: "none", recordEffects: true, marksRequired: 2, requireFactionMarks: { mark: "shadow", amount: 2 }, ops: [{ op: "turnRule", kind: "ignore-aftermath-outcome" }] } }),
   behavior({ id: "event.news-of-galactic-import", event: { influenceCost: 1, target: "none", recordEffects: true, ops: [{ op: "turnRule", kind: "no-conflicts", nextTurn: true }] } }),
+  behavior({ id: "enhancement.held-back", enhancement: { blocksStandardVictoryAtUnrest: 5 } }),
+  behavior({ id: "enhancement.ethnocentric", enhancement: { attachTo: "character", hostControl: "any", allowNeutralizedHost: true, uniquePerHost: true, hostCannotAttackOwnRaceInConflict: true } }),
+  behavior({ id: "enhancement.invisibility", enhancement: { attachTo: "character", hostControl: "any", allowNeutralizedHost: true, uniquePerHost: true, requireSponsorTrait: "Techno-mage", requireHostTrait: "Techno-mage", hostCannotBeAttackedExceptPsiParticipation: true } }),
+  behavior({ id: "enhancement.research-station", enhancement: { attachTo: "location", hostControl: "any", allowNeutralizedHost: true, uniquePerHost: true, researchStationDiscount: true } }),
+  behavior({ id: "enhancement.shadow-base", enhancement: { attachTo: "location", allowNeutralizedHost: true, uniquePerHost: true, sponsorMarksRequired: { mark: "shadow", amount: 3 }, hostGrantsPrintedMarks: true, hostAbility: { ability: "military", amount: 10 } } }),
   behavior({ id: "enhancement.prophecy", enhancement: { attachTo: "character", hostControl: "any", allowNeutralizedHost: true, uniquePerHost: true, requireSponsorTrait: "Seeress", hostGrantsPrintedMarks: true } }),
   behavior({ id: "enhancement.bureaucratic-controls", enhancement: { sponsorMarksRequired: { mark: "shadow", amount: 1 }, factionBuildLimit: 9 } }),
   behavior({ id: "enhancement.spoo", enhancement: { attachTo: "character", hostControl: "any", allowNeutralizedHost: true, uniquePerHost: true, hostHighestAbilityBonus: 1 } }),

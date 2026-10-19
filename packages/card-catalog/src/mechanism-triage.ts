@@ -1503,6 +1503,11 @@ function simpleFleetBehavior(card: OwnerCardFace): string | null {
 function simpleEnhancementBehavior(card: OwnerCardFace): string | null {
   if (card.primaryType !== "Enhancement") return null;
   const body = stripIdentityPrefix(normalizeText(card.rulesText));
+  if (body === stripIdentityPrefix(normalizeText("While target faction's unrest is at 5, the target cannot score a Standard Victory."))) return "enhancement.held-back";
+  if (body === stripIdentityPrefix(normalizeText("While participating in a conflict, the target character cannot attack other characters loyal to his race."))) return "enhancement.ethnocentric";
+  if (body === stripIdentityPrefix(normalizeText("Must be sponsored by a Techno-mage. Target a Techno-mage. The target cannot be attacked, except while participating in a Psi Conflict."))) return "enhancement.invisibility";
+  if (body === stripIdentityPrefix(normalizeText("The cost for the controller of the target location to sponsor enhancements is reduced by 1 for each Research Station in his faction (to a minimum cost of 0)."))) return "enhancement.research-station";
+  if (body === stripIdentityPrefix(normalizeText("Requires 3 Shadow Marks to sponsor. Target one of your locations. The target location gains a Shadow Mark (which applies to your faction total) and gains +10 Military."))) return "enhancement.shadow-base";
   if (body === stripIdentityPrefix(normalizeText("Must be sponsored by a seeress.  Target character gains a Destiny Mark and a Doom mark."))) return "enhancement.prophecy";
   if (body === stripIdentityPrefix(normalizeText("Requires 1 Shadow Mark.  Target faction cannot perform a build influence action if its influence is 9 or higher (rather than 10)."))) return "enhancement.bureaucratic-controls";
   if (body === stripIdentityPrefix(normalizeText("The target character gains +1 to his highest ability (you choose one of the tied abilities, if tied)."))) return "enhancement.spoo";

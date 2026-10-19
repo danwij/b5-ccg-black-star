@@ -416,6 +416,9 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
   if (behavior.enhancement) {
     if (behavior.enhancement.attachTo === "fleet") addType(into, "fleet");
     if (behavior.enhancement.attachTo === "character") addType(into, "character");
+    if (behavior.enhancement.attachTo === "location") addType(into, "location");
+    if (behavior.enhancement.researchStationDiscount) addType(into, "enhancement");
+    if (behavior.enhancement.blocksStandardVictoryAtUnrest !== undefined) addType(into, "agenda");
     if (behavior.enhancement.activated) {
       typesFromTarget(behavior.enhancement.activated.target, into);
       typesFromOps(behavior.enhancement.activated.ops, into);

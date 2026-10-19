@@ -2770,13 +2770,13 @@ export class Engine {
       const ahead = active.filter((other) => other.seatId !== seat.seatId).every((other) => seatPower > power(other) - seat.thresholdReduction);
       if (seatPower >= minimum && ahead) {
         const major = active.filter((other) => other.seatId !== seat.seatId).every((other) => seatPower >= power(other) + this.state.manifest.majorMargin);
-        winners.push({ seatId: seat.seatId, method: major ? "major-margin" : "standard" });
+        if (major || !this.standardVictoryBlocked(seat)) winners.push({ seatId: seat.seatId, method: major ? "major-margin" : "standard" });
       }
     }
     if (this.effectiveBabylonInfluence() >= 20 && !this.state.shadowWar) {
       const best = Math.max(...active.map((seat) => power(seat)));
       const leaders = active.filter((seat) => power(seat) === best);
-      if (leaders.length === 1 && leaders[0].standardVictoryEligible && !winners.some((winner) => winner.seatId === leaders[0].seatId)) {
+      if (leaders.length === 1 && leaders[0].standardVictoryEligible && !this.standardVictoryBlocked(leaders[0]) && !winners.some((winner) => winner.seatId === leaders[0].seatId)) {
         winners.push({ seatId: leaders[0].seatId, method: "babylon-5" });
       }
     }
@@ -3123,7 +3123,7 @@ export class Engine {
     this.defer(actor, true);
     const enhancement = this.behavior(card)?.enhancement;
     if (hostId) { this.applyAttachEnhancement(actor, card.id, hostId, true); return; }
-    if ((enhancement?.factionCost?.scope === "target" || enhancement?.factionBuildLimit !== undefined)) {
+    if ((enhancement?.factionCost?.scope === "target" || enhancement?.factionBuildLimit !== undefined || enhancement?.blocksStandardVictoryAtUnrest !== undefined)) {
       const targets = this.legalFactionEnhancementTargets(card);
       if (!targets.length) throw new Error("That faction enhancement has no legal target.");
       this.prompt(this.choice({ chooserSeat: actor, kind: "list", optional: false, visibility: "public",
@@ -3136,7 +3136,7 @@ export class Engine {
       this.promptAttachEnhancement(destinationSeat, card.id, true);
       return;
     }
-    if (enhancement?.attachTo === "character") {
+    if (enhancement?.attachTo === "character" || enhancement?.attachTo === "location") {
       this.promptAttachEnhancementToCharacter(destinationSeat, card.id, true);
       return;
     }
@@ -3194,8 +3194,8 @@ export class Engine {
   private promptAttachEnhancementToCharacter(actor: string, instanceId: string, openResponses: boolean): void {
     const enhancement = this.behavior(this.state.instances[instanceId])?.enhancement;
     const source = this.state.instances[instanceId];
-    const hosts = Object.values(this.state.instances).filter((card) => this.def(card).primaryType === "character" && this.enhancementAttachmentLegal(source, card));
-    if (hosts.length === 0) throw new Error("That enhancement needs a character to attach to.");
+    const hosts = Object.values(this.state.instances).filter((card) => this.def(card).primaryType === (this.behavior(source)?.enhancement?.attachTo ?? "character") && this.enhancementAttachmentLegal(source, card));
+    if (hosts.length === 0) throw new Error("That enhancement needs a matching host to attach to.");
     if (hosts.length === 1) {
       this.applyAttachEnhancement(actor, instanceId, hosts[0].id, openResponses);
       return;
@@ -3205,16 +3205,19 @@ export class Engine {
       kind: "attach-enhancement",
       optional: false,
       visibility: "public",
-      prompt: "Choose a character for this enhancement.",
+      prompt: "Choose a host for this enhancement.",
       publicPrompt: `${this.name(actor)} is attaching an enhancement.`,
       options: hosts.map((host) => ({ id: host.id, label: this.def(host).name })),
       min: 1,
       max: 1,
-      resume: { flow: "attach-enhancement", instanceId, openResponses },
+      resume: { flow: "attach-enhancement", instanceId, openResponses, sourceGeneration: source.entryGeneration, targetGenerations: Object.fromEntries(hosts.map(host => [host.id, host.entryGeneration])) },
     }));
   }
 
   private finishAttachEnhancement(actor: string, instanceId: string, fleetId: string, pending: PendingChoice): void {
+    const source = this.state.instances[instanceId], host = this.state.instances[fleetId];
+    const generations = pending.resume.targetGenerations as Record<string, number> | undefined;
+    if ((pending.resume.sourceGeneration !== undefined && source?.entryGeneration !== pending.resume.sourceGeneration) || (generations?.[fleetId] !== undefined && host?.entryGeneration !== generations[fleetId])) throw new Error("That attachment choice refers to an earlier card entry.");
     this.applyAttachEnhancement(actor, instanceId, fleetId, Boolean(pending.resume.openResponses));
   }
 
@@ -3254,6 +3257,7 @@ export class Engine {
     if (want === "fleet" && this.def(host).primaryType !== "fleet") {
       throw new Error("That enhancement attaches to fleets.");
     }
+    if (want === "location" && this.def(host).primaryType !== "location") throw new Error("That enhancement attaches to locations.");
     if (want === "character" && this.def(host).primaryType !== "character") {
       throw new Error("That enhancement attaches to characters.");
     }
@@ -7769,10 +7773,10 @@ export class Engine {
     if (this.behavior(card)?.location?.racialHomeworld) {
       if (definition.printedRace !== seat.race) return false;
     }
-    if (this.behavior(card)?.enhancement?.hostControl === "any" &&
+    if (this.behavior(card)?.enhancement?.attachTo &&
         !Object.values(this.state.instances).some((host) => this.enhancementAttachmentLegal(card, host))) return false;
     const costEffect = this.behavior(card)?.enhancement?.factionCost;
-    if ((costEffect?.scope === "target" || this.behavior(card)?.enhancement?.factionBuildLimit !== undefined) && this.legalFactionEnhancementTargets(card).length === 0) return false;
+    if ((costEffect?.scope === "target" || this.behavior(card)?.enhancement?.factionBuildLimit !== undefined || this.behavior(card)?.enhancement?.blocksStandardVictoryAtUnrest !== undefined) && this.legalFactionEnhancementTargets(card).length === 0) return false;
     if (costEffect?.scope === "global" && Object.values(this.state.instances).some((other) => other.id !== card.id &&
         this.inPlay(other) && this.def(other).identityKey === definition.identityKey)) return false;
     const characterBehavior = this.behavior(card)?.character;
@@ -7807,6 +7811,11 @@ export class Engine {
     return card.zone === "support" || card.zone === "innerCircle" || card.zone === "agenda";
   }
 
+  private standardVictoryBlocked(seat: FactionState): boolean {
+    return Object.values(this.state.instances).some(source => this.inPlay(source) && source.enhancedFactionSeat === seat.seatId && !this.hostTextBlanked(source) &&
+      this.behavior(source)?.enhancement?.blocksStandardVictoryAtUnrest !== undefined && seat.unrest >= this.behavior(source)!.enhancement!.blocksStandardVictoryAtUnrest!);
+  }
+
   private legalFactionEnhancementTargets(source: CardInstance): string[] {
     return activeFactions(this.state).filter((seat) => !Object.values(this.state.instances).some((other) =>
       other.id !== source.id && this.inPlay(other) && other.enhancedFactionSeat === seat.seatId &&
@@ -7821,6 +7830,12 @@ export class Engine {
 
   private factionCostDelta(seat: FactionState, definition: CardDefinition, promotion = false): number {
     let delta = 0;
+    if (!promotion && definition.primaryType === "enhancement") {
+      const stations = Object.values(this.state.instances).filter(source => this.inPlay(source) && this.behavior(source)?.enhancement?.researchStationDiscount);
+      const count = stations.filter(source => source.controllerSeat === seat.seatId).length;
+      const active = stations.filter(source => !this.hostTextBlanked(source) && source.attachedTo && this.state.instances[source.attachedTo]?.controllerSeat === seat.seatId && this.inPlay(this.state.instances[source.attachedTo])).length;
+      delta -= count * active;
+    }
     if (!promotion) for (const source of controlled(this.state, seat.seatId)) {
       const effect = this.behavior(source)?.group?.sponsorDiscountRaceFleetOrLeader;
       if (effect && this.inPlay(source) && !source.neutralized && !this.hostTextBlanked(source) && definition.printedRace === effect.race &&
@@ -8312,6 +8327,8 @@ export class Engine {
 
   private cannotBeAttacked(card: CardInstance): boolean {
     if (card.cannotBeAttackedUntilEot || this.hasCombatRestriction(card, "no-being-attacked")) return true;
+    if (this.activeHostEnhancements(card).some(effect => effect.hostCannotBeAttackedExceptPsiParticipation) && !this.state.conflicts.some(conflict =>
+      (conflict.status === "initiated" || conflict.status === "resolved") && conflict.type === "psi" && conflict.commitments.some(commitment => commitment.instanceId === card.id))) return true;
     return Boolean(this.behavior(card)?.character?.cannotBeAttacked);
   }
 
@@ -8325,6 +8342,7 @@ export class Engine {
       .map((commitment) => this.state.instances[commitment.instanceId])
       .filter((target) => target && (target.zone === "support" || target.zone === "innerCircle") && !target.neutralized && target.controllerSeat !== attacker.controllerSeat)
       .filter((target) => !this.cannotBeAttacked(target))
+      .filter(target => !(this.activeHostEnhancements(attacker).some(effect => effect.hostCannotAttackOwnRaceInConflict) && this.def(target).primaryType === "character" && this.def(target).printedRace && this.def(target).printedRace !== "Neutral" && this.def(target).printedRace === this.def(attacker).printedRace))
       .filter((target) => {
         if (!this.hostTextBlanked(target) && this.behavior(target)?.character?.cannotBeAttackedByDoomCharacters && this.def(attacker).primaryType === "character" && this.markTotal(attacker, "doom") > 0) return false;
         if (this.hasCombatRestriction(target, "no-large-fleet-attackers") && this.def(attacker).primaryType === "fleet" && (this.def(attacker).printedAbilities.military ?? 0) >= 5) return false;
@@ -9609,6 +9627,7 @@ export class Engine {
 
   private removeInstance(card: CardInstance, zone: "discard" | "removed"): void {
     const definition = this.def(card);
+    const priorHost = card.attachedTo ? this.state.instances[card.attachedTo] : undefined;
     let dest = zone;
     if (
       dest === "discard" &&
@@ -9649,6 +9668,7 @@ export class Engine {
     card.entryGeneration += 1;
     this.reconcileAttachedMarkPurges();
     if (wasLocation) this.notifyLinkedLocationLeft(locationId);
+    if (priorHost && this.inPlay(priorHost)) this.checkNeutralization(priorHost);
   }
 
   private hostCannotLeadFleets(character: CardInstance): boolean {

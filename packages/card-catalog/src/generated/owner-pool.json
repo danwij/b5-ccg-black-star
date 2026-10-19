@@ -23344,7 +23344,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "While participating in a conflict, the target character cannot attack other characters loyal to his race."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.ethnocentric"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "ethnocentric.webp"
@@ -23361,9 +23363,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Owner printing 461 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -31857,7 +31859,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "While target faction's unrest is at 5, the target cannot score a Standard Victory."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.held-back"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "held_back.webp"
@@ -31874,9 +31878,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 629 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -36061,7 +36065,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Must be sponsored by a Techno-mage. Target a Techno-mage. The target cannot be attacked, except while participating in a Psi Conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.invisibility"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "invisibility.webp"
@@ -36078,9 +36084,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 713 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -62580,7 +62586,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "The cost for the controller of the target location to sponsor enhancements is reduced by 1 for each Research Station in his faction (to a minimum cost of 0)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.research-station"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "research_station.webp"
@@ -62597,9 +62605,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Owner printing 1237 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -67107,7 +67115,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires 3 Shadow Marks to sponsor.  Target one of your locations.  The target location gains a Shadow Mark (which applies to your faction total) and gains +10 Military."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.shadow-base"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "shadow_base.webp"
@@ -67124,9 +67134,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Owner printing 1327 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
