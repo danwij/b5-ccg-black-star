@@ -180,6 +180,7 @@ export interface FactionState {
   powerBonus: number;
   thresholdReduction: number;
   sponsorDiscount: number;
+  assistantDiscounts?: Array<{ ambassadorId: string; generation: number; turn: number; amount: number; actionId: string }>;
   ambassadorInstanceId: string | null;
   conflictDeclared: boolean;
   healRotations: string[];

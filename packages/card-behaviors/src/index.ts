@@ -516,6 +516,9 @@ export interface EventBehavior {
 
 /** Activated character or enhancement ability (rotate + optional payments). */
 export interface SustainedBoostSpec {
+  /** Standard R1 ambassador assistance, independent of printed activated text. */
+  assistant?: boolean;
+  abilityAmounts?: Partial<Record<AbilityName, number>>;
   actorAmbassador?: boolean;
   kind: "nonzero" | "sourcePsi" | "intrigue" | "ability" | "all";
   ability?: AbilityName;
@@ -726,6 +729,10 @@ export interface CharacterBehavior {
    * (Lyta Empowered → Lyta Alexander).
    */
   canReplaceNamed?: string[];
+  mustReplaceNamed?: string[];
+  transferReplacementAttachments?: boolean;
+  assistantDiplomacyBonus?: number;
+  ledFleetMark?: { mark: MarkName; amount: number };
   /** When this card replaces a target, ban the target's identity from re-entry (Lyta Empowered). */
   onReplaceBanTarget?: boolean;
   /**
@@ -927,6 +934,8 @@ export interface EnhancementBehavior {
   requireHostTrait?: string;
   /** Host printed Psi must equal this (Latent Telepath → 0). */
   requireHostPrintedPsi?: number;
+  /** Continuous applicability, distinct from the attachment-time restriction. */
+  hostAbilityRequirePrintedPsi?: number;
   /** Host must not be a starting ambassador (Latent Telepath). */
   forbidAmbassador?: boolean;
   /** Host printed race must not be this (Latent Telepath → Narn). */
@@ -1737,6 +1746,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "character.agents-durkani-and-lyssa", character: { ignoresDamageAbilityReduction: true, abilityPerMarksInPlay: { ability: "intrigue", mark: "conspiracy", per: 2 } } }),
   behavior({ id: "character.grey-council-servitor", character: { abilityPerInnerCircle: { ability: "diplomacy", trait: "Grey Council Member" } } }),
   behavior({ id: "character.zack-allan", character: { abilityPerInnerCircle: { ability: "intrigue", race: "Human" } } }),
+  behavior({ id: "character.fashar", character: { cannotAttack: true, assistantDiplomacyBonus: 2 } }),
+  behavior({ id: "character.natoth", character: { canReplaceNamed: ["Ko'Dath"] } }),
+  behavior({ id: "character.natoth-strife", character: { canReplaceNamed: ["Ko'Dath"], ledFleetMark: { mark: "strife", amount: 1 } } }),
+  behavior({ id: "character.naparishu", character: { inherentTraits: ["Drakh Ambassador's Assistant"], activated: { rotate: true, target: "none", ops: [{ op: "grantChaos", amount: 1 }] } } }),
+  behavior({ id: "character.commander-ivanova", character: { canReplaceNamed: ["Susan Ivanova"], mustReplaceNamed: ["Susan Ivanova"], transferReplacementAttachments: true, activated: { rotate: true, target: "character", targetPrintedRace: "Human", validateTargets: true, ops: [{ op: "continuousAbility", ability: "leadership", amount: 1, until: "endOfTurn" }] } } }),
   behavior({ id: "character.kelsey", character: { cannotAttackMundaneRace: "Human" } }),
   behavior({ id: "character.ambitious-captain", character: { cannotSustainLeadingDamagedFleet: true } }),
   behavior({ id: "character.isn-reporter", character: { activated: { rotate: true, influenceCost: 7, target: "faction", allowSelfFactionTarget: true, requireRecentUnrestIncrease: true, ops: [{ op: "lowerRecentUnrest" }] } } }),
@@ -3278,6 +3292,7 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
     enhancement: {
       attachTo: "character",
       requireHostPrintedPsi: 0,
+      hostAbilityRequirePrintedPsi: 0,
       forbidAmbassador: true,
       forbidHostRace: "Narn",
       hostAbility: { ability: "psi", amount: 3 },

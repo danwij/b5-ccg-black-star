@@ -22,10 +22,15 @@ export function effectiveTraits(state: MatchState, card: CardInstance, definitio
   return [...new Set([...definition.boldTraits, ...aliases])].filter(trait => !card.suppressedBoldTraits.some(suppressed => suppressed.toLowerCase() === trait.toLowerCase()));
 }
 
-/** Conditional source-bestowed marks: actual current participation, never a permanent token. */
+/** Source-bestowed participation and leadership marks, never permanent tokens. */
 export function conditionalAttachedMarkTotal(state: MatchState, host: CardInstance, mark: MarkName, catalog: Map<string, CardDefinition>): number {
   if (host.zone !== "support" && host.zone !== "innerCircle") return 0;
-  return Object.values(state.instances).reduce((sum, source) => {
+  const leading = Object.values(state.instances).reduce((sum, source) => {
+    if (source.neutralized || cardTextBlanked(state, source, catalog) || !ledFleetIds(state, source).includes(host.id)) return sum;
+    const effect = getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.character?.ledFleetMark;
+    return sum + (effect?.mark === mark ? effect.amount : 0);
+  }, 0);
+  return leading + Object.values(state.instances).reduce((sum, source) => {
     if (source.attachedTo !== host.id || source.neutralized || (source.zone !== "support" && source.zone !== "innerCircle") || cardTextBlanked(state, source, catalog)) return sum;
     const effect = getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.enhancement?.hostMarkWhileParticipatingUsing;
     if (!effect || effect.mark !== mark) return sum;
@@ -455,6 +460,7 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
   const blocksIncrease = Object.values(state.instances).some(source => source.attachedTo === card.id && !source.neutralized && (source.zone === "support" || source.zone === "innerCircle") && !cardTextBlanked(state, source, catalog) && getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.aftermath?.hostCannotIncreaseAbilitiesExceptHealing);
 
   let total = baseAbility(card, definition, ability, state);
+  for (const mod of card.continuous) if (mod.family === "assistant" && mod.ability === ability && mod.amount > 1 && continuousActive(state, mod) && state.instances[mod.sourceId] && cardTextBlanked(state, state.instances[mod.sourceId], catalog)) total -= mod.amount - 1;
   const behaviorId =
     definition.behaviorRefsByRuleset[state.manifest.rulesetId] ??
     Object.values(definition.behaviorRefsByRuleset)[0];
@@ -645,7 +651,7 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
         ? [enhancement.hostAbility]
         : [];
     for (const hostAbility of hostAbilities) {
-      if (hostAbility.ability === ability) total += hostAbility.amount;
+      if (hostAbility.ability === ability && (enhancement?.hostAbilityRequirePrintedPsi === undefined || (definition.printedAbilities.psi ?? 0) === enhancement.hostAbilityRequirePrintedPsi)) total += hostAbility.amount;
     }
   }
   if (ability === "psi" && (definition.printedAbilities.psi ?? 0) <= 0 && total > 0) total += card.continuous.filter(mod => mod.ability === "psi" && mod.requiresExistingPsi && !mod.afterModifiers && continuousActive(state, mod)).reduce((sum, mod) => sum + mod.amount, 0);

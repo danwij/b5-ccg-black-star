@@ -971,6 +971,11 @@ function simpleAftermathBehavior(card: OwnerCardFace): string | null {
 }
 
 function simpleCharacterBehavior(card: OwnerCardFace): string | null {
+  if (card.id === "owner:251" && normalizeText(card.rulesText) === normalizeText("Must Replace Susan Ivanova.  Transfer all Aftermaths and Enhancements.  Rotate to give any Human character +1 Leadership for the rest of the turn.")) return "character.commander-ivanova";
+  if (card.id === "owner:496" && normalizeText(card.rulesText) === normalizeText("Fashar cannot attack. When Fashar assists a Non-Aligned ambassador, the ambassador gains +2 Diplomacy instead of +1.")) return "character.fashar";
+  if (card.id === "owner:964" && normalizeText(card.rulesText) === normalizeText("Na'Toth may replace Ko'Dath. Any fleet gains a Strife Mark while it is led by Na'Toth.")) return "character.natoth-strife";
+  if (card.id === "owner:965" && normalizeText(card.rulesText) === normalizeText("Na'Toth may replace Ko'Dath.")) return "character.natoth";
+  if (card.id === "owner:967" && normalizeText(card.rulesText) === normalizeText("Drakh Ambassador's Assistant. Rotate to place a Chaos Token on this character.")) return "character.naparishu";
   if (card.name === "Black Ops Consultant" && stripIdentityPrefix(normalizeText(card.rulesText)) === stripIdentityPrefix(normalizeText("Rotate Black Ops Consultant and target any character.  The target character may use Leadership as Intrigue for the rest of the turn."))) return "character.black-ops-consultant";
   if (card.name === "Elric" && stripIdentityPrefix(normalizeText(card.rulesText)) === stripIdentityPrefix(normalizeText("Techno-mage.  Treat Elric as a Seeress.  Discard Elric if the Shadow War has started.  Discard Elric if you have any Shadow Marks or Vorlon Marks."))) return "character.elric";
   if (card.name === "Lieutenant Tewart" && stripIdentityPrefix(normalizeText(card.rulesText)) === stripIdentityPrefix(normalizeText("Lieutenant Tewart becomes loyal to your race immediately after you sponsor him.  While leading a fleet, that fleet may participate in Diplomacy Conflicts using Military."))) return "character.lieutenant-tewart";

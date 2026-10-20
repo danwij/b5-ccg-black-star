@@ -12770,7 +12770,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Must Replace Susan Ivanova.  Transfer all Aftermaths and Enhancements.  Rotate to give any Human character +1 Leadership for the rest of the turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.commander-ivanova"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "commander_ivanova.webp"
@@ -12787,9 +12789,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, activated-rotate] wave=replace-attach",
+    "coverageNote": "Owner printing 251 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -25159,7 +25161,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Fashar cannot attack. When Fashar assists a Non-Aligned ambassador, the ambassador gains +2 Diplomacy instead of +1."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.fashar"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "fashar.webp"
@@ -25176,9 +25180,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Owner printing 496 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -48991,7 +48995,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Na'Toth may replace Ko'Dath. Any fleet gains a Strife Mark while it is led by Na'Toth."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.natoth-strife"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "na'toth_(fleet).webp"
@@ -49008,9 +49014,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Owner printing 964 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -49047,7 +49053,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Na'Toth may replace Ko'Dath."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.natoth"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "na'toth.webp"
@@ -49064,9 +49072,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Owner printing 965 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -49151,7 +49159,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Drakh Ambassador's Assistant. Rotate to place a Chaos Token on this character."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.naparishu"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "napar'ishu.webp"
@@ -49168,9 +49178,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 967 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
