@@ -15,7 +15,7 @@ export function factionGroupSetup(id: string, counterpart?: CardDefinition) {
   const peer = injectCard(s.engine, HUMAN, peerDef, "support"); peer.marks = {};
   return { ...s, peerDef, peer };
 }
-export function factionGroupRating(s: ReturnType<typeof factionGroupSetup>, ability: AbilityName) { return currentAbility(s.engine.state, s.engine.state.instances[s.peer.id], s.peerDef, ability, catalogMap()); }
+export function factionGroupRating(s: ReturnType<typeof factionGroupSetup>, ability: AbilityName) { return currentAbility(s.engine.state, s.engine.state.instances[s.peer.id], s.peerDef, ability, s.engine["deps"].catalog); }
 export function groupConflict(s: ReturnType<typeof factionGroupSetup>, targetId?: string) {
   const c = conflictFor(s.engine, s.peer.id, "intrigue"); c.initiatorSeat = NARN; if (s.definition.id === "owner:942") c.type = "military"; c.commitments = []; c.targetFactionSeat = targetId ? null : HUMAN; c.targetCardId = targetId ?? null; c.initiationAutomaticSupport = 2; return c;
 }

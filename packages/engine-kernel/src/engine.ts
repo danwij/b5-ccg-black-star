@@ -1,3 +1,4 @@
+import { beginCardAction } from "./action-lifetime";
 import { hasCharacterTrait } from "./stats";
 import type {
   AbilityName,
@@ -42,6 +43,8 @@ import {
   applyInfluence,
   ABILITIES,
   effectiveBabylonInfluence,
+  effectiveRace,
+  effectiveTraits,
   availableOrdinary,
   baseAbility,
   clampTension,
@@ -126,6 +129,7 @@ export class Engine {
   /** Card id being retrieved from discard (Lost Opportunities contingency context). */
   private retrievingCardId: string | null = null;
   private recordingEventEffects = false;
+  private currentSourceActionId?: string;
   /** While applying aftermath ops, tag recorded benefits to this aftermath play id. */
   private aftermathPlayContextId: string | null = null;
 
@@ -452,7 +456,7 @@ export class Engine {
           card.ownerSeat === actor &&
           card.zone === "submitted" &&
           !reserved.has(card.id) &&
-          this.def(card).boldTraits.some((entry) => entry.toLowerCase() === trait.toLowerCase()),
+          this.effectiveBoldTraits(card).some((entry) => entry.toLowerCase() === trait.toLowerCase()),
       );
       if (crusadeEligible.length < 20) {
         return { code: "illegal", message: "Crusade pile must contain at least 20 eligible cards after extraction (D04)." };
@@ -1007,7 +1011,7 @@ export class Engine {
       if (behavior.conflict.requireControlledTrait) {
         const trait = behavior.conflict.requireControlledTrait.toLowerCase();
         const has = controlled(this.state, actor).some((card) =>
-          this.def(card).boldTraits.some((entry) => entry.toLowerCase().includes(trait)),
+          this.inPlay(card) && this.effectiveBoldTraits(card).some((entry) => entry.toLowerCase().includes(trait)),
         );
         if (!has) throw new Error(`Requires a controlled ${behavior.conflict.requireControlledTrait}.`);
       }
@@ -1145,7 +1149,7 @@ export class Engine {
     }
     if (behavior.targetFleet) {
       const gate=behavior.targetFleet;
-      return type==="fleet" && (!gate.otherController || target.controllerSeat!==actor) && (!gate.ownRaceOtherController || (target.controllerSeat!==actor && this.def(target).printedRace===faction(this.state,actor).race));
+      return type==="fleet" && (!gate.otherController || target.controllerSeat!==actor) && (!gate.ownRaceOtherController || (target.controllerSeat!==actor && this.race(target)===faction(this.state,actor).race));
     }
     return true;
   }
@@ -1182,7 +1186,7 @@ export class Engine {
         if (card.zone !== "support" && card.zone !== "innerCircle") return false;
         if (gate.otherController && card.controllerSeat === actor) return false;
         if (gate.ownRaceOtherController) {
-          if (this.def(card).printedRace !== actorRace) return false;
+          if (this.race(card) !== actorRace) return false;
           if (card.controllerSeat === actor) return false;
         }
         if (gate.requireControllerUnrest) {
@@ -1233,8 +1237,8 @@ export class Engine {
         if (this.def(card).primaryType !== "location") return false;
         if (card.zone !== "support" && card.zone !== "innerCircle") return false;
         if (gate.otherController && card.controllerSeat === actor) return false;
-        if (gate.otherRace && this.def(card).printedRace === actorRace) return false;
-        if (gate.printedRaceMatchActor && this.def(card).printedRace !== actorRace) return false;
+        if (gate.otherRace && this.race(card) === actorRace) return false;
+        if (gate.printedRaceMatchActor && this.race(card) !== actorRace) return false;
         if (gate.sameRaceController && faction(this.state, card.controllerSeat).race !== actorRace) return false;
         return true;
       })
@@ -2109,9 +2113,10 @@ export class Engine {
     }
   }
 
-  private foreignCharacterSponsored(actor: string, definition: CardDefinition): void {
+  private foreignCharacterSponsored(actor: string, card: CardInstance): void {
+    const definition = this.def(card);
     const seat = faction(this.state, actor);
-    if (definition.primaryType !== "character" || !definition.printedRace || definition.printedRace === "Neutral" || definition.printedRace === seat.race) return;
+    if (definition.primaryType !== "character" || !this.race(card) || this.race(card) === "Neutral" || this.race(card) === seat.race) return;
     for (const source of Object.values(this.state.instances)) {
       const amount = this.behavior(source)?.enhancement?.unrestOnTargetForeignCharacterSponsor;
       if (!amount || !this.inPlay(source) || this.hostTextBlanked(source) || source.enhancedFactionSeat !== actor) continue;
@@ -3062,7 +3067,7 @@ export class Engine {
       if (card.suppressionClearedUntilEot) {
         card.suppressionClearedUntilEot = false;
         if (this.def(card).primaryType === "location" && card.capturedFromSeat) {
-          const printedRace = this.def(card).printedRace;
+          const printedRace = this.race(card);
           const controllerRace = faction(this.state, card.controllerSeat).race;
           const treatAsOwn = this.controllerTreatsCapturedAsOwn(card.controllerSeat);
           card.suppressed = Boolean(printedRace && printedRace !== controllerRace && !treatAsOwn);
@@ -3093,7 +3098,7 @@ export class Engine {
     const readyDamage=Object.values(this.state.instances).filter(source=>this.inPlay(source) && !this.hostTextBlanked(source)).flatMap(source=>{
       const effect=this.behavior(source)?.group?.readyDamageOtherRaceWithBasePsi;
       if(!effect)return [];
-      return controlled(this.state,source.controllerSeat).filter(target=>this.inPlay(target) && this.def(target).primaryType==="character" && this.def(target).printedRace!==effect.exceptRace && this.restingAbility(target,"psi")>0).map(target=>({id:target.id,amount:effect.amount}));
+      return controlled(this.state,source.controllerSeat).filter(target=>this.inPlay(target) && this.def(target).primaryType==="character" && this.race(target)!==effect.exceptRace && this.restingAbility(target,"psi")>0).map(target=>({id:target.id,amount:effect.amount}));
     });
     for(const effect of readyDamage) this.damage(this.state.instances[effect.id],effect.amount,false);
     this.state.readyRounds += 1;
@@ -3225,7 +3230,7 @@ export class Engine {
         if (loc.controllerSeat !== seat.seatId) continue;
         if (loc.zone !== "support" && loc.zone !== "innerCircle") continue;
         if (this.def(loc).primaryType !== "location") continue;
-        if (this.def(loc).printedRace === race) loyal += 1;
+        if (this.race(loc) === race) loyal += 1;
       }
       if (loyal > 0) seat.temporaryInfluence += perLoc * loyal;
     }
@@ -3259,7 +3264,7 @@ export class Engine {
   private characterAttackModifier(card: CardInstance, opponent: CardInstance | undefined, ability: AbilityName | undefined, attacking: boolean, field: "outgoing" | "resist"): number {
     const effect = this.hostTextBlanked(card) ? undefined : this.behavior(card)?.character?.attackModifiers;
     if (!effect || (effect.ability && effect.ability !== ability) || (effect.attackerOnly && !attacking) ||
-        (effect.opponentRace && (!opponent || this.def(opponent).printedRace !== effect.opponentRace)) || (effect.opponentType && (!opponent || this.def(opponent).primaryType !== effect.opponentType))) return 0;
+        (effect.opponentRace && (!opponent || this.race(opponent) !== effect.opponentRace)) || (effect.opponentType && (!opponent || this.def(opponent).primaryType !== effect.opponentType))) return 0;
     return effect[field] ?? 0;
   }
 
@@ -3366,7 +3371,7 @@ export class Engine {
       this.removeInstance(prior, "removed");
     }
     this.enterPlay(card, definition.primaryType === "agenda" ? "agenda" : "support", destinationSeat, "sponsor", actor);
-    this.foreignCharacterSponsored(actor, definition);
+    this.foreignCharacterSponsored(actor, card);
     const controllerSeat = faction(this.state, destinationSeat);
     if (definition.marksGranted.shadow || definition.marksGranted.vorlon) {
       this.giveMarks(controllerSeat, definition.marksGranted, card.id, true);
@@ -3423,8 +3428,8 @@ export class Engine {
     }
     if (host.neutralized && !effect.allowNeutralizedHost) return false;
     if (!this.enhancementHostLegal(effect, host)) return false;
-    const race = this.def(source).raceRestricted ? this.def(source).printedRace : null;
-    if (race && race !== "Neutral" && this.def(host).printedRace !== race && !this.enhancementUniversalRace(host)) return false;
+    const race = this.def(source).raceRestricted ? this.race(source) : null;
+    if (race && race !== "Neutral" && this.race(host) !== race && !this.enhancementUniversalRace(host)) return false;
     if (effect.exclusiveWeapon && Object.values(this.state.instances).some(other => other.id !== source.id && other.attachedTo === host.id && this.inPlay(other) && this.def(other).boldTraits.some(trait => /weapon/i.test(trait)))) return false;
     if (effect.uniquePerHost && Object.values(this.state.instances).some((other) => other.id !== source.id &&
       other.attachedTo === host.id && (other.zone === "support" || other.zone === "innerCircle") && this.def(other).identityKey === this.def(source).identityKey)) return false;
@@ -3489,16 +3494,16 @@ export class Engine {
   ): boolean {
     if (!enhancement) return true;
     const definition = this.def(host);
-    if (enhancement.requireForeignRaceLocation && (!definition.printedRace || definition.printedRace === "Neutral" || definition.printedRace === faction(this.state, host.controllerSeat).race)) return false;
+    if (enhancement.requireForeignRaceLocation && (!this.race(host) || this.race(host) === "Neutral" || this.race(host) === faction(this.state, host.controllerSeat).race)) return false;
     if (enhancement.requireHostAmbassadorRace && !this.state.factions.some(seat => seat.ambassadorInstanceId === host.id && seat.race === enhancement.requireHostAmbassadorRace)) return false;
-    if (enhancement.requireHostRace && definition.printedRace !== enhancement.requireHostRace && !this.enhancementUniversalRace(host)) return false;
+    if (enhancement.requireHostRace && this.race(host) !== enhancement.requireHostRace && !this.enhancementUniversalRace(host)) return false;
     if (enhancement.requireHostPsiGreaterThan !== undefined) {
       const psi = currentAbility(this.state, host, definition, "psi", this.deps.catalog);
       if (psi <= enhancement.requireHostPsiGreaterThan) return false;
     }
     if (enhancement.requireHostTrait) {
       const needle = enhancement.requireHostTrait.toLowerCase();
-      if (!definition.boldTraits.some((trait) => trait.toLowerCase().includes(needle))) return false;
+      if (!this.effectiveBoldTraits(host).some((trait) => trait.toLowerCase().includes(needle))) return false;
     }
     if (enhancement.requireHostPrintedPsi !== undefined) {
       if ((definition.printedAbilities.psi ?? 0) !== enhancement.requireHostPrintedPsi) return false;
@@ -3506,7 +3511,7 @@ export class Engine {
     if (enhancement.forbidAmbassador) {
       if (this.state.factions.some((seat) => seat.ambassadorInstanceId === host.id)) return false;
     }
-    if (enhancement.forbidHostRace && definition.printedRace === enhancement.forbidHostRace) return false;
+    if (enhancement.forbidHostRace && this.race(host) === enhancement.forbidHostRace) return false;
     return true;
   }
 
@@ -3552,7 +3557,7 @@ export class Engine {
     }
     // Carrier Group may host any number of each squadron; fixtures allow multiples on non-carriers too.
     const firstWeapon = !this.hostTextBlanked(host) && this.behavior(host)?.character?.onFirstWeaponGainStrife &&
-      this.def(card).boldTraits.some(trait => /weapon/i.test(trait)) && !Object.values(this.state.instances).some(other =>
+      this.effectiveBoldTraits(card).some(trait => /weapon/i.test(trait)) && !Object.values(this.state.instances).some(other =>
         other.attachedTo === host.id && this.inPlay(other) && this.def(other).primaryType === "enhancement" && this.def(other).boldTraits.some(trait => /weapon/i.test(trait)));
     card.attachedTo = host.id;
     if (firstWeapon) this.applyOps(host.controllerSeat, card, [{ op: "addMark", mark: "strife", amount: 1 }], [host.id]);
@@ -4006,7 +4011,7 @@ export class Engine {
     if (payment && target) { const cost = this.def(target).printedCost; if (cost === null || this.def(target).undefinedInfluenceCost) throw new Error("A defined printed cost is required."); return Math.max(payment.minimum ?? 0, payment.multiplier * cost + (payment.vorlonRequirement ? this.def(target).printedVorlonRequirement ?? 0 : 0)); }
     const kind = this.behavior(source)?.event?.effectTextCost;
     if (kind === "intrigue-conflicts") return 5 * this.state.conflicts.filter(conflict => (conflict.status === "initiated" || conflict.status === "resolved") && conflict.type === "intrigue").length;
-    if (kind === "ready-neutral-characters") return Object.values(this.state.instances).filter(card => this.inPlay(card) && this.def(card).primaryType === "character" && (!this.def(card).printedRace || this.def(card).printedRace === "Neutral") && !card.rotated && !card.neutralized).length;
+    if (kind === "ready-neutral-characters") return Object.values(this.state.instances).filter(card => this.inPlay(card) && this.def(card).primaryType === "character" && (!this.race(card) || this.race(card) === "Neutral") && !card.rotated && !card.neutralized).length;
     return 0;
   }
 
@@ -4035,7 +4040,7 @@ export class Engine {
 
   private isSpeciesMember(card: CardInstance, species: string): boolean {
     const definition = this.def(card);
-    if (definition.printedRace !== "Non-Aligned") return false;
+    if (this.race(card) !== "Non-Aligned") return false;
     const words = `${definition.name}. ${this.effectiveBoldTraits(card).join(" ")}`.toLowerCase();
     const needle = species.toLowerCase();
     if (definition.species.some(value=>value.toLowerCase()===needle)) return true;
@@ -4050,13 +4055,13 @@ export class Engine {
   private eventAdditionalTargetLegal(actor: string, event: NonNullable<Behavior["event"]>, target: CardInstance): boolean {
     if (event.targetPrintedCostPayment && (this.def(target).printedCost === null || this.def(target).undefinedInfluenceCost)) return false;
     if (event.requireReadyPositivePsiTarget && (this.def(target).primaryType !== "character" || target.rotated || target.neutralized || preDamageAbility(this.state,target,this.def(target),"psi",this.deps.catalog) <= 0)) return false;
-    if (event.promoteOwnLoyalConspiracy && (target.controllerSeat !== actor || target.zone !== "support" || this.def(target).primaryType !== "character" || this.def(target).printedRace !== faction(this.state, actor).race || this.markTotal(target, "conspiracy") < 1 || (!this.hostTextBlanked(target) && this.behavior(target)?.character?.cannotPromote) || this.hostHasAftermathFlag(target, "hostCannotPromote"))) return false;
+    if (event.promoteOwnLoyalConspiracy && (target.controllerSeat !== actor || target.zone !== "support" || this.def(target).primaryType !== "character" || this.race(target) !== faction(this.state, actor).race || this.markTotal(target, "conspiracy") < 1 || (!this.hostTextBlanked(target) && this.behavior(target)?.character?.cannotPromote) || this.hostHasAftermathFlag(target, "hostCannotPromote"))) return false;
     if (this.eventHostProtected(actor, target.id, event.target)) return false;
     if (event.ops.some(op => op.op === "removeNormalDamage" || (op.op === "removeDamage" && op.repair)) && this.fleetRepairBlocked(target)) return false;
-    if (event.targetForeignRace && (!this.def(target).printedRace || this.def(target).printedRace === "Neutral" || this.def(target).printedRace === faction(this.state, actor).race)) return false;
-    if (event.targetPrintedRace && this.def(target).printedRace !== event.targetPrintedRace) return false;
+    if (event.targetForeignRace && (!this.race(target) || this.race(target) === "Neutral" || this.race(target) === faction(this.state, actor).race)) return false;
+    if (event.targetPrintedRace && this.race(target) !== event.targetPrintedRace) return false;
     if (event.requireTargetMarksAll?.some(mark => this.markTotal(target, mark) < 1)) return false;
-    if (event.ops.some(op => op.op === "raceDrink" && this.def(target).printedRace === op.damageRace) && target.controllerSeat === actor) return false;
+    if (event.ops.some(op => op.op === "raceDrink" && this.race(target) === op.damageRace) && target.controllerSeat === actor) return false;
     if (event.variableInfluence && !this.variableTargetLegal(actor, event.variableInfluence, target)) return false;
     if (event.requireTargetAmbassador && !this.state.factions.some(seat => seat.ambassadorInstanceId === target.id)) return false;
     if (event.requireUnmarkedTargetInMarkedFaction) {
@@ -4457,7 +4462,7 @@ export class Engine {
         continue;
       }
       if (op.op === "damagePerActorTension") {
-        const target = this.state.instances[targets[0]], race = this.def(target).printedRace;
+        const target = this.state.instances[targets[0]], race = this.race(target);
         this.applyOps(actor, source, [{ op: "dealDamage", amount: this.state.tensions[tensionKey(seat.race, race!)] ?? 2, attack: false }], targets); continue;
       }
       if (op.op === "boostAllFleetsPerAmbassadorDestiny") {
@@ -4474,12 +4479,12 @@ export class Engine {
         this.recordBenefit({ kind: "markGrant", amount, mark: op.to, seatId: target.controllerSeat, targetInstanceId: target.id, targetEntryGeneration: target.entryGeneration }); continue;
       }
       if (op.op === "raceDrink") {
-        const target = this.state.instances[targets[0]], race = this.def(target).printedRace;
+        const target = this.state.instances[targets[0]], race = this.race(target);
         if (race === op.boostRace) this.boostCharacterAbilities(actor, source, target, 1);
         else if (race === op.damageRace) this.applyOps(actor, source, [{ op: "dealDamage", amount: 1, attack: false }], [target.id]);
         else if (race === "Human") this.applyOps(actor, source, [{ op: "grantAttackDamageResist", amount: 1, until: "endOfTurn" }], [target.id]);
         else if (race === "Minbari") this.applyOps(actor, source, [{ op: "temporaryMark", mark: "strife", amount: 1 }], [target.id]);
-        else if (race === "Non-Aligned" && !hasCharacterTrait(target, this.def(target), "Pak'ma'ra")) this.applyOps(actor, source, [{ op: "forceApplyInfluence", basis: "fixed", amount: 1 }], [target.id]);
+        else if (race === "Non-Aligned" && !hasCharacterTrait(target, this.def(target), "Pak'ma'ra",this.state,this.deps.catalog)) this.applyOps(actor, source, [{ op: "forceApplyInfluence", basis: "fixed", amount: 1 }], [target.id]);
         continue;
       }
       if (op.op === "boostCharactersPerDestiny") {
@@ -4760,7 +4765,7 @@ export class Engine {
         const error = applyInfluence(recipient, amount); if (error) throw new Error(error);
         this.recordBenefit({ kind: "forcedApplication", seatId: recipient.seatId, amount, ordinaryApplied: recipient.appliedInfluence - ordinaryBefore, temporaryApplied: temporaryBefore - recipient.temporaryInfluence, effectTurn: this.state.turn });
       } else if (op.op === "damageCharactersWithTrait") {
-        const recipients = Object.values(this.state.instances).filter(target => this.inPlay(target) && this.def(target).primaryType === "character" && this.def(target).boldTraits.some(trait => trait.toLowerCase().includes(op.trait.toLowerCase())) && !target.suppressedBoldTraits.some(trait => trait.toLowerCase().includes(op.trait.toLowerCase())));
+        const recipients = Object.values(this.state.instances).filter(target => this.inPlay(target) && this.def(target).primaryType === "character" && this.effectiveBoldTraits(target).some(trait => trait.toLowerCase().includes(op.trait.toLowerCase())) && !target.suppressedBoldTraits.some(trait => trait.toLowerCase().includes(op.trait.toLowerCase())));
         for (const target of recipients) {
           if (target.neutralized) continue;
           this.addNormalDamage(target, op.amount);
@@ -4824,6 +4829,7 @@ export class Engine {
           continue;
         }
         target.continuous.push({
+          cardActionId: this.ongoingActionId(source),
           ability: op.ability,
           amount: op.amount,
           afterModifiers: op.afterModifiers,
@@ -5093,6 +5099,7 @@ export class Engine {
         for (const ability of ABILITIES) {
           if (currentAbility(this.state, target, this.def(target), ability, this.deps.catalog) <= 0) continue;
           target.continuous.push({
+          cardActionId: this.ongoingActionId(source),
             ability,
             amount: op.amount,
             until: op.until,
@@ -5170,6 +5177,7 @@ export class Engine {
         target.dustStartedZeroPsi = printedPsi <= 0;
         target.dustNeutralizeAtEot = true;
         target.continuous.push({
+          cardActionId: this.ongoingActionId(source),
           ability: "psi",
           amount: 6,
           until: "endOfTurn",
@@ -5213,7 +5221,7 @@ export class Engine {
           amount: 1, reversible: true, reversed: false, targetInstanceId: picked.id, sourceInstanceId: source.id });
       } else if (op.op === "returnTopFleetToHand") {
         const fleet = Object.values(this.state.instances)
-          .filter((card) => card.ownerSeat === actor && card.zone === "discard" && this.def(card).primaryType === "fleet" && this.def(card).printedRace === op.race)
+          .filter((card) => card.ownerSeat === actor && card.zone === "discard" && this.def(card).primaryType === "fleet" && this.race(card) === op.race)
           .at(-1);
         if (!fleet) throw new Error("There is no matching fleet in your discard pile.");
         fleet.zone = "hand";
@@ -6682,7 +6690,7 @@ export class Engine {
       const definition = this.def(card);
       const name = definition.name.toLowerCase();
       if (excluded.has(name)) continue;
-      const race = definition.printedRace;
+      const race = this.race(card);
       const isShadowVorlon = race === "Shadow" || race === "Vorlon";
       const isNamed = named.has(name) || nameIncludes.some((part) => name.includes(part));
 
@@ -6709,7 +6717,7 @@ export class Engine {
     }
     for (const card of Object.values(this.state.instances)) {
       if (card.zone !== "support" && card.zone !== "innerCircle" && card.zone !== "agenda") continue;
-      const isDrakh = this.def(card).printedRace === "Drakh";
+      const isDrakh = this.race(card) === "Drakh";
       for (const mark of ["shadow", "vorlon"] as const) {
         if (op.purgeMarksExceptDrakh && isDrakh) continue;
         if (this.purgeMarkBlocked(mark)) continue;
@@ -7024,7 +7032,7 @@ export class Engine {
         !card.rotated &&
         !card.neutralized &&
         this.def(card).primaryType === "character" &&
-        this.def(card).boldTraits.some((trait) => trait.toLowerCase().includes("media")),
+        this.effectiveBoldTraits(card).some((trait) => trait.toLowerCase().includes("media")),
     );
     if (media.length === 0) throw new Error("Well Publicized requires a ready Media character.");
     if (media.length === 1) {
@@ -7078,7 +7086,7 @@ export class Engine {
       if (card.zone !== "support") return false;
       if (card.controllerSeat === actor) return false;
       if (this.def(card).primaryType !== "character") return false;
-      return this.def(card).printedRace === race;
+      return this.race(card) === race;
     });
     if (candidates.length === 0) {
       this.log("public", `No supporting ${race} characters are available to discard.`);
@@ -7114,7 +7122,7 @@ export class Engine {
       card.zone !== "support" ||
       card.controllerSeat === actor ||
       this.def(card).primaryType !== "character" ||
-      this.def(card).printedRace !== race
+      this.race(card) !== race
     ) {
       throw new Error("That character is not a legal Purge the Disloyal target.");
     }
@@ -7250,7 +7258,7 @@ export class Engine {
   }
 
   private freeRepairSources(actor: string, target: CardInstance): CardInstance[] {
-    if (!target || target.controllerSeat !== actor || !this.inPlay(target) || this.def(target).primaryType !== "fleet" || this.def(target).printedRace !== "Drakh" || target.rotated || target.neutralized || target.neutralizedAtTurn === this.state.turn || target.normalDamage <= 0 || this.fleetRepairBlocked(target) || !this.canRotateCard(target, actor)) return [];
+    if (!target || target.controllerSeat !== actor || !this.inPlay(target) || this.def(target).primaryType !== "fleet" || this.race(target) !== "Drakh" || target.rotated || target.neutralized || target.neutralizedAtTurn === this.state.turn || target.normalDamage <= 0 || this.fleetRepairBlocked(target) || !this.canRotateCard(target, actor)) return [];
     const cap = this.hostRepairMaxPerTurn(target);
     if (cap > 0 && (target.normalDamageRemovedThisTurn ?? 0) >= cap) return [];
     return controlled(this.state, actor).filter(source => {const spec = this.behavior(source)?.fleet?.freeSmallDrakhRepair;return spec && this.inPlay(source) && !source.neutralized && !this.hostTextBlanked(source) && source.normalDamage === 0 && source.severeDamage === 0 && (this.def(target).printedAbilities.military ?? 0) + (target.printedDelta.military ?? 0) <= spec.printedMaximum;});
@@ -7401,7 +7409,7 @@ export class Engine {
     const type = this.def(joining).primaryType;
     if (type !== "character" && type !== "fleet") return;
     const trait = gate.trait.toLowerCase();
-    const hasTrait = this.def(joining).boldTraits.some((entry) => entry.toLowerCase().includes(trait));
+    const hasTrait = this.effectiveBoldTraits(joining).some((entry) => entry.toLowerCase().includes(trait));
     if (hasTrait) return;
     this.addNormalDamage(joining, gate.amount);
     this.checkNeutralization(joining);
@@ -7444,7 +7452,7 @@ export class Engine {
 
   private optionalHalfFleetSource(target: CardInstance): CardInstance | undefined {
     if (this.def(target).primaryType !== "fleet") return undefined;
-    const race = this.def(target).printedRace;
+    const race = this.race(target);
     if (!race) return undefined;
     return Object.values(this.state.instances).find((card) => {
       if (card.rotated || card.neutralized) return false;
@@ -7597,7 +7605,7 @@ export class Engine {
     if (!this.behavior(attacker)?.character?.removeNeutralizedNeutralTeepFromGame) return;
     const definition = this.def(target);
     if (definition.primaryType !== "character") return;
-    if (definition.printedRace !== "Neutral") return;
+    if (this.race(target) !== "Neutral") return;
     if ((definition.printedAbilities.psi ?? 0) <= 0) return;
     this.removeInstance(target, "removed");
     this.log("public", `${this.def(target).name} is removed from the game.`);
@@ -7789,7 +7797,7 @@ export class Engine {
       if (behavior.requireHostTeep && (this.def(host).printedAbilities.psi ?? 0) <= 0) return false;
       if (behavior.requireHostTrait) {
         const needle = behavior.requireHostTrait.toLowerCase();
-        if (!this.def(host).boldTraits.some((trait) => trait.toLowerCase().includes(needle))) return false;
+        if (!this.effectiveBoldTraits(host).some((trait) => trait.toLowerCase().includes(needle))) return false;
       }
       return true;
     });
@@ -7834,7 +7842,7 @@ export class Engine {
       const ability = conflict?.commitments.find((entry) => entry.instanceId === target.id && entry.role !== "leader")?.asAbility;
       if (behavior.requireAttackAbilityNotPsi && ability === "psi") return false;
       if (behavior.requireAttackerRaceTensionAtMost !== undefined) {
-        const from = this.def(attacker).printedRace;
+        const from = this.race(attacker);
         const to = faction(this.state, target.controllerSeat).race;
         if (!from || (this.state.tensions[tensionKey(from, to)] ?? 2) > behavior.requireAttackerRaceTensionAtMost) return false;
       }
@@ -7888,6 +7896,8 @@ export class Engine {
       if (this.state.status === "finished") return;
       this.reconcileSourceAllowances();
       for(const source of Object.values(this.state.instances)) {
+        const fragile=this.behavior(source)?.character?.discardIfShadowWarOrControllerMarks;
+        if (fragile && this.inPlay(source) && !this.hostTextBlanked(source) && (this.state.shadowWar || this.factionMarkTotal(faction(this.state,source.controllerSeat),"shadow")>0 || this.factionMarkTotal(faction(this.state,source.controllerSeat),"vorlon")>0)) { this.removeInstance(source,"discard"); continue; }
         const mark=this.behavior(source)?.group?.discardIfControllerHasMark;
         if(mark && this.inPlay(source) && !this.hostTextBlanked(source) && this.factionMarkTotal(faction(this.state,source.controllerSeat),mark)>0)this.removeInstance(source,"discard");
       }
@@ -7899,7 +7909,7 @@ export class Engine {
         const unrestThreshold = this.behavior(source)?.enhancement?.discardAtTargetUnrestAtMost;
         if (unrestThreshold !== undefined && this.inPlay(source) && source.enhancedFactionSeat && !this.hostTextBlanked(source) && faction(this.state, source.enhancedFactionSeat).unrest <= unrestThreshold) this.removeInstance(source, "discard");
         const effect = this.behavior(source)?.enhancement?.blockFleetRepair;
-        if (effect && this.inPlay(source) && source.enhancedFactionSeat && !this.hostTextBlanked(source) && controlled(this.state, source.enhancedFactionSeat).filter(card => this.inPlay(card) && this.def(card).primaryType === "location" && this.def(card).printedRace === faction(this.state, source.enhancedFactionSeat!).race).length >= effect.discardAtLoyalLocations) this.removeInstance(source, "discard");
+        if (effect && this.inPlay(source) && source.enhancedFactionSeat && !this.hostTextBlanked(source) && controlled(this.state, source.enhancedFactionSeat).filter(card => this.inPlay(card) && this.def(card).primaryType === "location" && this.race(card) === faction(this.state, source.enhancedFactionSeat!).race).length >= effect.discardAtLoyalLocations) this.removeInstance(source, "discard");
       }
       const hasLocationDefense = Object.values(this.state.instances).some(source => this.behavior(source)?.location?.controlledFleetMilitaryOnDefense || this.behavior(source)?.agenda?.fleetMilitaryWhenControllerTargeted);
       const hasTargetedAbility = Object.values(this.state.instances).some(source => this.behavior(source)?.enhancement?.hostAbilityWhenFactionTargeted);
@@ -7909,7 +7919,7 @@ export class Engine {
       for (const card of Object.values(this.state.instances)) {
         if (card.zone !== "support" && card.zone !== "innerCircle") continue;
         const character = this.behavior(card)?.character;
-        if (hasNewAura || hasTargetedAbility || hasReadyAura || (hasLocationDefense && this.def(card).primaryType === "fleet") || character?.countedAbilityModifiers?.length || character?.abilityPerBabylonInfluence || character?.abilityPerInnerCircle || character?.abilityPerMarksInPlay || this.behavior(card)?.fleet?.militaryIfNamedInPlay) this.checkNeutralization(card);
+        if (character?.doubleAbilityWhile || hasNewAura || hasTargetedAbility || hasReadyAura || (hasLocationDefense && this.def(card).primaryType === "fleet") || character?.countedAbilityModifiers?.length || character?.abilityPerBabylonInfluence || character?.abilityPerInnerCircle || character?.abilityPerMarksInPlay || this.behavior(card)?.fleet?.militaryIfNamedInPlay) this.checkNeutralization(card);
       }
       const pending = this.state.pending;
       if (pending) {
@@ -8347,7 +8357,7 @@ export class Engine {
       (this.hostTextBlanked(card) ? 0 : (this.behavior(card)?.character?.attackDamageResist ?? 0) + (this.behavior(card)?.fleet?.attackDamageResist ?? 0)) +
       this.ledFleetAttackDamageResist(card) +
       this.monkAttackDamageResist(card);
-    const badgeResist = this.activeHostEnhancements(card).reduce((sum, effect) => sum + (effect.hostAttackResistPerInnerCircleTrait ? controlled(this.state, card.controllerSeat, "innerCircle").filter(member => this.def(member).primaryType === "character" && !this.hostTextBlanked(member) && hasCharacterTrait(member, this.def(member), effect.hostAttackResistPerInnerCircleTrait!)).length : 0), 0);
+    const badgeResist = this.activeHostEnhancements(card).reduce((sum, effect) => sum + (effect.hostAttackResistPerInnerCircleTrait ? controlled(this.state, card.controllerSeat, "innerCircle").filter(member => this.def(member).primaryType === "character" && !this.hostTextBlanked(member) && hasCharacterTrait(member, this.def(member), effect.hostAttackResistPerInnerCircleTrait!,this.state,this.deps.catalog)).length : 0), 0);
     remaining = Math.max(0, remaining - badgeResist);
     remaining = Math.max(0, remaining - permanentResist - this.characterAttackModifier(card, opponent, attackAbility, !wasAttacked, "resist"));
     for (const attached of Object.values(this.state.instances)) {
@@ -8542,8 +8552,8 @@ export class Engine {
     return !cardTextBlanked(this.state, effect?.usableWhileCaptured && source.capturedFromSeat && source.suppressedUntilTurn === null ? { ...source, suppressed: false } : source, this.deps.catalog);
   }
 
-  private factionCostDelta(seat: FactionState, definition: CardDefinition, promotion = false): number {
-    let delta = !promotion && definition.primaryType === "character" && (!definition.printedRace || definition.printedRace === "Neutral") ? 2 * this.activeConflictPolicies("neutral-sponsor-cost").length : 0;
+  private factionCostDelta(seat: FactionState, definition: CardDefinition, promotion = false, race = definition.printedRace): number {
+    let delta = !promotion && definition.primaryType === "character" && (!race || race === "Neutral") ? 2 * this.activeConflictPolicies("neutral-sponsor-cost").length : 0;
     const agenda = this.activeAgenda(seat);
     const controlledCards = controlled(this.state, seat.seatId).filter(card => this.inPlay(card));
     if (!promotion && definition.primaryType === "fleet" && agenda?.fleetDiscountWhenNone && !controlledCards.some(card => this.def(card).primaryType === "fleet")) delta -= agenda.fleetDiscountWhenNone;
@@ -8561,7 +8571,7 @@ export class Engine {
     }
     if (!promotion) for (const source of controlled(this.state, seat.seatId)) {
       const effect = this.behavior(source)?.group?.sponsorDiscountRaceFleetOrLeader;
-      if (effect && this.inPlay(source) && !source.neutralized && !this.hostTextBlanked(source) && definition.printedRace === effect.race &&
+      if (effect && this.inPlay(source) && !source.neutralized && !this.hostTextBlanked(source) && race === effect.race &&
           (definition.primaryType === "fleet" || (definition.primaryType === "character" && (definition.printedAbilities.leadership ?? 0) > 0))) delta -= effect.amount;
     }
     for (const source of controlled(this.state, seat.seatId)) {
@@ -8570,9 +8580,9 @@ export class Engine {
       if (promotion) delta -= location.promotionDiscount ?? 0;
       else if (definition.primaryType === "character" && location.characterSponsorDiscount) {
         const effect = location.characterSponsorDiscount;
-        const raceAmbassadorInPlay = definition.printedRace && definition.printedRace !== "Neutral" && this.state.factions.some(entry => {
+        const raceAmbassadorInPlay = race && race !== "Neutral" && this.state.factions.some(entry => {
           const ambassador = this.ambassadorCard(entry);
-          return ambassador && this.inPlay(ambassador) && this.def(ambassador).printedRace === definition.printedRace;
+          return ambassador && this.inPlay(ambassador) && this.race(ambassador) === race;
         });
         if (!effect.unlessRaceAmbassadorInPlay || !raceAmbassadorInPlay) delta -= effect.amount;
       }
@@ -8593,8 +8603,8 @@ export class Engine {
       if (effect.scope === "target" && source.enhancedFactionSeat !== seat.seatId) continue;
       if (effect.minUnrest !== undefined && seat.unrest < effect.minUnrest) continue;
       if (effect.atWar && !this.atWar(seat.seatId)) continue;
-      if (effect.ownRace && definition.printedRace !== seat.race) continue;
-      if (effect.neutralOnly && definition.printedRace && definition.printedRace !== "Neutral") continue;
+      if (effect.ownRace && race !== seat.race) continue;
+      if (effect.neutralOnly && race && race !== "Neutral") continue;
       if (effect.cardType === "fleet-or-leader") {
         if (definition.primaryType !== "fleet" && !(definition.primaryType === "character" && (definition.printedAbilities.leadership ?? 0) >= 2)) continue;
       } else if (definition.primaryType !== effect.cardType) continue;
@@ -8672,11 +8682,11 @@ export class Engine {
     if (cardBehavior?.character?.sponsorAnyFaction) {
       return Math.max(0, baseCost + this.factionCostDelta(seat, definition) + this.shadowCardSurcharge(seat, definition));
     }
-    if (definition.primaryType !== "character" && definition.raceRestricted && definition.printedRace && definition.printedRace !== seat.race && definition.printedRace !== "Neutral" && !(definition.primaryType === "enhancement" && this.legalSponsors(seat).some(sponsor => this.def(sponsor).printedRace === definition.printedRace || this.enhancementUniversalRace(sponsor)))) return "illegal";
+    if (definition.primaryType !== "character" && definition.raceRestricted && definition.printedRace && definition.printedRace !== seat.race && definition.printedRace !== "Neutral" && !(definition.primaryType === "enhancement" && this.legalSponsors(seat).some(sponsor => this.race(sponsor) === definition.printedRace || this.enhancementUniversalRace(sponsor)))) return "illegal";
     let cost = baseCost;
     if (definition.primaryType === "enhancement" && controlled(this.state, seat.seatId).some(source => this.inPlay(source) && this.behavior(source)?.location?.halveEnhancementSponsorCost && this.locationCostTextActive(source))) cost = Math.ceil(cost / 2);
     if (fleetBehavior?.discountPerInnerCircleSpecies) {
-      const species = new Set(controlled(this.state, seat.seatId, "innerCircle").filter(card => this.def(card).primaryType === "character" && this.def(card).printedRace === "Non-Aligned").flatMap(card => this.def(card).species));
+      const species = new Set(controlled(this.state, seat.seatId, "innerCircle").filter(card => this.def(card).primaryType === "character" && this.race(card) === "Non-Aligned").flatMap(card => this.def(card).species));
       cost -= Math.floor(species.size / fleetBehavior.discountPerInnerCircleSpecies);
     }
     if (fleetBehavior?.sponsorDiscountPerControlledTrait) {
@@ -8710,7 +8720,7 @@ export class Engine {
     }
     const namedDiscount = sponsorId ? (this.state.instances[sponsorId] ? this.namedSponsorDiscount(this.state.instances[sponsorId], definition) : 0) : Math.max(0, ...controlled(this.state, seat.seatId, "innerCircle").map(source => this.namedSponsorDiscount(source, definition)));
     const traitDiscount=cardBehavior?.group?.sponsorByTraitDiscount;
-    const matchingSponsor=(source:CardInstance)=>source.zone==="innerCircle" && !source.rotated && !source.neutralized && source.neutralizedAtTurn!==this.state.turn && hasCharacterTrait(source,this.def(source),traitDiscount!.trait);
+    const matchingSponsor=(source:CardInstance)=>source.zone==="innerCircle" && !source.rotated && !source.neutralized && source.neutralizedAtTurn!==this.state.turn && hasCharacterTrait(source,this.def(source),traitDiscount!.trait,this.state,this.deps.catalog);
     const wifeDiscount=traitDiscount && (sponsorId ? Boolean(this.state.instances[sponsorId] && matchingSponsor(this.state.instances[sponsorId])) : controlled(this.state,seat.seatId).some(matchingSponsor)) ? traitDiscount.amount : 0;
     return Math.max(0, cost + this.factionCostDelta(seat, definition) + this.shadowCardSurcharge(seat, definition) - hostDiscount - namedDiscount - wifeDiscount);
   }
@@ -8734,7 +8744,7 @@ export class Engine {
     )?.type;
     for (const source of Object.values(this.state.instances)) {
       if (source.neutralized || (source.zone !== "support" && source.zone !== "innerCircle")) continue;
-      if (!this.hostTextBlanked(source) && hasCharacterTrait(card, this.def(card), "Senator")) total += this.behavior(source)?.group?.senatorAttackDamageResist ?? 0;
+      if (!this.hostTextBlanked(source) && hasCharacterTrait(card, this.def(card), "Senator",this.state,this.deps.catalog)) total += this.behavior(source)?.group?.senatorAttackDamageResist ?? 0;
       if (source.controllerSeat !== card.controllerSeat) continue;
       const aura =
         this.behavior(source)?.group?.controlledCharactersAttackDamageResist ??
@@ -8810,7 +8820,8 @@ export class Engine {
   private promotionCost(seat: FactionState, card: CardInstance): number {
     const definition = this.def(card);
     const base = definition.printedCost ?? 0;
-    const racial = definition.printedRace && definition.printedRace !== "Neutral" && definition.printedRace !== seat.race ? base * 2 : base;
+    const race = this.race(card);
+    const racial = race && race !== "Neutral" && race !== seat.race ? base * 2 : base;
     let cost = racial + controlled(this.state, seat.seatId, "innerCircle").length;
     const ignoredTraits = new Set(controlled(this.state, seat.seatId).filter(source => this.inPlay(source) && !source.neutralized && !this.hostTextBlanked(source))
       .map(source => this.behavior(source)?.group?.promotionIgnoreInnerCircleTrait).filter((trait): trait is string => Boolean(trait)));
@@ -8824,7 +8835,7 @@ export class Engine {
       const discount = this.behavior(attached)?.aftermath?.hostPromoteDiscount ?? 0;
       cost -= discount;
     }
-    return Math.max(0, cost + this.factionCostDelta(seat, definition, true));
+    return Math.max(0, cost + this.factionCostDelta(seat, definition, true, this.race(card)));
   }
 
   private canPromote(seat: FactionState, card: CardInstance | undefined): boolean {
@@ -8897,13 +8908,12 @@ export class Engine {
   }
 
   private effectiveBoldTraits(card: CardInstance): string[] {
-    const suppressed = new Set(card.suppressedBoldTraits.map((trait) => trait.toLowerCase()));
-    return this.def(card).boldTraits.filter((trait) => !suppressed.has(trait.toLowerCase()));
+    return effectiveTraits(this.state, card, this.def(card), this.deps.catalog);
   }
 
   private participationTextAllows(card: CardInstance, conflict: ConflictState): boolean {
     const participants = [card, ...Object.values(this.state.instances).filter((leader) => leader.leaderOf === card.id)];
-    if (this.activeConflictPolicies("exclude-neutral").some(effect => effect.conflictId === conflict.id) && participants.some(participant => !this.def(participant).printedRace || this.def(participant).printedRace === "Neutral")) return false;
+    if (this.activeConflictPolicies("exclude-neutral").some(effect => effect.conflictId === conflict.id) && participants.some(participant => !this.race(participant) || this.race(participant) === "Neutral")) return false;
     return participants.every((participant) => !this.behavior(participant)?.character?.participationRequiresOwnOrTargetedConflict ||
       this.hostTextBlanked(participant) || conflict.initiatorSeat === participant.controllerSeat || this.conflictTargetsController(conflict, participant.controllerSeat));
   }
@@ -9007,7 +9017,7 @@ export class Engine {
     const requested = this.state.currentArgs.sourceAbility as AbilityName | undefined;
     const converted = this.conversionSources(card, fallback).find(source => (!requested || source === requested) && currentAbility(this.state, card, this.def(card), source, this.deps.catalog) > 0);
     if (converted && (requested === converted || currentAbility(this.state, card, this.def(card), fallback, this.deps.catalog) <= 0)) return { source: converted, as: fallback };
-    const fleetAlternate = !this.hostTextBlanked(card) && this.behavior(card)?.fleet?.participationUsingMilitary?.includes(conflict.type);
+    const fleetAlternate = (!this.hostTextBlanked(card) && this.behavior(card)?.fleet?.participationUsingMilitary?.includes(conflict.type)) || (this.def(card).primaryType === "fleet" && Object.values(this.state.instances).some(leader => leader.leaderOf === card.id && leader.controllerSeat === card.controllerSeat && this.inPlay(leader) && !leader.neutralized && !this.hostTextBlanked(leader) && this.behavior(leader)?.character?.ledFleetParticipationUsingMilitary?.includes(conflict.type)));
     if (fleetAlternate && (!requested || requested === "military")) return { source: "military", as: "military" };
     const asRequested = this.state.currentArgs.asAbility as AbilityName | undefined;
     const halfAs =
@@ -9123,13 +9133,13 @@ export class Engine {
       .map((commitment) => this.state.instances[commitment.instanceId])
       .filter((target) => target && (target.zone === "support" || target.zone === "innerCircle") && !target.neutralized && target.controllerSeat !== attacker.controllerSeat)
       .filter((target) => !this.cannotBeAttacked(target))
-      .filter(target => !(this.activeHostEnhancements(attacker).some(effect => effect.hostCannotAttackOwnRaceInConflict) && this.def(target).primaryType === "character" && this.def(target).printedRace && this.def(target).printedRace !== "Neutral" && this.def(target).printedRace === this.def(attacker).printedRace))
+      .filter(target => !(this.activeHostEnhancements(attacker).some(effect => effect.hostCannotAttackOwnRaceInConflict) && this.def(target).primaryType === "character" && this.race(target) && this.race(target) !== "Neutral" && this.race(target) === this.race(attacker)))
       .filter((target) => {
         if (!this.hostTextBlanked(target) && this.behavior(target)?.character?.cannotBeAttackedByDoomCharacters && this.def(attacker).primaryType === "character" && this.markTotal(attacker, "doom") > 0) return false;
         if (this.hasCombatRestriction(target, "no-large-fleet-attackers") && this.def(attacker).primaryType === "fleet" && (this.def(attacker).printedAbilities.military ?? 0) >= 5) return false;
 
         const restrictedRace = this.behavior(attacker)?.character?.cannotAttackMundaneRace;
-        if (!restrictedRace || this.hostTextBlanked(attacker) || this.def(target).primaryType !== "character" || this.def(target).printedRace !== restrictedRace) return true;
+        if (!restrictedRace || this.hostTextBlanked(attacker) || this.def(target).primaryType !== "character" || this.race(target) !== restrictedRace) return true;
         // R1 Teep / Mundane: judge possession of Psi when fully healed, not its damage-reduced value.
         return preDamageAbility(this.state, target, this.def(target), "psi", this.deps.catalog) > 0;
       })
@@ -9192,7 +9202,7 @@ export class Engine {
           }
           if (aftermath?.requireTargetHomeFactionAmbassador) {
             const seatRace = faction(this.state, card.controllerSeat).race;
-            if (!this.def(card).printedRace || this.def(card).printedRace !== seatRace) return false;
+            if (!this.race(card) || this.race(card) !== seatRace) return false;
           }
           return true;
         })
@@ -9209,7 +9219,7 @@ export class Engine {
           }
           if (aftermath?.requireTargetOtherRaceThanFaction) {
             const seatRace = faction(this.state, card.controllerSeat).race;
-            if (!this.def(card).printedRace || this.def(card).printedRace === seatRace) return false;
+            if (!this.race(card) || this.race(card) === seatRace) return false;
           }
           return true;
         })
@@ -9265,7 +9275,7 @@ export class Engine {
           }
           if (total < aftermath.requireTargetMarksAmong.amount) continue;
         }
-        if (aftermath?.requireTargetPrintedRace && this.def(card).printedRace !== aftermath.requireTargetPrintedRace) {
+        if (aftermath?.requireTargetPrintedRace && this.race(card) !== aftermath.requireTargetPrintedRace) {
           continue;
         }
         if (aftermath?.requireTargetMundane && (this.def(card).printedAbilities.psi ?? 0) > 0) continue;
@@ -9364,7 +9374,7 @@ export class Engine {
         if (!this.inPlay(fleet)) return false;
         if (aftermath?.requireTargetSupportedElderConflict && !this.state.conflicts.some(c => (c.status === "initiated" || c.status === "resolved") && ["shadow", "vorlon"].includes(getBehavior(c.behaviorId)?.conflict?.requireFactionMarks?.mark ?? "") && (c.commitments.some(entry => entry.instanceId === fleet.id && entry.role === "support" && (entry.entryGeneration === undefined || entry.entryGeneration === fleet.entryGeneration)) || c.fleetSupportEntries?.some(entry => entry.id === fleet.id && entry.generation === fleet.entryGeneration)))) return false;
         if (aftermath?.requireTargetOtherController && fleet.controllerSeat === actor) return false;
-        if (aftermath?.requireTargetRaceMatchActor && this.def(fleet).printedRace !== actorRace) return false;
+        if (aftermath?.requireTargetRaceMatchActor && this.race(fleet) !== actorRace) return false;
         if (aftermath?.requireTargetMilitaryExact !== undefined) {
           const military = currentAbility(this.state, fleet, this.def(fleet), "military", this.deps.catalog);
           if (military !== aftermath.requireTargetMilitaryExact) return false;
@@ -9632,7 +9642,7 @@ export class Engine {
           !card.rotated &&
           !card.neutralized &&
           this.def(card).primaryType === "character" &&
-          this.def(card).boldTraits.some((trait) => trait.toLowerCase().includes("media")),
+          this.effectiveBoldTraits(card).some((trait) => trait.toLowerCase().includes("media")),
       );
       if (!media) return false;
     }
@@ -9664,10 +9674,10 @@ export class Engine {
   }
 
   private enhancementSponsorLegal(source: CardInstance, sponsor: CardInstance): boolean {
-    const race = this.behavior(source)?.enhancement?.requireSponsorRace ?? (this.def(source).primaryType === "enhancement" && this.def(source).raceRestricted ? this.def(source).printedRace : null);
+    const race = this.behavior(source)?.enhancement?.requireSponsorRace ?? (this.def(source).primaryType === "enhancement" && this.def(source).raceRestricted ? this.race(source) : null);
     const trait = this.behavior(source)?.enhancement?.requireSponsorTrait;
     if (trait && !this.effectiveBoldTraits(sponsor).some(text => text.toLowerCase().includes(trait.toLowerCase()))) return false;
-    return !race || this.def(sponsor).printedRace === race || this.enhancementUniversalRace(sponsor);
+    return !race || this.race(sponsor) === race || this.enhancementUniversalRace(sponsor);
   }
 
   private namedSponsorDiscount(source: CardInstance, definition: CardDefinition): number {
@@ -9696,7 +9706,7 @@ export class Engine {
   private identityAllows(definition: CardDefinition): boolean {
     const homeworld = getBehavior(definition.behaviorRefsByRuleset[this.state.manifest.rulesetId])?.location?.racialHomeworld;
     if (homeworld && Object.values(this.state.instances).some(other => this.inPlay(other) &&
-        this.def(other).printedRace === definition.printedRace && this.behavior(other)?.location?.racialHomeworld)) return false;
+        this.race(other) === definition.printedRace && this.behavior(other)?.location?.racialHomeworld)) return false;
     if (this.state.bannedIdentityKeys.includes(definition.identityKey)) return false;
     if (definition.identityClass === "unique" && this.state.usedUnique.includes(definition.identityKey)) return false;
     if (definition.personalityKey && this.state.removedPersonalities.includes(definition.personalityKey)) return false;
@@ -9742,6 +9752,7 @@ export class Engine {
     card.textSuppressions = [];
     card.continuous = [];
     card.abilityConversions = undefined;
+    card.loyaltyRace = undefined;
     card.printedDelta = {};
     card.zeroed = false;
     card.lastEntryMethod = method;
@@ -9755,6 +9766,7 @@ export class Engine {
     }
     if (this.def(card).identityClass === "unique") this.consumeUnique(card);
     const characterBehavior = this.behavior(card)?.character;
+    if (method === "sponsor" && characterBehavior?.onSponsoredLoyaltyToController && this.def(card).printedRace !== "Drakh") card.loyaltyRace = faction(this.state, controller).race;
     const onPut = characterBehavior?.onPutIntoPlay;
     if (onPut === "choose-keep-ability" && (method === "sponsor" || method === "putIntoPlay" || method === "consultants")) {
       this.prompt(this.choice({
@@ -9906,9 +9918,9 @@ export class Engine {
           (gate.ready && (target.rotated || target.neutralized)) ||
           (gate.nonAmbassador && this.state.factions.some(seat=>seat.ambassadorInstanceId===target.id))) return false;
     }
-    if (target && activated.targetTypes && activated.targetPrintedRace && this.def(target).printedRace!==activated.targetPrintedRace) return false;
+    if (target && activated.targetTypes && activated.targetPrintedRace && this.race(target)!==activated.targetPrintedRace) return false;
     if (target && activated.targetEnhancedFactionFleet && target.controllerSeat !== source.enhancedFactionSeat) return false;
-    if (target && activated.targetFleetRaces && !activated.targetFleetRaces.includes(this.def(target).printedRace ?? "")) return false;
+    if (target && activated.targetFleetRaces && !activated.targetFleetRaces.includes(this.race(target) ?? "")) return false;
     if (target && activated.requireReadyLowerMilitaryTarget && (target.rotated || target.neutralized || !this.canRotateCard(target, actor) || currentAbility(this.state, target, this.def(target), "military", this.deps.catalog) >= currentAbility(this.state, source, this.def(source), "military", this.deps.catalog))) return false;
     if (activated.ops.some(op => op.op === "repairPerBaseMilitary") && (!target || target.neutralized || target.normalDamage <= 0 || this.fleetRepairBlocked(target))) return false;
     if (activated.requireAmbassadorSupporting && !this.ambassadorSupporting(actor)) return false;
@@ -9948,10 +9960,15 @@ export class Engine {
     const type = this.def(target).primaryType;
     if (activated.target === "fleet-or-location") return (type === "fleet" || type === "location") && target.controllerSeat === actor;
     if (activated.target === "fleet") return type === "fleet" && (activated.fleetTargetAnyFaction || target.controllerSeat === actor) &&
-      (!activated.targetPrintedRace || this.def(target).printedRace === activated.targetPrintedRace);
+      (!activated.targetPrintedRace || this.race(target) === activated.targetPrintedRace);
     if (activated.target === "character" || activated.target === "controlled-character") return type === "character" &&
-      (activated.target !== "controlled-character" || target.controllerSeat === actor) && (!activated.targetPrintedRace || this.def(target).printedRace === activated.targetPrintedRace);
+      (activated.target !== "controlled-character" || target.controllerSeat === actor) && (!activated.targetPrintedRace || this.race(target) === activated.targetPrintedRace);
     return false;
+  }
+
+  private ongoingActionId(source: CardInstance): string | undefined {
+    const action = this.state.sourceActions?.find(entry => entry.id === this.currentSourceActionId);
+    return action?.sourceId === source.id && action.generation === source.entryGeneration ? action.id : undefined;
   }
 
   private startSustainedBoost(actor: string, source: CardInstance, activated: ActivatedBehavior, targetId: string | null): void {
@@ -9967,7 +9984,7 @@ export class Engine {
       for (const ability of abilities) {
         if (spec.kind === "nonzero" && currentAbility(this.state, target, this.def(target), ability, this.deps.catalog) <= 0) continue;
         if (targetAmount <= 0 || this.hostBlocksAbilityIncreases(target)) continue;
-        target.continuous.push({ ability, amount: targetAmount, until: spec.whileRotated ? "whileSourceRotated" : "endOfTurn", sourceId: source.id, sourceGeneration: source.entryGeneration, sustainActionId: id, createsPsi: false });
+        target.continuous.push({ cardActionId: this.ongoingActionId(source), ability, amount: targetAmount, until: spec.whileRotated ? "whileSourceRotated" : "endOfTurn", sourceId: source.id, sourceGeneration: source.entryGeneration, sustainActionId: id, createsPsi: false });
       }
     }
     if (spec.neutralizeSourceWithTarget && targets.some(target => target.neutralized)) {
@@ -10091,7 +10108,7 @@ export class Engine {
             // R1: teep = character whose Psi would be positive if fully healed.
             if ((this.def(target).printedAbilities.psi ?? 0) <= 0) return false;
           }
-          if (activated.targetPrintedRace && this.def(target).printedRace !== activated.targetPrintedRace) {
+          if (activated.targetPrintedRace && this.race(target) !== activated.targetPrintedRace) {
             return false;
           }
           if (activated.maxTargetHighestAbility !== undefined) {
@@ -10344,31 +10361,36 @@ export class Engine {
       card.printedDelta[ability] = (card.printedDelta[ability] ?? 0) - activated.printedPayment.amount;
     }
     if (activated.rotate) this.rotateCard(card);
-    if (activated.sustainedBoost) this.startSustainedBoost(actor, card, activated, targetId);
-    if (activated.rotateTargetAndPurgeMark && chosenMark && targetId) {
-      this.rotateCard(this.state.instances[targetId]);
-      this.applyOps(actor, card, [{ op: "purgeMark", mark: chosenMark, amount: 1 }], [targetId]);
-    }
-    if (behavior?.character?.replaceSheridanReborn) {
-      this.replaceWithSheridanReborn(actor, card);
-    } else {
-      const ops =
-        signedAmount === undefined
-          ? activated.ops
-          : activated.ops.map((op) =>
-              op.op === "adjustUnrest" ||
-              op.op === "adjustTension" ||
-              op.op === "adjustTensionBetweenFactions"
-                ? { ...op, amount: signedAmount }
-                : op,
-            );
-      const targets = targetId ? [targetId] : [];
-      if (destinationFactionSeat) targets.push(`seat:${destinationFactionSeat}`);
-      this.applyOps(actor, card, [...ops, ...(activated.variableInfluence ? this.variableInfluenceOps(activated.variableInfluence, targetId ? this.state.instances[targetId] : card, variableAmount!) : [])], targets.length ? targets : activated.variableInfluence ? [card.id] : targets);
-    }
-    if (activated.discardSelf) {
-      this.removeInstance(card, "discard");
-    }
+    const action = beginCardAction(this.state, card, `activate:${activated.choiceId ?? "default"}`);
+    const previousActionId = this.currentSourceActionId;
+    this.currentSourceActionId = action.id;
+    try {
+      if (activated.sustainedBoost) this.startSustainedBoost(actor, card, activated, targetId);
+      if (activated.rotateTargetAndPurgeMark && chosenMark && targetId) {
+        this.rotateCard(this.state.instances[targetId]);
+        this.applyOps(actor, card, [{ op: "purgeMark", mark: chosenMark, amount: 1 }], [targetId]);
+      }
+      if (behavior?.character?.replaceSheridanReborn) {
+        this.replaceWithSheridanReborn(actor, card);
+      } else {
+        const ops =
+          signedAmount === undefined
+            ? activated.ops
+            : activated.ops.map((op) =>
+                op.op === "adjustUnrest" ||
+                op.op === "adjustTension" ||
+                op.op === "adjustTensionBetweenFactions"
+                  ? { ...op, amount: signedAmount }
+                  : op,
+              );
+        const targets = targetId ? [targetId] : [];
+        if (destinationFactionSeat) targets.push(`seat:${destinationFactionSeat}`);
+        this.applyOps(actor, card, [...ops, ...(activated.variableInfluence ? this.variableInfluenceOps(activated.variableInfluence, targetId ? this.state.instances[targetId] : card, variableAmount!) : [])], targets.length ? targets : activated.variableInfluence ? [card.id] : targets);
+      }
+      if (activated.discardSelf) {
+        this.removeInstance(card, "discard");
+      }
+    } finally { this.currentSourceActionId = previousActionId; }
     this.log("public", `${this.name(actor)} uses ${this.def(card).name}'s ability.`);
     this.noteChance(actor, true);
     if (this.state.pending) this.defer(actor, true);
@@ -10530,6 +10552,7 @@ export class Engine {
     card.leaderOf = null;
     card.continuous = [];
     card.abilityConversions = undefined;
+    card.loyaltyRace = undefined;
     card.printedDelta = {};
     card.enhancedFactionSeat = undefined;
     card.combatRestrictions = [];
@@ -10780,7 +10803,7 @@ export class Engine {
 
   private restrictedCount(seat: FactionState): number {
     return controlled(this.state, seat.seatId).filter((card) => {
-      const race = this.def(card).printedRace;
+      const race = this.race(card);
       return race && race !== "Psi Corps" && race !== "Neutral" && (card.zone === "support" || card.zone === "innerCircle");
     }).length;
   }
@@ -10997,7 +11020,7 @@ export class Engine {
         attached.faceDown = false;
         attached.attachedTo = null;
       }
-      const printedRace = this.def(card).printedRace;
+      const printedRace = this.race(card);
       const controllerRace = faction(this.state, newController).race;
       // Recapture by a faction of the location's race restores inherent text (R1 p. 25 / civil-war note).
       // Imperialism: controller may use captured locations as if they were their own.
@@ -11027,7 +11050,7 @@ export class Engine {
 
   /** Protecting Your Race / Imperialism hooks after a location capture. */
   private notifyLocationCaptured(location: CardInstance, priorController: string, newController: string): void {
-    const printedRace = this.def(location).printedRace;
+    const printedRace = this.race(location);
     for (const card of Object.values(this.state.instances)) {
       if (card.zone !== "support" && card.zone !== "innerCircle" && card.zone !== "agenda") continue;
       const behavior = this.behavior(card);
@@ -11385,6 +11408,8 @@ export class Engine {
     return base.filter((seatId) => activeFactions(this.state).some((seat) => seat.seatId === seatId));
   }
 
+  private race(card: CardInstance): string | null { return effectiveRace(card, this.def(card)); }
+
   private def(card: CardInstance): CardDefinition {
     const definition = this.deps.catalog.get(card.definitionId);
     if (!definition) throw new Error(`Missing definition ${card.definitionId}.`);
@@ -11426,6 +11451,7 @@ export class Engine {
       definitionId: reveal ? card.definitionId : undefined,
       name: reveal ? this.def(card).name : undefined,
       primaryType: reveal ? this.def(card).primaryType : undefined,
+      race: reveal ? this.race(card) : undefined,
       ownerSeat: card.ownerSeat,
       controllerSeat: card.controllerSeat,
       zone: card.zone,

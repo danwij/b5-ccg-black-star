@@ -7163,7 +7163,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate Black Ops Consultant and target any character.  The target character may use Leadership as Intrigue for the rest of the turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.black-ops-consultant"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "black_ops_consultant.webp"
@@ -7180,9 +7182,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 141 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -22343,7 +22345,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Techno-mage.  Treat Elric as a Seeress.  Discard Elric if the Shadow War has started.  Discard Elric if you have any Shadow Marks or Vorlon Marks."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.elric"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "elric.webp"
@@ -22360,9 +22364,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, vote-isa-war-civil] wave=politics",
+    "coverageNote": "Owner printing 441 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -40781,7 +40785,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Lieutenant Tewart becomes loyal to your race immediately after you sponsor him.  While leading a fleet, that fleet may participate in Diplomacy Conflicts using Military."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.lieutenant-tewart"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "lieutenant_tewart.webp"
@@ -40798,9 +40804,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Owner printing 803 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -45742,7 +45748,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Michael Garibaldi's Intrigue is doubled while he is opposing an Intrigue conflict or while he is attacked.  Michael Garibaldi may use his Intrigue as Diplomacy."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.michael-garibaldi"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "michael_garibaldi.webp"
@@ -45759,9 +45767,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 900 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -49644,7 +49652,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Navigator Robertson becomes loyal to your race immediately after you sponsor her.  While leading a fleet, that fleet may participate in Leadership Conflicts using Military."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.navigator-robertson"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "navigator_robertson.webp"
@@ -49661,9 +49671,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Owner printing 977 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

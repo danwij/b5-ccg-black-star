@@ -1,3 +1,4 @@
+import {conversionIds,probeAbilityConversion} from "../ability-conversion-fixtures";
 import {sourceEconomyIds,probeSourceEconomy} from "../source-economy-fixtures";
 import {marginOutcomeIds,probeMarginOutcome} from "../margin-outcome-fixtures";
 import {abilityControlIds,probeAbilityControl} from "../ability-control-fixtures";
@@ -292,6 +293,7 @@ export function probeCore(plan: CardTestPlan): void {
  * Also asserts the nearest illegal neighbor when a target kind exists.
  */
 export function probeMechanism(plan: CardTestPlan): void {
+  if (conversionIds.includes(plan.card.id)) { probeAbilityConversion(plan.card); return; }
   if (aftermathStateIds.includes(plan.card.id)) { probeAftermathState(plan.card); return; }
   if (economyPolicyIds.includes(plan.card.id)) { probeEconomyPolicy(plan.card); return; }
   if (locationActionIds.includes(plan.card.id)) { probeLocationAction(plan.card); return; }
@@ -2280,6 +2282,7 @@ export function probeMechanism(plan: CardTestPlan): void {
  * Asserts type eligibility and, for fleet-AOE aftermaths, that each fleet is a participant target.
  */
 export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefinition, interactType: CardType): void {
+  if (conversionIds.includes(plan.card.id)) { probeAbilityConversion(plan.card,counterpart); return; }
   if (aftermathStateIds.includes(plan.card.id)) { probeAftermathState(plan.card, counterpart); return; }
   if (economyPolicyIds.includes(plan.card.id)) { probeEconomyPolicy(plan.card, counterpart); return; }
   if (locationActionIds.includes(plan.card.id)) { probeLocationAction(plan.card, counterpart); return; }

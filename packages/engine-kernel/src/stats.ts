@@ -1,12 +1,25 @@
+import { ongoingActionActive } from "./action-lifetime";
 import type { AbilityName, CardDefinition, MarkName } from "@b5/rules-api";
 import { getBehavior, type AbilityWhileBonus, type MilitaryWhileBonus } from "@b5/card-behaviors";
 import type { CardInstance, FactionState, MatchState } from "./model";
 
+/** R1 racial loyalty. Drakh loyalty cannot change; out-of-play cards use their printing. */
+export function effectiveRace(card: CardInstance, definition: CardDefinition): string | null {
+  return definition.primaryType === "character" && definition.printedRace !== "Drakh" &&
+    (card.zone === "support" || card.zone === "innerCircle") ? card.loyaltyRace ?? definition.printedRace : definition.printedRace;
+}
+
 /** R2 Oversight Committee, 30 Nov 1999: Senator Young qualifies by his title. */
-export function hasCharacterTrait(card: CardInstance, definition: CardDefinition, trait: string): boolean {
+export function hasCharacterTrait(card: CardInstance, definition: CardDefinition, trait: string, state?: MatchState, catalog?: Map<string, CardDefinition>): boolean {
   if (definition.primaryType !== "character") return false;
   if (trait.toLowerCase() === "senator" && /^senator\b/i.test(definition.name)) return true;
-  return definition.boldTraits.some(text => !card.suppressedBoldTraits.some(suppressed => suppressed.toLowerCase() === text.toLowerCase()) && text.toLowerCase().includes(trait.toLowerCase()));
+  return (state && catalog ? effectiveTraits(state, card, definition, catalog) : definition.boldTraits).some(text => !card.suppressedBoldTraits.some(suppressed => suppressed.toLowerCase() === text.toLowerCase()) && text.toLowerCase().includes(trait.toLowerCase()));
+}
+
+/** Printed traits plus reviewed "treat as" effects, without modifying catalog provenance. */
+export function effectiveTraits(state: MatchState, card: CardInstance, definition: CardDefinition, catalog: Map<string, CardDefinition>): string[] {
+  const aliases = cardTextBlanked(state, card, catalog) ? [] : getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId])?.character?.inherentTraits ?? [];
+  return [...new Set([...definition.boldTraits, ...aliases])].filter(trait => !card.suppressedBoldTraits.some(suppressed => suppressed.toLowerCase() === trait.toLowerCase()));
 }
 
 /** Conditional source-bestowed marks: actual current participation, never a permanent token. */
@@ -96,7 +109,7 @@ function fleetMatchesLeadingFilters(
   const definition = catalog?.get(fleet.definitionId);
   if (!definition) return false;
   if (bonus.leadingFleetName && definition.name !== bonus.leadingFleetName) return false;
-  if (bonus.leadingFleetRace && definition.printedRace !== bonus.leadingFleetRace) return false;
+  if (bonus.leadingFleetRace && effectiveRace(fleet, definition) !== bonus.leadingFleetRace) return false;
   if (bonus.leadingFleetTrait) {
     const needle = bonus.leadingFleetTrait.toLowerCase();
     if (!definition.boldTraits.some((trait) => trait.toLowerCase().includes(needle))) return false;
@@ -385,10 +398,12 @@ export function transferInfluence(from: FactionState, to: FactionState, amount: 
 }
 
 function continuousActive(state: MatchState | undefined, mod: CardInstance["continuous"][number]): boolean {
-  if (!state || mod.until === "endOfTurn" || mod.until === "permanent") return true;
+  if (!state) return true;
+  if (!ongoingActionActive(state, mod)) return false;
+  if (mod.until === "endOfTurn" || mod.until === "permanent") return true;
   const source = state.instances[mod.sourceId];
   if (!source || source.neutralized || (mod.sourceGeneration !== undefined && (source.entryGeneration !== mod.sourceGeneration || (source.zone !== "support" && source.zone !== "innerCircle")))) return false;
-  if (mod.until === "whileSourceRotated") return source.rotated;
+  if (mod.until === "whileSourceRotated") return mod.cardActionId ? true : source.rotated;
   if (mod.until === "whileSourceInPlay") {
     return source.zone === "support" || source.zone === "innerCircle" || source.zone === "agenda";
   }
@@ -401,7 +416,7 @@ export function markedSupporterOppositionBonus(state:MatchState,card:CardInstanc
   let total=0;
   for(const source of Object.values(state.instances)) {
     const effect=getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.group?.opposingCharacterBonusAgainstMarkedSupporter;
-    if(!effect || !["support","innerCircle"].includes(source.zone) || cardTextBlanked(state,source,catalog) || definition.printedRace!==effect.race)continue;
+    if(!effect || !["support","innerCircle"].includes(source.zone) || cardTextBlanked(state,source,catalog) || effectiveRace(card,definition)!==effect.race)continue;
     const applies=state.conflicts.some(conflict=>(conflict.status==="initiated"||conflict.status==="resolved") && conflict.commitments.some(entry=>entry.instanceId===card.id && entry.role==="oppose" && entry.asAbility===ability && (entry.entryGeneration===undefined||entry.entryGeneration===card.entryGeneration)) && conflict.commitments.some(entry=>{const supporter=state.instances[entry.instanceId];return entry.role==="support" && supporter && ["support","innerCircle"].includes(supporter.zone) && (entry.entryGeneration===undefined||entry.entryGeneration===supporter.entryGeneration) && catalog.get(supporter.definitionId)?.primaryType==="character" && characterMarkCount(state,supporter,effect.mark,catalog)>0;}));
     if(applies)total+=effect.amount;
   }
@@ -457,7 +472,7 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
         if (member.zone !== "innerCircle" || member.controllerSeat !== card.controllerSeat) return false;
         const definition = catalog.get(member.definitionId);
         if (definition?.primaryType !== "character") return false;
-        if (inner.race && definition.printedRace !== inner.race) return false;
+        if (inner.race && effectiveRace(member, definition) !== inner.race) return false;
         if (inner.trait) {
           if (cardTextBlanked(state, member, catalog)) return false;
           const suppressed = new Set(member.suppressedBoldTraits.map((trait) => trait.toLowerCase()));
@@ -471,7 +486,7 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
       const count = Object.values(state.instances).filter(member => {
         const def = catalog.get(member.definitionId);
         return (mod.otherFaction ? member.controllerSeat !== card.controllerSeat : member.controllerSeat === card.controllerSeat) && (member.zone === "support" || member.zone === "innerCircle") && (!mod.zone || member.zone === mod.zone) && def?.primaryType === "character" &&
-          (!mod.race || def.printedRace === mod.race) && (!mod.notRace || def.printedRace !== mod.notRace) && (!mod.trait || (!cardTextBlanked(state, member, catalog) && hasCharacterTrait(member, def, mod.trait)));
+          (!mod.race || effectiveRace(member, def) === mod.race) && (!mod.notRace || effectiveRace(member, def) !== mod.notRace) && (!mod.trait || (!cardTextBlanked(state, member, catalog) && hasCharacterTrait(member, def, mod.trait,state,catalog)));
       }).length;
       total += count * mod.amount;
     }
@@ -487,14 +502,14 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
     if (source.rotated || source.neutralized || (source.zone !== "support" && source.zone !== "innerCircle") || cardTextBlanked(state, source, catalog)) continue;
     const sourceDef = catalog.get(source.definitionId);
     const aura = sourceDef && getBehavior(sourceDef.behaviorRefsByRuleset[state.manifest.rulesetId])?.character?.readyCharacterAbilityAura;
-    if (aura?.ability === ability && definition.primaryType === "character" && definition.printedRace === aura.printedRace && card.zone === aura.zone) total += aura.amount;
+    if (aura?.ability === ability && definition.primaryType === "character" && effectiveRace(card, definition) === aura.printedRace && card.zone === aura.zone) total += aura.amount;
   }
   // Passive text survives neutralization (C20); only live Inner Circle membership and text matter.
   if (definition.primaryType === "character" && card.zone === "innerCircle") for (const source of Object.values(state.instances)) {
     if (source.zone !== "innerCircle" || source.controllerSeat !== card.controllerSeat || cardTextBlanked(state, source, catalog)) continue;
     const sourceDef = catalog.get(source.definitionId);
     const aura = sourceDef && getBehavior(sourceDef.behaviorRefsByRuleset[state.manifest.rulesetId])?.character?.innerCircleAbilityAura;
-    if (aura?.ability === ability && !hasCharacterTrait(card, definition, aura.excludeTrait)) total += aura.amount;
+    if (aura?.ability === ability && !hasCharacterTrait(card, definition, aura.excludeTrait,state,catalog)) total += aura.amount;
   }
   // Attached permanent aftermaths (United Front), group ability auras, and agenda ambassador bonuses.
   for (const other of Object.values(state.instances)) {
@@ -515,9 +530,9 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
     if ((other.zone === "support" || other.zone === "innerCircle" || other.zone === "agenda") && !cardTextBlanked(state, other, catalog)) {
       if (definition.primaryType === "character" && (card.zone === "support" || card.zone === "innerCircle")) {
         for (const aura of otherBehavior?.group?.characterAbilityAuras ?? []) {
-          if ((blocksIncrease && aura.amount > 0) || (aura.scope !== "all" && other.controllerSeat !== card.controllerSeat) || !aura.abilities.includes(ability) || (aura.printedRace && definition.printedRace !== aura.printedRace)) continue;
+          if ((blocksIncrease && aura.amount > 0) || (aura.scope !== "all" && other.controllerSeat !== card.controllerSeat) || !aura.abilities.includes(ability) || (aura.printedRace && effectiveRace(card, definition) !== aura.printedRace)) continue;
           const traits = definition.boldTraits.filter(trait => !card.suppressedBoldTraits.some(value => value.toLowerCase() === trait.toLowerCase()));
-          if (aura.traitsAny && !aura.traitsAny.some(need => hasCharacterTrait(card, definition, need))) continue;
+          if (aura.traitsAny && !aura.traitsAny.some(need => hasCharacterTrait(card, definition, need,state,catalog))) continue;
           if (aura.whileControllerTargetOfWar && !state.conflicts.some(conflict => conflict.war && (conflict.status === "initiated" || conflict.status === "resolved") &&
               (conflict.targetFactionSeat === card.controllerSeat || (conflict.targetLocationId && state.instances[conflict.targetLocationId]?.controllerSeat === card.controllerSeat) || (conflict.targetCardId && state.instances[conflict.targetCardId]?.controllerSeat === card.controllerSeat)))) continue;
           total += aura.amount;
@@ -525,10 +540,10 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
       }
       if (definition.primaryType==="character" && ["support","innerCircle"].includes(card.zone)) {
         const psiAura=otherBehavior?.group?.psiPerMarkAura;
-        if(psiAura && ability==="psi" && !blocksIncrease) total += (definition.printedRace===psiAura.race ? characterMarkCount(state,card,psiAura.mark,catalog) : 0) + (hasCharacterTrait(card,definition,psiAura.ambassadorTrait)?psiAura.ambassadorBonus:0);
+        if(psiAura && ability==="psi" && !blocksIncrease) total += (effectiveRace(card,definition)===psiAura.race ? characterMarkCount(state,card,psiAura.mark,catalog) : 0) + (hasCharacterTrait(card,definition,psiAura.ambassadorTrait,state,catalog)?psiAura.ambassadorBonus:0);
         for(const aura of otherBehavior?.group?.countedCharacterAuras ?? []) {
-          if((aura.recipientTrait && !hasCharacterTrait(card,definition,aura.recipientTrait)) || (aura.recipientNames && !aura.recipientNames.includes(definition.name)) || (blocksIncrease && aura.amount>0) || ability==="military")continue;
-          const count=Object.values(state.instances).filter(member=>["support","innerCircle"].includes(member.zone) && hasCharacterTrait(member,catalog.get(member.definitionId)!,aura.countTrait)).length;
+          if((aura.recipientTrait && !hasCharacterTrait(card,definition,aura.recipientTrait,state,catalog)) || (aura.recipientNames && !aura.recipientNames.includes(definition.name)) || (blocksIncrease && aura.amount>0) || ability==="military")continue;
+          const count=Object.values(state.instances).filter(member=>["support","innerCircle"].includes(member.zone) && hasCharacterTrait(member,catalog.get(member.definitionId)!,aura.countTrait,state,catalog)).length;
           if(aura.nonzeroOnly) {
             const instances=Object.fromEntries(Object.values(state.instances).map(member=>[member.id,getBehavior(catalog.get(member.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.group?.countedCharacterAuras ? {...member,suppressed:true} : member]));
             if(preDamageAbility({...state,instances},instances[card.id],definition,ability,catalog)<=0)continue;
@@ -545,7 +560,7 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
         other.controllerSeat === card.controllerSeat &&
         definition.primaryType === "character"
       ) {
-        if (aura.printedRace && definition.printedRace !== aura.printedRace) continue;
+        if (aura.printedRace && effectiveRace(card, definition) !== aura.printedRace) continue;
         if (aura.minPrintedAbility !== undefined && (definition.printedAbilities[ability] ?? 0) < aura.minPrintedAbility) {
           continue;
         }
@@ -581,7 +596,7 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
     for (const source of Object.values(state.instances)) {
       if ((source.zone !== "support" && source.zone !== "innerCircle") || source.controllerSeat !== card.controllerSeat || cardTextBlanked(state, source, catalog)) continue;
       const sourceDef = catalog.get(source.definitionId), aura = sourceDef && getBehavior(sourceDef.behaviorRefsByRuleset[state.manifest.rulesetId])?.location?.controlledFleetMilitaryOnDefense;
-      if (!aura || definition.printedRace !== aura.printedRace) continue;
+      if (!aura || effectiveRace(card, definition) !== aura.printedRace) continue;
       const targetedParticipant = state.conflicts.some(conflict => (conflict.status === "initiated" || conflict.status === "resolved") && conflictTargetsController(state, conflict, card.controllerSeat) && conflict.commitments.some(commitment => commitment.instanceId === card.id));
       if (state.attackContext?.targetId === card.id || targetedParticipant) total += aura.amount;
     }
@@ -666,7 +681,13 @@ export function currentAbility(state: MatchState, card: CardInstance, definition
   if (hostZeroHighestAbility(state, card, definition, ability, catalog)) return 0;
   const behavior = getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId]);
   const ignoresDamage = card.ignoreNormalDamageUntilEot || (behavior?.character?.ignoresDamageAbilityReduction && !cardTextBlanked(state, card, catalog));
-  return Math.max(0, preDamageAbility(state, card, definition, ability, catalog) - (ignoresDamage ? 0 : card.normalDamage));
+  let total = Math.max(0, preDamageAbility(state, card, definition, ability, catalog) - (ignoresDamage ? 0 : card.normalDamage));
+  const doubled = behavior?.character?.doubleAbilityWhile;
+  const blocksIncrease = Boolean(doubled?.ability === ability && Object.values(state.instances).some(source => source.attachedTo === card.id && !source.neutralized && (source.zone === "support" || source.zone === "innerCircle") && !cardTextBlanked(state, source, catalog) && getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.aftermath?.hostCannotIncreaseAbilitiesExceptHealing));
+  if (!blocksIncrease && doubled?.ability === ability && !cardTextBlanked(state, card, catalog) &&
+      ((doubled.attacked && state.attackContext?.targetId === card.id) ||
+       (doubled.opposingConflictType && state.conflicts.some(conflict => (conflict.status === "initiated" || conflict.status === "resolved") && conflict.type === doubled.opposingConflictType && conflict.commitments.some(entry => entry.instanceId === card.id && entry.role === "oppose" && (entry.entryGeneration === undefined || entry.entryGeneration === card.entryGeneration)))))) total *= 2;
+  return total;
 }
 
 /** Protests: attached aftermath zeroes the host's highest ability value(s). */
@@ -739,7 +760,7 @@ export function powerOf(
     const definition = catalog.get(source.definitionId), per = definition && getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId])?.agenda?.powerPerBabylonInfluence;
     if (per) agendaPower += Math.floor(effectiveBabylonInfluence(state, catalog) / per);
     const agenda = definition && getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId])?.agenda;
-    if (agenda?.powerPerInnerCircleRace) agendaPower += new Set(controlled(state, entry.seatId, "innerCircle").filter(card => catalog.get(card.definitionId)?.primaryType === "character").map(card => catalog.get(card.definitionId)!.printedRace ?? "Neutral")).size;
+    if (agenda?.powerPerInnerCircleRace) agendaPower += new Set(controlled(state, entry.seatId, "innerCircle").filter(card => catalog.get(card.definitionId)?.primaryType === "character").map(card => effectiveRace(card, catalog.get(card.definitionId)!) ?? "Neutral")).size;
     if (agenda?.powerPerReadyFleetUnmodifiedAbove !== undefined) agendaPower += controlled(state, entry.seatId).filter(card => (card.zone === "support" || card.zone === "innerCircle") && !card.rotated && !card.neutralized && catalog.get(card.definitionId)?.primaryType === "fleet" && (catalog.get(card.definitionId)!.printedAbilities.military ?? 0) > agenda.powerPerReadyFleetUnmodifiedAbove!).length;
     const threshold = definition && getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId])?.agenda?.powerPerReadyCharacterAbilityThreshold;
     if (threshold) agendaPower += controlled(state, entry.seatId).filter(card => (card.zone === "support" || card.zone === "innerCircle") && !card.rotated && !card.neutralized && catalog.get(card.definitionId)?.primaryType === "character" && ["diplomacy", "intrigue", "psi", "leadership"].some(ability => currentAbility(state, card, catalog.get(card.definitionId)!, ability as AbilityName, catalog) >= threshold)).length;

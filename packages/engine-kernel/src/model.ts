@@ -11,6 +11,7 @@ import type {
 } from "@b5/rules-api";
 
 export interface ContinuousMod {
+  cardActionId?: string;
   afterModifiers?: boolean;
   family?: string;
   requiresExistingPsi?: boolean;
@@ -26,7 +27,22 @@ export interface ContinuousMod {
   perMarkAmount?: number;
 }
 
+/** Identity of an activated action, independent of later rotations of its source. */
+export interface CardActionRecord {
+  id: string;
+  sourceId: string;
+  generation: number;
+  turn: number;
+  rotationSequence?: number;
+  key: string;
+  canceled: boolean;
+  preserved: boolean;
+  dispositionRevision?: number;
+}
+
 export interface CardInstance {
+  /** Current racial loyalty; raw printing remains immutable. Cleared on departure. */
+  loyaltyRace?: string;
   abilityConversions?: Array<{ source: AbilityName; as: AbilityName; untilTurn: number }>;
   rotationSequence?: number;
   neutralizedAtSequence?: number;
@@ -414,6 +430,8 @@ export interface ConflictPolicyEffect {
 }
 
 export interface MatchState {
+  sourceActions?: CardActionRecord[];
+
   conflictPolicies?: ConflictPolicyEffect[];
   turnRules?: TurnRuleEffect[];
   matchId: string;

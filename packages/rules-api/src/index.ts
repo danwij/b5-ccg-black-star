@@ -244,6 +244,8 @@ export interface LegalDecisionDescription {
 }
 
 export interface PublicCard {
+  /** Current racial loyalty, independently of the catalog printing. */
+  race?: string | null;
   viewRef: string;
   definitionId?: string;
   name?: string;

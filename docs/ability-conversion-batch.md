@@ -1,57 +1,54 @@
-# Pending five-printing batch: ability conversion
+# Completed five-printing batch: conversions, sponsorship loyalty and Elric
 
-Status: evidence and dependency review started on 20 October 2026. **None of these printings is enabled by this worksheet.** Finish this batch before selecting another. Starting coverage is 561 enabled, 1155 blocked and 13 overlay-linked printings.
+Completed on 20 October 2026 for `published-original-v1`. Coverage moves from **561 enabled / 1155 blocked / 13 overlay-linked** to **566 enabled / 1150 blocked / 13 overlay-linked**. This completes the previously started conversion batch; no second batch was selected.
 
-## Exact scope
+## Exact enabled printings
 
-- `owner:141`, Black Ops Consultant: rotate to grant a chosen character Leadership used as Intrigue through end of turn.
-- `owner:900`, Michael Garibaldi: Intrigue used as Diplomacy; double Intrigue while opposing an Intrigue conflict or while attacked.
-- `owner:803`, Lieutenant Tewart: on sponsorship, become loyal to the sponsoring faction's race; a fleet he leads can participate in Diplomacy conflicts using Military.
-- `owner:977`, Navigator Robertson: corresponding sponsorship loyalty and led-fleet permission for Leadership conflicts.
-- `owner:1459`, Telepath Hunter: optional Intrigue used as Psi when attacking or being attacked by a teep. This does not grant ordinary Psi-conflict participation.
+- `owner:141`, Black Ops Consultant — `character.black-ops-consultant`.
+- `owner:900`, Michael Garibaldi — `character.michael-garibaldi`.
+- `owner:803`, Lieutenant Tewart — `character.lieutenant-tewart`.
+- `owner:977`, Navigator Robertson — `character.navigator-robertson`.
+- `owner:441`, Elric — `character.elric`.
 
-Raw owner text, costs, racial fields, marks and artwork must remain immutable. These are proposed implementation semantics, subject to the remaining evidence review and executable counterexamples.
+Telepath Hunter (`owner:1459`) remains blocked and was replaced by Elric before enablement. Its combat condition and R1 Used As's rest-of-turn wording need a separate ruling on persistence after the exchange. No combat-only conversion shortcut was installed. No input from the owner is needed to complete the five printings above.
 
-## Evidence inspected
+## Skills and source review
 
-- Card engineer skill, project contract, behavior worksheet and `.cursor/rules/b5-card-implementation-tests.mdc`.
-- Rules adjudicator skill and evidence procedure; engine engineer skill and engine counterexamples.
-- R1, glossary **Used As**, in `rule_books/1. B5r13.md`: a true ability conversion permits attacks using the effective ability; permission to use a non-standard ability within a conflict is a different mechanism.
-- Reviewed clarifications C16 and C17 in `packages/rules-original/src/clarifications.ts`: preserve both source and effective abilities, and attack the ability the participant committed.
-- R1 racial loyalty and sponsorship sections; the Drakh prohibition on changing racial loyalty also needs an explicit counterexample when adding a generic loyalty operation.
-- R2 `R2:p73:e1`, 29 November 1998: Garibaldi chooses Diplomacy or Intrigue used as Diplomacy; a Diplomacy bonus does not add to converted Intrigue.
-- R2 `R2:p73:e2`, 1 July 1998: all Intrigue modifiers are included in Garibaldi's doubling.
-- R2 `R2:p73:e3` and `R2:p73:e4`, 1 July 1998: attacking Garibaldi's converted Diplomacy uses Diplomacy, while his defensive value derives from doubled Intrigue.
-- R2 `R2:p131:e6`, 20 February 2001: conversion applies to participation, attacks and, when converting to Leadership, leading fleets. Destination-ability bonuses do not augment the source rating.
-- No named R2 entries were found for Black Ops Consultant, Tewart, Robertson or Telepath Hunter in the local packet.
+Applied the card-engineer skill, project contract and behavior worksheet; engine-engineer counterexamples; rules-adjudicator evidence procedure; validation-engineer procedure; and the always-on card-implementation-test rule. Inspected the implementation specification §§6–8 and original-profile clarifications/decisions, including C16/C17, C20, C35/C36 and D01. Raw printings and artwork are preserved.
 
-Remaining evidence work: read relevant specification and modifier-order decision passages, check the local published-card errata section for the selected printings, and attempt R3 verification. Do not describe this worksheet as a completed adjudication.
+R1 is the local Psi Corps v1.3b rulebook, 10 March 2000: racial loyalty and sponsorship/promotion, leadership, damage and simultaneous exchanges, Used As, Double/etc., neutralization, and the Drakh restriction on racial-loyalty changes. RE's published-card errata has no named correction for these five; Engine-only changes are not applied to the original profile.
 
-## Dependencies found in the current engine
+The indexed R2 packet is compiled 17 July 2001; relevant individual rulings are:
 
-1. `participationAbility` handles conflict-wide alternate participation and half-ability character permissions. It has no general full character conversion descriptor or corresponding persisted optional choice. A client argument alone is insufficient: advertise legal alternatives through semantic choices, revalidate them and persist the selection across restart.
-2. `beginAttackDamage` records the attacker's source and effective abilities as identical. `resolveAttackDamage` obtains a defender's outgoing rating from `targetCommitment.asAbility`. True conversions require keeping the committed source rating separate from the effective ability used to choose a legal attacker. Do not change ordinary alternate participation into conversion.
-3. Tewart and Robertson need instance-level racial loyalty. The current model has no such field; many rules inspect `printedRace` directly. Changing only sponsorship pricing would be a partial implementation. Audit promotion, racial targeting, marks/traits, race-based modifiers, projections, replacement, transfer and departure/reset behavior before enabling either printing.
-4. A led fleet's alternate participation permission must be derived from its current eligible leader, respecting blanking, neutralization and leader departure. This permission does not make the leader a supporter or ordinary attack target.
-5. Telepath Hunter needs an optional combat-only conversion, validated against a fully healed teep test, including acquired Psi. Preserve simultaneous damage and distinguish the opponent's teep status from the ability used for the attack.
-6. Garibaldi's doubling needs a contextual, source-backed modifier stage and cannot be approximated by adding a flat bonus or doubling only printed Intrigue. Verify damage ordering against D01 and the specific rulings before coding the oracle.
+- `R2:p73:e1`, Michael Garibaldi, 29 November 1998: native Diplomacy and Intrigue used as Diplomacy are alternative ratings; destination bonuses do not add to converted Intrigue.
+- `R2:p73:e2`, Michael Garibaldi, 1 July 1998: all modifiers to Intrigue are affected by the contextual doubling. The implementation doubles the modified current rating, including prior damage, rather than only printed Intrigue; Strife is a later attack-damage addition, not an Intrigue modifier. This follows D01's staged contextual path and does not introduce a universal multiplication formula.
+- `R2:p73:e3/e4`, Michael Garibaldi, 1 July 1998: converted Diplomacy must be attacked with Diplomacy, and defensive damage derives from his doubled Intrigue.
+- `R2:p131:e6`, Use one ability as another, 20 February 2001, superseding the narrower 27 December 2000 entry: conversion permits participation and attacks; conversion to Leadership can separately permit leading. The present enabled cards need no conversion-to-Leadership operation.
+- `R2:p128:e12` and `R2:p129:e1/e3`, Underground Telepath, 20 January 2000 / 18 August 1999: native and half-source ratings remain separate choices, and attacks use the effective committed ability. The shared return-damage repair retains rounded half-source values before Strife.
+- `R2:p36:e7`, Elric, 1 February 2000: the Shadow War does not discard an Elric still in hand.
 
-## Required acceptance cases
+No named R2 override was found for Black Ops Consultant, Tewart or Robertson. R3 was attempted again on 20 October 2026; the tool could not access the published-errata page. No fresh remote-erratum verification is claimed.
 
-- Each printing: legal command path, closest illegal command, pending-choice snapshot/restart, settled replay and recipient observations; sponsorship/activation is not a reversible event.
-- Black Ops: own or foreign character; self target if legal; meaningful native-versus-converted choice; source departure after grant; target departure/re-entry; source blanking before activation; grant expires at end of turn without becoming permanent Psi or Intrigue.
-- Garibaldi: native Diplomacy versus converted Intrigue with distinct bonuses; Intrigue opposition versus support; attacked while supporting a Diplomacy conflict using Intrigue; no doubling merely because another participant is attacked; damage and continuous modifiers; blanking and neutralization.
-- Tewart/Robertson: loyalty is captured on sponsorship, not put into play or promotion; subsequent faction race/control changes; promotion cost and racial targets use effective loyalty while raw printing stays unchanged; leader on/off/blanked/neutralized; correct conflict type only; leader role is not support.
-- Hunter: teep versus mundane, fully healed Psi versus current zero Psi, acquired Psi, attacker and defender choices, native Psi alternative, no ordinary Psi participation from this permission, blanking and simultaneous damage.
-- Extend matrix mechanism/type probes for character conversions, opposing characters, led fleets and relevant conflicts. Run all five layers and appropriate combat, sponsorship, source-economy and snapshot regressions.
-- Only after all printed behavior passes: add exact-text triage mappings, regenerate owner pool and blocked inventory, confirm exactly these five blocked-to-enabled transitions and no raw-field changes, and document implemented hooks in `docs/card-mechanics.md`.
+## Behavior worksheet disposition
 
-## Implementation progress — first conversion foundation
+Black Ops rotates through the normal activated action, chooses any in-play character, and grants Leadership used as Intrigue through end of turn. The permission does not rewrite the target's ordinary or printed Intrigue. The completed grant survives the grantor leaving or being blanked, expires by turn and clears on target departure/re-entry. Duplicate grants do not multiply a rating. Native-versus-converted participation and attack choices are persisted semantic choices with entry-generation, controller, permission and current-rating rechecks.
 
-Implemented the typed `AbilityConversion` descriptor, `grantAbilityConversion` operation, and temporary instance grants. Black Ops Consultant's behavior is registered, but has no owner-pool triage mapping yet. Tests install its behavior explicitly; the printing remains blocked.
+Garibaldi has a separate inherent Intrigue-as-Diplomacy permission and a contextual Intrigue multiplier while opposing an Intrigue conflict or being attacked. Both conditions together double only once. Current bonuses and prior damage are included; Strife is added afterwards. Blanking and Nowhere But Down prevent the increase, neutralized cards remain zero, and an ordinary attacker must use the effective committed ability. The attacker and defender use their independently selected source ratings in the existing simultaneous exchange.
 
-Characters can choose native or converted ratings for participation and ordinary attacks using persisted semantic list choices. Choices revalidate card entry, controller, current rating and permission. Participation and attack commitments preserve source/effective abilities separately. Return damage now uses the participant's source rating (including rounded half-source conversions), with Strife added afterwards; ordinary alternate participation remains distinct. Grants survive the grantor leaving/blanking, expire by turn, and clear on target departure/re-entry. Repeated grants do not stack ratings.
+Tewart and Robertson capture their controller's race immediately after sponsorship. Instance `loyaltyRace` survives promotion, neutralization, blanking, faction race changes and control transfer; it is not copied from a replacement target and clears on departure/new entry. Put-into-play, return and replacement do not fire this sponsorship trigger. `effectiveRace` preserves immutable raw printing fields, ignores out-of-play overrides and prevents changing a printed Drakh card's loyalty. Racial targeting, bonuses, promotion, sponsor permissions and special-faction counts read effective loyalty where applicable. Authorized public observations expose the current race and omit it for hidden cards.
 
-Validation: 23 focused tests in `packages/rules-fixtures/src/phase4-ability-conversions.test.ts`. The initial combined run passed 8,152 checks across nine files, including all 7,859 existing five-layer matrix checks and combat/modifier/source-economy regressions. Three additional counterexamples and a controller check were then validated with the focused suite and the 24 combat tests (47 passing). Global typechecking remains red on existing repository diagnostics; new fixture readonly assignments found during the audit were corrected. Do not infer five-card enablement or a successful global typecheck from these results.
+A currently leading, same-controller, in-play, non-neutralized and unblanked Tewart/Robertson grants the led fleet Military participation in Diplomacy/Leadership conflicts respectively. This is non-standard participation, not Military converted into the conflict's ability. Attacks against that commitment still use Military. Leadership is a participant role, not support or an ordinary attack target. Losing the eligible leader removes the permission for subsequent participation.
 
-Remaining work: finish evidence review; implement Garibaldi, combat-only Hunter choices, sponsorship loyalty and led-fleet permissions; extend dedicated matrix probes for the newly enabled printings; run final batch validation and regenerate coverage. General conversion to Leadership for fleet-leading is not implemented by this first Intrigue-focused grant.
+Elric's reviewed effective traits include Techno-mage and Seeress without modifying raw owner traits. They work for real Seeress rotation costs and the controlled-Techno-mage conflict gate. A hand card cannot satisfy that gate. Elric is discarded through the ordinary authoritative pump when the Shadow War has started or his current faction possesses Shadow/Vorlon marks; neutralization retains the text, blanking suspends it, and transfer changes the faction examined. Out-of-play Elric and marks on other factions do not satisfy the discard condition. Sponsorship is still paid if he enters and is immediately discarded.
+
+Sponsorship and these activated/passive results are not reversible events; actual Not Meant to Be attempts are rejected. No whole-match rollback was added as a card effect.
+
+## Validation and audit
+
+`phase4-ability-conversions.test.ts` supplies 23 shared conversion cases. `phase4-conversion-batch.test.ts` supplies 58 additional legal, illegal, distinguishing interaction, pending/settled JSON continuation, public projection, actual promotion, named modifier/trait interactions, entry-method and reversal cases. Dedicated mechanism and stratified type-interaction probes cover all five newly enabled printings.
+
+The final broad run executes **8743 checks across 19 files: 8741 pass**, including **7999 five-layer matrix checks**, the **81 focused conversion/batch tests**, and **661 passing relevant regression checks**. The two remaining failures also reproduce in an isolated unchanged-HEAD checkout: Uncertain Followers' changed-cost sponsor selection and Lord Valo's expected mark-option order. They were not weakened or changed to make this batch green. The isolated run reports the same two failures and 75 passing checks. Other regressions include attacks, simultaneous combat, modifiers, attachments, primitives, sponsorship permissions, faction stats, capture, source economy, inspection, unrest and owner readiness.
+
+Global typechecking retains repository baseline diagnostics. Final changed-line/new-fixture diagnostic audit: zero. Triage, owner-pool coverage and blocked inventory are regenerated; the exact-five and all-1729-raw-printing audits pass. `git diff --check` passes. No browser walkthrough, commit, push, deployment or message to another chat is claimed.
+
+Final content-backed confirmation: the shared batch fixtures now assert the generated enabled status and exact behavior reference instead of overriding catalog behavior. The 7,999 matrix checks, 81 conversion/batch checks and 59 unrest checks pass together (8,139 checks across four files).

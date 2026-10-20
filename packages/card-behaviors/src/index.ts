@@ -9,6 +9,7 @@ export type ConflictPolicyKind = "protect-aftermath" | "exclude-neutral" | "insu
 
 export type TurnRuleKind = "avert-tension" | "block-transfers" | "bogged-down" | "ignore-aftermath-outcome" | "no-conflicts";
 
+
 export interface AbilityConversion { source: AbilityName; as: AbilityName; }
 
 export type EffectOp =
@@ -631,6 +632,11 @@ export interface AbilityWhileBonus {
 }
 
 export interface CharacterBehavior {
+  inherentTraits?: string[];
+  discardIfShadowWarOrControllerMarks?: boolean;
+  doubleAbilityWhile?: { ability: AbilityName; opposingConflictType?: string; attacked?: boolean };
+  onSponsoredLoyaltyToController?: boolean;
+  ledFleetParticipationUsingMilitary?: string[];
   abilityConversions?: AbilityConversion[];
   sponsorBaseCostForRaces?: {races:string[];cost:number};
   sponsorGroupTraitDiscount?: {trait:string;amount:number};
@@ -1790,6 +1796,10 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "enhancement.life-pods", enhancement: { attachTo: "fleet", hostControl: "any", allowNeutralizedHost: true, uniquePerHost: true, protectsFleetLeaders: true } }),
   behavior({ id: "character.cynthia-and-rosa", character: { ignoresDamageAbilityReduction: true } }),
   behavior({ id: "character.david", character: { participationRequiresOwnOrTargetedConflict: true } }),
+  behavior({ id: "character.lieutenant-tewart", character: { onSponsoredLoyaltyToController: true, ledFleetParticipationUsingMilitary: ["diplomacy"] } }),
+  behavior({ id: "character.navigator-robertson", character: { onSponsoredLoyaltyToController: true, ledFleetParticipationUsingMilitary: ["leadership"] } }),
+  behavior({ id: "character.michael-garibaldi", character: { abilityConversions: [{ source: "intrigue", as: "diplomacy" }], doubleAbilityWhile: { ability: "intrigue", opposingConflictType: "intrigue", attacked: true } } }),
+  behavior({ id: "character.elric", character: { inherentTraits: ["Techno-mage", "Seeress"], discardIfShadowWarOrControllerMarks: true } }),
   behavior({ id: "character.black-ops-consultant", character: { activated: { rotate: true, target: "character", validateTargets: true, ops: [{ op: "grantAbilityConversion", conversion: { source: "leadership", as: "intrigue" } }] } } }),
   behavior({ id: "character.underground-telepath", character: { useHalfAbilityAs: { source: "psi", as: ["intrigue"] } } }),
   behavior({

@@ -497,6 +497,9 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
   if (behavior.character?.ignoresDamageAbilityReduction || behavior.character?.participationRequiresOwnOrTargetedConflict) {
     addType(into, "character");
   }
+  if (behavior.character?.abilityConversions || behavior.character?.doubleAbilityWhile || behavior.character?.activated?.ops.some(op => op.op === "grantAbilityConversion")) { addType(into, "character"); addType(into, "conflict"); }
+  if (behavior.character?.onSponsoredLoyaltyToController || behavior.character?.ledFleetParticipationUsingMilitary) { addType(into, "character"); addType(into, "fleet"); addType(into, "conflict"); }
+  if (behavior.character?.discardIfShadowWarOrControllerMarks) for (const type of ["character","fleet","location","group","enhancement","agenda","aftermath","contingency","event","conflict"] as const) addType(into,type);
   if (behavior.character?.useHalfAbilityAs) {
     addType(into, "character");
     addType(into, "conflict");
@@ -737,6 +740,12 @@ function mechanismKeysFor(behavior: Behavior | undefined, vanilla: boolean): str
   if (behavior.character?.abilityPerInnerCircle) keys.add("flag:abilityPerInnerCircle");
   if (behavior.character?.abilityPerMarksInPlay) keys.add("flag:abilityPerMarksInPlay");
   if (behavior.character?.cannotAttackMundaneRace) keys.add("flag:cannotAttackMundaneRace");
+  if (behavior.character?.abilityConversions) keys.add("flag:abilityConversions");
+  if (behavior.character?.doubleAbilityWhile) keys.add("flag:contextualAbilityDouble");
+  if (behavior.character?.onSponsoredLoyaltyToController) keys.add("flag:sponsorshipLoyalty");
+  if (behavior.character?.ledFleetParticipationUsingMilitary) keys.add("flag:leaderParticipationPermission");
+  if (behavior.character?.inherentTraits) keys.add("flag:inherentTraits");
+  if (behavior.character?.discardIfShadowWarOrControllerMarks) keys.add("flag:continuousDiscardCondition");
   if (behavior.character?.useHalfAbilityAs) keys.add("flag:useHalfAbilityAs");
   if (behavior.event?.requireLeadingFleet) keys.add("flag:requireLeadingFleet");
   if (behavior.fleet?.activated) keys.add("flag:fleetActivated");

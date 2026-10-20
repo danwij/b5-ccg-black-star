@@ -1,0 +1,67 @@
+import type { CardActionRecord, CardInstance, ContinuousMod, MatchState } from "./model";
+
+/** A new entry of the same printing is a different source. */
+export function latestCardAction(state: MatchState, card: CardInstance): CardActionRecord | undefined {
+  return [...(state.sourceActions ?? [])].reverse().find(action =>
+    action.sourceId === card.id && action.generation === card.entryGeneration);
+}
+
+export function beginCardAction(state: MatchState, source: CardInstance, key: string): CardActionRecord {
+  const action: CardActionRecord = {
+    id: `card-action-${state.nextSerial++}`, sourceId: source.id,
+    generation: source.entryGeneration, turn: state.turn,
+    rotationSequence: source.rotated ? source.rotationSequence : undefined,
+    key, canceled: false, preserved: false,
+  };
+  (state.sourceActions ??= []).push(action);
+  return action;
+}
+
+/** Completed results and permanent changes are outside this lifetime. */
+export function ongoingActionActive(state: MatchState, mod: ContinuousMod): boolean {
+  if (!mod.cardActionId || mod.until === "permanent") return true;
+  const action = state.sourceActions?.find(entry => entry.id === mod.cardActionId);
+  // A dangling dependency must not accidentally grant a bonus.
+  if (!action || action.sourceId !== mod.sourceId || action.canceled) return false;
+  if (mod.until === "endOfTurn") return true;
+  const source = state.instances[action.sourceId];
+  if (!source || source.entryGeneration !== action.generation || source.neutralized) return false;
+  if (mod.until === "whileSourceInPlay") return ["support", "innerCircle", "agenda"].includes(source.zone);
+  return (source.zone === "support" || source.zone === "innerCircle") &&
+    (action.preserved || (source.rotated && source.rotationSequence === action.rotationSequence));
+}
+
+export interface ActionDispositionReceipt {
+  actionId: string;
+  sourceId: string;
+  generation: number;
+  revision: number;
+  before: { canceled: boolean; preserved: boolean };
+  after: { canceled: boolean; preserved: boolean };
+}
+
+/** Changes only ongoing dependencies, never the match's prior snapshot. */
+export function setActionDisposition(state: MatchState, source: CardInstance, preserve: boolean): ActionDispositionReceipt | undefined {
+  const action = latestCardAction(state, source);
+  if (!action) return undefined;
+  const before = { canceled: action.canceled, preserved: action.preserved };
+  action.dispositionRevision = (action.dispositionRevision ?? 0) + 1;
+  action.canceled = !preserve;
+  action.preserved = preserve;
+  return { actionId: action.id, sourceId: source.id, generation: source.entryGeneration, revision: action.dispositionRevision,
+    before, after: { canceled: action.canceled, preserved: action.preserved } };
+}
+
+/** A reversal cannot overwrite a later disposition or affect a new entry. */
+export function reverseActionDisposition(state: MatchState, receipt: ActionDispositionReceipt): boolean {
+  const source = state.instances[receipt.sourceId];
+  const action = state.sourceActions?.find(entry => entry.id === receipt.actionId);
+  if (!source || source.entryGeneration !== receipt.generation || !action ||
+      action.sourceId !== receipt.sourceId || action.generation !== receipt.generation ||
+      action.dispositionRevision !== receipt.revision ||
+      action.canceled !== receipt.after.canceled || action.preserved !== receipt.after.preserved) return false;
+  action.dispositionRevision = (action.dispositionRevision ?? 0) + 1;
+  action.canceled = receipt.before.canceled;
+  action.preserved = receipt.before.preserved;
+  return true;
+}
