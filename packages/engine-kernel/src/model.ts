@@ -128,6 +128,7 @@ export interface CardInstance {
 }
 
 export interface FactionState {
+  bankedSponsorshipDiscount?: number;
   seatId: string;
   race: string;
   factionId: string;

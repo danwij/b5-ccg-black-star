@@ -45,6 +45,28 @@ export function factionMarkCount(state: MatchState, seat: FactionState, mark: Ma
   return total;
 }
 
+/** Current possessed marks on one character, including source-bestowed and purged grants. */
+export function characterMarkCount(state: MatchState,card:CardInstance,mark:MarkName,catalog:Map<string,CardDefinition>):number {
+  const seat=state.factions.find(seat=>seat.seatId===card.controllerSeat)!;
+  const inPlay = (card: CardInstance) => ["support", "innerCircle", "agenda"].includes(card.zone);
+  const definition = (card: CardInstance) => catalog.get(card.definitionId)!;
+  const behavior = (card: CardInstance) => getBehavior(definition(card).behaviorRefsByRuleset[state.manifest.rulesetId]);
+  const temporary = (card: CardInstance) => (card.temporaryMarkGrants ?? []).filter(grant => grant.mark === mark && grant.turn >= state.turn).reduce((sum, grant) => sum + grant.amount, 0);
+  const instances = Object.values(state.instances);
+    const bestowed = behavior(card)?.enhancement?.hostGrantsPrintedMarks;
+    const groupBestowed = behavior(card)?.group?.ambassadorGrantsPrintedMarks;
+    if (bestowed && card.attachedTo) return 0;
+    const basic = (card.marks[mark] ?? 0) + (bestowed || groupBestowed || behavior(card)?.enhancement?.hostMarkWhileParticipatingUsing?.mark === mark ? 0 : Math.max(0, (definition(card).printedMarks[mark] ?? 0) - (card.purgedPrintedMarks?.[mark] ?? 0)));
+    let granted = temporary(card) + conditionalAttachedMarkTotal(state, card, mark, catalog);
+    if (card.id === seat.ambassadorInstanceId) granted += instances.filter(source => inPlay(source) && source.controllerSeat === seat.seatId &&
+      behavior(source)?.group?.ambassadorGrantsPrintedMarks && !cardTextBlanked(state, source, catalog)).reduce((sum, source) => sum + (definition(source).printedMarks[mark] ?? 0), 0);
+    for (const attached of instances) {
+      if (attached.attachedTo !== card.id || !inPlay(attached) || attached.neutralized || cardTextBlanked(state, attached, catalog) || !(behavior(attached)?.enhancement?.hostGrantsPrintedMarks || behavior(attached)?.enhancement?.hostMarks)) continue;
+      granted += (attached.marks[mark] ?? 0) + (definition(attached).printedMarks[mark] ?? 0) + (behavior(attached)?.enhancement?.hostMarks?.[mark] ?? 0) + temporary(attached);
+    }
+    return basic + Math.max(0, granted - (card.purgedAttachedMarks?.[mark] ?? 0));
+}
+
 function conflictTargetsController(state: MatchState, conflict: MatchState["conflicts"][number], seatId: string): boolean {
   if (conflict.targetFactionSeat === seatId) return true;
   if (conflict.targetLocationId) {
@@ -373,6 +395,19 @@ function continuousActive(state: MatchState | undefined, mod: CardInstance["cont
   return true;
 }
 
+export function markedSupporterOppositionBonus(state:MatchState,card:CardInstance,ability:AbilityName,catalog:Map<string,CardDefinition>):number {
+  const definition=catalog.get(card.definitionId)!;
+  if(definition.primaryType!=="character")return 0;
+  let total=0;
+  for(const source of Object.values(state.instances)) {
+    const effect=getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.group?.opposingCharacterBonusAgainstMarkedSupporter;
+    if(!effect || !["support","innerCircle"].includes(source.zone) || cardTextBlanked(state,source,catalog) || definition.printedRace!==effect.race)continue;
+    const applies=state.conflicts.some(conflict=>(conflict.status==="initiated"||conflict.status==="resolved") && conflict.commitments.some(entry=>entry.instanceId===card.id && entry.role==="oppose" && entry.asAbility===ability && (entry.entryGeneration===undefined||entry.entryGeneration===card.entryGeneration)) && conflict.commitments.some(entry=>{const supporter=state.instances[entry.instanceId];return entry.role==="support" && supporter && ["support","innerCircle"].includes(supporter.zone) && (entry.entryGeneration===undefined||entry.entryGeneration===supporter.entryGeneration) && catalog.get(supporter.definitionId)?.primaryType==="character" && characterMarkCount(state,supporter,effect.mark,catalog)>0;}));
+    if(applies)total+=effect.amount;
+  }
+  return total;
+}
+
 export function baseAbility(
   card: CardInstance,
   definition: CardDefinition,
@@ -488,6 +523,19 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
           total += aura.amount;
         }
       }
+      if (definition.primaryType==="character" && ["support","innerCircle"].includes(card.zone)) {
+        const psiAura=otherBehavior?.group?.psiPerMarkAura;
+        if(psiAura && ability==="psi" && !blocksIncrease) total += (definition.printedRace===psiAura.race ? characterMarkCount(state,card,psiAura.mark,catalog) : 0) + (hasCharacterTrait(card,definition,psiAura.ambassadorTrait)?psiAura.ambassadorBonus:0);
+        for(const aura of otherBehavior?.group?.countedCharacterAuras ?? []) {
+          if((aura.recipientTrait && !hasCharacterTrait(card,definition,aura.recipientTrait)) || (aura.recipientNames && !aura.recipientNames.includes(definition.name)) || (blocksIncrease && aura.amount>0) || ability==="military")continue;
+          const count=Object.values(state.instances).filter(member=>["support","innerCircle"].includes(member.zone) && hasCharacterTrait(member,catalog.get(member.definitionId)!,aura.countTrait)).length;
+          if(aura.nonzeroOnly) {
+            const instances=Object.fromEntries(Object.values(state.instances).map(member=>[member.id,getBehavior(catalog.get(member.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.group?.countedCharacterAuras ? {...member,suppressed:true} : member]));
+            if(preDamageAbility({...state,instances},instances[card.id],definition,ability,catalog)<=0)continue;
+          }
+          total+=count*aura.amount;
+        }
+      }
       const characterBonus = otherBehavior?.agenda?.controlledCharactersAbilityBonus;
       if (other.zone === "agenda" && !other.faceDown && other.controllerSeat === card.controllerSeat && definition.primaryType === "character" && (card.zone === "support" || card.zone === "innerCircle") && characterBonus?.ability === ability && !(blocksIncrease && characterBonus.amount > 0)) total += characterBonus.amount;
       const aura = otherBehavior?.group?.abilityAura;
@@ -586,12 +634,14 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
     }
   }
   if (ability === "psi" && (definition.printedAbilities.psi ?? 0) <= 0 && total > 0) total += card.continuous.filter(mod => mod.ability === "psi" && mod.requiresExistingPsi && !mod.afterModifiers && continuousActive(state, mod)).reduce((sum, mod) => sum + mod.amount, 0);
+  if(!blocksIncrease)total += markedSupporterOppositionBonus(state,card,ability,catalog);
   total += card.continuous.filter(mod => mod.afterModifiers && mod.ability === ability && continuousActive(state, mod)).reduce((sum, mod) => sum + mod.amount, 0);
   return total;
 }
 
 export function cardTextBlanked(state: MatchState, card: CardInstance, catalog: Map<string, CardDefinition>): boolean {
-  const restoredCapture = card.capturedFromSeat && card.suppressedUntilTurn === null && Object.values(state.instances).some(source => source.attachedTo === card.id && (source.zone === "support" || source.zone === "innerCircle") && !source.neutralized && !cardTextBlanked(state, source, catalog) && getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.enhancement?.restoreCapturedLocationText);
+  const inherentCaptureException=card.capturedFromSeat && card.suppressedUntilTurn===null && getBehavior(catalog.get(card.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.location?.usableTextWhileCaptured;
+  const restoredCapture = inherentCaptureException || card.capturedFromSeat && card.suppressedUntilTurn === null && Object.values(state.instances).some(source => source.attachedTo === card.id && (source.zone === "support" || source.zone === "innerCircle") && !source.neutralized && !cardTextBlanked(state, source, catalog) && getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.enhancement?.restoreCapturedLocationText);
   if ((card.suppressed && !restoredCapture) || card.textSuppressions?.some(effect => effect.generation === card.entryGeneration && effect.turn >= state.turn)) return true;
   return Object.values(state.instances).some((source) => {
     if (source.attachedTo !== card.id || source.neutralized || source.suppressed || source.textSuppressions?.some(effect => effect.generation === source.entryGeneration && effect.turn >= state.turn) || (source.zone !== "support" && source.zone !== "innerCircle")) return false;

@@ -283,6 +283,7 @@ export interface SeatObservation {
     influenceRating: number;
     appliedInfluence: number;
     temporaryInfluence: number;
+    bankedSponsorshipDiscount?: number;
     scheduledInfluence?: Array<{turn: number; amount: number}>;
     availableInfluence: number;
     power: number;

@@ -971,6 +971,7 @@ function simpleAftermathBehavior(card: OwnerCardFace): string | null {
 }
 
 function simpleCharacterBehavior(card: OwnerCardFace): string | null {
+  if (card.name === "Marcus Cole" && stripIdentityPrefix(normalizeText(card.rulesText)) === stripIdentityPrefix(normalizeText("The Human and Minbari players may sponsor Marcus Cole as if he had a 7 cost.  While you control Marcus Cole the cost for you to sponsor any Ranger group is reduced by 2."))) return "character.marcus-cole";
   if (card.name === "Hyach Matriarch" && stripIdentityPrefix(normalizeText(card.rulesText)) === stripIdentityPrefix(normalizeText("Rotate this character and target a ready non-ambassador character whose highest ability is less than this character's Psi. Rotate the target character (for no effect)."))) return "character.hyach-matriarch";
   if (card.name === "Movekk" && stripIdentityPrefix(normalizeText(card.rulesText)) === stripIdentityPrefix(normalizeText("Rotate Movekk and target a Shadow Character or Shadow Fleet whose highest current ability is less than Movekk's current Psi. Rotate the target for no effect."))) return "character.movekk";
   if (card.name === "She'lah" && stripIdentityPrefix(normalizeText(card.rulesText)) === stripIdentityPrefix(normalizeText("Rotate She'lah and target another character. For the rest of the turn, the targeted character loses Diplomacy and Intrigue equal to Shelah's Diplomacy and Intrigue."))) return "character.shelah";
@@ -1343,6 +1344,9 @@ function suggestWave(
 }
 
 function simpleGroupBehavior(card: OwnerCardFace): string | null {
+  if (card.name === "Londo's Wives" && stripIdentityPrefix(normalizeText(card.rulesText)) === stripIdentityPrefix(normalizeText("A Wife of Londo may sponsor this group at -7 cost. For each Wife of Londo in play, any version of Londo Mollari in play loses 1 from each ability, and each Wife of Londo in play gains +1 to each non-zero ability."))) return "group.londos-wives";
+  if (card.name === "Followers of G'Quan" && stripIdentityPrefix(normalizeText(card.rulesText)) === stripIdentityPrefix(normalizeText("While any character with Shadow Marks is supporting a conflict, all Narn characters opposing the conflict gain +1 to the ability they are using in that conflict.  Discard this group if you have any Shadow Marks in your faction."))) return "group.followers-of-gquan";
+  if (card.name === "Espers" && stripIdentityPrefix(normalizeText(card.rulesText)) === stripIdentityPrefix(normalizeText("Every Drakh character counts +1 Psi for each of his Shadow Marks.  Every character with the text Drakh Ambassador counts an additional +3 Psi. Every non-Drakh character you control who has a base Psi higher than zero suffers 4 points of damage during each Ready Round."))) return "group.espers";
   if (card.primaryType !== "Group") return null;
   const body = stripIdentityPrefix(normalizeText(card.rulesText));
   if (body === stripIdentityPrefix(normalizeText("All Senators gain +2 Diplomacy, +1 Intrigue, and +1 damage resistance while this group is in play."))) return "group.oversight-committee";
@@ -1659,6 +1663,7 @@ function simpleEnhancementBehavior(card: OwnerCardFace): string | null {
 
 function proposedBehavior(card: OwnerCardFace, buckets: MechanismBucket[]): string | null {
   if (isVanillaBody(card) || isIdentityOnlyEnhancement(card)) return null;
+  if (card.name === "Conquered Holding" && stripIdentityPrefix(normalizeText(card.rulesText)) === stripIdentityPrefix(normalizeText("Location's Military may only be used to oppose conflicts targeting this location. Rotate this location to reduce the cost of the next card you sponsor by 1. If this location is conquered, the conquering player can make use of this cost reduction ability as well."))) return "location.conquered-holding";
   const eventBehavior = simpleEventBehavior(card);
   if (eventBehavior) return eventBehavior;
   const aftermathBehavior = simpleAftermathBehavior(card);

@@ -1,36 +1,36 @@
 # Generated blocked-card inventory
 
-Generated: 2026-10-20T12:38:39.563Z
+Generated: 2026-10-20T13:10:00.926Z
 
 ## Totals
 
 | State | Count |
 | --- | ---: |
-| Enabled | 556 |
-| Blocked | 1160 |
+| Enabled | 561 |
+| Blocked | 1155 |
 | Overlay-linked (normalized) | 13 |
 | Owner printings | 1729 |
 
 ## Blocked by primary type
 
 - **event**: 238
-- **character**: 228
+- **character**: 227
 - **enhancement**: 191
 - **conflict**: 184
 - **aftermath**: 96
 - **agenda**: 75
 - **contingency**: 49
-- **group**: 40
 - **fleet**: 39
-- **location**: 20
+- **group**: 37
+- **location**: 19
 
 ## Blocked by triage bucket (multi-label)
 
-- **activated-rotate**: 350
+- **activated-rotate**: 349
 - **influence-economy**: 338
-- **marks**: 282
-- **sponsorship-replace**: 268
-- **damage-attack**: 219
+- **marks**: 280
+- **sponsorship-replace**: 265
+- **damage-attack**: 218
 - **conflict-declare**: 184
 - **aftermath-targeting**: 151
 - **enhancement-attach**: 142
@@ -43,7 +43,7 @@ Generated: 2026-10-20T12:38:39.563Z
 
 ## Blocked by reason class
 
-- **needs-manual-worksheet**: 1160
+- **needs-manual-worksheet**: 1155
 
 ## Sample blocked rows (first 80 by type then name)
 
@@ -130,4 +130,4 @@ Generated: 2026-10-20T12:38:39.563Z
 | aftermath | Techno-Virus | — | Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, activated-rotate] wave=blocked |
 | aftermath | The First One | — | Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, aftermath-targeting] wave=replace-attach |
 
-_Full blocked set: 1160 definitions in owner-pool.json with coverage blocked._
+_Full blocked set: 1155 definitions in owner-pool.json with coverage blocked._

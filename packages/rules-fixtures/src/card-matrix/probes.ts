@@ -1,3 +1,4 @@
+import {sourceEconomyIds,probeSourceEconomy} from "../source-economy-fixtures";
 import {marginOutcomeIds,probeMarginOutcome} from "../margin-outcome-fixtures";
 import {abilityControlIds,probeAbilityControl} from "../ability-control-fixtures";
 import {deckCycleIds,probeDeckCycle} from "../deck-cycle-fixtures";
@@ -297,6 +298,7 @@ export function probeMechanism(plan: CardTestPlan): void {
   if (raceMarkIds.includes(plan.card.id)) { probeRaceMark(plan.card); return; }
   if (hostPolicyIds.includes(plan.card.id)) { probeHostPolicy(plan.card); return; }
   if (conflictPolicyIds.includes(plan.card.id)) { probeConflictPolicy(plan.card); return; }
+  if (sourceEconomyIds.includes(plan.card.id)) { probeSourceEconomy(plan.card); return; }
   if (marginOutcomeIds.includes(plan.card.id)) { probeMarginOutcome(plan.card); return; }
   if (abilityControlIds.includes(plan.card.id)) { probeAbilityControl(plan.card); return; }
   if (deckCycleIds.includes(plan.card.id)) { probeDeckCycle(plan.card); return; }
@@ -2284,6 +2286,7 @@ export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefini
   if (raceMarkIds.includes(plan.card.id)) { probeRaceMark(plan.card, counterpart); return; }
   if (hostPolicyIds.includes(plan.card.id)) { probeHostPolicy(plan.card, counterpart); return; }
   if (conflictPolicyIds.includes(plan.card.id)) { probeConflictPolicy(plan.card, counterpart); return; }
+  if (sourceEconomyIds.includes(plan.card.id)) { probeSourceEconomy(plan.card,counterpart); return; }
   if (marginOutcomeIds.includes(plan.card.id)) { probeMarginOutcome(plan.card,counterpart); return; }
   if (abilityControlIds.includes(plan.card.id)) { probeAbilityControl(plan.card,counterpart); return; }
   if (deckCycleIds.includes(plan.card.id)) { probeDeckCycle(plan.card, counterpart); return; }

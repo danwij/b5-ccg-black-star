@@ -10,6 +10,7 @@ export type ConflictPolicyKind = "protect-aftermath" | "exclude-neutral" | "insu
 export type TurnRuleKind = "avert-tension" | "block-transfers" | "bogged-down" | "ignore-aftermath-outcome" | "no-conflicts";
 
 export type EffectOp =
+  | { op:"bankSponsorshipDiscount"; amount:number }
   | { op: "loseBabylonInfluence"; amount: number }
   | { op: "addMarksPerOutcomeMargin"; mark: MarkName; base: number; per: number }
   | { op: "neutralizeWithSevereFromMarks"; actorMark: MarkName; targetMark: MarkName }
@@ -627,6 +628,8 @@ export interface AbilityWhileBonus {
 }
 
 export interface CharacterBehavior {
+  sponsorBaseCostForRaces?: {races:string[];cost:number};
+  sponsorGroupTraitDiscount?: {trait:string;amount:number};
   sponsorNamedWithoutRotation?: { name: string; discount: number };
   abilityPerBabylonInfluence?: { ability: AbilityName; per: number };
   cannotGainMarks?: MarkName[];
@@ -769,6 +772,12 @@ export interface CharacterBehavior {
 }
 
 export interface GroupBehavior {
+  sponsorByTraitDiscount?: {trait:string;amount:number};
+  countedCharacterAuras?: Array<{countTrait:string;recipientTrait?:string;recipientNames?:string[];amount:number;nonzeroOnly?:boolean}>;
+  psiPerMarkAura?: {race:string;mark:MarkName;ambassadorTrait:string;ambassadorBonus:number};
+  readyDamageOtherRaceWithBasePsi?: {exceptRace:string;amount:number};
+  opposingCharacterBonusAgainstMarkedSupporter?: {race:string;mark:MarkName;amount:number};
+  discardIfControllerHasMark?: MarkName;
   senatorAttackDamageResist?: number;
   ambassadorGrantsPrintedMarks?: boolean;
   onSponsored?: EffectOp[];
@@ -1465,6 +1474,7 @@ export interface AgendaBehavior {
 
 /** Location continuous effects. */
 export interface LocationBehavior {
+  usableTextWhileCaptured?: boolean;
   removeWhenNeutralized?: boolean;
   halveEnhancementSponsorCost?: boolean;
   controlledFleetMilitaryOnDefense?: { printedRace: string; amount: number };
@@ -1609,6 +1619,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "event.for-the-future", event: {influenceCost:0,target:"none",chooseInfluence:"return-half",irreversibleEffectReason:"Shuffle is irreversible (REV01).",ops:[]} }),
   behavior({ id: "event.search-for-direction", event: {influenceCost:0,target:"none",chooseInfluence:"reveal-agendas",irreversibleEffectReason:"Revealing and shuffling are irreversible (REV01/REV03).",ops:[]} }),
   behavior({ id: "event.you-do-not-understand", event: {influenceCost:0,target:"none",marksRequired:1,requireFactionMarks:{mark:"vorlon",amount:1},requireDiscardCount:2,irreversibleEffectReason:"R2 You Do Not Understand: shuffle cannot be reversed (REV01).",ops:[{op:"blindDiscardToDeck",amount:2}]} }),
+  behavior({id:"character.marcus-cole",character:{sponsorBaseCostForRaces:{races:["Human","Minbari"],cost:7},sponsorGroupTraitDiscount:{trait:"Ranger",amount:2}}}),
+  behavior({id:"group.londos-wives",group:{sponsorByTraitDiscount:{trait:"Wife of Londo",amount:7},countedCharacterAuras:[{countTrait:"Wife of Londo",recipientNames:["Londo Mollari","Lord Mollari","Prime Minister Mollari","Emperor Mollari","Emperor Mollari II"],amount:-1},{countTrait:"Wife of Londo",recipientTrait:"Wife of Londo",amount:1,nonzeroOnly:true}]}}),
+  behavior({id:"group.followers-of-gquan",group:{opposingCharacterBonusAgainstMarkedSupporter:{race:"Narn",mark:"shadow",amount:1},discardIfControllerHasMark:"shadow"}}),
+  behavior({id:"group.espers",group:{psiPerMarkAura:{race:"Drakh",mark:"shadow",ambassadorTrait:"Drakh Ambassador",ambassadorBonus:3},readyDamageOtherRaceWithBasePsi:{exceptRace:"Drakh",amount:4}}}),
+  behavior({id:"location.conquered-holding",location:{usableTextWhileCaptured:true,activated:{rotate:true,target:"none",validateTargets:true,ops:[{op:"bankSponsorshipDiscount",amount:1}]}}}),
   behavior({ id:"conflict.affirmation-of-power", conflict:{conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,validateTargetEntries:true,onWin:[{op:"gainInfluence",amount:1},{op:"gainBabylonInfluence",amount:1}],onLose:[{op:"loseInfluence",amount:1},{op:"loseBabylonInfluence",amount:1}],winMarginOps:{atLeast:10,ops:[{op:"gainInfluence",amount:1},{op:"gainBabylonInfluence",amount:1}]}} }),
   behavior({ id:"conflict.extermination", conflict:{conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,validateTargetEntries:true,targetCharacter:{supporting:false},automaticSupportMarks:{actor:"shadow",target:"doom"},onWin:[{op:"neutralizeWithSevereFromMarks",actorMark:"shadow",targetMark:"doom"}]}}),
   behavior({ id:"conflict.fate-calls", conflict:{conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,validateTargetEntries:true,targetCharacter:{supporting:false,ownController:true},onWin:[{op:"addMarksPerOutcomeMargin",mark:"destiny",base:1,per:10}],onLose:[{op:"addMarksPerOutcomeMargin",mark:"doom",base:1,per:10}]}}),

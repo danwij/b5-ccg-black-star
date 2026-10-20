@@ -13462,7 +13462,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Location's Military may only be used to oppose conflicts targeting this location. Rotate this location to reduce the cost of the next card you sponsor by 1. If this location is conquered, the conquering player can make use of this cost reduction ability as well."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "location.conquered-holding"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "conquered_holding.webp"
@@ -13479,9 +13481,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, activated-rotate] wave=replace-attach",
+    "coverageNote": "Owner printing 265 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -23293,7 +23295,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Every Drakh character counts +1 Psi for each of his Shadow Marks.  Every character with the text Drakh Ambassador counts an additional +3 Psi. Every non-Drakh character you control who has a base Psi higher than zero suffers 4 points of damage during each Ready Round."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.espers"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "espers.webp"
@@ -23310,9 +23314,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks] wave=blocked",
+    "coverageNote": "Owner printing 459 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -26859,7 +26863,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "While any character with Shadow Marks is supporting a conflict, all Narn characters opposing the conflict gain +1 to the ability they are using in that conflict.  Discard this group if you have any Shadow Marks in your faction."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.followers-of-gquan"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "followers_of_g'quan.webp"
@@ -26876,9 +26882,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked",
+    "coverageNote": "Owner printing 530 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -41702,7 +41708,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "A Wife of Londo may sponsor this group at -7 cost. For each Wife of Londo in play, any version of Londo Mollari in play loses 1 from each ability, and each Wife of Londo in play gains +1 to each non-zero ability."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.londos-wives"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "londo's_wives.webp"
@@ -41719,9 +41727,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Owner printing 821 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -43988,7 +43996,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "The Human and Minbari players may sponsor Marcus Cole as if he had a 7 cost.  While you control Marcus Cole the cost for you to sponsor any Ranger group is reduced by 2."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.marcus-cole"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "marcus_cole.webp"
@@ -44005,9 +44015,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Owner printing 866 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

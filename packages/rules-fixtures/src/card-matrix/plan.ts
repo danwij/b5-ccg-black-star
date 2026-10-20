@@ -130,6 +130,7 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
   if (!ops) return;
   for (const op of ops) {
     switch (op.op) {
+      case "bankSponsorshipDiscount": for(const type of ["character","fleet","group","enhancement","agenda","location"] as const)addType(into,type);break;
       case "addMarksPerOutcomeMargin": case "neutralizeWithSevereFromMarks": addType(into,"character"); break;
       case "rotateSpecies": for (const type of ["character","fleet","group","location","enhancement","agenda","aftermath","contingency","conflict","event"] as const) addType(into,type); break;
       case "snapshotAbilityPenalty": case "setCurrentAbility": addType(into,"character"); break;
@@ -367,6 +368,9 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
     return [];
   }
 
+  if(behavior.character?.sponsorGroupTraitDiscount)addType(into,"group");
+  if(behavior.group?.countedCharacterAuras || behavior.group?.psiPerMarkAura || behavior.group?.readyDamageOtherRaceWithBasePsi || behavior.group?.sponsorByTraitDiscount || behavior.group?.opposingCharacterBonusAgainstMarkedSupporter)addType(into,"character");
+  if(behavior.group?.opposingCharacterBonusAgainstMarkedSupporter)addType(into,"conflict");
   if (behavior.character?.activated?.ops.some(op => op.op === "damagePerTargetDoomAndLostAftermath")) addType(into, "aftermath");
   if (behavior.event?.variableInfluence || behavior.character?.activated?.variableInfluence) addType(into, "aftermath");
   if (behavior.event?.ops.some(op => op.op === "inspectCards" || op.op === "drawThenDiscardDrawn")) for (const type of ["character", "fleet", "group", "event", "enhancement", "aftermath", "agenda", "contingency", "conflict", "location"] as CardType[]) addType(into, type);
