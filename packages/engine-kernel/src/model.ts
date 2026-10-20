@@ -27,6 +27,7 @@ export interface ContinuousMod {
 }
 
 export interface CardInstance {
+  abilityConversions?: Array<{ source: AbilityName; as: AbilityName; untilTurn: number }>;
   rotationSequence?: number;
   neutralizedAtSequence?: number;
   temporaryMarkGrants?: Array<{ id: string; mark: MarkName; amount: number; turn: number }>;

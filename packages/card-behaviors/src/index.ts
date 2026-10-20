@@ -9,7 +9,10 @@ export type ConflictPolicyKind = "protect-aftermath" | "exclude-neutral" | "insu
 
 export type TurnRuleKind = "avert-tension" | "block-transfers" | "bogged-down" | "ignore-aftermath-outcome" | "no-conflicts";
 
+export interface AbilityConversion { source: AbilityName; as: AbilityName; }
+
 export type EffectOp =
+  | { op: "grantAbilityConversion"; conversion: AbilityConversion }
   | { op:"bankSponsorshipDiscount"; amount:number }
   | { op: "loseBabylonInfluence"; amount: number }
   | { op: "addMarksPerOutcomeMargin"; mark: MarkName; base: number; per: number }
@@ -628,6 +631,7 @@ export interface AbilityWhileBonus {
 }
 
 export interface CharacterBehavior {
+  abilityConversions?: AbilityConversion[];
   sponsorBaseCostForRaces?: {races:string[];cost:number};
   sponsorGroupTraitDiscount?: {trait:string;amount:number};
   sponsorNamedWithoutRotation?: { name: string; discount: number };
@@ -1786,6 +1790,7 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "enhancement.life-pods", enhancement: { attachTo: "fleet", hostControl: "any", allowNeutralizedHost: true, uniquePerHost: true, protectsFleetLeaders: true } }),
   behavior({ id: "character.cynthia-and-rosa", character: { ignoresDamageAbilityReduction: true } }),
   behavior({ id: "character.david", character: { participationRequiresOwnOrTargetedConflict: true } }),
+  behavior({ id: "character.black-ops-consultant", character: { activated: { rotate: true, target: "character", validateTargets: true, ops: [{ op: "grantAbilityConversion", conversion: { source: "leadership", as: "intrigue" } }] } } }),
   behavior({ id: "character.underground-telepath", character: { useHalfAbilityAs: { source: "psi", as: ["intrigue"] } } }),
   behavior({
     id: "event.hidden-hand",

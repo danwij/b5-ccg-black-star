@@ -288,6 +288,7 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
       case "dealDamage":
       case "addMark":
       case "purgeMark":
+      case "grantAbilityConversion":
       case "continuousAbility":
       case "printedAbility":
       case "swapAbilitiesFocusEfforts":

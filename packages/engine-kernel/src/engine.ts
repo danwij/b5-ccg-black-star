@@ -619,6 +619,16 @@ export class Engine {
     }
     const option = optionIds[0] ?? "decline";
     const kind = String(pending.resume.flow ?? pending.kind);
+    if (kind === "character-ability-use") {
+      const card = this.state.instances[String(pending.resume.instanceId)];
+      const target = this.state.instances[String(pending.resume.targetId)];
+      if (!card || card.entryGeneration !== pending.resume.generation || card.controllerSeat !== actor ||
+          (pending.resume.targetId && (!target || target.entryGeneration !== pending.resume.targetGeneration))) throw new Error("That ability choice refers to an earlier entry.");
+      if (!ABILITIES.includes(option as AbilityName)) throw new Error("Choose a legal source ability.");
+      return pending.resume.mode === "attack"
+        ? this.attack(actor, String(pending.resume.action), option as AbilityName)
+        : this.participate(actor, String(pending.resume.action), option as AbilityName);
+    }
     if (kind === "homeworld-bonus") return this.finishHomeworldBonus(actor, option, pending);
     if (kind === "declare") return this.resolveDeclare(actor, option);
     if (kind === "war-target") return this.resolveWarTarget(actor, option, pending);
@@ -4494,7 +4504,13 @@ export class Engine {
         this.recordBenefit({ kind: "turnRule", ruleEffectId: id, seatId: actor, amount: 1 }); continue;
       }
 
-      if (op.op === "bankSponsorshipDiscount") {
+      if (op.op === "grantAbilityConversion") {
+        for (const id of targets) {
+          const target = this.state.instances[id];
+          if (target && this.inPlay(target) && this.def(target).primaryType === "character")
+            (target.abilityConversions ??= []).push({ ...op.conversion, untilTurn: this.state.turn });
+        }
+      } else if (op.op === "bankSponsorshipDiscount") {
         seat.bankedSponsorshipDiscount=(seat.bankedSponsorshipDiscount ?? 0)+op.amount;
       } else if (op.op === "loseBabylonInfluence") {
         const actual=Math.min(this.state.babylon5Influence,op.amount);
@@ -7314,12 +7330,19 @@ export class Engine {
     this.afterAction(actor, true);
   }
 
-  private participate(actor: string, option: string): void {
+  private participate(actor: string, option: string, selectedSource?: AbilityName): void {
     const [role, instanceId, conflictId] = option.split(":");
     const card = this.state.instances[instanceId];
     const conflict = this.state.conflicts.find((entry) => entry.id === conflictId);
-    if (!card || !conflict || !this.canParticipate(card, conflict, role === "support" ? "support" : "oppose")) throw new Error("That participation is not legal.");
-    const ability = this.participationAbility(card, conflict, role === "support" ? "support" : "oppose");
+    if (!card || card.controllerSeat !== actor || !conflict || !this.canParticipate(card, conflict, role === "support" ? "support" : "oppose")) throw new Error("That participation is not legal.");
+    let ability = this.participationAbility(card, conflict, role === "support" ? "support" : "oppose");
+    const effective = conflict.type as AbilityName;
+    if (this.conversionSources(card, effective).length) {
+      const options = this.abilityUseSources(card, effective);
+      if (selectedSource && !options.includes(selectedSource)) throw new Error("That conversion is no longer legal.");
+      if (!selectedSource && options.length > 1) { this.promptAbilityUse(actor, card, option, options); return; }
+      ability = { source: selectedSource ?? options[0], as: effective };
+    } else if (selectedSource) throw new Error("That conversion is no longer legal.");
     this.rotateCard(card);
     conflict.commitments.push({
       instanceId: card.id,
@@ -7384,7 +7407,7 @@ export class Engine {
     this.checkNeutralization(joining);
   }
 
-  private attack(actor: string, option: string): void {
+  private attack(actor: string, option: string, selectedSource?: AbilityName): void {
     const [, attackerId, targetId, conflictId] = option.split(":");
     const attacker = this.state.instances[attackerId];
     const target = this.state.instances[targetId];
@@ -7392,6 +7415,11 @@ export class Engine {
     if (!attacker || attacker.controllerSeat !== actor || !target || !conflict || !this.attackTargets(attacker, conflict).some((entry) => entry.id === target.id)) {
       throw new Error("That attack is not legal.");
     }
+    const effective = conflict.commitments.find(entry => entry.instanceId === target.id && entry.role !== "leader")!.asAbility;
+    const sources = this.abilityUseSources(attacker, effective);
+    if (selectedSource && !sources.includes(selectedSource)) throw new Error("That attack ability is no longer legal.");
+    if (!selectedSource && this.conversionSources(attacker, effective).length && sources.length > 1) { this.promptAbilityUse(actor, attacker, option, sources, target); return; }
+    selectedSource ??= sources[0];
     const halfSource = this.optionalHalfFleetSource(target);
     if (halfSource) {
       this.prompt(this.choice({
@@ -7407,11 +7435,11 @@ export class Engine {
         ],
         min: 1,
         max: 1,
-        resume: { flow: "optional-half-fleet", attackOption: option, attackerSeat: actor },
+        resume: { flow: "optional-half-fleet", attackOption: option, attackerSeat: actor, selectedSource },
       }));
       return;
     }
-    this.beginAttackDamage(actor, option, false);
+    this.beginAttackDamage(actor, option, false, selectedSource);
   }
 
   private optionalHalfFleetSource(target: CardInstance): CardInstance | undefined {
@@ -7439,10 +7467,10 @@ export class Engine {
       applyHalf = true;
       this.log("public", `${this.def(source).name} halves the attack damage.`);
     }
-    this.beginAttackDamage(attackerSeat, attackOption, applyHalf);
+    this.beginAttackDamage(attackerSeat, attackOption, applyHalf, pending.resume.selectedSource as AbilityName | undefined);
   }
 
-  private beginAttackDamage(actor: string, option: string, forceHalfOnTarget: boolean): void {
+  private beginAttackDamage(actor: string, option: string, forceHalfOnTarget: boolean, selectedSource?: AbilityName): void {
     const [, attackerId, targetId, conflictId] = option.split(":");
     const attacker = this.state.instances[attackerId];
     const conflict = this.state.conflicts.find((entry) => entry.id === conflictId)!;
@@ -7457,7 +7485,7 @@ export class Engine {
       this.recordUnrestChange(seat.seatId, seat.unrest - before);
     }
     this.rotateCard(attacker);
-    conflict.commitments.push({ instanceId: attackerId, seatId: actor, sideSeat: actor, role: "attack", sourceAbility: ability, asAbility: ability });
+    conflict.commitments.push({ instanceId: attackerId, seatId: actor, sideSeat: actor, role: "attack", sourceAbility: selectedSource ?? ability, asAbility: ability });
     this.applyParticipationEntry(conflict, attacker, true);
     this.joinFleetLeaders(conflict, attacker);
     if (attacker.neutralized) { this.noteChance(actor, true); this.afterAction(actor, true); return; }
@@ -7492,7 +7520,7 @@ export class Engine {
     this.checkNeutralization(attacker); this.checkNeutralization(target);
     const strengths = () => {
       let outgoingAttack =
-        this.outgoingDamage(attacker, attackAbility) +
+        this.outgoingDamage(attacker, [...conflict.commitments].reverse().find(entry => entry.instanceId === attacker.id && entry.role === "attack")?.sourceAbility ?? attackAbility) +
         2 * this.markTotal(attacker, "strife") +
         (attacker.attackOutgoingBonusUntilEot ?? 0);
       outgoingAttack += this.activeHostEnhancements(attacker).reduce((sum, effect) => sum + (effect.hostAttackOutgoingBonus ?? 0), 0);
@@ -7504,7 +7532,7 @@ export class Engine {
         outgoingAttack += this.markTotal(attacker, "conspiracy");
       }
       let outgoingReturn = targetCommitment
-        ? this.outgoingDamage(target, targetCommitment.asAbility) +
+        ? (targetCommitment.halfContribution ? Math.ceil(this.outgoingDamage(target, targetCommitment.sourceAbility) / 2) : this.outgoingDamage(target, targetCommitment.sourceAbility)) +
           2 * this.markTotal(target, "strife") +
           (target.attackOutgoingBonusUntilEot ?? 0)
         : 0;
@@ -8932,7 +8960,7 @@ export class Engine {
       ];
       const halfAs = !this.hostTextBlanked(card) ? this.behavior(card)?.character?.useHalfAbilityAs : undefined;
       const halfCoversMilitary = Boolean(halfAs?.as.includes("military"));
-      if (!alts.some((ability) => ability !== "military") && !halfCoversMilitary) return false;
+      if (!alts.some((ability) => ability !== "military") && !halfCoversMilitary && !this.conversionSources(card, "military").length) return false;
     }
     if (definition.primaryType === "location" && role === "support") return false;
     if (definition.primaryType === "location") {
@@ -8948,6 +8976,26 @@ export class Engine {
     return currentAbility(this.state, card, definition, chosen.source, this.deps.catalog) > 0;
   }
 
+  /** True conversion is distinct from non-standard conflict participation (C17). */
+  private conversionSources(card: CardInstance, effective: AbilityName): AbilityName[] {
+    const grants = (card.abilityConversions ?? []).filter(grant => grant.untilTurn >= this.state.turn);
+    const inherent = this.hostTextBlanked(card) ? [] : this.behavior(card)?.character?.abilityConversions ?? [];
+    return [...new Set([...grants, ...inherent].filter(grant => grant.as === effective).map(grant => grant.source))];
+  }
+
+  private abilityUseSources(card: CardInstance, effective: AbilityName): AbilityName[] {
+    return [...new Set([effective, ...this.conversionSources(card, effective)])]
+      .filter(source => currentAbility(this.state, card, this.def(card), source, this.deps.catalog) > 0);
+  }
+
+  private promptAbilityUse(actor: string, card: CardInstance, action: string, sources: AbilityName[], target?: CardInstance): void {
+    this.prompt(this.choice({ chooserSeat: actor, kind: "list", optional: false, visibility: "public",
+      prompt: "Choose the ability to use.", publicPrompt: this.name(actor) + " is choosing an ability.",
+      options: sources.map(source => ({ id: source, label: source + " (" + currentAbility(this.state, card, this.def(card), source, this.deps.catalog) + ")" })),
+      min: 1, max: 1, resume: { flow: "character-ability-use", mode: target ? "attack" : "participate", action, instanceId: card.id, generation: card.entryGeneration,
+        targetId: target?.id, targetGeneration: target?.entryGeneration } }));
+  }
+
   private participationAbility(
     card: CardInstance,
     conflict: ConflictState,
@@ -8957,6 +9005,8 @@ export class Engine {
       ? (conflict.type as AbilityName)
       : "diplomacy";
     const requested = this.state.currentArgs.sourceAbility as AbilityName | undefined;
+    const converted = this.conversionSources(card, fallback).find(source => (!requested || source === requested) && currentAbility(this.state, card, this.def(card), source, this.deps.catalog) > 0);
+    if (converted && (requested === converted || currentAbility(this.state, card, this.def(card), fallback, this.deps.catalog) <= 0)) return { source: converted, as: fallback };
     const fleetAlternate = !this.hostTextBlanked(card) && this.behavior(card)?.fleet?.participationUsingMilitary?.includes(conflict.type);
     if (fleetAlternate && (!requested || requested === "military")) return { source: "military", as: "military" };
     const asRequested = this.state.currentArgs.asAbility as AbilityName | undefined;
@@ -9086,7 +9136,7 @@ export class Engine {
       .filter((target) => {
         const committed = conflict.commitments.find((commitment) => commitment.instanceId === target.id && commitment.role !== "leader");
         const ability = committed?.asAbility ?? "diplomacy";
-        return currentAbility(this.state, attacker, this.def(attacker), ability, this.deps.catalog) > 0;
+        return this.abilityUseSources(attacker, ability).length > 0;
       });
   }
 
@@ -9691,6 +9741,7 @@ export class Engine {
     card.purgedPrintedMarks = {};
     card.textSuppressions = [];
     card.continuous = [];
+    card.abilityConversions = undefined;
     card.printedDelta = {};
     card.zeroed = false;
     card.lastEntryMethod = method;
@@ -10478,6 +10529,7 @@ export class Engine {
     card.linkedInstanceId = null;
     card.leaderOf = null;
     card.continuous = [];
+    card.abilityConversions = undefined;
     card.printedDelta = {};
     card.enhancedFactionSeat = undefined;
     card.combatRestrictions = [];
