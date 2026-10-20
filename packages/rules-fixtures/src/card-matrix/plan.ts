@@ -130,6 +130,9 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
   if (!ops) return;
   for (const op of ops) {
     switch (op.op) {
+      case "addMarksPerOutcomeMargin": case "neutralizeWithSevereFromMarks": addType(into,"character"); break;
+      case "rotateSpecies": for (const type of ["character","fleet","group","location","enhancement","agenda","aftermath","contingency","conflict","event"] as const) addType(into,type); break;
+      case "snapshotAbilityPenalty": case "setCurrentAbility": addType(into,"character"); break;
       case "conflictStrength": addType(into, "conflict"); break;
       case "damagePerActorTension": addType(into, "character"); break;
       case "boostAllFleetsPerAmbassadorDestiny": addType(into, "fleet"); addType(into, "character"); break;
@@ -577,7 +580,7 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
     if (behavior.conflict.targetLocation) addType(into, "location");
     if (behavior.conflict.targetFleet) addType(into, "fleet");
     if (behavior.conflict.targetCharacter) addType(into, "character");
-    if (behavior.conflict.targetAgenda) addType(into, "agenda");
+    if (behavior.conflict.targetAgenda || behavior.conflict.targetFaction?.requireMajorAgenda) addType(into, "agenda");
     if (behavior.conflict.targetDiscardCharacter) addType(into, "character");
     if (behavior.conflict.targetAnyInPlay) {
       addType(into, "character");
@@ -665,6 +668,9 @@ function mechanismKeysFor(behavior: Behavior | undefined, vanilla: boolean): str
   collect(behavior.contingency?.ops);
   collect(behavior.conflict?.onWin);
   collect(behavior.conflict?.onLose);
+  collect(behavior.conflict?.winMarginOps?.ops);
+  if (behavior.conflict?.automaticSupportMarks) keys.add("flag:automaticSupportMarks");
+  if (behavior.conflict?.addTargetCurrentMilitaryToOpposition) keys.add("flag:targetCurrentMilitaryOpposition");
   if (behavior.character?.afterSurvivingAttackAbility) keys.add("flag:afterSurvivingAttackAbility");
   if (behavior.character?.extraSevereOnNeutralization) keys.add("flag:extraSevereOnNeutralization");
   if (behavior.character?.attackerUnrestOnAttacked) keys.add("flag:attackerUnrestOnAttacked");

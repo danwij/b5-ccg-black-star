@@ -1962,7 +1962,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If successful, you and Babylon 5 each gain 1 influence.  If the conflict succeeds by 10 or more, you and Babylon 5 each gains an additional influence.  If the conflict fails, you and Babylon 5 each lose 1 influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.affirmation-of-power"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "affirmation_of_power.webp"
@@ -1979,9 +1981,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 39 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -24549,7 +24551,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a character.  Add +1 support to this conflict for each of your Shadow Marks and the target's Doom Marks.  If successful, neutralize the target character, and add severe damage equal to your Shadow Marks and the target's Doom Marks."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.extermination"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "extermination.webp"
@@ -24566,9 +24570,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 484 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -25350,7 +25354,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a character you control.  If successful, that character gains a Destiny mark.  If unsuccessful, that character gains a Doom Mark.  For each 10 by which this conflict succeeds or fails, the character gains an additional mark of the appropriate type."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.fate-calls"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "fate_calls.webp"
@@ -25367,9 +25373,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 500 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -33834,7 +33840,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate this character and target a ready non-ambassador character whose highest ability is less than this character's Psi. Rotate the target character (for no effect)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.hyach-matriarch"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "hyach_matriarch.webp"
@@ -33851,9 +33859,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 667 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -47938,7 +47946,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate Movekk and target a Shadow Character or Shadow Fleet whose highest current ability is less than Movekk's current Psi. Rotate the target for no effect."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.movekk"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "movekk.webp"
@@ -47955,9 +47965,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 943 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -58840,7 +58850,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target ready teep has his Psi lowered to 1. (Bonuses applied later this turn raise the ability from a new base of 1.) (This effect expires at the end of the turn.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.psychic-blunder"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "psychic_blunder.webp"
@@ -58857,9 +58869,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 1160 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -62101,7 +62113,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a (Non-Aligned) species. Rotate all members of that species for no effect."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.religious-festival"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "religious_festival.webp"
@@ -62118,9 +62132,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 1225 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -64182,7 +64196,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a fleet controlled by another player.  The fleet's Military during resolution is added as opposition to this conflict.  If successful, the fleet takes damage equal to the amount by which you succeeded."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.sabotage"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "sabotage.webp"
@@ -64199,9 +64215,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 1266 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -68447,7 +68463,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate She'lah and target another character. For the rest of the turn, the targeted character loses Diplomacy and Intrigue equal to Shelah's Diplomacy and Intrigue."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.shelah"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "she'lah.webp"
@@ -68464,9 +68482,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 1350 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -81075,7 +81093,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a faction with a Major Agenda. If successful, the target loses 1 influence, and all other factions of the target's race gain +1 influence. In addition, if this conflict succeeds by 10 or more, you gain +1 influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.unpopular-goals"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "unpopular_goals.webp"
@@ -81092,9 +81112,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, agenda, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 1600 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

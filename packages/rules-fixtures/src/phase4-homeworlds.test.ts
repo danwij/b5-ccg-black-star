@@ -125,4 +125,11 @@ describe("racial homeworlds / R1 pp16,23,24,34; R2 Homeworlds", () => {
     expect(factionOf(s.engine, HUMAN).influenceRating).toBe(before + 3); expect(s.engine.state.operations.filter(op => op.homeworldBonus)).toHaveLength(2);
   });
 
+  it.each(homeworldIds)("%s: an agenda-targeting conflict receives a real agenda target",id=>{
+    const s=homeworldSetup(id),definition=[...catalogMap().values()].find(card=>card.behaviorRefsByRuleset["published-original-v1"]==="conflict.diplomatic-intrusion")!;
+    const conflict=homeworldConflict(s,definition);expect(conflict.targetCardId).not.toBeNull();resolveHomeworldConflict(s);
+    const target=s.engine.state.instances[conflict.targetCardId!];expect(target.suppressed).toBe(true);expect(target.suppressedUntilTurn).toBe(s.engine.state.turn+4);
+    expect(s.engine.state.pending?.resume.flow).not.toBe("homeworld-bonus");expect(s.subject.rotated).toBe(false);
+  });
+
 });

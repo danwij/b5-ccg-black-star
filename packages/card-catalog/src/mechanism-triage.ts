@@ -133,6 +133,8 @@ function stripIdentityPrefix(text: string): string {
 }
 
 function simpleEventBehavior(card: OwnerCardFace): string | null {
+  if (card.name === "Psychic Blunder" && stripIdentityPrefix(normalizeText(card.rulesText)) === stripIdentityPrefix(normalizeText("Target ready teep has his Psi lowered to 1. (Bonuses applied later this turn raise the ability from a new base of 1.) (This effect expires at the end of the turn.)"))) return "event.psychic-blunder";
+  if (card.name === "Religious Festival" && stripIdentityPrefix(normalizeText(card.rulesText)) === stripIdentityPrefix(normalizeText("Target a (Non-Aligned) species. Rotate all members of that species for no effect."))) return "event.religious-festival";
   if (card.name === "Chaos Reigns" && stripIdentityPrefix(normalizeText(card.rulesText)) === stripIdentityPrefix(normalizeText("Requires 2 Shadow Marks to play.  Shuffle your hand into your deck.  Draw a new hand of cards, equal in size to the number of Shadow Marks you have.  All other players with Shadow Marks may do the same."))) return "event.chaos-reigns";
   if (card.name === "Different Perspectives" && stripIdentityPrefix(normalizeText(card.rulesText)) === stripIdentityPrefix(normalizeText("Apply any amount of influence. Draw that many cards, then shuffle the same number of cards back into your deck."))) return "event.different-perspectives";
   if (card.name === "For the Future" && stripIdentityPrefix(normalizeText(card.rulesText)) === stripIdentityPrefix(normalizeText("Apply any even amount of influence.  Place half that many cards from your hand on top of your deck, then shuffle your deck."))) return "event.for-the-future";
@@ -969,6 +971,9 @@ function simpleAftermathBehavior(card: OwnerCardFace): string | null {
 }
 
 function simpleCharacterBehavior(card: OwnerCardFace): string | null {
+  if (card.name === "Hyach Matriarch" && stripIdentityPrefix(normalizeText(card.rulesText)) === stripIdentityPrefix(normalizeText("Rotate this character and target a ready non-ambassador character whose highest ability is less than this character's Psi. Rotate the target character (for no effect)."))) return "character.hyach-matriarch";
+  if (card.name === "Movekk" && stripIdentityPrefix(normalizeText(card.rulesText)) === stripIdentityPrefix(normalizeText("Rotate Movekk and target a Shadow Character or Shadow Fleet whose highest current ability is less than Movekk's current Psi. Rotate the target for no effect."))) return "character.movekk";
+  if (card.name === "She'lah" && stripIdentityPrefix(normalizeText(card.rulesText)) === stripIdentityPrefix(normalizeText("Rotate She'lah and target another character. For the rest of the turn, the targeted character loses Diplomacy and Intrigue equal to Shelah's Diplomacy and Intrigue."))) return "character.shelah";
   if (card.name === "Delenn" && stripIdentityPrefix(normalizeText(card.rulesText)) === stripIdentityPrefix(normalizeText("Delenn may sponsor Lennier without rotating and at -4 cost."))) return "character.delenn-lennier";
   if (card.name === "Lady Daggair" && stripIdentityPrefix(normalizeText(card.rulesText)) === stripIdentityPrefix(normalizeText("For each Wife of Londo in her faction (including herself), Lady Daggair gains +1 Diplomacy and +1 Intrigue. For each Wife of Londo in another faction, Lady Daggair loses 1 Diplomacy and 1 Intrigue."))) return "character.lady-daggair";
   if (card.name === "Londo Mollari" && stripIdentityPrefix(normalizeText(card.rulesText)) === stripIdentityPrefix(normalizeText("Cannot gain Shadow Marks. Londo Mollari counts +1 Diplomacy for every 2 points of Babylon 5 influence."))) return "character.londo-diplomat";
@@ -1667,6 +1672,11 @@ function proposedBehavior(card: OwnerCardFace, buckets: MechanismBucket[]): stri
   const enhancementBehavior = simpleEnhancementBehavior(card);
   if (enhancementBehavior) return enhancementBehavior;
   if (card.primaryType === "Conflict") {
+    if (card.name === "Affirmation of Power" && stripIdentityPrefix(normalizeText(card.rulesText)) === stripIdentityPrefix(normalizeText("If successful, you and Babylon 5 each gain 1 influence.  If the conflict succeeds by 10 or more, you and Babylon 5 each gains an additional influence.  If the conflict fails, you and Babylon 5 each lose 1 influence."))) return "conflict.affirmation-of-power";
+    if (card.name === "Extermination" && stripIdentityPrefix(normalizeText(card.rulesText)) === stripIdentityPrefix(normalizeText("Target a character.  Add +1 support to this conflict for each of your Shadow Marks and the target's Doom Marks.  If successful, neutralize the target character, and add severe damage equal to your Shadow Marks and the target's Doom Marks."))) return "conflict.extermination";
+    if (card.name === "Fate Calls" && stripIdentityPrefix(normalizeText(card.rulesText)) === stripIdentityPrefix(normalizeText("Target a character you control.  If successful, that character gains a Destiny mark.  If unsuccessful, that character gains a Doom Mark.  For each 10 by which this conflict succeeds or fails, the character gains an additional mark of the appropriate type."))) return "conflict.fate-calls";
+    if (card.name === "Sabotage" && stripIdentityPrefix(normalizeText(card.rulesText)) === stripIdentityPrefix(normalizeText("Target a fleet controlled by another player.  The fleet's Military during resolution is added as opposition to this conflict.  If successful, the fleet takes damage equal to the amount by which you succeeded."))) return "conflict.sabotage";
+    if (card.name === "Unpopular Goals" && stripIdentityPrefix(normalizeText(card.rulesText)) === stripIdentityPrefix(normalizeText("Target a faction with a Major Agenda. If successful, the target loses 1 influence, and all other factions of the target's race gain +1 influence. In addition, if this conflict succeeds by 10 or more, you gain +1 influence."))) return "conflict.unpopular-goals";
     const type = conflictTypeFrom(card);
     const body = stripIdentityPrefix(normalizeText(card.rulesText));
     if (!type) {

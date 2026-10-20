@@ -11,6 +11,8 @@ import type {
 } from "@b5/rules-api";
 
 export interface ContinuousMod {
+  afterModifiers?: boolean;
+  family?: string;
   requiresExistingPsi?: boolean;
   sustainActionId?: string;
   sourceGeneration?: number;
@@ -25,6 +27,7 @@ export interface ContinuousMod {
 }
 
 export interface CardInstance {
+  rotationSequence?: number;
   neutralizedAtSequence?: number;
   temporaryMarkGrants?: Array<{ id: string; mark: MarkName; amount: number; turn: number }>;
   hostAbilitySelection?: { ability: AbilityName; hostGeneration: number };
@@ -168,6 +171,7 @@ export interface Commitment {
 }
 
 export interface ConflictState {
+  targetCardGeneration?: number;
   /** Instant applied strength, distinct from commitments and removed by its own reversal record. */
   strengthAdjustments?: Array<{ id: string; sourceInstanceId: string; amount: number; role: "support" | "oppose"; sideSeat?: string }>;
   /** Outcome-triggered unrest is applied once, including when scoring opens a choice. */
@@ -239,6 +243,7 @@ export interface DirectedChangeRecord {
 }
 
 export type OperationKind =
+  | "forcedRotation"
   | "scheduledInfluence"
   | "eventZoneChange"
   | "conflictStrength"
@@ -275,6 +280,7 @@ export type OperationKind =
   | "chaos";
 
 export interface OperationRecord {
+  afterModifiers?: boolean;
   zoneBefore?: CardInstance["zone"];
   discardedEnhancement?: Pick<CardInstance, "zone" | "attachedTo" | "hostAbilitySelection" | "linkedInstanceId" | "continuous" | "printedDelta" | "enhancedFactionSeat" | "combatRestrictions" | "sustainedAbility" | "neutralizedAtGeneration" | "readySkips" | "entryGeneration">;
   discardedChildren?: Array<{ id: string; zone: CardInstance["zone"]; generation: number }>;

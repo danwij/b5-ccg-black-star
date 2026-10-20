@@ -10,6 +10,13 @@ export type ConflictPolicyKind = "protect-aftermath" | "exclude-neutral" | "insu
 export type TurnRuleKind = "avert-tension" | "block-transfers" | "bogged-down" | "ignore-aftermath-outcome" | "no-conflicts";
 
 export type EffectOp =
+  | { op: "loseBabylonInfluence"; amount: number }
+  | { op: "addMarksPerOutcomeMargin"; mark: MarkName; base: number; per: number }
+  | { op: "neutralizeWithSevereFromMarks"; actorMark: MarkName; targetMark: MarkName }
+  | { op: "gainInfluenceOtherFactionsOfTargetRace"; amount: number }
+  | { op: "rotateSpecies" }
+  | { op: "snapshotAbilityPenalty"; abilities: AbilityName[]; family: string }
+  | { op: "setCurrentAbility"; ability: AbilityName; value: number }
   | { op: "conflictStrength"; amount: number; role: "support" | "oppose"; sideSeat?: string }
   | { op: "damagePerActorTension" }
   | { op: "paidDeckCycle"; kind: "draw-return" | "return-half" | "reveal-agendas"; amount: number }
@@ -75,6 +82,8 @@ export type EffectOp =
   | { op: "purgeMark"; mark: MarkName; amount: number }
   | {
       op: "continuousAbility";
+      afterModifiers?: boolean;
+      family?: string;
       ability: AbilityName;
       amount: number;
       until: "endOfTurn" | "whileSourceInPlay" | "whileSourceRotated";
@@ -400,6 +409,8 @@ export type VariableInfluenceSpec =
   | { kind: "ability"; ability: AbilityName; perPoint: number; direction: 1 | -1; floor?: number; cap?: number };
 
 export interface EventBehavior {
+  chooseSpecies?: boolean;
+  requireReadyPositivePsiTarget?: boolean;
   requireActorRace?: string;
   requireDiscardCount?: number;
   targetPrintedCostPayment?: { multiplier: number; minimum?: number; vorlonRequirement?: boolean };
@@ -503,6 +514,8 @@ export interface SustainedBoostSpec {
 }
 
 export interface ActivatedBehavior {
+  currentAbilityTarget?: { source: AbilityName; target: "highest" | AbilityName; ready?: boolean; nonAmbassador?: boolean };
+  targetTypes?: ("character" | "fleet")[];
   requireReadyLowerMilitaryTarget?: boolean;
   targetFleetRaces?: string[];
   targetEnhancedFactionFleet?: boolean;
@@ -1002,6 +1015,10 @@ export interface CrusadeBehavior {
 }
 
 export interface ConflictBehavior {
+  validateTargetEntries?: boolean;
+  automaticSupportMarks?: { actor: MarkName; target: MarkName };
+  addTargetCurrentMilitaryToOpposition?: boolean;
+  winMarginOps?: { atLeast: number; ops: EffectOp[] };
   conflictType: string;
   resolveFirst: boolean;
   rewardMargin: number | null;
@@ -1035,6 +1052,7 @@ export interface ConflictBehavior {
    */
   targetFleet?: {
     ownRaceOtherController: boolean;
+    otherController?: boolean;
     requireControllerUnrest?: readonly number[];
   };
   /** Target a location controlled by another seat (optionally other race). */
@@ -1055,6 +1073,7 @@ export interface ConflictBehavior {
   /** Target a supporting character (Shadow Symbiont). */
   targetCharacter?: {
     supporting: boolean;
+    ownController?: boolean;
     requireNoMark?: MarkName;
     /** Attacking Pawns / Hate Crime: target must be controlled by another seat. */
     otherController?: boolean;
@@ -1062,6 +1081,7 @@ export interface ConflictBehavior {
   /** Target another faction (Divert Blame / Loss of Support). */
   targetFaction?: {
     otherFaction: boolean;
+    requireMajorAgenda?: boolean;
     sameRace?: boolean;
     /** Loss of Support: target unrest must be at least this high. */
     minUnrest?: number;
@@ -1589,6 +1609,16 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "event.for-the-future", event: {influenceCost:0,target:"none",chooseInfluence:"return-half",irreversibleEffectReason:"Shuffle is irreversible (REV01).",ops:[]} }),
   behavior({ id: "event.search-for-direction", event: {influenceCost:0,target:"none",chooseInfluence:"reveal-agendas",irreversibleEffectReason:"Revealing and shuffling are irreversible (REV01/REV03).",ops:[]} }),
   behavior({ id: "event.you-do-not-understand", event: {influenceCost:0,target:"none",marksRequired:1,requireFactionMarks:{mark:"vorlon",amount:1},requireDiscardCount:2,irreversibleEffectReason:"R2 You Do Not Understand: shuffle cannot be reversed (REV01).",ops:[{op:"blindDiscardToDeck",amount:2}]} }),
+  behavior({ id:"conflict.affirmation-of-power", conflict:{conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,validateTargetEntries:true,onWin:[{op:"gainInfluence",amount:1},{op:"gainBabylonInfluence",amount:1}],onLose:[{op:"loseInfluence",amount:1},{op:"loseBabylonInfluence",amount:1}],winMarginOps:{atLeast:10,ops:[{op:"gainInfluence",amount:1},{op:"gainBabylonInfluence",amount:1}]}} }),
+  behavior({ id:"conflict.extermination", conflict:{conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,validateTargetEntries:true,targetCharacter:{supporting:false},automaticSupportMarks:{actor:"shadow",target:"doom"},onWin:[{op:"neutralizeWithSevereFromMarks",actorMark:"shadow",targetMark:"doom"}]}}),
+  behavior({ id:"conflict.fate-calls", conflict:{conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,validateTargetEntries:true,targetCharacter:{supporting:false,ownController:true},onWin:[{op:"addMarksPerOutcomeMargin",mark:"destiny",base:1,per:10}],onLose:[{op:"addMarksPerOutcomeMargin",mark:"doom",base:1,per:10}]}}),
+  behavior({ id:"conflict.sabotage", conflict:{conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,validateTargetEntries:true,targetFleet:{ownRaceOtherController:false,otherController:true},addTargetCurrentMilitaryToOpposition:true,onWin:[{op:"dealDamageEqualToWinMargin",attack:false}]}}),
+  behavior({ id:"conflict.unpopular-goals", conflict:{conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,validateTargetEntries:true,targetFaction:{otherFaction:false,requireMajorAgenda:true},onWin:[{op:"loseInfluence",amount:1},{op:"gainInfluenceOtherFactionsOfTargetRace",amount:1}],winMarginOps:{atLeast:10,ops:[{op:"gainInfluence",amount:1}]}}}),
+  behavior({ id: "character.hyach-matriarch", character: { activated: { rotate: true, target: "character", currentAbilityTarget: {source:"psi",target:"highest",ready:true,nonAmbassador:true}, validateTargets: true, ops: [{op:"rotateTargetIfReady"}] } } }),
+  behavior({ id: "character.movekk", character: { activated: { rotate: true, target: "any-in-play", targetTypes:["character","fleet"], targetPrintedRace:"Shadow", currentAbilityTarget: {source:"psi",target:"highest"}, validateTargets:true, ops:[{op:"rotateTargetIfReady"}] } } }),
+  behavior({ id: "character.shelah", character: { activated: { rotate:true, target:"character", excludeSelf:true, validateTargets:true, ops:[{op:"snapshotAbilityPenalty",abilities:["diplomacy","intrigue"],family:"shelah"}] } } }),
+  behavior({ id: "event.psychic-blunder", event: { influenceCost:1, target:"character", requireReadyPositivePsiTarget:true, recordEffects:true, ops:[{op:"setCurrentAbility",ability:"psi",value:1}] } }),
+  behavior({ id: "event.religious-festival", event: { influenceCost:6, target:"none", chooseSpecies:true, recordEffects:true, ops:[{op:"rotateSpecies"}] } }),
   behavior({ id: "fleet.drakh-raiders", fleet: { activated: { rotate: true, target: "fleet", fleetTargetAnyFaction: true, forbidOwnTarget: true, requireReadyLowerMilitaryTarget: true, validateTargets: true, ops: [{op:"rotateTargetIfReady"},{op:"dealDamage",amount:1,attack:false}] } } }),
   behavior({ id: "fleet.flying-fortress", fleet: { freeSmallDrakhRepair: { printedMaximum: 5, amount: 2 } } }),
   behavior({ id: "fleet.rag-tag", fleet: { discountPerInnerCircleSpecies: 2 } }),

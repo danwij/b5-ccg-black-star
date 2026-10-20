@@ -389,11 +389,11 @@ export function baseAbility(
     return mod.amount + scaled;
   };
   const continuous = card.continuous
-    .filter((mod) => mod.ability === ability && continuousActive(state, mod))
+    .filter((mod) => mod.ability === ability && !mod.afterModifiers && continuousActive(state, mod))
     .reduce((sum, mod) => sum + continuousAmount(mod), 0);
   if (ability === "psi" && (definition.printedAbilities.psi ?? 0) <= 0) {
     const allowed = card.continuous
-      .filter((mod) => mod.ability === "psi" && mod.createsPsi && continuousActive(state, mod))
+      .filter((mod) => mod.ability === "psi" && !mod.afterModifiers && mod.createsPsi && continuousActive(state, mod))
       .reduce((sum, mod) => sum + continuousAmount(mod), 0);
     return Math.max(0, printed + allowed);
   }
@@ -585,7 +585,8 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
       if (hostAbility.ability === ability) total += hostAbility.amount;
     }
   }
-  if (ability === "psi" && (definition.printedAbilities.psi ?? 0) <= 0 && total > 0) total += card.continuous.filter(mod => mod.ability === "psi" && mod.requiresExistingPsi && continuousActive(state, mod)).reduce((sum, mod) => sum + mod.amount, 0);
+  if (ability === "psi" && (definition.printedAbilities.psi ?? 0) <= 0 && total > 0) total += card.continuous.filter(mod => mod.ability === "psi" && mod.requiresExistingPsi && !mod.afterModifiers && continuousActive(state, mod)).reduce((sum, mod) => sum + mod.amount, 0);
+  total += card.continuous.filter(mod => mod.afterModifiers && mod.ability === ability && continuousActive(state, mod)).reduce((sum, mod) => sum + mod.amount, 0);
   return total;
 }
 

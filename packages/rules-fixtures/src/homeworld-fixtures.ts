@@ -24,6 +24,10 @@ export function homeworldConflict(s: ReturnType<typeof homeworldSetup>, definiti
   conflict.multiSide = behavior.multiSide; conflict.rewardMargin = behavior.rewardMargin;
   conflict.war = behavior.war;
   if (behavior.targetFaction) conflict.targetFactionSeat = NARN;
+  if (behavior.targetAgenda) {
+    const agendaDefinition=[...catalogMap().values()].find(card=>card.primaryType==="agenda" && !getBehavior(card.behaviorRefsByRuleset["published-original-v1"])?.agenda?.major)!;
+    const agenda=injectCard(s.engine,NARN,agendaDefinition,"agenda");agenda.faceDown=false;conflict.targetCardId=agenda.id;
+  }
   if (behavior.targetCharacter) conflict.targetCardId = injectCard(s.engine, NARN, catalogMap().get("fixture.narn.ambassador")!, "support").id;
   if (behavior.targetFleet) conflict.targetCardId = injectCard(s.engine, NARN, catalogMap().get("fixture.narn.cruiser")!, "support").id;
   if (behavior.targetLocation) conflict.targetLocationId = injectCard(s.engine, NARN, [...catalogMap().values()].find(c => c.primaryType === "location" && !homeworldIds.includes(c.id))!, "support").id;
