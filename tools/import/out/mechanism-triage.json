@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-19T21:03:21.887Z",
+  "generatedAt": "2026-10-20T05:19:35.063Z",
   "ownerCards": 1729,
   "bucketCounts": {
     "damage-attack": 327,
@@ -22,18 +22,18 @@
     "reversal": 6
   },
   "waveCounts": {
-    "activated": 172,
-    "blocked": 626,
+    "activated": 177,
+    "blocked": 623,
     "conflict-aftermath": 322,
-    "replace-attach": 351,
+    "replace-attach": 349,
     "simple-events": 98,
     "politics": 113,
     "vanilla": 45,
     "reversal-uncommon": 2
   },
   "primitiveCounts": {
-    "covered": 516,
-    "needs-review": 1212,
+    "covered": 521,
+    "needs-review": 1207,
     "needs-new-primitive": 1
   },
   "decisionGateCounts": {},
@@ -42,8 +42,8 @@
     "reversal"
   ],
   "pool": {
-    "enabledCount": 516,
-    "blockedCount": 1200,
+    "enabledCount": 521,
+    "blockedCount": 1195,
     "overlayLinkedCount": 13,
     "fullyMapped": true
   },
@@ -6544,12 +6544,12 @@
       "buckets": [
         "sponsorship-replace"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
-      "suggestedWave": "replace-attach",
-      "proposedBehaviorId": null,
+      "suggestedWave": "activated",
+      "proposedBehaviorId": "character.delenn-lennier",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 345,
@@ -14540,12 +14540,12 @@
       "buckets": [
         "complex-unclassified"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
-      "suggestedWave": "blocked",
-      "proposedBehaviorId": null,
+      "suggestedWave": "activated",
+      "proposedBehaviorId": "character.lady-daggair",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 770,
@@ -15450,12 +15450,12 @@
         "influence-economy",
         "marks"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
-      "suggestedWave": "blocked",
-      "proposedBehaviorId": null,
+      "suggestedWave": "activated",
+      "proposedBehaviorId": "character.londo-diplomat",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 819,
@@ -15488,12 +15488,12 @@
         "marks",
         "enhancement-attach"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
-      "suggestedWave": "replace-attach",
-      "proposedBehaviorId": null,
+      "suggestedWave": "activated",
+      "proposedBehaviorId": "character.londo-weapon",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 821,
@@ -20664,12 +20664,12 @@
       "buckets": [
         "complex-unclassified"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
-      "suggestedWave": "blocked",
-      "proposedBehaviorId": null,
+      "suggestedWave": "activated",
+      "proposedBehaviorId": "character.pierce-macabee",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 1099,

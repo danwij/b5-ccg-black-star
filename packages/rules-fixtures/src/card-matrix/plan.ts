@@ -595,6 +595,10 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
   if (behavior.event?.ops.some(op => op.op === "conflictPolicy" && op.kind === "protect-aftermath")) { addType(into, "aftermath"); addType(into, "character"); addType(into, "fleet"); }
   if (behavior.event?.ops.some(op => op.op === "conflictPolicy" && ["exclude-neutral", "insufficient-support", "intrigue-opposition"].includes(op.kind))) { addType(into, "conflict"); addType(into, "character"); addType(into, "fleet"); }
   if (behavior.event?.ops.some(op => op.op === "conflictPolicy" && op.kind === "neutral-sponsor-cost")) addType(into, "character");
+  if (behavior.character?.sponsorNamedWithoutRotation) addType(into, "character");
+  if (behavior.character?.onFirstWeaponGainStrife || behavior.character?.cannotGainMarks) { addType(into, "enhancement"); addType(into, "event"); }
+  if (behavior.character?.doubleContributionWhileSupportingTraitAtResolution) { addType(into, "conflict"); addType(into, "character"); addType(into, "agenda"); }
+  if (behavior.character?.abilityPerBabylonInfluence) addType(into, "enhancement");
   if (behavior.character?.countedAbilityModifiers?.length || behavior.character?.attackModifiers) addType(into, "character");
   if (behavior.character?.attackModifiers?.ability) addType(into, "fleet");
   if (behavior.agenda?.characterDiscountPerAmbassadorMark || behavior.agenda?.powerPerInnerCircleRace) addType(into, "character");

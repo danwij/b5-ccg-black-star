@@ -1,3 +1,4 @@
+import { characterPolicyIds, probeCharacterPolicy } from "../character-policy-fixtures";
 import { hostPolicyIds, probeHostPolicy } from "../host-policy-fixtures";
 import { conflictPolicyIds, probeConflictPolicy } from "../conflict-policy-fixtures";
 import { factionStatIds, probeFactionStat } from "../faction-stat-fixtures";
@@ -289,6 +290,7 @@ export function probeMechanism(plan: CardTestPlan): void {
   if (raceMarkIds.includes(plan.card.id)) { probeRaceMark(plan.card); return; }
   if (hostPolicyIds.includes(plan.card.id)) { probeHostPolicy(plan.card); return; }
   if (conflictPolicyIds.includes(plan.card.id)) { probeConflictPolicy(plan.card); return; }
+  if (characterPolicyIds.includes(plan.card.id)) { probeCharacterPolicy(plan.card); return; }
   if (factionStatIds.includes(plan.card.id)) { probeFactionStat(plan.card); return; }
   if (agendaEconomyIds.includes(plan.card.id)) { probeAgendaEconomy(plan.card); return; }
   if (enhancementPolicyIds.includes(plan.card.id)) { probeEnhancementPolicy(plan.card); return; }
@@ -2268,6 +2270,7 @@ export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefini
   if (raceMarkIds.includes(plan.card.id)) { probeRaceMark(plan.card, counterpart); return; }
   if (hostPolicyIds.includes(plan.card.id)) { probeHostPolicy(plan.card, counterpart); return; }
   if (conflictPolicyIds.includes(plan.card.id)) { probeConflictPolicy(plan.card, counterpart); return; }
+  if (characterPolicyIds.includes(plan.card.id)) { probeCharacterPolicy(plan.card, counterpart); return; }
   if (factionStatIds.includes(plan.card.id)) { probeFactionStat(plan.card, counterpart); return; }
   if (agendaEconomyIds.includes(plan.card.id)) { probeAgendaEconomy(plan.card, counterpart); return; }
   if (enhancementPolicyIds.includes(plan.card.id)) { probeEnhancementPolicy(plan.card, counterpart); return; }

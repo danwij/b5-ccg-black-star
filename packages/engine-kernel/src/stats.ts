@@ -422,11 +422,13 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
       if (mod.ability !== ability || (mod.amount > 0 && blocksIncrease)) continue;
       const count = Object.values(state.instances).filter(member => {
         const def = catalog.get(member.definitionId);
-        return member.controllerSeat === card.controllerSeat && (member.zone === "support" || member.zone === "innerCircle") && (!mod.zone || member.zone === mod.zone) && def?.primaryType === "character" &&
+        return (mod.otherFaction ? member.controllerSeat !== card.controllerSeat : member.controllerSeat === card.controllerSeat) && (member.zone === "support" || member.zone === "innerCircle") && (!mod.zone || member.zone === mod.zone) && def?.primaryType === "character" &&
           (!mod.race || def.printedRace === mod.race) && (!mod.notRace || def.printedRace !== mod.notRace) && (!mod.trait || (!cardTextBlanked(state, member, catalog) && hasCharacterTrait(member, def, mod.trait)));
       }).length;
       total += count * mod.amount;
     }
+    const babylon = behavior?.character?.abilityPerBabylonInfluence;
+    if (!blocksIncrease && babylon?.ability === ability) total += Math.floor(effectiveBabylonInfluence(state, catalog) / babylon.per);
     const marks = behavior?.character?.abilityPerMarksInPlay;
     if (marks?.ability === ability) {
       const count = state.factions.reduce((sum, seat) => sum + factionMarkCount(state, seat, marks.mark, catalog), 0);

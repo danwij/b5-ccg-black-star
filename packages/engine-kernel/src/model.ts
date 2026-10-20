@@ -167,6 +167,8 @@ export interface Commitment {
 }
 
 export interface ConflictState {
+  /** Effective traits of the card that initiated this conflict, including generated conflicts. */
+  initiatingCardTraits?: string[];
   supportingParticipantCount?: number;
   fleetSupportEntries?: Array<{ id: string; generation: number }>;
   neutralizedCharacterEntries?: Array<{ id: string; generation: number; seatId: string; multiple: boolean }>;

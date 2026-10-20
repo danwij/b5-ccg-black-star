@@ -593,9 +593,14 @@ export interface AbilityWhileBonus {
 }
 
 export interface CharacterBehavior {
+  sponsorNamedWithoutRotation?: { name: string; discount: number };
+  abilityPerBabylonInfluence?: { ability: AbilityName; per: number };
+  cannotGainMarks?: MarkName[];
+  onFirstWeaponGainStrife?: boolean;
+  doubleContributionWhileSupportingTraitAtResolution?: string;
   sponsorAtNormalCostIfIsa?: boolean;
   sponsorMinRaceFactions?: { race: string; count: number };
-  countedAbilityModifiers?: Array<{ ability: AbilityName; amount: number; zone?: "innerCircle"; race?: string; notRace?: string; trait?: string }>;
+  countedAbilityModifiers?: Array<{ ability: AbilityName; amount: number; zone?: "innerCircle"; race?: string; notRace?: string; trait?: string; otherFaction?: boolean }>;
   attackModifiers?: { ability?: AbilityName; opponentRace?: string; opponentType?: "character" | "fleet"; attackerOnly?: boolean; outgoing?: number; resist?: number };
   sponsorAsRaceFactionCount?: { race: string; count: number };
   innerCircleAbilityAura?: { ability: AbilityName; amount: number; excludeTrait: string };
@@ -1519,6 +1524,14 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "agenda.leading-the-races", agenda: { hidden: false, major: false, blocksStandardVictory: false, characterDiscountPerAmbassadorMark: "destiny", powerPerInnerCircleRace: true } }),
   behavior({ id: "agenda.never-again", agenda: { hidden: false, major: false, blocksStandardVictory: false, fleetMilitaryWhenControllerTargeted: { conflictType: "military", amount: 2 }, powerPerReadyFleetUnmodifiedAbove: 4 } }),
   behavior({ id: "character.mister-welles", character: { countedAbilityModifiers: [{ ability: "diplomacy", amount: 1, zone: "innerCircle", race: "Human", trait: "Nightwatch" }, { ability: "intrigue", amount: 1, zone: "innerCircle", race: "Human", trait: "Nightwatch" }, { ability: "diplomacy", amount: -3, notRace: "Human" }] } }),
+  behavior({ id: "character.delenn-lennier", character: { sponsorNamedWithoutRotation: { name: "Lennier", discount: 4 } } }),
+  behavior({ id: "character.lady-daggair", character: { countedAbilityModifiers: [
+    { ability: "diplomacy", amount: 1, trait: "Wife of Londo" }, { ability: "intrigue", amount: 1, trait: "Wife of Londo" },
+    { ability: "diplomacy", amount: -1, trait: "Wife of Londo", otherFaction: true }, { ability: "intrigue", amount: -1, trait: "Wife of Londo", otherFaction: true }
+  ] } }),
+  behavior({ id: "character.londo-diplomat", character: { cannotGainMarks: ["shadow"], abilityPerBabylonInfluence: { ability: "diplomacy", per: 2 } } }),
+  behavior({ id: "character.londo-weapon", character: { onFirstWeaponGainStrife: true } }),
+  behavior({ id: "character.pierce-macabee", character: { doubleContributionWhileSupportingTraitAtResolution: "Nightwatch" } }),
   behavior({ id: "character.non-aligned-fanatic", character: { sponsorMinRaceFactions: { race: "Non-Aligned", count: 2 }, attackModifiers: { opponentRace: "Non-Aligned", opponentType: "character", attackerOnly: true, outgoing: 2 } } }),
   behavior({ id: "character.mr-jones", character: { sponsorAtNormalCostIfIsa: true, attackModifiers: { ability: "psi", outgoing: 2, resist: 2 } } }),
   behavior({ id: "agenda.build-infrastructure", agenda: { hidden: false, major: false, blocksStandardVictory: false, sponsorWithoutRotation: true, characterEntryWithoutRotation: true } }),
@@ -2094,6 +2107,7 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
     id: "event.shadow-inf-1",
     event: {
       influenceCost: 0,
+      recordEffects: true,
       target: "controlled-character",
       ops: [
         { op: "gainShadowInfluence", amount: 1 },

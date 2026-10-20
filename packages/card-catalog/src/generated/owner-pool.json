@@ -17402,7 +17402,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Delenn may sponsor Lennier without rotating and at -4 cost."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.delenn-lennier"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "delenn_(lennier).webp"
@@ -17419,9 +17421,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Owner printing 344 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": true,
     "raceRestricted": true,
     "damageResistance": false,
@@ -39014,7 +39016,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "For each Wife of Londo in her faction (including herself), Lady Daggair gains +1 Diplomacy and +1 Intrigue. For each Wife of Londo in another faction, Lady Daggair loses 1 Diplomacy and 1 Intrigue."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.lady-daggair"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "lady_daggair.webp"
@@ -39031,9 +39035,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 769 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -41490,7 +41494,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Cannot gain Shadow Marks. Londo Mollari counts +1 Diplomacy for every 2 points of Babylon 5 influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.londo-diplomat"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "londo_mollari_(diplomat).webp"
@@ -41507,9 +41513,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks] wave=blocked",
+    "coverageNote": "Owner printing 818 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": true,
     "raceRestricted": true,
     "damageResistance": false,
@@ -41598,7 +41604,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If Londo gains a weapon enhancement, he gains a Strife Mark."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.londo-weapon"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "londo_mollari.webp"
@@ -41615,9 +41623,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Owner printing 820 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": true,
     "raceRestricted": true,
     "damageResistance": false,
@@ -55674,7 +55682,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Pierce Macabee's abilities are doubled during the Resolution Round while supporting a conflict initiated by a Nightwatch card."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.pierce-macabee"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "pierce_macabee.webp"
@@ -55691,9 +55701,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 1098 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
