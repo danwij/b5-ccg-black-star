@@ -1,4 +1,4 @@
-import { ongoingActionActive } from "./action-lifetime";
+import { ongoingActionActive, ledFleetIds, actionActive, actionGrantAmount } from "./action-lifetime";
 import type { AbilityName, CardDefinition, MarkName } from "@b5/rules-api";
 import { getBehavior, type AbilityWhileBonus, type MilitaryWhileBonus } from "@b5/card-behaviors";
 import type { CardInstance, FactionState, MatchState } from "./model";
@@ -162,8 +162,7 @@ function whileBonusApplies(
   );
 
   if (bonus.whileLeading) {
-    const fleetId = card.leaderOf;
-    if (!fleetId) return false;
+    return ledFleetIds(state, card).some(fleetId => {
     const fleet = state.instances[fleetId];
     if (!fleet || fleet.neutralized) return false;
     if (!fleetMatchesLeadingFilters(state, fleet, bonus, catalog)) return false;
@@ -194,6 +193,7 @@ function whileBonusApplies(
       return true;
     }
     return false;
+    });
   }
 
   // War-only bonuses with no conflict participation gate still apply.
@@ -329,7 +329,7 @@ export function conflictSupporterCount(state: MatchState, conflict: MatchState["
     const card = state.instances[entry.instanceId];
     return card && (card.zone === "support" || card.zone === "innerCircle") && (entry.entryGeneration === undefined || entry.entryGeneration === card.entryGeneration);
   };
-  return new Set(conflict.commitments.filter(entry => live(entry) && (entry.role === "support" || (entry.role === "leader" && conflict.commitments.some(fleet => fleet.role === "support" && live(fleet) && fleet.instanceId === (entry.leadingFleetId ?? state.instances[entry.instanceId]?.leaderOf))))).map(entry => entry.instanceId)).size;
+  return new Set(conflict.commitments.filter(entry => live(entry) && actionActive(state,entry.cardActionId) && (entry.role === "support" || (entry.role === "leader" && conflict.commitments.some(fleet => fleet.role === "support" && live(fleet) && fleet.instanceId === (entry.leadingFleetId ?? state.instances[entry.instanceId]?.leaderOf))))).map(entry => entry.instanceId)).size;
 }
 
 export function gainInfluence(
@@ -604,7 +604,7 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
       const aura = getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.agenda?.fleetMilitaryWhenControllerTargeted;
       if (aura && !source.faceDown && !cardTextBlanked(state, source, catalog) && state.conflicts.some(conflict => (conflict.status === "initiated" || conflict.status === "resolved") && conflict.type === aura.conflictType && conflictTargetsController(state, conflict, card.controllerSeat))) total += aura.amount;
     }
-    const leader = Object.values(state.instances).find((other) => other.leaderOf === card.id);
+    const leader = Object.values(state.instances).find((other) => ledFleetIds(state, other).includes(card.id));
     if (leader && !leader.neutralized) {
       const leaderDef = catalog.get(leader.definitionId);
       if (leaderDef) total += baseAbility(leader, leaderDef, "leadership", state);
@@ -657,9 +657,9 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
 export function cardTextBlanked(state: MatchState, card: CardInstance, catalog: Map<string, CardDefinition>): boolean {
   const inherentCaptureException=card.capturedFromSeat && card.suppressedUntilTurn===null && getBehavior(catalog.get(card.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.location?.usableTextWhileCaptured;
   const restoredCapture = inherentCaptureException || card.capturedFromSeat && card.suppressedUntilTurn === null && Object.values(state.instances).some(source => source.attachedTo === card.id && (source.zone === "support" || source.zone === "innerCircle") && !source.neutralized && !cardTextBlanked(state, source, catalog) && getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.enhancement?.restoreCapturedLocationText);
-  if ((card.suppressed && !restoredCapture) || card.textSuppressions?.some(effect => effect.generation === card.entryGeneration && effect.turn >= state.turn)) return true;
+  if ((card.suppressed && !restoredCapture && actionGrantAmount(state,card,"clearSuppression")===0) || card.textSuppressions?.some(effect => effect.generation === card.entryGeneration && actionActive(state, effect.cardActionId) && effect.turn >= state.turn)) return true;
   return Object.values(state.instances).some((source) => {
-    if (source.attachedTo !== card.id || source.neutralized || source.suppressed || source.textSuppressions?.some(effect => effect.generation === source.entryGeneration && effect.turn >= state.turn) || (source.zone !== "support" && source.zone !== "innerCircle")) return false;
+    if (source.attachedTo !== card.id || source.neutralized || source.suppressed || source.textSuppressions?.some(effect => effect.generation === source.entryGeneration && actionActive(state,effect.cardActionId) && effect.turn >= state.turn) || (source.zone !== "support" && source.zone !== "innerCircle")) return false;
     const definition = catalog.get(source.definitionId);
     return Boolean(definition && getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId])?.enhancement?.blankHostWhileAttached);
   });
@@ -680,7 +680,7 @@ export function currentAbility(state: MatchState, card: CardInstance, definition
   if (card.neutralized || card.zeroed) return 0;
   if (hostZeroHighestAbility(state, card, definition, ability, catalog)) return 0;
   const behavior = getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId]);
-  const ignoresDamage = card.ignoreNormalDamageUntilEot || (behavior?.character?.ignoresDamageAbilityReduction && !cardTextBlanked(state, card, catalog));
+  const ignoresDamage = card.ignoreNormalDamageUntilEot || actionGrantAmount(state, card, "ignoreDamage") > 0 || (behavior?.character?.ignoresDamageAbilityReduction && !cardTextBlanked(state, card, catalog));
   let total = Math.max(0, preDamageAbility(state, card, definition, ability, catalog) - (ignoresDamage ? 0 : card.normalDamage));
   const doubled = behavior?.character?.doubleAbilityWhile;
   const blocksIncrease = Boolean(doubled?.ability === ability && Object.values(state.instances).some(source => source.attachedTo === card.id && !source.neutralized && (source.zone === "support" || source.zone === "innerCircle") && !cardTextBlanked(state, source, catalog) && getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.aftermath?.hostCannotIncreaseAbilitiesExceptHealing));

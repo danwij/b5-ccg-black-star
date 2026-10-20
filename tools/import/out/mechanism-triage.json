@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-20T17:21:43.732Z",
+  "generatedAt": "2026-10-20T17:43:53.230Z",
   "ownerCards": 1729,
   "bucketCounts": {
     "damage-attack": 327,
@@ -22,18 +22,18 @@
     "reversal": 6
   },
   "waveCounts": {
-    "activated": 193,
-    "blocked": 597,
+    "activated": 195,
+    "blocked": 592,
     "conflict-aftermath": 322,
     "replace-attach": 343,
-    "simple-events": 115,
+    "simple-events": 118,
     "politics": 112,
     "vanilla": 45,
     "reversal-uncommon": 2
   },
   "primitiveCounts": {
-    "covered": 566,
-    "needs-review": 1162,
+    "covered": 571,
+    "needs-review": 1157,
     "needs-new-primitive": 1
   },
   "decisionGateCounts": {},
@@ -42,8 +42,8 @@
     "reversal"
   ],
   "pool": {
-    "enabledCount": 566,
-    "blockedCount": 1150,
+    "enabledCount": 571,
+    "blockedCount": 1145,
     "overlayLinkedCount": 13,
     "fullyMapped": true
   },
@@ -11245,12 +11245,12 @@
       "buckets": [
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
-      "suggestedWave": "blocked",
-      "proposedBehaviorId": null,
+      "suggestedWave": "simple-events",
+      "proposedBehaviorId": "event.good-to-go",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 594,
@@ -12424,12 +12424,12 @@
       "buckets": [
         "complex-unclassified"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
-      "suggestedWave": "blocked",
-      "proposedBehaviorId": null,
+      "suggestedWave": "simple-events",
+      "proposedBehaviorId": "event.hour-of-the-wolf",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 657,
@@ -13267,12 +13267,12 @@
       "buckets": [
         "influence-economy"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
-      "suggestedWave": "blocked",
-      "proposedBehaviorId": null,
+      "suggestedWave": "simple-events",
+      "proposedBehaviorId": "event.interference",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 702,
@@ -24451,12 +24451,12 @@
       "buckets": [
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
-      "suggestedWave": "blocked",
-      "proposedBehaviorId": null,
+      "suggestedWave": "activated",
+      "proposedBehaviorId": "location.sector-90",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 1300,
@@ -25362,12 +25362,12 @@
         "influence-economy",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
-      "suggestedWave": "blocked",
-      "proposedBehaviorId": null,
+      "suggestedWave": "activated",
+      "proposedBehaviorId": "character.shal-mayan",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 1347,

@@ -12,7 +12,18 @@ export type TurnRuleKind = "avert-tension" | "block-transfers" | "bogged-down" |
 
 export interface AbilityConversion { source: AbilityName; as: AbilityName; }
 
+export interface ReadyActionSpec {
+  preserve: boolean;
+  own?: boolean;
+  innerCircle?: boolean;
+  otherController?: boolean;
+  noRepeatConflict?: boolean;
+  banPreviousAction?: boolean;
+  cost?: "highestAbility" | "halfPrintedCost";
+}
+
 export type EffectOp =
+  | { op: "readyAction"; spec: ReadyActionSpec }
   | { op: "grantAbilityConversion"; conversion: AbilityConversion }
   | { op:"bankSponsorshipDiscount"; amount:number }
   | { op: "loseBabylonInfluence"; amount: number }
@@ -414,6 +425,8 @@ export type VariableInfluenceSpec =
   | { kind: "ability"; ability: AbilityName; perPoint: number; direction: 1 | -1; floor?: number; cap?: number };
 
 export interface EventBehavior {
+  readyAction?: ReadyActionSpec;
+  rotateControlledLocation?: boolean;
   chooseSpecies?: boolean;
   requireReadyPositivePsiTarget?: boolean;
   requireActorRace?: string;
@@ -519,8 +532,9 @@ export interface SustainedBoostSpec {
 }
 
 export interface ActivatedBehavior {
+  readyAction?: ReadyActionSpec;
   currentAbilityTarget?: { source: AbilityName; target: "highest" | AbilityName; ready?: boolean; nonAmbassador?: boolean };
-  targetTypes?: ("character" | "fleet")[];
+  targetTypes?: ("character" | "group" | "fleet")[];
   requireReadyLowerMilitaryTarget?: boolean;
   targetFleetRaces?: string[];
   targetEnhancedFactionFleet?: boolean;
@@ -1642,6 +1656,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "character.hyach-matriarch", character: { activated: { rotate: true, target: "character", currentAbilityTarget: {source:"psi",target:"highest",ready:true,nonAmbassador:true}, validateTargets: true, ops: [{op:"rotateTargetIfReady"}] } } }),
   behavior({ id: "character.movekk", character: { activated: { rotate: true, target: "any-in-play", targetTypes:["character","fleet"], targetPrintedRace:"Shadow", currentAbilityTarget: {source:"psi",target:"highest"}, validateTargets:true, ops:[{op:"rotateTargetIfReady"}] } } }),
   behavior({ id: "character.shelah", character: { activated: { rotate:true, target:"character", excludeSelf:true, validateTargets:true, ops:[{op:"snapshotAbilityPenalty",abilities:["diplomacy","intrigue"],family:"shelah"}] } } }),
+  behavior({ id: "event.good-to-go", event: { influenceCost: 1, target: "fleet", rotateControlledLocation: true, readyAction: { preserve: true, own: true, noRepeatConflict: true }, recordEffects: true, ops: [{ op: "readyAction", spec: { preserve: true, own: true, noRepeatConflict: true } }] } }),
+  behavior({ id: "event.hour-of-the-wolf", event: { influenceCost: 3, target: "character", readyAction: { preserve: true, innerCircle: true, noRepeatConflict: true }, recordEffects: true, ops: [{ op: "readyAction", spec: { preserve: true, innerCircle: true, noRepeatConflict: true } }] } }),
+  behavior({ id: "event.interference", event: { influenceCost: 0, target: "character", readyAction: { preserve: false, otherController: true, banPreviousAction: true, cost: "highestAbility" }, recordEffects: true, ops: [{ op: "readyAction", spec: { preserve: false, otherController: true, banPreviousAction: true } }] } }),
+  behavior({ id: "character.shal-mayan", character: { activated: { rotate: true, influenceCost: 5, target: "character", validateTargets: true, readyAction: { preserve: true, innerCircle: true, noRepeatConflict: true }, ops: [{ op: "readyAction", spec: { preserve: true, innerCircle: true, noRepeatConflict: true } }] } } }),
+  behavior({ id: "location.sector-90", location: { activated: { rotate: true, target: "group", validateTargets: true, readyAction: { preserve: false, own: true, cost: "halfPrintedCost" }, ops: [{ op: "readyAction", spec: { preserve: false, own: true } }] } } }),
   behavior({ id: "event.psychic-blunder", event: { influenceCost:1, target:"character", requireReadyPositivePsiTarget:true, recordEffects:true, ops:[{op:"setCurrentAbility",ability:"psi",value:1}] } }),
   behavior({ id: "event.religious-festival", event: { influenceCost:6, target:"none", chooseSpecies:true, recordEffects:true, ops:[{op:"rotateSpecies"}] } }),
   behavior({ id: "fleet.drakh-raiders", fleet: { activated: { rotate: true, target: "fleet", fleetTargetAnyFaction: true, forbidOwnTarget: true, requireReadyLowerMilitaryTarget: true, validateTargets: true, ops: [{op:"rotateTargetIfReady"},{op:"dealDamage",amount:1,attack:false}] } } }),

@@ -1667,6 +1667,11 @@ function simpleEnhancementBehavior(card: OwnerCardFace): string | null {
 }
 
 function proposedBehavior(card: OwnerCardFace, buckets: MechanismBucket[]): string | null {
+  if (card.id === "owner:593" && normalizeText(card.rulesText) === normalizeText("Rotate a location you control to ready a fleet you control. The effect of the fleet's action is not canceled. It may not participate in the same conflict more than once this turn.")) return "event.good-to-go";
+  if (card.id === "owner:656" && normalizeText(card.rulesText) === normalizeText("Ready an Inner Circle character who has rotated.  The effect of his action is not canceled.  If the character participated in a conflict, they cannot participate in that same conflict.")) return "event.hour-of-the-wolf";
+  if (card.id === "owner:701" && normalizeText(card.rulesText) === normalizeText("Target another player's rotated character. Apply influence equal to the character's highest ability. Ready the target character. Cancel any ongoing effects of his last action. The character cannot repeat the cancelled action this turn.")) return "event.interference";
+  if (card.id === "owner:1299" && normalizeText(card.rulesText) === normalizeText("Location's Military may only be used to oppose conflicts targeting this location. Rotate and pay half the influence cost of a target group you control to ready the group.  Any ongoing effects of the group's previous action are canceled.")) return "location.sector-90";
+  if (card.id === "owner:1346" && normalizeText(card.rulesText) === normalizeText("Rotate Shal and apply 5 influence to ready an Inner Circle character.  The effect of that character's action is not canceled.  If the Character participated in a conflict, he cannot participate in that same conflict.")) return "character.shal-mayan";
   if (isVanillaBody(card) || isIdentityOnlyEnhancement(card)) return null;
   if (card.name === "Conquered Holding" && stripIdentityPrefix(normalizeText(card.rulesText)) === stripIdentityPrefix(normalizeText("Location's Military may only be used to oppose conflicts targeting this location. Rotate this location to reduce the cost of the next card you sponsor by 1. If this location is conquered, the conquering player can make use of this cost reduction ability as well."))) return "location.conquered-holding";
   const eventBehavior = simpleEventBehavior(card);

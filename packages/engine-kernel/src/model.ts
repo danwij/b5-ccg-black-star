@@ -38,12 +38,29 @@ export interface CardActionRecord {
   canceled: boolean;
   preserved: boolean;
   dispositionRevision?: number;
+  boost?: CardInstance["sustainedAbility"];
+  leadingFleetId?: string;
+  leadingFleetGeneration?: number;
+  stopped?: boolean;
 }
 
+export interface ActionGrant {
+  actionId: string; targetId: string; generation: number; turn: number;
+  kind: "halfDamage" | "outgoing" | "participantHalfDamage" | "ignoreDamage" | "clearSuppression";
+  amount?: number; ability?: AbilityName; seatId?: string;
+}
+export interface ReadyActionReceipt {
+  targetId: string; generation: number; turn: number; rotationSequence?: number;
+  latestActionId?: string; applied: boolean; guardId?: string; banId?: string;
+  canceledCommitments?: Array<{conflictId:string;entry:Commitment}>;
+  dispositions: Array<{actionId:string;revision:number;before:{canceled:boolean;preserved:boolean};after:{canceled:boolean;preserved:boolean};sourceId:string;generation:number}>;
+}
 export interface CardInstance {
+  additionalLeaderOf?: string[];
+  participationGuards?: Array<{id:string;turn:number;generation:number}>;
   /** Current racial loyalty; raw printing remains immutable. Cleared on departure. */
   loyaltyRace?: string;
-  abilityConversions?: Array<{ source: AbilityName; as: AbilityName; untilTurn: number }>;
+  abilityConversions?: Array<{ cardActionId?: string; source: AbilityName; as: AbilityName; untilTurn: number }>;
   rotationSequence?: number;
   neutralizedAtSequence?: number;
   temporaryMarkGrants?: Array<{ id: string; mark: MarkName; amount: number; turn: number }>;
@@ -52,7 +69,7 @@ export interface CardInstance {
   sponsorshipHostGeneration?: number;
   /** Aggregate depleted attachment grants: marks have no source identity. */
   purgedAttachedMarks?: Partial<Record<MarkName, number>>;
-  textSuppressions?: Array<{ id: string; sourceId: string; turn: number; generation: number }>;
+  textSuppressions?: Array<{ cardActionId?: string; id: string; sourceId: string; turn: number; generation: number }>;
   sustainedAbility?: { id: string; generation: number; spec: SustainedBoostSpec; targets: Array<{ id: string; generation: number }> };
   combatRestrictions?: Array<{ id: string; kind: CombatRestriction; generation: number; untilTurn: number }>;
   /** Faction enhancement target, independent of controller. */
@@ -176,6 +193,7 @@ export interface FactionState {
 }
 
 export interface Commitment {
+  cardActionId?: string;
   leadingFleetId?: string;
   entryGeneration?: number;
   instanceId: string;
@@ -261,6 +279,7 @@ export interface DirectedChangeRecord {
 }
 
 export type OperationKind =
+  | "readyAction"
   | "forcedRotation"
   | "scheduledInfluence"
   | "eventZoneChange"
@@ -298,6 +317,7 @@ export type OperationKind =
   | "chaos";
 
 export interface OperationRecord {
+  readyReceipt?: ReadyActionReceipt;
   afterModifiers?: boolean;
   zoneBefore?: CardInstance["zone"];
   discardedEnhancement?: Pick<CardInstance, "zone" | "attachedTo" | "hostAbilitySelection" | "linkedInstanceId" | "continuous" | "printedDelta" | "enhancedFactionSeat" | "combatRestrictions" | "sustainedAbility" | "neutralizedAtGeneration" | "readySkips" | "entryGeneration">;
@@ -409,6 +429,7 @@ export interface GrantLink {
 }
 
 export interface TurnRuleEffect {
+  cardActionId?: string;
   fromRace?: string;
   id: string;
   kind: TurnRuleKind;
@@ -431,6 +452,10 @@ export interface ConflictPolicyEffect {
 
 export interface MatchState {
   sourceActions?: CardActionRecord[];
+  actionGrants?: ActionGrant[];
+  actionControls?: Array<{actionId:string;targetId:string;generation:number;turn:number;priorSeat:string;seat:string;appliedSeat:string}>;
+  participationHistory?: Array<{sourceId:string;generation:number;turn:number;conflictId:string}>;
+  actionBans?: Array<{id:string;sourceId:string;generation:number;turn:number;key:string}>;
 
   conflictPolicies?: ConflictPolicyEffect[];
   turnRules?: TurnRuleEffect[];

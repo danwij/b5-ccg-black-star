@@ -48,7 +48,7 @@ export function probeTactical(definition: CardDefinition, counterpart?: CardDefi
   useTactical(s);
   const target = s.engine.state.instances[s.peer.id];
   if (definition.id === "owner:250" || definition.id === "owner:830") {
-    expect(target.attackOutgoingBonusUntilEot).toBe(2); expect(s.subject.rotated).toBe(true);
+    expect(s.engine["attackOutgoingBonus"](target)).toBe(2); expect(s.subject.rotated).toBe(true);
   } else if (definition.id === "owner:913") {
     expect(abilities.map((ability) => tacticalRating(s, ability))).toEqual(before.map((value) => Math.max(0, value - 2)));
     expect(s.subject.rotated).toBe(true);

@@ -22,7 +22,7 @@ export function ongoingActionActive(state: MatchState, mod: ContinuousMod): bool
   if (!mod.cardActionId || mod.until === "permanent") return true;
   const action = state.sourceActions?.find(entry => entry.id === mod.cardActionId);
   // A dangling dependency must not accidentally grant a bonus.
-  if (!action || action.sourceId !== mod.sourceId || action.canceled) return false;
+  if (!action || action.sourceId !== mod.sourceId || action.canceled || action.stopped) return false;
   if (mod.until === "endOfTurn") return true;
   const source = state.instances[action.sourceId];
   if (!source || source.entryGeneration !== action.generation || source.neutralized) return false;
@@ -64,4 +64,25 @@ export function reverseActionDisposition(state: MatchState, receipt: ActionDispo
   action.canceled = receipt.before.canceled;
   action.preserved = receipt.before.preserved;
   return true;
+}
+
+/** Current leadership can survive a readying effect and include more than one fleet (R2 Hour of the Wolf). */
+export function ledFleetIds(state: MatchState, leader: CardInstance): string[] {
+  if (!["support", "innerCircle"].includes(leader.zone)) return [];
+  return [...new Set([...(leader.leaderOf ? [leader.leaderOf] : []), ...(leader.additionalLeaderOf ?? [])])]
+        .filter(id => {
+      const fleet = state.instances[id];
+      const action = [...(state.sourceActions ?? [])].reverse().find(action=>action.sourceId===leader.id && action.generation===leader.entryGeneration && action.leadingFleetId===id);
+      return fleet && ["support", "innerCircle"].includes(fleet.zone) && (!action || (!action.canceled && !action.stopped && (action.leadingFleetGeneration === undefined || action.leadingFleetGeneration === fleet.entryGeneration)));
+    });
+}
+export function actionActive(state: MatchState, id: string | undefined): boolean {
+  return !id || Boolean(state.sourceActions?.some(action => action.id === id && !action.canceled && !action.stopped));
+}
+export function actionGrantAmount(state: MatchState, target: CardInstance, kind: import("./model").ActionGrant["kind"], ability?: import("@b5/rules-api").AbilityName): number {
+  return (state.actionGrants ?? []).filter(grant => grant.kind === kind && grant.targetId === target.id && grant.generation === target.entryGeneration && grant.turn === state.turn && (!grant.ability || !ability || grant.ability === ability) && actionActive(state, grant.actionId)).reduce((sum, grant) => sum + (grant.amount ?? 1), 0);
+}
+
+export function ignoresNormalDamage(state: MatchState, card: CardInstance): boolean {
+  return Boolean(card.ignoreNormalDamageUntilEot || actionGrantAmount(state, card, "ignoreDamage") > 0);
 }

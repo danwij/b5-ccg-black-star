@@ -30108,7 +30108,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate a location you control to ready a fleet you control. The effect of the fleet's action is not canceled. It may not participate in the same conflict more than once this turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.good-to-go"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "good_to_go.webp"
@@ -30125,9 +30127,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 593 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -33298,7 +33300,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Ready an Inner Circle character who has rotated.  The effect of his action is not canceled.  If the character participated in a conflict, they cannot participate in that same conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.hour-of-the-wolf"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "hour_of_the_wolf.webp"
@@ -33315,9 +33319,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 656 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -35568,7 +35572,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target another player's rotated character. Apply influence equal to the character's highest ability. Ready the target character. Cancel any ongoing effects of his last action. The character cannot repeat the cancelled action this turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.interference"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "interference.webp"
@@ -35585,9 +35591,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
+    "coverageNote": "Owner printing 701 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -65870,7 +65876,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Location's Military may only be used to oppose conflicts targeting this location. Rotate and pay half the influence cost of a target group you control to ready the group.  Any ongoing effects of the group's previous action are canceled."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "location.sector-90"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "sector_90.webp"
@@ -65887,9 +65895,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 1299 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -68267,7 +68275,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate Shal and apply 5 influence to ready an Inner Circle character.  The effect of that character's action is not canceled.  If the Character participated in a conflict, he cannot participate in that same conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.shal-mayan"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "shal_mayan.webp"
@@ -68284,9 +68294,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 1346 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,

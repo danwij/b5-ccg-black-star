@@ -359,6 +359,12 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
  */
 export function interactionTypesFor(card: CardDefinition, behavior: Behavior | undefined): CardType[] {
   const into = new Set<CardType>();
+  const ready=behavior?.event?.readyAction ?? behavior?.character?.activated?.readyAction ?? behavior?.location?.activated?.readyAction;
+  if(ready){
+    if(card.id==="owner:593"){addType(into,"fleet");addType(into,"location");}
+    else if(card.id==="owner:1299")addType(into,"group");
+    else {addType(into,"character");addType(into,"fleet");addType(into,"aftermath");}
+  }
   if (behavior?.event?.chooseInfluence && ["draw-return","return-half","reveal-agendas"].includes(behavior.event.chooseInfluence)) for (const type of ["character","fleet","location","group","enhancement","agenda","event","contingency","conflict","aftermath"] as const) addType(into,type);
   if (!behavior) {
     // Vanilla bodies still sit in attack/participation pipelines for their own type.

@@ -16,7 +16,7 @@ function setup() {
 function grant(s:ReturnType<typeof setup>) {
  must(chooseAction(s.engine,HUMAN,"activate:"+s.subject.id));
  if(s.engine.state.pending?.resume.flow==="activate-target")must(play(s.engine,HUMAN,s.target.id));
- expect(s.target.abilityConversions).toEqual([{source:"leadership",as:"intrigue",untilTurn:s.engine.state.turn}]);
+ expect(s.target.abilityConversions).toMatchObject([{source:"leadership",as:"intrigue",untilTurn:s.engine.state.turn}]);
 }
 function use(s:ReturnType<typeof setup>,source="leadership") {
  const enemy=statPeer(s,"Narn","character",10,NARN),c=conflictFor(s.engine,enemy.id,"intrigue");

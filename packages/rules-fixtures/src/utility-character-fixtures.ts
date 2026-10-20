@@ -1,3 +1,4 @@
+import {ignoresNormalDamage} from "../../engine-kernel/src/action-lifetime";
 import { expect } from "vitest";
 import { catalogMap, OWNER_POOL } from "@b5/card-catalog";
 import { currentAbility } from "@b5/engine-kernel";
@@ -52,7 +53,7 @@ export function probeUtilityCharacter(definition: CardDefinition, counterpart?: 
       return s;
     }
     useUtility(s);
-    expect(s.peer.ignoreNormalDamageUntilEot).toBe(true);
+    expect(ignoresNormalDamage(s.engine.state,s.peer)).toBe(true);
     s.peer.normalDamage = 100;
     must(chooseAction(s.engine, NARN, "pass"));
     expect(s.peer.neutralized).toBe(false);

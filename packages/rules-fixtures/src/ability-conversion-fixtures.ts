@@ -24,7 +24,7 @@ export function probeAbilityConversion(definition:CardDefinition,counterpart?:Ca
   const target=other&&counterpart?.primaryType==="character"?other:statPeer(s,"Human","character",4,HUMAN);
   must(chooseAction(s.engine,HUMAN,"activate:"+s.subject.id));
   if(s.engine.state.pending?.resume.flow==="activate-target")must(play(s.engine,HUMAN,target.id));
-  expect(target.abilityConversions).toEqual([{source:"leadership",as:"intrigue",untilTurn:s.engine.state.turn}]);
+  expect(target.abilityConversions).toMatchObject([{source:"leadership",as:"intrigue",untilTurn:s.engine.state.turn}]);
  } else if(definition.id==="owner:900") {
   const enemy=statPeer(s),c=conflictFor(s.engine,enemy.id,"intrigue");c.initiatorSeat=NARN;c.commitments[0].role="support";
   must(chooseAction(s.engine,HUMAN,`oppose:${s.subject.id}:${c.id}`));

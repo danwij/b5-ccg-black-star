@@ -19,7 +19,7 @@ describe("Tactical activations: R1 targets / damage / modifiers / duration; C24 
     expect(s.engine.state.instances[s.subject.id].rotated).toBe(false);
     s.engine.state.instances[s.peer.id].zone = "support";
     useTactical(s);
-    expect(s.engine.state.instances[s.peer.id].attackOutgoingBonusUntilEot).toBe(2);
+    expect(s.engine["attackOutgoingBonus"](s.engine.state.instances[s.peer.id])).toBe(2);
   });
 
   it("Lorkans cannot boost another player's character", () => {
@@ -33,8 +33,8 @@ describe("Tactical activations: R1 targets / damage / modifiers / duration; C24 
   it.each(["owner:250", "owner:830"])("%s bonus lasts through source departure and expires at end of turn", (id) => {
     const s = setup(id); useTactical(s);
     s.subject.zone = "discard";
-    expect(s.peer.attackOutgoingBonusUntilEot).toBe(2);
-    expire(s); expect(s.peer.attackOutgoingBonusUntilEot).toBe(0);
+    expect(s.engine["attackOutgoingBonus"](s.peer)).toBe(2);
+    expire(s); expect(s.engine["attackOutgoingBonus"](s.peer)).toBe(0);
   });
 
   it("Command Ship bonus composes with Strife, half damage, and resistance", () => {
@@ -158,6 +158,6 @@ describe("Tactical activations: R1 targets / damage / modifiers / duration; C24 
     must(chooseAction(s.engine, HUMAN, `activate:${s.subject.id}`));
     s.subject.zone = "discard";
     expect(play(s.engine, HUMAN, s.peer.id).ok).toBe(false);
-    expect(s.engine.state.instances[s.peer.id].attackOutgoingBonusUntilEot ?? 0).toBe(0);
+    expect(s.engine["attackOutgoingBonus"](s.engine.state.instances[s.peer.id])).toBe(0);
   });
 });

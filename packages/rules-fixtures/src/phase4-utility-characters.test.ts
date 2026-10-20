@@ -1,3 +1,4 @@
+import {ignoresNormalDamage} from "../../engine-kernel/src/action-lifetime";
 import { describe, expect, it } from "vitest";
 import { catalogMap, OWNER_POOL } from "@b5/card-catalog";
 import { currentAbility } from "@b5/engine-kernel";
@@ -107,7 +108,7 @@ describe("Utility characters: R1 activation, sustain, marks, building; R2 Katz /
     (s.engine as unknown as { markNeutralized(card: typeof s.peer): void }).markNeutralized(s.peer);
     expect(s.peer.neutralized).toBe(true);
     (s.engine as unknown as { enterPlay(card: typeof s.peer, zone: "support", actor: string, method: "putIntoPlay"): void }).enterPlay(s.peer, "support", HUMAN, "putIntoPlay");
-    expect(s.peer.ignoreNormalDamageUntilEot).toBe(false);
+    expect(ignoresNormalDamage(s.engine.state,s.peer)).toBe(false);
   });
 
   it("Katz resumes target selection from a snapshot and rechecks damage before committing", () => {
@@ -115,7 +116,7 @@ describe("Utility characters: R1 activation, sustain, marks, building; R2 Katz /
     const snapshot = s.engine.snapshot(); s.peer.normalDamage = 1;
     expect(play(s.engine, HUMAN, s.peer.id).ok).toBe(false);
     s.engine.restore(snapshot); must(play(s.engine, HUMAN, s.peer.id));
-    expect(s.engine.state.instances[s.peer.id].ignoreNormalDamageUntilEot).toBe(true);
+    expect(ignoresNormalDamage(s.engine.state,s.engine.state.instances[s.peer.id])).toBe(true);
   });
 
   it.each(["normal", "severe"])("Ambitious Captain cannot sustain leadership of a fleet with %s damage", (damage) => {

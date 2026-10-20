@@ -1,3 +1,4 @@
+import {getBehavior} from "@b5/card-behaviors";
 import { expect } from "vitest";
 import { OWNER_POOL,catalogMap } from "@b5/card-catalog";
 import type { CardDefinition } from "@b5/rules-api";
@@ -32,7 +33,7 @@ export function probeHostPolicy(definition:CardDefinition,counterpart?:CardDefin
  if(counterpart) {
   const peer=injectCard(s.engine,NARN,counterpart,counterpart.primaryType==="agenda"?"agenda":"support");peer.marks={};
   if(definition.id==="owner:431") {const legal=s.engine["enhancementAttachmentLegal"](s.subject,peer);expect(legal).toBe(!s.engine.state.factions.some(seat=>seat.ambassadorInstanceId===peer.id));if(legal){s.subject.attachedTo=peer.id;expect(s.engine["eventHostProtected"](HUMAN,peer.id,counterpart.primaryType)).toBe(true);}}
-  if(definition.id==="owner:479" && counterpart.primaryType==="location") {peer.controllerSeat=HUMAN;peer.capturedFromSeat=NARN;peer.suppressed=true;s.subject.attachedTo=peer.id;expect(cardTextBlanked(s.engine.state,peer,s.engine["deps"].catalog)).toBe(false);s.subject.suppressed=true;expect(cardTextBlanked(s.engine.state,peer,s.engine["deps"].catalog)).toBe(true);}
+  if(definition.id==="owner:479" && counterpart.primaryType==="location") {peer.controllerSeat=HUMAN;peer.capturedFromSeat=NARN;peer.suppressed=true;s.subject.attachedTo=peer.id;expect(cardTextBlanked(s.engine.state,peer,s.engine["deps"].catalog)).toBe(false);s.subject.suppressed=true;expect(cardTextBlanked(s.engine.state,peer,s.engine["deps"].catalog)).toBe(!getBehavior(counterpart.behaviorRefsByRuleset["published-original-v1"])?.location?.usableTextWhileCaptured);}
   if(definition.id==="owner:1476" && counterpart.primaryType==="character") {const before=s.engine["resist"](s.host,50,"intrigue");peer.controllerSeat=HUMAN;peer.zone="innerCircle";expect(s.engine["resist"](s.host,50,"intrigue")).toBe(before-(counterpart.boldTraits.some(trait=>/Psi Cop/i.test(trait))?1:0));}
   if(definition.id==="owner:1562" && counterpart.primaryType==="character") expect(s.engine["enhancementAttachmentLegal"](s.subject,peer)).toBe(false);
   if(definition.id==="owner:424" && counterpart.primaryType==="location") {for(let n=0;n<2;n++)injectCard(s.engine,NARN,counterpart,"support");expect(s.engine["legalFactionEnhancementTargets"](s.subject)).not.toContain(NARN);}

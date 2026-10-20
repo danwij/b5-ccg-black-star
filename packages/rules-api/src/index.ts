@@ -262,6 +262,7 @@ export interface PublicCard {
   enhancedFactionSeat?: string;
   attachedTo?: string;
   leaderOf?: string;
+  leadingFleetIds?: string[];
   abilities?: Partial<Record<AbilityName, number>>;
   printedCost?: number | null;
   text?: string;
