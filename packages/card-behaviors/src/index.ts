@@ -10,6 +10,16 @@ export type ConflictPolicyKind = "protect-aftermath" | "exclude-neutral" | "insu
 export type TurnRuleKind = "avert-tension" | "block-transfers" | "bogged-down" | "ignore-aftermath-outcome" | "no-conflicts";
 
 export type EffectOp =
+  | { op: "conflictStrength"; amount: number; role: "support" | "oppose"; sideSeat?: string }
+  | { op: "damagePerActorTension" }
+  | { op: "paidDeckCycle"; kind: "draw-return" | "return-half" | "reveal-agendas"; amount: number }
+  | { op: "refreshShadowHands" }
+  | { op: "blindDiscardToDeck"; amount: number }
+  | { op: "repairPerBaseMilitary"; per: number; amount: number }
+  | { op: "boostAllFleetsPerAmbassadorDestiny" }
+  | { op: "scheduleTemporaryInfluence"; amount: number }
+  | { op: "discardEnhancementReversibly" }
+  | { op: "promoteReversibly" }
   | { op: "conflictPolicy"; kind: ConflictPolicyKind; throughNextTurn?: boolean }
   | { op: "convertMark"; from: MarkName; to: MarkName; amount: number }
   | { op: "raceDrink"; boostRace: "Centauri" | "Narn"; damageRace: "Centauri" | "Narn" }
@@ -390,6 +400,11 @@ export type VariableInfluenceSpec =
   | { kind: "ability"; ability: AbilityName; perPoint: number; direction: 1 | -1; floor?: number; cap?: number };
 
 export interface EventBehavior {
+  requireActorRace?: string;
+  requireDiscardCount?: number;
+  targetPrintedCostPayment?: { multiplier: number; minimum?: number; vorlonRequirement?: boolean };
+  promoteOwnLoyalConspiracy?: boolean;
+  chooseInfluence?: "military-strength" | "next-turn-investment" | "draw-return" | "return-half" | "reveal-agendas";
   effectTextCost?: "ready-neutral-characters" | "intrigue-conflicts";
   variableInfluence?: VariableInfluenceSpec;
   requireTargetAmbassador?: boolean;
@@ -406,6 +421,9 @@ export interface EventBehavior {
   requireAllMajorAgendasBeforeShadowWar?: boolean;
   irreversibleEffectReason?: string;
   allowSelfFactionTarget?: boolean;
+  rotateControlledCharacter?: { trait?: string; mark?: MarkName; marks?: number; ambassador?: boolean };
+  conflictStrength?: { mode: "support-or-oppose" | "oppose"; amount: number | "vorlon-influence" | "paid-half" };
+  targetForeignRace?: boolean;
   rotateControlledMinPsi?: number;
   rotateControlledTrait?: string;
   maxTargetPrintedMilitary?: number;
@@ -485,6 +503,9 @@ export interface SustainedBoostSpec {
 }
 
 export interface ActivatedBehavior {
+  requireReadyLowerMilitaryTarget?: boolean;
+  targetFleetRaces?: string[];
+  targetEnhancedFactionFleet?: boolean;
   requireAmbassadorSupporting?: boolean;
   requireTargetCurrentAbility?: { ability: AbilityName; equals: number };
   requireLeadingFleet?: boolean;
@@ -771,6 +792,17 @@ export interface GroupBehavior {
 
 /** Enhancement continuous / activated effects. */
 export interface EnhancementBehavior {
+  hostMarks?: Partial<Record<MarkName, number>>;
+  additionalInfluencePerTurn?: number;
+  targetFaction?: boolean;
+  targetFactionRace?: string;
+  oppositionPerTargetUnrest?: boolean;
+  discardAtTargetUnrestAtMost?: number;
+  unrestOnTargetConflictOutcome?: { win: number; loss: number };
+  unrestOnTargetForeignCharacterSponsor?: number;
+  forbidOwnLocationRotationAtUnrest?: number;
+  hostAbilityWhenFactionTargeted?: { conflictType: string; ability: AbilityName; amount: number; faction: "source" | "host" };
+  hostMarkWhileParticipatingUsing?: { ability: AbilityName; mark: MarkName; amount: number };
   protectHostFromOtherEvents?: boolean;
   restoreCapturedLocationText?: boolean;
   requireForeignRaceLocation?: boolean;
@@ -905,6 +937,8 @@ export interface MilitaryWhileBonus {
 
 /** Fleet continuous effects. */
 export interface FleetBehavior {
+  freeSmallDrakhRepair?: { printedMaximum: number; amount: number };
+  discountPerInnerCircleSpecies?: number;
   cannotSupport?: boolean;
   sponsorDiscountPerControlledTrait?: { trait: string; amount: number };
   firstStrike?: boolean;
@@ -1508,6 +1542,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "event.uncertain-times", event: { influenceCost: 0, target: "none", recordEffects: true, ops: [{ op: "conflictPolicy", kind: "neutral-sponsor-cost", throughNextTurn: true }] } }),
   behavior({ id: "event.news-of-galactic-import", event: { influenceCost: 1, target: "none", recordEffects: true, ops: [{ op: "turnRule", kind: "no-conflicts", nextTurn: true }] } }),
   behavior({ id: "enhancement.held-back", enhancement: { blocksStandardVictoryAtUnrest: 5 } }),
+  behavior({ id: "enhancement.government-hostility", enhancement: { targetFaction: true, oppositionPerTargetUnrest: true, discardAtTargetUnrestAtMost: 1 } }),
+  behavior({ id: "enhancement.ivory-towers", enhancement: { global: true, onSponsored: [{ op: "drawCards", amount: 1 }], forbidOwnLocationRotationAtUnrest: 3 } }),
+  behavior({ id: "enhancement.judgement-success", enhancement: { targetFaction: true, unrestOnTargetConflictOutcome: { win: -1, loss: 1 } } }),
+  behavior({ id: "enhancement.prejudice-grows", enhancement: { targetFaction: true, unrestOnTargetForeignCharacterSponsor: 1 } }),
+  behavior({ id: "enhancement.hacker", enhancement: { attachTo: "character", uniquePerHost: true, hostControl: "any", allowNeutralizedHost: true, hostAbilityWhenFactionTargeted: { conflictType: "intrigue", ability: "intrigue", amount: 2, faction: "source" }, hostMarkWhileParticipatingUsing: { ability: "intrigue", mark: "strife", amount: 1 } } }),
   behavior({ id: "enhancement.egyptian-god", enhancement: { attachTo: "any-in-play", hostControl: "any", allowNeutralizedHost: true, uniquePerHost: true, forbidAmbassador: true, protectHostFromOtherEvents: true } }),
   behavior({ id: "enhancement.exploitation", enhancement: { attachTo: "location", allowNeutralizedHost: true, uniquePerHost: true, requireForeignRaceLocation: true, restoreCapturedLocationText: true } }),
   behavior({ id: "enhancement.badge-gloves", enhancement: { attachTo: "character", allowNeutralizedHost: true, uniquePerHost: true, requireHostTrait: "Psi Corps", hostGrantsPrintedMarks: true, hostAttackResistPerInnerCircleTrait: "Psi Cop" } }),
@@ -1542,6 +1581,26 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "agenda.hope-of-peace", agenda: { hidden: false, major: false, blocksStandardVictory: false, controlledCharactersAbilityBonus: { ability: "diplomacy", amount: 1 }, powerPerBabylonInfluence: 4 } }),
   behavior({ id: "event.uncertain-futures", event: { influenceCost: 0, target: "faction", allowSelfFactionTarget: true, recordEffects: true, marksRequired: 1, requireFactionMarks: { mark: "vorlon", amount: 1 }, variableInfluence: { kind: "discardHand", cardType: "aftermath", perPoint: 4 }, ops: [] } }),
   behavior({ id: "event.minds-eye", event: { influenceCost: 4, target: "faction", recordEffects: true, rotateControlledMinPsi: 4, ops: [{ op: "inspectCards", zone: "hand" }] } }),
+  behavior({ id: "event.redeemed", event: { influenceCost: 7, target: "character", targetMarkRequired: "conspiracy", rotateControlledCharacter: { mark: "destiny", marks: 1 }, recordEffects: true, ops: [{ op: "purgeMark", mark: "conspiracy", amount: 1 }] } }),
+  behavior({ id: "event.secret-vorlon-aid", event: { influenceCost: 0, target: "conflict", conflictType: "intrigue", rotateControlledCharacter: { mark: "vorlon", marks: 2 }, conflictStrength: { mode: "support-or-oppose", amount: 5 }, recordEffects: true, ops: [] } }),
+  behavior({ id: "event.early-warning", event: { influenceCost: 0, target: "conflict", conflictType: "intrigue", rotateControlledCharacter: { mark: "vorlon", marks: 2 }, conflictStrength: { mode: "oppose", amount: "vorlon-influence" }, recordEffects: true, ops: [{ op: "gainVorlonInfluence", amount: 1 }] } }),
+  behavior({ id: "event.chaos-reigns", event: {influenceCost:1,target:"none",marksRequired:2,requireFactionMarks:{mark:"shadow",amount:2},irreversibleEffectReason:"Hand replacement and shuffle are irreversible (REV01/REV03).",ops:[{op:"refreshShadowHands"}]} }),
+  behavior({ id: "event.different-perspectives", event: {influenceCost:0,target:"none",requireActorRace:"Non-Aligned",chooseInfluence:"draw-return",irreversibleEffectReason:"Drawing and shuffling are irreversible (REV01/REV03).",ops:[]} }),
+  behavior({ id: "event.for-the-future", event: {influenceCost:0,target:"none",chooseInfluence:"return-half",irreversibleEffectReason:"Shuffle is irreversible (REV01).",ops:[]} }),
+  behavior({ id: "event.search-for-direction", event: {influenceCost:0,target:"none",chooseInfluence:"reveal-agendas",irreversibleEffectReason:"Revealing and shuffling are irreversible (REV01/REV03).",ops:[]} }),
+  behavior({ id: "event.you-do-not-understand", event: {influenceCost:0,target:"none",marksRequired:1,requireFactionMarks:{mark:"vorlon",amount:1},requireDiscardCount:2,irreversibleEffectReason:"R2 You Do Not Understand: shuffle cannot be reversed (REV01).",ops:[{op:"blindDiscardToDeck",amount:2}]} }),
+  behavior({ id: "fleet.drakh-raiders", fleet: { activated: { rotate: true, target: "fleet", fleetTargetAnyFaction: true, forbidOwnTarget: true, requireReadyLowerMilitaryTarget: true, validateTargets: true, ops: [{op:"rotateTargetIfReady"},{op:"dealDamage",amount:1,attack:false}] } } }),
+  behavior({ id: "fleet.flying-fortress", fleet: { freeSmallDrakhRepair: { printedMaximum: 5, amount: 2 } } }),
+  behavior({ id: "fleet.rag-tag", fleet: { discountPerInnerCircleSpecies: 2 } }),
+  behavior({ id: "enhancement.organic-technology", enhancement: { targetFaction: true, targetFactionRace: "Drakh", requireSponsorRace: "Drakh", activated: { rotate: true, target: "fleet", fleetTargetAnyFaction: true, targetEnhancedFactionFleet: true, targetFleetRaces: ["Drakh","Shadow"], validateTargets: true, ops: [{op:"repairPerBaseMilitary",per:5,amount:2}] } } }),
+  behavior({ id: "enhancement.paparazzi", enhancement: { attachTo: "character", hostControl: "any", allowNeutralizedHost: true, uniquePerHost: true, requireHostTrait: "Media", hostAbility: {ability:"intrigue",amount:1}, hostMarks: {doom:1}, additionalInfluencePerTurn: 1 } }),
+  behavior({ id: "event.eliminate-threats", event: { influenceCost: 0, target: "enhancement", targetPrintedCostPayment: { multiplier: 2, minimum: 4 }, recordEffects: true, ops: [{ op: "discardEnhancementReversibly" }] } }),
+  behavior({ id: "event.forces-collide", event: { influenceCost: 0, target: "enhancement", targetPrintedCostPayment: { multiplier: 1, vorlonRequirement: true }, marksRequired: 3, requireFactionMarks: { mark: "shadow", amount: 3 }, recordEffects: true, ops: [{ op: "discardEnhancementReversibly" }] } }),
+  behavior({ id: "event.expanded-network", event: { influenceCost: 0, target: "controlled-character", targetPrintedCostPayment: { multiplier: 1 }, promoteOwnLoyalConspiracy: true, recordEffects: true, ops: [{ op: "promoteReversibly" }] } }),
+  behavior({ id: "event.emergency-military-aid", event: { influenceCost: 0, target: "conflict", chooseInfluence: "military-strength", conflictStrength: { mode: "support-or-oppose", amount: "paid-half" }, recordEffects: true, ops: [] } }),
+  behavior({ id: "event.short-term-investment", event: { influenceCost: 0, target: "none", chooseInfluence: "next-turn-investment", recordEffects: true, ops: [] } }),
+  behavior({ id: "event.alien-scum", event: { influenceCost: 4, target: "character", targetForeignRace: true, rotateControlledCharacter: { trait: "Nightwatch" }, recordEffects: true, ops: [{ op: "damagePerActorTension" }] } }),
+  behavior({ id: "event.victory-in-my-grasp", event: { influenceCost: 0, target: "none", rotateControlledCharacter: { ambassador: true }, recordEffects: true, ops: [{ op: "boostAllFleetsPerAmbassadorDestiny" }] } }),
   behavior({ id: "event.things-to-come", event: { influenceCost: 1, target: "none", recordEffects: true, rotateControlledTrait: "Seeress", ops: [{ op: "inspectCards", zone: "deck", amount: 10 }] } }),
   behavior({ id: "event.conspiracy", event: { influenceCost: 1, target: "controlled-character", recordEffects: true, ops: [{ op: "addMark", mark: "conspiracy", amount: 1 }, { op: "inspectCards", zone: "hand", amount: 1, optionalOtherPlayer: true }] } }),
   behavior({ id: "event.buy-new-resources", event: { influenceCost: 6, target: "none", recordEffects: true, irreversibleEffectReason: "Drawing hidden cards cannot be reversed (REV03).", ops: [{ op: "drawThenDiscardDrawn", draw: 5, discard: 2 }] } }),

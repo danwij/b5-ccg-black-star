@@ -134,6 +134,7 @@ export interface FactionState {
   influenceRating: number;
   appliedInfluence: number;
   temporaryInfluence: number;
+  scheduledInfluence?: Array<{ id: string; turn: number; amount: number; remaining?: number; activated?: boolean; sourceId?: string; sourceGeneration?: number; suspended?: boolean }>;
   unrest: number;
   eliminated: boolean;
   forfeitCause: string | null;
@@ -167,6 +168,10 @@ export interface Commitment {
 }
 
 export interface ConflictState {
+  /** Instant applied strength, distinct from commitments and removed by its own reversal record. */
+  strengthAdjustments?: Array<{ id: string; sourceInstanceId: string; amount: number; role: "support" | "oppose"; sideSeat?: string }>;
+  /** Outcome-triggered unrest is applied once, including when scoring opens a choice. */
+  unrestOutcomeApplied?: boolean;
   /** Effective traits of the card that initiated this conflict, including generated conflicts. */
   initiatingCardTraits?: string[];
   supportingParticipantCount?: number;
@@ -234,6 +239,9 @@ export interface DirectedChangeRecord {
 }
 
 export type OperationKind =
+  | "scheduledInfluence"
+  | "eventZoneChange"
+  | "conflictStrength"
   | "conflictPolicy"
   | "readySkip"
   | "turnRule"
@@ -267,6 +275,12 @@ export type OperationKind =
   | "chaos";
 
 export interface OperationRecord {
+  zoneBefore?: CardInstance["zone"];
+  discardedEnhancement?: Pick<CardInstance, "zone" | "attachedTo" | "hostAbilitySelection" | "linkedInstanceId" | "continuous" | "printedDelta" | "enhancedFactionSeat" | "combatRestrictions" | "sustainedAbility" | "neutralizedAtGeneration" | "readySkips" | "entryGeneration">;
+  discardedChildren?: Array<{ id: string; zone: CardInstance["zone"]; generation: number }>;
+  priorController?: string;
+  zoneChange?: "promote" | "discard";
+  restoredHostGeneration?: number;
   retrievalHandKey?: string;
   ruleEffectId?: string;
   repairRemoval?: boolean;

@@ -1,3 +1,8 @@
+import {deckCycleIds,probeDeckCycle} from "../deck-cycle-fixtures";
+import {fleetServiceIds,probeFleetService} from "../fleet-service-fixtures";
+import {paymentEventIds,probePaymentEvent} from "../payment-event-fixtures";
+import { rotationEventIds, probeRotationEvent } from "../rotation-event-fixtures";
+import { unrestPolicyIds, probeUnrestPolicy } from "../unrest-policy-fixtures";
 import { characterPolicyIds, probeCharacterPolicy } from "../character-policy-fixtures";
 import { hostPolicyIds, probeHostPolicy } from "../host-policy-fixtures";
 import { conflictPolicyIds, probeConflictPolicy } from "../conflict-policy-fixtures";
@@ -290,6 +295,11 @@ export function probeMechanism(plan: CardTestPlan): void {
   if (raceMarkIds.includes(plan.card.id)) { probeRaceMark(plan.card); return; }
   if (hostPolicyIds.includes(plan.card.id)) { probeHostPolicy(plan.card); return; }
   if (conflictPolicyIds.includes(plan.card.id)) { probeConflictPolicy(plan.card); return; }
+  if (deckCycleIds.includes(plan.card.id)) { probeDeckCycle(plan.card); return; }
+  if (fleetServiceIds.includes(plan.card.id)) { probeFleetService(plan.card); return; }
+  if (paymentEventIds.includes(plan.card.id)) { probePaymentEvent(plan.card); return; }
+  if (rotationEventIds.includes(plan.card.id)) { probeRotationEvent(plan.card); return; }
+  if (unrestPolicyIds.includes(plan.card.id)) { probeUnrestPolicy(plan.card); return; }
   if (characterPolicyIds.includes(plan.card.id)) { probeCharacterPolicy(plan.card); return; }
   if (factionStatIds.includes(plan.card.id)) { probeFactionStat(plan.card); return; }
   if (agendaEconomyIds.includes(plan.card.id)) { probeAgendaEconomy(plan.card); return; }
@@ -2270,6 +2280,11 @@ export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefini
   if (raceMarkIds.includes(plan.card.id)) { probeRaceMark(plan.card, counterpart); return; }
   if (hostPolicyIds.includes(plan.card.id)) { probeHostPolicy(plan.card, counterpart); return; }
   if (conflictPolicyIds.includes(plan.card.id)) { probeConflictPolicy(plan.card, counterpart); return; }
+  if (deckCycleIds.includes(plan.card.id)) { probeDeckCycle(plan.card, counterpart); return; }
+  if (fleetServiceIds.includes(plan.card.id)) { probeFleetService(plan.card, counterpart); return; }
+  if (paymentEventIds.includes(plan.card.id)) { probePaymentEvent(plan.card, counterpart); return; }
+  if (rotationEventIds.includes(plan.card.id)) { probeRotationEvent(plan.card, counterpart); return; }
+  if (unrestPolicyIds.includes(plan.card.id)) { probeUnrestPolicy(plan.card, counterpart); return; }
   if (characterPolicyIds.includes(plan.card.id)) { probeCharacterPolicy(plan.card, counterpart); return; }
   if (factionStatIds.includes(plan.card.id)) { probeFactionStat(plan.card, counterpart); return; }
   if (agendaEconomyIds.includes(plan.card.id)) { probeAgendaEconomy(plan.card, counterpart); return; }

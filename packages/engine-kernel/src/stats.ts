@@ -9,6 +9,17 @@ export function hasCharacterTrait(card: CardInstance, definition: CardDefinition
   return definition.boldTraits.some(text => !card.suppressedBoldTraits.some(suppressed => suppressed.toLowerCase() === text.toLowerCase()) && text.toLowerCase().includes(trait.toLowerCase()));
 }
 
+/** Conditional source-bestowed marks: actual current participation, never a permanent token. */
+export function conditionalAttachedMarkTotal(state: MatchState, host: CardInstance, mark: MarkName, catalog: Map<string, CardDefinition>): number {
+  if (host.zone !== "support" && host.zone !== "innerCircle") return 0;
+  return Object.values(state.instances).reduce((sum, source) => {
+    if (source.attachedTo !== host.id || source.neutralized || (source.zone !== "support" && source.zone !== "innerCircle") || cardTextBlanked(state, source, catalog)) return sum;
+    const effect = getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.enhancement?.hostMarkWhileParticipatingUsing;
+    if (!effect || effect.mark !== mark) return sum;
+    return sum + (state.conflicts.some(conflict => (conflict.status === "initiated" || conflict.status === "resolved") && conflict.commitments.some(entry => entry.instanceId === host.id && entry.asAbility === effect.ability && (entry.entryGeneration === undefined || entry.entryGeneration === host.entryGeneration))) ? effect.amount : 0);
+  }, 0);
+}
+
 /** Shared possessed faction-mark accounting, including source-bestowed and purged grants. */
 export function factionMarkCount(state: MatchState, seat: FactionState, mark: MarkName, catalog: Map<string, CardDefinition>): number {
   const inPlay = (card: CardInstance) => ["support", "innerCircle", "agenda"].includes(card.zone);
@@ -21,13 +32,13 @@ export function factionMarkCount(state: MatchState, seat: FactionState, mark: Ma
     const bestowed = behavior(card)?.enhancement?.hostGrantsPrintedMarks;
     const groupBestowed = behavior(card)?.group?.ambassadorGrantsPrintedMarks;
     if (bestowed && card.attachedTo) continue;
-    total += (card.marks[mark] ?? 0) + (bestowed || groupBestowed ? 0 : Math.max(0, (definition(card).printedMarks[mark] ?? 0) - (card.purgedPrintedMarks?.[mark] ?? 0)));
-    let granted = temporary(card);
+    total += (card.marks[mark] ?? 0) + (bestowed || groupBestowed || behavior(card)?.enhancement?.hostMarkWhileParticipatingUsing?.mark === mark ? 0 : Math.max(0, (definition(card).printedMarks[mark] ?? 0) - (card.purgedPrintedMarks?.[mark] ?? 0)));
+    let granted = temporary(card) + conditionalAttachedMarkTotal(state, card, mark, catalog);
     if (card.id === seat.ambassadorInstanceId) granted += instances.filter(source => inPlay(source) && source.controllerSeat === seat.seatId &&
       behavior(source)?.group?.ambassadorGrantsPrintedMarks && !cardTextBlanked(state, source, catalog)).reduce((sum, source) => sum + (definition(source).printedMarks[mark] ?? 0), 0);
     for (const attached of instances) {
-      if (attached.attachedTo !== card.id || !inPlay(attached) || attached.neutralized || cardTextBlanked(state, attached, catalog) || !behavior(attached)?.enhancement?.hostGrantsPrintedMarks) continue;
-      granted += (attached.marks[mark] ?? 0) + (definition(attached).printedMarks[mark] ?? 0) + temporary(attached);
+      if (attached.attachedTo !== card.id || !inPlay(attached) || attached.neutralized || cardTextBlanked(state, attached, catalog) || !(behavior(attached)?.enhancement?.hostGrantsPrintedMarks || behavior(attached)?.enhancement?.hostMarks)) continue;
+      granted += (attached.marks[mark] ?? 0) + (definition(attached).printedMarks[mark] ?? 0) + (behavior(attached)?.enhancement?.hostMarks?.[mark] ?? 0) + temporary(attached);
     }
     total += Math.max(0, granted - (card.purgedAttachedMarks?.[mark] ?? 0));
   }
@@ -273,6 +284,8 @@ export function applyInfluence(entry: FactionState, amount: number, payment?: { 
   if (ordinary > availableOrdinary(entry) || temporary > entry.temporaryInfluence) return "Not enough influence.";
   entry.appliedInfluence += ordinary;
   entry.temporaryInfluence -= temporary;
+  let expiringPayment = temporary;
+  for (const grant of entry.scheduledInfluence ?? []) if (grant.activated && !grant.suspended && expiringPayment > 0) { const used = Math.min(expiringPayment, grant.remaining ?? grant.amount); grant.remaining = (grant.remaining ?? grant.amount) - used; expiringPayment -= used; }
   return null;
 }
 
@@ -559,6 +572,8 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
       Object.values(attachedDef.behaviorRefsByRuleset)[0];
     const enhancement = cardTextBlanked(state, attached, catalog) ? undefined : getBehavior(attachedBehaviorId)?.enhancement;
     if (!blocksIncrease && enhancement?.hostHighestAbilityBonus && attached.hostAbilitySelection?.ability === ability && attached.hostAbilitySelection.hostGeneration === card.entryGeneration) total += enhancement.hostHighestAbilityBonus;
+    const targeted = enhancement?.hostAbilityWhenFactionTargeted;
+    if (!blocksIncrease && targeted?.ability === ability && state.conflicts.some(conflict => (conflict.status === "initiated" || conflict.status === "resolved") && conflict.type === targeted.conflictType && conflictTargetsController(state, conflict, targeted.faction === "source" ? attached.controllerSeat : card.controllerSeat))) total += targeted.amount;
     const scaled = enhancement?.hostAbilityPerBabylonInfluence;
     if (scaled?.ability === ability) total += scaled.base + Math.floor(effectiveBabylonInfluence(state, catalog) / scaled.per);
     const hostAbilities = enhancement?.hostAbilities?.length

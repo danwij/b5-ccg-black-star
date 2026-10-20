@@ -125,6 +125,8 @@ function toDefinition(face: OwnerCardFace, entry: TriageEntry): CardDefinition {
     identityKey: [885, 886].includes(Number(face.printingId)) ? "identity.max-eilerson" : face.id,
     // R2 Guerillas, 12 August 1999: sponsorship is variable; cost references are undefined.
     printedCost: guerillasVariableCost ? null : face.printedCost,
+    ...(/requires?\s+(\d+)\s+vorlon\s+marks?/i.test(text) ? { printedVorlonRequirement: Number(/requires?\s+(\d+)\s+vorlon\s+marks?/i.exec(text)![1]) } : {}),
+    ...((face.printedCost === 0 && ((face.name === "Forced Impairment" && text.replace(/\s+/g, " ").trim() === "Target one card. If successful, this conflict becomes an enhancement on the target card. While enhanced by this card, treat the card as if its effect text were blank.") || (face.name === "Recalled" && text.replace(/\s+/g, " ").trim() === "Apply Influence equal to the target fleet's Military. Place a number of tokens on the target fleet equal to the controller's unrest. Place the fleet to the side, outside any faction. Remove one token from the fleet each Ready round. Discard this card and return the fleet to the owner's control when there are no more tokens on it.") || (face.name === "Shadow Tech Upgrade" && text.replace(/\s+/g, " ").trim() === "Target a fleet you control. The Shadows must have more influence than the fleet has Military. Purge a Shadow Mark. Apply influence equal to twice the fleet's influence cost. The fleet gains Military equal to its printed Military and one point of damage resistance."))) ? { undefinedInfluenceCost: true } : {}),
     printedAbilities: face.abilities as Partial<Record<AbilityName, number>>,
     printedMarks: face.marks as Partial<Record<MarkName, number>>,
     boldTraits: face.boldText

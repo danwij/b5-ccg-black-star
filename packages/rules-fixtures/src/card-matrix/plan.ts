@@ -130,6 +130,9 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
   if (!ops) return;
   for (const op of ops) {
     switch (op.op) {
+      case "conflictStrength": addType(into, "conflict"); break;
+      case "damagePerActorTension": addType(into, "character"); break;
+      case "boostAllFleetsPerAmbassadorDestiny": addType(into, "fleet"); addType(into, "character"); break;
       case "boostConflictParticipantCharacters": addType(into, "character"); addType(into, "conflict"); break;
       case "temporaryMark":
         for (const type of ["character", "fleet", "group", "conflict", "enhancement", "aftermath", "agenda", "contingency", "location"] as const) addType(into, type);
@@ -172,6 +175,10 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
       case "halveMutualTensionWithTarget":
       case "discardOtherSupportingCharacterOfActorRace":
       case "discardTargetControlledGroup":
+        break;
+      case "discardEnhancementReversibly":
+        addType(into, "enhancement");
+        break;
       case "discardTargetAgenda":
       case "transferInfluenceFromTarget":
       case "loseInfluenceExceptActor":
@@ -285,6 +292,15 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
         break;
       case "zeroAbilityNoDamage":
       case "resolutionDouble":
+      case "paidDeckCycle":
+      case "refreshShadowHands":
+      case "blindDiscardToDeck":
+        for (const type of ["character","fleet","location","group","enhancement","agenda","event","contingency","conflict","aftermath"] as const) addType(into,type);
+        break;
+      case "repairPerBaseMilitary":
+        addType(into, "fleet");
+        break;
+      case "scheduleTemporaryInfluence":
       case "grantChaos":
       case "blankText":
         // Target type comes from the enclosing target field; ops that always hit fleets already handled.
@@ -309,6 +325,7 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
       case "declareWarState":
       case "rotateAmbassador":
       case "neutralizeAmbassador":
+      case "promoteReversibly":
       case "discardTarget":
       case "boostNonZeroAbilities":
         addType(into, "character");
@@ -337,6 +354,7 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
  */
 export function interactionTypesFor(card: CardDefinition, behavior: Behavior | undefined): CardType[] {
   const into = new Set<CardType>();
+  if (behavior?.event?.chooseInfluence && ["draw-return","return-half","reveal-agendas"].includes(behavior.event.chooseInfluence)) for (const type of ["character","fleet","location","group","enhancement","agenda","event","contingency","conflict","aftermath"] as const) addType(into,type);
   if (!behavior) {
     // Vanilla bodies still sit in attack/participation pipelines for their own type.
     if (card.primaryType === "character" || card.primaryType === "fleet") {
@@ -401,6 +419,8 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
   if (activated?.target === "any-in-play") for (const type of ["character", "fleet", "group", "enhancement", "aftermath", "agenda", "contingency", "conflict", "location"] as const) addType(into, type);
   if (behavior.fleet?.activated?.sustainedBoost) { addType(into, "fleet"); addType(into, "conflict"); addType(into, "character"); }
   if (behavior.fleet?.sponsorDiscountPerControlledTrait) addType(into, "character");
+  if (behavior.fleet?.discountPerInnerCircleSpecies) addType(into, "character");
+  if (behavior.fleet?.freeSmallDrakhRepair) addType(into, "fleet");
   if (behavior.event?.requireAllMajorAgendasBeforeShadowWar) addType(into, "agenda");
   if (behavior.event?.controlledFleetMilitaryPerUnrest !== undefined) { addType(into, "fleet"); addType(into, "character"); }
   if (behavior.character?.activated?.sustainedBoost || behavior.group?.activated?.sustainedBoost || behavior.location?.activated?.sustainedBoost) { addType(into, "character"); addType(into, "aftermath"); }
@@ -595,6 +615,11 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
   if (behavior.event?.ops.some(op => op.op === "conflictPolicy" && op.kind === "protect-aftermath")) { addType(into, "aftermath"); addType(into, "character"); addType(into, "fleet"); }
   if (behavior.event?.ops.some(op => op.op === "conflictPolicy" && ["exclude-neutral", "insufficient-support", "intrigue-opposition"].includes(op.kind))) { addType(into, "conflict"); addType(into, "character"); addType(into, "fleet"); }
   if (behavior.event?.ops.some(op => op.op === "conflictPolicy" && op.kind === "neutral-sponsor-cost")) addType(into, "character");
+  if (behavior.enhancement?.oppositionPerTargetUnrest || behavior.enhancement?.unrestOnTargetConflictOutcome) addType(into, "conflict");
+  if (behavior.enhancement?.unrestOnTargetForeignCharacterSponsor || behavior.enhancement?.hostMarkWhileParticipatingUsing || behavior.enhancement?.hostAbilityWhenFactionTargeted) addType(into, "character");
+  if (behavior.enhancement?.hostMarkWhileParticipatingUsing || behavior.enhancement?.hostAbilityWhenFactionTargeted) addType(into, "conflict");
+  if (behavior.enhancement?.forbidOwnLocationRotationAtUnrest !== undefined) addType(into, "location");
+  if (behavior.event?.rotateControlledCharacter) addType(into, "character");
   if (behavior.character?.sponsorNamedWithoutRotation) addType(into, "character");
   if (behavior.character?.onFirstWeaponGainStrife || behavior.character?.cannotGainMarks) { addType(into, "enhancement"); addType(into, "event"); }
   if (behavior.character?.doubleContributionWhileSupportingTraitAtResolution) { addType(into, "conflict"); addType(into, "character"); addType(into, "agenda"); }

@@ -2502,6 +2502,7 @@
     "personalityKey": null,
     "identityKey": "owner:50",
     "printedCost": 0,
+    "printedVorlonRequirement": 1,
     "printedAbilities": {},
     "printedMarks": {},
     "boldTraits": [],
@@ -2768,7 +2769,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate a Nightwatch character you control and target a character loyal to a race other than your own. The target suffers damage equal to your tension toward the target's race."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.alien-scum"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "alien_scum.webp"
@@ -2785,9 +2788,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 55 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -11590,7 +11593,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires 2 Shadow Marks to play.  Shuffle your hand into your deck.  Draw a new hand of cards, equal in size to the number of Shadow Marks you have.  All other players with Shadow Marks may do the same."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.chaos-reigns"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "chaos_reigns.webp"
@@ -11607,9 +11612,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, search-shuffle] wave=blocked",
+    "coverageNote": "Owner printing 228 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -11885,6 +11890,7 @@
     "personalityKey": null,
     "identityKey": "owner:234",
     "printedCost": 0,
+    "printedVorlonRequirement": 2,
     "printedAbilities": {},
     "printedMarks": {},
     "boldTraits": [],
@@ -14804,6 +14810,7 @@
     "personalityKey": null,
     "identityKey": "owner:292",
     "printedCost": 3,
+    "printedVorlonRequirement": 1,
     "printedAbilities": {},
     "printedMarks": {},
     "boldTraits": [],
@@ -18276,7 +18283,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Apply any amount of influence. Draw that many cards, then shuffle the same number of cards back into your deck."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.different-perspectives"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "different_perspectives.webp"
@@ -18293,9 +18302,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, search-shuffle] wave=blocked",
+    "coverageNote": "Owner printing 361 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -18822,6 +18831,7 @@
     "personalityKey": null,
     "identityKey": "owner:372",
     "printedCost": 1,
+    "printedVorlonRequirement": 1,
     "printedAbilities": {},
     "printedMarks": {},
     "boldTraits": [],
@@ -20673,7 +20683,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple. Rotate this fleet and target another player's ready fleet with a lower Military than this fleet. Rotate the target for no effect and inflict 1 point of damage on it."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.drakh-raiders"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "drakh_raiders.webp"
@@ -20690,9 +20702,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 408 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -21559,7 +21571,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate a character with 2 or more Vorlon Marks.  Apply the Vorlon's influence as opposition to a target Intrigue conflict.  The Vorlons then gain +1 influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.early-warning"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "early_warning.webp"
@@ -21576,9 +21590,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 426 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -22059,7 +22073,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target one enhancement.  Apply influence equal to twice the cost of the enhancement. The minimum cost for this card is 4 Influence.  Discard the enhancement."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.eliminate-threats"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "eliminate_threats.webp"
@@ -22076,9 +22092,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Owner printing 436 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -22371,7 +22387,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "For every 2 influence you apply when playing this card, apply 1 Military to support or oppose target conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.emergency-military-aid"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "emergency_military_aid.webp"
@@ -22388,9 +22406,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
+    "coverageNote": "Owner printing 442 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -23049,6 +23067,7 @@
     "personalityKey": "owner-personality-456",
     "identityKey": "owner:456",
     "printedCost": 12,
+    "printedVorlonRequirement": 3,
     "printedAbilities": {
       "diplomacy": 5,
       "intrigue": 3,
@@ -23876,7 +23895,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a supporting character who you control, loyal to your race, who has a Conspiracy Mark. Promote the target to your Inner Circle by applying its printed influence cost."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.expanded-network"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "expanded_network.webp"
@@ -23893,9 +23914,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Owner printing 471 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -26367,6 +26388,7 @@
     "personalityKey": null,
     "identityKey": "owner:521",
     "printedCost": 4,
+    "printedVorlonRequirement": 1,
     "printedAbilities": {},
     "printedMarks": {
       "vorlon": 1
@@ -26679,7 +26701,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "While this fleet is undamaged, your Drakh Fleets with printed Military of 5 or less may rotate as an action to repair 2 points of damage for free."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.flying-fortress"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "flying_fortress.webp"
@@ -26696,9 +26720,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 527 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -27027,7 +27051,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Apply any even amount of influence.  Place half that many cards from your hand on top of your deck, then shuffle your deck."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.for-the-future"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "for_the_future.webp"
@@ -27044,9 +27070,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, search-shuffle] wave=blocked",
+    "coverageNote": "Owner printing 534 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -27465,6 +27491,7 @@
     "personalityKey": null,
     "identityKey": "owner:543",
     "printedCost": 0,
+    "undefinedInfluenceCost": true,
     "printedAbilities": {},
     "printedMarks": {},
     "boldTraits": [],
@@ -27523,7 +27550,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires 3 Shadow Marks to play.  Target one enhancement.  Apply influence equal to the cost of the enhancement, plus 1 per Vorlon Mark required to play the card.  Discard the enhancement."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.forces-collide"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "forces_collide.webp"
@@ -27540,9 +27569,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Owner printing 544 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -30264,7 +30293,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "During resolution, apply the target faction's unrest as opposition to each conflict initiated by the faction.  Discard this enhancement if the target faction's unrest is at 1."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.government-hostility"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "government_hostility.webp"
@@ -30281,9 +30312,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[enhancement-attach] wave=replace-attach",
+    "coverageNote": "Owner printing 597 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -31182,7 +31213,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "The target character gains +2 Intrigue while a card in your faction, or your faction as a whole, is the target of an Intrigue Conflict. The target character gains a Strife Mark while participating in a conflict using Intrigue."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.hacker"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "hacker.webp"
@@ -31199,9 +31232,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked",
+    "coverageNote": "Owner printing 615 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -32242,6 +32275,7 @@
     "personalityKey": null,
     "identityKey": "owner:636",
     "printedCost": 0,
+    "printedVorlonRequirement": 2,
     "printedAbilities": {},
     "printedMarks": {},
     "boldTraits": [],
@@ -34759,6 +34793,7 @@
     "personalityKey": null,
     "identityKey": "owner:686",
     "printedCost": 0,
+    "printedVorlonRequirement": 3,
     "printedAbilities": {},
     "printedMarks": {},
     "boldTraits": [],
@@ -36210,6 +36245,7 @@
     "personalityKey": null,
     "identityKey": "owner:715",
     "printedCost": 9,
+    "printedVorlonRequirement": 4,
     "printedAbilities": {},
     "printedMarks": {},
     "boldTraits": [],
@@ -36679,7 +36715,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Draw a card when you sponsor this enhancement. Any player with an Unrest of 3 or higher cannot rotate locations he controls."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.ivory-towers"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "ivory_towers.webp"
@@ -36696,9 +36734,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, activated-rotate, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Owner printing 724 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -37519,7 +37557,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target one player.  Whenever that player wins a conflict, reduce his unrest by 1.  Whenever that player loses a conflict, increase his unrest by 1."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.judgement-success"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "judgement_by_success.webp"
@@ -37536,9 +37576,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 740 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -42997,6 +43037,7 @@
     "personalityKey": "owner-personality-847",
     "identityKey": "owner:847",
     "printedCost": 6,
+    "printedVorlonRequirement": 3,
     "printedAbilities": {
       "intrigue": 2,
       "psi": 15
@@ -52951,6 +52992,7 @@
     "personalityKey": null,
     "identityKey": "owner:1044",
     "printedCost": 0,
+    "printedVorlonRequirement": 5,
     "printedAbilities": {},
     "printedMarks": {},
     "boldTraits": [],
@@ -53001,6 +53043,7 @@
     "personalityKey": null,
     "identityKey": "owner:1045",
     "printedCost": 0,
+    "printedVorlonRequirement": 3,
     "printedAbilities": {},
     "printedMarks": {},
     "boldTraits": [],
@@ -53111,7 +53154,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate this enhancement and target a Drakh Fleet or Shadow Fleet you control to repair 2 points of damage from the target for every 5 points of base Military the target possesses."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.organic-technology"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "organic_technology.webp"
@@ -53128,9 +53173,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Owner printing 1047 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -53963,7 +54008,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a Media character. The character gains +1 Intrigue and a Doom Mark. You may apply 1 additional influence each turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.paparazzi"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "paparazzi.webp"
@@ -53980,9 +54027,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks] wave=blocked",
+    "coverageNote": "Owner printing 1064 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -57123,7 +57170,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "The target player's unrest increases by +1 whenever he sponsors a non-Neutral character loyal to a race other than his own."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.prejudice-grows"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "prejudice_grows.webp"
@@ -57140,9 +57189,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 1127 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -60235,7 +60284,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple. For each 2 Non-Aligned species in your Inner Circle, reduce your cost to sponsor this fleet by 1."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.rag-tag"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "rag-tag_fleet.webp"
@@ -60252,9 +60303,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Owner printing 1189 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -60881,6 +60932,7 @@
     "personalityKey": null,
     "identityKey": "owner:1202",
     "printedCost": 6,
+    "printedVorlonRequirement": 1,
     "printedAbilities": {},
     "printedMarks": {},
     "boldTraits": [
@@ -61337,6 +61389,7 @@
     "personalityKey": null,
     "identityKey": "owner:1212",
     "printedCost": 0,
+    "undefinedInfluenceCost": true,
     "printedAbilities": {},
     "printedMarks": {},
     "boldTraits": [],
@@ -61593,7 +61646,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate a character you control who has a Destiny Mark to purge a Conspiracy Mark from any character of your choice."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.redeemed"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "redeemed.webp"
@@ -61610,9 +61665,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 1216 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -61633,6 +61688,7 @@
     "personalityKey": null,
     "identityKey": "owner:1217",
     "printedCost": 0,
+    "printedVorlonRequirement": 1,
     "printedAbilities": {},
     "printedMarks": {},
     "boldTraits": [],
@@ -64920,7 +64976,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Apply any amount of influence.  Reveal that many cards from the top of your deck to all players.  Put any revealed agendas into your hand. Replace the rest of the cards, then shuffle your deck."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.search-for-direction"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "search_for_direction.webp"
@@ -64937,9 +64995,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, search-shuffle] wave=replace-attach",
+    "coverageNote": "Owner printing 1282 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -65060,6 +65118,7 @@
     "personalityKey": "owner-personality-1285",
     "identityKey": "owner:1285",
     "printedCost": 10,
+    "printedVorlonRequirement": 3,
     "printedAbilities": {
       "diplomacy": 4
     },
@@ -65622,7 +65681,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate a character with 2 Vorlon marks.  Apply +5 Intrigue to support or oppose an Intrigue conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.secret-vorlon-aid"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "secret_vorlon_aid.webp"
@@ -65639,9 +65700,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 1296 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -67745,6 +67806,7 @@
     "personalityKey": null,
     "identityKey": "owner:1338",
     "printedCost": 0,
+    "undefinedInfluenceCost": true,
     "printedAbilities": {},
     "printedMarks": {},
     "boldTraits": [],
@@ -68746,7 +68808,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Apply any amount of influence.  For each 3 influence you apply, you gain +1 influence for the next turn only.  This additional influence does not count toward power."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.short-term-investment"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "short_term_investment.webp"
@@ -68763,9 +68827,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
+    "coverageNote": "Owner printing 1357 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -70712,6 +70776,7 @@
     "personalityKey": null,
     "identityKey": "owner:1396",
     "printedCost": 4,
+    "printedVorlonRequirement": 1,
     "printedAbilities": {},
     "printedMarks": {},
     "boldTraits": [],
@@ -71661,6 +71726,7 @@
     "personalityKey": null,
     "identityKey": "owner:1415",
     "printedCost": 0,
+    "printedVorlonRequirement": 1,
     "printedAbilities": {},
     "printedMarks": {},
     "boldTraits": [],
@@ -76695,6 +76761,7 @@
     "personalityKey": null,
     "identityKey": "owner:1515",
     "printedCost": 0,
+    "printedVorlonRequirement": 1,
     "printedAbilities": {},
     "printedMarks": {},
     "boldTraits": [],
@@ -79838,6 +79905,7 @@
     "personalityKey": null,
     "identityKey": "owner:1577",
     "printedCost": 0,
+    "printedVorlonRequirement": 1,
     "printedAbilities": {},
     "printedMarks": {},
     "boldTraits": [],
@@ -82235,7 +82303,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate your ambassador.  Increase all fleets' Military ratings by +1 for each Destiny Mark your ambassador has for the rest of the turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.victory-in-my-grasp"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "victory_in_my_grasp.webp"
@@ -82252,9 +82322,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 1623 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -82587,6 +82657,7 @@
     "personalityKey": "owner-personality-1645",
     "identityKey": "owner:1645",
     "printedCost": 15,
+    "printedVorlonRequirement": 5,
     "printedAbilities": {
       "psi": 20
     },
@@ -82642,6 +82713,7 @@
     "personalityKey": null,
     "identityKey": "owner:1631",
     "printedCost": 0,
+    "printedVorlonRequirement": 3,
     "printedAbilities": {},
     "printedMarks": {
       "vorlon": 1
@@ -82744,6 +82816,7 @@
     "personalityKey": null,
     "identityKey": "owner:1633",
     "printedCost": 0,
+    "printedVorlonRequirement": 4,
     "printedAbilities": {},
     "printedMarks": {},
     "boldTraits": [],
@@ -82794,6 +82867,7 @@
     "personalityKey": null,
     "identityKey": "owner:1634",
     "printedCost": 10,
+    "printedVorlonRequirement": 4,
     "printedAbilities": {},
     "printedMarks": {},
     "boldTraits": [],
@@ -82844,6 +82918,7 @@
     "personalityKey": null,
     "identityKey": "owner:1635",
     "printedCost": 10,
+    "printedVorlonRequirement": 7,
     "printedAbilities": {},
     "printedMarks": {},
     "boldTraits": [],
@@ -82894,6 +82969,7 @@
     "personalityKey": null,
     "identityKey": "owner:1636",
     "printedCost": 0,
+    "printedVorlonRequirement": 1,
     "printedAbilities": {},
     "printedMarks": {},
     "boldTraits": [],
@@ -82945,6 +83021,7 @@
     "personalityKey": null,
     "identityKey": "owner:1637",
     "printedCost": 0,
+    "printedVorlonRequirement": 5,
     "printedAbilities": {},
     "printedMarks": {},
     "boldTraits": [],
@@ -83043,6 +83120,7 @@
     "personalityKey": "owner-personality-1639",
     "identityKey": "owner:1639",
     "printedCost": 15,
+    "printedVorlonRequirement": 10,
     "printedAbilities": {
       "psi": 16
     },
@@ -86765,6 +86843,7 @@
     "personalityKey": null,
     "identityKey": "owner:1713",
     "printedCost": 1,
+    "printedVorlonRequirement": 3,
     "printedAbilities": {},
     "printedMarks": {},
     "boldTraits": [],
@@ -86863,6 +86942,7 @@
     "personalityKey": null,
     "identityKey": "owner:1715",
     "printedCost": 0,
+    "printedVorlonRequirement": 1,
     "printedAbilities": {},
     "printedMarks": {},
     "boldTraits": [],
@@ -86871,7 +86951,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires 1 Vorlon Mark to play. Shuffle your discard pile. Randomly select 2 cards from the pile and put them on the bottom of your deck without looking at the cards."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.you-do-not-understand"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "you_do_not_understand.webp"
@@ -86888,9 +86970,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, search-shuffle] wave=blocked",
+    "coverageNote": "Owner printing 1715 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

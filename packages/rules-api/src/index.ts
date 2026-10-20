@@ -61,6 +61,10 @@ export interface CardDefinition {
   personalityKey: string | null;
   identityKey: string;
   printedCost: number | null;
+  /** Parsed printed requirement; never inferred from marks pictured on the card. */
+  printedVorlonRequirement?: number;
+  /** Dated ruling: a variable payment supplies no cost for other cards to reference. */
+  undefinedInfluenceCost?: boolean;
   printedAbilities: Readonly<Partial<Record<AbilityName, number>>>;
   printedMarks: Readonly<Partial<Record<MarkName, number>>>;
   boldTraits: readonly string[];
@@ -279,6 +283,7 @@ export interface SeatObservation {
     influenceRating: number;
     appliedInfluence: number;
     temporaryInfluence: number;
+    scheduledInfluence?: Array<{turn: number; amount: number}>;
     availableInfluence: number;
     power: number;
     unrest: number;
@@ -294,6 +299,7 @@ export interface SeatObservation {
   deckCounts: Record<string, number>;
   discardCounts: Record<string, number>;
   conflicts: Array<{
+    appliedStrength?: Array<{ role: "support" | "oppose"; amount: number; sideSeat: string | null; sourceViewRef: string }>;
     id: string;
     initiatorSeat: string;
     type: string;
