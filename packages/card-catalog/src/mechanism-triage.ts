@@ -1349,6 +1349,7 @@ function suggestWave(
 }
 
 function simpleGroupBehavior(card: OwnerCardFace): string | null {
+  if (card.id === "owner:680" && normalizeText(card.rulesText) === normalizeText("Rotate to draw the top 2 cards from your deck.  Then, place 3 cards from your hand at the bottom of your deck.")) return "group.imperial-telepaths";
   if (card.name === "Londo's Wives" && stripIdentityPrefix(normalizeText(card.rulesText)) === stripIdentityPrefix(normalizeText("A Wife of Londo may sponsor this group at -7 cost. For each Wife of Londo in play, any version of Londo Mollari in play loses 1 from each ability, and each Wife of Londo in play gains +1 to each non-zero ability."))) return "group.londos-wives";
   if (card.name === "Followers of G'Quan" && stripIdentityPrefix(normalizeText(card.rulesText)) === stripIdentityPrefix(normalizeText("While any character with Shadow Marks is supporting a conflict, all Narn characters opposing the conflict gain +1 to the ability they are using in that conflict.  Discard this group if you have any Shadow Marks in your faction."))) return "group.followers-of-gquan";
   if (card.name === "Espers" && stripIdentityPrefix(normalizeText(card.rulesText)) === stripIdentityPrefix(normalizeText("Every Drakh character counts +1 Psi for each of his Shadow Marks.  Every character with the text Drakh Ambassador counts an additional +3 Psi. Every non-Drakh character you control who has a base Psi higher than zero suffers 4 points of damage during each Ready Round."))) return "group.espers";

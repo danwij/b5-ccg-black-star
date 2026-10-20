@@ -541,6 +541,23 @@ export class Engine {
   }
 
   private resolveOption(actor: string, pending: PendingChoice, optionIds: string[]): void {
+    if (pending.resume.flow === "draw-bottom-exhaustion") {
+      const card = this.state.instances[optionIds[0]];
+      const generations = pending.resume.generations as Record<string, number>;
+      if (!card || card.entryGeneration !== generations[card.id] || !this.bottomDrawSacrifices(actor).some(candidate => candidate.id === card.id)) throw new Error("That failed-draw discard changed.");
+      this.removeInstance(card, "discard");
+      this.promptBottomHand(actor, String(pending.resume.sourceId), Number(pending.resume.bottom));
+      return;
+    }
+    if (pending.resume.flow === "bottom-hand-card") {
+      const card = this.state.instances[optionIds[0]];
+      const entries = pending.resume.entries as Array<{ id: string; key: string; generation: number }>;
+      if (!card || card.ownerSeat !== actor || card.zone !== "hand" || !entries.some(entry => entry.id === card.id && entry.key === card.secretKey && entry.generation === card.entryGeneration)) throw new Error("That hand card changed.");
+      this.concealInDeck(actor, [card.id]);
+      this.log("public", `${this.name(actor)} places a hand card on the bottom of their deck.`);
+      this.promptBottomHand(actor, String(pending.resume.sourceId), Number(pending.resume.remaining) - 1, Number(pending.resume.placed) + 1);
+      return;
+    }
     if(pending.resume.flow === "activate-led-fleet") {
       const source=this.state.instances[String(pending.resume.instanceId)], target=this.state.instances[optionIds[0]];
       if(!source || source.entryGeneration!==pending.resume.sourceGeneration || !target || target.entryGeneration!==(pending.resume.targetGenerations as Record<string,number>)[target.id] || !ledFleetIds(this.state,source).includes(target.id))throw new Error("That led fleet changed.");
@@ -4042,6 +4059,47 @@ export class Engine {
     this.promptHandInspection(actor, sourceId, cards.map(card => ({ id: card.id, key: card.secretKey, generation: card.entryGeneration })), 0, zone);
   }
 
+  private bottomDrawSacrifices(actor: string): CardInstance[] {
+    return controlled(this.state, actor, "innerCircle").filter(card =>
+      card.id !== faction(this.state, actor).ambassadorInstanceId && this.def(card).primaryType === "character" &&
+      !(card.neutralized && this.behavior(card)?.character?.cannotDiscardWhileNeutralized));
+  }
+
+  private drawThenBottomHand(actor: string, sourceId: string, draw: number, bottom: number): void {
+    const available = this.deck(actor).slice(0, draw);
+    for (const card of available) this.drawOne(actor, this.deck(actor));
+    if (available.length < draw) {
+      // R1 p.14: one failed required draw bundle, not one sacrifice per missing card.
+      const sacrifices = this.bottomDrawSacrifices(actor);
+      if (!sacrifices.length) {
+        const seat = faction(this.state, actor);
+        seat.eliminated = true;
+        seat.forfeitCause = "deck-exhaustion";
+        this.log("public", `${this.name(actor)} forfeits after failing to draw.`);
+        return;
+      }
+      this.prompt(this.choice({ chooserSeat: actor, kind: "forfeit-pick", optional: false, visibility: "public",
+        prompt: "Discard an Inner Circle character other than your ambassador for the failed draw.", publicPrompt: `${this.name(actor)} must discard an Inner Circle character.`,
+        options: sacrifices.map(card => ({ id: card.id, label: this.def(card).name })), min: 1, max: 1,
+        resume: { flow: "draw-bottom-exhaustion", sourceId, bottom, generations: Object.fromEntries(sacrifices.map(card => [card.id, card.entryGeneration])) } }));
+      return;
+    }
+    this.promptBottomHand(actor, sourceId, bottom);
+  }
+
+  private promptBottomHand(actor: string, sourceId: string, remaining: number, placed = 0): void {
+    const cards = this.hand(actor);
+    const count = Math.min(remaining, cards.length);
+    if (count <= 0 || faction(this.state, actor).eliminated) return;
+    // One card per decision makes order explicit on every client. Earlier picks
+    // are closer to the top of the deck; there is no shuffle or random fallback.
+    this.prompt(this.choice({ chooserSeat: actor, kind: "list", optional: false, visibility: "chooser",
+      prompt: `Choose card ${placed + 1} of ${placed + count} for the bottom of your deck. Earlier choices will be drawn first.`,
+      publicPrompt: `${this.name(actor)} is choosing a hand card to place on the bottom of their deck.`,
+      options: cards.map(card => ({ id: card.id, label: this.def(card).name })), min: 1, max: 1,
+      resume: { flow: "bottom-hand-card", sourceId, remaining: count, placed, entries: cards.map(card => ({ id: card.id, key: card.secretKey, generation: card.entryGeneration })) } }));
+  }
+
   private promptDrawnDiscard(actor: string, sourceId: string, ids: string[], remaining: number, entries = ids.map(id => ({ id, key: this.state.instances[id].secretKey, generation: this.state.instances[id].entryGeneration }))): void {
     const choices = ids.map(id => this.state.instances[id]).filter(card => card && card.zone === "hand" && card.ownerSeat === actor && entries.some(entry => entry.id === card.id && entry.key === card.secretKey && entry.generation === card.entryGeneration));
     if (remaining <= 0 || !choices.length) return;
@@ -5383,6 +5441,8 @@ export class Engine {
           const cards = op.zone === "deck" ? (this.state.deckOrder[actor] ?? []).map(id => this.state.instances[id]).filter(card => card?.zone === "deck").slice(0, op.amount) : this.hand(this.targetSeat(targets, actor)).filter(card => card.id !== source.id);
           this.beginCardInspection(actor, source.id, cards, op.zone);
         }
+      } else if (op.op === "drawThenBottomHand") {
+        this.drawThenBottomHand(actor, source.id, op.draw, op.bottom);
       } else if (op.op === "drawThenDiscardDrawn") {
         const drawn = this.deck(actor).slice(0, op.draw);
         for (const card of drawn) this.drawOne(actor, this.deck(actor));

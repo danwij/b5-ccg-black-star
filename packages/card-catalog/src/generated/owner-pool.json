@@ -34523,7 +34523,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate to draw the top 2 cards from your deck.  Then, place 3 cards from your hand at the bottom of your deck."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.imperial-telepaths"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "imperial_telepaths.webp"
@@ -34540,9 +34542,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 680 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,

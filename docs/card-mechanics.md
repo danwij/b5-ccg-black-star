@@ -1891,3 +1891,12 @@ Enabled exactly Good to Go `owner:593`, Hour of the Wolf `owner:656`, Shal Mayan
 - Multiple leadership links persist through readying, feed ordinary calculations and fleet neutralization, and expose `leadingFleetIds` alongside the compatible primary field. Individual sustained actions can be selected independently. Lennan chooses which led fleet to repair; new choices use serializable semantic continuations.
 
 See [the completed batch worksheet](action-lifetime-batch.md) for exact source entries, costs, reversal boundaries and validation: **8091 matrix checks and 430 focused/relevant checks pass** across the broad and supplementary runs. Raw printing fields remain unchanged. The remote R3 errata page was unavailable; no fresh remote verification, successful global typecheck or browser walkthrough is claimed.
+
+
+## Ordered draw-then-bottom-hand effects
+
+Imperial Telepaths `owner:680` is enabled through `group.imperial-telepaths` under `published-original-v1`. Coverage is now **572 enabled / 1144 blocked / 13 overlay-linked**.
+
+`drawThenBottomHand` draws from the main deck before returning the required available hand cards. Private, sequential semantic choices preserve the player's chosen bottom order without shuffling or touching a Crusade pile. Each choice rechecks ownership, zone, concealed reference and entry generation. Insufficient reserve invokes the standard required-draw IC-discard/forfeit continuation; a small starting hand is not an unprinted activation cost. Completed effects survive source departure, blanking and Sector 90, which can ready the group for another use.
+
+See [the implementation worksheet and source/test record](ordered-bottom-hand.md): 29 new focused cases and 8155 passing five-layer matrix checks, with relevant deck, hidden-information and readying regressions. No printing text or artwork was changed.

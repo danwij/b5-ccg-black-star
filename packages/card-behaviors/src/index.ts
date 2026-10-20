@@ -51,6 +51,7 @@ export type EffectOp =
   | { op: "turnRule"; kind: TurnRuleKind; nextTurn?: boolean; race?: string; fromRace?: string }
   | { op: "inspectCards"; zone: "hand" | "deck"; amount?: number; optionalOtherPlayer?: boolean }
   | { op: "drawThenDiscardDrawn"; draw: number; discard: number }
+  | { op: "drawThenBottomHand"; draw: number; bottom: number }
   | { op: "discardHandTypeOrShow"; cardType: "character" | "fleet" | "group" | "event" | "enhancement" | "aftermath"; amount: number }
   | { op: "repairLedFleet"; leadershipMultiplier: number }
   | { op: "removeDamage"; amount: number; kind: "normal" | "severe"; repair?: boolean }
@@ -1775,6 +1776,7 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "character.gaim-merchant", character: { activated: { rotate: true, target: "character", excludeSelf: true, validateTargets: true, sustainedBoost: { kind: "nonzero", amount: 1, targetTrait: "Gaim" }, ops: [] } } }),
   behavior({ id: "character.narn-agitator", character: { activated: { rotate: true, target: "none", validateTargets: true, sustainedBoost: { kind: "nonzero", amount: 1, allNamed: "Narn Agitator" }, ops: [] } } }),
   behavior({ id: "group.network-support", group: { activated: { rotate: true, target: "character", validateTargets: true, sustainedBoost: { kind: "nonzero", amount: 3, targetTrait: "Media", whileRotated: true }, ops: [] } } }),
+  behavior({ id: "group.imperial-telepaths", group: { activated: { rotate: true, target: "none", validateTargets: true, ops: [{ op: "drawThenBottomHand", draw: 2, bottom: 3 }] } } }),
   behavior({ id: "character.renegade-telepath", character: { activated: { rotate: true, target: "controlled-character", excludeSelf: true, validateTargets: true, sustainedBoost: { kind: "sourcePsi" }, ops: [] } } }),
   behavior({ id: "character.talon", character: { activated: { rotate: true, target: "controlled-character", validateTargets: true, sustainedBoost: { kind: "intrigue", amount: 4, requireIntrigueTarget: true }, ops: [] } } }),
   behavior({ id: "event.diplomatic-immunity", event: { influenceCost: 1, target: "faction", recordEffects: true, ops: [{ op: "grantCombatRestriction", restriction: "no-being-attacked", recipients: "target-faction-diplomats" }] } }),

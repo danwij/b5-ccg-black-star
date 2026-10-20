@@ -1,13 +1,13 @@
 # Generated blocked-card inventory
 
-Generated: 2026-10-20T17:43:53.315Z
+Generated: 2026-10-20T18:20:20.603Z
 
 ## Totals
 
 | State | Count |
 | --- | ---: |
-| Enabled | 571 |
-| Blocked | 1145 |
+| Enabled | 572 |
+| Blocked | 1144 |
 | Overlay-linked (normalized) | 13 |
 | Owner printings | 1729 |
 
@@ -21,12 +21,12 @@ Generated: 2026-10-20T17:43:53.315Z
 - **agenda**: 75
 - **contingency**: 49
 - **fleet**: 39
-- **group**: 37
+- **group**: 36
 - **location**: 18
 
 ## Blocked by triage bucket (multi-label)
 
-- **activated-rotate**: 345
+- **activated-rotate**: 344
 - **influence-economy**: 336
 - **marks**: 279
 - **sponsorship-replace**: 263
@@ -43,7 +43,7 @@ Generated: 2026-10-20T17:43:53.315Z
 
 ## Blocked by reason class
 
-- **needs-manual-worksheet**: 1145
+- **needs-manual-worksheet**: 1144
 
 ## Sample blocked rows (first 80 by type then name)
 
@@ -130,4 +130,4 @@ Generated: 2026-10-20T17:43:53.315Z
 | aftermath | Techno-Virus | — | Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, activated-rotate] wave=blocked |
 | aftermath | The First One | — | Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, aftermath-targeting] wave=replace-attach |
 
-_Full blocked set: 1145 definitions in owner-pool.json with coverage blocked._
+_Full blocked set: 1144 definitions in owner-pool.json with coverage blocked._

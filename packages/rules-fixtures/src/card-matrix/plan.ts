@@ -298,6 +298,7 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
       case "zeroAbilityNoDamage":
       case "resolutionDouble":
       case "paidDeckCycle":
+      case "drawThenBottomHand":
       case "refreshShadowHands":
       case "blindDiscardToDeck":
         for (const type of ["character","fleet","location","group","enhancement","agenda","event","contingency","conflict","aftermath"] as const) addType(into,type);

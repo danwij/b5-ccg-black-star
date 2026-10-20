@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-10-20T17:43:53.323Z",
-  "enabledCount": 571,
-  "blockedCount": 1145,
+  "generatedAt": "2026-10-20T18:20:20.611Z",
+  "enabledCount": 572,
+  "blockedCount": 1144,
   "overlayLinkedCount": 13,
   "byType": {
     "event": 235,
@@ -13,11 +13,11 @@
     "contingency": 49,
     "fleet": 39,
     "location": 18,
-    "group": 37
+    "group": 36
   },
   "byBucket": {
     "search-shuffle": 64,
-    "activated-rotate": 345,
+    "activated-rotate": 344,
     "enhancement-attach": 142,
     "conflict-declare": 184,
     "marks": 279,
@@ -32,7 +32,7 @@
     "contingency": 66
   },
   "byReason": {
-    "needs-manual-worksheet": 1145
+    "needs-manual-worksheet": 1144
   },
   "blockedIds": [
     "owner:1",
@@ -485,7 +485,6 @@
     "owner:671",
     "owner:676",
     "owner:678",
-    "owner:680",
     "owner:682",
     "owner:685",
     "owner:687",
