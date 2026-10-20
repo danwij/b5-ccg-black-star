@@ -35,6 +35,7 @@ export interface CardActionRecord {
   turn: number;
   rotationSequence?: number;
   key: string;
+  assistance?: { ambassadorId: string; generation: number; seatId: string; mode: "abilities" | "discount" };
   canceled: boolean;
   preserved: boolean;
   dispositionRevision?: number;

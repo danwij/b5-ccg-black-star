@@ -5221,7 +5221,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Limited. Target a non-ambassador Narn you control. The target gains the text \"Narn Home Faction Ambassador's Assistant.\" (boldface) The target cannot become your ambassador."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.attache"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "attache.webp"
@@ -5238,9 +5240,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 104 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -16411,7 +16413,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target an Ambassadors Assistant who rotated to enhance his ambassador.The ambassador must have participated in the conflict. When the Assistant rotates to enhance the ambassador, he reduces costs by 2 or increases the Ambassadors abilities by 2."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.dedicated-assistant"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "dedicated_assistant.webp"
@@ -16428,9 +16432,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked",
+    "coverageNote": "Owner printing 324 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -23707,7 +23711,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Limited. Target a Senator or General that you control. The target gains the text \"Human Home Faction Ambassador's Assistant.\" (boldface) The target cannot become your ambassador."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.executive-aide"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "executive_aide.webp"
@@ -23724,9 +23730,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 467 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -59938,7 +59944,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Limited. Target a non-ambassador Warrior Caste character you control. The target gains the text \"Minbari Home Faction Ambassador's Assistant.\" (boldface) The target cannot become your ambassador."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.quartermaster"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "quartermaster.webp"
@@ -59955,9 +59963,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 1181 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -63678,7 +63686,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Limited. Target a non-ambassador Lord, Lady, or Minister you control. The target gains the text \"Centauri Home Faction Ambassador's Assistant.\" (boldface) The target cannot become your ambassador."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.rising-star"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "rising_star.webp"
@@ -63695,9 +63705,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 1255 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

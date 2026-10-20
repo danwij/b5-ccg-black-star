@@ -1,13 +1,13 @@
 # Generated blocked-card inventory
 
-Generated: 2026-10-20T21:53:25.313Z
+Generated: 2026-10-20T22:13:30.942Z
 
 ## Totals
 
 | State | Count |
 | --- | ---: |
-| Enabled | 577 |
-| Blocked | 1139 |
+| Enabled | 582 |
+| Blocked | 1134 |
 | Overlay-linked (normalized) | 13 |
 | Owner printings | 1729 |
 
@@ -15,9 +15,9 @@ Generated: 2026-10-20T21:53:25.313Z
 
 - **event**: 235
 - **character**: 216
-- **enhancement**: 191
+- **enhancement**: 187
 - **conflict**: 184
-- **aftermath**: 96
+- **aftermath**: 95
 - **agenda**: 75
 - **contingency**: 49
 - **fleet**: 39
@@ -32,18 +32,18 @@ Generated: 2026-10-20T21:53:25.313Z
 - **sponsorship-replace**: 260
 - **damage-attack**: 217
 - **conflict-declare**: 184
-- **aftermath-targeting**: 151
+- **aftermath-targeting**: 150
 - **enhancement-attach**: 142
 - **agenda**: 115
 - **vote-isa-war-civil**: 107
-- **complex-unclassified**: 95
+- **complex-unclassified**: 91
 - **contingency**: 66
 - **search-shuffle**: 64
 - **psi-corps**: 29
 
 ## Blocked by reason class
 
-- **needs-manual-worksheet**: 1139
+- **needs-manual-worksheet**: 1134
 
 ## Sample blocked rows (first 80 by type then name)
 
@@ -68,7 +68,6 @@ Generated: 2026-10-20T21:53:25.313Z
 | aftermath | Cult of Personality | — | Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, aftermath-targeting, activated-rotate] wa |
 | aftermath | Cultural Connections | — | Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, aftermath-targeting] wave=replace-attach |
 | aftermath | Death of Culture | — | Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, aftermath-targeting] wave=replace-attach |
-| aftermath | Dedicated Assistant | — | Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked |
 | aftermath | Defeated | — | Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked |
 | aftermath | Despair | — | Blocked: Needs manual behavior worksheet. buckets=[marks, aftermath-targeting] wave=blocked |
 | aftermath | Destroy Them From Within | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, search-shuffle, aftermath-targeting, activated-rot |
@@ -129,5 +128,6 @@ Generated: 2026-10-20T21:53:25.313Z
 | aftermath | Taking Sides | — | Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil, aftermath-targeting] wave=politics |
 | aftermath | Techno-Virus | — | Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, activated-rotate] wave=blocked |
 | aftermath | The First One | — | Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, aftermath-targeting] wave=replace-attach |
+| aftermath | The One | — | Blocked: Needs manual behavior worksheet. buckets=[marks, aftermath-targeting] wave=blocked |
 
-_Full blocked set: 1139 definitions in owner-pool.json with coverage blocked._
+_Full blocked set: 1134 definitions in owner-pool.json with coverage blocked._

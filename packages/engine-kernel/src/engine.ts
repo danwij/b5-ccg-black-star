@@ -1722,7 +1722,7 @@ export class Engine {
     }
     for (const assistant of Object.values(this.state.instances)) {
       if (!this.canAssist(seatId, assistant)) continue;
-      for (const mode of ["abilities", "discount"]) options.push({ id: `assist:${assistant.id}:${mode}`, label: `Rotate ${this.def(assistant).name} to ${mode === "abilities" ? "enhance your ambassador's abilities" : "reduce your ambassador's next sponsorship by 1"}.` });
+      for (const mode of ["abilities", "discount"]) options.push({ id: `assist:${assistant.id}:${mode}`, label: mode === "abilities" ? `Rotate ${this.def(assistant).name} to enhance your ambassador's abilities.` : `Rotate ${this.def(assistant).name} to reduce your ambassador's next sponsorship by ${this.assistantImprovement(assistant)}.` });
     }
     for (const conflict of this.state.conflicts.filter((entry) => entry.status === "initiated")) {
       for (const card of controlled(this.state, seatId).filter((entry) => entry.zone === "innerCircle" || entry.zone === "support")) {
@@ -2493,7 +2493,7 @@ export class Engine {
       throw new Error("That aftermath has no legal target.");
     }
     if (
-      (aftermath?.requireTargetInLocationVictimFaction ||
+      (aftermath?.requireTargetInLocationVictimFaction || aftermath?.requireAssistedParticipatingAmbassador ||
         aftermath?.target === "other-faction" ||
         aftermath?.target === "any-faction" ||
         aftermath?.target === "own-supporting-with-mark" ||
@@ -3567,6 +3567,7 @@ export class Engine {
       const psi = currentAbility(this.state, host, definition, "psi", this.deps.catalog);
       if (psi <= enhancement.requireHostPsiGreaterThan) return false;
     }
+    if (enhancement.requireHostAnyTraits && !enhancement.requireHostAnyTraits.some(trait => hasCharacterTrait(host, definition, trait, this.state, this.deps.catalog))) return false;
     if (enhancement.requireHostTrait) {
       const needle = enhancement.requireHostTrait.toLowerCase();
       if (!this.effectiveBoldTraits(host).some((trait) => trait.toLowerCase().includes(needle))) return false;
@@ -6690,7 +6691,7 @@ export class Engine {
       attached.attachedTo = bester.id;
       attached.zone = "support";
     }
-    seat.ambassadorInstanceId = bester.id;
+    this.assignAmbassador(actor, bester);
     this.log("public", `${this.name(actor)} replaces their ambassador with Alfred Bester.`);
 
     const assistant = controlled(this.state, actor).find(
@@ -7935,7 +7936,7 @@ export class Engine {
     this.enterPlay(card, "innerCircle", actor, "sponsor");
     seat.drakh = true;
     seat.designations.push("drakh");
-    seat.ambassadorInstanceId = card.id;
+    this.assignAmbassador(actor, card);
     this.log("public", `${this.name(actor)} installs a Drakh ambassador. Original race ${seat.originalRace} remains.`);
     this.noteChance(actor, true);
     this.afterAction(actor, true);
@@ -9434,6 +9435,7 @@ export class Engine {
     aftermath?: AftermathBehavior,
   ): string[] {
     if (target === "none") return [];
+    if (aftermath?.requireAssistedParticipatingAmbassador) return Object.values(this.state.instances).filter(card => this.dedicatedAssistantTarget(card, conflict) && (!aftermath.uniquePerHost || !Object.values(this.state.instances).some(source => source.attachedTo === card.id && this.inPlay(source) && this.behavior(source)?.aftermath === aftermath))).map(card => card.id);
     if (aftermath?.targetAllControlledCharacters) return controlled(this.state, actor).filter(card => this.inPlay(card) && this.def(card).primaryType === "character" && (!aftermath.requireTargetSupportingRow || card.zone === "support") && (!aftermath.forbidTargetNeutralized || !card.neutralized) && (this.hostTextBlanked(card) || !this.behavior(card)?.character?.cannotPromote) && !this.hostHasAftermathFlag(card, "hostCannotPromote") && (!aftermath.requireTitleWords || aftermath.requireTitleWords.some(word => this.def(card).name.split(/[^a-z]+/i).some(part => part.toLowerCase() === word.toLowerCase())))).map(card => card.id);
     if (target === "any-ambassador") {
       return activeFactions(this.state)
@@ -10232,7 +10234,7 @@ export class Engine {
       for (const ability of abilities) {
         if (spec.kind === "nonzero" && currentAbility(this.state, target, this.def(target), ability, this.deps.catalog) <= 0) continue;
         if ((spec.abilityAmounts?.[ability] ?? targetAmount) <= 0 || this.hostBlocksAbilityIncreases(target)) continue;
-        target.continuous.push({ family: spec.assistant ? "assistant" : undefined, cardActionId: this.ongoingActionId(source), ability, amount: spec.abilityAmounts?.[ability] ?? targetAmount, until: spec.whileRotated ? "whileSourceRotated" : "endOfTurn", sourceId: source.id, sourceGeneration: source.entryGeneration, sustainActionId: id, createsPsi: false });
+        target.continuous.push({ family: spec.assistantPrintedBonus && ability === "diplomacy" ? "assistant-printed-bonus" : spec.assistant ? "assistant" : undefined, cardActionId: this.ongoingActionId(source), ability, amount: spec.abilityAmounts?.[ability] ?? targetAmount, until: spec.whileRotated ? "whileSourceRotated" : "endOfTurn", sourceId: source.id, sourceGeneration: source.entryGeneration, sustainActionId: id, createsPsi: false });
       }
     }
     if (spec.neutralizeSourceWithTarget && targets.some(target => target.neutralized)) {
@@ -10740,7 +10742,7 @@ export class Engine {
       attached.attachedTo = reborn.id;
       attached.zone = "support";
     }
-    seat.ambassadorInstanceId = reborn.id;
+    this.assignAmbassador(actor, reborn);
     this.log("public", `${this.name(actor)} replaces John Sheridan with Sheridan Reborn (authorized transfer).`);
     void lorien;
   }
@@ -10910,10 +10912,13 @@ export class Engine {
   private canAssist(actor: string, source: CardInstance): boolean {
     const seat = faction(this.state, actor), ambassador = this.ambassadorCard(seat);
     if (this.def(source).primaryType !== "character" || !ambassador || !this.inPlay(ambassador) || !this.inPlay(source) || source.rotated || source.neutralized || source.neutralizedAtTurn === this.state.turn || this.actionBanned(source, "assist")) return false;
-    const race = this.effectiveBoldTraits(source).map(trait => /(Human|Minbari|Centauri|Narn|Non-Aligned|Psi Corps|Drakh) Ambassador['’]s Assistant\b/i.exec(trait)?.[1]).find(Boolean);
-    if (race === "Psi Corps") return seat.psiCorps;
-    if (!race || race !== seat.race) return false;
-    return race === "Drakh" ? seat.drakh && this.race(ambassador) === "Drakh" : !seat.homeFaction && !seat.psiCorps;
+    return this.effectiveBoldTraits(source).some(trait => [...trait.matchAll(/(Human|Minbari|Centauri|Narn|Non-Aligned|Psi Corps|Drakh)( Home Faction)? Ambassador['’]s Assistant\b/gi)].some(match => {
+      const race = match[1], home = Boolean(match[2]);
+      if (home) return seat.homeFaction && race === seat.race;
+      if (race === "Psi Corps") return seat.psiCorps;
+      if (race !== seat.race) return false;
+      return race === "Drakh" ? seat.drakh && this.race(ambassador) === "Drakh" : !seat.homeFaction && !seat.psiCorps;
+    }));
   }
 
   private assist(actor: string, option: string): void {
@@ -10922,15 +10927,41 @@ export class Engine {
     const seat = faction(this.state, actor), target = this.ambassadorCard(seat)!;
     this.rotateCard(source);
     const action = beginCardAction(this.state, source, "assist");
-    if (mode === "discount") (seat.assistantDiscounts ??= []).push({ ambassadorId: target.id, generation: target.entryGeneration, turn: this.state.turn, amount: 1, actionId: action.id });
+    action.assistance = { ambassadorId: target.id, generation: target.entryGeneration, seatId: actor, mode };
+    const dedicated = this.assistantImprovement(source);
+    if (mode === "discount") (seat.assistantDiscounts ??= []).push({ ambassadorId: target.id, generation: target.entryGeneration, turn: this.state.turn, amount: dedicated, actionId: action.id });
     else {
-      const diplomacy = this.hostTextBlanked(source) ? 1 : this.behavior(source)?.character?.assistantDiplomacyBonus ?? 1;
+      const printedBonus = dedicated === 1 && !this.hostTextBlanked(source) && Boolean(this.behavior(source)?.character?.assistantDiplomacyBonus);
+      const diplomacy = printedBonus ? this.behavior(source)!.character!.assistantDiplomacyBonus! : dedicated;
       const previous = this.currentSourceActionId; this.currentSourceActionId = action.id;
-      try { this.startSustainedBoost(actor, source, { rotate: true, target: "character", ops: [], sustainedBoost: { assistant: true, kind: "all", amount: 1, abilityAmounts: { diplomacy, intrigue: 1, psi: 0, leadership: 1 }, whileRotated: true } }, target.id); }
+      try { this.startSustainedBoost(actor, source, { rotate: true, target: "character", ops: [], sustainedBoost: { assistant: true, assistantPrintedBonus: printedBonus, kind: "all", amount: dedicated, abilityAmounts: { diplomacy, intrigue: dedicated, psi: 0, leadership: dedicated }, whileRotated: true } }, target.id); }
       finally { this.currentSourceActionId = previous; }
     }
     this.log("public", `${this.def(source).name} assists ${this.def(target).name} (${mode}).`);
     this.noteChance(actor, true); this.afterAction(actor, true);
+  }
+
+  private assistantImprovement(source: CardInstance): number {
+    return Math.max(1, ...Object.values(this.state.instances).filter(card => card.attachedTo === source.id && this.inPlay(card) && !card.neutralized && !this.hostTextBlanked(card)).map(card => this.behavior(card)?.aftermath?.assistantAmount ?? 1));
+  }
+
+  /** "Cannot become" prevents a new designation; it does not expel an existing ambassador. */
+  private canBecomeAmbassador(actor: string, card: CardInstance): boolean {
+    return !Object.values(this.state.instances).some(source => source.attachedTo === card.id && source.controllerSeat === actor && this.inPlay(source) && !source.neutralized && !this.hostTextBlanked(source) && this.behavior(source)?.enhancement?.hostCannotBecomeAmbassador);
+  }
+
+  private assignAmbassador(actor: string, card: CardInstance): void {
+    if (!this.canBecomeAmbassador(actor, card)) throw new Error("That character cannot become your ambassador.");
+    faction(this.state, actor).ambassadorInstanceId = card.id;
+  }
+
+  private dedicatedAssistantTarget(card: CardInstance, conflict: ConflictState): boolean {
+    if (!this.inPlay(card) || this.def(card).primaryType !== "character" || !this.effectiveBoldTraits(card).some(trait => /Ambassador['’]s Assistant/i.test(trait))) return false;
+    return (this.state.sourceActions ?? []).some(action => {
+      if (action.sourceId !== card.id || action.generation !== card.entryGeneration || action.turn !== this.state.turn || action.key !== "assist") return false;
+      const refs = action.assistance ? [{ id: action.assistance.ambassadorId, generation: action.assistance.generation }] : action.boost?.spec.assistant ? action.boost.targets : [];
+      return refs.some(ref => { const ambassador = this.state.instances[ref.id]; return ambassador && this.inPlay(ambassador) && ambassador.entryGeneration === ref.generation && conflict.commitments.some(entry => entry.instanceId === ref.id && (entry.entryGeneration === undefined || entry.entryGeneration === ref.generation)); });
+    });
   }
 
   private assistantSponsorshipDiscount(seat: FactionState, sponsorId?: string): number {
@@ -10990,7 +11021,7 @@ export class Engine {
       attached.attachedTo = null;
     }
     this.enterPlay(replacement, priorZone, actor, "replace");
-    if (wasAmbassador) faction(this.state, actor).ambassadorInstanceId = replacement.id;
+    if (wasAmbassador) this.assignAmbassador(actor, replacement);
     if (transferAttachments) for (const attached of attachments) {
       attached.zone = "support";
       attached.attachedTo = replacement.id;

@@ -85,4 +85,6 @@ describe("Enhancement policies / R1 attachments and dated Research Station rulin
    expect(s.host.neutralized).toBe(true); expect(s.host.severeDamage).toBe(1);
  });
 
+ it("Research Station treats a sampled future Research Station as a hand card, not an extra active source",()=>{const s=probeEnhancementPolicy(policyCard("owner:1237"),policyCard("owner:1237"));expect(s.sampled.zone).toBe("hand");});
+
 });

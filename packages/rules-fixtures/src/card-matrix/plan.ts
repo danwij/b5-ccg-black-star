@@ -360,6 +360,7 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
  */
 export function interactionTypesFor(card: CardDefinition, behavior: Behavior | undefined): CardType[] {
   const into = new Set<CardType>();
+  if (["owner:104","owner:467","owner:1181","owner:1255","owner:324"].includes(card.id)) { for(const type of ["character","fleet","enhancement","group","location","agenda"] as const) addType(into,type); if(card.id==="owner:324")addType(into,"conflict"); }
   if (["owner:496","owner:964","owner:965","owner:967","owner:251"].includes(card.id)) { addType(into,"character"); addType(into,"fleet"); for (const type of ["enhancement","group","location","agenda"] as const) addType(into,type); }
   if(card.id === "owner:251") addType(into,"aftermath");
   const ready=behavior?.event?.readyAction ?? behavior?.character?.activated?.readyAction ?? behavior?.location?.activated?.readyAction;

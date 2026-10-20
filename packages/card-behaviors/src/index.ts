@@ -518,6 +518,7 @@ export interface EventBehavior {
 export interface SustainedBoostSpec {
   /** Standard R1 ambassador assistance, independent of printed activated text. */
   assistant?: boolean;
+  assistantPrintedBonus?: boolean;
   abilityAmounts?: Partial<Record<AbilityName, number>>;
   actorAmbassador?: boolean;
   kind: "nonzero" | "sourcePsi" | "intrigue" | "ability" | "all";
@@ -846,6 +847,9 @@ export interface GroupBehavior {
 
 /** Enhancement continuous / activated effects. */
 export interface EnhancementBehavior {
+  hostBoldTraits?: string[];
+  hostCannotBecomeAmbassador?: boolean;
+  requireHostAnyTraits?: string[];
   hostMarks?: Partial<Record<MarkName, number>>;
   additionalInfluencePerTurn?: number;
   targetFaction?: boolean;
@@ -1222,6 +1226,8 @@ export interface EnhancementOpenControlByPurge {
 }
 
 export interface AftermathBehavior {
+  requireAssistedParticipatingAmbassador?: boolean;
+  assistantAmount?: number;
   uniquePerHost?: boolean;
   anyPlayerMayPlay?: boolean;
   requireTargetInitiatorFaction?: boolean;
@@ -1746,6 +1752,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "character.agents-durkani-and-lyssa", character: { ignoresDamageAbilityReduction: true, abilityPerMarksInPlay: { ability: "intrigue", mark: "conspiracy", per: 2 } } }),
   behavior({ id: "character.grey-council-servitor", character: { abilityPerInnerCircle: { ability: "diplomacy", trait: "Grey Council Member" } } }),
   behavior({ id: "character.zack-allan", character: { abilityPerInnerCircle: { ability: "intrigue", race: "Human" } } }),
+  behavior({ id: "enhancement.attache", enhancement: { attachTo: "character", allowNeutralizedHost: true, uniquePerHost: true, requireHostRace: "Narn", forbidAmbassador: true, hostBoldTraits: ["Narn Home Faction Ambassador's Assistant"], hostCannotBecomeAmbassador: true } }),
+  behavior({ id: "enhancement.executive-aide", enhancement: { attachTo: "character", allowNeutralizedHost: true, uniquePerHost: true, requireHostAnyTraits: ["Senator", "General"], hostBoldTraits: ["Human Home Faction Ambassador's Assistant"], hostCannotBecomeAmbassador: true } }),
+  behavior({ id: "enhancement.quartermaster", enhancement: { attachTo: "character", allowNeutralizedHost: true, uniquePerHost: true, requireHostTrait: "Warrior Caste", forbidAmbassador: true, hostBoldTraits: ["Minbari Home Faction Ambassador's Assistant"], hostCannotBecomeAmbassador: true } }),
+  behavior({ id: "enhancement.rising-star", enhancement: { attachTo: "character", allowNeutralizedHost: true, uniquePerHost: true, requireHostAnyTraits: ["Lord", "Lady", "Minister"], forbidAmbassador: true, hostBoldTraits: ["Centauri Home Faction Ambassador's Assistant"], hostCannotBecomeAmbassador: true } }),
+  behavior({ id: "aftermath.dedicated-assistant", aftermath: { needsWon: true, needsParticipant: false, needsSupported: false, conflictTypes: [], immediate: false, useSelectedFilter: false, target: "character", validateTargetEntries: true, requireAssistedParticipatingAmbassador: true, assistantAmount: 2, remainsInPlay: true, uniquePerHost: true, ops: [] } }),
   behavior({ id: "character.fashar", character: { cannotAttack: true, assistantDiplomacyBonus: 2 } }),
   behavior({ id: "character.natoth", character: { canReplaceNamed: ["Ko'Dath"] } }),
   behavior({ id: "character.natoth-strife", character: { canReplaceNamed: ["Ko'Dath"], ledFleetMark: { mark: "strife", amount: 1 } } }),

@@ -19,7 +19,11 @@ export function hasCharacterTrait(card: CardInstance, definition: CardDefinition
 /** Printed traits plus reviewed "treat as" effects, without modifying catalog provenance. */
 export function effectiveTraits(state: MatchState, card: CardInstance, definition: CardDefinition, catalog: Map<string, CardDefinition>): string[] {
   const aliases = cardTextBlanked(state, card, catalog) ? [] : getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId])?.character?.inherentTraits ?? [];
-  return [...new Set([...definition.boldTraits, ...aliases])].filter(trait => !card.suppressedBoldTraits.some(suppressed => suppressed.toLowerCase() === trait.toLowerCase()));
+  const granted = Object.values(state.instances).flatMap(source => {
+    if (source.attachedTo !== card.id || source.neutralized || !["support", "innerCircle"].includes(source.zone) || cardTextBlanked(state, source, catalog)) return [];
+    return getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.enhancement?.hostBoldTraits ?? [];
+  });
+  return [...new Set([...definition.boldTraits, ...aliases, ...granted])].filter(trait => !card.suppressedBoldTraits.some(suppressed => suppressed.toLowerCase() === trait.toLowerCase()));
 }
 
 /** Source-bestowed participation and leadership marks, never permanent tokens. */
@@ -460,7 +464,11 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
   const blocksIncrease = Object.values(state.instances).some(source => source.attachedTo === card.id && !source.neutralized && (source.zone === "support" || source.zone === "innerCircle") && !cardTextBlanked(state, source, catalog) && getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.aftermath?.hostCannotIncreaseAbilitiesExceptHealing);
 
   let total = baseAbility(card, definition, ability, state);
-  for (const mod of card.continuous) if (mod.family === "assistant" && mod.ability === ability && mod.amount > 1 && continuousActive(state, mod) && state.instances[mod.sourceId] && cardTextBlanked(state, state.instances[mod.sourceId], catalog)) total -= mod.amount - 1;
+  for (const mod of card.continuous) {
+    const source = state.instances[mod.sourceId];
+    const legacyPrintedBonus = mod.family === "assistant" && state.sourceActions?.find(action => action.id === mod.cardActionId)?.boost?.spec.assistantPrintedBonus === undefined && source && getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.character?.assistantDiplomacyBonus;
+    if ((mod.family === "assistant-printed-bonus" || legacyPrintedBonus) && mod.ability === ability && mod.amount > 1 && continuousActive(state, mod) && source && cardTextBlanked(state, source, catalog)) total -= mod.amount - 1;
+  }
   const behaviorId =
     definition.behaviorRefsByRuleset[state.manifest.rulesetId] ??
     Object.values(definition.behaviorRefsByRuleset)[0];

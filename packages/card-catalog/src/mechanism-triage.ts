@@ -490,6 +490,7 @@ function simpleEventBehavior(card: OwnerCardFace): string | null {
 }
 
 function simpleAftermathBehavior(card: OwnerCardFace): string | null {
+  if (card.id === "owner:324" && normalizeText(card.rulesText) === normalizeText("Target an Ambassadors Assistant who rotated to enhance his ambassador.The ambassador must have participated in the conflict. When the Assistant rotates to enhance the ambassador, he reduces costs by 2 or increases the Ambassadors abilities by 2.")) return "aftermath.dedicated-assistant";
   if (card.primaryType !== "Aftermath") return null;
   const body = stripIdentityPrefix(normalizeText(card.rulesText));
   if (!body) return "aftermath.won";
@@ -1567,6 +1568,10 @@ function simpleFleetBehavior(card: OwnerCardFace): string | null {
 }
 
 function simpleEnhancementBehavior(card: OwnerCardFace): string | null {
+  if (card.id === "owner:104" && normalizeText(card.rulesText) === normalizeText("Limited. Target a non-ambassador Narn you control. The target gains the text \"Narn Home Faction Ambassador's Assistant.\" (boldface) The target cannot become your ambassador.")) return "enhancement.attache";
+  if (card.id === "owner:467" && normalizeText(card.rulesText) === normalizeText("Limited. Target a Senator or General that you control. The target gains the text \"Human Home Faction Ambassador's Assistant.\" (boldface) The target cannot become your ambassador.")) return "enhancement.executive-aide";
+  if (card.id === "owner:1181" && normalizeText(card.rulesText) === normalizeText("Limited. Target a non-ambassador Warrior Caste character you control. The target gains the text \"Minbari Home Faction Ambassador's Assistant.\" (boldface) The target cannot become your ambassador.")) return "enhancement.quartermaster";
+  if (card.id === "owner:1255" && normalizeText(card.rulesText) === normalizeText("Limited. Target a non-ambassador Lord, Lady, or Minister you control. The target gains the text \"Centauri Home Faction Ambassador's Assistant.\" (boldface) The target cannot become your ambassador.")) return "enhancement.rising-star";
   if (card.name === "Organic Technology" && stripIdentityPrefix(normalizeText(card.rulesText)) === stripIdentityPrefix(normalizeText("Rotate this enhancement and target a Drakh Fleet or Shadow Fleet you control to repair 2 points of damage from the target for every 5 points of base Military the target possesses."))) return "enhancement.organic-technology";
   if (card.name === "Paparazzi" && stripIdentityPrefix(normalizeText(card.rulesText)) === stripIdentityPrefix(normalizeText("Target a Media character. The character gains +1 Intrigue and a Doom Mark. You may apply 1 additional influence each turn."))) return "enhancement.paparazzi";
   if (card.name === "Government Hostility" && stripIdentityPrefix(normalizeText(card.rulesText)) === stripIdentityPrefix(normalizeText("During resolution, apply the target faction's unrest as opposition to each conflict initiated by the faction.  Discard this enhancement if the target faction's unrest is at 1."))) return "enhancement.government-hostility";
