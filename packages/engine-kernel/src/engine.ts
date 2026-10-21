@@ -1805,6 +1805,7 @@ export class Engine {
         });
       }
     }
+    for(const attacker of controlled(this.state,seatId))for(const target of this.outsideAttackTargets(attacker))options.push({id:`attack:${attacker.id}:${target.id}:outside`,label:`Attack ${this.def(target).name} with ${this.def(attacker).name} outside a conflict.`});
     for (const assistant of Object.values(this.state.instances)) {
       if (!this.canAssist(seatId, assistant)) continue;
       for (const mode of ["abilities", "discount"]) options.push({ id: `assist:${assistant.id}:${mode}`, label: mode === "abilities" ? `Rotate ${this.def(assistant).name} to enhance your ambassador's abilities.` : `Rotate ${this.def(assistant).name} to reduce your ambassador's next sponsorship by ${this.assistantImprovement(assistant)}.` });
@@ -8035,10 +8036,11 @@ export class Engine {
     if (attacker && this.actionBanned(attacker,"attack")) throw new Error("That canceled attack cannot repeat.");
     const target = this.state.instances[targetId];
     const conflict = this.state.conflicts.find((entry) => entry.id === conflictId);
-    if (!attacker || attacker.controllerSeat !== actor || !target || !conflict || !this.attackTargets(attacker, conflict).some((entry) => entry.id === target.id)) {
+    const outside=conflictId === "outside";
+    if (!attacker || attacker.controllerSeat !== actor || !target || !(outside ? this.outsideAttackTargets(attacker) : conflict ? this.attackTargets(attacker, conflict) : []).some(entry=>entry.id===target.id)) {
       throw new Error("That attack is not legal.");
     }
-    const effectiveOptions = this.attackEffectiveAbilities(target, conflict);
+    const effectiveOptions:AbilityName[] = outside ? ["military"] : this.attackEffectiveAbilities(target, conflict!);
     if (selectedEffective && !effectiveOptions.includes(selectedEffective)) throw new Error("That attack ability is no longer legal.");
     if (!selectedEffective && effectiveOptions.length > 1) {
       const options = effectiveOptions.flatMap(effective => this.abilityUseSources(attacker, effective).map(source =>
@@ -8070,7 +8072,7 @@ export class Engine {
         ],
         min: 1,
         max: 1,
-        resume: { flow: "optional-half-fleet", attackOption: option, attackerSeat: actor, selectedSource, selectedEffective: effective },
+        resume: { flow: "optional-half-fleet", attackOption: option, attackerSeat: actor, selectedSource, selectedEffective: effective, ...(outside?{attackerGeneration:attacker.entryGeneration,targetGeneration:target.entryGeneration,halfSourceGeneration:halfSource.entryGeneration}:{}) },
       }));
       return;
     }
@@ -8084,19 +8086,27 @@ export class Engine {
     return Object.values(this.state.instances).find((card) => {
       if (card.rotated || card.neutralized) return false;
       if (card.zone !== "support" && card.zone !== "innerCircle") return false;
-      return this.behavior(card)?.character?.optionalHalfDamageAttackedFleetRace === race;
+      return !this.hostTextBlanked(card) && this.behavior(card)?.character?.optionalHalfDamageAttackedFleetRace === race;
     });
   }
 
   private finishOptionalHalfFleet(actor: string, option: string, pending: PendingChoice): void {
     const attackOption = String(pending.resume.attackOption ?? "");
     const attackerSeat = String(pending.resume.attackerSeat ?? "");
+    if(attackOption.endsWith(":outside")){
+      const [,attackerId,targetId]=attackOption.split(":");
+      if(this.state.instances[attackerId]?.entryGeneration!==pending.resume.attackerGeneration || this.state.instances[targetId]?.entryGeneration!==pending.resume.targetGeneration)throw new Error("The outside attack entries changed.");
+    }
     let applyHalf = false;
     if (option.startsWith("half:")) {
       const sourceId = option.slice("half:".length);
       const source = this.state.instances[sourceId];
       if (!source || source.controllerSeat !== actor || source.rotated || source.neutralized) {
         throw new Error("That half-damage effect is not available.");
+      }
+      if(attackOption.endsWith(":outside")){
+        const target=this.state.instances[attackOption.split(":")[2]];
+        if(source.entryGeneration!==pending.resume.halfSourceGeneration || !this.inPlay(source) || this.hostTextBlanked(source) || this.behavior(source)?.character?.optionalHalfDamageAttackedFleetRace!==this.race(target))throw new Error("That damage protection changed.");
       }
       this.markRotated(source);
       applyHalf = true;
@@ -8109,9 +8119,11 @@ export class Engine {
     const [, attackerId, targetId, conflictId] = option.split(":");
     const attacker = this.state.instances[attackerId];
     if (attacker && this.actionBanned(attacker,"attack")) throw new Error("That canceled attack cannot repeat.");
-    const conflict = this.state.conflicts.find((entry) => entry.id === conflictId)!;
-    const commitment = conflict.commitments.find((entry) => entry.instanceId === targetId && entry.role !== "leader");
-    const ability = selectedEffective ?? commitment?.asAbility ?? this.participationAbility(attacker, conflict).source;
+    const conflict = this.state.conflicts.find((entry) => entry.id === conflictId);
+    const outside=conflictId==="outside";
+    if(outside && !this.outsideAttackTargets(attacker).some(target=>target.id===targetId))throw new Error("That outside attack is no longer legal.");
+    const commitment = conflict?.commitments.find((entry) => entry.instanceId === targetId && entry.role !== "leader");
+    const ability = selectedEffective ?? commitment?.asAbility ?? (outside ? "military" : this.participationAbility(attacker, conflict!).source);
     const attacked = this.state.instances[targetId];
     const unrest = attacked && !this.hostTextBlanked(attacked) ? this.behavior(attacked)?.character?.attackerUnrestOnAttacked : 0;
     if (unrest) {
@@ -8122,11 +8134,13 @@ export class Engine {
     }
     this.rotateCard(attacker);
     beginCardAction(this.state,attacker,"attack");
-    conflict.commitments.push({ instanceId: attackerId, seatId: actor, sideSeat: actor, role: "attack", sourceAbility: selectedSource ?? ability, asAbility: ability });
-    this.applyParticipationEntry(conflict, attacker, true);
-    this.joinFleetLeaders(conflict, attacker);
+    if(conflict){
+      conflict.commitments.push({ instanceId: attackerId, seatId: actor, sideSeat: actor, role: "attack", sourceAbility: selectedSource ?? ability, asAbility: ability });
+      this.applyParticipationEntry(conflict, attacker, true);
+      this.joinFleetLeaders(conflict, attacker);
+    }
     if (attacker.neutralized) { this.noteChance(actor, true); this.afterAction(actor, true); return; }
-    this.state.attackContext = { attackerId, targetId, conflictId, actor, attackOption: option, forceHalfOnTarget };
+    this.state.attackContext = { attackerId, targetId, conflictId, actor, attackOption: option, forceHalfOnTarget, ...(outside?{outsideConflict:true,attackerGeneration:attacker.entryGeneration,targetGeneration:attacked.entryGeneration,attackAbility:ability,sourceAbility:selectedSource??ability}:{}) };
     if (this.anyContingencyMatches("preAttack")) {
       this.openResponses("preAttack");
       return;
@@ -8147,16 +8161,18 @@ export class Engine {
     if (attacker && this.actionBanned(attacker,"attack")) throw new Error("That canceled attack cannot repeat.");
     const target = this.state.instances[targetId];
     const conflict = this.state.conflicts.find((entry) => entry.id === conflictId);
-    if (!attacker || !target || !conflict) throw new Error("That attack is not legal.");
-    const targetCommitment = conflict.commitments.find((commitment) => commitment.instanceId === target.id && commitment.role !== "leader");
-    const attackAbility = [...conflict.commitments].reverse().find(entry => entry.instanceId === attacker.id && entry.role === "attack")?.asAbility ?? targetCommitment?.asAbility ?? this.participationAbility(attacker, conflict).source;
+    const outside=conflictId==="outside", context=this.state.attackContext;
+    if (!attacker || !target || (!conflict && !outside)) throw new Error("That attack is not legal.");
+    if(outside && (!context?.outsideConflict || context.attackerGeneration!==attacker.entryGeneration || context.targetGeneration!==target.entryGeneration || !this.inPlay(attacker) || !this.inPlay(target))){this.state.attackContext=null;this.noteChance(actor,true);this.afterAction(actor,true);return;}
+    const targetCommitment = conflict?.commitments.find((commitment) => commitment.instanceId === target.id && commitment.role !== "leader") ?? (outside ? {sourceAbility:"military" as AbilityName,asAbility:"military" as AbilityName,halfContribution:false} : undefined);
+    const attackAbility = outside ? context!.attackAbility! : [...conflict!.commitments].reverse().find(entry => entry.instanceId === attacker.id && entry.role === "attack")?.asAbility ?? targetCommitment?.asAbility ?? this.participationAbility(attacker, conflict!).source;
     const reaction = this.state.attackContext;
     const toAttacker = this.fleetPreludeDamage(target, attacker); const toTarget = this.fleetPreludeDamage(attacker, target);
     this.addNormalDamage(attacker, toAttacker); this.addNormalDamage(target, toTarget);
     this.checkNeutralization(attacker); this.checkNeutralization(target);
     const strengths = () => {
       let outgoingAttack =
-        this.outgoingDamage(attacker, [...conflict.commitments].reverse().find(entry => entry.instanceId === attacker.id && entry.role === "attack")?.sourceAbility ?? attackAbility) +
+        this.outgoingDamage(attacker, outside ? context!.sourceAbility! : [...conflict!.commitments].reverse().find(entry => entry.instanceId === attacker.id && entry.role === "attack")?.sourceAbility ?? attackAbility) +
         2 * this.markTotal(attacker, "strife") +
         this.attackOutgoingBonus(attacker);
       outgoingAttack += this.activeHostEnhancements(attacker).reduce((sum, effect) => sum + (effect.hostAttackOutgoingBonus ?? 0), 0);
@@ -8213,7 +8229,7 @@ export class Engine {
     }
     this.applyBruderRemoval(attacker, target);
     this.noteChance(actor, true);
-    this.state.attackContext = { attackerId: attacker.id, targetId: target.id, conflictId: conflict.id };
+    this.state.attackContext = { attackerId: attacker.id, targetId: target.id, conflictId: conflict?.id ?? "outside", ...(outside?{outsideConflict:true}:{}) };
     if (this.anyContingencyMatches("postAttack")) {
       this.defer(actor, true);
       this.openResponses("postAttack");
@@ -9926,6 +9942,21 @@ export class Engine {
     if (conflict.type === "military" && entry.role === "oppose" && entry.sourceAbility === "psi" && entry.asAbility === "psi" &&
       !this.hostTextBlanked(target) && this.behavior(target)?.character?.opposingMilitaryWithPsi) return ["psi", "leadership"];
     return [entry.asAbility];
+  }
+
+  private outsideAttackTargets(attacker: CardInstance): CardInstance[] {
+    if(!this.inPlay(attacker) || this.def(attacker).primaryType!=="fleet" || attacker.rotated || attacker.neutralized || attacker.neutralizedAtTurn===this.state.turn || this.actionBanned(attacker,"attack") || this.cannotDeclareAttack(attacker) || !this.abilityUseSources(attacker,"military").length)return [];
+    const owner=faction(this.state,attacker.controllerSeat);
+    const threshold=!this.hostTextBlanked(attacker)?this.behavior(attacker)?.fleet?.outsideAttackAtTension:undefined;
+    return Object.values(this.state.instances).filter(target=>{
+      if(!this.inPlay(target) || target.controllerSeat===attacker.controllerSeat || this.def(target).primaryType!=="fleet" || target.neutralized || this.cannotBeAttacked(target,attacker) || this.blockedMilitary(attacker.controllerSeat,target.controllerSeat))return false;
+      if(this.hasCombatRestriction(target,"no-large-fleet-attackers") && (this.def(attacker).printedAbilities.military??0)>=5)return false;
+      const targetRace=this.race(target), attackerRace=this.race(attacker),targetOwner=faction(this.state,target.controllerSeat);
+      if(threshold!==undefined && targetRace && targetRace!==owner.race && this.state.tensions[tensionKey(owner.race,targetRace)]===threshold)return true;
+      const reciprocal=!this.hostTextBlanked(target)?this.behavior(target)?.fleet?.outsideAttackAtTension:undefined;
+      if(reciprocal!==undefined && attackerRace && attackerRace!==targetOwner.race && this.state.tensions[tensionKey(targetOwner.race,attackerRace)]===reciprocal)return true;
+      return Object.values(this.state.instances).some(leader=>this.inPlay(leader) && !leader.neutralized && !this.hostTextBlanked(leader) && this.behavior(leader)?.character?.ledFleetsMayBeAttackedOutsideConflict && ledFleetIds(this.state,leader).includes(target.id));
+    });
   }
 
   private attackTargets(attacker: CardInstance, conflict: ConflictState): CardInstance[] {

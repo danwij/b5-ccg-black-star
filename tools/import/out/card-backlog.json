@@ -2,10 +2,88 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 1094,
-  "assessedBlockedCount": 29,
-  "unreviewedCount": 1065,
+  "blockedCount": 1089,
+  "assessedBlockedCount": 32,
+  "unreviewedCount": 1057,
   "tasks": [
+    {
+      "id": "special-fleet-attacks",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:472",
+          "name": "Expeditionary Fleet",
+          "type": "fleet",
+          "coverage": "enabled",
+          "effectiveText": "If you have tension toward another race at 5, you may rotate this fleet to attack any fleet from that race.  Fleets from that race may attack this fleet in return."
+        },
+        {
+          "id": "owner:473",
+          "name": "Expeditionary Fleet",
+          "type": "fleet",
+          "coverage": "enabled",
+          "effectiveText": "If you have tension toward another race at 5, you may rotate this fleet to attack any fleet from that race.  Fleets from that race may attack this fleet in return."
+        },
+        {
+          "id": "owner:474",
+          "name": "Expeditionary Fleet",
+          "type": "fleet",
+          "coverage": "enabled",
+          "effectiveText": "If you have tension toward another race at 5, you may rotate this fleet to attack any fleet from that race.  Fleets from that race may attack this fleet in return."
+        },
+        {
+          "id": "owner:475",
+          "name": "Expeditionary Fleet",
+          "type": "fleet",
+          "coverage": "enabled",
+          "effectiveText": "If you have tension toward another race at 5, you may rotate this fleet to attack any fleet from that race.  Fleets from that race may attack this fleet in return."
+        },
+        {
+          "id": "owner:732",
+          "name": "Jha'Dur",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Unique.  Any fleet may rotate to attack a fleet led by Jha'Dur."
+        }
+      ],
+      "capability": "Printed fleet attack permissions outside conflicts, without participant or aftermath fabrication",
+      "evidence": "docs/outside-attacks-batch.md; R1 p.21; R2:p39:e7 (2000-05-15); implementation spec 7.2",
+      "gap": "Completed four race-specific Expeditionary Fleet printings and Jha'Dur. Shared legality distinguishes tension permissions, reciprocal fleet loyalty and vulnerable led fleets, then reuses the existing damage/response pipeline.",
+      "acceptance": "Current directed tension, faction versus fleet race, explicit prohibitions, reciprocal Homeworld Fleet without war, leadership return damage, no generated conflicts/participation, response snapshots and entry generation.",
+      "blockedCount": 0
+    },
+    {
+      "id": "expanded-special-attacks",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:1039",
+          "name": "Open Season",
+          "type": "event",
+          "coverage": "blocked",
+          "effectiveText": "For the rest of the turn, any fleet whose race is at war with another race may attack fleets of that race."
+        },
+        {
+          "id": "owner:836",
+          "name": "Lovell",
+          "type": "character",
+          "coverage": "blocked",
+          "effectiveText": "Rotate Lovell to attack a Human character using Lovell's Intrigue.  Lovell is discarded when he makes this attack."
+        },
+        {
+          "id": "owner:168",
+          "name": "Breaching Pod",
+          "type": "event",
+          "coverage": "blocked",
+          "effectiveText": "Target an opponent's character that is leading a fleet. Rotate a character you control to attack the target using Leadership."
+        }
+      ],
+      "capability": "Broader out-of-conflict permissions, attacker teardown and attacks against fleet leaders",
+      "evidence": "Special fleet attack pipeline; Open Season, Lovell and Breaching Pod owner printings",
+      "gap": "Reuse real out-of-conflict damage and continuation infrastructure. Open Season still needs a temporary war-race permission; Lovell needs a typed Intrigue character attack with exact discard timing; Breaching Pod needs Leadership versus a fleet leader without making that leader an ordinary participant target. Keep all blocked until their distinct clauses work.",
+      "acceptance": "War status changes, effective race, character versus fleet/leader eligibility, optional ability conversions, attacker discard relative to return damage, pre/post responses, snapshots and reversal of event permissions.",
+      "blockedCount": 3
+    },
     {
       "id": "next-turn-faction-allowances",
       "category": "extension-needed",
@@ -1323,12 +1401,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:168",
-      "name": "Breaching Pod",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:171",
       "name": "Brevari!",
       "type": "event",
@@ -2421,30 +2493,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:472",
-      "name": "Expeditionary Fleet",
-      "type": "fleet",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:473",
-      "name": "Expeditionary Fleet",
-      "type": "fleet",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:474",
-      "name": "Expeditionary Fleet",
-      "type": "fleet",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:475",
-      "name": "Expeditionary Fleet",
-      "type": "fleet",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:476",
       "name": "Expelled",
       "type": "conflict",
@@ -3399,12 +3447,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:732",
-      "name": "Jha'Dur",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:733",
       "name": "John Matheson",
       "type": "character",
@@ -3779,12 +3821,6 @@
     {
       "id": "owner:835",
       "name": "Lou Welch",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:836",
-      "name": "Lovell",
       "type": "character",
       "category": "unreviewed"
     },
@@ -4506,12 +4542,6 @@
       "id": "owner:1038",
       "name": "Open Aggression",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1039",
-      "name": "Open Season",
-      "type": "event",
       "category": "unreviewed"
     },
     {

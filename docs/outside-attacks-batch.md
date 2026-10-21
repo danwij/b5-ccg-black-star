@@ -1,0 +1,41 @@
+# Special fleet attacks outside conflicts — 21 October 2026
+
+This batch enables exactly five blocked owner printings in `published-original-v1`: **Expeditionary Fleet owner:472 (Centauri), owner:473 (Human), owner:474 (Minbari), owner:475 (Narn)**, and **Jha'Dur owner:732**. The previous Ready-economy batch was complete and saved in HEAD; this batch began with a clean working tree. Printing text, costs, abilities, marks, identity/personality, artwork and effective wording are preserved.
+
+## Behavior worksheet
+
+The four Expeditionary Fleets retain their separate racial identities, sponsorship costs and Military values. Their common typed `FleetBehavior.outsideAttackAtTension` uses the controller's current directed tension toward the target fleet's effective race. At five, and for another race, a ready fleet can rotate to attack a fleet of that race without requiring an existing conflict. The corresponding race's fleets can attack the Expeditionary Fleet in return under that same live condition; they do not need their own tension toward its controller to be five. The second sentence is a permission for those fleets, not a second automatic damage exchange or a generated conflict. No past-attack, target-faction or end-of-turn limitation is invented for this continuous printed permission. Race loyalty is separate from the controller's race. Blanking/removing the granting fleet removes its permission; separate valid permissions can still apply.
+
+Jha'Dur has the ordinary printed **Unique** identity and sponsorship rules. `CharacterBehavior.ledFleetsMayBeAttackedOutsideConflict` lets any other faction's ready fleet rotate to attack a fleet currently led by an active Jha'Dur. The target is the fleet, not the leader. Jha'Dur's Leadership contributes normally to its Military and return damage. Removing, blanking or neutralizing Jha'Dur, or ending his leadership, removes this permission. His ordinary rotation for leadership does not blank his text.
+
+Both descriptors preserve general prohibitions: no attacks on the attacker's own faction, neutralized targets, unavailable/rotated/neutralized-this-turn attackers, protected targets or prohibited attackers. Same-race non-aggression still applies. A positive permitted Military source is required. A card that restricts conflict participation does not by itself prohibit this distinct action.
+
+The existing action menu exposes concrete legal source/target choices. The ordinary attack command, ability-source choices, rotation, source-action ledger, optional Narn half-damage choice, pre-attack contingencies, simultaneous damage, resistance, first strike, neutralization, leader consequences and post-attack handling are reused. No event cost, sustain option or response window is invented. An already rotated target can still be attacked normally if otherwise eligible.
+
+## Engine boundary and lifetime
+
+`outsideAttackTargets` is shared by action generation and command validation. The attack option's explicit `outside` discriminator selects this permission path; it never creates a conflict in match state. A declared attack records an ordinary source action and rotates the attacker, but creates no support/opposition/attack commitment, participation history, participant leader or aftermath eligibility. Existing conflicts and commitments remain independent.
+
+The damage pipeline accepts the direct exchange's Military source without assuming a conflict commitment. Each side uses its pre-exchange strength and normal modifiers; neutralizing one side during an ordinary simultaneous exchange does not erase return damage. Existing conflict attacks retain their committed source/effective ability distinction.
+
+The serializable attack context preserves direct-attack classification, source/effective ability and both entry generations through pre-attack responses. Departure/reentry ends that exchange without hitting a new entry and still consumes the declared action opportunity. Before the optional protection payer rotates, source, target and protection-source generations are rechecked; blanking the protection source cannot fund the choice. Saved continuation replay covers the standard optional-protection decision. Normal hidden-information projections and chooser ownership remain unchanged.
+
+These are persistent printed permissions and ordinary actions, not event plays: Not Meant to Be does not reverse an attack or sponsorship. Removing the granting source does not roll back completed damage. Source-action cancellation and readiness retain their existing scope; there is no snapshot-based reversal.
+
+## Evidence
+
+Applied the card-engineer skill/behavior worksheet, engine-engineer counterexamples, rules-adjudicator evidence procedure, `.cursor/rules/b5-card-implementation-tests.mdc` and `docs/card-testing.md`. Reviewed implementation-spec **§7.2**, which explicitly requires that special out-of-conflict attacks not fabricate participation or aftermath eligibility, plus the ordinary damage and leadership sections and reviewed modifier staging/neutralization decisions.
+
+Local **R1**, Psi Corps v1.3b, **10 March 2000**, p.21 distinguishes ordinary conflict-participant attacks, positive attack ability, own-faction and neutralized-target prohibitions, return damage and simultaneous exchange. Its leadership rules distinguish leading a fleet from making the leader an ordinary attack target. Its alternate-faction non-aggression rule also prohibits fleets of the protected same-race factions attacking each other.
+
+Read **R2:p39:e7, 15 May 2000, Expeditionary Fleet**: a Homeworld Fleet restricted from participating unless at war may attack the Expeditionary Fleet in return, because it is not participating in a conflict. This is a named distinguishing fixture, using the actual enabled Homeworld Fleet behavior without creating a war. The packet's compilation date, 17 July 2001, is not the date of this ruling. Searched the packet by both card names; no additional named Jha'Dur entry was found.
+
+Local **RE**, 10 November 2006, has no matching published-card correction. Engine functional changes remain excluded from this original profile. Remote **R3** Published Cards Errata was attempted on 21 October 2026 and remained inaccessible; no remote verification is claimed. **R4** is an index, not independent precedence. The complete owner printings provide each specific permission and retain their raw identities.
+
+## Validation and backlog
+
+The final full run passes **9,747 tests across 11 files**, including all **9,449 five-layer matrix cases**, **85 focused special-attack cases** and **213 related combat/contingency/owner/client checks**, without skipped or excluded tests. An additional actual target-departure fixture was then added and the focused suite rerun: all **86 focused cases** pass, bringing the total to **9,748 distinct passing tests** across those 11 files. Final audits preserve all **1,729 raw printings** and confirm that only the five printings listed above change coverage. Global TypeScript retains **278 baseline diagnostics**, with none on added TypeScript lines or in new files. Focused fixtures exercise all five printings, legal/illegal commands, real action menus, directed tension, fleet versus controller race, reciprocal Homeworld Fleet without war, source removal/blanking/neutralization, leader return damage, general prohibitions, no fabricated participation, source-action bookkeeping, optional protection, pre-attack Entrap, stale-entry rejection and deterministic saved state/views. Two MatchSession fixtures exercise server-generated direct-attack actions for an Expeditionary Fleet and Jha'Dur's led fleet. No live browser walkthrough is claimed.
+
+Regenerated coverage is **627 enabled / 1,089 blocked / 13 overlay-linked / 1,729 total**. The curated backlog has **37 packages**, **32 assessed blocked** and **1,057 unreviewed blocked** printings. A completed special-fleet-attack group records these five printings; the next assessment groups Open Season, Lovell and Breaching Pod without enabling their missing temporary-war permissions, character attack/discard or leader-target clauses.
+
+No commit, push, deployment, other-chat message or lifetime-baseline artifact.

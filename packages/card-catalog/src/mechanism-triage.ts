@@ -133,6 +133,11 @@ function stripIdentityPrefix(text: string): string {
 }
 
 function simpleEventBehavior(card: OwnerCardFace): string | null {
+  if (card.id === "owner:472" && normalizeText(card.rulesText) === normalizeText("If you have tension toward another race at 5, you may rotate this fleet to attack any fleet from that race.  Fleets from that race may attack this fleet in return.")) return "fleet.expeditionary";
+  if (card.id === "owner:473" && normalizeText(card.rulesText) === normalizeText("If you have tension toward another race at 5, you may rotate this fleet to attack any fleet from that race.  Fleets from that race may attack this fleet in return.")) return "fleet.expeditionary";
+  if (card.id === "owner:474" && normalizeText(card.rulesText) === normalizeText("If you have tension toward another race at 5, you may rotate this fleet to attack any fleet from that race.  Fleets from that race may attack this fleet in return.")) return "fleet.expeditionary";
+  if (card.id === "owner:475" && normalizeText(card.rulesText) === normalizeText("If you have tension toward another race at 5, you may rotate this fleet to attack any fleet from that race.  Fleets from that race may attack this fleet in return.")) return "fleet.expeditionary";
+  if (card.id === "owner:732" && normalizeText(card.rulesText) === normalizeText("Unique.  Any fleet may rotate to attack a fleet led by Jha'Dur.")) return "character.jha-dur";
   if (card.id === "owner:14" && normalizeText(card.rulesText) === normalizeText("All players with Vorlon Marks gain +3 temporary Influence to apply next turn only. This influence does not count toward power.  This card cannot be played more than once per turn.")) return "event.a-moment-of-beauty";
   if (card.id === "owner:279" && normalizeText(card.rulesText) === normalizeText("Target all ISA members. Each target player may apply additional influence next turn equal to twice the number of target players. This event cannot be played more than once per turn.")) return "event.cooperative-measure";
   if (card.id === "owner:712" && normalizeText(card.rulesText) === normalizeText("Hold a Babylon 5 vote. If the vote passes, the Shadows and Vorlons each lose 1 influence per \"yes\" vote and Babylon 5 gains +1 influence. If the vote fails, apply 4 influence for no effect during the next Ready round.")) return "event.invent-the-future";

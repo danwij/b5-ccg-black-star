@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 1094 blocked printings; 29 assessed; 1065 unreviewed. 35 work packages cover the assessed sample. These are not 35 missing engine primitives.
+Current generated pool: 1089 blocked printings; 32 assessed; 1057 unreviewed. 37 work packages cover the assessed sample. These are not 37 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,44 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### special-fleet-attacks
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Printed fleet attack permissions outside conflicts, without participant or aftermath fabrication.
+
+Cards:
+
+- Expeditionary Fleet (owner:472; fleet; enabled)
+- Expeditionary Fleet (owner:473; fleet; enabled)
+- Expeditionary Fleet (owner:474; fleet; enabled)
+- Expeditionary Fleet (owner:475; fleet; enabled)
+- Jha'Dur (owner:732; character; enabled)
+
+Existing code to inspect: docs/outside-attacks-batch.md; R1 p.21; R2:p39:e7 (2000-05-15); implementation spec 7.2.
+
+Remaining assessment/work: Completed four race-specific Expeditionary Fleet printings and Jha'Dur. Shared legality distinguishes tension permissions, reciprocal fleet loyalty and vulnerable led fleets, then reuses the existing damage/response pipeline.
+
+Acceptance focus: Current directed tension, faction versus fleet race, explicit prohibitions, reciprocal Homeworld Fleet without war, leadership return damage, no generated conflicts/participation, response snapshots and entry generation.
+
+### expanded-special-attacks
+
+Classification: extension-needed. Currently blocked: 3.
+
+Capability: Broader out-of-conflict permissions, attacker teardown and attacks against fleet leaders.
+
+Cards:
+
+- Open Season (owner:1039; event; blocked)
+- Lovell (owner:836; character; blocked)
+- Breaching Pod (owner:168; event; blocked)
+
+Existing code to inspect: Special fleet attack pipeline; Open Season, Lovell and Breaching Pod owner printings.
+
+Remaining assessment/work: Reuse real out-of-conflict damage and continuation infrastructure. Open Season still needs a temporary war-race permission; Lovell needs a typed Intrigue character attack with exact discard timing; Breaching Pod needs Leadership versus a fleet leader without making that leader an ordinary participant target. Keep all blocked until their distinct clauses work.
+
+Acceptance focus: War status changes, effective race, character versus fleet/leader eligibility, optional ability conversions, attacker discard relative to return damage, pre/post responses, snapshots and reversal of event permissions.
 
 ### next-turn-faction-allowances
 

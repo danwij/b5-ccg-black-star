@@ -688,6 +688,7 @@ export interface AbilityWhileBonus {
 }
 
 export interface CharacterBehavior {
+  ledFleetsMayBeAttackedOutsideConflict?: boolean;
   onlyAttackedByTrait?: string;
   opposingMilitaryWithPsi?: boolean;
   bonusWhileTargetingNonCorpsTeep?: { abilities: AbilityName[]; amount: number };
@@ -1040,6 +1041,7 @@ export interface MilitaryWhileBonus {
 
 /** Fleet continuous effects. */
 export interface FleetBehavior {
+  outsideAttackAtTension?: number;
   sponsorModeChoice?: boolean;
   cannotBeAttacked?: boolean;
   doesNotContest?: boolean;
@@ -1641,6 +1643,8 @@ function behavior(entry: Behavior): Behavior {
 }
 
 const BASE_BEHAVIORS: readonly Behavior[] = [
+  behavior({id:"fleet.expeditionary",fleet:{outsideAttackAtTension:5}}),
+  behavior({id:"character.jha-dur",character:{ledFleetsMayBeAttackedOutsideConflict:true}}),
   behavior({id:"event.a-moment-of-beauty",event:{influenceCost:1,target:"none",oncePerTurn:true,recordEffects:true,ops:[{op:"scheduleFactionAllowances",eligibility:"vorlon",amount:3}]}}),
   behavior({id:"event.cooperative-measure",event:{influenceCost:2,target:"none",oncePerTurn:true,recordEffects:true,ops:[{op:"scheduleFactionAllowances",eligibility:"isa",amount:2,perRecipient:true}]}}),
   behavior({id:"event.invent-the-future",event:{influenceCost:0,target:"none",recordEffects:true,ops:[{op:"councilVote",spec:{pass:[{kind:"forceInfluence",amount:-1,perYes:true},{kind:"babylon",amount:1}],fail:[{kind:"readyPayment",who:"actor",amount:4,timing:"ready"}]}}]}}),

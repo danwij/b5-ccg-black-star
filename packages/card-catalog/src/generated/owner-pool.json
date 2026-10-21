@@ -23993,7 +23993,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If you have tension toward another race at 5, you may rotate this fleet to attack any fleet from that race.  Fleets from that race may attack this fleet in return."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.expeditionary"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "expeditionary_fleet_(centauri).webp"
@@ -24010,9 +24012,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 472 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -24043,7 +24045,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If you have tension toward another race at 5, you may rotate this fleet to attack any fleet from that race.  Fleets from that race may attack this fleet in return."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.expeditionary"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "expeditionary_fleet_(human).webp"
@@ -24060,9 +24064,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 473 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -24093,7 +24097,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If you have tension toward another race at 5, you may rotate this fleet to attack any fleet from that race.  Fleets from that race may attack this fleet in return."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.expeditionary"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "expeditionary_fleet_(minbari).webp"
@@ -24110,9 +24116,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 474 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -24143,7 +24149,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If you have tension toward another race at 5, you may rotate this fleet to attack any fleet from that race.  Fleets from that race may attack this fleet in return."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.expeditionary"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "expeditionary_fleet_(narn).webp"
@@ -24160,9 +24168,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 475 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -37212,7 +37220,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Unique.  Any fleet may rotate to attack a fleet led by Jha'Dur."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.jha-dur"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "jha'dur.webp"
@@ -37229,9 +37239,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 732 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

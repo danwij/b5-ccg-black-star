@@ -560,6 +560,7 @@ export interface MatchState {
   attackContext: {
     attackerId: string; targetId: string; conflictId: string;
     attackOption?: string; actor?: string; forceHalfOnTarget?: boolean;
+    outsideConflict?: boolean; attackerGeneration?:number; targetGeneration?:number; attackAbility?:AbilityName; sourceAbility?:AbilityName;
     preventDamage?: boolean; attackBonus?: number; entrap?: boolean; revenge?: boolean;
   } | null;
   /** Tension/unrest changes available to reverse (ISN / Nightwatch). */
