@@ -1,0 +1,7031 @@
+{
+  "ruleset": "published-original-v1",
+  "assessmentDate": "2026-10-21",
+  "scope": "Initial text-and-code planning pass: first three alphabetically listed blocked printings of each primary type. Not a rules adjudication or verified implementation estimate.",
+  "blockedCount": 1119,
+  "assessedBlockedCount": 30,
+  "unreviewedCount": 1089,
+  "tasks": [
+    {
+      "id": "crusade-variants",
+      "category": "existing-functionality",
+      "cards": [
+        {
+          "id": "owner:6",
+          "name": "A Crusade... ",
+          "type": "enhancement",
+          "coverage": "blocked",
+          "effectiveText": "...for a legacy. Irrevocable. Cannot be targeted. Play this card at the same time as your starting ambassador; it is not considered to be a card in your starting hand. Take any number of Legacy (boldface) cards from your deck and place them, in random order, under this card as your Crusade Pile. After using this effect, you must have at least 20 cards in the Crusade Pile and at least 70 cards left in your deck. Rotate this enhancement as an action to draw the top card from your Crusade Pile."
+        },
+        {
+          "id": "owner:7",
+          "name": "A Crusade...  ",
+          "type": "enhancement",
+          "coverage": "blocked",
+          "effectiveText": "...for knowledge. Irrevocable. Cannot be targeted. Play this card at the same time as your starting ambassador; it is not considered to be a card in your starting hand. Take any number of Explorer (boldface) cards from your deck and place them, in random order, under this card as your Crusade Pile. After using this effect, you must have at least 20 cards in the Crusade Pile and at least 70 cards left in your deck. Rotate this enhancement as an action to draw the top card from your Crusade Pile."
+        },
+        {
+          "id": "owner:8",
+          "name": "A Crusade...   ",
+          "type": "enhancement",
+          "coverage": "blocked",
+          "effectiveText": "...for profit. Irrevocable. Cannot be targeted. Play this card at the same time as your starting ambassador; it is not considered to be a card in your starting hand. Take any number of Corporate (boldface) cards from your deck and place them, in random order, under this card as your Crusade Pile. After using this effect, you must have at least 20 cards in the Crusade Pile and at least 70 left in your deck. Rotate this enhancement to take the topmost card from your Crusade Pile into your hand."
+        }
+      ],
+      "capability": "Configure Legacy, Explorer and Corporate Crusade piles",
+      "evidence": "CrusadeBehavior.pileTrait; enhancement.a-crusade; Engine opening and crusadeDraw",
+      "gap": "Verify variant setup counts, optional pile selection and action wording against existing Crusade behavior before mapping.",
+      "acceptance": "Legal opening, 20/70 deck minima, eligible pile membership, hidden shuffled pile and rotate-to-draw for each variant.",
+      "blockedCount": 3
+    },
+    {
+      "id": "crusade-aftermath-draw",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:12",
+          "name": "A Good Lead",
+          "type": "aftermath",
+          "coverage": "blocked",
+          "effectiveText": "Target one of your Crusade, Explorer, or Legacy participant characters who supported your Crusade, Explorer, or Legacy conflict. As an action, discard this aftermath to draw 2 cards from your deck or Crusade Pile."
+        }
+      ],
+      "capability": "Aftermath discard action with main-deck or Crusade-pile choice",
+      "evidence": "CrusadeBehavior; aftermath activated actions; drawCards; crusadeDraw",
+      "gap": "Compose matched participant/conflict traits, discard-source cost and chosen draw pile.",
+      "acceptance": "Require matching supporting participant; choose pile, draw two, discard source once; handle empty piles and stale source.",
+      "blockedCount": 1
+    },
+    {
+      "id": "aftermath-conversion-expiry",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:18",
+          "name": "A Show of Guile",
+          "type": "aftermath",
+          "coverage": "blocked",
+          "effectiveText": "A character opposing the conflict must have been neutralized.  Target your ambassador.  Your ambassador may now participate in Intrigue conflicts using Diplomacy.  Discard this aftermath if you initiate and lose an Intrigue conflict."
+        }
+      ],
+      "capability": "Attached participation conversion with loss-triggered expiry",
+      "evidence": "grantAbilityConversion; aftermath behaviors; conflict result pipeline",
+      "gap": "Require an opposing character neutralization and expire specifically on initiating and losing an Intrigue conflict.",
+      "acceptance": "Check historical eligibility, Diplomacy contribution to Intrigue, unrelated losses, host departure and expiry.",
+      "blockedCount": 1
+    },
+    {
+      "id": "scoped-effect-immunity",
+      "category": "new-mechanism-candidate",
+      "cards": [
+        {
+          "id": "owner:23",
+          "name": "Abandoned",
+          "type": "aftermath",
+          "coverage": "blocked",
+          "effectiveText": "Target a conflict participant.  The target ignores the effects of all cards targeting its faction and all cards in its faction which are not directly attached to the target."
+        }
+      ],
+      "capability": "Exclude faction and unattached faction-card effects for one participant",
+      "evidence": "stats.ts continuous-source scans; cardTextBlanked; targeted-effect validation",
+      "gap": "Needs a cross-pipeline effect applicability policy; exact scope requires rules review rather than treating this as text blanking.",
+      "acceptance": "Distinguish faction effects, directly attached effects, external effects, control changes and source removal.",
+      "blockedCount": 1
+    },
+    {
+      "id": "agenda-support-power",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:16",
+          "name": "A Rising Power",
+          "type": "agenda",
+          "coverage": "blocked",
+          "effectiveText": "Rotate this agenda to provide +5 support to any Diplomacy conflict that will give you influence.  Count each 10 Diplomacy you have from ready characters you control as +1 power."
+        }
+      ],
+      "capability": "Outcome-aware agenda support and ready-Diplomacy power",
+      "evidence": "agenda behaviors; conflictStrength; powerOf",
+      "gap": "Support permission depends on influence reward; power uses current ready-character Diplomacy totals in tens.",
+      "acceptance": "Eligible reward conflicts only; dynamic ready/rotate, ability changes, rounding and blanking.",
+      "blockedCount": 1
+    },
+    {
+      "id": "first-one-conflict",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:42",
+          "name": "Against the First Ones",
+          "type": "agenda",
+          "coverage": "blocked",
+          "effectiveText": "If the Shadow War has begun and you have no Shadow or Vorlon Marks, you may initiate a Military conflict targeting either the Shadows or the Vorlons. If successful, you gain +1 influence and your target loses 1 influence. Your fleets inflict +3 damage when attacking Shadow and Vorlon fleets."
+        }
+      ],
+      "capability": "Agenda-created First One conflicts and fleet damage bonus",
+      "evidence": "agenda conflict permissions; Shadow War state; attack pipeline",
+      "gap": "Gate declaration on war and marks; compose First One target, influence transfer and target-specific fleet bonus.",
+      "acceptance": "War/mark gates, correct defender, win/loss reward, fleet bonus only against specified fleets.",
+      "blockedCount": 1
+    },
+    {
+      "id": "babylon-transfer-victory",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:63",
+          "name": "Alliance of Races",
+          "type": "agenda",
+          "coverage": "blocked",
+          "effectiveText": "You may transfer 1 influence per turn to Babylon 5.  If Babylon 5 reaches 20 influence before the Shadow War begins, count Babylon 5's influence as power."
+        }
+      ],
+      "capability": "Once-per-turn Babylon 5 transfer and conditional power",
+      "evidence": "Babylon influence accounting; agenda power policies",
+      "gap": "Record transfer limit and evaluate the before-Shadow-War threshold condition with reviewed timing.",
+      "acceptance": "Transfer once, insufficient influence, threshold crossing, war transition and source blanking.",
+      "blockedCount": 1
+    },
+    {
+      "id": "bottom-deck-inspection",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:24",
+          "name": "Abbut",
+          "type": "character",
+          "coverage": "blocked",
+          "effectiveText": "Rotate to look at the bottom 10 cards on any deck. (Return in same order.) You may apply influence equal to half Abbut's Intrigue to use his Intrigue as Psi for the rest of the turn."
+        }
+      ],
+      "capability": "Private bottom-deck inspection and paid ability conversion",
+      "evidence": "inspectCards currently exposes zone/count; grantAbilityConversion",
+      "gap": "Add bottom-of-deck selection without reorder; snapshot half-Intrigue payment and turn-limited conversion.",
+      "acceptance": "Inspect bottom ten privately, preserve order, small decks, payment rounding, expiry and conversion stacking.",
+      "blockedCount": 1
+    },
+    {
+      "id": "sponsor-promote-cost-window",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:30",
+          "name": "Acolyte",
+          "type": "character",
+          "coverage": "blocked",
+          "effectiveText": "You may discard a card from your hand and rotate this character when you sponsor or promote a Minbari character.  If you do so, your cost for that action is reduced by 2."
+        }
+      ],
+      "capability": "Optional discard-and-rotate discount during sponsorship or promotion",
+      "evidence": "sponsorDiscount; sponsorship and promotion cost pipelines",
+      "gap": "Offer compound optional payment inside the action cost window, not as an unrelated advance discount.",
+      "acceptance": "Minbari-only sponsor/promote, optional decline, discard selection, atomic payment and no reuse.",
+      "blockedCount": 1
+    },
+    {
+      "id": "typed-next-sponsor-discount",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:34",
+          "name": "Administrator Drake",
+          "type": "character",
+          "coverage": "blocked",
+          "effectiveText": "Requires 4 Conspiracy Marks to sponsor. Administrator Drake gains +4 Diplomacy while opposing a Diplomacy conflict which targets your faction. Rotate Administrator Drake to reduce the cost of the next Psi Corps character you sponsor this turn by 2."
+        }
+      ],
+      "capability": "Bank next Psi Corps sponsorship discount plus contextual opposition",
+      "evidence": "bankSponsorshipDiscount; faction mark requirements; contextual character bonuses",
+      "gap": "Restrict discount to next matching sponsorship this turn and compose printed entry/opposition conditions.",
+      "acceptance": "Four-mark gate, faction-targeted Diplomacy opposition, nonmatching sponsorship preserves bank and turn expiry.",
+      "blockedCount": 1
+    },
+    {
+      "id": "persistent-conflict-results",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:3",
+          "name": "A Brighter Future",
+          "type": "conflict",
+          "coverage": "blocked",
+          "effectiveText": "If this conflict succeeds by 10 or more, this card becomes a Babylon 5 enhancement. While it is in play, Babylon 5 gains +1 influence each turn there is no war. If the conflict succeeds by 20 or more, Babylon 5 gains an additional +1 influence each turn no one initiates a Military conflict."
+        },
+        {
+          "id": "owner:29",
+          "name": "Acknowledge Legitimacy",
+          "type": "conflict",
+          "coverage": "blocked",
+          "effectiveText": "Target a Centauri, Human, Minbari, or Narn character whose race has no vote in Babylon 5 votes. Characters of that race apply double Diplomacy during the resolution of this conflict. If successful, this Conflict becomes an Aftermath targeting that character that allows the target's controller to vote for the target's race in Babylon 5 votes. Each race may only be targeted by this aftermath once per game."
+        }
+      ],
+      "capability": "Conflict card becomes a persistent enhancement or aftermath",
+      "evidence": "conflict result handling; attached aftermath and ongoing source lifecycle",
+      "gap": "Add result transformation with per-card policies: peace-history Babylon income versus racial voting franchise and once-per-game race tracking.",
+      "acceptance": "Thresholds 10/20, turn history, transformed source departure, race vote eligibility, duplicate race rejection and save/replay.",
+      "blockedCount": 2
+    },
+    {
+      "id": "post-conflict-vote",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:38",
+          "name": "Affirmation of Peace",
+          "type": "conflict",
+          "coverage": "blocked",
+          "effectiveText": "If this conflict succeeds, all tensions for all players are lowered by 1. Also if this conflict succeeds, hold a Babylon 5 vote. if the vote passes you and Babylon 5 each gain 2 influence."
+        }
+      ],
+      "capability": "Queue Babylon 5 vote after successful conflict effects",
+      "evidence": "vote decisions; conflict resolution; directed tension changes",
+      "gap": "Resolve all tension reductions before vote and apply conditional rewards after the saved vote resumes.",
+      "acceptance": "Failure skips effects; success lowers all tensions, vote passes/fails, snapshot while awaiting votes.",
+      "blockedCount": 1
+    },
+    {
+      "id": "conquest-contingency",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:44",
+          "name": "Age of Conquest",
+          "type": "contingency",
+          "coverage": "blocked",
+          "effectiveText": "May not target Imperialism. Reveal when you conquer a location from another player to gain +2 influence and draw 3 cards."
+        }
+      ],
+      "capability": "Reveal contingency on conquest from another player",
+      "evidence": "ContingencyBehavior trigger dispatch; location conquest; gainInfluence and drawCards",
+      "gap": "Review/add conquest trigger context and Imperialism host exclusion.",
+      "acceptance": "Correct conquest owner/controller context, no trigger on unrelated entry, optional reveal and once-only rewards.",
+      "blockedCount": 1
+    },
+    {
+      "id": "identity-search-trigger",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:75",
+          "name": "And So It Begins",
+          "type": "contingency",
+          "coverage": "blocked",
+          "effectiveText": "Unique. Target your ambassador. Reveal when another player gains influence, if you have less than 10 influence and all other players have at least 10 influence.  Search your deck and take any one version of your ambassador and any one version of your ambassador's assistant into your hand; they must be the same personalities as your current ambassador and ambassador's assistant.  Your ambassador and ambassador's assistant each gain a Destiny Mark. (Shuffle your deck afterwards)."
+        }
+      ],
+      "capability": "Influence-gain contingency with personality-bound dual search",
+      "evidence": "contingency triggers; DeckSearchFilter; personalityKey; addMark",
+      "gap": "Threshold check at trigger boundary, ambassador/assistant identity search and marks on two recipients.",
+      "acceptance": "Other-player gain, all faction thresholds, version identities, missing assistant, private search and shuffle.",
+      "blockedCount": 1
+    },
+    {
+      "id": "contingency-action-return",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:155",
+          "name": "Bluff",
+          "type": "contingency",
+          "coverage": "blocked",
+          "effectiveText": "Play on any card.  Reveal as an action if you have not revealed a Bluff this turn.  Return this card to your hand."
+        }
+      ],
+      "capability": "Reveal contingency as action and return it to hand",
+      "evidence": "ContingencyBehavior; action choices; zone transitions",
+      "gap": "Any-card host and per-turn reveal limit tracked across returning/replayed entries.",
+      "acceptance": "Legal hosts, action reveal, same-turn second Bluff rejection, next-turn reset and hidden projection.",
+      "blockedCount": 1
+    },
+    {
+      "id": "nightwatch-ordered-search",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:1",
+          "name": "50 Credits a Week",
+          "type": "event",
+          "coverage": "blocked",
+          "effectiveText": "You must rotate a Nightwatch character to play this event. Search your deck and take into your hand the first two non-event cards you find, of different types, that have the word \"Nightwatch\" (boldface) in their game text or title (Shuffle your deck afterwards.)"
+        }
+      ],
+      "capability": "First matching deck cards with distinct types and rotate cost",
+      "evidence": "DeckSearchFilter; searchDeck; character rotation costs",
+      "gap": "Ordered first-two search, different non-event types and Nightwatch title/bold-text predicate.",
+      "acceptance": "Rotate eligible character, deck order determines results, distinct types, fewer matches, private reveal and shuffle.",
+      "blockedCount": 1
+    },
+    {
+      "id": "forced-participation",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:4",
+          "name": "A Call For Help",
+          "type": "event",
+          "coverage": "blocked",
+          "effectiveText": "Target the player who has the single fewest characters in his Inner Circle. You may immediately rotate one of those characters to support or oppose a conflict however you wish, regardless of restrictions on which race or faction may participate in that conflict."
+        }
+      ],
+      "capability": "Choose another faction's character for immediate participation",
+      "evidence": "contextual participation choices; conflict role validation",
+      "gap": "Unique minimum Inner Circle faction, actor-controlled choice and explicit race/faction restriction bypass.",
+      "acceptance": "Tie rejects target; rotate selected character, choose support/opposition and preserve all non-waived restrictions.",
+      "blockedCount": 1
+    },
+    {
+      "id": "conditional-conflict-cancel",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:9",
+          "name": "A Dying People",
+          "type": "event",
+          "coverage": "blocked",
+          "effectiveText": "As your first or second action, target an Intrigue Conflict initiated by a Centauri player or a Military Conflict initiated by a Narn player. The target conflict is canceled. You may not target a conflict initiated by a player who has 3 or more Vorlon Marks. This event is Irrevocable if the target's initiator has any Doom Marks or Shadow Marks."
+        }
+      ],
+      "capability": "Early-action conflict cancellation with conditional irrevocability",
+      "evidence": "conflict cancellation; action lifetime; event reversal ledger",
+      "gap": "Compose first/second action, initiator race/conflict type, faction mark threshold and conditional reversal eligibility.",
+      "acceptance": "Action boundary, each race/type pair, Vorlon threshold, Doom/Shadow irrevocability and saved-target recheck.",
+      "blockedCount": 1
+    },
+    {
+      "id": "isa-fleet-control",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:61",
+          "name": "Alliance Fleet",
+          "type": "fleet",
+          "coverage": "blocked",
+          "effectiveText": "Any ISA member may sponsor this fleet at normal cost. If this fleet's controller is not an ISA member, he must immediately place it in the supporting row of an ISA member if possible; otherwise discard it. This fleet has 3 points of damage resistance. While led by a character with a Destiny Mark, this fleet gains +3 Military."
+        },
+        {
+          "id": "owner:62",
+          "name": "Alliance Superfleet",
+          "type": "fleet",
+          "coverage": "blocked",
+          "effectiveText": "Multiple. Any ISA member may sponsor this fleet at normal cost if at least 3 other Babylon 5 fleets are in play. Alliance Superfleet has +3 Military for each ISA member (including you). Discard this fleet if Babylon 5 influence is lower than 6 or if you are not an ISA member. You may initiate Military Conflicts in violation of the Interstellar Alliance card's restrictions, but Babylon 5 loses 1 influence each time you do so."
+        }
+      ],
+      "capability": "ISA fleet sponsorship and membership-dependent lifecycle",
+      "evidence": "ISA sponsorship permissions; fleet modifiers; control transfer",
+      "gap": "Alliance Fleet requires transfer-choice-or-discard and marked-leader bonus; Superfleet requires board threshold, member scaling, discard checks and paid declaration override.",
+      "acceptance": "Membership changes, no eligible recipient, three-other-fleet gate, Babylon influence threshold and exactly-once declaration payment.",
+      "blockedCount": 2
+    },
+    {
+      "id": "aftermath-fleet-entry",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:111",
+          "name": "Automated Fleet",
+          "type": "fleet",
+          "coverage": "blocked",
+          "effectiveText": "Unique. If you have at least 10 influence, you may play this fleet directly from your hand immediately after winning a Crusade conflict (as if it was an aftermath). While this fleet is supporting a Crusade conflict you may cause it to add an additional 15 support at resolution, but you must then discard it at the end of the turn and all races' tensions toward you increase by 2."
+        }
+      ],
+      "capability": "Fleet entry in aftermath window with optional resolution boost",
+      "evidence": "aftermath timing; fleet participation; delayed end-of-turn effects",
+      "gap": "Hand fleet entry after own Crusade win, optional +15 at resolution and associated delayed discard/tensions.",
+      "acceptance": "Ten-influence gate, correct winner/type, boost choice, no double contribution, delayed teardown and replay.",
+      "blockedCount": 1
+    },
+    {
+      "id": "discard-replacement-offer",
+      "category": "new-mechanism-candidate",
+      "cards": [
+        {
+          "id": "owner:236",
+          "name": "Civil Servants",
+          "type": "group",
+          "coverage": "blocked",
+          "effectiveText": "When a Multiple character of your race you control whose highest printed ability is 3 or less is discarded you may apply the character's influence cost to place him in your hand instead of the discard pile."
+        }
+      ],
+      "capability": "Optional paid replacement of character discard destination",
+      "evidence": "discard/zone transitions; pending choices; printed ability/cost definitions",
+      "gap": "Audit every discard route and suspend before destination commit; do not confuse discard replacement with revival.",
+      "acceptance": "Own race/Multiple/printed maximum gates, optional payment, competing replacements, source removal and snapshot during choice.",
+      "blockedCount": 1
+    },
+    {
+      "id": "drakh-role-exchange",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:406",
+          "name": "Drakh Entire",
+          "type": "group",
+          "coverage": "blocked",
+          "effectiveText": "Every non-ambassador Drakh with the text Drakh Ambassador gains the text Drakh Ambassador's Assistant. Rotate this group to demote one Drakh character you control and promote another Drakh character you control. If the Drakh you are promoting has a higher printed cost than the Drakh you demoted, you must discard a number of Chaos Tokens equal to the difference. Or rotate and target a Drakh Character to give him +2 to all abilities while this group is rotated."
+        }
+      ],
+      "capability": "Granted assistant identity plus atomic demote/promote exchange",
+      "evidence": "effectiveTraits; promotion/demotion; sustained group boosts",
+      "gap": "Grant role text by existing printed role and non-ambassador status; pay positive printed-cost difference in Chaos Tokens.",
+      "acceptance": "Role grant/removal, alternate action choices, invalid pair/cost rollback and sustained +2 lifecycle.",
+      "blockedCount": 1
+    },
+    {
+      "id": "group-sponsorship-authority",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:428",
+          "name": "Efficiency Engineers",
+          "type": "group",
+          "coverage": "blocked",
+          "effectiveText": "Multiple. You may sponsor this group without rotating an Inner Circle character. You may rotate this group to sponsor an enhancement (as if this group were an Inner Circle character)."
+        }
+      ],
+      "capability": "Group substitutes for Inner Circle enhancement sponsor",
+      "evidence": "sponsorWithoutRotation permissions; sponsor action cost/rotation",
+      "gap": "Separate free group entry from later group-powered enhancement sponsorship.",
+      "acceptance": "No Inner Circle rotation on group entry; group rotation for enhancement; wrong card type and duplicate action rejection.",
+      "blockedCount": 1
+    },
+    {
+      "id": "homeworld-replacement",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:121",
+          "name": "Barren Worlds",
+          "type": "location",
+          "coverage": "blocked",
+          "effectiveText": "Multiple. May replace a Limited location that is the Homeworld of the race controlling it, transferring all attached cards. When played, this Location becomes loyal to the race that controls it, and becomes the \"Homeworld\" (boldface) of that race. Rotate this location and apply any amount of damage to it, that would not lower its Military below 5, to restore an equal amount of influence. Remove 1 point of damage from this Location during each Ready Round."
+        },
+        {
+          "id": "owner:285",
+          "name": "Cosmopolis",
+          "type": "location",
+          "coverage": "blocked",
+          "effectiveText": "Multiple. May replace a Limited location that is the Homeworld of the race controlling it, transferring all attached cards. When played, this Location becomes loyal to the race that controls it, and becomes the \"Homeworld\" (boldface) of that race. Rotate to draw 5 cards from your deck, then place 4 of those cards back on top of your deck without changing their order."
+        }
+      ],
+      "capability": "Replace homeworld with loyalty and attachment transfer",
+      "evidence": "replacement; location loyalty; effectiveTraits; readyHeal",
+      "gap": "Shared homeworld entry first. Barren Worlds adds bounded damage-for-restoration; Cosmopolis adds ordered return from five drawn cards.",
+      "acceptance": "Limited current-race homeworld only, attachment transfer without entry retriggers, dynamic loyalty, damage floor and original draw-order preservation.",
+      "blockedCount": 2
+    },
+    {
+      "id": "temporary-influence-duration",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:163",
+          "name": "Brakir",
+          "type": "location",
+          "coverage": "blocked",
+          "effectiveText": "Location's Military may only be used to oppose conflicts targeting this location.  Each temporary influence bonus you gain lasts for one turn longer than usual."
+        }
+      ],
+      "capability": "Extend each temporary influence bonus one turn",
+      "evidence": "scheduledInfluence; temporary influence cleanup; location participation rules",
+      "gap": "Extend applicable grants without duplicating remaining balance or extending twice; restrict location opposition to self-targeted conflicts.",
+      "acceptance": "Multiple grants, partial spending, source departure/control change, non-temporary income and saved expiry state.",
+      "blockedCount": 1
+    }
+  ],
+  "unreviewed": [
+    {
+      "id": "owner:10",
+      "name": "A Final Statement",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:13",
+      "name": "A Meeting of Minds",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:14",
+      "name": "A Moment of Beauty",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:15",
+      "name": "A New Era",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:17",
+      "name": "A Shot in the Dark",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:19",
+      "name": "A Time for Heroes",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:20",
+      "name": "A Time for Peace",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:21",
+      "name": "A Warning",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:22",
+      "name": "A World Gone Mad",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:25",
+      "name": "Above it All",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:28",
+      "name": "Accommodations",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:31",
+      "name": "Act of War",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:32",
+      "name": "Additional Force",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:37",
+      "name": "Affirm Alliance",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:40",
+      "name": "Affirmation of Support",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:43",
+      "name": "Agamemnon",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:45",
+      "name": "Age of Exploration",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:47",
+      "name": "Aggressive Action",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:48",
+      "name": "Agitation",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:49",
+      "name": "Aiding the Shadows",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:50",
+      "name": "Aiding the Vorlons",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:51",
+      "name": "Ain't I a Stinker?",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:53",
+      "name": "Alexander",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:54",
+      "name": "Alfred Bester",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:56",
+      "name": "Alien Takeover",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:57",
+      "name": "Alisa Beldon",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:59",
+      "name": "All In the Cards",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:60",
+      "name": "All or Nothing",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:64",
+      "name": "Alliance",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:65",
+      "name": "Altruism",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:66",
+      "name": "Alwyn",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:68",
+      "name": "Alyt",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:67",
+      "name": "Alyt Neroon",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:69",
+      "name": "Ambassador Kosh",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:71",
+      "name": "Anarchy",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:72",
+      "name": "Ancient Data Crystal",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:73",
+      "name": "Ancient Enemies",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:74",
+      "name": "Ancient Rivals",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:78",
+      "name": "Anna Sheridan",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:79",
+      "name": "Annex Neutral World",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:80",
+      "name": "Anti-Psi Training",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:81",
+      "name": "Anti-Telepath Virus",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:82",
+      "name": "Apocalypse Box",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:84",
+      "name": "Apriori Flentak & Nix",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:85",
+      "name": "Archaeologist D. Taylor",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:86",
+      "name": "Armed Resistance",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:87",
+      "name": "Armistice",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:88",
+      "name": "Arms Race",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:89",
+      "name": "Arrest Dissidents",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:90",
+      "name": "Arsenal of Yesterdays",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:91",
+      "name": "As It Was Meant To Be",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:93",
+      "name": "Asimov Laws",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:94",
+      "name": "Assassination Device",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:95",
+      "name": "Assault Troops",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:97",
+      "name": "Associates Revealed",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:99",
+      "name": "At Any Cost",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:103",
+      "name": "Attache Cotto",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:105",
+      "name": "Attack Babylon 5",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:107",
+      "name": "Attack Outpost",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:108",
+      "name": "Attack the Shadows",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:114",
+      "name": "Babylon 5 Fighters",
+      "type": "fleet",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:115",
+      "name": "Babylon 5 Unrest",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:116",
+      "name": "Babylon 5 War Council",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:118",
+      "name": "Backroom Dealing",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:119",
+      "name": "Balance",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:123",
+      "name": "Battle Momentum",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:125",
+      "name": "Be Seeing You",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:126",
+      "name": "Behind the Curve",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:129",
+      "name": "Bester's Black Omega",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:130",
+      "name": "Between You & The Abyss",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:132",
+      "name": "Biased Reporting",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:134",
+      "name": "Bio-Adaptive Shielding",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:135",
+      "name": "Bio-Weapon Discovery",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:136",
+      "name": "Black Market",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:140",
+      "name": "Black Omega Squadron",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:142",
+      "name": "Black Rose Killer",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:143",
+      "name": "Blackmail",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:144",
+      "name": "Blaylock",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:145",
+      "name": "Blessings",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:146",
+      "name": "Blind the Watchers",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:148",
+      "name": "Block",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:149",
+      "name": "Blockade",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:150",
+      "name": "Blood Oath",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:151",
+      "name": "Bloodhound",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:152",
+      "name": "Bloodied but Unbowed",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:153",
+      "name": "Blow the Jump Gate",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:154",
+      "name": "Blue Narn",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:158",
+      "name": "Bolstered Defenses",
+      "type": "contingency",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:161",
+      "name": "Border Raid",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:166",
+      "name": "Brakiri Priest",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:168",
+      "name": "Breaching Pod",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:171",
+      "name": "Brevari!",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:172",
+      "name": "Broken Allegiance",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:173",
+      "name": "Brother Theo",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:175",
+      "name": "Build Bridges",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:179",
+      "name": "Bureaucratic Infighting",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:180",
+      "name": "Burnt From Both Ends",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:181",
+      "name": "Burnt Out",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:182",
+      "name": "But We're Your Allies",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:183",
+      "name": "Buy Favor",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:185",
+      "name": "Byron",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:186",
+      "name": "Calenn",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:187",
+      "name": "Caliban",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:188",
+      "name": "Call In A Marker",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:189",
+      "name": "Call Their Bluff",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:190",
+      "name": "Calling the Shots",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:191",
+      "name": "Campaign for Support",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:192",
+      "name": "Cannot Run Out of Time",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:193",
+      "name": "Captain Daniels",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:194",
+      "name": "Captain Ivanova",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:195",
+      "name": "Captain Lochley",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:196",
+      "name": "Captain Lochley",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:197",
+      "name": "Captain Pierce",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:198",
+      "name": "Captain Sheridan",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:199",
+      "name": "Captain Sheridan",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:200",
+      "name": "Captain Sinclair",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:205",
+      "name": "Carve Up the Galaxy",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:210",
+      "name": "Cease-Fire",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:211",
+      "name": "Censure",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:217",
+      "name": "Centauri Fanatic",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:218",
+      "name": "Centauri Festival",
+      "type": "contingency",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:220",
+      "name": "Centauri Telepath",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:222",
+      "name": "Challenge Psi Corps",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:223",
+      "name": "Change of Direction",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:224",
+      "name": "Change of Heart",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:225",
+      "name": "Change of Plans",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:226",
+      "name": "Changeling Net",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:229",
+      "name": "Charting the Course",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:230",
+      "name": "Cheat Fate",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:232",
+      "name": "Chief Allan",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:233",
+      "name": "Chosen of God",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:234",
+      "name": "Chrysalis",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:235",
+      "name": "Citizen G'Kar",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:237",
+      "name": "Cloak and Dagger",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:238",
+      "name": "Cloud of Doom",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:239",
+      "name": "Cocksure",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:240",
+      "name": "Coincidence",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:242",
+      "name": "Collar Gun",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:249",
+      "name": "Come Join Us",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:252",
+      "name": "Commerce Raiding",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:254",
+      "name": "Compatible Goals",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:255",
+      "name": "Compensation",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:256",
+      "name": "Competing Interests",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:257",
+      "name": "Complete Support",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:259",
+      "name": "Concentrated Effort",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:260",
+      "name": "Condemn Deportations",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:261",
+      "name": "Conflicting Desires",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:262",
+      "name": "Conflicting Loyalties",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:263",
+      "name": "Confrontation",
+      "type": "contingency",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:264",
+      "name": "Confusion in Chaos",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:266",
+      "name": "Conquest Fleet",
+      "type": "fleet",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:267",
+      "name": "Conscription",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:268",
+      "name": "Consolidated Position",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:271",
+      "name": "Consumed by Shadows",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:272",
+      "name": "Contact First Ones",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:275",
+      "name": "Contest the Presidency",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:276",
+      "name": "Continued Progress",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:277",
+      "name": "Convene the Grey Council",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:279",
+      "name": "Cooperative Measure",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:280",
+      "name": "Coordinated Fire",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:281",
+      "name": "Coplann",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:282",
+      "name": "Corporate Connections",
+      "type": "contingency",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:283",
+      "name": "Corporations Go On",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:284",
+      "name": "Corrupted Destiny",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:286",
+      "name": "Councilor La'shan",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:287",
+      "name": "Councilor Na'Far",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:289",
+      "name": "Coup de Grace",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:290",
+      "name": "Court the Rebellious",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:291",
+      "name": "Courtly Intrigue",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:292",
+      "name": "Covering Weaknesses",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:293",
+      "name": "Covert Allies",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:294",
+      "name": "Crawling Chaos",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:295",
+      "name": "Credit Chip",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:298",
+      "name": "Crystal Cities",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:299",
+      "name": "Cult of Personality",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:300",
+      "name": "Cultural Connections",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:302",
+      "name": "Cyborg Reconstruction",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:304",
+      "name": "Cynthia Torqueman",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:305",
+      "name": "Dagool",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:307",
+      "name": "Damaged from Within",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:310",
+      "name": "Dangerous Game",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:311",
+      "name": "Dark Legacy",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:312",
+      "name": "Dark Talia",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:315",
+      "name": "Death Incarnate",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:316",
+      "name": "Death of Culture",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:317",
+      "name": "Death of Kosh",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:321",
+      "name": "Declaration of Principles",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:326",
+      "name": "Deep Agent",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:327",
+      "name": "Deep Scan",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:332",
+      "name": "Deeron",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:334",
+      "name": "Defeated",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:335",
+      "name": "Defector Revealed",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:336",
+      "name": "Defend the Races",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:337",
+      "name": "Defense Treaty",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:338",
+      "name": "Defense in Depth",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:339",
+      "name": "Defensive Tactics",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:340",
+      "name": "Defuse the Situation",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:341",
+      "name": "Delay the War",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:342",
+      "name": "Delegate Authority",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:343",
+      "name": "Delenn",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:345",
+      "name": "Delenn",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:347",
+      "name": "Delenn Transformed",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:346",
+      "name": "Delenn the Legend",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:349",
+      "name": "Demonstrative Victory",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:351",
+      "name": "Despair",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:352",
+      "name": "Desperate Measures",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:354",
+      "name": "Destiny Fulfilled",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:355",
+      "name": "Destroy Babylon 5",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:356",
+      "name": "Destroy Them From Within",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:357",
+      "name": "Destroy the Opposition",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:358",
+      "name": "Detailed Data Analysis",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:359",
+      "name": "Develop Relationship",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:363",
+      "name": "Diplomatic Blunder",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:368",
+      "name": "Diplomatic Payoff",
+      "type": "contingency",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:369",
+      "name": "Diplomatic Recognition",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:370",
+      "name": "Dire Consequences",
+      "type": "contingency",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:371",
+      "name": "Direct Link",
+      "type": "contingency",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:372",
+      "name": "Directing Events",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:373",
+      "name": "Disaffected Centauri",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:374",
+      "name": "Disaffected Human",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:375",
+      "name": "Disaffected Minbari",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:376",
+      "name": "Disaffected Narn",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:377",
+      "name": "Disarray",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:378",
+      "name": "Disciple of Light",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:381",
+      "name": "Dishonor",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:382",
+      "name": "Disillusioned Garibaldi",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:383",
+      "name": "Disinformation",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:385",
+      "name": "Dissent",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:387",
+      "name": "Divide and Conquer",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:388",
+      "name": "Do as You Are Told",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:389",
+      "name": "Doctor Franklin",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:392",
+      "name": "Dodger",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:393",
+      "name": "Dogfight",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:395",
+      "name": "Don't You Trust Me?",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:397",
+      "name": "Doomed Expedition",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:398",
+      "name": "Doomsday Weapon",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:399",
+      "name": "Double-cross",
+      "type": "contingency",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:400",
+      "name": "Dr. Sarah Chambers",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:401",
+      "name": "Dr. Sarah Chambers",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:402",
+      "name": "Draal the Caretaker",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:407",
+      "name": "Drakh Mothership",
+      "type": "fleet",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:411",
+      "name": "Drazi Sunhawk",
+      "type": "fleet",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:414",
+      "name": "Drone Fleet",
+      "type": "fleet",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:415",
+      "name": "Drop Your Barriers",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:417",
+      "name": "Du'Rog",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:418",
+      "name": "Duel to the Death",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:425",
+      "name": "EVA Salvaging",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:429",
+      "name": "Efficiency",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:432",
+      "name": "Elder Races Triumph",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:433",
+      "name": "Elder Statesman",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:434",
+      "name": "Elections",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:435",
+      "name": "Electron Incantation",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:437",
+      "name": "Elite Black Omega",
+      "type": "fleet",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:438",
+      "name": "Elizabeth Lochley",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:439",
+      "name": "Elizabeth Lochley",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:440",
+      "name": "Elizabeth Trent",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:444",
+      "name": "Emfeeli",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:445",
+      "name": "Empathy",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:446",
+      "name": "Emperor Cartagia",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:447",
+      "name": "Emperor Mollari",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:448",
+      "name": "Emperor Mollari II",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:449",
+      "name": "Emperor Mollari II",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:450",
+      "name": "Emperor Refa",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:452",
+      "name": "Empire Builder",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:454",
+      "name": "Enrage",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:456",
+      "name": "Entil'zha",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:455",
+      "name": "Entil'zha Delenn",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:458",
+      "name": "Errand of Mercy",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:460",
+      "name": "Establish Base",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:462",
+      "name": "Euphrates Treaty",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:463",
+      "name": "Evacuation",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:464",
+      "name": "Everything Has a Price",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:466",
+      "name": "Excalibur",
+      "type": "fleet",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:469",
+      "name": "Exhaustion",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:470",
+      "name": "Exodus",
+      "type": "fleet",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:472",
+      "name": "Expeditionary Fleet",
+      "type": "fleet",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:473",
+      "name": "Expeditionary Fleet",
+      "type": "fleet",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:474",
+      "name": "Expeditionary Fleet",
+      "type": "fleet",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:475",
+      "name": "Expeditionary Fleet",
+      "type": "fleet",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:476",
+      "name": "Expelled",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:477",
+      "name": "Expendable",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:480",
+      "name": "Exploration",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:481",
+      "name": "Explore Vorlon Space",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:482",
+      "name": "Exposed",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:485",
+      "name": "Extreme Sanction",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:486",
+      "name": "Eye for an Eye",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:487",
+      "name": "Eye of the Storm",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:488",
+      "name": "Eyes and Ears",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:489",
+      "name": "Eyes on the Border",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:491",
+      "name": "Facing Oblivion",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:492",
+      "name": "Factional Inertia",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:494",
+      "name": "Falsified Orders",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:495",
+      "name": "Far Reaching Schemes",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:497",
+      "name": "Fast Learner",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:498",
+      "name": "Fast Transport",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:499",
+      "name": "Fate Awaits",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:501",
+      "name": "Fate Favors",
+      "type": "contingency",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:503",
+      "name": "Feast of Strife",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:504",
+      "name": "Feint",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:505",
+      "name": "Fifth Column",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:506",
+      "name": "Fighter Base",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:507",
+      "name": "Final Destiny",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:508",
+      "name": "Find Focus",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:509",
+      "name": "Finish the War",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:510",
+      "name": "Fireball",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:515",
+      "name": "First Contact Protocols",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:517",
+      "name": "First One Involvement",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:518",
+      "name": "First One Protection",
+      "type": "contingency",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:519",
+      "name": "First Squadron",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:520",
+      "name": "First United Fleet",
+      "type": "fleet",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:521",
+      "name": "Fixed in Their Ways",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:522",
+      "name": "Flarn",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:524",
+      "name": "Fleet Support Base",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:529",
+      "name": "Foiled Scheme",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:531",
+      "name": "Foment Discord",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:535",
+      "name": "For the Good of All",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:536",
+      "name": "Force Majeure",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:538",
+      "name": "Force Them Back",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:539",
+      "name": "Force the Issue",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:540",
+      "name": "Forced Commitment",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:541",
+      "name": "Forced Down",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:542",
+      "name": "Forced Evolution",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:545",
+      "name": "Forell",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:547",
+      "name": "Forging Alliances",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:548",
+      "name": "Fray at the Edges",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:549",
+      "name": "Frederick Lantz",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:550",
+      "name": "Free Trade",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:551",
+      "name": "Free the Souls",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:553",
+      "name": "Friendless & Forgotten",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:554",
+      "name": "From the Sidelines",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:556",
+      "name": "Front Page Exposure",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:557",
+      "name": "Fulcrum of Power",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:558",
+      "name": "Full Mobilization",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:559",
+      "name": "Further Gains",
+      "type": "contingency",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:560",
+      "name": "Futility",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:561",
+      "name": "G'Drog",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:565",
+      "name": "G'Kar",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:562",
+      "name": "G'Kar Enlightened",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:563",
+      "name": "G'Kar Forsaken",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:564",
+      "name": "G'Kar the Prophet",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:567",
+      "name": "G'Neb",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:568",
+      "name": "G'Obel",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:571",
+      "name": "Galen",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:572",
+      "name": "Galen",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:573",
+      "name": "Galen's Crystal Ball",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:574",
+      "name": "Galen's Magic Rock",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:575",
+      "name": "Galen's Ship",
+      "type": "fleet",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:576",
+      "name": "Galen's Staff",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:579",
+      "name": "Gather Rebels",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:580",
+      "name": "Gear Up for War",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:582",
+      "name": "General Hague",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:583",
+      "name": "General Ivanova",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:584",
+      "name": "General Na'Tok",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:586",
+      "name": "Gerontocracy",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:587",
+      "name": "Gestalt",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:588",
+      "name": "Ghost Ship",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:589",
+      "name": "Giant Fusion Bomb",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:592",
+      "name": "Good Press",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:594",
+      "name": "Goods and Services",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:596",
+      "name": "Government Aid",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:598",
+      "name": "Government Opposition",
+      "type": "group",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:599",
+      "name": "Grassroots Support",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:600",
+      "name": "Gravity Well",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:601",
+      "name": "Greed",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:602",
+      "name": "Grey Council Fleet",
+      "type": "fleet",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:604",
+      "name": "Grievance",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:605",
+      "name": "Ground Forces",
+      "type": "contingency",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:606",
+      "name": "Growing Distrust",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:608",
+      "name": "Growth in Chaos",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:609",
+      "name": "Guarded Resource",
+      "type": "contingency",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:611",
+      "name": "Guilds",
+      "type": "group",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:613",
+      "name": "Gunboat Diplomacy",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:614",
+      "name": "Gyor",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:616",
+      "name": "Hand of Valen",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:617",
+      "name": "Handy Dandy Micro Helper",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:621",
+      "name": "Harvest Souls",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:624",
+      "name": "Healing Artifact",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:627",
+      "name": "Heavy Resistance",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:630",
+      "name": "Hello, Old Friend",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:631",
+      "name": "Heralds of the Grey",
+      "type": "group",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:632",
+      "name": "Heroic Aid",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:633",
+      "name": "Hidden Agent",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:636",
+      "name": "Hidden Knowledge",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:637",
+      "name": "Hidden Pressures",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:639",
+      "name": "Hidden Treasury",
+      "type": "contingency",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:640",
+      "name": "High Level Connections",
+      "type": "group",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:641",
+      "name": "High-Tech Weapons",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:642",
+      "name": "Higher Calling",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:643",
+      "name": "Hindsight",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:644",
+      "name": "Hire Raiders",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:645",
+      "name": "Hole In Your Mind",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:646",
+      "name": "Hollow Victory",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:647",
+      "name": "Holo-Demons",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:648",
+      "name": "Holo-Dragon",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:653",
+      "name": "Homunculus",
+      "type": "contingency",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:655",
+      "name": "Hostile Reaction",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:657",
+      "name": "How Dare You?",
+      "type": "contingency",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:658",
+      "name": "How to Succeed in Business",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:662",
+      "name": "Human Fanatic",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:663",
+      "name": "Humanitarian Aid",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:665",
+      "name": "Hunter, Prey",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:666",
+      "name": "Hunting the Blips",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:668",
+      "name": "Hyach Patriarch",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:669",
+      "name": "Hyperspace Getaway",
+      "type": "contingency",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:674",
+      "name": "I'd Die First",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:670",
+      "name": "IPX Official",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:671",
+      "name": "ISA President",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:676",
+      "name": "Illegal Raid",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:678",
+      "name": "Immortality Serum",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:682",
+      "name": "Important Visitor",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:685",
+      "name": "In the Line of Duty",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:687",
+      "name": "Incentives",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:689",
+      "name": "Independence",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:690",
+      "name": "Independent Support",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:691",
+      "name": "Inevitable Destiny",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:692",
+      "name": "Infiltrate and Exploit",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:693",
+      "name": "Inflexible Plans",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:694",
+      "name": "Influential Lords",
+      "type": "group",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:696",
+      "name": "Information Control",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:697",
+      "name": "Information Overload",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:699",
+      "name": "Insurrection",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:700",
+      "name": "Intelligence Gathering",
+      "type": "contingency",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:702",
+      "name": "Internal Disruptions",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:703",
+      "name": "Internal Opposition",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:705",
+      "name": "Internecine Struggle",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:706",
+      "name": "Interstellar Alliance",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:707",
+      "name": "Interstellar Corporation",
+      "type": "group",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:708",
+      "name": "Intervention Force",
+      "type": "fleet",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:710",
+      "name": "Intolerable Interference",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:712",
+      "name": "Invent the Future",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:715",
+      "name": "Irrelevant",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:716",
+      "name": "Is That the Whole Truth?",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:717",
+      "name": "Isabelle",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:718",
+      "name": "Isabelle's Quest",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:719",
+      "name": "Isdrell",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:720",
+      "name": "Isolated",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:721",
+      "name": "Isolationism",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:722",
+      "name": "It Stops Here",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:725",
+      "name": "Ja'Doc",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:726",
+      "name": "Jacob Redway",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:728",
+      "name": "Jason Ironheart",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:730",
+      "name": "Jecinda",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:732",
+      "name": "Jha'Dur",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:733",
+      "name": "John Matheson",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:734",
+      "name": "John Matheson",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:735",
+      "name": "John Sheridan",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:736",
+      "name": "Join the Corps",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:737",
+      "name": "Jonathan Harris",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:739",
+      "name": "Judgement",
+      "type": "contingency",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:742",
+      "name": "Junk Food",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:743",
+      "name": "Juphar Trkider",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:744",
+      "name": "Justin",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:745",
+      "name": "Kalain",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:749",
+      "name": "Kevin Sprach",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:750",
+      "name": "Kha'Mak",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:751",
+      "name": "Kha'Ri Citadel",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:753",
+      "name": "Kill Them All",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:754",
+      "name": "King Arthur",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:755",
+      "name": "Kirrin",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:756",
+      "name": "Know Your Enemy",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:758",
+      "name": "Knowledge is Power",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:759",
+      "name": "Knowledge of Shadows",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:760",
+      "name": "Knowledge of the Soul",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:757",
+      "name": "Knowledge, Then Action",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:762",
+      "name": "Korrinine",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:763",
+      "name": "Kosh Naranek",
+      "type": "group",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:764",
+      "name": "Kulan",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:765",
+      "name": "Kullenbrak",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:768",
+      "name": "Lack of Subtlety",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:771",
+      "name": "Lady Mariel",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:773",
+      "name": "Lady Na'Toth",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:774",
+      "name": "Lady Timov",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:776",
+      "name": "Lashing Out",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:777",
+      "name": "Last Ditch Effort",
+      "type": "contingency",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:779",
+      "name": "Laurel Takashima",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:780",
+      "name": "Lavindra",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:781",
+      "name": "Lazarenn",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:783",
+      "name": "League Spokesbeing",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:784",
+      "name": "Learn Their Weakness",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:787",
+      "name": "Led Astray No More",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:788",
+      "name": "Left Vulnerable",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:789",
+      "name": "Legacy of Power",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:790",
+      "name": "Lemm Uh'Ekim",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:792",
+      "name": "Lennier",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:793",
+      "name": "Leonard Anderson",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:794",
+      "name": "Let Them Fight",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:795",
+      "name": "Let the Galaxy Burn",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:796",
+      "name": "Lethke Zum Bartrado",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:797",
+      "name": "Level the Playing Field",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:799",
+      "name": "Lhim/Dram",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:800",
+      "name": "Liberating Resources",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:801",
+      "name": "Lieutenant Carr",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:802",
+      "name": "Lieutenant Corwin",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:807",
+      "name": "Limited Strike",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:808",
+      "name": "Lindstrom",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:809",
+      "name": "Liquidating Assets",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:812",
+      "name": "Lise Hampton",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:811",
+      "name": "Lise Hampton Edgars",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:810",
+      "name": "Lise Hampton Edgars Garibaldi",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:815",
+      "name": "Lobbyists",
+      "type": "group",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:816",
+      "name": "Local Supremacy",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:819",
+      "name": "Londo Mollari",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:823",
+      "name": "Looking Ahead",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:824",
+      "name": "Lord Kiro",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:825",
+      "name": "Lord Mollari",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:829",
+      "name": "Lorien",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:835",
+      "name": "Lou Welch",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:836",
+      "name": "Lovell",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:842",
+      "name": "Luis Santiago",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:844",
+      "name": "Luxuries of Homeworld",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:849",
+      "name": "Lyta Released",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:850",
+      "name": "M. Garibaldi, CEO",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:851",
+      "name": "Machiavellian Politics",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:853",
+      "name": "Main Gun",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:855",
+      "name": "Maintain the Peace",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:856",
+      "name": "Major Krantz",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:857",
+      "name": "Major Lianna Kemmer",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:858",
+      "name": "Make Them Angry",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:859",
+      "name": "Malcontent",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:860",
+      "name": "Man for All Seasons",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:862",
+      "name": "Manifest Destiny",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:863",
+      "name": "Manipulate the Masters",
+      "type": "contingency",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:864",
+      "name": "Manish'tushu",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:865",
+      "name": "Marata Fleet",
+      "type": "fleet",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:868",
+      "name": "Marked Out",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:870",
+      "name": "Mars Conference",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:871",
+      "name": "Martial Law",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:872",
+      "name": "Martyr",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:874",
+      "name": "Mass Carnage",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:875",
+      "name": "Mass Drivers",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:876",
+      "name": "Mass Rioting",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:877",
+      "name": "Master Manipulation",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:878",
+      "name": "Master Plan",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:879",
+      "name": "Master of All",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:880",
+      "name": "Master of Darkness",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:881",
+      "name": "Master of Deception",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:882",
+      "name": "Matthew Gideon",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:883",
+      "name": "Matthew Gideon",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:887",
+      "name": "Med Lab",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:888",
+      "name": "Meddling With the Unknown",
+      "type": "contingency",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:889",
+      "name": "Meddling with Others",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:890",
+      "name": "Media Circus",
+      "type": "group",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:891",
+      "name": "Media Mogul",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:892",
+      "name": "Medical Assistance",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:893",
+      "name": "Medical Database",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:895",
+      "name": "Megalopolis",
+      "type": "location",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:897",
+      "name": "Merchandising B5",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:901",
+      "name": "Milashi Voktal",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:910",
+      "name": "Minbari Fanatic",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:911",
+      "name": "Minbari Fighting Pike",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:915",
+      "name": "Minds That Matter",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:916",
+      "name": "Mindwalkers",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:917",
+      "name": "Mindwipe",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:918",
+      "name": "Mines",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:919",
+      "name": "Minister Chorlini",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:920",
+      "name": "Minister Durano",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:925",
+      "name": "Misdirection",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:926",
+      "name": "Miss Constance",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:927",
+      "name": "Mistaken Identity",
+      "type": "contingency",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:928",
+      "name": "Mister Allan",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:931",
+      "name": "Mob Violence",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:935",
+      "name": "Momentum",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:936",
+      "name": "Monitored Deal",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:938",
+      "name": "Monopoly",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:939",
+      "name": "Moral Quandary",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:940",
+      "name": "Morden",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:941",
+      "name": "Mother Ship Alpha",
+      "type": "fleet",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:944",
+      "name": "Mr. Adams",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:945",
+      "name": "Mr. Chase",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:947",
+      "name": "Mr. Morden",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:948",
+      "name": "Mu Tai Exhibition",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:949",
+      "name": "Muddy the Waters",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:950",
+      "name": "Munitions Convoy",
+      "type": "fleet",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:953",
+      "name": "Mutual Defense",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:954",
+      "name": "Mutual Understanding",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:955",
+      "name": "My Good Friend!",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:956",
+      "name": "My Hands Are Tied",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:958",
+      "name": "N'Grath",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:959",
+      "name": "Na'Far",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:960",
+      "name": "Na'Far",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:961",
+      "name": "Na'Ka'Leen Feeder",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:962",
+      "name": "Na'Kal",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:966",
+      "name": "Nanotech Plague",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:972",
+      "name": "Narn Fanatic",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:975",
+      "name": "Natchok Var",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:978",
+      "name": "Nay-Sayer",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:979",
+      "name": "Negotiated Surrender",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:980",
+      "name": "Negotiation Deadline",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:981",
+      "name": "Nejokk",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:983",
+      "name": "Neroon",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:986",
+      "name": "Neutrality Treaty",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:988",
+      "name": "New Opportunities",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:989",
+      "name": "New Priorities",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:991",
+      "name": "New Uniforms",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:994",
+      "name": "Newton's Third Law",
+      "type": "contingency",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:995",
+      "name": "Nhuk/Vrek",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:996",
+      "name": "Night of the Long Knives",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:999",
+      "name": "Nightwatch Collaborators",
+      "type": "group",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1000",
+      "name": "Nightwatch Enforcers",
+      "type": "group",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1001",
+      "name": "No Alternatives",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1002",
+      "name": "No Compromises",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1004",
+      "name": "No Mercy",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1005",
+      "name": "No One Returns",
+      "type": "contingency",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1006",
+      "name": "No Surprises",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1007",
+      "name": "Nobody Can Stop Us",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1008",
+      "name": "Non-Aggression Pact",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1013",
+      "name": "Non-Aligned Support",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1014",
+      "name": "Not Alone",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1015",
+      "name": "Not Dead Yet",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1017",
+      "name": "Not Our Concern",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1018",
+      "name": "Not The One",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1019",
+      "name": "Not Without a Fight",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1020",
+      "name": "Not in Vain",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1021",
+      "name": "Nova Dreadnoughts",
+      "type": "fleet",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1022",
+      "name": "Now He's Ready",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1024",
+      "name": "Nowhere to Hide",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1025",
+      "name": "Nuclear Bluff",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1026",
+      "name": "Nug/Ulg",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1027",
+      "name": "Null Field",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1028",
+      "name": "Number One",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1029",
+      "name": "Obey",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1030",
+      "name": "Observation Post",
+      "type": "location",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1031",
+      "name": "Observers",
+      "type": "group",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1032",
+      "name": "Obstacles to Victory",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1033",
+      "name": "Offer a Position",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1034",
+      "name": "Officer Exchange",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1037",
+      "name": "Onslaught",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1038",
+      "name": "Open Aggression",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1039",
+      "name": "Open Season",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1040",
+      "name": "Opportunism",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1041",
+      "name": "Opportunity Knocks",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1042",
+      "name": "Opportunity for Chaos",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1043",
+      "name": "Oqmrritkz",
+      "type": "location",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1044",
+      "name": "Order Above All",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1045",
+      "name": "Order Maintained",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1046",
+      "name": "Organelle Transfer",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1048",
+      "name": "Ostracized",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1049",
+      "name": "Our Last, Best Hope",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1050",
+      "name": "Our Own People First",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1051",
+      "name": "Out of My Sky",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1053",
+      "name": "Outfoxed",
+      "type": "contingency",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1054",
+      "name": "Over the Brink",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1056",
+      "name": "Overwhelmed",
+      "type": "contingency",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1057",
+      "name": "Overwhelming Emotions",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1058",
+      "name": "Overworked",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1060",
+      "name": "Pain",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1061",
+      "name": "Pak'ma'ra Lurkers",
+      "type": "group",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1063",
+      "name": "Pak'ma'ra's Hump",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1065",
+      "name": "Paralyzing Injury",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1067",
+      "name": "Parlay Gains",
+      "type": "contingency",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1069",
+      "name": "Partnership for Peace",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1070",
+      "name": "Past Victories",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1073",
+      "name": "Peace Accord",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1074",
+      "name": "Peace Dividend",
+      "type": "contingency",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1075",
+      "name": "Peace In Our Time",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1076",
+      "name": "Peaceful Solutions",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1077",
+      "name": "Peaceful Unification",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1078",
+      "name": "Peacekeeping",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1079",
+      "name": "Penultimate Revenge",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1081",
+      "name": "Permanent Wound",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1082",
+      "name": "Perpetual Conflict",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1083",
+      "name": "Personal Crusade",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1085",
+      "name": "Personal Growth",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1088",
+      "name": "Personal Protection",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1089",
+      "name": "Personal Quest",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1091",
+      "name": "Pestilence, Famine, Death",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1097",
+      "name": "Pieces of the Puzzle",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1099",
+      "name": "Plague",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1102",
+      "name": "Planet-wide Unrest",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1101",
+      "name": "Planetary Defenses",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1103",
+      "name": "Plans Revealed",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1104",
+      "name": "Play for Keeps",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1105",
+      "name": "Playing Both Sides",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1106",
+      "name": "Point of No Return",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1107",
+      "name": "Pointing Fingers",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1109",
+      "name": "Political Pull",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1112",
+      "name": "Popular Tariffs",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1113",
+      "name": "Portents",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1114",
+      "name": "Portrait of the Past",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1115",
+      "name": "Power Block",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1116",
+      "name": "Power Brokers",
+      "type": "group",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1117",
+      "name": "Power Play",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1118",
+      "name": "Power Politics",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1119",
+      "name": "Power Posturing",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1120",
+      "name": "Power Supreme",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1121",
+      "name": "Power in Consensus",
+      "type": "contingency",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1123",
+      "name": "Precise Targeting",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1124",
+      "name": "Precision Strike",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1125",
+      "name": "Predestination",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1126",
+      "name": "Preeminence",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1128",
+      "name": "Premonition",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1129",
+      "name": "President Sheridan",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1130",
+      "name": "Presidential Coup",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1131",
+      "name": "Prey on the Weak",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1132",
+      "name": "Pride of the Kha'Ri",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1133",
+      "name": "Prime Minister Mollari",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1134",
+      "name": "Prime Minister Refa",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1135",
+      "name": "Pro Zeta Corporation",
+      "type": "group",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1136",
+      "name": "Probes",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1137",
+      "name": "Prohibited Area",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1138",
+      "name": "Prolonged Talks",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1139",
+      "name": "Proof of Genocide",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1140",
+      "name": "Propaganda",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1142",
+      "name": "Protected",
+      "type": "contingency",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1145",
+      "name": "Prove Your Worth",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1148",
+      "name": "Psi Arbitrators",
+      "type": "group",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1149",
+      "name": "Psi Attack",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1150",
+      "name": "Psi Bodyguard",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1151",
+      "name": "Psi Corps Intelligence",
+      "type": "group",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1152",
+      "name": "Psi Corps Intelligence",
+      "type": "group",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1154",
+      "name": "Psi Spies",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1155",
+      "name": "Psi Suppressors",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1157",
+      "name": "Psionic Pacification",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1159",
+      "name": "Psychedelic Program",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1161",
+      "name": "Psychic Projection",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1162",
+      "name": "Psychic Trauma",
+      "type": "contingency",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1163",
+      "name": "Psychopath",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1164",
+      "name": "Public Apology",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1166",
+      "name": "Public Resentment",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1167",
+      "name": "Pull From Behind",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1168",
+      "name": "Pulling Strings",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1170",
+      "name": "Punitive Sanctions",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1171",
+      "name": "Puppeteer",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1173",
+      "name": "Purple Files",
+      "type": "contingency",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1174",
+      "name": "Pushed to War",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1175",
+      "name": "Pushing Limits",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1176",
+      "name": "Put on the Squeeze",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1177",
+      "name": "Quadrant 14",
+      "type": "location",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1178",
+      "name": "Quadrant 37",
+      "type": "location",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1179",
+      "name": "Quality Leadership",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1180",
+      "name": "Quarantine",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1182",
+      "name": "Question Authority",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1183",
+      "name": "Quick to Anger",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1184",
+      "name": "Rabble Rousers",
+      "type": "group",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1185",
+      "name": "Racial Command",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1186",
+      "name": "Racial Cooperation",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1187",
+      "name": "Racial Hatred",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1188",
+      "name": "Racial Ties",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1190",
+      "name": "Ragesh III",
+      "type": "location",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1191",
+      "name": "Raid Shipping",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1192",
+      "name": "Raising the Stakes",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1193",
+      "name": "Rally the People",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1195",
+      "name": "Ramming",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1196",
+      "name": "Rampage",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1198",
+      "name": "Ranger Lennier",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1199",
+      "name": "Ranger Operations",
+      "type": "group",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1200",
+      "name": "Ranger Strike Team",
+      "type": "group",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1201",
+      "name": "Ranger Training",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1207",
+      "name": "Reap The Whirlwind",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1209",
+      "name": "Rebirth Ceremony",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1210",
+      "name": "Rebuilding Effort",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1212",
+      "name": "Recalled",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1213",
+      "name": "Record Returns",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1214",
+      "name": "Recover and Regroup",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1215",
+      "name": "Red Tape",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1218",
+      "name": "Reeling from the Blows",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1219",
+      "name": "Refuge",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1221",
+      "name": "Refusal to Yield",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1222",
+      "name": "Reign of Terror",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1223",
+      "name": "Relaxation",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1229",
+      "name": "Renowned Victory",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1231",
+      "name": "Reparations",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1232",
+      "name": "Repeating Lasers",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1233",
+      "name": "Reprisal",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1234",
+      "name": "Reprogrammer",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1235",
+      "name": "Reprogramming Team",
+      "type": "group",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1238",
+      "name": "Reservations",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1240",
+      "name": "Resigned to His Fate",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1242",
+      "name": "Resist the Vorlons",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1243",
+      "name": "Resupply Network",
+      "type": "group",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1245",
+      "name": "Retributive Strike",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1246",
+      "name": "Return to Ideals",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1248",
+      "name": "Revenge",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1250",
+      "name": "Reverse Engineering",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1251",
+      "name": "Right Makes Might",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1252",
+      "name": "Rimush",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1253",
+      "name": "Rise of the Republic",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1254",
+      "name": "Rise to Power",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1256",
+      "name": "Rivalry",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1257",
+      "name": "Roam the Stars",
+      "type": "location",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1261",
+      "name": "Rogue",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1259",
+      "name": "Rogue Soul Hunter",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1262",
+      "name": "Round Table",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1263",
+      "name": "Rule By the Masses",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1264",
+      "name": "Rumor Mongers",
+      "type": "group",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1265",
+      "name": "Saber Rattling",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1267",
+      "name": "Saboteurs",
+      "type": "group",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1268",
+      "name": "Sacrifice Play",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1269",
+      "name": "Safety in Numbers",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1270",
+      "name": "Salvage Yard",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1271",
+      "name": "Samuel Drake",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1273",
+      "name": "Sanctity of The Mind",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1274",
+      "name": "Sanctuary",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1279",
+      "name": "Scapegoats",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1280",
+      "name": "Schism",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1281",
+      "name": "Screened",
+      "type": "contingency",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1283",
+      "name": "Search for a Home",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1285",
+      "name": "Sebastian",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1290",
+      "name": "Second Squadron",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1291",
+      "name": "Second United Fleet",
+      "type": "fleet",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1292",
+      "name": "Secondary Control",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1295",
+      "name": "Secret Strike",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1297",
+      "name": "Secret and Arrogant",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1300",
+      "name": "Secure the Home Front",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1302",
+      "name": "Security Detail",
+      "type": "group",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1307",
+      "name": "Security Fleet",
+      "type": "fleet",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1309",
+      "name": "Security Training",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1311",
+      "name": "Seductive Arguments",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1313",
+      "name": "Seeds of Destruction",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1314",
+      "name": "Seeing Shadows",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1315",
+      "name": "Seeking Knowledge",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1316",
+      "name": "Seizing Advantage",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1320",
+      "name": "Senator Young",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1321",
+      "name": "Serendipity",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1322",
+      "name": "Servants of Order",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1323",
+      "name": "Severed Ties",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1324",
+      "name": "Sh'Sak",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1325",
+      "name": "Shadow Aid",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1328",
+      "name": "Shadow Cloud",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1329",
+      "name": "Shadow Contact",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1330",
+      "name": "Shadow Implants",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1331",
+      "name": "Shadow Medallion",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1333",
+      "name": "Shadow Scouts",
+      "type": "fleet",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1334",
+      "name": "Shadow Ship",
+      "type": "fleet",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1336",
+      "name": "Shadow Strike",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1335",
+      "name": "Shadow Strike Fleet",
+      "type": "fleet",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1338",
+      "name": "Shadow Tech Upgrade",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1339",
+      "name": "Shadow War Fleet",
+      "type": "fleet",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1340",
+      "name": "Shadow of a Shadow",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1342",
+      "name": "Shadowwatch",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1343",
+      "name": "Shady Dealings",
+      "type": "contingency",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1344",
+      "name": "Shai Alyt Neroon",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1345",
+      "name": "Shakat",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1347",
+      "name": "Shambah III",
+      "type": "location",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1348",
+      "name": "Shar'kali",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1349",
+      "name": "Sharrukin",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1352",
+      "name": "Sheridan Starkiller",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1354",
+      "name": "Shining Beacon in Space",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1355",
+      "name": "Shiv'kala",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1358",
+      "name": "Show the Colors",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1359",
+      "name": "Shunned",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1360",
+      "name": "Sigma 957",
+      "type": "location",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1361",
+      "name": "Signs and Portents",
+      "type": "contingency",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1362",
+      "name": "Silent Majority",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1363",
+      "name": "Silver Tongue",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1366",
+      "name": "Sleeper Personality",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1367",
+      "name": "Sleeping Z'ha'dum",
+      "type": "location",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1368",
+      "name": "Slow Poison",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1370",
+      "name": "Sneak Attack",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1371",
+      "name": "Sniper",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1372",
+      "name": "Snoop",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1373",
+      "name": "Sogayu",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1374",
+      "name": "Soldier of Darkness",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1375",
+      "name": "Solo Flight",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1376",
+      "name": "Something Always Happens",
+      "type": "contingency",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1377",
+      "name": "Something in the Air",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1378",
+      "name": "Sortie",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1379",
+      "name": "Soul Hunter",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1385",
+      "name": "Spirit of Cooperation",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1386",
+      "name": "Sponsor Rebels",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1388",
+      "name": "Spread Unrest",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1390",
+      "name": "Stagnation",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1392",
+      "name": "Starfire Wheel",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1393",
+      "name": "Stasis",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1394",
+      "name": "State Visit",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1395",
+      "name": "Statement of Position",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1397",
+      "name": "Steal Babylon 4",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1398",
+      "name": "Steal Skills",
+      "type": "contingency",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1399",
+      "name": "Stealing Secrets",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1401",
+      "name": "Stephen Franklin",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1403",
+      "name": "Stirring Rebuke",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1405",
+      "name": "Stop Hostilities",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1409",
+      "name": "Strange Happenings",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1411",
+      "name": "Strength in Adversity",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1412",
+      "name": "Strike Back!",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1414",
+      "name": "Strike at the Heart",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1416",
+      "name": "Suarez Cil'tlakh",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1418",
+      "name": "Subtle Influences",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1419",
+      "name": "Subversion",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1420",
+      "name": "Subvert the Nexus",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1422",
+      "name": "Suicide Run",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1425",
+      "name": "Support Babylon 5",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1432",
+      "name": "Surgeon of Darkness",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1433",
+      "name": "Surgical Strike",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1434",
+      "name": "Surprising Allies",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1435",
+      "name": "Survey In Force",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1436",
+      "name": "Survivor's Guilt",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1438",
+      "name": "Sworn to Shadows",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1439",
+      "name": "Sycophant",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1440",
+      "name": "Syria Planum",
+      "type": "location",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1442",
+      "name": "Tactical Error",
+      "type": "contingency",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1443",
+      "name": "Tactical Nuke",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1445",
+      "name": "Taking Credit",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1446",
+      "name": "Taking Sides",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1448",
+      "name": "Talia Winters",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1449",
+      "name": "Taralenn II",
+      "type": "location",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1451",
+      "name": "Taunts and Games",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1452",
+      "name": "Team Player",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1453",
+      "name": "Techno-Virus",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1454",
+      "name": "Techno-mage",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1455",
+      "name": "Technological Espionage",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1457",
+      "name": "Telepath Block",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1458",
+      "name": "Telepath Colony",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1459",
+      "name": "Telepath Hunter",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1461",
+      "name": "Telepath Recruiters",
+      "type": "group",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1464",
+      "name": "Telepathic Scan",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1465",
+      "name": "Temporary Aid",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1466",
+      "name": "Temptations",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1468",
+      "name": "Tenuous Control",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1469",
+      "name": "Terra Firma",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1470",
+      "name": "Terror Tactics",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1471",
+      "name": "Terrorist Bombings",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1473",
+      "name": "Test Their Mettle",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1477",
+      "name": "The Chosen Ones",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1478",
+      "name": "The Circle is Joined",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1479",
+      "name": "The Conspiracy Deepens",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1480",
+      "name": "The Corps Is Mother",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1481",
+      "name": "The Corps is Father",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1482",
+      "name": "The Dreaming",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1483",
+      "name": "The Eye",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1484",
+      "name": "The Family Zathras",
+      "type": "group",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1485",
+      "name": "The Fen",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1486",
+      "name": "The First One",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1487",
+      "name": "The Great Machine",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1490",
+      "name": "The Growing Conspiracy",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1491",
+      "name": "The Hive",
+      "type": "group",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1494",
+      "name": "The Katai",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1496",
+      "name": "The Lure of Shadow",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1497",
+      "name": "The Messiah Effect",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1499",
+      "name": "The One",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1500",
+      "name": "The Opposition Rises",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1501",
+      "name": "The Path of Conquest",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1502",
+      "name": "The Path to Peace",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1503",
+      "name": "The Price of Fame",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1504",
+      "name": "The Price of Power",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1505",
+      "name": "The Rangers",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1506",
+      "name": "The Regent",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1507",
+      "name": "The Right Contacts",
+      "type": "group",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1508",
+      "name": "The Secret Masters",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1509",
+      "name": "The Spider's Web",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1510",
+      "name": "The Tech",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1511",
+      "name": "The Third Age",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1512",
+      "name": "The Trap Is Sprung",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1513",
+      "name": "The Truth Is Out...",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1514",
+      "name": "The Upper Hand",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1516",
+      "name": "The White Star",
+      "type": "fleet",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1517",
+      "name": "The Young Races Rise",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1518",
+      "name": "Their Own Destiny",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1519",
+      "name": "Thenta Makur",
+      "type": "group",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1520",
+      "name": "There Is Danger, Remember",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1521",
+      "name": "They Are Not For You",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1523",
+      "name": "They're Killing Us!",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1524",
+      "name": "Thieves' Guild",
+      "type": "group",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1529",
+      "name": "Third United Fleet",
+      "type": "fleet",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1530",
+      "name": "Thirdspace",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1532",
+      "name": "This Was a Mistake",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1533",
+      "name": "Thomas",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1534",
+      "name": "Thought Police",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1535",
+      "name": "Thug",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1536",
+      "name": "Ties to the Mighty",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1537",
+      "name": "Time Jump",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1538",
+      "name": "Time Stabilizer",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1541",
+      "name": "To Fight Legends",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1542",
+      "name": "To Make a Stand",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1543",
+      "name": "To Stand Alone",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1545",
+      "name": "Toast to Victory",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1547",
+      "name": "Tomorrow's Children",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1549",
+      "name": "Too Predictable",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1550",
+      "name": "Total War",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1551",
+      "name": "Touched By Vorlons",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1552",
+      "name": "Trace Miller",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1553",
+      "name": "Trade Pact",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1554",
+      "name": "Trade Sanctions",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1555",
+      "name": "Trade War",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1557",
+      "name": "Trakis",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1558",
+      "name": "Transcendence",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1559",
+      "name": "Transfer Point Io",
+      "type": "location",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1560",
+      "name": "Treachery",
+      "type": "contingency",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1561",
+      "name": "Trial By Fire",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1563",
+      "name": "Triple-cross",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1564",
+      "name": "Trivial Gains",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1566",
+      "name": "Truce",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1567",
+      "name": "Trulann",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1568",
+      "name": "Tu'Pari",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1570",
+      "name": "Tunnel of Life & Death",
+      "type": "contingency",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1572",
+      "name": "Tyranny Enthroned",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1574",
+      "name": "Ulterior Motives",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1575",
+      "name": "Unauthorized Scan",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1579",
+      "name": "Under Our Protection",
+      "type": "contingency",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1581",
+      "name": "Undercover Investigation",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1582",
+      "name": "Underground Leader",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1583",
+      "name": "Underground Railroad",
+      "type": "group",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1584",
+      "name": "Underground Resistance",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1587",
+      "name": "Underutilized Resources",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1589",
+      "name": "Unexpected Activity",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1590",
+      "name": "Unexpected Return",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1591",
+      "name": "Unfounded Rumors",
+      "type": "contingency",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1594",
+      "name": "United We Stand",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1595",
+      "name": "Unity",
+      "type": "contingency",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1596",
+      "name": "Universal Enemy",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1597",
+      "name": "Universal Policeman",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1599",
+      "name": "University Complex",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1601",
+      "name": "Unpopular Intervention",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1603",
+      "name": "Unrelenting Pressure",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1604",
+      "name": "Unstuck in Time",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1605",
+      "name": "Unsung Hero",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1612",
+      "name": "VIP Involvement",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1613",
+      "name": "Va'Kal",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1614",
+      "name": "Valarius",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1615",
+      "name": "Valen",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1616",
+      "name": "Valen's War",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1617",
+      "name": "Vendetta",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1619",
+      "name": "Venlesh",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1622",
+      "name": "Vicious Rumors",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1624",
+      "name": "Victory",
+      "type": "fleet",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1626",
+      "name": "Visions in Time",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1627",
+      "name": "Vital Interests",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1628",
+      "name": "Vizak",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1645",
+      "name": "Vorlon",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1631",
+      "name": "Vorlon Allies",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1632",
+      "name": "Vorlon Cruiser",
+      "type": "fleet",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1633",
+      "name": "Vorlon Dreams",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1634",
+      "name": "Vorlon Enhancement",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1635",
+      "name": "Vorlon Order",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1636",
+      "name": "Vorlon Planet Killer",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1637",
+      "name": "Vorlon Protection",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1638",
+      "name": "Vorlon Proxy",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1639",
+      "name": "Vorlon Renegade",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1640",
+      "name": "Vorlon Rescue",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1641",
+      "name": "Vorlon Space",
+      "type": "location",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1642",
+      "name": "Vorlon Strike Fleet",
+      "type": "fleet",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1643",
+      "name": "Vorlon Universe",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1644",
+      "name": "Vorlon War Fleet",
+      "type": "fleet",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1647",
+      "name": "Vree Saucers",
+      "type": "fleet",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1649",
+      "name": "Wade",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1650",
+      "name": "Walkabout",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1652",
+      "name": "War Crimes Trial",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1653",
+      "name": "War Fever",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1654",
+      "name": "War Footing",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1656",
+      "name": "War Protesters",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1657",
+      "name": "War by Popular Decree",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1658",
+      "name": "War of Information",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1665",
+      "name": "Warriors Council",
+      "type": "agenda",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1667",
+      "name": "Watch Your Back",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1668",
+      "name": "We Are Both Damned",
+      "type": "aftermath",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1669",
+      "name": "We Are Not Impressed",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1670",
+      "name": "We Are One",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1671",
+      "name": "We Can't Allow That",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1672",
+      "name": "We Die for The One",
+      "type": "contingency",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1673",
+      "name": "We Have Always Been Here",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1675",
+      "name": "We Think Alike",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1678",
+      "name": "We'll Take Over",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1679",
+      "name": "Well of Forever",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1681",
+      "name": "What Do You Want?",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1683",
+      "name": "Wheel of Fire",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1685",
+      "name": "White Star Fleet",
+      "type": "fleet",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1686",
+      "name": "Who Are You?",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1688",
+      "name": "Who's Your Little Pak'ma'ra?",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1689",
+      "name": "Why Are You Here?",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1691",
+      "name": "William Edgars",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1692",
+      "name": "William Morgan Clark",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1694",
+      "name": "Win-Win Schemes",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1696",
+      "name": "Wisdom of G'Quan",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1698",
+      "name": "With Us or Against Us",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1700",
+      "name": "Withdrawal",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1702",
+      "name": "Work of the Wicked",
+      "type": "conflict",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1703",
+      "name": "Working Relationship",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1704",
+      "name": "Working Together",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1708",
+      "name": "Wushmeshkeshlep Fo",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1709",
+      "name": "Xenophobia",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1711",
+      "name": "Yellow Journalism",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1712",
+      "name": "You Are Expendable",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1714",
+      "name": "You Didn't Mean That",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1716",
+      "name": "You Have No Power Here",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1717",
+      "name": "You Have a Destiny",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1718",
+      "name": "You Know My Reputation",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1719",
+      "name": "You Three Are One",
+      "type": "event",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1725",
+      "name": "Z'athras",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1732",
+      "name": "Z'ha'dum Awakened",
+      "type": "location",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1726",
+      "name": "Za'thras",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1722",
+      "name": "Zat'hras",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1723",
+      "name": "Zath'ras",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1728",
+      "name": "Zathr'as",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1724",
+      "name": "Zathra's",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1727",
+      "name": "Zathras",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1721",
+      "name": "Zathras Who Was",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1729",
+      "name": "Zathras'",
+      "type": "character",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1730",
+      "name": "Zero Sum Game",
+      "type": "enhancement",
+      "category": "unreviewed"
+    },
+    {
+      "id": "owner:1733",
+      "name": "Zog!",
+      "type": "contingency",
+      "category": "unreviewed"
+    }
+  ]
+}

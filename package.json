@@ -18,6 +18,7 @@
     "coverage:cards": "tsx tools/import/src/cli.ts",
     "triage:cards": "tsx tools/import/src/triage.ts",
     "inventory:blocked": "tsx tools/import/src/blocked-inventory.ts",
+    "backlog:cards": "tsx tools/import/src/card-backlog.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "devDependencies": {

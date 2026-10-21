@@ -19,6 +19,8 @@ Open **[generated/blocked-cards.md](generated/blocked-cards.md)** for:
 
 ## How to use it
 
+Start with the [mechanism backlog](generated/card-backlog.md) for the initial assessed batch and suggested implementation order. Its [machine-readable export](../tools/import/out/card-backlog.json) records assessed work packages and every remaining unreviewed blocked printing. Refresh it with `npm run backlog:cards` after triage. Planning classifications do not change card coverage.
+
 1. Pick a **bucket** or short-text cluster that matches an existing EffectOp / behavior flag.
    - `capture-control` means real transfer language (`gain/take control`, `capture`, `steal`), not ordinary “you control …” permission text.
    - Contingencies need a typed `ContingencyBehavior` (host + trigger + ops); empty/optional text alone is not enough for real printings.
