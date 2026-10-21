@@ -1,4 +1,4 @@
-import type { ConflictPolicyKind, TurnRuleKind, CombatRestriction, SustainedBoostSpec } from "@b5/card-behaviors";
+import type { CouncilVoteSpec, ConflictPolicyKind, TurnRuleKind, CombatRestriction, SustainedBoostSpec } from "@b5/card-behaviors";
 import type {
   AbilityName,
   CommandResult,
@@ -564,6 +564,12 @@ export interface MatchState {
   /**
    * Active player-vote effect (Secrets of Success): resolved when the vote tallies.
    */
+  councilVoteEffect?: {
+    sourceId:string; actorSeat:string; chair:string; targetId?:string; targetSeat:string;
+    spec:CouncilVoteSpec; eventPlayId?:string; sequence:number; turn:number; aftermathPlayId?:string;
+    councilYes?:number; councilNo?:number; yesSeats:string[];
+    ballotSeats?:Record<string,string>;
+  };
   playerVoteEffect: {
     kind: "takeOutsideIntoHand";
     actorSeat: string;

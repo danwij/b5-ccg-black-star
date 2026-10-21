@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 1104 blocked printings; 27 assessed; 1077 unreviewed. 30 work packages cover the assessed sample. These are not 30 missing engine primitives.
+Current generated pool: 1099 blocked printings; 29 assessed; 1070 unreviewed. 32 work packages cover the assessed sample. These are not 32 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,43 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### vote-delayed-ready-payments
+
+Classification: extension-needed. Currently blocked: 2.
+
+Capability: Council outcomes that schedule mandatory influence application in the next Ready round.
+
+Cards:
+
+- Invent the Future (owner:712; event; blocked)
+- Trade Sanctions (owner:1554; event; blocked)
+
+Existing code to inspect: CouncilVoteSpec and asynchronous operation linking; Invent the Future and Trade Sanctions owner printings.
+
+Remaining assessment/work: The common council flow now exists, but these cards still require typed scheduled debits and exact Ready-round timing. Invent the Future also scales Shadow/Vorlon loss by yes votes. Keep both blocked until every clause and reversal lifetime is tested.
+
+Acceptance focus: Pass/fail outcomes, per-yes force loss, next-Ready versus end-of-next-Ready timing, insufficient available influence, snapshot/reversal before and after collection, and source departure.
+
+### council-vote-outcomes
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Serializable council/ISA outcomes with ordered ballots and asynchronous effect provenance.
+
+Cards:
+
+- Affirmation of Support (owner:40; event; enabled)
+- Grievance (owner:604; aftermath; enabled)
+- Peace Accord (owner:1073; event; enabled)
+- Spirit of Cooperation (owner:1385; event; enabled)
+- Support Babylon 5 (owner:1425; event; enabled)
+
+Existing code to inspect: docs/council-outcomes-batch.md; CouncilVoteSpec; R1 Votes/Non-Aligned; R2:p80:e9.
+
+Remaining assessment/work: Completed five outcome-bearing printings. Reuse typed pass/fail/always effects, chair-selected order, individual League species ballots with one collective tie-break vote, delayed operation linking and private mandatory discard selection.
+
+Acceptance focus: Yes/no/abstain, weighted council versus ISA ballots, League representation and split ballots, source/target lifecycle, asynchronous reversal/irreversibility, private discard choices and saved vote/choice replay.
 
 ### paid-character-ability-trades
 

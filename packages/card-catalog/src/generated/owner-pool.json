@@ -2022,7 +2022,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target an opposable conflict.  Hold a Babylon 5 vote.  If the vote passes, apply Babylon 5's influence in support of the conflict.  If the vote fails, apply 1 opposition against the conflict for each vote against."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.affirmation-of-support"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "affirmation_of_support.webp"
@@ -2039,9 +2041,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, vote-isa-war-civil] wave=politics",
+    "coverageNote": "Owner printing 40 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -30700,7 +30702,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target the winner of the conflict.  Hold a Babylon 5 vote.  If the vote passes, target loses 1 influence, while you and Babylon 5 gain 1 influence.  If the vote fails, you lose 1 influence.  (Discard this aftermath after play.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.grievance"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "grievance.webp"
@@ -30717,9 +30721,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, vote-isa-war-civil, aftermath-targeting] wave=politics",
+    "coverageNote": "Owner printing 604 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -54556,7 +54560,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Hold a Babylon 5 vote. If the vote passes, reduce all tensions of all players by 1 (to a minimum of 1). If the vote fails, reduce Babylon 5's influence by 2."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.peace-accord"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "peace_accord.webp"
@@ -54573,9 +54579,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil] wave=politics",
+    "coverageNote": "Owner printing 1073 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -70352,7 +70358,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Hold a Babylon 5 vote. If the vote passes, your ambassador gains a Destiny mark. In addition, each player who voted for the measure draws 2 cards. If the vote fails, you must discard 2 cards from your hand."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.spirit-of-cooperation"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "spirit_of_cooperation.webp"
@@ -70369,9 +70377,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, vote-isa-war-civil] wave=politics",
+    "coverageNote": "Owner printing 1385 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -72362,7 +72370,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate your ambassador.  Hold a Babylon 5 vote.  Babylon 5 gains +1 influence for each yes vote.  If the vote passes Babylon 5 gains +1 additional influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.support-babylon-5"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "support_babylon_5.webp"
@@ -72379,9 +72389,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil, activated-rotate] wave=politics",
+    "coverageNote": "Owner printing 1425 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

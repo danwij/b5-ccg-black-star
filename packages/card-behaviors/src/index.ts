@@ -22,7 +22,18 @@ export interface ReadyActionSpec {
   cost?: "highestAbility" | "halfPrintedCost";
 }
 
+export type CouncilVoteAction =
+  | { kind:"babylon"; amount:number; perVote?:"yes"|"no" }
+  | { kind:"conflictStrength"; role:"support"|"oppose"; amount:"babylon"|"no" }
+  | { kind:"tensions"; amount:number; minimum:number }
+  | { kind:"ambassadorMark"; mark:MarkName; amount:number }
+  | { kind:"drawYesVoters"; amount:number }
+  | { kind:"discardActor"; amount:number }
+  | { kind:"actorInfluence"|"targetInfluence"; amount:number };
+export interface CouncilVoteSpec { pass:CouncilVoteAction[]; fail:CouncilVoteAction[]; always?:CouncilVoteAction[] }
+
 export type EffectOp =
+  | { op:"councilVote"; spec:CouncilVoteSpec }
   | { op: "boostNonzeroFromRotationPsi" }
   | { op: "drawCrusadeCards"; amount: number }
   | { op: "reduceInfluencePerAttachedHostDestiny"; pool: "shadow" | "vorlon" | "babylon" }
@@ -437,6 +448,7 @@ export interface CharacterAbilityTrade {
 }
 
 export interface EventBehavior {
+  requireOpposableConflict?: boolean;
   abilityTrade?: CharacterAbilityTrade;
   requireTargetPositivePsi?: boolean;
   rotationSourceDifferentFromTarget?: boolean;
@@ -1301,6 +1313,7 @@ export interface AftermathBehavior {
   useSelectedFilter: boolean;
   /** Who receives aftermath ops (D02 faction default → own-ambassador when unspecified). */
   target?:
+    | "initiator-faction"
     | "none"
     | "own-ambassador"
     | "participant"
@@ -1622,6 +1635,11 @@ function behavior(entry: Behavior): Behavior {
 }
 
 const BASE_BEHAVIORS: readonly Behavior[] = [
+  behavior({"id": "event.affirmation-of-support", "event": {"influenceCost": 1, "target": "conflict", "recordEffects": true, "ops": [{"op": "councilVote", "spec": {"pass": [{"kind": "conflictStrength", "role": "support", "amount": "babylon"}], "fail": [{"kind": "conflictStrength", "role": "oppose", "amount": "no"}]}}], "requireOpposableConflict": true}}),
+  behavior({"id": "event.peace-accord", "event": {"influenceCost": 0, "target": "none", "recordEffects": true, "ops": [{"op": "councilVote", "spec": {"pass": [{"kind": "tensions", "amount": -1, "minimum": 1}], "fail": [{"kind": "babylon", "amount": -2}]}}]}}),
+  behavior({"id": "event.spirit-of-cooperation", "event": {"influenceCost": 0, "target": "none", "recordEffects": true, "ops": [{"op": "councilVote", "spec": {"pass": [{"kind": "ambassadorMark", "mark": "destiny", "amount": 1}, {"kind": "drawYesVoters", "amount": 2}], "fail": [{"kind": "discardActor", "amount": 2}]}}]}}),
+  behavior({"id": "event.support-babylon-5", "event": {"influenceCost": 0, "target": "none", "recordEffects": true, "ops": [{"op": "councilVote", "spec": {"always": [{"kind": "babylon", "amount": 1, "perVote": "yes"}], "pass": [{"kind": "babylon", "amount": 1}], "fail": []}}], "rotateControlledCharacter": {"ambassador": true}}}),
+  behavior({"id": "aftermath.grievance", "aftermath": {"needsWon": true, "needsParticipant": false, "needsSupported": false, "conflictTypes": [], "immediate": true, "immediatePerTarget": true, "useSelectedFilter": false, "target": "initiator-faction", "anyPlayerMayPlay": true, "ops": [{"op": "councilVote", "spec": {"pass": [{"kind": "targetInfluence", "amount": -1}, {"kind": "actorInfluence", "amount": 1}, {"kind": "babylon", "amount": 1}], "fail": [{"kind": "actorInfluence", "amount": -1}]}}]}}),
   behavior({"id": "event.a-time-for-heroes", "event": {"influenceCost": 0, "target": "none", "recordEffects": true, "abilityTrade": {"ability": "leadership", "penalties": ["intrigue", "diplomacy"]}, "ops": []}}),
   behavior({"id": "event.cloak-and-dagger", "event": {"influenceCost": 0, "target": "none", "recordEffects": true, "abilityTrade": {"ability": "intrigue", "penalties": ["diplomacy", "leadership"]}, "ops": []}}),
   behavior({"id": "event.silver-tongue", "event": {"influenceCost": 0, "target": "none", "recordEffects": true, "abilityTrade": {"ability": "diplomacy", "penalties": ["intrigue", "leadership"]}, "ops": []}}),
