@@ -3,7 +3,7 @@ import type { AbilityName, MarkName, CardType } from "@b5/rules-api";
 /** Reviewed predicates for a filtered main-deck search. */
 export type DeckSearchFilter = "location" | "contingency" | "conspiracy-requirement" | "brakiri-ambassador" | "brakiri-character-or-fleet" | "character";
 
-export type CombatRestriction = "no-attack" | "no-being-attacked" | "no-attack-damage" | "no-damage-when-attacked" | "no-large-fleet-attackers";
+export type CombatRestriction = "no-attack" | "no-being-attacked" | "no-attack-damage" | "no-damage-when-attacked" | "no-large-fleet-attackers" | "ignore-leader-military";
 
 export type ConflictPolicyKind = "protect-aftermath" | "exclude-neutral" | "insufficient-support" | "intrigue-opposition" | "neutral-sponsor-cost";
 
@@ -129,7 +129,7 @@ export type EffectOp =
       perMark?: MarkName;
       perMarkAmount?: number;
     }
-  | { op: "printedAbility"; ability: AbilityName; amount: number; floor?: number }
+  | { op: "printedAbility"; ability: AbilityName; amount: number; floor?: number; until?:"endOfTurn" }
   /** Approval of the Grey: move targets[0] from support into the Inner Circle for free. */
   | { op: "promoteTargetToInnerCircle" }
   /** What Are You?: move an Inner Circle character to the supporting row. */
@@ -452,6 +452,8 @@ export interface CharacterAbilityTrade {
 }
 
 export interface EventBehavior {
+  readyTarget?: {ability?:AbilityName;above?:number};
+  staysUntilEndOfTurn?: boolean;
   requireOpposableConflict?: boolean;
   abilityTrade?: CharacterAbilityTrade;
   requireTargetPositivePsi?: boolean;
@@ -977,6 +979,7 @@ export interface EnhancementBehavior {
   };
   /** Permanent ability granted to the attached host while this enhancement remains. */
   hostAbility?: { ability: AbilityName; amount: number };
+  initiativeAbilitySnapshot?: {ability:AbilityName;from:AbilityName;excludeBehavior:string};
   /** Multiple permanent abilities on the host (Advanced Training). */
   hostAbilities?: Array<{ ability: AbilityName; amount: number }>;
   /** Host boldTraits must include this substring (Advanced Training → Ranger). */
@@ -1644,6 +1647,11 @@ function behavior(entry: Behavior): Behavior {
 }
 
 const BASE_BEHAVIORS: readonly Behavior[] = [
+  behavior({id:"event.diplomatic-blunder",event:{influenceCost:1,target:"character",readyTarget:{ability:"diplomacy",above:1},recordEffects:true,ops:[{op:"setCurrentAbility",ability:"diplomacy",value:1}]}}),
+  behavior({id:"event.lack-of-subtlety",event:{influenceCost:1,target:"character",readyTarget:{ability:"intrigue",above:1},recordEffects:true,ops:[{op:"setCurrentAbility",ability:"intrigue",value:1}]}}),
+  behavior({id:"event.the-fen",event:{influenceCost:1,target:"fleet",staysUntilEndOfTurn:true,readyTarget:{},recordEffects:true,ops:[{op:"printedAbility",ability:"military",amount:-5,floor:0,until:"endOfTurn"},{op:"grantCombatRestriction",restriction:"ignore-leader-military"}]}}),
+  behavior({id:"enhancement.covert-allies",enhancement:{attachTo:"character",hostControl:"any",allowNeutralizedHost:true,uniquePerHost:true,initiativeAbilitySnapshot:{ability:"intrigue",from:"diplomacy",excludeBehavior:"enhancement.power-posturing"}}}),
+  behavior({id:"enhancement.power-posturing",enhancement:{attachTo:"character",hostControl:"any",allowNeutralizedHost:true,uniquePerHost:true,initiativeAbilitySnapshot:{ability:"diplomacy",from:"intrigue",excludeBehavior:"enhancement.covert-allies"}}}),
   behavior({id:"character.centauri-fanatic",character:{sponsorMinRaceFactions:{race:"Centauri",count:2},outsideAttackRace:{race:"Centauri",ability:"intrigue",requireTargetPositiveAbility:true}}}),
   behavior({id:"character.human-fanatic",character:{sponsorMinRaceFactions:{race:"Human",count:2},outsideAttackRace:{race:"Human",ability:"diplomacy",requireTargetPositiveAbility:true}}}),
   behavior({id:"character.minbari-fanatic",character:{sponsorMinRaceFactions:{race:"Minbari",count:2},outsideAttackRace:{race:"Minbari",ability:"diplomacy",requireTargetPositiveAbility:true}}}),

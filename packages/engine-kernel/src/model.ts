@@ -57,6 +57,7 @@ export interface ReadyActionReceipt {
   dispositions: Array<{actionId:string;revision:number;before:{canceled:boolean;preserved:boolean};after:{canceled:boolean;preserved:boolean};sourceId:string;generation:number}>;
 }
 export interface CardInstance {
+  hostAbilitySnapshot?: {hostGeneration:number;amount:number};
   constructionTokens?: number;
   /** Choice for this sponsored fleet entry; absent for other entry methods. */
   fleetMode?: "pre-attack" | "leadership" | "opposition";
@@ -331,7 +332,7 @@ export interface OperationRecord {
   readyReceipt?: ReadyActionReceipt;
   afterModifiers?: boolean;
   zoneBefore?: CardInstance["zone"];
-  discardedEnhancement?: Pick<CardInstance, "zone" | "attachedTo" | "hostAbilitySelection" | "linkedInstanceId" | "continuous" | "printedDelta" | "enhancedFactionSeat" | "combatRestrictions" | "sustainedAbility" | "neutralizedAtGeneration" | "readySkips" | "entryGeneration">;
+  discardedEnhancement?: Pick<CardInstance, "zone" | "attachedTo" | "hostAbilitySelection" | "hostAbilitySnapshot" | "linkedInstanceId" | "continuous" | "printedDelta" | "enhancedFactionSeat" | "combatRestrictions" | "sustainedAbility" | "neutralizedAtGeneration" | "readySkips" | "entryGeneration">;
   discardedChildren?: Array<{ id: string; zone: CardInstance["zone"]; generation: number }>;
   priorController?: string;
   zoneChange?: "promote" | "discard";
@@ -399,6 +400,7 @@ export interface AftermathPlayRecord {
 
 /** Ledger entry for an event play (Not Meant to Be / REV). */
 export interface EventPlayRecord {
+  sourceEntryGeneration?:number;
   sourceInstanceId?: string;
   id: string;
   definitionId: string;

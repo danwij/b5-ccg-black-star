@@ -2,10 +2,110 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 1084,
-  "assessedBlockedCount": 34,
-  "unreviewedCount": 1050,
+  "blockedCount": 1079,
+  "assessedBlockedCount": 37,
+  "unreviewedCount": 1042,
   "tasks": [
+    {
+      "id": "fixed-ability-and-printed-fleet-penalties",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:363",
+          "name": "Diplomatic Blunder",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Target ready character with Diplomacy greater than 1 has his Diplomacy lowered to 1. (Bonuses applied later this turn raise the ability from the new base of 1.)  This effect expires at the end of the turn."
+        },
+        {
+          "id": "owner:768",
+          "name": "Lack of Subtlety",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Target ready character with Intrigue greater than 1 has his Intrigue lowered to 1.  (Bonuses applied later this turn raise the ability from the new base of 1.)  This effect expires at the end of the turn."
+        },
+        {
+          "id": "owner:1485",
+          "name": "The Fen",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Limited. Target a ready fleet: Its printed Military is reduced by 5 (to a minimum of zero), and any increase in Military due to leaders is ignored.  These effects expire at the end of this turn."
+        }
+      ],
+      "capability": "Current ability rebasing and temporary printed Military/leadership suppression",
+      "evidence": "docs/ability-state-batch.md; setCurrentAbility, readyTarget, timed printedAbility; R2:p31:e8",
+      "gap": "Completed Diplomatic Blunder, Lack of Subtlety and The Fen. Reuse fixed-at-play penalties, explicit current/ready qualification, exact printed-delta expiry and leader suppression. The Fen remains in play until expiry so Limited identity is enforced.",
+      "acceptance": "Later modifiers, damage applied once, printed versus current values, floors and unrelated bonuses, real leader samples, neutralization/severe damage preservation, event reversal, source departure and repeated play identity.",
+      "blockedCount": 0
+    },
+    {
+      "id": "initiative-ability-snapshots",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:293",
+          "name": "Covert Allies",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "The target character gains a bonus to his Intrigue equal to half his Diplomacy (excluding any bonus from Power Posturing), rounded up.  This bonus is recalculated each determine initiative step.."
+        },
+        {
+          "id": "owner:1119",
+          "name": "Power Posturing",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "The target character gains a bonus to his Diplomacy equal to half his Intrigue (excluding any bonus from Covert Allies), rounded up. This bonus is recalculated every determine initiative step."
+        }
+      ],
+      "capability": "Frozen cross-ability enhancement bonuses refreshed at determine initiative with explicit reciprocal exclusion",
+      "evidence": "docs/ability-state-batch.md; initiativeAbilitySnapshot; R2:p26:e13 and p90:e10",
+      "gap": "Completed Covert Allies and Power Posturing. Compute a rounded-up half-current-ability amount at attachment and each initiative step, excluding every bonus from the named counterpart. Keep source/host generation, blanking, restoration and replacement transfer semantics explicit.",
+      "acceptance": "Both entry orders, no feedback across repeated refresh, odd rounding, damage/healing between steps, source removal/blanking, host generation and saved views.",
+      "blockedCount": 0
+    },
+    {
+      "id": "ability-learning-and-current-psi",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:497",
+          "name": "Fast Learner",
+          "type": "enhancement",
+          "coverage": "blocked",
+          "effectiveText": "Each time the target character participates in a conflict and is not neutralized that turn, he gains +1 to the printed ability he used in the conflict, to a maximum of 5."
+        },
+        {
+          "id": "owner:1634",
+          "name": "Vorlon Enhancement",
+          "type": "enhancement",
+          "coverage": "blocked",
+          "effectiveText": "Requires 4 Vorlon marks to play.  Target a character with a Psi of 1 or more.  That characters Psi is raised to 15."
+        }
+      ],
+      "capability": "Printed ability learning and persistent current-Psi rebasing",
+      "evidence": "Timed printedAbility and initiative snapshots; Fast Learner and Vorlon Enhancement owner text; R2 Vorlon Enhancement entries",
+      "gap": "Fast Learner still needs exact participation-history timing, used source ability and cap-five learning. Vorlon Enhancement still needs entry-only Psi eligibility, current-versus-printed rebasing and its named Latent Telepath/Dust/Exercises interactions. Neither is enabled from the new fixed penalty or snapshot hooks.",
+      "acceptance": "Multiple participations, neutralization late in turn, real Psi versus conversion, subsequent ability changes, source departure, mark requirements and named reversal interactions.",
+      "blockedCount": 2
+    },
+    {
+      "id": "limited-draw-trigger-events",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:1223",
+          "name": "Relaxation",
+          "type": "event",
+          "coverage": "blocked",
+          "effectiveText": "Limited. Target another player.  During this turn's Draw Round, if that player spends influence to draw one or more additional cards, you draw 3 additional cards."
+        }
+      ],
+      "capability": "Limited event table lifetime with a target paid-draw trigger",
+      "evidence": "EventBehavior.staysUntilEndOfTurn; Relaxation owner printing; R1 Discards and Limited",
+      "gap": "Reuse real event presence for Limited identity, but add the exact first qualifying paid-draw trigger and three-card award. Merely retaining the event card on the table does not implement Relaxation.",
+      "acceptance": "Another-player target, zero/one/multiple paid draws, no repeat award, card/deck exhaustion, event reversal before information is revealed, expiry and saved draw choices.",
+      "blockedCount": 1
+    },
     {
       "id": "racial-fanatic-attacks",
       "category": "extension-needed",
@@ -1922,12 +2022,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:293",
-      "name": "Covert Allies",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:294",
       "name": "Crawling Chaos",
       "type": "event",
@@ -2171,12 +2265,6 @@
       "id": "owner:359",
       "name": "Develop Relationship",
       "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:363",
-      "name": "Diplomatic Blunder",
-      "type": "event",
       "category": "unreviewed"
     },
     {
@@ -2633,12 +2721,6 @@
       "id": "owner:495",
       "name": "Far Reaching Schemes",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:497",
-      "name": "Fast Learner",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {
@@ -3635,12 +3717,6 @@
       "id": "owner:765",
       "name": "Kullenbrak",
       "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:768",
-      "name": "Lack of Subtlety",
-      "type": "event",
       "category": "unreviewed"
     },
     {
@@ -4892,12 +4968,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1119",
-      "name": "Power Posturing",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1120",
       "name": "Power Supreme",
       "type": "agenda",
@@ -5321,12 +5391,6 @@
       "id": "owner:1222",
       "name": "Reign of Terror",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1223",
-      "name": "Relaxation",
-      "type": "event",
       "category": "unreviewed"
     },
     {
@@ -6278,12 +6342,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1485",
-      "name": "The Fen",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1486",
       "name": "The First One",
       "type": "aftermath",
@@ -6857,12 +6915,6 @@
       "id": "owner:1633",
       "name": "Vorlon Dreams",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1634",
-      "name": "Vorlon Enhancement",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {

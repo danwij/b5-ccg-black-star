@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 1084 blocked printings; 34 assessed; 1050 unreviewed. 39 work packages cover the assessed sample. These are not 39 missing engine primitives.
+Current generated pool: 1079 blocked printings; 37 assessed; 1042 unreviewed. 43 work packages cover the assessed sample. These are not 43 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,74 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### fixed-ability-and-printed-fleet-penalties
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Current ability rebasing and temporary printed Military/leadership suppression.
+
+Cards:
+
+- Diplomatic Blunder (owner:363; event; enabled)
+- Lack of Subtlety (owner:768; event; enabled)
+- The Fen (owner:1485; event; enabled)
+
+Existing code to inspect: docs/ability-state-batch.md; setCurrentAbility, readyTarget, timed printedAbility; R2:p31:e8.
+
+Remaining assessment/work: Completed Diplomatic Blunder, Lack of Subtlety and The Fen. Reuse fixed-at-play penalties, explicit current/ready qualification, exact printed-delta expiry and leader suppression. The Fen remains in play until expiry so Limited identity is enforced.
+
+Acceptance focus: Later modifiers, damage applied once, printed versus current values, floors and unrelated bonuses, real leader samples, neutralization/severe damage preservation, event reversal, source departure and repeated play identity.
+
+### initiative-ability-snapshots
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Frozen cross-ability enhancement bonuses refreshed at determine initiative with explicit reciprocal exclusion.
+
+Cards:
+
+- Covert Allies (owner:293; enhancement; enabled)
+- Power Posturing (owner:1119; enhancement; enabled)
+
+Existing code to inspect: docs/ability-state-batch.md; initiativeAbilitySnapshot; R2:p26:e13 and p90:e10.
+
+Remaining assessment/work: Completed Covert Allies and Power Posturing. Compute a rounded-up half-current-ability amount at attachment and each initiative step, excluding every bonus from the named counterpart. Keep source/host generation, blanking, restoration and replacement transfer semantics explicit.
+
+Acceptance focus: Both entry orders, no feedback across repeated refresh, odd rounding, damage/healing between steps, source removal/blanking, host generation and saved views.
+
+### ability-learning-and-current-psi
+
+Classification: extension-needed. Currently blocked: 2.
+
+Capability: Printed ability learning and persistent current-Psi rebasing.
+
+Cards:
+
+- Fast Learner (owner:497; enhancement; blocked)
+- Vorlon Enhancement (owner:1634; enhancement; blocked)
+
+Existing code to inspect: Timed printedAbility and initiative snapshots; Fast Learner and Vorlon Enhancement owner text; R2 Vorlon Enhancement entries.
+
+Remaining assessment/work: Fast Learner still needs exact participation-history timing, used source ability and cap-five learning. Vorlon Enhancement still needs entry-only Psi eligibility, current-versus-printed rebasing and its named Latent Telepath/Dust/Exercises interactions. Neither is enabled from the new fixed penalty or snapshot hooks.
+
+Acceptance focus: Multiple participations, neutralization late in turn, real Psi versus conversion, subsequent ability changes, source departure, mark requirements and named reversal interactions.
+
+### limited-draw-trigger-events
+
+Classification: extension-needed. Currently blocked: 1.
+
+Capability: Limited event table lifetime with a target paid-draw trigger.
+
+Cards:
+
+- Relaxation (owner:1223; event; blocked)
+
+Existing code to inspect: EventBehavior.staysUntilEndOfTurn; Relaxation owner printing; R1 Discards and Limited.
+
+Remaining assessment/work: Reuse real event presence for Limited identity, but add the exact first qualifying paid-draw trigger and three-card award. Merely retaining the event card on the table does not implement Relaxation.
+
+Acceptance focus: Another-player target, zero/one/multiple paid draws, no repeat award, card/deck exhaustion, event reversal before information is revealed, expiry and saved draw choices.
 
 ### racial-fanatic-attacks
 

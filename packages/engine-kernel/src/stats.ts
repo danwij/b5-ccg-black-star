@@ -654,7 +654,7 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
       if (aura && !source.faceDown && !cardTextBlanked(state, source, catalog) && state.conflicts.some(conflict => (conflict.status === "initiated" || conflict.status === "resolved") && conflict.type === aura.conflictType && conflictTargetsController(state, conflict, card.controllerSeat))) total += aura.amount;
     }
     const leader = Object.values(state.instances).find((other) => ledFleetIds(state, other).includes(card.id));
-    if (leader && !leader.neutralized) {
+    if (leader && !leader.neutralized && !(card.combatRestrictions??[]).some(effect=>effect.kind==="ignore-leader-military" && effect.generation===card.entryGeneration && effect.untilTurn>=state.turn)) {
       const leaderDef = catalog.get(leader.definitionId);
       if (leaderDef) total += baseAbility(leader, leaderDef, "leadership", state) + fleetLeadershipBonus(state, leader, catalog);
     }
@@ -684,6 +684,7 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
       Object.values(attachedDef.behaviorRefsByRuleset)[0];
     const enhancement = cardTextBlanked(state, attached, catalog) ? undefined : getBehavior(attachedBehaviorId)?.enhancement;
     if (!blocksIncrease && enhancement?.hostHighestAbilityBonus && attached.hostAbilitySelection?.ability === ability && attached.hostAbilitySelection.hostGeneration === card.entryGeneration) total += enhancement.hostHighestAbilityBonus;
+    if(!blocksIncrease && enhancement?.initiativeAbilitySnapshot?.ability===ability && attached.hostAbilitySnapshot?.hostGeneration===card.entryGeneration)total+=attached.hostAbilitySnapshot.amount;
     const targeted = enhancement?.hostAbilityWhenFactionTargeted;
     if (!blocksIncrease && targeted?.ability === ability && state.conflicts.some(conflict => (conflict.status === "initiated" || conflict.status === "resolved") && conflict.type === targeted.conflictType && conflictTargetsController(state, conflict, targeted.faction === "source" ? attached.controllerSeat : card.controllerSeat))) total += targeted.amount;
     const scaled = enhancement?.hostAbilityPerBabylonInfluence;

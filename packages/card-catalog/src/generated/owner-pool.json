@@ -14907,7 +14907,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "The target character gains a bonus to his Intrigue equal to half his Diplomacy (excluding any bonus from Power Posturing), rounded up.  This bonus is recalculated each determine initiative step.."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.covert-allies"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "covert_allies.webp"
@@ -14924,9 +14926,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 293 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -18425,7 +18427,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target ready character with Diplomacy greater than 1 has his Diplomacy lowered to 1. (Bonuses applied later this turn raise the ability from the new base of 1.)  This effect expires at the end of the turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.diplomatic-blunder"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "diplomatic_blunder.webp"
@@ -18442,9 +18446,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 363 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -39091,7 +39095,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target ready character with Intrigue greater than 1 has his Intrigue lowered to 1.  (Bonuses applied later this turn raise the ability from the new base of 1.)  This effect expires at the end of the turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.lack-of-subtlety"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "lack_of_subtlety.webp"
@@ -39108,9 +39114,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 768 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -56902,7 +56908,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "The target character gains a bonus to his Diplomacy equal to half his Intrigue (excluding any bonus from Covert Allies), rounded up. This bonus is recalculated every determine initiative step."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.power-posturing"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "power_posturing.webp"
@@ -56919,9 +56927,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 1119 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -75431,7 +75439,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Limited. Target a ready fleet: Its printed Military is reduced by 5 (to a minimum of zero), and any increase in Military due to leaders is ignored.  These effects expire at the end of this turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.the-fen"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "the_fen.webp"
@@ -75448,9 +75458,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 1485 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
