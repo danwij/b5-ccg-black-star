@@ -25,7 +25,8 @@ export interface ReadyActionSpec {
 export type EffectOp =
   | { op: "readyAction"; spec: ReadyActionSpec }
   | { op: "grantAbilityConversion"; conversion: AbilityConversion }
-  | { op:"bankSponsorshipDiscount"; amount:number }
+  | { op:"bankSponsorshipDiscount"; amount:number; trait?:string }
+  | { op:"addConstructionToken" }
   | { op: "loseBabylonInfluence"; amount: number }
   | { op: "addMarksPerOutcomeMargin"; mark: MarkName; base: number; per: number }
   | { op: "neutralizeWithSevereFromMarks"; actorMark: MarkName; targetMark: MarkName }
@@ -625,6 +626,7 @@ export interface AbilityWhileBonus {
   conflictType?: string;
   /** Conflict must target this character's controlling faction (or a card they control). */
   targetsController?: boolean;
+  targetsFactionOnly?: boolean;
   /** Conflict must name this card as its target (e.g. G'Kar while targeted by Intrigue). */
   selfIsConflictTarget?: boolean;
   /** Controller must be at war with at least one faction. */
@@ -810,6 +812,8 @@ export interface CharacterBehavior {
 }
 
 export interface GroupBehavior {
+  sponsorWithoutRotation?: boolean;
+  sponsorEnhancements?: boolean;
   sponsorByTraitDiscount?: {trait:string;amount:number};
   countedCharacterAuras?: Array<{countTrait:string;recipientTrait?:string;recipientNames?:string[];amount:number;nonzeroOnly?:boolean}>;
   psiPerMarkAura?: {race:string;mark:MarkName;ambassadorTrait:string;ambassadorBonus:number};
@@ -1560,6 +1564,7 @@ export interface LocationBehavior {
 }
 
 export interface Behavior {
+  constructionDiscount?: { amount: number; fleetsOnly?: boolean };
   id: string;
   event?: EventBehavior;
   conflict?: ConflictBehavior;
@@ -1592,6 +1597,12 @@ function behavior(entry: Behavior): Behavior {
 }
 
 const BASE_BEHAVIORS: readonly Behavior[] = [
+  behavior({"id": "character.administrator-drake", "character": {"sponsorMarksRequired": {"mark": "conspiracy", "amount": 4}, "abilityWhile": {"ability": "diplomacy", "amount": 4, "role": "oppose", "conflictType": "diplomacy", "targetsController": true, "targetsFactionOnly": true}, "activated": {"validateTargets": true,"rotate": true, "target": "none", "ops": [{"op": "bankSponsorshipDiscount", "amount": 2, "trait": "Psi Corps"}]}}}),
+  behavior({"id": "group.efficiency-engineers", "group": {"sponsorWithoutRotation": true, "sponsorEnhancements": true}}),
+  behavior({"id": "character.general-hague", "constructionDiscount": {"amount": 2, "fleetsOnly": true}, "character": {"activated": {"validateTargets": true,"rotate": true, "target": "none", "ops": [{"op": "addConstructionToken"}]}}}),
+  behavior({"id": "location.quadrant-14", "constructionDiscount": {"amount": 2, "fleetsOnly": true}, "location": {"activated": {"validateTargets": true,"rotate": true, "target": "none", "ops": [{"op": "addConstructionToken"}]}}}),
+  behavior({"id": "location.ragesh-iii", "constructionDiscount": {"amount": 1, "fleetsOnly": false}, "location": {"activated": {"validateTargets": true,"rotate": true, "target": "none", "ops": [{"op": "addConstructionToken"}]}}}),
+
   behavior({"id": "aftermath.crisis-of-self", "aftermath": {"uniquePerHost": true,"requireTargetInitiatorFaction": true,"needsParticipant": false, "needsSupported": false, "conflictTypes": [], "immediate": false, "useSelectedFilter": false, "validateTargetEntries": true, "needsWon": false, "target": "any-participant", "requireNotAmbassador": true, "allowParticipantLeaders": true, "remainsInPlay": true, "hostReadyDoublePrintedCostAndDiscard": true, "ops": [{"op": "rotateTargetIfReady"}]}}),
   behavior({"id": "aftermath.disenchantment", "aftermath": {"requireTargetInitiatorFaction": true,"needsParticipant": false, "needsSupported": false, "conflictTypes": [], "immediate": false, "useSelectedFilter": false, "validateTargetEntries": true, "needsWon": false, "target": "any-participant", "requireNotAmbassador": true, "requireTargetInnerCircle": true, "allowParticipantLeaders": true, "ops": [{"op": "demoteTargetToSupport"}, {"op": "skipNextReady"}]}}),
   behavior({"id": "aftermath.first-one-intervention", "aftermath": {"anyPlayerMayPlay": true,"needsParticipant": true, "needsSupported": false, "conflictTypes": [], "immediate": false, "useSelectedFilter": false, "validateTargetEntries": true, "needsWon": false, "target": "participant-fleet", "requireShadowWarAndNoElderMarks": true, "requireTargetSupportedElderConflict": true, "ops": [{"op": "neutralizeTarget"}]}}),

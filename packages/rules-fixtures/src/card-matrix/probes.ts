@@ -1,3 +1,4 @@
+import { sponsorResourceIds, probeSponsorResource } from "../sponsor-resource-fixtures";
 import { developmentIds, probeDevelopment } from "../development-fixtures";
 import { participationUpgradeIds, probeParticipationUpgrade } from "../participation-upgrade-fixtures";
 import { eventSelectionIds, probeEventSelection } from "../event-selection-fixtures";
@@ -300,6 +301,7 @@ export function probeCore(plan: CardTestPlan): void {
  * Also asserts the nearest illegal neighbor when a target kind exists.
  */
 export function probeMechanism(plan: CardTestPlan): void {
+  if(sponsorResourceIds.includes(plan.card.id)){probeSponsorResource(plan.card.id);return;}
   if(developmentIds.includes(plan.card.id)){probeDevelopment(plan.card.id);return;}
   if(participationUpgradeIds.includes(plan.card.id)){probeParticipationUpgrade(plan.card.id);return;}
   if(eventSelectionIds.includes(plan.card.id)){probeEventSelection(plan.card.id);return;}
@@ -2296,6 +2298,7 @@ export function probeMechanism(plan: CardTestPlan): void {
  * Asserts type eligibility and, for fleet-AOE aftermaths, that each fleet is a participant target.
  */
 export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefinition, interactType: CardType): void {
+  if(sponsorResourceIds.includes(plan.card.id)){probeSponsorResource(plan.card.id,counterpart);return;}
   if(developmentIds.includes(plan.card.id)){probeDevelopment(plan.card.id,counterpart);return;}
   if(participationUpgradeIds.includes(plan.card.id)){probeParticipationUpgrade(plan.card.id,counterpart);return;}
   if(eventSelectionIds.includes(plan.card.id)){probeEventSelection(plan.card.id,counterpart);return;}

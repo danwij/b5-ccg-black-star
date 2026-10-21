@@ -1710,7 +1710,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires 4 Conspiracy Marks to sponsor. Administrator Drake gains +4 Diplomacy while opposing a Diplomacy conflict which targets your faction. Rotate Administrator Drake to reduce the cost of the next Psi Corps character you sponsor this turn by 2."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.administrator-drake"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "administrator_drake.webp"
@@ -1727,9 +1729,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, psi-corps, activated-rotate] wave=politics",
+    "coverageNote": "Owner printing 34 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -21743,7 +21745,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple. You may sponsor this group without rotating an Inner Circle character. You may rotate this group to sponsor an enhancement (as if this group were an Inner Circle character)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.efficiency-engineers"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "efficiency_engineers.webp"
@@ -21760,9 +21764,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, activated-rotate, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Owner printing 428 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -29556,7 +29560,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate General Hague as an action to add a construction token to this card.  Each time you sponsor a fleet, remove all construction tokens from General Hague.  Each token removed reduces the cost for your to sponsor that fleet by 2 (to a minimum cost of 0)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.general-hague"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "general_hague.webp"
@@ -29573,9 +29579,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, activated-rotate] wave=replace-attach",
+    "coverageNote": "Owner printing 582 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -59766,7 +59772,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Location's Military may only be used to oppose conflicts targeting this location.  Rotate Quadrant 14 as an action to add a construction token to this card.  Each time you sponsor a fleet, remove all construction tokens from Quadrant 14.  Each token removed reduces the cost for you to sponsor that fleet by 2 (to a minimum cost of 0)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "location.quadrant-14"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "quadrant_14.webp"
@@ -59783,9 +59791,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, activated-rotate] wave=replace-attach",
+    "coverageNote": "Owner printing 1177 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -60416,7 +60424,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Location's Military may only be used to oppose conflicts targeting this location.  Rotate this Ragesh III as an action to add a construction token to this card.  Each time you sponsor a card, remove all construction tokens from Ragesh III.  Each token removes reduces the cost for you to sponsor that card by 1 (to a minimum of 0)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "location.ragesh-iii"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "ragesh_iii.webp"
@@ -60433,9 +60443,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, activated-rotate] wave=replace-attach",
+    "coverageNote": "Owner printing 1190 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

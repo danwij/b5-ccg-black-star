@@ -149,6 +149,7 @@ function whileBonusApplies(
     | "role"
     | "conflictType"
     | "targetsController"
+    | "targetsFactionOnly"
     | "targetsLocation"
     | "controllerTargetedWithoutParticipation"
     | "selfIsConflictTarget"
@@ -190,6 +191,7 @@ function whileBonusApplies(
 
     for (const conflict of active) {
       if (bonus.conflictType && conflict.type !== bonus.conflictType) continue;
+    if (bonus.targetsFactionOnly && conflict.targetFactionSeat !== card.controllerSeat) continue;
       if (bonus.targetsController && !conflictTargetsController(state, conflict, card.controllerSeat)) continue;
       if (bonus.targetsLocation && !conflict.targetLocationId) continue;
       if (bonus.whileInitiatorIsController && conflict.initiatorSeat !== card.controllerSeat) continue;
@@ -221,6 +223,7 @@ function whileBonusApplies(
 
   for (const conflict of active) {
     if (bonus.conflictType && conflict.type !== bonus.conflictType) continue;
+    if (bonus.targetsFactionOnly && conflict.targetFactionSeat !== card.controllerSeat) continue;
     if (bonus.conflictBoldTrait && !conflictHasBoldTrait(state, conflict, bonus.conflictBoldTrait, catalog)) continue;
     if (bonus.targetsController && !conflictTargetsController(state, conflict, card.controllerSeat)) continue;
     if (bonus.targetsLocation && !conflict.targetLocationId) continue;
@@ -236,6 +239,7 @@ function whileBonusApplies(
 
     const commitment = conflict.commitments.find((entry) => {
       if (entry.instanceId !== card.id) return false;
+      if ((entry.entryGeneration !== undefined && entry.entryGeneration !== card.entryGeneration) || !actionActive(state, entry.cardActionId)) return false;
       if (bonus.anyParticipationRole) return true;
       return entry.role !== "leader";
     });
@@ -504,7 +508,7 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
   if (behavior?.character?.destinyToDiplomacyLeadership && (ability === "diplomacy" || ability === "leadership")) {
     total += card.marks.destiny ?? 0;
   }
-  if (behavior?.character?.abilityWhile) {
+  if (behavior?.character?.abilityWhile && !cardTextBlanked(state, card, catalog) && !(blocksIncrease && behavior.character.abilityWhile.amount > 0)) {
     total += abilityWhileBonus(state, card, behavior.character.abilityWhile, ability, catalog);
   }
   if (!cardTextBlanked(state, card, catalog)) {

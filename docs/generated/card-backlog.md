@@ -2,9 +2,9 @@
 
 Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
-Initial text-and-code planning pass: first three alphabetically listed blocked printings of each primary type. Not a rules adjudication or verified implementation estimate.
+Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 1119 blocked printings; 30 assessed; 1089 unreviewed. 25 work packages cover the assessed sample. These are not 25 missing engine primitives.
+Current generated pool: 1114 blocked printings; 29 assessed; 1085 unreviewed. 28 work packages cover the assessed sample. These are not 28 missing engine primitives.
 
 ## How to use
 
@@ -18,8 +18,8 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 
 ## Initial implementation order
 
-1. Audit crusade-variants: three close mapping candidates test the existing-functionality lane cheaply.
-2. Audit typed-next-sponsor-discount and group-sponsorship-authority: bounded extensions with existing cost/action infrastructure.
+1. Crusade variants require a bounded setup/identity/target-protection extension; pileTrait-only mapping failed the full-text audit.
+2. Typed next-sponsor discounts, construction banks and group sponsorship authority are implemented; reuse them for matching printings. Kha'Mak additionally needs actual direct rating accounting.
 3. Review homeworld-replacement and persistent-conflict-results: shared entry/lifecycle work across two printings each, with distinct follow-up effects.
 4. Perform design/rules review for scoped-effect-immunity and discard-replacement-offer before scheduling implementation.
 
@@ -27,9 +27,63 @@ This order uses reuse and bounded scope within the sample, not a claim about the
 
 ## Work packages
 
+### construction-sponsorship-banks
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Persistent construction tokens consumed by the next matching sponsorship.
+
+Cards:
+
+- General Hague (owner:582; character; enabled)
+- Quadrant 14 (owner:1177; location; enabled)
+- Ragesh III (owner:1190; location; enabled)
+
+Existing code to inspect: Behavior.constructionDiscount; addConstructionToken; sponsorCost and enterPlay sponsor-only consumption.
+
+Remaining assessment/work: Completed in docs/sponsorship-resources-batch.md. Fleet-only two-point tokens on General Hague and Quadrant 14; any-sponsorship one-point tokens on Ragesh III. New sources can reuse this reviewed typed mechanism.
+
+Acceptance focus: Accumulate across turns, active-source stacking, blanking/capture/control, cost floor, all-token consumption, failed payment, non-sponsor entry and snapshots.
+
+### controlled-rating-and-next-narn
+
+Classification: extension-needed. Currently blocked: 1.
+
+Capability: Typed next-Narn sponsorship bank plus live direct Influence Rating modification.
+
+Cards:
+
+- Kha'Mak (owner:750; character; blocked)
+
+Existing code to inspect: typedSponsorshipDiscounts can be generalized from trait to race; Kha'Mak printing; existing effectiveInfluenceRating is not spendable ordinary influence.
+
+Remaining assessment/work: Reuse the typed-bank family but add a reviewed source-dependent direct rating adjustment including available influence, source control/removal/blanking and non-gain semantics. Cannot enable from a power-only bonus.
+
+Acceptance focus: Narn-only next character, end-of-turn expiry, cannot promote, actual available influence plus power, source control/blanking and direct change not gain/loss triggers.
+
+### character-development-aftermaths
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Historical leadership, free promotion, ability choice and damage capacity.
+
+Cards:
+
+- Battle Tested (owner:124; aftermath; enabled)
+- Breaking News (owner:170; aftermath; enabled)
+- Natural Born Leader (owner:976; aftermath; enabled)
+- New Team (owner:990; aftermath; enabled)
+- Personal Sacrifice (owner:1090; aftermath; enabled)
+
+Existing code to inspect: docs/development-aftermath-batch.md; typed AftermathBehavior flags and development-ability continuation.
+
+Remaining assessment/work: Completed in the preceding batch; retained here as reusable reviewed infrastructure for future matching printings.
+
+Acceptance focus: Historical leader versus supporter, matched trait pairs, non-zero ability selection, supplied strength versus ability increase, per-target duplicates and snapshot/reversal coverage.
+
 ### crusade-variants
 
-Classification: existing-functionality. Currently blocked: 3.
+Classification: extension-needed. Currently blocked: 3.
 
 Capability: Configure Legacy, Explorer and Corporate Crusade piles.
 
@@ -41,7 +95,7 @@ Cards:
 
 Existing code to inspect: CrusadeBehavior.pileTrait; enhancement.a-crusade; Engine opening and crusadeDraw.
 
-Remaining assessment/work: Verify variant setup counts, optional pile selection and action wording against existing Crusade behavior before mapping.
+Remaining assessment/work: Audit found existing setup automatically extracts all eligible cards and crusadeDraw lacks live source checks. Implement an explicit optional subset, shared Limited faction identity and cannot-target protection, then verify 20/70 minima. Keep these three blocked; pileTrait configuration alone is partial.
 
 Acceptance focus: Legal opening, 20/70 deck minima, eligible pile membership, hidden shuffled pile and rotate-to-draw for each variant.
 
@@ -175,17 +229,17 @@ Acceptance focus: Minbari-only sponsor/promote, optional decline, discard select
 
 ### typed-next-sponsor-discount
 
-Classification: extension-needed. Currently blocked: 1.
+Classification: extension-needed. Currently blocked: 0.
 
 Capability: Bank next Psi Corps sponsorship discount plus contextual opposition.
 
 Cards:
 
-- Administrator Drake (owner:34; character; blocked)
+- Administrator Drake (owner:34; character; enabled)
 
 Existing code to inspect: bankSponsorshipDiscount; faction mark requirements; contextual character bonuses.
 
-Remaining assessment/work: Restrict discount to next matching sponsorship this turn and compose printed entry/opposition conditions.
+Remaining assessment/work: Completed owner:34 in the sponsorship resources batch: typed same-turn bank, exact faction-targeted opposition and four-mark entry gate. See docs/sponsorship-resources-batch.md.
 
 Acceptance focus: Four-mark gate, faction-targeted Diplomacy opposition, nonmatching sponsorship preserves bank and turn expiry.
 
@@ -385,17 +439,17 @@ Acceptance focus: Role grant/removal, alternate action choices, invalid pair/cos
 
 ### group-sponsorship-authority
 
-Classification: extension-needed. Currently blocked: 1.
+Classification: extension-needed. Currently blocked: 0.
 
 Capability: Group substitutes for Inner Circle enhancement sponsor.
 
 Cards:
 
-- Efficiency Engineers (owner:428; group; blocked)
+- Efficiency Engineers (owner:428; group; enabled)
 
 Existing code to inspect: sponsorWithoutRotation permissions; sponsor action cost/rotation.
 
-Remaining assessment/work: Separate free group entry from later group-powered enhancement sponsorship.
+Remaining assessment/work: Completed owner:428: optional sponsor rotation waiver still pays influence; later group rotation substitutes for an Inner Circle sponsor only for enhancements. Source choices and explicit sponsor restrictions remain authoritative.
 
 Acceptance focus: No Inner Circle rotation on group entry; group rotation for enhancement; wrong card type and duplicate action rejection.
 

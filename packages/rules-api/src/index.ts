@@ -255,6 +255,7 @@ export interface PublicCard {
   zone: ZoneName;
   rotated: boolean;
   neutralized: boolean;
+  constructionTokens?: number;
   normalDamage: number;
   severeDamage: number;
   marks: Partial<Record<MarkName, number>>;

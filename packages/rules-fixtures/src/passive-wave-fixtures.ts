@@ -33,6 +33,7 @@ export function passiveSetup(definition: CardDefinition, counterpart?: CardDefin
   const host = counterpart && definition.primaryType === "enhancement"
     ? injectCard(engine, HUMAN, counterpart, counterpart.primaryType === "fleet" ? "support" : "innerCircle")
     : cards(engine.state, HUMAN, definition.name === "Life Pods" ? "fixture.human.cruiser" : "fixture.human.ambassador")[0];
+  if (counterpart && definition.primaryType === "enhancement") host.marks = {}; // Printed marks are read from the definition, not duplicated as placed marks.
   host.zone = definition.name === "Life Pods" ? "support" : "innerCircle"; host.faceDown = false;
   const sponsor = cards(engine.state, HUMAN, "fixture.human.ambassador")[0]; sponsor.rotated = false;
   must(chooseAction(engine, HUMAN, `sponsor:${subject.id}`));
@@ -59,7 +60,7 @@ export function probePassiveWave(definition: CardDefinition, counterpart?: CardD
     host.printedDelta.diplomacy = 4; host.printedDelta.leadership = 20; host.marks.shadow = 2;
     const target = cards(engine.state, NARN, "fixture.narn.ambassador")[0]; target.printedDelta.leadership = 30;
     const conflict = conflictFor(engine, target.id);
-    const expected = currentAbility(engine.state, host, catalogMap().get(host.definitionId)!, "diplomacy", catalogMap()) + 2;
+    const expected = currentAbility(engine.state, host, catalogMap().get(host.definitionId)!, "diplomacy", catalogMap()) + 2 + 2 * (catalogMap().get(host.definitionId)!.printedMarks.strife ?? 0);
     must(chooseAction(engine, HUMAN, `attack:${host.id}:${target.id}:${conflict.id}`));
     expect(target.normalDamage).toBe(expected);
   } else if (definition.name === "Life Pods") {

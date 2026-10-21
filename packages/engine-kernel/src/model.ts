@@ -57,6 +57,7 @@ export interface ReadyActionReceipt {
   dispositions: Array<{actionId:string;revision:number;before:{canceled:boolean;preserved:boolean};after:{canceled:boolean;preserved:boolean};sourceId:string;generation:number}>;
 }
 export interface CardInstance {
+  constructionTokens?: number;
   /** Choice for this sponsored fleet entry; absent for other entry methods. */
   fleetMode?: "pre-attack" | "leadership" | "opposition";
   /** Sponsorship of this entry, distinct from replacement or putting into play. */
@@ -169,6 +170,7 @@ export interface CardInstance {
 
 export interface FactionState {
   bankedSponsorshipDiscount?: number;
+  typedSponsorshipDiscounts?: Array<{ amount: number; trait: string; turn: number }>;
   seatId: string;
   race: string;
   factionId: string;

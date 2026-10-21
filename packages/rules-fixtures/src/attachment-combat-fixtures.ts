@@ -77,7 +77,7 @@ export function probeAttachmentCombat(definition: CardDefinition, counterpart?: 
       expect(Boolean(flags?.cannotAttack || flags?.participationRequiresOwnOrTargetedConflict)).toBe(true); return s;
     }
     if (definition.id === "owner:453") { expect(peer.normalDamage).toBe(5); expect(s.host.normalDamage).toBe(5); }
-    else expect(peer.normalDamage).toBe(initialAbility + 3);
+    else expect(peer.normalDamage).toBe(initialAbility + 3 + 2 * (catalogMap().get(s.host.definitionId)!.printedMarks.strife ?? 0));
   }
   return s;
 }

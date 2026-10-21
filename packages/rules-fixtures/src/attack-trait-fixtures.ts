@@ -39,7 +39,7 @@ export function probeAttackTrait(definition: CardDefinition, counterpart?: CardD
   if (definition.id === "owner:360") {
     s.peer.printedDelta[s.ability] = 100;
     must(attackSubject(s));
-    const outgoing = (catalogMap().get(s.peer.definitionId)!.printedAbilities[s.ability] ?? 0) + 100;
+    const outgoing = (catalogMap().get(s.peer.definitionId)!.printedAbilities[s.ability] ?? 0) + 100 + 2 * (catalogMap().get(s.peer.definitionId)!.printedMarks.strife ?? 0);
     const threshold = (definition.printedAbilities[s.ability] ?? 0) + 20;
     expect(s.subject.neutralized).toBe(true);
     expect(s.subject.severeDamage).toBe(outgoing - threshold + 1);
@@ -49,7 +49,7 @@ export function probeAttackTrait(definition: CardDefinition, counterpart?: CardD
     const unrest = factionOf(s.engine, NARN).unrest;
     const result = attackSubject(s);
     must(result);
-    if (definition.id === "owner:33") expect(traitRating(s)).toBe(before - 2 + 1);
+    if (definition.id === "owner:33") expect(traitRating(s)).toBe(before - attackStrength + 1);
     if (definition.id === "owner:746") expect(factionOf(s.engine, NARN).unrest).toBe(Math.min(5, unrest + 1));
     if (definition.id === "owner:884") expect(s.subject.normalDamage).toBe(1);
     if (definition.id === "owner:852") expect(s.subject.normalDamage).toBe(attackStrength + 3 + (catalogMap().get(s.leader!.definitionId)!.printedMarks.destiny ?? 0) + (catalogMap().get(s.leader!.definitionId)!.printedMarks.vorlon ?? 0));

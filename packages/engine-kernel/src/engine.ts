@@ -3164,6 +3164,7 @@ export class Engine {
     this.state.actionGrants = this.state.actionGrants?.filter(grant=>grant.turn>this.state.turn);
     this.state.actionBans=this.state.actionBans?.filter(ban=>ban.turn>this.state.turn);
     this.state.participationHistory=this.state.participationHistory?.filter(entry=>entry.turn>this.state.turn);
+    for (const seat of this.state.factions) seat.typedSponsorshipDiscounts = seat.typedSponsorshipDiscounts?.filter(grant => grant.turn > this.state.turn);
     for(const seat of this.state.factions) seat.assistantDiscounts = seat.assistantDiscounts?.filter(grant => grant.turn > this.state.turn);
     for(const card of Object.values(this.state.instances))card.participationGuards=card.participationGuards?.filter(guard=>guard.turn>this.state.turn);
     for (const card of Object.values(this.state.instances)) {
@@ -3439,6 +3440,7 @@ export class Engine {
 
   private factionMaySponsor(seat: FactionState, card: CardInstance): boolean {
     const def = this.def(card);
+    if (def.primaryType === "group" && this.behavior(card)?.group?.sponsorWithoutRotation) return true;
     if (def.primaryType === "agenda") return !controlled(this.state, seat.seatId, "agenda").length && !!this.behavior(card)?.agenda?.sponsorWithoutRotation;
     return def.primaryType === "character" && !def.subtypes.includes("Drakh") && !!this.activeAgenda(seat)?.characterEntryWithoutRotation;
   }
@@ -4965,7 +4967,11 @@ export class Engine {
             (target.abilityConversions ??= []).push({ ...op.conversion, untilTurn: this.state.turn, ...(this.ongoingActionId(source) ? {cardActionId:this.ongoingActionId(source)} : {}) });
         }
       } else if (op.op === "bankSponsorshipDiscount") {
-        seat.bankedSponsorshipDiscount=(seat.bankedSponsorshipDiscount ?? 0)+op.amount;
+        if (op.trait) (seat.typedSponsorshipDiscounts ??= []).push({ amount: op.amount, trait: op.trait, turn: this.state.turn });
+        else seat.bankedSponsorshipDiscount=(seat.bankedSponsorshipDiscount ?? 0)+op.amount;
+      } else if (op.op === "addConstructionToken") {
+        source.constructionTokens = (source.constructionTokens ?? 0) + 1;
+        this.log("public", `${this.def(source).name} has ${source.constructionTokens} construction tokens.`);
       } else if (op.op === "loseBabylonInfluence") {
         const actual=Math.min(this.state.babylon5Influence,op.amount);
         this.state.babylon5Influence-=actual;
@@ -9162,7 +9168,18 @@ export class Engine {
 
   private sponsorCost(seat: FactionState, definition: CardDefinition, hostId?: string, sponsorId?: string): number | "illegal" {
     const cost=this.sponsorBaseCost(seat,definition,hostId,sponsorId);
-    return typeof cost==="number" ? Math.max(0,cost-(seat.bankedSponsorshipDiscount ?? 0)-this.assistantSponsorshipDiscount(seat, sponsorId)) : cost;
+    const typed = (seat.typedSponsorshipDiscounts ?? []).filter(grant => grant.turn === this.state.turn && this.typedSponsorshipMatches(definition, grant.trait)).reduce((sum, grant) => sum + grant.amount, 0);
+    const construction = this.constructionSources(seat.seatId, definition).reduce((sum, source) => sum + (source.constructionTokens ?? 0) * this.behavior(source)!.constructionDiscount!.amount, 0);
+    return typeof cost==="number" ? Math.max(0,cost-(seat.bankedSponsorshipDiscount ?? 0)-typed-construction-this.assistantSponsorshipDiscount(seat, sponsorId)) : cost;
+  }
+
+  private typedSponsorshipMatches(definition: CardDefinition, trait: string): boolean {
+    return definition.primaryType === "character" && definition.boldTraits.some(text => text.toLowerCase().includes(trait.toLowerCase()));
+  }
+
+  private constructionSources(actor: string, definition: CardDefinition): CardInstance[] {
+    return controlled(this.state, actor).filter(source => this.inPlay(source) && !this.hostTextBlanked(source) &&
+      this.behavior(source)?.constructionDiscount && (!this.behavior(source)!.constructionDiscount!.fleetsOnly || definition.primaryType === "fleet"));
   }
 
   private sponsorBaseCost(seat: FactionState, definition: CardDefinition, hostId?: string, sponsorId?: string): number | "illegal" {
@@ -10283,7 +10300,8 @@ export class Engine {
   }
 
   private sponsorshipSponsors(seat: FactionState, card: CardInstance): CardInstance[] {
-    return controlled(this.state, seat.seatId, "innerCircle").filter(source =>
+    return controlled(this.state, seat.seatId).filter(source => (source.zone === "innerCircle" ||
+      (source.zone === "support" && this.def(card).primaryType === "enhancement" && !this.hostTextBlanked(source) && this.behavior(source)?.group?.sponsorEnhancements)) &&
       !this.actionBanned(source,"sponsor") && !source.neutralized && source.neutralizedAtTurn !== this.state.turn && (!source.rotated || this.namedSponsorDiscount(source, this.def(card)) > 0));
   }
 
@@ -10325,7 +10343,12 @@ export class Engine {
     method: NonNullable<CardInstance["lastEntryMethod"]> = "putIntoPlay",
     sponsoringSeat = controller,
   ): void {
-    if(method === "sponsor") faction(this.state,sponsoringSeat).bankedSponsorshipDiscount=0;
+    if(method === "sponsor") {
+      const seat = faction(this.state,sponsoringSeat), definition = this.def(card);
+      seat.bankedSponsorshipDiscount = 0;
+      seat.typedSponsorshipDiscounts = seat.typedSponsorshipDiscounts?.filter(grant => grant.turn === this.state.turn && !this.typedSponsorshipMatches(definition, grant.trait));
+      for (const source of this.constructionSources(sponsoringSeat, definition)) source.constructionTokens = 0;
+    }
     card.zone = zone;
     card.controllerSeat = controller;
     card.faceDown = this.behavior(card)?.agenda?.hidden ?? false;
@@ -10355,6 +10378,7 @@ export class Engine {
     card.zeroed = false;
     card.lastEntryMethod = method;
     card.fleetMode = undefined;
+    card.constructionTokens = undefined;
     if (method === "sponsor" && this.behavior(card)?.fleet?.sponsorModeChoice) {
       this.prompt(this.choice({ chooserSeat: controller, kind: "list", optional: false, visibility: "public",
         prompt: "Choose the ability for this sponsored fleet.", publicPrompt: `${this.name(controller)} is choosing a fleet ability.`,
@@ -11174,6 +11198,7 @@ export class Engine {
     card.attachedTo = null;
     card.hostAbilitySelection = undefined;
     card.aftermathDevelopment = undefined;
+    card.constructionTokens = undefined;
     card.linkedInstanceId = null;
     card.leaderOf = null; card.additionalLeaderOf = undefined;
     card.continuous = [];
@@ -12164,6 +12189,7 @@ export class Engine {
       neutralized: card.neutralized,
       normalDamage: reveal || !card.faceDown ? card.normalDamage : 0,
       severeDamage: reveal || !card.faceDown ? card.severeDamage : 0,
+      ...((reveal || !card.faceDown) && card.constructionTokens !== undefined ? { constructionTokens: card.constructionTokens } : {}),
       marks: reveal || !card.faceDown ? this.visibleAppliedMarks(card) : {},
       hidden: !reveal,
       enhancedFactionSeat: reveal ? card.enhancedFactionSeat : undefined,

@@ -1,14 +1,110 @@
 {
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
-  "scope": "Initial text-and-code planning pass: first three alphabetically listed blocked printings of each primary type. Not a rules adjudication or verified implementation estimate.",
-  "blockedCount": 1119,
-  "assessedBlockedCount": 30,
-  "unreviewedCount": 1089,
+  "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
+  "blockedCount": 1114,
+  "assessedBlockedCount": 29,
+  "unreviewedCount": 1085,
   "tasks": [
     {
+      "id": "construction-sponsorship-banks",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:582",
+          "name": "General Hague",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Rotate General Hague as an action to add a construction token to this card.  Each time you sponsor a fleet, remove all construction tokens from General Hague.  Each token removed reduces the cost for your to sponsor that fleet by 2 (to a minimum cost of 0)."
+        },
+        {
+          "id": "owner:1177",
+          "name": "Quadrant 14",
+          "type": "location",
+          "coverage": "enabled",
+          "effectiveText": "Location's Military may only be used to oppose conflicts targeting this location.  Rotate Quadrant 14 as an action to add a construction token to this card.  Each time you sponsor a fleet, remove all construction tokens from Quadrant 14.  Each token removed reduces the cost for you to sponsor that fleet by 2 (to a minimum cost of 0)."
+        },
+        {
+          "id": "owner:1190",
+          "name": "Ragesh III",
+          "type": "location",
+          "coverage": "enabled",
+          "effectiveText": "Location's Military may only be used to oppose conflicts targeting this location.  Rotate this Ragesh III as an action to add a construction token to this card.  Each time you sponsor a card, remove all construction tokens from Ragesh III.  Each token removes reduces the cost for you to sponsor that card by 1 (to a minimum of 0)."
+        }
+      ],
+      "capability": "Persistent construction tokens consumed by the next matching sponsorship",
+      "evidence": "Behavior.constructionDiscount; addConstructionToken; sponsorCost and enterPlay sponsor-only consumption",
+      "gap": "Completed in docs/sponsorship-resources-batch.md. Fleet-only two-point tokens on General Hague and Quadrant 14; any-sponsorship one-point tokens on Ragesh III. New sources can reuse this reviewed typed mechanism.",
+      "acceptance": "Accumulate across turns, active-source stacking, blanking/capture/control, cost floor, all-token consumption, failed payment, non-sponsor entry and snapshots.",
+      "blockedCount": 0
+    },
+    {
+      "id": "controlled-rating-and-next-narn",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:750",
+          "name": "Kha'Mak",
+          "type": "character",
+          "coverage": "blocked",
+          "effectiveText": "Cannot become an Inner Circle character.  Rotate to reduce the cost of the next Narn character you sponsor this turn by 2.  Your influence rating is increased by +1 while you control Kha'Mak."
+        }
+      ],
+      "capability": "Typed next-Narn sponsorship bank plus live direct Influence Rating modification",
+      "evidence": "typedSponsorshipDiscounts can be generalized from trait to race; Kha'Mak printing; existing effectiveInfluenceRating is not spendable ordinary influence",
+      "gap": "Reuse the typed-bank family but add a reviewed source-dependent direct rating adjustment including available influence, source control/removal/blanking and non-gain semantics. Cannot enable from a power-only bonus.",
+      "acceptance": "Narn-only next character, end-of-turn expiry, cannot promote, actual available influence plus power, source control/blanking and direct change not gain/loss triggers.",
+      "blockedCount": 1
+    },
+    {
+      "id": "character-development-aftermaths",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:124",
+          "name": "Battle Tested",
+          "type": "aftermath",
+          "coverage": "enabled",
+          "effectiveText": "Target a character who led a participating fleet. Increase the target's Leadership by 1.  If the target's fleet supported a Lost conflict or opposed a won conflict, the total damage he can sustain drops by 2."
+        },
+        {
+          "id": "owner:170",
+          "name": "Breaking News",
+          "type": "aftermath",
+          "coverage": "enabled",
+          "effectiveText": "Target a participant Media Character you control. Promote the target to your Inner Circle for free, and remove all damage and severe damage tokens from the target. (Discard this Aftermath after play.)"
+        },
+        {
+          "id": "owner:976",
+          "name": "Natural Born Leader",
+          "type": "aftermath",
+          "coverage": "enabled",
+          "effectiveText": "Target your ambassador after winning an opposable conflict, if he has at least 2 Destiny Marks. The target gains +1 to one non-zero ability of your choice for each faction that provided support for the conflict, including your own faction."
+        },
+        {
+          "id": "owner:990",
+          "name": "New Team",
+          "type": "aftermath",
+          "coverage": "enabled",
+          "effectiveText": "Promote (for free) your Crusade character who supported your Crusade conflict, your Explorer character who supported your Explorer conflict, or your Legacy character who supported your Legacy conflict. (Discard this aftermath after play.)"
+        },
+        {
+          "id": "owner:1090",
+          "name": "Personal Sacrifice",
+          "type": "aftermath",
+          "coverage": "enabled",
+          "effectiveText": "Target your participant ambassador.  The amount of damage required to neutralize your ambassador drops by 2.  However, apply +2 Diplomacy when your ambassador supports a conflict (this is not an ability increase)."
+        }
+      ],
+      "capability": "Historical leadership, free promotion, ability choice and damage capacity",
+      "evidence": "docs/development-aftermath-batch.md; typed AftermathBehavior flags and development-ability continuation",
+      "gap": "Completed in the preceding batch; retained here as reusable reviewed infrastructure for future matching printings.",
+      "acceptance": "Historical leader versus supporter, matched trait pairs, non-zero ability selection, supplied strength versus ability increase, per-target duplicates and snapshot/reversal coverage.",
+      "blockedCount": 0
+    },
+    {
       "id": "crusade-variants",
-      "category": "existing-functionality",
+      "category": "extension-needed",
       "cards": [
         {
           "id": "owner:6",
@@ -34,7 +130,7 @@
       ],
       "capability": "Configure Legacy, Explorer and Corporate Crusade piles",
       "evidence": "CrusadeBehavior.pileTrait; enhancement.a-crusade; Engine opening and crusadeDraw",
-      "gap": "Verify variant setup counts, optional pile selection and action wording against existing Crusade behavior before mapping.",
+      "gap": "Audit found existing setup automatically extracts all eligible cards and crusadeDraw lacks live source checks. Implement an explicit optional subset, shared Limited faction identity and cannot-target protection, then verify 20/70 minima. Keep these three blocked; pileTrait configuration alone is partial.",
       "acceptance": "Legal opening, 20/70 deck minima, eligible pile membership, hidden shuffled pile and rotate-to-draw for each variant.",
       "blockedCount": 3
     },
@@ -190,15 +286,15 @@
           "id": "owner:34",
           "name": "Administrator Drake",
           "type": "character",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Requires 4 Conspiracy Marks to sponsor. Administrator Drake gains +4 Diplomacy while opposing a Diplomacy conflict which targets your faction. Rotate Administrator Drake to reduce the cost of the next Psi Corps character you sponsor this turn by 2."
         }
       ],
       "capability": "Bank next Psi Corps sponsorship discount plus contextual opposition",
       "evidence": "bankSponsorshipDiscount; faction mark requirements; contextual character bonuses",
-      "gap": "Restrict discount to next matching sponsorship this turn and compose printed entry/opposition conditions.",
+      "gap": "Completed owner:34 in the sponsorship resources batch: typed same-turn bank, exact faction-targeted opposition and four-mark entry gate. See docs/sponsorship-resources-batch.md.",
       "acceptance": "Four-mark gate, faction-targeted Diplomacy opposition, nonmatching sponsorship preserves bank and turn expiry.",
-      "blockedCount": 1
+      "blockedCount": 0
     },
     {
       "id": "persistent-conflict-results",
@@ -438,15 +534,15 @@
           "id": "owner:428",
           "name": "Efficiency Engineers",
           "type": "group",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Multiple. You may sponsor this group without rotating an Inner Circle character. You may rotate this group to sponsor an enhancement (as if this group were an Inner Circle character)."
         }
       ],
       "capability": "Group substitutes for Inner Circle enhancement sponsor",
       "evidence": "sponsorWithoutRotation permissions; sponsor action cost/rotation",
-      "gap": "Separate free group entry from later group-powered enhancement sponsorship.",
+      "gap": "Completed owner:428: optional sponsor rotation waiver still pays influence; later group rotation substitutes for an Inner Circle sponsor only for enhancements. Source choices and explicit sponsor restrictions remain authoritative.",
       "acceptance": "No Inner Circle rotation on group entry; group rotation for enhancement; wrong card type and duplicate action rejection.",
-      "blockedCount": 1
+      "blockedCount": 0
     },
     {
       "id": "homeworld-replacement",
@@ -2594,12 +2690,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:582",
-      "name": "General Hague",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:583",
       "name": "General Ivanova",
       "type": "character",
@@ -3214,12 +3304,6 @@
     {
       "id": "owner:749",
       "name": "Kevin Sprach",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:750",
-      "name": "Kha'Mak",
       "type": "character",
       "category": "unreviewed"
     },
@@ -4856,12 +4940,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1177",
-      "name": "Quadrant 14",
-      "type": "location",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1178",
       "name": "Quadrant 37",
       "type": "location",
@@ -4919,12 +4997,6 @@
       "id": "owner:1188",
       "name": "Racial Ties",
       "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1190",
-      "name": "Ragesh III",
-      "type": "location",
       "category": "unreviewed"
     },
     {

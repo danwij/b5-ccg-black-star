@@ -30,4 +30,6 @@ describe("ownerFaceFromPublic", () => {
     expect(face.abilities.diplomacy).toBe(1);
     expect(face.imageFile).toBeNull();
   });
+  it("shows the authoritative public construction token count",()=>{ const card={viewRef:"tokens",name:"General Hague",primaryType:"character",marks:{},text:"Printed rules.",constructionTokens:3} as PublicCard;expect(ownerFaceFromPublic(card).rulesText).toContain("Construction tokens: 3");expect(ownerFaceFromPublic({...card,constructionTokens:undefined}).rulesText).not.toContain("Construction tokens"); });
+
 });
