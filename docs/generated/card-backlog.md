@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 1089 blocked printings; 32 assessed; 1057 unreviewed. 37 work packages cover the assessed sample. These are not 37 missing engine primitives.
+Current generated pool: 1084 blocked printings; 34 assessed; 1050 unreviewed. 39 work packages cover the assessed sample. These are not 39 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,43 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### racial-fanatic-attacks
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Race-and-current-ability character attacks outside conflicts with two-faction sponsorship gates.
+
+Cards:
+
+- Centauri Fanatic (owner:217; character; enabled)
+- Human Fanatic (owner:662; character; enabled)
+- Minbari Fanatic (owner:910; character; enabled)
+- Narn Fanatic (owner:972; character; enabled)
+
+Existing code to inspect: docs/racial-attacks-batch.md; outsideAttackRace; R1 p.21; R2:p26:e11, p121:e3, p123:e3, p136:e9.
+
+Remaining assessment/work: Completed Centauri, Human, Minbari and Narn Fanatics. Sponsorship uses the existing as-if faction-count authority. Attacks use the specified ability for both directions, require positive current target ability, retain Multiple identity and create no participants.
+
+Acceptance focus: Real/virtual faction count, sponsorship-only requirements, current versus highest ability, race/type restrictions, source blanking, multiple copies, Strife, Danger Sense, snapshots and command/client target choices.
+
+### paid-special-character-attacks
+
+Classification: extension-needed. Currently blocked: 3.
+
+Capability: Paid or mark-filtered character attacks with persistent reciprocal attack permissions.
+
+Cards:
+
+- Bloodhound (owner:151; character; blocked)
+- Gyor (owner:614; character; blocked)
+- Tu'Pari (owner:1568; character; blocked)
+
+Existing code to inspect: Generic direct attack ability and response context; Bloodhound, Gyor and Tu'Pari owner printings.
+
+Remaining assessment/work: The direct character exchange now works, but these cards still need paid declarations, mark/teep filters, tied-highest-ability target choice, reciprocal permission lifetime and source-specific resistance. Do not enable from the simple racial predicate.
+
+Acceptance focus: Payment rollback and provenance, no Psi Corps target for Bloodhound, target-chosen ties for Tu'Pari, Gyor Doom predicate, counterattack source/faction scope and generation, snapshots and damage composition.
 
 ### special-fleet-attacks
 
@@ -49,19 +86,19 @@ Acceptance focus: Current directed tension, faction versus fleet race, explicit 
 
 ### expanded-special-attacks
 
-Classification: extension-needed. Currently blocked: 3.
+Classification: extension-needed. Currently blocked: 2.
 
 Capability: Broader out-of-conflict permissions, attacker teardown and attacks against fleet leaders.
 
 Cards:
 
-- Open Season (owner:1039; event; blocked)
+- Open Season (owner:1039; event; enabled)
 - Lovell (owner:836; character; blocked)
 - Breaching Pod (owner:168; event; blocked)
 
 Existing code to inspect: Special fleet attack pipeline; Open Season, Lovell and Breaching Pod owner printings.
 
-Remaining assessment/work: Reuse real out-of-conflict damage and continuation infrastructure. Open Season still needs a temporary war-race permission; Lovell needs a typed Intrigue character attack with exact discard timing; Breaching Pod needs Leadership versus a fleet leader without making that leader an ordinary participant target. Keep all blocked until their distinct clauses work.
+Remaining assessment/work: Open Season completed in docs/racial-attacks-batch.md: current war-race permission is a reversible end-of-turn rule. Lovell remains blocked pending exact attack/discard timing; Breaching Pod remains blocked pending its event-paid character rotation and leader-target attack. The direct exchange alone does not implement those clauses.
 
 Acceptance focus: War status changes, effective race, character versus fleet/leader eligibility, optional ability conversions, attacker discard relative to return damage, pre/post responses, snapshots and reversal of event permissions.
 

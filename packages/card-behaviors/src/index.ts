@@ -7,7 +7,7 @@ export type CombatRestriction = "no-attack" | "no-being-attacked" | "no-attack-d
 
 export type ConflictPolicyKind = "protect-aftermath" | "exclude-neutral" | "insufficient-support" | "intrigue-opposition" | "neutral-sponsor-cost";
 
-export type TurnRuleKind = "avert-tension" | "block-transfers" | "bogged-down" | "ignore-aftermath-outcome" | "no-conflicts";
+export type TurnRuleKind = "avert-tension" | "block-transfers" | "bogged-down" | "ignore-aftermath-outcome" | "no-conflicts" | "open-season";
 
 
 export interface AbilityConversion { source: AbilityName; as: AbilityName; }
@@ -688,6 +688,7 @@ export interface AbilityWhileBonus {
 }
 
 export interface CharacterBehavior {
+  outsideAttackRace?: {race:string;ability:AbilityName;requireTargetPositiveAbility?:boolean};
   ledFleetsMayBeAttackedOutsideConflict?: boolean;
   onlyAttackedByTrait?: string;
   opposingMilitaryWithPsi?: boolean;
@@ -1643,6 +1644,11 @@ function behavior(entry: Behavior): Behavior {
 }
 
 const BASE_BEHAVIORS: readonly Behavior[] = [
+  behavior({id:"character.centauri-fanatic",character:{sponsorMinRaceFactions:{race:"Centauri",count:2},outsideAttackRace:{race:"Centauri",ability:"intrigue",requireTargetPositiveAbility:true}}}),
+  behavior({id:"character.human-fanatic",character:{sponsorMinRaceFactions:{race:"Human",count:2},outsideAttackRace:{race:"Human",ability:"diplomacy",requireTargetPositiveAbility:true}}}),
+  behavior({id:"character.minbari-fanatic",character:{sponsorMinRaceFactions:{race:"Minbari",count:2},outsideAttackRace:{race:"Minbari",ability:"diplomacy",requireTargetPositiveAbility:true}}}),
+  behavior({id:"character.narn-fanatic",character:{sponsorMinRaceFactions:{race:"Narn",count:2},outsideAttackRace:{race:"Narn",ability:"leadership",requireTargetPositiveAbility:true}}}),
+  behavior({id:"event.open-season",event:{influenceCost:6,target:"none",recordEffects:true,ops:[{op:"turnRule",kind:"open-season"}]}}),
   behavior({id:"fleet.expeditionary",fleet:{outsideAttackAtTension:5}}),
   behavior({id:"character.jha-dur",character:{ledFleetsMayBeAttackedOutsideConflict:true}}),
   behavior({id:"event.a-moment-of-beauty",event:{influenceCost:1,target:"none",oncePerTurn:true,recordEffects:true,ops:[{op:"scheduleFactionAllowances",eligibility:"vorlon",amount:3}]}}),

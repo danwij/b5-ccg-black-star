@@ -11074,7 +11074,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple. This character cannot be sponsored if there are not at least 2 Centauri factions in the game. Centauri Fanatic may rotate to attack any Centauri character whose Intrigue is greater than 0 using Intrigue."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.centauri-fanatic"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "centauri_fanatic.webp"
@@ -11091,9 +11093,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 217 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -33656,7 +33658,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple. This character cannot be sponsored if there are not at least 2 Human factions in the game. Human Fanatic may rotate to attack any Human character whose Diplomacy is greater than 0 using Diplomacy."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.human-fanatic"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "human_fanatic.webp"
@@ -33673,9 +33677,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 662 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -46329,7 +46333,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple. This character cannot be sponsored if there are not at least 2 Minbari factions in the game. Minbari Fanatic may rotate to attack any Minbari character whose Diplomacy is greater than 0 using Diplomacy."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.minbari-fanatic"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "minbari_fanatic.webp"
@@ -46346,9 +46352,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 910 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -49469,7 +49475,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple. This character cannot be sponsored if there are not at least 2 Narn factions in the game. Narn Fanatic may rotate to attack any Narn character whose Leadership is greater than 0 using Leadership."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.narn-fanatic"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "narn_fanatic.webp"
@@ -49486,9 +49494,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 972 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -52858,7 +52866,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "For the rest of the turn, any fleet whose race is at war with another race may attack fleets of that race."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.open-season"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "open_season.webp"
@@ -52875,9 +52885,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Owner printing 1039 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

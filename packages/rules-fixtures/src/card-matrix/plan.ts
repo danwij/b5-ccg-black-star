@@ -364,6 +364,8 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
   if (behavior?.constructionDiscount) for (const type of (behavior.constructionDiscount.fleetsOnly ? ["fleet"] : ["character","fleet","group","enhancement","location","agenda"]) as CardType[]) addType(into,type);
   if (behavior?.group?.sponsorEnhancements) for (const type of ["enhancement","character","fleet","group"] as CardType[]) addType(into,type);
   if (["owner:40","owner:604"].includes(card.id)) addType(into,"conflict");
+  if (["owner:217","owner:662","owner:910","owner:972"].includes(card.id)) addType(into,"character");
+  if (card.id==="owner:1039") addType(into,"fleet");
   if (["owner:472","owner:473","owner:474","owner:475","owner:732"].includes(card.id)) addType(into,"fleet");
   if (card.id==="owner:14") addType(into,"character");
   if (card.id==="owner:1425") addType(into,"character");

@@ -2,10 +2,81 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 1089,
-  "assessedBlockedCount": 32,
-  "unreviewedCount": 1057,
+  "blockedCount": 1084,
+  "assessedBlockedCount": 34,
+  "unreviewedCount": 1050,
   "tasks": [
+    {
+      "id": "racial-fanatic-attacks",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:217",
+          "name": "Centauri Fanatic",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Multiple. This character cannot be sponsored if there are not at least 2 Centauri factions in the game. Centauri Fanatic may rotate to attack any Centauri character whose Intrigue is greater than 0 using Intrigue."
+        },
+        {
+          "id": "owner:662",
+          "name": "Human Fanatic",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Multiple. This character cannot be sponsored if there are not at least 2 Human factions in the game. Human Fanatic may rotate to attack any Human character whose Diplomacy is greater than 0 using Diplomacy."
+        },
+        {
+          "id": "owner:910",
+          "name": "Minbari Fanatic",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Multiple. This character cannot be sponsored if there are not at least 2 Minbari factions in the game. Minbari Fanatic may rotate to attack any Minbari character whose Diplomacy is greater than 0 using Diplomacy."
+        },
+        {
+          "id": "owner:972",
+          "name": "Narn Fanatic",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Multiple. This character cannot be sponsored if there are not at least 2 Narn factions in the game. Narn Fanatic may rotate to attack any Narn character whose Leadership is greater than 0 using Leadership."
+        }
+      ],
+      "capability": "Race-and-current-ability character attacks outside conflicts with two-faction sponsorship gates",
+      "evidence": "docs/racial-attacks-batch.md; outsideAttackRace; R1 p.21; R2:p26:e11, p121:e3, p123:e3, p136:e9",
+      "gap": "Completed Centauri, Human, Minbari and Narn Fanatics. Sponsorship uses the existing as-if faction-count authority. Attacks use the specified ability for both directions, require positive current target ability, retain Multiple identity and create no participants.",
+      "acceptance": "Real/virtual faction count, sponsorship-only requirements, current versus highest ability, race/type restrictions, source blanking, multiple copies, Strife, Danger Sense, snapshots and command/client target choices.",
+      "blockedCount": 0
+    },
+    {
+      "id": "paid-special-character-attacks",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:151",
+          "name": "Bloodhound",
+          "type": "character",
+          "coverage": "blocked",
+          "effectiveText": "Multiple. Rotate this character and apply 5 influence to attack any target Human teep or target Neutral teep using Psi. Characters in the target's faction may attack this Bloodhound in return (using Psi). May not attack Psi Corps characters."
+        },
+        {
+          "id": "owner:614",
+          "name": "Gyor",
+          "type": "character",
+          "coverage": "blocked",
+          "effectiveText": "Gyor has 2 points of damage resistance.  Rotate Gyor to attack any (non-neutralized) character who has one or more Doom Marks using Diplomacy.  Any character can then rotate to attack Gyor using Diplomacy."
+        },
+        {
+          "id": "owner:1568",
+          "name": "Tu'Pari",
+          "type": "character",
+          "coverage": "blocked",
+          "effectiveText": "Rotate Tu'Pari and apply 8 influence to attack any character using whichever of the target's abilities is highest (target's choice if there is a tie).  Any character in the target character's faction may attack Tu'Pari in return."
+        }
+      ],
+      "capability": "Paid or mark-filtered character attacks with persistent reciprocal attack permissions",
+      "evidence": "Generic direct attack ability and response context; Bloodhound, Gyor and Tu'Pari owner printings",
+      "gap": "The direct character exchange now works, but these cards still need paid declarations, mark/teep filters, tied-highest-ability target choice, reciprocal permission lifetime and source-specific resistance. Do not enable from the simple racial predicate.",
+      "acceptance": "Payment rollback and provenance, no Psi Corps target for Bloodhound, target-chosen ties for Tu'Pari, Gyor Doom predicate, counterattack source/faction scope and generation, snapshots and damage composition.",
+      "blockedCount": 3
+    },
     {
       "id": "special-fleet-attacks",
       "category": "extension-needed",
@@ -60,7 +131,7 @@
           "id": "owner:1039",
           "name": "Open Season",
           "type": "event",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "For the rest of the turn, any fleet whose race is at war with another race may attack fleets of that race."
         },
         {
@@ -80,9 +151,9 @@
       ],
       "capability": "Broader out-of-conflict permissions, attacker teardown and attacks against fleet leaders",
       "evidence": "Special fleet attack pipeline; Open Season, Lovell and Breaching Pod owner printings",
-      "gap": "Reuse real out-of-conflict damage and continuation infrastructure. Open Season still needs a temporary war-race permission; Lovell needs a typed Intrigue character attack with exact discard timing; Breaching Pod needs Leadership versus a fleet leader without making that leader an ordinary participant target. Keep all blocked until their distinct clauses work.",
+      "gap": "Open Season completed in docs/racial-attacks-batch.md: current war-race permission is a reversible end-of-turn rule. Lovell remains blocked pending exact attack/discard timing; Breaching Pod remains blocked pending its event-paid character rotation and leader-target attack. The direct exchange alone does not implement those clauses.",
       "acceptance": "War status changes, effective race, character versus fleet/leader eligibility, optional ability conversions, attacker discard relative to return damage, pre/post responses, snapshots and reversal of event permissions.",
-      "blockedCount": 3
+      "blockedCount": 2
     },
     {
       "id": "next-turn-faction-allowances",
@@ -1359,12 +1430,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:151",
-      "name": "Bloodhound",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:152",
       "name": "Bloodied but Unbowed",
       "type": "event",
@@ -1566,12 +1631,6 @@
       "id": "owner:211",
       "name": "Censure",
       "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:217",
-      "name": "Centauri Fanatic",
-      "type": "character",
       "category": "unreviewed"
     },
     {
@@ -3033,12 +3092,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:614",
-      "name": "Gyor",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:616",
       "name": "Hand of Valen",
       "type": "agenda",
@@ -3186,12 +3239,6 @@
       "id": "owner:658",
       "name": "How to Succeed in Business",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:662",
-      "name": "Human Fanatic",
-      "type": "character",
       "category": "unreviewed"
     },
     {
@@ -4065,12 +4112,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:910",
-      "name": "Minbari Fanatic",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:911",
       "name": "Minbari Fighting Pike",
       "type": "enhancement",
@@ -4272,12 +4313,6 @@
       "id": "owner:966",
       "name": "Nanotech Plague",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:972",
-      "name": "Narn Fanatic",
-      "type": "character",
       "category": "unreviewed"
     },
     {
@@ -6593,12 +6628,6 @@
     {
       "id": "owner:1567",
       "name": "Trulann",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1568",
-      "name": "Tu'Pari",
       "type": "character",
       "category": "unreviewed"
     },

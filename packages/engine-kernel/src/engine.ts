@@ -8040,7 +8040,7 @@ export class Engine {
     if (!attacker || attacker.controllerSeat !== actor || !target || !(outside ? this.outsideAttackTargets(attacker) : conflict ? this.attackTargets(attacker, conflict) : []).some(entry=>entry.id===target.id)) {
       throw new Error("That attack is not legal.");
     }
-    const effectiveOptions:AbilityName[] = outside ? ["military"] : this.attackEffectiveAbilities(target, conflict!);
+    const effectiveOptions:AbilityName[] = outside ? [this.outsideAttackAbility(attacker,target)!] : this.attackEffectiveAbilities(target, conflict!);
     if (selectedEffective && !effectiveOptions.includes(selectedEffective)) throw new Error("That attack ability is no longer legal.");
     if (!selectedEffective && effectiveOptions.length > 1) {
       const options = effectiveOptions.flatMap(effective => this.abilityUseSources(attacker, effective).map(source =>
@@ -8123,7 +8123,7 @@ export class Engine {
     const outside=conflictId==="outside";
     if(outside && !this.outsideAttackTargets(attacker).some(target=>target.id===targetId))throw new Error("That outside attack is no longer legal.");
     const commitment = conflict?.commitments.find((entry) => entry.instanceId === targetId && entry.role !== "leader");
-    const ability = selectedEffective ?? commitment?.asAbility ?? (outside ? "military" : this.participationAbility(attacker, conflict!).source);
+    const ability = selectedEffective ?? commitment?.asAbility ?? (outside ? this.outsideAttackAbility(attacker,this.state.instances[targetId])! : this.participationAbility(attacker, conflict!).source);
     const attacked = this.state.instances[targetId];
     const unrest = attacked && !this.hostTextBlanked(attacked) ? this.behavior(attacked)?.character?.attackerUnrestOnAttacked : 0;
     if (unrest) {
@@ -8164,7 +8164,7 @@ export class Engine {
     const outside=conflictId==="outside", context=this.state.attackContext;
     if (!attacker || !target || (!conflict && !outside)) throw new Error("That attack is not legal.");
     if(outside && (!context?.outsideConflict || context.attackerGeneration!==attacker.entryGeneration || context.targetGeneration!==target.entryGeneration || !this.inPlay(attacker) || !this.inPlay(target))){this.state.attackContext=null;this.noteChance(actor,true);this.afterAction(actor,true);return;}
-    const targetCommitment = conflict?.commitments.find((commitment) => commitment.instanceId === target.id && commitment.role !== "leader") ?? (outside ? {sourceAbility:"military" as AbilityName,asAbility:"military" as AbilityName,halfContribution:false} : undefined);
+    const targetCommitment = conflict?.commitments.find((commitment) => commitment.instanceId === target.id && commitment.role !== "leader") ?? (outside ? {sourceAbility:context!.attackAbility!,asAbility:context!.attackAbility!,halfContribution:false} : undefined);
     const attackAbility = outside ? context!.attackAbility! : [...conflict!.commitments].reverse().find(entry => entry.instanceId === attacker.id && entry.role === "attack")?.asAbility ?? targetCommitment?.asAbility ?? this.participationAbility(attacker, conflict!).source;
     const reaction = this.state.attackContext;
     const toAttacker = this.fleetPreludeDamage(target, attacker); const toTarget = this.fleetPreludeDamage(attacker, target);
@@ -9245,7 +9245,7 @@ export class Engine {
     const characterBehavior = this.behavior(card)?.character;
     if (characterBehavior?.cannotSponsor || characterBehavior?.mustReplaceNamed) return false;
     const raceNeed = characterBehavior?.sponsorMinRaceFactions;
-    if (raceNeed && activeFactions(this.state).filter(entry => entry.race === raceNeed.race).length < raceNeed.count) return false;
+    if (raceNeed && this.sponsorshipRaceFactionCount(seat.seatId,raceNeed.race) < raceNeed.count) return false;
     const sponsorMarks = characterBehavior?.sponsorMarksRequired ?? this.behavior(card)?.group?.sponsorMarksRequired ?? this.behavior(card)?.enhancement?.sponsorMarksRequired;
     if (sponsorMarks) {
       const need = sponsorMarks;
@@ -9944,18 +9944,43 @@ export class Engine {
     return [entry.asAbility];
   }
 
-  private outsideAttackTargets(attacker: CardInstance): CardInstance[] {
-    if(!this.inPlay(attacker) || this.def(attacker).primaryType!=="fleet" || attacker.rotated || attacker.neutralized || attacker.neutralizedAtTurn===this.state.turn || this.actionBanned(attacker,"attack") || this.cannotDeclareAttack(attacker) || !this.abilityUseSources(attacker,"military").length)return [];
-    const owner=faction(this.state,attacker.controllerSeat);
+  private outsideAttackAbility(attacker:CardInstance,target:CardInstance):AbilityName|undefined {
+    const type=this.def(attacker).primaryType,targetType=this.def(target).primaryType;
+    if(type==="character" && targetType==="character"){
+      const permission=!this.hostTextBlanked(attacker)?this.behavior(attacker)?.character?.outsideAttackRace:undefined;
+      if(permission && this.race(target)===permission.race && (!permission.requireTargetPositiveAbility || currentAbility(this.state,target,this.def(target),permission.ability,this.deps.catalog)>0))return permission.ability;
+      return;
+    }
+    if(type!=="fleet" || targetType!=="fleet" || this.blockedMilitary(attacker.controllerSeat,target.controllerSeat))return;
+    const owner=faction(this.state,attacker.controllerSeat),targetOwner=faction(this.state,target.controllerSeat),targetRace=this.race(target),attackerRace=this.race(attacker);
+    if(this.activeTurnRules("open-season").length && this.racesAtWar(attackerRace,targetRace))return "military";
     const threshold=!this.hostTextBlanked(attacker)?this.behavior(attacker)?.fleet?.outsideAttackAtTension:undefined;
+    if(threshold!==undefined && targetRace && targetRace!==owner.race && this.state.tensions[tensionKey(owner.race,targetRace)]===threshold)return "military";
+    const reciprocal=!this.hostTextBlanked(target)?this.behavior(target)?.fleet?.outsideAttackAtTension:undefined;
+    if(reciprocal!==undefined && attackerRace && attackerRace!==targetOwner.race && this.state.tensions[tensionKey(targetOwner.race,attackerRace)]===reciprocal)return "military";
+    if(Object.values(this.state.instances).some(leader=>this.inPlay(leader) && !leader.neutralized && !this.hostTextBlanked(leader) && this.behavior(leader)?.character?.ledFleetsMayBeAttackedOutsideConflict && ledFleetIds(this.state,leader).includes(target.id)))return "military";
+  }
+
+  private racesAtWar(first:string|null,second:string|null):boolean {
+    if(!first || !second)return false;
+    const seats=activeFactions(this.state);
+    return this.state.relations.some(relation=>{
+      if(relation.kind!=="war")return false;
+      const parties=seats.filter(seat=>relation.parties.includes(seat.seatId));
+      return parties.some(left=>left.race===first && parties.some(right=>right.seatId!==left.seatId && right.race===second));
+    });
+  }
+
+  private outsideAttackTargets(attacker: CardInstance): CardInstance[] {
+    if(!this.inPlay(attacker) || attacker.rotated || attacker.neutralized || attacker.neutralizedAtTurn===this.state.turn || this.actionBanned(attacker,"attack") || this.cannotDeclareAttack(attacker))return [];
     return Object.values(this.state.instances).filter(target=>{
-      if(!this.inPlay(target) || target.controllerSeat===attacker.controllerSeat || this.def(target).primaryType!=="fleet" || target.neutralized || this.cannotBeAttacked(target,attacker) || this.blockedMilitary(attacker.controllerSeat,target.controllerSeat))return false;
-      if(this.hasCombatRestriction(target,"no-large-fleet-attackers") && (this.def(attacker).printedAbilities.military??0)>=5)return false;
-      const targetRace=this.race(target), attackerRace=this.race(attacker),targetOwner=faction(this.state,target.controllerSeat);
-      if(threshold!==undefined && targetRace && targetRace!==owner.race && this.state.tensions[tensionKey(owner.race,targetRace)]===threshold)return true;
-      const reciprocal=!this.hostTextBlanked(target)?this.behavior(target)?.fleet?.outsideAttackAtTension:undefined;
-      if(reciprocal!==undefined && attackerRace && attackerRace!==targetOwner.race && this.state.tensions[tensionKey(targetOwner.race,attackerRace)]===reciprocal)return true;
-      return Object.values(this.state.instances).some(leader=>this.inPlay(leader) && !leader.neutralized && !this.hostTextBlanked(leader) && this.behavior(leader)?.character?.ledFleetsMayBeAttackedOutsideConflict && ledFleetIds(this.state,leader).includes(target.id));
+      if(!this.inPlay(target) || target.controllerSeat===attacker.controllerSeat || target.neutralized || this.cannotBeAttacked(target,attacker))return false;
+      if(this.hasCombatRestriction(target,"no-large-fleet-attackers") && this.def(attacker).primaryType==="fleet" && (this.def(attacker).printedAbilities.military??0)>=5)return false;
+      if(!this.hostTextBlanked(target) && this.behavior(target)?.character?.cannotBeAttackedByDoomCharacters && this.def(attacker).primaryType==="character" && this.markTotal(attacker,"doom")>0)return false;
+      const restricted=!this.hostTextBlanked(attacker)?this.behavior(attacker)?.character?.cannotAttackMundaneRace:undefined;
+      if(restricted && this.race(target)===restricted && this.def(target).primaryType==="character" && preDamageAbility(this.state,target,this.def(target),"psi",this.deps.catalog)<=0)return false;
+      const ability=this.outsideAttackAbility(attacker,target);
+      return ability!==undefined && this.abilityUseSources(attacker,ability).length>0;
     });
   }
 
