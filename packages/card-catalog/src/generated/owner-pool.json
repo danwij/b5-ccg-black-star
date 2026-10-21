@@ -7690,7 +7690,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple. Rotate this character and apply 5 influence to attack any target Human teep or target Neutral teep using Psi. Characters in the target's faction may attack this Bloodhound in return (using Psi). May not attack Psi Corps characters."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.bloodhound"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "bloodhound.webp"
@@ -7707,9 +7709,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, damage-attack, psi-corps, activated-rotate] wave=politics",
+    "coverageNote": "Owner printing 151 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -31239,7 +31241,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Gyor has 2 points of damage resistance.  Rotate Gyor to attack any (non-neutralized) character who has one or more Doom Marks using Diplomacy.  Any character can then rotate to attack Gyor using Diplomacy."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.gyor"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "gyor.webp"
@@ -31256,9 +31260,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 614 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -39686,7 +39690,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate Laurel Takashima and target a non-ambassador character. For the rest of this turn, the target may rotate to attack any character in play using the victim's highest ability.  Discard the target after he performs this attack."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.laurel-takashima"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "laurel_takashima.webp"
@@ -39703,9 +39709,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 779 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -42585,7 +42591,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate Lovell to attack a Human character using Lovell's Intrigue.  Lovell is discarded when he makes this attack."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.lovell"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "lovell.webp"
@@ -42602,9 +42610,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 836 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -79645,7 +79653,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate Tu'Pari and apply 8 influence to attack any character using whichever of the target's abilities is highest (target's choice if there is a tie).  Any character in the target character's faction may attack Tu'Pari in return."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.tupari"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "tu'pari.webp"
@@ -79662,9 +79672,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, damage-attack, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 1568 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,

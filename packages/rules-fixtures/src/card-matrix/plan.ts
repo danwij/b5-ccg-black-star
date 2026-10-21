@@ -131,6 +131,7 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
   if (!ops) return;
   for (const op of ops) {
     switch (op.op) {
+      case "grantSpecialAttack": addType(into,"character");break;
       case "bankSponsorshipDiscount": for(const type of ["character","fleet","group","enhancement","agenda","location"] as const)addType(into,type);break;
       case "addMarksPerOutcomeMargin": case "neutralizeWithSevereFromMarks": addType(into,"character"); break;
       case "rotateSpecies": for (const type of ["character","fleet","group","location","enhancement","agenda","aftermath","contingency","conflict","event"] as const) addType(into,type); break;
@@ -417,6 +418,7 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
   if (behavior.character?.activated?.ops.some(op => op.op === "damagePerTargetDoomAndLostAftermath")) addType(into, "aftermath");
   if (behavior.event?.variableInfluence || behavior.character?.activated?.variableInfluence) addType(into, "aftermath");
   if (behavior.event?.ops.some(op => op.op === "inspectCards" || op.op === "drawThenDiscardDrawn")) for (const type of ["character", "fleet", "group", "event", "enhancement", "aftermath", "agenda", "contingency", "conflict", "location"] as CardType[]) addType(into, type);
+  if(behavior.character?.specialAttack || behavior.character?.cannotAttackPsiCorps)addType(into,"character");
   if (behavior.character?.innerCircleAbilityAura) addType(into, "character");
   if (behavior.character?.sponsorAsRaceFactionCount || behavior.character?.activated?.requireLeadingFleet) addType(into, "fleet");
   if (behavior.character?.activated?.ops.some(op => op.op === "turnRule")) addType(into, "character");

@@ -35,6 +35,7 @@ export type CouncilVoteAction =
 export interface CouncilVoteSpec { pass:CouncilVoteAction[]; fail:CouncilVoteAction[]; always?:CouncilVoteAction[] }
 
 export type EffectOp =
+  | { op:"grantSpecialAttack"; spec:SpecialAttackSpec }
   | { op:"scheduleReadyPayment"; amount:number; timing:"ready"|"endReady"; perFreeTrade?:boolean }
   | { op:"scheduleFactionAllowances"; eligibility:"vorlon"|"isa"; amount:number; perRecipient?:boolean }
   | { op:"councilVote"; spec:CouncilVoteSpec }
@@ -576,6 +577,7 @@ export interface ActivatedBehavior {
   requireCrusadePile?: boolean;
   discardMatchingAftermaths?: number;
   readyAction?: ReadyActionSpec;
+  forbidAmbassadorTarget?: boolean;
   currentAbilityTarget?: { source: AbilityName; target: "highest" | AbilityName; ready?: boolean; nonAmbassador?: boolean };
   targetTypes?: ("character" | "group" | "fleet")[];
   requireReadyLowerMilitaryTarget?: boolean;
@@ -689,9 +691,15 @@ export interface AbilityWhileBonus {
   anyParticipationRole?: boolean;
 }
 
+export interface SpecialAttackSpec { ability: AbilityName | "target-highest"; cost?: number; targetRaces?: string[]; targetTeep?: boolean; targetMark?: MarkName; retaliation?: "target-faction" | "any"; discardAfterAttack?: boolean }
+
+
 export interface CharacterBehavior {
   directInfluenceRatingBonus?:number;
   outsideAttackRace?: {race:string;ability:AbilityName;requireTargetPositiveAbility?:boolean};
+  /** Explicit non-conflict declaration; ordinary participant attacks remain separate. */
+  specialAttack?: SpecialAttackSpec;
+  cannotAttackPsiCorps?: boolean;
   ledFleetsMayBeAttackedOutsideConflict?: boolean;
   onlyAttackedByTrait?: string;
   opposingMilitaryWithPsi?: boolean;
@@ -1676,6 +1684,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"event.the-fen",event:{influenceCost:1,target:"fleet",staysUntilEndOfTurn:true,readyTarget:{},recordEffects:true,ops:[{op:"printedAbility",ability:"military",amount:-5,floor:0,until:"endOfTurn"},{op:"grantCombatRestriction",restriction:"ignore-leader-military"}]}}),
   behavior({id:"enhancement.covert-allies",enhancement:{attachTo:"character",hostControl:"any",allowNeutralizedHost:true,uniquePerHost:true,initiativeAbilitySnapshot:{ability:"intrigue",from:"diplomacy",excludeBehavior:"enhancement.power-posturing"}}}),
   behavior({id:"enhancement.power-posturing",enhancement:{attachTo:"character",hostControl:"any",allowNeutralizedHost:true,uniquePerHost:true,initiativeAbilitySnapshot:{ability:"diplomacy",from:"intrigue",excludeBehavior:"enhancement.covert-allies"}}}),
+  behavior({id:"character.laurel-takashima",character:{activated:{rotate:true,target:"character",forbidAmbassadorTarget:true,validateTargets:true,ops:[{op:"grantSpecialAttack",spec:{ability:"target-highest",discardAfterAttack:true}}]}}}),
+  behavior({id:"character.bloodhound",character:{cannotAttackPsiCorps:true,specialAttack:{ability:"psi",cost:5,targetRaces:["Human","Neutral"],targetTeep:true,retaliation:"target-faction"}}}),
+  behavior({id:"character.gyor",character:{attackDamageResist:2,specialAttack:{ability:"diplomacy",targetMark:"doom",retaliation:"any"}}}),
+  behavior({id:"character.tupari",character:{specialAttack:{ability:"target-highest",cost:8,retaliation:"target-faction"}}}),
+  behavior({id:"character.lovell",character:{specialAttack:{ability:"intrigue",targetRaces:["Human"],discardAfterAttack:true}}}),
   behavior({id:"character.centauri-fanatic",character:{sponsorMinRaceFactions:{race:"Centauri",count:2},outsideAttackRace:{race:"Centauri",ability:"intrigue",requireTargetPositiveAbility:true}}}),
   behavior({id:"character.human-fanatic",character:{sponsorMinRaceFactions:{race:"Human",count:2},outsideAttackRace:{race:"Human",ability:"diplomacy",requireTargetPositiveAbility:true}}}),
   behavior({id:"character.minbari-fanatic",character:{sponsorMinRaceFactions:{race:"Minbari",count:2},outsideAttackRace:{race:"Minbari",ability:"diplomacy",requireTargetPositiveAbility:true}}}),

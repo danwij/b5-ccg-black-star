@@ -561,6 +561,14 @@ export class Engine {
       const [as, source, fraction] = optionIds[0].split(":") as [AbilityName, AbilityName, string];
       this.participate(actor, String(pending.resume.action), undefined, { source, as, ...(fraction === "half" ? { half: true } : {}) }); return;
     }
+    if (pending.resume.flow === "special-attack-ability") {
+      const attacker=this.state.instances[String(pending.resume.attackerId)],target=this.state.instances[String(pending.resume.targetId)];
+      if(!attacker || !target || attacker.entryGeneration!==pending.resume.attackerGeneration || target.entryGeneration!==pending.resume.targetGeneration || target.controllerSeat!==actor)throw new Error("That special attack entry changed.");
+      const ability=optionIds[0] as AbilityName;
+      if(!this.specialAttackAbilities(attacker,target,String(pending.resume.action).endsWith(":granted")).includes(ability))throw new Error("That is not a highest target ability.");
+      if(!this.abilityUseSources(attacker,ability).length){this.log("public",`${this.def(attacker).name} cannot use the selected ability; no influence is applied.`);this.state.cursor=this.turnOrder().indexOf(attacker.controllerSeat);this.promptAction(false);return;}
+      this.attack(String(pending.resume.attackerSeat),String(pending.resume.action),undefined,ability);return;
+    }
     if (pending.resume.flow === "attack-ability") {
       const attacker = this.state.instances[String(pending.resume.attackerId)], target = this.state.instances[String(pending.resume.targetId)];
       if (!attacker || !target || attacker.entryGeneration !== pending.resume.attackerGeneration || target.entryGeneration !== pending.resume.targetGeneration) throw new Error("That attack entry changed.");
@@ -721,7 +729,7 @@ export class Engine {
           (pending.resume.targetId && (!target || target.entryGeneration !== pending.resume.targetGeneration))) throw new Error("That ability choice refers to an earlier entry.");
       if (!ABILITIES.includes(option as AbilityName)) throw new Error("Choose a legal source ability.");
       return pending.resume.mode === "attack"
-        ? this.attack(actor, String(pending.resume.action), option as AbilityName)
+        ? this.attack(actor, String(pending.resume.action), option as AbilityName, pending.resume.selectedEffective as AbilityName | undefined)
         : this.participate(actor, String(pending.resume.action), option as AbilityName);
     }
     if (kind === "homeworld-bonus") return this.finishHomeworldBonus(actor, option, pending);
@@ -1816,7 +1824,11 @@ export class Engine {
         });
       }
     }
-    for(const attacker of controlled(this.state,seatId))for(const target of this.outsideAttackTargets(attacker))options.push({id:`attack:${attacker.id}:${target.id}:outside`,label:`Attack ${this.def(target).name} with ${this.def(attacker).name} outside a conflict.`});
+    for(const attacker of controlled(this.state,seatId)){
+      for(const target of this.outsideAttackTargets(attacker))options.push({id:`attack:${attacker.id}:${target.id}:outside`,label:`Attack ${this.def(target).name} with ${this.def(attacker).name} outside a conflict.`});
+      for(const target of this.outsideAttackTargets(attacker,true))options.push({id:`attack:${attacker.id}:${target.id}:special`,label:`Special attack ${this.def(target).name} with ${this.def(attacker).name} (apply ${this.specialAttackSpec(attacker)?.cost??0} influence).`});
+      if(!this.hostTextBlanked(attacker) && this.behavior(attacker)?.character?.specialAttack)for(const target of this.outsideAttackTargets(attacker,true,true))options.push({id:`attack:${attacker.id}:${target.id}:granted`,label:`Granted special attack ${this.def(target).name} with ${this.def(attacker).name} (discard after attack).`});
+    }
     for (const assistant of Object.values(this.state.instances)) {
       if (!this.canAssist(seatId, assistant)) continue;
       for (const mode of ["abilities", "discount"]) options.push({ id: `assist:${assistant.id}:${mode}`, label: mode === "abilities" ? `Rotate ${this.def(assistant).name} to enhance your ambassador's abilities.` : `Rotate ${this.def(assistant).name} to reduce your ambassador's next sponsorship by ${this.assistantImprovement(assistant)}.` });
@@ -3220,6 +3232,7 @@ export class Engine {
     for(const card of Object.values(this.state.instances))card.participationGuards=card.participationGuards?.filter(guard=>guard.turn>this.state.turn);
     for (const card of Object.values(this.state.instances)) {
       card.continuous = card.continuous.filter(mod => mod.until !== "endOfTurn" || Boolean(mod.sustainActionId && this.state.instances[mod.sourceId] && this.sustainedActions(this.state.instances[mod.sourceId]).some(boost=>boost.id===mod.sustainActionId && this.canSustainAbility(this.state.instances[mod.sourceId],boost))));
+      if(card.grantedSpecialAttack && card.grantedSpecialAttack.untilTurn<=this.state.turn)delete card.grantedSpecialAttack;
       card.resolutionDouble = false;
       card.combatRestrictions = (card.combatRestrictions ?? []).filter(effect => effect.untilTurn > this.state.turn);
       card.textSuppressions = (card.textSuppressions ?? []).filter(effect => effect.turn > this.state.turn);
@@ -4988,6 +5001,11 @@ export class Engine {
   private applyOps(actor: string, source: CardInstance, ops: EffectOp[], targets: string[]): void {
     const seat = faction(this.state, actor);
     for (const op of ops) {
+      if(op.op==="grantSpecialAttack"){
+        const target=this.state.instances[targets[0]];
+        if(!target || !this.inPlay(target) || this.def(target).primaryType!=="character")throw new Error("Choose an in-play character.");
+        target.grantedSpecialAttack={generation:target.entryGeneration,untilTurn:this.state.turn,spec:op.spec};continue;
+      }
       if(op.op==="paidDeckCycle") {
         if(op.kind==="draw-return"){for(let i=0;i<op.amount;i++)this.drawOne(actor,this.deck(actor));this.offerHandReturn(actor,source.id,op.amount);}
         else if(op.kind==="return-half")this.offerHandReturn(actor,source.id,op.amount/2);
@@ -8085,11 +8103,15 @@ export class Engine {
     if (attacker && this.actionBanned(attacker,"attack")) throw new Error("That canceled attack cannot repeat.");
     const target = this.state.instances[targetId];
     const conflict = this.state.conflicts.find((entry) => entry.id === conflictId);
-    const outside=conflictId === "outside";
-    if (!attacker || attacker.controllerSeat !== actor || !target || !(outside ? this.outsideAttackTargets(attacker) : conflict ? this.attackTargets(attacker, conflict) : []).some(entry=>entry.id===target.id)) {
+    const granted=conflictId === "granted", special=conflictId === "special" || granted, outside=conflictId === "outside" || special;
+    if (!attacker || attacker.controllerSeat !== actor || !target || !(outside ? this.outsideAttackTargets(attacker,special,granted) : conflict ? this.attackTargets(attacker, conflict) : []).some(entry=>entry.id===target.id)) {
       throw new Error("That attack is not legal.");
     }
-    const effectiveOptions:AbilityName[] = outside ? [this.outsideAttackAbility(attacker,target)!] : this.attackEffectiveAbilities(target, conflict!);
+    const specialAbilities=special?this.specialAttackAbilities(attacker,target,granted):[];
+    if(specialAbilities.length>1 && !selectedEffective){
+      this.prompt(this.choice({chooserSeat:target.controllerSeat,kind:"list",optional:false,visibility:"public",prompt:"Choose the target's highest ability for this special attack.",publicPrompt:`${this.name(target.controllerSeat)} is choosing a tied highest ability.`,options:specialAbilities.map(ability=>({id:ability,label:ability})),min:1,max:1,resume:{flow:"special-attack-ability",action:option,attackerSeat:actor,attackerId:attacker.id,attackerGeneration:attacker.entryGeneration,targetId:target.id,targetGeneration:target.entryGeneration}}));return;
+    }
+    const effectiveOptions:AbilityName[] = outside ? (specialAbilities.length?specialAbilities:this.retaliationAttackAbilities(attacker,target)) : this.attackEffectiveAbilities(target, conflict!);
     if (selectedEffective && !effectiveOptions.includes(selectedEffective)) throw new Error("That attack ability is no longer legal.");
     if (!selectedEffective && effectiveOptions.length > 1) {
       const options = effectiveOptions.flatMap(effective => this.abilityUseSources(attacker, effective).map(source =>
@@ -8104,7 +8126,7 @@ export class Engine {
     const effective = selectedEffective ?? effectiveOptions[0];
     const sources = this.abilityUseSources(attacker, effective);
     if (selectedSource && !sources.includes(selectedSource)) throw new Error("That attack ability is no longer legal.");
-    if (!selectedSource && this.conversionSources(attacker, effective).length && sources.length > 1) { this.promptAbilityUse(actor, attacker, option, sources, target); return; }
+    if (!selectedSource && this.conversionSources(attacker, effective).length && sources.length > 1) { this.promptAbilityUse(actor, attacker, option, sources, target,effective); return; }
     selectedSource ??= sources[0];
     const halfSource = this.optionalHalfFleetSource(target);
     if (halfSource) {
@@ -8169,10 +8191,10 @@ export class Engine {
     const attacker = this.state.instances[attackerId];
     if (attacker && this.actionBanned(attacker,"attack")) throw new Error("That canceled attack cannot repeat.");
     const conflict = this.state.conflicts.find((entry) => entry.id === conflictId);
-    const outside=conflictId==="outside";
-    if(outside && !this.outsideAttackTargets(attacker).some(target=>target.id===targetId))throw new Error("That outside attack is no longer legal.");
+    const granted=conflictId==="granted", special=conflictId==="special" || granted, outside=conflictId==="outside" || special;
+    if(outside && !this.outsideAttackTargets(attacker,special,granted).some(target=>target.id===targetId))throw new Error("That outside attack is no longer legal.");
     const commitment = conflict?.commitments.find((entry) => entry.instanceId === targetId && entry.role !== "leader");
-    const ability = selectedEffective ?? commitment?.asAbility ?? (outside ? this.outsideAttackAbility(attacker,this.state.instances[targetId])! : this.participationAbility(attacker, conflict!).source);
+    const ability = selectedEffective ?? commitment?.asAbility ?? (outside ? this.outsideAttackAbility(attacker,this.state.instances[targetId],special,granted)! : this.participationAbility(attacker, conflict!).source);
     const attacked = this.state.instances[targetId];
     const unrest = attacked && !this.hostTextBlanked(attacked) ? this.behavior(attacked)?.character?.attackerUnrestOnAttacked : 0;
     if (unrest) {
@@ -8180,6 +8202,14 @@ export class Engine {
       const before = seat.unrest;
       seat.unrest = clampTension(seat.unrest + unrest);
       this.recordUnrestChange(seat.seatId, seat.unrest - before);
+    }
+    if(special){
+      const spec=this.specialAttackSpec(attacker,granted);
+      if(spec && this.specialAttackAbilities(attacker,attacked,granted).includes(ability)){
+        const error=applyInfluence(faction(this.state,actor),spec.cost??0);if(error)throw new Error(error);
+        if(spec.retaliation){const grant={generation:attacker.entryGeneration,ability,...(spec.retaliation==="target-faction"?{seat:attacked.controllerSeat}:{})};
+          attacker.specialRetaliations??=[];if(!attacker.specialRetaliations.some(g=>g.generation===grant.generation && g.ability===grant.ability && g.seat===grant.seat))attacker.specialRetaliations.push(grant);}
+      }
     }
     this.rotateCard(attacker);
     beginCardAction(this.state,attacker,"attack");
@@ -8189,7 +8219,7 @@ export class Engine {
       this.joinFleetLeaders(conflict, attacker);
     }
     if (attacker.neutralized) { this.noteChance(actor, true); this.afterAction(actor, true); return; }
-    this.state.attackContext = { attackerId, targetId, conflictId, actor, attackOption: option, forceHalfOnTarget, ...(outside?{outsideConflict:true,attackerGeneration:attacker.entryGeneration,targetGeneration:attacked.entryGeneration,attackAbility:ability,sourceAbility:selectedSource??ability}:{}) };
+    this.state.attackContext = { attackerId, targetId, conflictId, actor, attackOption: option, forceHalfOnTarget, ...(outside?{outsideConflict:true,attackerGeneration:attacker.entryGeneration,targetGeneration:attacked.entryGeneration,attackAbility:ability,sourceAbility:selectedSource??ability,discardSpecialAttacker:special && this.specialAttackSpec(attacker,granted)?.discardAfterAttack}:{}) };
     if (this.anyContingencyMatches("preAttack")) {
       this.openResponses("preAttack");
       return;
@@ -8210,7 +8240,7 @@ export class Engine {
     if (attacker && this.actionBanned(attacker,"attack")) throw new Error("That canceled attack cannot repeat.");
     const target = this.state.instances[targetId];
     const conflict = this.state.conflicts.find((entry) => entry.id === conflictId);
-    const outside=conflictId==="outside", context=this.state.attackContext;
+    const granted=conflictId==="granted", special=conflictId==="special" || granted, outside=conflictId==="outside" || special, context=this.state.attackContext;
     if (!attacker || !target || (!conflict && !outside)) throw new Error("That attack is not legal.");
     if(outside && (!context?.outsideConflict || context.attackerGeneration!==attacker.entryGeneration || context.targetGeneration!==target.entryGeneration || !this.inPlay(attacker) || !this.inPlay(target))){this.state.attackContext=null;this.noteChance(actor,true);this.afterAction(actor,true);return;}
     const targetCommitment = conflict?.commitments.find((commitment) => commitment.instanceId === target.id && commitment.role !== "leader") ?? (outside ? {sourceAbility:context!.attackAbility!,asAbility:context!.attackAbility!,halfContribution:false} : undefined);
@@ -8277,6 +8307,7 @@ export class Engine {
       }
     }
     this.applyBruderRemoval(attacker, target);
+    if(outside && context?.discardSpecialAttacker)this.removeInstance(attacker,"discard");
     this.noteChance(actor, true);
     this.state.attackContext = { attackerId: attacker.id, targetId: target.id, conflictId: conflict?.id ?? "outside", ...(outside?{outsideConflict:true}:{}) };
     if (this.anyContingencyMatches("postAttack")) {
@@ -9863,12 +9894,12 @@ export class Engine {
       .filter(source => currentAbility(this.state, card, this.def(card), source, this.deps.catalog) > 0);
   }
 
-  private promptAbilityUse(actor: string, card: CardInstance, action: string, sources: AbilityName[], target?: CardInstance): void {
+  private promptAbilityUse(actor: string, card: CardInstance, action: string, sources: AbilityName[], target?: CardInstance,selectedEffective?:AbilityName): void {
     this.prompt(this.choice({ chooserSeat: actor, kind: "list", optional: false, visibility: "public",
       prompt: "Choose the ability to use.", publicPrompt: this.name(actor) + " is choosing an ability.",
       options: sources.map(source => ({ id: source, label: source + " (" + currentAbility(this.state, card, this.def(card), source, this.deps.catalog) + ")" })),
       min: 1, max: 1, resume: { flow: "character-ability-use", mode: target ? "attack" : "participate", action, instanceId: card.id, generation: card.entryGeneration,
-        targetId: target?.id, targetGeneration: target?.entryGeneration } }));
+        targetId: target?.id, targetGeneration: target?.entryGeneration,selectedEffective } }));
   }
 
   private attachedParticipationAbilities(card: CardInstance, conflict: ConflictState): AbilityName[] {
@@ -10012,6 +10043,7 @@ export class Engine {
   }
 
   private cannotBeAttacked(card: CardInstance, attacker?: CardInstance): boolean {
+    if(attacker && !this.hostTextBlanked(attacker) && this.behavior(attacker)?.character?.cannotAttackPsiCorps && this.psiCorpsCard(this.def(card)))return true;
     if (!this.hostTextBlanked(card)) {
       if (this.behavior(card)?.fleet?.cannotBeAttacked) return true;
       const trait = this.behavior(card)?.character?.onlyAttackedByTrait;
@@ -10031,13 +10063,43 @@ export class Engine {
     return [entry.asAbility];
   }
 
-  private outsideAttackAbility(attacker:CardInstance,target:CardInstance):AbilityName|undefined {
+  private retaliationAttackAbilities(attacker:CardInstance,target:CardInstance):AbilityName[] {
+    const baseline=this.outsideAttackAbility(attacker,target);
+    const grants=this.def(attacker).primaryType==="character" && this.def(target).primaryType==="character" ? (target.specialRetaliations??[]).filter(grant=>grant.generation===target.entryGeneration && (!grant.seat || grant.seat===attacker.controllerSeat)).map(grant=>grant.ability):[];
+    return [...new Set([...(baseline?[baseline]:[]),...grants])].filter(ability=>this.abilityUseSources(attacker,ability).length>0);
+  }
+
+  private specialAttackSpec(attacker:CardInstance,granted=false) {
+    const inherent=!this.hostTextBlanked(attacker)?this.behavior(attacker)?.character?.specialAttack:undefined;
+    if(!granted && inherent)return inherent;
+    const grant=attacker.grantedSpecialAttack;
+    if(grant && grant.generation===attacker.entryGeneration && grant.untilTurn>=this.state.turn)return grant.spec;
+  }
+
+  private specialAttackAbilities(attacker:CardInstance,target:CardInstance,granted=false):AbilityName[] {
+    if(this.def(attacker).primaryType!=="character" || this.def(target).primaryType!=="character")return [];
+    const spec=this.specialAttackSpec(attacker,granted);
+    if(!spec || (spec.targetRaces && !spec.targetRaces.includes(this.race(target)??"Neutral")) || (spec.targetMark && this.markTotal(target,spec.targetMark)<=0) ||
+       (spec.targetTeep && preDamageAbility(this.state,target,this.def(target),"psi",this.deps.catalog)<=0))return [];
+    if(spec.ability!=="target-highest")return [spec.ability];
+    const abilities:AbilityName[]=["diplomacy","intrigue","leadership","psi","military"];
+    const greatest=Math.max(...abilities.map(a=>currentAbility(this.state,target,this.def(target),a,this.deps.catalog)));
+    return abilities.filter(a=>currentAbility(this.state,target,this.def(target),a,this.deps.catalog)===greatest);
+  }
+
+  private outsideAttackAbility(attacker:CardInstance,target:CardInstance,special=false,granted=false):AbilityName|undefined {
     const type=this.def(attacker).primaryType,targetType=this.def(target).primaryType;
     if(type==="character" && targetType==="character"){
+      if(special){
+        const abilities=this.specialAttackAbilities(attacker,target,granted);
+        if(spendable(faction(this.state,attacker.controllerSeat))<(this.specialAttackSpec(attacker,granted)?.cost??0))return;
+        return abilities.find(ability=>this.abilityUseSources(attacker,ability).length>0);
+      }
       const permission=!this.hostTextBlanked(attacker)?this.behavior(attacker)?.character?.outsideAttackRace:undefined;
       if(permission && this.race(target)===permission.race && (!permission.requireTargetPositiveAbility || currentAbility(this.state,target,this.def(target),permission.ability,this.deps.catalog)>0))return permission.ability;
-      return;
+      return target.specialRetaliations?.find(grant=>grant.generation===target.entryGeneration && (!grant.seat || grant.seat===attacker.controllerSeat) && this.abilityUseSources(attacker,grant.ability).length>0)?.ability;
     }
+    if(special)return;
     if(type!=="fleet" || targetType!=="fleet" || this.blockedMilitary(attacker.controllerSeat,target.controllerSeat))return;
     const owner=faction(this.state,attacker.controllerSeat),targetOwner=faction(this.state,target.controllerSeat),targetRace=this.race(target),attackerRace=this.race(attacker);
     if(this.activeTurnRules("open-season").length && this.racesAtWar(attackerRace,targetRace))return "military";
@@ -10058,7 +10120,7 @@ export class Engine {
     });
   }
 
-  private outsideAttackTargets(attacker: CardInstance): CardInstance[] {
+  private outsideAttackTargets(attacker: CardInstance,special=false,granted=false): CardInstance[] {
     if(!this.inPlay(attacker) || attacker.rotated || attacker.neutralized || attacker.neutralizedAtTurn===this.state.turn || this.actionBanned(attacker,"attack") || this.cannotDeclareAttack(attacker))return [];
     return Object.values(this.state.instances).filter(target=>{
       if(!this.inPlay(target) || target.controllerSeat===attacker.controllerSeat || target.neutralized || this.cannotBeAttacked(target,attacker))return false;
@@ -10066,7 +10128,7 @@ export class Engine {
       if(!this.hostTextBlanked(target) && this.behavior(target)?.character?.cannotBeAttackedByDoomCharacters && this.def(attacker).primaryType==="character" && this.markTotal(attacker,"doom")>0)return false;
       const restricted=!this.hostTextBlanked(attacker)?this.behavior(attacker)?.character?.cannotAttackMundaneRace:undefined;
       if(restricted && this.race(target)===restricted && this.def(target).primaryType==="character" && preDamageAbility(this.state,target,this.def(target),"psi",this.deps.catalog)<=0)return false;
-      const ability=this.outsideAttackAbility(attacker,target);
+      const ability=this.outsideAttackAbility(attacker,target,special,granted);
       return ability!==undefined && this.abilityUseSources(attacker,ability).length>0;
     });
   }
@@ -10904,6 +10966,7 @@ export class Engine {
     if (activated.discardMatchingAftermaths && this.aftermathCopyCandidates(actor,source).length < activated.discardMatchingAftermaths) return false;
     if (activated.readyAction && (!target || !this.readyTargetLegal(actor, activated.readyAction, target) || spendable(faction(this.state, actor)) < (activated.influenceCost ?? 0) + this.readyActionCost(activated.readyAction, target))) return false;
     if (target && activated.targetTypes && !activated.targetTypes.includes(this.def(target).primaryType as "character"|"fleet")) return false;
+    if(target && activated.forbidAmbassadorTarget && this.state.factions.some(seat=>seat.ambassadorInstanceId===target.id))return false;
     if (target && activated.currentAbilityTarget) {
       const gate=activated.currentAbilityTarget;
       const value=gate.target==="highest" ? Math.max(...ABILITIES.map(ability=>currentAbility(this.state,target,this.def(target),ability,this.deps.catalog))) : currentAbility(this.state,target,this.def(target),gate.target,this.deps.catalog);

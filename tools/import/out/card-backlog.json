@@ -2,10 +2,28 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 1069,
-  "assessedBlockedCount": 39,
-  "unreviewedCount": 1030,
+  "blockedCount": 1064,
+  "assessedBlockedCount": 35,
+  "unreviewedCount": 1029,
   "tasks": [
+    {
+      "id": "temporary-special-attack-grants",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:779",
+          "name": "Laurel Takashima",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Rotate Laurel Takashima and target a non-ambassador character. For the rest of this turn, the target may rotate to attack any character in play using the victim's highest ability.  Discard the target after he performs this attack."
+        }
+      ],
+      "capability": "Character-granted end-of-turn highest-target-ability special attack",
+      "evidence": "docs/special-attacks-batch.md; R1 p21; TuPari highest-ability ruling",
+      "gap": "Completed Laurel Takashima. Rotate to select a non-ambassador, then the recipient may make a separate special attack and is discarded after that attack. The completed grant survives source departure and text blanking, but ends at turn expiry or recipient re-entry.",
+      "acceptance": "Actual target choices, ambassador exclusion, defender-owned ties, source/recipient lifecycle, source ability conversions, separate normal attacks and serialized grant lifetime.",
+      "blockedCount": 0
+    },
     {
       "id": "psi-corps-sponsorship-admission",
       "category": "extension-needed",
@@ -336,29 +354,29 @@
           "id": "owner:151",
           "name": "Bloodhound",
           "type": "character",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Multiple. Rotate this character and apply 5 influence to attack any target Human teep or target Neutral teep using Psi. Characters in the target's faction may attack this Bloodhound in return (using Psi). May not attack Psi Corps characters."
         },
         {
           "id": "owner:614",
           "name": "Gyor",
           "type": "character",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Gyor has 2 points of damage resistance.  Rotate Gyor to attack any (non-neutralized) character who has one or more Doom Marks using Diplomacy.  Any character can then rotate to attack Gyor using Diplomacy."
         },
         {
           "id": "owner:1568",
           "name": "Tu'Pari",
           "type": "character",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Rotate Tu'Pari and apply 8 influence to attack any character using whichever of the target's abilities is highest (target's choice if there is a tie).  Any character in the target character's faction may attack Tu'Pari in return."
         }
       ],
-      "capability": "Paid or mark-filtered character attacks with persistent reciprocal attack permissions",
-      "evidence": "Generic direct attack ability and response context; Bloodhound, Gyor and Tu'Pari owner printings",
-      "gap": "The direct character exchange now works, but these cards still need paid declarations, mark/teep filters, tied-highest-ability target choice, reciprocal permission lifetime and source-specific resistance. Do not enable from the simple racial predicate.",
-      "acceptance": "Payment rollback and provenance, no Psi Corps target for Bloodhound, target-chosen ties for Tu'Pari, Gyor Doom predicate, counterattack source/faction scope and generation, snapshots and damage composition.",
-      "blockedCount": 3
+      "capability": "Paid special declarations, defender-chosen highest ability and entry-scoped retaliation",
+      "evidence": "docs/special-attacks-batch.md; R1 p21; R2:p127:e6-e9",
+      "gap": "Completed Bloodhound, Gyor and TuPari. Distinct special declarations pay after defender tie choice, preserve positive current ability and normal prohibitions, and create same-ability retaliation without conflict participation.",
+      "acceptance": "Affordability, no-cost failed ties, Corps prohibition, Doom/teep filters, resistance, retaliation faction/entry scope, responses, serialized decisions and client choices.",
+      "blockedCount": 0
     },
     {
       "id": "special-fleet-attacks",
@@ -421,7 +439,7 @@
           "id": "owner:836",
           "name": "Lovell",
           "type": "character",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Rotate Lovell to attack a Human character using Lovell's Intrigue.  Lovell is discarded when he makes this attack."
         },
         {
@@ -433,10 +451,10 @@
         }
       ],
       "capability": "Broader out-of-conflict permissions, attacker teardown and attacks against fleet leaders",
-      "evidence": "Special fleet attack pipeline; Open Season, Lovell and Breaching Pod owner printings",
-      "gap": "Open Season completed in docs/racial-attacks-batch.md: current war-race permission is a reversible end-of-turn rule. Lovell remains blocked pending exact attack/discard timing; Breaching Pod remains blocked pending its event-paid character rotation and leader-target attack. The direct exchange alone does not implement those clauses.",
-      "acceptance": "War status changes, effective race, character versus fleet/leader eligibility, optional ability conversions, attacker discard relative to return damage, pre/post responses, snapshots and reversal of event permissions.",
-      "blockedCount": 2
+      "evidence": "docs/racial-attacks-batch.md; docs/special-attacks-batch.md; R2:p66:e10, p63:e1-e3",
+      "gap": "Open Season and Lovell completed. Lovell has distinct normal and special declarations; only the special Human-target Intrigue attack discards him. Breaching Pod remains blocked pending event-paid rotation, leader-target exchange and event reversal provenance.",
+      "acceptance": "Ordinary versus special attack, discard after exchange, fleet leader eligibility, event response/reversal and no fabricated participation.",
+      "blockedCount": 1
     },
     {
       "id": "next-turn-faction-allowances",
@@ -3912,12 +3930,6 @@
       "id": "owner:777",
       "name": "Last Ditch Effort",
       "type": "contingency",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:779",
-      "name": "Laurel Takashima",
-      "type": "character",
       "category": "unreviewed"
     },
     {

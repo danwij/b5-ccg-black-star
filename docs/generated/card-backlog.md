@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 1069 blocked printings; 39 assessed; 1030 unreviewed. 52 work packages cover the assessed sample. These are not 52 missing engine primitives.
+Current generated pool: 1064 blocked printings; 35 assessed; 1029 unreviewed. 53 work packages cover the assessed sample. These are not 53 missing engine primitives.
 
 ## How to use
 
@@ -19,13 +19,29 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 ## Initial implementation order
 
 1. Crusade variants require a bounded setup/identity/target-protection extension; pileTrait-only mapping failed the full-text audit.
-2. Typed next-sponsor discounts, construction banks and group sponsorship authority are implemented; reuse them for matching printings. Kha'Mak additionally needs actual direct rating accounting.
+2. Typed next-sponsor discounts, construction banks and group sponsorship authority are implemented; reuse them for matching printings. Kha'Mak's direct rating accounting is also implemented.
 3. Review homeworld-replacement and persistent-conflict-results: shared entry/lifecycle work across two printings each, with distinct follow-up effects.
 4. Perform design/rules review for scoped-effect-immunity and discard-replacement-offer before scheduling implementation.
 
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### temporary-special-attack-grants
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Character-granted end-of-turn highest-target-ability special attack.
+
+Cards:
+
+- Laurel Takashima (owner:779; character; enabled)
+
+Existing code to inspect: docs/special-attacks-batch.md; R1 p21; TuPari highest-ability ruling.
+
+Remaining assessment/work: Completed Laurel Takashima. Rotate to select a non-ambassador, then the recipient may make a separate special attack and is discarded after that attack. The completed grant survives source departure and text blanking, but ends at turn expiry or recipient re-entry.
+
+Acceptance focus: Actual target choices, ambassador exclusion, defender-owned ties, source/recipient lifecycle, source ability conversions, separate normal attacks and serialized grant lifetime.
 
 ### psi-corps-sponsorship-admission
 
@@ -263,21 +279,21 @@ Acceptance focus: Real/virtual faction count, sponsorship-only requirements, cur
 
 ### paid-special-character-attacks
 
-Classification: extension-needed. Currently blocked: 3.
+Classification: extension-needed. Currently blocked: 0.
 
-Capability: Paid or mark-filtered character attacks with persistent reciprocal attack permissions.
+Capability: Paid special declarations, defender-chosen highest ability and entry-scoped retaliation.
 
 Cards:
 
-- Bloodhound (owner:151; character; blocked)
-- Gyor (owner:614; character; blocked)
-- Tu'Pari (owner:1568; character; blocked)
+- Bloodhound (owner:151; character; enabled)
+- Gyor (owner:614; character; enabled)
+- Tu'Pari (owner:1568; character; enabled)
 
-Existing code to inspect: Generic direct attack ability and response context; Bloodhound, Gyor and Tu'Pari owner printings.
+Existing code to inspect: docs/special-attacks-batch.md; R1 p21; R2:p127:e6-e9.
 
-Remaining assessment/work: The direct character exchange now works, but these cards still need paid declarations, mark/teep filters, tied-highest-ability target choice, reciprocal permission lifetime and source-specific resistance. Do not enable from the simple racial predicate.
+Remaining assessment/work: Completed Bloodhound, Gyor and TuPari. Distinct special declarations pay after defender tie choice, preserve positive current ability and normal prohibitions, and create same-ability retaliation without conflict participation.
 
-Acceptance focus: Payment rollback and provenance, no Psi Corps target for Bloodhound, target-chosen ties for Tu'Pari, Gyor Doom predicate, counterattack source/faction scope and generation, snapshots and damage composition.
+Acceptance focus: Affordability, no-cost failed ties, Corps prohibition, Doom/teep filters, resistance, retaliation faction/entry scope, responses, serialized decisions and client choices.
 
 ### special-fleet-attacks
 
@@ -301,21 +317,21 @@ Acceptance focus: Current directed tension, faction versus fleet race, explicit 
 
 ### expanded-special-attacks
 
-Classification: extension-needed. Currently blocked: 2.
+Classification: extension-needed. Currently blocked: 1.
 
 Capability: Broader out-of-conflict permissions, attacker teardown and attacks against fleet leaders.
 
 Cards:
 
 - Open Season (owner:1039; event; enabled)
-- Lovell (owner:836; character; blocked)
+- Lovell (owner:836; character; enabled)
 - Breaching Pod (owner:168; event; blocked)
 
-Existing code to inspect: Special fleet attack pipeline; Open Season, Lovell and Breaching Pod owner printings.
+Existing code to inspect: docs/racial-attacks-batch.md; docs/special-attacks-batch.md; R2:p66:e10, p63:e1-e3.
 
-Remaining assessment/work: Open Season completed in docs/racial-attacks-batch.md: current war-race permission is a reversible end-of-turn rule. Lovell remains blocked pending exact attack/discard timing; Breaching Pod remains blocked pending its event-paid character rotation and leader-target attack. The direct exchange alone does not implement those clauses.
+Remaining assessment/work: Open Season and Lovell completed. Lovell has distinct normal and special declarations; only the special Human-target Intrigue attack discards him. Breaching Pod remains blocked pending event-paid rotation, leader-target exchange and event reversal provenance.
 
-Acceptance focus: War status changes, effective race, character versus fleet/leader eligibility, optional ability conversions, attacker discard relative to return damage, pre/post responses, snapshots and reversal of event permissions.
+Acceptance focus: Ordinary versus special attack, discard after exchange, fleet leader eligibility, event response/reversal and no fabricated participation.
 
 ### next-turn-faction-allowances
 

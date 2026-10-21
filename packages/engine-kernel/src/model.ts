@@ -1,4 +1,4 @@
-import type { CouncilVoteSpec, ConflictPolicyKind, TurnRuleKind, CombatRestriction, SustainedBoostSpec } from "@b5/card-behaviors";
+import type { SpecialAttackSpec, CouncilVoteSpec, ConflictPolicyKind, TurnRuleKind, CombatRestriction, SustainedBoostSpec } from "@b5/card-behaviors";
 import type {
   AbilityName,
   CommandResult,
@@ -99,6 +99,10 @@ export interface CardInstance {
   severeDamage: number;
   marks: Partial<Record<MarkName, number>>;
   entryGeneration: number;
+  /** Completed, turn-limited grant; independent of the granting source. */
+  grantedSpecialAttack?: { generation:number; untilTurn:number; spec:SpecialAttackSpec };
+  /** Completed special declarations grant retaliation against this entry, using the same ability. */
+  specialRetaliations?: Array<{ generation:number; ability:AbilityName; seat?:string }>;
   secretKey: string;
   faceDown: boolean;
   attachedTo: string | null;
@@ -564,6 +568,7 @@ export interface MatchState {
   attackContext: {
     attackerId: string; targetId: string; conflictId: string;
     attackOption?: string; actor?: string; forceHalfOnTarget?: boolean;
+    discardSpecialAttacker?: boolean;
     outsideConflict?: boolean; attackerGeneration?:number; targetGeneration?:number; attackAbility?:AbilityName; sourceAbility?:AbilityName;
     preventDamage?: boolean; attackBonus?: number; entrap?: boolean; revenge?: boolean;
   } | null;

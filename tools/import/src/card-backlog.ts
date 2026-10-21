@@ -50,7 +50,7 @@ const lines = [
   "Counts are candidate coverage, not promised unlocks. A package may contain several capabilities; separate per-card differences before implementation. No coverage state is changed by this backlog.", "",
   "## Initial implementation order", "",
   "1. Crusade variants require a bounded setup/identity/target-protection extension; pileTrait-only mapping failed the full-text audit.",
-  "2. Typed next-sponsor discounts, construction banks and group sponsorship authority are implemented; reuse them for matching printings. Kha'Mak additionally needs actual direct rating accounting.",
+  "2. Typed next-sponsor discounts, construction banks and group sponsorship authority are implemented; reuse them for matching printings. Kha'Mak's direct rating accounting is also implemented.",
   "3. Review homeworld-replacement and persistent-conflict-results: shared entry/lifecycle work across two printings each, with distinct follow-up effects.",
   "4. Perform design/rules review for scoped-effect-immunity and discard-replacement-offer before scheduling implementation.", "",
   "This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.", "",
