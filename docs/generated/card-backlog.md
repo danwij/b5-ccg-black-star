@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 1099 blocked printings; 29 assessed; 1070 unreviewed. 32 work packages cover the assessed sample. These are not 32 missing engine primitives.
+Current generated pool: 1094 blocked printings; 29 assessed; 1065 unreviewed. 35 work packages cover the assessed sample. These are not 35 missing engine primitives.
 
 ## How to use
 
@@ -27,20 +27,70 @@ This order uses reuse and bounded scope within the sample, not a claim about the
 
 ## Work packages
 
-### vote-delayed-ready-payments
+### next-turn-faction-allowances
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Snapshot eligible factions and schedule next-turn temporary allowances with global event limits.
+
+Cards:
+
+- A Moment of Beauty (owner:14; event; enabled)
+- Cooperative Measure (owner:279; event; enabled)
+
+Existing code to inspect: docs/ready-economy-batch.md; scheduleFactionAllowances and scheduledInfluence; R1 p.8 A Moment of Beauty.
+
+Remaining assessment/work: Completed: Vorlon-mark eligibility and ISA membership are evaluated at play; amount and recipient set persist independently of later source/mark/membership changes. Printed once-per-turn limits apply globally.
+
+Acceptance focus: Printed payment, mark identity/status, ISA count, later membership changes, expiry after spending, exact reversal, snapshots and public observations.
+
+### delayed-free-trade-debits
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: End-of-next-Ready application counted from then-current Free Trade relations.
+
+Cards:
+
+- Trade War (owner:1555; event; enabled)
+
+Existing code to inspect: docs/ready-economy-batch.md; readyPayments and relation model.
+
+Remaining assessment/work: Completed: schedule all active factions, count their Free Trade states at collection, preserve exact payment deltas and skip eliminated factions. This is not an Influence Rating loss.
+
+Acceptance focus: New/dissolved relations after play, multiple trades, insufficient ordinary influence, temporary overflow, one-shot collection, source removal and reversal.
+
+### mark-counted-next-turn-economy
 
 Classification: extension-needed. Currently blocked: 2.
+
+Capability: Mark-counted future allowances and historical neutralization-triggered grants.
+
+Cards:
+
+- Reap The Whirlwind (owner:1207; event; blocked)
+- For the Good of All (owner:535; event; blocked)
+
+Existing code to inspect: scheduleFactionAllowances, scheduledInfluence and readyPayments; Reap The Whirlwind and For the Good of All owner text.
+
+Remaining assessment/work: Reuse scheduled economy but review mark evaluation timing and implement each printed Doom/Destiny clause. For the Good of All also needs actual neutralization history/triggers; neither card is enabled from the fixed-amount hook.
+
+Acceptance focus: Mark changes before collection, current versus snapshot values, neutralized characters/fleets counted once, partial spending, late reversal and saved phase boundaries.
+
+### vote-delayed-ready-payments
+
+Classification: extension-needed. Currently blocked: 0.
 
 Capability: Council outcomes that schedule mandatory influence application in the next Ready round.
 
 Cards:
 
-- Invent the Future (owner:712; event; blocked)
-- Trade Sanctions (owner:1554; event; blocked)
+- Invent the Future (owner:712; event; enabled)
+- Trade Sanctions (owner:1554; event; enabled)
 
 Existing code to inspect: CouncilVoteSpec and asynchronous operation linking; Invent the Future and Trade Sanctions owner printings.
 
-Remaining assessment/work: The common council flow now exists, but these cards still require typed scheduled debits and exact Ready-round timing. Invent the Future also scales Shadow/Vorlon loss by yes votes. Keep both blocked until every clause and reversal lifetime is tested.
+Remaining assessment/work: Completed in docs/ready-economy-batch.md. Reuse typed one-shot Ready/endReady payments, capped mandatory application, exact collection provenance and weighted per-yes Shadow/Vorlon losses.
 
 Acceptance focus: Pass/fail outcomes, per-yes force loss, next-Ready versus end-of-next-Ready timing, insufficient available influence, snapshot/reversal before and after collection, and source departure.
 

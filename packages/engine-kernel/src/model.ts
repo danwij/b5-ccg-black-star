@@ -180,7 +180,7 @@ export interface FactionState {
   influenceRating: number;
   appliedInfluence: number;
   temporaryInfluence: number;
-  scheduledInfluence?: Array<{ id: string; turn: number; amount: number; remaining?: number; activated?: boolean; sourceId?: string; sourceGeneration?: number; suspended?: boolean }>;
+  scheduledInfluence?: Array<{ id: string; turn: number; amount: number; remaining?: number; activated?: boolean; countsForInitiative?: boolean; sourceId?: string; sourceGeneration?: number; suspended?: boolean }>;
   unrest: number;
   eliminated: boolean;
   forfeitCause: string | null;
@@ -292,6 +292,7 @@ export type OperationKind =
   | "readyAction"
   | "forcedRotation"
   | "scheduledInfluence"
+  | "readyPayment"
   | "eventZoneChange"
   | "conflictStrength"
   | "conflictPolicy"
@@ -532,6 +533,8 @@ export interface MatchState {
   nextSerial: number;
   sequence: number;
   readyRounds: number;
+  /** One-shot delayed event payments; independent of the source's zone. */
+  readyPayments?: Array<{id:string;turn:number;timing:"ready"|"endReady";amount:number;perFreeTrade?:boolean;seatId:string;sourceId:string;operationId:string}>;
   activeSeat: string | null;
   passMarks: string[];
   cursor: number;

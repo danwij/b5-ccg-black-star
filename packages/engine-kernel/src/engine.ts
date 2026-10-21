@@ -3358,6 +3358,7 @@ export class Engine {
     if(keptActions)for(const action of this.state.sourceActions ?? [])if((action.boost || action.leadingFleetId) && !keptActions.has(action.id))action.stopped=true;
     // Clear prior-turn applied influence first so Hunted ready costs stick for this turn.
     for (const seat of this.state.factions) seat.appliedInfluence = 0;
+    this.collectReadyPayments("ready");
     for (const card of Object.values(this.state.instances)) {
       if (card.rotated && (this.state.forbidSustainUntilTurn === null || this.state.turn > this.state.forbidSustainUntilTurn) && (this.canSustainAbility(card) || (card.sustainLeadership && this.canSustainLeadership(card))) && ((card.readySkips ?? []).some(skip => skip.generation === card.entryGeneration && skip.turn === this.state.turn) || this.hostReadyInfluenceCost(card) > spendable(faction(this.state, card.controllerSeat)))) keep.add(card.id);
       if (card.sustainedAbility && (!keep.has(card.id) || this.state.sourceActions?.some(action=>action.boost?.id===card.sustainedAbility!.id && action.stopped))) this.stopSustainedAbility(card);
@@ -3428,6 +3429,7 @@ export class Engine {
       if (loyal > 0) seat.temporaryInfluence += perLoc * loyal;
     }
     this.calculateInitiative();
+    this.collectReadyPayments("endReady");
     this.state.phase = "conflict";
     this.state.substep = "declare";
     this.state.cursor = 0;
@@ -3435,11 +3437,25 @@ export class Engine {
     this.promptConflict();
   }
 
+  private collectReadyPayments(timing: "ready"|"endReady"): void {
+    const due=(this.state.readyPayments ?? []).filter(payment=>payment.turn===this.state.turn && payment.timing===timing);
+    this.state.readyPayments=(this.state.readyPayments ?? []).filter(payment=>!due.includes(payment) && payment.turn>=this.state.turn);
+    for(const payment of due){
+      const recipient=faction(this.state,payment.seatId);
+      if(recipient.eliminated)continue;
+      const amount=payment.amount*(payment.perFreeTrade ? this.state.relations.filter(relation=>relation.kind==="free-trade" && relation.parties.includes(payment.seatId)).length : 1);
+      const start=this.state.operations.length, prior=this.recordingEventEffects;this.recordingEventEffects=true;
+      try{this.applyOps(payment.seatId,this.state.instances[payment.sourceId],[{op:"forceApplyInfluence",basis:"fixed",amount}],[`seat:${payment.seatId}`]);}finally{this.recordingEventEffects=prior;}
+      const parent=this.state.eventPlays.find(play=>play.operationIds.includes(payment.operationId));
+      if(parent)parent.operationIds.push(...this.state.operations.slice(start).map(op=>op.id));
+    }
+  }
+
   private calculateInitiative(): void {
     const rng = makeRng(this.state);
     const ranked = activeFactions(this.state).map((seat) => ({
       seatId: seat.seatId,
-      rating: seat.influenceRating + (seat.scheduledInfluence ?? []).filter(grant => grant.turn === this.state.turn && !grant.sourceId).reduce((sum, grant) => sum + grant.amount, 0) + controlled(this.state, seat.seatId).reduce((bonus, card) => bonus + (this.inPlay(card) && !card.neutralized && !this.hostTextBlanked(card) ? this.behavior(card)?.group?.initiativeInfluenceBonus ?? 0 : 0), 0),
+      rating: seat.influenceRating + (seat.scheduledInfluence ?? []).filter(grant => grant.turn === this.state.turn && !grant.sourceId && grant.countsForInitiative !== false).reduce((sum, grant) => sum + grant.amount, 0) + controlled(this.state, seat.seatId).reduce((bonus, card) => bonus + (this.inPlay(card) && !card.neutralized && !this.hostTextBlanked(card) ? this.behavior(card)?.group?.initiativeInfluenceBonus ?? 0 : 0), 0),
       abilities: (["diplomacy", "intrigue", "psi", "leadership"] as const).map((ability) => this.ambassadorAbility(seat, ability)),
       tie: rng.float(`initiative:${seat.seatId}`),
     }));
@@ -3984,6 +4000,7 @@ export class Engine {
     ) {
       return false;
     }
+    if (behavior.oncePerTurn && this.state.eventPlays.some(play => play.definitionId === card.definitionId && play.turn === this.state.turn)) return false;
     if (behavior.oncePerPlayerPerGame) {
       const already = this.state.eventPlays.some(
         (play) => play.definitionId === card.definitionId && play.playerSeat === actor && !play.reversed,
@@ -4961,8 +4978,25 @@ export class Engine {
         const amount = this.markTotal(host,"destiny");
         this.applyOps(actor,source,[op.pool === "shadow" ? {op:"loseShadowInfluence",amount} : op.pool === "vorlon" ? {op:"loseVorlonInfluence",amount} : {op:"loseBabylonInfluence",amount}],[]);continue;
       }
+      if(op.op === "scheduleFactionAllowances"){
+        const recipients=activeFactions(this.state).filter(recipient=>op.eligibility==="vorlon" ? this.factionMarkTotal(recipient,"vorlon")>0 : this.state.isa.exists && this.state.isa.members.includes(recipient.seatId));
+        const amount=op.amount*(op.perRecipient?recipients.length:1);
+        for(const recipient of recipients)this.applyOps(recipient.seatId,source,[{op:"scheduleTemporaryInfluence",amount,countsForInitiative:false}],[]);
+        continue;
+      }
+      if(op.op === "scheduleReadyPayment"){
+        const recipients=op.perFreeTrade?activeFactions(this.state):[faction(this.state,this.targetSeat(targets,actor))];
+        for(const recipient of recipients){
+          const id=`ready-payment-${this.state.nextSerial++}`;
+          this.recordBenefit({kind:"readyPayment",seatId:recipient.seatId,amount:op.amount,ruleEffectId:id});
+          const operation=this.state.operations.at(-1);
+          if(!operation || operation.ruleEffectId!==id)throw new Error("Delayed payments require recorded event provenance.");
+          (this.state.readyPayments ??= []).push({id,turn:this.state.turn+1,timing:op.timing,amount:op.amount,perFreeTrade:op.perFreeTrade,seatId:recipient.seatId,sourceId:source.id,operationId:operation.id});
+        }
+        continue;
+      }
       if (op.op === "scheduleTemporaryInfluence") {
-        if (op.amount > 0) { const id = `scheduled-${this.state.nextSerial++}`; (seat.scheduledInfluence ??= []).push({id, turn: this.state.turn + 1, amount: op.amount}); this.recordBenefit({kind: "scheduledInfluence", seatId: actor, amount: op.amount, ruleEffectId: id}); } continue;
+        if (op.amount > 0) { const id = `scheduled-${this.state.nextSerial++}`; (seat.scheduledInfluence ??= []).push({id, turn: this.state.turn + 1, amount: op.amount, ...(op.countsForInitiative === false ? {countsForInitiative:false} : {})}); this.recordBenefit({kind: "scheduledInfluence", seatId: actor, amount: op.amount, ruleEffectId: id}); } continue;
       }
       if (op.op === "discardEnhancementReversibly" || op.op === "promoteReversibly") {
         const target = this.state.instances[targets[0]];
@@ -6553,7 +6587,9 @@ export class Engine {
       }
       entry.reversed = true; return;
     }
-    if (entry.kind === "scheduledInfluence") {
+    if(entry.kind === "readyPayment") {
+      this.state.readyPayments=(this.state.readyPayments ?? []).filter(payment=>payment.id!==entry.ruleEffectId);
+    } else if (entry.kind === "scheduledInfluence") {
       const seat = faction(this.state, entry.seatId), grant = seat.scheduledInfluence?.find(grant => grant.id === entry.ruleEffectId);
       if (grant?.activated && grant.turn === this.state.turn) seat.temporaryInfluence = Math.max(0, seat.temporaryInfluence - (grant.remaining ?? grant.amount));
       seat.scheduledInfluence = (seat.scheduledInfluence ?? []).filter(grant => grant.id !== entry.ruleEffectId);
@@ -8780,6 +8816,11 @@ export class Engine {
         if(action.kind==="babylon"){
           const amount=action.amount*(action.perVote==="yes"?yes:action.perVote==="no"?no:1);
           this.applyOps(effect.actorSeat,source,[amount>=0?{op:"gainBabylonInfluence",amount}:{op:"loseBabylonInfluence",amount:-amount}],[]);
+        } else if(action.kind==="forceInfluence"){
+          const amount=action.amount*(action.perYes?yes:1);
+          this.applyOps(effect.actorSeat,source,[amount<0?{op:"loseShadowInfluence",amount:-amount}:{op:"gainShadowInfluence",amount},amount<0?{op:"loseVorlonInfluence",amount:-amount}:{op:"gainVorlonInfluence",amount}],[]);
+        } else if(action.kind==="readyPayment"){
+          this.applyOps(effect.actorSeat,source,[{op:"scheduleReadyPayment",amount:action.amount,timing:action.timing}],[`seat:${action.who==="actor"?effect.actorSeat:effect.targetSeat}`]);
         } else if(action.kind==="conflictStrength"){
           const conflict=this.state.conflicts.find(c=>c.id===effect.targetId && c.status==="initiated" && !c.multiSide);
           if(conflict)this.applyOps(effect.actorSeat,source,[{op:"conflictStrength",role:action.role,amount:action.amount==="babylon"?this.state.babylon5Influence:no,sideSeat:action.role==="support"?conflict.initiatorSeat:undefined}],[conflict.id]);
@@ -12417,6 +12458,7 @@ export class Engine {
         temporaryInfluence: seat.temporaryInfluence,
         ...(seat.bankedSponsorshipDiscount ? {bankedSponsorshipDiscount:seat.bankedSponsorshipDiscount} : {}),
         scheduledInfluence: (seat.scheduledInfluence ?? []).map(grant => ({turn: grant.turn, amount: grant.amount})),
+        ...((this.state.readyPayments ?? []).some(payment=>payment.seatId===seat.seatId) ? {readyPayments:this.state.readyPayments!.filter(payment=>payment.seatId===seat.seatId).map(({turn,timing,amount,perFreeTrade})=>({turn,timing,amount,perFreeTrade}))} : {}),
         availableInfluence: availableOrdinary(seat),
         power: powerOf(seat, this.state, this.deps.catalog),
         unrest: seat.unrest,

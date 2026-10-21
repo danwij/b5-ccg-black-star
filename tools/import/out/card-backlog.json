@@ -2,10 +2,78 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 1099,
+  "blockedCount": 1094,
   "assessedBlockedCount": 29,
-  "unreviewedCount": 1070,
+  "unreviewedCount": 1065,
   "tasks": [
+    {
+      "id": "next-turn-faction-allowances",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:14",
+          "name": "A Moment of Beauty",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "All players with Vorlon Marks gain +3 temporary Influence to apply next turn only. This influence does not count toward power.  This card cannot be played more than once per turn."
+        },
+        {
+          "id": "owner:279",
+          "name": "Cooperative Measure",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Target all ISA members. Each target player may apply additional influence next turn equal to twice the number of target players. This event cannot be played more than once per turn."
+        }
+      ],
+      "capability": "Snapshot eligible factions and schedule next-turn temporary allowances with global event limits",
+      "evidence": "docs/ready-economy-batch.md; scheduleFactionAllowances and scheduledInfluence; R1 p.8 A Moment of Beauty",
+      "gap": "Completed: Vorlon-mark eligibility and ISA membership are evaluated at play; amount and recipient set persist independently of later source/mark/membership changes. Printed once-per-turn limits apply globally.",
+      "acceptance": "Printed payment, mark identity/status, ISA count, later membership changes, expiry after spending, exact reversal, snapshots and public observations.",
+      "blockedCount": 0
+    },
+    {
+      "id": "delayed-free-trade-debits",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:1555",
+          "name": "Trade War",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "At the end of the Ready round next turn, all players in a state of Free Trade must apply 2 influence for no effect for each state of Free Trade they are in."
+        }
+      ],
+      "capability": "End-of-next-Ready application counted from then-current Free Trade relations",
+      "evidence": "docs/ready-economy-batch.md; readyPayments and relation model",
+      "gap": "Completed: schedule all active factions, count their Free Trade states at collection, preserve exact payment deltas and skip eliminated factions. This is not an Influence Rating loss.",
+      "acceptance": "New/dissolved relations after play, multiple trades, insufficient ordinary influence, temporary overflow, one-shot collection, source removal and reversal.",
+      "blockedCount": 0
+    },
+    {
+      "id": "mark-counted-next-turn-economy",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:1207",
+          "name": "Reap The Whirlwind",
+          "type": "event",
+          "coverage": "blocked",
+          "effectiveText": "All players must apply influence equal to their Doom Marks at the end of the next Ready round. All players may apply additional influence equal to their Destiny Marks during the next turn."
+        },
+        {
+          "id": "owner:535",
+          "name": "For the Good of All",
+          "type": "event",
+          "coverage": "blocked",
+          "effectiveText": "For each of your characters or fleets that is neutralized this turn, and for each Destiny Mark you have, you gain +2 influence to use on the next turn only.  This influence does not count toward power."
+        }
+      ],
+      "capability": "Mark-counted future allowances and historical neutralization-triggered grants",
+      "evidence": "scheduleFactionAllowances, scheduledInfluence and readyPayments; Reap The Whirlwind and For the Good of All owner text",
+      "gap": "Reuse scheduled economy but review mark evaluation timing and implement each printed Doom/Destiny clause. For the Good of All also needs actual neutralization history/triggers; neither card is enabled from the fixed-amount hook.",
+      "acceptance": "Mark changes before collection, current versus snapshot values, neutralized characters/fleets counted once, partial spending, late reversal and saved phase boundaries.",
+      "blockedCount": 2
+    },
     {
       "id": "vote-delayed-ready-payments",
       "category": "extension-needed",
@@ -14,22 +82,22 @@
           "id": "owner:712",
           "name": "Invent the Future",
           "type": "event",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Hold a Babylon 5 vote. If the vote passes, the Shadows and Vorlons each lose 1 influence per \"yes\" vote and Babylon 5 gains +1 influence. If the vote fails, apply 4 influence for no effect during the next Ready round."
         },
         {
           "id": "owner:1554",
           "name": "Trade Sanctions",
           "type": "event",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Target any player and hold a Babylon 5 vote. If the vote passes, Babylon 5 gains +1 influence and the target must apply 4 influence for no effect at the end of the next ready round."
         }
       ],
       "capability": "Council outcomes that schedule mandatory influence application in the next Ready round",
       "evidence": "CouncilVoteSpec and asynchronous operation linking; Invent the Future and Trade Sanctions owner printings",
-      "gap": "The common council flow now exists, but these cards still require typed scheduled debits and exact Ready-round timing. Invent the Future also scales Shadow/Vorlon loss by yes votes. Keep both blocked until every clause and reversal lifetime is tested.",
+      "gap": "Completed in docs/ready-economy-batch.md. Reuse typed one-shot Ready/endReady payments, capped mandatory application, exact collection provenance and weighted per-yes Shadow/Vorlon losses.",
       "acceptance": "Pass/fail outcomes, per-yes force loss, next-Ready versus end-of-next-Ready timing, insufficient available influence, snapshot/reversal before and after collection, and source departure.",
-      "blockedCount": 2
+      "blockedCount": 0
     },
     {
       "id": "council-vote-outcomes",
@@ -741,12 +809,6 @@
     {
       "id": "owner:10",
       "name": "A Final Statement",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:14",
-      "name": "A Moment of Beauty",
       "type": "event",
       "category": "unreviewed"
     },
@@ -1659,12 +1721,6 @@
     {
       "id": "owner:277",
       "name": "Convene the Grey Council",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:279",
-      "name": "Cooperative Measure",
       "type": "event",
       "category": "unreviewed"
     },
@@ -2602,12 +2658,6 @@
       "id": "owner:531",
       "name": "Foment Discord",
       "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:535",
-      "name": "For the Good of All",
-      "type": "event",
       "category": "unreviewed"
     },
     {
@@ -5155,12 +5205,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1207",
-      "name": "Reap The Whirlwind",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1209",
       "name": "Rebirth Ceremony",
       "type": "event",
@@ -6466,12 +6510,6 @@
       "id": "owner:1553",
       "name": "Trade Pact",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1555",
-      "name": "Trade War",
-      "type": "event",
       "category": "unreviewed"
     },
     {

@@ -720,7 +720,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "All players with Vorlon Marks gain +3 temporary Influence to apply next turn only. This influence does not count toward power.  This card cannot be played more than once per turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.a-moment-of-beauty"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "a_moment_of_beauty.webp"
@@ -737,9 +739,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks] wave=blocked",
+    "coverageNote": "Owner printing 14 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -14190,7 +14192,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target all ISA members. Each target player may apply additional influence next turn equal to twice the number of target players. This event cannot be played more than once per turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.cooperative-measure"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "cooperative_measure.webp"
@@ -14207,9 +14211,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, vote-isa-war-civil] wave=politics",
+    "coverageNote": "Owner printing 279 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -36165,7 +36169,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Hold a Babylon 5 vote. If the vote passes, the Shadows and Vorlons each lose 1 influence per \"yes\" vote and Babylon 5 gains +1 influence. If the vote fails, apply 4 influence for no effect during the next Ready round."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.invent-the-future"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "invent_the_future.webp"
@@ -36182,9 +36188,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, vote-isa-war-civil] wave=politics",
+    "coverageNote": "Owner printing 712 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -78883,7 +78889,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target any player and hold a Babylon 5 vote. If the vote passes, Babylon 5 gains +1 influence and the target must apply 4 influence for no effect at the end of the next ready round."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.trade-sanctions"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "trade_sanctions.webp"
@@ -78900,9 +78908,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, vote-isa-war-civil] wave=politics",
+    "coverageNote": "Owner printing 1554 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -78931,7 +78939,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "At the end of the Ready round next turn, all players in a state of Free Trade must apply 2 influence for no effect for each state of Free Trade they are in."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.trade-war"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "trade_war.webp"
@@ -78948,9 +78958,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, vote-isa-war-civil] wave=politics",
+    "coverageNote": "Owner printing 1555 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

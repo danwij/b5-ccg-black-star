@@ -23,6 +23,8 @@ export interface ReadyActionSpec {
 }
 
 export type CouncilVoteAction =
+  | { kind:"forceInfluence"; amount:number; perYes?:boolean }
+  | { kind:"readyPayment"; who:"actor"|"target"; amount:number; timing:"ready"|"endReady" }
   | { kind:"babylon"; amount:number; perVote?:"yes"|"no" }
   | { kind:"conflictStrength"; role:"support"|"oppose"; amount:"babylon"|"no" }
   | { kind:"tensions"; amount:number; minimum:number }
@@ -33,6 +35,8 @@ export type CouncilVoteAction =
 export interface CouncilVoteSpec { pass:CouncilVoteAction[]; fail:CouncilVoteAction[]; always?:CouncilVoteAction[] }
 
 export type EffectOp =
+  | { op:"scheduleReadyPayment"; amount:number; timing:"ready"|"endReady"; perFreeTrade?:boolean }
+  | { op:"scheduleFactionAllowances"; eligibility:"vorlon"|"isa"; amount:number; perRecipient?:boolean }
   | { op:"councilVote"; spec:CouncilVoteSpec }
   | { op: "boostNonzeroFromRotationPsi" }
   | { op: "drawCrusadeCards"; amount: number }
@@ -55,7 +59,7 @@ export type EffectOp =
   | { op: "blindDiscardToDeck"; amount: number }
   | { op: "repairPerBaseMilitary"; per: number; amount: number }
   | { op: "boostAllFleetsPerAmbassadorDestiny" }
-  | { op: "scheduleTemporaryInfluence"; amount: number }
+  | { op: "scheduleTemporaryInfluence"; amount: number; countsForInitiative?:boolean }
   | { op: "discardEnhancementReversibly" }
   | { op: "promoteReversibly" }
   | { op: "conflictPolicy"; kind: ConflictPolicyKind; throughNextTurn?: boolean }
@@ -520,6 +524,8 @@ export interface EventBehavior {
   requireTensionTowardTarget?: number;
   /** Each player may play this card only once per match (The Great Maker). */
   oncePerPlayerPerGame?: boolean;
+  /** Global printed limit, including a reversed play. */
+  oncePerTurn?: boolean;
   /** Who Do You Serve?: actor influence rating must exceed Shadow+Vorlon influence. */
   requireInfluenceAboveShadowVorlon?: boolean;
   /** Faction must possess at least this many marks among controlled cards (Psi World). */
@@ -1635,6 +1641,11 @@ function behavior(entry: Behavior): Behavior {
 }
 
 const BASE_BEHAVIORS: readonly Behavior[] = [
+  behavior({id:"event.a-moment-of-beauty",event:{influenceCost:1,target:"none",oncePerTurn:true,recordEffects:true,ops:[{op:"scheduleFactionAllowances",eligibility:"vorlon",amount:3}]}}),
+  behavior({id:"event.cooperative-measure",event:{influenceCost:2,target:"none",oncePerTurn:true,recordEffects:true,ops:[{op:"scheduleFactionAllowances",eligibility:"isa",amount:2,perRecipient:true}]}}),
+  behavior({id:"event.invent-the-future",event:{influenceCost:0,target:"none",recordEffects:true,ops:[{op:"councilVote",spec:{pass:[{kind:"forceInfluence",amount:-1,perYes:true},{kind:"babylon",amount:1}],fail:[{kind:"readyPayment",who:"actor",amount:4,timing:"ready"}]}}]}}),
+  behavior({id:"event.trade-sanctions",event:{influenceCost:0,target:"faction",allowSelfFactionTarget:true,recordEffects:true,ops:[{op:"councilVote",spec:{pass:[{kind:"babylon",amount:1},{kind:"readyPayment",who:"target",amount:4,timing:"endReady"}],fail:[]}}]}}),
+  behavior({id:"event.trade-war",event:{influenceCost:2,target:"none",recordEffects:true,ops:[{op:"scheduleReadyPayment",amount:2,timing:"endReady",perFreeTrade:true}]}}),
   behavior({"id": "event.affirmation-of-support", "event": {"influenceCost": 1, "target": "conflict", "recordEffects": true, "ops": [{"op": "councilVote", "spec": {"pass": [{"kind": "conflictStrength", "role": "support", "amount": "babylon"}], "fail": [{"kind": "conflictStrength", "role": "oppose", "amount": "no"}]}}], "requireOpposableConflict": true}}),
   behavior({"id": "event.peace-accord", "event": {"influenceCost": 0, "target": "none", "recordEffects": true, "ops": [{"op": "councilVote", "spec": {"pass": [{"kind": "tensions", "amount": -1, "minimum": 1}], "fail": [{"kind": "babylon", "amount": -2}]}}]}}),
   behavior({"id": "event.spirit-of-cooperation", "event": {"influenceCost": 0, "target": "none", "recordEffects": true, "ops": [{"op": "councilVote", "spec": {"pass": [{"kind": "ambassadorMark", "mark": "destiny", "amount": 1}, {"kind": "drawYesVoters", "amount": 2}], "fail": [{"kind": "discardActor", "amount": 2}]}}]}}),
