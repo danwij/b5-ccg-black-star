@@ -362,6 +362,9 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
   const into = new Set<CardType>();
   if (behavior?.constructionDiscount) for (const type of (behavior.constructionDiscount.fleetsOnly ? ["fleet"] : ["character","fleet","group","enhancement","location","agenda"]) as CardType[]) addType(into,type);
   if (behavior?.group?.sponsorEnhancements) for (const type of ["enhancement","character","fleet","group"] as CardType[]) addType(into,type);
+  if (["owner:12","owner:18","owner:1097","owner:1219","owner:1499"].includes(card.id)) { addType(into,"character"); addType(into,"conflict"); }
+  if (["owner:1097","owner:1499"].includes(card.id)) { addType(into,"fleet"); addType(into,"location"); }
+  if (card.id === "owner:12") for (const type of ["agenda","aftermath","enhancement","event","fleet","group","location","contingency"] as CardType[]) addType(into,type);
   if (card.id === "owner:34") { addType(into,"character"); addType(into,"conflict"); }
   if (["owner:124","owner:170","owner:976","owner:990","owner:1090"].includes(card.id)) { addType(into,"character"); addType(into,"conflict"); if(card.id==="owner:124")addType(into,"fleet"); }
   if (["owner:248", "owner:595", "owner:620", "owner:932", "owner:1424"].includes(card.id)) { addType(into, "fleet"); addType(into, "conflict"); if (["owner:248", "owner:595", "owner:620"].includes(card.id)) addType(into, "character"); }
@@ -687,6 +690,8 @@ function mechanismKeysFor(behavior: Behavior | undefined, vanilla: boolean): str
   if (behavior.character?.activated?.sustainedBoost || behavior.group?.activated?.sustainedBoost || behavior.location?.activated?.sustainedBoost) keys.add("flag:sustainedBoost");
   collect(behavior.event?.ops);
   collect(behavior.aftermath?.ops);
+  collect(behavior.aftermath?.activated?.ops);
+  for (const choice of behavior.aftermath?.activatedChoices ?? []) collect(choice.ops);
   collect(behavior.character?.onSponsored);
   collect(behavior.group?.onSponsored);
   collect(behavior.character?.activated?.ops);

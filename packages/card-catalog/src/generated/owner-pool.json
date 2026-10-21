@@ -620,7 +620,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target one of your Crusade, Explorer, or Legacy participant characters who supported your Crusade, Explorer, or Legacy conflict. As an action, discard this aftermath to draw 2 cards from your deck or Crusade Pile."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.a-good-lead"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "a_good_lead.webp"
@@ -637,9 +639,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked",
+    "coverageNote": "Owner printing 12 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -912,7 +914,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "A character opposing the conflict must have been neutralized.  Target your ambassador.  Your ambassador may now participate in Intrigue conflicts using Diplomacy.  Discard this aftermath if you initiate and lose an Intrigue conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.a-show-of-guile"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "a_show_of_guile.webp"
@@ -929,9 +933,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked",
+    "coverageNote": "Owner printing 18 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -55758,7 +55762,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target one of your participants in the conflict.  As an action, you may discard 3 copies of this card from play to gain +1 influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.pieces-of-the-puzzle"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "pieces_of_the_puzzle.webp"
@@ -55775,9 +55781,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, aftermath-targeting] wave=blocked",
+    "coverageNote": "Owner printing 1097 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -61893,7 +61899,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target your faction immediately after you win an Explorer conflict. As an action, rotate this aftermath and target an Explorer character you control. That character cannot be attacked this turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.refuge"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "refuge.webp"
@@ -61910,9 +61918,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 1219 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -76084,7 +76092,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Limited. Target a participant in a Babylon 4 Conflict who has at least 3 Destiny Marks. You may discard this Aftermath as an action to reduce Shadow, Vorlon, or Babylon 5 influence by the number of destiny marks attached to the target."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.the-one"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "the_one.webp"
@@ -76101,9 +76111,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, aftermath-targeting] wave=blocked",
+    "coverageNote": "Owner printing 1499 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

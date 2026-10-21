@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 1114 blocked printings; 29 assessed; 1085 unreviewed. 28 work packages cover the assessed sample. These are not 28 missing engine primitives.
+Current generated pool: 1109 blocked printings; 27 assessed; 1082 unreviewed. 29 work packages cover the assessed sample. These are not 29 missing engine primitives.
 
 ## How to use
 
@@ -101,35 +101,53 @@ Acceptance focus: Legal opening, 20/70 deck minima, eligible pile membership, hi
 
 ### crusade-aftermath-draw
 
-Classification: extension-needed. Currently blocked: 1.
+Classification: extension-needed. Currently blocked: 0.
 
 Capability: Aftermath discard action with main-deck or Crusade-pile choice.
 
 Cards:
 
-- A Good Lead (owner:12; aftermath; blocked)
+- A Good Lead (owner:12; aftermath; enabled)
 
 Existing code to inspect: CrusadeBehavior; aftermath activated actions; drawCards; crusadeDraw.
 
-Remaining assessment/work: Compose matched participant/conflict traits, discard-source cost and chosen draw pile.
+Remaining assessment/work: Completed owner:12: independent character/conflict trait lists, supporting participant and activated main-deck/Crusade-pile choice. See docs/aftermath-actions-batch.md.
 
-Acceptance focus: Require matching supporting participant; choose pile, draw two, discard source once; handle empty piles and stale source.
+Acceptance focus: Supporting participant; each printed trait list independently required; choose pile, draw two, discard source once; empty pile and stale-source cases.
 
 ### aftermath-conversion-expiry
 
-Classification: extension-needed. Currently blocked: 1.
+Classification: extension-needed. Currently blocked: 0.
 
-Capability: Attached participation conversion with loss-triggered expiry.
+Capability: Attached non-standard participation permission with loss-triggered expiry.
 
 Cards:
 
-- A Show of Guile (owner:18; aftermath; blocked)
+- A Show of Guile (owner:18; aftermath; enabled)
 
 Existing code to inspect: grantAbilityConversion; aftermath behaviors; conflict result pipeline.
 
-Remaining assessment/work: Require an opposing character neutralization and expire specifically on initiating and losing an Intrigue conflict.
+Remaining assessment/work: Completed owner:18: historical opposing-character neutralization, actual Diplomacy participation (not a conversion) and own initiated Intrigue-loss expiry. See docs/aftermath-actions-batch.md.
 
 Acceptance focus: Check historical eligibility, Diplomacy contribution to Intrigue, unrelated losses, host departure and expiry.
+
+### persistent-aftermath-action-payments
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Multi-copy aftermath payment, faction aftermath rotation and current attached-host mark operation.
+
+Cards:
+
+- Pieces of the Puzzle (owner:1097; aftermath; enabled)
+- Refuge (owner:1219; aftermath; enabled)
+- The One (owner:1499; aftermath; enabled)
+
+Existing code to inspect: docs/aftermath-actions-batch.md; R2:p88:e5; AftermathBehavior.activated and activatedChoices.
+
+Remaining assessment/work: Completed these three alongside owner:12/18. Reuse typed aftermath actions, serializable copy selection, faction rather than ambassador attachment and current Destiny pool reduction.
+
+Acceptance focus: Three selected controlled copies including an unblanked one, Explorer-only protection this turn, Limited Babylon4/three-mark entry gate, current-mark pool choice, entry generations and replay.
 
 ### scoped-effect-immunity
 

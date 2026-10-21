@@ -1,4 +1,4 @@
-import type { AbilityName, MarkName } from "@b5/rules-api";
+import type { AbilityName, MarkName, CardType } from "@b5/rules-api";
 
 /** Reviewed predicates for a filtered main-deck search. */
 export type DeckSearchFilter = "location" | "contingency" | "conspiracy-requirement" | "brakiri-ambassador" | "brakiri-character-or-fleet" | "character";
@@ -23,6 +23,8 @@ export interface ReadyActionSpec {
 }
 
 export type EffectOp =
+  | { op: "drawCrusadeCards"; amount: number }
+  | { op: "reduceInfluencePerAttachedHostDestiny"; pool: "shadow" | "vorlon" | "babylon" }
   | { op: "readyAction"; spec: ReadyActionSpec }
   | { op: "grantAbilityConversion"; conversion: AbilityConversion }
   | { op:"bankSponsorshipDiscount"; amount:number; trait?:string }
@@ -540,6 +542,8 @@ export interface SustainedBoostSpec {
 }
 
 export interface ActivatedBehavior {
+  requireCrusadePile?: boolean;
+  discardMatchingAftermaths?: number;
   readyAction?: ReadyActionSpec;
   currentAbilityTarget?: { source: AbilityName; target: "highest" | AbilityName; ready?: boolean; nonAmbassador?: boolean };
   targetTypes?: ("character" | "group" | "fleet")[];
@@ -1240,6 +1244,15 @@ export interface EnhancementOpenControlByPurge {
 }
 
 export interface AftermathBehavior {
+  activated?: ActivatedBehavior;
+  activatedChoices?: ActivatedBehavior[];
+  factionAftermath?: boolean;
+  participantTypes?: CardType[];
+  requireTargetTraitsAny?: string[];
+  requireConflictTraitsAny?: string[];
+  requireOpposingCharacterNeutralized?: boolean;
+  hostParticipation?: { conflictType: string; ability: AbilityName };
+  discardWhenHostFactionLosesConflictType?: string;
   /** Historical leader/fleet commitments, not the character's own support. */
   requireLedParticipantFleet?: boolean;
   losingLedFleetThresholdReduction?: number;
@@ -1581,11 +1594,12 @@ export interface Behavior {
 
 /** Activated ability from character, enhancement, or group behavior. */
 export function activatedOf(behavior: Behavior | undefined): ActivatedBehavior | undefined {
-  return behavior?.character?.activated ?? behavior?.enhancement?.activated ?? behavior?.group?.activated ?? behavior?.fleet?.activated ?? behavior?.location?.activated;
+  return behavior?.character?.activated ?? behavior?.enhancement?.activated ?? behavior?.group?.activated ?? behavior?.fleet?.activated ?? behavior?.location?.activated ?? behavior?.aftermath?.activated;
 }
 
 /** All activated options on a character (single `activated` or `activatedChoices`). */
 export function characterActivatedChoices(behavior: Behavior | undefined): ActivatedBehavior[] {
+  if (behavior?.aftermath?.activatedChoices?.length) return [...behavior.aftermath.activatedChoices];
   if (!behavior?.character) return [];
   if (behavior.character.activatedChoices?.length) return [...behavior.character.activatedChoices];
   if (behavior.character.activated) return [behavior.character.activated];
@@ -1597,6 +1611,12 @@ function behavior(entry: Behavior): Behavior {
 }
 
 const BASE_BEHAVIORS: readonly Behavior[] = [
+  behavior({"id": "aftermath.a-good-lead", "aftermath": {"needsWon": true, "needsParticipant": false, "needsSupported": false, "conflictTypes": [], "immediate": false, "useSelectedFilter": false, "validateTargetEntries": true, "remainsInPlay": true, "uniquePerHost": true, "target": "any-participant", "requireTargetOwnController": true, "requireTargetInitiatorFaction": true, "allowParticipantLeaders": true, "ops": [], "requireTargetTraitsAny": ["Crusade", "Explorer", "Legacy"], "requireConflictTraitsAny": ["Crusade", "Explorer", "Legacy"], "requireTargetSupporting": true, "activatedChoices": [{"rotate": false, "allowRotated": true, "validateTargets": true, "target": "none", "choiceId": "main-deck", "label": "Discard to draw 2 from your deck", "discardSelf": true, "ops": [{"op": "drawCards", "amount": 2}]}, {"rotate": false, "allowRotated": true, "validateTargets": true, "target": "none", "choiceId": "crusade-pile", "label": "Discard to draw 2 from your Crusade pile", "discardSelf": true, "requireCrusadePile": true, "ops": [{"op": "drawCrusadeCards", "amount": 2}]}]}}),
+  behavior({"id": "aftermath.a-show-of-guile", "aftermath": {"needsWon": true, "needsParticipant": false, "needsSupported": false, "conflictTypes": ["intrigue"], "immediate": false, "useSelectedFilter": false, "validateTargetEntries": true, "remainsInPlay": true, "uniquePerHost": true, "target": "own-ambassador", "requireTargetOwnController": true, "requireTargetInitiatorFaction": true, "allowParticipantLeaders": true, "ops": [], "requireOpposingCharacterNeutralized": true, "hostParticipation": {"conflictType": "intrigue", "ability": "diplomacy"}, "discardWhenHostFactionLosesConflictType": "intrigue"}}),
+  behavior({"id": "aftermath.pieces-of-the-puzzle", "aftermath": {"needsWon": true, "needsParticipant": false, "needsSupported": false, "conflictTypes": [], "immediate": false, "useSelectedFilter": false, "validateTargetEntries": true, "remainsInPlay": true, "uniquePerHost": true, "target": "any-participant", "participantTypes": ["character", "fleet", "location"], "requireTargetOwnController": true, "requireTargetInitiatorFaction": true, "allowParticipantLeaders": true, "ops": [], "activated": {"rotate": false, "allowRotated": true, "validateTargets": true, "target": "none", "discardMatchingAftermaths": 3, "ops": [{"op": "gainInfluence", "amount": 1}]}}}),
+  behavior({"id": "aftermath.refuge", "aftermath": {"needsWon": true, "needsParticipant": false, "needsSupported": false, "conflictTypes": [], "immediate": false, "useSelectedFilter": false, "validateTargetEntries": true, "remainsInPlay": true, "uniquePerHost": true, "target": "none", "requireTargetOwnController": true, "requireTargetInitiatorFaction": true, "allowParticipantLeaders": true, "ops": [], "factionAftermath": true, "requireConflictTraitsAny": ["Explorer"], "activated": {"rotate": true, "validateTargets": true, "target": "controlled-character", "requireTargetTrait": "Explorer", "ops": [{"op": "grantCombatRestriction", "restriction": "no-being-attacked"}]}}}),
+  behavior({"id": "aftermath.the-one", "aftermath": {"needsWon": true, "needsParticipant": false, "needsSupported": false, "conflictTypes": [], "immediate": false, "useSelectedFilter": false, "validateTargetEntries": true, "remainsInPlay": true, "uniquePerHost": true, "target": "any-participant", "participantTypes": ["character", "fleet", "location"], "requireTargetOwnController": false, "requireTargetInitiatorFaction": true, "allowParticipantLeaders": true, "ops": [], "requireTargetMarksAmong": {"marks": ["destiny"], "amount": 3}, "requireConflictIsBabylon4": true, "activatedChoices": [{"rotate": false, "allowRotated": true, "validateTargets": true, "target": "none", "choiceId": "shadow", "label": "Discard to reduce Shadow influence", "discardSelf": true, "ops": [{"op": "reduceInfluencePerAttachedHostDestiny", "pool": "shadow"}]}, {"rotate": false, "allowRotated": true, "validateTargets": true, "target": "none", "choiceId": "vorlon", "label": "Discard to reduce Vorlon influence", "discardSelf": true, "ops": [{"op": "reduceInfluencePerAttachedHostDestiny", "pool": "vorlon"}]}, {"rotate": false, "allowRotated": true, "validateTargets": true, "target": "none", "choiceId": "babylon", "label": "Discard to reduce Babylon 5 influence", "discardSelf": true, "ops": [{"op": "reduceInfluencePerAttachedHostDestiny", "pool": "babylon"}]}]}}),
+
   behavior({"id": "character.administrator-drake", "character": {"sponsorMarksRequired": {"mark": "conspiracy", "amount": 4}, "abilityWhile": {"ability": "diplomacy", "amount": 4, "role": "oppose", "conflictType": "diplomacy", "targetsController": true, "targetsFactionOnly": true}, "activated": {"validateTargets": true,"rotate": true, "target": "none", "ops": [{"op": "bankSponsorshipDiscount", "amount": 2, "trait": "Psi Corps"}]}}}),
   behavior({"id": "group.efficiency-engineers", "group": {"sponsorWithoutRotation": true, "sponsorEnhancements": true}}),
   behavior({"id": "character.general-hague", "constructionDiscount": {"amount": 2, "fleetsOnly": true}, "character": {"activated": {"validateTargets": true,"rotate": true, "target": "none", "ops": [{"op": "addConstructionToken"}]}}}),

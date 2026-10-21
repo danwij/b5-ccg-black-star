@@ -2,9 +2,9 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 1114,
-  "assessedBlockedCount": 29,
-  "unreviewedCount": 1085,
+  "blockedCount": 1109,
+  "assessedBlockedCount": 27,
+  "unreviewedCount": 1082,
   "tasks": [
     {
       "id": "construction-sponsorship-banks",
@@ -142,15 +142,15 @@
           "id": "owner:12",
           "name": "A Good Lead",
           "type": "aftermath",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Target one of your Crusade, Explorer, or Legacy participant characters who supported your Crusade, Explorer, or Legacy conflict. As an action, discard this aftermath to draw 2 cards from your deck or Crusade Pile."
         }
       ],
       "capability": "Aftermath discard action with main-deck or Crusade-pile choice",
       "evidence": "CrusadeBehavior; aftermath activated actions; drawCards; crusadeDraw",
-      "gap": "Compose matched participant/conflict traits, discard-source cost and chosen draw pile.",
-      "acceptance": "Require matching supporting participant; choose pile, draw two, discard source once; handle empty piles and stale source.",
-      "blockedCount": 1
+      "gap": "Completed owner:12: independent character/conflict trait lists, supporting participant and activated main-deck/Crusade-pile choice. See docs/aftermath-actions-batch.md.",
+      "acceptance": "Supporting participant; each printed trait list independently required; choose pile, draw two, discard source once; empty pile and stale-source cases.",
+      "blockedCount": 0
     },
     {
       "id": "aftermath-conversion-expiry",
@@ -160,15 +160,47 @@
           "id": "owner:18",
           "name": "A Show of Guile",
           "type": "aftermath",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "A character opposing the conflict must have been neutralized.  Target your ambassador.  Your ambassador may now participate in Intrigue conflicts using Diplomacy.  Discard this aftermath if you initiate and lose an Intrigue conflict."
         }
       ],
-      "capability": "Attached participation conversion with loss-triggered expiry",
+      "capability": "Attached non-standard participation permission with loss-triggered expiry",
       "evidence": "grantAbilityConversion; aftermath behaviors; conflict result pipeline",
-      "gap": "Require an opposing character neutralization and expire specifically on initiating and losing an Intrigue conflict.",
+      "gap": "Completed owner:18: historical opposing-character neutralization, actual Diplomacy participation (not a conversion) and own initiated Intrigue-loss expiry. See docs/aftermath-actions-batch.md.",
       "acceptance": "Check historical eligibility, Diplomacy contribution to Intrigue, unrelated losses, host departure and expiry.",
-      "blockedCount": 1
+      "blockedCount": 0
+    },
+    {
+      "id": "persistent-aftermath-action-payments",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:1097",
+          "name": "Pieces of the Puzzle",
+          "type": "aftermath",
+          "coverage": "enabled",
+          "effectiveText": "Target one of your participants in the conflict.  As an action, you may discard 3 copies of this card from play to gain +1 influence."
+        },
+        {
+          "id": "owner:1219",
+          "name": "Refuge",
+          "type": "aftermath",
+          "coverage": "enabled",
+          "effectiveText": "Target your faction immediately after you win an Explorer conflict. As an action, rotate this aftermath and target an Explorer character you control. That character cannot be attacked this turn."
+        },
+        {
+          "id": "owner:1499",
+          "name": "The One",
+          "type": "aftermath",
+          "coverage": "enabled",
+          "effectiveText": "Limited. Target a participant in a Babylon 4 Conflict who has at least 3 Destiny Marks. You may discard this Aftermath as an action to reduce Shadow, Vorlon, or Babylon 5 influence by the number of destiny marks attached to the target."
+        }
+      ],
+      "capability": "Multi-copy aftermath payment, faction aftermath rotation and current attached-host mark operation",
+      "evidence": "docs/aftermath-actions-batch.md; R2:p88:e5; AftermathBehavior.activated and activatedChoices",
+      "gap": "Completed these three alongside owner:12/18. Reuse typed aftermath actions, serializable copy selection, faction rather than ambassador attachment and current Destiny pool reduction.",
+      "acceptance": "Three selected controlled copies including an unblanked one, Explorer-only protection this turn, Limited Babylon4/three-mark entry gate, current-mark pool choice, entry generations and replay.",
+      "blockedCount": 0
     },
     {
       "id": "scoped-effect-immunity",
@@ -4574,12 +4606,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1097",
-      "name": "Pieces of the Puzzle",
-      "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1099",
       "name": "Plague",
       "type": "conflict",
@@ -5099,12 +5125,6 @@
       "id": "owner:1218",
       "name": "Reeling from the Blows",
       "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1219",
-      "name": "Refuge",
-      "type": "aftermath",
       "category": "unreviewed"
     },
     {
@@ -6137,12 +6157,6 @@
       "id": "owner:1497",
       "name": "The Messiah Effect",
       "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1499",
-      "name": "The One",
-      "type": "aftermath",
       "category": "unreviewed"
     },
     {
