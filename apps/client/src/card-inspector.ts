@@ -47,7 +47,7 @@ export async function buildCardInspector(
   height: number,
   onClose: () => void,
   onCopy?: () => void,
-  onArtLoaded?: () => void,
+  onRender?: () => void,
   options: CardInspectorOptions = {},
 ): Promise<CardInspectorHandle> {
   const showUtilityRow = options.showUtilityRow !== false && Boolean(onCopy);
@@ -120,7 +120,7 @@ export async function buildCardInspector(
   title.y = panelY + 14;
   root.addChild(title);
 
-  const face = await composeCard(card, cardW, onArtLoaded);
+  const face = await composeCard(card, cardW, onRender);
   face.x = panelX + (panelW - cardW) / 2;
   face.y = panelY + topChrome;
   face.eventMode = "static";
@@ -133,6 +133,10 @@ export async function buildCardInspector(
     let controls: Array<{ control: Container; action: () => void }> = [];
     let focused = -1;
     const button = (parent: Container, label: string, x: number, y: number, w: number, action: () => void) => {
+      const activate = () => {
+        action();
+        onRender?.();
+      };
       const control = new Container();
       control.addChild(new Graphics().roundRect(0, 0, w, 36, 4).fill(0x3d5c49));
       const caption = new Text({ text: label, style: { fill: "#f7f3ea", fontSize: 14, fontFamily: "Arial" } });
@@ -141,9 +145,9 @@ export async function buildCardInspector(
       control.position.set(x, y);
       control.eventMode = "static";
       control.cursor = "pointer";
-      control.on("pointertap", (event) => { event.stopPropagation(); action(); });
+      control.on("pointertap", (event) => { event.stopPropagation(); activate(); });
       parent.addChild(control);
-      controls.push({ control, action });
+      controls.push({ control, action: activate });
     };
     let page = 0;
     const overlay = new Container();
@@ -195,6 +199,7 @@ export async function buildCardInspector(
         focused = (focused + (event.shiftKey ? -1 : 1) + available.length) % available.length;
         controls.forEach(({ control }) => { control.alpha = 1; });
         available[focused]!.control.alpha = 0.65;
+        onRender?.();
       } else if ((event.key === "Enter" || event.key === " ") && focused >= 0) {
         event.preventDefault();
         event.stopImmediatePropagation();
@@ -204,6 +209,7 @@ export async function buildCardInspector(
         event.stopImmediatePropagation();
         overlay.visible = false;
         focused = -1;
+        onRender?.();
       }
     };
     window.addEventListener("keydown", keyboard, true);
