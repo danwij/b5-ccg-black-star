@@ -1910,3 +1910,12 @@ The five-printing [assistant batch](assistant-batch.md) adds standard R1 assista
 ### Granted home-faction assistant titles and future assist improvements
 
 The [home assistant batch](home-assistant-batch.md) enables `owner:104`, `owner:324`, `owner:467`, `owner:1181` and `owner:1255`. Typed attachment-provided bold traits and disjunctive role filters supply the four home-faction titles. A shared ambassador-designation guard enforces the controller-scoped prohibition on becoming ambassador. Assist action records store beneficiary/recipient generation and mode; Dedicated Assistant qualifies from actual assist and ambassador participation history, provides a real target choice, and sets the quantity for later rotations without granting assistant status or changing an existing assist. Printed versus externally-triggered assistant quantities retain distinct provenance for blanking and snapshot compatibility.
+
+
+## Public event selections (21 October 2026)
+
+`EventBehavior.selection` shares serializable, generation-checked public selection and deferred payment across Attack Formation (owner:106), Out of the Loop (owner:1052), Rally to the Cause (owner:1194), Security Crackdown (owner:1301) and Subliminal Influence (owner:1417). Selection sets, severe-token allocation and directed adjustments are player choices. All costs validate before the normal event pipeline records actual effects; zero choices are supported where printed. `sponsoredAtTurn` distinguishes sponsorship of the current entry from replacement/put-into-play. `directedChange` links reversible tension/unrest deltas to the existing change ledger, including prior ISN reversal.
+
+The canvas and accessibility bridge collect multi-option decisions locally, then submit a single authoritative set after Confirm. Local selection resets on changed decision/version/recipient and survives redraw/pagination. Face-down identities remain concealed in public option labels. See [the behavior worksheet, sources and validation](event-selection-batch.md) for exact semantics and snapshot compatibility.
+
+Validation: 8,714 matrix + 77 focused + 265 related engine regressions + 48 client/owner checks = 9,104 passing tests. Coverage: 587 enabled / 1,129 blocked / 13 overlay-linked. Global typecheck retains baseline diagnostics; no visual browser walkthrough is claimed.

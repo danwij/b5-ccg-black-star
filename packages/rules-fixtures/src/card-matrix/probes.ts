@@ -1,3 +1,4 @@
+import { eventSelectionIds, probeEventSelection } from "../event-selection-fixtures";
 import { homeAssistantIds, probeHomeAssistant } from "../home-assistant-fixtures";
 import { assistantIds, probeAssistant } from "../assistant-fixtures";
 import {probeBottomHand} from "../bottom-hand-fixtures";
@@ -297,6 +298,7 @@ export function probeCore(plan: CardTestPlan): void {
  * Also asserts the nearest illegal neighbor when a target kind exists.
  */
 export function probeMechanism(plan: CardTestPlan): void {
+  if(eventSelectionIds.includes(plan.card.id)){probeEventSelection(plan.card.id);return;}
   if(homeAssistantIds.includes(plan.card.id)){probeHomeAssistant(plan.card.id);return;}
   if(assistantIds.includes(plan.card.id)){probeAssistant(plan.card.id);return;}
   if(plan.card.id==="owner:680"){probeBottomHand();return;}
@@ -2290,6 +2292,7 @@ export function probeMechanism(plan: CardTestPlan): void {
  * Asserts type eligibility and, for fleet-AOE aftermaths, that each fleet is a participant target.
  */
 export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefinition, interactType: CardType): void {
+  if(eventSelectionIds.includes(plan.card.id)){probeEventSelection(plan.card.id,counterpart);return;}
   if(homeAssistantIds.includes(plan.card.id)){probeHomeAssistant(plan.card.id,counterpart);return;}
   if(assistantIds.includes(plan.card.id)){probeAssistant(plan.card.id,counterpart);return;}
   if(plan.card.id==="owner:680"){probeBottomHand(counterpart);return;}

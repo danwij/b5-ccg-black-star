@@ -278,11 +278,13 @@ async function refresh(): Promise<void> {
   }
 
   if (mode === "table" && session?.observation) {
+    const choiceObservation = session.choiceObservation()!;
+    const focusedAction = document.activeElement instanceof HTMLElement ? document.activeElement.dataset.actionId : undefined;
     const screen = ensureTable();
     stage.addChild(screen.root);
     chatDraft = screen.getComposeDraft() || chatDraft;
     const socialEnabled = session.socialEnabled();
-    await screen.show(width, height, session.observation, statusMessage, {
+    await screen.show(width, height, choiceObservation, statusMessage, {
       enabled: socialEnabled,
       channel: chatChannel,
       messages: session.chatMessages,
@@ -331,11 +333,14 @@ async function refresh(): Promise<void> {
       inspect.addEventListener("click", () => { const race = session?.observation?.factions.find(seat => seat.seatId === card.controllerSeat)?.race ?? null; void openInspector(catalog.find(face => face.id === card.definitionId) ?? ownerFaceFromPublic(card, race)); });
       a11y.append(inspect);
     }
-    for (const action of session.observation.legalActions) {
+    for (const action of choiceObservation.legalActions) {
       const button = document.createElement("button");
+      button.dataset.actionId = action.id;
       button.textContent = action.label;
+      if (action.id.startsWith("local:selection:toggle:")) button.setAttribute("aria-pressed", String(action.label.startsWith("[Selected]")));
       button.addEventListener("click", () => void session?.chooseLegalAction(action.id));
       a11y.append(button);
+      if (focusedAction === action.id) button.focus();
     }
     paint();
   }

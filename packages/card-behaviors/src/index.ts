@@ -426,6 +426,8 @@ export type VariableInfluenceSpec =
   | { kind: "ability"; ability: AbilityName; perPoint: number; direction: 1 | -1; floor?: number; cap?: number };
 
 export interface EventBehavior {
+  /** Public, simultaneous selections; costs remain separate from event effects. */
+  selection?: "same-conflict-fleets" | "newly-sponsored" | "severe-damage" | "weapons" | "diplomatic-adjustments";
   readyAction?: ReadyActionSpec;
   rotateControlledLocation?: boolean;
   chooseSpecies?: boolean;
@@ -1684,6 +1686,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "fleet.rag-tag", fleet: { discountPerInnerCircleSpecies: 2 } }),
   behavior({ id: "enhancement.organic-technology", enhancement: { targetFaction: true, targetFactionRace: "Drakh", requireSponsorRace: "Drakh", activated: { rotate: true, target: "fleet", fleetTargetAnyFaction: true, targetEnhancedFactionFleet: true, targetFleetRaces: ["Drakh","Shadow"], validateTargets: true, ops: [{op:"repairPerBaseMilitary",per:5,amount:2}] } } }),
   behavior({ id: "enhancement.paparazzi", enhancement: { attachTo: "character", hostControl: "any", allowNeutralizedHost: true, uniquePerHost: true, requireHostTrait: "Media", hostAbility: {ability:"intrigue",amount:1}, hostMarks: {doom:1}, additionalInfluencePerTurn: 1 } }),
+  behavior({ id: "event.attack-formation", event: { influenceCost: 2, target: "none", selection: "same-conflict-fleets", recordEffects: true, ops: [] } }),
+  behavior({ id: "event.out-of-the-loop", event: { influenceCost: 0, target: "none", selection: "newly-sponsored", recordEffects: true, ops: [] } }),
+  behavior({ id: "event.rally-to-the-cause", event: { influenceCost: 0, target: "none", selection: "severe-damage", recordEffects: true, ops: [] } }),
+  behavior({ id: "event.security-crackdown", event: { influenceCost: 0, target: "none", selection: "weapons", recordEffects: true, ops: [] } }),
+  behavior({ id: "event.subliminal-influence", event: { influenceCost: 9, target: "none", selection: "diplomatic-adjustments", recordEffects: true, ops: [] } }),
   behavior({ id: "event.eliminate-threats", event: { influenceCost: 0, target: "enhancement", targetPrintedCostPayment: { multiplier: 2, minimum: 4 }, recordEffects: true, ops: [{ op: "discardEnhancementReversibly" }] } }),
   behavior({ id: "event.forces-collide", event: { influenceCost: 0, target: "enhancement", targetPrintedCostPayment: { multiplier: 1, vorlonRequirement: true }, marksRequired: 3, requireFactionMarks: { mark: "shadow", amount: 3 }, recordEffects: true, ops: [{ op: "discardEnhancementReversibly" }] } }),
   behavior({ id: "event.expanded-network", event: { influenceCost: 0, target: "controlled-character", targetPrintedCostPayment: { multiplier: 1 }, promoteOwnLoyalConspiracy: true, recordEffects: true, ops: [{ op: "promoteReversibly" }] } }),

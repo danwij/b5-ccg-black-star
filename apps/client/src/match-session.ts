@@ -9,6 +9,7 @@ import type {
 } from "@b5/protocol";
 import type { SeatObservation } from "@b5/rules-api";
 import { VoiceSession } from "./voice-session";
+import { ChoiceSelection } from "./choice-selection";
 
 export type MatchSessionListener = {
   onLobby?: (lobby: LobbyView) => void;
@@ -32,6 +33,7 @@ const STORAGE_NAME = "b5.session.displayName";
  * Catalog search does not use this — deck builder / table play will.
  */
 export class MatchSession {
+  private readonly choiceSelection = new ChoiceSelection();
   token = "";
   lobby: LobbyView | null = null;
   observation: SeatObservation | null = null;
@@ -178,6 +180,8 @@ export class MatchSession {
     if (!this.observation || !this.lobby?.matchId) return;
     const decision = this.observation.pending?.decision;
     if (!decision) return;
+    const optionIds = this.choiceSelection.choose(this.observation, optionId);
+    if (!optionIds) { this.listeners.onObservation?.(this.observation); return; }
     this.send({
       type: "submitCommand",
       command: {
@@ -185,9 +189,14 @@ export class MatchSession {
         commandId: crypto.randomUUID(),
         expectedVersion: this.observation.version,
         kind: "submitChoice",
-        args: { decisionId: decision.decisionId, optionIds: [optionId] },
+        args: { decisionId: decision.decisionId, optionIds },
       },
     });
+    if (decision.min !== 1 || decision.max !== 1) this.listeners.onObservation?.(this.observation);
+  }
+
+  choiceObservation(): SeatObservation | null {
+    return this.observation ? this.choiceSelection.view(this.observation) : null;
   }
 
   async advancePracticeSetup(): Promise<void> {
@@ -272,6 +281,7 @@ export class MatchSession {
 
   private onMessage(message: ServerMessage): void {
     if (message.type === "error") {
+      this.choiceSelection.retry();
       this.listeners.onError?.(message.message);
       return;
     }
@@ -332,6 +342,7 @@ export class MatchSession {
       return;
     }
     if (message.type === "projection") {
+      this.choiceSelection.retry();
       this.observation = message.observation;
       if (this.lobby?.matchId) sessionStorage.setItem(STORAGE_MATCH, this.lobby.matchId);
       this.listeners.onObservation?.(message.observation);

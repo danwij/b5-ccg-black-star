@@ -159,7 +159,8 @@ export class TableScreen {
     const finished = observation.status === "finished";
     const promptBody = finished
       ? status || `Victory: ${observation.winners.map((winner) => winner.seatId).join(", ") || "match over"}`
-      : observation.pending?.youAreChooser && ["hand-inspection", "hand-discard"].includes(observation.pending.decision?.kind ?? "") ? layout.prompt.text
+      : observation.pending?.youAreChooser && (["hand-inspection", "hand-discard"].includes(observation.pending.decision?.kind ?? "") ||
+          observation.pending.decision?.min !== 1 || observation.pending.decision?.max !== 1) ? layout.prompt.text
       : layout.arrangement === "multi-pending"
         ? layout.prompt.text
         : status || layout.prompt.text;

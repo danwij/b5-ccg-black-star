@@ -1,0 +1,49 @@
+import type { SeatObservation } from "@b5/rules-api";
+
+const TOGGLE = "local:selection:toggle:";
+const CONFIRM = "local:selection:confirm";
+
+/** Uncommitted UI selection only. The server validates and applies the submitted set. */
+export class ChoiceSelection {
+  private context = "";
+  private selected = new Set<string>();
+  private submitted = false;
+
+  private sync(observation: SeatObservation): void {
+    const context = `${observation.recipient}:${observation.version}:${observation.pending?.decisionId ?? ""}`;
+    if (context !== this.context) { this.context = context; this.selected.clear(); this.submitted = false; }
+  }
+
+  retry(): void { this.submitted = false; }
+
+  view(observation: SeatObservation): SeatObservation {
+    this.sync(observation);
+    const pending = observation.pending, decision = pending?.decision;
+    if (!pending?.youAreChooser || !decision || (decision.min === 1 && decision.max === 1)) return observation;
+    const options = this.submitted ? [] : decision.options.map(option => ({ ...option, id: TOGGLE + option.id,
+      label: `${this.selected.has(option.id) ? "[Selected]" : "[ ]"} ${option.label}` }));
+    if (!this.submitted && this.selected.size >= decision.min && this.selected.size <= decision.max)
+      options.unshift({ id: CONFIRM, label: `Confirm ${this.selected.size} selection${this.selected.size === 1 ? "" : "s"}` });
+    const publicPrompt = this.submitted ? "Submitting selection…" : `Choose ${decision.min}–${decision.max} · ${this.selected.size} selected. Tap a choice to toggle it, then Confirm.`;
+    return { ...observation, pending: { ...pending, publicPrompt, decision: { ...decision, options } },
+      legalActions: options.map(option => ({ ...option, explanation: option.label })) };
+  }
+
+  /** undefined means a local toggle (or stale/invalid input), with no network command. */
+  choose(observation: SeatObservation, optionId: string): string[] | undefined {
+    this.sync(observation);
+    const decision = observation.pending?.decision;
+    if (!observation.pending?.youAreChooser || !decision || this.submitted) return;
+    if (decision.min === 1 && decision.max === 1) return decision.options.some(option => option.id === optionId) ? [optionId] : undefined;
+    if (optionId === CONFIRM) {
+      if (this.selected.size < decision.min || this.selected.size > decision.max) return;
+      this.submitted = true;
+      return decision.options.filter(option => this.selected.has(option.id)).map(option => option.id);
+    }
+    if (!optionId.startsWith(TOGGLE)) return;
+    const id = optionId.slice(TOGGLE.length);
+    if (!decision.options.some(option => option.id === id)) return;
+    if (this.selected.has(id)) this.selected.delete(id);
+    else if (this.selected.size < decision.max) this.selected.add(id);
+  }
+}

@@ -360,6 +360,11 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
  */
 export function interactionTypesFor(card: CardDefinition, behavior: Behavior | undefined): CardType[] {
   const into = new Set<CardType>();
+  const selection = behavior?.event?.selection;
+  if (selection === "same-conflict-fleets") { addType(into, "fleet"); addType(into, "conflict"); }
+  if (selection === "weapons") addType(into, "enhancement");
+  if (selection === "newly-sponsored" || selection === "severe-damage") for (const type of ["character", "fleet", "location", "group", "enhancement", "agenda", "aftermath", "conflict", "contingency"] as const) addType(into, type);
+
   if (["owner:104","owner:467","owner:1181","owner:1255","owner:324"].includes(card.id)) { for(const type of ["character","fleet","enhancement","group","location","agenda"] as const) addType(into,type); if(card.id==="owner:324")addType(into,"conflict"); }
   if (["owner:496","owner:964","owner:965","owner:967","owner:251"].includes(card.id)) { addType(into,"character"); addType(into,"fleet"); for (const type of ["enhancement","group","location","agenda"] as const) addType(into,type); }
   if(card.id === "owner:251") addType(into,"aftermath");
@@ -688,6 +693,7 @@ function mechanismKeysFor(behavior: Behavior | undefined, vanilla: boolean): str
   collect(behavior.conflict?.onLose);
   collect(behavior.conflict?.winMarginOps?.ops);
   if (behavior.conflict?.automaticSupportMarks) keys.add("flag:automaticSupportMarks");
+  if (behavior.event?.selection) keys.add(`event-selection:${behavior.event.selection}`);
   if (behavior.conflict?.addTargetCurrentMilitaryToOpposition) keys.add("flag:targetCurrentMilitaryOpposition");
   if (behavior.character?.afterSurvivingAttackAbility) keys.add("flag:afterSurvivingAttackAbility");
   if (behavior.character?.extraSevereOnNeutralization) keys.add("flag:extraSevereOnNeutralization");

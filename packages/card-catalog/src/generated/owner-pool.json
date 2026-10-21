@@ -5374,7 +5374,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target 2 or more of your fleets supporting or opposing the same conflict.  Each of those fleets gains +2 Military for the rest of the turn"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.attack-formation"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "attack_formation.webp"
@@ -5391,9 +5393,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 106 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -53458,7 +53460,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target any number of cards that were sponsored this turn. Apply 4 influence per target. Rotate the targets (for no effect)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.out-of-the-loop"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "out_of_the_loop.webp"
@@ -53475,9 +53479,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 1052 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -60593,7 +60597,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Apply any amount of influence.  Remove that amount of severe damage tokens from cards you control."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.rally-to-the-cause"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "rally_to_the_cause.webp"
@@ -60610,9 +60616,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, damage-attack] wave=blocked",
+    "coverageNote": "Owner printing 1194 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -65996,7 +66002,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target any number of weapon enhancements, and apply the influence cost of each enhancement. Discard those enhancements."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.security-crackdown"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "security_crackdown.webp"
@@ -66013,9 +66021,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Owner printing 1301 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -71908,7 +71916,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You may move each of your tension ratings and your unrest level up or down 1."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.subliminal-influence"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "subliminal_influence.webp"
@@ -71925,9 +71935,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 1417 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

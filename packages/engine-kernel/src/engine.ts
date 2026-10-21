@@ -124,6 +124,14 @@ function labEnterPlayZone(definition: CardDefinition): "support" | "agenda" | nu
 
 const COUNCIL = new Set(["Human", "Minbari", "Centauri", "Narn", "Vorlon"]);
 
+interface EventSelectionPlan {
+  sourceGeneration: number;
+  ids: string[];
+  generations: Record<string, number>;
+  amount?: number;
+  deltas?: Record<string, number>;
+}
+
 export class Engine {
   state: MatchState;
   /** While applying conflict card onWin/onLose, tag influence gains to this conflict id. */
@@ -541,6 +549,26 @@ export class Engine {
   }
 
   private resolveOption(actor: string, pending: PendingChoice, optionIds: string[]): void {
+    if (pending.resume.flow === "event-selection") {
+      const source = this.mustControlHand(actor, String(pending.resume.instanceId));
+      const plan = pending.resume.plan as unknown as EventSelectionPlan;
+      if (source.entryGeneration !== plan.sourceGeneration) throw new Error("That event entry changed.");
+      if (new Set(optionIds).size !== optionIds.length) throw new Error("Choose each option only once.");
+      if (pending.resume.stage === "payment") {
+        plan.amount = Number(optionIds[0]);
+        this.promptEventSelection(actor, source, plan);
+      } else if (pending.resume.stage === "diplomacy") {
+        const fields = this.eventDiplomaticFields(actor);
+        const key = String(pending.resume.field);
+        if (!fields.includes(key)) throw new Error("That tension rating changed.");
+        plan.deltas = { ...plan.deltas, [key]: Number(optionIds[0]) };
+        this.promptEventSelection(actor, source, plan);
+      } else {
+        plan.ids = optionIds;
+        this.finishPlay(actor, source.id, null, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, plan);
+      }
+      return;
+    }
     if (pending.resume.flow === "draw-bottom-exhaustion") {
       const card = this.state.instances[optionIds[0]];
       const generations = pending.resume.generations as Record<string, number>;
@@ -1641,7 +1669,10 @@ export class Engine {
         const high = this.eventInfluenceCost(seatId, card, null);
         const low = Math.min(high, ...quoted);
         const price = low === high ? `${low}` : `${low}–${high}, depending on target`;
-        options.push({ id: `play:${card.id}`, label: behavior.event.variableInfluence ? `Play ${definition.name}. Choose influence to apply.` : `Play ${definition.name}. Influence ${price}.` });
+        const selectionPrice = behavior.event.selection === "newly-sponsored" ? "Apply 4 influence per selected card." :
+          behavior.event.selection === "weapons" ? "Apply the cost of each selected Weapon." :
+          behavior.event.selection === "severe-damage" ? "Choose influence and allocate severe damage removal." : "";
+        options.push({ id: `play:${card.id}`, label: behavior.event.variableInfluence ? `Play ${definition.name}. Choose influence to apply.` : `Play ${definition.name}. Influence ${price}.${selectionPrice ? ` ${selectionPrice}` : ""}` });
       }
       if (behavior?.contingency) options.push({ id: `place:${card.id}`, label: `Place ${definition.name} face down.` });
       if (definition.subtypes.includes("Drakh") && definition.boldTraits.includes("Ambassador")) {
@@ -3700,9 +3731,135 @@ export class Engine {
         conflict.commitments.some((entry) => entry.instanceId === target.id && entry.role === "support"));
   }
 
+  private eventSelectionCards(actor: string, source: CardInstance): CardInstance[] {
+    const mode = this.behavior(source)?.event?.selection;
+    return Object.values(this.state.instances).filter(target => {
+      if (!this.inPlay(target)) return false;
+      if (mode === "severe-damage") return target.controllerSeat === actor && target.severeDamage > 0;
+      if (this.eventHostProtected(actor, target.id, "any-in-play")) return false;
+      if (mode === "newly-sponsored") return target.sponsoredAtTurn === this.state.turn;
+      if (mode === "weapons") return this.def(target).primaryType === "enhancement" &&
+        this.effectiveBoldTraits(target).some(trait => /\bweapon\b/i.test(trait)) &&
+        this.def(target).printedCost !== null && !this.def(target).undefinedInfluenceCost;
+      if (mode === "same-conflict-fleets") return target.controllerSeat === actor && this.def(target).primaryType === "fleet" &&
+        this.state.conflicts.some(conflict => conflict.status === "initiated" && conflict.commitments.some(entry =>
+          entry.instanceId === target.id && (entry.role === "support" || entry.role === "oppose")));
+      return false;
+    });
+  }
+
+  private eventDiplomaticFields(actor: string): string[] {
+    const seat = faction(this.state, actor);
+    return ["unrest", ...Object.keys(this.state.tensions).filter(key =>
+      key.startsWith(`${seat.race}->`) || key.startsWith(`${seat.factionId}->`)).sort()];
+  }
+
+  /** Every selection is public and serializable; nothing is paid until all choices validate. */
+  private promptEventSelection(actor: string, source: CardInstance, existing?: EventSelectionPlan): void {
+    const mode = this.behavior(source)?.event?.selection;
+    if (!mode || !this.eventPlayLegal(actor, source)) throw new Error("That event is no longer legal.");
+    const available = Math.floor(spendable(faction(this.state, actor)) - this.eventInfluenceCost(actor, source, null));
+    if (available < 0) throw new Error("There is not enough influence to play that event.");
+    const cards = this.eventSelectionCards(actor, source);
+    const plan: EventSelectionPlan = existing ?? { sourceGeneration: source.entryGeneration, ids: [], generations: Object.fromEntries(cards.map(card => [card.id, card.entryGeneration])) };
+    const resume = { flow: "event-selection", instanceId: source.id, plan };
+    if (mode === "diplomatic-adjustments") {
+      const field = this.eventDiplomaticFields(actor).find(key => plan.deltas?.[key] === undefined);
+      if (field) {
+        const current = field === "unrest" ? faction(this.state, actor).unrest : this.state.tensions[field];
+        this.prompt(this.choice({ chooserSeat: actor, kind: "list", optional: false, visibility: "public",
+          prompt: `Adjust ${field} (currently ${current}).`, publicPrompt: `${this.name(actor)} is choosing diplomatic adjustments.`,
+          options: [-1, 0, 1].map(amount => ({ id: String(amount), label: amount ? `${amount > 0 ? "+" : ""}${amount}` : "Leave unchanged" })), min: 1, max: 1,
+          resume: { ...resume, stage: "diplomacy", field } })); return;
+      }
+      this.finishPlay(actor, source.id, null, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, plan); return;
+    }
+    if (mode === "severe-damage" && plan.amount === undefined) {
+      this.prompt(this.choice({ chooserSeat: actor, kind: "list", optional: false, visibility: "public",
+        prompt: "Choose influence to apply, then allocate severe damage removal.", publicPrompt: `${this.name(actor)} is choosing a payment.`,
+        options: Array.from({ length: available + 1 }, (_, amount) => ({ id: String(amount), label: `Apply ${amount} influence` })), min: 1, max: 1,
+        resume: { ...resume, stage: "payment" } })); return;
+    }
+    const label = (card: CardInstance) => card.faceDown ? "Face-down card" : this.def(card).name;
+    const options = mode === "severe-damage" ? cards.flatMap(card => Array.from({ length: card.severeDamage }, (_, index) =>
+      ({ id: `${card.id}#${index + 1}`, label: `${label(card)}: severe damage token ${index + 1}` }))) :
+      cards.map(card => ({ id: card.id, label: `${label(card)}${mode === "newly-sponsored" ? ": apply 4 influence" : mode === "weapons" ? `: apply ${this.def(card).printedCost} influence` : ""}` }));
+    const count = mode === "severe-damage" ? Math.min(plan.amount!, options.length) : undefined;
+    const min = count ?? (mode === "same-conflict-fleets" ? 2 : 0);
+    const max = count ?? (mode === "newly-sponsored" ? Math.min(options.length, Math.floor(available / 4)) : options.length);
+    this.prompt(this.choice({ chooserSeat: actor, kind: "target", optional: false, visibility: "public",
+      prompt: mode === "same-conflict-fleets" ? "Choose at least two of your fleets supporting or opposing the same conflict." :
+        mode === "severe-damage" ? `Choose ${count} severe damage tokens to remove.` : "Choose any number of targets; the listed payments are added together.",
+      publicPrompt: `${this.name(actor)} is choosing ${this.def(source).name} recipients.`, options, min, max,
+      resume: { ...resume, stage: "targets" } }));
+  }
+
+  private validateEventSelection(actor: string, source: CardInstance, plan: EventSelectionPlan): number {
+    if (source.entryGeneration !== plan.sourceGeneration || new Set(plan.ids).size !== plan.ids.length) throw new Error("That event selection changed.");
+    const mode = this.behavior(source)?.event?.selection;
+    if (mode === "diplomatic-adjustments") {
+      const fields = this.eventDiplomaticFields(actor);
+      if (Object.keys(plan.deltas ?? {}).length !== fields.length || fields.some(key => ![-1, 0, 1].includes(plan.deltas?.[key] ?? NaN))) throw new Error("Complete each diplomatic adjustment.");
+      return 0;
+    }
+    const cards = this.eventSelectionCards(actor, source);
+    const ids = mode === "severe-damage" ? plan.ids.map(id => id.slice(0, id.lastIndexOf("#"))) : plan.ids;
+    for (const id of ids) if (!cards.some(card => card.id === id && card.entryGeneration === plan.generations[id])) throw new Error("A selected card is no longer eligible.");
+    if (mode === "same-conflict-fleets") {
+      if (ids.length < 2 || !this.state.conflicts.some(conflict => conflict.status === "initiated" && ids.every(id =>
+        conflict.commitments.some(entry => entry.instanceId === id && (entry.role === "support" || entry.role === "oppose"))))) throw new Error("Choose at least two fleets in the same conflict.");
+      return 0;
+    }
+    if (mode === "newly-sponsored") return 4 * ids.length;
+    if (mode === "weapons") return ids.reduce((sum, id) => sum + this.def(this.state.instances[id]).printedCost!, 0);
+    if (mode === "severe-damage") {
+      const amount = plan.amount;
+      if (!Number.isInteger(amount) || amount! < 0 || plan.ids.length !== Math.min(amount!, cards.reduce((sum, card) => sum + card.severeDamage, 0))) throw new Error("Choose the paid number of available severe damage tokens.");
+      for (const token of plan.ids) {
+        const id = token.slice(0, token.lastIndexOf("#")), index = Number(token.slice(token.lastIndexOf("#") + 1));
+        if (!Number.isInteger(index) || index < 1 || index > this.state.instances[id].severeDamage) throw new Error("That severe damage token changed.");
+      }
+      return amount!;
+    }
+    throw new Error("Unsupported event selection.");
+  }
+
+  private applyEventSelection(actor: string, source: CardInstance, plan: EventSelectionPlan): void {
+    const mode = this.behavior(source)?.event?.selection;
+    if (mode === "diplomatic-adjustments") {
+      for (const [key, amount] of Object.entries(plan.deltas!)) {
+        const start = this.state.changeLog.length;
+        if (key === "unrest") this.applyOps(actor, source, [{ op: "adjustUnrest", amount, who: "actor" }], []);
+        else { const before = this.state.tensions[key]; this.setTension(key, before + amount); this.recordTensionChange(key, this.state.tensions[key] - before); }
+        for (const change of this.state.changeLog.slice(start)) this.recordBenefit({ kind: "directedChange", seatId: actor, amount: change.amount, ruleEffectId: change.id });
+      }
+      return;
+    }
+    if (mode === "severe-damage") {
+      const amounts = new Map<string, number>();
+      for (const token of plan.ids) { const id = token.slice(0, token.lastIndexOf("#")); amounts.set(id, (amounts.get(id) ?? 0) + 1); }
+      for (const [id, amount] of amounts) this.applyOps(actor, source, [{ op: "removeDamage", kind: "severe", amount }], [id]);
+      return;
+    }
+    for (const id of plan.ids) {
+      if (mode === "same-conflict-fleets") this.applyOps(actor, source, [{ op: "continuousAbility", ability: "military", amount: 2, until: "endOfTurn" }], [id]);
+      else if (mode === "weapons") this.applyOps(actor, source, [{ op: "discardEnhancementReversibly" }], [id]);
+      else if (mode === "newly-sponsored") {
+        const target = this.state.instances[id];
+        if (target.rotated || target.neutralized || !this.canRotateCard(target, actor)) continue;
+        this.rotateCard(target, actor);
+        this.recordBenefit({ kind: "forcedRotation", seatId: target.controllerSeat, amount: 1, targetInstanceId: id,
+          targetEntryGeneration: target.entryGeneration, effectSequence: target.rotationSequence, effectTurn: this.state.turn });
+      }
+    }
+  }
+
   private eventPlayLegal(actor: string, card: CardInstance): boolean {
     const behavior = this.behavior(card)?.event;
     if (!behavior || !this.identityAllows(this.def(card))) return false;
+    if (behavior.selection === "same-conflict-fleets" && !this.state.conflicts.some(conflict =>
+      conflict.status === "initiated" && this.eventSelectionCards(actor, card).filter(target =>
+        conflict.commitments.some(entry => entry.instanceId === target.id && (entry.role === "support" || entry.role === "oppose"))).length >= 2)) return false;
     if (behavior.requireActorRace && faction(this.state, actor).race !== behavior.requireActorRace) return false;
     if (behavior.requireDiscardCount && Object.values(this.state.instances).filter(card => card.ownerSeat === actor && card.zone === "discard").length < behavior.requireDiscardCount) return false;
     if (behavior.requireDrakhFaction && !faction(this.state, actor).drakh) return false;
@@ -3868,6 +4025,7 @@ export class Engine {
     const behavior = this.behavior(card);
     if (!behavior?.event) throw new Error("That card is not an event.");
     if (!this.eventPlayLegal(actor, card)) throw new Error("That event's requirements are not met.");
+    if (behavior.event.selection) { this.promptEventSelection(actor, card); return; }
     const targetKind = behavior.event.target;
     if (behavior.event.chooseSpecies) {
       this.prompt(this.choice({chooserSeat:actor,kind:"target",optional:false,visibility:"public",prompt:"Choose a Non-Aligned species.",publicPrompt:`${this.name(actor)} is choosing a Non-Aligned species.`,options:this.nonAlignedSpecies().map(name=>({id:`species:${name}`,label:name})),min:1,max:1,resume:{flow:"target",instanceId:card.id,mode:"event",sourceGeneration:card.entryGeneration}}));
@@ -4320,10 +4478,13 @@ export class Engine {
     conversionTo?: MarkName,
     conversionAmount?: number,
     strengthChoice?: { role: "support" | "oppose"; sideSeat?: string },
+    selection?: EventSelectionPlan,
   ): void {
     const card = this.mustControlHand(actor, instanceId);
     const behavior = this.behavior(card);
     if (!behavior?.event) throw new Error("That card is not an event.");
+    if (behavior.event.selection && !selection) throw new Error("Complete the event's selections first.");
+    const selectionCost = selection ? this.validateEventSelection(actor, card, selection) : 0;
     if (this.eventHostProtected(actor, targetId, behavior.event.target)) throw new Error("That card is protected from your events.");
     if (targetId && this.state.instances[targetId] && behavior.event.ops.some(op => op.op === "removeNormalDamage" || (op.op === "removeDamage" && op.repair)) && this.fleetRepairBlocked(this.state.instances[targetId])) throw new Error("That fleet cannot be repaired.");
     if (!this.identityAllows(this.def(card))) throw new Error("That event identity cannot be played again.");
@@ -4483,6 +4644,7 @@ export class Engine {
     }
     let effectTextPaid = this.eventEffectTextCost(card, targetId);
     const printedPaid = influencePaid - effectTextPaid;
+    effectTextPaid += selectionCost; influencePaid += selectionCost;
     if (behavior.event.chooseInfluence) { effectTextPaid += variableAmount!; influencePaid += variableAmount!; }
     if (behavior.event.variableInfluence) {
       const target = this.state.instances[targetId ?? ""];
@@ -4545,7 +4707,8 @@ export class Engine {
     const opStart = this.state.operations.length;
     this.recordingEventEffects = Boolean(markCost || behavior.event.recordEffects);
     try {
-      if (behavior.event.chooseInfluence || behavior.event.targetPrintedCostPayment || behavior.event.variableInfluence || behavior.event.effectTextCost || behavior.event.readyAction?.cost) this.recordBenefit({ kind: "effectTextApplication", seatId: actor, amount: effectTextPaid, ordinaryApplied: ordinaryForEffect, temporaryApplied: effectTextPaid - ordinaryForEffect, effectTurn: this.state.turn });
+      if (behavior.event.selection || behavior.event.chooseInfluence || behavior.event.targetPrintedCostPayment || behavior.event.variableInfluence || behavior.event.effectTextCost || behavior.event.readyAction?.cost) this.recordBenefit({ kind: "effectTextApplication", seatId: actor, amount: effectTextPaid, ordinaryApplied: ordinaryForEffect, temporaryApplied: effectTextPaid - ordinaryForEffect, effectTurn: this.state.turn });
+      if (selection) this.applyEventSelection(actor, card, selection);
       if (markCost) this.applyOps(actor, card, [{ op: "purgeMark", mark: markCost, amount: 1 }], [markSourceId!]);
       if (behavior.event.conflictStrength && strengthChoice) this.applyOps(actor, card, [{ op: "conflictStrength", role: strengthChoice.role, sideSeat: strengthChoice.sideSeat, amount: behavior.event.conflictStrength.amount === "vorlon-influence" ? this.state.vorlonInfluence : behavior.event.conflictStrength.amount === "paid-half" ? Math.floor(variableAmount! / 2) : behavior.event.conflictStrength.amount }], targets);
       if (behavior.event.chooseInfluence === "next-turn-investment") this.applyOps(actor, card, [{op: "scheduleTemporaryInfluence", amount: Math.floor(variableAmount! / 3)}], []);
@@ -6193,6 +6356,19 @@ export class Engine {
   }
 
   private reverseBenefit(entry: OperationRecord, grantToSeat?: string): void {
+    if (entry.kind === "directedChange") {
+      if (entry.reversed || !entry.reversible) return;
+      const change = this.state.changeLog.find(change => change.id === entry.ruleEffectId);
+      if (change && !change.reversed) {
+        if (change.tensionKey) this.setTension(change.tensionKey, (this.state.tensions[change.tensionKey] ?? 2) - change.amount);
+        else if (change.unrestSeatId) {
+          const seat = faction(this.state, change.unrestSeatId); seat.unrest = clampTension(seat.unrest - change.amount);
+          this.discardAftermathsOnHostFactionUnrest(seat.seatId);
+        }
+        change.reversed = true;
+      }
+      entry.reversed = true; return;
+    }
     if (entry.kind === "readyAction" && entry.readyReceipt) { this.reverseReadyAction(entry.readyReceipt); return; }
     if (entry.kind === "forcedRotation") {
       const target = this.state.instances[entry.targetInstanceId!];
@@ -10005,6 +10181,7 @@ export class Engine {
     card.printedDelta = {};
     card.zeroed = false;
     card.lastEntryMethod = method;
+    card.sponsoredAtTurn = method === "sponsor" ? this.state.turn : undefined;
     if (this.def(card).primaryType === "location") {
       card.suppressed = false; card.suppressedUntilTurn = null;
       card.capturedFromSeat = null; card.captureMethod = null; card.suppressionClearedUntilEot = false;

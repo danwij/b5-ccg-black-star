@@ -133,6 +133,12 @@ function stripIdentityPrefix(text: string): string {
 }
 
 function simpleEventBehavior(card: OwnerCardFace): string | null {
+  if (card.id === "owner:106" && normalizeText(card.rulesText) === normalizeText("Target 2 or more of your fleets supporting or opposing the same conflict.  Each of those fleets gains +2 Military for the rest of the turn")) return "event.attack-formation";
+  if (card.id === "owner:1052" && normalizeText(card.rulesText) === normalizeText("Target any number of cards that were sponsored this turn. Apply 4 influence per target. Rotate the targets (for no effect).")) return "event.out-of-the-loop";
+  if (card.id === "owner:1194" && normalizeText(card.rulesText) === normalizeText("Apply any amount of influence.  Remove that amount of severe damage tokens from cards you control.")) return "event.rally-to-the-cause";
+  if (card.id === "owner:1301" && normalizeText(card.rulesText) === normalizeText("Target any number of weapon enhancements, and apply the influence cost of each enhancement. Discard those enhancements.")) return "event.security-crackdown";
+  if (card.id === "owner:1417" && normalizeText(card.rulesText) === normalizeText("You may move each of your tension ratings and your unrest level up or down 1.")) return "event.subliminal-influence";
+
   if (card.name === "Psychic Blunder" && stripIdentityPrefix(normalizeText(card.rulesText)) === stripIdentityPrefix(normalizeText("Target ready teep has his Psi lowered to 1. (Bonuses applied later this turn raise the ability from a new base of 1.) (This effect expires at the end of the turn.)"))) return "event.psychic-blunder";
   if (card.name === "Religious Festival" && stripIdentityPrefix(normalizeText(card.rulesText)) === stripIdentityPrefix(normalizeText("Target a (Non-Aligned) species. Rotate all members of that species for no effect."))) return "event.religious-festival";
   if (card.name === "Chaos Reigns" && stripIdentityPrefix(normalizeText(card.rulesText)) === stripIdentityPrefix(normalizeText("Requires 2 Shadow Marks to play.  Shuffle your hand into your deck.  Draw a new hand of cards, equal in size to the number of Shadow Marks you have.  All other players with Shadow Marks may do the same."))) return "event.chaos-reigns";

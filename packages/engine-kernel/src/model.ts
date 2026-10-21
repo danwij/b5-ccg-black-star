@@ -57,6 +57,8 @@ export interface ReadyActionReceipt {
   dispositions: Array<{actionId:string;revision:number;before:{canceled:boolean;preserved:boolean};after:{canceled:boolean;preserved:boolean};sourceId:string;generation:number}>;
 }
 export interface CardInstance {
+  /** Sponsorship of this entry, distinct from replacement or putting into play. */
+  sponsoredAtTurn?: number;
   additionalLeaderOf?: string[];
   participationGuards?: Array<{id:string;turn:number;generation:number}>;
   /** Current racial loyalty; raw printing remains immutable. Cleared on departure. */
@@ -281,6 +283,7 @@ export interface DirectedChangeRecord {
 }
 
 export type OperationKind =
+  | "directedChange"
   | "readyAction"
   | "forcedRotation"
   | "scheduledInfluence"
