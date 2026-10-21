@@ -459,7 +459,20 @@ export function baseAbility(
   return Math.max(0, printed + continuous);
 }
 
-export function preDamageAbility(state: MatchState, card: CardInstance, definition: CardDefinition, ability: AbilityName, catalog: Map<string, CardDefinition>): number {
+function fleetLeadershipBonus(state: MatchState, leader: CardInstance, catalog: Map<string, CardDefinition>): number {
+  const fleets = ledFleetIds(state, leader);
+  if (!fleets.length) return 0;
+  if (Object.values(state.instances).some(source => source.attachedTo === leader.id && !source.neutralized &&
+    (source.zone === "support" || source.zone === "innerCircle") && !cardTextBlanked(state, source, catalog) &&
+    getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.aftermath?.hostCannotIncreaseAbilitiesExceptHealing)) return 0;
+  return fleets.reduce((sum, id) => {
+    const fleet = state.instances[id], definition = fleet && catalog.get(fleet.definitionId);
+    return sum + (fleet && definition && fleet.fleetMode === "leadership" && (fleet.zone === "support" || fleet.zone === "innerCircle") &&
+      !cardTextBlanked(state, fleet, catalog) && getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId])?.fleet?.sponsorModeChoice ? 2 : 0);
+  }, 0);
+}
+
+export function preDamageAbility(state: MatchState, card: CardInstance, definition: CardDefinition, ability: AbilityName, catalog: Map<string, CardDefinition>, checkingTargets?: ReadonlySet<string>): number {
   // R2 Nowhere But Down, 12 August 1999: positive card bonuses have no effect while targeted.
   const blocksIncrease = Object.values(state.instances).some(source => source.attachedTo === card.id && !source.neutralized && (source.zone === "support" || source.zone === "innerCircle") && !cardTextBlanked(state, source, catalog) && getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.aftermath?.hostCannotIncreaseAbilitiesExceptHealing);
 
@@ -473,6 +486,21 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
     definition.behaviorRefsByRuleset[state.manifest.rulesetId] ??
     Object.values(definition.behaviorRefsByRuleset)[0];
   const behavior = getBehavior(behaviorId);
+  if (ability === "leadership") total += fleetLeadershipBonus(state, card, catalog);
+  const targetBonus = behavior?.character?.bonusWhileTargetingNonCorpsTeep;
+  if (targetBonus?.abilities.includes(ability) && (card.zone === "support" || card.zone === "innerCircle") && !blocksIncrease && !cardTextBlanked(state, card, catalog) && !checkingTargets?.has(card.id)) {
+    const next = new Set(checkingTargets); next.add(card.id);
+    const applies = state.conflicts.some(conflict => {
+      if (conflict.status !== "initiated" && conflict.status !== "resolved") return false;
+      if (!conflict.commitments.some(entry => entry.instanceId === card.id && actionActive(state, entry.cardActionId) &&
+        (entry.entryGeneration === undefined || entry.entryGeneration === card.entryGeneration))) return false;
+      const target = conflict.targetCardId ? state.instances[conflict.targetCardId] : undefined, targetDefinition = target && catalog.get(target.definitionId);
+      return !!target && !!targetDefinition && targetDefinition.primaryType === "character" && (target.zone === "support" || target.zone === "innerCircle") &&
+        (conflict.targetCardGeneration === undefined || conflict.targetCardGeneration === target.entryGeneration) &&
+        !hasCharacterTrait(target, targetDefinition, "Psi Corps", state, catalog) && preDamageAbility(state, target, targetDefinition, "psi", catalog, next) > 0;
+    });
+    if (applies) total += targetBonus.amount;
+  }
   if (behavior?.character?.destinyToDiplomacyLeadership && (ability === "diplomacy" || ability === "leadership")) {
     total += card.marks.destiny ?? 0;
   }
@@ -621,7 +649,7 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
     const leader = Object.values(state.instances).find((other) => ledFleetIds(state, other).includes(card.id));
     if (leader && !leader.neutralized) {
       const leaderDef = catalog.get(leader.definitionId);
-      if (leaderDef) total += baseAbility(leader, leaderDef, "leadership", state);
+      if (leaderDef) total += baseAbility(leader, leaderDef, "leadership", state) + fleetLeadershipBonus(state, leader, catalog);
     }
     const named = !cardTextBlanked(state, card, catalog) ? behavior?.fleet?.militaryIfNamedInPlay : undefined;
     if (named && Object.values(state.instances).some((source) =>

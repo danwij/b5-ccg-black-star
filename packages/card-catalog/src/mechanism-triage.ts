@@ -978,6 +978,9 @@ function simpleAftermathBehavior(card: OwnerCardFace): string | null {
 }
 
 function simpleCharacterBehavior(card: OwnerCardFace): string | null {
+  if (card.id === "owner:595" && normalizeText(card.rulesText) === normalizeText("Gordon may only be attacked by Psi Corps characters. Gordon gains +2 Diplomacy and +2 Psi while participating in a conflict that targets a non-Psi Corps teep.")) return "character.gordon";
+  if (card.id === "owner:620" && normalizeText(card.rulesText) === normalizeText("Harriman Gray may use Psi to oppose a Military conflict that you could participate in. While doing so, he may be attacked using Leadership (or Psi).")) return "character.harriman-gray";
+
   if (card.id === "owner:251" && normalizeText(card.rulesText) === normalizeText("Must Replace Susan Ivanova.  Transfer all Aftermaths and Enhancements.  Rotate to give any Human character +1 Leadership for the rest of the turn.")) return "character.commander-ivanova";
   if (card.id === "owner:496" && normalizeText(card.rulesText) === normalizeText("Fashar cannot attack. When Fashar assists a Non-Aligned ambassador, the ambassador gains +2 Diplomacy instead of +1.")) return "character.fashar";
   if (card.id === "owner:964" && normalizeText(card.rulesText) === normalizeText("Na'Toth may replace Ko'Dath. Any fleet gains a Strife Mark while it is led by Na'Toth.")) return "character.natoth-strife";
@@ -1473,6 +1476,9 @@ function simpleGroupBehavior(card: OwnerCardFace): string | null {
 }
 
 function simpleFleetBehavior(card: OwnerCardFace): string | null {
+  if (card.id === "owner:248" && normalizeText(card.rulesText) === normalizeText("Multiple.  Chose one of the following three abilities when this fleet is sponsored: 1: When this fleet attacks or is attacked, before the attack is resolved, inflict one point of damage on the other fleet. 2: Characters gain +2 Leadership while leading this fleet. 3: This fleet applies +4 opposition during resolution if opposing a conflict targeting you.")) return "fleet.combined";
+  if (card.id === "owner:1424" && normalizeText(card.rulesText) === normalizeText("Multiple. This fleet cannot attack or be attacked.  While this fleet is supporting or opposing a Military conflict, all your Non-Aligned fleets participating in the same conflict suffer 1 less damage during each attack.  This fleet's participation does not make a conflict contested.")) return "fleet.supply-convoy";
+
   if (card.name === "Drakh Raiders" && stripIdentityPrefix(normalizeText(card.rulesText)) === stripIdentityPrefix(normalizeText("Multiple. Rotate this fleet and target another player's ready fleet with a lower Military than this fleet. Rotate the target for no effect and inflict 1 point of damage on it."))) return "fleet.drakh-raiders";
   if (card.name === "Flying Fortress" && stripIdentityPrefix(normalizeText(card.rulesText)) === stripIdentityPrefix(normalizeText("While this fleet is undamaged, your Drakh Fleets with printed Military of 5 or less may rotate as an action to repair 2 points of damage for free."))) return "fleet.flying-fortress";
   if (card.name === "Rag-Tag Fleet" && stripIdentityPrefix(normalizeText(card.rulesText)) === stripIdentityPrefix(normalizeText("Multiple. For each 2 Non-Aligned species in your Inner Circle, reduce your cost to sponsor this fleet by 1."))) return "fleet.rag-tag";
@@ -1574,6 +1580,8 @@ function simpleFleetBehavior(card: OwnerCardFace): string | null {
 }
 
 function simpleEnhancementBehavior(card: OwnerCardFace): string | null {
+  if (card.id === "owner:932" && normalizeText(card.rulesText) === normalizeText("Target any non-Homeworld fleet which can only participate in conflicts targeting you.  That restriction is lifted; the fleet can now participate in any conflict.")) return "enhancement.mobilize-reserves";
+
   if (card.id === "owner:104" && normalizeText(card.rulesText) === normalizeText("Limited. Target a non-ambassador Narn you control. The target gains the text \"Narn Home Faction Ambassador's Assistant.\" (boldface) The target cannot become your ambassador.")) return "enhancement.attache";
   if (card.id === "owner:467" && normalizeText(card.rulesText) === normalizeText("Limited. Target a Senator or General that you control. The target gains the text \"Human Home Faction Ambassador's Assistant.\" (boldface) The target cannot become your ambassador.")) return "enhancement.executive-aide";
   if (card.id === "owner:1181" && normalizeText(card.rulesText) === normalizeText("Limited. Target a non-ambassador Warrior Caste character you control. The target gains the text \"Minbari Home Faction Ambassador's Assistant.\" (boldface) The target cannot become your ambassador.")) return "enhancement.quartermaster";

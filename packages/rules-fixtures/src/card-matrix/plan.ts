@@ -360,6 +360,8 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
  */
 export function interactionTypesFor(card: CardDefinition, behavior: Behavior | undefined): CardType[] {
   const into = new Set<CardType>();
+  if (["owner:248", "owner:595", "owner:620", "owner:932", "owner:1424"].includes(card.id)) { addType(into, "fleet"); addType(into, "conflict"); if (["owner:248", "owner:595", "owner:620"].includes(card.id)) addType(into, "character"); }
+
   const selection = behavior?.event?.selection;
   if (selection === "same-conflict-fleets") { addType(into, "fleet"); addType(into, "conflict"); }
   if (selection === "weapons") addType(into, "enhancement");
@@ -693,6 +695,7 @@ function mechanismKeysFor(behavior: Behavior | undefined, vanilla: boolean): str
   collect(behavior.conflict?.onLose);
   collect(behavior.conflict?.winMarginOps?.ops);
   if (behavior.conflict?.automaticSupportMarks) keys.add("flag:automaticSupportMarks");
+  if (behavior.fleet?.sponsorModeChoice || behavior.character?.opposingMilitaryWithPsi || behavior.character?.onlyAttackedByTrait || behavior.fleet?.coParticipantFleetResistance || behavior.enhancement?.liftHomeDefenseRestriction) keys.add("contextual-participation");
   if (behavior.event?.selection) keys.add(`event-selection:${behavior.event.selection}`);
   if (behavior.conflict?.addTargetCurrentMilitaryToOpposition) keys.add("flag:targetCurrentMilitaryOpposition");
   if (behavior.character?.afterSurvivingAttackAbility) keys.add("flag:afterSurvivingAttackAbility");

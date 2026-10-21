@@ -549,6 +549,27 @@ export class Engine {
   }
 
   private resolveOption(actor: string, pending: PendingChoice, optionIds: string[]): void {
+    if (pending.resume.flow === "participation-ability") {
+      const card = this.state.instances[String(pending.resume.instanceId)];
+      if (!card || card.entryGeneration !== pending.resume.generation) throw new Error("That participant entry changed.");
+      const [as, source, fraction] = optionIds[0].split(":") as [AbilityName, AbilityName, string];
+      this.participate(actor, String(pending.resume.action), undefined, { source, as, ...(fraction === "half" ? { half: true } : {}) }); return;
+    }
+    if (pending.resume.flow === "attack-ability") {
+      const attacker = this.state.instances[String(pending.resume.attackerId)], target = this.state.instances[String(pending.resume.targetId)];
+      if (!attacker || !target || attacker.entryGeneration !== pending.resume.attackerGeneration || target.entryGeneration !== pending.resume.targetGeneration) throw new Error("That attack entry changed.");
+      const [effective, source] = optionIds[0].split(":") as [AbilityName, AbilityName];
+      this.attack(actor, String(pending.resume.action), source, effective); return;
+    }
+    if (pending.resume.flow === "fleet-mode") {
+      const card = this.state.instances[String(pending.resume.instanceId)], mode = optionIds[0];
+      if (!card || !this.inPlay(card) || card.controllerSeat !== actor || card.entryGeneration !== pending.resume.generation ||
+          !this.behavior(card)?.fleet?.sponsorModeChoice || !["pre-attack", "leadership", "opposition"].includes(mode)) throw new Error("That sponsored fleet entry changed.");
+      card.fleetMode = mode as NonNullable<CardInstance["fleetMode"]>;
+      this.log("public", `${this.def(card).name} selects ${mode}.`);
+      if (pending.resume.openResponses) this.openResponses("characterSponsored");
+      return;
+    }
     if (pending.resume.flow === "event-selection") {
       const source = this.mustControlHand(actor, String(pending.resume.instanceId));
       const plan = pending.resume.plan as unknown as EventSelectionPlan;
@@ -1694,11 +1715,12 @@ export class Engine {
         this.def(card).primaryType === "character" &&
         !card.rotated &&
         !card.neutralized &&
-        card.zone === "innerCircle" &&
+        card.neutralizedAtTurn !== this.state.turn &&
+        currentAbility(this.state, card, this.def(card), "leadership", this.deps.catalog) > 0 &&
         !this.hostCannotLeadFleets(card) &&
         !this.chainOfCommandBlocksLead(card)
       ) {
-        for (const fleet of controlled(this.state, seatId, "support").filter((entry) => this.def(entry).primaryType === "fleet")) {
+        for (const fleet of controlled(this.state, seatId, "support").filter((entry) => this.def(entry).primaryType === "fleet" && !entry.neutralized)) {
           if (!Object.values(this.state.instances).some((other) => ledFleetIds(this.state, other).includes(fleet.id))) {
             options.push({ id: `lead:${card.id}:${fleet.id}`, label: `Lead ${this.def(fleet).name} with ${this.def(card).name}.` });
           }
@@ -2055,7 +2077,10 @@ export class Engine {
         (sides[conflict.initiatorSeat] ?? 0) >= best &&
         leaders.length === 1 &&
         leaders[0][0] === conflict.initiatorSeat;
-      conflict.contested = Object.keys(sides).length > 1;
+      conflict.contested = Object.keys(sides).filter(side =>
+        conflict.commitments.some(entry => entry.sideSeat === side && this.commitmentContests(entry)) ||
+        conflict.strengthAdjustments?.some(effect => effect.sideSeat === side) ||
+        (side === conflict.initiatorSeat && conflict.initiationAutomaticSupport)).length > 1;
       conflict.rewardThresholdMet = conflict.won;
       const conflictCard = conflict.cardInstanceId ? this.state.instances[conflict.cardInstanceId] : undefined;
       const leadingReward = this.behavior(conflictCard)?.conflict?.rewardUniqueLeadingSideInfluence;
@@ -2123,7 +2148,7 @@ export class Engine {
       const amount = this.contribution(commitment, conflict);
       if (commitment.role === "oppose") {
         opposition += amount;
-        opposingParticipants += 1;
+        if (this.commitmentContests(commitment)) opposingParticipants += 1;
       } else if (commitment.role === "support" || commitment.role === "attack") {
         if (commitment.seatId === conflict.initiatorSeat || commitment.sideSeat === conflict.initiatorSeat) support += amount;
         else opposition += amount;
@@ -2133,7 +2158,7 @@ export class Engine {
     conflict.opposition = opposition;
     conflict.contested =
       opposingParticipants > 0 ||
-      conflict.commitments.some((commitment) => commitment.role === "attack" && commitment.seatId !== conflict.initiatorSeat);
+      conflict.commitments.some((commitment) => commitment.role === "attack" && commitment.seatId !== conflict.initiatorSeat && this.commitmentContests(commitment));
     // Uncontested war: initiator succeeds without requiring committed force (POL03/POL04).
     if (conflict.war && !conflict.contested) {
       conflict.won = true;
@@ -2370,7 +2395,7 @@ export class Engine {
   private contribution(commitment: ConflictState["commitments"][number], conflict: ConflictState): number {
     if (!actionActive(this.state,commitment.cardActionId)) return 0;
     const card = this.state.instances[commitment.instanceId];
-    if (!card || card.neutralized) return 0;
+    if (!card || card.neutralized || !this.inPlay(card) || (commitment.entryGeneration !== undefined && commitment.entryGeneration !== card.entryGeneration)) return 0;
     let value = currentAbility(this.state, card, this.def(card), commitment.sourceAbility, this.deps.catalog);
     if (commitment.halfContribution) value = Math.ceil(value / 2);
     if(commitment.sourceAbility!==commitment.asAbility && !this.hostBlocksAbilityIncreases(card))value+=markedSupporterOppositionBonus(this.state,card,commitment.asAbility,this.deps.catalog);
@@ -2380,7 +2405,15 @@ export class Engine {
       (commitment.entryGeneration === undefined || commitment.entryGeneration === card.entryGeneration) &&
       (conflict.initiatingCardTraits ?? (conflict.cardInstanceId && this.state.instances[conflict.cardInstanceId] ? this.def(this.state.instances[conflict.cardInstanceId]).boldTraits : [])).some(entry => entry.toLowerCase().includes(trait.toLowerCase()))) value *= 2;
     if (conflict.status === "canceled") return 0;
+    if (this.state.phase === "resolution" && commitment.role === "oppose" && card.fleetMode === "opposition" &&
+      (commitment.entryGeneration === undefined || commitment.entryGeneration === card.entryGeneration) && this.inPlay(card) &&
+      !this.hostTextBlanked(card) && this.behavior(card)?.fleet?.sponsorModeChoice && this.conflictTargetsController(conflict, card.controllerSeat)) value += 4;
     return value;
+  }
+
+  private commitmentContests(commitment: ConflictState["commitments"][number]): boolean {
+    const card = this.state.instances[commitment.instanceId];
+    return !card || this.hostTextBlanked(card) || !this.behavior(card)?.fleet?.doesNotContest;
   }
 
   private homeworldBonusLegal(card: CardInstance, actor: string): boolean {
@@ -3499,7 +3532,7 @@ export class Engine {
       this.promptAttachEnhancementToCharacter(destinationSeat, card.id, true);
       return;
     }
-    if (this.state.pending?.resume.flow === "tualakh-ability") {
+    if (this.state.pending?.resume.flow === "tualakh-ability" || this.state.pending?.resume.flow === "fleet-mode") {
       this.state.pending.resume.openResponses = true;
     } else {
       this.openResponses("characterSponsored");
@@ -3591,6 +3624,9 @@ export class Engine {
   ): boolean {
     if (!enhancement) return true;
     const definition = this.def(host);
+    if (enhancement.liftHomeDefenseRestriction && (definition.primaryType !== "fleet" ||
+      (/\bhomeworld\b/i.test(definition.name) || this.effectiveBoldTraits(host).some(trait => /homeworld/i.test(trait))) || !this.behavior(host)?.fleet?.homeDefenseOnly || this.hostTextBlanked(host) ||
+      (this.behavior(host)?.fleet?.homeDefenseUnlessAtWar && this.atWar(host.controllerSeat)))) return false;
     if (enhancement.requireForeignRaceLocation && (!this.race(host) || this.race(host) === "Neutral" || this.race(host) === faction(this.state, host.controllerSeat).race)) return false;
     if (enhancement.requireHostAmbassadorRace && !this.state.factions.some(seat => seat.ambassadorInstanceId === host.id && seat.race === enhancement.requireHostAmbassadorRace)) return false;
     if (enhancement.requireHostRace && this.race(host) !== enhancement.requireHostRace && !this.enhancementUniversalRace(host)) return false;
@@ -7706,6 +7742,8 @@ export class Engine {
     const character = this.state.instances[characterId];
     const fleet = this.state.instances[fleetId];
     if (!character || !fleet || character.controllerSeat !== actor || fleet.controllerSeat !== actor) throw new Error("Leadership needs your character and fleet.");
+    if (!this.inPlay(character) || this.def(character).primaryType !== "character" || !this.inPlay(fleet) || this.def(fleet).primaryType !== "fleet" || fleet.neutralized ||
+        currentAbility(this.state, character, this.def(character), "leadership", this.deps.catalog) <= 0) throw new Error("A character with Leadership must lead an unneutralized fleet in play.");
     if (character.rotated || character.neutralized || character.neutralizedAtTurn === this.state.turn) throw new Error("That character cannot lead.");
     if (this.hostCannotLeadFleets(character)) throw new Error("That character cannot lead fleets.");
     if (this.chainOfCommandBlocksLead(character)) {
@@ -7730,14 +7768,22 @@ export class Engine {
     this.afterAction(actor, true);
   }
 
-  private participate(actor: string, option: string, selectedSource?: AbilityName): void {
+  private participate(actor: string, option: string, selectedSource?: AbilityName, selectedPermission?: { source: AbilityName; as: AbilityName; half?: boolean }): void {
     const [role, instanceId, conflictId] = option.split(":");
     const card = this.state.instances[instanceId];
     const conflict = this.state.conflicts.find((entry) => entry.id === conflictId);
     if (!card || card.controllerSeat !== actor || !conflict || !this.canParticipate(card, conflict, role === "support" ? "support" : "oppose")) throw new Error("That participation is not legal.");
-    let ability = this.participationAbility(card, conflict, role === "support" ? "support" : "oppose");
+    const permissions = this.contextualParticipationOptions(card, conflict, role === "support" ? "support" : "oppose");
+    const key = (permission: { source: AbilityName; as: AbilityName; half?: boolean }) => `${permission.as}:${permission.source}:${permission.half ? "half" : "full"}`;
+    if (selectedPermission && !permissions.some(permission => key(permission) === key(selectedPermission))) throw new Error("That participation ability is no longer legal.");
+    if (!selectedPermission && permissions.length > 1) {
+      this.prompt(this.choice({ chooserSeat: actor, kind: "list", optional: false, visibility: "public", prompt: "Choose the ability used to oppose this conflict.",
+        publicPrompt: `${this.name(actor)} is choosing a participation ability.`, options: permissions.map(permission => ({ id: key(permission), label: `${permission.half ? "Half " : ""}${permission.source}${permission.as === permission.source ? "" : ` as ${permission.as}`}` })), min: 1, max: 1,
+        resume: { flow: "participation-ability", instanceId: card.id, generation: card.entryGeneration, action: option } })); return;
+    }
+    let ability = selectedPermission ?? permissions[0] ?? this.participationAbility(card, conflict, role === "support" ? "support" : "oppose");
     const effective = conflict.type as AbilityName;
-    if (this.conversionSources(card, effective).length) {
+    if (!permissions.length && this.conversionSources(card, effective).length) {
       const options = this.abilityUseSources(card, effective);
       if (selectedSource && !options.includes(selectedSource)) throw new Error("That conversion is no longer legal.");
       if (!selectedSource && options.length > 1) { this.promptAbilityUse(actor, card, option, options); return; }
@@ -7812,7 +7858,7 @@ export class Engine {
     this.checkNeutralization(joining);
   }
 
-  private attack(actor: string, option: string, selectedSource?: AbilityName): void {
+  private attack(actor: string, option: string, selectedSource?: AbilityName, selectedEffective?: AbilityName): void {
     const [, attackerId, targetId, conflictId] = option.split(":");
     const attacker = this.state.instances[attackerId];
     if (attacker && this.actionBanned(attacker,"attack")) throw new Error("That canceled attack cannot repeat.");
@@ -7821,7 +7867,19 @@ export class Engine {
     if (!attacker || attacker.controllerSeat !== actor || !target || !conflict || !this.attackTargets(attacker, conflict).some((entry) => entry.id === target.id)) {
       throw new Error("That attack is not legal.");
     }
-    const effective = conflict.commitments.find(entry => entry.instanceId === target.id && entry.role !== "leader")!.asAbility;
+    const effectiveOptions = this.attackEffectiveAbilities(target, conflict);
+    if (selectedEffective && !effectiveOptions.includes(selectedEffective)) throw new Error("That attack ability is no longer legal.");
+    if (!selectedEffective && effectiveOptions.length > 1) {
+      const options = effectiveOptions.flatMap(effective => this.abilityUseSources(attacker, effective).map(source =>
+        ({ id: `${effective}:${source}`, label: `Attack using ${source}${source === effective ? "" : ` as ${effective}`}` })));
+      if (options.length > 1) {
+        this.prompt(this.choice({ chooserSeat: actor, kind: "list", optional: false, visibility: "public", prompt: "Choose the ability for this attack.",
+          publicPrompt: `${this.name(actor)} is choosing an attack ability.`, options, min: 1, max: 1,
+          resume: { flow: "attack-ability", action: option, attackerId: attacker.id, attackerGeneration: attacker.entryGeneration, targetId: target.id, targetGeneration: target.entryGeneration } })); return;
+      }
+      selectedEffective = options[0]?.id.split(":")[0] as AbilityName;
+    }
+    const effective = selectedEffective ?? effectiveOptions[0];
     const sources = this.abilityUseSources(attacker, effective);
     if (selectedSource && !sources.includes(selectedSource)) throw new Error("That attack ability is no longer legal.");
     if (!selectedSource && this.conversionSources(attacker, effective).length && sources.length > 1) { this.promptAbilityUse(actor, attacker, option, sources, target); return; }
@@ -7841,11 +7899,11 @@ export class Engine {
         ],
         min: 1,
         max: 1,
-        resume: { flow: "optional-half-fleet", attackOption: option, attackerSeat: actor, selectedSource },
+        resume: { flow: "optional-half-fleet", attackOption: option, attackerSeat: actor, selectedSource, selectedEffective: effective },
       }));
       return;
     }
-    this.beginAttackDamage(actor, option, false, selectedSource);
+    this.beginAttackDamage(actor, option, false, selectedSource, effective);
   }
 
   private optionalHalfFleetSource(target: CardInstance): CardInstance | undefined {
@@ -7873,16 +7931,16 @@ export class Engine {
       applyHalf = true;
       this.log("public", `${this.def(source).name} halves the attack damage.`);
     }
-    this.beginAttackDamage(attackerSeat, attackOption, applyHalf, pending.resume.selectedSource as AbilityName | undefined);
+    this.beginAttackDamage(attackerSeat, attackOption, applyHalf, pending.resume.selectedSource as AbilityName | undefined, pending.resume.selectedEffective as AbilityName | undefined);
   }
 
-  private beginAttackDamage(actor: string, option: string, forceHalfOnTarget: boolean, selectedSource?: AbilityName): void {
+  private beginAttackDamage(actor: string, option: string, forceHalfOnTarget: boolean, selectedSource?: AbilityName, selectedEffective?: AbilityName): void {
     const [, attackerId, targetId, conflictId] = option.split(":");
     const attacker = this.state.instances[attackerId];
     if (attacker && this.actionBanned(attacker,"attack")) throw new Error("That canceled attack cannot repeat.");
     const conflict = this.state.conflicts.find((entry) => entry.id === conflictId)!;
     const commitment = conflict.commitments.find((entry) => entry.instanceId === targetId && entry.role !== "leader");
-    const ability = commitment?.asAbility ?? this.participationAbility(attacker, conflict).source;
+    const ability = selectedEffective ?? commitment?.asAbility ?? this.participationAbility(attacker, conflict).source;
     const attacked = this.state.instances[targetId];
     const unrest = attacked && !this.hostTextBlanked(attacked) ? this.behavior(attacked)?.character?.attackerUnrestOnAttacked : 0;
     if (unrest) {
@@ -7920,11 +7978,9 @@ export class Engine {
     const conflict = this.state.conflicts.find((entry) => entry.id === conflictId);
     if (!attacker || !target || !conflict) throw new Error("That attack is not legal.");
     const targetCommitment = conflict.commitments.find((commitment) => commitment.instanceId === target.id && commitment.role !== "leader");
-    const attackAbility = targetCommitment?.asAbility ?? this.participationAbility(attacker, conflict).source;
+    const attackAbility = [...conflict.commitments].reverse().find(entry => entry.instanceId === attacker.id && entry.role === "attack")?.asAbility ?? targetCommitment?.asAbility ?? this.participationAbility(attacker, conflict).source;
     const reaction = this.state.attackContext;
-    const pulse = (host: CardInstance, opponent: CardInstance) => this.def(opponent).primaryType === "fleet"
-      ? this.activeHostEnhancements(host).reduce((sum, effect) => sum + (effect.opponentFleetDamageBeforeAttack ?? 0), 0) : 0;
-    const toAttacker = pulse(target, attacker); const toTarget = pulse(attacker, target);
+    const toAttacker = this.fleetPreludeDamage(target, attacker); const toTarget = this.fleetPreludeDamage(attacker, target);
     this.addNormalDamage(attacker, toAttacker); this.addNormalDamage(target, toTarget);
     this.checkNeutralization(attacker); this.checkNeutralization(target);
     const strengths = () => {
@@ -8774,7 +8830,7 @@ export class Engine {
     const permanentResist =
       (this.hostTextBlanked(card) ? 0 : (this.behavior(card)?.character?.attackDamageResist ?? 0) + (this.behavior(card)?.fleet?.attackDamageResist ?? 0)) +
       this.ledFleetAttackDamageResist(card) +
-      this.monkAttackDamageResist(card);
+      this.monkAttackDamageResist(card) + this.coParticipantFleetResistance(card);
     const badgeResist = this.activeHostEnhancements(card).reduce((sum, effect) => sum + (effect.hostAttackResistPerInnerCircleTrait ? controlled(this.state, card.controllerSeat, "innerCircle").filter(member => this.def(member).primaryType === "character" && !this.hostTextBlanked(member) && hasCharacterTrait(member, this.def(member), effect.hostAttackResistPerInnerCircleTrait!,this.state,this.deps.catalog)).length : 0), 0);
     remaining = Math.max(0, remaining - badgeResist);
     remaining = Math.max(0, remaining - permanentResist - this.characterAttackModifier(card, opponent, attackAbility, !wasAttacked, "resist"));
@@ -9147,6 +9203,25 @@ export class Engine {
     return Math.max(0, cost + this.factionCostDelta(seat, definition) + this.shadowCardSurcharge(seat, definition) - hostDiscount - namedDiscount - wifeDiscount);
   }
 
+  private fleetPreludeDamage(host: CardInstance, opponent: CardInstance): number {
+    if (this.def(opponent).primaryType !== "fleet") return 0;
+    return this.activeHostEnhancements(host).reduce((sum, effect) => sum + (effect.opponentFleetDamageBeforeAttack ?? 0), 0) +
+      (!this.hostTextBlanked(host) && this.behavior(host)?.fleet?.sponsorModeChoice && host.fleetMode === "pre-attack" ? 1 : 0);
+  }
+
+  private coParticipantFleetResistance(fleet: CardInstance): number {
+    if (this.def(fleet).primaryType !== "fleet") return 0;
+    let amount = 0;
+    for (const source of Object.values(this.state.instances)) {
+      const spec = this.behavior(source)?.fleet?.coParticipantFleetResistance;
+      if (!spec || !this.inPlay(source) || this.hostTextBlanked(source) || source.controllerSeat !== fleet.controllerSeat || this.race(fleet) !== spec.race) continue;
+      if (this.state.conflicts.some(conflict => (conflict.status === "initiated" || conflict.status === "resolved") && conflict.type === spec.conflictType &&
+        conflict.commitments.some(entry => entry.instanceId === source.id && (entry.role === "support" || entry.role === "oppose") && actionActive(this.state, entry.cardActionId) && (entry.entryGeneration === undefined || entry.entryGeneration === source.entryGeneration)) &&
+        conflict.commitments.some(entry => entry.instanceId === fleet.id && actionActive(this.state, entry.cardActionId) && (entry.entryGeneration === undefined || entry.entryGeneration === fleet.entryGeneration)))) amount += spec.amount;
+    }
+    return amount;
+  }
+
   private ledFleetAttackDamageResist(fleet: CardInstance): number {
     if (this.def(fleet).primaryType !== "fleet") return 0;
     let total = 0;
@@ -9374,9 +9449,10 @@ export class Engine {
       if (definition.printedRace !== initiatorRace) return false;
     }
     const fleetBehavior = this.behavior(card)?.fleet;
-    if (fleetBehavior?.homeDefenseOnly) {
+    if (fleetBehavior?.homeDefenseOnly && !this.hostTextBlanked(card)) {
       const atWar = fleetBehavior.homeDefenseUnlessAtWar && this.atWar(card.controllerSeat);
-      if (!atWar && !this.conflictTargetsController(conflict, card.controllerSeat)) return false;
+      const lifted = this.activeHostEnhancements(card).some(effect => effect.liftHomeDefenseRestriction);
+      if (!atWar && !lifted && !this.conflictTargetsController(conflict, card.controllerSeat)) return false;
     }
     if (definition.primaryType === "fleet" && this.warleaderReadyLockBlocks(card)) return false;
     if (definition.primaryType === "fleet" && conflict.initiatorSeat === card.controllerSeat) {
@@ -9393,7 +9469,8 @@ export class Engine {
       ];
       const halfAs = !this.hostTextBlanked(card) ? this.behavior(card)?.character?.useHalfAbilityAs : undefined;
       const halfCoversMilitary = Boolean(halfAs?.as.includes("military"));
-      if (!alts.some((ability) => ability !== "military") && !halfCoversMilitary && !this.conversionSources(card, "military").length) return false;
+      if (!alts.some((ability) => ability !== "military") && !halfCoversMilitary && !this.conversionSources(card, "military").length &&
+          !(role === "oppose" && !this.hostTextBlanked(card) && this.behavior(card)?.character?.opposingMilitaryWithPsi)) return false;
     }
     if (definition.primaryType === "location" && role === "support") return false;
     if (definition.primaryType === "location") {
@@ -9429,6 +9506,18 @@ export class Engine {
         targetId: target?.id, targetGeneration: target?.entryGeneration } }));
   }
 
+  private contextualParticipationOptions(card: CardInstance, conflict: ConflictState, role: "support" | "oppose"): Array<{ source: AbilityName; as: AbilityName; half?: boolean }> {
+    if (role !== "oppose" || conflict.type !== "military" || this.hostTextBlanked(card) || !this.behavior(card)?.character?.opposingMilitaryWithPsi) return [];
+    const options: Array<{ source: AbilityName; as: AbilityName; half?: boolean }> = [];
+    if (currentAbility(this.state, card, this.def(card), "psi", this.deps.catalog) > 0) options.push({ source: "psi", as: "psi" });
+    for (const source of [...conflict.alternateParticipationAbilities, ...(conflict.alternateOppositionAbilities ?? [])] as AbilityName[]) {
+      if (!ABILITIES.includes(source) || source === "psi" || currentAbility(this.state, card, this.def(card), source, this.deps.catalog) <= 0) continue;
+      options.push({ source, as: source, ...((conflict.halfAlternateOppositionAbilities ?? []).includes(source) ? { half: true } : {}) });
+    }
+    for (const source of this.conversionSources(card, "military")) if (currentAbility(this.state, card, this.def(card), source, this.deps.catalog) > 0) options.push({ source, as: "military" });
+    return options.filter((option, index) => options.findIndex(other => other.source === option.source && other.as === option.as && other.half === option.half) === index);
+  }
+
   private participationAbility(
     card: CardInstance,
     conflict: ConflictState,
@@ -9438,6 +9527,8 @@ export class Engine {
       ? (conflict.type as AbilityName)
       : "diplomacy";
     const requested = this.state.currentArgs.sourceAbility as AbilityName | undefined;
+    if (role === "oppose" && fallback === "military" && !this.hostTextBlanked(card) && this.behavior(card)?.character?.opposingMilitaryWithPsi &&
+        (!requested || requested === "psi") && currentAbility(this.state, card, this.def(card), "psi", this.deps.catalog) > 0) return { source: "psi", as: "psi" };
     const converted = this.conversionSources(card, fallback).find(source => (!requested || source === requested) && currentAbility(this.state, card, this.def(card), source, this.deps.catalog) > 0);
     if (converted && (requested === converted || currentAbility(this.state, card, this.def(card), fallback, this.deps.catalog) <= 0)) return { source: converted, as: fallback };
     const fleetAlternate = (!this.hostTextBlanked(card) && this.behavior(card)?.fleet?.participationUsingMilitary?.includes(conflict.type)) || (this.def(card).primaryType === "fleet" && Object.values(this.state.instances).some(leader => ledFleetIds(this.state, leader).includes(card.id) && leader.controllerSeat === card.controllerSeat && this.inPlay(leader) && !leader.neutralized && !this.hostTextBlanked(leader) && this.behavior(leader)?.character?.ledFleetParticipationUsingMilitary?.includes(conflict.type)));
@@ -9539,11 +9630,24 @@ export class Engine {
     return false;
   }
 
-  private cannotBeAttacked(card: CardInstance): boolean {
+  private cannotBeAttacked(card: CardInstance, attacker?: CardInstance): boolean {
+    if (!this.hostTextBlanked(card)) {
+      if (this.behavior(card)?.fleet?.cannotBeAttacked) return true;
+      const trait = this.behavior(card)?.character?.onlyAttackedByTrait;
+      if (trait && (!attacker || !hasCharacterTrait(attacker, this.def(attacker), trait, this.state, this.deps.catalog))) return true;
+    }
     if (card.cannotBeAttackedUntilEot || this.hasCombatRestriction(card, "no-being-attacked")) return true;
     if (this.activeHostEnhancements(card).some(effect => effect.hostCannotBeAttackedExceptPsiParticipation) && !this.state.conflicts.some(conflict =>
       (conflict.status === "initiated" || conflict.status === "resolved") && conflict.type === "psi" && conflict.commitments.some(commitment => commitment.instanceId === card.id))) return true;
     return Boolean(this.behavior(card)?.character?.cannotBeAttacked);
+  }
+
+  private attackEffectiveAbilities(target: CardInstance, conflict: ConflictState): AbilityName[] {
+    const entry = conflict.commitments.find(entry => entry.instanceId === target.id && entry.role !== "leader" && (entry.entryGeneration === undefined || entry.entryGeneration === target.entryGeneration));
+    if (!entry) return [];
+    if (conflict.type === "military" && entry.role === "oppose" && entry.sourceAbility === "psi" && entry.asAbility === "psi" &&
+      !this.hostTextBlanked(target) && this.behavior(target)?.character?.opposingMilitaryWithPsi) return ["psi", "leadership"];
+    return [entry.asAbility];
   }
 
   private attackTargets(attacker: CardInstance, conflict: ConflictState): CardInstance[] {
@@ -9553,9 +9657,10 @@ export class Engine {
     if (conflict.status !== "initiated") return [];
     return conflict.commitments
       .filter((commitment) => commitment.role !== "leader" && commitment.seatId !== attacker.controllerSeat)
+      .filter(commitment => commitment.entryGeneration === undefined || this.state.instances[commitment.instanceId]?.entryGeneration === commitment.entryGeneration)
       .map((commitment) => this.state.instances[commitment.instanceId])
       .filter((target) => target && (target.zone === "support" || target.zone === "innerCircle") && !target.neutralized && target.controllerSeat !== attacker.controllerSeat)
-      .filter((target) => !this.cannotBeAttacked(target))
+      .filter((target) => !this.cannotBeAttacked(target, attacker))
       .filter(target => !(this.activeHostEnhancements(attacker).some(effect => effect.hostCannotAttackOwnRaceInConflict) && this.def(target).primaryType === "character" && this.race(target) && this.race(target) !== "Neutral" && this.race(target) === this.race(attacker)))
       .filter((target) => {
         if (!this.hostTextBlanked(target) && this.behavior(target)?.character?.cannotBeAttackedByDoomCharacters && this.def(attacker).primaryType === "character" && this.markTotal(attacker, "doom") > 0) return false;
@@ -9567,9 +9672,7 @@ export class Engine {
         return preDamageAbility(this.state, target, this.def(target), "psi", this.deps.catalog) > 0;
       })
       .filter((target) => {
-        const committed = conflict.commitments.find((commitment) => commitment.instanceId === target.id && commitment.role !== "leader");
-        const ability = committed?.asAbility ?? "diplomacy";
-        return this.abilityUseSources(attacker, ability).length > 0;
+        return this.attackEffectiveAbilities(target, conflict).some(ability => this.abilityUseSources(attacker, ability).length > 0);
       });
   }
 
@@ -10181,6 +10284,15 @@ export class Engine {
     card.printedDelta = {};
     card.zeroed = false;
     card.lastEntryMethod = method;
+    card.fleetMode = undefined;
+    if (method === "sponsor" && this.behavior(card)?.fleet?.sponsorModeChoice) {
+      this.prompt(this.choice({ chooserSeat: controller, kind: "list", optional: false, visibility: "public",
+        prompt: "Choose the ability for this sponsored fleet.", publicPrompt: `${this.name(controller)} is choosing a fleet ability.`,
+        options: [{ id: "pre-attack", label: "Before attacks: 1 damage" },
+          { id: "leadership", label: "Leaders: +2 Leadership" },
+          { id: "opposition", label: "Opposing you: +4 at resolution" }], min: 1, max: 1,
+        resume: { flow: "fleet-mode", instanceId: card.id, generation: card.entryGeneration, openResponses: false } }));
+    }
     card.sponsoredAtTurn = method === "sponsor" ? this.state.turn : undefined;
     if (this.def(card).primaryType === "location") {
       card.suppressed = false; card.suppressedUntilTurn = null;

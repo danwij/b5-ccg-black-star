@@ -12619,7 +12619,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple.  Chose one of the following three abilities when this fleet is sponsored: 1: When this fleet attacks or is attacked, before the attack is resolved, inflict one point of damage on the other fleet. 2: Characters gain +2 Leadership while leading this fleet. 3: This fleet applies +4 opposition during resolution if opposing a conflict targeting you."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.combined"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "combined_fleet.webp"
@@ -12636,9 +12638,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Owner printing 248 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -30223,7 +30225,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Gordon may only be attacked by Psi Corps characters. Gordon gains +2 Diplomacy and +2 Psi while participating in a conflict that targets a non-Psi Corps teep."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.gordon"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "gordon.webp"
@@ -30240,9 +30244,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[psi-corps] wave=politics",
+    "coverageNote": "Owner printing 595 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -31504,7 +31508,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Harriman Gray may use Psi to oppose a Military conflict that you could participate in. While doing so, he may be attacked using Leadership (or Psi)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.harriman-gray"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "harriman_gray.webp"
@@ -31521,9 +31527,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 620 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -47425,7 +47431,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target any non-Homeworld fleet which can only participate in conflicts targeting you.  That restriction is lifted; the fleet can now participate in any conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.mobilize-reserves"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "mobilize_reserves.webp"
@@ -47442,9 +47450,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 932 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -72268,7 +72276,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple. This fleet cannot attack or be attacked.  While this fleet is supporting or opposing a Military conflict, all your Non-Aligned fleets participating in the same conflict suffer 1 less damage during each attack.  This fleet's participation does not make a conflict contested."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.supply-convoy"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "supply_convoy.webp"
@@ -72285,9 +72295,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Owner printing 1424 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,

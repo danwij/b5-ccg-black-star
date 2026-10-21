@@ -653,6 +653,9 @@ export interface AbilityWhileBonus {
 }
 
 export interface CharacterBehavior {
+  onlyAttackedByTrait?: string;
+  opposingMilitaryWithPsi?: boolean;
+  bonusWhileTargetingNonCorpsTeep?: { abilities: AbilityName[]; amount: number };
   inherentTraits?: string[];
   discardIfShadowWarOrControllerMarks?: boolean;
   doubleAbilityWhile?: { ability: AbilityName; opposingConflictType?: string; attacked?: boolean };
@@ -849,6 +852,7 @@ export interface GroupBehavior {
 
 /** Enhancement continuous / activated effects. */
 export interface EnhancementBehavior {
+  liftHomeDefenseRestriction?: boolean;
   hostBoldTraits?: string[];
   hostCannotBecomeAmbassador?: boolean;
   requireHostAnyTraits?: string[];
@@ -999,6 +1003,10 @@ export interface MilitaryWhileBonus {
 
 /** Fleet continuous effects. */
 export interface FleetBehavior {
+  sponsorModeChoice?: boolean;
+  cannotBeAttacked?: boolean;
+  doesNotContest?: boolean;
+  coParticipantFleetResistance?: { race: string; conflictType: string; amount: number };
   freeSmallDrakhRepair?: { printedMaximum: number; amount: number };
   discountPerInnerCircleSpecies?: number;
   cannotSupport?: boolean;
@@ -1776,6 +1784,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "character.lord-valo", character: { activated: { rotate: true, target: "controlled-character", validateTargets: true, excludeSelf: true, rotateTargetAndPurgeMark: true, ops: [] } } }),
   behavior({ id: "character.miziri-tal", character: { cannotHostContingency: true, buildInfluenceBonusAtMost: 5 } }),
   behavior({ id: "character.bester-prior-participant", character: { supportOwnConflictRequiresPriorCharacter: true } }),
+  behavior({ id: "character.gordon", character: { onlyAttackedByTrait: "Psi Corps", bonusWhileTargetingNonCorpsTeep: { abilities: ["diplomacy", "psi"], amount: 2 } } }),
+  behavior({ id: "character.harriman-gray", character: { opposingMilitaryWithPsi: true } }),
+  behavior({ id: "enhancement.mobilize-reserves", enhancement: { attachTo: "fleet", hostControl: "any", allowNeutralizedHost: true, uniquePerHost: true, liftHomeDefenseRestriction: true } }),
+  behavior({ id: "fleet.combined", fleet: { sponsorModeChoice: true } }),
+  behavior({ id: "fleet.supply-convoy", fleet: { cannotAttack: true, cannotBeAttacked: true, doesNotContest: true, coParticipantFleetResistance: { race: "Non-Aligned", conflictType: "military", amount: 1 } } }),
   behavior({ id: "fleet.third-battle", fleet: { participationRequiresPriorFleetSameRole: true } }),
   behavior({ id: "character.telepath-recruit", character: { onInitiateAutomaticSupport: { conflictType: "psi", amount: 1 } } }),
   behavior({ id: "character.minister-virini", character: { readyCharacterAbilityAura: { ability: "intrigue", amount: -1, printedRace: "Centauri", zone: "support" } } }),

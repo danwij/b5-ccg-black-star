@@ -1919,3 +1919,12 @@ The [home assistant batch](home-assistant-batch.md) enables `owner:104`, `owner:
 The canvas and accessibility bridge collect multi-option decisions locally, then submit a single authoritative set after Confirm. Local selection resets on changed decision/version/recipient and survives redraw/pagination. Face-down identities remain concealed in public option labels. See [the behavior worksheet, sources and validation](event-selection-batch.md) for exact semantics and snapshot compatibility.
 
 Validation: 8,714 matrix + 77 focused + 265 related engine regressions + 48 client/owner checks = 9,104 passing tests. Coverage: 587 enabled / 1,129 blocked / 13 overlay-linked. Global typecheck retains baseline diagnostics; no visual browser walkthrough is claimed.
+
+
+## Contextual participation and fleet choices (21 October 2026)
+
+Combined Fleet (owner:248), Gordon (owner:595), Harriman Gray (owner:620), Mobilize Reserves (owner:932), and Supply Convoy (owner:1424) add typed contextual participation/combat behavior. `fleetMode` stores a public sponsorship choice for the current entry; pre-attack damage, leader Leadership and resolution-only opposition reuse the standard pipelines. Character trait restrictions, non-Psi-Corps teep targeting bonuses, non-standard full-Psi opposition, attack/participation ability choices, live home-defense permissions, co-participant fleet resistance and non-contesting participation remain separate concepts.
+
+Public choices validate generations and current permissions before committing. Stale commitments cannot target or contribute for a returning entry. Leadership previews and commands require positive Leadership; supporting characters may lead too. Source blanking/removal and control changes affect live permissions, with normal cancellation and reversal provenance retained. See [the worksheet, sources and validation](participation-upgrade-batch.md). Coverage is 592 enabled / 1,124 blocked / 13 overlay-linked. Existing Support Fleet audit failures are documented separately from this batch's validation.
+
+Validation: 8,818 matrix + 78 focused + 343 engine/owner-pool regressions + 35 client checks = 9,274 passing tests across 14 files. The changed/new TypeScript audit reports zero diagnostics; the global baseline remains 277.
