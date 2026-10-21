@@ -1,19 +1,19 @@
 # Generated blocked-card inventory
 
-Generated: 2026-10-21T11:20:28.906Z
+Generated: 2026-10-21T11:41:24.637Z
 
 ## Totals
 
 | State | Count |
 | --- | ---: |
-| Enabled | 607 |
-| Blocked | 1109 |
+| Enabled | 612 |
+| Blocked | 1104 |
 | Overlay-linked (normalized) | 13 |
 | Owner printings | 1729 |
 
 ## Blocked by primary type
 
-- **event**: 230
+- **event**: 225
 - **character**: 212
 - **enhancement**: 186
 - **conflict**: 184
@@ -26,8 +26,8 @@ Generated: 2026-10-21T11:20:28.906Z
 
 ## Blocked by triage bucket (multi-label)
 
-- **activated-rotate**: 335
-- **influence-economy**: 332
+- **activated-rotate**: 334
+- **influence-economy**: 328
 - **marks**: 275
 - **sponsorship-replace**: 253
 - **damage-attack**: 211
@@ -43,7 +43,7 @@ Generated: 2026-10-21T11:20:28.906Z
 
 ## Blocked by reason class
 
-- **needs-manual-worksheet**: 1109
+- **needs-manual-worksheet**: 1104
 
 ## Sample blocked rows (first 80 by type then name)
 
@@ -130,4 +130,4 @@ Generated: 2026-10-21T11:20:28.906Z
 | aftermath | Unstuck in Time | — | Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, search-shuffle, aftermath-targeting] wave=replac |
 | aftermath | Valen | — | Blocked: Needs manual behavior worksheet. buckets=[search-shuffle, aftermath-targeting] wave=blocked |
 
-_Full blocked set: 1109 definitions in owner-pool.json with coverage blocked._
+_Full blocked set: 1104 definitions in owner-pool.json with coverage blocked._

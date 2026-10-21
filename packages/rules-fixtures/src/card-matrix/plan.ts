@@ -362,6 +362,7 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
   const into = new Set<CardType>();
   if (behavior?.constructionDiscount) for (const type of (behavior.constructionDiscount.fleetsOnly ? ["fleet"] : ["character","fleet","group","enhancement","location","agenda"]) as CardType[]) addType(into,type);
   if (behavior?.group?.sponsorEnhancements) for (const type of ["enhancement","character","fleet","group"] as CardType[]) addType(into,type);
+  if (["owner:13","owner:19","owner:237","owner:1363","owner:1658"].includes(card.id)) {addType(into,"character");addType(into,"fleet");}
   if (["owner:12","owner:18","owner:1097","owner:1219","owner:1499"].includes(card.id)) { addType(into,"character"); addType(into,"conflict"); }
   if (["owner:1097","owner:1499"].includes(card.id)) { addType(into,"fleet"); addType(into,"location"); }
   if (card.id === "owner:12") for (const type of ["agenda","aftermath","enhancement","event","fleet","group","location","contingency"] as CardType[]) addType(into,type);
@@ -688,6 +689,7 @@ function mechanismKeysFor(behavior: Behavior | undefined, vanilla: boolean): str
   if (behavior.fleet?.sponsorDiscountPerControlledTrait) keys.add("flag:sponsorDiscountPerControlledTrait");
   if (behavior.enhancement?.factionCost) keys.add("flag:factionCost");
   if (behavior.character?.activated?.sustainedBoost || behavior.group?.activated?.sustainedBoost || behavior.location?.activated?.sustainedBoost) keys.add("flag:sustainedBoost");
+  if (behavior.event?.abilityTrade) keys.add("flag:abilityTrade");
   collect(behavior.event?.ops);
   collect(behavior.aftermath?.ops);
   collect(behavior.aftermath?.activated?.ops);

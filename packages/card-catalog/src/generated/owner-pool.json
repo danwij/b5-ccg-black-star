@@ -670,7 +670,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate a character with Psi greater than zero.  Add half that character's Psi to all non-zero abilities of another target character with Psi greater than zero."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.a-meeting-of-minds"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "a_meeting_of_minds.webp"
@@ -687,9 +689,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 13 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -964,7 +966,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Apply 1 influence for each character you control who has a Leadership greater than 0.  For the rest of the turn, all those characters gain +1 Leadership. For the rest of the turn, all characters you control lose 1 Intrigue and 1 Diplomacy."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.a-time-for-heroes"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "a_time_for_heroes.webp"
@@ -981,9 +985,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
+    "coverageNote": "Owner printing 19 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -12065,7 +12069,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Apply 1 influence for each character you control who has a Intrigue greater than 0. For the rest of the turn, all those characters gain +1 Intrigue. For the rest of the turn, all characters you control lose 1 Diplomacy and 1 Leadership."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.cloak-and-dagger"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "cloak_and_dagger.webp"
@@ -12082,9 +12088,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
+    "coverageNote": "Owner printing 237 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -69224,7 +69230,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Apply 1 influence for each character you control who has a Diplomacy greater than 0. For the rest of the turn, all those characters gain +1 Diplomacy. For the rest of the turn, all characters you control lose 1 Intrigue and 1 Leadership."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.silver-tongue"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "silver_tongue.webp"
@@ -69241,9 +69249,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
+    "coverageNote": "Owner printing 1363 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -84157,7 +84165,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Apply 1 influence for each teep you control. All those characters gain +1 Psi (for the rest of the turn). All characters you control lose 1 Diplomacy, 1 Intrigue, and 1 Leadership (for the rest of the turn)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.war-of-information"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "war_of_information.webp"
@@ -84174,9 +84184,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
+    "coverageNote": "Owner printing 1658 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

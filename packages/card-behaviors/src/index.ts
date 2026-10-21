@@ -23,6 +23,7 @@ export interface ReadyActionSpec {
 }
 
 export type EffectOp =
+  | { op: "boostNonzeroFromRotationPsi" }
   | { op: "drawCrusadeCards"; amount: number }
   | { op: "reduceInfluencePerAttachedHostDestiny"; pool: "shadow" | "vorlon" | "babylon" }
   | { op: "readyAction"; spec: ReadyActionSpec }
@@ -428,7 +429,17 @@ export type VariableInfluenceSpec =
   | { kind: "repair" | "healNormal" | "removeSevere"; perPoint: number }
   | { kind: "ability"; ability: AbilityName; perPoint: number; direction: 1 | -1; floor?: number; cap?: number };
 
+export interface CharacterAbilityTrade {
+  ability: AbilityName;
+  penalties: AbilityName[];
+  /** Teep tests fully-healed Psi, including a neutralized teep. Otherwise test current positive ability. */
+  teeps?: boolean;
+}
+
 export interface EventBehavior {
+  abilityTrade?: CharacterAbilityTrade;
+  requireTargetPositivePsi?: boolean;
+  rotationSourceDifferentFromTarget?: boolean;
   /** Public, simultaneous selections; costs remain separate from event effects. */
   selection?: "same-conflict-fleets" | "newly-sponsored" | "severe-damage" | "weapons" | "diplomatic-adjustments";
   readyAction?: ReadyActionSpec;
@@ -1611,6 +1622,11 @@ function behavior(entry: Behavior): Behavior {
 }
 
 const BASE_BEHAVIORS: readonly Behavior[] = [
+  behavior({"id": "event.a-time-for-heroes", "event": {"influenceCost": 0, "target": "none", "recordEffects": true, "abilityTrade": {"ability": "leadership", "penalties": ["intrigue", "diplomacy"]}, "ops": []}}),
+  behavior({"id": "event.cloak-and-dagger", "event": {"influenceCost": 0, "target": "none", "recordEffects": true, "abilityTrade": {"ability": "intrigue", "penalties": ["diplomacy", "leadership"]}, "ops": []}}),
+  behavior({"id": "event.silver-tongue", "event": {"influenceCost": 0, "target": "none", "recordEffects": true, "abilityTrade": {"ability": "diplomacy", "penalties": ["intrigue", "leadership"]}, "ops": []}}),
+  behavior({"id": "event.war-of-information", "event": {"influenceCost": 0, "target": "none", "recordEffects": true, "abilityTrade": {"ability": "psi", "penalties": ["diplomacy", "intrigue", "leadership"], "teeps": true}, "ops": []}}),
+  behavior({"id": "event.a-meeting-of-minds", "event": {"influenceCost": 1, "target": "character", "recordEffects": true, "rotateControlledMinPsi": 1, "requireTargetPositivePsi": true, "rotationSourceDifferentFromTarget": true, "ops": [{"op": "boostNonzeroFromRotationPsi"}]}}),
   behavior({"id": "aftermath.a-good-lead", "aftermath": {"needsWon": true, "needsParticipant": false, "needsSupported": false, "conflictTypes": [], "immediate": false, "useSelectedFilter": false, "validateTargetEntries": true, "remainsInPlay": true, "uniquePerHost": true, "target": "any-participant", "requireTargetOwnController": true, "requireTargetInitiatorFaction": true, "allowParticipantLeaders": true, "ops": [], "requireTargetTraitsAny": ["Crusade", "Explorer", "Legacy"], "requireConflictTraitsAny": ["Crusade", "Explorer", "Legacy"], "requireTargetSupporting": true, "activatedChoices": [{"rotate": false, "allowRotated": true, "validateTargets": true, "target": "none", "choiceId": "main-deck", "label": "Discard to draw 2 from your deck", "discardSelf": true, "ops": [{"op": "drawCards", "amount": 2}]}, {"rotate": false, "allowRotated": true, "validateTargets": true, "target": "none", "choiceId": "crusade-pile", "label": "Discard to draw 2 from your Crusade pile", "discardSelf": true, "requireCrusadePile": true, "ops": [{"op": "drawCrusadeCards", "amount": 2}]}]}}),
   behavior({"id": "aftermath.a-show-of-guile", "aftermath": {"needsWon": true, "needsParticipant": false, "needsSupported": false, "conflictTypes": ["intrigue"], "immediate": false, "useSelectedFilter": false, "validateTargetEntries": true, "remainsInPlay": true, "uniquePerHost": true, "target": "own-ambassador", "requireTargetOwnController": true, "requireTargetInitiatorFaction": true, "allowParticipantLeaders": true, "ops": [], "requireOpposingCharacterNeutralized": true, "hostParticipation": {"conflictType": "intrigue", "ability": "diplomacy"}, "discardWhenHostFactionLosesConflictType": "intrigue"}}),
   behavior({"id": "aftermath.pieces-of-the-puzzle", "aftermath": {"needsWon": true, "needsParticipant": false, "needsSupported": false, "conflictTypes": [], "immediate": false, "useSelectedFilter": false, "validateTargetEntries": true, "remainsInPlay": true, "uniquePerHost": true, "target": "any-participant", "participantTypes": ["character", "fleet", "location"], "requireTargetOwnController": true, "requireTargetInitiatorFaction": true, "allowParticipantLeaders": true, "ops": [], "activated": {"rotate": false, "allowRotated": true, "validateTargets": true, "target": "none", "discardMatchingAftermaths": 3, "ops": [{"op": "gainInfluence", "amount": 1}]}}}),

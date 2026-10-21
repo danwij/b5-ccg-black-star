@@ -2,10 +2,56 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 1109,
+  "blockedCount": 1104,
   "assessedBlockedCount": 27,
-  "unreviewedCount": 1082,
+  "unreviewedCount": 1077,
   "tasks": [
+    {
+      "id": "paid-character-ability-trades",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:13",
+          "name": "A Meeting of Minds",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Rotate a character with Psi greater than zero.  Add half that character's Psi to all non-zero abilities of another target character with Psi greater than zero."
+        },
+        {
+          "id": "owner:19",
+          "name": "A Time for Heroes",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Apply 1 influence for each character you control who has a Leadership greater than 0.  For the rest of the turn, all those characters gain +1 Leadership. For the rest of the turn, all characters you control lose 1 Intrigue and 1 Diplomacy."
+        },
+        {
+          "id": "owner:237",
+          "name": "Cloak and Dagger",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Apply 1 influence for each character you control who has a Intrigue greater than 0. For the rest of the turn, all those characters gain +1 Intrigue. For the rest of the turn, all characters you control lose 1 Diplomacy and 1 Leadership."
+        },
+        {
+          "id": "owner:1363",
+          "name": "Silver Tongue",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Apply 1 influence for each character you control who has a Diplomacy greater than 0. For the rest of the turn, all those characters gain +1 Diplomacy. For the rest of the turn, all characters you control lose 1 Intrigue and 1 Leadership."
+        },
+        {
+          "id": "owner:1658",
+          "name": "War of Information",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Apply 1 influence for each teep you control. All those characters gain +1 Psi (for the rest of the turn). All characters you control lose 1 Diplomacy, 1 Intrigue, and 1 Leadership (for the rest of the turn)."
+        }
+      ],
+      "capability": "Mandatory per-qualifying-character event costs and fixed temporary ability modifiers",
+      "evidence": "docs/ability-trades-batch.md; EventBehavior.abilityTrade; boostNonzeroFromRotationPsi; R2:p3:e8",
+      "gap": "Completed five printings. Reuse the shared current-positive versus fully-healed-teep count for costs and recipients, ordinary continuous modifiers and reversal ledger. Meeting of Minds uses a distinct ready positive-Psi payer and snapshots its half-Psi boost.",
+      "acceptance": "Mandatory full payment, zero/neutralized/damaged distinctions, non-zero recipient abilities, payer/target choices and generations, cascading fixed quantities, turn expiry and orange-payment-versus-effect-text reversal.",
+      "blockedCount": 0
+    },
     {
       "id": "construction-sponsorship-banks",
       "category": "extension-needed",
@@ -628,12 +674,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:13",
-      "name": "A Meeting of Minds",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:14",
       "name": "A Moment of Beauty",
       "type": "event",
@@ -648,12 +688,6 @@
     {
       "id": "owner:17",
       "name": "A Shot in the Dark",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:19",
-      "name": "A Time for Heroes",
       "type": "event",
       "category": "unreviewed"
     },
@@ -1417,12 +1451,6 @@
       "id": "owner:235",
       "name": "Citizen G'Kar",
       "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:237",
-      "name": "Cloak and Dagger",
-      "type": "event",
       "category": "unreviewed"
     },
     {
@@ -5650,12 +5678,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1363",
-      "name": "Silver Tongue",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1366",
       "name": "Sleeper Personality",
       "type": "conflict",
@@ -6822,12 +6844,6 @@
     {
       "id": "owner:1657",
       "name": "War by Popular Decree",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1658",
-      "name": "War of Information",
       "type": "event",
       "category": "unreviewed"
     },

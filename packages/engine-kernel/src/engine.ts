@@ -3947,6 +3947,7 @@ export class Engine {
     if (behavior.selection === "same-conflict-fleets" && !this.state.conflicts.some(conflict =>
       conflict.status === "initiated" && this.eventSelectionCards(actor, card).filter(target =>
         conflict.commitments.some(entry => entry.instanceId === target.id && (entry.role === "support" || entry.role === "oppose"))).length >= 2)) return false;
+    if (behavior.abilityTrade && spendable(faction(this.state,actor)) < this.eventInfluenceCost(actor,card,null)) return false;
     if (behavior.requireActorRace && faction(this.state, actor).race !== behavior.requireActorRace) return false;
     if (behavior.requireDiscardCount && Object.values(this.state.instances).filter(card => card.ownerSeat === actor && card.zone === "discard").length < behavior.requireDiscardCount) return false;
     if (behavior.requireDrakhFaction && !faction(this.state, actor).drakh) return false;
@@ -4002,7 +4003,7 @@ export class Engine {
         return false;
       }
     }
-    if ((behavior.requireReadyPositivePsiTarget || behavior.targetForeignRace || behavior.variableInfluence || behavior.requireTargetAmbassador || behavior.requireUnmarkedTargetInMarkedFaction || behavior.targetMarkRequired || behavior.controlledFleetMilitaryPerUnrest !== undefined || behavior.requireTargetMarksAll || behavior.targetPrintedRace || behavior.ops.some(op => op.op === "raceDrink")) &&
+    if ((behavior.requireTargetPositivePsi || behavior.requireReadyPositivePsiTarget || behavior.targetForeignRace || behavior.variableInfluence || behavior.requireTargetAmbassador || behavior.requireUnmarkedTargetInMarkedFaction || behavior.targetMarkRequired || behavior.controlledFleetMilitaryPerUnrest !== undefined || behavior.requireTargetMarksAll || behavior.targetPrintedRace || behavior.ops.some(op => op.op === "raceDrink")) &&
         !(behavior.target === "faction" ? activeFactions(this.state).flatMap(seat => seat.ambassadorInstanceId ? [this.state.instances[seat.ambassadorInstanceId]] : []) : this.targetsFor(actor, behavior.target)).some(target => this.eventAdditionalTargetLegal(actor, behavior, target))) return false;
     if (behavior.requireConflictCard && !this.state.conflicts.some(conflict =>
       (conflict.status === "initiated" || conflict.status === "declared") && conflict.cardInstanceId && this.inPlay(this.state.instances[conflict.cardInstanceId]))) return false;
@@ -4458,9 +4459,16 @@ export class Engine {
     return Object.values(this.state.instances).some(card=>["support","oppose","attack","lead","heal","repair","build","sponsor","promote"].some(key=>option.startsWith(`${key}:${card.id}`) && this.actionBanned(card,key)) || (option===`activate:${card.id}` && this.actionBanned(card,"activate:default")));
   }
 
+  private abilityTradeCharacters(actor: string, event: NonNullable<Behavior["event"]>): Array<{card:CardInstance; qualifies:boolean}> {
+    const spec = event.abilityTrade;
+    if (!spec) return [];
+    return controlled(this.state,actor).filter(card=>this.inPlay(card) && this.def(card).primaryType === "character").map(card=>({card, qualifies:spec.teeps ? preDamageAbility(this.state,{...card,neutralized:false},this.def(card),"psi",this.deps.catalog)>0 : currentAbility(this.state,card,this.def(card),spec.ability,this.deps.catalog)>0}));
+  }
+
   private eventEffectTextCost(source: CardInstance, targetId?: string | null): number {
     const payment = this.behavior(source)?.event?.targetPrintedCostPayment, target = targetId ? this.state.instances[targetId] : undefined;
     const readySpec = this.behavior(source)?.event?.readyAction;
+    if (this.behavior(source)?.event?.abilityTrade) return this.abilityTradeCharacters(source.controllerSeat,this.behavior(source)!.event!).filter(entry=>entry.qualifies).length;
     if (readySpec && target) return this.readyActionCost(readySpec, target);
     if (payment && target) { const cost = this.def(target).printedCost; if (cost === null || this.def(target).undefinedInfluenceCost) throw new Error("A defined printed cost is required."); return Math.max(payment.minimum ?? 0, payment.multiplier * cost + (payment.vorlonRequirement ? this.def(target).printedVorlonRequirement ?? 0 : 0)); }
     const kind = this.behavior(source)?.event?.effectTextCost;
@@ -4508,6 +4516,8 @@ export class Engine {
 
   private eventAdditionalTargetLegal(actor: string, event: NonNullable<Behavior["event"]>, target: CardInstance): boolean {
     if (event.readyAction && !this.readyTargetLegal(actor, event.readyAction, target)) return false;
+    if (event.rotationSourceDifferentFromTarget && !this.eventRotationCandidates(actor,event).some(card=>card.id!==target.id)) return false;
+    if (event.requireTargetPositivePsi && (this.def(target).primaryType !== "character" || currentAbility(this.state,target,this.def(target),"psi",this.deps.catalog)<=0)) return false;
     if (event.targetPrintedCostPayment && (this.def(target).printedCost === null || this.def(target).undefinedInfluenceCost)) return false;
     if (event.requireReadyPositivePsiTarget && (this.def(target).primaryType !== "character" || target.rotated || target.neutralized || preDamageAbility(this.state,target,this.def(target),"psi",this.deps.catalog) <= 0)) return false;
     if (event.promoteOwnLoyalConspiracy && (target.controllerSeat !== actor || target.zone !== "support" || this.def(target).primaryType !== "character" || this.race(target) !== faction(this.state, actor).race || this.markTotal(target, "conspiracy") < 1 || (!this.hostTextBlanked(target) && this.behavior(target)?.character?.cannotPromote) || this.hostHasAftermathFlag(target, "hostCannotPromote"))) return false;
@@ -4638,7 +4648,7 @@ export class Engine {
     }
     if (!this.eventPlayLegal(actor, card)) throw new Error("That event's requirements are not met.");
     if (behavior.event.chooseSpecies && !this.nonAlignedSpecies().some(name=>targetId===`species:${name}`)) throw new Error("Choose a Non-Aligned species.");
-    if (behavior.event.readyAction || behavior.event.requireReadyPositivePsiTarget || behavior.event.targetPrintedCostPayment || behavior.event.targetForeignRace || behavior.event.variableInfluence || behavior.event.requireTargetAmbassador || behavior.event.requireUnmarkedTargetInMarkedFaction || behavior.event.targetMarkRequired || behavior.event.controlledFleetMilitaryPerUnrest !== undefined || behavior.event.requireTargetMarksAll || behavior.event.targetPrintedRace || behavior.event.ops.some(op => op.op === "raceDrink")) {
+    if (behavior.event.requireTargetPositivePsi || behavior.event.readyAction || behavior.event.requireReadyPositivePsiTarget || behavior.event.targetPrintedCostPayment || behavior.event.targetForeignRace || behavior.event.variableInfluence || behavior.event.requireTargetAmbassador || behavior.event.requireUnmarkedTargetInMarkedFaction || behavior.event.targetMarkRequired || behavior.event.controlledFleetMilitaryPerUnrest !== undefined || behavior.event.requireTargetMarksAll || behavior.event.targetPrintedRace || behavior.event.ops.some(op => op.op === "raceDrink")) {
       const target = this.state.instances[targetId ?? ""];
       if (!target || !this.inPlay(target) || (behavior.event.target === "character" && this.def(target).primaryType !== "character") || !this.eventAdditionalTargetLegal(actor, behavior.event, target)) throw new Error("Choose a legal target.");
     }
@@ -4695,7 +4705,7 @@ export class Engine {
     if (behavior.event.rotateControlledLocation || behavior.event.rotateControlledCharacter || rotationTrait || behavior.event.rotateControlledMinPsi !== undefined) {
       const ambassador = this.state.instances[seat.ambassadorInstanceId ?? ""];
       if (behavior.event.rotateAmbassadorAndTrait && (!ambassador || !this.searchCostCharacterReady(actor, ambassador))) throw new Error("Your ambassador must be ready to rotate.");
-      const candidates = this.eventRotationCandidates(actor, behavior.event);
+      const candidates = this.eventRotationCandidates(actor, behavior.event).filter(entry => !behavior.event!.rotationSourceDifferentFromTarget || entry.id !== targetId);
       if (!rotationCostId) {
         if (!candidates.length) throw new Error("A separate ready character with the required trait must rotate.");
         this.prompt(this.choice({ chooserSeat: actor, kind: "list", optional: false, visibility: "public",
@@ -4731,6 +4741,7 @@ export class Engine {
     }
     let effectTextPaid = this.eventEffectTextCost(card, targetId);
     const printedPaid = influencePaid - effectTextPaid;
+    const tradeCharacters = this.abilityTradeCharacters(actor,behavior.event);
     effectTextPaid += selectionCost; influencePaid += selectionCost;
     if (behavior.event.chooseInfluence) { effectTextPaid += variableAmount!; influencePaid += variableAmount!; }
     if (behavior.event.variableInfluence) {
@@ -4783,6 +4794,7 @@ export class Engine {
     if (this.def(card).identityClass === "unique") this.consumeUnique(card);
     const targets = targetId ? [targetId] : [];
     if (destinationRace) targets.push(`race:${destinationRace}`);
+    if (rotationCostId && behavior.event.ops.some(op=>op.op==="boostNonzeroFromRotationPsi")) targets.push(rotationCostId);
     const ops =
       signedAmount === undefined
         ? behavior.event.ops
@@ -4794,8 +4806,17 @@ export class Engine {
     const opStart = this.state.operations.length;
     this.recordingEventEffects = Boolean(markCost || behavior.event.recordEffects);
     try {
-      if (behavior.event.selection || behavior.event.chooseInfluence || behavior.event.targetPrintedCostPayment || behavior.event.variableInfluence || behavior.event.effectTextCost || behavior.event.readyAction?.cost) this.recordBenefit({ kind: "effectTextApplication", seatId: actor, amount: effectTextPaid, ordinaryApplied: ordinaryForEffect, temporaryApplied: effectTextPaid - ordinaryForEffect, effectTurn: this.state.turn });
+      if (behavior.event.selection || behavior.event.chooseInfluence || behavior.event.targetPrintedCostPayment || behavior.event.variableInfluence || behavior.event.effectTextCost || behavior.event.abilityTrade || behavior.event.readyAction?.cost) this.recordBenefit({ kind: "effectTextApplication", seatId: actor, amount: effectTextPaid, ordinaryApplied: ordinaryForEffect, temporaryApplied: effectTextPaid - ordinaryForEffect, effectTurn: this.state.turn });
       if (selection) this.applyEventSelection(actor, card, selection);
+      if (behavior.event.abilityTrade) {
+        const spec = behavior.event.abilityTrade;
+        for (const {card:recipient,qualifies} of tradeCharacters) {
+          if (qualifies) this.applyOps(actor,card,[{op:"continuousAbility",ability:spec.ability,amount:1,until:"endOfTurn",requiresExistingPsi:spec.ability==="psi"}],[recipient.id]);
+          for (const ability of spec.penalties) this.applyOps(actor,card,[{op:"continuousAbility",ability,amount:-1,until:"endOfTurn"}],[recipient.id]);
+        }
+        for (const {card:recipient} of tradeCharacters) this.checkNeutralization(recipient);
+      }
+
       if (markCost) this.applyOps(actor, card, [{ op: "purgeMark", mark: markCost, amount: 1 }], [markSourceId!]);
       if (behavior.event.conflictStrength && strengthChoice) this.applyOps(actor, card, [{ op: "conflictStrength", role: strengthChoice.role, sideSeat: strengthChoice.sideSeat, amount: behavior.event.conflictStrength.amount === "vorlon-influence" ? this.state.vorlonInfluence : behavior.event.conflictStrength.amount === "paid-half" ? Math.floor(variableAmount! / 2) : behavior.event.conflictStrength.amount }], targets);
       if (behavior.event.chooseInfluence === "next-turn-investment") this.applyOps(actor, card, [{op: "scheduleTemporaryInfluence", amount: Math.floor(variableAmount! / 3)}], []);
@@ -4897,6 +4918,14 @@ export class Engine {
         const target = this.state.instances[targets[0]];
         if (!target) throw new Error("Choose a fleet to repair.");
         this.applyOps(actor, source, [{op:"removeDamage",kind:"normal",amount:op.amount * Math.floor(this.repairBaseMilitary(target) / op.per),repair:true}], targets); continue;
+      }
+      if (op.op === "boostNonzeroFromRotationPsi") {
+        const target=this.state.instances[targets[0]], payer=this.state.instances[targets[1]];
+        if (!target || !payer || target.id===payer.id) throw new Error("Choose a different Psi character.");
+        const amount=Math.ceil(currentAbility(this.state,payer,this.def(payer),"psi",this.deps.catalog)/2);
+        const abilities=ABILITIES.filter(ability=>currentAbility(this.state,target,this.def(target),ability,this.deps.catalog)>0);
+        for (const ability of abilities) this.applyOps(actor,source,[{op:"continuousAbility",ability,amount,until:"endOfTurn",createsPsi:ability==="psi"}],[target.id]);
+        continue;
       }
       if (op.op === "drawCrusadeCards") {
         const order = this.state.crusadeOrder[actor] ?? [];

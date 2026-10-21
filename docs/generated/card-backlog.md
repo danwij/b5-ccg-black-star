@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 1109 blocked printings; 27 assessed; 1082 unreviewed. 29 work packages cover the assessed sample. These are not 29 missing engine primitives.
+Current generated pool: 1104 blocked printings; 27 assessed; 1077 unreviewed. 30 work packages cover the assessed sample. These are not 30 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,26 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### paid-character-ability-trades
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Mandatory per-qualifying-character event costs and fixed temporary ability modifiers.
+
+Cards:
+
+- A Meeting of Minds (owner:13; event; enabled)
+- A Time for Heroes (owner:19; event; enabled)
+- Cloak and Dagger (owner:237; event; enabled)
+- Silver Tongue (owner:1363; event; enabled)
+- War of Information (owner:1658; event; enabled)
+
+Existing code to inspect: docs/ability-trades-batch.md; EventBehavior.abilityTrade; boostNonzeroFromRotationPsi; R2:p3:e8.
+
+Remaining assessment/work: Completed five printings. Reuse the shared current-positive versus fully-healed-teep count for costs and recipients, ordinary continuous modifiers and reversal ledger. Meeting of Minds uses a distinct ready positive-Psi payer and snapshots its half-Psi boost.
+
+Acceptance focus: Mandatory full payment, zero/neutralized/damaged distinctions, non-zero recipient abilities, payer/target choices and generations, cascading fixed quantities, turn expiry and orange-payment-versus-effect-text reversal.
 
 ### construction-sponsorship-banks
 
