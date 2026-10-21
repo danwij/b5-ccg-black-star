@@ -36,6 +36,15 @@ export function sourceRating(s: ReturnType<typeof continuousSourceSetup>, abilit
 export function probeContinuousSource(definition: CardDefinition, counterpart?: CardDefinition) {
   const s = continuousSourceSetup(definition.id, counterpart);
   if (counterpart && definition.id === "owner:178") { s.sponsor.marks.shadow = 0; const marker = injectCard(s.engine, HUMAN, counterpart, counterpart.primaryType === "agenda" ? "agenda" : "support"); marker.marks.shadow = 1; }
+  if(counterpart && definition.id==="owner:178" && getBehavior(counterpart.behaviorRefsByRuleset["published-original-v1"])?.group?.discardIfControllerHasMark==="shadow") {
+    const before=factionOf(s.engine,HUMAN).appliedInfluence;
+    must(chooseAction(s.engine,HUMAN,`sponsor:${s.subject.id}`));
+    expect(s.engine.state.pending?.resume.flow).toBe("sponsor-pick");
+    // The sampled source discards itself before the staged sponsor is chosen.
+    expect(s.engine["factionMarkTotal"](factionOf(s.engine,HUMAN),"shadow")).toBe(0);
+    expect(play(s.engine,HUMAN,s.sponsor.id).ok).toBe(false);
+    expect(s.engine.state.instances[s.subject.id].zone).toBe("hand");expect(factionOf(s.engine,HUMAN).appliedInfluence).toBe(before);return s;
+  }
   const before = { diplomacy: sourceRating(s, "diplomacy"), intrigue: sourceRating(s, "intrigue") }; beginContinuousSource(s);
   expect(s.subject.zone).toBe(definition.primaryType === "agenda" ? "agenda" : "support");
   if (definition.id === "owner:1141") { expect(s.subject.attachedTo).toBe(s.peer.id); expect(s.engine["markTotal"](s.peer, "destiny")).toBeGreaterThanOrEqual(1); expect(s.engine["markTotal"](s.peer, "doom")).toBeGreaterThanOrEqual(1); }

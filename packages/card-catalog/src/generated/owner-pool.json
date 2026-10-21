@@ -8918,7 +8918,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You may sponsor Psi Corps cards using your Destiny Marks as if they were Conspiracy Marks."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.build-bridges"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "build_bridges.webp"
@@ -8935,9 +8937,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, psi-corps] wave=politics",
+    "coverageNote": "Owner printing 175 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -38180,7 +38182,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Cannot become an Inner Circle character.  Rotate to reduce the cost of the next Narn character you sponsor this turn by 2.  Your influence rating is increased by +1 while you control Kha'Mak."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.khamak"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "kha'mak.webp"
@@ -38197,9 +38201,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, activated-rotate] wave=replace-attach",
+    "coverageNote": "Owner printing 750 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -65641,7 +65645,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target yourself. You may sponsor groups of another race.  To do so, the sponsoring character must be of the group's race, and you must apply double the group's influence cost."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.secondary-control"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "secondary_control.webp"
@@ -65658,9 +65664,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Owner printing 1292 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -74242,7 +74248,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Psi Corps Group. You may rotate this group to sponsor or promote a card (as if this group were an Inner Circle character)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.telepath-recruiters"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "telepath_recruiters.webp"
@@ -74259,9 +74267,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, psi-corps, activated-rotate] wave=politics",
+    "coverageNote": "Owner printing 1461 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -86530,7 +86538,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target your ambassador, and choose a race other than your own.  Your ambassador can sponsor characters of that race at -2 influence cost.  You may play this card once for each race."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.working-relationship"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "working_relationship.webp"
@@ -86547,9 +86557,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Owner printing 1703 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

@@ -11,6 +11,7 @@ export const participationUpgradeIds = ["owner:248", "owner:595", "owner:620", "
 export const participationCard = (id: string) => OWNER_POOL.find(card => card.id === id)!;
 export function participationSetup(id: string) {
   const s = factionStatSetup(id); s.seat.race = s.definition.printedRace ?? "Human";
+  if(s.engine["psiCorpsCard"](s.definition))s.seat.psiCorps=true;
   const military = id !== "owner:595";
   const target = statPeer(s, "Narn", military && id !== "owner:620" ? "fleet" : "character", 20, NARN);
   const conflict = conflictFor(s.engine, target.id, military ? "military" : "diplomacy");

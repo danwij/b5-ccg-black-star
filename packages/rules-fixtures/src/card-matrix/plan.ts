@@ -365,6 +365,9 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
   if (behavior?.group?.sponsorEnhancements) for (const type of ["enhancement","character","fleet","group"] as CardType[]) addType(into,type);
   if (["owner:40","owner:604"].includes(card.id)) addType(into,"conflict");
   if (["owner:363","owner:768","owner:293","owner:1119"].includes(card.id)) addType(into,"character");
+  if(behavior?.enhancement?.sponsorPsiCorpsWithDestiny || behavior?.group?.sponsorAsInnerCircle)for(const type of ["character","fleet","group","location","enhancement","agenda"] as CardType[])addType(into,type);
+  if(behavior?.enhancement?.sponsorForeignGroups)addType(into,"group");
+  if(behavior?.enhancement?.ambassadorRaceSponsorship || behavior?.character?.directInfluenceRatingBonus)addType(into,"character");
   if(behavior?.enhancement?.characterTraitAura)addType(into,"character");
   if(behavior?.enhancement?.suppressDuplicateAgendaPower || behavior?.enhancement?.halveHostAgendaPower)addType(into,"agenda");
   if(behavior?.enhancement?.suspendFreeTradeAtTension!==undefined){addType(into,"location");addType(into,"event");}

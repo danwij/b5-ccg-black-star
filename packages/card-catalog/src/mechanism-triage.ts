@@ -133,6 +133,11 @@ function stripIdentityPrefix(text: string): string {
 }
 
 function simpleEventBehavior(card: OwnerCardFace): string | null {
+  if (card.id === "owner:175" && normalizeText(card.rulesText) === normalizeText("You may sponsor Psi Corps cards using your Destiny Marks as if they were Conspiracy Marks.")) return "enhancement.build-bridges";
+  if (card.id === "owner:1292" && normalizeText(card.rulesText) === normalizeText("Target yourself. You may sponsor groups of another race.  To do so, the sponsoring character must be of the group's race, and you must apply double the group's influence cost.")) return "enhancement.secondary-control";
+  if (card.id === "owner:1703" && normalizeText(card.rulesText) === normalizeText("Target your ambassador, and choose a race other than your own.  Your ambassador can sponsor characters of that race at -2 influence cost.  You may play this card once for each race.")) return "enhancement.working-relationship";
+  if (card.id === "owner:1461" && normalizeText(card.rulesText) === normalizeText("Psi Corps Group. You may rotate this group to sponsor or promote a card (as if this group were an Inner Circle character).")) return "group.telepath-recruiters";
+  if (card.id === "owner:750" && normalizeText(card.rulesText) === normalizeText("Cannot become an Inner Circle character.  Rotate to reduce the cost of the next Narn character you sponsor this turn by 2.  Your influence rating is increased by +1 while you control Kha'Mak.")) return "character.khamak";
   if (card.id === "owner:751" && normalizeText(card.rulesText) === normalizeText("Limited. All Kha'Ri characters gain +1 Diplomacy, +1 Intrigue, and +1 Leadership. Members of the Kha'Ri gain +1 damage resistance for every 2 Members of the Kha'Ri in play.")) return "enhancement.khari-citadel";
   if (card.id === "owner:1112" && normalizeText(card.rulesText) === normalizeText("All Free Trade states where either faction has a tension toward the other of 4 or more are suspended (they are not in effect).  Such states still end if the factions go to war.")) return "enhancement.popular-tariffs";
   if (card.id === "owner:1517" && normalizeText(card.rulesText) === normalizeText("For each 5 influence Babylon 5 possesses, the Influence needed by the Shadows and the Vorlons to begin the Shadow War increases by +1.")) return "enhancement.young-races-rise";

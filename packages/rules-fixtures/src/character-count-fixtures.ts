@@ -13,6 +13,8 @@ export function characterCountSetup(definition: CardDefinition) {
   const engine = startAction();
   const seat = factionOf(engine, HUMAN); seat.influenceRating = 50; seat.appliedInfluence = 0;
   if (definition.printedRace && definition.printedRace !== "Neutral") seat.race = definition.printedRace;
+  // Mechanism fixtures sponsor Corps cards within a Corps faction; admission boundaries have separate tests.
+  if(engine["psiCorpsCard"](definition))seat.psiCorps=true;
   const subject = injectCard(engine, HUMAN, definition, "hand");
   const sponsor = cards(engine.state, HUMAN, "fixture.human.ambassador")[0]; sponsor.rotated = false;
   must(chooseAction(engine, HUMAN, `sponsor:${subject.id}`));

@@ -2,10 +2,96 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 1074,
-  "assessedBlockedCount": 38,
-  "unreviewedCount": 1036,
+  "blockedCount": 1069,
+  "assessedBlockedCount": 39,
+  "unreviewedCount": 1030,
   "tasks": [
+    {
+      "id": "psi-corps-sponsorship-admission",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:175",
+          "name": "Build Bridges",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "You may sponsor Psi Corps cards using your Destiny Marks as if they were Conspiracy Marks."
+        },
+        {
+          "id": "owner:1461",
+          "name": "Telepath Recruiters",
+          "type": "group",
+          "coverage": "enabled",
+          "effectiveText": "Psi Corps Group. You may rotate this group to sponsor or promote a card (as if this group were an Inner Circle character)."
+        }
+      ],
+      "capability": "Cumulative sponsorship-only mark substitution and a group acting as an Inner Circle sponsor",
+      "evidence": "docs/sponsor-authority-batch.md; sponsorshipConspiracy; R1 Psi Corps; R2:p14:e10-e11",
+      "gap": "Completed Build Bridges and Telepath Recruiters. Mark substitution affects only sponsorship of Corps cards and preserves actual marks, replacement gates and foreign costs. Recruiters can sponsor and promote, but cannot build influence or acquire unrelated character traits.",
+      "acceptance": "Real admission counts and additional mark gates; non-Corps minority limits; actual group rotation, promotion, source blanking and staged payment rechecks.",
+      "blockedCount": 0
+    },
+    {
+      "id": "foreign-group-sponsorship",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:1292",
+          "name": "Secondary Control",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "Target yourself. You may sponsor groups of another race.  To do so, the sponsoring character must be of the group's race, and you must apply double the group's influence cost."
+        }
+      ],
+      "capability": "Matching-race character sponsorship of foreign groups at doubled cost",
+      "evidence": "docs/sponsor-authority-batch.md; sponsorBaseCost and sponsorAffordable; R2:p23:e7 and p94:e3",
+      "gap": "Completed Secondary Control. A self-faction enhancement permits foreign groups only through a character of the group's race, pays double base influence and preserves other requirements. Recruiters carries its own race within its explicit as-if sponsorship permission, without a global card-type change.",
+      "acceptance": "Actual legal sponsor options, wrong race/type, insufficient doubled payment, same-race ordinary costs, source loss and enhancement-removal reversal.",
+      "blockedCount": 0
+    },
+    {
+      "id": "ambassador-race-sponsorship",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:1703",
+          "name": "Working Relationship",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "Target your ambassador, and choose a race other than your own.  Your ambassador can sponsor characters of that race at -2 influence cost.  You may play this card once for each race."
+        }
+      ],
+      "capability": "Serialized race selection and host-specific character sponsorship discount",
+      "evidence": "docs/sponsor-authority-batch.md; chosenSponsorshipRace; R1 enhancements at the same time",
+      "gap": "Completed Working Relationship. Attach only to the player's ambassador, choose a foreign race and allow one live copy per race. Only that ambassador's sponsorship receives the discount; other sponsors, promotions and faction-sponsored entries keep their own costs.",
+      "acceptance": "Public race choices, concurrent per-race copies, recipient generations, differing sponsor quotes, source/host removal, reversal receipts and the real MatchSession path.",
+      "blockedCount": 0
+    },
+    {
+      "id": "as-if-elder-play-context",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:311",
+          "name": "Dark Legacy",
+          "type": "enhancement",
+          "coverage": "blocked",
+          "effectiveText": "When you play a non-agenda card, you may play it as if Shadow Influence was equal to the number of Shadow Marks in your faction."
+        },
+        {
+          "id": "owner:1673",
+          "name": "We Have Always Been Here",
+          "type": "enhancement",
+          "coverage": "blocked",
+          "effectiveText": "When you play a non-agenda card, you may play it as if Vorlon Influence was equal to the number of Vorlon Marks in your faction."
+        }
+      ],
+      "capability": "Optional non-agenda play context substituting faction mark counts for elder influence",
+      "evidence": "Dark Legacy and We Have Always Been Here owner text; R2:p27:e13, p137:e11-e12",
+      "gap": "Both remain blocked. A complete implementation needs a serialized optional context for requirements and effects through all nested card-play choices. Values may be higher or lower than actual influence; never mutate actual elder influence or start the Shadow War from a play-permission substitution.",
+      "acceptance": "Actual versus substituted choice; non-agenda scope; both higher and lower values; no reverse mark substitution; Over the Brink; nested choices, source departure and replay.",
+      "blockedCount": 2
+    },
     {
       "id": "live-agenda-power-policies",
       "category": "extension-needed",
@@ -577,15 +663,15 @@
           "id": "owner:750",
           "name": "Kha'Mak",
           "type": "character",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Cannot become an Inner Circle character.  Rotate to reduce the cost of the next Narn character you sponsor this turn by 2.  Your influence rating is increased by +1 while you control Kha'Mak."
         }
       ],
       "capability": "Typed next-Narn sponsorship bank plus live direct Influence Rating modification",
       "evidence": "typedSponsorshipDiscounts can be generalized from trait to race; Kha'Mak printing; existing effectiveInfluenceRating is not spendable ordinary influence",
-      "gap": "Reuse the typed-bank family but add a reviewed source-dependent direct rating adjustment including available influence, source control/removal/blanking and non-gain semantics. Cannot enable from a power-only bonus.",
+      "gap": "Completed in docs/sponsor-authority-batch.md. The typed bank now supports Narn race filtering, expires at turn end and survives source departure. A reconciled direct rating bonus changes actual rating, available capacity, initiative and power without gain/loss triggers; cannot-promote remains authoritative.",
       "acceptance": "Narn-only next character, end-of-turn expiry, cannot promote, actual available influence plus power, source control/blanking and direct change not gain/loss triggers.",
-      "blockedCount": 1
+      "blockedCount": 0
     },
     {
       "id": "character-development-aftermaths",
@@ -1681,12 +1767,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:175",
-      "name": "Build Bridges",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:179",
       "name": "Bureaucratic Infighting",
       "type": "event",
@@ -2176,12 +2256,6 @@
       "id": "owner:310",
       "name": "Dangerous Game",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:311",
-      "name": "Dark Legacy",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {
@@ -5713,12 +5787,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1292",
-      "name": "Secondary Control",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1295",
       "name": "Secret Strike",
       "type": "event",
@@ -6316,12 +6384,6 @@
       "id": "owner:1459",
       "name": "Telepath Hunter",
       "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1461",
-      "name": "Telepath Recruiters",
-      "type": "group",
       "category": "unreviewed"
     },
     {
@@ -7135,12 +7197,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1673",
-      "name": "We Have Always Been Here",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1675",
       "name": "We Think Alike",
       "type": "conflict",
@@ -7234,12 +7290,6 @@
       "id": "owner:1702",
       "name": "Work of the Wicked",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1703",
-      "name": "Working Relationship",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {

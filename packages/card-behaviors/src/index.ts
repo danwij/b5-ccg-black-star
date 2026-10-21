@@ -43,7 +43,7 @@ export type EffectOp =
   | { op: "reduceInfluencePerAttachedHostDestiny"; pool: "shadow" | "vorlon" | "babylon" }
   | { op: "readyAction"; spec: ReadyActionSpec }
   | { op: "grantAbilityConversion"; conversion: AbilityConversion }
-  | { op:"bankSponsorshipDiscount"; amount:number; trait?:string }
+  | { op:"bankSponsorshipDiscount"; amount:number; trait?:string; race?:string }
   | { op:"addConstructionToken" }
   | { op: "loseBabylonInfluence"; amount: number }
   | { op: "addMarksPerOutcomeMargin"; mark: MarkName; base: number; per: number }
@@ -690,6 +690,7 @@ export interface AbilityWhileBonus {
 }
 
 export interface CharacterBehavior {
+  directInfluenceRatingBonus?:number;
   outsideAttackRace?: {race:string;ability:AbilityName;requireTargetPositiveAbility?:boolean};
   ledFleetsMayBeAttackedOutsideConflict?: boolean;
   onlyAttackedByTrait?: string;
@@ -849,6 +850,8 @@ export interface CharacterBehavior {
 }
 
 export interface GroupBehavior {
+  sponsorAsInnerCircle?:boolean;
+  psiCorpsCard?:boolean;
   sponsorWithoutRotation?: boolean;
   sponsorEnhancements?: boolean;
   sponsorByTraitDiscount?: {trait:string;amount:number};
@@ -893,6 +896,10 @@ export interface GroupBehavior {
 
 /** Enhancement continuous / activated effects. */
 export interface EnhancementBehavior {
+  sponsorPsiCorpsWithDestiny?:boolean;
+  sponsorForeignGroups?:boolean;
+  targetSelfFaction?:boolean;
+  ambassadorRaceSponsorship?:{discount:number};
   /** Source-dependent table policies, recomputed from the live board. */
   suspendFreeTradeAtTension?: number;
   shadowWarThresholdPerBabylon?: number;
@@ -1654,6 +1661,11 @@ function behavior(entry: Behavior): Behavior {
 }
 
 const BASE_BEHAVIORS: readonly Behavior[] = [
+  behavior({id:"enhancement.build-bridges",enhancement:{targetFaction:true,targetSelfFaction:true,sponsorPsiCorpsWithDestiny:true}}),
+  behavior({id:"enhancement.secondary-control",enhancement:{targetFaction:true,targetSelfFaction:true,sponsorForeignGroups:true}}),
+  behavior({id:"enhancement.working-relationship",enhancement:{attachTo:"character",allowNeutralizedHost:true,ambassadorRaceSponsorship:{discount:2}}}),
+  behavior({id:"group.telepath-recruiters",group:{sponsorAsInnerCircle:true,psiCorpsCard:true}}),
+  behavior({id:"character.khamak",character:{cannotPromote:true,directInfluenceRatingBonus:1,activated:{rotate:true,target:"none",validateTargets:true,ops:[{op:"bankSponsorshipDiscount",amount:2,race:"Narn"}]}}}),
   behavior({id:"enhancement.khari-citadel",enhancement:{global:true,characterTraitAura:{trait:"Kha'Ri",abilities:["diplomacy","intrigue","leadership"],amount:1,resistMembers:{trait:"Member of the Kha'Ri",per:2}}}}),
   behavior({id:"enhancement.popular-tariffs",enhancement:{global:true,suspendFreeTradeAtTension:4}}),
   behavior({id:"enhancement.young-races-rise",enhancement:{global:true,shadowWarThresholdPerBabylon:5}}),

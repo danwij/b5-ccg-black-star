@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 1074 blocked printings; 38 assessed; 1036 unreviewed. 48 work packages cover the assessed sample. These are not 48 missing engine primitives.
+Current generated pool: 1069 blocked printings; 39 assessed; 1030 unreviewed. 52 work packages cover the assessed sample. These are not 52 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,72 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### psi-corps-sponsorship-admission
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Cumulative sponsorship-only mark substitution and a group acting as an Inner Circle sponsor.
+
+Cards:
+
+- Build Bridges (owner:175; enhancement; enabled)
+- Telepath Recruiters (owner:1461; group; enabled)
+
+Existing code to inspect: docs/sponsor-authority-batch.md; sponsorshipConspiracy; R1 Psi Corps; R2:p14:e10-e11.
+
+Remaining assessment/work: Completed Build Bridges and Telepath Recruiters. Mark substitution affects only sponsorship of Corps cards and preserves actual marks, replacement gates and foreign costs. Recruiters can sponsor and promote, but cannot build influence or acquire unrelated character traits.
+
+Acceptance focus: Real admission counts and additional mark gates; non-Corps minority limits; actual group rotation, promotion, source blanking and staged payment rechecks.
+
+### foreign-group-sponsorship
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Matching-race character sponsorship of foreign groups at doubled cost.
+
+Cards:
+
+- Secondary Control (owner:1292; enhancement; enabled)
+
+Existing code to inspect: docs/sponsor-authority-batch.md; sponsorBaseCost and sponsorAffordable; R2:p23:e7 and p94:e3.
+
+Remaining assessment/work: Completed Secondary Control. A self-faction enhancement permits foreign groups only through a character of the group's race, pays double base influence and preserves other requirements. Recruiters carries its own race within its explicit as-if sponsorship permission, without a global card-type change.
+
+Acceptance focus: Actual legal sponsor options, wrong race/type, insufficient doubled payment, same-race ordinary costs, source loss and enhancement-removal reversal.
+
+### ambassador-race-sponsorship
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Serialized race selection and host-specific character sponsorship discount.
+
+Cards:
+
+- Working Relationship (owner:1703; enhancement; enabled)
+
+Existing code to inspect: docs/sponsor-authority-batch.md; chosenSponsorshipRace; R1 enhancements at the same time.
+
+Remaining assessment/work: Completed Working Relationship. Attach only to the player's ambassador, choose a foreign race and allow one live copy per race. Only that ambassador's sponsorship receives the discount; other sponsors, promotions and faction-sponsored entries keep their own costs.
+
+Acceptance focus: Public race choices, concurrent per-race copies, recipient generations, differing sponsor quotes, source/host removal, reversal receipts and the real MatchSession path.
+
+### as-if-elder-play-context
+
+Classification: extension-needed. Currently blocked: 2.
+
+Capability: Optional non-agenda play context substituting faction mark counts for elder influence.
+
+Cards:
+
+- Dark Legacy (owner:311; enhancement; blocked)
+- We Have Always Been Here (owner:1673; enhancement; blocked)
+
+Existing code to inspect: Dark Legacy and We Have Always Been Here owner text; R2:p27:e13, p137:e11-e12.
+
+Remaining assessment/work: Both remain blocked. A complete implementation needs a serialized optional context for requirements and effects through all nested card-play choices. Values may be higher or lower than actual influence; never mutate actual elder influence or start the Shadow War from a play-permission substitution.
+
+Acceptance focus: Actual versus substituted choice; non-agenda scope; both higher and lower values; no reverse mark substitution; Over the Brink; nested choices, source departure and replay.
 
 ### live-agenda-power-policies
 
@@ -378,17 +444,17 @@ Acceptance focus: Accumulate across turns, active-source stacking, blanking/capt
 
 ### controlled-rating-and-next-narn
 
-Classification: extension-needed. Currently blocked: 1.
+Classification: extension-needed. Currently blocked: 0.
 
 Capability: Typed next-Narn sponsorship bank plus live direct Influence Rating modification.
 
 Cards:
 
-- Kha'Mak (owner:750; character; blocked)
+- Kha'Mak (owner:750; character; enabled)
 
 Existing code to inspect: typedSponsorshipDiscounts can be generalized from trait to race; Kha'Mak printing; existing effectiveInfluenceRating is not spendable ordinary influence.
 
-Remaining assessment/work: Reuse the typed-bank family but add a reviewed source-dependent direct rating adjustment including available influence, source control/removal/blanking and non-gain semantics. Cannot enable from a power-only bonus.
+Remaining assessment/work: Completed in docs/sponsor-authority-batch.md. The typed bank now supports Narn race filtering, expires at turn end and survives source departure. A reconciled direct rating bonus changes actual rating, available capacity, initiative and power without gain/loss triggers; cannot-promote remains authoritative.
 
 Acceptance focus: Narn-only next character, end-of-turn expiry, cannot promote, actual available influence plus power, source control/blanking and direct change not gain/loss triggers.
 

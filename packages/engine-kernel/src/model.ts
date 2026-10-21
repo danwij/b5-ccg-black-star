@@ -57,6 +57,7 @@ export interface ReadyActionReceipt {
   dispositions: Array<{actionId:string;revision:number;before:{canceled:boolean;preserved:boolean};after:{canceled:boolean;preserved:boolean};sourceId:string;generation:number}>;
 }
 export interface CardInstance {
+  chosenSponsorshipRace?:string;
   hostAbilitySnapshot?: {hostGeneration:number;amount:number};
   constructionTokens?: number;
   /** Choice for this sponsored fleet entry; absent for other entry methods. */
@@ -171,7 +172,8 @@ export interface CardInstance {
 
 export interface FactionState {
   bankedSponsorshipDiscount?: number;
-  typedSponsorshipDiscounts?: Array<{ amount: number; trait: string; turn: number }>;
+  typedSponsorshipDiscounts?: Array<{ amount: number; trait?: string; race?:string; turn: number }>;
+  directRatingBonusApplied?:number;
   seatId: string;
   race: string;
   factionId: string;
@@ -332,7 +334,7 @@ export interface OperationRecord {
   readyReceipt?: ReadyActionReceipt;
   afterModifiers?: boolean;
   zoneBefore?: CardInstance["zone"];
-  discardedEnhancement?: Pick<CardInstance, "zone" | "attachedTo" | "hostAbilitySelection" | "hostAbilitySnapshot" | "linkedInstanceId" | "continuous" | "printedDelta" | "enhancedFactionSeat" | "combatRestrictions" | "sustainedAbility" | "neutralizedAtGeneration" | "readySkips" | "entryGeneration">;
+  discardedEnhancement?: Pick<CardInstance, "zone" | "attachedTo" | "hostAbilitySelection" | "hostAbilitySnapshot" | "chosenSponsorshipRace" | "linkedInstanceId" | "continuous" | "printedDelta" | "enhancedFactionSeat" | "combatRestrictions" | "sustainedAbility" | "neutralizedAtGeneration" | "readySkips" | "entryGeneration">;
   discardedChildren?: Array<{ id: string; zone: CardInstance["zone"]; generation: number }>;
   priorController?: string;
   zoneChange?: "promote" | "discard";
