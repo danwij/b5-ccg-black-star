@@ -1928,3 +1928,10 @@ Combined Fleet (owner:248), Gordon (owner:595), Harriman Gray (owner:620), Mobil
 Public choices validate generations and current permissions before committing. Stale commitments cannot target or contribute for a returning entry. Leadership previews and commands require positive Leadership; supporting characters may lead too. Source blanking/removal and control changes affect live permissions, with normal cancellation and reversal provenance retained. See [the worksheet, sources and validation](participation-upgrade-batch.md). Coverage is 592 enabled / 1,124 blocked / 13 overlay-linked. Existing Support Fleet audit failures are documented separately from this batch's validation.
 
 Validation: 8,818 matrix + 78 focused + 343 engine/owner-pool regressions + 35 client checks = 9,274 passing tests across 14 files. The changed/new TypeScript audit reports zero diagnostics; the global baseline remains 277.
+
+
+## Character development aftermaths (21 October 2026)
+
+Battle Tested (owner:124), Breaking News (owner:170), Natural Born Leader (owner:976), New Team (owner:990), and Personal Sacrifice (owner:1090) add historical led-fleet eligibility, conditional damage capacity, lasting attached ability bonuses, a generation-checked choice of non-zero ability, matched character/conflict trait support, free reversible promotion and separate supplied Diplomacy strength. Damage capacity changes the neutralization threshold, not abilities. Immediate duplicate protection is per target; damage-token removal does not recover or ready a character. See [the worksheet, sources and validation](development-aftermath-batch.md).
+
+Validation: 8,904 matrix + 71 focused + 411 regressions = 9,386 passing tests across 10 files. Coverage: 597 enabled / 1,119 blocked / 13 overlay-linked. No new TypeScript diagnostics in changed lines or new files; the global baseline remains 277.

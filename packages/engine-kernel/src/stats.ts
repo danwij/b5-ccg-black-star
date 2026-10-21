@@ -565,10 +565,13 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
     if (
       (other.zone === "support" || other.zone === "innerCircle") &&
       other.attachedTo === card.id &&
-      otherBehavior?.aftermath?.hostAbilityWhile
+      otherBehavior?.aftermath?.hostAbilityWhile && !cardTextBlanked(state, other, catalog)
     ) {
       total += abilityWhileBonus(state, card, otherBehavior.aftermath.hostAbilityWhile, ability, catalog);
     }
+    if (other.attachedTo === card.id && otherBehavior?.aftermath?.hostAbilityBonus?.ability === ability && !blocksIncrease && !cardTextBlanked(state, other, catalog)) total += otherBehavior.aftermath.hostAbilityBonus.amount;
+    if (other.attachedTo === card.id && otherBehavior?.aftermath?.chooseAbilityPerSupportingFaction &&
+        other.aftermathDevelopment?.hostGeneration === card.entryGeneration && other.aftermathDevelopment.ability === ability && !blocksIncrease && !cardTextBlanked(state, other, catalog)) total += other.aftermathDevelopment.amount ?? 0;
     if ((other.zone === "support" || other.zone === "innerCircle" || other.zone === "agenda") && !cardTextBlanked(state, other, catalog)) {
       if (definition.primaryType === "character" && (card.zone === "support" || card.zone === "innerCircle")) {
         for (const aura of otherBehavior?.group?.characterAbilityAuras ?? []) {

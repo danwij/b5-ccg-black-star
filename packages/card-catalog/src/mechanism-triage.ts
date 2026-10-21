@@ -496,6 +496,12 @@ function simpleEventBehavior(card: OwnerCardFace): string | null {
 }
 
 function simpleAftermathBehavior(card: OwnerCardFace): string | null {
+  if (card.id === "owner:124" && normalizeText(card.rulesText) === normalizeText("Target a character who led a participating fleet. Increase the target's Leadership by 1.  If the target's fleet supported a Lost conflict or opposed a won conflict, the total damage he can sustain drops by 2.")) return "aftermath.battle-tested";
+  if (card.id === "owner:170" && normalizeText(card.rulesText) === normalizeText("Target a participant Media Character you control. Promote the target to your Inner Circle for free, and remove all damage and severe damage tokens from the target. (Discard this Aftermath after play.)")) return "aftermath.breaking-news";
+  if (card.id === "owner:976" && normalizeText(card.rulesText) === normalizeText("Target your ambassador after winning an opposable conflict, if he has at least 2 Destiny Marks. The target gains +1 to one non-zero ability of your choice for each faction that provided support for the conflict, including your own faction.")) return "aftermath.natural-born-leader";
+  if (card.id === "owner:990" && normalizeText(card.rulesText) === normalizeText("Promote (for free) your Crusade character who supported your Crusade conflict, your Explorer character who supported your Explorer conflict, or your Legacy character who supported your Legacy conflict. (Discard this aftermath after play.)")) return "aftermath.new-team";
+  if (card.id === "owner:1090" && normalizeText(card.rulesText) === normalizeText("Target your participant ambassador.  The amount of damage required to neutralize your ambassador drops by 2.  However, apply +2 Diplomacy when your ambassador supports a conflict (this is not an ability increase).")) return "aftermath.personal-sacrifice";
+
   if (card.id === "owner:324" && normalizeText(card.rulesText) === normalizeText("Target an Ambassadors Assistant who rotated to enhance his ambassador.The ambassador must have participated in the conflict. When the Assistant rotates to enhance the ambassador, he reduces costs by 2 or increases the Ambassadors abilities by 2.")) return "aftermath.dedicated-assistant";
   if (card.primaryType !== "Aftermath") return null;
   const body = stripIdentityPrefix(normalizeText(card.rulesText));

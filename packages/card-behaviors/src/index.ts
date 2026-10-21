@@ -1236,6 +1236,19 @@ export interface EnhancementOpenControlByPurge {
 }
 
 export interface AftermathBehavior {
+  /** Historical leader/fleet commitments, not the character's own support. */
+  requireLedParticipantFleet?: boolean;
+  losingLedFleetThresholdReduction?: number;
+  requireTargetAmbassador?: boolean;
+  requireTargetDestiny?: number;
+  requireOpposable?: boolean;
+  requireMatchingSupportedTraits?: string[];
+  chooseAbilityPerSupportingFaction?: boolean;
+  hostNeutralizationReduction?: number;
+  hostAbilityBonus?: { ability: AbilityName; amount: number };
+  /** Supplied Diplomacy strength; never changes the host's ability. */
+  hostDiplomacySupport?: number;
+  immediatePerTarget?: boolean;
   requireAssistedParticipatingAmbassador?: boolean;
   assistantAmount?: number;
   uniquePerHost?: boolean;
@@ -1582,6 +1595,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({"id": "aftermath.crisis-of-self", "aftermath": {"uniquePerHost": true,"requireTargetInitiatorFaction": true,"needsParticipant": false, "needsSupported": false, "conflictTypes": [], "immediate": false, "useSelectedFilter": false, "validateTargetEntries": true, "needsWon": false, "target": "any-participant", "requireNotAmbassador": true, "allowParticipantLeaders": true, "remainsInPlay": true, "hostReadyDoublePrintedCostAndDiscard": true, "ops": [{"op": "rotateTargetIfReady"}]}}),
   behavior({"id": "aftermath.disenchantment", "aftermath": {"requireTargetInitiatorFaction": true,"needsParticipant": false, "needsSupported": false, "conflictTypes": [], "immediate": false, "useSelectedFilter": false, "validateTargetEntries": true, "needsWon": false, "target": "any-participant", "requireNotAmbassador": true, "requireTargetInnerCircle": true, "allowParticipantLeaders": true, "ops": [{"op": "demoteTargetToSupport"}, {"op": "skipNextReady"}]}}),
   behavior({"id": "aftermath.first-one-intervention", "aftermath": {"anyPlayerMayPlay": true,"needsParticipant": true, "needsSupported": false, "conflictTypes": [], "immediate": false, "useSelectedFilter": false, "validateTargetEntries": true, "needsWon": false, "target": "participant-fleet", "requireShadowWarAndNoElderMarks": true, "requireTargetSupportedElderConflict": true, "ops": [{"op": "neutralizeTarget"}]}}),
+  behavior({"id": "aftermath.battle-tested", "aftermath": {"anyPlayerMayPlay": true,"needsParticipant": true, "needsSupported": false, "conflictTypes": ["military"], "immediate": false, "useSelectedFilter": false, "validateTargetEntries": true, "needsWon": null, "target": "any-participant", "allowParticipantLeaders": true, "requireTargetOwnController": false, "requireTargetInitiatorFaction": false, "ops": [], "requireLedParticipantFleet": true, "losingLedFleetThresholdReduction": 2, "remainsInPlay": true, "uniquePerHost": true, "hostAbilityBonus": {"ability": "leadership", "amount": 1}}}),
+  behavior({"id": "aftermath.breaking-news", "aftermath": {"immediatePerTarget": true,"needsParticipant": false, "needsSupported": false, "conflictTypes": ["diplomacy"], "immediate": true, "useSelectedFilter": false, "validateTargetEntries": true, "needsWon": true, "target": "any-participant", "allowParticipantLeaders": true, "requireTargetOwnController": true, "requireTargetInitiatorFaction": true, "ops": [{"op": "promoteReversibly"}, {"op": "removeDamage", "kind": "normal", "amount": 9007199254740991}, {"op": "removeDamage", "kind": "severe", "amount": 9007199254740991}], "requireBoldTrait": "Media", "requireTargetSupportingRow": true}}),
+  behavior({"id": "aftermath.natural-born-leader", "aftermath": {"needsParticipant": false, "needsSupported": false, "conflictTypes": [], "immediate": false, "useSelectedFilter": false, "validateTargetEntries": true, "needsWon": true, "target": "own-ambassador", "allowParticipantLeaders": true, "requireTargetOwnController": true, "requireTargetInitiatorFaction": true, "ops": [], "requireTargetDestiny": 2, "requireOpposable": true, "chooseAbilityPerSupportingFaction": true, "remainsInPlay": true, "uniquePerHost": true}}),
+  behavior({"id": "aftermath.new-team", "aftermath": {"immediatePerTarget": true,"needsParticipant": false, "needsSupported": false, "conflictTypes": [], "immediate": true, "useSelectedFilter": false, "validateTargetEntries": true, "needsWon": null, "target": "any-participant", "allowParticipantLeaders": true, "requireTargetOwnController": true, "requireTargetInitiatorFaction": true, "ops": [{"op": "promoteReversibly"}], "requireTargetSupporting": true, "requireTargetSupportingRow": true, "requireMatchingSupportedTraits": ["Crusade", "Explorer", "Legacy"]}}),
+  behavior({"id": "aftermath.personal-sacrifice", "aftermath": {"needsParticipant": false, "needsSupported": false, "conflictTypes": [], "immediate": false, "useSelectedFilter": false, "validateTargetEntries": true, "needsWon": true, "target": "any-participant", "allowParticipantLeaders": true, "requireTargetOwnController": true, "requireTargetInitiatorFaction": true, "ops": [], "requireTargetAmbassador": true, "remainsInPlay": true, "uniquePerHost": true, "hostNeutralizationReduction": 2, "hostDiplomacySupport": 2}}),
   behavior({"id": "aftermath.with-a-sacrifice", "aftermath": {"needsParticipant": false, "needsSupported": false, "conflictTypes": [], "immediate": false, "useSelectedFilter": false, "validateTargetEntries": true, "needsWon": true, "target": "character", "targetAllControlledCharacters": true, "requireTitleWords": ["Lord", "Lady"], "requireTargetSupportingRow": true, "forbidTargetNeutralized": true, "requireOwnMultipleNeutralizedInConflict": true, "ops": [{"op": "promoteTargetToInnerCircle"}]}}),
   behavior({"id": "aftermath.flashback", "aftermath": {"needsParticipant": false, "needsSupported": false, "conflictTypes": [], "immediate": false, "useSelectedFilter": false, "validateTargetEntries": true, "needsWon": null, "target": "none", "requireBabylon4Conflict": true, "ops": [{"op": "offerDiscardedConflict"}]}}),
   behavior({ id: "enhancement.afraid-of-the-dark", enhancement: { global: true, shadowRequirementUnrestSurcharge: true } }),

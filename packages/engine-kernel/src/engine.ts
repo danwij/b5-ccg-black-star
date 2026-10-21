@@ -857,6 +857,12 @@ export class Engine {
     if (kind === "purge-disloyal-discard") return this.finishPurgeDisloyalDiscard(actor, option, pending);
     if (kind === "discard-target-group") return this.finishDiscardTargetControlledGroup(actor, option, pending);
     if (kind === "discard-sv-mark-cards") return this.finishDiscardSvMarkCards(actor, optionIds, pending);
+    if (kind === "development-ability") {
+      const source = this.state.instances[String(pending.resume.instanceId)], host = this.state.instances[String(pending.resume.targetId)];
+      const conflict = this.state.conflicts.find(c => c.id === pending.resume.conflictId);
+      if (!source || !host || !conflict || source.entryGeneration !== pending.resume.sourceGeneration || host.entryGeneration !== pending.resume.hostGeneration) throw new Error("That aftermath entry changed.");
+      return this.finishAftermathPlay(actor, source, conflict, [host.id], undefined, undefined, undefined, option as AbilityName);
+    }
     if (kind === "aftermath-target") {
       const conflict = this.state.conflicts.find((entry) => entry.id === pending.resume.conflictId);
       const card = this.state.instances[String(pending.resume.instanceId)];
@@ -2408,6 +2414,9 @@ export class Engine {
     if (this.state.phase === "resolution" && commitment.role === "oppose" && card.fleetMode === "opposition" &&
       (commitment.entryGeneration === undefined || commitment.entryGeneration === card.entryGeneration) && this.inPlay(card) &&
       !this.hostTextBlanked(card) && this.behavior(card)?.fleet?.sponsorModeChoice && this.conflictTargetsController(conflict, card.controllerSeat)) value += 4;
+    if (commitment.role === "support" && commitment.sourceAbility === "diplomacy") for (const source of Object.values(this.state.instances)) {
+      if (source.attachedTo === card.id && this.inPlay(source) && !source.neutralized && !this.hostTextBlanked(source)) value += this.behavior(source)?.aftermath?.hostDiplomacySupport ?? 0;
+    }
     return value;
   }
 
@@ -2612,6 +2621,7 @@ export class Engine {
     chosenMark?: MarkName,
     reduceAbility?: AbilityName,
     raiseAbility?: AbilityName,
+    developmentAbility?: AbilityName,
   ): void {
     const aftermath = this.behavior(card)?.aftermath;
     if ((targets.length ? targets.some(id => this.aftermathProtected(this.targetSeat([id], actor))) : this.aftermathProtected(actor) && !aftermath?.ops.some(op => op.op === "offerDiscardedConflict"))) throw new Error("Status Quo protects that aftermath target.");
@@ -2759,6 +2769,30 @@ export class Engine {
           : [op],
       );
     }
+    if (aftermath?.chooseAbilityPerSupportingFaction) {
+      const host = this.state.instances[targets[0]];
+      const abilities = ABILITIES.filter(ability => currentAbility(this.state, host, this.def(host), ability, this.deps.catalog) > 0);
+      if (!developmentAbility) {
+        this.prompt(this.choice({ chooserSeat: actor, kind: "list", optional: false, visibility: "public",
+          prompt: "Choose a non-zero ability to improve.", publicPrompt: `${this.name(actor)} is choosing an ability.`,
+          options: abilities.map(id => ({ id, label: id })), min: 1, max: 1,
+          resume: { flow: "development-ability", instanceId: card.id, sourceGeneration: card.entryGeneration, targetId: host.id, hostGeneration: host.entryGeneration, conflictId: conflict.id } })); return;
+      }
+      if (!abilities.includes(developmentAbility)) throw new Error("Choose a non-zero ability.");
+      const seats = new Set(conflict.commitments.filter(c => c.role === "support").map(c => c.seatId));
+      seats.add(conflict.initiatorSeat);
+      for (const adjustment of conflict.strengthAdjustments ?? []) if (adjustment.role === "support" && adjustment.amount > 0) {
+        const operation = this.state.operations.find(op => op.kind === "conflictStrength" && op.ruleEffectId === adjustment.id && !op.reversed);
+        const provider = operation?.seatId ?? this.state.instances[adjustment.sourceInstanceId]?.controllerSeat;
+        if (provider) seats.add(provider);
+      }
+      card.aftermathDevelopment = { hostGeneration: host.entryGeneration, ability: developmentAbility, amount: seats.size };
+    }
+    if (aftermath?.losingLedFleetThresholdReduction) {
+      const host = this.state.instances[targets[0]];
+      const losing = this.ledParticipantCommitments(host, conflict).some(entry => (entry.role === "support" && !conflict.won) || (entry.role === "oppose" && conflict.won));
+      card.aftermathDevelopment = { hostGeneration: host.entryGeneration, thresholdReduction: losing ? aftermath.losingLedFleetThresholdReduction : 0 };
+    }
     this.payShadowCardSurcharge(actor, card);
     if (this.def(card).identityClass === "unique") this.consumeUnique(card);
     // Spotlight / To the Victor are bookkeeping thieves — do not nest them in the replay ledger.
@@ -2832,6 +2866,7 @@ export class Engine {
     if (aftermath?.immediate && conflict) {
       conflict.immediateAftermaths.push(`${card.definitionId}:${conflict.id}`);
     }
+    if (aftermath?.remainsInPlay && effectTargets[0]) this.checkNeutralization(this.state.instances[effectTargets[0]]);
     this.state.aftermathMarks = [];
     this.log("public", `${this.name(actor)} plays ${this.def(card).name}.`);
     // Ops may have opened a nested choice (Casualty Reports / Well Publicized / Purge).
@@ -4857,7 +4892,10 @@ export class Engine {
         const {zone, attachedTo, hostAbilitySelection, linkedInstanceId, continuous, printedDelta, enhancedFactionSeat, combatRestrictions, sustainedAbility, neutralizedAtGeneration, readySkips, entryGeneration} = target;
         const discardedEnhancement = structuredClone({zone, attachedTo, hostAbilitySelection, linkedInstanceId, continuous, printedDelta, enhancedFactionSeat, combatRestrictions, sustainedAbility, neutralizedAtGeneration, readySkips, entryGeneration});
         const discardedChildren = Object.values(this.state.instances).filter(card => card.attachedTo === target.id).map(card => ({id: card.id, zone: card.zone, generation: card.entryGeneration}));
-        if (op.op === "promoteReversibly") target.zone = "innerCircle"; else this.removeInstance(target, "discard");
+        if (op.op === "promoteReversibly") {
+          if (this.def(target).primaryType !== "character" || target.zone !== "support" || (!this.hostTextBlanked(target) && this.behavior(target)?.character?.cannotPromote) || this.hostHasAftermathFlag(target, "hostCannotPromote")) throw new Error("That character cannot be promoted.");
+          target.zone = "innerCircle"; target.faceDown = false;
+        } else this.removeInstance(target, "discard");
         this.recordBenefit({kind: "eventZoneChange", seatId: actor, amount: 1, targetInstanceId: target.id, targetEntryGeneration: target.entryGeneration, zoneChange: op.op === "promoteReversibly" ? "promote" : "discard", zoneBefore: zone, priorController: target.controllerSeat, discardedEnhancement: op.op === "discardEnhancementReversibly" ? discardedEnhancement : undefined, discardedChildren, restoredHostGeneration: host?.entryGeneration}); continue;
       }
       if (op.op === "conflictStrength") {
@@ -8894,7 +8932,13 @@ export class Engine {
     if (card.ignoreNormalDamageUntilEot || actionGrantAmount(this.state,card,"ignoreDamage") > 0) return;
     if (card.neutralized || card.zone === "deck" || card.zone === "hand" || card.zone === "discard") return;
     const definition = this.def(card);
-    const threshold = greatestPreDamage(this.state, card, definition, this.deps.catalog);
+    let threshold = greatestPreDamage(this.state, card, definition, this.deps.catalog);
+    for (const source of Object.values(this.state.instances)) {
+      if (source.attachedTo !== card.id || !this.inPlay(source) || source.neutralized || this.hostTextBlanked(source)) continue;
+      threshold -= this.behavior(source)?.aftermath?.hostNeutralizationReduction ?? 0;
+      if (source.aftermathDevelopment?.hostGeneration === card.entryGeneration) threshold -= source.aftermathDevelopment.thresholdReduction ?? 0;
+    }
+    threshold = Math.max(0, threshold);
     if (card.normalDamage >= 1 && card.normalDamage >= threshold) {
       const excess = Math.max(0, card.normalDamage - threshold);
       card.normalDamage = 0;
@@ -9688,7 +9732,32 @@ export class Engine {
   }
 
   private aftermathTargets(...args: Parameters<Engine["unprotectedAftermathTargets"]>): string[] {
-    return this.unprotectedAftermathTargets(...args).filter(id => !this.aftermathProtected(this.targetSeat([id], args[0])));
+    const [actor, conflict, , , effect] = args;
+    return this.unprotectedAftermathTargets(...args).filter(id => {
+      if (this.aftermathProtected(this.targetSeat([id], actor))) return false;
+      const host = this.state.instances[id];
+      if (!effect || !host) return true;
+      if (effect.requireTargetOwnController && host.controllerSeat !== actor) return false;
+      if (effect.immediatePerTarget && this.state.aftermathPlays.some(play => play.conflictId === conflict.id && play.targets.includes(id) && this.deps.catalog.get(play.definitionId)?.behaviorRefsByRuleset[this.state.manifest.rulesetId] && getBehavior(this.deps.catalog.get(play.definitionId)!.behaviorRefsByRuleset[this.state.manifest.rulesetId])?.aftermath === effect)) return false;
+      if ((effect.requireTargetDestiny || effect.requireTargetAmbassador || effect.requireLedParticipantFleet || effect.requireMatchingSupportedTraits || effect.ops.some(op => op.op === "promoteReversibly")) && !this.inPlay(host)) return false;
+      if (effect.requireTargetSupportingRow && host.zone !== "support") return false;
+      if (effect.requireTargetAmbassador && faction(this.state, actor).ambassadorInstanceId !== id) return false;
+      if (effect.requireTargetDestiny && this.markTotal(host, "destiny") < effect.requireTargetDestiny) return false;
+      if (effect.chooseAbilityPerSupportingFaction && !ABILITIES.some(ability => currentAbility(this.state, host, this.def(host), ability, this.deps.catalog) > 0)) return false;
+      if (effect.requireLedParticipantFleet && this.ledParticipantCommitments(host, conflict).length === 0) return false;
+      if (effect.ops.some(op => op.op === "promoteReversibly") && ((!this.hostTextBlanked(host) && this.behavior(host)?.character?.cannotPromote) || this.hostHasAftermathFlag(host, "hostCannotPromote"))) return false;
+      if (effect.requireMatchingSupportedTraits) {
+        const traits = conflict.initiatingCardTraits ?? (conflict.cardInstanceId ? this.effectiveBoldTraits(this.state.instances[conflict.cardInstanceId]) : []);
+        if (!effect.requireMatchingSupportedTraits.some(trait => traits.some(t => t.toLowerCase().includes(trait.toLowerCase())) && this.effectiveBoldTraits(host).some(t => t.toLowerCase().includes(trait.toLowerCase())))) return false;
+      }
+      if (effect.uniquePerHost && Object.values(this.state.instances).some(source => source.attachedTo === id && this.inPlay(source) && this.behavior(source)?.aftermath === effect)) return false;
+      return true;
+    });
+  }
+
+  private ledParticipantCommitments(host: CardInstance, conflict: ConflictState) {
+    const fleets = new Set(conflict.commitments.filter(entry => entry.instanceId === host.id && entry.role === "leader" && (entry.entryGeneration === undefined || entry.entryGeneration === host.entryGeneration)).map(entry => entry.leadingFleetId));
+    return conflict.commitments.filter(entry => fleets.has(entry.instanceId) && entry.role !== "leader");
   }
 
   private unprotectedAftermathTargets(
@@ -10012,6 +10081,7 @@ export class Engine {
     if (this.aftermathProtected(seatId) && (!behavior.target || behavior.target === "none") && !behavior.ops.some(op => op.op === "offerDiscardedConflict")) return false;
     if (behavior.target && behavior.target !== "none" && this.aftermathTargets(seatId, conflict, behavior.target, behavior.requireBoldTrait, behavior).length === 0) return false;
     if (this.def(card).identityClass === "unique" && !this.identityAllows(this.def(card))) return false;
+    if (behavior.requireOpposable && conflict.multiSide) return false;
     if (behavior.requireBabylon4Conflict && !this.conflictIsBabylon4(conflict)) return false;
     if (behavior.requireShadowWarAndNoElderMarks && (!this.state.shadowWar || this.factionMarkTotal(faction(this.state, seatId), "shadow") > 0 || this.factionMarkTotal(faction(this.state, seatId), "vorlon") > 0)) return false;
     if (behavior.requireOwnMultipleNeutralizedInConflict && !(conflict.neutralizedCharacterEntries ?? []).some(entry => entry.seatId === seatId && entry.multiple)) return false;
@@ -10188,7 +10258,7 @@ export class Engine {
       return false;
     }
     const key = `${card.definitionId}:${conflict.id}`;
-    if (behavior.immediate && conflict.immediateAftermaths.includes(key)) return false;
+    if (behavior.immediate && !behavior.immediatePerTarget && conflict.immediateAftermaths.includes(key)) return false;
     return true;
   }
 
@@ -11103,6 +11173,7 @@ export class Engine {
     card.zone = dest;
     card.attachedTo = null;
     card.hostAbilitySelection = undefined;
+    card.aftermathDevelopment = undefined;
     card.linkedInstanceId = null;
     card.leaderOf = null; card.additionalLeaderOf = undefined;
     card.continuous = [];
@@ -11315,6 +11386,7 @@ export class Engine {
       attached.zone = "support";
       attached.attachedTo = replacement.id;
       if (attached.hostAbilitySelection) attached.hostAbilitySelection.hostGeneration = replacement.entryGeneration;
+      if (attached.aftermathDevelopment) attached.aftermathDevelopment.hostGeneration = replacement.entryGeneration;
     }
     if (opts.transferMarks) {
       for (const [mark, amount] of Object.entries(transferredMarks)) {

@@ -70,6 +70,7 @@ export interface CardInstance {
   neutralizedAtSequence?: number;
   temporaryMarkGrants?: Array<{ id: string; mark: MarkName; amount: number; turn: number }>;
   hostAbilitySelection?: { ability: AbilityName; hostGeneration: number };
+  aftermathDevelopment?: { hostGeneration: number; ability?: AbilityName; amount?: number; thresholdReduction?: number };
   sponsorshipHostId?: string;
   sponsorshipHostGeneration?: number;
   /** Aggregate depleted attachment grants: marks have no source identity. */

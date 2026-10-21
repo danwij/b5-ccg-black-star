@@ -6288,7 +6288,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a character who led a participating fleet. Increase the target's Leadership by 1.  If the target's fleet supported a Lost conflict or opposed a won conflict, the total damage he can sustain drops by 2."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.battle-tested"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "battle_tested.webp"
@@ -6305,9 +6307,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, aftermath-targeting] wave=blocked",
+    "coverageNote": "Owner printing 124 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -8648,7 +8650,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a participant Media Character you control. Promote the target to your Inner Circle for free, and remove all damage and severe damage tokens from the target. (Discard this Aftermath after play.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.breaking-news"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "breaking_news.webp"
@@ -8665,9 +8669,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, sponsorship-replace, aftermath-targeting] wave=replace-attach",
+    "coverageNote": "Owner printing 170 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -49634,7 +49638,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target your ambassador after winning an opposable conflict, if he has at least 2 Destiny Marks. The target gains +1 to one non-zero ability of your choice for each faction that provided support for the conflict, including your own faction."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.natural-born-leader"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "natural_born_leader.webp"
@@ -49651,9 +49657,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, aftermath-targeting] wave=blocked",
+    "coverageNote": "Owner printing 976 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -50349,7 +50355,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Promote (for free) your Crusade character who supported your Crusade conflict, your Explorer character who supported your Explorer conflict, or your Legacy character who supported your Legacy conflict. (Discard this aftermath after play.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.new-team"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "new_team.webp"
@@ -50366,9 +50374,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, aftermath-targeting] wave=replace-attach",
+    "coverageNote": "Owner printing 990 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -55382,7 +55390,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target your participant ambassador.  The amount of damage required to neutralize your ambassador drops by 2.  However, apply +2 Diplomacy when your ambassador supports a conflict (this is not an ability increase)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.personal-sacrifice"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "personal_sacrifice.webp"
@@ -55399,9 +55409,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, aftermath-targeting] wave=blocked",
+    "coverageNote": "Owner printing 1090 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
