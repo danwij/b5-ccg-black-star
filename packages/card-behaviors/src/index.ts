@@ -893,6 +893,13 @@ export interface GroupBehavior {
 
 /** Enhancement continuous / activated effects. */
 export interface EnhancementBehavior {
+  /** Source-dependent table policies, recomputed from the live board. */
+  suspendFreeTradeAtTension?: number;
+  shadowWarThresholdPerBabylon?: number;
+  suppressDuplicateAgendaPower?: boolean;
+  halveHostAgendaPower?: boolean;
+  requireHostType?: "agenda";
+  characterTraitAura?: { trait: string; abilities: AbilityName[]; amount: number; resistMembers?: {trait:string;per:number} };
   liftHomeDefenseRestriction?: boolean;
   hostBoldTraits?: string[];
   hostCannotBecomeAmbassador?: boolean;
@@ -1647,6 +1654,11 @@ function behavior(entry: Behavior): Behavior {
 }
 
 const BASE_BEHAVIORS: readonly Behavior[] = [
+  behavior({id:"enhancement.khari-citadel",enhancement:{global:true,characterTraitAura:{trait:"Kha'Ri",abilities:["diplomacy","intrigue","leadership"],amount:1,resistMembers:{trait:"Member of the Kha'Ri",per:2}}}}),
+  behavior({id:"enhancement.popular-tariffs",enhancement:{global:true,suspendFreeTradeAtTension:4}}),
+  behavior({id:"enhancement.young-races-rise",enhancement:{global:true,shadowWarThresholdPerBabylon:5}}),
+  behavior({id:"enhancement.zero-sum-game",enhancement:{global:true,suppressDuplicateAgendaPower:true}}),
+  behavior({id:"enhancement.obstacles-to-victory",enhancement:{attachTo:"any-in-play",requireHostType:"agenda",hostControl:"any",allowNeutralizedHost:true,uniquePerHost:true,halveHostAgendaPower:true}}),
   behavior({id:"event.diplomatic-blunder",event:{influenceCost:1,target:"character",readyTarget:{ability:"diplomacy",above:1},recordEffects:true,ops:[{op:"setCurrentAbility",ability:"diplomacy",value:1}]}}),
   behavior({id:"event.lack-of-subtlety",event:{influenceCost:1,target:"character",readyTarget:{ability:"intrigue",above:1},recordEffects:true,ops:[{op:"setCurrentAbility",ability:"intrigue",value:1}]}}),
   behavior({id:"event.the-fen",event:{influenceCost:1,target:"fleet",staysUntilEndOfTurn:true,readyTarget:{},recordEffects:true,ops:[{op:"printedAbility",ability:"military",amount:-5,floor:0,until:"endOfTurn"},{op:"grantCombatRestriction",restriction:"ignore-leader-military"}]}}),

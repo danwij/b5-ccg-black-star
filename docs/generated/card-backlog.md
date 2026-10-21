@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 1079 blocked printings; 37 assessed; 1042 unreviewed. 43 work packages cover the assessed sample. These are not 43 missing engine primitives.
+Current generated pool: 1074 blocked printings; 38 assessed; 1036 unreviewed. 48 work packages cover the assessed sample. These are not 48 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,87 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### live-agenda-power-policies
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Per-agenda continuous power attribution with live halving and revealed duplicate suppression.
+
+Cards:
+
+- Obstacles to Victory (owner:1032; enhancement; enabled)
+- Zero Sum Game (owner:1730; enhancement; enabled)
+
+Existing code to inspect: docs/table-policies-batch.md; powerOf; R2:p84:e9, p15:e9.
+
+Remaining assessment/work: Completed Obstacles to Victory and Zero Sum Game. Aggregate continuous power per agenda before rounding; keep instant power and unrelated agenda abilities intact. Count revealed identity copies even when their text is blanked, but never hidden copies.
+
+Acceptance focus: Actual agenda target and reveal choices; duplicate identity versus different agendas; odd power, permanent power, source/host removal, blanking, event reversal and snapshots.
+
+### khari-title-and-member-auras
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Global title-based character abilities with a separate completed-pair Member resistance count.
+
+Cards:
+
+- Kha'Ri Citadel (owner:751; enhancement; enabled)
+
+Existing code to inspect: docs/table-policies-batch.md; characterTraitAura; R2:p58:e11; R1 Damage Resistance.
+
+Remaining assessment/work: Completed Kha'Ri Citadel. All bold Kha'Ri titles receive three abilities, but only Members receive resistance. Count Members across factions, including neutralized or blanked characters whose printed titles remain.
+
+Acceptance focus: Advisors/representatives versus Members; actual attack damage after halving; direct damage; source removal/blanking, title loss, Nowhere But Down and secondary neutralization.
+
+### suspended-free-trade-states
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Suspended treaty availability shared by event qualification, location rating and scheduled trade payments.
+
+Cards:
+
+- Popular Tariffs (owner:1112; enhancement; enabled)
+
+Existing code to inspect: docs/table-policies-batch.md; activeFreeTrade; R1 States.
+
+Remaining assessment/work: Completed Popular Tariffs. Preserve the treaty record while either directed tension is at least four; automatically resume on lower tension/source departure. Actual war still ends the stored Free Trade state.
+
+Acceptance focus: Both directions, civil-war faction endpoints, threshold crossings, real income and event payment, Trade War collection and war destroying a suspended treaty.
+
+### live-shadow-war-threshold
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Automatic elder-influence trigger with completed Babylon influence groups and persistent war state.
+
+Cards:
+
+- The Young Races Rise (owner:1517; enhancement; enabled)
+
+Existing code to inspect: docs/table-policies-batch.md; shadowWarThreshold; R1 p.5; R2:p108:e3.
+
+Remaining assessment/work: Completed The Young Races Rise. Each active source adds one per completed five effective Babylon influence. Evaluate actual Shadow/Vorlon influence after effects and authoritative updates, including source removal and lower Babylon influence. Explicit war-start effects remain explicit.
+
+Acceptance focus: Both elder forces, exact threshold, source stacking/blanking/removal, effective Babylon bonuses, ordinary twenty trigger, persistent war and reversal retaining secondary consequences.
+
+### entry-bestowed-racial-marks
+
+Classification: extension-needed. Currently blocked: 1.
+
+Capability: Source-bestowed Strife at initial and subsequent Narn character entries, with purge history.
+
+Cards:
+
+- Thenta Makur (owner:1519; group; blocked)
+
+Existing code to inspect: R2:p124:e2-e4, p47:e3; Thenta Makur owner printing.
+
+Remaining assessment/work: Thenta Makur remains blocked. A continuously recomputed mark aura is incorrect: purged marks do not return. Implement per-source recipient entry receipts, source teardown, replacement and source-symbolic-mark handling before enabling.
+
+Acceptance focus: Initial and later entries; purging never refreshes; source leaving, re-entry generations, G'Kar Forsaken replacement and character-only recipients.
 
 ### fixed-ability-and-printed-fleet-penalties
 

@@ -133,6 +133,11 @@ function stripIdentityPrefix(text: string): string {
 }
 
 function simpleEventBehavior(card: OwnerCardFace): string | null {
+  if (card.id === "owner:751" && normalizeText(card.rulesText) === normalizeText("Limited. All Kha'Ri characters gain +1 Diplomacy, +1 Intrigue, and +1 Leadership. Members of the Kha'Ri gain +1 damage resistance for every 2 Members of the Kha'Ri in play.")) return "enhancement.khari-citadel";
+  if (card.id === "owner:1112" && normalizeText(card.rulesText) === normalizeText("All Free Trade states where either faction has a tension toward the other of 4 or more are suspended (they are not in effect).  Such states still end if the factions go to war.")) return "enhancement.popular-tariffs";
+  if (card.id === "owner:1517" && normalizeText(card.rulesText) === normalizeText("For each 5 influence Babylon 5 possesses, the Influence needed by the Shadows and the Vorlons to begin the Shadow War increases by +1.")) return "enhancement.young-races-rise";
+  if (card.id === "owner:1730" && normalizeText(card.rulesText) === normalizeText("Each agenda with more than one (revealed) copy in play generates no power bonuses.")) return "enhancement.zero-sum-game";
+  if (card.id === "owner:1032" && normalizeText(card.rulesText) === normalizeText("All power conferred by the target agenda is halved.")) return "enhancement.obstacles-to-victory";
   if (card.id === "owner:293" && normalizeText(card.rulesText) === normalizeText("The target character gains a bonus to his Intrigue equal to half his Diplomacy (excluding any bonus from Power Posturing), rounded up.  This bonus is recalculated each determine initiative step..")) return "enhancement.covert-allies";
   if (card.id === "owner:363" && normalizeText(card.rulesText) === normalizeText("Target ready character with Diplomacy greater than 1 has his Diplomacy lowered to 1. (Bonuses applied later this turn raise the ability from the new base of 1.)  This effect expires at the end of the turn.")) return "event.diplomatic-blunder";
   if (card.id === "owner:768" && normalizeText(card.rulesText) === normalizeText("Target ready character with Intrigue greater than 1 has his Intrigue lowered to 1.  (Bonuses applied later this turn raise the ability from the new base of 1.)  This effect expires at the end of the turn.")) return "event.lack-of-subtlety";

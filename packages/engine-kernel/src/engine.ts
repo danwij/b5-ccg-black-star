@@ -45,6 +45,9 @@ import {
   applyInfluence,
   ABILITIES,
   effectiveBabylonInfluence,
+  activeFreeTrade,
+  shadowWarThreshold,
+  tableCharacterResistance,
   effectiveRace,
   effectiveTraits,
   availableOrdinary,
@@ -324,7 +327,9 @@ export class Engine {
       const error = this.dispatch(actorSeatId, command);
       if (error) return fail(error.code, error.message);
       this.reconcileAttachedMarkPurges();
+      this.checkShadowWarThreshold();
       this.pump();
+      this.checkShadowWarThreshold();
       this.reconcileAttachedMarkPurges();
       this.state.version += 1;
       const result: CommandResult = {
@@ -3148,7 +3153,17 @@ export class Engine {
     this.promptDiscard();
   }
 
+  private checkShadowWarThreshold():void {
+    if(this.state.shadowWar)return;
+    const threshold=shadowWarThreshold(this.state,this.deps.catalog);
+    if(this.state.shadowInfluence>=threshold || this.state.vorlonInfluence>=threshold){
+      this.state.shadowWar=true;
+      this.log("public","The Shadow War begins.");
+    }
+  }
+
   private checkVictory(): void {
+    this.checkShadowWarThreshold();
     const active = activeFactions(this.state);
     const winners: Array<{ seatId: string; method: string }> = [];
     const power = (seat: FactionState) => powerOf(seat, this.state, this.deps.catalog);
@@ -3445,7 +3460,7 @@ export class Engine {
     for(const payment of due){
       const recipient=faction(this.state,payment.seatId);
       if(recipient.eliminated)continue;
-      const amount=payment.amount*(payment.perFreeTrade ? this.state.relations.filter(relation=>relation.kind==="free-trade" && relation.parties.includes(payment.seatId)).length : 1);
+      const amount=payment.amount*(payment.perFreeTrade ? this.state.relations.filter(relation=>activeFreeTrade(this.state,relation,this.deps.catalog) && relation.parties.includes(payment.seatId)).length : 1);
       const start=this.state.operations.length, prior=this.recordingEventEffects;this.recordingEventEffects=true;
       try{this.applyOps(payment.seatId,this.state.instances[payment.sourceId],[{op:"forceApplyInfluence",basis:"fixed",amount}],[`seat:${payment.seatId}`]);}finally{this.recordingEventEffects=prior;}
       const parent=this.state.eventPlays.find(play=>play.operationIds.includes(payment.operationId));
@@ -3644,6 +3659,7 @@ export class Engine {
     if (!effect) return false;
     if (host.id === source.id || (host.zone !== "support" && host.zone !== "innerCircle" && !(effect.attachTo === "any-in-play" && host.zone === "agenda"))) return false;
     if (effect.attachTo && effect.attachTo !== "any-in-play" && this.def(host).primaryType !== effect.attachTo) return false;
+    if (effect.requireHostType && this.def(host).primaryType!==effect.requireHostType) return false;
     if (effect.hostControl !== "any" && host.controllerSeat !== source.controllerSeat) return false;
     if (Object.entries(this.def(source).printedMarks).some(([mark, amount]) => amount && !this.markGainAllowed(host, mark as MarkName))) return false;
     if (effect.hostGrantsPrintedMarks) {
@@ -4023,7 +4039,7 @@ export class Engine {
     }
     if (behavior.requireFreeTrade) {
       const hasTrade = this.state.relations.some(
-        (relation) => relation.kind === "free-trade" && relation.parties.includes(actor),
+        (relation) => activeFreeTrade(this.state,relation,this.deps.catalog) && relation.parties.includes(actor),
       );
       if (!hasTrade) return false;
     }
@@ -4806,7 +4822,7 @@ export class Engine {
     if (paymentError) throw new Error(paymentError);
     if (behavior.event.requireFreeTrade) {
       const hasTrade = this.state.relations.some(
-        (relation) => relation.kind === "free-trade" && relation.parties.includes(actor),
+        (relation) => activeFreeTrade(this.state,relation,this.deps.catalog) && relation.parties.includes(actor),
       );
       if (!hasTrade) throw new Error("Requires a state of Free Trade.");
     }
@@ -6526,6 +6542,7 @@ export class Engine {
         this.beginBabylon4RebuildOffers();
         return;
       }
+      this.checkShadowWarThreshold();
     }
   }
 
@@ -8586,7 +8603,7 @@ export class Engine {
       }
       const hasLocationDefense = Object.values(this.state.instances).some(source => this.behavior(source)?.location?.controlledFleetMilitaryOnDefense || this.behavior(source)?.agenda?.fleetMilitaryWhenControllerTargeted);
       const hasTargetedAbility = Object.values(this.state.instances).some(source => this.behavior(source)?.enhancement?.hostAbilityWhenFactionTargeted);
-      const hasNewAura=Object.values(this.state.instances).some(source=>this.behavior(source)?.group?.countedCharacterAuras || this.behavior(source)?.group?.psiPerMarkAura || this.behavior(source)?.group?.opposingCharacterBonusAgainstMarkedSupporter);
+      const hasNewAura=Object.values(this.state.instances).some(source=>this.behavior(source)?.group?.countedCharacterAuras || this.behavior(source)?.group?.psiPerMarkAura || this.behavior(source)?.group?.opposingCharacterBonusAgainstMarkedSupporter || this.behavior(source)?.enhancement?.characterTraitAura);
       const hasReadyAura = Object.values(this.state.instances).some((source) => ((source.zone === "support" || source.zone === "innerCircle") && this.behavior(source)?.character?.readyCharacterAbilityAura) || this.behavior(source)?.group?.characterAbilityAuras?.length || this.behavior(source)?.group?.abilityAura);
       // Live-count bonuses and ability auras can change after any action.
       for (const card of Object.values(this.state.instances)) {
@@ -9111,7 +9128,7 @@ export class Engine {
       this.ledFleetAttackDamageResist(card) +
       this.monkAttackDamageResist(card) + this.coParticipantFleetResistance(card);
     const badgeResist = this.activeHostEnhancements(card).reduce((sum, effect) => sum + (effect.hostAttackResistPerInnerCircleTrait ? controlled(this.state, card.controllerSeat, "innerCircle").filter(member => this.def(member).primaryType === "character" && !this.hostTextBlanked(member) && hasCharacterTrait(member, this.def(member), effect.hostAttackResistPerInnerCircleTrait!,this.state,this.deps.catalog)).length : 0), 0);
-    remaining = Math.max(0, remaining - badgeResist);
+    remaining = Math.max(0, remaining - badgeResist - tableCharacterResistance(this.state,card,this.deps.catalog));
     remaining = Math.max(0, remaining - permanentResist - this.characterAttackModifier(card, opponent, attackAbility, !wasAttacked, "resist"));
     for (const attached of Object.values(this.state.instances)) {
       if (attached.attachedTo !== card.id) continue;

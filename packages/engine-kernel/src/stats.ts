@@ -2,6 +2,7 @@ import { ongoingActionActive, ledFleetIds, actionActive, actionGrantAmount } fro
 import type { AbilityName, CardDefinition, MarkName } from "@b5/rules-api";
 import { getBehavior, type AbilityWhileBonus, type MilitaryWhileBonus } from "@b5/card-behaviors";
 import type { CardInstance, FactionState, MatchState } from "./model";
+import {tensionKey} from "./model";
 
 /** R1 racial loyalty. Drakh loyalty cannot change; out-of-play cards use their printing. */
 export function effectiveRace(card: CardInstance, definition: CardDefinition): string | null {
@@ -365,6 +366,42 @@ export function gainInfluence(
   });
 }
 
+/** Only active public sources contribute table policies; the raw catalog is never mutated. */
+export function tableEnhancements(state:MatchState,catalog:Map<string,CardDefinition>) {
+  return Object.values(state.instances).flatMap(source=>{
+    const effect=getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.enhancement;
+    return effect && ["support","innerCircle"].includes(source.zone) && !source.neutralized && !source.faceDown && !cardTextBlanked(state,source,catalog) ? [{source,effect}] : [];
+  });
+}
+
+/** A suspended treaty remains on the board, but supplies no trade permission or income. */
+export function activeFreeTrade(state:MatchState,relation:MatchState["relations"][number],catalog:Map<string,CardDefinition>):boolean {
+  if(relation.kind!=="free-trade" || relation.parties.length!==2)return false;
+  const policies=tableEnhancements(state,catalog).filter(({effect})=>effect.suspendFreeTradeAtTension!==undefined);
+  if(!policies.length)return true;
+  const seats=relation.parties.map(id=>state.factions.find(seat=>seat.seatId===id));
+  if(seats.some(seat=>!seat || seat.eliminated))return false;
+  const [a,b]=seats;
+  return !policies.some(({effect})=>
+    [state.tensions[tensionKey(a!.race,b!.race)] ?? 2,state.tensions[tensionKey(b!.race,a!.race)] ?? 2,
+     ...(a!.race===b!.race ? [state.tensions[tensionKey(a!.factionId,b!.factionId)] ?? 2,state.tensions[tensionKey(b!.factionId,a!.factionId)] ?? 2] : [])].some(t=>t>=effect.suspendFreeTradeAtTension!));
+}
+
+export function shadowWarThreshold(state:MatchState,catalog:Map<string,CardDefinition>):number {
+  return 20+tableEnhancements(state,catalog).reduce((sum,{effect})=>sum+(effect.shadowWarThresholdPerBabylon ? Math.floor(effectiveBabylonInfluence(state,catalog)/effect.shadowWarThresholdPerBabylon) : 0),0);
+}
+
+/** Live resistance counts Members, not every character with a Kha'Ri title. */
+export function tableCharacterResistance(state:MatchState,card:CardInstance,catalog:Map<string,CardDefinition>):number {
+  const def=catalog.get(card.definitionId)!;
+  if(!["support","innerCircle"].includes(card.zone) || def.primaryType!=="character")return 0;
+  return tableEnhancements(state,catalog).reduce((total,{effect})=>{
+    const members=effect.characterTraitAura?.resistMembers;
+    if(!members || !hasCharacterTrait(card,def,members.trait,state,catalog))return total;
+    return total+Math.floor(Object.values(state.instances).filter(member=>["support","innerCircle"].includes(member.zone) && hasCharacterTrait(member,catalog.get(member.definitionId)!,members.trait,state,catalog)).length/members.per);
+  },0);
+}
+
 /** Effective influence rating including continuous location Free Trade bonuses. */
 export function effectiveInfluenceRating(
   state: MatchState,
@@ -373,7 +410,7 @@ export function effectiveInfluenceRating(
 ): number {
   let bonus = 0;
   const hasFreeTrade = state.relations.some(
-    (relation) => relation.kind === "free-trade" && relation.parties.includes(entry.seatId),
+    (relation) => activeFreeTrade(state,relation,catalog) && relation.parties.includes(entry.seatId),
   );
   if (hasFreeTrade) {
     for (const card of Object.values(state.instances)) {
@@ -481,6 +518,12 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
   const blocksIncrease = Object.values(state.instances).some(source => source.attachedTo === card.id && !source.neutralized && (source.zone === "support" || source.zone === "innerCircle") && !cardTextBlanked(state, source, catalog) && getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.aftermath?.hostCannotIncreaseAbilitiesExceptHealing);
 
   let total = baseAbility(card, definition, ability, state);
+  if(!blocksIncrease && definition.primaryType==="character" && ["support","innerCircle"].includes(card.zone)) {
+    for(const {effect} of tableEnhancements(state,catalog)) {
+      const aura=effect.characterTraitAura;
+      if(aura?.abilities.includes(ability) && hasCharacterTrait(card,definition,aura.trait,state,catalog))total+=aura.amount;
+    }
+  }
   for (const mod of card.continuous) {
     const source = state.instances[mod.sourceId];
     const legacyPrintedBonus = mod.family === "assistant" && state.sourceActions?.find(action => action.id === mod.cardActionId)?.boost?.spec.assistantPrintedBonus === undefined && source && getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.character?.assistantDiplomacyBonus;
@@ -808,12 +851,19 @@ export function powerOf(
   if (state && catalog) for (const source of Object.values(state.instances)) {
     if (source.controllerSeat !== entry.seatId || source.zone !== "agenda" || source.faceDown || source.neutralized || cardTextBlanked(state, source, catalog)) continue;
     const definition = catalog.get(source.definitionId), per = definition && getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId])?.agenda?.powerPerBabylonInfluence;
-    if (per) agendaPower += Math.floor(effectiveBabylonInfluence(state, catalog) / per);
+    let sourcePower=0;
+    if (per) sourcePower += Math.floor(effectiveBabylonInfluence(state, catalog) / per);
     const agenda = definition && getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId])?.agenda;
-    if (agenda?.powerPerInnerCircleRace) agendaPower += new Set(controlled(state, entry.seatId, "innerCircle").filter(card => catalog.get(card.definitionId)?.primaryType === "character").map(card => effectiveRace(card, catalog.get(card.definitionId)!) ?? "Neutral")).size;
-    if (agenda?.powerPerReadyFleetUnmodifiedAbove !== undefined) agendaPower += controlled(state, entry.seatId).filter(card => (card.zone === "support" || card.zone === "innerCircle") && !card.rotated && !card.neutralized && catalog.get(card.definitionId)?.primaryType === "fleet" && (catalog.get(card.definitionId)!.printedAbilities.military ?? 0) > agenda.powerPerReadyFleetUnmodifiedAbove!).length;
+    if (agenda?.powerPerInnerCircleRace) sourcePower += new Set(controlled(state, entry.seatId, "innerCircle").filter(card => catalog.get(card.definitionId)?.primaryType === "character").map(card => effectiveRace(card, catalog.get(card.definitionId)!) ?? "Neutral")).size;
+    if (agenda?.powerPerReadyFleetUnmodifiedAbove !== undefined) sourcePower += controlled(state, entry.seatId).filter(card => (card.zone === "support" || card.zone === "innerCircle") && !card.rotated && !card.neutralized && catalog.get(card.definitionId)?.primaryType === "fleet" && (catalog.get(card.definitionId)!.printedAbilities.military ?? 0) > agenda.powerPerReadyFleetUnmodifiedAbove!).length;
     const threshold = definition && getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId])?.agenda?.powerPerReadyCharacterAbilityThreshold;
-    if (threshold) agendaPower += controlled(state, entry.seatId).filter(card => (card.zone === "support" || card.zone === "innerCircle") && !card.rotated && !card.neutralized && catalog.get(card.definitionId)?.primaryType === "character" && ["diplomacy", "intrigue", "psi", "leadership"].some(ability => currentAbility(state, card, catalog.get(card.definitionId)!, ability as AbilityName, catalog) >= threshold)).length;
+    if (threshold) sourcePower += controlled(state, entry.seatId).filter(card => (card.zone === "support" || card.zone === "innerCircle") && !card.rotated && !card.neutralized && catalog.get(card.definitionId)?.primaryType === "character" && ["diplomacy", "intrigue", "psi", "leadership"].some(ability => currentAbility(state, card, catalog.get(card.definitionId)!, ability as AbilityName, catalog) >= threshold)).length;
+    const policies=tableEnhancements(state,catalog);
+    const duplicate=policies.some(({effect})=>effect.suppressDuplicateAgendaPower) && Object.values(state.instances).filter(other=>other.zone==="agenda" && !other.faceDown && catalog.get(other.definitionId)?.identityKey===definition!.identityKey).length>1;
+    if(!duplicate){
+      const halves=policies.filter(({source:modifier,effect})=>effect.halveHostAgendaPower && modifier.attachedTo===source.id).length;
+      agendaPower+=Math.ceil(sourcePower/(2**halves));
+    }
   }
   return rating + entry.powerBonus + agendaPower - penalty;
 }

@@ -2,10 +2,107 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 1079,
-  "assessedBlockedCount": 37,
-  "unreviewedCount": 1042,
+  "blockedCount": 1074,
+  "assessedBlockedCount": 38,
+  "unreviewedCount": 1036,
   "tasks": [
+    {
+      "id": "live-agenda-power-policies",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:1032",
+          "name": "Obstacles to Victory",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "All power conferred by the target agenda is halved."
+        },
+        {
+          "id": "owner:1730",
+          "name": "Zero Sum Game",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "Each agenda with more than one (revealed) copy in play generates no power bonuses."
+        }
+      ],
+      "capability": "Per-agenda continuous power attribution with live halving and revealed duplicate suppression",
+      "evidence": "docs/table-policies-batch.md; powerOf; R2:p84:e9, p15:e9",
+      "gap": "Completed Obstacles to Victory and Zero Sum Game. Aggregate continuous power per agenda before rounding; keep instant power and unrelated agenda abilities intact. Count revealed identity copies even when their text is blanked, but never hidden copies.",
+      "acceptance": "Actual agenda target and reveal choices; duplicate identity versus different agendas; odd power, permanent power, source/host removal, blanking, event reversal and snapshots.",
+      "blockedCount": 0
+    },
+    {
+      "id": "khari-title-and-member-auras",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:751",
+          "name": "Kha'Ri Citadel",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "Limited. All Kha'Ri characters gain +1 Diplomacy, +1 Intrigue, and +1 Leadership. Members of the Kha'Ri gain +1 damage resistance for every 2 Members of the Kha'Ri in play."
+        }
+      ],
+      "capability": "Global title-based character abilities with a separate completed-pair Member resistance count",
+      "evidence": "docs/table-policies-batch.md; characterTraitAura; R2:p58:e11; R1 Damage Resistance",
+      "gap": "Completed Kha'Ri Citadel. All bold Kha'Ri titles receive three abilities, but only Members receive resistance. Count Members across factions, including neutralized or blanked characters whose printed titles remain.",
+      "acceptance": "Advisors/representatives versus Members; actual attack damage after halving; direct damage; source removal/blanking, title loss, Nowhere But Down and secondary neutralization.",
+      "blockedCount": 0
+    },
+    {
+      "id": "suspended-free-trade-states",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:1112",
+          "name": "Popular Tariffs",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "All Free Trade states where either faction has a tension toward the other of 4 or more are suspended (they are not in effect).  Such states still end if the factions go to war."
+        }
+      ],
+      "capability": "Suspended treaty availability shared by event qualification, location rating and scheduled trade payments",
+      "evidence": "docs/table-policies-batch.md; activeFreeTrade; R1 States",
+      "gap": "Completed Popular Tariffs. Preserve the treaty record while either directed tension is at least four; automatically resume on lower tension/source departure. Actual war still ends the stored Free Trade state.",
+      "acceptance": "Both directions, civil-war faction endpoints, threshold crossings, real income and event payment, Trade War collection and war destroying a suspended treaty.",
+      "blockedCount": 0
+    },
+    {
+      "id": "live-shadow-war-threshold",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:1517",
+          "name": "The Young Races Rise",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "For each 5 influence Babylon 5 possesses, the Influence needed by the Shadows and the Vorlons to begin the Shadow War increases by +1."
+        }
+      ],
+      "capability": "Automatic elder-influence trigger with completed Babylon influence groups and persistent war state",
+      "evidence": "docs/table-policies-batch.md; shadowWarThreshold; R1 p.5; R2:p108:e3",
+      "gap": "Completed The Young Races Rise. Each active source adds one per completed five effective Babylon influence. Evaluate actual Shadow/Vorlon influence after effects and authoritative updates, including source removal and lower Babylon influence. Explicit war-start effects remain explicit.",
+      "acceptance": "Both elder forces, exact threshold, source stacking/blanking/removal, effective Babylon bonuses, ordinary twenty trigger, persistent war and reversal retaining secondary consequences.",
+      "blockedCount": 0
+    },
+    {
+      "id": "entry-bestowed-racial-marks",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:1519",
+          "name": "Thenta Makur",
+          "type": "group",
+          "coverage": "blocked",
+          "effectiveText": "All Narn characters in play gain a Strife Mark while Thenta Makur is in play."
+        }
+      ],
+      "capability": "Source-bestowed Strife at initial and subsequent Narn character entries, with purge history",
+      "evidence": "R2:p124:e2-e4, p47:e3; Thenta Makur owner printing",
+      "gap": "Thenta Makur remains blocked. A continuously recomputed mark aura is incorrect: purged marks do not return. Implement per-source recipient entry receipts, source teardown, replacement and source-symbolic-mark handling before enabling.",
+      "acceptance": "Initial and later entries; purging never refreshes; source leaving, re-entry generations, G'Kar Forsaken replacement and character-only recipients.",
+      "blockedCount": 1
+    },
     {
       "id": "fixed-ability-and-printed-fleet-penalties",
       "category": "extension-needed",
@@ -3642,12 +3739,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:751",
-      "name": "Kha'Ri Citadel",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:753",
       "name": "Kill Them All",
       "type": "event",
@@ -4626,12 +4717,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1032",
-      "name": "Obstacles to Victory",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1033",
       "name": "Offer a Position",
       "type": "event",
@@ -4923,12 +5008,6 @@
       "id": "owner:1109",
       "name": "Political Pull",
       "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1112",
-      "name": "Popular Tariffs",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {
@@ -6480,21 +6559,9 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1517",
-      "name": "The Young Races Rise",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1518",
       "name": "Their Own Destiny",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1519",
-      "name": "Thenta Makur",
-      "type": "group",
       "category": "unreviewed"
     },
     {
@@ -7293,12 +7360,6 @@
       "id": "owner:1729",
       "name": "Zathras'",
       "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1730",
-      "name": "Zero Sum Game",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {

@@ -38230,7 +38230,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Limited. All Kha'Ri characters gain +1 Diplomacy, +1 Intrigue, and +1 Leadership. Members of the Kha'Ri gain +1 damage resistance for every 2 Members of the Kha'Ri in play."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.khari-citadel"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "kha'ri_citadel.webp"
@@ -38247,9 +38249,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Owner printing 751 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -52524,7 +52526,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "All power conferred by the target agenda is halved."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.obstacles-to-victory"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "obstacles_to_victory.webp"
@@ -52541,9 +52545,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[agenda] wave=blocked",
+    "coverageNote": "Owner printing 1032 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -56566,7 +56570,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "All Free Trade states where either faction has a tension toward the other of 4 or more are suspended (they are not in effect).  Such states still end if the factions go to war."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.popular-tariffs"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "popular_tariffs.webp"
@@ -56583,9 +56589,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil] wave=politics",
+    "coverageNote": "Owner printing 1112 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -77048,7 +77054,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "For each 5 influence Babylon 5 possesses, the Influence needed by the Shadows and the Vorlons to begin the Shadow War increases by +1."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.young-races-rise"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "the_young_races_rise.webp"
@@ -77065,9 +77073,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil] wave=politics",
+    "coverageNote": "Owner printing 1517 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -87930,7 +87938,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Each agenda with more than one (revealed) copy in play generates no power bonuses."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.zero-sum-game"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "zero_sum_game.webp"
@@ -87947,9 +87957,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[agenda] wave=blocked",
+    "coverageNote": "Owner printing 1730 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

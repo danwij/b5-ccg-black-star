@@ -1,3 +1,4 @@
+import {tablePolicyIds,probeTablePolicy} from "../table-policy-fixtures";
 import {abilityStateIds,probeAbilityState} from "../ability-state-fixtures";
 import {racialAttackIds,probeRacialAttack} from "../racial-attack-fixtures";
 import {outsideAttackIds,probeOutsideAttack} from "../outside-attack-fixtures";
@@ -308,6 +309,7 @@ export function probeCore(plan: CardTestPlan): void {
  * Also asserts the nearest illegal neighbor when a target kind exists.
  */
 export function probeMechanism(plan: CardTestPlan): void {
+  if(tablePolicyIds.includes(plan.card.id)){probeTablePolicy(plan.card.id);return;}
   if(abilityStateIds.includes(plan.card.id)){probeAbilityState(plan.card.id);return;}
   if(racialAttackIds.includes(plan.card.id)){probeRacialAttack(plan.card.id);return;}
   if(outsideAttackIds.includes(plan.card.id)){probeOutsideAttack(plan.card.id);return;}
@@ -2312,6 +2314,7 @@ export function probeMechanism(plan: CardTestPlan): void {
  * Asserts type eligibility and, for fleet-AOE aftermaths, that each fleet is a participant target.
  */
 export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefinition, interactType: CardType): void {
+  if(tablePolicyIds.includes(plan.card.id)){probeTablePolicy(plan.card.id,counterpart);return;}
   if(abilityStateIds.includes(plan.card.id)){probeAbilityState(plan.card.id,counterpart);return;}
   if(racialAttackIds.includes(plan.card.id)){probeRacialAttack(plan.card.id,counterpart);return;}
   if(outsideAttackIds.includes(plan.card.id)){probeOutsideAttack(plan.card.id,counterpart);return;}

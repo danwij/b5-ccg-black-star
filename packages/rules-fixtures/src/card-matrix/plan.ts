@@ -365,6 +365,10 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
   if (behavior?.group?.sponsorEnhancements) for (const type of ["enhancement","character","fleet","group"] as CardType[]) addType(into,type);
   if (["owner:40","owner:604"].includes(card.id)) addType(into,"conflict");
   if (["owner:363","owner:768","owner:293","owner:1119"].includes(card.id)) addType(into,"character");
+  if(behavior?.enhancement?.characterTraitAura)addType(into,"character");
+  if(behavior?.enhancement?.suppressDuplicateAgendaPower || behavior?.enhancement?.halveHostAgendaPower)addType(into,"agenda");
+  if(behavior?.enhancement?.suspendFreeTradeAtTension!==undefined){addType(into,"location");addType(into,"event");}
+  if(behavior?.enhancement?.shadowWarThresholdPerBabylon)addType(into,"enhancement");
   if (card.id==="owner:1485") addType(into,"fleet");
   if (["owner:217","owner:662","owner:910","owner:972"].includes(card.id)) addType(into,"character");
   if (card.id==="owner:1039") addType(into,"fleet");
@@ -654,7 +658,7 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
     addType(into, behavior.contingency.attachTo === "fleet" ? "fleet" : "character");
     if (behavior.contingency.requireHostWithoutWeapon) addType(into, "enhancement");
   }
-  if (behavior.enhancement?.attachTo === "any-in-play" || behavior.enhancement?.protectHostFromOtherEvents) for (const type of ["character", "fleet", "group", "location", "enhancement", "agenda", "conflict", "event"] as CardType[]) addType(into, type);
+  if ((behavior.enhancement?.attachTo === "any-in-play" && !behavior.enhancement.requireHostType) || behavior.enhancement?.protectHostFromOtherEvents) for (const type of ["character", "fleet", "group", "location", "enhancement", "agenda", "conflict", "event"] as CardType[]) addType(into, type);
   if (behavior.enhancement?.hostAttackResistPerInnerCircleTrait || behavior.enhancement?.requireHostAmbassadorRace) addType(into, "character");
   if (behavior.enhancement?.restoreCapturedLocationText) addType(into, "location");
   if (behavior.enhancement?.blockFleetRepair) { addType(into, "fleet"); addType(into, "location"); }
