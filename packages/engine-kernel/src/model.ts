@@ -610,6 +610,7 @@ export interface MatchState {
     rotations: Array<{id: string; generation: number; seatId: string; cost: number}>;
   };
   attackContext: {
+    returnSource?: AbilityName;
     attackerId: string; targetId: string; conflictId: string;
     attackOption?: string; actor?: string; forceHalfOnTarget?: boolean;
     discardSpecialAttacker?: boolean;

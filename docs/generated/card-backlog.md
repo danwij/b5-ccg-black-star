@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 1039 blocked printings; 36 assessed; 1003 unreviewed. 59 work packages cover the assessed sample. These are not 59 missing engine primitives.
+Current generated pool: 1034 blocked printings; 38 assessed; 996 unreviewed. 61 work packages cover the assessed sample. These are not 61 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,43 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### participation-withdrawal-and-lockout
+
+Classification: extension-needed. Currently blocked: 2.
+
+Capability: Explicit character withdrawal versus prohibition on further participation.
+
+Cards:
+
+- Exhaustion (owner:469; event; blocked)
+- Obey (owner:1029; event; blocked)
+
+Existing code to inspect: Exhaustion and Obey owner text; ready-action withdrawal receipts; source/target generation and participation history.
+
+Remaining assessment/work: Keep both blocked. Exhaustion needs all-role withdrawal without readying or canceling unrelated prior actions, plus exact reversal receipts. Obey needs a paid ready-teep source and conflict-target qualification, and prohibits further participation rather than erasing existing support. Compose with leaders, attacks and multiple open conflicts before enabling.
+
+Acceptance focus: Own versus conflict-target character; teep Psi at least five; rotate cost; existing versus future commitments; resolved history; source and target generations; scoped reversal, snapshots and public choices. Planning grouping only, not an unlock estimate.
+
+### corps-combat-permissions
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Completed live Corps identity, conditional combat conversion, pre-combat weapon damage and attached influence.
+
+Cards:
+
+- Assassination Device (owner:94; enhancement; enabled)
+- Join the Corps (owner:736; enhancement; enabled)
+- Miss Constance (owner:926; character; enabled)
+- Telepath Hunter (owner:1459; character; enabled)
+- The Eye (owner:1483; enhancement; enabled)
+
+Existing code to inspect: docs/corps-combat-batch.md; phase4-corps-combat.test.ts; corps-combat-choice.test.ts; R1 Teep/Used As; R2:p58:e6,p74:e7.
+
+Remaining assessment/work: Completed all five printings. Reuse active attachment racial/Corps classification, role-specific participation prohibitions, opponent-qualified conversion and defender-owned return-source choices, serializable pre-combat damage, and direct-rating reconciliation bound to the host controller.
+
+Acceptance focus: Full text; positive current versus fully-healed Psi; native versus converted source choices; before-exchange versus simultaneous damage; Unique and weapon admission; blank/departure/control changes, stale choices, snapshot/replay, public choices and five-layer matrix.
 
 ### leadership-permissions-batch
 

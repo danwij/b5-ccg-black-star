@@ -719,6 +719,8 @@ export interface CharacterBehavior {
   /** Explicit non-conflict declaration; ordinary participant attacks remain separate. */
   specialAttack?: SpecialAttackSpec;
   cannotAttackPsiCorps?: boolean;
+  participationAvoidPsiCorps?: boolean;
+  combatConversionAgainstTeep?: {source: AbilityName; as: AbilityName};
   ledFleetsMayBeAttackedOutsideConflict?: boolean;
   onlyAttackedByTrait?: string;
   opposingMilitaryWithPsi?: boolean;
@@ -929,6 +931,10 @@ export interface GroupBehavior {
 
 /** Enhancement continuous / activated effects. */
 export interface EnhancementBehavior {
+  hostRace?: string;
+  requireHostRaces?: string[];
+  hostControllerInfluence?: number;
+  opponentCharacterDamageBeforeAttack?: number;
   halfPsiOppositionForCharacterTarget?: string;
   psiCorpsCard?: boolean;
   hostAbilityRequiresReadySource?: boolean;
@@ -1722,6 +1728,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   // Fleet activation batch: mappings remain gated by complete printing worksheets.
   behavior({id:"enhancement.the-katai",enhancement:{attachTo:"fleet",allowNeutralizedHost:true,flagshipTransfer:"ready",activated:{rotate:false,allowRotated:true,target:"fleet",targetAttachedHost:true,readyAction:{preserve:true,own:true,noRepeatConflict:true},influenceCost:5,validateTargets:true,ops:[{op:"readyAction",spec:{preserve:true,own:true,noRepeatConflict:true}}]}}}),
   behavior({id:"enhancement.repeating-lasers",enhancement:{attachTo:"fleet",allowNeutralizedHost:true,uniquePerHost:true,cannotBecomeFactionEnhancement:true,namedHostSponsorDiscount:{names:["Excalibur","Victory"],amount:12},activated:{rotate:true,target:"fleet",targetAttachedHost:true,requireHostAttackThisTurn:true,readyAction:{preserve:true,own:true,noRepeatConflict:true,withdraw:true},validateTargets:true,ops:[{op:"readyAction",spec:{preserve:true,own:true,noRepeatConflict:true,withdraw:true}}]}}}),
+  behavior({id:"enhancement.assassination-device",enhancement:{attachTo:"character",hostControl:"any",allowNeutralizedHost:true,uniquePerHost:true,exclusiveWeapon:true,hostAttackOutgoingBonus:1,opponentCharacterDamageBeforeAttack:1}}),
+  behavior({id:"enhancement.join-the-corps",enhancement:{attachTo:"character",hostControl:"any",allowNeutralizedHost:true,uniquePerHost:true,requireHostRaces:["Neutral","Human"],requireHostPsiGreaterThan:0,hostRace:"Human",hostBoldTraits:["Psi Corps"]}}),
+  behavior({id:"enhancement.the-eye",enhancement:{attachTo:"character",hostControl:"any",allowNeutralizedHost:true,uniquePerHost:true,requireHostRace:"Centauri",requireSponsorRace:"Centauri",hostGrantsPrintedMarks:true,hostControllerInfluence:1}}),
+  behavior({id:"character.miss-constance",character:{participationAvoidPsiCorps:true}}),
+  behavior({id:"character.telepath-hunter",character:{combatConversionAgainstTeep:{source:"intrigue",as:"psi"}}}),
   behavior({id:"enhancement.black-omega-squadron",enhancement:{attachTo:"fleet",hostControl:"any",allowNeutralizedHost:true,squadron:true,uniquePerHost:true,psiCorpsCard:true,hostAbility:{ability:"military",amount:1},hostAbilityRequiresReadySource:true,activated:{rotate:true,target:"fleet",fleetTargetAnyFaction:true,targetAttachedHost:true,validateTargets:true,ops:[{op:"grantActionAttackResistance",amount:2}]}}}),
   behavior({id:"enhancement.first-squadron",enhancement:{attachTo:"fleet",hostControl:"any",allowNeutralizedHost:true,squadron:true,uniquePerHost:true,hostAbility:{ability:"military",amount:1},hostAbilityRequiresReadySource:true,activated:{rotate:true,target:"fleet",fleetTargetAnyFaction:true,targetSharesHostConflict:true,forbidOwnTarget:true,validateTargets:true,ops:[{op:"dealDamage",amount:1,attack:false}]}}}),
   behavior({id:"enhancement.second-squadron",enhancement:{attachTo:"fleet",hostControl:"any",allowNeutralizedHost:true,squadron:true,uniquePerHost:true,hostAbility:{ability:"military",amount:1},hostAbilityRequiresReadySource:true,activated:{rotate:true,target:"any-in-play",targetLocationOfHostConflict:true,forbidOwnTarget:true,validateTargets:true,ops:[{op:"dealDamage",amount:3,attack:false}]}}}),

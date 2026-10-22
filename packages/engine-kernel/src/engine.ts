@@ -592,6 +592,11 @@ export class Engine {
       if(!this.abilityUseSources(attacker,ability).length){this.log("public",`${this.def(attacker).name} cannot use the selected ability; no influence is applied.`);this.state.cursor=this.turnOrder().indexOf(attacker.controllerSeat);this.promptAction(false);return;}
       this.attack(String(pending.resume.attackerSeat),String(pending.resume.action),undefined,ability);return;
     }
+    if(pending.resume.flow==="combat-return-ability"){
+      const attacker=this.state.instances[String(pending.resume.attackerId)],target=this.state.instances[String(pending.resume.targetId)];
+      if(!attacker || !target || target.controllerSeat!==actor || attacker.entryGeneration!==pending.resume.attackerGeneration || target.entryGeneration!==pending.resume.targetGeneration)throw new Error("That combat entry changed.");
+      this.attack(String(pending.resume.attackerSeat),String(pending.resume.action),pending.resume.selectedSource as AbilityName,pending.resume.selectedEffective as AbilityName,optionIds[0] as AbilityName);return;
+    }
     if (pending.resume.flow === "attack-ability") {
       const attacker = this.state.instances[String(pending.resume.attackerId)], target = this.state.instances[String(pending.resume.targetId)];
       if (!attacker || !target || attacker.entryGeneration !== pending.resume.attackerGeneration || target.entryGeneration !== pending.resume.targetGeneration) throw new Error("That attack entry changed.");
@@ -3848,7 +3853,8 @@ export class Engine {
   ): boolean {
     if (!enhancement) return true;
     const definition = this.def(host);
-    if (enhancement.requireHostPsiCorps && !this.psiCorpsCard(definition)) return false;
+    if (enhancement.requireHostPsiCorps && !this.instancePsiCorps(host)) return false;
+    if(enhancement.requireHostRaces && !enhancement.requireHostRaces.includes(this.race(host)??"Neutral"))return false;
     if(enhancement.requireHostTypes && !enhancement.requireHostTypes.includes(definition.primaryType))return false;
     if (enhancement.liftHomeDefenseRestriction && (definition.primaryType !== "fleet" ||
       (/\bhomeworld\b/i.test(definition.name) || this.effectiveBoldTraits(host).some(trait => /homeworld/i.test(trait))) || !this.behavior(host)?.fleet?.homeDefenseOnly || this.hostTextBlanked(host) ||
@@ -8213,7 +8219,7 @@ export class Engine {
     this.checkNeutralization(joining);
   }
 
-  private attack(actor: string, option: string, selectedSource?: AbilityName, selectedEffective?: AbilityName): void {
+  private attack(actor: string, option: string, selectedSource?: AbilityName, selectedEffective?: AbilityName, selectedDefense?:AbilityName): void {
     const [, attackerId, targetId, conflictId] = option.split(":");
     const attacker = this.state.instances[attackerId];
     if (attacker && this.actionBanned(attacker,"attack")) throw new Error("That canceled attack cannot repeat.");
@@ -8230,7 +8236,7 @@ export class Engine {
     const effectiveOptions:AbilityName[] = outside ? (specialAbilities.length?specialAbilities:this.retaliationAttackAbilities(attacker,target)) : this.attackEffectiveAbilities(target, conflict!);
     if (selectedEffective && !effectiveOptions.includes(selectedEffective)) throw new Error("That attack ability is no longer legal.");
     if (!selectedEffective && effectiveOptions.length > 1) {
-      const options = effectiveOptions.flatMap(effective => this.abilityUseSources(attacker, effective).map(source =>
+      const options = effectiveOptions.flatMap(effective => this.abilityUseSources(attacker, effective,"attack",undefined,target).map(source =>
         ({ id: `${effective}:${source}`, label: `Attack using ${source}${source === effective ? "" : ` as ${effective}`}` })));
       if (options.length > 1) {
         this.prompt(this.choice({ chooserSeat: actor, kind: "list", optional: false, visibility: "public", prompt: "Choose the ability for this attack.",
@@ -8240,10 +8246,18 @@ export class Engine {
       selectedEffective = options[0]?.id.split(":")[0] as AbilityName;
     }
     const effective = selectedEffective ?? effectiveOptions[0];
-    const sources = this.abilityUseSources(attacker, effective);
+    const sources = this.abilityUseSources(attacker, effective,"attack",undefined,target);
     if (selectedSource && !sources.includes(selectedSource)) throw new Error("That attack ability is no longer legal.");
-    if (!selectedSource && this.conversionSources(attacker, effective).length && sources.length > 1) { this.promptAbilityUse(actor, attacker, option, sources, target,effective); return; }
+    if (!selectedSource && sources.length > 1) { this.promptAbilityUse(actor, attacker, option, sources, target,effective); return; }
     selectedSource ??= sources[0];
+    const conversion=this.combatConversion(target,attacker);
+    if(conversion?.as===effective){
+      const defense=[...new Set([effective,...this.abilityUseSources(target,effective,"attack",undefined,attacker)])];
+      if(selectedDefense && !defense.includes(selectedDefense))throw new Error("That return ability is no longer legal.");
+      if(!selectedDefense){
+        this.prompt(this.choice({chooserSeat:target.controllerSeat,kind:"list",optional:false,visibility:"public",prompt:"Choose the ability for return damage.",publicPrompt:`${this.name(target.controllerSeat)} is choosing a return ability.`,options:defense.map(source=>({id:source,label:`${source}${source===effective?"":` as ${effective}`}`})),min:1,max:1,resume:{flow:"combat-return-ability",action:option,attackerSeat:actor,attackerId:attacker.id,attackerGeneration:attacker.entryGeneration,targetId:target.id,targetGeneration:target.entryGeneration,selectedSource,selectedEffective:effective}}));return;
+      }
+    }else if(selectedDefense && selectedDefense!==effective && !this.abilityUseSources(target,effective,"attack",undefined,attacker).includes(selectedDefense))throw new Error("That return conversion changed.");
     const halfSource = this.optionalHalfFleetSource(target);
     if (halfSource) {
       this.prompt(this.choice({
@@ -8263,7 +8277,7 @@ export class Engine {
       }));
       return;
     }
-    this.beginAttackDamage(actor, option, false, selectedSource, effective);
+    this.beginAttackDamage(actor, option, false, selectedSource, effective,selectedDefense);
   }
 
   private optionalHalfFleetSource(target: CardInstance): CardInstance | undefined {
@@ -8302,7 +8316,7 @@ export class Engine {
     this.beginAttackDamage(attackerSeat, attackOption, applyHalf, pending.resume.selectedSource as AbilityName | undefined, pending.resume.selectedEffective as AbilityName | undefined);
   }
 
-  private beginAttackDamage(actor: string, option: string, forceHalfOnTarget: boolean, selectedSource?: AbilityName, selectedEffective?: AbilityName): void {
+  private beginAttackDamage(actor: string, option: string, forceHalfOnTarget: boolean, selectedSource?: AbilityName, selectedEffective?: AbilityName, returnSource?:AbilityName): void {
     const [, attackerId, targetId, conflictId] = option.split(":");
     const attacker = this.state.instances[attackerId];
     if (attacker && this.actionBanned(attacker,"attack")) throw new Error("That canceled attack cannot repeat.");
@@ -8328,14 +8342,19 @@ export class Engine {
       }
     }
     this.rotateCard(attacker);
-    beginCardAction(this.state,attacker,"attack");
+    const attackAction=beginCardAction(this.state,attacker,"attack");
+    for(const [card,opponent,source] of [[attacker,attacked,selectedSource],[attacked,attacker,returnSource]] as const){
+      const conversion=this.combatConversion(card,opponent);
+      if(conversion && conversion.as===ability && source===conversion.source && !(card.abilityConversions??[]).some(grant=>grant.source===source && grant.as===ability && grant.untilTurn===this.state.turn))(card.abilityConversions??=[]).push({source,as:ability,untilTurn:this.state.turn,cardActionId:attackAction.id});
+    }
+
     if(conflict){
       conflict.commitments.push({ instanceId: attackerId, seatId: actor, sideSeat: actor, role: "attack", sourceAbility: selectedSource ?? ability, asAbility: ability });
       this.applyParticipationEntry(conflict, attacker, true);
       this.joinFleetLeaders(conflict, attacker);
     }
     if (attacker.neutralized) { this.noteChance(actor, true); this.afterAction(actor, true); return; }
-    this.state.attackContext = { attackerId, targetId, conflictId, actor, attackOption: option, forceHalfOnTarget, ...(outside?{outsideConflict:true,attackerGeneration:attacker.entryGeneration,targetGeneration:attacked.entryGeneration,attackAbility:ability,sourceAbility:selectedSource??ability,discardSpecialAttacker:special && this.specialAttackSpec(attacker,granted)?.discardAfterAttack}:{}) };
+    this.state.attackContext = { attackerId, targetId, conflictId, actor, attackOption: option, forceHalfOnTarget, returnSource, ...(outside?{outsideConflict:true,attackerGeneration:attacker.entryGeneration,targetGeneration:attacked.entryGeneration,attackAbility:ability,sourceAbility:selectedSource??ability,discardSpecialAttacker:special && this.specialAttackSpec(attacker,granted)?.discardAfterAttack}:{}) };
     if (this.anyContingencyMatches("preAttack")) {
       this.openResponses("preAttack");
       return;
@@ -8384,7 +8403,7 @@ export class Engine {
         outgoingAttack += this.markTotal(attacker, "conspiracy");
       }
       let outgoingReturn = targetCommitment
-        ? (targetCommitment.halfContribution ? Math.ceil(this.outgoingDamage(target, targetCommitment.sourceAbility) / 2) : this.outgoingDamage(target, targetCommitment.sourceAbility)) +
+        ? (targetCommitment.halfContribution ? Math.ceil(this.outgoingDamage(target, reaction?.returnSource??targetCommitment.sourceAbility) / 2) : this.outgoingDamage(target, reaction?.returnSource??targetCommitment.sourceAbility)) +
           this.strifeAttackDamage(target) +
           this.attackOutgoingBonus(target)
         : 0;
@@ -9585,6 +9604,10 @@ export class Engine {
     return total;
   }
 
+  private instancePsiCorps(card:CardInstance):boolean {
+    return this.psiCorpsCard(this.def(card)) || this.effectiveBoldTraits(card).some(trait=>/psi corps/i.test(trait));
+  }
+
   private psiCorpsCard(definition:CardDefinition):boolean {
     return definition.printedRace==="Psi Corps" || definition.boldTraits.some(trait=>/psi corps/i.test(trait)) || Boolean(getBehavior(definition.behaviorRefsByRuleset[this.state.manifest.rulesetId])?.group?.psiCorpsCard || getBehavior(definition.behaviorRefsByRuleset[this.state.manifest.rulesetId])?.fleet?.psiCorpsCard || getBehavior(definition.behaviorRefsByRuleset[this.state.manifest.rulesetId])?.enhancement?.psiCorpsCard);
   }
@@ -9608,7 +9631,7 @@ export class Engine {
 
   private reconcileDirectRating():void {
     for(const seat of this.state.factions){
-      const desired=controlled(this.state,seat.seatId).filter(source=>this.inPlay(source) && !this.hostTextBlanked(source)).reduce((sum,source)=>sum+(this.behavior(source)?.character?.directInfluenceRatingBonus??0),0);
+      const desired=controlled(this.state,seat.seatId).filter(source=>this.inPlay(source) && !this.hostTextBlanked(source)).reduce((sum,source)=>sum+(this.behavior(source)?.character?.directInfluenceRatingBonus??0),0)+Object.values(this.state.instances).filter(source=>this.inPlay(source) && !source.neutralized && !this.hostTextBlanked(source) && source.attachedTo && this.state.instances[source.attachedTo]?.controllerSeat===seat.seatId && this.inPlay(this.state.instances[source.attachedTo])).reduce((sum,source)=>sum+(this.behavior(source)?.enhancement?.hostControllerInfluence??0),0);
       const delta=desired-(seat.directRatingBonusApplied??0);
       if(delta){seat.influenceRating=Math.max(3,seat.influenceRating+delta);seat.appliedInfluence=Math.min(seat.appliedInfluence,seat.influenceRating);}
       seat.directRatingBonusApplied=desired;
@@ -9665,7 +9688,7 @@ export class Engine {
     if (definition.subtypes.includes("Drakh")) return false;
     if (this.sponsorCost(seat, definition) === "illegal") return false;
     if (!this.identityAllows(definition)) return false;
-    if(!seat.psiCorps && this.psiCorpsCard(definition) && controlled(this.state,seat.seatId).filter(source=>this.inPlay(source) && this.psiCorpsCard(this.def(source))).length>=this.sponsorshipConspiracy(seat,definition))return false;
+    if(!seat.psiCorps && this.psiCorpsCard(definition) && controlled(this.state,seat.seatId).filter(source=>this.inPlay(source) && this.instancePsiCorps(source)).length>=this.sponsorshipConspiracy(seat,definition))return false;
     if (seat.psiCorps && !this.psiCorpsCard(definition) && definition.printedRace && definition.printedRace !== "Psi Corps" && definition.printedRace !== "Neutral") {
       const allowed = this.factionMarkTotal(seat,"conspiracy");
       if (this.restrictedCount(seat) >= allowed) return false;
@@ -9898,6 +9921,7 @@ export class Engine {
   }
 
   private fleetPreludeDamage(host: CardInstance, opponent: CardInstance): number {
+    if(this.def(host).primaryType==="character" && this.def(opponent).primaryType==="character")return this.activeHostEnhancements(host).reduce((sum,effect)=>sum+(effect.opponentCharacterDamageBeforeAttack??0),0);
     if (this.def(opponent).primaryType !== "fleet") return 0;
     return this.activeHostEnhancements(host).reduce((sum, effect) => sum + (effect.opponentFleetDamageBeforeAttack ?? 0), 0) +
       (!this.hostTextBlanked(host) && this.behavior(host)?.fleet?.sponsorModeChoice && host.fleetMode === "pre-attack" ? 1 : 0);
@@ -10184,6 +10208,11 @@ export class Engine {
     if (this.actionBanned(card,role) || !this.participationTextAllows(card, conflict) || !this.canRotateCard(card)) return false;
     if (card.zone !== "support" && card.zone !== "innerCircle") return false;
     if (!this.hostTextBlanked(card)) {
+      if(this.behavior(card)?.character?.participationAvoidPsiCorps){
+        const target=conflict.targetCardId?this.state.instances[conflict.targetCardId]:undefined;
+        if(role==="oppose" && faction(this.state,conflict.initiatorSeat).psiCorps)return false;
+        if(role==="support" && ((conflict.targetFactionSeat && faction(this.state,conflict.targetFactionSeat).psiCorps) || (target && (conflict.targetCardGeneration===undefined || target.entryGeneration===conflict.targetCardGeneration) && this.instancePsiCorps(target))))return false;
+      }
       if (role === "support" && this.behavior(card)?.fleet?.cannotSupport) return false;
       if (role === "support" && conflict.initiatorSeat === card.controllerSeat && this.behavior(card)?.character?.supportOwnConflictRequiresPriorCharacter &&
           !conflict.commitments.some((entry) => entry.instanceId !== card.id && this.state.instances[entry.instanceId] && this.def(this.state.instances[entry.instanceId]).primaryType === "character")) return false;
@@ -10264,8 +10293,14 @@ export class Engine {
     return !restriction || (source !== restriction.ability && effective !== restriction.ability) || (role === "oppose" && conflict?.type === restriction.conflictType);
   }
 
-  private abilityUseSources(card: CardInstance, effective: AbilityName, role: "attack" | "support" | "oppose" = "attack", conflict?: ConflictState): AbilityName[] {
-    return [...new Set([effective, ...this.conversionSources(card, effective)])]
+  private combatConversion(card:CardInstance,opponent?:CardInstance):{source:AbilityName;as:AbilityName}|undefined {
+    const spec=!this.hostTextBlanked(card)?this.behavior(card)?.character?.combatConversionAgainstTeep:undefined;
+    return spec && opponent && this.def(opponent).primaryType==="character" && preDamageAbility(this.state,opponent,this.def(opponent),"psi",this.deps.catalog)>0 ? spec : undefined;
+  }
+
+  private abilityUseSources(card: CardInstance, effective: AbilityName, role: "attack" | "support" | "oppose" = "attack", conflict?: ConflictState, opponent?:CardInstance): AbilityName[] {
+    const combat=role==="attack"?this.combatConversion(card,opponent):undefined;
+    return [...new Set([effective, ...this.conversionSources(card, effective),...(combat?.as===effective?[combat.source]:[])])]
       .filter(source => this.abilityUseAllowed(card, source, role, conflict, effective) && currentAbility(this.state, card, this.def(card), source, this.deps.catalog) > 0);
   }
 
@@ -10438,7 +10473,7 @@ export class Engine {
   }
 
   private cannotBeAttacked(card: CardInstance, attacker?: CardInstance): boolean {
-    if(attacker && !this.hostTextBlanked(attacker) && this.behavior(attacker)?.character?.cannotAttackPsiCorps && this.psiCorpsCard(this.def(card)))return true;
+    if(attacker && !this.hostTextBlanked(attacker) && this.behavior(attacker)?.character?.cannotAttackPsiCorps && this.instancePsiCorps(card))return true;
     if (!this.hostTextBlanked(card)) {
       if (this.behavior(card)?.fleet?.cannotBeAttacked) return true;
       const trait = this.behavior(card)?.character?.onlyAttackedByTrait;
@@ -10461,7 +10496,7 @@ export class Engine {
   private retaliationAttackAbilities(attacker:CardInstance,target:CardInstance):AbilityName[] {
     const baseline=this.outsideAttackAbility(attacker,target);
     const grants=this.def(attacker).primaryType==="character" && this.def(target).primaryType==="character" ? (target.specialRetaliations??[]).filter(grant=>grant.generation===target.entryGeneration && (!grant.seat || grant.seat===attacker.controllerSeat)).map(grant=>grant.ability):[];
-    return [...new Set([...(baseline?[baseline]:[]),...grants])].filter(ability=>this.abilityUseSources(attacker,ability).length>0);
+    return [...new Set([...(baseline?[baseline]:[]),...grants])].filter(ability=>this.abilityUseSources(attacker,ability,"attack",undefined,target).length>0);
   }
 
   private specialAttackSpec(attacker:CardInstance,granted=false) {
@@ -10488,7 +10523,7 @@ export class Engine {
       if(special){
         const abilities=this.specialAttackAbilities(attacker,target,granted);
         if(spendable(faction(this.state,attacker.controllerSeat))<(this.specialAttackSpec(attacker,granted)?.cost??0))return;
-        return abilities.find(ability=>this.abilityUseSources(attacker,ability).length>0);
+        return abilities.find(ability=>this.abilityUseSources(attacker,ability,"attack",undefined,target).length>0);
       }
       const permission=!this.hostTextBlanked(attacker)?this.behavior(attacker)?.character?.outsideAttackRace:undefined;
       if(permission && this.race(target)===permission.race && (!permission.requireTargetPositiveAbility || currentAbility(this.state,target,this.def(target),permission.ability,this.deps.catalog)>0))return permission.ability;
@@ -10524,7 +10559,7 @@ export class Engine {
       const restricted=!this.hostTextBlanked(attacker)?this.behavior(attacker)?.character?.cannotAttackMundaneRace:undefined;
       if(restricted && this.race(target)===restricted && this.def(target).primaryType==="character" && preDamageAbility(this.state,target,this.def(target),"psi",this.deps.catalog)<=0)return false;
       const ability=this.outsideAttackAbility(attacker,target,special,granted);
-      return ability!==undefined && this.abilityUseSources(attacker,ability).length>0;
+      return ability!==undefined && this.abilityUseSources(attacker,ability,"attack",undefined,target).length>0;
     });
   }
 
@@ -10550,7 +10585,7 @@ export class Engine {
         return preDamageAbility(this.state, target, this.def(target), "psi", this.deps.catalog) > 0;
       })
       .filter((target) => {
-        return this.attackEffectiveAbilities(target, conflict).some(ability => this.abilityUseSources(attacker, ability).length > 0);
+        return this.attackEffectiveAbilities(target, conflict).some(ability => this.abilityUseSources(attacker, ability,"attack",undefined,target).length > 0);
       });
   }
 
@@ -12397,7 +12432,7 @@ export class Engine {
   private restrictedCount(seat: FactionState): number {
     return controlled(this.state, seat.seatId).filter((card) => {
       const race = this.race(card);
-      return race && race !== "Psi Corps" && race !== "Neutral" && !this.psiCorpsCard(this.def(card)) && (card.zone === "support" || card.zone === "innerCircle");
+      return race && race !== "Psi Corps" && race !== "Neutral" && !this.instancePsiCorps(card) && (card.zone === "support" || card.zone === "innerCircle");
     }).length;
   }
 
@@ -13002,7 +13037,7 @@ export class Engine {
     return base.filter((seatId) => activeFactions(this.state).some((seat) => seat.seatId === seatId));
   }
 
-  private race(card: CardInstance): string | null { return effectiveRace(card, this.def(card)); }
+  private race(card: CardInstance): string | null { return effectiveRace(card, this.def(card),this.state,this.deps.catalog); }
 
   private def(card: CardInstance): CardDefinition {
     const definition = this.deps.catalog.get(card.definitionId);

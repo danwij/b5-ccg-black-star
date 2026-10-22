@@ -2052,3 +2052,11 @@ All five production mappings pass the five-layer matrix and focused/public tests
 [The completed worksheet](leadership-permissions-batch.md) covers Taylor (85), Captain Pierce (197), G'Neb (567), G'Obel (568) and Psi Bodyguard (1150). Conditional assistant authority leaves printed traits intact. Explorer modifiers affect existing abilities during valid participation. Narn fleet-leader restrictions govern admission; canceled leading actions cannot retain leader-only effects.
 
 Action-bound `protectLeader` grants prevent fleet-neutralization cascades, while `oppositionAbility` grants expose Leadership only for opposition to the chosen conflict. Both honor cancellation, scoped reversal and expiry. Psi Bodyguard offers native Intrigue versus rounded-up half-current-Psi opposition through the shared serialized choice, restricted to actual same-faction character targets. It grants no attack conversion. G'Obel counts Inner Circle Members across factions.
+
+## Corps identity and combat conversions (22 October 2026)
+
+[The completed worksheet](corps-combat-batch.md) covers Assassination Device (94), Join the Corps (736), Miss Constance (926), Telepath Hunter (1459) and The Eye (1483). `hostRace` supplies live racial loyalty without changing printed data, and the instance Corps oracle includes active attached traits. Role-specific participation prohibitions distinguish the targeted faction/card from the conflict initiator.
+
+`combatConversionAgainstTeep` qualifies by fully-healed Psi. Defender-owned return-ability choices retain source/effective ability, validate both generations before costs and serialize through the standard command API. Chosen conversion permissions expire with the turn. Character weapon prelude damage uses the existing serializable pre-combat batch, preceding the normal exchange.
+
+`hostControllerInfluence` extends direct-rating reconciliation, following the host's current controller and retaining ordinary spending, initiative and power accounting. The Eye grants its printed Destiny Mark once and enforces Centauri sponsor/host requirements under R2:p37:e5/e9. Exhaustion remains blocked in the new withdrawal/lockout planning group.

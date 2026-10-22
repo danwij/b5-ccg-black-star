@@ -2,10 +2,81 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 1039,
-  "assessedBlockedCount": 36,
-  "unreviewedCount": 1003,
+  "blockedCount": 1034,
+  "assessedBlockedCount": 38,
+  "unreviewedCount": 996,
   "tasks": [
+    {
+      "id": "participation-withdrawal-and-lockout",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:469",
+          "name": "Exhaustion",
+          "type": "event",
+          "coverage": "blocked",
+          "effectiveText": "Target a character you control.  The character is no longer participating in any conflict in any fashion.  Rotate the character if he is not already rotated"
+        },
+        {
+          "id": "owner:1029",
+          "name": "Obey",
+          "type": "event",
+          "coverage": "blocked",
+          "effectiveText": "Rotate a teep with Psi of 5 or higher and target a character who is the target of a conflict. The target cannot participate further in that conflict."
+        }
+      ],
+      "capability": "Explicit character withdrawal versus prohibition on further participation",
+      "evidence": "Exhaustion and Obey owner text; ready-action withdrawal receipts; source/target generation and participation history",
+      "gap": "Keep both blocked. Exhaustion needs all-role withdrawal without readying or canceling unrelated prior actions, plus exact reversal receipts. Obey needs a paid ready-teep source and conflict-target qualification, and prohibits further participation rather than erasing existing support. Compose with leaders, attacks and multiple open conflicts before enabling.",
+      "acceptance": "Own versus conflict-target character; teep Psi at least five; rotate cost; existing versus future commitments; resolved history; source and target generations; scoped reversal, snapshots and public choices. Planning grouping only, not an unlock estimate.",
+      "blockedCount": 2
+    },
+    {
+      "id": "corps-combat-permissions",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:94",
+          "name": "Assassination Device",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "Cannot be used with any other Weapon enhancement.  Target character inflicts +1 damage when attacking. Also, when the character attacks or is attacked, he inflicts +1 point of damage on his opponent before combat is resolved."
+        },
+        {
+          "id": "owner:736",
+          "name": "Join the Corps",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "Target a Neutral or Human character with Psi greater than 0.  The target character is now a Human Psi Corps character."
+        },
+        {
+          "id": "owner:926",
+          "name": "Miss Constance",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Miss Constance cannot support a conflict targeting the Psi Corps faction or a Psi Corps card. Miss Constance cannot oppose a conflict initiated by the Psi Corps faction."
+        },
+        {
+          "id": "owner:1459",
+          "name": "Telepath Hunter",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Multiple.  When attacking or being attacked by a teep, Telepath Hunter may use his Intrigue as Psi."
+        },
+        {
+          "id": "owner:1483",
+          "name": "The Eye",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "Unique.  The character's controller gains +1 influence while the character is enhanced by The Eye.  Character gains a Destiny Mark."
+        }
+      ],
+      "capability": "Completed live Corps identity, conditional combat conversion, pre-combat weapon damage and attached influence",
+      "evidence": "docs/corps-combat-batch.md; phase4-corps-combat.test.ts; corps-combat-choice.test.ts; R1 Teep/Used As; R2:p58:e6,p74:e7",
+      "gap": "Completed all five printings. Reuse active attachment racial/Corps classification, role-specific participation prohibitions, opponent-qualified conversion and defender-owned return-source choices, serializable pre-combat damage, and direct-rating reconciliation bound to the host controller.",
+      "acceptance": "Full text; positive current versus fully-healed Psi; native versus converted source choices; before-exchange versus simultaneous damage; Unique and weapon admission; blank/departure/control changes, stale choices, snapshot/replay, public choices and five-layer matrix.",
+      "blockedCount": 0
+    },
     {
       "id": "leadership-permissions-batch",
       "category": "extension-needed",
@@ -1775,12 +1846,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:94",
-      "name": "Assassination Device",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:95",
       "name": "Assault Troops",
       "type": "enhancement",
@@ -3005,12 +3070,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:469",
-      "name": "Exhaustion",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:470",
       "name": "Exodus",
       "type": "fleet",
@@ -3941,12 +4000,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:736",
-      "name": "Join the Corps",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:737",
       "name": "Jonathan Harris",
       "type": "character",
@@ -4559,12 +4612,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:926",
-      "name": "Miss Constance",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:927",
       "name": "Mistaken Identity",
       "type": "contingency",
@@ -4916,12 +4963,6 @@
       "id": "owner:1028",
       "name": "Number One",
       "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1029",
-      "name": "Obey",
-      "type": "event",
       "category": "unreviewed"
     },
     {
@@ -6503,12 +6544,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1459",
-      "name": "Telepath Hunter",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1464",
       "name": "Telepathic Scan",
       "type": "conflict",
@@ -6589,12 +6624,6 @@
     {
       "id": "owner:1482",
       "name": "The Dreaming",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1483",
-      "name": "The Eye",
       "type": "enhancement",
       "category": "unreviewed"
     },

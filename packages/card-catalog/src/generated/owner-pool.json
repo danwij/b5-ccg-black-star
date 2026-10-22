@@ -4785,7 +4785,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Cannot be used with any other Weapon enhancement.  Target character inflicts +1 damage when attacking. Also, when the character attacks or is attacked, he inflicts +1 point of damage on his opponent before combat is resolved."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.assassination-device"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "assassination_device.webp"
@@ -4802,9 +4804,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: enhancement.assassination-device; docs/corps-combat-batch.md; phase4-corps-combat.test.ts; corps-combat-choice.test.ts; R1 Teep/Used As/attacks; R2:p58:e6,p74:e7.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -37480,7 +37482,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a Neutral or Human character with Psi greater than 0.  The target character is now a Human Psi Corps character."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.join-the-corps"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "join_the_corps.webp"
@@ -37497,9 +37501,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[psi-corps] wave=politics",
+    "coverageNote": "Enabled published-original-v1: enhancement.join-the-corps; docs/corps-combat-batch.md; phase4-corps-combat.test.ts; corps-combat-choice.test.ts; R1 Teep/Used As/attacks; R2:p58:e6,p74:e7.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -47216,7 +47220,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Miss Constance cannot support a conflict targeting the Psi Corps faction or a Psi Corps card. Miss Constance cannot oppose a conflict initiated by the Psi Corps faction."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.miss-constance"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "miss_constance.webp"
@@ -47233,9 +47239,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[psi-corps] wave=politics",
+    "coverageNote": "Enabled published-original-v1: character.miss-constance; docs/corps-combat-batch.md; phase4-corps-combat.test.ts; corps-combat-choice.test.ts; R1 Teep/Used As/attacks; R2:p58:e6,p74:e7.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -74202,7 +74208,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple.  When attacking or being attacked by a teep, Telepath Hunter may use his Intrigue as Psi."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.telepath-hunter"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "telepath_hunter.webp"
@@ -74219,9 +74227,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.telepath-hunter; docs/corps-combat-batch.md; phase4-corps-combat.test.ts; corps-combat-choice.test.ts; R1 Teep/Used As/attacks; R2:p58:e6,p74:e7.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -75409,7 +75417,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Unique.  The character's controller gains +1 influence while the character is enhanced by The Eye.  Character gains a Destiny Mark."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.the-eye"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "the_eye.webp"
@@ -75426,9 +75436,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: enhancement.the-eye; docs/corps-combat-batch.md; phase4-corps-combat.test.ts; corps-combat-choice.test.ts; R1 Teep/Used As/attacks; R2:p58:e6,p74:e7.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
