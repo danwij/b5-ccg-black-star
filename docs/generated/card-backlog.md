@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 1019 blocked printings; 43 assessed; 976 unreviewed. 65 work packages cover the assessed sample. These are not 65 missing engine primitives.
+Current generated pool: 1014 blocked printings; 44 assessed; 970 unreviewed. 67 work packages cover the assessed sample. These are not 67 missing engine primitives.
 
 ## How to use
 
@@ -67,25 +67,61 @@ Remaining assessment/work: Completed all five full texts. Reuse owner-authorized
 
 Acceptance focus: Exact five mappings; top card versus top matching character, owner deck bottom, normal event costs/requirements after source payment, Limited/must-replace/Drakh admission, clean printed values and real supporting-card actions, end-turn return, source/target generations, stale and public choices, save/replay, five-layer matrix and relevant regressions.
 
-### ordered-discard-to-hand-follow-on
+### ordered-discard-recovery-active-batch
 
-Classification: extension-needed. Currently blocked: 5.
+Classification: extension-needed. Currently blocked: 0.
 
-Capability: Candidate group: typed top-discard retrieval to hand with distinct payments and complete surrounding text.
+Capability: Completed five-printing batch: paid recovery, agenda win/count policies, replacement discounts and actor-scoped victory.
 
 Cards:
 
-- As It Was Meant To Be (owner:91; agenda; blocked)
-- Empire Builder (owner:452; agenda; blocked)
-- Mother Ship Alpha (owner:941; fleet; blocked)
+- As It Was Meant To Be (owner:91; agenda; enabled)
+- Empire Builder (owner:452; agenda; enabled)
+- Mother Ship Alpha (owner:941; fleet; enabled)
+- Shai Alyt Neroon (owner:1344; character; enabled)
+- You Have No Power Here (owner:1716; event; enabled)
+
+Existing code to inspect: docs/discard-recovery-batch.md; engine-kernel/src/discard-recovery.ts; phase4-discard-recovery-foundation.test.ts; phase4-discard-recovery-cards.test.ts; discard-recovery-card-choice.test.ts; R1 Discarding/Owner/Marks/Major agendas; R2:p10:e5,p37:e2-e4,p49:e12,p98:e8,p99:e7-e9,p108:e14,p109:e1,p140:e6.
+
+Remaining assessment/work: Completed exactly five. Reuse serializable top/first-matching receipts, current source/payer/target checks, private five-card payment and owner-chosen ordering, printed-Military and chosen-mark costs, generation-safe retrieval responses, live sponsorship tiers, native/temporary replacement marks, permanent initiated-win marks versus counted power, conditional event irrevocability and actor-scoped victory. Resolution now retains an explicit current conflict across aftermath choices instead of reusing the player cursor. Psi Arbitrators remains separately blocked on its complete Monitored Deal dependency.
+
+Acceptance focus: Whole texts and exact five mappings; normal/illegal/nearby cases, Show the Colors and Black Omega predicates, Major versus Hidden Major, source/target/payer departure and generations, printed and temporary marks, ordinary versus protected reversal, tied simultaneous victory, fresh-engine and public MatchSession choices, all five matrix layers and relevant regressions.
+
+### power-basis-and-agenda-victory-follow-on
+
+Classification: new-mechanism-candidate. Currently blocked: 5.
+
+Capability: Planning candidates: scoped power-basis overrides, agenda suppression/transfer and alternate victory.
+
+Cards:
+
+- Find Focus (owner:508; event; blocked)
+- Foiled Scheme (owner:529; aftermath; blocked)
+- To Stand Alone (owner:1543; enhancement; blocked)
+- Vorlon Universe (owner:1643; agenda; blocked)
+- We Are Not Impressed (owner:1669; enhancement; blocked)
+
+Existing code to inspect: Owner texts Find Focus, Foiled Scheme, To Stand Alone, Vorlon Universe and We Are Not Impressed; docs/discard-recovery-batch.md actor-scoped victory foundation.
+
+Remaining assessment/work: All five remain blocked. A victory-comparison exception is not a general power-basis override. Find Focus needs legal free agenda search and source-bound influence-only power. Foiled Scheme needs failed-margin admission, zero agenda power and transfer on agenda replacement. To Stand Alone needs targeted influence-only power and an unrest-priced removal action. We Are Not Impressed needs global influence-only power, typed event immunity and any-type generated discard conflicts. Vorlon Universe needs entry at twenty actual power and a complete all-factions-marked alternate victory policy. Historical rulings and all surrounding clauses still require review; no unlock estimate is claimed.
+
+Acceptance focus: Actual versus scoped comparison power, simultaneous winners, source blank/removal/replacement, target/controller generations, exact admission/payment values, legal generated conflicts, optional private search/selection, snapshot/replay, reversal and five-layer acceptance before any enablement.
+
+### ordered-discard-to-hand-follow-on
+
+Classification: new-mechanism-candidate. Currently blocked: 1.
+
+Capability: Deferred Psi Arbitrators: immediate Monitored Deal ready response and named discard recovery.
+
+Cards:
+
 - Psi Arbitrators (owner:1148; group; blocked)
-- Shai Alyt Neroon (owner:1344; character; blocked)
 
-Existing code to inspect: Owner printings As It Was Meant To Be, Empire Builder, Mother Ship Alpha, Psi Arbitrators and Shai Alyt Neroon; docs/ordered-discard-batch.md shared ledger and edge readers.
+Existing code to inspect: Owner printings Psi Arbitrators and Monitored Deal; docs/discard-recovery-batch.md; R2:p74:e10 (1999-08-22).
 
-Remaining assessment/work: Planning only; keep all five blocked. Extend exact top versus top-matching retrieval with mark purge, printed Military loss and named-card/type predicates. Each printing also requires its full independent text: Destiny gain/power, war declaration and Leadership aura, Black Omega Military growth, Monitored Deal ready response, or replacement/led-fleet sponsorship discounts. Existing ordered piles alone enable none of these printings. Historical rulings still need review before implementation.
+Remaining assessment/work: Keep blocked. Retrieval alone is insufficient: implement a complete legal, mutually agreed Monitored Deal obligation mechanism and an immediate optional ready opportunity for any character rotated by that event. The four other printings from this former candidate group moved into ordered-discard-recovery-active-batch with owner1716; do not duplicate assignments or count a partial effect as an unlock.
 
-Acceptance focus: Whole printed text per card; exact chronology and identity; chosen eligible purge marks, zero/insufficient printed Military and hand payments; named interactions; source/controller/generation rechecks; snapshot/public choices and reversal rules; five-layer matrix before enablement.
+Acceptance focus: Legal versus illegal negotiated obligations, both-player authorization, inability penalty versus refusal, exact rotation causality, immediate optional ready and source lifecycle, named top-matching retrieval, saved/public choices and five-layer matrix before enablement.
 
 ### target-mark-and-corps-host-policies
 

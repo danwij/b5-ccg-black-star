@@ -652,6 +652,8 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
           total+=count*aura.amount;
         }
       }
+      const innerAura=otherBehavior?.agenda?.innerCircleAbilityBonus;
+      if(other.zone==="agenda" && !other.faceDown && other.controllerSeat===card.controllerSeat && definition.primaryType==="character" && card.zone==="innerCircle" && innerAura?.ability===ability && !(blocksIncrease && innerAura.amount>0))total+=innerAura.amount;
       const characterBonus = otherBehavior?.agenda?.controlledCharactersAbilityBonus;
       if (other.zone === "agenda" && !other.faceDown && other.controllerSeat === card.controllerSeat && definition.primaryType === "character" && (card.zone === "support" || card.zone === "innerCircle") && characterBonus?.ability === ability && !(blocksIncrease && characterBonus.amount > 0)) total += characterBonus.amount;
       const aura = otherBehavior?.group?.abilityAura;
@@ -868,6 +870,7 @@ export function powerOf(
     let sourcePower=0;
     if (per) sourcePower += Math.floor(effectiveBabylonInfluence(state, catalog) / per);
     const agenda = definition && getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId])?.agenda;
+    if(agenda?.powerPerCharacterWithMark)sourcePower+=controlled(state,entry.seatId).filter(card=>(card.zone==="support" || card.zone==="innerCircle") && catalog.get(card.definitionId)?.primaryType==="character" && characterMarkCount(state,card,agenda.powerPerCharacterWithMark!,catalog)>0).length;
     if (agenda?.powerPerInnerCircleRace) sourcePower += new Set(controlled(state, entry.seatId, "innerCircle").filter(card => catalog.get(card.definitionId)?.primaryType === "character").map(card => effectiveRace(card, catalog.get(card.definitionId)!,state,catalog) ?? "Neutral")).size;
     if (agenda?.powerPerReadyFleetUnmodifiedAbove !== undefined) sourcePower += controlled(state, entry.seatId).filter(card => (card.zone === "support" || card.zone === "innerCircle") && !card.rotated && !card.neutralized && catalog.get(card.definitionId)?.primaryType === "fleet" && (catalog.get(card.definitionId)!.printedAbilities.military ?? 0) > agenda.powerPerReadyFleetUnmodifiedAbove!).length;
     const threshold = definition && getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId])?.agenda?.powerPerReadyCharacterAbilityThreshold;

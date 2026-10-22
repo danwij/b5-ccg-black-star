@@ -363,6 +363,13 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
  */
 export function interactionTypesFor(card: CardDefinition, behavior: Behavior | undefined): CardType[] {
   const into = new Set<CardType>();
+  if(behavior?.discardRecoveryActions) {
+    if(card.id==="owner:91")for(const type of ["character","enhancement","group","fleet","conflict"] as CardType[])addType(into,type);
+    if(card.id==="owner:452"){addType(into,"character");addType(into,"conflict");}
+    if(card.id==="owner:941" || card.id==="owner:1344")for(const type of ["character","enhancement","group","fleet","conflict","event","aftermath","agenda","location","contingency"] as CardType[])addType(into,type);
+    if(card.id==="owner:1716")addType(into,"event");
+  }
+
   const discard = behavior?.character?.activated?.orderedDiscard ?? behavior?.enhancement?.activated?.orderedDiscard;
   if (discard === "play-event") addType(into,"event");
   else if (discard === "borrow-character") addType(into,"character");
@@ -802,6 +809,7 @@ function mechanismKeysFor(behavior: Behavior | undefined, vanilla: boolean): str
   if (behavior.location?.opposeControllerFactionOrCards) keys.add("flag:locationOpposeController");
   if (behavior.character?.abilityWhile?.whileAtWar) keys.add("flag:abilityWhileAtWar");
   if (behavior.character?.abilityWhile?.selfIsConflictTarget) keys.add("flag:abilityWhileSelfTarget");
+  if(behavior.discardRecoveryActions)keys.add("flag:discardRecoveryActions");
   if (behavior.character?.sponsorAsNeutral) keys.add("flag:sponsorAsNeutral");
   if (behavior.character?.forbidSponsorRaces) keys.add("flag:forbidSponsorRaces");
   if (behavior.character?.activated?.orderedDiscard || behavior.enhancement?.activated?.orderedDiscard) keys.add("flag:orderedDiscard");

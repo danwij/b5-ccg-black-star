@@ -36,7 +36,13 @@ export function policyOpponent(s: ReturnType<typeof policySetup>, race = "Human"
 }
 export function probeEnhancementPolicy(definition: CardDefinition, counterpart?: CardDefinition) {
   const s = policySetup(definition.id, counterpart), military = policyMilitary(s); enterPolicy(s);
-  if (definition.id === "owner:629") { factionOf(s.engine, HUMAN).unrest = 5; expect(s.engine["standardVictoryBlocked"](factionOf(s.engine, HUMAN))).toBe(true); factionOf(s.engine, HUMAN).unrest = 4; expect(s.engine["standardVictoryBlocked"](factionOf(s.engine, HUMAN))).toBe(false); }
+  if (definition.id === "owner:629") {
+    factionOf(s.engine,HUMAN).unrest=5;expect(s.engine["standardVictoryBlocked"](factionOf(s.engine,HUMAN))).toBe(true);
+    factionOf(s.engine,HUMAN).unrest=4;
+    const major=counterpart?.primaryType==="agenda" && counterpart.subtypes.includes("Major");
+    expect(s.engine["standardVictoryBlocked"](factionOf(s.engine,HUMAN))).toBe(Boolean(major));
+    if(major) {s.sampled.faceDown=true;expect(s.engine["standardVictoryBlocked"](factionOf(s.engine,HUMAN))).toBe(false);s.sampled.faceDown=false;}
+  }
   else if (definition.id === "owner:461") {
     const peer = policyOpponent(s, s.hostDef.printedRace ?? "Human"), conflict = conflictFor(s.engine, peer.id); s.subject.suppressed = true; const otherwiseLegal = s.engine["attackTargets"](s.host, conflict).some(card => card.id === peer.id); s.subject.suppressed = false; expect(s.engine["attackTargets"](s.host, conflict).some(card => card.id === peer.id)).toBe((!s.hostDef.printedRace || s.hostDef.printedRace === "Neutral") && otherwiseLegal);
   } else if (definition.id === "owner:713") {

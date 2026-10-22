@@ -7,7 +7,7 @@ export type CombatRestriction = "no-attack" | "no-being-attacked" | "no-attack-d
 
 export type ConflictPolicyKind = "dangerous-game" | "protect-aftermath" | "exclude-neutral" | "insufficient-support" | "intrigue-opposition" | "neutral-sponsor-cost";
 
-export type TurnRuleKind = "avert-tension" | "block-transfers" | "bogged-down" | "ignore-aftermath-outcome" | "no-conflicts" | "open-season";
+export type TurnRuleKind = "ignore-player-power" | "avert-tension" | "block-transfers" | "bogged-down" | "ignore-aftermath-outcome" | "no-conflicts" | "open-season";
 
 
 export interface AbilityConversion { source: AbilityName; as: AbilityName; }
@@ -462,6 +462,7 @@ export interface CharacterAbilityTrade {
 }
 
 export interface EventBehavior {
+  irrevocableWhileTargetDrakh?: boolean;
   requireConflictTargetCharacter?: boolean;
   readyTarget?: {ability?:AbilityName;above?:number};
   staysUntilEndOfTurn?: boolean;
@@ -581,6 +582,25 @@ export interface SustainedBoostSpec {
   whileRotated?: boolean;
   /** Fleet aid ends with source rotation; neutralizing recipient also neutralizes source. */
   neutralizeSourceWithTarget?: boolean;
+}
+
+/** Complete action-side recovery/payment semantics. Selection receipts live in the kernel. */
+export interface DiscardRecoveryAction {
+  id: string;
+  label: string;
+  kind: "recover" | "grow-military" | "declare-war";
+  selection?: "top" | "first-matching";
+  types?: import("@b5/rules-api").CardType[];
+  names?: string[];
+  filter?: "black-omega-fleet" | "unrestricted-military-conflict";
+  fromDiscard?: boolean;
+  rotate?: boolean;
+  rotateAmbassador?: boolean;
+  influence?: number;
+  loseInfluence?: number;
+  printedMilitary?: number;
+  discardHand?: number;
+  purge?: {from:"faction" | "source";mark:"destiny" | "non-doom"};
 }
 
 export interface ActivatedBehavior {
@@ -724,6 +744,9 @@ export type DamageProtectionSpec =
   | { kind: "reduce"; amount: number; targetRace: string; scope: "all-damage" | "attacked" };
 
 export interface CharacterBehavior {
+  transferNativeReplacementMarks?: boolean;
+  forbidReplaceFactionMark?: MarkName;
+  sponsorDiscountWhileLeading?: {fleetRace:string;characterTrait:string;normal:number;leading:number;namedLeading:{names:string[];amount:number}};
   assistantIfAmbassadorTrait?: string;
   allAbilitiesWhileConflictTrait?: {trait:string;amount:number};
   blockNarnFleetLeaders?: boolean;
@@ -1134,6 +1157,7 @@ export interface MilitaryWhileBonus {
 
 /** Fleet continuous effects. */
 export interface FleetBehavior {
+  sponsorMarksRequired?: {mark:MarkName;amount:number};
   outsideAttackAtTension?: number;
   leaderMustBeTeep?: boolean;
   psiCorpsCard?: boolean;
@@ -1207,6 +1231,8 @@ export interface CrusadeBehavior {
 }
 
 export interface ConflictBehavior {
+  /** Reviewed Empire Builder admission; absent is not certified unrestricted. */
+  unrestrictedParticipation?: boolean;
   validateTargetEntries?: boolean;
   automaticSupportMarks?: { actor: MarkName; target: MarkName };
   addTargetCurrentMilitaryToOpposition?: boolean;
@@ -1652,6 +1678,10 @@ export interface ContingencyBehavior {
 }
 
 export interface AgendaBehavior {
+  forbidSponsorFactionMark?: MarkName;
+  innerCircleAbilityBonus?: {ability:AbilityName;amount:number};
+  powerPerCharacterWithMark?: MarkName;
+  initiatedWinAmbassadorMark?: MarkName;
   characterDiscountPerAmbassadorMark?: MarkName;
   powerPerInnerCircleRace?: boolean;
   powerPerReadyFleetUnmodifiedAbove?: number;
@@ -1705,6 +1735,7 @@ export interface LocationBehavior {
 }
 
 export interface Behavior {
+  discardRecoveryActions?: DiscardRecoveryAction[];
   constructionDiscount?: { amount: number; fleetsOnly?: boolean };
   id: string;
   event?: EventBehavior;
@@ -1897,6 +1928,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "enhancement.hacker", enhancement: { attachTo: "character", uniquePerHost: true, hostControl: "any", allowNeutralizedHost: true, hostAbilityWhenFactionTargeted: { conflictType: "intrigue", ability: "intrigue", amount: 2, faction: "source" }, hostMarkWhileParticipatingUsing: { ability: "intrigue", mark: "strife", amount: 1 } } }),
   behavior({ id: "enhancement.egyptian-god", enhancement: { attachTo: "any-in-play", hostControl: "any", allowNeutralizedHost: true, uniquePerHost: true, forbidAmbassador: true, protectHostFromOtherEvents: true } }),
   behavior({ id: "enhancement.exploitation", enhancement: { attachTo: "location", allowNeutralizedHost: true, uniquePerHost: true, requireForeignRaceLocation: true, restoreCapturedLocationText: true } }),
+  behavior({id:"agenda.as-it-was-meant-to-be",agenda:{hidden:false,major:true,blocksStandardVictory:true,powerPerCharacterWithMark:"destiny",initiatedWinAmbassadorMark:"destiny"},discardRecoveryActions:[{id:"recover",label:"Purge a Destiny mark to recover the top eligible discard",kind:"recover",selection:"top",types:["character","enhancement","group","fleet"],purge:{from:"faction",mark:"destiny"}}]}),
+  behavior({id:"agenda.empire-builder",agenda:{hidden:false,major:false,blocksStandardVictory:false,forbidSponsorFactionMark:"vorlon",innerCircleAbilityBonus:{ability:"leadership",amount:1}},discardRecoveryActions:[{id:"recover",label:"Rotate and apply 7 influence to recover the top unrestricted Military conflict",kind:"recover",selection:"top",types:["conflict"],filter:"unrestricted-military-conflict",rotate:true,influence:7},{id:"war",label:"Rotate your ambassador to declare war at tension 5",kind:"declare-war",rotateAmbassador:true}]}),
+  behavior({id:"fleet.mother-ship-alpha",fleet:{sponsorMarksRequired:{mark:"conspiracy",amount:4}},discardRecoveryActions:[{id:"recover",label:"Rotate and reduce printed Military by 1 to recover the top Black Omega fleet",kind:"recover",selection:"top",types:["fleet"],filter:"black-omega-fleet",rotate:true,printedMilitary:1},{id:"grow",label:"Rotate and discard 5 hand cards for +1 printed Military",kind:"grow-military",rotate:true,discardHand:5}]}),
+  behavior({id:"character.shai-alyt-neroon",character:{transferNativeReplacementMarks:true,forbidReplaceFactionMark:"shadow",canReplaceNamed:["Alyt Neroon"],mustReplaceNamed:["Alyt Neroon"],transferAllReplacementAttachments:true,transferReplacementMarks:true,sponsorDiscountWhileLeading:{fleetRace:"Minbari",characterTrait:"Warrior Caste",normal:1,leading:2,namedLeading:{names:["Warleader's Fleet","Grey Council Fleet"],amount:4}}},discardRecoveryActions:[{id:"recover",label:"Purge a non-Doom mark to recover the top fleet",kind:"recover",selection:"first-matching",types:["fleet"],purge:{from:"source",mark:"non-doom"}}]}),
+  behavior({id:"event.you-have-no-power-here",event:{influenceCost:15,target:"faction",allowSelfFactionTarget:true,recordEffects:true,staysUntilEndOfTurn:true,irrevocableWhileTargetDrakh:true,ops:[{op:"turnRule",kind:"ignore-player-power"}]},discardRecoveryActions:[{id:"recover",label:"Lose 2 influence to recover this top discard",kind:"recover",selection:"top",fromDiscard:true,loseInfluence:2}]}),
   behavior({ id: "character.blue-narn", character: { sponsorAsNeutral: true, activated: { target: "none", rotate: true, validateTargets: true, orderedDiscard: "top-to-deck", endReadyInfluenceCost: 7, ops: [] } } }),
   behavior({ id: "enhancement.galens-crystal-ball", enhancement: { attachTo: "character", hostControl: "any", allowNeutralizedHost: true, uniquePerHost: true, requireHostTrait: "Techno-mage", activated: { target: "none", rotate: true, validateTargets: true, orderedDiscard: "bottom-to-deck", ops: [] } } }),
   behavior({ id: "character.lhim-dram", character: { activated: { target: "none", rotate: false, allowRotated: true, allowNeutralized: true, validateTargets: true, orderedDiscard: "play-event", ops: [] } } }),
@@ -4047,7 +4083,7 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   }),
   behavior({
     id: "conflict.shadow-assault",
-    conflict: {
+    conflict: { unrestrictedParticipation: true,
       conflictType: "military",
       resolveFirst: false,
       rewardMargin: null,
@@ -4498,7 +4534,7 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   }),
   behavior({
     id: "conflict.crusade",
-    conflict: {
+    conflict: { unrestrictedParticipation: true,
       conflictType: "military",
       resolveFirst: false,
       rewardMargin: null,
@@ -5493,7 +5529,7 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   }),
   behavior({
     id: "conflict.on-all-fronts",
-    conflict: {
+    conflict: { unrestrictedParticipation: true,
       conflictType: "military",
       resolveFirst: false,
       rewardMargin: null,

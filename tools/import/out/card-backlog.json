@@ -2,9 +2,9 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 1019,
-  "assessedBlockedCount": 43,
-  "unreviewedCount": 976,
+  "blockedCount": 1014,
+  "assessedBlockedCount": 44,
+  "unreviewedCount": 970,
   "tasks": [
     {
       "id": "paid-activation-batch",
@@ -99,50 +99,114 @@
       "blockedCount": 0
     },
     {
-      "id": "ordered-discard-to-hand-follow-on",
+      "id": "ordered-discard-recovery-active-batch",
       "category": "extension-needed",
       "cards": [
         {
           "id": "owner:91",
           "name": "As It Was Meant To Be",
           "type": "agenda",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "If the top card on your discard pile is a character, enhancement, group or fleet you may purge a Destiny Mark as an action to put that card into your hand.  Your ambassador gains a Destiny mark each time you initiate and win a conflict.  Count each character you control with a Destiny Mark as 1 power."
         },
         {
           "id": "owner:452",
           "name": "Empire Builder",
           "type": "agenda",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "You cannot sponsor this agenda if your faction has any Vorlon Marks.  All your Inner Circle characters gain +1 Leadership.  You may rotate your ambassador to declare war against any race toward whom your tension is 5.  Rotate this agenda and apply 7 influence as an action to return the top card in your discard pile to your hand if it is a Military conflict with no participation restrictions."
         },
         {
           "id": "owner:941",
           "name": "Mother Ship Alpha",
           "type": "fleet",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Requires 4 Conspiracy Marks to sponsor. Rotate this fleet and reduce its printed military by 1 to place the top card in your discard pile into your hand if it is a Black Omega fleet. Rotate this fleet and discard 5 cards from your hand to increase this fleet's printed Military by +1."
         },
+        {
+          "id": "owner:1344",
+          "name": "Shai Alyt Neroon",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Must replace Alyt Neroon, transferring all attached cards and marks. You may sponsor Minbari Fleets and Warrior Caste Characters at -1 cost, or -2 cost while Shai Alyt Neroon is leading a fleet, or -4 cost while he is leading the Warleader's Fleet or Grey Council Fleet. Purge a non-Doom mark from Shai Alyt Neroon to return the top fleet in your discard pile to your hand."
+        },
+        {
+          "id": "owner:1716",
+          "name": "You Have No Power Here",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Target a player. Ignore that player's power when you check for victory this turn. If this is the top card in your discard pile, you may lose 2 influence to take it into your hand. This event is Irrevocable while targeting a Drakh player."
+        }
+      ],
+      "capability": "Completed five-printing batch: paid recovery, agenda win/count policies, replacement discounts and actor-scoped victory",
+      "evidence": "docs/discard-recovery-batch.md; engine-kernel/src/discard-recovery.ts; phase4-discard-recovery-foundation.test.ts; phase4-discard-recovery-cards.test.ts; discard-recovery-card-choice.test.ts; R1 Discarding/Owner/Marks/Major agendas; R2:p10:e5,p37:e2-e4,p49:e12,p98:e8,p99:e7-e9,p108:e14,p109:e1,p140:e6",
+      "gap": "Completed exactly five. Reuse serializable top/first-matching receipts, current source/payer/target checks, private five-card payment and owner-chosen ordering, printed-Military and chosen-mark costs, generation-safe retrieval responses, live sponsorship tiers, native/temporary replacement marks, permanent initiated-win marks versus counted power, conditional event irrevocability and actor-scoped victory. Resolution now retains an explicit current conflict across aftermath choices instead of reusing the player cursor. Psi Arbitrators remains separately blocked on its complete Monitored Deal dependency.",
+      "acceptance": "Whole texts and exact five mappings; normal/illegal/nearby cases, Show the Colors and Black Omega predicates, Major versus Hidden Major, source/target/payer departure and generations, printed and temporary marks, ordinary versus protected reversal, tied simultaneous victory, fresh-engine and public MatchSession choices, all five matrix layers and relevant regressions.",
+      "blockedCount": 0
+    },
+    {
+      "id": "power-basis-and-agenda-victory-follow-on",
+      "category": "new-mechanism-candidate",
+      "cards": [
+        {
+          "id": "owner:508",
+          "name": "Find Focus",
+          "type": "event",
+          "coverage": "blocked",
+          "effectiveText": "You must have no agenda in play. Rotate your ambassador. Search through your deck and select one agenda you could sponsor. Sponsor that agenda for free. While that agenda remains in play, you may only count influence as power."
+        },
+        {
+          "id": "owner:529",
+          "name": "Foiled Scheme",
+          "type": "aftermath",
+          "coverage": "blocked",
+          "effectiveText": "The conflict must have failed by 25 or more. Target the initiator's agenda. The target provides no power. If the target is replaced, this aftermath transfers to the new agenda, which is now this card's target."
+        },
+        {
+          "id": "owner:1543",
+          "name": "To Stand Alone",
+          "type": "enhancement",
+          "coverage": "blocked",
+          "effectiveText": "Target player may only count Influence as power. All other sources of power are ignored while this enhancement is in play.  The target may discard this enhancement by applying Influence equal to 5 times his unrest."
+        },
+        {
+          "id": "owner:1643",
+          "name": "Vorlon Universe",
+          "type": "agenda",
+          "coverage": "blocked",
+          "effectiveText": "You must have at least 20 power to sponsor this agenda.  If all factions in the game have at least 1 Vorlon Mark and your faction has more influence than any other faction, you score a Major Victory this turn."
+        },
+        {
+          "id": "owner:1669",
+          "name": "We Are Not Impressed",
+          "type": "enhancement",
+          "coverage": "blocked",
+          "effectiveText": "All players may only count influence as power. (All other sources of power are ignored.) Any player may initiate a conflict of any type which, if successful, discards this card. Events cannot target this enhancement."
+        }
+      ],
+      "capability": "Planning candidates: scoped power-basis overrides, agenda suppression/transfer and alternate victory",
+      "evidence": "Owner texts Find Focus, Foiled Scheme, To Stand Alone, Vorlon Universe and We Are Not Impressed; docs/discard-recovery-batch.md actor-scoped victory foundation",
+      "gap": "All five remain blocked. A victory-comparison exception is not a general power-basis override. Find Focus needs legal free agenda search and source-bound influence-only power. Foiled Scheme needs failed-margin admission, zero agenda power and transfer on agenda replacement. To Stand Alone needs targeted influence-only power and an unrest-priced removal action. We Are Not Impressed needs global influence-only power, typed event immunity and any-type generated discard conflicts. Vorlon Universe needs entry at twenty actual power and a complete all-factions-marked alternate victory policy. Historical rulings and all surrounding clauses still require review; no unlock estimate is claimed.",
+      "acceptance": "Actual versus scoped comparison power, simultaneous winners, source blank/removal/replacement, target/controller generations, exact admission/payment values, legal generated conflicts, optional private search/selection, snapshot/replay, reversal and five-layer acceptance before any enablement.",
+      "blockedCount": 5
+    },
+    {
+      "id": "ordered-discard-to-hand-follow-on",
+      "category": "new-mechanism-candidate",
+      "cards": [
         {
           "id": "owner:1148",
           "name": "Psi Arbitrators",
           "type": "group",
           "coverage": "blocked",
           "effectiveText": "You may immediately ready any character who rotates as a result of a Monitored Deal.  Rotate this group to take the top Monitored Deal from your discard pile and put it in your hand."
-        },
-        {
-          "id": "owner:1344",
-          "name": "Shai Alyt Neroon",
-          "type": "character",
-          "coverage": "blocked",
-          "effectiveText": "Must replace Alyt Neroon, transferring all attached cards and marks. You may sponsor Minbari Fleets and Warrior Caste Characters at -1 cost, or -2 cost while Shai Alyt Neroon is leading a fleet, or -4 cost while he is leading the Warleader's Fleet or Grey Council Fleet. Purge a non-Doom mark from Shai Alyt Neroon to return the top fleet in your discard pile to your hand."
         }
       ],
-      "capability": "Candidate group: typed top-discard retrieval to hand with distinct payments and complete surrounding text",
-      "evidence": "Owner printings As It Was Meant To Be, Empire Builder, Mother Ship Alpha, Psi Arbitrators and Shai Alyt Neroon; docs/ordered-discard-batch.md shared ledger and edge readers",
-      "gap": "Planning only; keep all five blocked. Extend exact top versus top-matching retrieval with mark purge, printed Military loss and named-card/type predicates. Each printing also requires its full independent text: Destiny gain/power, war declaration and Leadership aura, Black Omega Military growth, Monitored Deal ready response, or replacement/led-fleet sponsorship discounts. Existing ordered piles alone enable none of these printings. Historical rulings still need review before implementation.",
-      "acceptance": "Whole printed text per card; exact chronology and identity; chosen eligible purge marks, zero/insufficient printed Military and hand payments; named interactions; source/controller/generation rechecks; snapshot/public choices and reversal rules; five-layer matrix before enablement.",
-      "blockedCount": 5
+      "capability": "Deferred Psi Arbitrators: immediate Monitored Deal ready response and named discard recovery",
+      "evidence": "Owner printings Psi Arbitrators and Monitored Deal; docs/discard-recovery-batch.md; R2:p74:e10 (1999-08-22)",
+      "gap": "Keep blocked. Retrieval alone is insufficient: implement a complete legal, mutually agreed Monitored Deal obligation mechanism and an immediate optional ready opportunity for any character rotated by that event. The four other printings from this former candidate group moved into ordered-discard-recovery-active-batch with owner1716; do not duplicate assignments or count a partial effect as an unlock.",
+      "acceptance": "Legal versus illegal negotiated obligations, both-player authorization, inability penalty versus refusal, exact rotation causality, immediate optional ready and source lifecycle, named top-matching retrieval, saved/public choices and five-layer matrix before enablement.",
+      "blockedCount": 1
     },
     {
       "id": "target-mark-and-corps-host-policies",
@@ -3362,12 +3426,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:508",
-      "name": "Find Focus",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:509",
       "name": "Finish the War",
       "type": "agenda",
@@ -3419,12 +3477,6 @@
       "id": "owner:524",
       "name": "Fleet Support Base",
       "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:529",
-      "name": "Foiled Scheme",
-      "type": "aftermath",
       "category": "unreviewed"
     },
     {
@@ -6920,12 +6972,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1543",
-      "name": "To Stand Alone",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1545",
       "name": "Toast to Victory",
       "type": "aftermath",
@@ -7292,12 +7338,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1643",
-      "name": "Vorlon Universe",
-      "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1644",
       "name": "Vorlon War Fleet",
       "type": "fleet",
@@ -7367,12 +7407,6 @@
       "id": "owner:1668",
       "name": "We Are Both Damned",
       "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1669",
-      "name": "We Are Not Impressed",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {
@@ -7522,12 +7556,6 @@
     {
       "id": "owner:1714",
       "name": "You Didn't Mean That",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1716",
-      "name": "You Have No Power Here",
       "type": "event",
       "category": "unreviewed"
     },

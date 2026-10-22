@@ -458,6 +458,7 @@ export interface AftermathPlayRecord {
 
 /** Ledger entry for an event play (Not Meant to Be / REV). */
 export interface EventPlayRecord {
+  irrevocableWhileTargetDrakhSeat?: string;
   origin?: {zone:"discard"; ownerSeat:string; permissionSourceId:string};
   sourceEntryGeneration?:number;
   sourceInstanceId?: string;
@@ -501,6 +502,8 @@ export interface GrantLink {
 }
 
 export interface TurnRuleEffect {
+  actorSeat?: string;
+  targetSeat?: string;
   cardActionId?: string;
   fromRace?: string;
   id: string;
@@ -528,6 +531,8 @@ export interface ParticipationEffect {
 }
 
 export interface MatchState {
+  resolvingConflictId?: string;
+  agendaWinMarkTriggers?: string[];
   borrowedDiscardCharacters?: Array<{instanceId: string; generation: number; turn: number; ownerSeat: string}>;
   discardEventPlay?: {actor: string; eventId: string; eventGeneration: number; sourceId: string; sourceGeneration: number; discardOwner: string; committed?: boolean};
   /** Top first; optional for legacy snapshots predating authoritative discard order. */
@@ -630,7 +635,7 @@ export interface MatchState {
   currentArgs: Record<string, unknown>;
   deckBottomsArePrivate: true;
   /** Active ordinary attack while contingency response windows run (postAttack). */
-  pendingDiscardRetrieval?: { cardId: string; seatId: string };
+  pendingDiscardRetrieval?: { cardId: string; seatId: string; generation?:number; ownerSeat?:string };
   damageCommandContinuation?: DamageCommandContinuation;
   /** Frozen exchange packets and a serializable continuation; no damage commits while choices wait. */
   attackDamageBatch?: {

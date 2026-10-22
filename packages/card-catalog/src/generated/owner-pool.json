@@ -4630,7 +4630,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If the top card on your discard pile is a character, enhancement, group or fleet you may purge a Destiny Mark as an action to put that card into your hand.  Your ambassador gains a Destiny mark each time you initiate and win a conflict.  Count each character you control with a Destiny Mark as 1 power."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.as-it-was-meant-to-be"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "as_it_was_meant_to_be.webp"
@@ -4647,9 +4649,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, enhancement-attach, agenda] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: agenda.as-it-was-meant-to-be; docs/discard-recovery-batch.md; phase4-discard-recovery-cards.test.ts; discard-recovery-card-choice.test.ts; R1 Discarding/Owner/Major agendas; R2:p10:e5,p37:e2-e4,p98:e8,p108:e14,p109:e1,p140:e6.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -23005,7 +23007,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You cannot sponsor this agenda if your faction has any Vorlon Marks.  All your Inner Circle characters gain +1 Leadership.  You may rotate your ambassador to declare war against any race toward whom your tension is 5.  Rotate this agenda and apply 7 influence as an action to return the top card in your discard pile to your hand if it is a Military conflict with no participation restrictions."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.empire-builder"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "empire_builder.webp"
@@ -23022,9 +23026,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, sponsorship-replace, vote-isa-war-civil, activated-rotate, agenda] wave=politics",
+    "coverageNote": "Enabled published-original-v1: agenda.empire-builder; docs/discard-recovery-batch.md; phase4-discard-recovery-cards.test.ts; discard-recovery-card-choice.test.ts; R1 Discarding/Owner/Major agendas; R2:p10:e5,p37:e2-e4,p98:e8,p108:e14,p109:e1,p140:e6.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -48014,7 +48018,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires 4 Conspiracy Marks to sponsor. Rotate this fleet and reduce its printed military by 1 to place the top card in your discard pile into your hand if it is a Black Omega fleet. Rotate this fleet and discard 5 cards from your hand to increase this fleet's printed Military by +1."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.mother-ship-alpha"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "mother_ship_alpha.webp"
@@ -48031,9 +48037,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, activated-rotate] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: fleet.mother-ship-alpha; docs/discard-recovery-batch.md; phase4-discard-recovery-cards.test.ts; discard-recovery-card-choice.test.ts; R1 Discarding/Owner/Major agendas; R2:p10:e5,p37:e2-e4,p98:e8,p108:e14,p109:e1,p140:e6.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -68381,7 +68387,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Must replace Alyt Neroon, transferring all attached cards and marks. You may sponsor Minbari Fleets and Warrior Caste Characters at -1 cost, or -2 cost while Shai Alyt Neroon is leading a fleet, or -4 cost while he is leading the Warleader's Fleet or Grey Council Fleet. Purge a non-Doom mark from Shai Alyt Neroon to return the top fleet in your discard pile to your hand."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.shai-alyt-neroon"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "shai_alyt_neroon.webp"
@@ -68398,9 +68406,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.shai-alyt-neroon; docs/discard-recovery-batch.md; phase4-discard-recovery-cards.test.ts; discard-recovery-card-choice.test.ts; R1 Discarding/Owner/Major agendas; R2:p10:e5,p37:e2-e4,p98:e8,p108:e14,p109:e1,p140:e6.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -87301,7 +87309,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a player. Ignore that player's power when you check for victory this turn. If this is the top card in your discard pile, you may lose 2 influence to take it into your hand. This event is Irrevocable while targeting a Drakh player."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.you-have-no-power-here"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "you_have_no_power_here.webp"
@@ -87318,9 +87328,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.you-have-no-power-here; docs/discard-recovery-batch.md; phase4-discard-recovery-cards.test.ts; discard-recovery-card-choice.test.ts; R1 Discarding/Owner/Major agendas; R2:p10:e5,p37:e2-e4,p98:e8,p108:e14,p109:e1,p140:e6.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
