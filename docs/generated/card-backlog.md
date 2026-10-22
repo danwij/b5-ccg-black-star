@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 1034 blocked printings; 38 assessed; 996 unreviewed. 61 work packages cover the assessed sample. These are not 61 missing engine primitives.
+Current generated pool: 1029 blocked printings; 38 assessed; 991 unreviewed. 62 work packages cover the assessed sample. These are not 62 missing engine primitives.
 
 ## How to use
 
@@ -27,22 +27,42 @@ This order uses reuse and bounded scope within the sample, not a claim about the
 
 ## Work packages
 
-### participation-withdrawal-and-lockout
+### target-mark-and-corps-host-policies
 
 Classification: extension-needed. Currently blocked: 2.
 
-Capability: Explicit character withdrawal versus prohibition on further participation.
+Capability: Faction target mark requirements and conditional Corps-host restrictions.
 
 Cards:
 
-- Exhaustion (owner:469; event; blocked)
-- Obey (owner:1029; event; blocked)
+- Lise Hampton (owner:812; character; blocked)
+- Rogue (owner:1261; enhancement; blocked)
 
-Existing code to inspect: Exhaustion and Obey owner text; ready-action withdrawal receipts; source/target generation and participation history.
+Existing code to inspect: Lise Hampton and Rogue owner printings; active attachment Corps oracle; participation-control and Corps-combat worksheets.
 
-Remaining assessment/work: Keep both blocked. Exhaustion needs all-role withdrawal without readying or canceling unrelated prior actions, plus exact reversal receipts. Obey needs a paid ready-teep source and conflict-target qualification, and prohibits further participation rather than erasing existing support. Compose with leaders, attacks and multiple open conflicts before enabling.
+Remaining assessment/work: Keep both blocked. Lise needs the complete targeted-card Conspiracy requirement across play routes, plus her attack prohibition. Rogue needs Neutral-teep entry, a Corps-initiated opposition bonus, prohibition on Corps conversion and a host-faction Psi Cops sponsorship ban. Existing Corps classification alone does not implement either full printing.
 
-Acceptance focus: Own versus conflict-target character; teep Psi at least five; rotate cost; existing versus future commitments; resolved history; source and target generations; scoped reversal, snapshots and public choices. Planning grouping only, not an unlock estimate.
+Acceptance focus: Entry versus continuous requirements, source blanking/departure/control changes, targeting cards versus factions, mark shortages and rechecks, all conversion routes and exact named Psi Cops admission. Planning only, with no claimed unlock count.
+
+### participation-control-batch
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Completed withdrawal, future-entry locks, participant caps, resolution suppression and delayed ability bans.
+
+Cards:
+
+- Exhaustion (owner:469; event; enabled)
+- Internal Disruptions (owner:702; enhancement; enabled)
+- Milashi Voktal (owner:901; character; enabled)
+- Negotiation Deadline (owner:980; event; enabled)
+- Obey (owner:1029; event; enabled)
+
+Existing code to inspect: docs/participation-control-batch.md; phase4-participation-control.test.ts; participation-control-choice.test.ts; R1 participation/actions/sustain; R2:p54:e11,p73:e5-e6.
+
+Remaining assessment/work: Completed all five. Reuse generation-safe withdrawal/reversal receipts without erasing unrelated actions or resolved history; serialized conflict selection after target/payer validation; atomic fleet/leader admission; opposition-only resolution effects; delayed, reversible ability bans activated by a substantive action. Entry locks do not erase existing contributions.
+
+Acceptance focus: Exact five mappings; legal/illegal costs, roles and targets; current Psi; both source and effective abilities; existing versus future participation; source lifecycle; stale choices, cancellation, scoped reversal, snapshots and public choices; all five matrix layers.
 
 ### corps-combat-permissions
 

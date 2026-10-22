@@ -36,6 +36,10 @@ export type CouncilVoteAction =
 export interface CouncilVoteSpec { pass:CouncilVoteAction[]; fail:CouncilVoteAction[]; always?:CouncilVoteAction[] }
 
 export type EffectOp =
+  | {op:"withdrawParticipation"}
+  | {op:"blockTargetConflictParticipation"}
+  | {op:"suppressOppositionAtResolution"}
+  | {op:"banParticipationAbilityNextAction";ability:AbilityName}
   | {op:"protectFleetLeader"}
   | { op:"grantActionAttackResistance"; amount:number }
   | { op:"grantSpecialAttack"; spec:SpecialAttackSpec }
@@ -456,6 +460,7 @@ export interface CharacterAbilityTrade {
 }
 
 export interface EventBehavior {
+  requireConflictTargetCharacter?: boolean;
   readyTarget?: {ability?:AbilityName;above?:number};
   staysUntilEndOfTurn?: boolean;
   requireOpposableConflict?: boolean;
@@ -577,6 +582,7 @@ export interface SustainedBoostSpec {
 }
 
 export interface ActivatedBehavior {
+  requireOpposingOwnConflict?: string;
   conflictMustTargetController?: boolean;
   targetAttachedHost?: boolean;
   requireHostAttackThisTurn?: boolean;
@@ -931,6 +937,7 @@ export interface GroupBehavior {
 
 /** Enhancement continuous / activated effects. */
 export interface EnhancementBehavior {
+  participantCapAtUnrest?: {unrest:number;cap:number};
   hostRace?: string;
   requireHostRaces?: string[];
   hostControllerInfluence?: number;
@@ -1728,6 +1735,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   // Fleet activation batch: mappings remain gated by complete printing worksheets.
   behavior({id:"enhancement.the-katai",enhancement:{attachTo:"fleet",allowNeutralizedHost:true,flagshipTransfer:"ready",activated:{rotate:false,allowRotated:true,target:"fleet",targetAttachedHost:true,readyAction:{preserve:true,own:true,noRepeatConflict:true},influenceCost:5,validateTargets:true,ops:[{op:"readyAction",spec:{preserve:true,own:true,noRepeatConflict:true}}]}}}),
   behavior({id:"enhancement.repeating-lasers",enhancement:{attachTo:"fleet",allowNeutralizedHost:true,uniquePerHost:true,cannotBecomeFactionEnhancement:true,namedHostSponsorDiscount:{names:["Excalibur","Victory"],amount:12},activated:{rotate:true,target:"fleet",targetAttachedHost:true,requireHostAttackThisTurn:true,readyAction:{preserve:true,own:true,noRepeatConflict:true,withdraw:true},validateTargets:true,ops:[{op:"readyAction",spec:{preserve:true,own:true,noRepeatConflict:true,withdraw:true}}]}}}),
+  behavior({id:"event.exhaustion",event:{influenceCost:0,target:"controlled-character",recordEffects:true,ops:[{op:"withdrawParticipation"}]}}),
+  behavior({id:"event.obey",event:{influenceCost:4,target:"character",requireConflictTargetCharacter:true,rotateControlledMinPsi:5,recordEffects:true,ops:[{op:"blockTargetConflictParticipation"}]}}),
+  behavior({id:"event.negotiation-deadline",event:{influenceCost:4,target:"conflict",conflictType:"diplomacy",recordEffects:true,ops:[{op:"banParticipationAbilityNextAction",ability:"diplomacy"}]}}),
+  behavior({id:"character.milashi-voktal",character:{activated:{rotate:true,target:"character",validateTargets:true,requireOpposingOwnConflict:"diplomacy",ops:[{op:"suppressOppositionAtResolution"}]}}}),
+  behavior({id:"enhancement.internal-disruptions",enhancement:{global:true,participantCapAtUnrest:{unrest:4,cap:3}}}),
   behavior({id:"enhancement.assassination-device",enhancement:{attachTo:"character",hostControl:"any",allowNeutralizedHost:true,uniquePerHost:true,exclusiveWeapon:true,hostAttackOutgoingBonus:1,opponentCharacterDamageBeforeAttack:1}}),
   behavior({id:"enhancement.join-the-corps",enhancement:{attachTo:"character",hostControl:"any",allowNeutralizedHost:true,uniquePerHost:true,requireHostRaces:["Neutral","Human"],requireHostPsiGreaterThan:0,hostRace:"Human",hostBoldTraits:["Psi Corps"]}}),
   behavior({id:"enhancement.the-eye",enhancement:{attachTo:"character",hostControl:"any",allowNeutralizedHost:true,uniquePerHost:true,requireHostRace:"Centauri",requireSponsorRace:"Centauri",hostGrantsPrintedMarks:true,hostControllerInfluence:1}}),

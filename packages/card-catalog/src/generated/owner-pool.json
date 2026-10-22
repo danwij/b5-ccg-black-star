@@ -23873,7 +23873,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a character you control.  The character is no longer participating in any conflict in any fashion.  Rotate the character if he is not already rotated"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.exhaustion"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "exhaustion.webp"
@@ -23890,9 +23892,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.exhaustion; docs/participation-control-batch.md; phase4-participation-control.test.ts; participation-control-choice.test.ts; R1 participation/actions; R2:p54:e11,p73:e5-e6.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -35726,7 +35728,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "While any faction's unrest is 4 or higher, that faction may not participate further in any conflict in which that faction has 3 or more participants."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.internal-disruptions"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "internal_disruptions.webp"
@@ -35743,9 +35747,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: enhancement.internal-disruptions; docs/participation-control-batch.md; phase4-participation-control.test.ts; participation-control-choice.test.ts; R1 participation/actions; R2:p54:e11,p73:e5-e6.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -45931,7 +45935,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate Milashi Voktal and target a character who is opposing a Diplomacy conflict you initiated. The target applies no opposition during resolution."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.milashi-voktal"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "milashi_voktal.webp"
@@ -45948,9 +45954,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.milashi-voktal; docs/participation-control-batch.md; phase4-participation-control.test.ts; participation-control-choice.test.ts; R1 participation/actions; R2:p54:e11,p73:e5-e6.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -49950,7 +49956,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a Diplomacy conflict. Beginning with your next action, Diplomacy may not be used to support or oppose the target conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.negotiation-deadline"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "negotiation_deadline.webp"
@@ -49967,9 +49975,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.negotiation-deadline; docs/participation-control-batch.md; phase4-participation-control.test.ts; participation-control-choice.test.ts; R1 participation/actions; R2:p54:e11,p73:e5-e6.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -52434,7 +52442,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate a teep with Psi of 5 or higher and target a character who is the target of a conflict. The target cannot participate further in that conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.obey"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "obey.webp"
@@ -52451,9 +52461,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.obey; docs/participation-control-batch.md; phase4-participation-control.test.ts; participation-control-choice.test.ts; R1 participation/actions; R2:p54:e11,p73:e5-e6.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

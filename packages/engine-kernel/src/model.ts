@@ -330,6 +330,8 @@ export interface DirectedChangeRecord {
 }
 
 export type OperationKind =
+  | "participationEffect"
+  | "participationWithdrawal"
   | "directedChange"
   | "readyAction"
   | "forcedRotation"
@@ -370,6 +372,7 @@ export type OperationKind =
   | "chaos";
 
 export interface OperationRecord {
+  withdrawnCommitments?: Array<{conflictId:string;entry:Commitment}>;
   readyReceipt?: ReadyActionReceipt;
   afterModifiers?: boolean;
   zoneBefore?: CardInstance["zone"];
@@ -505,7 +508,13 @@ export interface ConflictPolicyEffect {
   conflictId?: string;
 }
 
+export interface ParticipationEffect {
+ id:string;kind:"block-entry"|"suppress-opposition"|"ban-ability";turn:number;sourceSeat:string;
+ targetId?:string;generation?:number;conflictId?:string;ability?:AbilityName;actionId?:string;active?:boolean;
+}
+
 export interface MatchState {
+  participationEffects?:ParticipationEffect[];
   sourceActions?: CardActionRecord[];
   actionGrants?: ActionGrant[];
   actionControls?: Array<{actionId:string;targetId:string;generation:number;turn:number;priorSeat:string;seat:string;appliedSeat:string}>;

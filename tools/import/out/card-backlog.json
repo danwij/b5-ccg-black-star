@@ -2,34 +2,80 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 1034,
+  "blockedCount": 1029,
   "assessedBlockedCount": 38,
-  "unreviewedCount": 996,
+  "unreviewedCount": 991,
   "tasks": [
     {
-      "id": "participation-withdrawal-and-lockout",
+      "id": "target-mark-and-corps-host-policies",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:812",
+          "name": "Lise Hampton",
+          "type": "character",
+          "coverage": "blocked",
+          "effectiveText": "Lise Hampton may not attack. Cards that require Conspiracy Marks require 1 additional Conspiracy Mark to play when they target you or a card in your faction."
+        },
+        {
+          "id": "owner:1261",
+          "name": "Rogue",
+          "type": "enhancement",
+          "coverage": "blocked",
+          "effectiveText": "Target a Neutral teep who you control. The target gains +2 Psi while opposing a conflict initiated by the Psi Corps faction. The target cannot become a Psi Corps character. The target's faction cannot sponsor Psi Cops."
+        }
+      ],
+      "capability": "Faction target mark requirements and conditional Corps-host restrictions",
+      "evidence": "Lise Hampton and Rogue owner printings; active attachment Corps oracle; participation-control and Corps-combat worksheets",
+      "gap": "Keep both blocked. Lise needs the complete targeted-card Conspiracy requirement across play routes, plus her attack prohibition. Rogue needs Neutral-teep entry, a Corps-initiated opposition bonus, prohibition on Corps conversion and a host-faction Psi Cops sponsorship ban. Existing Corps classification alone does not implement either full printing.",
+      "acceptance": "Entry versus continuous requirements, source blanking/departure/control changes, targeting cards versus factions, mark shortages and rechecks, all conversion routes and exact named Psi Cops admission. Planning only, with no claimed unlock count.",
+      "blockedCount": 2
+    },
+    {
+      "id": "participation-control-batch",
       "category": "extension-needed",
       "cards": [
         {
           "id": "owner:469",
           "name": "Exhaustion",
           "type": "event",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Target a character you control.  The character is no longer participating in any conflict in any fashion.  Rotate the character if he is not already rotated"
+        },
+        {
+          "id": "owner:702",
+          "name": "Internal Disruptions",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "While any faction's unrest is 4 or higher, that faction may not participate further in any conflict in which that faction has 3 or more participants."
+        },
+        {
+          "id": "owner:901",
+          "name": "Milashi Voktal",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Rotate Milashi Voktal and target a character who is opposing a Diplomacy conflict you initiated. The target applies no opposition during resolution."
+        },
+        {
+          "id": "owner:980",
+          "name": "Negotiation Deadline",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Target a Diplomacy conflict. Beginning with your next action, Diplomacy may not be used to support or oppose the target conflict."
         },
         {
           "id": "owner:1029",
           "name": "Obey",
           "type": "event",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Rotate a teep with Psi of 5 or higher and target a character who is the target of a conflict. The target cannot participate further in that conflict."
         }
       ],
-      "capability": "Explicit character withdrawal versus prohibition on further participation",
-      "evidence": "Exhaustion and Obey owner text; ready-action withdrawal receipts; source/target generation and participation history",
-      "gap": "Keep both blocked. Exhaustion needs all-role withdrawal without readying or canceling unrelated prior actions, plus exact reversal receipts. Obey needs a paid ready-teep source and conflict-target qualification, and prohibits further participation rather than erasing existing support. Compose with leaders, attacks and multiple open conflicts before enabling.",
-      "acceptance": "Own versus conflict-target character; teep Psi at least five; rotate cost; existing versus future commitments; resolved history; source and target generations; scoped reversal, snapshots and public choices. Planning grouping only, not an unlock estimate.",
-      "blockedCount": 2
+      "capability": "Completed withdrawal, future-entry locks, participant caps, resolution suppression and delayed ability bans",
+      "evidence": "docs/participation-control-batch.md; phase4-participation-control.test.ts; participation-control-choice.test.ts; R1 participation/actions/sustain; R2:p54:e11,p73:e5-e6",
+      "gap": "Completed all five. Reuse generation-safe withdrawal/reversal receipts without erasing unrelated actions or resolved history; serialized conflict selection after target/payer validation; atomic fleet/leader admission; opposition-only resolution effects; delayed, reversible ability bans activated by a substantive action. Entry locks do not erase existing contributions.",
+      "acceptance": "Exact five mappings; legal/illegal costs, roles and targets; current Psi; both source and effective abilities; existing versus future participation; source lifecycle; stale choices, cancellation, scoped reversal, snapshots and public choices; all five matrix layers.",
+      "blockedCount": 0
     },
     {
       "id": "corps-combat-permissions",
@@ -3868,12 +3914,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:702",
-      "name": "Internal Disruptions",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:703",
       "name": "Internal Opposition",
       "type": "event",
@@ -4258,12 +4298,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:812",
-      "name": "Lise Hampton",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:811",
       "name": "Lise Hampton Edgars",
       "type": "character",
@@ -4558,12 +4592,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:901",
-      "name": "Milashi Voktal",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:911",
       "name": "Minbari Fighting Pike",
       "type": "enhancement",
@@ -4765,12 +4793,6 @@
       "id": "owner:979",
       "name": "Negotiated Surrender",
       "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:980",
-      "name": "Negotiation Deadline",
-      "type": "event",
       "category": "unreviewed"
     },
     {
@@ -5833,12 +5855,6 @@
       "id": "owner:1257",
       "name": "Roam the Stars",
       "type": "location",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1261",
-      "name": "Rogue",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {

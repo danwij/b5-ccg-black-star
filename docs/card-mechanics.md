@@ -2060,3 +2060,9 @@ Action-bound `protectLeader` grants prevent fleet-neutralization cascades, while
 `combatConversionAgainstTeep` qualifies by fully-healed Psi. Defender-owned return-ability choices retain source/effective ability, validate both generations before costs and serialize through the standard command API. Chosen conversion permissions expire with the turn. Character weapon prelude damage uses the existing serializable pre-combat batch, preceding the normal exchange.
 
 `hostControllerInfluence` extends direct-rating reconciliation, following the host's current controller and retaining ordinary spending, initiative and power accounting. The Eye grants its printed Destiny Mark once and enforces Centauri sponsor/host requirements under R2:p37:e5/e9. Exhaustion remains blocked in the new withdrawal/lockout planning group.
+
+## Participation controls (22 October 2026)
+
+[The completed worksheet](participation-control-batch.md) covers Exhaustion (469), Internal Disruptions (702), Milashi Voktal (901), Negotiation Deadline (980) and Obey (1029). Typed `ParticipationEffect` records distinguish future-entry locks, resolution-only opposition suppression and delayed source/effective ability bans. Event receipts reverse exact effects rather than restoring snapshots.
+
+Withdrawal preserves resolved history and unrelated card actions, recording generation-safe commitments and forced rotation separately. Obey's pending conflict choice rechecks its character target and current-Psi payer before committing costs. Participant caps count valid distinct cards, including fleet leaders, and validate automatically joining groups atomically. Milashi preserves participant identity and actual abilities; its accepted non-sustainable effect lasts through the turn. Negotiation Deadline activates on the owner's next substantive action, while legal action previews filter that future choice; passes and failed commands do not activate it.
