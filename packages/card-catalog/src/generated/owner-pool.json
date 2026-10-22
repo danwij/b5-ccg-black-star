@@ -9533,7 +9533,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate Caliban and target any character. The target character inflicts no additional damage due to any Strife Marks for the rest of the turn. Caliban may sustain this action. Caliban suffers 2 less damage during attacks for each Strife Mark attached to his opponent."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.caliban"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "caliban.webp"
@@ -9550,9 +9552,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.caliban; docs/damage-protection-batch.md; phase4-damage-protection.test.ts and damage-protection-choice.test.ts; R1 p21; R2:p35:e1,p62:e6-e7.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -14602,7 +14604,7 @@
     "subtypes": [],
     "printedRace": "Narn",
     "species": [],
-    "personalityKey": "owner-personality-287",
+    "personalityKey": "personality.nafar",
     "identityKey": "owner:287",
     "printedCost": 0,
     "printedAbilities": {
@@ -28484,7 +28486,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Any ready fleet led by  G'Drog can take damage in place of any Narn fleet being attacked.  G'Drog's fleet is then rotated."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.gdrog"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "g'drog.webp"
@@ -28501,9 +28505,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.gdrog; docs/damage-protection-batch.md; phase4-damage-protection.test.ts and damage-protection-choice.test.ts; R1 p21; R2:p35:e1,p62:e6-e7.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -40373,7 +40377,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Lennier's intrigue may only be used to oppose Intrigue conflicts.  While Lennier is ready, Lennier may take all damage inflicted in an attack on Delenn in her place. He then rotates."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.lennier"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "lennier.webp"
@@ -40390,9 +40396,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.lennier; docs/damage-protection-batch.md; phase4-damage-protection.test.ts and damage-protection-choice.test.ts; R1 p21; R2:p35:e1,p62:e6-e7.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -48806,7 +48812,7 @@
     "subtypes": [],
     "printedRace": "Narn",
     "species": [],
-    "personalityKey": "owner-personality-959",
+    "personalityKey": "personality.nafar",
     "identityKey": "owner:959",
     "printedCost": 0,
     "printedAbilities": {
@@ -48822,7 +48828,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Whenever any Narn Character is damaged, you may rotate Na'Far to reduce the damage inflicted by 3 (to a minimum of 0)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.nafar-starting"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "na_far_(ambassador).webp"
@@ -48839,10 +48847,10 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked",
-    "startingAmbassador": false,
+    "coverageNote": "Enabled published-original-v1: character.nafar-starting; docs/damage-protection-batch.md; phase4-damage-protection.test.ts and damage-protection-choice.test.ts; R1 p21; R2:p35:e1,p62:e6-e7.",
+    "startingAmbassador": true,
     "raceRestricted": true,
     "damageResistance": false,
     "marksGranted": {},
@@ -48859,7 +48867,7 @@
     "subtypes": [],
     "printedRace": "Narn",
     "species": [],
-    "personalityKey": "owner-personality-960",
+    "personalityKey": "personality.nafar",
     "identityKey": "owner:960",
     "printedCost": 8,
     "printedAbilities": {
@@ -48873,7 +48881,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "While ready, you may cause any Narn character who is attacked to suffer 3 less damage.  Rotate Na'Far when this effect is used.."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.nafar-supporting"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "na'far.webp"
@@ -48890,9 +48900,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.nafar-supporting; docs/damage-protection-batch.md; phase4-damage-protection.test.ts and damage-protection-choice.test.ts; R1 p21; R2:p35:e1,p62:e6-e7.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,

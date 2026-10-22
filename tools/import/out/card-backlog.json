@@ -2,10 +2,56 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 1059,
-  "assessedBlockedCount": 40,
+  "blockedCount": 1054,
+  "assessedBlockedCount": 35,
   "unreviewedCount": 1019,
   "tasks": [
+    {
+      "id": "damage-protection-active-batch",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:187",
+          "name": "Caliban",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Rotate Caliban and target any character. The target character inflicts no additional damage due to any Strife Marks for the rest of the turn. Caliban may sustain this action. Caliban suffers 2 less damage during attacks for each Strife Mark attached to his opponent."
+        },
+        {
+          "id": "owner:561",
+          "name": "G'Drog",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Any ready fleet led by  G'Drog can take damage in place of any Narn fleet being attacked.  G'Drog's fleet is then rotated."
+        },
+        {
+          "id": "owner:792",
+          "name": "Lennier",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Lennier's intrigue may only be used to oppose Intrigue conflicts.  While Lennier is ready, Lennier may take all damage inflicted in an attack on Delenn in her place. He then rotates."
+        },
+        {
+          "id": "owner:959",
+          "name": "Na'Far",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Whenever any Narn Character is damaged, you may rotate Na'Far to reduce the damage inflicted by 3 (to a minimum of 0)."
+        },
+        {
+          "id": "owner:960",
+          "name": "Na'Far",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "While ready, you may cause any Narn character who is attacked to suffer 3 less damage.  Rotate Na'Far when this effect is used.."
+        }
+      ],
+      "capability": "Completed five-printing batch: sustained Strife suppression, attack redirection and all-damage reduction",
+      "evidence": "docs/damage-protection-batch.md; phase4-damage-protection.test.ts; damage-protection-choice.test.ts; R1 p21; R2:p35:e1,p62:e6-e7",
+      "gap": "Completed all five printings. Reuse typed damage proposals, simultaneous/first-strike attack continuation, private deterministic command continuation for nested normal/severe damage, actual effect receipts, source-ability prohibitions and generation-bound sustained suppression. Starting NaFar uses the opening-only ambassador entry and shares the NaFar/Councilor personality. Further related cards must state whether they replace the attacked card or only the damage recipient and whether reductions apply to all damage or only an attacked character.",
+      "acceptance": "Exactly five full printings; no partial activation; original combatants versus redirected recipients; serialized public protection/decline decisions; prelude and nested-trigger order; actual event reversals; no fake participants; source/target lifecycle; setup/personality and global pool audits.",
+      "blockedCount": 0
+    },
     {
       "id": "live-combat-resistance",
       "category": "extension-needed",
@@ -51,63 +97,6 @@
       "gap": "Completed Dangerous Game, Elite Black Omega, General NaTok, Lady NaToth and Time Stabilizer. Reuse reversible conflict policy, typed host filters, leadership validation and live resistance queries. Replacement transfers all attached cards and placed marks while retaining personality-removal restrictions on subsequent entry. General NaTok also removes/bans NaKal on ordinary entry without physically removing unseen deck copies.",
       "acceptance": "Real entries and attacks, defender-only resistance, source/target lifecycle, Psi Corps admission, full-healed Teep leadership, Military participation, directional tensions, blanked-copy counting, source control, replacement generations, event/removal reversals and snapshots.",
       "blockedCount": 0
-    },
-    {
-      "id": "optional-damage-protection",
-      "category": "extension-needed",
-      "cards": [
-        {
-          "id": "owner:561",
-          "name": "G'Drog",
-          "type": "character",
-          "coverage": "blocked",
-          "effectiveText": "Any ready fleet led by  G'Drog can take damage in place of any Narn fleet being attacked.  G'Drog's fleet is then rotated."
-        },
-        {
-          "id": "owner:792",
-          "name": "Lennier",
-          "type": "character",
-          "coverage": "blocked",
-          "effectiveText": "Lennier's intrigue may only be used to oppose Intrigue conflicts.  While Lennier is ready, Lennier may take all damage inflicted in an attack on Delenn in her place. He then rotates."
-        },
-        {
-          "id": "owner:959",
-          "name": "Na'Far",
-          "type": "character",
-          "coverage": "blocked",
-          "effectiveText": "Whenever any Narn Character is damaged, you may rotate Na'Far to reduce the damage inflicted by 3 (to a minimum of 0)."
-        },
-        {
-          "id": "owner:960",
-          "name": "Na'Far",
-          "type": "character",
-          "coverage": "blocked",
-          "effectiveText": "While ready, you may cause any Narn character who is attacked to suffer 3 less damage.  Rotate Na'Far when this effect is used.."
-        }
-      ],
-      "capability": "Optional attack redirection and general-versus-attack-only damage reduction",
-      "evidence": "Owner Gdrog, Lennier and both NaFar printings; R2:p62:e6-e7; existing optional-half-fleet choices",
-      "gap": "All remain blocked. Lennier also prohibits Intrigue attack/support and retains Delenn as the return-damage source. Gdrog redirects damage to a ready led fleet. NaFar 959 applies to any damage, whereas 960 is attack-only. A serialized damage-proposal boundary must preserve recipients, source attribution, protection order, simultaneous exchange and payment/rotation without delaying unrelated consequences.",
-      "acceptance": "Optional decline, correct chooser and scope, both damage directions, source/recipient generations, non-attack triggers, nested damage, hidden responses and replay. An attack-only hook cannot enable the broader NaFar printing.",
-      "blockedCount": 4
-    },
-    {
-      "id": "sustained-strife-suppression",
-      "category": "extension-needed",
-      "cards": [
-        {
-          "id": "owner:187",
-          "name": "Caliban",
-          "type": "character",
-          "coverage": "blocked",
-          "effectiveText": "Rotate Caliban and target any character. The target character inflicts no additional damage due to any Strife Marks for the rest of the turn. Caliban may sustain this action. Caliban suffers 2 less damage during attacks for each Strife Mark attached to his opponent."
-        }
-      ],
-      "capability": "Sustained suppression of outgoing Strife damage and opponent-mark resistance",
-      "evidence": "Caliban owner text; R1 attack damage and sustain",
-      "gap": "Caliban remains blocked. Preserve actual marks while suppressing only their extra outgoing damage; provide an explicit sustainable action with recipient generation, and two points of attack resistance per opponent Strife mark. Do not purge the marks or suppress unrelated Strife effects.",
-      "acceptance": "Attacker and defender damage, live opponent marks, sustain boundaries, source blanking/leaving, recipient re-entry and resistance ordering.",
-      "blockedCount": 1
     },
     {
       "id": "temporary-special-attack-grants",

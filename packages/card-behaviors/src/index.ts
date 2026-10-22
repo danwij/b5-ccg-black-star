@@ -558,7 +558,7 @@ export interface SustainedBoostSpec {
   assistantPrintedBonus?: boolean;
   abilityAmounts?: Partial<Record<AbilityName, number>>;
   actorAmbassador?: boolean;
-  kind: "nonzero" | "sourcePsi" | "intrigue" | "ability" | "all";
+  kind: "nonzero" | "sourcePsi" | "intrigue" | "ability" | "all" | "suppressStrife";
   ability?: AbilityName;
   targetHalfPsi?: boolean;
   targetMarkAmount?: MarkName;
@@ -694,7 +694,15 @@ export interface AbilityWhileBonus {
 export interface SpecialAttackSpec { ability: AbilityName | "target-highest"; cost?: number; targetRaces?: string[]; targetTeep?: boolean; targetMark?: MarkName; retaliation?: "target-faction" | "any"; discardAfterAttack?: boolean }
 
 
+export type DamageProtectionSpec =
+  | { kind: "redirect-to-self"; targetNames: string[] }
+  | { kind: "redirect-to-led-fleet"; targetRace: string }
+  | { kind: "reduce"; amount: number; targetRace: string; scope: "all-damage" | "attacked" };
+
 export interface CharacterBehavior {
+  damageProtection?: DamageProtectionSpec;
+  /** Restricts use of this source or effective ability, including conversion and alternate participation. */
+  abilityUseOnlyToOppose?: { ability: AbilityName; conflictType: string };
   directInfluenceRatingBonus?:number;
   outsideAttackRace?: {race:string;ability:AbilityName;requireTargetPositiveAbility?:boolean};
   /** Explicit non-conflict declaration; ordinary participant attacks remain separate. */
@@ -841,6 +849,7 @@ export interface CharacterBehavior {
   ledFleetAttackDamageResist?: number;
   ledFleetResistPerMark?: MarkName;
   attackResistMaxTensionTowardRace?: string;
+  attackResistPerOpponentMark?: {mark:MarkName;amount:number};
   /**
    * While ready, controller may halve attack damage to a fleet of this printedRace
    * (G'Sten); applying the effect rotates this character.
@@ -1679,6 +1688,10 @@ function behavior(entry: Behavior): Behavior {
 }
 
 const BASE_BEHAVIORS: readonly Behavior[] = [
+  // Trusted fixture programs exercise suspension before later operations; no owner printing maps to these.
+  behavior({id:"fixture.damage-sequence",event:{influenceCost:1,recordEffects:true,target:"character",ops:[{op:"dealDamage",amount:5,attack:false},{op:"gainInfluence",amount:1},{op:"drawCards",amount:1}]}}),
+  behavior({id:"fixture.severe-sequence",event:{influenceCost:1,recordEffects:true,target:"character",ops:[{op:"dealSevereDamage",amount:5},{op:"gainInfluence",amount:1}]}}),
+
   behavior({id:"enhancement.build-bridges",enhancement:{targetFaction:true,targetSelfFaction:true,sponsorPsiCorpsWithDestiny:true}}),
   behavior({id:"enhancement.secondary-control",enhancement:{targetFaction:true,targetSelfFaction:true,sponsorForeignGroups:true}}),
   behavior({id:"enhancement.working-relationship",enhancement:{attachTo:"character",allowNeutralizedHost:true,ambassadorRaceSponsorship:{discount:2}}}),
@@ -1694,6 +1707,12 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"event.the-fen",event:{influenceCost:1,target:"fleet",staysUntilEndOfTurn:true,readyTarget:{},recordEffects:true,ops:[{op:"printedAbility",ability:"military",amount:-5,floor:0,until:"endOfTurn"},{op:"grantCombatRestriction",restriction:"ignore-leader-military"}]}}),
   behavior({id:"enhancement.covert-allies",enhancement:{attachTo:"character",hostControl:"any",allowNeutralizedHost:true,uniquePerHost:true,initiativeAbilitySnapshot:{ability:"intrigue",from:"diplomacy",excludeBehavior:"enhancement.power-posturing"}}}),
   behavior({id:"enhancement.power-posturing",enhancement:{attachTo:"character",hostControl:"any",allowNeutralizedHost:true,uniquePerHost:true,initiativeAbilitySnapshot:{ability:"diplomacy",from:"intrigue",excludeBehavior:"enhancement.covert-allies"}}}),
+  // Reviewed damage-protection batch; exact-text owner mappings guard these behaviors.
+  behavior({id:"character.lennier",character:{abilityUseOnlyToOppose:{ability:"intrigue",conflictType:"intrigue"},damageProtection:{kind:"redirect-to-self",targetNames:["Delenn","Delenn Transformed","Delenn the Legend","Entil'zha Delenn"]}}}),
+  behavior({id:"character.gdrog",character:{damageProtection:{kind:"redirect-to-led-fleet",targetRace:"Narn"}}}),
+  behavior({id:"character.nafar-starting",character:{damageProtection:{kind:"reduce",amount:3,targetRace:"Narn",scope:"all-damage"}}}),
+  behavior({id:"character.nafar-supporting",character:{damageProtection:{kind:"reduce",amount:3,targetRace:"Narn",scope:"attacked"}}}),
+  behavior({id:"character.caliban",character:{attackResistPerOpponentMark:{mark:"strife",amount:2},activated:{rotate:true,target:"character",validateTargets:true,sustainedBoost:{kind:"suppressStrife"},ops:[]}}}),
   behavior({id:"event.dangerous-game",event:{influenceCost:4,target:"conflict",recordEffects:true,ops:[{op:"conflictPolicy",kind:"dangerous-game"}]}}),
   behavior({id:"fleet.elite-black-omega",fleet:{psiCorpsCard:true,leaderMustBeTeep:true,attackResistPerLeaderMark:"conspiracy",participationUsingMilitary:["psi","intrigue"]}}),
   behavior({id:"character.general-natok",character:{canReplaceNamed:["Na'Kal"],removeNamedOnEntry:["Na'Kal"],transferAllReplacementAttachments:true,transferReplacementMarks:true,onReplaceBanTarget:true,ledFleetResistPerMark:"strife"}}),

@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 1059 blocked printings; 40 assessed; 1019 unreviewed. 56 work packages cover the assessed sample. These are not 56 missing engine primitives.
+Current generated pool: 1054 blocked printings; 35 assessed; 1019 unreviewed. 55 work packages cover the assessed sample. These are not 55 missing engine primitives.
 
 ## How to use
 
@@ -27,6 +27,26 @@ This order uses reuse and bounded scope within the sample, not a claim about the
 
 ## Work packages
 
+### damage-protection-active-batch
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Completed five-printing batch: sustained Strife suppression, attack redirection and all-damage reduction.
+
+Cards:
+
+- Caliban (owner:187; character; enabled)
+- G'Drog (owner:561; character; enabled)
+- Lennier (owner:792; character; enabled)
+- Na'Far (owner:959; character; enabled)
+- Na'Far (owner:960; character; enabled)
+
+Existing code to inspect: docs/damage-protection-batch.md; phase4-damage-protection.test.ts; damage-protection-choice.test.ts; R1 p21; R2:p35:e1,p62:e6-e7.
+
+Remaining assessment/work: Completed all five printings. Reuse typed damage proposals, simultaneous/first-strike attack continuation, private deterministic command continuation for nested normal/severe damage, actual effect receipts, source-ability prohibitions and generation-bound sustained suppression. Starting NaFar uses the opening-only ambassador entry and shares the NaFar/Councilor personality. Further related cards must state whether they replace the attacked card or only the damage recipient and whether reductions apply to all damage or only an attacked character.
+
+Acceptance focus: Exactly five full printings; no partial activation; original combatants versus redirected recipients; serialized public protection/decline decisions; prelude and nested-trigger order; actual event reversals; no fake participants; source/target lifecycle; setup/personality and global pool audits.
+
 ### live-combat-resistance
 
 Classification: extension-needed. Currently blocked: 0.
@@ -46,41 +66,6 @@ Existing code to inspect: docs/dynamic-resistance-batch.md; R1 pp21,23-24,38-39;
 Remaining assessment/work: Completed Dangerous Game, Elite Black Omega, General NaTok, Lady NaToth and Time Stabilizer. Reuse reversible conflict policy, typed host filters, leadership validation and live resistance queries. Replacement transfers all attached cards and placed marks while retaining personality-removal restrictions on subsequent entry. General NaTok also removes/bans NaKal on ordinary entry without physically removing unseen deck copies.
 
 Acceptance focus: Real entries and attacks, defender-only resistance, source/target lifecycle, Psi Corps admission, full-healed Teep leadership, Military participation, directional tensions, blanked-copy counting, source control, replacement generations, event/removal reversals and snapshots.
-
-### optional-damage-protection
-
-Classification: extension-needed. Currently blocked: 4.
-
-Capability: Optional attack redirection and general-versus-attack-only damage reduction.
-
-Cards:
-
-- G'Drog (owner:561; character; blocked)
-- Lennier (owner:792; character; blocked)
-- Na'Far (owner:959; character; blocked)
-- Na'Far (owner:960; character; blocked)
-
-Existing code to inspect: Owner Gdrog, Lennier and both NaFar printings; R2:p62:e6-e7; existing optional-half-fleet choices.
-
-Remaining assessment/work: All remain blocked. Lennier also prohibits Intrigue attack/support and retains Delenn as the return-damage source. Gdrog redirects damage to a ready led fleet. NaFar 959 applies to any damage, whereas 960 is attack-only. A serialized damage-proposal boundary must preserve recipients, source attribution, protection order, simultaneous exchange and payment/rotation without delaying unrelated consequences.
-
-Acceptance focus: Optional decline, correct chooser and scope, both damage directions, source/recipient generations, non-attack triggers, nested damage, hidden responses and replay. An attack-only hook cannot enable the broader NaFar printing.
-
-### sustained-strife-suppression
-
-Classification: extension-needed. Currently blocked: 1.
-
-Capability: Sustained suppression of outgoing Strife damage and opponent-mark resistance.
-
-Cards:
-
-- Caliban (owner:187; character; blocked)
-
-Existing code to inspect: Caliban owner text; R1 attack damage and sustain.
-
-Remaining assessment/work: Caliban remains blocked. Preserve actual marks while suppressing only their extra outgoing damage; provide an explicit sustainable action with recipient generation, and two points of attack resistance per opponent Strife mark. Do not purge the marks or suppress unrelated Strife effects.
-
-Acceptance focus: Attacker and defender damage, live opponent marks, sustain boundaries, source blanking/leaving, recipient re-entry and resistance ordering.
 
 ### temporary-special-attack-grants
 

@@ -80,7 +80,7 @@ export function actionActive(state: MatchState, id: string | undefined): boolean
   return !id || Boolean(state.sourceActions?.some(action => action.id === id && !action.canceled && !action.stopped));
 }
 export function actionGrantAmount(state: MatchState, target: CardInstance, kind: import("./model").ActionGrant["kind"], ability?: import("@b5/rules-api").AbilityName): number {
-  return (state.actionGrants ?? []).filter(grant => grant.kind === kind && grant.targetId === target.id && grant.generation === target.entryGeneration && grant.turn === state.turn && (!grant.ability || !ability || grant.ability === ability) && actionActive(state, grant.actionId)).reduce((sum, grant) => sum + (grant.amount ?? 1), 0);
+  return (state.actionGrants ?? []).filter(grant => grant.kind === kind && grant.targetId === target.id && grant.generation === target.entryGeneration && (grant.turn === state.turn || (grant.kind==="suppressStrife" && grant.turn>=state.turn)) && (!grant.ability || !ability || grant.ability === ability) && actionActive(state, grant.actionId)).reduce((sum, grant) => sum + (grant.amount ?? 1), 0);
 }
 
 export function ignoresNormalDamage(state: MatchState, card: CardInstance): boolean {

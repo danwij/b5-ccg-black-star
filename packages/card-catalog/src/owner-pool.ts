@@ -80,6 +80,9 @@ function blockedReason(entry: TriageEntry, rulesText: string): string {
 
 function toDefinition(face: OwnerCardFace, entry: TriageEntry): CardDefinition {
   const primaryType = TYPE_MAP[face.primaryType] ?? "event";
+  const nafarPersonality=([959,960].includes(Number(face.printingId)) && face.name==="Na'Far") ||
+    (face.id==="owner:287" && face.name==="Councilor Na'Far" && face.rulesText.startsWith("Replace Na'Far if he is your ambassador"));
+
   const mappedBehavior = mapBehaviorId(entry.proposedBehaviorId);
   const gates = blockingGates(entry, face.rulesText);
   const hasMapped = Boolean(mappedBehavior);
@@ -104,7 +107,7 @@ function toDefinition(face: OwnerCardFace, entry: TriageEntry): CardDefinition {
   const text = face.rulesText.trim() || face.boldText.trim() || face.name;
   const note =
     coverage === "enabled"
-      ? `Owner printing ${face.printingId} enabled via Phase-4 wave ${entry.suggestedWave}; triage heuristic + existing primitives.`
+      ? ([187,561,792,959,960].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/damage-protection-batch.md; phase4-damage-protection.test.ts and damage-protection-choice.test.ts; R1 p21; R2:p35:e1,p62:e6-e7.` : `Owner printing ${face.printingId} enabled via Phase-4 wave ${entry.suggestedWave}; triage heuristic + existing primitives.`)
       : entry.overlayLinked
         ? `Owner printing ${face.printingId} linked to published seed overlay; playable id is the published.* definition.`
         : gates.length
@@ -123,7 +126,7 @@ function toDefinition(face: OwnerCardFace, entry: TriageEntry): CardDefinition {
     species: [],
     // R2:p76:e10 (11 Apr 2000): Na'Kal and General Na'Tok share a personality.
     // Na'Toth printings and the explicitly replacing Lady version retain one personality.
-    personalityKey: [584,962].includes(Number(face.printingId)) ? "personality.nakal" : [773,964,965].includes(Number(face.printingId)) ? "personality.natoth" : [885, 886].includes(Number(face.printingId)) ? "personality.max-eilerson" : primaryType === "character" ? `owner-personality-${face.printingId}` : null,
+    personalityKey: nafarPersonality ? "personality.nafar" : [584,962].includes(Number(face.printingId)) ? "personality.nakal" : [773,964,965].includes(Number(face.printingId)) ? "personality.natoth" : [885, 886].includes(Number(face.printingId)) ? "personality.max-eilerson" : primaryType === "character" ? `owner-personality-${face.printingId}` : null,
     identityKey: [885, 886].includes(Number(face.printingId)) ? "identity.max-eilerson" : face.id,
     // R2 Guerillas, 12 August 1999: sponsorship is variable; cost references are undefined.
     printedCost: guerillasVariableCost ? null : face.printedCost,
@@ -155,7 +158,7 @@ function toDefinition(face: OwnerCardFace, entry: TriageEntry): CardDefinition {
     ],
     coverageByRuleset: { [RULESET]: coverage },
     coverageNote: note,
-    startingAmbassador: /starting ambassador/i.test(face.boldText) || (face.id === "owner:731" && /^Starting Human Ambassador\.$/i.test(face.boldText)),
+    startingAmbassador: (face.id === "owner:959" && /^Starting Narn Home Faction Ambassador\.$/i.test(face.boldText)) || /starting ambassador/i.test(face.boldText) || (face.id === "owner:731" && /^Starting Human Ambassador\.$/i.test(face.boldText)),
     raceRestricted: Boolean(face.race && face.race !== "Neutral" && (["character", "fleet", "group"].includes(primaryType) || [219, 427, 869, 896, 906, 912, 973, 1146, 1731].includes(Number(face.printingId)))),
     damageResistance: false,
     marksGranted: {},

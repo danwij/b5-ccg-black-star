@@ -4,11 +4,44 @@ import type {
   CommandResult,
   FactionSetup,
   MarkName,
+  MatchCommand,
   PhaseName,
   PublicEvent,
   ResolvedRules,
   ZoneName,
 } from "@b5/rules-api";
+
+/** A single packet, retaining its original attack/event provenance after recipient replacement. */
+export interface DamageProposal {
+  id: string;
+  sourceId: string | null; sourceGeneration: number | null;
+  sourceRefs?: Array<{id:string;generation:number}>;
+  originalTargetId: string; originalTargetGeneration: number;
+  recipientId: string; recipientGeneration: number;
+  kind: "normal" | "severe";
+  amount: number;
+  attackAbility?: AbilityName;
+  attack?: boolean;
+  ignoreResistance?: boolean;
+  wasAttacked: boolean;
+  forceHalf: boolean;
+  redirected: boolean;
+  reduction: number;
+  declinedSeats: string[];
+  usedProtections: string[];
+}
+
+export type AttackDamageStage = "initial" | "exchange" | "return-from-target" | "return-from-attacker" | "finish";
+
+/** Deterministic command continuation. The checkpoint is private authority state, never a card reversal. */
+export interface DamageCommandContinuation {
+  checkpoint: MatchState;
+  actor: string;
+  command: MatchCommand;
+  answers: Array<{packetKey: string; chooser: string; optionId: string; sourceGeneration?: number; recipientGeneration?: number}>;
+  packet: DamageProposal;
+  packetKey: string;
+}
 
 export interface ContinuousMod {
   cardActionId?: string;
@@ -47,7 +80,8 @@ export interface CardActionRecord {
 
 export interface ActionGrant {
   actionId: string; targetId: string; generation: number; turn: number;
-  kind: "halfDamage" | "outgoing" | "participantHalfDamage" | "ignoreDamage" | "clearSuppression";
+  kind: "halfDamage" | "outgoing" | "participantHalfDamage" | "ignoreDamage" | "clearSuppression" | "suppressStrife";
+  sustainActionId?:string;
   amount?: number; ability?: AbilityName; seatId?: string;
 }
 export interface ReadyActionReceipt {
@@ -347,6 +381,7 @@ export interface OperationRecord {
   ruleEffectId?: string;
   repairRemoval?: boolean;
   severeRemoval?: boolean;
+  severeDamage?: boolean;
   effectSequence?: number;
   discardedConflict?: { id: string; status: ConflictState["status"]; zone: CardInstance["zone"]; faceDown: boolean };
   clearedLeadership?: {
@@ -565,6 +600,14 @@ export interface MatchState {
   deckBottomsArePrivate: true;
   /** Active ordinary attack while contingency response windows run (postAttack). */
   pendingDiscardRetrieval?: { cardId: string; seatId: string };
+  damageCommandContinuation?: DamageCommandContinuation;
+  /** Frozen exchange packets and a serializable continuation; no damage commits while choices wait. */
+  attackDamageBatch?: {
+    actor: string; option: string; forceHalfOnTarget: boolean; nextStage: AttackDamageStage;
+    attackerGeneration: number; targetGeneration: number;
+    proposals: DamageProposal[]; index: number;
+    rotations: Array<{id: string; generation: number; seatId: string; cost: number}>;
+  };
   attackContext: {
     attackerId: string; targetId: string; conflictId: string;
     attackOption?: string; actor?: string; forceHalfOnTarget?: boolean;

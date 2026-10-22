@@ -417,6 +417,7 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
     return [];
   }
 
+  if(behavior.character?.damageProtection){addType(into,behavior.character.damageProtection.kind==="redirect-to-led-fleet"?"fleet":"character");}
   if(behavior.character?.sponsorGroupTraitDiscount)addType(into,"group");
   if(behavior.group?.countedCharacterAuras || behavior.group?.psiPerMarkAura || behavior.group?.readyDamageOtherRaceWithBasePsi || behavior.group?.sponsorByTraitDiscount || behavior.group?.opposingCharacterBonusAgainstMarkedSupporter)addType(into,"character");
   if(behavior.group?.opposingCharacterBonusAgainstMarkedSupporter)addType(into,"conflict");
@@ -480,7 +481,8 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
   if (behavior.fleet?.freeSmallDrakhRepair) addType(into, "fleet");
   if (behavior.event?.requireAllMajorAgendasBeforeShadowWar) addType(into, "agenda");
   if (behavior.event?.controlledFleetMilitaryPerUnrest !== undefined) { addType(into, "fleet"); addType(into, "character"); }
-  if (behavior.character?.activated?.sustainedBoost || behavior.group?.activated?.sustainedBoost || behavior.location?.activated?.sustainedBoost) { addType(into, "character"); addType(into, "aftermath"); }
+  if(behavior.character?.activated?.sustainedBoost?.kind==="suppressStrife")addType(into,"character");
+  else if (behavior.character?.activated?.sustainedBoost || behavior.group?.activated?.sustainedBoost || behavior.location?.activated?.sustainedBoost) { addType(into, "character"); addType(into, "aftermath"); }
   if (behavior.character) {
     const activatedList = [
       ...(behavior.character.activated ? [behavior.character.activated] : []),
@@ -705,6 +707,8 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
 function mechanismKeysFor(behavior: Behavior | undefined, vanilla: boolean): string[] {
   if (vanilla || !behavior) return ["vanilla-body"];
   const keys = new Set<string>([`behavior:${behavior.id}`]);
+  if(behavior.character?.damageProtection)keys.add("flag:damageProtection");
+  if(behavior.character?.abilityUseOnlyToOppose)keys.add("flag:abilityUseOnlyToOppose");
   if (behavior?.event?.variableInfluence || behavior?.character?.activated?.variableInfluence) keys.add("flag:variableInfluence");
   const collect = (ops: readonly EffectOp[] | undefined) => {
     for (const op of ops ?? []) keys.add(`op:${op.op}`);
