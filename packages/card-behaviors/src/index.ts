@@ -14,6 +14,7 @@ export interface AbilityConversion { source: AbilityName; as: AbilityName; }
 
 export interface ReadyActionSpec {
   preserve: boolean;
+  withdraw?: boolean;
   own?: boolean;
   innerCircle?: boolean;
   otherController?: boolean;
@@ -35,6 +36,7 @@ export type CouncilVoteAction =
 export interface CouncilVoteSpec { pass:CouncilVoteAction[]; fail:CouncilVoteAction[]; always?:CouncilVoteAction[] }
 
 export type EffectOp =
+  | { op:"grantActionAttackResistance"; amount:number }
   | { op:"grantSpecialAttack"; spec:SpecialAttackSpec }
   | { op:"scheduleReadyPayment"; amount:number; timing:"ready"|"endReady"; perFreeTrade?:boolean }
   | { op:"scheduleFactionAllowances"; eligibility:"vorlon"|"isa"; amount:number; perRecipient?:boolean }
@@ -574,6 +576,10 @@ export interface SustainedBoostSpec {
 }
 
 export interface ActivatedBehavior {
+  targetAttachedHost?: boolean;
+  requireHostAttackThisTurn?: boolean;
+  targetSharesHostConflict?: boolean;
+  targetLocationOfHostConflict?: boolean;
   requireCrusadePile?: boolean;
   discardMatchingAftermaths?: number;
   readyAction?: ReadyActionSpec;
@@ -918,6 +924,10 @@ export interface GroupBehavior {
 
 /** Enhancement continuous / activated effects. */
 export interface EnhancementBehavior {
+  psiCorpsCard?: boolean;
+  hostAbilityRequiresReadySource?: boolean;
+  namedHostSponsorDiscount?: {names:string[];amount:number};
+  cannotBecomeFactionEnhancement?: boolean;
   /** Transfer an existing attachment without sponsorship or a new entry. */
   flagshipTransfer?: "ready" | "endReady";
   /** Admission limit only: losing this permission does not cancel already completed leading actions. */
@@ -1697,6 +1707,13 @@ function behavior(entry: Behavior): Behavior {
 }
 
 const BASE_BEHAVIORS: readonly Behavior[] = [
+  // Fleet activation batch: mappings remain gated by complete printing worksheets.
+  behavior({id:"enhancement.the-katai",enhancement:{attachTo:"fleet",allowNeutralizedHost:true,flagshipTransfer:"ready",activated:{rotate:false,allowRotated:true,target:"fleet",targetAttachedHost:true,readyAction:{preserve:true,own:true,noRepeatConflict:true},influenceCost:5,validateTargets:true,ops:[{op:"readyAction",spec:{preserve:true,own:true,noRepeatConflict:true}}]}}}),
+  behavior({id:"enhancement.repeating-lasers",enhancement:{attachTo:"fleet",allowNeutralizedHost:true,uniquePerHost:true,cannotBecomeFactionEnhancement:true,namedHostSponsorDiscount:{names:["Excalibur","Victory"],amount:12},activated:{rotate:true,target:"fleet",targetAttachedHost:true,requireHostAttackThisTurn:true,readyAction:{preserve:true,own:true,noRepeatConflict:true,withdraw:true},validateTargets:true,ops:[{op:"readyAction",spec:{preserve:true,own:true,noRepeatConflict:true,withdraw:true}}]}}}),
+  behavior({id:"enhancement.black-omega-squadron",enhancement:{attachTo:"fleet",hostControl:"any",allowNeutralizedHost:true,squadron:true,uniquePerHost:true,psiCorpsCard:true,hostAbility:{ability:"military",amount:1},hostAbilityRequiresReadySource:true,activated:{rotate:true,target:"fleet",fleetTargetAnyFaction:true,targetAttachedHost:true,validateTargets:true,ops:[{op:"grantActionAttackResistance",amount:2}]}}}),
+  behavior({id:"enhancement.first-squadron",enhancement:{attachTo:"fleet",hostControl:"any",allowNeutralizedHost:true,squadron:true,uniquePerHost:true,hostAbility:{ability:"military",amount:1},hostAbilityRequiresReadySource:true,activated:{rotate:true,target:"fleet",fleetTargetAnyFaction:true,targetSharesHostConflict:true,forbidOwnTarget:true,validateTargets:true,ops:[{op:"dealDamage",amount:1,attack:false}]}}}),
+  behavior({id:"enhancement.second-squadron",enhancement:{attachTo:"fleet",hostControl:"any",allowNeutralizedHost:true,squadron:true,uniquePerHost:true,hostAbility:{ability:"military",amount:1},hostAbilityRequiresReadySource:true,activated:{rotate:true,target:"any-in-play",targetLocationOfHostConflict:true,forbidOwnTarget:true,validateTargets:true,ops:[{op:"dealDamage",amount:3,attack:false}]}}}),
+
   // Published Flagships: shared control/Ready-transfer rules plus source-dependent host effects.
   behavior({id:"enhancement.agamemnon",enhancement:{attachTo:"fleet",flagshipTransfer:"ready",allowNeutralizedHost:true,maxFleetLeaders:2}}),
   behavior({id:"enhancement.alexander",enhancement:{attachTo:"fleet",allowNeutralizedHost:true,flagshipTransfer:"endReady",hostFirstStrikeWhenLedByHigherLeadership:true}}),

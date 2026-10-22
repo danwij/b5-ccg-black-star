@@ -2,9 +2,9 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 1049,
-  "assessedBlockedCount": 37,
-  "unreviewedCount": 1012,
+  "blockedCount": 1044,
+  "assessedBlockedCount": 36,
+  "unreviewedCount": 1008,
   "tasks": [
     {
       "id": "flagship-active-batch",
@@ -53,16 +53,55 @@
       "blockedCount": 0
     },
     {
-      "id": "flagship-paid-ready-and-faction-scope",
+      "id": "fleet-activation-batch",
       "category": "extension-needed",
       "cards": [
+        {
+          "id": "owner:140",
+          "name": "Black Omega Squadron",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "Psi Corps Enhancement. While this enhancement is ready, the target gains +1 Military.  Rotate this enhancement to give the target 2 points of Damage Resistance. (This action may not be sustained.)"
+        },
+        {
+          "id": "owner:519",
+          "name": "First Squadron",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "While this enhancement is ready, the target gains +1 Military.  Rotate this squadron to apply 1 damage to a fleet participating in the same conflict as the fleet this card enhances."
+        },
+        {
+          "id": "owner:1232",
+          "name": "Repeating Lasers",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "Target a fleet you control. You may target Excalibur or Victory at -12 cost. Cannot become a faction enhancement. If the target rotated to attack this turn, you may rotate this enhancement as an action to ready the fleet; it is no longer a conflict participant."
+        },
+        {
+          "id": "owner:1290",
+          "name": "Second Squadron",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "While this enhancement is ready, the target gains +1 Military.  Rotate this squadron to apply 3 damage to a location targeted by the conflict in which the fleet this card enhances is participating."
+        },
         {
           "id": "owner:1494",
           "name": "The Katai",
           "type": "enhancement",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Limited. You may only control one Flagship at a time. You may move this enhancement to any other valid fleet you control during the Ready round.  You may apply 5 influence as an action to ready the target fleet.  The effect of its action is not canceled.  If it participated in a conflict, it cannot participate in the same conflict again."
-        },
+        }
+      ],
+      "capability": "Completed fleet-enhancement activations: paid/preserved ready, withdrawal, squadrons and conflict-bound damage",
+      "evidence": "docs/fleet-activation-batch.md; phase4-fleet-activation.test.ts; fleet-activation-choice.test.ts; R1 Damage Resistance; R2:p13:e4,p37:e8",
+      "gap": "Reuse target-bound named-host sponsorship discounts, accepted host attack history, ready receipts with generation-safe participant withdrawal/reversal, source-ready Military modifiers and action-bound non-sustainable resistance. Squadron damage is not an attack and only targets active host-conflict peers or its targeted location. Carrier Group's explicit duplicate exception is separate from ordinary enhancement uniqueness.",
+      "acceptance": "Exactly five printings; full costs and legality; source/host lifecycle; active versus resolved participation; own damage prohibition; non-Corps host versus Corps source; new-engine choices, public target selection and all five matrix layers.",
+      "blockedCount": 0
+    },
+    {
+      "id": "flagship-paid-ready-and-faction-scope",
+      "category": "extension-needed",
+      "cards": [
         {
           "id": "owner:1614",
           "name": "Valarius",
@@ -71,11 +110,11 @@
           "effectiveText": "Limited.  You may only control one Flagship at a time.  You may move this enhancement to any other valid fleet you control during the Ready round.  You may sponsor fleet enhancements at double the normal influence cost, to make the enhancement a faction enhancement which affects all Centauri fleets."
         }
       ],
-      "capability": "Remaining Flagships: paid ready with preserved effects, and faction-wide fleet enhancements",
-      "evidence": "owner:1494 The Katai; owner:1614 Valarius; docs/flagship-batch.md shared transfer framework",
-      "gap": "Keep blocked. The Katai needs a paid ready operation preserving the fleet's prior action and conflict participation history. Valarius needs explicit double-cost faction sponsorship, fleet-wide enhancement recipients and squadron activation propagation; do not infer those from ordinary attachment transfer.",
-      "acceptance": "Complete card worksheets; legal/illegal paid ready and no-repeat conflict guards; real faction versus fleet target/cost choices; source lifecycle, modifier scopes and squadron rulings; independent five-printing batch selection before enabling.",
-      "blockedCount": 2
+      "capability": "Remaining Flagship: faction-wide fleet enhancements",
+      "evidence": "owner:1614 Valarius; docs/flagship-batch.md; docs/fleet-activation-batch.md",
+      "gap": "Keep Valarius blocked. It needs explicit double-cost faction sponsorship, fleet-wide enhancement recipients and squadron activation propagation. Honor Repeating Lasers' typed faction-enhancement prohibition; ordinary fleet attachment is not faction-wide implementation.",
+      "acceptance": "Complete card worksheet; real faction versus fleet target/cost choices; source lifecycle, modifier scopes and squadron rulings; independent five-printing batch selection before enabling.",
+      "blockedCount": 1
     },
     {
       "id": "damage-protection-active-batch",
@@ -1822,12 +1861,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:140",
-      "name": "Black Omega Squadron",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:142",
       "name": "Black Rose Killer",
       "type": "aftermath",
@@ -3115,12 +3148,6 @@
       "id": "owner:518",
       "name": "First One Protection",
       "type": "contingency",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:519",
-      "name": "First Squadron",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {
@@ -5650,12 +5677,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1232",
-      "name": "Repeating Lasers",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1233",
       "name": "Reprisal",
       "type": "aftermath",
@@ -5863,12 +5884,6 @@
       "id": "owner:1285",
       "name": "Sebastian",
       "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1290",
-      "name": "Second Squadron",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {

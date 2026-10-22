@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 1049 blocked printings; 37 assessed; 1012 unreviewed. 57 work packages cover the assessed sample. These are not 57 missing engine primitives.
+Current generated pool: 1044 blocked printings; 36 assessed; 1008 unreviewed. 58 work packages cover the assessed sample. These are not 58 missing engine primitives.
 
 ## How to use
 
@@ -47,22 +47,41 @@ Remaining assessment/work: Completed all five printings. Reuse serializable duri
 
 Acceptance focus: Full printed text; source/host/controller generations; retained leaders; pre-damage Ready versus end Ready; repair caps/prohibitions and chosen amounts; fully healed teep versus current Psi; named Vree/Hour of the Wolf cases; scoped reversal, new-engine snapshots, public choices and five-layer matrix; exactly five coverage changes.
 
-### flagship-paid-ready-and-faction-scope
+### fleet-activation-batch
 
-Classification: extension-needed. Currently blocked: 2.
+Classification: extension-needed. Currently blocked: 0.
 
-Capability: Remaining Flagships: paid ready with preserved effects, and faction-wide fleet enhancements.
+Capability: Completed fleet-enhancement activations: paid/preserved ready, withdrawal, squadrons and conflict-bound damage.
 
 Cards:
 
-- The Katai (owner:1494; enhancement; blocked)
+- Black Omega Squadron (owner:140; enhancement; enabled)
+- First Squadron (owner:519; enhancement; enabled)
+- Repeating Lasers (owner:1232; enhancement; enabled)
+- Second Squadron (owner:1290; enhancement; enabled)
+- The Katai (owner:1494; enhancement; enabled)
+
+Existing code to inspect: docs/fleet-activation-batch.md; phase4-fleet-activation.test.ts; fleet-activation-choice.test.ts; R1 Damage Resistance; R2:p13:e4,p37:e8.
+
+Remaining assessment/work: Reuse target-bound named-host sponsorship discounts, accepted host attack history, ready receipts with generation-safe participant withdrawal/reversal, source-ready Military modifiers and action-bound non-sustainable resistance. Squadron damage is not an attack and only targets active host-conflict peers or its targeted location. Carrier Group's explicit duplicate exception is separate from ordinary enhancement uniqueness.
+
+Acceptance focus: Exactly five printings; full costs and legality; source/host lifecycle; active versus resolved participation; own damage prohibition; non-Corps host versus Corps source; new-engine choices, public target selection and all five matrix layers.
+
+### flagship-paid-ready-and-faction-scope
+
+Classification: extension-needed. Currently blocked: 1.
+
+Capability: Remaining Flagship: faction-wide fleet enhancements.
+
+Cards:
+
 - Valarius (owner:1614; enhancement; blocked)
 
-Existing code to inspect: owner:1494 The Katai; owner:1614 Valarius; docs/flagship-batch.md shared transfer framework.
+Existing code to inspect: owner:1614 Valarius; docs/flagship-batch.md; docs/fleet-activation-batch.md.
 
-Remaining assessment/work: Keep blocked. The Katai needs a paid ready operation preserving the fleet's prior action and conflict participation history. Valarius needs explicit double-cost faction sponsorship, fleet-wide enhancement recipients and squadron activation propagation; do not infer those from ordinary attachment transfer.
+Remaining assessment/work: Keep Valarius blocked. It needs explicit double-cost faction sponsorship, fleet-wide enhancement recipients and squadron activation propagation. Honor Repeating Lasers' typed faction-enhancement prohibition; ordinary fleet attachment is not faction-wide implementation.
 
-Acceptance focus: Complete card worksheets; legal/illegal paid ready and no-repeat conflict guards; real faction versus fleet target/cost choices; source lifecycle, modifier scopes and squadron rulings; independent five-printing batch selection before enabling.
+Acceptance focus: Complete card worksheet; real faction versus fleet target/cost choices; source lifecycle, modifier scopes and squadron rulings; independent five-printing batch selection before enabling.
 
 ### damage-protection-active-batch
 

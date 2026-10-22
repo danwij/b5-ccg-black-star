@@ -7139,7 +7139,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Psi Corps Enhancement. While this enhancement is ready, the target gains +1 Military.  Rotate this enhancement to give the target 2 points of Damage Resistance. (This action may not be sustained.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.black-omega-squadron"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "black_omega_squadron.webp"
@@ -7156,9 +7158,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, psi-corps, activated-rotate, enhancement-attach] wave=politics",
+    "coverageNote": "Enabled published-original-v1: enhancement.black-omega-squadron; docs/fleet-activation-batch.md; phase4-fleet-activation.test.ts; fleet-activation-choice.test.ts; R1 Ready actions, Damage Resistance and targeting; R2:p13:e4,p37:e8.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -26378,7 +26380,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "While this enhancement is ready, the target gains +1 Military.  Rotate this squadron to apply 1 damage to a fleet participating in the same conflict as the fleet this card enhances."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.first-squadron"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "first_squadron.webp"
@@ -26395,9 +26399,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: enhancement.first-squadron; docs/fleet-activation-batch.md; phase4-fleet-activation.test.ts; fleet-activation-choice.test.ts; R1 Ready actions, Damage Resistance and targeting; R2:p13:e4,p37:e8.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -62658,7 +62662,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a fleet you control. You may target Excalibur or Victory at -12 cost. Cannot become a faction enhancement. If the target rotated to attack this turn, you may rotate this enhancement as an action to ready the fleet; it is no longer a conflict participant."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.repeating-lasers"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "repeating_lasers.webp"
@@ -62675,9 +62681,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: enhancement.repeating-lasers; docs/fleet-activation-batch.md; phase4-fleet-activation.test.ts; fleet-activation-choice.test.ts; R1 Ready actions, Damage Resistance and targeting; R2:p13:e4,p37:e8.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -65579,7 +65585,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "While this enhancement is ready, the target gains +1 Military.  Rotate this squadron to apply 3 damage to a location targeted by the conflict in which the fleet this card enhances is participating."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.second-squadron"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "second_squadron.webp"
@@ -65596,9 +65604,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: enhancement.second-squadron; docs/fleet-activation-batch.md; phase4-fleet-activation.test.ts; fleet-activation-choice.test.ts; R1 Ready actions, Damage Resistance and targeting; R2:p13:e4,p37:e8.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -75943,7 +75951,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Limited. You may only control one Flagship at a time. You may move this enhancement to any other valid fleet you control during the Ready round.  You may apply 5 influence as an action to ready the target fleet.  The effect of its action is not canceled.  If it participated in a conflict, it cannot participate in the same conflict again."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.the-katai"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "the_katai.webp"
@@ -75960,9 +75970,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: enhancement.the-katai; docs/fleet-activation-batch.md; phase4-fleet-activation.test.ts; fleet-activation-choice.test.ts; R1 Ready actions, Damage Resistance and targeting; R2:p13:e4,p37:e8.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

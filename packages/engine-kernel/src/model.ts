@@ -80,11 +80,12 @@ export interface CardActionRecord {
 
 export interface ActionGrant {
   actionId: string; targetId: string; generation: number; turn: number;
-  kind: "halfDamage" | "outgoing" | "participantHalfDamage" | "ignoreDamage" | "clearSuppression" | "suppressStrife";
+  kind: "resistance" | "halfDamage" | "outgoing" | "participantHalfDamage" | "ignoreDamage" | "clearSuppression" | "suppressStrife";
   sustainActionId?:string;
   amount?: number; ability?: AbilityName; seatId?: string;
 }
 export interface ReadyActionReceipt {
+  withdrawn?: boolean;
   targetId: string; generation: number; turn: number; rotationSequence?: number;
   latestActionId?: string; applied: boolean; guardId?: string; banId?: string;
   canceledCommitments?: Array<{conflictId:string;entry:Commitment}>;

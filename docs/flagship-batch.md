@@ -1,6 +1,6 @@
 # Completed Flagship batch — 22 October 2026
 
-Enabled exactly five owner printings under `published-original-v1`: Agamemnon (`owner:43`), Alexander (`owner:53`), Bester's Black Omega (`owner:129`), Emfeeli (`owner:444`) and Pride of the Kha'Ri (`owner:1132`). Coverage is now **667 enabled / 1,049 blocked / 13 overlay-linked / 1,729 total**. No partial printings were enabled. The Katai and Valarius remain blocked and have a separate backlog grouping.
+Enabled exactly five owner printings under `published-original-v1`: Agamemnon (`owner:43`), Alexander (`owner:53`), Bester's Black Omega (`owner:129`), Emfeeli (`owner:444`) and Pride of the Kha'Ri (`owner:1132`). Coverage after this batch was **667 enabled / 1,049 blocked / 13 overlay-linked / 1,729 total**. No partial printings were enabled. The Katai was subsequently enabled in the fleet-activation batch; Valarius remains blocked in a separate backlog grouping.
 
 ## Behavior worksheet and authority
 

@@ -1,3 +1,4 @@
+import {fleetActivationIds,probeFleetActivation} from "../fleet-activation-fixtures";
 import {flagshipIds,probeFlagship} from "../flagship-fixtures";
 import {damageProtectionIds,probeDamageProtection} from "../damage-protection-fixtures";
 import {dynamicResistanceIds,probeDynamicResistance} from "../dynamic-resistance-fixtures";
@@ -277,6 +278,7 @@ export function probeSpot(plan: CardTestPlan): void {
  * attack exchange / participation / influence floors.
  */
 export function probeCore(plan: CardTestPlan): void {
+  if(fleetActivationIds.includes(plan.card.id)){probeFleetActivation(plan.card.id);return;}
   if(flagshipIds.includes(plan.card.id)){probeFlagship(plan.card.id);return;}
   if(damageProtectionIds.includes(plan.card.id)){probeDamageProtection(plan.card.id);return;}
   const engine = startAction({ humanThird: "fixture.event.gain-one" });
@@ -316,6 +318,7 @@ export function probeCore(plan: CardTestPlan): void {
  * Also asserts the nearest illegal neighbor when a target kind exists.
  */
 export function probeMechanism(plan: CardTestPlan): void {
+  if(fleetActivationIds.includes(plan.card.id)){probeFleetActivation(plan.card.id);return;}
   if(flagshipIds.includes(plan.card.id)){probeFlagship(plan.card.id);return;}
   if(damageProtectionIds.includes(plan.card.id)){probeDamageProtection(plan.card.id);return;}
   if(dynamicResistanceIds.includes(plan.card.id)){probeDynamicResistance(plan.card.id);return;}
@@ -2326,6 +2329,7 @@ export function probeMechanism(plan: CardTestPlan): void {
  * Asserts type eligibility and, for fleet-AOE aftermaths, that each fleet is a participant target.
  */
 export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefinition, interactType: CardType): void {
+  if(fleetActivationIds.includes(plan.card.id)){probeFleetActivation(plan.card.id,counterpart);return;}
   if(flagshipIds.includes(plan.card.id)){probeFlagship(plan.card.id,counterpart);return;}
   if(damageProtectionIds.includes(plan.card.id)){probeDamageProtection(plan.card.id,counterpart);return;}
   if(dynamicResistanceIds.includes(plan.card.id)){probeDynamicResistance(plan.card.id,counterpart);return;}
@@ -2645,6 +2649,7 @@ export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefini
  * Layer: property — short sequence keeps invariants after the card is in the match.
  */
 export function probeProperty(plan: CardTestPlan): void {
+  if(fleetActivationIds.includes(plan.card.id)){probeFleetActivation(plan.card.id);return;}
   if(flagshipIds.includes(plan.card.id)){probeFlagship(plan.card.id);return;}
   const engine = startAction({ humanThird: "fixture.event.gain-one" });
   const versionBefore = engine.state.version;

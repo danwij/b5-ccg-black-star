@@ -3634,12 +3634,12 @@ export class Engine {
     const card = this.mustControlHand(actor, instanceId);
     if (!this.canSponsor(faction(this.state, actor), card)) throw new Error("That sponsorship is not legal.");
     const enhancement = this.behavior(card)?.enhancement;
-    if (enhancement?.attachTo === "character") {
+    if (enhancement?.attachTo === "character" || enhancement?.namedHostSponsorDiscount) {
       const hosts = Object.values(this.state.instances).filter(host => this.enhancementAttachmentLegal(card, host));
       if (enhancementHostId) {
         const host = hosts.find(entry => entry.id === enhancementHostId); if (!host) throw new Error("That enhancement host is no longer legal.");
         card.sponsorshipHostId = host.id; card.sponsorshipHostGeneration = host.entryGeneration;
-      } else if (hosts.some(host => this.enhancementHostDiscount(actor, host) > 0)) {
+      } else if (hosts.some(host => this.enhancementHostDiscount(actor, host) > 0) || enhancement.namedHostSponsorDiscount) {
         const affordable = hosts.filter(host => { const cost = this.sponsorCost(faction(this.state, actor), this.def(card), host.id); return typeof cost === "number" && spendable(faction(this.state, actor)) >= cost; });
         if (!affordable.length) throw new Error("No affordable enhancement host.");
         this.prompt(this.choice({ chooserSeat: actor, kind: "target", optional: false, visibility: "public", prompt: "Choose the enhancement target and cost.", publicPrompt: `${this.name(actor)} is choosing an enhancement target.`, options: affordable.map(host => ({ id: host.id, label: `${this.def(host).name}: ${this.sponsorCost(faction(this.state, actor), this.def(card), host.id)} influence` })), min: 1, max: 1, resume: { flow: "sponsor-enhancement-host", instanceId } })); return;
@@ -3785,7 +3785,7 @@ export class Engine {
     const race = this.def(source).raceRestricted ? this.race(source) : null;
     if (race && race !== "Neutral" && this.race(host) !== race && !this.enhancementUniversalRace(host)) return false;
     if (effect.exclusiveWeapon && Object.values(this.state.instances).some(other => other.id !== source.id && other.attachedTo === host.id && this.inPlay(other) && this.def(other).boldTraits.some(trait => /weapon/i.test(trait)))) return false;
-    if (effect.uniquePerHost && Object.values(this.state.instances).some((other) => other.id !== source.id &&
+    if (effect.uniquePerHost && !(effect.squadron && !this.hostTextBlanked(host) && this.behavior(host)?.fleet?.carrierGroup) && Object.values(this.state.instances).some((other) => other.id !== source.id &&
       other.attachedTo === host.id && (other.zone === "support" || other.zone === "innerCircle") && this.def(other).identityKey === this.def(source).identityKey)) return false;
     return true;
   }
@@ -4568,7 +4568,7 @@ export class Engine {
 
   private beginReadyAction(actor: string, source: CardInstance, target: CardInstance, spec: ReadyActionSpec): void {
     if (!target || !this.readyTargetLegal(actor, spec, target)) throw new Error("That card cannot be readied.");
-    const receipt: ReadyActionReceipt = {targetId:target.id,generation:target.entryGeneration,turn:this.state.turn,rotationSequence:target.rotationSequence,dispositions:[],applied:false};
+    const receipt: ReadyActionReceipt = {withdrawn:spec.withdraw,targetId:target.id,generation:target.entryGeneration,turn:this.state.turn,rotationSequence:target.rotationSequence,dispositions:[],applied:false};
     const id = `op-${this.state.nextSerial++}`;
     this.state.operations.push({id,kind:"readyAction",seatId:actor,amount:1,targetInstanceId:target.id,targetEntryGeneration:target.entryGeneration,reversible:true,reversed:false,readyReceipt:receipt});
     const cost = this.hostReadyInfluenceCost(target);
@@ -4598,11 +4598,12 @@ export class Engine {
     receipt.latestActionId = action.id;
     const disposition = setActionDisposition(this.state,target,spec.preserve);
     if (disposition) receipt.dispositions.push(disposition);
-    if(!spec.preserve) {
+    if(!spec.preserve || spec.withdraw) {
       receipt.canceledCommitments=[];
       for(const conflict of this.state.conflicts){
-        for(const entry of conflict.commitments.filter(entry=>entry.cardActionId===action.id))receipt.canceledCommitments.push({conflictId:conflict.id,entry:structuredClone(entry)});
-        conflict.commitments=conflict.commitments.filter(entry=>entry.cardActionId!==action.id);
+        if(spec.withdraw && conflict.status!=="initiated")continue;
+        for(const entry of conflict.commitments.filter(entry=>spec.withdraw ? (entry.instanceId===target.id || entry.leadingFleetId===target.id) : entry.cardActionId===action.id))receipt.canceledCommitments.push({conflictId:conflict.id,entry:structuredClone(entry)});
+        conflict.commitments=conflict.commitments.filter(entry=>spec.withdraw ? (entry.instanceId!==target.id && entry.leadingFleetId!==target.id) : entry.cardActionId!==action.id);
       }
     }
     target.rotated = false;
@@ -4626,7 +4627,8 @@ export class Engine {
     const restored=new Set(receipt.dispositions.filter(disposition=>reverseActionDisposition(this.state,disposition)).map(disposition=>disposition.actionId));
     for(const saved of receipt.canceledCommitments ?? []) {
       const conflict=this.state.conflicts.find(conflict=>conflict.id===saved.conflictId);
-      if(conflict && (!saved.entry.cardActionId || restored.has(saved.entry.cardActionId)) && !conflict.commitments.some(entry=>entry.instanceId===target.id && entry.role===saved.entry.role))conflict.commitments.push(structuredClone(saved.entry));
+      const member=this.state.instances[saved.entry.instanceId];
+      if(conflict && member && this.inPlay(member) && (saved.entry.entryGeneration===undefined || member.entryGeneration===saved.entry.entryGeneration) && (!saved.entry.cardActionId || restored.has(saved.entry.cardActionId) || (receipt.withdrawn && restored.has(receipt.latestActionId!) && actionActive(this.state,saved.entry.cardActionId))) && !conflict.commitments.some(entry=>entry.instanceId===saved.entry.instanceId && entry.role===saved.entry.role && entry.leadingFleetId===saved.entry.leadingFleetId))conflict.commitments.push(structuredClone(saved.entry));
     }
     if (latestCardAction(this.state,target)?.id === receipt.latestActionId && target.rotationSequence === receipt.rotationSequence) {
       target.rotated = true;
@@ -5231,7 +5233,10 @@ export class Engine {
         this.recordBenefit({ kind: "turnRule", ruleEffectId: id, seatId: actor, amount: 1 }); continue;
       }
 
-      if (op.op === "readyAction") {
+      if (op.op === "grantActionAttackResistance") {
+        const target=this.state.instances[targets[0]];
+        if(!target || !this.grantActionEffect(source,target,"resistance",op.amount)) throw new Error("Resistance requires an accepted source action and target.");
+      } else if (op.op === "readyAction") {
         this.beginReadyAction(actor, source, this.state.instances[targets[0]], op.spec);
       } else if (op.op === "grantAbilityConversion") {
         for (const id of targets) {
@@ -9380,7 +9385,7 @@ export class Engine {
       ((actionGrantAmount(this.state,card,"halfDamage",attackAbility)>0) || (card.halfDamageWhenAttackedUntilEot &&
         (!filter || !attackAbility || filter === attackAbility)));
     if (halfApplies) remaining = Math.ceil(remaining / 2);
-    remaining = Math.max(0, remaining - (card.attackDamageResistUntilEot ?? 0));
+    remaining = Math.max(0, remaining - ((card.attackDamageResistUntilEot ?? 0)+actionGrantAmount(this.state,card,"resistance")));
     const permanentResist =
       (this.hostTextBlanked(card) ? 0 : (this.behavior(card)?.character?.attackDamageResist ?? 0) + (this.behavior(card)?.fleet?.attackDamageResist ?? 0)) +
       this.ledFleetAttackDamageResist(card) +
@@ -9575,7 +9580,7 @@ export class Engine {
   }
 
   private psiCorpsCard(definition:CardDefinition):boolean {
-    return definition.printedRace==="Psi Corps" || definition.boldTraits.some(trait=>/psi corps/i.test(trait)) || Boolean(getBehavior(definition.behaviorRefsByRuleset[this.state.manifest.rulesetId])?.group?.psiCorpsCard || getBehavior(definition.behaviorRefsByRuleset[this.state.manifest.rulesetId])?.fleet?.psiCorpsCard);
+    return definition.printedRace==="Psi Corps" || definition.boldTraits.some(trait=>/psi corps/i.test(trait)) || Boolean(getBehavior(definition.behaviorRefsByRuleset[this.state.manifest.rulesetId])?.group?.psiCorpsCard || getBehavior(definition.behaviorRefsByRuleset[this.state.manifest.rulesetId])?.fleet?.psiCorpsCard || getBehavior(definition.behaviorRefsByRuleset[this.state.manifest.rulesetId])?.enhancement?.psiCorpsCard);
   }
 
   private ownFactionPolicy(seat: FactionState,key:"sponsorPsiCorpsWithDestiny"|"sponsorForeignGroups"):boolean {
@@ -9873,6 +9878,11 @@ export class Engine {
     if (cardBehavior?.enhancement?.attachTo === "character") {
       const source = this.hand(seat.seatId).find(entry => entry.definitionId === definition.id);
       if (source) hostDiscount = Math.max(0, ...Object.values(this.state.instances).filter(host => (!hostId || host.id === hostId) && this.enhancementAttachmentLegal(source, host)).map(host => this.enhancementHostDiscount(seat.seatId, host)));
+    }
+    const hostDiscountSpec=cardBehavior?.enhancement?.namedHostSponsorDiscount;
+    if(hostDiscountSpec){
+      const source=this.hand(seat.seatId).find(entry=>entry.definitionId===definition.id);
+      if(source && Object.values(this.state.instances).some(host=>(!hostId || host.id===hostId) && hostDiscountSpec.names.includes(this.def(host).name) && this.enhancementAttachmentLegal(source,host))) hostDiscount+=hostDiscountSpec.amount;
     }
     const namedDiscount = sponsorId ? (this.state.instances[sponsorId] ? this.namedSponsorDiscount(this.state.instances[sponsorId], definition) : 0) : Math.max(0, ...controlled(this.state, seat.seatId, "innerCircle").map(source => this.namedSponsorDiscount(source, definition)));
     const traitDiscount=cardBehavior?.group?.sponsorByTraitDiscount;
@@ -11325,6 +11335,15 @@ export class Engine {
   }
 
   private activatedTargetLegal(actor: string, source: CardInstance, activated: ActivatedBehavior, target: CardInstance | undefined, targetId = target?.id): boolean {
+    const host=source.attachedTo?this.state.instances[source.attachedTo]:undefined;
+    if (activated.targetAttachedHost && (!host || !target || host.id!==target.id || !this.inPlay(host))) return false;
+    if (activated.requireHostAttackThisTurn && (!host || !(this.state.sourceActions??[]).some(action=>action.sourceId===host.id && action.generation===host.entryGeneration && action.turn===this.state.turn && action.key==="attack" && !action.canceled))) return false;
+    if (activated.targetSharesHostConflict || activated.targetLocationOfHostConflict) {
+      if (!host || !target || !this.inPlay(host) || !this.inPlay(target)) return false;
+      const conflicts=this.state.conflicts.filter(conflict=>conflict.status==="initiated" && conflict.commitments.some(entry=>entry.instanceId===host.id && entry.role!=="leader" && (entry.entryGeneration===undefined || entry.entryGeneration===host.entryGeneration) && actionActive(this.state,entry.cardActionId)));
+      if (activated.targetSharesHostConflict && !conflicts.some(conflict=>conflict.commitments.some(entry=>entry.instanceId===target.id && entry.role!=="leader" && (entry.entryGeneration===undefined || entry.entryGeneration===target.entryGeneration) && actionActive(this.state,entry.cardActionId)))) return false;
+      if (activated.targetLocationOfHostConflict && (this.def(target).primaryType!=="location" || !conflicts.some(conflict=>conflict.targetLocationId===target.id))) return false;
+    }
     if (activated.requireCrusadePile && !this.state.crusadeHostId[actor]) return false;
     if (activated.discardMatchingAftermaths && this.aftermathCopyCandidates(actor,source).length < activated.discardMatchingAftermaths) return false;
     if (activated.readyAction && (!target || !this.readyTargetLegal(actor, activated.readyAction, target) || spendable(faction(this.state, actor)) < (activated.influenceCost ?? 0) + this.readyActionCost(activated.readyAction, target))) return false;

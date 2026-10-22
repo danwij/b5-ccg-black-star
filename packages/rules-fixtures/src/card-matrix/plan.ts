@@ -673,6 +673,7 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
   if ((behavior.enhancement?.attachTo === "any-in-play" && !behavior.enhancement.requireHostType && !behavior.enhancement.requireHostTypes) || behavior.enhancement?.protectHostFromOtherEvents) for (const type of ["character", "fleet", "group", "location", "enhancement", "agenda", "conflict", "event"] as CardType[]) addType(into, type);
   if (behavior.enhancement?.hostAttackResistPerInnerCircleTrait || behavior.enhancement?.requireHostAmbassadorRace) addType(into, "character");
   if (behavior.enhancement?.restoreCapturedLocationText) addType(into, "location");
+  if (behavior.enhancement?.hostAbilityRequiresReadySource || behavior.enhancement?.namedHostSponsorDiscount || behavior.enhancement?.activated?.targetAttachedHost) { addType(into,"fleet");addType(into,"character");addType(into,"enhancement");addType(into,"location"); }
   if (behavior.enhancement?.flagshipTransfer) { addType(into,"fleet"); addType(into,"character"); addType(into,"enhancement"); }
   if (behavior.enhancement?.blockFleetRepair) { addType(into, "fleet"); addType(into, "location"); }
   if (behavior.event?.ops.some(op => op.op === "conflictPolicy" && op.kind === "protect-aftermath")) { addType(into, "aftermath"); addType(into, "character"); addType(into, "fleet"); }
