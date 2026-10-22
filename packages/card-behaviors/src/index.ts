@@ -918,6 +918,15 @@ export interface GroupBehavior {
 
 /** Enhancement continuous / activated effects. */
 export interface EnhancementBehavior {
+  /** Transfer an existing attachment without sponsorship or a new entry. */
+  flagshipTransfer?: "ready" | "endReady";
+  /** Admission limit only: losing this permission does not cancel already completed leading actions. */
+  maxFleetLeaders?: number;
+  /** Ordinary repair action still rotates and obeys repair limits and prohibitions. */
+  hostRepairsWithoutInfluence?: boolean;
+  requireHostPsiCorps?: boolean;
+  hostAllowsTeepLeader?: boolean;
+  hostLeaderHalfPsiBonus?: boolean;
   sponsorPsiCorpsWithDestiny?:boolean;
   sponsorForeignGroups?:boolean;
   targetSelfFaction?:boolean;
@@ -1688,6 +1697,12 @@ function behavior(entry: Behavior): Behavior {
 }
 
 const BASE_BEHAVIORS: readonly Behavior[] = [
+  // Published Flagships: shared control/Ready-transfer rules plus source-dependent host effects.
+  behavior({id:"enhancement.agamemnon",enhancement:{attachTo:"fleet",flagshipTransfer:"ready",allowNeutralizedHost:true,maxFleetLeaders:2}}),
+  behavior({id:"enhancement.alexander",enhancement:{attachTo:"fleet",allowNeutralizedHost:true,flagshipTransfer:"endReady",hostFirstStrikeWhenLedByHigherLeadership:true}}),
+  behavior({id:"enhancement.pride-of-the-khari",enhancement:{attachTo:"fleet",allowNeutralizedHost:true,flagshipTransfer:"ready",hostAbility:{ability:"military",amount:2}}}),
+  behavior({id:"enhancement.emfeeli",enhancement:{attachTo:"fleet",flagshipTransfer:"ready",allowNeutralizedHost:true,hostRepairsWithoutInfluence:true}}),
+  behavior({id:"enhancement.besters-black-omega",enhancement:{attachTo:"fleet",flagshipTransfer:"endReady",allowNeutralizedHost:true,requireHostPsiCorps:true,hostAllowsTeepLeader:true,hostLeaderHalfPsiBonus:true}}),
   // Trusted fixture programs exercise suspension before later operations; no owner printing maps to these.
   behavior({id:"fixture.damage-sequence",event:{influenceCost:1,recordEffects:true,target:"character",ops:[{op:"dealDamage",amount:5,attack:false},{op:"gainInfluence",amount:1},{op:"drawCards",amount:1}]}}),
   behavior({id:"fixture.severe-sequence",event:{influenceCost:1,recordEffects:true,target:"character",ops:[{op:"dealSevereDamage",amount:5},{op:"gainInfluence",amount:1}]}}),

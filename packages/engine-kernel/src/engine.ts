@@ -963,6 +963,12 @@ export class Engine {
       this.finishAftermathPlay(actor, card, conflict, [targetId], undefined, reduceAbility, raiseAbility);
       return;
     }
+    if (kind === "repair-amount") {
+      const card=this.state.instances[String(pending.resume.instanceId)];
+      if (!card || card.entryGeneration!==pending.resume.generation || card.controllerSeat!==actor) throw new Error("That repair target has changed.");
+      this.repair(actor,card.id,Number(option));return;
+    }
+    if (kind === "flagship-transfer") return this.finishFlagshipTransfer(actor, option, pending);
     if (kind === "sustain") return this.finishSustain(actor, optionIds, pending);
     if (kind === "search") return this.finishSearch(actor, option, pending);
     if (kind === "vote") return this.finishVote(actor, option, pending);
@@ -1792,12 +1798,11 @@ export class Engine {
         !card.rotated &&
         !card.neutralized &&
         card.neutralizedAtTurn !== this.state.turn &&
-        currentAbility(this.state, card, this.def(card), "leadership", this.deps.catalog) > 0 &&
         !this.hostCannotLeadFleets(card) &&
         !this.chainOfCommandBlocksLead(card)
       ) {
         for (const fleet of controlled(this.state, seatId, "support").filter((entry) => this.def(entry).primaryType === "fleet" && !entry.neutralized)) {
-          if (this.fleetLeaderAllowed(card,fleet) && !Object.values(this.state.instances).some((other) => ledFleetIds(this.state, other).includes(fleet.id))) {
+          if (this.fleetLeaderAllowed(card,fleet) && this.fleetLeaderAdmissionAllowed(card,fleet) && this.fleetHasLeaderSpace(fleet,card)) {
             options.push({ id: `lead:${card.id}:${fleet.id}`, label: `Lead ${this.def(fleet).name} with ${this.def(card).name}.` });
           }
         }
@@ -3304,7 +3309,7 @@ export class Engine {
       }
       if (card.controlUntilEotPriorSeat !== null) {
         const prior = card.controlUntilEotPriorSeat;
-        card.controllerSeat = prior;
+        this.transferControl(card,prior,{});
         card.controlUntilEotPriorSeat = null;
         this.log("public", `${this.def(card).name} returns to ${this.name(prior)}'s control.`);
       }
@@ -3334,6 +3339,10 @@ export class Engine {
     for (const seat of this.state.factions) for (const grant of seat.scheduledInfluence ?? []) if (grant.turn === this.state.turn && !grant.activated) { seat.temporaryInfluence += grant.amount; grant.remaining = grant.amount; grant.activated = true; }
     this.state.phase = "ready";
     this.state.substep = "sustain";
+    this.promptFlagshipTransfers("readyStart",this.state.factions.map(seat=>seat.seatId));
+  }
+
+  private applyReadyEffects(): void {
     for (const card of Object.values(this.state.instances)) {
       if ((card.zone !== "support" && card.zone !== "innerCircle") || card.neutralized || card.normalDamage <= 0 || this.hostTextBlanked(card)) continue;
       const damage = this.behavior(card)?.fleet?.readyDamageIfDamaged ?? 0;
@@ -3377,6 +3386,10 @@ export class Engine {
       this.state.onlyInitiatorMayDeclareUntilTurn = null;
       this.state.onlyInitiatorMayDeclareSeat = null;
     }
+    this.promptFlagshipTransfers("ready", this.state.factions.map(seat=>seat.seatId));
+  }
+
+  private continueReadySustain(): void {
     const sources = Object.values(this.state.instances).filter(card => card.rotated && ((card.sustainLeadership && this.canSustainLeadership(card)) || this.sustainedActions(card).some(boost=>this.canSustainAbility(card,boost))));
     if (this.state.forbidSustainUntilTurn !== null && this.state.turn <= this.state.forbidSustainUntilTurn) { this.finishReady(new Set()); return; }
     const forced = sources.filter(card => (card.readySkips ?? []).some(skip => skip.generation === card.entryGeneration && skip.turn === this.state.turn) || this.hostReadyInfluenceCost(card) > spendable({ ...faction(this.state, card.controllerSeat), appliedInfluence: 0 }));
@@ -3497,11 +3510,60 @@ export class Engine {
     }
     this.calculateInitiative();
     this.collectReadyPayments("endReady");
+    this.promptFlagshipTransfers("endReady", this.state.factions.map(seat=>seat.seatId));
+  }
+
+  private leaveReady(): void {
     this.state.phase = "conflict";
     this.state.substep = "declare";
     this.state.cursor = 0;
     this.state.passMarks = [];
     this.promptConflict();
+  }
+
+  /** Public, serializable attachment movement. Neither entry nor an ordinary card action. */
+  private promptFlagshipTransfers(timing: "readyStart" | "ready" | "endReady", seats: string[]): void {
+    if (!seats.length) {
+      if (timing === "readyStart") this.applyReadyEffects();
+      else if (timing === "ready") this.continueReadySustain(); else this.leaveReady();
+      return;
+    }
+    const actor=seats[0];
+    const moves=controlled(this.state,actor).flatMap(source=>{
+      const permission=this.behavior(source)?.enhancement?.flagshipTransfer;
+      if (!permission || (timing!=="endReady" && permission!=="ready") || !this.inPlay(source) || source.neutralized || this.hostTextBlanked(source) || !source.attachedTo) return [];
+      const oldHost=this.state.instances[source.attachedTo];
+      if (!oldHost || !this.inPlay(oldHost)) return [];
+      return controlled(this.state,actor).filter(host=>host.id!==source.attachedTo && this.enhancementAttachmentLegal(source,host)).map(host=>({
+        sourceId:source.id,sourceGeneration:source.entryGeneration,hostId:host.id,hostGeneration:host.entryGeneration,
+        oldHostId:oldHost.id,oldHostGeneration:oldHost.entryGeneration
+      }));
+    });
+    if (!moves.length) {this.promptFlagshipTransfers(timing,seats.slice(1));return;}
+    this.prompt(this.choice({chooserSeat:actor,kind:"target",optional:true,visibility:"public",
+      prompt:"Move a Flagship, or finish moving Flagships.",publicPrompt:`${this.name(actor)} may move a Flagship.`,
+      options:[{id:"done",label:"Finish moving Flagships"},...moves.map((move,index)=>({id:`move:${index}`,label:`Move ${this.def(this.state.instances[move.sourceId]).name} to ${this.def(this.state.instances[move.hostId]).name}`}))],
+      min:1,max:1,resume:{flow:"flagship-transfer",timing,seats,moves}}));
+  }
+
+  private finishFlagshipTransfer(actor: string, option: string, pending: PendingChoice): void {
+    const timing=pending.resume.timing as "readyStart"|"ready"|"endReady",seats=pending.resume.seats as string[];
+    if (this.state.phase!=="ready" || seats[0]!==actor) throw new Error("That Flagship transfer window has ended.");
+    if (option==="done") {this.promptFlagshipTransfers(timing,seats.slice(1));return;}
+    const moves=pending.resume.moves as Array<{sourceId:string;sourceGeneration:number;hostId:string;hostGeneration:number;oldHostId:string;oldHostGeneration:number}>;
+    const index=Number(option.slice(5)),move=option.startsWith("move:") && Number.isInteger(index) ? moves[index] : undefined;
+    if (!move) throw new Error("Choose a valid Flagship destination.");
+    const source=this.state.instances[move.sourceId],host=this.state.instances[move.hostId],oldHost=this.state.instances[move.oldHostId];
+    const permission=source && this.behavior(source)?.enhancement?.flagshipTransfer;
+    if (!source || !host || !oldHost || !permission || (timing!=="endReady" && permission!=="ready") ||
+      source.entryGeneration!==move.sourceGeneration || host.entryGeneration!==move.hostGeneration || oldHost.entryGeneration!==move.oldHostGeneration ||
+      !this.inPlay(source) || source.neutralized || this.hostTextBlanked(source) || !this.inPlay(oldHost) || source.attachedTo!==oldHost.id ||
+      source.controllerSeat!==actor || host.controllerSeat!==actor || !this.enhancementAttachmentLegal(source,host)) throw new Error("That Flagship destination is no longer legal.");
+    source.attachedTo=host.id;
+    this.checkNeutralization(oldHost);
+    this.checkNeutralization(host);
+    this.log("public",`${this.def(source).name} moves to ${this.def(host).name}.`);
+    this.promptFlagshipTransfers(timing,seats);
   }
 
   private collectReadyPayments(timing: "ready"|"endReady"): void {
@@ -3786,6 +3848,7 @@ export class Engine {
   ): boolean {
     if (!enhancement) return true;
     const definition = this.def(host);
+    if (enhancement.requireHostPsiCorps && !this.psiCorpsCard(definition)) return false;
     if(enhancement.requireHostTypes && !enhancement.requireHostTypes.includes(definition.primaryType))return false;
     if (enhancement.liftHomeDefenseRestriction && (definition.primaryType !== "fleet" ||
       (/\bhomeworld\b/i.test(definition.name) || this.effectiveBoldTraits(host).some(trait => /homeworld/i.test(trait))) || !this.behavior(host)?.fleet?.homeDefenseOnly || this.hostTextBlanked(host) ||
@@ -7969,14 +8032,21 @@ export class Engine {
     this.applyOps(actor, source, [{op:"removeDamage",kind:"normal",amount:this.behavior(source)!.fleet!.freeSmallDrakhRepair!.amount,repair:true}], [target.id]);
     this.noteChance(actor, true); this.afterAction(actor, true);
   }
-  private repair(actor: string, instanceId: string): void {
+  private repair(actor: string, instanceId: string, chosenAmount?: number): void {
     const card = this.state.instances[instanceId];
     const seat = faction(this.state, actor);
     if (!this.canRepair(seat, card)) throw new Error("That repair is not legal.");
     const repairCap = this.hostRepairMaxPerTurn(card);
-    const amount = repairCap > 0 ? Math.min(Math.max(0, repairCap - (card.normalDamageRemovedThisTurn ?? 0)), card.normalDamage) : card.normalDamage;
-    if (amount <= 0) throw new Error("That repair is not legal.");
-    const paymentError = applyInfluence(seat, amount);
+    const maximum = repairCap > 0 ? Math.min(Math.max(0, repairCap - (card.normalDamageRemovedThisTurn ?? 0)), card.normalDamage) : card.normalDamage;
+    if (chosenAmount===undefined && maximum>1 && this.repairInfluenceCost(card,maximum)===0) {
+      this.prompt(this.choice({chooserSeat:actor,kind:"amount",optional:false,visibility:"public",
+        prompt:`How much normal damage should ${this.def(card).name} repair?`,publicPrompt:`${this.def(card).name} is choosing a repair amount.`,
+        options:Array.from({length:maximum},(_,index)=>({id:String(index+1),label:`Repair ${index+1} normal damage (0 influence)`})),
+        min:1,max:1,resume:{flow:"repair-amount",instanceId:card.id,generation:card.entryGeneration}}));return;
+    }
+    const amount=chosenAmount??maximum;
+    if (!Number.isInteger(amount) || amount<=0 || amount>maximum) throw new Error("That repair amount is not legal.");
+    const paymentError = applyInfluence(seat, this.repairInfluenceCost(card, amount));
     if (paymentError) throw new Error(paymentError);
     this.markRotated(card);
     beginCardAction(this.state,card,"repair");
@@ -8016,14 +8086,14 @@ export class Engine {
     const fleet = this.state.instances[fleetId];
     if (!character || !fleet || character.controllerSeat !== actor || fleet.controllerSeat !== actor) throw new Error("Leadership needs your character and fleet.");
     if (!this.inPlay(character) || this.def(character).primaryType !== "character" || !this.inPlay(fleet) || this.def(fleet).primaryType !== "fleet" || fleet.neutralized ||
-        currentAbility(this.state, character, this.def(character), "leadership", this.deps.catalog) <= 0) throw new Error("A character with Leadership must lead an unneutralized fleet in play.");
+        !this.fleetLeaderAdmissionAllowed(character,fleet)) throw new Error("A character with Leadership must lead an unneutralized fleet in play.");
     if (character.rotated || character.neutralized || character.neutralizedAtTurn === this.state.turn) throw new Error("That character cannot lead.");
     if(!this.fleetLeaderAllowed(character,fleet))throw new Error("Only a teep may lead this fleet.");
     if (this.hostCannotLeadFleets(character)) throw new Error("That character cannot lead fleets.");
     if (this.chainOfCommandBlocksLead(character)) {
       throw new Error("A ready character with higher Leadership must lead first (Chain of Command).");
     }
-    if (Object.values(this.state.instances).some((card) => ledFleetIds(this.state, card).includes(fleet.id))) throw new Error("That fleet already has a leader.");
+    if (!this.fleetHasLeaderSpace(fleet,character)) throw new Error("That fleet has no room for another leader.");
     for (const conflict of this.state.conflicts.filter((entry) => entry.status === "initiated" && entry.commitments.some((commitment) => commitment.instanceId === fleet.id))) {
       if (!this.participationTextAllows(character, conflict)) throw new Error("That character cannot participate in the fleet's conflict.");
     }
@@ -8266,7 +8336,9 @@ export class Engine {
   private appliesFirstStrike(card: CardInstance, opponent: CardInstance, wasAttacked: boolean): boolean {
     if (!this.hostTextBlanked(card) && (this.behavior(card)?.character?.firstStrike || this.behavior(card)?.fleet?.firstStrike)) return true;
     if (!wasAttacked || !this.activeHostEnhancements(card).some(effect => effect.hostFirstStrikeWhenLedByHigherLeadership)) return false;
-    const leadership = (fleet: CardInstance) => Object.values(this.state.instances).filter(leader => ledFleetIds(this.state, leader).includes(fleet.id) && this.inPlay(leader)).reduce((total, leader) => total + currentAbility(this.state, leader, this.def(leader), "leadership", this.deps.catalog), 0);
+    const hasLeader=(fleet:CardInstance)=>Object.values(this.state.instances).some(leader=>this.inPlay(leader) && !leader.neutralized && ledFleetIds(this.state,leader).includes(fleet.id));
+    if (!hasLeader(card) || !hasLeader(opponent)) return false;
+    const leadership = (fleet: CardInstance) => Object.values(this.state.instances).filter(leader => ledFleetIds(this.state, leader).includes(fleet.id) && this.inPlay(leader)).reduce((highest, leader) => Math.max(highest,currentAbility(this.state, leader, this.def(leader), "leadership", this.deps.catalog)), 0);
     return leadership(card) > leadership(opponent);
   }
 
@@ -9537,6 +9609,7 @@ export class Engine {
   }
 
   private canSponsor(seat: FactionState, card: CardInstance): boolean {
+    if (!this.flagshipControlAllowed(card,seat.seatId)) return false;
     if (card.zone !== "hand" || card.ownerSeat !== seat.seatId) return false;
     const definition = this.def(card);
     if (definition.primaryType === "event" || definition.primaryType === "conflict" || definition.primaryType === "aftermath" || definition.primaryType === "contingency") return false;
@@ -9838,6 +9911,18 @@ export class Engine {
     }
   }
 
+  private fleetHasLeaderSpace(fleet: CardInstance, candidate: CardInstance): boolean {
+    const leaders=Object.values(this.state.instances).filter(card=>ledFleetIds(this.state,card).includes(fleet.id));
+    const capacity=this.activeHostEnhancements(fleet).reduce((maximum,effect)=>Math.max(maximum,effect.maxFleetLeaders??1),1);
+    return !leaders.some(card=>card.id===candidate.id) && leaders.length<capacity;
+  }
+
+  private fleetLeaderAdmissionAllowed(leader: CardInstance, fleet: CardInstance): boolean {
+    return currentAbility(this.state,leader,this.def(leader),"leadership",this.deps.catalog)>0 ||
+      (preDamageAbility(this.state,leader,this.def(leader),"psi",this.deps.catalog)>0 &&
+       this.activeHostEnhancements(fleet).some(effect=>effect.hostAllowsTeepLeader));
+  }
+
   private fleetLeaderAllowed(leader:CardInstance,fleet:CardInstance):boolean {
     return this.hostTextBlanked(fleet) || !this.behavior(fleet)?.fleet?.leaderMustBeTeep || preDamageAbility(this.state,leader,this.def(leader),"psi",this.deps.catalog)>0;
   }
@@ -10028,6 +10113,10 @@ export class Engine {
     return false;
   }
 
+  private repairInfluenceCost(card: CardInstance, amount: number): number {
+    return this.activeHostEnhancements(card).some(effect => effect.hostRepairsWithoutInfluence) ? 0 : amount;
+  }
+
   private canRepair(seat: FactionState, card: CardInstance): boolean {
     const type = this.def(card).primaryType;
     if (this.fleetRepairBlocked(card) || !this.canRotateCard(card, seat.seatId)) return false;
@@ -10036,7 +10125,7 @@ export class Engine {
     }
     const repairCap = this.hostRepairMaxPerTurn(card);
     const amount = repairCap > 0 ? Math.min(Math.max(0, repairCap - (card.normalDamageRemovedThisTurn ?? 0)), card.normalDamage) : card.normalDamage;
-    return amount > 0 && spendable(seat) >= amount;
+    return amount > 0 && spendable(seat) >= this.repairInfluenceCost(card, amount);
   }
 
   /** R1 glossary You/Your / C49: conflict targets the player, race, faction, or a controlled card. */
@@ -10994,6 +11083,11 @@ export class Engine {
     return controlled(this.state,seat.seatId).filter(card=>(card.zone==="innerCircle" || ((action==="promote" || action==="sponsor") && card.zone==="support" && !this.hostTextBlanked(card) && this.behavior(card)?.group?.sponsorAsInnerCircle)) && (!action || !this.actionBanned(card,action)) && !card.rotated && !card.neutralized && card.neutralizedAtTurn!==this.state.turn);
   }
 
+  private flagshipControlAllowed(card: CardInstance, controller: string): boolean {
+    const isFlagship=(entry:CardInstance)=>(this.def(entry).boldTraits??[]).some(trait=>/\bFlagship\b/i.test(trait));
+    return !isFlagship(card) || !controlled(this.state,controller).some(other=>other.id!==card.id && this.inPlay(other) && isFlagship(other));
+  }
+
   private identityAllows(definition: CardDefinition): boolean {
     const homeworld = getBehavior(definition.behaviorRefsByRuleset[this.state.manifest.rulesetId])?.location?.racialHomeworld;
     if (homeworld && Object.values(this.state.instances).some(other => this.inPlay(other) &&
@@ -11019,6 +11113,7 @@ export class Engine {
     method: NonNullable<CardInstance["lastEntryMethod"]> = "putIntoPlay",
     sponsoringSeat = controller,
   ): void {
+    if (!this.flagshipControlAllowed(card,controller)) throw new Error("You may only control one Flagship at a time.");
     if(method === "sponsor") {
       const seat = faction(this.state,sponsoringSeat), definition = this.def(card);
       seat.bankedSponsorshipDiscount = 0;
@@ -12445,6 +12540,7 @@ export class Engine {
       conflict?: ConflictState;
     },
   ): void {
+    if (!this.flagshipControlAllowed(card,newController)) throw new Error("You may only control one Flagship at a time.");
     const prior = card.controllerSeat;
     const until = opts.until ?? "permanent";
     if (until === "endOfTurn") {

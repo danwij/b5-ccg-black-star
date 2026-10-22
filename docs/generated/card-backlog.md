@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 1054 blocked printings; 35 assessed; 1019 unreviewed. 55 work packages cover the assessed sample. These are not 55 missing engine primitives.
+Current generated pool: 1049 blocked printings; 37 assessed; 1012 unreviewed. 57 work packages cover the assessed sample. These are not 57 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,43 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### flagship-active-batch
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Completed five-printing Flagship batch: exclusive control, Ready transfer and fleet leadership/repair.
+
+Cards:
+
+- Agamemnon (owner:43; enhancement; enabled)
+- Alexander (owner:53; enhancement; enabled)
+- Bester's Black Omega (owner:129; enhancement; enabled)
+- Emfeeli (owner:444; enhancement; enabled)
+- Pride of the Kha'Ri (owner:1132; enhancement; enabled)
+
+Existing code to inspect: docs/flagship-batch.md; phase4-flagship.test.ts; flagship-transfer-choice.test.ts; R1 Ready/Leadership/Repair; R2:p5:e4,p6:e8,p12:e11.
+
+Remaining assessment/work: Completed all five printings. Reuse serializable during-Ready/end-Ready transfer windows, one-Flagship control admission, multiple established leaders, Psi Corps host admission and current-Psi Leadership bonuses, source-dependent free repair amount choices and Military modifiers. Transfer is not entry or sponsorship; permission loss does not cancel completed leading actions.
+
+Acceptance focus: Full printed text; source/host/controller generations; retained leaders; pre-damage Ready versus end Ready; repair caps/prohibitions and chosen amounts; fully healed teep versus current Psi; named Vree/Hour of the Wolf cases; scoped reversal, new-engine snapshots, public choices and five-layer matrix; exactly five coverage changes.
+
+### flagship-paid-ready-and-faction-scope
+
+Classification: extension-needed. Currently blocked: 2.
+
+Capability: Remaining Flagships: paid ready with preserved effects, and faction-wide fleet enhancements.
+
+Cards:
+
+- The Katai (owner:1494; enhancement; blocked)
+- Valarius (owner:1614; enhancement; blocked)
+
+Existing code to inspect: owner:1494 The Katai; owner:1614 Valarius; docs/flagship-batch.md shared transfer framework.
+
+Remaining assessment/work: Keep blocked. The Katai needs a paid ready operation preserving the fleet's prior action and conflict participation history. Valarius needs explicit double-cost faction sponsorship, fleet-wide enhancement recipients and squadron activation propagation; do not infer those from ordinary attachment transfer.
+
+Acceptance focus: Complete card worksheets; legal/illegal paid ready and no-repeat conflict guards; real faction versus fleet target/cost choices; source lifecycle, modifier scopes and squadron rulings; independent five-printing batch selection before enabling.
 
 ### damage-protection-active-batch
 

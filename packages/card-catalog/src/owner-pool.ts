@@ -107,7 +107,7 @@ function toDefinition(face: OwnerCardFace, entry: TriageEntry): CardDefinition {
   const text = face.rulesText.trim() || face.boldText.trim() || face.name;
   const note =
     coverage === "enabled"
-      ? ([187,561,792,959,960].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/damage-protection-batch.md; phase4-damage-protection.test.ts and damage-protection-choice.test.ts; R1 p21; R2:p35:e1,p62:e6-e7.` : `Owner printing ${face.printingId} enabled via Phase-4 wave ${entry.suggestedWave}; triage heuristic + existing primitives.`)
+      ? ([43,53,129,444,1132].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/flagship-batch.md; phase4-flagship.test.ts and flagship-transfer-choice.test.ts; R1 Ready, Leadership, Repair; R2:p5:e4,p6:e8,p12:e11.` : [187,561,792,959,960].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/damage-protection-batch.md; phase4-damage-protection.test.ts and damage-protection-choice.test.ts; R1 p21; R2:p35:e1,p62:e6-e7.` : `Owner printing ${face.printingId} enabled via Phase-4 wave ${entry.suggestedWave}; triage heuristic + existing primitives.`)
       : entry.overlayLinked
         ? `Owner printing ${face.printingId} linked to published seed overlay; playable id is the published.* definition.`
         : gates.length

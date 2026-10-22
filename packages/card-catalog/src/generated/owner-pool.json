@@ -2178,7 +2178,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Limited. You may only control one Flagship at a time. You may move this enhancement to any other valid fleet you control during the Ready round. Two leaders may lead the target fleet at the same time."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.agamemnon"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "agamemnon.webp"
@@ -2195,9 +2197,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[enhancement-attach] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: enhancement.agamemnon; docs/flagship-batch.md; phase4-flagship.test.ts and flagship-transfer-choice.test.ts; R1 Ready, Leadership, Repair; R2:p5:e4,p6:e8,p12:e11.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -2677,7 +2679,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Limited. You may only control one Flagship at a time. You may move this enhancement to any other valid fleet you control at the end of the Ready round. If a fleet attacks the target, and the target fleet's leader has a higher Leadership than the attacker's leader, the target applies its damage before the attacker."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.alexander"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "alexander.webp"
@@ -2694,9 +2698,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: enhancement.alexander; docs/flagship-batch.md; phase4-flagship.test.ts and flagship-transfer-choice.test.ts; R1 Ready, Leadership, Repair; R2:p5:e4,p6:e8,p12:e11.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -6569,7 +6573,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Limited. You may only control one flagship at a time. May only target a Psi Corps fleet. You may move this enhancement to any other valid Psi Corps fleet you control at the end of the Ready Round. Any teep may lead the target fleet, even if his Leadership is zero. That teep gains a bonus to his Leadership equal to half his Psi."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.besters-black-omega"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "bester's_black_omega.webp"
@@ -6586,9 +6592,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[psi-corps, enhancement-attach] wave=politics",
+    "coverageNote": "Enabled published-original-v1: enhancement.besters-black-omega; docs/flagship-batch.md; phase4-flagship.test.ts and flagship-transfer-choice.test.ts; R1 Ready, Leadership, Repair; R2:p5:e4,p6:e8,p12:e11.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -22549,7 +22555,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Limited. You may only control one Flagship at a time. You may move this enhancement to any other valid fleet you control during the Ready round. The target fleet repairs at no influence cost."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.emfeeli"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "emfeeli.webp"
@@ -22566,9 +22574,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[enhancement-attach] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: enhancement.emfeeli; docs/flagship-batch.md; phase4-flagship.test.ts and flagship-transfer-choice.test.ts; R1 Ready, Leadership, Repair; R2:p5:e4,p6:e8,p12:e11.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -57596,7 +57604,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Limited.  You may only control one Flagship at a time. You may move this enhancement to any other valid fleet you control during the Ready round. The target fleet gains +2 Military."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.pride-of-the-khari"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "pride_of_the_kha'ri.webp"
@@ -57613,9 +57623,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[enhancement-attach] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: enhancement.pride-of-the-khari; docs/flagship-batch.md; phase4-flagship.test.ts and flagship-transfer-choice.test.ts; R1 Ready, Leadership, Repair; R2:p5:e4,p6:e8,p12:e11.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

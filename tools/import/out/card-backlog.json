@@ -2,10 +2,81 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 1054,
-  "assessedBlockedCount": 35,
-  "unreviewedCount": 1019,
+  "blockedCount": 1049,
+  "assessedBlockedCount": 37,
+  "unreviewedCount": 1012,
   "tasks": [
+    {
+      "id": "flagship-active-batch",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:43",
+          "name": "Agamemnon",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "Limited. You may only control one Flagship at a time. You may move this enhancement to any other valid fleet you control during the Ready round. Two leaders may lead the target fleet at the same time."
+        },
+        {
+          "id": "owner:53",
+          "name": "Alexander",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "Limited. You may only control one Flagship at a time. You may move this enhancement to any other valid fleet you control at the end of the Ready round. If a fleet attacks the target, and the target fleet's leader has a higher Leadership than the attacker's leader, the target applies its damage before the attacker."
+        },
+        {
+          "id": "owner:129",
+          "name": "Bester's Black Omega",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "Limited. You may only control one flagship at a time. May only target a Psi Corps fleet. You may move this enhancement to any other valid Psi Corps fleet you control at the end of the Ready Round. Any teep may lead the target fleet, even if his Leadership is zero. That teep gains a bonus to his Leadership equal to half his Psi."
+        },
+        {
+          "id": "owner:444",
+          "name": "Emfeeli",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "Limited. You may only control one Flagship at a time. You may move this enhancement to any other valid fleet you control during the Ready round. The target fleet repairs at no influence cost."
+        },
+        {
+          "id": "owner:1132",
+          "name": "Pride of the Kha'Ri",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "Limited.  You may only control one Flagship at a time. You may move this enhancement to any other valid fleet you control during the Ready round. The target fleet gains +2 Military."
+        }
+      ],
+      "capability": "Completed five-printing Flagship batch: exclusive control, Ready transfer and fleet leadership/repair",
+      "evidence": "docs/flagship-batch.md; phase4-flagship.test.ts; flagship-transfer-choice.test.ts; R1 Ready/Leadership/Repair; R2:p5:e4,p6:e8,p12:e11",
+      "gap": "Completed all five printings. Reuse serializable during-Ready/end-Ready transfer windows, one-Flagship control admission, multiple established leaders, Psi Corps host admission and current-Psi Leadership bonuses, source-dependent free repair amount choices and Military modifiers. Transfer is not entry or sponsorship; permission loss does not cancel completed leading actions.",
+      "acceptance": "Full printed text; source/host/controller generations; retained leaders; pre-damage Ready versus end Ready; repair caps/prohibitions and chosen amounts; fully healed teep versus current Psi; named Vree/Hour of the Wolf cases; scoped reversal, new-engine snapshots, public choices and five-layer matrix; exactly five coverage changes.",
+      "blockedCount": 0
+    },
+    {
+      "id": "flagship-paid-ready-and-faction-scope",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:1494",
+          "name": "The Katai",
+          "type": "enhancement",
+          "coverage": "blocked",
+          "effectiveText": "Limited. You may only control one Flagship at a time. You may move this enhancement to any other valid fleet you control during the Ready round.  You may apply 5 influence as an action to ready the target fleet.  The effect of its action is not canceled.  If it participated in a conflict, it cannot participate in the same conflict again."
+        },
+        {
+          "id": "owner:1614",
+          "name": "Valarius",
+          "type": "enhancement",
+          "coverage": "blocked",
+          "effectiveText": "Limited.  You may only control one Flagship at a time.  You may move this enhancement to any other valid fleet you control during the Ready round.  You may sponsor fleet enhancements at double the normal influence cost, to make the enhancement a faction enhancement which affects all Centauri fleets."
+        }
+      ],
+      "capability": "Remaining Flagships: paid ready with preserved effects, and faction-wide fleet enhancements",
+      "evidence": "owner:1494 The Katai; owner:1614 Valarius; docs/flagship-batch.md shared transfer framework",
+      "gap": "Keep blocked. The Katai needs a paid ready operation preserving the fleet's prior action and conflict participation history. Valarius needs explicit double-cost faction sponsorship, fleet-wide enhancement recipients and squadron activation propagation; do not infer those from ordinary attachment transfer.",
+      "acceptance": "Complete card worksheets; legal/illegal paid ready and no-repeat conflict guards; real faction versus fleet target/cost choices; source lifecycle, modifier scopes and squadron rulings; independent five-printing batch selection before enabling.",
+      "blockedCount": 2
+    },
     {
       "id": "damage-protection-active-batch",
       "category": "extension-needed",
@@ -1415,12 +1486,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:43",
-      "name": "Agamemnon",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:45",
       "name": "Age of Exploration",
       "type": "event",
@@ -1454,12 +1519,6 @@
       "id": "owner:51",
       "name": "Ain't I a Stinker?",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:53",
-      "name": "Alexander",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {
@@ -1730,12 +1789,6 @@
       "id": "owner:126",
       "name": "Behind the Curve",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:129",
-      "name": "Bester's Black Omega",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {
@@ -2786,12 +2839,6 @@
       "id": "owner:440",
       "name": "Elizabeth Trent",
       "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:444",
-      "name": "Emfeeli",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {
@@ -5231,12 +5278,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1132",
-      "name": "Pride of the Kha'Ri",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1133",
       "name": "Prime Minister Mollari",
       "type": "character",
@@ -6557,12 +6598,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1494",
-      "name": "The Katai",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1496",
       "name": "The Lure of Shadow",
       "type": "agenda",
@@ -7004,12 +7039,6 @@
       "id": "owner:1613",
       "name": "Va'Kal",
       "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1614",
-      "name": "Valarius",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {

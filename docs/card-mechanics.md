@@ -1044,9 +1044,8 @@ Strife, attack contingencies and post-attack effects retain their existing pipel
 R1 (2000-03-10), Attacks/Damage, supplies current abilities and neutralization;
 R2 Draal (1998-07-01, PDF p33) confirms no return from a neutralized opponent.
 R2 Vree Scouts/Alexander (2000-02-14, PDF p135) supplies the simultaneous pair.
-A clearly named synthetic Alexander combat-clause fixture covers that pair through
-`hostFirstStrikeWhenLedByHigherLeadership`; actual Alexander (`owner:53`) remains
-blocked pending its other text, including Flagship and Ready transfer.
+The completed Alexander printing (`owner:53`) now covers this pair with real leaders through
+`hostFirstStrikeWhenLedByHigherLeadership`; see `flagship-batch.md` for shared Flagship control and Ready transfers.
 
 Andre's typed restrictions reject Doom-marked character attackers and prevent
 return damage when he attacks a Doom character. Current marks include printed and
@@ -2030,3 +2029,11 @@ See [dynamic-resistance-batch.md](dynamic-resistance-batch.md) for the five prin
 The five printings in [damage-protection-batch.md](damage-protection-batch.md) are complete. Typed `DamageProposal` packets and `attackDamageBatch` preserve simultaneous values, fleet-prelude ordering, first-strike continuation and original return-damage sources while public protector decisions choose actual recipients or reductions. `DamageCommandContinuation` persists a private deterministic command checkpoint and authenticated decision trace for nested normal/severe damage, halting later operations and finalization until decisions finish. This is command resumption, not card reversal: actual normal/severe operation receipts still drive reversals independently of protector rotation and secondary consequences.
 
 `abilityUseOnlyToOppose` shares source/effective ability prohibitions across participation, attack and resumed-choice validation. Generation-bound `suppressStrife` action grants preserve real marks, suppress extra outgoing Strife damage in either exchange direction, and bridge an explicitly sustained turn boundary without a dummy ability modifier. Live opponent-mark resistance remains independent. Starting Na'Far has opening-only ambassador admission; Na'Far and Councilor share their normalized personality while retaining separate text, costs and coverage.
+
+## Completed Flagship mechanisms (22 October 2026)
+
+The five printings in [flagship-batch.md](flagship-batch.md) are enabled: Agamemnon (43), Alexander (53), Bester's Black Omega (129), Emfeeli (444) and Pride of the Kha'Ri (1132). `flagshipTransfer` provides public generation-bound during-Ready and end-Ready movement without entry retriggers. A printed-Flagship control guard covers sponsorship, entry and control transfer, including temporary-control restoration.
+
+`maxFleetLeaders` changes admission without canceling established leaders on permission loss (R2:p5:e4). Fleet Military sums their current Leadership. `hostAllowsTeepLeader`, `requireHostPsiCorps` and `hostLeaderHalfPsiBonus` supply Bester's host/admission/live bonus rules. Alexander compares individual leaders and uses the shared first-strike pipeline, including simultaneous Vree Scouts damage. `hostRepairsWithoutInfluence` changes ordinary repair affordability/payment while retaining caps, prohibitions and a public amount choice. Pride uses the live host Military modifier; transfer can neutralize the old host without recreating the enhancement.
+
+The completed worksheet records evidence, lifecycle, reversal, serialized new-engine choices, public MatchSession cases and all five matrix layers. Coverage is 667 enabled / 1,049 blocked / 13 overlay-linked; exactly these five printing mappings changed and raw data is unchanged. The Katai/Valarius remain blocked in a separate backlog grouping.

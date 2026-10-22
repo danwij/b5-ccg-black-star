@@ -508,7 +508,9 @@ function fleetLeadershipBonus(state: MatchState, leader: CardInstance, catalog: 
     getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.aftermath?.hostCannotIncreaseAbilitiesExceptHealing)) return 0;
   return fleets.reduce((sum, id) => {
     const fleet = state.instances[id], definition = fleet && catalog.get(fleet.definitionId);
-    return sum + (fleet && definition && fleet.fleetMode === "leadership" && (fleet.zone === "support" || fleet.zone === "innerCircle") &&
+    const teepBonus = preDamageAbility(state,leader,catalog.get(leader.definitionId)!,"psi",catalog)>0 && tableEnhancements(state,catalog).some(({source,effect})=>source.attachedTo===id && effect.hostLeaderHalfPsiBonus)
+      ? Math.ceil(currentAbility(state,leader,catalog.get(leader.definitionId)!,"psi",catalog)/2) : 0;
+    return sum + teepBonus + (fleet && definition && fleet.fleetMode === "leadership" && (fleet.zone === "support" || fleet.zone === "innerCircle") &&
       !cardTextBlanked(state, fleet, catalog) && getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId])?.fleet?.sponsorModeChoice ? 2 : 0);
   }, 0);
 }
@@ -696,10 +698,13 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
       const aura = getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.agenda?.fleetMilitaryWhenControllerTargeted;
       if (aura && !source.faceDown && !cardTextBlanked(state, source, catalog) && state.conflicts.some(conflict => (conflict.status === "initiated" || conflict.status === "resolved") && conflict.type === aura.conflictType && conflictTargetsController(state, conflict, card.controllerSeat))) total += aura.amount;
     }
-    const leader = Object.values(state.instances).find((other) => ledFleetIds(state, other).includes(card.id));
-    if (leader && !leader.neutralized && !(card.combatRestrictions??[]).some(effect=>effect.kind==="ignore-leader-military" && effect.generation===card.entryGeneration && effect.untilTurn>=state.turn)) {
-      const leaderDef = catalog.get(leader.definitionId);
-      if (leaderDef) total += baseAbility(leader, leaderDef, "leadership", state) + fleetLeadershipBonus(state, leader, catalog);
+    const leaders = Object.values(state.instances).filter(other => ledFleetIds(state, other).includes(card.id));
+    if (!(card.combatRestrictions??[]).some(effect=>effect.kind==="ignore-leader-military" && effect.generation===card.entryGeneration && effect.untilTurn>=state.turn)) {
+      for (const leader of leaders) {
+        if (leader.neutralized) continue;
+        const leaderDef = catalog.get(leader.definitionId);
+        if (leaderDef) total += currentAbility(state, leader, leaderDef, "leadership", catalog);
+      }
     }
     const named = !cardTextBlanked(state, card, catalog) ? behavior?.fleet?.militaryIfNamedInPlay : undefined;
     if (named && Object.values(state.instances).some((source) =>
