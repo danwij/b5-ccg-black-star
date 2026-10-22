@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 1024 blocked printings; 39 assessed; 985 unreviewed. 64 work packages cover the assessed sample. These are not 64 missing engine primitives.
+Current generated pool: 1019 blocked printings; 43 assessed; 976 unreviewed. 65 work packages cover the assessed sample. These are not 65 missing engine primitives.
 
 ## How to use
 
@@ -47,21 +47,45 @@ Remaining assessment/work: Completed exactly five. Reuse serialized payment/side
 
 Acceptance focus: Whole influence groups, all legal integer payments, selected multi-side support, snapshot strength, actual versus reversed event gains, independent loss/gain versus transfer, no-match shuffle, current affordability and marks, source lifecycle, reversal, saved/public choices and five-layer matrix.
 
-### ordered-discard-bottom-return
+### ordered-discard-and-borrowed-cards
 
-Classification: new-mechanism-candidate. Currently blocked: 1.
+Classification: extension-needed. Currently blocked: 0.
 
-Capability: Ordered discard identity and bottom-to-bottom recovery.
+Capability: Completed five-printing batch: ordered owner discard piles, discard-origin events and temporary returned characters.
 
 Cards:
 
-- Galen's Crystal Ball (owner:573; enhancement; blocked)
+- Blue Narn (owner:154; character; enabled)
+- Galen's Crystal Ball (owner:573; enhancement; enabled)
+- Lhim/Dram (owner:799; character; enabled)
+- Rogue Soul Hunter (owner:1259; character; enabled)
+- Soul Hunter (owner:1379; character; enabled)
 
-Existing code to inspect: Galen's Crystal Ball owner:573 printed text; existing deckOrder and filtered deck-search paths; docs/paid-activation-batch.md.
+Existing code to inspect: docs/ordered-discard-batch.md; engine-kernel/src/discard-order.ts; phase4-discard-order-foundation.test.ts; phase4-discard-integration.test.ts; phase4-ordered-discard-cards.test.ts; discard-order-choice.test.ts; ordered-discard-card-choice.test.ts; R1 p26/Drakh; R2:p64:e3-e4,p101:e10-e12,p111:e6-e13.
 
-Remaining assessment/work: Planning only; keep blocked. Establish authoritative discard ordering across every discard and retrieval route, serialize it, then select the bottom discard card and place it on the bottom of its owner's deck. Implement Techno-mage host admission and the enhancement's own rotation action. A current object enumeration order is not discard history.
+Remaining assessment/work: Completed all five full texts. Reuse owner-authorized simultaneous order and replay, top/bottom/first-character edges, paid end-Ready opportunities, exact discard-origin event permission after the source discard payment, and generation-safe temporary character return. Source payment remains spent when the borrowed event is reversed. Legacy missing chronology stays explicit and blocks ordered queries.
 
-Acceptance focus: Distinct top versus bottom, repeated removals/reinsertions, no randomization or card choice when the bottom is prescribed, owner zones, empty discard, source/host lifecycle and saved-state/public interaction coverage. No claimed unlock beyond a reviewed complete printing.
+Acceptance focus: Exact five mappings; top card versus top matching character, owner deck bottom, normal event costs/requirements after source payment, Limited/must-replace/Drakh admission, clean printed values and real supporting-card actions, end-turn return, source/target generations, stale and public choices, save/replay, five-layer matrix and relevant regressions.
+
+### ordered-discard-to-hand-follow-on
+
+Classification: extension-needed. Currently blocked: 5.
+
+Capability: Candidate group: typed top-discard retrieval to hand with distinct payments and complete surrounding text.
+
+Cards:
+
+- As It Was Meant To Be (owner:91; agenda; blocked)
+- Empire Builder (owner:452; agenda; blocked)
+- Mother Ship Alpha (owner:941; fleet; blocked)
+- Psi Arbitrators (owner:1148; group; blocked)
+- Shai Alyt Neroon (owner:1344; character; blocked)
+
+Existing code to inspect: Owner printings As It Was Meant To Be, Empire Builder, Mother Ship Alpha, Psi Arbitrators and Shai Alyt Neroon; docs/ordered-discard-batch.md shared ledger and edge readers.
+
+Remaining assessment/work: Planning only; keep all five blocked. Extend exact top versus top-matching retrieval with mark purge, printed Military loss and named-card/type predicates. Each printing also requires its full independent text: Destiny gain/power, war declaration and Leadership aura, Black Omega Military growth, Monitored Deal ready response, or replacement/led-fleet sponsorship discounts. Existing ordered piles alone enable none of these printings. Historical rulings still need review before implementation.
+
+Acceptance focus: Whole printed text per card; exact chronology and identity; chosen eligible purge marks, zero/insufficient printed Military and hand payments; named interactions; source/controller/generation rechecks; snapshot/public choices and reversal rules; five-layer matrix before enablement.
 
 ### target-mark-and-corps-host-policies
 

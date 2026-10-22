@@ -1,3 +1,4 @@
+import {finishDiscardChoices} from "./discard-integration-fixtures";
 import { describe, expect, it } from "vitest";
 import { OWNER_POOL, catalogMap } from "@b5/card-catalog";
 import { getBehavior } from "@b5/card-behaviors";
@@ -671,11 +672,12 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       resume: { flow: "action" },
     };
     must(play(engine, HUMAN, `play:${eventCard.id}`));
+    finishDiscardChoices(engine);
     expect(engine.state.shadowWar).toBe(false);
     expect(engine.state.shadowInfluence).toBe(0);
     expect(engine.state.vorlonInfluence).toBe(0);
     expect(engine.state.shadowVorlonInfluenceLocked).toBe(true);
-    expect(vorlon.zone).toBe("removed");
+    expect(engine.state.instances[vorlon.id].zone).toBe("removed");
     expect(Object.values(engine.state.instances).filter((card) => card.zone === "discard" && card.ownerSeat === HUMAN).length).toBeGreaterThanOrEqual(5);
 
     // Illegal: influence not higher than Shadow+Vorlon.
@@ -6562,10 +6564,12 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const face = owner("Catastrophic Damage");
     expect(face.coverageByRuleset[RULESET]).toBe("enabled");
     const engine = startAction({ humanThird: "fixture.event.gain-one" });
+    engine.state.preferences[NARN]={autoDeclineOptional:false};
     const fleet = cards(engine.state, HUMAN, "fixture.human.cruiser")[0];
     fleet.zone = "support";
     fleet.faceDown = false;
-    fleet.normalDamage = 3;
+    // Keep the host alive through cleanup; set the three-point repair below.
+    fleet.normalDamage = 2;
     const conflict = {
       id: "catdmg-conflict",
       origin: "card" as const,

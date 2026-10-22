@@ -1,3 +1,4 @@
+import {prepareDiscardOrder,finishDiscardOrder} from "../../../engine-kernel/src/discard-order";
 import type { CardDefinition, ZoneName } from "@b5/rules-api";
 import type { CardInstance, Engine } from "@b5/engine-kernel";
 
@@ -8,6 +9,7 @@ export function injectCard(
   definition: CardDefinition,
   zone: ZoneName = "support",
 ): CardInstance {
+  if(zone === "discard")engine["reconcileDiscardLedger"]();
   const serial = engine.state.nextSerial++;
   // Instance ids must not contain ":" — several engine option parsers split on ":".
   const safeDef = definition.id.replace(/:/g, "-");
@@ -51,6 +53,7 @@ export function injectCard(
     lastEntryMethod: zone === "hand" ? null : "putIntoPlay",
   };
   engine.state.instances[instance.id] = instance;
+  if(zone === "discard")finishDiscardOrder(engine.state,prepareDiscardOrder(engine.state,[instance.id]),{});
   return instance;
 }
 

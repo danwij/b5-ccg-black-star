@@ -363,6 +363,10 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
  */
 export function interactionTypesFor(card: CardDefinition, behavior: Behavior | undefined): CardType[] {
   const into = new Set<CardType>();
+  const discard = behavior?.character?.activated?.orderedDiscard ?? behavior?.enhancement?.activated?.orderedDiscard;
+  if (discard === "play-event") addType(into,"event");
+  else if (discard === "borrow-character") addType(into,"character");
+  else if (discard) for (const type of ["character","fleet","group","location","enhancement","agenda","event","conflict","aftermath","contingency"] as CardType[]) addType(into,type);
   if(behavior?.character?.ledFleetResistPerMark || behavior?.fleet?.attackResistPerLeaderMark){addType(into,"character");addType(into,"fleet");}
   if(behavior?.character?.attackResistMaxTensionTowardRace)addType(into,"character");
   if(behavior?.event?.ops.some(op=>op.op==="conflictPolicy" && op.kind==="dangerous-game")){addType(into,"character");addType(into,"fleet");}
@@ -798,6 +802,9 @@ function mechanismKeysFor(behavior: Behavior | undefined, vanilla: boolean): str
   if (behavior.location?.opposeControllerFactionOrCards) keys.add("flag:locationOpposeController");
   if (behavior.character?.abilityWhile?.whileAtWar) keys.add("flag:abilityWhileAtWar");
   if (behavior.character?.abilityWhile?.selfIsConflictTarget) keys.add("flag:abilityWhileSelfTarget");
+  if (behavior.character?.sponsorAsNeutral) keys.add("flag:sponsorAsNeutral");
+  if (behavior.character?.forbidSponsorRaces) keys.add("flag:forbidSponsorRaces");
+  if (behavior.character?.activated?.orderedDiscard || behavior.enhancement?.activated?.orderedDiscard) keys.add("flag:orderedDiscard");
   if (behavior.character?.sponsorAnyFaction) keys.add("flag:characterSponsorAnyFaction");
   if (behavior.character?.sponsorIntoFactionWithMarks) keys.add("flag:sponsorIntoFactionWithMarks");
   if (behavior.character?.blockPurgeMarksWhileInPlay) keys.add("flag:blockPurgeMarksWhileInPlay");

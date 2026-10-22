@@ -1,3 +1,4 @@
+import type { DiscardOrderBatch } from "./discard-order";
 import type { SpecialAttackSpec, CouncilVoteSpec, ConflictPolicyKind, TurnRuleKind, CombatRestriction, SustainedBoostSpec } from "@b5/card-behaviors";
 import type {
   AbilityName,
@@ -34,13 +35,24 @@ export interface DamageProposal {
 export type AttackDamageStage = "initial" | "exchange" | "return-from-target" | "return-from-attacker" | "finish";
 
 /** Deterministic command continuation. The checkpoint is private authority state, never a card reversal. */
-export interface DamageCommandContinuation {
+export interface CommandDecisionFrame {
   checkpoint: MatchState;
   actor: string;
   command: MatchCommand;
   answers: Array<{packetKey: string; chooser: string; optionId: string; sourceGeneration?: number; recipientGeneration?: number}>;
+
+  unsettledDiscardIds?: string[];
+  discardAnswers?: Array<{batchKey:string;chooser:string;order:string[]}>;
+}
+export interface DamageCommandContinuation extends CommandDecisionFrame {
   packet: DamageProposal;
   packetKey: string;
+}
+export interface DiscardCommandContinuation extends CommandDecisionFrame {
+  batch: DiscardOrderBatch;
+  batchKey: string;
+  selected: string[];
+  pendingIds?: string[];
 }
 
 export interface ContinuousMod {
@@ -446,6 +458,7 @@ export interface AftermathPlayRecord {
 
 /** Ledger entry for an event play (Not Meant to Be / REV). */
 export interface EventPlayRecord {
+  origin?: {zone:"discard"; ownerSeat:string; permissionSourceId:string};
   sourceEntryGeneration?:number;
   sourceInstanceId?: string;
   id: string;
@@ -515,6 +528,13 @@ export interface ParticipationEffect {
 }
 
 export interface MatchState {
+  borrowedDiscardCharacters?: Array<{instanceId: string; generation: number; turn: number; ownerSeat: string}>;
+  discardEventPlay?: {actor: string; eventId: string; eventGeneration: number; sourceId: string; sourceGeneration: number; discardOwner: string; committed?: boolean};
+  /** Top first; optional for legacy snapshots predating authoritative discard order. */
+  discardOrder?: Record<string, string[]>;
+  /** Unordered historical membership; never invent chronology for legacy/manual states. */
+  discardUnknown?: Record<string, string[]>;
+  discardCommandContinuation?: DiscardCommandContinuation;
   participationEffects?:ParticipationEffect[];
   sourceActions?: CardActionRecord[];
   actionGrants?: ActionGrant[];
@@ -758,6 +778,7 @@ ambassadorInstanceId: null,
     acknowledged: {},
     decksSubmitted: {},
     openingsSelected: {},
+    discardOrder: {},
     deckOrder: {},
     crusadeOrder: {},
     crusadeHostId: {},

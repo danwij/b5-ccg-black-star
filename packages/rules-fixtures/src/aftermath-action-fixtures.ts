@@ -1,9 +1,10 @@
+import {finishDiscardChoices} from "./discard-integration-fixtures";
 import { expect } from "vitest";
 import { OWNER_POOL } from "@b5/card-catalog";
 import { getBehavior } from "@b5/card-behaviors";
 import type { CardDefinition } from "@b5/rules-api";
 import { factionStatSetup, statPeer, statRating } from "./faction-stat-fixtures";
-import { HUMAN, NARN, must, play } from "./helpers";
+import { HUMAN, NARN, must, play, factionOf } from "./helpers";
 import { chooseAction, conflictFor } from "./passive-wave-fixtures";
 import { injectCard } from "./card-matrix/inject";
 export const aftermathActionIds=["owner:12","owner:18","owner:1097","owner:1219","owner:1499"];
@@ -49,7 +50,7 @@ export function probeAftermathAction(id:string,counterpart?:CardDefinition){
   must(chooseAction(s.engine,HUMAN,`support:${s.host.id}:${s.conflict.id}`));if(s.engine.state.pending?.resume.flow==="participation-ability")must(play(s.engine,HUMAN,"diplomacy:diplomacy:full"));
   const c=s.conflict.commitments.find(c=>c.instanceId===s.host.id)!;expect([c.sourceAbility,c.asAbility]).toEqual(["diplomacy","diplomacy"]);expect(s.engine["contribution"](c,s.conflict)).toBe(statRating(s,s.host,"diplomacy"));
  } else if(id==="owner:1097"){
-  const copies=puzzleCopies(s),before=s.seat.influenceRating;must(activateAftermath(s));must(chooseMany(s,copies.map(c=>c.id)));expect(copies.map(c=>c.zone)).toEqual(["discard","discard","discard"]);expect(s.seat.influenceRating).toBe(before+1);
+  const copies=puzzleCopies(s),before=s.seat.influenceRating;must(activateAftermath(s));must(chooseMany(s,copies.map(c=>c.id)));finishDiscardChoices(s.engine);s.seat=factionOf(s.engine,HUMAN);expect(copies.map(c=>c.zone)).toEqual(["discard","discard","discard"]);expect(s.seat.influenceRating).toBe(before+1);
  } else if(id==="owner:1219"){
   expect(s.subject.attachedTo).toBeNull();expect(s.subject.enhancedFactionSeat).toBe(HUMAN);
   if(counterpart?.primaryType==="character"&&!s.engine["effectiveBoldTraits"](s.host).some(t=>/explorer/i.test(t))){expect(activateAftermath(s).ok).toBe(false);return s;}

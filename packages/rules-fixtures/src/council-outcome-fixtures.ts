@@ -27,7 +27,7 @@ export function beginCouncil(s:CouncilSetup){
 }
 export function councilChoice(s:CouncilSetup,ids:string[],key?:string){const p=s.engine.state.pending!;return s.engine.apply(p.chooserSeat,{matchId:s.engine.state.matchId,commandId:key??`council-${p.decisionId}-${ids.join("|")}`,expectedVersion:s.engine.state.version,kind:"submitChoice",args:{decisionId:p.decisionId,optionIds:ids}});}
 export function finishCouncil(s:CouncilSetup,ballots:Record<string,string>={[HUMAN]:"yes",[NARN]:"yes"}){
- for(let i=0;i<30;i++){const p=s.engine.state.pending;if(p?.resume.flow==="council-vote-order")must(councilChoice(s,[p.options[0].id]));else if(p?.resume.flow==="vote")must(councilChoice(s,[ballots[p.chooserSeat]??"abstain"]));else if(p?.resume.flow==="council-discard")must(councilChoice(s,p.options.slice(0,p.min).map(o=>o.id)));else break;}
+ for(let i=0;i<30;i++){const p=s.engine.state.pending;if(p?.resume.flow==="council-vote-order")must(councilChoice(s,[p.options[0].id]));else if(p?.resume.flow==="vote")must(councilChoice(s,[ballots[p.chooserSeat]??"abstain"]));else if(p?.resume.flow==="discard-command-order")must(councilChoice(s,[p.options[p.options.length-1].id]));else if(p?.resume.flow==="council-discard")must(councilChoice(s,p.options.slice(0,p.min).map(o=>o.id)));else break;}
  expect(s.engine.state.councilVoteEffect).toBeUndefined();
 }
 export function probeCouncilOutcome(id:string,counterpart?:CardDefinition){

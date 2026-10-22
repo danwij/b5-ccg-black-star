@@ -7855,7 +7855,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Any player may sponsor Blue Narn as if he was a Neutral Character. Rotate Blue Narn to place the top card in another player's discard pile on the bottom of his deck. Instead of doing this as an action, you may do it at the end of the Ready Round, but you must apply 7 influence to do so."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.blue-narn"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "blue_narn.webp"
@@ -7872,9 +7874,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, activated-rotate] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.blue-narn; docs/ordered-discard-batch.md; phase4-ordered-discard-cards.test.ts; ordered-discard-card-choice.test.ts; R1 p26 discard/Drakh; R2:p64:e3-e4,p111:e6-e12.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -29167,7 +29169,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Limited. Target a Techno-mage. As an action, rotate this enhancement to place the bottom card in your discard pile on the bottom of your deck."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.galens-crystal-ball"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "galen's_crystal_ball.webp"
@@ -29184,9 +29188,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: enhancement.galens-crystal-ball; docs/ordered-discard-batch.md; phase4-ordered-discard-cards.test.ts; ordered-discard-card-choice.test.ts; R1 p26 discard/Drakh; R2:p64:e3-e4,p111:e6-e12.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -40720,7 +40724,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Discard Lhim/Dram to play an event that is on top of any other player's discard pile as if you were playing it from your hand."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.lhim-dram"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "lhim-dram.webp"
@@ -40737,9 +40743,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.lhim-dram; docs/ordered-discard-batch.md; phase4-ordered-discard-cards.test.ts; ordered-discard-card-choice.test.ts; R1 p26 discard/Drakh; R2:p64:e3-e4,p111:e6-e12.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -64119,7 +64125,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Cannot be sponsored by the Minbari faction. Rotate to cause the top character in another player's discard pile to become a supporting character for you for the rest of the turn.  At the end of the turn, return him to the same discard pile. If the character is Limited, no other copy of that character may be in play."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.rogue-soul-hunter"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "rogue_soul_hunter.webp"
@@ -64136,9 +64144,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.rogue-soul-hunter; docs/ordered-discard-batch.md; phase4-ordered-discard-cards.test.ts; ordered-discard-card-choice.test.ts; R1 p26 discard/Drakh; R2:p64:e3-e4,p111:e6-e12.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -70174,7 +70182,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Cannot be sponsored by the Minbari faction. Rotate to cause the top character in another player's discard pile to become a supporting character for you for the rest of the turn.  At the end of the turn, return him to the same discard pile. If the character is Limited, no other copy of that character may be in play."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.soul-hunter"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "soul_hunter.webp"
@@ -70191,9 +70201,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.soul-hunter; docs/ordered-discard-batch.md; phase4-ordered-discard-cards.test.ts; ordered-discard-card-choice.test.ts; R1 p26 discard/Drakh; R2:p64:e3-e4,p111:e6-e12.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

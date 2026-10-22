@@ -1,3 +1,5 @@
+import {orderedCardIds,probeOrderedCard} from "../ordered-discard-card-fixtures";
+import {finishDiscardChoices} from "../discard-integration-fixtures";
 import {paidIds,probePaidActivation} from "../paid-activation-fixtures";
 import {controlIds,probeParticipationControl} from "../participation-control-fixtures";
 import {corpsIds,probeCorpsCombat} from "../corps-combat-fixtures";
@@ -282,6 +284,7 @@ export function probeSpot(plan: CardTestPlan): void {
  * attack exchange / participation / influence floors.
  */
 export function probeCore(plan: CardTestPlan): void {
+  if(orderedCardIds.includes(plan.card.id)){probeOrderedCard(plan.card.id);return;}
   if(paidIds.includes(plan.card.id)){probePaidActivation(plan.card.id);return;}
   if(controlIds.includes(plan.card.id)){probeParticipationControl(plan.card.id);return;}
   if(corpsIds.includes(plan.card.id)){probeCorpsCombat(plan.card.id);return;}
@@ -326,6 +329,7 @@ export function probeCore(plan: CardTestPlan): void {
  * Also asserts the nearest illegal neighbor when a target kind exists.
  */
 export function probeMechanism(plan: CardTestPlan): void {
+  if(orderedCardIds.includes(plan.card.id)){probeOrderedCard(plan.card.id);return;}
   if(paidIds.includes(plan.card.id)){probePaidActivation(plan.card.id);return;}
   if(controlIds.includes(plan.card.id)){probeParticipationControl(plan.card.id);return;}
   if(corpsIds.includes(plan.card.id)){probeCorpsCombat(plan.card.id);return;}
@@ -1488,11 +1492,12 @@ export function probeMechanism(plan: CardTestPlan): void {
       resume: { flow: "action" },
     };
     must(play(engine, HUMAN, `play:${eventCard.id}`));
+    finishDiscardChoices(engine);
     expect(engine.state.shadowWar).toBe(false);
     expect(engine.state.shadowInfluence).toBe(0);
     expect(engine.state.vorlonInfluence).toBe(0);
     expect(engine.state.shadowVorlonInfluenceLocked).toBe(true);
-    expect(eventCard.zone).toBe("discard");
+    expect(engine.state.instances[eventCard.id].zone).toBe("discard");
     return;
   }
 
@@ -2341,6 +2346,7 @@ export function probeMechanism(plan: CardTestPlan): void {
  * Asserts type eligibility and, for fleet-AOE aftermaths, that each fleet is a participant target.
  */
 export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefinition, interactType: CardType): void {
+  if(orderedCardIds.includes(plan.card.id)){probeOrderedCard(plan.card.id,counterpart);return;}
   if(paidIds.includes(plan.card.id)){probePaidActivation(plan.card.id,counterpart);return;}
   if(controlIds.includes(plan.card.id)){probeParticipationControl(plan.card.id,counterpart);return;}
   if(corpsIds.includes(plan.card.id)){probeCorpsCombat(plan.card.id,counterpart);return;}
@@ -2665,6 +2671,7 @@ export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefini
  * Layer: property — short sequence keeps invariants after the card is in the match.
  */
 export function probeProperty(plan: CardTestPlan): void {
+  if(orderedCardIds.includes(plan.card.id)){probeOrderedCard(plan.card.id);return;}
   if(paidIds.includes(plan.card.id)){probePaidActivation(plan.card.id);return;}
   if(controlIds.includes(plan.card.id)){probeParticipationControl(plan.card.id);return;}
   if(corpsIds.includes(plan.card.id)){probeCorpsCombat(plan.card.id);return;}

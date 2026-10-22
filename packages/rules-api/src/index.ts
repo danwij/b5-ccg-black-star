@@ -304,6 +304,8 @@ export interface SeatObservation {
   opponentHandCounts: Record<string, number>;
   deckCounts: Record<string, number>;
   discardCounts: Record<string, number>;
+  /** Public order; incomplete legacy/pending piles must not be treated as a known top or bottom. */
+  discardPiles?: Record<string, {topToBottom: string[]; complete: boolean}>;
   conflicts: Array<{
     appliedStrength?: Array<{ role: "support" | "oppose"; amount: number; sideSeat: string | null; sourceViewRef: string }>;
     id: string;

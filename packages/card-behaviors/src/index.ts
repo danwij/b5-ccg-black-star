@@ -584,6 +584,10 @@ export interface SustainedBoostSpec {
 }
 
 export interface ActivatedBehavior {
+  /** Ordered, original-owner discard access; never infer chronology from enumeration. */
+  orderedDiscard?: "top-to-deck" | "bottom-to-deck" | "borrow-character" | "play-event";
+  allowNeutralized?: boolean;
+  endReadyInfluenceCost?: number;
   paidConflictStrength?: {perPoint:number};
   conflictInitiatorMarks?: {mark:MarkName;minimum:number};
   requireTargetEventInfluenceGain?: boolean;
@@ -830,6 +834,8 @@ export interface CharacterBehavior {
    * Any faction may sponsor this character at printed cost, ignoring race restriction
    * (Ulkesh Kosh).
    */
+  sponsorAsNeutral?: boolean;
+  forbidSponsorRaces?: string[];
   sponsorAnyFaction?: boolean;
   /**
    * When sponsoring, choose a destination controller among factions that have this mark
@@ -1891,6 +1897,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "enhancement.hacker", enhancement: { attachTo: "character", uniquePerHost: true, hostControl: "any", allowNeutralizedHost: true, hostAbilityWhenFactionTargeted: { conflictType: "intrigue", ability: "intrigue", amount: 2, faction: "source" }, hostMarkWhileParticipatingUsing: { ability: "intrigue", mark: "strife", amount: 1 } } }),
   behavior({ id: "enhancement.egyptian-god", enhancement: { attachTo: "any-in-play", hostControl: "any", allowNeutralizedHost: true, uniquePerHost: true, forbidAmbassador: true, protectHostFromOtherEvents: true } }),
   behavior({ id: "enhancement.exploitation", enhancement: { attachTo: "location", allowNeutralizedHost: true, uniquePerHost: true, requireForeignRaceLocation: true, restoreCapturedLocationText: true } }),
+  behavior({ id: "character.blue-narn", character: { sponsorAsNeutral: true, activated: { target: "none", rotate: true, validateTargets: true, orderedDiscard: "top-to-deck", endReadyInfluenceCost: 7, ops: [] } } }),
+  behavior({ id: "enhancement.galens-crystal-ball", enhancement: { attachTo: "character", hostControl: "any", allowNeutralizedHost: true, uniquePerHost: true, requireHostTrait: "Techno-mage", activated: { target: "none", rotate: true, validateTargets: true, orderedDiscard: "bottom-to-deck", ops: [] } } }),
+  behavior({ id: "character.lhim-dram", character: { activated: { target: "none", rotate: false, allowRotated: true, allowNeutralized: true, validateTargets: true, orderedDiscard: "play-event", ops: [] } } }),
+  behavior({ id: "character.rogue-soul-hunter", character: { forbidSponsorRaces: ["Minbari"], activated: { target: "none", rotate: true, validateTargets: true, orderedDiscard: "borrow-character", ops: [] } } }),
+  behavior({ id: "character.soul-hunter", character: { forbidSponsorRaces: ["Minbari"], activated: { target: "none", rotate: true, validateTargets: true, orderedDiscard: "borrow-character", ops: [] } } }),
   behavior({ id: "enhancement.badge-gloves", enhancement: { attachTo: "character", allowNeutralizedHost: true, uniquePerHost: true, requireHostTrait: "Psi Corps", hostGrantsPrintedMarks: true, hostAttackResistPerInnerCircleTrait: "Psi Cop" } }),
   behavior({ id: "enhancement.triluminary", enhancement: { attachTo: "character", hostControl: "any", allowNeutralizedHost: true, uniquePerHost: true, requireHostAmbassadorRace: "Minbari", hostGrantsPrintedMarks: true, hostAbility: { ability: "diplomacy", amount: 2 }, tensionCap: { from: "Minbari", toward: "Human", max: 4 } } }),
   behavior({ id: "enhancement.dwindling-resources", enhancement: { blockFleetRepair: { sponsorBelowLocations: 3, discardAtLoyalLocations: 3 } } }),

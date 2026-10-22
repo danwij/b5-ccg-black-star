@@ -2,9 +2,9 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 1024,
-  "assessedBlockedCount": 39,
-  "unreviewedCount": 985,
+  "blockedCount": 1019,
+  "assessedBlockedCount": 43,
+  "unreviewedCount": 976,
   "tasks": [
     {
       "id": "paid-activation-batch",
@@ -53,22 +53,96 @@
       "blockedCount": 0
     },
     {
-      "id": "ordered-discard-bottom-return",
-      "category": "new-mechanism-candidate",
+      "id": "ordered-discard-and-borrowed-cards",
+      "category": "extension-needed",
       "cards": [
+        {
+          "id": "owner:154",
+          "name": "Blue Narn",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Any player may sponsor Blue Narn as if he was a Neutral Character. Rotate Blue Narn to place the top card in another player's discard pile on the bottom of his deck. Instead of doing this as an action, you may do it at the end of the Ready Round, but you must apply 7 influence to do so."
+        },
         {
           "id": "owner:573",
           "name": "Galen's Crystal Ball",
           "type": "enhancement",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Limited. Target a Techno-mage. As an action, rotate this enhancement to place the bottom card in your discard pile on the bottom of your deck."
+        },
+        {
+          "id": "owner:799",
+          "name": "Lhim/Dram",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Discard Lhim/Dram to play an event that is on top of any other player's discard pile as if you were playing it from your hand."
+        },
+        {
+          "id": "owner:1259",
+          "name": "Rogue Soul Hunter",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Cannot be sponsored by the Minbari faction. Rotate to cause the top character in another player's discard pile to become a supporting character for you for the rest of the turn.  At the end of the turn, return him to the same discard pile. If the character is Limited, no other copy of that character may be in play."
+        },
+        {
+          "id": "owner:1379",
+          "name": "Soul Hunter",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Cannot be sponsored by the Minbari faction. Rotate to cause the top character in another player's discard pile to become a supporting character for you for the rest of the turn.  At the end of the turn, return him to the same discard pile. If the character is Limited, no other copy of that character may be in play."
         }
       ],
-      "capability": "Ordered discard identity and bottom-to-bottom recovery",
-      "evidence": "Galen's Crystal Ball owner:573 printed text; existing deckOrder and filtered deck-search paths; docs/paid-activation-batch.md",
-      "gap": "Planning only; keep blocked. Establish authoritative discard ordering across every discard and retrieval route, serialize it, then select the bottom discard card and place it on the bottom of its owner's deck. Implement Techno-mage host admission and the enhancement's own rotation action. A current object enumeration order is not discard history.",
-      "acceptance": "Distinct top versus bottom, repeated removals/reinsertions, no randomization or card choice when the bottom is prescribed, owner zones, empty discard, source/host lifecycle and saved-state/public interaction coverage. No claimed unlock beyond a reviewed complete printing.",
-      "blockedCount": 1
+      "capability": "Completed five-printing batch: ordered owner discard piles, discard-origin events and temporary returned characters",
+      "evidence": "docs/ordered-discard-batch.md; engine-kernel/src/discard-order.ts; phase4-discard-order-foundation.test.ts; phase4-discard-integration.test.ts; phase4-ordered-discard-cards.test.ts; discard-order-choice.test.ts; ordered-discard-card-choice.test.ts; R1 p26/Drakh; R2:p64:e3-e4,p101:e10-e12,p111:e6-e13",
+      "gap": "Completed all five full texts. Reuse owner-authorized simultaneous order and replay, top/bottom/first-character edges, paid end-Ready opportunities, exact discard-origin event permission after the source discard payment, and generation-safe temporary character return. Source payment remains spent when the borrowed event is reversed. Legacy missing chronology stays explicit and blocks ordered queries.",
+      "acceptance": "Exact five mappings; top card versus top matching character, owner deck bottom, normal event costs/requirements after source payment, Limited/must-replace/Drakh admission, clean printed values and real supporting-card actions, end-turn return, source/target generations, stale and public choices, save/replay, five-layer matrix and relevant regressions.",
+      "blockedCount": 0
+    },
+    {
+      "id": "ordered-discard-to-hand-follow-on",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:91",
+          "name": "As It Was Meant To Be",
+          "type": "agenda",
+          "coverage": "blocked",
+          "effectiveText": "If the top card on your discard pile is a character, enhancement, group or fleet you may purge a Destiny Mark as an action to put that card into your hand.  Your ambassador gains a Destiny mark each time you initiate and win a conflict.  Count each character you control with a Destiny Mark as 1 power."
+        },
+        {
+          "id": "owner:452",
+          "name": "Empire Builder",
+          "type": "agenda",
+          "coverage": "blocked",
+          "effectiveText": "You cannot sponsor this agenda if your faction has any Vorlon Marks.  All your Inner Circle characters gain +1 Leadership.  You may rotate your ambassador to declare war against any race toward whom your tension is 5.  Rotate this agenda and apply 7 influence as an action to return the top card in your discard pile to your hand if it is a Military conflict with no participation restrictions."
+        },
+        {
+          "id": "owner:941",
+          "name": "Mother Ship Alpha",
+          "type": "fleet",
+          "coverage": "blocked",
+          "effectiveText": "Requires 4 Conspiracy Marks to sponsor. Rotate this fleet and reduce its printed military by 1 to place the top card in your discard pile into your hand if it is a Black Omega fleet. Rotate this fleet and discard 5 cards from your hand to increase this fleet's printed Military by +1."
+        },
+        {
+          "id": "owner:1148",
+          "name": "Psi Arbitrators",
+          "type": "group",
+          "coverage": "blocked",
+          "effectiveText": "You may immediately ready any character who rotates as a result of a Monitored Deal.  Rotate this group to take the top Monitored Deal from your discard pile and put it in your hand."
+        },
+        {
+          "id": "owner:1344",
+          "name": "Shai Alyt Neroon",
+          "type": "character",
+          "coverage": "blocked",
+          "effectiveText": "Must replace Alyt Neroon, transferring all attached cards and marks. You may sponsor Minbari Fleets and Warrior Caste Characters at -1 cost, or -2 cost while Shai Alyt Neroon is leading a fleet, or -4 cost while he is leading the Warleader's Fleet or Grey Council Fleet. Purge a non-Doom mark from Shai Alyt Neroon to return the top fleet in your discard pile to your hand."
+        }
+      ],
+      "capability": "Candidate group: typed top-discard retrieval to hand with distinct payments and complete surrounding text",
+      "evidence": "Owner printings As It Was Meant To Be, Empire Builder, Mother Ship Alpha, Psi Arbitrators and Shai Alyt Neroon; docs/ordered-discard-batch.md shared ledger and edge readers",
+      "gap": "Planning only; keep all five blocked. Extend exact top versus top-matching retrieval with mark purge, printed Military loss and named-card/type predicates. Each printing also requires its full independent text: Destiny gain/power, war declaration and Leadership aura, Black Omega Military growth, Monitored Deal ready response, or replacement/led-fleet sponsorship discounts. Existing ordered piles alone enable none of these printings. Historical rulings still need review before implementation.",
+      "acceptance": "Whole printed text per card; exact chronology and identity; chosen eligible purge marks, zero/insufficient printed Military and hand payments; named interactions; source/controller/generation rechecks; snapshot/public choices and reversal rules; five-layer matrix before enablement.",
+      "blockedCount": 5
     },
     {
       "id": "target-mark-and-corps-host-policies",
@@ -1944,12 +2018,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:91",
-      "name": "As It Was Meant To Be",
-      "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:93",
       "name": "Asimov Laws",
       "type": "conflict",
@@ -2133,12 +2201,6 @@
       "id": "owner:153",
       "name": "Blow the Jump Gate",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:154",
-      "name": "Blue Narn",
-      "type": "character",
       "category": "unreviewed"
     },
     {
@@ -3105,12 +3167,6 @@
       "id": "owner:450",
       "name": "Emperor Refa",
       "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:452",
-      "name": "Empire Builder",
-      "type": "agenda",
       "category": "unreviewed"
     },
     {
@@ -4290,12 +4346,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:799",
-      "name": "Lhim/Dram",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:800",
       "name": "Liberating Resources",
       "type": "event",
@@ -4719,12 +4769,6 @@
       "id": "owner:940",
       "name": "Morden",
       "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:941",
-      "name": "Mother Ship Alpha",
-      "type": "fleet",
       "category": "unreviewed"
     },
     {
@@ -5478,12 +5522,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1148",
-      "name": "Psi Arbitrators",
-      "type": "group",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1149",
       "name": "Psi Attack",
       "type": "conflict",
@@ -5886,12 +5924,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1259",
-      "name": "Rogue Soul Hunter",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1262",
       "name": "Round Table",
       "type": "event",
@@ -6174,12 +6206,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1344",
-      "name": "Shai Alyt Neroon",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1345",
       "name": "Shakat",
       "type": "character",
@@ -6321,12 +6347,6 @@
       "id": "owner:1378",
       "name": "Sortie",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1379",
-      "name": "Soul Hunter",
-      "type": "character",
       "category": "unreviewed"
     },
     {
