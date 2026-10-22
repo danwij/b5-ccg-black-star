@@ -2,10 +2,56 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 1044,
+  "blockedCount": 1039,
   "assessedBlockedCount": 36,
-  "unreviewedCount": 1008,
+  "unreviewedCount": 1003,
   "tasks": [
+    {
+      "id": "leadership-permissions-batch",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:85",
+          "name": "Archaeologist D. Taylor",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "This character may act as an Ambassador's Assistant for your ambassador if your ambassador is Corporate. This character gains +2 to all abilities while participating in an Explorer conflict."
+        },
+        {
+          "id": "owner:197",
+          "name": "Captain Pierce",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Rotate Captain Pierce and declare a target Human character.  That character is not neutralized if the fleet he is leading is neutralized."
+        },
+        {
+          "id": "owner:567",
+          "name": "G'Neb",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "G'Neb cannot participate in any conflict which already has a participant fleet led by a Narn character.  Once G'Neb is participating in a conflict, no more Narn leaders can participate."
+        },
+        {
+          "id": "owner:568",
+          "name": "G'Obel",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Rotate G'Obel and target a conflict that targets you: Leadership may now be used to oppose the conflict. G'Obel counts +1 Diplomacy for each Member of the Kha'Ri who is an Inner Circle character."
+        },
+        {
+          "id": "owner:1150",
+          "name": "Psi Bodyguard",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "Target a character you control with a Psi greater than 0.  The target character may use half his Psi skill, rounded up, as if it were Intrigue to oppose an Intrigue conflict targeting any of your characters."
+        }
+      ],
+      "capability": "Completed conditional assistant, Explorer abilities, fleet-leader protection and opposition permissions",
+      "evidence": "docs/leadership-permissions-batch.md; phase4-leadership-permissions.test.ts; leadership-permission-choice.test.ts; R1 sustained actions; R2:p47:e9,p129:e2",
+      "gap": "Completed all five printings. Reuse conditional assistant authority without printed trait mutation, existing-ability Explorer modifiers, action-bound fleet-leader cascade protection and alternate opposition grants, admission-only Narn fleet-leader restrictions, all-faction title counts and scoped half-Psi opposition choices. Canceled leading actions cannot retain leader-only participation effects.",
+      "acceptance": "Exactly five mappings; full printed text; native versus converted ability choice; current Psi and rounding; source/target generations; ordinary Narn participation versus leading; direct versus cascade damage; cancellation/reversal/expiry, snapshot replay, public choices and five-layer matrix.",
+      "blockedCount": 0
+    },
     {
       "id": "flagship-active-batch",
       "category": "extension-needed",
@@ -1687,12 +1733,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:85",
-      "name": "Archaeologist D. Taylor",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:86",
       "name": "Armed Resistance",
       "type": "enhancement",
@@ -2055,12 +2095,6 @@
     {
       "id": "owner:196",
       "name": "Captain Lochley",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:197",
-      "name": "Captain Pierce",
       "type": "character",
       "category": "unreviewed"
     },
@@ -3321,18 +3355,6 @@
     {
       "id": "owner:564",
       "name": "G'Kar the Prophet",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:567",
-      "name": "G'Neb",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:568",
-      "name": "G'Obel",
       "type": "character",
       "category": "unreviewed"
     },
@@ -5374,12 +5396,6 @@
       "id": "owner:1149",
       "name": "Psi Attack",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1150",
-      "name": "Psi Bodyguard",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {

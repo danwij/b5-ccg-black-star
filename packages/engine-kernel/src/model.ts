@@ -80,7 +80,7 @@ export interface CardActionRecord {
 
 export interface ActionGrant {
   actionId: string; targetId: string; generation: number; turn: number;
-  kind: "resistance" | "halfDamage" | "outgoing" | "participantHalfDamage" | "ignoreDamage" | "clearSuppression" | "suppressStrife";
+  kind: "oppositionAbility" | "protectLeader" | "resistance" | "halfDamage" | "outgoing" | "participantHalfDamage" | "ignoreDamage" | "clearSuppression" | "suppressStrife";
   sustainActionId?:string;
   amount?: number; ability?: AbilityName; seatId?: string;
 }

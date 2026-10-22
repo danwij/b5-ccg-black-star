@@ -673,6 +673,8 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
   if ((behavior.enhancement?.attachTo === "any-in-play" && !behavior.enhancement.requireHostType && !behavior.enhancement.requireHostTypes) || behavior.enhancement?.protectHostFromOtherEvents) for (const type of ["character", "fleet", "group", "location", "enhancement", "agenda", "conflict", "event"] as CardType[]) addType(into, type);
   if (behavior.enhancement?.hostAttackResistPerInnerCircleTrait || behavior.enhancement?.requireHostAmbassadorRace) addType(into, "character");
   if (behavior.enhancement?.restoreCapturedLocationText) addType(into, "location");
+  if (behavior.character?.assistantIfAmbassadorTrait || behavior.character?.blockNarnFleetLeaders || behavior.character?.allAbilitiesWhileConflictTrait || behavior.character?.activated?.conflictMustTargetController || behavior.character?.activated?.ops.some(op=>op.op==="protectFleetLeader")) {addType(into,"character");addType(into,"fleet");addType(into,"conflict");}
+  if(behavior.enhancement?.halfPsiOppositionForCharacterTarget){for(const type of ["character","fleet","conflict","enhancement","event","group"] as CardType[])addType(into,type);}
   if (behavior.enhancement?.hostAbilityRequiresReadySource || behavior.enhancement?.namedHostSponsorDiscount || behavior.enhancement?.activated?.targetAttachedHost) { addType(into,"fleet");addType(into,"character");addType(into,"enhancement");addType(into,"location"); }
   if (behavior.enhancement?.flagshipTransfer) { addType(into,"fleet"); addType(into,"character"); addType(into,"enhancement"); }
   if (behavior.enhancement?.blockFleetRepair) { addType(into, "fleet"); addType(into, "location"); }

@@ -23,7 +23,7 @@ export function enterPolicy(s: ReturnType<typeof policySetup>, faction = HUMAN) 
   for (let n = 0; n < 5; n++) {
     const pending = s.engine.state.pending;
     if (pending?.resume.flow === "sponsor-pick") must(play(s.engine, HUMAN, s.sponsor.id));
-    else if (pending?.resume.flow === "attach-enhancement") must(play(s.engine, HUMAN, s.host.id));
+    else if ((pending?.resume.flow === "attach-enhancement" || pending?.resume.flow === "sponsor-enhancement-host")) must(play(s.engine, HUMAN, s.host.id));
     else if (pending?.resume.flow === "enhance-faction") must(play(s.engine, HUMAN, faction));
     else break;
   }

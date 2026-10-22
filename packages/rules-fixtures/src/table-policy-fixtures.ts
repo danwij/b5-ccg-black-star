@@ -47,6 +47,9 @@ export function policyAgendaBonus(s:TablePolicySetup){
 export function probeTablePolicy(id:string,counterpart?:CardDefinition){
  const s=tablePolicySetup(id,counterpart),abilityBefore=policyAbility(s),powerBefore=policyPower(s),beforeThreshold=shadowWarThreshold(s.engine.state,s.catalog);
  if(id==="owner:1730")injectCard(s.engine,HUMAN,s.catalog.get(s.agenda.definitionId)!,"agenda");
+ if(s.sample?.definitionId===s.definition.id && (["limited","unique"].includes(s.definition.identityClass) || getBehavior(s.definition.behaviorRefsByRuleset["published-original-v1"])?.enhancement?.global)){
+  const paid=s.seat.appliedInfluence,rotated=s.sponsor.rotated;expect(enterTablePolicy(s).ok).toBe(false);expect(s.engine.state.instances[s.subject.id].zone).toBe("hand");expect(s.engine.state.instances[s.sample.id].zone).toBe("support");expect(s.engine.state.factions.find(seat=>seat.seatId===HUMAN)!.appliedInfluence).toBe(paid);expect(s.engine.state.instances[s.sponsor.id].rotated).toBe(rotated);return s;
+ }
  const bonus=policyAgendaBonus(s);must(enterTablePolicy(s));expect(s.seat.appliedInfluence).toBe(s.definition.printedCost);
  expect(s.subject.zone).toBe("support");expect(s.subject.faceDown).toBe(false);
  if(id==="owner:751"){

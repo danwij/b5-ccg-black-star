@@ -5233,7 +5233,10 @@ export class Engine {
         this.recordBenefit({ kind: "turnRule", ruleEffectId: id, seatId: actor, amount: 1 }); continue;
       }
 
-      if (op.op === "grantActionAttackResistance") {
+      if (op.op === "protectFleetLeader") {
+        const target=this.state.instances[targets[0]];
+        if(!target || !this.grantActionEffect(source,target,"protectLeader",1))throw new Error("Leader protection needs an accepted source action.");
+      } else if (op.op === "grantActionAttackResistance") {
         const target=this.state.instances[targets[0]];
         if(!target || !this.grantActionEffect(source,target,"resistance",op.amount)) throw new Error("Resistance requires an accepted source action and target.");
       } else if (op.op === "readyAction") {
@@ -6166,6 +6169,8 @@ export class Engine {
           this.state.conflicts.find((entry) => entry.id === targets[0]) ??
           this.state.conflicts.find((entry) => entry.status === "initiated");
         if (!conflict) throw new Error("Choose a conflict.");
+        const actionId=this.ongoingActionId(source);
+        if(actionId){(this.state.actionGrants??=[]).push({actionId,targetId:conflict.id,generation:0,turn:this.state.turn,kind:"oppositionAbility",ability:op.ability});continue;}
         const opposition = conflict.alternateOppositionAbilities ?? (conflict.alternateOppositionAbilities = []);
         const priorGrant = this.state.operations.find(entry => entry.kind === "oppositionPermission" &&
           entry.targetConflictId === conflict.id && entry.ability === op.ability && !entry.reversed);
@@ -8100,7 +8105,7 @@ export class Engine {
     }
     if (!this.fleetHasLeaderSpace(fleet,character)) throw new Error("That fleet has no room for another leader.");
     for (const conflict of this.state.conflicts.filter((entry) => entry.status === "initiated" && entry.commitments.some((commitment) => commitment.instanceId === fleet.id))) {
-      if (!this.participationTextAllows(character, conflict)) throw new Error("That character cannot participate in the fleet's conflict.");
+      if (!this.participationTextAllows(character, conflict,true)) throw new Error("That character cannot participate in the fleet's conflict.");
     }
     this.markRotated(character);
     if (!character.leaderOf) character.leaderOf = fleet.id;
@@ -9554,6 +9559,7 @@ export class Engine {
   private neutralizeFleetLeaders(fleet: CardInstance): void {
     if (this.activeHostEnhancements(fleet).some((effect) => effect.protectsFleetLeaders)) return;
     for (const leader of Object.values(this.state.instances).filter((other) => ledFleetIds(this.state, other).includes(fleet.id))) {
+      if(actionGrantAmount(this.state,leader,"protectLeader")>0)continue;
       this.markNeutralized(leader);
       leader.neutralizedAtTurn = this.state.turn;
     }
@@ -10156,8 +10162,18 @@ export class Engine {
     return effectiveTraits(this.state, card, this.def(card), this.deps.catalog);
   }
 
-  private participationTextAllows(card: CardInstance, conflict: ConflictState): boolean {
+  private participationTextAllows(card: CardInstance, conflict: ConflictState, joiningAsLeader=false): boolean {
     const participants = [card, ...Object.values(this.state.instances).filter((leader) => ledFleetIds(this.state, leader).includes(card.id))];
+    const activeEntries=conflict.commitments.filter(entry=>{const member=this.state.instances[entry.instanceId];return member && this.inPlay(member) && (entry.entryGeneration===undefined || entry.entryGeneration===member.entryGeneration) && (entry.role!=="leader" || (entry.leadingFleetId ? ledFleetIds(this.state,member).includes(entry.leadingFleetId) : ledFleetIds(this.state,member).some(id=>conflict.commitments.some(other=>other.instanceId===id && other.role!=="leader")))) && actionActive(this.state,entry.cardActionId);});
+    const gnebPresent=activeEntries.some(entry=>{const member=this.state.instances[entry.instanceId];return !this.hostTextBlanked(member) && this.behavior(member)?.character?.blockNarnFleetLeaders;});
+    for(const participant of participants){
+      if(!this.hostTextBlanked(participant) && this.behavior(participant)?.character?.blockNarnFleetLeaders && activeEntries.some(entry=>{
+        const fleet=this.state.instances[entry.instanceId];
+        return this.def(fleet).primaryType==="fleet" && entry.role!=="leader" && Object.values(this.state.instances).some(leader=>this.race(leader)==="Narn" && ledFleetIds(this.state,leader).includes(fleet.id));
+      }))return false;
+      const leader=joiningAsLeader || participant.id!==card.id;
+      if(gnebPresent && leader && this.race(participant)==="Narn" && !activeEntries.some(entry=>entry.instanceId===participant.id && entry.role==="leader"))return false;
+    }
     if (participants.some(participant => participant.participationGuards?.some(guard => guard.turn === this.state.turn && guard.generation === participant.entryGeneration) && this.state.participationHistory?.some(entry => entry.sourceId === participant.id && entry.generation === participant.entryGeneration && entry.turn === this.state.turn && entry.conflictId === conflict.id))) return false;
     if (this.activeConflictPolicies("exclude-neutral").some(effect => effect.conflictId === conflict.id) && participants.some(participant => !this.race(participant) || this.race(participant) === "Neutral")) return false;
     return participants.every((participant) => !this.behavior(participant)?.character?.participationRequiresOwnOrTargetedConflict ||
@@ -10213,7 +10229,7 @@ export class Engine {
       // Characters have no Military; they may join only via an alternate ability (C17 / half-Psi oppose).
       const alts = [
         ...conflict.alternateParticipationAbilities,
-        ...(role === "oppose" ? (conflict.alternateOppositionAbilities ?? []) : []),
+        ...(role === "oppose" ? this.oppositionAbilities(conflict) : []),
       ];
       const halfAs = !this.hostTextBlanked(card) ? this.behavior(card)?.character?.useHalfAbilityAs : undefined;
       const halfCoversMilitary = Boolean(halfAs?.as.includes("military"));
@@ -10268,18 +10284,37 @@ export class Engine {
     });
   }
 
+  private oppositionAbilities(conflict:ConflictState):AbilityName[]{
+    return [...new Set([...(conflict.alternateOppositionAbilities??[]),...(this.state.actionGrants??[]).filter(grant=>grant.kind==="oppositionAbility" && grant.targetId===conflict.id && grant.turn===this.state.turn && grant.ability && actionActive(this.state,grant.actionId)).map(grant=>grant.ability!)])];
+  }
+
+  private bodyguardHalfPsi(card:CardInstance,conflict:ConflictState,role:"support"|"oppose"):boolean {
+    if(role!=="oppose" || !this.activeHostEnhancements(card).some(effect=>effect.halfPsiOppositionForCharacterTarget===conflict.type))return false;
+    const target=conflict.targetCardId?this.state.instances[conflict.targetCardId]:undefined;
+    return !!target && this.inPlay(target) && target.controllerSeat===card.controllerSeat && this.def(target).primaryType==="character" &&
+      (conflict.targetCardGeneration===undefined || conflict.targetCardGeneration===target.entryGeneration) && currentAbility(this.state,card,this.def(card),"psi",this.deps.catalog)>0;
+  }
+
   private contextualParticipationOptions(card: CardInstance, conflict: ConflictState, role: "support" | "oppose"): Array<{ source: AbilityName; as: AbilityName; half?: boolean }> {
+    if(this.bodyguardHalfPsi(card,conflict,role)){
+      const fallback=conflict.type as AbilityName;
+      const options:Array<{source:AbilityName;as:AbilityName;half?:boolean}>=[];
+      for(const source of [fallback,...conflict.alternateParticipationAbilities,...this.oppositionAbilities(conflict)])if(ABILITIES.includes(source) && currentAbility(this.state,card,this.def(card),source,this.deps.catalog)>0)options.push({source,as:source,...((conflict.halfAlternateOppositionAbilities??[]).includes(source)?{half:true}:{})});
+      for(const source of this.conversionSources(card,fallback))if(currentAbility(this.state,card,this.def(card),source,this.deps.catalog)>0)options.push({source,as:fallback});
+      options.push({source:"psi",as:fallback,half:true});
+      return options.filter(option=>this.abilityUseAllowed(card,option.source,role,conflict,option.as)).filter((option,index,all)=>all.findIndex(other=>other.source===option.source && other.as===option.as && !!other.half===!!option.half)===index);
+    }
     const attached = this.attachedParticipationAbilities(card,conflict);
     if (attached.length) {
       const fallback = conflict.type as AbilityName;
-      const native = [fallback,...conflict.alternateParticipationAbilities,...(role === "oppose" ? conflict.alternateOppositionAbilities ?? [] : []),...attached].filter(ability => ABILITIES.includes(ability) && currentAbility(this.state,card,this.def(card),ability,this.deps.catalog)>0).map(source=>({source,as:source}));
+      const native = [fallback,...conflict.alternateParticipationAbilities,...(role === "oppose" ? this.oppositionAbilities(conflict) : []),...attached].filter(ability => ABILITIES.includes(ability) && currentAbility(this.state,card,this.def(card),ability,this.deps.catalog)>0).map(source=>({source,as:source}));
       const converted = this.conversionSources(card,fallback).filter(source=>currentAbility(this.state,card,this.def(card),source,this.deps.catalog)>0).map(source=>({source,as:fallback}));
       return [...native,...converted].filter(option=>this.abilityUseAllowed(card,option.source,role,conflict,option.as)).filter((option,index,all)=>all.findIndex(other=>other.source===option.source && other.as===option.as)===index);
     }
     if (role !== "oppose" || conflict.type !== "military" || this.hostTextBlanked(card) || !this.behavior(card)?.character?.opposingMilitaryWithPsi) return [];
     const options: Array<{ source: AbilityName; as: AbilityName; half?: boolean }> = [];
     if (currentAbility(this.state, card, this.def(card), "psi", this.deps.catalog) > 0) options.push({ source: "psi", as: "psi" });
-    for (const source of [...conflict.alternateParticipationAbilities, ...(conflict.alternateOppositionAbilities ?? [])] as AbilityName[]) {
+    for (const source of [...conflict.alternateParticipationAbilities, ...this.oppositionAbilities(conflict)] as AbilityName[]) {
       if (!ABILITIES.includes(source) || source === "psi" || currentAbility(this.state, card, this.def(card), source, this.deps.catalog) <= 0) continue;
       options.push({ source, as: source, ...((conflict.halfAlternateOppositionAbilities ?? []).includes(source) ? { half: true } : {}) });
     }
@@ -10297,6 +10332,7 @@ export class Engine {
       : "diplomacy";
     const available = (ability: AbilityName) => this.abilityUseAllowed(card, ability, role, conflict) && currentAbility(this.state, card, this.def(card), ability, this.deps.catalog) > 0;
     const requested = this.state.currentArgs.sourceAbility as AbilityName | undefined;
+    if(this.bodyguardHalfPsi(card,conflict,role) && available("psi") && (requested==="psi" || !available(fallback)))return {source:"psi",as:fallback,half:true};
     const permission = this.attachedParticipationAbilities(card,conflict).find(ability => available(ability) && (requested === ability || !available(fallback)));
     if (permission) return {source:permission,as:permission};
     if (role === "oppose" && fallback === "military" && !this.hostTextBlanked(card) && this.behavior(card)?.character?.opposingMilitaryWithPsi &&
@@ -10310,7 +10346,7 @@ export class Engine {
       !this.hostTextBlanked(card) ? this.behavior(card)?.character?.useHalfAbilityAs : undefined;
     const halfAsApplies = Boolean(halfAs && halfAs.as.includes(fallback));
     if (requested && ABILITIES.includes(requested)) {
-      const oppositionAlts = conflict.alternateOppositionAbilities ?? [];
+      const oppositionAlts = this.oppositionAbilities(conflict);
       const allowed =
         requested === fallback ||
         conflict.alternateParticipationAbilities.includes(requested) ||
@@ -10343,7 +10379,7 @@ export class Engine {
     }
     const alternates = [
       ...conflict.alternateParticipationAbilities,
-      ...(role === "oppose" ? (conflict.alternateOppositionAbilities ?? []) : []),
+      ...(role === "oppose" ? this.oppositionAbilities(conflict) : []),
     ];
     for (const alternate of alternates) {
       if (available(alternate)) {
@@ -11369,7 +11405,7 @@ export class Engine {
     }
     if (activated.target === "none") return !target || (activated.ops.some(op=>op.op==="repairLedFleet") && ledFleetIds(this.state,source).includes(target.id));
     if (activated.target === "faction") return activeFactions(this.state).some(seat => seat.seatId === (target?.controllerSeat ?? targetId?.replace(/^seat:/, "")) && (activated.allowSelfFactionTarget || seat.seatId !== actor));
-    if (activated.target === "conflict") return this.state.conflicts.some(conflict => conflict.id === targetId && conflict.status === "initiated" && (!activated.conflictType || conflict.type === activated.conflictType));
+    if (activated.target === "conflict") return this.state.conflicts.some(conflict => conflict.id === targetId && conflict.status === "initiated" && (!activated.conflictMustTargetController || this.conflictTargetsController(conflict,source.controllerSeat)) && (!activated.conflictType || conflict.type === activated.conflictType));
     if (!target || !this.inPlay(target)) return false;
     if (activated.ops.some(op => op.op === "removeNormalDamage" || (op.op === "removeDamage" && op.repair)) && this.fleetRepairBlocked(target)) return false;
     if (activated.variableInfluence && !this.variableTargetLegal(actor, activated.variableInfluence, target)) return false;
@@ -12119,6 +12155,8 @@ export class Engine {
   private canAssist(actor: string, source: CardInstance): boolean {
     const seat = faction(this.state, actor), ambassador = this.ambassadorCard(seat);
     if (this.def(source).primaryType !== "character" || !ambassador || !this.inPlay(ambassador) || !this.inPlay(source) || source.rotated || source.neutralized || source.neutralizedAtTurn === this.state.turn || this.actionBanned(source, "assist")) return false;
+    const conditional=!this.hostTextBlanked(source) && this.behavior(source)?.character?.assistantIfAmbassadorTrait;
+    if(conditional && source.controllerSeat===actor && hasCharacterTrait(ambassador,this.def(ambassador),conditional,this.state,this.deps.catalog))return true;
     return this.effectiveBoldTraits(source).some(trait => [...trait.matchAll(/(Human|Minbari|Centauri|Narn|Non-Aligned|Psi Corps|Drakh)( Home Faction)? Ambassador['’]s Assistant\b/gi)].some(match => {
       const race = match[1], home = Boolean(match[2]);
       if (home) return seat.homeFaction && race === seat.race;

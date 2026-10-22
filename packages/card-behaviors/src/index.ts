@@ -36,6 +36,7 @@ export type CouncilVoteAction =
 export interface CouncilVoteSpec { pass:CouncilVoteAction[]; fail:CouncilVoteAction[]; always?:CouncilVoteAction[] }
 
 export type EffectOp =
+  | {op:"protectFleetLeader"}
   | { op:"grantActionAttackResistance"; amount:number }
   | { op:"grantSpecialAttack"; spec:SpecialAttackSpec }
   | { op:"scheduleReadyPayment"; amount:number; timing:"ready"|"endReady"; perFreeTrade?:boolean }
@@ -576,6 +577,7 @@ export interface SustainedBoostSpec {
 }
 
 export interface ActivatedBehavior {
+  conflictMustTargetController?: boolean;
   targetAttachedHost?: boolean;
   requireHostAttackThisTurn?: boolean;
   targetSharesHostConflict?: boolean;
@@ -706,6 +708,9 @@ export type DamageProtectionSpec =
   | { kind: "reduce"; amount: number; targetRace: string; scope: "all-damage" | "attacked" };
 
 export interface CharacterBehavior {
+  assistantIfAmbassadorTrait?: string;
+  allAbilitiesWhileConflictTrait?: {trait:string;amount:number};
+  blockNarnFleetLeaders?: boolean;
   damageProtection?: DamageProtectionSpec;
   /** Restricts use of this source or effective ability, including conversion and alternate participation. */
   abilityUseOnlyToOppose?: { ability: AbilityName; conflictType: string };
@@ -924,6 +929,7 @@ export interface GroupBehavior {
 
 /** Enhancement continuous / activated effects. */
 export interface EnhancementBehavior {
+  halfPsiOppositionForCharacterTarget?: string;
   psiCorpsCard?: boolean;
   hostAbilityRequiresReadySource?: boolean;
   namedHostSponsorDiscount?: {names:string[];amount:number};
@@ -1707,6 +1713,12 @@ function behavior(entry: Behavior): Behavior {
 }
 
 const BASE_BEHAVIORS: readonly Behavior[] = [
+  behavior({id:"character.archaeologist-d-taylor",character:{assistantIfAmbassadorTrait:"Corporate",allAbilitiesWhileConflictTrait:{trait:"Explorer",amount:2}}}),
+  behavior({id:"character.captain-pierce",character:{activated:{rotate:true,target:"character",targetPrintedRace:"Human",validateTargets:true,ops:[{op:"protectFleetLeader"}]}}}),
+  behavior({id:"character.gneb",character:{blockNarnFleetLeaders:true}}),
+  behavior({id:"character.gobel",character:{countedAbilityModifiers:[{ability:"diplomacy",amount:1,zone:"innerCircle",trait:"Member of the Kha'Ri"},{ability:"diplomacy",amount:1,zone:"innerCircle",trait:"Member of the Kha'Ri",otherFaction:true}],activated:{rotate:true,target:"conflict",conflictMustTargetController:true,validateTargets:true,ops:[{op:"grantAlternateOpposition",ability:"leadership"}]}}}),
+  behavior({id:"enhancement.psi-bodyguard",enhancement:{attachTo:"character",allowNeutralizedHost:true,uniquePerHost:true,requireHostPsiGreaterThan:0,halfPsiOppositionForCharacterTarget:"intrigue"}}),
+
   // Fleet activation batch: mappings remain gated by complete printing worksheets.
   behavior({id:"enhancement.the-katai",enhancement:{attachTo:"fleet",allowNeutralizedHost:true,flagshipTransfer:"ready",activated:{rotate:false,allowRotated:true,target:"fleet",targetAttachedHost:true,readyAction:{preserve:true,own:true,noRepeatConflict:true},influenceCost:5,validateTargets:true,ops:[{op:"readyAction",spec:{preserve:true,own:true,noRepeatConflict:true}}]}}}),
   behavior({id:"enhancement.repeating-lasers",enhancement:{attachTo:"fleet",allowNeutralizedHost:true,uniquePerHost:true,cannotBecomeFactionEnhancement:true,namedHostSponsorDiscount:{names:["Excalibur","Victory"],amount:12},activated:{rotate:true,target:"fleet",targetAttachedHost:true,requireHostAttackThisTurn:true,readyAction:{preserve:true,own:true,noRepeatConflict:true,withdraw:true},validateTargets:true,ops:[{op:"readyAction",spec:{preserve:true,own:true,noRepeatConflict:true,withdraw:true}}]}}}),

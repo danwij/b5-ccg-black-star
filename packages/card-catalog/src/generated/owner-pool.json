@@ -4328,7 +4328,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "This character may act as an Ambassador's Assistant for your ambassador if your ambassador is Corporate. This character gains +2 to all abilities while participating in an Explorer conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.archaeologist-d-taylor"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "archaeologist_d._taylor.webp"
@@ -4345,9 +4347,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.archaeologist-d-taylor; docs/leadership-permissions-batch.md; phase4-leadership-permissions.test.ts; leadership-permission-choice.test.ts; R1 participation/assistance/Used As; R2:p47:e9,p129:e2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -10061,7 +10063,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate Captain Pierce and declare a target Human character.  That character is not neutralized if the fleet he is leading is neutralized."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.captain-pierce"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "captain_pierce.webp"
@@ -10078,9 +10082,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.captain-pierce; docs/leadership-permissions-batch.md; phase4-leadership-permissions.test.ts; leadership-permission-choice.test.ts; R1 participation/assistance/Used As; R2:p47:e9,p129:e2.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -28823,7 +28827,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "G'Neb cannot participate in any conflict which already has a participant fleet led by a Narn character.  Once G'Neb is participating in a conflict, no more Narn leaders can participate."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.gneb"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "g'neb.webp"
@@ -28840,9 +28846,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.gneb; docs/leadership-permissions-batch.md; phase4-leadership-permissions.test.ts; leadership-permission-choice.test.ts; R1 participation/assistance/Used As; R2:p47:e9,p129:e2.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -28877,7 +28883,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate G'Obel and target a conflict that targets you: Leadership may now be used to oppose the conflict. G'Obel counts +1 Diplomacy for each Member of the Kha'Ri who is an Inner Circle character."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.gobel"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "g'obel.webp"
@@ -28894,9 +28902,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.gobel; docs/leadership-permissions-batch.md; phase4-leadership-permissions.test.ts; leadership-permission-choice.test.ts; R1 participation/assistance/Used As; R2:p47:e9,p129:e2.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -58527,7 +58535,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a character you control with a Psi greater than 0.  The target character may use half his Psi skill, rounded up, as if it were Intrigue to oppose an Intrigue conflict targeting any of your characters."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.psi-bodyguard"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "psi_bodyguard.webp"
@@ -58544,9 +58554,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: enhancement.psi-bodyguard; docs/leadership-permissions-batch.md; phase4-leadership-permissions.test.ts; leadership-permission-choice.test.ts; R1 participation/assistance/Used As; R2:p47:e9,p129:e2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

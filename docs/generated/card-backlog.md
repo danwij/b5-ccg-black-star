@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 1044 blocked printings; 36 assessed; 1008 unreviewed. 58 work packages cover the assessed sample. These are not 58 missing engine primitives.
+Current generated pool: 1039 blocked printings; 36 assessed; 1003 unreviewed. 59 work packages cover the assessed sample. These are not 59 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,26 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### leadership-permissions-batch
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Completed conditional assistant, Explorer abilities, fleet-leader protection and opposition permissions.
+
+Cards:
+
+- Archaeologist D. Taylor (owner:85; character; enabled)
+- Captain Pierce (owner:197; character; enabled)
+- G'Neb (owner:567; character; enabled)
+- G'Obel (owner:568; character; enabled)
+- Psi Bodyguard (owner:1150; enhancement; enabled)
+
+Existing code to inspect: docs/leadership-permissions-batch.md; phase4-leadership-permissions.test.ts; leadership-permission-choice.test.ts; R1 sustained actions; R2:p47:e9,p129:e2.
+
+Remaining assessment/work: Completed all five printings. Reuse conditional assistant authority without printed trait mutation, existing-ability Explorer modifiers, action-bound fleet-leader cascade protection and alternate opposition grants, admission-only Narn fleet-leader restrictions, all-faction title counts and scoped half-Psi opposition choices. Canceled leading actions cannot retain leader-only participation effects.
+
+Acceptance focus: Exactly five mappings; full printed text; native versus converted ability choice; current Psi and rounding; source/target generations; ordinary Narn participation versus leading; direct versus cascade damage; cancellation/reversal/expiry, snapshot replay, public choices and five-layer matrix.
 
 ### flagship-active-batch
 

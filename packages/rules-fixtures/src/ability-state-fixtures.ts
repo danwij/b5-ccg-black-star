@@ -31,7 +31,7 @@ export function probeAbilityState(id:string,counterpart?:CardDefinition){
  const s=abilityStateSetup(id,counterpart),ability:AbilityName=id==="owner:1485"?"military":id==="owner:363"||id==="owner:1119"?"diplomacy":"intrigue",before=abilityValue(s,ability),spec=getBehavior(s.definition.behaviorRefsByRuleset["published-original-v1"])?.enhancement?.initiativeAbilitySnapshot,from=spec?abilityValue(s,spec.from):0;
  const result=enterAbilityState(s);
  if(s.definition.primaryType==="event" && id!=="owner:1485" && before<=1){expect(result.ok).toBe(false);return s;}
- must(result);expect(s.seat.appliedInfluence).toBe(s.definition.printedCost);
+ must(result);const discount=s.definition.primaryType==="enhancement"?(getBehavior(s.engine["def"](s.host).behaviorRefsByRuleset["published-original-v1"])?.character?.enhancementOnSelfDiscount??0):0;expect(s.seat.appliedInfluence).toBe(Math.max(0,s.definition.printedCost!-discount));
  if(spec){expect(s.subject.hostAbilitySnapshot).toEqual({hostGeneration:s.host.entryGeneration,amount:Math.ceil(from/2)});expect(abilityValue(s,ability)).toBe(before+Math.ceil(from/2));}
  else {const printed=(s.engine["deps"].catalog.get(s.host.definitionId)!.printedAbilities.military??0);expect(abilityValue(s,ability)).toBe(id==="owner:1485"?Math.max(0,s.unledMilitary-Math.min(5,printed)):1);}
  return s;

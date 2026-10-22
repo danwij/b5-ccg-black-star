@@ -2046,3 +2046,9 @@ The completed worksheet records evidence, lifecycle, reversal, serialized new-en
 `hostAbilityRequiresReadySource` supplies source-ready Military bonuses. `grantActionAttackResistance` binds turn-limited, non-sustainable resistance to the accepted action and actual recipient; normal attack resistance does not prevent direct squadron point damage. The shared Corps oracle recognizes typed Corps enhancements without imposing a Corps-only host requirement. Squadron duplicate admission honors Carrier Group's explicit permission; ordinary hosts retain one copy per enhancement. Repeating Lasers keeps a typed faction-conversion prohibition for the still-blocked Valarius extension.
 
 All five production mappings pass the five-layer matrix and focused/public tests. Coverage is 672 enabled / 1,044 blocked / 13 overlay-linked; only these five definitions' mapping/coverage fields changed. Raw printing data is unchanged.
+
+## Leadership and participation permissions (22 October 2026)
+
+[The completed worksheet](leadership-permissions-batch.md) covers Taylor (85), Captain Pierce (197), G'Neb (567), G'Obel (568) and Psi Bodyguard (1150). Conditional assistant authority leaves printed traits intact. Explorer modifiers affect existing abilities during valid participation. Narn fleet-leader restrictions govern admission; canceled leading actions cannot retain leader-only effects.
+
+Action-bound `protectLeader` grants prevent fleet-neutralization cascades, while `oppositionAbility` grants expose Leadership only for opposition to the chosen conflict. Both honor cancellation, scoped reversal and expiry. Psi Bodyguard offers native Intrigue versus rounded-up half-current-Psi opposition through the shared serialized choice, restricted to actual same-faction character targets. It grants no attack conversion. G'Obel counts Inner Circle Members across factions.
