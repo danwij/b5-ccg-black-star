@@ -15181,7 +15181,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate this enhancement and apply influence.  For each 3 influence you apply, add +1 support or opposition to one Diplomacy conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.crystal-cities"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "crystal_cities.webp"
@@ -15198,9 +15200,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, activated-rotate, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: enhancement.crystal-cities; docs/paid-activation-batch.md; phase4-paid-activation.test.ts; paid-activation-choice.test.ts; R1 actions/influence/search; R2:p44:e10-e11.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -16873,7 +16875,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate Deeron and apply 5 influence to go through your deck and take the first character enhancement you find into your hand. Shuffle your deck afterwards. You may sponsor Character Enhancements targeting Deeron at -3 cost."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.deeron"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "deeron.webp"
@@ -16890,9 +16894,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, search-shuffle, activated-rotate, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.deeron; docs/paid-activation-batch.md; phase4-paid-activation.test.ts; paid-activation-choice.test.ts; R1 actions/influence/search; R2:p44:e10-e11.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -27703,7 +27707,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Any Drakh player may sponsor Forell at normal cost.  Rotate Forell to place one Chaos Token on him for every 6 points of Minbari influence in the game."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.forell"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "forell.webp"
@@ -27720,9 +27726,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, activated-rotate] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.forell; docs/paid-activation-batch.md; phase4-paid-activation.test.ts; paid-activation-choice.test.ts; R1 actions/influence/search; R2:p44:e10-e11.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -38993,7 +38999,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Apply 5 influence and target another player who gained influence from an event this turn. The target loses 1 influence and you gain +1 influence. You may only target each player with this effect once per turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.kullenbrak"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "kullenbrak.webp"
@@ -39010,9 +39018,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.kullenbrak; docs/paid-activation-batch.md; phase4-paid-activation.test.ts; paid-activation-choice.test.ts; R1 actions/influence/search; R2:p44:e10-e11.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -50011,7 +50019,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate Nejokk, apply 3 influence, and target a conflict initiated by a faction with three or more Conspiracy Marks. Apply opposition to the target equal to the initiating faction's number of Conspiracy Marks."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.nejokk"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "nejokk.webp"
@@ -50028,9 +50038,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.nejokk; docs/paid-activation-batch.md; phase4-paid-activation.test.ts; paid-activation-choice.test.ts; R1 actions/influence/search; R2:p44:e10-e11.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,

@@ -1,7 +1,7 @@
 import type { AbilityName, MarkName, CardType } from "@b5/rules-api";
 
 /** Reviewed predicates for a filtered main-deck search. */
-export type DeckSearchFilter = "location" | "contingency" | "conspiracy-requirement" | "brakiri-ambassador" | "brakiri-character-or-fleet" | "character";
+export type DeckSearchFilter = "location" | "contingency" | "conspiracy-requirement" | "brakiri-ambassador" | "brakiri-character-or-fleet" | "character" | "character-enhancement";
 
 export type CombatRestriction = "no-attack" | "no-being-attacked" | "no-attack-damage" | "no-damage-when-attacked" | "no-large-fleet-attackers" | "ignore-leader-military";
 
@@ -36,6 +36,8 @@ export type CouncilVoteAction =
 export interface CouncilVoteSpec { pass:CouncilVoteAction[]; fail:CouncilVoteAction[]; always?:CouncilVoteAction[] }
 
 export type EffectOp =
+  | {op:"grantChaosPerRaceInfluence";race:string;per:number}
+  | {op:"oppositionPerInitiatorMarks";mark:MarkName}
   | {op:"withdrawParticipation"}
   | {op:"blockTargetConflictParticipation"}
   | {op:"suppressOppositionAtResolution"}
@@ -582,6 +584,10 @@ export interface SustainedBoostSpec {
 }
 
 export interface ActivatedBehavior {
+  paidConflictStrength?: {perPoint:number};
+  conflictInitiatorMarks?: {mark:MarkName;minimum:number};
+  requireTargetEventInfluenceGain?: boolean;
+  oncePerTargetPerTurn?: boolean;
   requireOpposingOwnConflict?: string;
   conflictMustTargetController?: boolean;
   targetAttachedHost?: boolean;
@@ -745,6 +751,7 @@ export interface CharacterBehavior {
   onFirstWeaponGainStrife?: boolean;
   doubleContributionWhileSupportingTraitAtResolution?: string;
   sponsorAtNormalCostIfIsa?: boolean;
+  sponsorAtNormalCostIfDrakh?: boolean;
   sponsorMinRaceFactions?: { race: string; count: number };
   countedAbilityModifiers?: Array<{ ability: AbilityName; amount: number; zone?: "innerCircle"; race?: string; notRace?: string; trait?: string; otherFaction?: boolean }>;
   attackModifiers?: { ability?: AbilityName; opponentRace?: string; opponentType?: "character" | "fleet"; attackerOnly?: boolean; outgoing?: number; resist?: number };
@@ -1735,6 +1742,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   // Fleet activation batch: mappings remain gated by complete printing worksheets.
   behavior({id:"enhancement.the-katai",enhancement:{attachTo:"fleet",allowNeutralizedHost:true,flagshipTransfer:"ready",activated:{rotate:false,allowRotated:true,target:"fleet",targetAttachedHost:true,readyAction:{preserve:true,own:true,noRepeatConflict:true},influenceCost:5,validateTargets:true,ops:[{op:"readyAction",spec:{preserve:true,own:true,noRepeatConflict:true}}]}}}),
   behavior({id:"enhancement.repeating-lasers",enhancement:{attachTo:"fleet",allowNeutralizedHost:true,uniquePerHost:true,cannotBecomeFactionEnhancement:true,namedHostSponsorDiscount:{names:["Excalibur","Victory"],amount:12},activated:{rotate:true,target:"fleet",targetAttachedHost:true,requireHostAttackThisTurn:true,readyAction:{preserve:true,own:true,noRepeatConflict:true,withdraw:true},validateTargets:true,ops:[{op:"readyAction",spec:{preserve:true,own:true,noRepeatConflict:true,withdraw:true}}]}}}),
+  behavior({id:"character.deeron",character:{enhancementOnSelfDiscount:3,activated:{rotate:true,influenceCost:5,target:"none",validateTargets:true,ops:[{op:"filteredDeckSearch",filter:"character-enhancement",selection:"first",count:1}]}}}),
+  behavior({id:"character.forell",character:{sponsorAtNormalCostIfDrakh:true,activated:{rotate:true,target:"none",validateTargets:true,ops:[{op:"grantChaosPerRaceInfluence",race:"Minbari",per:6}]}}}),
+  behavior({id:"character.nejokk",character:{activated:{rotate:true,influenceCost:3,target:"conflict",validateTargets:true,conflictInitiatorMarks:{mark:"conspiracy",minimum:3},ops:[{op:"oppositionPerInitiatorMarks",mark:"conspiracy"}]}}}),
+  behavior({id:"character.kullenbrak",character:{activated:{rotate:false,allowRotated:true,influenceCost:5,target:"faction",validateTargets:true,requireTargetEventInfluenceGain:true,oncePerTargetPerTurn:true,ops:[{op:"loseInfluence",amount:1},{op:"gainInfluence",amount:1}]}}}),
+  behavior({id:"enhancement.crystal-cities",enhancement:{attachTo:"location",hostControl:"any",allowNeutralizedHost:true,uniquePerHost:true,requireHostRace:"Minbari",requireSponsorRace:"Minbari",activated:{rotate:true,target:"conflict",conflictType:"diplomacy",validateTargets:true,paidConflictStrength:{perPoint:3},ops:[]}}}),
   behavior({id:"event.exhaustion",event:{influenceCost:0,target:"controlled-character",recordEffects:true,ops:[{op:"withdrawParticipation"}]}}),
   behavior({id:"event.obey",event:{influenceCost:4,target:"character",requireConflictTargetCharacter:true,rotateControlledMinPsi:5,recordEffects:true,ops:[{op:"blockTargetConflictParticipation"}]}}),
   behavior({id:"event.negotiation-deadline",event:{influenceCost:4,target:"conflict",conflictType:"diplomacy",recordEffects:true,ops:[{op:"banParticipationAbilityNextAction",ability:"diplomacy"}]}}),

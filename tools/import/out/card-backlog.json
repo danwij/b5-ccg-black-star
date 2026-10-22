@@ -2,10 +2,74 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 1029,
-  "assessedBlockedCount": 38,
-  "unreviewedCount": 991,
+  "blockedCount": 1024,
+  "assessedBlockedCount": 39,
+  "unreviewedCount": 985,
   "tasks": [
+    {
+      "id": "paid-activation-batch",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:298",
+          "name": "Crystal Cities",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "Rotate this enhancement and apply influence.  For each 3 influence you apply, add +1 support or opposition to one Diplomacy conflict."
+        },
+        {
+          "id": "owner:332",
+          "name": "Deeron",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Rotate Deeron and apply 5 influence to go through your deck and take the first character enhancement you find into your hand. Shuffle your deck afterwards. You may sponsor Character Enhancements targeting Deeron at -3 cost."
+        },
+        {
+          "id": "owner:545",
+          "name": "Forell",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Any Drakh player may sponsor Forell at normal cost.  Rotate Forell to place one Chaos Token on him for every 6 points of Minbari influence in the game."
+        },
+        {
+          "id": "owner:765",
+          "name": "Kullenbrak",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Apply 5 influence and target another player who gained influence from an event this turn. The target loses 1 influence and you gain +1 influence. You may only target each player with this effect once per turn."
+        },
+        {
+          "id": "owner:981",
+          "name": "Nejokk",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Rotate Nejokk, apply 3 influence, and target a conflict initiated by a faction with three or more Conspiracy Marks. Apply opposition to the target equal to the initiating faction's number of Conspiracy Marks."
+        }
+      ],
+      "capability": "Completed paid conflict strength, first Character Enhancement search, racial influence average and event-gain targeting",
+      "evidence": "docs/paid-activation-batch.md; phase4-paid-activation.test.ts; paid-activation-choice.test.ts; R1 actions/influence/search; R2:p44:e10-e11",
+      "gap": "Completed exactly five. Reuse serialized payment/side selection, accepted-action-bound nonparticipant strength, first-match search and staged host discounts, Drakh normal-cost permission, averaged race influence and actual event-gain receipts with per-target turn history.",
+      "acceptance": "Whole influence groups, all legal integer payments, selected multi-side support, snapshot strength, actual versus reversed event gains, independent loss/gain versus transfer, no-match shuffle, current affordability and marks, source lifecycle, reversal, saved/public choices and five-layer matrix.",
+      "blockedCount": 0
+    },
+    {
+      "id": "ordered-discard-bottom-return",
+      "category": "new-mechanism-candidate",
+      "cards": [
+        {
+          "id": "owner:573",
+          "name": "Galen's Crystal Ball",
+          "type": "enhancement",
+          "coverage": "blocked",
+          "effectiveText": "Limited. Target a Techno-mage. As an action, rotate this enhancement to place the bottom card in your discard pile on the bottom of your deck."
+        }
+      ],
+      "capability": "Ordered discard identity and bottom-to-bottom recovery",
+      "evidence": "Galen's Crystal Ball owner:573 printed text; existing deckOrder and filtered deck-search paths; docs/paid-activation-batch.md",
+      "gap": "Planning only; keep blocked. Establish authoritative discard ordering across every discard and retrieval route, serialize it, then select the bottom discard card and place it on the bottom of its owner's deck. Implement Techno-mage host admission and the enhancement's own rotation action. A current object enumeration order is not discard history.",
+      "acceptance": "Distinct top versus bottom, repeated removals/reinsertions, no randomization or card choice when the bottom is prescribed, owner zones, empty discard, source/host lifecycle and saved-state/public interaction coverage. No claimed unlock beyond a reviewed complete printing.",
+      "blockedCount": 1
+    },
     {
       "id": "target-mark-and-corps-host-policies",
       "category": "extension-needed",
@@ -2546,12 +2610,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:298",
-      "name": "Crystal Cities",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:299",
       "name": "Cult of Personality",
       "type": "aftermath",
@@ -2627,12 +2685,6 @@
       "id": "owner:327",
       "name": "Deep Scan",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:332",
-      "name": "Deeron",
-      "type": "character",
       "category": "unreviewed"
     },
     {
@@ -3362,12 +3414,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:545",
-      "name": "Forell",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:547",
       "name": "Forging Alliances",
       "type": "agenda",
@@ -3473,12 +3519,6 @@
       "id": "owner:572",
       "name": "Galen",
       "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:573",
-      "name": "Galen's Crystal Ball",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {
@@ -4148,12 +4188,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:765",
-      "name": "Kullenbrak",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:771",
       "name": "Lady Mariel",
       "type": "character",
@@ -4793,12 +4827,6 @@
       "id": "owner:979",
       "name": "Negotiated Surrender",
       "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:981",
-      "name": "Nejokk",
-      "type": "character",
       "category": "unreviewed"
     },
     {

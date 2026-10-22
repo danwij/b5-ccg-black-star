@@ -2066,3 +2066,12 @@ Action-bound `protectLeader` grants prevent fleet-neutralization cascades, while
 [The completed worksheet](participation-control-batch.md) covers Exhaustion (469), Internal Disruptions (702), Milashi Voktal (901), Negotiation Deadline (980) and Obey (1029). Typed `ParticipationEffect` records distinguish future-entry locks, resolution-only opposition suppression and delayed source/effective ability bans. Event receipts reverse exact effects rather than restoring snapshots.
 
 Withdrawal preserves resolved history and unrelated card actions, recording generation-safe commitments and forced rotation separately. Obey's pending conflict choice rechecks its character target and current-Psi payer before committing costs. Participant caps count valid distinct cards, including fleet leaders, and validate automatically joining groups atomically. Milashi preserves participant identity and actual abilities; its accepted non-sustainable effect lasts through the turn. Negotiation Deadline activates on the owner's next substantive action, while legal action previews filter that future choice; passes and failed commands do not activate it.
+
+
+## Paid activations and event-gain provenance (22 October 2026)
+
+[The completed worksheet](paid-activation-batch.md) covers Crystal Cities (298), Deeron (332), Forell (545), Kullenbrak (765) and Nejokk (981). `paidConflictStrength` serializes payment, role and multi-side destination before costs; accepted-action strength is filtered consistently in resolution and projection. Direct strength does not create participants.
+
+`character-enhancement` searches the first matching deck card and shuffles even on a miss; Deeron reuses destination-bound host discounts. Drakh normal-cost sponsorship and race influence averaging keep Forell's R2 ruling authoritative. Initiator mark requirements recheck current faction totals, while Nejokk's applied opposition is fixed at activation.
+
+Event influence gains carry actual source/turn provenance, including scoped transfer receipts and their reversal. Kullenbrak uses those gains and generation-scoped per-target turn history; independent loss/gain remains distinct from a transfer. Ordered discard-bottom recovery is recorded separately in the backlog and remains unimplemented.

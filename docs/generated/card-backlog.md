@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 1029 blocked printings; 38 assessed; 991 unreviewed. 62 work packages cover the assessed sample. These are not 62 missing engine primitives.
+Current generated pool: 1024 blocked printings; 39 assessed; 985 unreviewed. 64 work packages cover the assessed sample. These are not 64 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,42 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### paid-activation-batch
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Completed paid conflict strength, first Character Enhancement search, racial influence average and event-gain targeting.
+
+Cards:
+
+- Crystal Cities (owner:298; enhancement; enabled)
+- Deeron (owner:332; character; enabled)
+- Forell (owner:545; character; enabled)
+- Kullenbrak (owner:765; character; enabled)
+- Nejokk (owner:981; character; enabled)
+
+Existing code to inspect: docs/paid-activation-batch.md; phase4-paid-activation.test.ts; paid-activation-choice.test.ts; R1 actions/influence/search; R2:p44:e10-e11.
+
+Remaining assessment/work: Completed exactly five. Reuse serialized payment/side selection, accepted-action-bound nonparticipant strength, first-match search and staged host discounts, Drakh normal-cost permission, averaged race influence and actual event-gain receipts with per-target turn history.
+
+Acceptance focus: Whole influence groups, all legal integer payments, selected multi-side support, snapshot strength, actual versus reversed event gains, independent loss/gain versus transfer, no-match shuffle, current affordability and marks, source lifecycle, reversal, saved/public choices and five-layer matrix.
+
+### ordered-discard-bottom-return
+
+Classification: new-mechanism-candidate. Currently blocked: 1.
+
+Capability: Ordered discard identity and bottom-to-bottom recovery.
+
+Cards:
+
+- Galen's Crystal Ball (owner:573; enhancement; blocked)
+
+Existing code to inspect: Galen's Crystal Ball owner:573 printed text; existing deckOrder and filtered deck-search paths; docs/paid-activation-batch.md.
+
+Remaining assessment/work: Planning only; keep blocked. Establish authoritative discard ordering across every discard and retrieval route, serialize it, then select the bottom discard card and place it on the bottom of its owner's deck. Implement Techno-mage host admission and the enhancement's own rotation action. A current object enumeration order is not discard history.
+
+Acceptance focus: Distinct top versus bottom, repeated removals/reinsertions, no randomization or card choice when the bottom is prescribed, owner zones, empty discard, source/host lifecycle and saved-state/public interaction coverage. No claimed unlock beyond a reviewed complete printing.
 
 ### target-mark-and-corps-host-policies
 

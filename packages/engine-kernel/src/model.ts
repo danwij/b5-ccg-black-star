@@ -92,6 +92,7 @@ export interface ReadyActionReceipt {
   dispositions: Array<{actionId:string;revision:number;before:{canceled:boolean;preserved:boolean};after:{canceled:boolean;preserved:boolean};sourceId:string;generation:number}>;
 }
 export interface CardInstance {
+  activationTargetUses?:Array<{turn:number;seatId:string;generation:number}>;
   chosenSponsorshipRace?:string;
   hostAbilitySnapshot?: {hostGeneration:number;amount:number};
   constructionTokens?: number;
@@ -260,7 +261,7 @@ export interface Commitment {
 export interface ConflictState {
   targetCardGeneration?: number;
   /** Instant applied strength, distinct from commitments and removed by its own reversal record. */
-  strengthAdjustments?: Array<{ id: string; sourceInstanceId: string; amount: number; role: "support" | "oppose"; sideSeat?: string }>;
+  strengthAdjustments?: Array<{ cardActionId?:string; turn?:number; id: string; sourceInstanceId: string; amount: number; role: "support" | "oppose"; sideSeat?: string }>;
   /** Outcome-triggered unrest is applied once, including when scoring opens a choice. */
   unrestOutcomeApplied?: boolean;
   /** Effective traits of the card that initiated this conflict, including generated conflicts. */

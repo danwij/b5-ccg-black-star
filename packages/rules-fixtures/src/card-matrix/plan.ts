@@ -150,6 +150,7 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
         break;
       case "filteredDeckSearch":
         if (op.filter === "location" || op.filter === "contingency" || op.filter === "character") addType(into, op.filter);
+        else if (op.filter === "character-enhancement") addType(into, "enhancement");
         else if (op.filter === "brakiri-ambassador") addType(into, "character");
         else if (op.filter === "brakiri-character-or-fleet") { addType(into, "character"); addType(into, "fleet"); }
         else for (const type of ["character", "fleet", "group", "event", "conflict", "enhancement", "aftermath", "agenda", "contingency", "location"] as const) addType(into, type);
@@ -673,6 +674,9 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
   if ((behavior.enhancement?.attachTo === "any-in-play" && !behavior.enhancement.requireHostType && !behavior.enhancement.requireHostTypes) || behavior.enhancement?.protectHostFromOtherEvents) for (const type of ["character", "fleet", "group", "location", "enhancement", "agenda", "conflict", "event"] as CardType[]) addType(into, type);
   if (behavior.enhancement?.hostAttackResistPerInnerCircleTrait || behavior.enhancement?.requireHostAmbassadorRace) addType(into, "character");
   if (behavior.enhancement?.restoreCapturedLocationText) addType(into, "location");
+  if(behavior.character?.activated?.conflictInitiatorMarks){for(const type of ["character","agenda","enhancement","conflict"] as CardType[])addType(into,type);}
+  if(behavior.character?.activated?.requireTargetEventInfluenceGain){addType(into,"event");addType(into,"character");}
+  if(behavior.character?.activated?.ops.some(op=>op.op==="grantChaosPerRaceInfluence")){for(const type of ["character","location","group"] as CardType[])addType(into,type);}
   if(behavior.enhancement?.participantCapAtUnrest || behavior.event?.requireConflictTargetCharacter || behavior.event?.ops.some(op=>["withdrawParticipation","banParticipationAbilityNextAction"].includes(op.op)) || behavior.character?.activated?.requireOpposingOwnConflict){for(const type of ["character","fleet","conflict","enhancement"] as CardType[])addType(into,type);}
   if(behavior.character?.participationAvoidPsiCorps || behavior.character?.combatConversionAgainstTeep || behavior.enhancement?.hostRace || behavior.enhancement?.hostControllerInfluence || behavior.enhancement?.opponentCharacterDamageBeforeAttack){for(const type of ["character","fleet","enhancement","conflict","group"] as CardType[])addType(into,type);}
   if (behavior.character?.assistantIfAmbassadorTrait || behavior.character?.blockNarnFleetLeaders || behavior.character?.allAbilitiesWhileConflictTrait || behavior.character?.activated?.conflictMustTargetController || behavior.character?.activated?.ops.some(op=>op.op==="protectFleetLeader")) {addType(into,"character");addType(into,"fleet");addType(into,"conflict");}

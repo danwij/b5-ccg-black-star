@@ -1,3 +1,4 @@
+import {paidIds,probePaidActivation} from "../paid-activation-fixtures";
 import {controlIds,probeParticipationControl} from "../participation-control-fixtures";
 import {corpsIds,probeCorpsCombat} from "../corps-combat-fixtures";
 import {permissionIds,probeLeadershipPermission} from "../leadership-permission-fixtures";
@@ -281,6 +282,7 @@ export function probeSpot(plan: CardTestPlan): void {
  * attack exchange / participation / influence floors.
  */
 export function probeCore(plan: CardTestPlan): void {
+  if(paidIds.includes(plan.card.id)){probePaidActivation(plan.card.id);return;}
   if(controlIds.includes(plan.card.id)){probeParticipationControl(plan.card.id);return;}
   if(corpsIds.includes(plan.card.id)){probeCorpsCombat(plan.card.id);return;}
   if(permissionIds.includes(plan.card.id)){probeLeadershipPermission(plan.card.id);return;}
@@ -324,6 +326,7 @@ export function probeCore(plan: CardTestPlan): void {
  * Also asserts the nearest illegal neighbor when a target kind exists.
  */
 export function probeMechanism(plan: CardTestPlan): void {
+  if(paidIds.includes(plan.card.id)){probePaidActivation(plan.card.id);return;}
   if(controlIds.includes(plan.card.id)){probeParticipationControl(plan.card.id);return;}
   if(corpsIds.includes(plan.card.id)){probeCorpsCombat(plan.card.id);return;}
   if(permissionIds.includes(plan.card.id)){probeLeadershipPermission(plan.card.id);return;}
@@ -2338,6 +2341,7 @@ export function probeMechanism(plan: CardTestPlan): void {
  * Asserts type eligibility and, for fleet-AOE aftermaths, that each fleet is a participant target.
  */
 export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefinition, interactType: CardType): void {
+  if(paidIds.includes(plan.card.id)){probePaidActivation(plan.card.id,counterpart);return;}
   if(controlIds.includes(plan.card.id)){probeParticipationControl(plan.card.id,counterpart);return;}
   if(corpsIds.includes(plan.card.id)){probeCorpsCombat(plan.card.id,counterpart);return;}
   if(permissionIds.includes(plan.card.id)){probeLeadershipPermission(plan.card.id,counterpart);return;}
@@ -2661,6 +2665,7 @@ export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefini
  * Layer: property — short sequence keeps invariants after the card is in the match.
  */
 export function probeProperty(plan: CardTestPlan): void {
+  if(paidIds.includes(plan.card.id)){probePaidActivation(plan.card.id);return;}
   if(controlIds.includes(plan.card.id)){probeParticipationControl(plan.card.id);return;}
   if(corpsIds.includes(plan.card.id)){probeCorpsCombat(plan.card.id);return;}
   if(permissionIds.includes(plan.card.id)){probeLeadershipPermission(plan.card.id);return;}
