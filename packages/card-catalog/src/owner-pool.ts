@@ -121,7 +121,9 @@ function toDefinition(face: OwnerCardFace, entry: TriageEntry): CardDefinition {
     subtypes: face.subtype ? [face.subtype] : [],
     printedRace: face.race,
     species: [],
-    personalityKey: [885, 886].includes(Number(face.printingId)) ? "personality.max-eilerson" : primaryType === "character" ? `owner-personality-${face.printingId}` : null,
+    // R2:p76:e10 (11 Apr 2000): Na'Kal and General Na'Tok share a personality.
+    // Na'Toth printings and the explicitly replacing Lady version retain one personality.
+    personalityKey: [584,962].includes(Number(face.printingId)) ? "personality.nakal" : [773,964,965].includes(Number(face.printingId)) ? "personality.natoth" : [885, 886].includes(Number(face.printingId)) ? "personality.max-eilerson" : primaryType === "character" ? `owner-personality-${face.printingId}` : null,
     identityKey: [885, 886].includes(Number(face.printingId)) ? "identity.max-eilerson" : face.id,
     // R2 Guerillas, 12 August 1999: sponsorship is variable; cost references are undefined.
     printedCost: guerillasVariableCost ? null : face.printedCost,

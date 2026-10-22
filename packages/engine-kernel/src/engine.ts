@@ -1772,7 +1772,7 @@ export class Engine {
         !this.chainOfCommandBlocksLead(card)
       ) {
         for (const fleet of controlled(this.state, seatId, "support").filter((entry) => this.def(entry).primaryType === "fleet" && !entry.neutralized)) {
-          if (!Object.values(this.state.instances).some((other) => ledFleetIds(this.state, other).includes(fleet.id))) {
+          if (this.fleetLeaderAllowed(card,fleet) && !Object.values(this.state.instances).some((other) => ledFleetIds(this.state, other).includes(fleet.id))) {
             options.push({ id: `lead:${card.id}:${fleet.id}`, label: `Lead ${this.def(fleet).name} with ${this.def(card).name}.` });
           }
         }
@@ -2468,6 +2468,7 @@ export class Engine {
     if (commitment.role === "support" && commitment.sourceAbility === "diplomacy") for (const source of Object.values(this.state.instances)) {
       if (source.attachedTo === card.id && this.inPlay(source) && !source.neutralized && !this.hostTextBlanked(source)) value += this.behavior(source)?.aftermath?.hostDiplomacySupport ?? 0;
     }
+    if(commitment.role==="oppose")value+=this.dangerousGameBonus(card,conflict);
     return value;
   }
 
@@ -3373,7 +3374,7 @@ export class Engine {
 
   private canSustainLeadership(card: CardInstance, fleetId?: string): boolean {
     if(card.neutralized || !this.inPlay(card))return false;
-    return ledFleetIds(this.state,card).filter(id=>!fleetId || id===fleetId).some(id=>{const fleet=this.state.instances[id];return this.hostTextBlanked(card) || !this.behavior(card)?.character?.cannotSustainLeadingDamagedFleet || (fleet.normalDamage===0 && fleet.severeDamage===0);});
+    return ledFleetIds(this.state,card).filter(id=>!fleetId || id===fleetId).some(id=>{const fleet=this.state.instances[id];if(!this.fleetLeaderAllowed(card,fleet))return false;return this.hostTextBlanked(card) || !this.behavior(card)?.character?.cannotSustainLeadingDamagedFleet || (fleet.normalDamage===0 && fleet.severeDamage===0);});
   }
 
   private finishSustain(actor: string, optionIds: string[], pending: PendingChoice): void {
@@ -3755,6 +3756,7 @@ export class Engine {
   ): boolean {
     if (!enhancement) return true;
     const definition = this.def(host);
+    if(enhancement.requireHostTypes && !enhancement.requireHostTypes.includes(definition.primaryType))return false;
     if (enhancement.liftHomeDefenseRestriction && (definition.primaryType !== "fleet" ||
       (/\bhomeworld\b/i.test(definition.name) || this.effectiveBoldTraits(host).some(trait => /homeworld/i.test(trait))) || !this.behavior(host)?.fleet?.homeDefenseOnly || this.hostTextBlanked(host) ||
       (this.behavior(host)?.fleet?.homeDefenseUnlessAtWar && this.atWar(host.controllerSeat)))) return false;
@@ -5122,7 +5124,7 @@ export class Engine {
         this.recordBenefit({ kind: "chaos", amount, seatId: target.controllerSeat, targetInstanceId: target.id, targetEntryGeneration: target.entryGeneration }); continue;
       }
       if (op.op === "conflictPolicy") {
-        const conflictId = (op.kind === "exclude-neutral" || op.kind === "insufficient-support") ? targets[0] : undefined;
+        const conflictId = (op.kind === "exclude-neutral" || op.kind === "insufficient-support" || op.kind === "dangerous-game") ? targets[0] : undefined;
         if (conflictId && !this.state.conflicts.some(conflict => conflict.id === conflictId && conflict.status === "initiated")) throw new Error("Choose an active conflict.");
         const id = "conflict-policy-" + this.state.nextSerial++;
         (this.state.conflictPolicies ??= []).push({ id, sourceId: source.id, kind: op.kind, startTurn: this.state.turn, endTurn: this.state.turn + (op.throughNextTurn ? 1 : 0), seatId: actor, conflictId });
@@ -7984,6 +7986,7 @@ export class Engine {
     if (!this.inPlay(character) || this.def(character).primaryType !== "character" || !this.inPlay(fleet) || this.def(fleet).primaryType !== "fleet" || fleet.neutralized ||
         currentAbility(this.state, character, this.def(character), "leadership", this.deps.catalog) <= 0) throw new Error("A character with Leadership must lead an unneutralized fleet in play.");
     if (character.rotated || character.neutralized || character.neutralizedAtTurn === this.state.turn) throw new Error("That character cannot lead.");
+    if(!this.fleetLeaderAllowed(character,fleet))throw new Error("Only a teep may lead this fleet.");
     if (this.hostCannotLeadFleets(character)) throw new Error("That character cannot lead fleets.");
     if (this.chainOfCommandBlocksLead(character)) {
       throw new Error("A ready character with higher Leadership must lead first (Chain of Command).");
@@ -8618,6 +8621,7 @@ export class Engine {
   private pump(): void {
     for (let guard = 0; guard < 5000; guard += 1) {
       if (this.state.status === "finished") return;
+      this.reconcileFleetLeaderEligibility();
       this.reconcileDirectRating();
       this.reconcileSourceAllowances();
       const controlTargets = new Set((this.state.actionControls ?? []).filter(effect=>effect.turn===this.state.turn).map(effect=>effect.targetId));
@@ -9172,7 +9176,7 @@ export class Engine {
     const permanentResist =
       (this.hostTextBlanked(card) ? 0 : (this.behavior(card)?.character?.attackDamageResist ?? 0) + (this.behavior(card)?.fleet?.attackDamageResist ?? 0)) +
       this.ledFleetAttackDamageResist(card) +
-      this.monkAttackDamageResist(card) + this.coParticipantFleetResistance(card);
+      this.monkAttackDamageResist(card) + this.coParticipantFleetResistance(card) + this.dynamicAttackResistance(card,wasAttacked);
     const badgeResist = this.activeHostEnhancements(card).reduce((sum, effect) => sum + (effect.hostAttackResistPerInnerCircleTrait ? controlled(this.state, card.controllerSeat, "innerCircle").filter(member => this.def(member).primaryType === "character" && !this.hostTextBlanked(member) && hasCharacterTrait(member, this.def(member), effect.hostAttackResistPerInnerCircleTrait!,this.state,this.deps.catalog)).length : 0), 0);
     remaining = Math.max(0, remaining - badgeResist - tableCharacterResistance(this.state,card,this.deps.catalog));
     remaining = Math.max(0, remaining - permanentResist - this.characterAttackModifier(card, opponent, attackAbility, !wasAttacked, "resist"));
@@ -9294,7 +9298,7 @@ export class Engine {
   }
 
   private psiCorpsCard(definition:CardDefinition):boolean {
-    return definition.printedRace==="Psi Corps" || definition.boldTraits.some(trait=>/psi corps/i.test(trait)) || Boolean(getBehavior(definition.behaviorRefsByRuleset[this.state.manifest.rulesetId])?.group?.psiCorpsCard);
+    return definition.printedRace==="Psi Corps" || definition.boldTraits.some(trait=>/psi corps/i.test(trait)) || Boolean(getBehavior(definition.behaviorRefsByRuleset[this.state.manifest.rulesetId])?.group?.psiCorpsCard || getBehavior(definition.behaviorRefsByRuleset[this.state.manifest.rulesetId])?.fleet?.psiCorpsCard);
   }
 
   private ownFactionPolicy(seat: FactionState,key:"sponsorPsiCorpsWithDestiny"|"sponsorForeignGroups"):boolean {
@@ -9618,13 +9622,55 @@ export class Engine {
     return amount;
   }
 
+  private reconcileFleetLeaderEligibility():void {
+    for(const leader of Object.values(this.state.instances))for(const id of ledFleetIds(this.state,leader)){
+      const fleet=this.state.instances[id];
+      if(!fleet || !this.inPlay(fleet) || this.fleetLeaderAllowed(leader,fleet))continue;
+      for(const action of this.state.sourceActions??[])if(action.sourceId===leader.id && action.generation===leader.entryGeneration && action.leadingFleetId===id)action.stopped=true;
+      if(leader.leaderOf===id)leader.leaderOf=null;
+      leader.additionalLeaderOf=leader.additionalLeaderOf?.filter(other=>other!==id);
+      this.checkNeutralization(fleet);
+    }
+  }
+
+  private fleetLeaderAllowed(leader:CardInstance,fleet:CardInstance):boolean {
+    return this.hostTextBlanked(fleet) || !this.behavior(fleet)?.fleet?.leaderMustBeTeep || preDamageAbility(this.state,leader,this.def(leader),"psi",this.deps.catalog)>0;
+  }
+
+  private dangerousGameBonus(card:CardInstance,conflict:ConflictState):number {
+    if(!this.inPlay(card) || card.neutralized || conflict.status==="canceled")return 0;
+    const commitment=conflict.commitments.find(c=>c.instanceId===card.id && c.role==="oppose" && (c.entryGeneration===undefined || c.entryGeneration===card.entryGeneration) && actionActive(this.state,c.cardActionId));
+    if(!commitment)return 0;
+    return this.activeConflictPolicies("dangerous-game").filter(effect=>effect.conflictId===conflict.id).length*Math.max(0,faction(this.state,conflict.initiatorSeat).unrest-1);
+  }
+
+  private dynamicAttackResistance(card:CardInstance,wasAttacked:boolean):number {
+    let result=0;
+    if(!this.hostTextBlanked(card)){
+      const toward=this.behavior(card)?.character?.attackResistMaxTensionTowardRace;
+      if(toward)result+=Math.max(0,...activeFactions(this.state).filter(seat=>seat.race!==toward).map(seat=>this.state.tensions[tensionKey(seat.race,toward)]??2));
+      const mark=this.behavior(card)?.fleet?.attackResistPerLeaderMark;
+      if(mark)result+=Object.values(this.state.instances).filter(leader=>this.inPlay(leader) && !leader.neutralized && ledFleetIds(this.state,leader).includes(card.id)).reduce((sum,leader)=>sum+this.markTotal(leader,mark),0);
+    }
+    if(wasAttacked)for(const conflict of this.state.conflicts)result+=this.dangerousGameBonus(card,conflict);
+    const participating=this.state.conflicts.some(conflict=>conflict.status!=="canceled" && this.conflictIsBabylon4(conflict) && conflict.commitments.some(c=>c.instanceId===card.id && (c.entryGeneration===undefined || c.entryGeneration===card.entryGeneration) && actionActive(this.state,c.cardActionId)));
+    if(participating)for(const source of Object.values(this.state.instances)){
+      if(source.attachedTo!==card.id || !this.inPlay(source) || this.hostTextBlanked(source) || !this.behavior(source)?.enhancement?.hostResistPerFactionCopyInBabylon4)continue;
+      result+=Object.values(this.state.instances).filter(copy=>this.inPlay(copy) && this.def(copy).identityKey===this.def(source).identityKey && copy.attachedTo && this.state.instances[copy.attachedTo] && this.inPlay(this.state.instances[copy.attachedTo]) && this.state.instances[copy.attachedTo].controllerSeat===card.controllerSeat).length;
+    }
+    return result;
+  }
+
   private ledFleetAttackDamageResist(fleet: CardInstance): number {
     if (this.def(fleet).primaryType !== "fleet") return 0;
     let total = 0;
     for (const leader of Object.values(this.state.instances)) {
       if (!ledFleetIds(this.state, leader).includes(fleet.id)) continue;
       if (leader.neutralized || (leader.zone !== "support" && leader.zone !== "innerCircle")) continue;
+      if(this.hostTextBlanked(leader))continue;
       total += this.behavior(leader)?.character?.ledFleetAttackDamageResist ?? 0;
+      const perMark=this.behavior(leader)?.character?.ledFleetResistPerMark;
+      if(perMark)total+=this.markTotal(leader,perMark);
     }
     return total;
   }
@@ -10836,6 +10882,14 @@ export class Engine {
     }
     if (method === "sponsor" && this.behavior(card)?.enhancement?.onSponsored?.length) this.applyOps(controller, card, this.behavior(card)!.enhancement!.onSponsored!, []);
     if (method === "sponsor" && this.behavior(card)?.group?.onSponsored?.length) this.applyOps(controller, card, this.behavior(card)!.group!.onSponsored!, []);
+    if(characterBehavior?.removeNamedOnEntry){
+      const names=characterBehavior.removeNamedOnEntry.map(name=>name.toLowerCase());
+      for(const definition of this.deps.catalog.values())if(names.includes(definition.name.toLowerCase())){
+        this.banIdentity(definition);
+        if(definition.personalityKey && !this.state.removedPersonalities.includes(definition.personalityKey))this.state.removedPersonalities.push(definition.personalityKey);
+      }
+      for(const prior of Object.values(this.state.instances))if(prior.id!==card.id && this.inPlay(prior) && names.includes(this.def(prior).name.toLowerCase()))this.removeInstance(prior,"removed");
+    }
     if (method === "sponsor" && characterBehavior?.onSponsored?.length) {
       const needRace = characterBehavior.onSponsoredRequireControllerRace;
       if (!needRace || faction(this.state, controller).race === needRace) {
@@ -11824,8 +11878,10 @@ export class Engine {
     if (!this.inPlay(target) || this.def(target).primaryType !== "character" || this.def(replacement).primaryType !== "character" || !this.replacementIdentityAllows(target, replacement)) throw new Error("That replacement cannot enter play.");
     const priorZone = target.zone, wasAmbassador = faction(this.state, actor).ambassadorInstanceId === target.id;
     const transferAttachments = this.behavior(replacement)?.character?.transferReplacementAttachments;
-    const attachments = Object.values(this.state.instances).filter(card => card.attachedTo === target.id && this.inPlay(card) && ["enhancement", "aftermath"].includes(this.def(card).primaryType));
-    const transferredMarks = opts.transferMarks ? { ...target.marks } : {};
+    const transferAll=this.behavior(replacement)?.character?.transferAllReplacementAttachments;
+    const transferMarks=opts.transferMarks || this.behavior(replacement)?.character?.transferReplacementMarks;
+    const attachments = Object.values(this.state.instances).filter(card => card.attachedTo === target.id && this.inPlay(card) && (transferAll || ["enhancement", "aftermath"].includes(this.def(card).primaryType)));
+    const transferredMarks = transferMarks ? { ...target.marks } : {};
     const ban = this.behavior(replacement)?.character?.onReplaceBanTarget;
     const personality = this.def(target).personalityKey;
     target.zone = "removed";
@@ -11838,14 +11894,14 @@ export class Engine {
     }
     this.enterPlay(replacement, priorZone, actor, "replace");
     if (wasAmbassador) this.assignAmbassador(actor, replacement);
-    if (transferAttachments) for (const attached of attachments) {
+    if (transferAttachments || transferAll) for (const attached of attachments) {
       attached.zone = "support";
       attached.attachedTo = replacement.id;
       if (attached.hostAbilitySelection) attached.hostAbilitySelection.hostGeneration = replacement.entryGeneration;
       if (attached.hostAbilitySnapshot) attached.hostAbilitySnapshot.hostGeneration = replacement.entryGeneration;
       if (attached.aftermathDevelopment) attached.aftermathDevelopment.hostGeneration = replacement.entryGeneration;
     }
-    if (opts.transferMarks) {
+    if (transferMarks) {
       for (const [mark, amount] of Object.entries(transferredMarks)) {
         if (!amount || !this.markGainAllowed(replacement, mark as MarkName)) continue;
         replacement.marks[mark as MarkName] = (replacement.marks[mark as MarkName] ?? 0) + amount;

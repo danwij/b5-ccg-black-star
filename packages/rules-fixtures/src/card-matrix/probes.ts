@@ -1,3 +1,4 @@
+import {dynamicResistanceIds,probeDynamicResistance} from "../dynamic-resistance-fixtures";
 import {specialAttackIds,probeSpecialAttack} from "../special-attack-fixtures";
 import {sponsorAuthorityIds,probeSponsorAuthority} from "../sponsor-authority-fixtures";
 import {tablePolicyIds,probeTablePolicy} from "../table-policy-fixtures";
@@ -311,6 +312,7 @@ export function probeCore(plan: CardTestPlan): void {
  * Also asserts the nearest illegal neighbor when a target kind exists.
  */
 export function probeMechanism(plan: CardTestPlan): void {
+  if(dynamicResistanceIds.includes(plan.card.id)){probeDynamicResistance(plan.card.id);return;}
   if(specialAttackIds.includes(plan.card.id)){probeSpecialAttack(plan.card.id);return;}
   if(sponsorAuthorityIds.includes(plan.card.id)){probeSponsorAuthority(plan.card.id);return;}
   if(tablePolicyIds.includes(plan.card.id)){probeTablePolicy(plan.card.id);return;}
@@ -2318,6 +2320,7 @@ export function probeMechanism(plan: CardTestPlan): void {
  * Asserts type eligibility and, for fleet-AOE aftermaths, that each fleet is a participant target.
  */
 export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefinition, interactType: CardType): void {
+  if(dynamicResistanceIds.includes(plan.card.id)){probeDynamicResistance(plan.card.id,counterpart);return;}
   if(specialAttackIds.includes(plan.card.id)){probeSpecialAttack(plan.card.id,counterpart);return;}
   if(sponsorAuthorityIds.includes(plan.card.id)){probeSponsorAuthority(plan.card.id,counterpart);return;}
   if(tablePolicyIds.includes(plan.card.id)){probeTablePolicy(plan.card.id,counterpart);return;}

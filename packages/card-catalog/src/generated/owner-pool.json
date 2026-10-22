@@ -15779,7 +15779,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a conflict. All participants who are opposing the conflict apply additional opposition and gain additional damage resistance while being attacked this turn equal to one less than the initiator's unrest."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.dangerous-game"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "dangerous_game.webp"
@@ -15796,9 +15798,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Owner printing 310 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -22175,7 +22177,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Psi Corps Fleet. May only be led by a teep. Elite Black Omega may participate in Psi conflicts and Intrigue conflicts (using Military). Elite Black Omega has damage resistance equal to its leader's Conspiracy Marks."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.elite-black-omega"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "elite_black_omega.webp"
@@ -22192,9 +22196,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, psi-corps] wave=politics",
+    "coverageNote": "Owner printing 437 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -29688,7 +29692,7 @@
     "subtypes": [],
     "printedRace": "Narn",
     "species": [],
-    "personalityKey": "owner-personality-584",
+    "personalityKey": "personality.nakal",
     "identityKey": "owner:584",
     "printedCost": 10,
     "printedAbilities": {
@@ -29707,7 +29711,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "May replace Na'Kal, transferring all attached cards and marks. Remove Na'Kal from the game. Any fleet led by General Na'Tok has +1 damage resistance for each Strife Mark attached to him."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.general-natok"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "general_na'tok.webp"
@@ -29724,9 +29730,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Owner printing 584 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -39360,7 +39366,7 @@
     "subtypes": [],
     "printedRace": "Narn",
     "species": [],
-    "personalityKey": "owner-personality-773",
+    "personalityKey": "personality.natoth",
     "identityKey": "owner:773",
     "printedCost": 6,
     "printedAbilities": {
@@ -39377,7 +39383,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Must replace Na'Toth, transferring all attached cards and marks. Treat as a Lady. Lady Na'Toth has damage resistance equal to the highest tension toward the Narn race among the races being played."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.lady-natoth"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "lady_na'toth.webp"
@@ -39394,9 +39402,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Owner printing 773 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -48952,7 +48960,7 @@
     "subtypes": [],
     "printedRace": "Narn",
     "species": [],
-    "personalityKey": "owner-personality-962",
+    "personalityKey": "personality.nakal",
     "identityKey": "owner:962",
     "printedCost": 8,
     "printedAbilities": {
@@ -49058,7 +49066,7 @@
     "subtypes": [],
     "printedRace": "Narn",
     "species": [],
-    "personalityKey": "owner-personality-964",
+    "personalityKey": "personality.natoth",
     "identityKey": "owner:964",
     "printedCost": 5,
     "printedAbilities": {
@@ -49116,7 +49124,7 @@
     "subtypes": [],
     "printedRace": "Narn",
     "species": [],
-    "personalityKey": "owner-personality-965",
+    "personalityKey": "personality.natoth",
     "identityKey": "owner:965",
     "printedCost": 5,
     "printedAbilities": {
@@ -78129,7 +78137,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a character or fleet. The target gains +1 damage resistance for each Time Stabilizer that targets a card in your faction (including this one). This damage resistance is usable only while the target is participating in a Babylon 4 Conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.time-stabilizer"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "time_stabilizer.webp"
@@ -78146,9 +78156,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Owner printing 1538 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

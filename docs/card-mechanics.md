@@ -2016,3 +2016,10 @@ See [sponsor-authority-batch.md](sponsor-authority-batch.md) for the exact five 
 `SpecialAttackSpec` and distinct `:special` actions support paid or filtered non-conflict attacks, defender-owned highest-ability ties, entry-scoped same-ability retaliation, and mandatory attacker discard after the exchange. A serialized decision rechecks both entry generations before payment, retains the effective ability through source conversion, and returns the attacker's opportunity without payment if the target selects an unusable tie. `grantSpecialAttack` supplies a recipient-generation/end-of-turn permission independently of the granting source, with an explicit non-ambassador activated target filter. Ordinary attacks remain a separate player choice. Existing exchange, Strife, resistance and contingency pipelines apply without fabricated participants.
 
 See [special-attacks-batch.md](special-attacks-batch.md) for the five exact owner printings, historical evidence, lifecycle, tests and remaining Breaching Pod work.
+
+
+## Live attack resistance and named replacement (21 October 2026)
+
+`dynamicAttackResistance` composes current leader marks, incoming racial tension, live Time Stabilizer counts in the target faction, and reversible Dangerous Game opposition policy with existing half-damage/Strife/resistance ordering. `fleetLeaderAllowed` shares fully healed Teep eligibility across legal menus, validation, sustain and reconciliation. `requireHostTypes` bounds attachment targets through the existing public choice flow. Explicit all-attachment/placed-mark transfer expands named replacements while preserving generations, hidden state and subsequent personality-removal bans. `removeNamedOnEntry` handles the standalone predecessor-removal clause without transferring replacement benefits or revealing unseen copies.
+
+See [dynamic-resistance-batch.md](dynamic-resistance-batch.md) for the five printings, dated removal/personality evidence, the Coplann-template inference, full worksheets and validation.

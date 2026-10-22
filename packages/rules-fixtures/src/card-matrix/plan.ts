@@ -362,6 +362,11 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
  */
 export function interactionTypesFor(card: CardDefinition, behavior: Behavior | undefined): CardType[] {
   const into = new Set<CardType>();
+  if(behavior?.character?.ledFleetResistPerMark || behavior?.fleet?.attackResistPerLeaderMark){addType(into,"character");addType(into,"fleet");}
+  if(behavior?.character?.attackResistMaxTensionTowardRace)addType(into,"character");
+  if(behavior?.event?.ops.some(op=>op.op==="conflictPolicy" && op.kind==="dangerous-game")){addType(into,"character");addType(into,"fleet");}
+  for(const type of behavior?.enhancement?.requireHostTypes??[])addType(into,type);
+  if(behavior?.enhancement?.hostResistPerFactionCopyInBabylon4){addType(into,"enhancement");addType(into,"conflict");}
   if (behavior?.constructionDiscount) for (const type of (behavior.constructionDiscount.fleetsOnly ? ["fleet"] : ["character","fleet","group","enhancement","location","agenda"]) as CardType[]) addType(into,type);
   if (behavior?.group?.sponsorEnhancements) for (const type of ["enhancement","character","fleet","group"] as CardType[]) addType(into,type);
   if (["owner:40","owner:604"].includes(card.id)) addType(into,"conflict");
@@ -663,7 +668,7 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
     addType(into, behavior.contingency.attachTo === "fleet" ? "fleet" : "character");
     if (behavior.contingency.requireHostWithoutWeapon) addType(into, "enhancement");
   }
-  if ((behavior.enhancement?.attachTo === "any-in-play" && !behavior.enhancement.requireHostType) || behavior.enhancement?.protectHostFromOtherEvents) for (const type of ["character", "fleet", "group", "location", "enhancement", "agenda", "conflict", "event"] as CardType[]) addType(into, type);
+  if ((behavior.enhancement?.attachTo === "any-in-play" && !behavior.enhancement.requireHostType && !behavior.enhancement.requireHostTypes) || behavior.enhancement?.protectHostFromOtherEvents) for (const type of ["character", "fleet", "group", "location", "enhancement", "agenda", "conflict", "event"] as CardType[]) addType(into, type);
   if (behavior.enhancement?.hostAttackResistPerInnerCircleTrait || behavior.enhancement?.requireHostAmbassadorRace) addType(into, "character");
   if (behavior.enhancement?.restoreCapturedLocationText) addType(into, "location");
   if (behavior.enhancement?.blockFleetRepair) { addType(into, "fleet"); addType(into, "location"); }

@@ -5,7 +5,7 @@ export type DeckSearchFilter = "location" | "contingency" | "conspiracy-requirem
 
 export type CombatRestriction = "no-attack" | "no-being-attacked" | "no-attack-damage" | "no-damage-when-attacked" | "no-large-fleet-attackers" | "ignore-leader-military";
 
-export type ConflictPolicyKind = "protect-aftermath" | "exclude-neutral" | "insufficient-support" | "intrigue-opposition" | "neutral-sponsor-cost";
+export type ConflictPolicyKind = "dangerous-game" | "protect-aftermath" | "exclude-neutral" | "insufficient-support" | "intrigue-opposition" | "neutral-sponsor-cost";
 
 export type TurnRuleKind = "avert-tension" | "block-transfers" | "bogged-down" | "ignore-aftermath-outcome" | "no-conflicts" | "open-season";
 
@@ -785,6 +785,9 @@ export interface CharacterBehavior {
   canReplaceNamed?: string[];
   mustReplaceNamed?: string[];
   transferReplacementAttachments?: boolean;
+  transferAllReplacementAttachments?: boolean;
+  transferReplacementMarks?: boolean;
+  removeNamedOnEntry?: string[];
   assistantDiplomacyBonus?: number;
   ledFleetMark?: { mark: MarkName; amount: number };
   /** When this card replaces a target, ban the target's identity from re-entry (Lyta Empowered). */
@@ -836,6 +839,8 @@ export interface CharacterBehavior {
   attackDamageResist?: number;
   /** While leading a fleet, that fleet ignores this much attack damage (Warren Keffer). */
   ledFleetAttackDamageResist?: number;
+  ledFleetResistPerMark?: MarkName;
+  attackResistMaxTensionTowardRace?: string;
   /**
    * While ready, controller may halve attack damage to a fleet of this printedRace
    * (G'Sten); applying the effect rotates this character.
@@ -913,6 +918,7 @@ export interface EnhancementBehavior {
   shadowWarThresholdPerBabylon?: number;
   suppressDuplicateAgendaPower?: boolean;
   halveHostAgendaPower?: boolean;
+  requireHostTypes?: CardType[];
   requireHostType?: "agenda";
   characterTraitAura?: { trait: string; abilities: AbilityName[]; amount: number; resistMembers?: {trait:string;per:number} };
   liftHomeDefenseRestriction?: boolean;
@@ -1016,6 +1022,7 @@ export interface EnhancementBehavior {
   forbidHostRace?: string;
   /** Reduce attack damage the host suffers by this amount. */
   hostAttackDamageReduction?: number;
+  hostResistPerFactionCopyInBabylon4?: boolean;
   /** Host takes half attack damage (rounded up) while attached. */
   hostHalfDamageWhenAttacked?: boolean;
   /** Host half-damage only while the controller's faction has no Doom marks. */
@@ -1068,6 +1075,9 @@ export interface MilitaryWhileBonus {
 /** Fleet continuous effects. */
 export interface FleetBehavior {
   outsideAttackAtTension?: number;
+  leaderMustBeTeep?: boolean;
+  psiCorpsCard?: boolean;
+  attackResistPerLeaderMark?: MarkName;
   sponsorModeChoice?: boolean;
   cannotBeAttacked?: boolean;
   doesNotContest?: boolean;
@@ -1684,6 +1694,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"event.the-fen",event:{influenceCost:1,target:"fleet",staysUntilEndOfTurn:true,readyTarget:{},recordEffects:true,ops:[{op:"printedAbility",ability:"military",amount:-5,floor:0,until:"endOfTurn"},{op:"grantCombatRestriction",restriction:"ignore-leader-military"}]}}),
   behavior({id:"enhancement.covert-allies",enhancement:{attachTo:"character",hostControl:"any",allowNeutralizedHost:true,uniquePerHost:true,initiativeAbilitySnapshot:{ability:"intrigue",from:"diplomacy",excludeBehavior:"enhancement.power-posturing"}}}),
   behavior({id:"enhancement.power-posturing",enhancement:{attachTo:"character",hostControl:"any",allowNeutralizedHost:true,uniquePerHost:true,initiativeAbilitySnapshot:{ability:"diplomacy",from:"intrigue",excludeBehavior:"enhancement.covert-allies"}}}),
+  behavior({id:"event.dangerous-game",event:{influenceCost:4,target:"conflict",recordEffects:true,ops:[{op:"conflictPolicy",kind:"dangerous-game"}]}}),
+  behavior({id:"fleet.elite-black-omega",fleet:{psiCorpsCard:true,leaderMustBeTeep:true,attackResistPerLeaderMark:"conspiracy",participationUsingMilitary:["psi","intrigue"]}}),
+  behavior({id:"character.general-natok",character:{canReplaceNamed:["Na'Kal"],removeNamedOnEntry:["Na'Kal"],transferAllReplacementAttachments:true,transferReplacementMarks:true,onReplaceBanTarget:true,ledFleetResistPerMark:"strife"}}),
+  behavior({id:"character.lady-natoth",character:{canReplaceNamed:["Na'Toth"],mustReplaceNamed:["Na'Toth"],transferAllReplacementAttachments:true,transferReplacementMarks:true,inherentTraits:["Lady"],attackResistMaxTensionTowardRace:"Narn"}}),
+  behavior({id:"enhancement.time-stabilizer",enhancement:{attachTo:"any-in-play",requireHostTypes:["character","fleet"],hostControl:"any",allowNeutralizedHost:true,uniquePerHost:true,hostResistPerFactionCopyInBabylon4:true}}),
   behavior({id:"character.laurel-takashima",character:{activated:{rotate:true,target:"character",forbidAmbassadorTarget:true,validateTargets:true,ops:[{op:"grantSpecialAttack",spec:{ability:"target-highest",discardAfterAttack:true}}]}}}),
   behavior({id:"character.bloodhound",character:{cannotAttackPsiCorps:true,specialAttack:{ability:"psi",cost:5,targetRaces:["Human","Neutral"],targetTeep:true,retaliation:"target-faction"}}}),
   behavior({id:"character.gyor",character:{attackDamageResist:2,specialAttack:{ability:"diplomacy",targetMark:"doom",retaliation:"any"}}}),

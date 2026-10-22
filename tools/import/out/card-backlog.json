@@ -2,10 +2,113 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 1064,
-  "assessedBlockedCount": 35,
-  "unreviewedCount": 1029,
+  "blockedCount": 1059,
+  "assessedBlockedCount": 40,
+  "unreviewedCount": 1019,
   "tasks": [
+    {
+      "id": "live-combat-resistance",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:310",
+          "name": "Dangerous Game",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Target a conflict. All participants who are opposing the conflict apply additional opposition and gain additional damage resistance while being attacked this turn equal to one less than the initiator's unrest."
+        },
+        {
+          "id": "owner:437",
+          "name": "Elite Black Omega",
+          "type": "fleet",
+          "coverage": "enabled",
+          "effectiveText": "Psi Corps Fleet. May only be led by a teep. Elite Black Omega may participate in Psi conflicts and Intrigue conflicts (using Military). Elite Black Omega has damage resistance equal to its leader's Conspiracy Marks."
+        },
+        {
+          "id": "owner:584",
+          "name": "General Na'Tok",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "May replace Na'Kal, transferring all attached cards and marks. Remove Na'Kal from the game. Any fleet led by General Na'Tok has +1 damage resistance for each Strife Mark attached to him."
+        },
+        {
+          "id": "owner:773",
+          "name": "Lady Na'Toth",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Must replace Na'Toth, transferring all attached cards and marks. Treat as a Lady. Lady Na'Toth has damage resistance equal to the highest tension toward the Narn race among the races being played."
+        },
+        {
+          "id": "owner:1538",
+          "name": "Time Stabilizer",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "Target a character or fleet. The target gains +1 damage resistance for each Time Stabilizer that targets a card in your faction (including this one). This damage resistance is usable only while the target is participating in a Babylon 4 Conflict."
+        }
+      ],
+      "capability": "Live opposition, leader marks, directional tensions and faction copy counts in attack resistance",
+      "evidence": "docs/dynamic-resistance-batch.md; R1 pp21,23-24,38-39; R2:p2:e3,p76:e3,e10",
+      "gap": "Completed Dangerous Game, Elite Black Omega, General NaTok, Lady NaToth and Time Stabilizer. Reuse reversible conflict policy, typed host filters, leadership validation and live resistance queries. Replacement transfers all attached cards and placed marks while retaining personality-removal restrictions on subsequent entry. General NaTok also removes/bans NaKal on ordinary entry without physically removing unseen deck copies.",
+      "acceptance": "Real entries and attacks, defender-only resistance, source/target lifecycle, Psi Corps admission, full-healed Teep leadership, Military participation, directional tensions, blanked-copy counting, source control, replacement generations, event/removal reversals and snapshots.",
+      "blockedCount": 0
+    },
+    {
+      "id": "optional-damage-protection",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:561",
+          "name": "G'Drog",
+          "type": "character",
+          "coverage": "blocked",
+          "effectiveText": "Any ready fleet led by  G'Drog can take damage in place of any Narn fleet being attacked.  G'Drog's fleet is then rotated."
+        },
+        {
+          "id": "owner:792",
+          "name": "Lennier",
+          "type": "character",
+          "coverage": "blocked",
+          "effectiveText": "Lennier's intrigue may only be used to oppose Intrigue conflicts.  While Lennier is ready, Lennier may take all damage inflicted in an attack on Delenn in her place. He then rotates."
+        },
+        {
+          "id": "owner:959",
+          "name": "Na'Far",
+          "type": "character",
+          "coverage": "blocked",
+          "effectiveText": "Whenever any Narn Character is damaged, you may rotate Na'Far to reduce the damage inflicted by 3 (to a minimum of 0)."
+        },
+        {
+          "id": "owner:960",
+          "name": "Na'Far",
+          "type": "character",
+          "coverage": "blocked",
+          "effectiveText": "While ready, you may cause any Narn character who is attacked to suffer 3 less damage.  Rotate Na'Far when this effect is used.."
+        }
+      ],
+      "capability": "Optional attack redirection and general-versus-attack-only damage reduction",
+      "evidence": "Owner Gdrog, Lennier and both NaFar printings; R2:p62:e6-e7; existing optional-half-fleet choices",
+      "gap": "All remain blocked. Lennier also prohibits Intrigue attack/support and retains Delenn as the return-damage source. Gdrog redirects damage to a ready led fleet. NaFar 959 applies to any damage, whereas 960 is attack-only. A serialized damage-proposal boundary must preserve recipients, source attribution, protection order, simultaneous exchange and payment/rotation without delaying unrelated consequences.",
+      "acceptance": "Optional decline, correct chooser and scope, both damage directions, source/recipient generations, non-attack triggers, nested damage, hidden responses and replay. An attack-only hook cannot enable the broader NaFar printing.",
+      "blockedCount": 4
+    },
+    {
+      "id": "sustained-strife-suppression",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:187",
+          "name": "Caliban",
+          "type": "character",
+          "coverage": "blocked",
+          "effectiveText": "Rotate Caliban and target any character. The target character inflicts no additional damage due to any Strife Marks for the rest of the turn. Caliban may sustain this action. Caliban suffers 2 less damage during attacks for each Strife Mark attached to his opponent."
+        }
+      ],
+      "capability": "Sustained suppression of outgoing Strife damage and opponent-mark resistance",
+      "evidence": "Caliban owner text; R1 attack damage and sustain",
+      "gap": "Caliban remains blocked. Preserve actual marks while suppressing only their extra outgoing damage; provide an explicit sustainable action with recipient generation, and two points of attack resistance per opponent Strife mark. Do not purge the marks or suppress unrelated Strife effects.",
+      "acceptance": "Attacker and defender damage, live opponent marks, sustain boundaries, source blanking/leaving, recipient re-entry and resistance ordering.",
+      "blockedCount": 1
+    },
     {
       "id": "temporary-special-attack-grants",
       "category": "extension-needed",
@@ -1827,12 +1930,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:187",
-      "name": "Caliban",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:188",
       "name": "Call In A Marker",
       "type": "conflict",
@@ -2271,12 +2368,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:310",
-      "name": "Dangerous Game",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:312",
       "name": "Dark Talia",
       "type": "character",
@@ -2688,12 +2779,6 @@
       "id": "owner:435",
       "name": "Electron Incantation",
       "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:437",
-      "name": "Elite Black Omega",
-      "type": "fleet",
       "category": "unreviewed"
     },
     {
@@ -3153,12 +3238,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:561",
-      "name": "G'Drog",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:565",
       "name": "G'Kar",
       "type": "character",
@@ -3245,12 +3324,6 @@
     {
       "id": "owner:583",
       "name": "General Ivanova",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:584",
-      "name": "General Na'Tok",
       "type": "character",
       "category": "unreviewed"
     },
@@ -3909,12 +3982,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:773",
-      "name": "Lady Na'Toth",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:774",
       "name": "Lady Timov",
       "type": "character",
@@ -3977,12 +4044,6 @@
     {
       "id": "owner:790",
       "name": "Lemm Uh'Ekim",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:792",
-      "name": "Lennier",
       "type": "character",
       "category": "unreviewed"
     },
@@ -4535,18 +4596,6 @@
     {
       "id": "owner:958",
       "name": "N'Grath",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:959",
-      "name": "Na'Far",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:960",
-      "name": "Na'Far",
       "type": "character",
       "category": "unreviewed"
     },
@@ -6708,12 +6757,6 @@
       "id": "owner:1537",
       "name": "Time Jump",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1538",
-      "name": "Time Stabilizer",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {
