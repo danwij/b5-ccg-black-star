@@ -2,10 +2,56 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 979,
-  "assessedBlockedCount": 33,
-  "unreviewedCount": 946,
+  "blockedCount": 974,
+  "assessedBlockedCount": 32,
+  "unreviewedCount": 942,
   "tasks": [
+    {
+      "id": "deck-hand-inspection-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:24",
+          "name": "Abbut",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Rotate to look at the bottom 10 cards on any deck. (Return in same order.) You may apply influence equal to half Abbut's Intrigue to use his Intrigue as Psi for the rest of the turn."
+        },
+        {
+          "id": "owner:1113",
+          "name": "Portents",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "For each seeress you rotate while playing this event, you may examine one player's hand."
+        },
+        {
+          "id": "owner:1151",
+          "name": "Psi Corps Intelligence",
+          "type": "group",
+          "coverage": "enabled",
+          "effectiveText": "Rotate this group to look at the top two cards of your deck.  Or, rotate this group to initiate an additional Psi conflict with another player.  If successful, look at the top four cards of his deck.  In either case you may place one card you have seen at the bottom of that deck."
+        },
+        {
+          "id": "owner:1152",
+          "name": "Psi Corps Intelligence",
+          "type": "group",
+          "coverage": "enabled",
+          "effectiveText": "Psi Corps Group. This group may be sponsored as if it were not a Psi Corps card. If your ambassador is a Psi Cop, you may sponsor this group for half cost. Rotate this group to look at the top two cards of your deck. Or, rotate this group (during the Conflict Round) to initiate an additional Psi Conflict with another target player. If successful, look at the top four cards of his deck. In either case, you may place one card you have seen at the bottom of that deck."
+        },
+        {
+          "id": "owner:1199",
+          "name": "Ranger Operations",
+          "type": "group",
+          "coverage": "enabled",
+          "effectiveText": "Rotate, apply 5 influence and target another player. Turn over the top card of his deck.  If the card is a character which could be sponsored, put it into play for the target player as a supporting character. If not, discard the card."
+        }
+      ],
+      "capability": "Private deck-end inspection, paid hand inspections, optional bottom placement and revealed sponsor entry",
+      "evidence": "docs/deck-hand-inspection-batch.md; inspectCards/beginCardInspection; R2:p17:e3,p94:e4-e7,p96:e12-e13,p97:e1-e2",
+      "gap": "Completed all five printings; 17,304 full-suite tests, 12,047 matrix cases and 60 dedicated whole-card/client tests pass. Reuse ordered private deck inspection, optional single bottom placement, paid Seeress subset costs, repeated optional hand inspection, group-origin additional conflicts and native sponsorship eligibility separate from costs. The two PCI printings retain distinct behavior and share Limited identity. Final validation is recorded in docs/deck-hand-inspection-batch.md.",
+      "acceptance": "All five complete printed texts, private projection/order and snapshot checks, real optional choices, cardless additional Psi conflicts, Corps designation versus entry exemptions, sponsorship state/marks versus affordability, Drakh and replacement-only exceptions, reversal provenance, matrix and regressions.",
+      "blockedCount": 0
+    },
     {
       "id": "group-activation-five",
       "category": "extension-needed",
@@ -1689,24 +1735,6 @@
       "evidence": "stats.ts continuous-source scans; cardTextBlanked; targeted-effect validation",
       "gap": "Needs a cross-pipeline effect applicability policy; exact scope requires rules review rather than treating this as text blanking.",
       "acceptance": "Distinguish faction effects, directly attached effects, external effects, control changes and source removal.",
-      "blockedCount": 1
-    },
-    {
-      "id": "bottom-deck-inspection",
-      "category": "extension-needed",
-      "cards": [
-        {
-          "id": "owner:24",
-          "name": "Abbut",
-          "type": "character",
-          "coverage": "blocked",
-          "effectiveText": "Rotate to look at the bottom 10 cards on any deck. (Return in same order.) You may apply influence equal to half Abbut's Intrigue to use his Intrigue as Psi for the rest of the turn."
-        }
-      ],
-      "capability": "Private bottom-deck inspection and paid ability conversion",
-      "evidence": "inspectCards currently exposes zone/count; grantAbilityConversion",
-      "gap": "Add bottom-of-deck selection without reorder; snapshot half-Intrigue payment and turn-limited conversion.",
-      "acceptance": "Inspect bottom ten privately, preserve order, small decks, payment rounding, expiry and conversion stacking.",
       "blockedCount": 1
     },
     {
@@ -5518,12 +5546,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1113",
-      "name": "Portents",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1114",
       "name": "Portrait of the Past",
       "type": "event",
@@ -5677,18 +5699,6 @@
       "id": "owner:1149",
       "name": "Psi Attack",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1151",
-      "name": "Psi Corps Intelligence",
-      "type": "group",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1152",
-      "name": "Psi Corps Intelligence",
-      "type": "group",
       "category": "unreviewed"
     },
     {
@@ -5887,12 +5897,6 @@
       "id": "owner:1198",
       "name": "Ranger Lennier",
       "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1199",
-      "name": "Ranger Operations",
-      "type": "group",
       "category": "unreviewed"
     },
     {

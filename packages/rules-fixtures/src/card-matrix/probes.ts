@@ -1,3 +1,4 @@
+import {deckInspectionIds,probeDeckInspection} from "../deck-hand-inspection-fixtures";
 import {groupActivationIds,probeGroupActivation} from "../group-activation-fixtures";
 import {persistentPolicyCardIds,probeConflictPolicyCard} from "../conflict-policy-card-fixtures";
 import {futureIds,probeFuture} from "../future-economy-fixtures";
@@ -292,6 +293,7 @@ export function probeSpot(plan: CardTestPlan): void {
  * attack exchange / participation / influence floors.
  */
 export function probeCore(plan: CardTestPlan): void {
+  if(deckInspectionIds.includes(plan.card.id)){probeDeckInspection(plan.card.id);return;}
   if(groupActivationIds.includes(plan.card.id)){probeGroupActivation(plan.card.id);return;}
   if(persistentPolicyCardIds.includes(plan.card.id)){probeConflictPolicyCard(plan.card.id);return;}
   if(futureIds.includes(plan.card.id)){probeFuture(plan.card.id);return;}
@@ -345,6 +347,7 @@ export function probeCore(plan: CardTestPlan): void {
  * Also asserts the nearest illegal neighbor when a target kind exists.
  */
 export function probeMechanism(plan: CardTestPlan): void {
+  if(deckInspectionIds.includes(plan.card.id)){probeDeckInspection(plan.card.id);return;}
   if(groupActivationIds.includes(plan.card.id)){probeGroupActivation(plan.card.id);return;}
   if(persistentPolicyCardIds.includes(plan.card.id)){probeConflictPolicyCard(plan.card.id);return;}
   if(futureIds.includes(plan.card.id)){probeFuture(plan.card.id);return;}
@@ -2370,6 +2373,7 @@ export function probeMechanism(plan: CardTestPlan): void {
  * Asserts type eligibility and, for fleet-AOE aftermaths, that each fleet is a participant target.
  */
 export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefinition, interactType: CardType): void {
+  if(deckInspectionIds.includes(plan.card.id)){probeDeckInspection(plan.card.id,counterpart);return;}
   if(groupActivationIds.includes(plan.card.id)){probeGroupActivation(plan.card.id,counterpart);return;}
   if(persistentPolicyCardIds.includes(plan.card.id)){probeConflictPolicyCard(plan.card.id,counterpart);return;}
   if(futureIds.includes(plan.card.id)){probeFuture(plan.card.id,counterpart);return;}
@@ -2703,6 +2707,7 @@ export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefini
  * Layer: property — short sequence keeps invariants after the card is in the match.
  */
 export function probeProperty(plan: CardTestPlan): void {
+  if(deckInspectionIds.includes(plan.card.id)){probeDeckInspection(plan.card.id);return;}
   if(groupActivationIds.includes(plan.card.id)){probeGroupActivation(plan.card.id);return;}
   if(persistentPolicyCardIds.includes(plan.card.id)){probeConflictPolicyCard(plan.card.id);return;}
   if(futureIds.includes(plan.card.id)){probeFuture(plan.card.id);return;}

@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 979 blocked printings; 33 assessed; 946 unreviewed. 69 work packages cover the assessed sample. These are not 69 missing engine primitives.
+Current generated pool: 974 blocked printings; 32 assessed; 942 unreviewed. 69 work packages cover the assessed sample. These are not 69 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,26 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### deck-hand-inspection-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Private deck-end inspection, paid hand inspections, optional bottom placement and revealed sponsor entry.
+
+Cards:
+
+- Abbut (owner:24; character; enabled)
+- Portents (owner:1113; event; enabled)
+- Psi Corps Intelligence (owner:1151; group; enabled)
+- Psi Corps Intelligence (owner:1152; group; enabled)
+- Ranger Operations (owner:1199; group; enabled)
+
+Existing code to inspect: docs/deck-hand-inspection-batch.md; inspectCards/beginCardInspection; R2:p17:e3,p94:e4-e7,p96:e12-e13,p97:e1-e2.
+
+Remaining assessment/work: Completed all five printings; 17,304 full-suite tests, 12,047 matrix cases and 60 dedicated whole-card/client tests pass. Reuse ordered private deck inspection, optional single bottom placement, paid Seeress subset costs, repeated optional hand inspection, group-origin additional conflicts and native sponsorship eligibility separate from costs. The two PCI printings retain distinct behavior and share Limited identity. Final validation is recorded in docs/deck-hand-inspection-batch.md.
+
+Acceptance focus: All five complete printed texts, private projection/order and snapshot checks, real optional choices, cardless additional Psi conflicts, Corps designation versus entry exemptions, sponsorship state/marks versus affordability, Drakh and replacement-only exceptions, reversal provenance, matrix and regressions.
 
 ### group-activation-five
 
@@ -965,22 +985,6 @@ Existing code to inspect: stats.ts continuous-source scans; cardTextBlanked; tar
 Remaining assessment/work: Needs a cross-pipeline effect applicability policy; exact scope requires rules review rather than treating this as text blanking.
 
 Acceptance focus: Distinguish faction effects, directly attached effects, external effects, control changes and source removal.
-
-### bottom-deck-inspection
-
-Classification: extension-needed. Currently blocked: 1.
-
-Capability: Private bottom-deck inspection and paid ability conversion.
-
-Cards:
-
-- Abbut (owner:24; character; blocked)
-
-Existing code to inspect: inspectCards currently exposes zone/count; grantAbilityConversion.
-
-Remaining assessment/work: Add bottom-of-deck selection without reorder; snapshot half-Intrigue payment and turn-limited conversion.
-
-Acceptance focus: Inspect bottom ten privately, preserve order, small decks, payment rounding, expiry and conversion stacking.
 
 ### sponsor-promote-cost-window
 

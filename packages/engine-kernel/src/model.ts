@@ -118,6 +118,7 @@ export interface CardInstance {
   sponsoredAtTurn?: number;
   sponsoredBySeat?: string;
   chosenEffectRace?: string;
+  inspectionRotationCosts?: Array<{id:string;generation:number}>;
   additionalLeaderOf?: string[];
   participationGuards?: Array<{id:string;turn:number;generation:number}>;
   /** Current racial loyalty; raw printing remains immutable. Cleared on departure. */
@@ -230,6 +231,7 @@ export interface CardInstance {
 }
 
 export interface FactionState {
+  psiInspectionDeclinedTurn?: number;
   bankedSponsorshipDiscount?: number;
   typedSponsorshipDiscounts?: Array<{ amount: number; trait?: string; race?:string; turn: number }>;
   directRatingBonusApplied?:number;
@@ -280,6 +282,7 @@ export interface Commitment {
 }
 
 export interface ConflictState {
+  deckInspectionReward?: {sourceId:string;deckSeat:string;amount:number;applied?:boolean};
   elderTarget?: "shadow"|"vorlon";
   elderRewardApplied?: boolean;
   isaDeclarationChecked?: boolean;
@@ -298,7 +301,7 @@ export interface ConflictState {
   fleetSupportEntries?: Array<{ id: string; generation: number }>;
   neutralizedCharacterEntries?: Array<{ id: string; generation: number; seatId: string; multiple: boolean }>;
   id: string;
-  origin: "card" | "agenda" | "war";
+  origin: "card" | "agenda" | "war" | "group";
   initiatorSeat: string;
   type: string;
   cardInstanceId: string | null;

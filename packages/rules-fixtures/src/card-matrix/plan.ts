@@ -365,6 +365,8 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
  */
 export function interactionTypesFor(card: CardDefinition, behavior: Behavior | undefined): CardType[] {
   const into = new Set<CardType>();
+  const inspectionOps=[...(behavior?.event?.ops??[]),...(behavior?.group?.activated?.ops??[]),...(behavior?.character?.activatedChoices??[]).flatMap(c=>c.ops)];
+  if(inspectionOps.some(op=>op.op==="inspectDeckAndBottom" || op.op==="revealSponsorTopCharacter" || op.op==="inspectHandsFromRotations" || (op.op==="inspectCards" && op.deckEnd==="bottom")))for(const type of ["character","group","fleet","location","enhancement","event","agenda","conflict","aftermath","contingency"]as CardType[])addType(into,type);
   if(behavior?.group?.activatedChoices?.some(choice=>choice.target==="conflict"))addType(into,"conflict");
   if(behavior?.group?.activated?.rotateNamedCost)addType(into,"fleet");
   if(behavior?.group?.activated?.ops.some(op=>op.op==="boostRaceCharacters"))addType(into,"character");

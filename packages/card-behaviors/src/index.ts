@@ -36,6 +36,9 @@ export type CouncilVoteAction =
 export interface CouncilVoteSpec { pass:CouncilVoteAction[]; fail:CouncilVoteAction[]; always?:CouncilVoteAction[] }
 
 export type EffectOp =
+  | {op:"inspectDeckAndBottom";amount:number;who:"actor"|"target"}
+  | {op:"revealSponsorTopCharacter"}
+  | {op:"inspectHandsFromRotations"}
   | {op:"boostRaceCharacters";race:string;excludeTrait?:string;abilities:AbilityName[];amount:number}
   | {op:"scheduleEconomy";kind:"locations"|"second-conflict"|"strife-sponsors"|"marks"|"catchup-draw"}
   | {op:"becomeIsaGlobalAftermath"}
@@ -82,7 +85,7 @@ export type EffectOp =
   | { op: "boostCharactersPerDestiny" }
   | { op: "grantChaosPerTargetMarks"; mark: MarkName; base: number }
   | { op: "turnRule"; kind: TurnRuleKind; nextTurn?: boolean; race?: string; fromRace?: string }
-  | { op: "inspectCards"; zone: "hand" | "deck"; amount?: number; optionalOtherPlayer?: boolean }
+  | { op: "inspectCards"; zone: "hand" | "deck"; amount?: number; optionalOtherPlayer?: boolean; deckEnd?: "top" | "bottom"; deckOwner?: "actor" | "target" }
   | { op: "drawThenDiscardDrawn"; draw: number; discard: number }
   | { op: "drawThenBottomHand"; draw: number; bottom: number }
   | { op: "discardHandTypeOrShow"; cardType: "character" | "fleet" | "group" | "event" | "enhancement" | "aftermath"; amount: number }
@@ -466,6 +469,7 @@ export interface CharacterAbilityTrade {
 }
 
 export interface EventBehavior {
+  rotationInspectionTrait?: string;
   findFocus?: boolean;
   irrevocableWhileTargetDrakh?: boolean;
   requireConflictTargetCharacter?: boolean;
@@ -609,6 +613,8 @@ export interface DiscardRecoveryAction {
 }
 
 export interface ActivatedBehavior {
+  currentAbilityCost?: {ability:AbilityName;divisor:number};
+  opsTargetSelf?: boolean;
   /** Ordered, original-owner discard access; never infer chronology from enumeration. */
   orderedDiscard?: "top-to-deck" | "bottom-to-deck" | "borrow-character" | "play-event";
   allowNeutralized?: boolean;
@@ -944,6 +950,9 @@ export interface CharacterBehavior {
 }
 
 export interface GroupBehavior {
+  additionalPsiInspection?: boolean;
+  sponsorOutsideCorpsQuota?: boolean;
+  halfCostWithPsiCopAmbassador?: boolean;
   chooseEffectRaceOnEntry?: boolean;
   sponsorLimitPerSeat?: number;
   activatedChoices?: ActivatedBehavior[];
@@ -1979,6 +1988,12 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "location.racial-homeworld", location: { racialHomeworld: true, rotateForConflictInfluenceBonus: 1 } }),
   behavior({ id: "group.lurkers", group: { activated: { rotate: true, target: "any-in-play", targetParticipatingConflictType: "intrigue", validateTargets: true, ops: [{ op: "dealDamage", amount: 1, attack: false }] } } }),
   behavior({id:"fixture.conflict.raises-tensions",conflict:{conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,onWin:[{op:"adjustTension",amount:1}]}}),
+  behavior({id:"conflict.psi-corps-inspection",conflict:{conflictType:"psi",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0}}),
+  behavior({id:"event.portents",event:{influenceCost:1,target:"none",recordEffects:true,rotationInspectionTrait:"Seeress",ops:[{op:"inspectHandsFromRotations"}]}}),
+  behavior({id:"group.psi-corps-intelligence-original",group:{additionalPsiInspection:true,psiCorpsCard:true,sponsorOutsideCorpsQuota:true,activated:{rotate:true,target:"none",validateTargets:true,ops:[{op:"inspectDeckAndBottom",amount:2,who:"actor"}]}}}),
+  behavior({id:"group.psi-corps-intelligence",group:{additionalPsiInspection:true,psiCorpsCard:true,sponsorOutsideCorpsQuota:true,halfCostWithPsiCopAmbassador:true,activated:{rotate:true,target:"none",validateTargets:true,ops:[{op:"inspectDeckAndBottom",amount:2,who:"actor"}]}}}),
+  behavior({id:"group.ranger-operations",group:{activated:{rotate:true,influenceCost:5,target:"faction",validateTargets:true,ops:[{op:"revealSponsorTopCharacter"}]}}}),
+  behavior({id:"character.abbut",character:{activatedChoices:[{choiceId:"inspect",label:"Rotate to inspect a deck's bottom ten",rotate:true,target:"faction",allowSelfFactionTarget:true,validateTargets:true,ops:[{op:"inspectCards",zone:"deck",amount:10,deckEnd:"bottom",deckOwner:"target"}]},{choiceId:"conversion",label:"Pay half current Intrigue to use Intrigue as Psi this turn",rotate:false,allowRotated:true,target:"none",currentAbilityCost:{ability:"intrigue",divisor:2},opsTargetSelf:true,validateTargets:true,ops:[{op:"grantAbilityConversion",conversion:{source:"intrigue",as:"psi"}}]}]}}),
   behavior({id:"group.government-opposition",group:{chooseEffectRaceOnEntry:true,activated:{rotate:true,target:"group",targetChosenEffectRace:true,payTargetPrintedCost:true,payTargetPrintedCostWithoutDiscount:true,validateTargets:true,ops:[{op:"suppressTextUntilEot",anyCard:true}]}}}),
   behavior({id:"group.heralds-of-the-grey",group:{activated:{rotate:true,target:"none",rotateNamedCost:{name:"Grey Council Fleet",type:"fleet"},validateTargets:true,ops:[{op:"boostRaceCharacters",race:"Minbari",excludeTrait:"Grey Council Member",abilities:["diplomacy","leadership"],amount:1}]}}}),
   behavior({id:"group.influential-lords",group:{activatedChoices:[{choiceId:"diplomacy",label:"Provide +5 Diplomacy support",rotate:true,target:"conflict",requireInfluenceRewardRace:"Centauri",supportStrengthAbility:"diplomacy",fixedRewardSupport:5,validateTargets:true,ops:[]},{choiceId:"intrigue",label:"Provide +3 Intrigue support",rotate:true,target:"conflict",requireInfluenceRewardRace:"Centauri",supportStrengthAbility:"intrigue",fixedRewardSupport:3,validateTargets:true,ops:[]}]}}),

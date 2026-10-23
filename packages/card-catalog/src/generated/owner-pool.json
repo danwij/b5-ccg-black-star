@@ -1218,7 +1218,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate to look at the bottom 10 cards on any deck. (Return in same order.) You may apply influence equal to half Abbut's Intrigue to use his Intrigue as Psi for the rest of the turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.abbut"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "abbut.webp"
@@ -1235,9 +1237,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.abbut; docs/deck-hand-inspection-batch.md; phase4-abbut.test.ts; phase4-deck-hand-inspection.test.ts; deck-hand-inspection-choice.test.ts; R1 costs, information and C48; R2:p17:e3,p94:e4-e7,p96:e12-e13,p97:e1-e2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -56752,7 +56754,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "For each seeress you rotate while playing this event, you may examine one player's hand."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.portents"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "portents.webp"
@@ -56769,9 +56773,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.portents; docs/deck-hand-inspection-batch.md; phase4-abbut.test.ts; phase4-deck-hand-inspection.test.ts; deck-hand-inspection-choice.test.ts; R1 costs, information and C48; R2:p17:e3,p94:e4-e7,p96:e12-e13,p97:e1-e2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -58657,7 +58661,7 @@
     "printedRace": "Human",
     "species": [],
     "personalityKey": null,
-    "identityKey": "owner:1151",
+    "identityKey": "identity.psi-corps-intelligence",
     "printedCost": 6,
     "printedAbilities": {},
     "printedMarks": {},
@@ -58667,7 +58671,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate this group to look at the top two cards of your deck.  Or, rotate this group to initiate an additional Psi conflict with another player.  If successful, look at the top four cards of his deck.  In either case you may place one card you have seen at the bottom of that deck."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.psi-corps-intelligence-original"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "psi_corps_intelligence_(bester).webp"
@@ -58684,9 +58690,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[search-shuffle, activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: group.psi-corps-intelligence-original; docs/deck-hand-inspection-batch.md; phase4-abbut.test.ts; phase4-deck-hand-inspection.test.ts; deck-hand-inspection-choice.test.ts; R1 costs, information and C48; R2:p17:e3,p94:e4-e7,p96:e12-e13,p97:e1-e2.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -58705,7 +58711,7 @@
     "printedRace": "Human",
     "species": [],
     "personalityKey": null,
-    "identityKey": "owner:1152",
+    "identityKey": "identity.psi-corps-intelligence",
     "printedCost": 6,
     "printedAbilities": {},
     "printedMarks": {},
@@ -58715,7 +58721,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Psi Corps Group. This group may be sponsored as if it were not a Psi Corps card. If your ambassador is a Psi Cop, you may sponsor this group for half cost. Rotate this group to look at the top two cards of your deck. Or, rotate this group (during the Conflict Round) to initiate an additional Psi Conflict with another target player. If successful, look at the top four cards of his deck. In either case, you may place one card you have seen at the bottom of that deck."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.psi-corps-intelligence"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "psi_corps_intelligence_(psi).webp"
@@ -58732,9 +58740,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, search-shuffle, psi-corps, activated-rotate] wave=politics",
+    "coverageNote": "Enabled published-original-v1: group.psi-corps-intelligence; docs/deck-hand-inspection-batch.md; phase4-abbut.test.ts; phase4-deck-hand-inspection.test.ts; deck-hand-inspection-choice.test.ts; R1 costs, information and C48; R2:p17:e3,p94:e4-e7,p96:e12-e13,p97:e1-e2.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -61076,7 +61084,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate, apply 5 influence and target another player. Turn over the top card of his deck.  If the card is a character which could be sponsored, put it into play for the target player as a supporting character. If not, discard the card."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.ranger-operations"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "ranger_operations.webp"
@@ -61093,9 +61103,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: group.ranger-operations; docs/deck-hand-inspection-batch.md; phase4-abbut.test.ts; phase4-deck-hand-inspection.test.ts; deck-hand-inspection-choice.test.ts; R1 costs, information and C48; R2:p17:e3,p94:e4-e7,p96:e12-e13,p97:e1-e2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
