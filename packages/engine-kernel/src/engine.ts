@@ -1845,12 +1845,26 @@ export class Engine {
       }, 0);
   }
 
+  /** R2:p28:e7: Declaration determines conflict effects at reveal, not resolution. */
+  private determineDeclarationConflict(conflict:ConflictState):void {
+    const card=conflict.cardInstanceId && this.state.instances[conflict.cardInstanceId];
+    if(!card)return;
+    conflict.declarationSourceGeneration=card.entryGeneration;
+    conflict.declarationBlankedAtReveal=declarationBlanks(this.state,card,this.deps.catalog);
+    const effect=this.behavior(card)?.conflict;
+    if(!effect)return;
+    conflict.resolveFirst=effect.resolveFirst;
+    conflict.rewardMargin=effect.rewardMargin;
+    conflict.multiSide=effect.multiSide;
+    conflict.automaticOpposition=effect.automaticOpposition;
+  }
+
   private revealConflicts(): void {
     const declared = this.state.conflicts.filter((conflict) => conflict.status === "declared").sort((a, b) => a.declarationOrder - b.declarationOrder);
     for (const conflict of declared) {
       conflict.faceDown = false;
       conflict.status = "initiated";
-      if(conflict.cardInstanceId)conflict.declarationBlankedAtReveal=declarationBlanks(this.state,this.state.instances[conflict.cardInstanceId],this.deps.catalog);
+      this.determineDeclarationConflict(conflict);
       this.applyInitiationSupport(conflict);
       if (conflict.cardInstanceId) {
         const card = this.state.instances[conflict.cardInstanceId];
@@ -13636,7 +13650,7 @@ export class Engine {
       automaticOpposition: partial.automaticOpposition,
     };
     this.state.conflicts.push(conflict);
-    if (conflict.status === "initiated") this.applyInitiationSupport(conflict);
+    if (conflict.status === "initiated") {this.determineDeclarationConflict(conflict);this.applyInitiationSupport(conflict);}
     return conflict;
   }
 
@@ -13780,9 +13794,9 @@ export class Engine {
     if (!card) return undefined;
     const id = this.def(card).behaviorRefsByRuleset[this.state.manifest.rulesetId];
     const original=getBehavior(id);
-    if(original && declarationBlanks(this.state,card,this.deps.catalog)){
-      const revealed=this.state.conflicts.find(conflict=>conflict.cardInstanceId===card.id && conflict.declarationBlankedAtReveal===false);
-      if(revealed)return original;
+    const revealed=original?.conflict && [...this.state.conflicts].reverse().find(conflict=>conflict.cardInstanceId===card.id && conflict.declarationBlankedAtReveal!==undefined && (conflict.declarationSourceGeneration===undefined || conflict.declarationSourceGeneration===card.entryGeneration));
+    const declarationBlanked=revealed ? revealed.declarationBlankedAtReveal : declarationBlanks(this.state,card,this.deps.catalog);
+    if(original && declarationBlanked){
       if(original.agenda)return {id:original.id,agenda:{hidden:original.agenda.hidden,major:original.agenda.major,blocksStandardVictory:original.agenda.blocksStandardVictory}};
       if(original.conflict)return {id:original.id,conflict:{conflictType:original.conflict.conflictType,resolveFirst:false,rewardMargin:null,multiSide:false,war:original.conflict.war,automaticOpposition:0}};
     }

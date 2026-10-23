@@ -277,6 +277,7 @@ export interface Commitment {
 
 export interface ConflictState {
   declarationBlankedAtReveal?: boolean;
+  declarationSourceGeneration?: number;
   discardSourceOnWin?: {id:string;generation:number};
   targetCardGeneration?: number;
   /** Instant applied strength, distinct from commitments and removed by its own reversal record. */
