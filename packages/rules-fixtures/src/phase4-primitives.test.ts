@@ -1,3 +1,4 @@
+import {chooseAction} from "./passive-wave-fixtures";
 import {finishDiscardChoices} from "./discard-integration-fixtures";
 import { describe, expect, it } from "vitest";
 import { OWNER_POOL, catalogMap } from "@b5/card-catalog";
@@ -1077,8 +1078,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       undefined,
       getBehavior("character.doctor-sheridan")!.character!.activatedChoices![1],
     );
-    expect(captured.suppressed).toBe(false);
-    expect(captured.suppressionClearedUntilEot).toBe(true);
+    expect(engine["hostTextBlanked"](captured)).toBe(false);
+    expect(engine.state.actionGrants).toEqual(expect.arrayContaining([expect.objectContaining({targetId:captured.id,generation:captured.entryGeneration,kind:"clearSuppression"})]));
   });
 
   it("Shadow Symbiont attaches to its character target on win", () => {
@@ -5785,6 +5786,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       must(play(engine, HUMAN, leader.id));
     }
     expect(aftermath.attachedTo).toBe(leader.id);
+    must(chooseAction(engine, NARN, `lead:${leader.id}:${fleet.id}`));
     expect(engine["cannotDeclareAttack"](fleet)).toBe(true);
 
     // Illegal: no attack commitment by a led fleet.
@@ -6205,6 +6207,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     leader.faceDown = false;
     fleet.zone = "support";
     fleet.faceDown = false;
+    leader.printedDelta.leadership = 2; // The fixture diplomat needs Leadership to lead legally.
     leader.leaderOf = fleet.id;
     const lost = {
       id: "disgrace-conflict",
@@ -6281,6 +6284,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       won: null as boolean | null,
       commitments: [],
     };
+    must(chooseAction(engine, NARN, `lead:${leader.id}:${fleet.id}`));
     expect(engine["canParticipate"](fleet, next, "support")).toBe(false);
     expect(engine["cannotDeclareAttack"](fleet, next)).toBe(true);
   });

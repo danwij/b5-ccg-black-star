@@ -36,6 +36,7 @@ export type CouncilVoteAction =
 export interface CouncilVoteSpec { pass:CouncilVoteAction[]; fail:CouncilVoteAction[]; always?:CouncilVoteAction[] }
 
 export type EffectOp =
+  | {op:"becomeIsaGlobalAftermath"}
   | {op:"findFocusAgenda"}
   | {op:"grantChaosPerRaceInfluence";race:string;per:number}
   | {op:"oppositionPerInitiatorMarks";mark:MarkName}
@@ -975,6 +976,13 @@ export interface GroupBehavior {
 
 /** Enhancement continuous / activated effects. */
 export interface EnhancementBehavior {
+  declarationOfPrinciples?: boolean;
+  rangersIsaPolicy?: boolean;
+  requireIsaSponsor?: boolean;
+  irrevocable?: boolean;
+  irrevocableAtIsaMembers?: number;
+  shareFactionEnhancementsWithIsa?: boolean;
+  sponsorApplicationPerIsaMember?: number;
   influenceOnlyPower?: "target" | "global";
   discardForUnrestMultiple?: number;
   untargetableByEvents?: boolean;
@@ -1237,6 +1245,7 @@ export interface CrusadeBehavior {
 }
 
 export interface ConflictBehavior {
+  requireFreeTradeBetweenIsaMembers?: boolean;
   /** Reviewed Empire Builder admission; absent is not certified unrestricted. */
   unrestrictedParticipation?: boolean;
   validateTargetEntries?: boolean;
@@ -1747,6 +1756,7 @@ export interface LocationBehavior {
 }
 
 export interface Behavior {
+  isaAftermathPolicy?: "free-trade" | "universal-policeman";
   discardRecoveryActions?: DiscardRecoveryAction[];
   constructionDiscount?: { amount: number; fleetsOnly?: boolean };
   id: string;
@@ -1942,6 +1952,14 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "enhancement.exploitation", enhancement: { attachTo: "location", allowNeutralizedHost: true, uniquePerHost: true, requireForeignRaceLocation: true, restoreCapturedLocationText: true } }),
   behavior({id:"event.find-focus",event:{influenceCost:8,target:"none",findFocus:true,irreversibleEffectReason:"Search and shuffle cannot be reversed (REV01).",ops:[{op:"findFocusAgenda"}]}}),
   behavior({id:"aftermath.foiled-scheme",aftermath:{needsWon:false,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,target:"initiator-agenda",failedMarginAtLeast:25,suppressHostAgendaPower:true,transferOnAgendaReplacement:true,remainsInPlay:true,validateTargetEntries:true,ops:[]}}),
+  behavior({id:"fixture.enhancement.faction-self-only",enhancement:{targetFaction:true,targetSelfFaction:true}}),
+  behavior({id:"fixture.enhancement.faction-race-only",enhancement:{targetFaction:true,targetFactionRace:"Narn"}}),
+  behavior({id:"enhancement.declaration-of-principles",enhancement:{global:true,irrevocable:true,declarationOfPrinciples:true}}),
+  behavior({id:"enhancement.the-rangers",enhancement:{global:true,rangersIsaPolicy:true,requireIsaSponsor:true,irrevocableAtIsaMembers:3}}),
+  behavior({id:"conflict.universal-policeman",isaAftermathPolicy:"universal-policeman",conflict:{conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,onWin:[{op:"becomeIsaGlobalAftermath"}]}}),
+  behavior({id:"enhancement.we-are-one",enhancement:{global:true,shareFactionEnhancementsWithIsa:true,sponsorApplicationPerIsaMember:1}}),
+  behavior({id:"conflict.isa-free-trade",isaAftermathPolicy:"free-trade",conflict:{conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,requireFreeTradeBetweenIsaMembers:true,onWin:[{op:"becomeIsaGlobalAftermath"}]}}),
+  behavior({id:"fixture.enhancement.isa-relay-host",enhancement:{global:true,shareFactionEnhancementsWithIsa:true}}),
   behavior({id:"enhancement.to-stand-alone",enhancement:{targetFaction:true,influenceOnlyPower:"target",discardForUnrestMultiple:5}}),
   behavior({id:"agenda.vorlon-universe",agenda:{hidden:false,major:true,blocksStandardVictory:true,sponsorMinimumPower:20,victoryAllFactionMarkAndHighestInfluence:"vorlon"}}),
   behavior({id:"enhancement.we-are-not-impressed",enhancement:{global:true,influenceOnlyPower:"global",untargetableByEvents:true,generatedDiscardConflict:true}}),

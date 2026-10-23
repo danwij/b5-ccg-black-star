@@ -104,6 +104,9 @@ export interface ReadyActionReceipt {
   dispositions: Array<{actionId:string;revision:number;before:{canceled:boolean;preserved:boolean};after:{canceled:boolean;preserved:boolean};sourceId:string;generation:number}>;
 }
 export interface CardInstance {
+  activeIsaAftermathPolicy?: boolean;
+  convertedCardType?: "aftermath";
+  isaEnhancementRelay?: import("./faction-enhancement-targets").IsaEnhancementRelay;
   uncontrolledGlobal?: boolean;
   activationTargetUses?:Array<{turn:number;seatId:string;generation:number}>;
   chosenSponsorshipRace?:string;
@@ -123,6 +126,7 @@ export interface CardInstance {
   temporaryMarkGrants?: Array<{ id: string; mark: MarkName; amount: number; turn: number }>;
   hostAbilitySelection?: { ability: AbilityName; hostGeneration: number };
   aftermathDevelopment?: { hostGeneration: number; ability?: AbilityName; amount?: number; thresholdReduction?: number };
+  sponsorshipFactionDestination?: {kind:"faction";seatId:string}|{kind:"isa-relay";hostId:string;generation:number};
   sponsorshipHostId?: string;
   sponsorshipHostGeneration?: number;
   /** Aggregate depleted attachment grants: marks have no source identity. */
@@ -272,6 +276,7 @@ export interface Commitment {
 }
 
 export interface ConflictState {
+  declarationBlankedAtReveal?: boolean;
   discardSourceOnWin?: {id:string;generation:number};
   targetCardGeneration?: number;
   /** Instant applied strength, distinct from commitments and removed by its own reversal record. */
@@ -533,6 +538,7 @@ export interface ParticipationEffect {
 }
 
 export interface MatchState {
+  isaFleetTransfer?: {fleetId:string;generation:number;priorPending:PendingChoice|null};
   influenceOnlyAgendaBindings?: Array<{seatId:string;agendaId:string;generation:number}>;
   resolvingConflictId?: string;
   agendaWinMarkTriggers?: string[];

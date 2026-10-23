@@ -219,13 +219,16 @@ describe("Phase 4 mechanism audits", () => {
     const spare = cards(engine.state, HUMAN, "fixture.human.officer")[0];
     spare.zone = "hand";
     spare.faceDown = true;
-    const replaceCard = cards(engine.state, HUMAN, "fixture.event.replace")[0];
-    if (!replaceCard) throw new Error("replace event missing from human pool");
-    replaceCard.zone = "hand";
-    replaceCard.faceDown = true;
-    readyOption(engine, HUMAN, `play:${replaceCard.id}`);
-    must(play(engine, HUMAN, `play:${replaceCard.id}`));
-    if (engine.state.pending?.resume.mode === "event") must(play(engine, HUMAN, host.id));
+    // C34: a valid named replacement grants entry, not attachment transfer.
+    expect(() => engine["finishReplace"](HUMAN, host.id, spare.id, {free:false,transferMarks:false})).toThrow("not legal");
+    const catalog=engine["deps"].catalog;
+    const targetDefinition={...catalog.get(host.definitionId)!,id:"fixture.c34-target",name:"Ko'Dath"};
+    const replacementDefinition={...catalog.get(spare.definitionId)!,id:"fixture.c34-replacement",behaviorRefsByRuleset:{"published-original-v1":"character.natoth-strife"}};
+    catalog.set(targetDefinition.id,targetDefinition);catalog.set(replacementDefinition.id,replacementDefinition);
+    host.definitionId=targetDefinition.id;spare.definitionId=replacementDefinition.id;
+    readyOption(engine,HUMAN,`replace:${host.id}:${spare.id}`);
+    must(play(engine,HUMAN,`replace:${host.id}:${spare.id}`));
+    expect(spare.zone).toBe("support");
     expect(enhancement.zone).toBe("discard");
     expect(enhancement.attachedTo).toBeNull();
   });
@@ -605,41 +608,5 @@ function makeFixture(engine: ReturnType<typeof startAction>, seat: string, defin
 }
 
 function makePublished(engine: ReturnType<typeof startAction>, seat: string, definitionId: string) {
-  const serial = engine.state.nextSerial++;
-  const card = {
-    id: `pub-${serial}`,
-    definitionId,
-    ownerSeat: seat,
-    controllerSeat: seat,
-    zone: "hand" as const,
-    rotated: false,
-    neutralized: false,
-    neutralizedAtTurn: null,
-    normalDamage: 0,
-    severeDamage: 0,
-    marks: {},
-    entryGeneration: 1,
-    secretKey: `secret-pub-${serial}`,
-    faceDown: true,
-    attachedTo: null,
-    leaderOf: null,
-    sustainLeadership: false,
-    continuous: [],
-    printedDelta: {},
-    zeroed: false,
-    resolutionDouble: false,
-    chaos: 0,
-    suppressed: false,
-    capturedFromSeat: null,
-    captureMethod: null,
-    controlUntilEotPriorSeat: null,
-    temporaryUntilEndOfTurn: false,
-    dustNeutralizeAtEot: false,
-    dustStartedZeroPsi: false,
-    storedInstanceIds: [] as string[],
-    storedOnInstanceId: null,
-    lastEntryMethod: null,
-  };
-  engine.state.instances[card.id] = card;
-  return card;
+  return engine["makeInstance"](seat, definitionId, "hand");
 }

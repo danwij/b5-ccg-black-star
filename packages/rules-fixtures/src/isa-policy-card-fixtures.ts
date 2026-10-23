@@ -1,0 +1,11 @@
+import {powerSetup,HUMAN,NARN,must,command,play,chooseAction,injectCard,powerOf} from "./power-basis-card-fixtures";
+export function isaPolicySetup(id="owner:1670",zone:"hand"|"support"="hand"){
+ const s=powerSetup("owner:1543","hand");s.catalog.set("owner:1670",{...s.catalog.get("owner:1670")!,behaviorRefsByRuleset:{"published-original-v1":"enhancement.we-are-one"}});s.catalog.set("owner:550",{...s.catalog.get("owner:550")!,behaviorRefsByRuleset:{"published-original-v1":"conflict.isa-free-trade"}});for(const [id,behavior]of Object.entries({"owner:321":"enhancement.declaration-of-principles","owner:1505":"enhancement.the-rangers","owner:1597":"conflict.universal-policeman"}))s.catalog.set(id,{...s.catalog.get(id)!,behaviorRefsByRuleset:{"published-original-v1":behavior}});s.engine.state.isa={exists:true,founderSeat:HUMAN,members:[HUMAN,NARN]};s.seat.influenceRating=50;s.other.influenceRating=50;
+ const subject=injectCard(s.engine,HUMAN,s.catalog.get(id)!,zone);if(id==="owner:1670"&&zone==="support")subject.uncontrolledGlobal=true;
+ injectCard(s.engine,HUMAN,s.catalog.get("fixture.human.diplomat")!,"innerCircle");return {...s,subject};
+}
+export function sponsorIsa(s:ReturnType<typeof isaPolicySetup>,id=s.subject.id){must(chooseAction(s.engine,HUMAN,`sponsor:${id}`));if(s.engine.state.pending?.resume.flow==="sponsor-pick")must(play(s.engine,HUMAN,s.host.id));}
+export function isaTrade(s:ReturnType<typeof isaPolicySetup>){const relation={id:"isa-test-trade",kind:"free-trade",parties:[HUMAN,NARN],duringCivilWar:false};s.engine.state.relations.push(relation);return relation;}
+export function declareIsaTrade(s:ReturnType<typeof isaPolicySetup>){s.engine.state.phase="conflict";s.engine.state.cursor=0;s.seat.conflictDeclared=false;s.other.conflictDeclared=false;s.engine["promptConflict"]();must(play(s.engine,HUMAN,`declare:${s.subject.id}`));return s.engine.state.conflicts.find(c=>c.cardInstanceId===s.subject.id)!;}
+export function winIsaTrade(s:ReturnType<typeof isaPolicySetup>){const c=declareIsaTrade(s);c.strengthAdjustments=[{id:"isa-win",sourceInstanceId:s.host.id,amount:3,role:"support",sideSeat:HUMAN}];must(chooseAction(s.engine,HUMAN,"pass"));must(chooseAction(s.engine,NARN,"pass"));return c;}
+export {HUMAN,NARN,must,command,play,chooseAction,injectCard,powerOf};

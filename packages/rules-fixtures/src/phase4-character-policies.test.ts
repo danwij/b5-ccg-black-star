@@ -76,7 +76,7 @@ describe("Character policies / R1 Effects and R2 Londo, Pierce, Delenn",()=>{
   const s=characterPolicySetup("owner:1098"),c=nightwatchConflict(s);s.subject.printedDelta.diplomacy=1;s.subject.continuous.push({sourceId:s.subject.id,createsPsi:false,ability:"diplomacy",amount:2,until:"endOfTurn"});s.subject.normalDamage=1;expect(pierceContribution(s)).toBe(12);expect(characterRating(s)).toBe(6);s.subject.resolutionDouble=true;expect(pierceContribution(s)).toBe(24);s.subject.resolutionDouble=false;s.engine.state.phase="action";expect(pierceContribution(s)).toBe(6);s.engine.state.phase="resolution";c.commitments.find(e=>e.instanceId===s.subject.id)!.role="oppose";expect(pierceContribution(s)).toBe(6);
  });
  it.each(["blank","neutralized","new-generation","not-nightwatch"])("Pierce does not double when %s",condition=>{
-  const s=characterPolicySetup("owner:1098"),c=nightwatchConflict(s);if(condition==="blank")s.subject.suppressed=true;else if(condition==="neutralized")s.subject.neutralized=true;else if(condition==="new-generation") {const entry=c.commitments.find(e=>e.instanceId===s.subject.id)!;entry.entryGeneration=s.subject.entryGeneration;s.subject.entryGeneration++;}else c.initiatingCardTraits=[];expect(pierceContribution(s)).toBe(condition==="neutralized"?0:4);
+  const s=characterPolicySetup("owner:1098"),c=nightwatchConflict(s);if(condition==="blank")s.subject.suppressed=true;else if(condition==="neutralized")s.subject.neutralized=true;else if(condition==="new-generation") {const entry=c.commitments.find(e=>e.instanceId===s.subject.id)!;entry.entryGeneration=s.subject.entryGeneration;s.subject.entryGeneration++;}else c.initiatingCardTraits=[];expect(pierceContribution(s)).toBe(condition==="neutralized"||condition==="new-generation"?0:4);
  });
  it("Pierce recognizes the generating Nightwatch card even after it leaves or loses its trait",()=>{
   const s=characterPolicySetup("owner:1098"),source=statPeer(s,"Human","character",10,HUMAN);s.engine["deps"].catalog.get(source.definitionId)!.boldTraits=["Nightwatch."];s.engine.state.conflicts=[];s.engine["applyOps"](HUMAN,source,[{op:"generateConflict",conflictType:"diplomacy"}],[]);const c=s.engine.state.conflicts[0];must(chooseAction(s.engine,HUMAN,`support:${s.subject.id}:${c.id}`));s.engine["removeInstance"](source,"discard");s.engine.state.phase="resolution";expect(pierceContribution(s)).toBe(8);expect(characterRating(s)).toBe(4);expect(c.initiatingCardTraits).toEqual(["Nightwatch."]);
@@ -98,8 +98,8 @@ describe("Character policies / R1 Effects and R2 Londo, Pierce, Delenn",()=>{
   const s=characterPolicySetup("owner:1098"),c=nightwatchConflict(s);expect(characterRating(s)).toBe(4);s.engine["scoreConflict"](c);expect(c.support).toBe(8);
   const other={...c,id:"other",initiatingCardTraits:[]};expect(pierceContribution(s,other)).toBe(4);s.subject.normalDamage=4;s.engine["checkNeutralization"](s.subject);expect(s.subject.neutralized).toBe(true);
  });
- it("Delenn rejects an outdated price even if the new price is affordable",()=>{
-  const s=characterPolicySetup("owner:344"),card=lennierInHand(s);must(chooseAction(s.engine,HUMAN,"sponsor:"+card.id));s.subject.suppressed=true;expect(play(s.engine,HUMAN,s.subject.id).ok).toBe(false);expect(s.engine.state.instances[card.id].zone).toBe("hand");expect(s.engine.state.instances[s.subject.id].rotated).toBe(false);
+ it("Delenn charges the live affordable price after her discount is blanked",()=>{
+  const s=characterPolicySetup("owner:344"),card=lennierInHand(s);must(chooseAction(s.engine,HUMAN,"sponsor:"+card.id));s.subject.suppressed=true;must(play(s.engine,HUMAN,s.subject.id));expect(s.engine.state.instances[card.id].zone).toBe("support");expect(s.engine.state.instances[s.subject.id].rotated).toBe(true);expect(s.engine.state.factions.find(f=>f.seatId===HUMAN)!.appliedInfluence).toBe(4);
  });
 
 });

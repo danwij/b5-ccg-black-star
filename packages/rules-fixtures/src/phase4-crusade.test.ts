@@ -135,41 +135,7 @@ function crusadeDeck(minimum: number): DeckList {
 
 function injectCrusadeAssets(engine: Engine, seat: string, count: number): void {
   for (let i = 0; i < count; i += 1) {
-    const id = `crusade-fill-${seat}-${i}`;
-    engine.state.instances[id] = {
-      id,
-      definitionId: "fixture.crusade.asset",
-      ownerSeat: seat,
-      controllerSeat: seat,
-      zone: "submitted",
-      rotated: false,
-      neutralized: false,
-      neutralizedAtTurn: null,
-      normalDamage: 0,
-      severeDamage: 0,
-      marks: {},
-      entryGeneration: 1,
-      secretKey: `c-${i}`,
-      faceDown: true,
-      attachedTo: null,
-      leaderOf: null,
-      sustainLeadership: false,
-      continuous: [],
-      printedDelta: {},
-      zeroed: false,
-      resolutionDouble: false,
-      chaos: 0,
-      suppressed: false,
-      capturedFromSeat: null,
-      captureMethod: null,
-      controlUntilEotPriorSeat: null,
-      temporaryUntilEndOfTurn: false,
-      dustNeutralizeAtEot: false,
-      dustStartedZeroPsi: false,
-      storedInstanceIds: [],
-      storedOnInstanceId: null,
-      lastEntryMethod: null,
-    };
+    engine["makeInstance"](seat, "fixture.crusade.asset", "submitted");
   }
 }
 

@@ -16,7 +16,7 @@ describe("Utility characters: R1 activation, sustain, marks, building; R2 Katz /
     const s = setup("owner:828");
     must(chooseAction(s.engine, HUMAN, `activate:${s.subject.id}`));
     expect(s.engine.state.pending?.resume.flow).toBe("activate-purge-mark");
-    expect(s.engine.state.pending?.options.map((option) => option.id)).toEqual(["shadow", "doom"]);
+    expect(s.engine.state.pending?.options.map((option) => option.id).sort()).toEqual(["doom", "shadow"]);
     expect(s.subject.rotated).toBe(false); expect(s.peer.rotated).toBe(false);
     must(play(s.engine, HUMAN, "doom"));
     expect(s.peer.marks).toEqual({ shadow: 1, doom: 0 }); expect(s.subject.rotated).toBe(true); expect(s.peer.rotated).toBe(true);

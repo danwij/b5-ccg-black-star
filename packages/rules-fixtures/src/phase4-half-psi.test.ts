@@ -107,10 +107,13 @@ describe("Half-Psi opposition / Strategic Reassignment: R1 Used As / Participati
       { instanceId: s.fleet.id, seatId: HUMAN, sideSeat: HUMAN, role: "support", sourceAbility: "military", asAbility: "military" },
       { instanceId: s.leader.id, seatId: HUMAN, sideSeat: HUMAN, role: "leader", sourceAbility: "leadership", asAbility: "leadership" },
     ];
+    const history={...structuredClone(conflict),id:"resolved-history",status:"resolved" as const,won:true};
+    s.engine.state.conflicts.push(history);
     must(chooseAction(s.engine, HUMAN, `play:${s.subject.id}`));
     if (s.engine.state.pending?.resume.flow === "target") must(play(s.engine, HUMAN, s.leader.id));
     expect(conflict.commitments.some((entry) => entry.instanceId === s.leader.id)).toBe(false);
     expect(conflict.commitments.some((entry) => entry.instanceId === s.fleet.id)).toBe(true);
+    expect(history.commitments.some(entry => entry.instanceId === s.leader.id)).toBe(true);
   });
 
   it.each(halfPsiEventNames)("%s: Not Meant to Be removes permission and retains printed payment (R2 1999-07-30)", (name) => {

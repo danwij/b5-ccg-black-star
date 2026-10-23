@@ -13,7 +13,7 @@ export function hostSetup(id:string) {
  const sponsor=engine.state.instances[seat.ambassadorInstanceId!];sponsor.rotated=false;
  let host;
  if(id==="owner:1562") {seat.race="Minbari";const def={...catalogMap().get("fixture.minbari.ambassador")!,id:"fixture.host-minbari",identityKey:"fixture.host-minbari",startingAmbassador:false};engine["deps"].catalog.set(def.id,def);host=injectCard(engine,HUMAN,def,"innerCircle");seat.ambassadorInstanceId=host.id;}
- else if(id==="owner:479") {host=injectCard(engine,HUMAN,[...catalogMap().values()].find(card=>card.primaryType==="location" && card.printedRace==="Narn")!,"support");host.capturedFromSeat=NARN;host.suppressed=true;}
+ else if(id==="owner:479") {host=injectCard(engine,HUMAN,[...catalogMap().values()].find(card=>card.primaryType==="location" && card.printedRace==="Narn" && !getBehavior(card.behaviorRefsByRuleset["published-original-v1"])?.location?.usableTextWhileCaptured)!,"support");host.capturedFromSeat=NARN;host.suppressed=true;}
  else {const def={...catalogMap().get("fixture.human.diplomat")!,id:"fixture.host-corps",identityKey:"fixture.host-corps",boldTraits:["Psi Corps Character.","Psi Cop."],printedAbilities:{diplomacy:10,intrigue:10,psi:10}};engine["deps"].catalog.set(def.id,def);host=injectCard(engine,HUMAN,def,"support");}
  const subject=injectCard(engine,HUMAN,definition,"hand");subject.marks={};return {engine,definition,seat,sponsor,host,subject};
 }
