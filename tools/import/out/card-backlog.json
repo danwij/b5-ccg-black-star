@@ -2,9 +2,9 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 1004,
+  "blockedCount": 999,
   "assessedBlockedCount": 39,
-  "unreviewedCount": 965,
+  "unreviewedCount": 960,
   "tasks": [
     {
       "id": "paid-activation-batch",
@@ -189,6 +189,70 @@
       "gap": "Completed exactly five. Reuse non-destructive power composition, generation-bound free agenda sponsorship/search, agenda-only counted-power suppression with replacement transfer, a versioned target-authorized removal command during other pending decisions, global non-membership, event targeting immunity, public five-ability cardless conflict declarations and current all-factions-marked alternate victory. We Are One remains blocked on its own full shared-attachment mechanism; track its R2:p137:e6 relay/removal dependency in the ISA policy group.",
       "acceptance": "Full text and exact mappings; normal/illegal/nearby cases, legal free entry and shuffle, mark/rating versus temporary allowance, stale generations/zones/owners, replacement, blank/removal, saved/public/private choices, current unrest costs, generated win/failure, normal event reversal, Shadow War alternate victory and all five matrix layers.",
       "blockedCount": 0
+    },
+    {
+      "id": "babylon-fleet-admission-and-lifecycles",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:61",
+          "name": "Alliance Fleet",
+          "type": "fleet",
+          "coverage": "enabled",
+          "effectiveText": "Any ISA member may sponsor this fleet at normal cost. If this fleet's controller is not an ISA member, he must immediately place it in the supporting row of an ISA member if possible; otherwise discard it. This fleet has 3 points of damage resistance. While led by a character with a Destiny Mark, this fleet gains +3 Military."
+        },
+        {
+          "id": "owner:708",
+          "name": "Intervention Force",
+          "type": "fleet",
+          "coverage": "enabled",
+          "effectiveText": "Any player may sponsor this fleet at normal cost if the Shadow War has begun and if The White Star has ever entered play.  This fleet has 1 damage resistance.  If a military conflict is in play that targets a location, this fleet must rotate to oppose one.  This fleet cannot support or attack in any conflict that would cause a faction to lose influence."
+        },
+        {
+          "id": "owner:1516",
+          "name": "The White Star",
+          "type": "fleet",
+          "coverage": "enabled",
+          "effectiveText": "Any player with 2 Vorlon Marks may sponsor this fleet at normal cost.  This fleet cannot be enhanced.  This fleet ignores the first point of damage suffered in an attack. Rotate to add this fleet's Military to another fleet you control. This fleet is neutralized if the fleet it is enhancing is neutralized."
+        },
+        {
+          "id": "owner:1624",
+          "name": "Victory",
+          "type": "fleet",
+          "coverage": "enabled",
+          "effectiveText": "Any ISA member may sponsor this fleet at normal cost. Victory has +3 damage resistance during attacks involving a Drakh, Shadow, or Vorlon Fleet. As an action, the ambassador of an ISA faction may rotate to remove up to 5 damage from Victory. Victory applies +7 opposition at resolution if opposing a conflict that requires Vorlon or Shadow Marks, or that can only be initiated by a Drakh faction."
+        },
+        {
+          "id": "owner:1685",
+          "name": "White Star Fleet",
+          "type": "fleet",
+          "coverage": "enabled",
+          "effectiveText": "Any player may sponsor this fleet at normal cost if the Shadow War has begun and if The White Star has ever entered play.  This fleet has 2 damage resistance.  While attacking a Shadow or Vorlon fleet, this fleet gains a Strife Mark and ignores the target's damage resistance and Strife Marks.  If the Shadow War is in effect, this fleet cannot rotate to support conflicts."
+        }
+      ],
+      "capability": "Completed five-printing batch: Babylon fleet admission, custody, combat and mandatory actions",
+      "evidence": "docs/babylon-fleet-batch.md; phase4-babylon-fleet-entry.test.ts; phase4-babylon-fleet-passives.test.ts; phase4-babylon-fleet-cards.test.ts; babylon-fleet-choice.test.ts; R2:p55:e3,p123:e5-e6,e11-e12,p124:e1,p138:e11-e12",
+      "gap": "Completed all five full texts. Reuse ISA custody transfer-or-discard, live marked leadership, historical admission, loss-capability restrictions, serializable forced opposition preserving prior choices, distinct attack-point protection, generation-safe sustained current-Military aid, cross-member ambassador repair and resolution-only elder opposition, and attack-local elder-fleet Strife/resistance rules.",
+      "acceptance": "Exact five mappings and full matrix; legal/illegal sponsorship, current versus historical war, Rangers bypass, no-recipient discard, Strife/halving/armor, current Military, payer and amount choices, cancellation/reversal, entry generations, snapshots, public semantic choices and relevant regressions.",
+      "blockedCount": 0
+    },
+    {
+      "id": "babylon-fighters-tension-actions",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:114",
+          "name": "Babylon 5 Fighters",
+          "type": "fleet",
+          "coverage": "blocked",
+          "effectiveText": "Any player may sponsor this fleet at normal cost.  Babylon 5 fighters gain +3 Military while supporting a conflict that can increase Babylon 5's influence or opposing a conflict that can lower Babylon 5's influence.  Any player may rotate this fleet to support any conflict of any ability type which will lower tensions."
+        }
+      ],
+      "capability": "Babylon influence-outcome participation bonuses and any-player tension-lowering support",
+      "evidence": "Completed Babylon fleet admission/lifecycle hooks; owner114 printed text; typed conflict operation queries",
+      "gap": "Classify potential Babylon influence gain/loss and tension-lowering conflicts without confusing current outcome with capability. Add any-player rotation authority for another controller's fleet and support with Military in an eligible conflict of any ability type.",
+      "acceptance": "Paired gain/loss versus unrelated conflict, support versus opposition, independent action payer/controller/owner, explicit meaningful conflict choice, current text and generation rechecks, normal ability restrictions, snapshots and five-layer matrix.",
+      "blockedCount": 1
     },
     {
       "id": "isa-membership-dependent-table-policies",
@@ -1732,13 +1796,6 @@
       "category": "extension-needed",
       "cards": [
         {
-          "id": "owner:61",
-          "name": "Alliance Fleet",
-          "type": "fleet",
-          "coverage": "blocked",
-          "effectiveText": "Any ISA member may sponsor this fleet at normal cost. If this fleet's controller is not an ISA member, he must immediately place it in the supporting row of an ISA member if possible; otherwise discard it. This fleet has 3 points of damage resistance. While led by a character with a Destiny Mark, this fleet gains +3 Military."
-        },
-        {
           "id": "owner:62",
           "name": "Alliance Superfleet",
           "type": "fleet",
@@ -1746,11 +1803,11 @@
           "effectiveText": "Multiple. Any ISA member may sponsor this fleet at normal cost if at least 3 other Babylon 5 fleets are in play. Alliance Superfleet has +3 Military for each ISA member (including you). Discard this fleet if Babylon 5 influence is lower than 6 or if you are not an ISA member. You may initiate Military Conflicts in violation of the Interstellar Alliance card's restrictions, but Babylon 5 loses 1 influence each time you do so."
         }
       ],
-      "capability": "ISA fleet sponsorship and membership-dependent lifecycle",
+      "capability": "Alliance Superfleet membership, board thresholds and paid declaration override",
       "evidence": "ISA sponsorship permissions; fleet modifiers; control transfer",
-      "gap": "Alliance Fleet requires transfer-choice-or-discard and marked-leader bonus; Superfleet requires board threshold, member scaling, discard checks and paid declaration override.",
+      "gap": "Alliance Fleet moved into the active five-card Babylon fleet batch. Superfleet remains blocked on board threshold, member scaling, discard checks and paid declaration override.",
       "acceptance": "Membership changes, no eligible recipient, three-other-fleet gate, Babylon influence threshold and exactly-once declaration payment.",
-      "blockedCount": 2
+      "blockedCount": 1
     },
     {
       "id": "aftermath-fleet-entry",
@@ -2173,12 +2230,6 @@
       "id": "owner:108",
       "name": "Attack the Shadows",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:114",
-      "name": "Babylon 5 Fighters",
-      "type": "fleet",
       "category": "unreviewed"
     },
     {
@@ -4117,12 +4168,6 @@
       "id": "owner:707",
       "name": "Interstellar Corporation",
       "type": "group",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:708",
-      "name": "Intervention Force",
-      "type": "fleet",
       "category": "unreviewed"
     },
     {
@@ -6904,12 +6949,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1516",
-      "name": "The White Star",
-      "type": "fleet",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1518",
       "name": "Their Own Destiny",
       "type": "event",
@@ -7264,12 +7303,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1624",
-      "name": "Victory",
-      "type": "fleet",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1626",
       "name": "Visions in Time",
       "type": "conflict",
@@ -7471,12 +7504,6 @@
       "id": "owner:1683",
       "name": "Wheel of Fire",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1685",
-      "name": "White Star Fleet",
-      "type": "fleet",
       "category": "unreviewed"
     },
     {

@@ -572,7 +572,7 @@ export interface SustainedBoostSpec {
   assistantPrintedBonus?: boolean;
   abilityAmounts?: Partial<Record<AbilityName, number>>;
   actorAmbassador?: boolean;
-  kind: "nonzero" | "sourcePsi" | "intrigue" | "ability" | "all" | "suppressStrife";
+  kind: "nonzero" | "sourceMilitary" | "sourcePsi" | "intrigue" | "ability" | "all" | "suppressStrife";
   ability?: AbilityName;
   targetHalfPsi?: boolean;
   targetMarkAmount?: MarkName;
@@ -1171,6 +1171,8 @@ export interface MilitaryWhileBonus {
 
 /** Fleet continuous effects. */
 export interface FleetBehavior {
+  sponsorRequireIsaMember?: boolean;
+  sponsorAfterShadowWarAndNamedEntry?: string;
   sponsorMarksRequired?: {mark:MarkName;amount:number};
   outsideAttackAtTension?: number;
   leaderMustBeTeep?: boolean;
@@ -1194,6 +1196,21 @@ export interface FleetBehavior {
   sponsorRequireIsaOrVorlonMarks?: number;
   participationUsingMilitary?: string[];
   militaryIfNamedInPlay?: { name: string; amount: number };
+  /** Live bonus once while at least one active leader possesses this mark. */
+  militaryWhileLedByMark?: { mark: MarkName; amount: number };
+  /** A nonmember controller transfers this fleet to an ISA member, or discards it. */
+  requireIsaControllerOrTransferDiscard?: boolean;
+  /** Reject direct enhancements while text is active; global/faction effects still apply. */
+  cannotBeEnhanced?: boolean;
+  ignoreAttackDamagePoints?: number;
+  elderFleetAssault?: boolean;
+  cannotSupportDuringShadowWar?: boolean;
+  cannotSupportOrAttackInfluenceLoss?: boolean;
+  mustOpposeMilitaryLocation?: boolean;
+  isaAmbassadorRepair?: number;
+  elderConflictOpposition?: number;
+  /** Flat attack resistance when the opposing card is a fleet of a listed race. */
+  attackResistanceAgainstFleetRaces?: { races: string[]; amount: number };
   /** Carrier Group: unlimited squadron copies; optional transfer on co-participating neutralize. */
   carrierGroup?: boolean;
   /** Fleet may not declare ordinary conflict-participant attacks. */
@@ -1245,6 +1262,8 @@ export interface CrusadeBehavior {
 }
 
 export interface ConflictBehavior {
+  /** Explicit Drakh-only initiation, independent of the initiator currently being Drakh. */
+  requireDrakhFaction?: boolean;
   requireFreeTradeBetweenIsaMembers?: boolean;
   /** Reviewed Empire Builder admission; absent is not certified unrestricted. */
   unrestrictedParticipation?: boolean;
@@ -1957,6 +1976,20 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"enhancement.declaration-of-principles",enhancement:{global:true,irrevocable:true,declarationOfPrinciples:true}}),
   behavior({id:"enhancement.the-rangers",enhancement:{global:true,rangersIsaPolicy:true,requireIsaSponsor:true,irrevocableAtIsaMembers:3}}),
   behavior({id:"conflict.universal-policeman",isaAftermathPolicy:"universal-policeman",conflict:{conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,onWin:[{op:"becomeIsaGlobalAftermath"}]}}),
+  behavior({id:"fixture.fleet.isa-admission",fleet:{sponsorAnyFaction:true,sponsorRequireIsaMember:true}}),
+  behavior({id:"fixture.fleet.shadow-history-admission",fleet:{sponsorAnyFaction:true,sponsorAfterShadowWarAndNamedEntry:"The White Star"}}),
+  behavior({id:"fixture.fleet.elder-admission",fleet:{sponsorAnyFaction:true,sponsorMarksRequired:{mark:"vorlon",amount:2}}}),
+  behavior({id:"fixture.fleet.marked-leadership",fleet:{militaryWhileLedByMark:{mark:"destiny",amount:3}}}),
+  behavior({id:"fixture.fleet.isa-custody",fleet:{requireIsaControllerOrTransferDiscard:true}}),
+  behavior({id:"fixture.fleet.unenhanceable",fleet:{cannotBeEnhanced:true}}),
+  behavior({id:"fixture.conflict.drakh-only",conflict:{requireDrakhFaction:true,conflictType:"military",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,onWin:[]}}),
+  behavior({id:"fixture.conflict.elder-mark",conflict:{requireFactionMarks:{mark:"shadow",amount:1},conflictType:"military",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,onWin:[]}}),
+  behavior({id:"fleet.alliance-fleet",fleet:{sponsorAnyFaction:true,sponsorRequireIsaMember:true,requireIsaControllerOrTransferDiscard:true,attackDamageResist:3,militaryWhileLedByMark:{mark:"destiny",amount:3}}}),
+  behavior({id:"fleet.intervention-force",fleet:{sponsorAnyFaction:true,sponsorAfterShadowWarAndNamedEntry:"The White Star",attackDamageResist:1,mustOpposeMilitaryLocation:true,cannotSupportOrAttackInfluenceLoss:true}}),
+  behavior({id:"fleet.the-white-star",fleet:{sponsorAnyFaction:true,sponsorMarksRequired:{mark:"vorlon",amount:2},cannotBeEnhanced:true,ignoreAttackDamagePoints:1,activated:{rotate:true,target:"fleet",excludeSelf:true,validateTargets:true,sustainedBoost:{kind:"sourceMilitary",whileRotated:true,neutralizeSourceWithTarget:true},ops:[]}}}),
+  behavior({id:"fleet.victory",fleet:{sponsorAnyFaction:true,sponsorRequireIsaMember:true,attackResistanceAgainstFleetRaces:{races:["Drakh","Shadow","Vorlon"],amount:3},isaAmbassadorRepair:5,elderConflictOpposition:7}}),
+  behavior({id:"fleet.white-star-fleet",fleet:{sponsorAnyFaction:true,sponsorAfterShadowWarAndNamedEntry:"The White Star",attackDamageResist:2,elderFleetAssault:true,cannotSupportDuringShadowWar:true}}),
+  behavior({id:"fixture.fleet.elder-resistance",fleet:{attackResistanceAgainstFleetRaces:{races:["Drakh","Shadow","Vorlon"],amount:3}}}),
   behavior({id:"enhancement.we-are-one",enhancement:{global:true,shareFactionEnhancementsWithIsa:true,sponsorApplicationPerIsaMember:1}}),
   behavior({id:"conflict.isa-free-trade",isaAftermathPolicy:"free-trade",conflict:{conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,requireFreeTradeBetweenIsaMembers:true,onWin:[{op:"becomeIsaGlobalAftermath"}]}}),
   behavior({id:"fixture.enhancement.isa-relay-host",enhancement:{global:true,shareFactionEnhancementsWithIsa:true}}),

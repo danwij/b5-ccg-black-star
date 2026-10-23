@@ -540,6 +540,7 @@ export interface ParticipationEffect {
 
 export interface MatchState {
   isaFleetTransfer?: {fleetId:string;generation:number;priorPending:PendingChoice|null};
+  mandatoryFleetOpposition?: {fleetId:string;generation:number;priorPending:PendingChoice|null};
   influenceOnlyAgendaBindings?: Array<{seatId:string;agendaId:string;generation:number}>;
   resolvingConflictId?: string;
   agendaWinMarkTriggers?: string[];
@@ -577,6 +578,8 @@ export interface MatchState {
   shadowInfluence: number;
   vorlonInfluence: number;
   shadowWar: boolean;
+  /** Entry requirements can depend on a war having begun even after it ends. */
+  shadowWarHasBegun?: boolean;
   /** After Shadow War ends: Shadow/Vorlon influence cannot increase (Who Do You Serve? / We Say It's Over). */
   shadowVorlonInfluenceLocked: boolean;
   /** Turn number when a control-bid was last used on an instance (Ipsha Battleglobe). */

@@ -3144,7 +3144,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Any ISA member may sponsor this fleet at normal cost. If this fleet's controller is not an ISA member, he must immediately place it in the supporting row of an ISA member if possible; otherwise discard it. This fleet has 3 points of damage resistance. While led by a character with a Destiny Mark, this fleet gains +3 Military."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.alliance-fleet"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "alliance_fleet.webp"
@@ -3161,9 +3163,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, sponsorship-replace, vote-isa-war-civil] wave=politics",
+    "coverageNote": "Enabled published-original-v1: fleet.alliance-fleet; docs/babylon-fleet-batch.md; phase4-babylon-fleet-entry.test.ts; phase4-babylon-fleet-passives.test.ts; phase4-babylon-fleet-cards.test.ts; babylon-fleet-choice.test.ts; R1 damage, effects and sustain; R2:p55:e3,p123:e5-e6,e11-e12,p124:e1,p138:e11-e12.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -36049,7 +36051,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Any player may sponsor this fleet at normal cost if the Shadow War has begun and if The White Star has ever entered play.  This fleet has 1 damage resistance.  If a military conflict is in play that targets a location, this fleet must rotate to oppose one.  This fleet cannot support or attack in any conflict that would cause a faction to lose influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.intervention-force"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "intervention_force.webp"
@@ -36066,9 +36070,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, damage-attack, sponsorship-replace, vote-isa-war-civil, activated-rotate] wave=politics",
+    "coverageNote": "Enabled published-original-v1: fleet.intervention-force; docs/babylon-fleet-batch.md; phase4-babylon-fleet-entry.test.ts; phase4-babylon-fleet-passives.test.ts; phase4-babylon-fleet-cards.test.ts; babylon-fleet-choice.test.ts; R1 damage, effects and sustain; R2:p55:e3,p123:e5-e6,e11-e12,p124:e1,p138:e11-e12.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -77126,7 +77130,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Any player with 2 Vorlon Marks may sponsor this fleet at normal cost.  This fleet cannot be enhanced.  This fleet ignores the first point of damage suffered in an attack. Rotate to add this fleet's Military to another fleet you control. This fleet is neutralized if the fleet it is enhancing is neutralized."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.the-white-star"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "the_white_star.webp"
@@ -77143,9 +77149,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, sponsorship-replace, activated-rotate] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: fleet.the-white-star; docs/babylon-fleet-batch.md; phase4-babylon-fleet-entry.test.ts; phase4-babylon-fleet-passives.test.ts; phase4-babylon-fleet-cards.test.ts; babylon-fleet-choice.test.ts; R1 damage, effects and sustain; R2:p55:e3,p123:e5-e6,e11-e12,p124:e1,p138:e11-e12.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -82573,7 +82579,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Any ISA member may sponsor this fleet at normal cost. Victory has +3 damage resistance during attacks involving a Drakh, Shadow, or Vorlon Fleet. As an action, the ambassador of an ISA faction may rotate to remove up to 5 damage from Victory. Victory applies +7 opposition at resolution if opposing a conflict that requires Vorlon or Shadow Marks, or that can only be initiated by a Drakh faction."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.victory"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "victory.webp"
@@ -82590,9 +82598,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, sponsorship-replace, vote-isa-war-civil, activated-rotate] wave=politics",
+    "coverageNote": "Enabled published-original-v1: fleet.victory; docs/babylon-fleet-batch.md; phase4-babylon-fleet-entry.test.ts; phase4-babylon-fleet-passives.test.ts; phase4-babylon-fleet-cards.test.ts; babylon-fleet-choice.test.ts; R1 damage, effects and sustain; R2:p55:e3,p123:e5-e6,e11-e12,p124:e1,p138:e11-e12.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -85747,7 +85755,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Any player may sponsor this fleet at normal cost if the Shadow War has begun and if The White Star has ever entered play.  This fleet has 2 damage resistance.  While attacking a Shadow or Vorlon fleet, this fleet gains a Strife Mark and ignores the target's damage resistance and Strife Marks.  If the Shadow War is in effect, this fleet cannot rotate to support conflicts."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.white-star-fleet"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "white_star_fleet.webp"
@@ -85764,9 +85774,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, sponsorship-replace, vote-isa-war-civil, activated-rotate] wave=politics",
+    "coverageNote": "Enabled published-original-v1: fleet.white-star-fleet; docs/babylon-fleet-batch.md; phase4-babylon-fleet-entry.test.ts; phase4-babylon-fleet-passives.test.ts; phase4-babylon-fleet-cards.test.ts; babylon-fleet-choice.test.ts; R1 damage, effects and sustain; R2:p55:e3,p123:e5-e6,e11-e12,p124:e1,p138:e11-e12.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

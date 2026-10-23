@@ -365,6 +365,13 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
  */
 export function interactionTypesFor(card: CardDefinition, behavior: Behavior | undefined): CardType[] {
   const into = new Set<CardType>();
+  if(behavior?.fleet?.militaryWhileLedByMark)addType(into,"character");
+  if(behavior?.fleet?.cannotBeEnhanced)addType(into,"enhancement");
+  if(behavior?.fleet?.elderFleetAssault || behavior?.fleet?.attackResistanceAgainstFleetRaces)addType(into,"fleet");
+  if(behavior?.fleet?.isaAmbassadorRepair)addType(into,"character");
+  if(behavior?.fleet?.cannotSupportOrAttackInfluenceLoss || behavior?.fleet?.elderConflictOpposition)addType(into,"conflict");
+  if(behavior?.fleet?.mustOpposeMilitaryLocation)addType(into,"location");
+
   if(card.id==="owner:321"){addType(into,"agenda");addType(into,"conflict");}
   if(card.id==="owner:1505"){addType(into,"fleet");addType(into,"character");}
   if(card.id==="owner:1597"){addType(into,"fleet");addType(into,"conflict");}

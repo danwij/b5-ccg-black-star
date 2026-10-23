@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 1004 blocked printings; 39 assessed; 965 unreviewed. 68 work packages cover the assessed sample. These are not 68 missing engine primitives.
+Current generated pool: 999 blocked printings; 39 assessed; 960 unreviewed. 70 work packages cover the assessed sample. These are not 70 missing engine primitives.
 
 ## How to use
 
@@ -106,6 +106,42 @@ Existing code to inspect: docs/power-basis-batch.md; phase4-power-basis-foundati
 Remaining assessment/work: Completed exactly five. Reuse non-destructive power composition, generation-bound free agenda sponsorship/search, agenda-only counted-power suppression with replacement transfer, a versioned target-authorized removal command during other pending decisions, global non-membership, event targeting immunity, public five-ability cardless conflict declarations and current all-factions-marked alternate victory. We Are One remains blocked on its own full shared-attachment mechanism; track its R2:p137:e6 relay/removal dependency in the ISA policy group.
 
 Acceptance focus: Full text and exact mappings; normal/illegal/nearby cases, legal free entry and shuffle, mark/rating versus temporary allowance, stale generations/zones/owners, replacement, blank/removal, saved/public/private choices, current unrest costs, generated win/failure, normal event reversal, Shadow War alternate victory and all five matrix layers.
+
+### babylon-fleet-admission-and-lifecycles
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Completed five-printing batch: Babylon fleet admission, custody, combat and mandatory actions.
+
+Cards:
+
+- Alliance Fleet (owner:61; fleet; enabled)
+- Intervention Force (owner:708; fleet; enabled)
+- The White Star (owner:1516; fleet; enabled)
+- Victory (owner:1624; fleet; enabled)
+- White Star Fleet (owner:1685; fleet; enabled)
+
+Existing code to inspect: docs/babylon-fleet-batch.md; phase4-babylon-fleet-entry.test.ts; phase4-babylon-fleet-passives.test.ts; phase4-babylon-fleet-cards.test.ts; babylon-fleet-choice.test.ts; R2:p55:e3,p123:e5-e6,e11-e12,p124:e1,p138:e11-e12.
+
+Remaining assessment/work: Completed all five full texts. Reuse ISA custody transfer-or-discard, live marked leadership, historical admission, loss-capability restrictions, serializable forced opposition preserving prior choices, distinct attack-point protection, generation-safe sustained current-Military aid, cross-member ambassador repair and resolution-only elder opposition, and attack-local elder-fleet Strife/resistance rules.
+
+Acceptance focus: Exact five mappings and full matrix; legal/illegal sponsorship, current versus historical war, Rangers bypass, no-recipient discard, Strife/halving/armor, current Military, payer and amount choices, cancellation/reversal, entry generations, snapshots, public semantic choices and relevant regressions.
+
+### babylon-fighters-tension-actions
+
+Classification: extension-needed. Currently blocked: 1.
+
+Capability: Babylon influence-outcome participation bonuses and any-player tension-lowering support.
+
+Cards:
+
+- Babylon 5 Fighters (owner:114; fleet; blocked)
+
+Existing code to inspect: Completed Babylon fleet admission/lifecycle hooks; owner114 printed text; typed conflict operation queries.
+
+Remaining assessment/work: Classify potential Babylon influence gain/loss and tension-lowering conflicts without confusing current outcome with capability. Add any-player rotation authority for another controller's fleet and support with Military in an eligible conflict of any ability type.
+
+Acceptance focus: Paired gain/loss versus unrelated conflict, support versus opposition, independent action payer/controller/owner, explicit meaningful conflict choice, current text and generation rechecks, normal ability restrictions, snapshots and five-layer matrix.
 
 ### isa-membership-dependent-table-policies
 
@@ -1094,18 +1130,17 @@ Acceptance focus: Action boundary, each race/type pair, Vorlon threshold, Doom/S
 
 ### isa-fleet-control
 
-Classification: extension-needed. Currently blocked: 2.
+Classification: extension-needed. Currently blocked: 1.
 
-Capability: ISA fleet sponsorship and membership-dependent lifecycle.
+Capability: Alliance Superfleet membership, board thresholds and paid declaration override.
 
 Cards:
 
-- Alliance Fleet (owner:61; fleet; blocked)
 - Alliance Superfleet (owner:62; fleet; blocked)
 
 Existing code to inspect: ISA sponsorship permissions; fleet modifiers; control transfer.
 
-Remaining assessment/work: Alliance Fleet requires transfer-choice-or-discard and marked-leader bonus; Superfleet requires board threshold, member scaling, discard checks and paid declaration override.
+Remaining assessment/work: Alliance Fleet moved into the active five-card Babylon fleet batch. Superfleet remains blocked on board threshold, member scaling, discard checks and paid declaration override.
 
 Acceptance focus: Membership changes, no eligible recipient, three-other-fleet gate, Babylon influence threshold and exactly-once declaration payment.
 

@@ -34,6 +34,13 @@ export function effectiveTraits(state: MatchState, card: CardInstance, definitio
   return [...new Set([...definition.boldTraits, ...aliases, ...granted,...isa])].filter(trait => !card.suppressedBoldTraits.some(suppressed => suppressed.toLowerCase() === trait.toLowerCase()));
 }
 
+/** Attack-local White Star Fleet permission; never a placed or permanent mark. */
+export function elderFleetAssaultActive(state: MatchState, source: CardInstance, catalog: Map<string, CardDefinition>): boolean {
+  if(state.attackContext?.attackerId!==source.id || cardTextBlanked(state,source,catalog))return false;
+  const target=state.instances[state.attackContext.targetId],definition=target&&catalog.get(target.definitionId);
+  return Boolean(getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.fleet?.elderFleetAssault && definition?.primaryType==="fleet" && ["Shadow","Vorlon"].includes(effectiveRace(target,definition,state,catalog)??""));
+}
+
 /** Source-bestowed participation and leadership marks, never permanent tokens. */
 export function conditionalAttachedMarkTotal(state: MatchState, host: CardInstance, mark: MarkName, catalog: Map<string, CardDefinition>): number {
   if (host.zone !== "support" && host.zone !== "innerCircle") return 0;
@@ -42,7 +49,7 @@ export function conditionalAttachedMarkTotal(state: MatchState, host: CardInstan
     const effect = getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.character?.ledFleetMark;
     return sum + (effect?.mark === mark ? effect.amount : 0);
   }, 0);
-  return leading + Object.values(state.instances).reduce((sum, source) => {
+  return (mark === "strife" && elderFleetAssaultActive(state, host, catalog) ? 1 : 0) + leading + Object.values(state.instances).reduce((sum, source) => {
     if (source.attachedTo !== host.id || source.neutralized || (source.zone !== "support" && source.zone !== "innerCircle") || cardTextBlanked(state, source, catalog)) return sum;
     const effect = getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.enhancement?.hostMarkWhileParticipatingUsing;
     if (!effect || effect.mark !== mark) return sum;
@@ -723,6 +730,8 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
         if (leaderDef) total += currentAbility(state, leader, leaderDef, "leadership", catalog);
       }
     }
+    const markedLeader = !cardTextBlanked(state, card, catalog) ? behavior?.fleet?.militaryWhileLedByMark : undefined;
+    if (markedLeader && leaders.some(leader => !leader.neutralized && characterMarkCount(state, leader, markedLeader.mark, catalog) > 0)) total += markedLeader.amount;
     const named = !cardTextBlanked(state, card, catalog) ? behavior?.fleet?.militaryIfNamedInPlay : undefined;
     if (named && Object.values(state.instances).some((source) =>
       (source.zone === "support" || source.zone === "innerCircle") && catalog.get(source.definitionId)?.name === named.name)) total += named.amount;
