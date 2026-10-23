@@ -257,6 +257,7 @@ export interface PublicCard {
   rotated: boolean;
   neutralized: boolean;
   constructionTokens?: number;
+  chosenEffectRace?: string;
   chaos?: number;
   normalDamage: number;
   severeDamage: number;

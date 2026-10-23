@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 984 blocked printings; 33 assessed; 951 unreviewed. 68 work packages cover the assessed sample. These are not 68 missing engine primitives.
+Current generated pool: 979 blocked printings; 33 assessed; 946 unreviewed. 69 work packages cover the assessed sample. These are not 69 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,26 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### group-activation-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Chosen-race group blanking, named fleet rotation costs, typed support, tension actions and nonparticipant opposition.
+
+Cards:
+
+- Government Opposition (owner:598; group; enabled)
+- Heralds of the Grey (owner:631; group; enabled)
+- Influential Lords (owner:694; group; enabled)
+- Nightwatch Enforcers (owner:1000; group; enabled)
+- Saboteurs (owner:1267; group; enabled)
+
+Existing code to inspect: docs/group-activation-batch.md; phase4-group-activation.test.ts; group-activation-choice.test.ts; R2:p49:e11,p80:e4,p102:e5-e8.
+
+Remaining assessment/work: Completed all five full printings; 16,920 full-suite tests, 11,727 matrix cases and 48 dedicated engine/client tests pass. Reuse entry race choices, generation-checked companion rotation, ability and side choices, unrest snapshot strength and sponsor-specific group quotas.
+
+Acceptance focus: Exactly five printings; full printed cost rather than sponsorship discount; both ability/direction choices; foreign recipients and Grey Council exclusion; source/target lifecycle, cancellation/reversal, snapshots, semantic client and five-layer matrix.
 
 ### persistent-conflict-policies-five
 

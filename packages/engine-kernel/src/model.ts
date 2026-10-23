@@ -116,6 +116,8 @@ export interface CardInstance {
   fleetMode?: "pre-attack" | "leadership" | "opposition";
   /** Sponsorship of this entry, distinct from replacement or putting into play. */
   sponsoredAtTurn?: number;
+  sponsoredBySeat?: string;
+  chosenEffectRace?: string;
   additionalLeaderOf?: string[];
   participationGuards?: Array<{id:string;turn:number;generation:number}>;
   /** Current racial loyalty; raw printing remains immutable. Cleared on departure. */

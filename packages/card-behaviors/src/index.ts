@@ -36,6 +36,7 @@ export type CouncilVoteAction =
 export interface CouncilVoteSpec { pass:CouncilVoteAction[]; fail:CouncilVoteAction[]; always?:CouncilVoteAction[] }
 
 export type EffectOp =
+  | {op:"boostRaceCharacters";race:string;excludeTrait?:string;abilities:AbilityName[];amount:number}
   | {op:"scheduleEconomy";kind:"locations"|"second-conflict"|"strife-sponsors"|"marks"|"catchup-draw"}
   | {op:"becomeIsaGlobalAftermath"}
   | {op:"findFocusAgenda"}
@@ -615,6 +616,13 @@ export interface ActivatedBehavior {
   paidConflictStrength?: {perPoint:number};
   requireFactionInfluenceReward?: boolean;
   fixedRewardSupport?: number;
+  requireInfluenceRewardRace?: string;
+  supportStrengthAbility?: AbilityName;
+  oppositionPerInitiatorUnrest?: number;
+  targetChosenEffectRace?: boolean;
+  payTargetPrintedCostWithoutDiscount?: boolean;
+  rotateNamedCost?: {name:string;type:CardType};
+  pickOwnTensionRace?: boolean;
   conflictInitiatorMarks?: {mark:MarkName;minimum:number};
   requireTargetEventInfluenceGain?: boolean;
   oncePerTargetPerTurn?: boolean;
@@ -936,6 +944,9 @@ export interface CharacterBehavior {
 }
 
 export interface GroupBehavior {
+  chooseEffectRaceOnEntry?: boolean;
+  sponsorLimitPerSeat?: number;
+  activatedChoices?: ActivatedBehavior[];
   sponsorAsInnerCircle?:boolean;
   psiCorpsCard?:boolean;
   sponsorWithoutRotation?: boolean;
@@ -1823,9 +1834,10 @@ export function activatedOf(behavior: Behavior | undefined): ActivatedBehavior |
   return behavior?.agenda?.activated ?? behavior?.character?.activated ?? behavior?.enhancement?.activated ?? behavior?.group?.activated ?? behavior?.fleet?.activated ?? behavior?.location?.activated ?? behavior?.aftermath?.activated;
 }
 
-/** All activated options on a character (single `activated` or `activatedChoices`). */
+/** Activated options on characters, groups and aftermaths. */
 export function characterActivatedChoices(behavior: Behavior | undefined): ActivatedBehavior[] {
   if (behavior?.aftermath?.activatedChoices?.length) return [...behavior.aftermath.activatedChoices];
+  if (behavior?.group?.activatedChoices?.length) return [...behavior.group.activatedChoices];
   if (!behavior?.character) return [];
   if (behavior.character.activatedChoices?.length) return [...behavior.character.activatedChoices];
   if (behavior.character.activated) return [behavior.character.activated];
@@ -1967,6 +1979,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "location.racial-homeworld", location: { racialHomeworld: true, rotateForConflictInfluenceBonus: 1 } }),
   behavior({ id: "group.lurkers", group: { activated: { rotate: true, target: "any-in-play", targetParticipatingConflictType: "intrigue", validateTargets: true, ops: [{ op: "dealDamage", amount: 1, attack: false }] } } }),
   behavior({id:"fixture.conflict.raises-tensions",conflict:{conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,onWin:[{op:"adjustTension",amount:1}]}}),
+  behavior({id:"group.government-opposition",group:{chooseEffectRaceOnEntry:true,activated:{rotate:true,target:"group",targetChosenEffectRace:true,payTargetPrintedCost:true,payTargetPrintedCostWithoutDiscount:true,validateTargets:true,ops:[{op:"suppressTextUntilEot",anyCard:true}]}}}),
+  behavior({id:"group.heralds-of-the-grey",group:{activated:{rotate:true,target:"none",rotateNamedCost:{name:"Grey Council Fleet",type:"fleet"},validateTargets:true,ops:[{op:"boostRaceCharacters",race:"Minbari",excludeTrait:"Grey Council Member",abilities:["diplomacy","leadership"],amount:1}]}}}),
+  behavior({id:"group.influential-lords",group:{activatedChoices:[{choiceId:"diplomacy",label:"Provide +5 Diplomacy support",rotate:true,target:"conflict",requireInfluenceRewardRace:"Centauri",supportStrengthAbility:"diplomacy",fixedRewardSupport:5,validateTargets:true,ops:[]},{choiceId:"intrigue",label:"Provide +3 Intrigue support",rotate:true,target:"conflict",requireInfluenceRewardRace:"Centauri",supportStrengthAbility:"intrigue",fixedRewardSupport:3,validateTargets:true,ops:[]}]}}),
+  behavior({id:"group.nightwatch-enforcers",group:{activated:{rotate:false,allowRotated:true,target:"none",pickOwnTensionRace:true,signedDelta:true,validateTargets:true,ops:[{op:"adjustTensionFromTargetRace",amount:2},{op:"adjustUnrest",who:"actor",amount:1}]}}}),
+  behavior({id:"group.saboteurs",group:{sponsorLimitPerSeat:1,activated:{rotate:true,target:"conflict",oppositionPerInitiatorUnrest:3,validateTargets:true,ops:[]}}}),
   behavior({id:"character.frederick-lantz",character:{mustOpposeTensionRaisingConflict:true}}),
   behavior({id:"character.lou-welch",character:{activated:{rotate:true,discardSelf:true,target:"conflict",conflictTypes:["diplomacy","intrigue"],requireConflictBabylonLoss:true,validateTargets:true,ops:[{op:"cancelConflict"}]}}}),
   behavior({id:"enhancement.momentum",enhancement:{targetFaction:true,extraCardConflict:true,discardWhenTargetLosesConflict:true}}),

@@ -2,10 +2,56 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 984,
+  "blockedCount": 979,
   "assessedBlockedCount": 33,
-  "unreviewedCount": 951,
+  "unreviewedCount": 946,
   "tasks": [
+    {
+      "id": "group-activation-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:598",
+          "name": "Government Opposition",
+          "type": "group",
+          "coverage": "enabled",
+          "effectiveText": "Choose a race for this group to affect when its first played.  Rotate and apply influence equal to the cost of a target group of that race.  Treat that group as if it had no effect text for the rest of the turn."
+        },
+        {
+          "id": "owner:631",
+          "name": "Heralds of the Grey",
+          "type": "group",
+          "coverage": "enabled",
+          "effectiveText": "Rotate this group and the Grey Council Fleet to give all Minbari characters who are not members of the Grey Council +1 Diplomacy and +1 Leadership for the rest of the turn."
+        },
+        {
+          "id": "owner:694",
+          "name": "Influential Lords",
+          "type": "group",
+          "coverage": "enabled",
+          "effectiveText": "If a conflict can increase Centauri influence, rotate this group to provide +5 Diplomacy or +3 Intrigue in support of the conflict."
+        },
+        {
+          "id": "owner:1000",
+          "name": "Nightwatch Enforcers",
+          "type": "group",
+          "coverage": "enabled",
+          "effectiveText": "As an action, alter your tension toward any one race by 2.  When you do so, increase your unrest by 1."
+        },
+        {
+          "id": "owner:1267",
+          "name": "Saboteurs",
+          "type": "group",
+          "coverage": "enabled",
+          "effectiveText": "Multiple. Each player may only sponsor one copy of this Group. Rotate this group to apply opposition to a target conflict equal to three times the initiator's Unrest."
+        }
+      ],
+      "capability": "Chosen-race group blanking, named fleet rotation costs, typed support, tension actions and nonparticipant opposition",
+      "evidence": "docs/group-activation-batch.md; phase4-group-activation.test.ts; group-activation-choice.test.ts; R2:p49:e11,p80:e4,p102:e5-e8",
+      "gap": "Completed all five full printings; 16,920 full-suite tests, 11,727 matrix cases and 48 dedicated engine/client tests pass. Reuse entry race choices, generation-checked companion rotation, ability and side choices, unrest snapshot strength and sponsor-specific group quotas.",
+      "acceptance": "Exactly five printings; full printed cost rather than sponsorship discount; both ability/direction choices; foreign recipients and Grey Council exclusion; source/target lifecycle, cancellation/reversal, snapshots, semantic client and five-layer matrix.",
+      "blockedCount": 0
+    },
     {
       "id": "persistent-conflict-policies-five",
       "category": "extension-needed",
@@ -3816,12 +3862,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:598",
-      "name": "Government Opposition",
-      "type": "group",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:599",
       "name": "Grassroots Support",
       "type": "conflict",
@@ -3915,12 +3955,6 @@
       "id": "owner:630",
       "name": "Hello, Old Friend",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:631",
-      "name": "Heralds of the Grey",
-      "type": "group",
       "category": "unreviewed"
     },
     {
@@ -4137,12 +4171,6 @@
       "id": "owner:693",
       "name": "Inflexible Plans",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:694",
-      "name": "Influential Lords",
-      "type": "group",
       "category": "unreviewed"
     },
     {
@@ -5060,12 +5088,6 @@
     {
       "id": "owner:999",
       "name": "Nightwatch Collaborators",
-      "type": "group",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1000",
-      "name": "Nightwatch Enforcers",
       "type": "group",
       "category": "unreviewed"
     },
@@ -6069,12 +6091,6 @@
       "id": "owner:1265",
       "name": "Saber Rattling",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1267",
-      "name": "Saboteurs",
-      "type": "group",
       "category": "unreviewed"
     },
     {

@@ -30495,7 +30495,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Choose a race for this group to affect when its first played.  Rotate and apply influence equal to the cost of a target group of that race.  Treat that group as if it had no effect text for the rest of the turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.government-opposition"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "government_opposition.webp"
@@ -30512,9 +30514,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: group.government-opposition; docs/group-activation-batch.md; phase4-group-activation.test.ts; group-activation-choice.test.ts; R1 costs, groups, effects; R2:p49:e11,p80:e4,p102:e5-e8.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -32195,7 +32197,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate this group and the Grey Council Fleet to give all Minbari characters who are not members of the Grey Council +1 Diplomacy and +1 Leadership for the rest of the turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.heralds-of-the-grey"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "heralds_of_the_grey.webp"
@@ -32212,9 +32216,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: group.heralds-of-the-grey; docs/group-activation-batch.md; phase4-group-activation.test.ts; group-activation-choice.test.ts; R1 costs, groups, effects; R2:p49:e11,p80:e4,p102:e5-e8.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -35364,7 +35368,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If a conflict can increase Centauri influence, rotate this group to provide +5 Diplomacy or +3 Intrigue in support of the conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.influential-lords"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "influential_lords.webp"
@@ -35381,9 +35387,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: group.influential-lords; docs/group-activation-batch.md; phase4-group-activation.test.ts; group-activation-choice.test.ts; R1 costs, groups, effects; R2:p49:e11,p80:e4,p102:e5-e8.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -51036,7 +51042,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "As an action, alter your tension toward any one race by 2.  When you do so, increase your unrest by 1."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.nightwatch-enforcers"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "nightwatch_enforcers.webp"
@@ -51053,9 +51061,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: group.nightwatch-enforcers; docs/group-activation-batch.md; phase4-group-activation.test.ts; group-activation-choice.test.ts; R1 costs, groups, effects; R2:p49:e11,p80:e4,p102:e5-e8.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -64524,7 +64532,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple. Each player may only sponsor one copy of this Group. Rotate this group to apply opposition to a target conflict equal to three times the initiator's Unrest."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.saboteurs"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "saboteurs.webp"
@@ -64541,9 +64551,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, activated-rotate] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: group.saboteurs; docs/group-activation-batch.md; phase4-group-activation.test.ts; group-activation-choice.test.ts; R1 costs, groups, effects; R2:p49:e11,p80:e4,p102:e5-e8.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
