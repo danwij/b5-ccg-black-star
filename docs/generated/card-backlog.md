@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 1009 blocked printings; 44 assessed; 965 unreviewed. 68 work packages cover the assessed sample. These are not 68 missing engine primitives.
+Current generated pool: 1004 blocked printings; 39 assessed; 965 unreviewed. 68 work packages cover the assessed sample. These are not 68 missing engine primitives.
 
 ## How to use
 
@@ -109,23 +109,23 @@ Acceptance focus: Full text and exact mappings; normal/illegal/nearby cases, leg
 
 ### isa-membership-dependent-table-policies
 
-Classification: new-mechanism-candidate. Currently blocked: 5.
+Classification: extension-needed. Currently blocked: 0.
 
-Capability: Active five-printing batch: membership-dependent table policies, shared faction-enhancement targeting and ISA sponsorship permissions.
+Capability: Completed five-printing batch: live ISA policies, shared faction enhancements, sponsorship permissions and resolution-time opposition.
 
 Cards:
 
-- Declaration of Principles (owner:321; enhancement; blocked)
-- Free Trade (owner:550; conflict; blocked)
-- The Rangers (owner:1505; enhancement; blocked)
-- Universal Policeman (owner:1597; conflict; blocked)
-- We Are One (owner:1670; enhancement; blocked)
+- Declaration of Principles (owner:321; enhancement; enabled)
+- Free Trade (owner:550; conflict; enabled)
+- The Rangers (owner:1505; enhancement; enabled)
+- Universal Policeman (owner:1597; conflict; enabled)
+- We Are One (owner:1670; enhancement; enabled)
 
-Existing code to inspect: Owner texts Declaration of Principles, Free Trade, The Rangers, Universal Policeman and We Are One; docs/power-basis-batch.md; R2:p137:e6 (2000-04-10) To Stand Alone on We Are One.
+Existing code to inspect: docs/isa-membership-batch.md; phase4-isa-policy-cards.test.ts; phase4-isa-global-policies.test.ts; phase4-isa-declaration-timing.test.ts; phase4-isa-policeman-capability.test.ts; phase4-isa-play-control.test.ts; public MatchSession fixtures; R2:p28:e7-e9,p123:e5-e6,p137:e5-e6.
 
-Remaining assessment/work: Active worksheet: docs/isa-membership-batch.md. Shared-recipient admission and production policy descriptors are integrated in isolated fixture catalogs, including actual membership payment, live recipient consumers, physical trade/policeman aftermath conversion, Declaration reveal timing, conditional Rangers irrevocability, off-board traits, normal-cost fleet admission bypass and saved mandatory transfer choices. Dedicated policy tests now include legal/illegal and distinguishing timing/census cases. Generation-bound reveal-derived scalar properties now have seven additional timing/snapshot tests (see the Declaration follow-up worksheet). Whole-card acceptance, played/control scope, multi-side Policeman scoring and new-card matrix/client acceptance remain incomplete; all five remain blocked. See the 2026-10-23 checkpoint in docs/isa-membership-batch.md. We Are One needs membership-priced sponsorship, legal shared attachment hosts excluding self/race-specific enhancements, live member fan-out, normal-copy suppression and payer-specific shared removal. Free Trade needs a complete conflict entry condition, conversion to a global aftermath, live +2 rating and suspension of every qualifying trade state. Universal Policeman needs complete conflict conversion and resolution-time opposition only to conflicts permitting Military that could force an ISA member to lose influence. Declaration of Principles needs irrevocable source-scoped blanking using reviewed printed-name/marks/race predicates, including cards as played. The Rangers needs membership-gated sponsorship, current member-count irrevocability, normal-cost Babylon 5 fleet permission with explicit requirement bypass, mandatory control transfers with choices and off-board ISA trait grants. Review historical rulings and every clause before scheduling enablement.
+Remaining assessment/work: Completed exactly five owner printings with exact-text guards and all five matrix layers. Reuse live shared-recipient receipts and normal-copy suppression, member-priced entry, physical global aftermath conversion, preserved/suppressed trade states, derived rating bonuses, generation-bound conflict reveal semantics, conditional irrevocability, B5 fleet requirement bypass and prior-controller transfer choices. Raw unsupported B5 fleet bodies remain blocked. Future owner printings still require every printed clause and their own acceptance; do not count these hooks as automatic coverage.
 
-Acceptance focus: Member join/leave, source blank/removal, shared versus normal copies, To Stand Alone per-payer unrest and one physical discard, legal normal-cost entry, exact immunity duration, no faction ownership of globals, off-board trait scope, resolution-time eligibility/counts, saved choices and full five-layer acceptance.
+Acceptance focus: Normal/illegal entry, current costs and members, exact payment versus rating/temporary allowance, self/race exclusions, To Stand Alone per-payer unrest, one physical shared discard and reversal, source/host/entry lifecycle, original ownership, off-board traits, conflict play/control and reveal timing, Military permissions/prohibitions, loss recipients, non-opposable multi-side scores, saved/private/public decisions and full five-layer matrix.
 
 ### ordered-discard-to-hand-follow-on
 

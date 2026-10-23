@@ -47,6 +47,10 @@ export function probeAftermathAction(id:string,counterpart?:CardDefinition){
   if(counterpart?.primaryType==="character"){
    const options=s.engine["contextualParticipationOptions"](s.host,s.conflict,"support");expect(options.some(o=>o.source==="diplomacy"&&o.as==="diplomacy")).toBe(statRating(s,s.host,"diplomacy")>0);s.subject.suppressed=true;expect(s.engine["attachedParticipationAbilities"](s.host,s.conflict)).toEqual([]);return s;
   }
+  const requiredTrait=getBehavior(s.conflict.behaviorId)?.conflict?.participationRequireBoldTrait;
+  if(requiredTrait && !s.engine["effectiveBoldTraits"](s.host).some(trait=>trait.toLowerCase().includes(requiredTrait.toLowerCase()))){
+   expect(chooseAction(s.engine,HUMAN,`support:${s.host.id}:${s.conflict.id}`).ok).toBe(false);expect(s.engine.state.instances[s.host.id].rotated).toBe(false);expect(s.engine.state.conflicts.find(c=>c.id===s.conflict.id)!.commitments).toEqual([]);return s;
+  }
   must(chooseAction(s.engine,HUMAN,`support:${s.host.id}:${s.conflict.id}`));if(s.engine.state.pending?.resume.flow==="participation-ability")must(play(s.engine,HUMAN,"diplomacy:diplomacy:full"));
   const c=s.conflict.commitments.find(c=>c.instanceId===s.host.id)!;expect([c.sourceAbility,c.asAbility]).toEqual(["diplomacy","diplomacy"]);expect(s.engine["contribution"](c,s.conflict)).toBe(statRating(s,s.host,"diplomacy"));
  } else if(id==="owner:1097"){

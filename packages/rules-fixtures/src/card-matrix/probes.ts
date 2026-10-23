@@ -1,3 +1,4 @@
+import {isaPolicyIds,probeIsaPolicy} from "../isa-policy-matrix-fixtures";
 import {powerIds,probePower} from "../power-basis-card-fixtures";
 import {recoveryIds,probeRecovery} from "../discard-recovery-card-fixtures";
 import {orderedCardIds,probeOrderedCard} from "../ordered-discard-card-fixtures";
@@ -286,6 +287,7 @@ export function probeSpot(plan: CardTestPlan): void {
  * attack exchange / participation / influence floors.
  */
 export function probeCore(plan: CardTestPlan): void {
+  if(isaPolicyIds.includes(plan.card.id)){probeIsaPolicy(plan.card.id);return;}
   if(powerIds.includes(plan.card.id)){probePower(plan.card.id);return;}
   if(recoveryIds.includes(plan.card.id)){probeRecovery(plan.card.id);return;}
   if(orderedCardIds.includes(plan.card.id)){probeOrderedCard(plan.card.id);return;}
@@ -333,6 +335,7 @@ export function probeCore(plan: CardTestPlan): void {
  * Also asserts the nearest illegal neighbor when a target kind exists.
  */
 export function probeMechanism(plan: CardTestPlan): void {
+  if(isaPolicyIds.includes(plan.card.id)){probeIsaPolicy(plan.card.id);return;}
   if(powerIds.includes(plan.card.id)){probePower(plan.card.id);return;}
   if(recoveryIds.includes(plan.card.id)){probeRecovery(plan.card.id);return;}
   if(orderedCardIds.includes(plan.card.id)){probeOrderedCard(plan.card.id);return;}
@@ -2352,6 +2355,7 @@ export function probeMechanism(plan: CardTestPlan): void {
  * Asserts type eligibility and, for fleet-AOE aftermaths, that each fleet is a participant target.
  */
 export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefinition, interactType: CardType): void {
+  if(isaPolicyIds.includes(plan.card.id)){probeIsaPolicy(plan.card.id,counterpart);return;}
   if(powerIds.includes(plan.card.id)){probePower(plan.card.id,counterpart);return;}
   if(recoveryIds.includes(plan.card.id)){probeRecovery(plan.card.id,counterpart);return;}
   if(orderedCardIds.includes(plan.card.id)){probeOrderedCard(plan.card.id,counterpart);return;}
@@ -2679,6 +2683,7 @@ export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefini
  * Layer: property — short sequence keeps invariants after the card is in the match.
  */
 export function probeProperty(plan: CardTestPlan): void {
+  if(isaPolicyIds.includes(plan.card.id)){probeIsaPolicy(plan.card.id);return;}
   if(powerIds.includes(plan.card.id)){probePower(plan.card.id);return;}
   if(recoveryIds.includes(plan.card.id)){probeRecovery(plan.card.id);return;}
   if(orderedCardIds.includes(plan.card.id)){probeOrderedCard(plan.card.id);return;}

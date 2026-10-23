@@ -6,6 +6,7 @@ const wire=<T>(v:T):T=>JSON.parse(JSON.stringify(v));
 function entered(id:string){const s=aftermathActionSetup(id);must(playAftermathAction(s));return s;}
 function atomic(s:ReturnType<typeof entered>,run:()=>{ok:boolean}){const before=wire(s.engine.snapshot());expect(run().ok).toBe(false);const after=wire(s.engine.snapshot());before.receipts={};after.receipts={};expect(after).toEqual(before);}
 describe("Persistent aftermath actions / R1 pp18-22; C17 C18 C20 C30 C31",()=>{
+ it("A Show of Guile does not lift Den'sha's Ranger participation requirement / C17",()=>{const s=probeAftermathAction("owner:18",OWNER_POOL.find(card=>card.name==="Den'sha")!);expect(s.engine.state.instances[s.host.id].rotated).toBe(false);expect(s.engine.state.conflicts.find(c=>c.id===s.conflict.id)!.commitments).toEqual([]);});
  for(const id of aftermathActionIds){
   it(`${id}: full legal command path`,()=>{probeAftermathAction(id);});
   for(const won of [false,null])it(`${id}: requires an initiated victory (${won})`,()=>{const s=aftermathActionSetup(id);s.conflict.won=won;expect(playAftermathAction(s).ok).toBe(false);});

@@ -16371,7 +16371,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Irrevocable. The following cards have their effect text blanked when played or controlled by an ISA member: Chosen of God, Defense in Depth, Full Mobilization, Seizing Advantage, Show the Colors, War Footing, all Agendas which require or picture Shadow Marks or Vorlon Marks, and all race-specific Agendas with the word \"count\" in their effect text."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.declaration-of-principles"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "declaration_of_principles.webp"
@@ -16388,9 +16390,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, vote-isa-war-civil] wave=politics",
+    "coverageNote": "Enabled published-original-v1: enhancement.declaration-of-principles; docs/isa-membership-batch.md; phase4-isa-policy-cards.test.ts; phase4-isa-global-policies.test.ts; phase4-isa-declaration-timing.test.ts; phase4-isa-policeman-capability.test.ts; isa-global-policy-choice.test.ts; isa-relay-admission-choice.test.ts; R1 Global/Irrevocable/Won/costs; R2:p28:e7-e9,p123:e5-e6,p137:e5-e6.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -27969,7 +27971,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires a State of Free Trade between two ISA members. If successful, this card becomes a Global Aftermath targeting all ISA members. While this Aftermath is in play, suppress all States of Free Trade involving an ISA member, and all ISA members have their influence rating increased by +2."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.isa-free-trade"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "free_trade.webp"
@@ -27986,9 +27990,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil, aftermath-targeting, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.isa-free-trade; docs/isa-membership-batch.md; phase4-isa-policy-cards.test.ts; phase4-isa-global-policies.test.ts; phase4-isa-declaration-timing.test.ts; phase4-isa-policeman-capability.test.ts; isa-global-policy-choice.test.ts; isa-relay-admission-choice.test.ts; R1 Global/Irrevocable/Won/costs; R2:p28:e7-e9,p123:e5-e6,p137:e5-e6.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -76567,7 +76571,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Irrevocable while the ISA has 3 or more members. Must be sponsored by an ISA member. Any ISA member may sponsor Babylon 5 fleets at normal cost, ignoring all other sponsoring requirements. If a Babylon 5 Fleet is controlled by a non-ISA member, he must immediately transfer control of it to an ISA member if possible. All Babylon 5 Fleets and all cards with the boldface text Ranger gain the boldface text ISA even if not in play."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.the-rangers"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "the_rangers.webp"
@@ -76584,9 +76590,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, vote-isa-war-civil] wave=politics",
+    "coverageNote": "Enabled published-original-v1: enhancement.the-rangers; docs/isa-membership-batch.md; phase4-isa-policy-cards.test.ts; phase4-isa-global-policies.test.ts; phase4-isa-declaration-timing.test.ts; phase4-isa-policeman-capability.test.ts; isa-global-policy-choice.test.ts; isa-relay-admission-choice.test.ts; R1 Global/Irrevocable/Won/costs; R2:p28:e7-e9,p123:e5-e6,p137:e5-e6.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -81233,7 +81239,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If successful, this conflict becomes a Global Aftermath targeting all ISA members. This aftermath applies +1 automatic opposition for each unneutralized fleet controlled by an ISA member to any conflict in which Military may be used and that could force an ISA member to lose influence. (Determine and apply the opposition at resolution.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.universal-policeman"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "universal_policeman.webp"
@@ -81250,9 +81258,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, vote-isa-war-civil, aftermath-targeting, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.universal-policeman; docs/isa-membership-batch.md; phase4-isa-policy-cards.test.ts; phase4-isa-global-policies.test.ts; phase4-isa-declaration-timing.test.ts; phase4-isa-policeman-capability.test.ts; isa-global-policy-choice.test.ts; isa-relay-admission-choice.test.ts; R1 Global/Irrevocable/Won/costs; R2:p28:e7-e9,p123:e5-e6,p137:e5-e6.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -84967,7 +84975,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Apply influence equal to the number of ISA members when you sponsor this card. Any Faction Enhancement that could be played on any current ISA member, except those that must target their sponsor or a specific race, may be sponsored directly to this card at normal cost.  Faction Enhancements attached to this card target all ISA members, as if a copy of the enhancement was played on each of them. If this causes the same card to target a faction twice (a normal Faction Enhancement and one attached to this card), ignore the normal Faction Enhancement."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.we-are-one"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "we_are_one.webp"
@@ -84984,9 +84994,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, vote-isa-war-civil, enhancement-attach] wave=politics",
+    "coverageNote": "Enabled published-original-v1: enhancement.we-are-one; docs/isa-membership-batch.md; phase4-isa-policy-cards.test.ts; phase4-isa-global-policies.test.ts; phase4-isa-declaration-timing.test.ts; phase4-isa-policeman-capability.test.ts; isa-global-policy-choice.test.ts; isa-relay-admission-choice.test.ts; R1 Global/Irrevocable/Won/costs; R2:p28:e7-e9,p123:e5-e6,p137:e5-e6.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

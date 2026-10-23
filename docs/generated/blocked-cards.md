@@ -1,22 +1,22 @@
 # Generated blocked-card inventory
 
-Generated: 2026-10-23T08:57:43.841Z
+Generated: 2026-10-23T10:42:07.752Z
 
 ## Totals
 
 | State | Count |
 | --- | ---: |
-| Enabled | 707 |
-| Blocked | 1009 |
+| Enabled | 712 |
+| Blocked | 1004 |
 | Overlay-linked (normalized) | 13 |
 | Owner printings | 1729 |
 
 ## Blocked by primary type
 
 - **event**: 206
-- **conflict**: 184
+- **conflict**: 182
 - **character**: 178
-- **enhancement**: 156
+- **enhancement**: 153
 - **aftermath**: 83
 - **agenda**: 72
 - **contingency**: 49
@@ -26,16 +26,16 @@ Generated: 2026-10-23T08:57:43.841Z
 
 ## Blocked by triage bucket (multi-label)
 
-- **influence-economy**: 310
+- **influence-economy**: 308
 - **activated-rotate**: 294
-- **marks**: 261
-- **sponsorship-replace**: 238
-- **conflict-declare**: 184
+- **marks**: 260
+- **sponsorship-replace**: 236
+- **conflict-declare**: 182
 - **damage-attack**: 179
-- **aftermath-targeting**: 138
-- **enhancement-attach**: 123
+- **aftermath-targeting**: 136
+- **enhancement-attach**: 122
 - **agenda**: 108
-- **vote-isa-war-civil**: 95
+- **vote-isa-war-civil**: 90
 - **complex-unclassified**: 75
 - **contingency**: 66
 - **search-shuffle**: 62
@@ -43,7 +43,7 @@ Generated: 2026-10-23T08:57:43.841Z
 
 ## Blocked by reason class
 
-- **needs-manual-worksheet**: 1009
+- **needs-manual-worksheet**: 1004
 
 ## Sample blocked rows (first 80 by type then name)
 
@@ -130,4 +130,4 @@ Generated: 2026-10-23T08:57:43.841Z
 | aftermath | Valen's War | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, aftermath-targeting] wave=blocked |
 | aftermath | Vendetta | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, aftermath-targeting] wave=blocked |
 
-_Full blocked set: 1009 definitions in owner-pool.json with coverage blocked._
+_Full blocked set: 1004 definitions in owner-pool.json with coverage blocked._

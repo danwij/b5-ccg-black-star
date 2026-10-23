@@ -2367,7 +2367,7 @@ export class Engine {
       }
       conflict.sides = sides;
       conflict.support = sides[conflict.initiatorSeat] ?? 0;
-      conflict.opposition = (conflict.type === "intrigue" ? 5 * this.activeConflictPolicies("intrigue-opposition").length : 0) + this.unrestOpposition(conflict);
+      conflict.opposition = (conflict.type === "intrigue" ? 5 * this.activeConflictPolicies("intrigue-opposition").length : 0) + this.unrestOpposition(conflict) + this.universalPolicemanOpposition(conflict);
       const best = Math.max(0, ...Object.values(sides));
       const leaders = Object.entries(sides).filter(([, value]) => value === best && best > 0);
       conflict.won =
@@ -2504,13 +2504,27 @@ export class Engine {
     this.applyOutcomeUnrest(conflict);
   }
 
+  private fleetMilitaryParticipationPermission(card:CardInstance,conflict:ConflictState):boolean {
+    return Boolean((!this.hostTextBlanked(card) && this.behavior(card)?.fleet?.participationUsingMilitary?.includes(conflict.type)) ||
+      (this.def(card).primaryType==="fleet" && Object.values(this.state.instances).some(leader=>ledFleetIds(this.state,leader).includes(card.id) && leader.controllerSeat===card.controllerSeat && this.inPlay(leader) && !leader.neutralized && !this.hostTextBlanked(leader) && this.behavior(leader)?.character?.ledFleetParticipationUsingMilitary?.includes(conflict.type))));
+  }
+  private conflictPermitsMilitary(conflict:ConflictState):boolean {
+    if(this.activeParticipationEffects().some(effect=>effect.kind==="ban-ability" && effect.active && effect.conflictId===conflict.id && effect.ability==="military"))return false;
+    if([conflict.type,...conflict.alternateParticipationAbilities,...(conflict.alternateOppositionAbilities??[]),...(conflict.halfAlternateOppositionAbilities??[])].includes("military"))return true;
+    return Object.values(this.state.instances).some(card=>{
+      if(!this.inPlay(card) || card.neutralized || this.def(card).primaryType!=="fleet" || !this.participationTextAllows(card,conflict))return false;
+      const direct=this.fleetMilitaryParticipationPermission(card,conflict) || this.attachedParticipationAbilities(card,conflict).includes("military");
+      const converted=this.conversionSources(card,conflict.type as AbilityName).includes("military");
+      return (["support","oppose"] as const).some(role=>(direct && this.abilityUseAllowed(card,"military",role,conflict)) || (converted && this.abilityUseAllowed(card,"military",role,conflict,conflict.type as AbilityName)));
+    });
+  }
   private universalPolicemanOpposition(conflict:ConflictState):number{
     const sources=activeIsaAftermaths(this.state,this.deps.catalog,"universal-policeman");
     const members=this.activeIsaMembers();
-    if(!sources.length || !members.length || conflict.declarationBlankedAtReveal || ![conflict.type,...conflict.alternateParticipationAbilities,...(conflict.alternateOppositionAbilities??[]),...(conflict.halfAlternateOppositionAbilities??[])].includes("military"))return 0;
+    if(!sources.length || !members.length || conflict.declarationBlankedAtReveal || !this.conflictPermitsMilitary(conflict))return 0;
     const targetCard=this.state.instances[conflict.targetCardId??conflict.targetLocationId??""],target=conflict.targetFactionSeat??(targetCard?.uncontrolledGlobal?undefined:targetCard?.controllerSeat),actor=conflict.initiatorSeat;
     const behavior=getBehavior(conflict.behaviorId)?.conflict;
-    let possible=Boolean(conflict.war && target && members.includes(target));
+    let possible=Boolean(conflict.war && !conflict.targetLocationId && conflict.targetFactionSeat && members.includes(conflict.targetFactionSeat));
     if(behavior?.rewardNonLeadingSidesLoseInfluence)possible=true;
     const operations=[...(behavior?.onWin??[]),...(behavior?.onLose??[]),...(behavior?.winMarginOps?.ops??[])];
     for(const op of operations){
@@ -10859,7 +10873,7 @@ export class Engine {
         (!requested || requested === "psi") && available("psi")) return { source: "psi", as: "psi" };
     const converted = this.conversionSources(card, fallback).find(source => (!requested || source === requested) && available(source) && this.abilityUseAllowed(card,source,role,conflict,fallback));
     if (converted && (requested === converted || !available(fallback))) return { source: converted, as: fallback };
-    const fleetAlternate = (!this.hostTextBlanked(card) && this.behavior(card)?.fleet?.participationUsingMilitary?.includes(conflict.type)) || (this.def(card).primaryType === "fleet" && Object.values(this.state.instances).some(leader => ledFleetIds(this.state, leader).includes(card.id) && leader.controllerSeat === card.controllerSeat && this.inPlay(leader) && !leader.neutralized && !this.hostTextBlanked(leader) && this.behavior(leader)?.character?.ledFleetParticipationUsingMilitary?.includes(conflict.type)));
+    const fleetAlternate = this.fleetMilitaryParticipationPermission(card,conflict);
     if (fleetAlternate && (!requested || requested === "military")) return { source: "military", as: "military" };
     const asRequested = this.state.currentArgs.asAbility as AbilityName | undefined;
     const halfAs =
