@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 1014 blocked printings; 44 assessed; 970 unreviewed. 67 work packages cover the assessed sample. These are not 67 missing engine primitives.
+Current generated pool: 1009 blocked printings; 44 assessed; 965 unreviewed. 68 work packages cover the assessed sample. These are not 68 missing engine primitives.
 
 ## How to use
 
@@ -89,23 +89,43 @@ Acceptance focus: Whole texts and exact five mappings; normal/illegal/nearby cas
 
 ### power-basis-and-agenda-victory-follow-on
 
-Classification: new-mechanism-candidate. Currently blocked: 5.
+Classification: extension-needed. Currently blocked: 0.
 
-Capability: Planning candidates: scoped power-basis overrides, agenda suppression/transfer and alternate victory.
+Capability: Completed five-printing batch: real power-basis restrictions, transferable agenda suppression and alternate Major Victory.
 
 Cards:
 
-- Find Focus (owner:508; event; blocked)
-- Foiled Scheme (owner:529; aftermath; blocked)
-- To Stand Alone (owner:1543; enhancement; blocked)
-- Vorlon Universe (owner:1643; agenda; blocked)
-- We Are Not Impressed (owner:1669; enhancement; blocked)
+- Find Focus (owner:508; event; enabled)
+- Foiled Scheme (owner:529; aftermath; enabled)
+- To Stand Alone (owner:1543; enhancement; enabled)
+- Vorlon Universe (owner:1643; agenda; enabled)
+- We Are Not Impressed (owner:1669; enhancement; enabled)
 
-Existing code to inspect: Owner texts Find Focus, Foiled Scheme, To Stand Alone, Vorlon Universe and We Are Not Impressed; docs/discard-recovery-batch.md actor-scoped victory foundation.
+Existing code to inspect: docs/power-basis-batch.md; phase4-power-basis-foundation.test.ts; phase4-power-basis-cards.test.ts; power-basis-card-choice.test.ts; R1 Influence/Victory/Free/Global; R2:p42:e3,p99:e3,p125:e12,p137:e1-e4.
 
-Remaining assessment/work: All five remain blocked. A victory-comparison exception is not a general power-basis override. Find Focus needs legal free agenda search and source-bound influence-only power. Foiled Scheme needs failed-margin admission, zero agenda power and transfer on agenda replacement. To Stand Alone needs targeted influence-only power and an unrest-priced removal action. We Are Not Impressed needs global influence-only power, typed event immunity and any-type generated discard conflicts. Vorlon Universe needs entry at twenty actual power and a complete all-factions-marked alternate victory policy. Historical rulings and all surrounding clauses still require review; no unlock estimate is claimed.
+Remaining assessment/work: Completed exactly five. Reuse non-destructive power composition, generation-bound free agenda sponsorship/search, agenda-only counted-power suppression with replacement transfer, a versioned target-authorized removal command during other pending decisions, global non-membership, event targeting immunity, public five-ability cardless conflict declarations and current all-factions-marked alternate victory. We Are One remains blocked on its own full shared-attachment mechanism; track its R2:p137:e6 relay/removal dependency in the ISA policy group.
 
-Acceptance focus: Actual versus scoped comparison power, simultaneous winners, source blank/removal/replacement, target/controller generations, exact admission/payment values, legal generated conflicts, optional private search/selection, snapshot/replay, reversal and five-layer acceptance before any enablement.
+Acceptance focus: Full text and exact mappings; normal/illegal/nearby cases, legal free entry and shuffle, mark/rating versus temporary allowance, stale generations/zones/owners, replacement, blank/removal, saved/public/private choices, current unrest costs, generated win/failure, normal event reversal, Shadow War alternate victory and all five matrix layers.
+
+### isa-membership-dependent-table-policies
+
+Classification: new-mechanism-candidate. Currently blocked: 5.
+
+Capability: Planning candidates: membership-dependent table policies, shared faction-enhancement targeting and ISA sponsorship permissions.
+
+Cards:
+
+- Declaration of Principles (owner:321; enhancement; blocked)
+- Free Trade (owner:550; conflict; blocked)
+- The Rangers (owner:1505; enhancement; blocked)
+- Universal Policeman (owner:1597; conflict; blocked)
+- We Are One (owner:1670; enhancement; blocked)
+
+Existing code to inspect: Owner texts Declaration of Principles, Free Trade, The Rangers, Universal Policeman and We Are One; docs/power-basis-batch.md; R2:p137:e6 (2000-04-10) To Stand Alone on We Are One.
+
+Remaining assessment/work: All five remain blocked; no unlock estimate. We Are One needs membership-priced sponsorship, legal shared attachment hosts excluding self/race-specific enhancements, live member fan-out, normal-copy suppression and payer-specific shared removal. Free Trade needs a complete conflict entry condition, conversion to a global aftermath, live +2 rating and suspension of every qualifying trade state. Universal Policeman needs complete conflict conversion and resolution-time opposition only to conflicts permitting Military that could force an ISA member to lose influence. Declaration of Principles needs irrevocable source-scoped blanking using reviewed printed-name/marks/race predicates, including cards as played. The Rangers needs membership-gated sponsorship, current member-count irrevocability, normal-cost Babylon 5 fleet permission with explicit requirement bypass, mandatory control transfers with choices and off-board ISA trait grants. Review historical rulings and every clause before scheduling enablement.
+
+Acceptance focus: Member join/leave, source blank/removal, shared versus normal copies, To Stand Alone per-payer unrest and one physical discard, legal normal-cost entry, exact immunity duration, no faction ownership of globals, off-board trait scope, resolution-time eligibility/counts, saved choices and full five-layer acceptance.
 
 ### ordered-discard-to-hand-follow-on
 

@@ -104,6 +104,7 @@ export interface ReadyActionReceipt {
   dispositions: Array<{actionId:string;revision:number;before:{canceled:boolean;preserved:boolean};after:{canceled:boolean;preserved:boolean};sourceId:string;generation:number}>;
 }
 export interface CardInstance {
+  uncontrolledGlobal?: boolean;
   activationTargetUses?:Array<{turn:number;seatId:string;generation:number}>;
   chosenSponsorshipRace?:string;
   hostAbilitySnapshot?: {hostGeneration:number;amount:number};
@@ -271,6 +272,7 @@ export interface Commitment {
 }
 
 export interface ConflictState {
+  discardSourceOnWin?: {id:string;generation:number};
   targetCardGeneration?: number;
   /** Instant applied strength, distinct from commitments and removed by its own reversal record. */
   strengthAdjustments?: Array<{ cardActionId?:string; turn?:number; id: string; sourceInstanceId: string; amount: number; role: "support" | "oppose"; sideSeat?: string }>;
@@ -531,6 +533,7 @@ export interface ParticipationEffect {
 }
 
 export interface MatchState {
+  influenceOnlyAgendaBindings?: Array<{seatId:string;agendaId:string;generation:number}>;
   resolvingConflictId?: string;
   agendaWinMarkTriggers?: string[];
   borrowedDiscardCharacters?: Array<{instanceId: string; generation: number; turn: number; ownerSeat: string}>;

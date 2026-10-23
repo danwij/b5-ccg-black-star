@@ -25848,7 +25848,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You must have no agenda in play. Rotate your ambassador. Search through your deck and select one agenda you could sponsor. Sponsor that agenda for free. While that agenda remains in play, you may only count influence as power."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.find-focus"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "find_focus.webp"
@@ -25865,9 +25867,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, search-shuffle, activated-rotate, agenda] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: event.find-focus; docs/power-basis-batch.md; phase4-power-basis-cards.test.ts; power-basis-card-choice.test.ts; R1 Influence/Victory/Free/Global; R2:p42:e3,p99:e3,p125:e12,p137:e1-e4.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -26911,7 +26913,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "The conflict must have failed by 25 or more. Target the initiator's agenda. The target provides no power. If the target is replaced, this aftermath transfers to the new agenda, which is now this card's target."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.foiled-scheme"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "foiled_scheme.webp"
@@ -26928,9 +26932,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, agenda] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: aftermath.foiled-scheme; docs/power-basis-batch.md; phase4-power-basis-cards.test.ts; power-basis-card-choice.test.ts; R1 Influence/Victory/Free/Global; R2:p42:e3,p99:e3,p125:e12,p137:e1-e4.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -78477,7 +78481,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target player may only count Influence as power. All other sources of power are ignored while this enhancement is in play.  The target may discard this enhancement by applying Influence equal to 5 times his unrest."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.to-stand-alone"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "to_stand_alone.webp"
@@ -78494,9 +78500,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[enhancement-attach] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: enhancement.to-stand-alone; docs/power-basis-batch.md; phase4-power-basis-cards.test.ts; power-basis-card-choice.test.ts; R1 Influence/Victory/Free/Global; R2:p42:e3,p99:e3,p125:e12,p137:e1-e4.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -83634,7 +83640,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You must have at least 20 power to sponsor this agenda.  If all factions in the game have at least 1 Vorlon Mark and your faction has more influence than any other faction, you score a Major Victory this turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.vorlon-universe"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "vorlon_universe.webp"
@@ -83651,9 +83659,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, agenda] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: agenda.vorlon-universe; docs/power-basis-batch.md; phase4-power-basis-cards.test.ts; power-basis-card-choice.test.ts; R1 Influence/Victory/Free/Global; R2:p42:e3,p99:e3,p125:e12,p137:e1-e4.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -84905,7 +84913,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "All players may only count influence as power. (All other sources of power are ignored.) Any player may initiate a conflict of any type which, if successful, discards this card. Events cannot target this enhancement."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.we-are-not-impressed"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "we_are_not_impressed.webp"
@@ -84922,9 +84932,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[enhancement-attach] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: enhancement.we-are-not-impressed; docs/power-basis-batch.md; phase4-power-basis-cards.test.ts; power-basis-card-choice.test.ts; R1 Influence/Victory/Free/Global; R2:p42:e3,p99:e3,p125:e12,p137:e1-e4.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

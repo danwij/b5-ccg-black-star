@@ -178,6 +178,10 @@ export class MatchSession {
 
   async chooseLegalAction(optionId: string): Promise<void> {
     if (!this.observation || !this.lobby?.matchId) return;
+    if(optionId.startsWith("anytime-discard:") && this.observation.legalActions.some(action=>action.id===optionId)){
+      const [,sourceId,generation]=optionId.split(":");
+      this.send({type:"submitCommand",command:{matchId:this.lobby.matchId,commandId:crypto.randomUUID(),expectedVersion:this.observation.version,kind:"discardPowerRestriction",args:{sourceId,generation:Number(generation)}}});return;
+    }
     const decision = this.observation.pending?.decision;
     if (!decision) return;
     const optionIds = this.choiceSelection.choose(this.observation, optionId);

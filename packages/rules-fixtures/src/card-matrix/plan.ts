@@ -6,6 +6,7 @@ const RULESET = "published-original-v1";
 
 /** Target-ish strings from event / aftermath / activated behaviors. */
 type BehaviorTarget =
+  | "initiator-agenda"
   | "initiator-faction"
   | "none"
   | "enhancement"
@@ -57,6 +58,7 @@ function addType(into: Set<CardType>, type: CardType): void {
 }
 
 function typesFromTarget(target: BehaviorTarget | undefined, into: Set<CardType>): void {
+  if(target==="initiator-agenda"){into.add("agenda");return;}
   switch (target) {
     case "enhancement":
       addType(into, "enhancement");
@@ -363,6 +365,11 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
  */
 export function interactionTypesFor(card: CardDefinition, behavior: Behavior | undefined): CardType[] {
   const into = new Set<CardType>();
+  if(card.id==="owner:508")addType(into,"agenda");
+  if(card.id==="owner:529"){addType(into,"agenda");addType(into,"aftermath");}
+  if(card.id==="owner:1643"){addType(into,"agenda");addType(into,"character");}
+  if(card.id==="owner:1543" || card.id==="owner:1669")for(const type of ["agenda","enhancement","event","character","fleet","conflict","aftermath","group","location","contingency"] as CardType[])addType(into,type);
+
   if(behavior?.discardRecoveryActions) {
     if(card.id==="owner:91")for(const type of ["character","enhancement","group","fleet","conflict"] as CardType[])addType(into,type);
     if(card.id==="owner:452"){addType(into,"character");addType(into,"conflict");}

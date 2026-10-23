@@ -36,6 +36,7 @@ export type CouncilVoteAction =
 export interface CouncilVoteSpec { pass:CouncilVoteAction[]; fail:CouncilVoteAction[]; always?:CouncilVoteAction[] }
 
 export type EffectOp =
+  | {op:"findFocusAgenda"}
   | {op:"grantChaosPerRaceInfluence";race:string;per:number}
   | {op:"oppositionPerInitiatorMarks";mark:MarkName}
   | {op:"withdrawParticipation"}
@@ -462,6 +463,7 @@ export interface CharacterAbilityTrade {
 }
 
 export interface EventBehavior {
+  findFocus?: boolean;
   irrevocableWhileTargetDrakh?: boolean;
   requireConflictTargetCharacter?: boolean;
   readyTarget?: {ability?:AbilityName;above?:number};
@@ -973,6 +975,10 @@ export interface GroupBehavior {
 
 /** Enhancement continuous / activated effects. */
 export interface EnhancementBehavior {
+  influenceOnlyPower?: "target" | "global";
+  discardForUnrestMultiple?: number;
+  untargetableByEvents?: boolean;
+  generatedDiscardConflict?: boolean;
   participantCapAtUnrest?: {unrest:number;cap:number};
   hostRace?: string;
   requireHostRaces?: string[];
@@ -1397,6 +1403,9 @@ export interface EnhancementOpenControlByPurge {
 }
 
 export interface AftermathBehavior {
+  failedMarginAtLeast?: number;
+  suppressHostAgendaPower?: boolean;
+  transferOnAgendaReplacement?: boolean;
   activated?: ActivatedBehavior;
   activatedChoices?: ActivatedBehavior[];
   factionAftermath?: boolean;
@@ -1443,6 +1452,7 @@ export interface AftermathBehavior {
   useSelectedFilter: boolean;
   /** Who receives aftermath ops (D02 faction default → own-ambassador when unspecified). */
   target?:
+    | "initiator-agenda"
     | "initiator-faction"
     | "none"
     | "own-ambassador"
@@ -1678,6 +1688,8 @@ export interface ContingencyBehavior {
 }
 
 export interface AgendaBehavior {
+  sponsorMinimumPower?: number;
+  victoryAllFactionMarkAndHighestInfluence?: MarkName;
   forbidSponsorFactionMark?: MarkName;
   innerCircleAbilityBonus?: {ability:AbilityName;amount:number};
   powerPerCharacterWithMark?: MarkName;
@@ -1928,6 +1940,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "enhancement.hacker", enhancement: { attachTo: "character", uniquePerHost: true, hostControl: "any", allowNeutralizedHost: true, hostAbilityWhenFactionTargeted: { conflictType: "intrigue", ability: "intrigue", amount: 2, faction: "source" }, hostMarkWhileParticipatingUsing: { ability: "intrigue", mark: "strife", amount: 1 } } }),
   behavior({ id: "enhancement.egyptian-god", enhancement: { attachTo: "any-in-play", hostControl: "any", allowNeutralizedHost: true, uniquePerHost: true, forbidAmbassador: true, protectHostFromOtherEvents: true } }),
   behavior({ id: "enhancement.exploitation", enhancement: { attachTo: "location", allowNeutralizedHost: true, uniquePerHost: true, requireForeignRaceLocation: true, restoreCapturedLocationText: true } }),
+  behavior({id:"event.find-focus",event:{influenceCost:8,target:"none",findFocus:true,irreversibleEffectReason:"Search and shuffle cannot be reversed (REV01).",ops:[{op:"findFocusAgenda"}]}}),
+  behavior({id:"aftermath.foiled-scheme",aftermath:{needsWon:false,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,target:"initiator-agenda",failedMarginAtLeast:25,suppressHostAgendaPower:true,transferOnAgendaReplacement:true,remainsInPlay:true,validateTargetEntries:true,ops:[]}}),
+  behavior({id:"enhancement.to-stand-alone",enhancement:{targetFaction:true,influenceOnlyPower:"target",discardForUnrestMultiple:5}}),
+  behavior({id:"agenda.vorlon-universe",agenda:{hidden:false,major:true,blocksStandardVictory:true,sponsorMinimumPower:20,victoryAllFactionMarkAndHighestInfluence:"vorlon"}}),
+  behavior({id:"enhancement.we-are-not-impressed",enhancement:{global:true,influenceOnlyPower:"global",untargetableByEvents:true,generatedDiscardConflict:true}}),
   behavior({id:"agenda.as-it-was-meant-to-be",agenda:{hidden:false,major:true,blocksStandardVictory:true,powerPerCharacterWithMark:"destiny",initiatedWinAmbassadorMark:"destiny"},discardRecoveryActions:[{id:"recover",label:"Purge a Destiny mark to recover the top eligible discard",kind:"recover",selection:"top",types:["character","enhancement","group","fleet"],purge:{from:"faction",mark:"destiny"}}]}),
   behavior({id:"agenda.empire-builder",agenda:{hidden:false,major:false,blocksStandardVictory:false,forbidSponsorFactionMark:"vorlon",innerCircleAbilityBonus:{ability:"leadership",amount:1}},discardRecoveryActions:[{id:"recover",label:"Rotate and apply 7 influence to recover the top unrestricted Military conflict",kind:"recover",selection:"top",types:["conflict"],filter:"unrestricted-military-conflict",rotate:true,influence:7},{id:"war",label:"Rotate your ambassador to declare war at tension 5",kind:"declare-war",rotateAmbassador:true}]}),
   behavior({id:"fleet.mother-ship-alpha",fleet:{sponsorMarksRequired:{mark:"conspiracy",amount:4}},discardRecoveryActions:[{id:"recover",label:"Rotate and reduce printed Military by 1 to recover the top Black Omega fleet",kind:"recover",selection:"top",types:["fleet"],filter:"black-omega-fleet",rotate:true,printedMilitary:1},{id:"grow",label:"Rotate and discard 5 hand cards for +1 printed Military",kind:"grow-military",rotate:true,discardHand:5}]}),

@@ -2,9 +2,9 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 1014,
+  "blockedCount": 1009,
   "assessedBlockedCount": 44,
-  "unreviewedCount": 970,
+  "unreviewedCount": 965,
   "tasks": [
     {
       "id": "paid-activation-batch",
@@ -146,48 +146,94 @@
     },
     {
       "id": "power-basis-and-agenda-victory-follow-on",
-      "category": "new-mechanism-candidate",
+      "category": "extension-needed",
       "cards": [
         {
           "id": "owner:508",
           "name": "Find Focus",
           "type": "event",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "You must have no agenda in play. Rotate your ambassador. Search through your deck and select one agenda you could sponsor. Sponsor that agenda for free. While that agenda remains in play, you may only count influence as power."
         },
         {
           "id": "owner:529",
           "name": "Foiled Scheme",
           "type": "aftermath",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "The conflict must have failed by 25 or more. Target the initiator's agenda. The target provides no power. If the target is replaced, this aftermath transfers to the new agenda, which is now this card's target."
         },
         {
           "id": "owner:1543",
           "name": "To Stand Alone",
           "type": "enhancement",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Target player may only count Influence as power. All other sources of power are ignored while this enhancement is in play.  The target may discard this enhancement by applying Influence equal to 5 times his unrest."
         },
         {
           "id": "owner:1643",
           "name": "Vorlon Universe",
           "type": "agenda",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "You must have at least 20 power to sponsor this agenda.  If all factions in the game have at least 1 Vorlon Mark and your faction has more influence than any other faction, you score a Major Victory this turn."
         },
         {
           "id": "owner:1669",
           "name": "We Are Not Impressed",
           "type": "enhancement",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "All players may only count influence as power. (All other sources of power are ignored.) Any player may initiate a conflict of any type which, if successful, discards this card. Events cannot target this enhancement."
         }
       ],
-      "capability": "Planning candidates: scoped power-basis overrides, agenda suppression/transfer and alternate victory",
-      "evidence": "Owner texts Find Focus, Foiled Scheme, To Stand Alone, Vorlon Universe and We Are Not Impressed; docs/discard-recovery-batch.md actor-scoped victory foundation",
-      "gap": "All five remain blocked. A victory-comparison exception is not a general power-basis override. Find Focus needs legal free agenda search and source-bound influence-only power. Foiled Scheme needs failed-margin admission, zero agenda power and transfer on agenda replacement. To Stand Alone needs targeted influence-only power and an unrest-priced removal action. We Are Not Impressed needs global influence-only power, typed event immunity and any-type generated discard conflicts. Vorlon Universe needs entry at twenty actual power and a complete all-factions-marked alternate victory policy. Historical rulings and all surrounding clauses still require review; no unlock estimate is claimed.",
-      "acceptance": "Actual versus scoped comparison power, simultaneous winners, source blank/removal/replacement, target/controller generations, exact admission/payment values, legal generated conflicts, optional private search/selection, snapshot/replay, reversal and five-layer acceptance before any enablement.",
+      "capability": "Completed five-printing batch: real power-basis restrictions, transferable agenda suppression and alternate Major Victory",
+      "evidence": "docs/power-basis-batch.md; phase4-power-basis-foundation.test.ts; phase4-power-basis-cards.test.ts; power-basis-card-choice.test.ts; R1 Influence/Victory/Free/Global; R2:p42:e3,p99:e3,p125:e12,p137:e1-e4",
+      "gap": "Completed exactly five. Reuse non-destructive power composition, generation-bound free agenda sponsorship/search, agenda-only counted-power suppression with replacement transfer, a versioned target-authorized removal command during other pending decisions, global non-membership, event targeting immunity, public five-ability cardless conflict declarations and current all-factions-marked alternate victory. We Are One remains blocked on its own full shared-attachment mechanism; track its R2:p137:e6 relay/removal dependency in the ISA policy group.",
+      "acceptance": "Full text and exact mappings; normal/illegal/nearby cases, legal free entry and shuffle, mark/rating versus temporary allowance, stale generations/zones/owners, replacement, blank/removal, saved/public/private choices, current unrest costs, generated win/failure, normal event reversal, Shadow War alternate victory and all five matrix layers.",
+      "blockedCount": 0
+    },
+    {
+      "id": "isa-membership-dependent-table-policies",
+      "category": "new-mechanism-candidate",
+      "cards": [
+        {
+          "id": "owner:321",
+          "name": "Declaration of Principles",
+          "type": "enhancement",
+          "coverage": "blocked",
+          "effectiveText": "Irrevocable. The following cards have their effect text blanked when played or controlled by an ISA member: Chosen of God, Defense in Depth, Full Mobilization, Seizing Advantage, Show the Colors, War Footing, all Agendas which require or picture Shadow Marks or Vorlon Marks, and all race-specific Agendas with the word \"count\" in their effect text."
+        },
+        {
+          "id": "owner:550",
+          "name": "Free Trade",
+          "type": "conflict",
+          "coverage": "blocked",
+          "effectiveText": "Requires a State of Free Trade between two ISA members. If successful, this card becomes a Global Aftermath targeting all ISA members. While this Aftermath is in play, suppress all States of Free Trade involving an ISA member, and all ISA members have their influence rating increased by +2."
+        },
+        {
+          "id": "owner:1505",
+          "name": "The Rangers",
+          "type": "enhancement",
+          "coverage": "blocked",
+          "effectiveText": "Irrevocable while the ISA has 3 or more members. Must be sponsored by an ISA member. Any ISA member may sponsor Babylon 5 fleets at normal cost, ignoring all other sponsoring requirements. If a Babylon 5 Fleet is controlled by a non-ISA member, he must immediately transfer control of it to an ISA member if possible. All Babylon 5 Fleets and all cards with the boldface text Ranger gain the boldface text ISA even if not in play."
+        },
+        {
+          "id": "owner:1597",
+          "name": "Universal Policeman",
+          "type": "conflict",
+          "coverage": "blocked",
+          "effectiveText": "If successful, this conflict becomes a Global Aftermath targeting all ISA members. This aftermath applies +1 automatic opposition for each unneutralized fleet controlled by an ISA member to any conflict in which Military may be used and that could force an ISA member to lose influence. (Determine and apply the opposition at resolution.)"
+        },
+        {
+          "id": "owner:1670",
+          "name": "We Are One",
+          "type": "enhancement",
+          "coverage": "blocked",
+          "effectiveText": "Apply influence equal to the number of ISA members when you sponsor this card. Any Faction Enhancement that could be played on any current ISA member, except those that must target their sponsor or a specific race, may be sponsored directly to this card at normal cost.  Faction Enhancements attached to this card target all ISA members, as if a copy of the enhancement was played on each of them. If this causes the same card to target a faction twice (a normal Faction Enhancement and one attached to this card), ignore the normal Faction Enhancement."
+        }
+      ],
+      "capability": "Planning candidates: membership-dependent table policies, shared faction-enhancement targeting and ISA sponsorship permissions",
+      "evidence": "Owner texts Declaration of Principles, Free Trade, The Rangers, Universal Policeman and We Are One; docs/power-basis-batch.md; R2:p137:e6 (2000-04-10) To Stand Alone on We Are One",
+      "gap": "All five remain blocked; no unlock estimate. We Are One needs membership-priced sponsorship, legal shared attachment hosts excluding self/race-specific enhancements, live member fan-out, normal-copy suppression and payer-specific shared removal. Free Trade needs a complete conflict entry condition, conversion to a global aftermath, live +2 rating and suspension of every qualifying trade state. Universal Policeman needs complete conflict conversion and resolution-time opposition only to conflicts permitting Military that could force an ISA member to lose influence. Declaration of Principles needs irrevocable source-scoped blanking using reviewed printed-name/marks/race predicates, including cards as played. The Rangers needs membership-gated sponsorship, current member-count irrevocability, normal-cost Babylon 5 fleet permission with explicit requirement bypass, mandatory control transfers with choices and off-board ISA trait grants. Review historical rulings and every clause before scheduling enablement.",
+      "acceptance": "Member join/leave, source blank/removal, shared versus normal copies, To Stand Alone per-payer unrest and one physical discard, legal normal-cost entry, exact immunity duration, no faction ownership of globals, off-board trait scope, resolution-time eligibility/counts, saved choices and full five-layer acceptance.",
       "blockedCount": 5
     },
     {
@@ -2796,12 +2842,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:321",
-      "name": "Declaration of Principles",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:326",
       "name": "Deep Agent",
       "type": "character",
@@ -3537,12 +3577,6 @@
       "id": "owner:549",
       "name": "Frederick Lantz",
       "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:550",
-      "name": "Free Trade",
-      "type": "conflict",
       "category": "unreviewed"
     },
     {
@@ -6816,12 +6850,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1505",
-      "name": "The Rangers",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1506",
       "name": "The Regent",
       "type": "character",
@@ -7164,12 +7192,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1597",
-      "name": "Universal Policeman",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1599",
       "name": "University Complex",
       "type": "enhancement",
@@ -7407,12 +7429,6 @@
       "id": "owner:1668",
       "name": "We Are Both Damned",
       "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1670",
-      "name": "We Are One",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {

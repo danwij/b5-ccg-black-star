@@ -252,6 +252,7 @@ export interface PublicCard {
   primaryType?: CardType;
   ownerSeat: string;
   controllerSeat: string;
+  uncontrolledGlobal?: boolean;
   zone: ZoneName;
   rotated: boolean;
   neutralized: boolean;

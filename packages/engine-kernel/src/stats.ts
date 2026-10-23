@@ -1,3 +1,4 @@
+import { composePower } from "./power-basis";
 import { ongoingActionActive, ledFleetIds, actionActive, actionGrantAmount } from "./action-lifetime";
 import type { AbilityName, CardDefinition, MarkName } from "@b5/rules-api";
 import { getBehavior, type AbilityWhileBonus, type MilitaryWhileBonus } from "@b5/card-behaviors";
@@ -314,7 +315,7 @@ export function instancesOf(state: MatchState, seatId: string, zone?: CardInstan
 }
 
 export function controlled(state: MatchState, seatId: string, zone?: CardInstance["zone"]): CardInstance[] {
-  return Object.values(state.instances).filter((card) => card.controllerSeat === seatId && (!zone || card.zone === zone));
+  return Object.values(state.instances).filter((card) => !card.uncontrolledGlobal && card.controllerSeat === seatId && (!zone || card.zone === zone));
 }
 
 export function availableOrdinary(entry: FactionState): number {
@@ -850,6 +851,11 @@ export function powerOf(
 ): number {
   const rating =
     state && catalog ? effectiveInfluenceRating(state, entry, catalog) : entry.influenceRating;
+  if (state && catalog) {
+    const bound = state.influenceOnlyAgendaBindings?.some(binding => binding.seatId === entry.seatId && state.instances[binding.agendaId]?.zone === "agenda" && state.instances[binding.agendaId].entryGeneration === binding.generation);
+    const restricted = tableEnhancements(state,catalog).some(({source,effect}) => effect.influenceOnlyPower === "global" || (effect.influenceOnlyPower === "target" && source.enhancedFactionSeat === entry.seatId));
+    if (bound || restricted) return composePower({influenceRating:rating,bankedPower:0,agendaPower:0,powerPenalty:0},"influence-only");
+  }
   let penalty = 0;
   if (state && catalog) {
     for (const source of Object.values(state.instances)) {
@@ -877,12 +883,13 @@ export function powerOf(
     if (threshold) sourcePower += controlled(state, entry.seatId).filter(card => (card.zone === "support" || card.zone === "innerCircle") && !card.rotated && !card.neutralized && catalog.get(card.definitionId)?.primaryType === "character" && ["diplomacy", "intrigue", "psi", "leadership"].some(ability => currentAbility(state, card, catalog.get(card.definitionId)!, ability as AbilityName, catalog) >= threshold)).length;
     const policies=tableEnhancements(state,catalog);
     const duplicate=policies.some(({effect})=>effect.suppressDuplicateAgendaPower) && Object.values(state.instances).filter(other=>other.zone==="agenda" && !other.faceDown && catalog.get(other.definitionId)?.identityKey===definition!.identityKey).length>1;
-    if(!duplicate){
+    const suppressed=Object.values(state.instances).some(modifier=>modifier.attachedTo===source.id && modifier.zone==="support" && !modifier.faceDown && !modifier.neutralized && !cardTextBlanked(state,modifier,catalog) && getBehavior(catalog.get(modifier.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.aftermath?.suppressHostAgendaPower);
+    if(!duplicate && !suppressed){
       const halves=policies.filter(({source:modifier,effect})=>effect.halveHostAgendaPower && modifier.attachedTo===source.id).length;
       agendaPower+=Math.ceil(sourcePower/(2**halves));
     }
   }
-  return rating + entry.powerBonus + agendaPower - penalty;
+  return composePower({ influenceRating: rating, bankedPower: entry.powerBonus, agendaPower, powerPenalty: penalty });
 }
 
 export function roundUpFraction(numerator: number, denominator: number): number {
