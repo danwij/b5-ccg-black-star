@@ -2282,7 +2282,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Next turn, you may sponsor locations without rotating a character and at -2 cost, and all other players may sponsor locations at -1 cost"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.age-of-exploration"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "age_of_exploration.webp"
@@ -2299,9 +2301,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: event.age-of-exploration; docs/future-economy-batch.md; phase4-future-economy.test.ts; future-economy-choice.test.ts; R1 temporary influence, Conflict and Draw rounds; original complete owner text.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -13236,7 +13238,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You may initiate a second conflict during next turn's conflict round.  This second conflict must be from a conflict card."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.concentrated-effort"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "concentrated_effort.webp"
@@ -13253,9 +13257,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.concentrated-effort; docs/future-economy-batch.md; phase4-future-economy.test.ts; future-economy-choice.test.ts; R1 temporary influence, Conflict and Draw rounds; original complete owner text.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -48349,7 +48353,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "The faction with the single most Strife Marks may apply 4 extra influence next turn to sponsor characters."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.mu-tai-exhibition"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "mu_tai_exhibition.webp"
@@ -48366,9 +48372,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: event.mu-tai-exhibition; docs/future-economy-batch.md; phase4-future-economy.test.ts; future-economy-choice.test.ts; R1 temporary influence, Conflict and Draw rounds; original complete owner text.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -61465,7 +61471,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "All players must apply influence equal to their Doom Marks at the end of the next Ready round. All players may apply additional influence equal to their Destiny Marks during the next turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.reap-the-whirlwind"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "reap_the_whirlwind.webp"
@@ -61482,9 +61490,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.reap-the-whirlwind; docs/future-economy-batch.md; phase4-future-economy.test.ts; future-economy-choice.test.ts; R1 temporary influence, Conflict and Draw rounds; original complete owner text.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -61611,7 +61619,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a player.  The cost for you to buy additional cards during the next draw round is reduced by 1 until you have as many cards in your hand as the target player."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.rebuilding-effort"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "rebuilding_effort.webp"
@@ -61628,9 +61638,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.rebuilding-effort; docs/future-economy-batch.md; phase4-future-economy.test.ts; future-economy-choice.test.ts; R1 temporary influence, Conflict and Draw rounds; original complete owner text.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

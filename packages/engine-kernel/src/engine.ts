@@ -1260,14 +1260,16 @@ export class Engine {
     return { ...partial, decisionId: `dec-${this.state.sequence}-${this.state.nextSerial++}` };
   }
 
+  private extraCardConflictAvailable(actor:string):boolean{return !faction(this.state,actor).extraCardConflictUsed && this.activeTurnRules("extra-card-conflict").some(e=>e.actorSeat===actor);}
+
   private promptConflict(): void {
     for(const conflict of this.state.conflicts)if(conflict.declaredTurn===this.state.turn && !conflict.isaDeclarationChecked)this.finalizeIsaDeclaration(conflict);
     const seats = this.turnOrder();
-    if (this.state.cursor >= seats.length) {
-      this.revealConflicts();
-      return;
-    }
+    const previous=seats[this.state.cursor-1];
+    if(previous && faction(this.state,previous).conflictDeclared && this.extraCardConflictAvailable(previous) && this.state.conflicts.some(c=>c.initiatorSeat===previous && c.declaredTurn===this.state.turn))this.state.cursor--;
+    if(this.state.cursor>=seats.length){this.revealConflicts();return;}
     const seatId = seats[this.state.cursor];
+    const extra=faction(this.state,seatId).conflictDeclared && this.extraCardConflictAvailable(seatId);
     const options = [{ id: "decline", label: "Decline to declare a conflict" }];
     for (const card of this.hand(seatId)) {
       const behavior = this.behavior(card);
@@ -1279,9 +1281,9 @@ export class Engine {
       if(behavior?.conflict && !this.isaDeclarationAllowed(seatId,behavior.conflict.conflictType,behavior.id))continue;
       if (behavior?.conflict && !this.activeTurnRules("no-conflicts").length) options.push({ id: `declare:${card.id}`, label: `Declare ${this.def(card).name}` });
     }
-    if(!this.activeTurnRules("no-conflicts").length)for(const source of Object.values(this.state.instances))if(this.inPlay(source) && !this.hostTextBlanked(source) && this.behavior(source)?.enhancement?.generatedDiscardConflict)options.push({id:`declare-discard:${source.id}:${source.entryGeneration}`,label:`Declare a conflict to discard ${this.def(source).name}`});
-    if(!this.activeTurnRules("no-conflicts").length)for(const source of controlled(this.state,seatId,"agenda"))if(this.canDeclareAgainstFirstOnes(seatId,source))for(const target of ["shadow","vorlon"])options.push({id:`declare-first-one:${source.id}:${source.entryGeneration}:${target}`,label:`Declare a Military conflict against the ${target==="shadow"?"Shadows":"Vorlons"}`});
-    if (this.atWar(seatId) && !this.activeTurnRules("no-conflicts").length) options.push({ id: "declare-war", label: "Declare a Military war conflict" });
+    if(!extra && !this.activeTurnRules("no-conflicts").length)for(const source of Object.values(this.state.instances))if(this.inPlay(source) && !this.hostTextBlanked(source) && this.behavior(source)?.enhancement?.generatedDiscardConflict)options.push({id:`declare-discard:${source.id}:${source.entryGeneration}`,label:`Declare a conflict to discard ${this.def(source).name}`});
+    if(!extra && !this.activeTurnRules("no-conflicts").length)for(const source of controlled(this.state,seatId,"agenda"))if(this.canDeclareAgainstFirstOnes(seatId,source))for(const target of ["shadow","vorlon"])options.push({id:`declare-first-one:${source.id}:${source.entryGeneration}:${target}`,label:`Declare a Military conflict against the ${target==="shadow"?"Shadows":"Vorlons"}`});
+    if (!extra && this.atWar(seatId) && !this.activeTurnRules("no-conflicts").length) options.push({ id: "declare-war", label: "Declare a Military war conflict" });
     this.prompt(this.choice({
       chooserSeat: seatId,
       kind: "declare",
@@ -1299,7 +1301,11 @@ export class Engine {
   private resolveDeclare(actor: string, option: string): void {
     if (option !== "decline" && this.activeTurnRules("no-conflicts").length) throw new Error("No conflicts may be initiated this turn.");
     const seat = faction(this.state, actor);
-    if (seat.conflictDeclared) throw new Error("You already used your conflict declaration.");
+    if(seat.conflictDeclared){
+      if(!this.extraCardConflictAvailable(actor))throw new Error("You already used your conflict declaration.");
+      if(option!=="decline" && !option.startsWith("declare:"))throw new Error("The second conflict must be from a conflict card.");
+      seat.extraCardConflictUsed=true;
+    }
     if (
       option !== "decline" &&
       this.state.onlyInitiatorMayDeclareUntilTurn !== null &&
@@ -3503,10 +3509,12 @@ export class Engine {
       if (effect === "unrest-minus-one") cost += seat.unrest - 1;
       if (effect === "hand-groups-of-four" && this.factionEnhancementTargets(source).includes(actor)) cost += Math.floor(this.hand(actor).length / 4);
     }
+    cost-=this.activeTurnRules("catchup-draw").filter(e=>e.actorSeat===actor && !e.passedSeats.includes(actor) && this.hand(actor).length<this.hand(e.targetSeat!).length).length;
     return Math.max(0, cost);
   }
 
   private offerBuy(actor: string): void {
+    for(const effect of this.activeTurnRules("catchup-draw"))if(effect.actorSeat===actor && this.hand(actor).length>=this.hand(effect.targetSeat!).length && !effect.passedSeats.includes(actor))effect.passedSeats.push(actor);
     const seat = faction(this.state, actor);
     if (this.deck(actor).length === 0 || spendable(seat) < this.paidDrawCost(actor)) {
       this.nextDrawSeat();
@@ -3608,7 +3616,7 @@ export class Engine {
   private expireEndOfTurn(): void {
     for(const operation of this.state.operations)if(operation.kind==="printedAbility" && operation.effectTurn===this.state.turn && !operation.reversed)this.reverseBenefit(operation);
     for (const seat of this.state.factions) {
-      const ending = (seat.scheduledInfluence ?? []).filter(grant => grant.turn === this.state.turn && grant.activated && !grant.suspended).reduce((sum, grant) => sum + (grant.remaining ?? grant.amount), 0);
+      const ending = (seat.scheduledInfluence ?? []).filter(grant => grant.turn === this.state.turn && grant.activated && !grant.suspended && !grant.purpose).reduce((sum, grant) => sum + (grant.remaining ?? grant.amount), 0);
       seat.temporaryInfluence = Math.max(0, seat.temporaryInfluence - ending);
       seat.scheduledInfluence = (seat.scheduledInfluence ?? []).filter(grant => grant.turn > this.state.turn);
     }
@@ -3703,7 +3711,7 @@ export class Engine {
   }
 
   private beginReady(): void {
-    for (const seat of this.state.factions) for (const grant of seat.scheduledInfluence ?? []) if (grant.turn === this.state.turn && !grant.activated) { seat.temporaryInfluence += grant.amount; grant.remaining = grant.amount; grant.activated = true; }
+    for (const seat of this.state.factions) for (const grant of seat.scheduledInfluence ?? []) if (grant.turn === this.state.turn && !grant.activated) { if(grant.markAtActivation)grant.amount=this.factionMarkTotal(seat,grant.markAtActivation); if(!grant.purpose)seat.temporaryInfluence += grant.amount; grant.remaining = grant.amount; grant.activated = true; }
     this.state.phase = "ready";
     this.state.substep = "sustain";
     this.promptFlagshipTransfers("readyStart",this.state.factions.map(seat=>seat.seatId));
@@ -3724,6 +3732,7 @@ export class Engine {
     this.state.readyRounds += 1;
     for (const seat of this.state.factions) {
       seat.conflictDeclared = false;
+      seat.extraCardConflictUsed = false;
       seat.healRotations = [];
       seat.mercenaryBids = {};
     }
@@ -3939,7 +3948,7 @@ export class Engine {
     for(const payment of due){
       const recipient=faction(this.state,payment.seatId);
       if(recipient.eliminated)continue;
-      const amount=payment.amount*(payment.perFreeTrade ? this.state.relations.filter(relation=>activeFreeTrade(this.state,relation,this.deps.catalog) && relation.parties.includes(payment.seatId)).length : 1);
+      const amount=payment.amount*(payment.perMark?this.factionMarkTotal(recipient,payment.perMark):1)*(payment.perFreeTrade ? this.state.relations.filter(relation=>activeFreeTrade(this.state,relation,this.deps.catalog) && relation.parties.includes(payment.seatId)).length : 1);
       const start=this.state.operations.length, prior=this.recordingEventEffects;this.recordingEventEffects=true;
       try{this.applyOps(payment.seatId,this.state.instances[payment.sourceId],[{op:"forceApplyInfluence",basis:"fixed",amount}],[`seat:${payment.seatId}`]);}finally{this.recordingEventEffects=prior;}
       const parent=this.state.eventPlays.find(play=>play.operationIds.includes(payment.operationId));
@@ -3991,6 +4000,7 @@ export class Engine {
 
   private factionMaySponsor(seat: FactionState, card: CardInstance): boolean {
     const def = this.def(card);
+    if(def.primaryType==="location" && this.activeTurnRules("location-sponsorship").some(e=>e.actorSeat===seat.seatId))return true;
     if(def.primaryType==="group" && def.raceRestricted && def.printedRace && def.printedRace!=="Neutral" && def.printedRace!==seat.race)return false;
     if (def.primaryType === "group" && this.behavior(card)?.group?.sponsorWithoutRotation) return true;
     if (def.primaryType === "agenda") return !controlled(this.state, seat.seatId, "agenda").length && !!this.behavior(card)?.agenda?.sponsorWithoutRotation;
@@ -4091,6 +4101,8 @@ export class Engine {
     const payable = this.sponsorPayable(seat,definition,cost);
     const paymentError = applyInfluence(seat, payable);
     if (paymentError) throw new Error(paymentError);
+    let restrictedUsed=Math.min(this.characterSponsorAllowance(seat,definition),Math.max(0,cost-seat.sponsorDiscount-this.sponsorTextApplication(definition)));
+    for(const grant of seat.scheduledInfluence??[])if(grant.turn===this.state.turn && grant.activated && grant.purpose==="character-sponsor" && restrictedUsed>0){const used=Math.min(restrictedUsed,grant.remaining??grant.amount);grant.remaining=(grant.remaining??grant.amount)-used;restrictedUsed-=used;}
     seat.assistantDiscounts = (seat.assistantDiscounts ?? []).filter(grant => grant.turn === this.state.turn && grant.ambassadorId !== sponsorId);
     if (!factionSponsor && !this.namedSponsorDiscount(sponsor, definition)) { if(this.actionBanned(sponsor,"sponsor"))throw new Error("That canceled sponsorship cannot repeat."); this.markRotated(sponsor); beginCardAction(this.state,sponsor,"sponsor"); }
     const agendaTransfers: CardInstance[] = [];
@@ -5596,6 +5608,21 @@ export class Engine {
         if (!host || !this.inPlay(host)) throw new Error("That aftermath has no host in play.");
         const amount = this.markTotal(host,"destiny");
         this.applyOps(actor,source,[op.pool === "shadow" ? {op:"loseShadowInfluence",amount} : op.pool === "vorlon" ? {op:"loseVorlonInfluence",amount} : {op:"loseBabylonInfluence",amount}],[]);continue;
+      }
+      if(op.op==="scheduleEconomy"){
+        const addRule=(kind:"location-sponsorship"|"extra-card-conflict"|"catchup-draw")=>{const id=`economy-${this.state.nextSerial++}`;(this.state.turnRules??=[]).push({id,kind,sourceId:source.id,actorSeat:actor,targetSeat:this.targetSeat(targets,actor),startTurn:this.state.turn+1,endTurn:this.state.turn+1,passedSeats:[]});this.recordBenefit({kind:"turnRule",seatId:actor,amount:1,ruleEffectId:id});};
+        if(op.kind==="locations")addRule("location-sponsorship");
+        if(op.kind==="second-conflict")addRule("extra-card-conflict");
+        if(op.kind==="catchup-draw")addRule("catchup-draw");
+        if(op.kind==="strife-sponsors"){
+          const ranked=activeFactions(this.state).map(seat=>({seat,marks:this.factionMarkTotal(seat,"strife")})).sort((a,b)=>b.marks-a.marks);
+          if(ranked[0] && (!ranked[1] || ranked[0].marks>ranked[1].marks)){const recipient=ranked[0].seat,id=`sponsor-allowance-${this.state.nextSerial++}`;(recipient.scheduledInfluence??=[]).push({id,turn:this.state.turn+1,amount:4,purpose:"character-sponsor",countsForInitiative:false});this.recordBenefit({kind:"scheduledInfluence",seatId:recipient.seatId,amount:4,ruleEffectId:id});}
+        }
+        if(op.kind==="marks")for(const recipient of activeFactions(this.state)){
+          const id=`marks-allowance-${this.state.nextSerial++}`;(recipient.scheduledInfluence??=[]).push({id,turn:this.state.turn+1,amount:0,markAtActivation:"destiny",countsForInitiative:false});this.recordBenefit({kind:"scheduledInfluence",seatId:recipient.seatId,amount:0,ruleEffectId:id});
+          this.applyOps(recipient.seatId,source,[{op:"scheduleReadyPayment",amount:1,timing:"endReady"}],[`seat:${recipient.seatId}`]);const payment=this.state.readyPayments!.at(-1)!;payment.perMark="doom";
+        }
+        continue;
       }
       if(op.op === "scheduleFactionAllowances"){
         const recipients=activeFactions(this.state).filter(recipient=>op.eligibility==="vorlon" ? this.factionMarkTotal(recipient,"vorlon")>0 : this.state.isa.exists && this.state.isa.members.includes(recipient.seatId));
@@ -7273,7 +7300,7 @@ export class Engine {
       this.state.readyPayments=(this.state.readyPayments ?? []).filter(payment=>payment.id!==entry.ruleEffectId);
     } else if (entry.kind === "scheduledInfluence") {
       const seat = faction(this.state, entry.seatId), grant = seat.scheduledInfluence?.find(grant => grant.id === entry.ruleEffectId);
-      if (grant?.activated && grant.turn === this.state.turn) seat.temporaryInfluence = Math.max(0, seat.temporaryInfluence - (grant.remaining ?? grant.amount));
+      if (grant?.activated && !grant.purpose && grant.turn === this.state.turn) seat.temporaryInfluence = Math.max(0, seat.temporaryInfluence - (grant.remaining ?? grant.amount));
       seat.scheduledInfluence = (seat.scheduledInfluence ?? []).filter(grant => grant.id !== entry.ruleEffectId);
     } else if (entry.kind === "eventZoneChange" && entry.targetInstanceId) {
       const target = this.state.instances[entry.targetInstanceId], removed = entry.discardedEnhancement;
@@ -7365,7 +7392,7 @@ export class Engine {
         recipient.appliedInfluence = Math.max(0, recipient.appliedInfluence - (entry.ordinaryApplied ?? 0));
         recipient.temporaryInfluence += entry.temporaryApplied ?? 0;
         let refund = entry.temporaryApplied ?? 0;
-        for (const grant of recipient.scheduledInfluence ?? []) if (grant.activated && !grant.suspended && grant.turn === this.state.turn && refund > 0) { const restored = Math.min(refund, grant.amount - (grant.remaining ?? grant.amount)); grant.remaining = (grant.remaining ?? grant.amount) + restored; refund -= restored; }
+        for (const grant of recipient.scheduledInfluence ?? []) if (grant.activated && !grant.suspended && !grant.purpose && grant.turn === this.state.turn && refund > 0) { const restored = Math.min(refund, grant.amount - (grant.remaining ?? grant.amount)); grant.remaining = (grant.remaining ?? grant.amount) + restored; refund -= restored; }
       }
     } else if (entry.kind === "textSuppression" && entry.targetInstanceId) {
       const target = this.state.instances[entry.targetInstanceId];
@@ -10350,8 +10377,9 @@ export class Engine {
   }
   private activeIsaMembers():string[]{return this.state.isa.exists ? activeFactions(this.state).filter(seat=>this.state.isa.members.includes(seat.seatId)).map(seat=>seat.seatId) : [];}
   private sponsorTextApplication(definition:CardDefinition):number{return (getBehavior(definition.behaviorRefsByRuleset[this.state.manifest.rulesetId])?.enhancement?.sponsorApplicationPerIsaMember??0)*this.activeIsaMembers().length;}
+  private characterSponsorAllowance(seat:FactionState,definition:CardDefinition):number{return definition.primaryType==="character"?(seat.scheduledInfluence??[]).filter(g=>g.turn===this.state.turn && g.activated && g.purpose==="character-sponsor").reduce((sum,g)=>sum+(g.remaining??g.amount),0):0;}
   private sponsorPayable(seat:FactionState,definition:CardDefinition,quoted:number):number{
-    const text=this.sponsorTextApplication(definition);return Math.max(0,quoted-text-(definition.primaryType==="agenda"?0:seat.sponsorDiscount))+text;
+    const text=this.sponsorTextApplication(definition);return Math.max(0,quoted-text-(definition.primaryType==="agenda"?0:seat.sponsorDiscount)-this.characterSponsorAllowance(seat,definition))+text;
   }
   private isaTradeAdmission():boolean{
     const members=this.activeIsaMembers();return this.state.relations.some(relation=>relation.kind==="free-trade" && relation.parties.length===2 && relation.parties.every(seat=>members.includes(seat)));
@@ -10470,9 +10498,10 @@ export class Engine {
   private sponsorCost(seat: FactionState, definition: CardDefinition, hostId?: string, sponsorId?: string): number | "illegal" {
     const neutralSponsor = getBehavior(definition.behaviorRefsByRuleset[this.state.manifest.rulesetId])?.character?.sponsorAsNeutral;
     const cost=this.sponsorBaseCost(seat,neutralSponsor ? {...definition, printedRace:"Neutral"} : definition,hostId,sponsorId);
+    const locationDiscount=definition.primaryType==="location"?this.activeTurnRules("location-sponsorship").reduce((sum,e)=>sum+(e.actorSeat===seat.seatId?2:1),0):0;
     const typed = (seat.typedSponsorshipDiscounts ?? []).filter(grant => grant.turn === this.state.turn && this.typedSponsorshipMatches(definition, grant)).reduce((sum, grant) => sum + grant.amount, 0);
     const construction = this.constructionSources(seat.seatId, definition).reduce((sum, source) => sum + (source.constructionTokens ?? 0) * this.behavior(source)!.constructionDiscount!.amount, 0);
-    return typeof cost==="number" ? Math.max(0,cost-(seat.bankedSponsorshipDiscount ?? 0)-typed-construction-this.assistantSponsorshipDiscount(seat, sponsorId))+this.sponsorTextApplication(definition) : cost;
+    return typeof cost==="number" ? Math.max(0,cost-locationDiscount-(seat.bankedSponsorshipDiscount ?? 0)-typed-construction-this.assistantSponsorshipDiscount(seat, sponsorId))+this.sponsorTextApplication(definition) : cost;
   }
 
   private typedSponsorshipMatches(definition: CardDefinition, grant: {trait?:string;race?:string}): boolean {
@@ -14091,8 +14120,8 @@ export class Engine {
         appliedInfluence: seat.appliedInfluence,
         temporaryInfluence: seat.temporaryInfluence,
         ...(seat.bankedSponsorshipDiscount ? {bankedSponsorshipDiscount:seat.bankedSponsorshipDiscount} : {}),
-        scheduledInfluence: (seat.scheduledInfluence ?? []).map(grant => ({turn: grant.turn, amount: grant.amount})),
-        ...((this.state.readyPayments ?? []).some(payment=>payment.seatId===seat.seatId) ? {readyPayments:this.state.readyPayments!.filter(payment=>payment.seatId===seat.seatId).map(({turn,timing,amount,perFreeTrade})=>({turn,timing,amount,perFreeTrade}))} : {}),
+        scheduledInfluence: (seat.scheduledInfluence ?? []).map(grant => ({turn: grant.turn, amount: grant.amount, ...(grant.purpose?{purpose:grant.purpose,remaining:grant.remaining??grant.amount}:{}), ...(grant.markAtActivation?{markAtActivation:grant.markAtActivation}:{})})),
+        ...((this.state.readyPayments ?? []).some(payment=>payment.seatId===seat.seatId) ? {readyPayments:this.state.readyPayments!.filter(payment=>payment.seatId===seat.seatId).map(({turn,timing,amount,perFreeTrade,perMark})=>({turn,timing,amount,perFreeTrade,perMark}))} : {}),
         availableInfluence: availableOrdinary(seat),
         power: powerOf(seat, this.state, this.deps.catalog),
         unrest: seat.unrest,

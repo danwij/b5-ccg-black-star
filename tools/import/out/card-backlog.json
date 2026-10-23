@@ -2,10 +2,56 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 994,
-  "assessedBlockedCount": 34,
-  "unreviewedCount": 960,
+  "blockedCount": 989,
+  "assessedBlockedCount": 33,
+  "unreviewedCount": 956,
   "tasks": [
+    {
+      "id": "future-economy-five-printings",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:45",
+          "name": "Age of Exploration",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Next turn, you may sponsor locations without rotating a character and at -2 cost, and all other players may sponsor locations at -1 cost"
+        },
+        {
+          "id": "owner:259",
+          "name": "Concentrated Effort",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "You may initiate a second conflict during next turn's conflict round.  This second conflict must be from a conflict card."
+        },
+        {
+          "id": "owner:948",
+          "name": "Mu Tai Exhibition",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "The faction with the single most Strife Marks may apply 4 extra influence next turn to sponsor characters."
+        },
+        {
+          "id": "owner:1207",
+          "name": "Reap The Whirlwind",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "All players must apply influence equal to their Doom Marks at the end of the next Ready round. All players may apply additional influence equal to their Destiny Marks during the next turn."
+        },
+        {
+          "id": "owner:1210",
+          "name": "Rebuilding Effort",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Target a player.  The cost for you to buy additional cards during the next draw round is reduced by 1 until you have as many cards in your hand as the target player."
+        }
+      ],
+      "capability": "Next-turn location sponsorship, second card conflict, character-only allowance, mark payments and catch-up draws",
+      "evidence": "docs/future-economy-batch.md; phase4-future-economy.test.ts; future-economy-choice.test.ts; R1 temporary influence and Conflict/Ready/Draw rounds",
+      "gap": "Completed and validated all five full printings; 16,716 full-suite tests and 37 dedicated tests pass. Reuse scheduled effect receipts, purpose-restricted allowances, mark-at-activation grants and mark-at-due payments. The second conflict is card-only; catch-up discount latches off at parity.",
+      "acceptance": "Actual legal player choices, costs and restrictions; active versus future turn, one-time consumption, actor versus recipient, ties, live delayed values, lifecycle, reversal provenance, snapshots and five-layer matrix.",
+      "blockedCount": 0
+    },
     {
       "id": "babylon-conflict-outcomes-active-batch",
       "category": "extension-needed",
@@ -1209,13 +1255,6 @@
       "category": "extension-needed",
       "cards": [
         {
-          "id": "owner:1207",
-          "name": "Reap The Whirlwind",
-          "type": "event",
-          "coverage": "blocked",
-          "effectiveText": "All players must apply influence equal to their Doom Marks at the end of the next Ready round. All players may apply additional influence equal to their Destiny Marks during the next turn."
-        },
-        {
           "id": "owner:535",
           "name": "For the Good of All",
           "type": "event",
@@ -1223,11 +1262,11 @@
           "effectiveText": "For each of your characters or fleets that is neutralized this turn, and for each Destiny Mark you have, you gain +2 influence to use on the next turn only.  This influence does not count toward power."
         }
       ],
-      "capability": "Mark-counted future allowances and historical neutralization-triggered grants",
-      "evidence": "scheduleFactionAllowances, scheduledInfluence and readyPayments; Reap The Whirlwind and For the Good of All owner text",
-      "gap": "Reuse scheduled economy but review mark evaluation timing and implement each printed Doom/Destiny clause. For the Good of All also needs actual neutralization history/triggers; neither card is enabled from the fixed-amount hook.",
+      "capability": "Remaining historical neutralization-triggered grants",
+      "evidence": "scheduleFactionAllowances, scheduledInfluence and readyPayments; For the Good of All owner text; Reap The Whirlwind moved to future-economy-five-printings",
+      "gap": "Reap The Whirlwind is completed in the future-economy batch. For the Good of All remains blocked pending actual neutralization history/triggers; scheduled grants alone do not implement its whole text.",
       "acceptance": "Mark changes before collection, current versus snapshot values, neutralized characters/fleets counted once, partial spending, late reversal and saved phase boundaries.",
-      "blockedCount": 2
+      "blockedCount": 1
     },
     {
       "id": "vote-delayed-ready-payments",
@@ -1949,12 +1988,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:45",
-      "name": "Age of Exploration",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:47",
       "name": "Aggressive Action",
       "type": "conflict",
@@ -2624,12 +2657,6 @@
       "id": "owner:257",
       "name": "Complete Support",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:259",
-      "name": "Concentrated Effort",
-      "type": "event",
       "category": "unreviewed"
     },
     {
@@ -4877,12 +4904,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:948",
-      "name": "Mu Tai Exhibition",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:949",
       "name": "Muddy the Waters",
       "type": "conflict",
@@ -5845,12 +5866,6 @@
     {
       "id": "owner:1209",
       "name": "Rebirth Ceremony",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1210",
-      "name": "Rebuilding Effort",
       "type": "event",
       "category": "unreviewed"
     },

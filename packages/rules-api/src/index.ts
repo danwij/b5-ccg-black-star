@@ -289,8 +289,8 @@ export interface SeatObservation {
     appliedInfluence: number;
     temporaryInfluence: number;
     bankedSponsorshipDiscount?: number;
-    scheduledInfluence?: Array<{turn: number; amount: number}>;
-    readyPayments?: Array<{turn:number;timing:"ready"|"endReady";amount:number;perFreeTrade?:boolean}>;
+    scheduledInfluence?: Array<{turn: number; amount: number;purpose?:"character-sponsor";remaining?:number;markAtActivation?:MarkName}>;
+    readyPayments?: Array<{turn:number;timing:"ready"|"endReady";amount:number;perFreeTrade?:boolean;perMark?:MarkName}>;
     availableInfluence: number;
     power: number;
     unrest: number;

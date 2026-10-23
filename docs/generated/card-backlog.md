@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 994 blocked printings; 34 assessed; 960 unreviewed. 66 work packages cover the assessed sample. These are not 66 missing engine primitives.
+Current generated pool: 989 blocked printings; 33 assessed; 956 unreviewed. 67 work packages cover the assessed sample. These are not 67 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,26 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### future-economy-five-printings
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Next-turn location sponsorship, second card conflict, character-only allowance, mark payments and catch-up draws.
+
+Cards:
+
+- Age of Exploration (owner:45; event; enabled)
+- Concentrated Effort (owner:259; event; enabled)
+- Mu Tai Exhibition (owner:948; event; enabled)
+- Reap The Whirlwind (owner:1207; event; enabled)
+- Rebuilding Effort (owner:1210; event; enabled)
+
+Existing code to inspect: docs/future-economy-batch.md; phase4-future-economy.test.ts; future-economy-choice.test.ts; R1 temporary influence and Conflict/Ready/Draw rounds.
+
+Remaining assessment/work: Completed and validated all five full printings; 16,716 full-suite tests and 37 dedicated tests pass. Reuse scheduled effect receipts, purpose-restricted allowances, mark-at-activation grants and mark-at-due payments. The second conflict is card-only; catch-up discount latches off at parity.
+
+Acceptance focus: Actual legal player choices, costs and restrictions; active versus future turn, one-time consumption, actor versus recipient, ties, live delayed values, lifecycle, reversal provenance, snapshots and five-layer matrix.
 
 ### babylon-conflict-outcomes-active-batch
 
@@ -697,18 +717,17 @@ Acceptance focus: New/dissolved relations after play, multiple trades, insuffici
 
 ### mark-counted-next-turn-economy
 
-Classification: extension-needed. Currently blocked: 2.
+Classification: extension-needed. Currently blocked: 1.
 
-Capability: Mark-counted future allowances and historical neutralization-triggered grants.
+Capability: Remaining historical neutralization-triggered grants.
 
 Cards:
 
-- Reap The Whirlwind (owner:1207; event; blocked)
 - For the Good of All (owner:535; event; blocked)
 
-Existing code to inspect: scheduleFactionAllowances, scheduledInfluence and readyPayments; Reap The Whirlwind and For the Good of All owner text.
+Existing code to inspect: scheduleFactionAllowances, scheduledInfluence and readyPayments; For the Good of All owner text; Reap The Whirlwind moved to future-economy-five-printings.
 
-Remaining assessment/work: Reuse scheduled economy but review mark evaluation timing and implement each printed Doom/Destiny clause. For the Good of All also needs actual neutralization history/triggers; neither card is enabled from the fixed-amount hook.
+Remaining assessment/work: Reap The Whirlwind is completed in the future-economy batch. For the Good of All remains blocked pending actual neutralization history/triggers; scheduled grants alone do not implement its whole text.
 
 Acceptance focus: Mark changes before collection, current versus snapshot values, neutralized characters/fleets counted once, partial spending, late reversal and saved phase boundaries.
 

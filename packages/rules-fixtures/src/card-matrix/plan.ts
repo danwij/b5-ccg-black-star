@@ -365,6 +365,11 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
  */
 export function interactionTypesFor(card: CardDefinition, behavior: Behavior | undefined): CardType[] {
   const into = new Set<CardType>();
+  for(const op of behavior?.event?.ops??[])if(op.op==="scheduleEconomy"){
+    if(op.kind==="locations")addType(into,"location");
+    if(op.kind==="strife-sponsors"||op.kind==="marks")addType(into,"character");
+    if(op.kind==="second-conflict")addType(into,"conflict");
+  }
   if(behavior?.agenda?.powerPerReadyCharacterAbilityTotal)addType(into,"character");
   if(behavior?.agenda?.activated?.target==="conflict")addType(into,"conflict");
   if(behavior?.agenda?.fleetOutgoingAgainstRaces)addType(into,"fleet");

@@ -7,7 +7,7 @@ export type CombatRestriction = "no-attack" | "no-being-attacked" | "no-attack-d
 
 export type ConflictPolicyKind = "dangerous-game" | "protect-aftermath" | "exclude-neutral" | "insufficient-support" | "intrigue-opposition" | "neutral-sponsor-cost";
 
-export type TurnRuleKind = "ignore-player-power" | "avert-tension" | "block-transfers" | "bogged-down" | "ignore-aftermath-outcome" | "no-conflicts" | "open-season";
+export type TurnRuleKind = "location-sponsorship" | "extra-card-conflict" | "catchup-draw" | "ignore-player-power" | "avert-tension" | "block-transfers" | "bogged-down" | "ignore-aftermath-outcome" | "no-conflicts" | "open-season";
 
 
 export interface AbilityConversion { source: AbilityName; as: AbilityName; }
@@ -36,6 +36,7 @@ export type CouncilVoteAction =
 export interface CouncilVoteSpec { pass:CouncilVoteAction[]; fail:CouncilVoteAction[]; always?:CouncilVoteAction[] }
 
 export type EffectOp =
+  | {op:"scheduleEconomy";kind:"locations"|"second-conflict"|"strife-sponsors"|"marks"|"catchup-draw"}
   | {op:"becomeIsaGlobalAftermath"}
   | {op:"findFocusAgenda"}
   | {op:"grantChaosPerRaceInfluence";race:string;per:number}
@@ -1904,6 +1905,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"event.open-season",event:{influenceCost:6,target:"none",recordEffects:true,ops:[{op:"turnRule",kind:"open-season"}]}}),
   behavior({id:"fleet.expeditionary",fleet:{outsideAttackAtTension:5}}),
   behavior({id:"character.jha-dur",character:{ledFleetsMayBeAttackedOutsideConflict:true}}),
+  behavior({id:"event.age-of-exploration",event:{influenceCost:2,target:"none",recordEffects:true,ops:[{op:"scheduleEconomy",kind:"locations"}]}}),
+  behavior({id:"event.concentrated-effort",event:{influenceCost:5,target:"none",recordEffects:true,ops:[{op:"scheduleEconomy",kind:"second-conflict"}]}}),
+  behavior({id:"event.mu-tai-exhibition",event:{influenceCost:1,target:"none",recordEffects:true,ops:[{op:"scheduleEconomy",kind:"strife-sponsors"}]}}),
+  behavior({id:"event.reap-the-whirlwind",event:{influenceCost:1,target:"none",recordEffects:true,ops:[{op:"scheduleEconomy",kind:"marks"}]}}),
+  behavior({id:"event.rebuilding-effort",event:{influenceCost:0,target:"faction",allowSelfFactionTarget:true,recordEffects:true,ops:[{op:"scheduleEconomy",kind:"catchup-draw"}]}}),
   behavior({id:"event.a-moment-of-beauty",event:{influenceCost:1,target:"none",oncePerTurn:true,recordEffects:true,ops:[{op:"scheduleFactionAllowances",eligibility:"vorlon",amount:3}]}}),
   behavior({id:"event.cooperative-measure",event:{influenceCost:2,target:"none",oncePerTurn:true,recordEffects:true,ops:[{op:"scheduleFactionAllowances",eligibility:"isa",amount:2,perRecipient:true}]}}),
   behavior({id:"event.invent-the-future",event:{influenceCost:0,target:"none",recordEffects:true,ops:[{op:"councilVote",spec:{pass:[{kind:"forceInfluence",amount:-1,perYes:true},{kind:"babylon",amount:1}],fail:[{kind:"readyPayment",who:"actor",amount:4,timing:"ready"}]}}]}}),

@@ -352,7 +352,7 @@ export function applyInfluence(entry: FactionState, amount: number, payment?: { 
   entry.appliedInfluence += ordinary;
   entry.temporaryInfluence -= temporary;
   let expiringPayment = temporary;
-  for (const grant of entry.scheduledInfluence ?? []) if (grant.activated && !grant.suspended && expiringPayment > 0) { const used = Math.min(expiringPayment, grant.remaining ?? grant.amount); grant.remaining = (grant.remaining ?? grant.amount) - used; expiringPayment -= used; }
+  for (const grant of entry.scheduledInfluence ?? []) if (grant.activated && !grant.suspended && !grant.purpose && expiringPayment > 0) { const used = Math.min(expiringPayment, grant.remaining ?? grant.amount); grant.remaining = (grant.remaining ?? grant.amount) - used; expiringPayment -= used; }
   return null;
 }
 

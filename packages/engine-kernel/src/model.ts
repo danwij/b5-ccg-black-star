@@ -240,7 +240,7 @@ export interface FactionState {
   influenceRating: number;
   appliedInfluence: number;
   temporaryInfluence: number;
-  scheduledInfluence?: Array<{ id: string; turn: number; amount: number; remaining?: number; activated?: boolean; countsForInitiative?: boolean; sourceId?: string; sourceGeneration?: number; suspended?: boolean }>;
+  scheduledInfluence?: Array<{ id: string; turn: number; amount: number; remaining?: number; activated?: boolean; countsForInitiative?: boolean; purpose?:"character-sponsor"; markAtActivation?:MarkName; sourceId?: string; sourceGeneration?: number; suspended?: boolean }>;
   unrest: number;
   eliminated: boolean;
   forfeitCause: string | null;
@@ -251,6 +251,7 @@ export interface FactionState {
   assistantDiscounts?: Array<{ ambassadorId: string; generation: number; turn: number; amount: number; actionId: string }>;
   ambassadorInstanceId: string | null;
   conflictDeclared: boolean;
+  extraCardConflictUsed?: boolean;
   healRotations: string[];
   mercenaryBids: Record<string, number>;
   drakh: boolean;
@@ -632,7 +633,7 @@ export interface MatchState {
   sequence: number;
   readyRounds: number;
   /** One-shot delayed event payments; independent of the source's zone. */
-  readyPayments?: Array<{id:string;turn:number;timing:"ready"|"endReady";amount:number;perFreeTrade?:boolean;seatId:string;sourceId:string;operationId:string}>;
+  readyPayments?: Array<{id:string;turn:number;timing:"ready"|"endReady";amount:number;perFreeTrade?:boolean;perMark?:MarkName;seatId:string;sourceId:string;operationId:string}>;
   activeSeat: string | null;
   passMarks: string[];
   cursor: number;
