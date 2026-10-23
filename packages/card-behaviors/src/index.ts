@@ -612,6 +612,8 @@ export interface ActivatedBehavior {
   allowNeutralized?: boolean;
   endReadyInfluenceCost?: number;
   paidConflictStrength?: {perPoint:number};
+  requireFactionInfluenceReward?: boolean;
+  fixedRewardSupport?: number;
   conflictInitiatorMarks?: {mark:MarkName;minimum:number};
   requireTargetEventInfluenceGain?: boolean;
   oncePerTargetPerTurn?: boolean;
@@ -1172,6 +1174,11 @@ export interface MilitaryWhileBonus {
 /** Fleet continuous effects. */
 export interface FleetBehavior {
   sponsorRequireIsaMember?: boolean;
+  sponsorOtherBabylonFleets?: number;
+  militaryPerIsaMember?: number;
+  discardUnlessIsaMember?: boolean;
+  discardBelowBabylonInfluence?: number;
+  overrideIsaMilitaryDeclarations?: boolean;
   sponsorAfterShadowWarAndNamedEntry?: string;
   sponsorMarksRequired?: {mark:MarkName;amount:number};
   outsideAttackAtTension?: number;
@@ -1202,6 +1209,8 @@ export interface FleetBehavior {
   requireIsaControllerOrTransferDiscard?: boolean;
   /** Reject direct enhancements while text is active; global/faction effects still apply. */
   cannotBeEnhanced?: boolean;
+  militaryForBabylonOutcome?: number;
+  anyPlayerSupportLowerTension?: boolean;
   ignoreAttackDamagePoints?: number;
   elderFleetAssault?: boolean;
   cannotSupportDuringShadowWar?: boolean;
@@ -1262,6 +1271,7 @@ export interface CrusadeBehavior {
 }
 
 export interface ConflictBehavior {
+  elderTargetReward?: {gain:number;loss:number};
   /** Explicit Drakh-only initiation, independent of the initiator currently being Drakh. */
   requireDrakhFaction?: boolean;
   requireFreeTradeBetweenIsaMembers?: boolean;
@@ -1716,7 +1726,12 @@ export interface ContingencyBehavior {
 }
 
 export interface AgendaBehavior {
+  activated?: ActivatedBehavior;
   sponsorMinimumPower?: number;
+  transferInfluenceToBabylonPerTurn?: number;
+  declareAgainstFirstOnes?: boolean;
+  fleetOutgoingAgainstRaces?: {races:string[];amount:number};
+  babylonPowerAfterPrewarTwenty?: boolean;
   victoryAllFactionMarkAndHighestInfluence?: MarkName;
   forbidSponsorFactionMark?: MarkName;
   innerCircleAbilityBonus?: {ability:AbilityName;amount:number};
@@ -1733,6 +1748,8 @@ export interface AgendaBehavior {
   characterDiscountAtMost?: { count: number; amount: number };
   sponsorCharacterAbilityThreshold?: { ability: number; amount: number };
   powerPerReadyCharacterAbilityThreshold?: number;
+  /** Sum current ability across ready controlled characters, then count whole groups. */
+  powerPerReadyCharacterAbilityTotal?: {ability:AbilityName;per:number};
   controlledCharactersAbilityBonus?: { ability: AbilityName; amount: number };
   powerPerBabylonInfluence?: number;
   hidden: boolean;
@@ -1794,7 +1811,7 @@ export interface Behavior {
 
 /** Activated ability from character, enhancement, or group behavior. */
 export function activatedOf(behavior: Behavior | undefined): ActivatedBehavior | undefined {
-  return behavior?.character?.activated ?? behavior?.enhancement?.activated ?? behavior?.group?.activated ?? behavior?.fleet?.activated ?? behavior?.location?.activated ?? behavior?.aftermath?.activated;
+  return behavior?.agenda?.activated ?? behavior?.character?.activated ?? behavior?.enhancement?.activated ?? behavior?.group?.activated ?? behavior?.fleet?.activated ?? behavior?.location?.activated ?? behavior?.aftermath?.activated;
 }
 
 /** All activated options on a character (single `activated` or `activatedChoices`). */
@@ -1984,6 +2001,13 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"fixture.fleet.unenhanceable",fleet:{cannotBeEnhanced:true}}),
   behavior({id:"fixture.conflict.drakh-only",conflict:{requireDrakhFaction:true,conflictType:"military",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,onWin:[]}}),
   behavior({id:"fixture.conflict.elder-mark",conflict:{requireFactionMarks:{mark:"shadow",amount:1},conflictType:"military",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,onWin:[]}}),
+  behavior({id:"fleet.babylon-five-fighters",fleet:{sponsorAnyFaction:true,militaryForBabylonOutcome:3,anyPlayerSupportLowerTension:true}}),
+  behavior({id:"fleet.alliance-superfleet",fleet:{sponsorAnyFaction:true,sponsorRequireIsaMember:true,sponsorOtherBabylonFleets:3,militaryPerIsaMember:3,discardUnlessIsaMember:true,discardBelowBabylonInfluence:6,overrideIsaMilitaryDeclarations:true}}),
+  behavior({id:"agenda.against-the-first-ones",agenda:{hidden:false,major:false,blocksStandardVictory:false,declareAgainstFirstOnes:true,fleetOutgoingAgainstRaces:{races:["Shadow","Vorlon"],amount:3}}}),
+  behavior({id:"conflict.against-the-first-ones",conflict:{conflictType:"military",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,elderTargetReward:{gain:1,loss:1}}}),
+  behavior({id:"agenda.alliance-of-races",agenda:{hidden:false,major:false,blocksStandardVictory:false,transferInfluenceToBabylonPerTurn:1,babylonPowerAfterPrewarTwenty:true}}),
+  behavior({id:"agenda.a-rising-power",agenda:{hidden:false,major:false,blocksStandardVictory:false,powerPerReadyCharacterAbilityTotal:{ability:"diplomacy",per:10},activated:{rotate:true,target:"conflict",conflictType:"diplomacy",requireFactionInfluenceReward:true,fixedRewardSupport:5,validateTargets:true,ops:[]}}}),
+  behavior({id:"fixture.agenda.ready-diplomacy",agenda:{hidden:false,major:false,blocksStandardVictory:false,powerPerReadyCharacterAbilityTotal:{ability:"diplomacy",per:10}}}),
   behavior({id:"fleet.alliance-fleet",fleet:{sponsorAnyFaction:true,sponsorRequireIsaMember:true,requireIsaControllerOrTransferDiscard:true,attackDamageResist:3,militaryWhileLedByMark:{mark:"destiny",amount:3}}}),
   behavior({id:"fleet.intervention-force",fleet:{sponsorAnyFaction:true,sponsorAfterShadowWarAndNamedEntry:"The White Star",attackDamageResist:1,mustOpposeMilitaryLocation:true,cannotSupportOrAttackInfluenceLoss:true}}),
   behavior({id:"fleet.the-white-star",fleet:{sponsorAnyFaction:true,sponsorMarksRequired:{mark:"vorlon",amount:2},cannotBeEnhanced:true,ignoreAttackDamagePoints:1,activated:{rotate:true,target:"fleet",excludeSelf:true,validateTargets:true,sustainedBoost:{kind:"sourceMilitary",whileRotated:true,neutralizeSourceWithTarget:true},ops:[]}}}),

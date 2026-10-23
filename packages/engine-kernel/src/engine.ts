@@ -1,3 +1,4 @@
+import {conflictCanRewardFaction,conflictCanLowerTensions,conflictCanChangeBabylon} from "./conflict-outcomes";
 import {activeRangers,babylon5Fleet,cardIrrevocable,declarationBlanks} from "./stats";
 import { activeIsaAftermaths } from "./stats";
 import { factionEnhancementSeats } from "./faction-enhancement-targets";
@@ -958,6 +959,13 @@ export class Engine {
       const strength = pending.resume.flow === "event-strength-choice" ? (option === "oppose" ? { role: "oppose" as const } : { role: "support" as const, sideSeat: option.slice(8) }) : undefined;
       return this.finishPlay(actor, source.id, targetId, undefined, undefined, undefined, rotationId, undefined, pending.resume.variableAmount as number | undefined, undefined, undefined, strength);
     }
+    if(pending.resume.flow==="tension-fleet-support"){
+      const source=this.state.instances[String(pending.resume.sourceId)],legal=source&&this.lowerTensionSupportOptions(actor,source),chosen=legal&&legal.find(entry=>entry.id===option);
+      if(!source || source.entryGeneration!==pending.resume.generation || !chosen)throw new Error("That fleet support source, side or conflict changed.");
+      this.rotateCard(source,actor);beginCardAction(this.state,source,"support");
+      chosen.conflict.commitments.push({instanceId:source.id,entryGeneration:source.entryGeneration,seatId:source.controllerSeat,sideSeat:chosen.sideSeat,role:"support",sourceAbility:"military",asAbility:"military"});
+      this.applyParticipationEntry(chosen.conflict,source,true);this.joinFleetLeaders(chosen.conflict,source);this.noteChance(actor,true);this.afterAction(actor,true);return;
+    }
     if(pending.resume.flow==="mandatory-fleet-opposition"){
       const frame=this.state.mandatoryFleetOpposition,source=frame&&this.state.instances[frame.fleetId];
       if(!frame || !source || source.entryGeneration!==frame.generation || source.controllerSeat!==actor)throw new Error("That mandatory fleet entry changed.");
@@ -1253,6 +1261,7 @@ export class Engine {
   }
 
   private promptConflict(): void {
+    for(const conflict of this.state.conflicts)if(conflict.declaredTurn===this.state.turn && !conflict.isaDeclarationChecked)this.finalizeIsaDeclaration(conflict);
     const seats = this.turnOrder();
     if (this.state.cursor >= seats.length) {
       this.revealConflicts();
@@ -1267,9 +1276,11 @@ export class Engine {
         if (!targets.some(id=>this.reviewedConflictTargetLegal(seatId,behavior.conflict!,id))) continue;
       }
       if (behavior?.conflict?.requireFreeTradeBetweenIsaMembers && !this.isaTradeAdmission())continue;
+      if(behavior?.conflict && !this.isaDeclarationAllowed(seatId,behavior.conflict.conflictType,behavior.id))continue;
       if (behavior?.conflict && !this.activeTurnRules("no-conflicts").length) options.push({ id: `declare:${card.id}`, label: `Declare ${this.def(card).name}` });
     }
     if(!this.activeTurnRules("no-conflicts").length)for(const source of Object.values(this.state.instances))if(this.inPlay(source) && !this.hostTextBlanked(source) && this.behavior(source)?.enhancement?.generatedDiscardConflict)options.push({id:`declare-discard:${source.id}:${source.entryGeneration}`,label:`Declare a conflict to discard ${this.def(source).name}`});
+    if(!this.activeTurnRules("no-conflicts").length)for(const source of controlled(this.state,seatId,"agenda"))if(this.canDeclareAgainstFirstOnes(seatId,source))for(const target of ["shadow","vorlon"])options.push({id:`declare-first-one:${source.id}:${source.entryGeneration}:${target}`,label:`Declare a Military conflict against the ${target==="shadow"?"Shadows":"Vorlons"}`});
     if (this.atWar(seatId) && !this.activeTurnRules("no-conflicts").length) options.push({ id: "declare-war", label: "Declare a Military war conflict" });
     this.prompt(this.choice({
       chooserSeat: seatId,
@@ -1300,6 +1311,12 @@ export class Engine {
     seat.conflictDeclared = true;
     if (option !== "decline") {
       this.payStandstillInitiateCost(actor);
+      if(option.startsWith("declare-first-one:")){
+        const [,id,generation,target]=option.split(":"),source=this.state.instances[id];
+        if(!source || source.entryGeneration!==Number(generation) || !this.canDeclareAgainstFirstOnes(actor,source) || (target!=="shadow"&&target!=="vorlon"))throw new Error("That First One declaration is not legal.");
+        this.addConflict({origin:"agenda",initiatorSeat:actor,type:"military",cardInstanceId:null,behaviorId:"conflict.against-the-first-ones",elderTarget:target,alternateParticipationAbilities:[],locationsCapturedIds:[],locationsNeutralizedIds:[],revealedCardId:null,faceDown:false,resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0});
+        this.state.cursor++;this.promptConflict();return;
+      }
       if(option.startsWith("declare-discard:")){
         const [,id,generation]=option.split(":"),source=this.state.instances[id];
         if(!source || source.entryGeneration!==Number(generation) || !this.inPlay(source) || this.hostTextBlanked(source) || !this.behavior(source)?.enhancement?.generatedDiscardConflict)throw new Error("That generated conflict source changed.");
@@ -1981,6 +1998,8 @@ export class Engine {
     const options = [{ id: "pass", label: "Pass" }];
     if (!mercenary && this.boggedDown(seatId)) return options.filter(option => !this.actionOptionBanned(option.id));
     for (const source of Object.values(this.state.instances)) {
+      if(this.canTransferToBabylon(seatId,source))options.push({id:`babylon-transfer:${source.id}`,label:`Transfer 1 influence to Babylon 5 (${this.def(source).name}).`});
+      if(this.lowerTensionSupportOptions(seatId,source).length)options.push({id:`tension-support:${source.id}`,label:`Rotate ${this.def(source).name} to support a tension-lowering conflict.`});
       if (this.canReturnHostEnhancement(seatId, source)) options.push({ id: `return-enhancement:${source.id}`, label: `Return ${this.def(source).name} to its owner's hand.` });
     }
     const seat = faction(this.state, seatId);
@@ -2115,7 +2134,7 @@ export class Engine {
     if (agenda && this.canCycleHand(seatId, agenda)) options.push({ id: `activate:${agenda.id}`, label: "Rotate Managed Growth: put a hand card on the bottom of your deck, then draw." });
     if (agenda?.faceDown) options.push({ id: `reveal-agenda:${agenda.id}`, label: "Reveal your agenda." });
     for (const card of controlled(this.state, seatId)) {
-      if (card.zone !== "innerCircle" && card.zone !== "support") continue;
+      if (card.zone !== "innerCircle" && card.zone !== "support" && !(card.zone==="agenda" && !card.faceDown && this.behavior(card)?.agenda?.activated)) continue;
       const behavior = this.behavior(card);
       if ((card.rotated && !(activatedOf(behavior) ?? characterActivatedChoices(behavior)[0])?.allowRotated) || (card.neutralized && !activatedOf(behavior)?.allowNeutralized)) continue;
       if (activatedOf(behavior) || characterActivatedChoices(behavior).length > 0) {
@@ -2232,6 +2251,17 @@ export class Engine {
     if (option.startsWith("place:")) return this.placeContingency(actor, option.slice(6));
     if (option.startsWith("promote:")) return this.beginPromote(actor, option.slice(8));
     if (option === "build") return this.build(actor);
+    if(option.startsWith("babylon-transfer:")){
+      const source=this.state.instances[option.slice(17)];if(!source || !this.canTransferToBabylon(actor,source))throw new Error("That Babylon transfer is not legal.");
+      const amount=this.behavior(source)!.agenda!.transferInfluenceToBabylonPerTurn!;
+      loseInfluence(faction(this.state,actor),amount,3);(this.state.babylonTransferUsage??=[]).push({seatId:actor,turn:this.state.turn,identityKey:this.def(source).identityKey});
+      beginCardAction(this.state,source,"babylon-transfer");this.applyOps(actor,source,[{op:"gainBabylonInfluence",amount}],[]);this.noteChance(actor,true);this.afterAction(actor,true);return;
+    }
+    if(option.startsWith("tension-support:")){
+      const source=this.state.instances[option.slice(16)],options=source&&this.lowerTensionSupportOptions(actor,source);
+      if(!source || !options?.length)throw new Error("That fleet cannot support a tension-lowering conflict.");
+      this.prompt(this.choice({chooserSeat:actor,kind:"list",optional:false,visibility:"public",prompt:"Choose a conflict and supported side.",publicPrompt:`${this.name(actor)} is choosing fleet support.`,options:options.map(entry=>({id:entry.id,label:`${entry.conflict.type} conflict ${entry.conflict.id}: support ${this.name(entry.sideSeat)}`})),min:1,max:1,resume:{flow:"tension-fleet-support",sourceId:source.id,generation:source.entryGeneration}}));return;
+    }
     if(option.startsWith("isa-repair:")){
       const source=this.state.instances[option.slice(11)];if(!source || !this.canIsaAmbassadorRepair(actor,source))throw new Error("That ISA repair is not legal.");
       const ambassador=this.ambassadorCard(faction(this.state,actor))!;
@@ -2542,8 +2572,9 @@ export class Engine {
     return Object.values(this.state.instances).some(card=>{
       if(!this.inPlay(card) || card.neutralized || this.def(card).primaryType!=="fleet" || !this.participationTextAllows(card,conflict))return false;
       const direct=this.fleetMilitaryParticipationPermission(card,conflict) || this.attachedParticipationAbilities(card,conflict).includes("military");
+      const fighters=!this.hostTextBlanked(card) && this.behavior(card)?.fleet?.anyPlayerSupportLowerTension && conflictCanLowerTensions(conflict);
       const converted=this.conversionSources(card,conflict.type as AbilityName).includes("military");
-      return (["support","oppose"] as const).some(role=>(direct && this.abilityUseAllowed(card,"military",role,conflict)) || (converted && this.abilityUseAllowed(card,"military",role,conflict,conflict.type as AbilityName)));
+      return (["support","oppose"] as const).some(role=>((direct || role==="support"&&fighters) && this.abilityUseAllowed(card,"military",role,conflict)) || (converted && this.abilityUseAllowed(card,"military",role,conflict,conflict.type as AbilityName)));
     });
   }
   private elderRestrictedConflict(conflict:ConflictState):boolean{
@@ -2632,6 +2663,15 @@ export class Engine {
   }
 
   private applyConflictCardRewards(conflict: ConflictState): void {
+    const elderReward=getBehavior(conflict.behaviorId)?.conflict?.elderTargetReward;
+    if(elderReward && conflict.elderTarget && conflict.rewardThresholdMet && conflict.status!=="canceled" && !conflict.elderRewardApplied){
+      conflict.elderRewardApplied=true;gainInfluence(this.state,faction(this.state,conflict.initiatorSeat),elderReward.gain,{conflictId:conflict.id});
+      const elderKey=conflict.elderTarget==="shadow"?"shadowInfluence":"vorlonInfluence";
+      const before=this.state[elderKey];
+      this.state[elderKey]=Math.max(0,before-elderReward.loss);
+      this.recordBenefit({kind:elderKey,seatId:conflict.initiatorSeat,amount:this.state[elderKey]-before,conflictId:conflict.id});
+    }
+
     if (!conflict.cardInstanceId || conflict.status === "canceled" || conflict.declarationBlankedAtReveal) return;
     const card = this.state.instances[conflict.cardInstanceId];
     const behavior = getBehavior(this.def(card).behaviorRefsByRuleset[this.state.manifest.rulesetId])?.conflict;
@@ -3506,7 +3546,12 @@ export class Engine {
     this.promptDiscard();
   }
 
+  private recordBabylonMilestone():void{
+    const threshold=shadowWarThreshold(this.state,this.deps.catalog);
+    if(!this.state.shadowWar && !this.state.shadowWarHasBegun && !this.state.shadowVorlonInfluenceLocked && this.state.shadowInfluence<threshold && this.state.vorlonInfluence<threshold && this.effectiveBabylonInfluence()>=20)this.state.babylonReachedTwentyBeforeShadowWar=true;
+  }
   private checkShadowWarThreshold():void {
+    this.recordBabylonMilestone();
     if(this.state.shadowWar)return;
     const threshold=shadowWarThreshold(this.state,this.deps.catalog);
     if(this.state.shadowInfluence>=threshold || this.state.vorlonInfluence>=threshold){
@@ -5509,6 +5554,7 @@ export class Engine {
     try {
     const seat = faction(this.state, actor);
     for (const op of ops) {
+      this.recordBabylonMilestone();
       if(op.op==="grantSpecialAttack"){
         const target=this.state.instances[targets[0]];
         if(!target || !this.inPlay(target) || this.def(target).primaryType!=="character")throw new Error("Choose an in-play character.");
@@ -7143,7 +7189,7 @@ export class Engine {
       }
       this.checkShadowWarThreshold();
     }
-    } finally {this.damageSourceId=priorDamageSource;this.damageSourceRefs=priorDamageRefs;}
+    } finally {this.recordBabylonMilestone();this.damageSourceId=priorDamageSource;this.damageSourceRefs=priorDamageRefs;}
   }
 
   private recordBenefit(
@@ -7858,7 +7904,7 @@ export class Engine {
     if (!this.canRotateCard(card, actor)) throw new Error("Unrest prevents rotating that location.");
     const rotateCost = this.hostRotateInfluenceCost(card);
     if (rotateCost > 0) {
-      const paymentError = applyInfluence(faction(this.state, card.controllerSeat), rotateCost);
+      const paymentError = applyInfluence(faction(this.state, actor), rotateCost);
       if (paymentError) throw new Error(paymentError);
     }
     this.markRotated(card);
@@ -8866,6 +8912,7 @@ export class Engine {
         this.outgoingDamage(attacker, outside ? context!.sourceAbility! : [...conflict!.commitments].reverse().find(entry => entry.instanceId === attacker.id && entry.role === "attack")?.sourceAbility ?? attackAbility) +
         this.strifeAttackDamage(attacker) +
         this.attackOutgoingBonus(attacker);
+      outgoingAttack+=this.agendaFleetAttackBonus(attacker,target);
       outgoingAttack += this.activeHostEnhancements(attacker).reduce((sum, effect) => sum + (effect.hostAttackOutgoingBonus ?? 0), 0);
       const perTeep = this.hostTextBlanked(attacker) ? 0 : this.behavior(attacker)?.character?.attackBonusPerTeepNeutralizedThisTurn ?? 0;
       if (perTeep) outgoingAttack += perTeep * Object.values(this.state.instances).filter(other => other.controllerSeat === attacker.controllerSeat && this.inPlay(other) && this.def(other).primaryType === "character" &&
@@ -9336,6 +9383,7 @@ export class Engine {
   private pump(): void {
     for (let guard = 0; guard < 5000; guard += 1) {
       if (this.state.status === "finished") return;
+      this.recordBabylonMilestone();
       this.reconcileFleetLeaderEligibility();
       this.reconcileDirectRating();
       this.reconcileSourceAllowances();
@@ -9351,6 +9399,8 @@ export class Engine {
         last.appliedSeat=desired;
       }
       for(const source of Object.values(this.state.instances)) {
+        const fleet=this.hostTextBlanked(source)?undefined:this.behavior(source)?.fleet;
+        if(this.inPlay(source) && (fleet?.discardUnlessIsaMember&&!this.activeIsaMembers().includes(source.controllerSeat) || fleet?.discardBelowBabylonInfluence!==undefined&&this.effectiveBabylonInfluence()<fleet.discardBelowBabylonInfluence)){this.removeInstance(source,"discard");continue;}
         const fragile=this.behavior(source)?.character?.discardIfShadowWarOrControllerMarks;
         if (fragile && this.inPlay(source) && !this.hostTextBlanked(source) && (this.state.shadowWar || this.factionMarkTotal(faction(this.state,source.controllerSeat),"shadow")>0 || this.factionMarkTotal(faction(this.state,source.controllerSeat),"vorlon")>0)) { this.removeInstance(source,"discard"); continue; }
         const mark=this.behavior(source)?.group?.discardIfControllerHasMark;
@@ -9374,7 +9424,7 @@ export class Engine {
       for (const card of Object.values(this.state.instances)) {
         if (card.zone !== "support" && card.zone !== "innerCircle") continue;
         const character = this.behavior(card)?.character;
-        if (character?.doubleAbilityWhile || hasNewAura || hasTargetedAbility || hasReadyAura || (hasLocationDefense && this.def(card).primaryType === "fleet") || character?.countedAbilityModifiers?.length || character?.abilityPerBabylonInfluence || character?.abilityPerInnerCircle || character?.abilityPerMarksInPlay || this.behavior(card)?.fleet?.militaryIfNamedInPlay || this.behavior(card)?.fleet?.militaryWhileLedByMark) this.checkNeutralization(card);
+        if (character?.doubleAbilityWhile || hasNewAura || hasTargetedAbility || hasReadyAura || (hasLocationDefense && this.def(card).primaryType === "fleet") || character?.countedAbilityModifiers?.length || character?.abilityPerBabylonInfluence || character?.abilityPerInnerCircle || character?.abilityPerMarksInPlay || this.behavior(card)?.fleet?.militaryIfNamedInPlay || this.behavior(card)?.fleet?.militaryWhileLedByMark || this.behavior(card)?.fleet?.militaryForBabylonOutcome || this.behavior(card)?.fleet?.militaryPerIsaMember) this.checkNeutralization(card);
       }
       if(this.promptRangersTransfer() && !this.state.isaFleetTransfer)continue;
       this.promptMandatoryFleetOpposition();
@@ -10079,6 +10129,13 @@ export class Engine {
     return actionGrantAmount(this.state,card,"suppressStrife")>0?0:2*this.markTotal(card,"strife");
   }
 
+  private agendaFleetAttackBonus(attacker:CardInstance,target:CardInstance):number{
+    if(this.def(attacker).primaryType!=="fleet" || this.def(target).primaryType!=="fleet")return 0;
+    return controlled(this.state,attacker.controllerSeat,"agenda").reduce((sum,source)=>{
+      const bonus=!source.faceDown&&!this.hostTextBlanked(source)?this.behavior(source)?.agenda?.fleetOutgoingAgainstRaces:undefined;
+      return sum+(bonus?.races.includes(this.race(target)??"")?bonus.amount:0);
+    },0);
+  }
   private attackOutgoingBonus(card: CardInstance): number {
     return (card.attackOutgoingBonusUntilEot ?? 0) + actionGrantAmount(this.state,card,"outgoing");
   }
@@ -10235,6 +10292,41 @@ export class Engine {
     if(!targets.length){this.removeInstance(fleet,"discard");return true;}
     this.state.isaFleetTransfer={fleetId:fleet.id,generation:fleet.entryGeneration,priorPending:this.state.pending};
     this.prompt(this.choice({chooserSeat:fleet.controllerSeat,kind:"list",optional:false,visibility:"public",prompt:`Choose an ISA member to receive ${this.def(fleet).name}.`,publicPrompt:`${this.name(fleet.controllerSeat)} must transfer a Babylon 5 fleet.`,options:targets.map(id=>({id,label:this.name(id)})),min:1,max:1,resume:{flow:"rangers-transfer"}}));return true;
+  }
+  private isaDeclarationRestriction(actor:string,type:string,behaviorId:string,targetSeat?:string|null,targetCardId?:string|null):boolean{
+    if(type!=="military" || !this.activeIsaMembers().includes(actor))return false;
+    const target=targetSeat??(targetCardId?this.state.instances[targetCardId]?.controllerSeat:undefined);
+    return Boolean(target&&this.activeIsaMembers().includes(target) || conflictCanChangeBabylon({behaviorId},"lose"));
+  }
+  private isaOverrideSource(actor:string):CardInstance|undefined{
+    return Object.values(this.state.instances).find(source=>source.controllerSeat===actor && this.inPlay(source) && !this.hostTextBlanked(source) && this.behavior(source)?.fleet?.overrideIsaMilitaryDeclarations && this.activeIsaMembers().includes(actor) && this.effectiveBabylonInfluence()>=6);
+  }
+  private isaDeclarationAllowed(actor:string,type:string,behaviorId:string,targetSeat?:string|null,targetCardId?:string|null):boolean{
+    return !this.isaDeclarationRestriction(actor,type,behaviorId,targetSeat,targetCardId) || Boolean(this.isaOverrideSource(actor) && this.state.babylon5Influence>=1);
+  }
+  private finalizeIsaDeclaration(conflict:ConflictState):void{
+    if(conflict.isaDeclarationChecked)return;
+    if(this.isaDeclarationRestriction(conflict.initiatorSeat,conflict.type,conflict.behaviorId,conflict.targetFactionSeat,conflict.targetCardId??conflict.targetLocationId)){
+      const source=this.isaOverrideSource(conflict.initiatorSeat);
+      if(!source || this.state.babylon5Influence<1)throw new Error("The ISA prohibits that Military declaration.");
+      this.state.babylon5Influence--;conflict.isaOverridePayment={sourceId:source.id,generation:source.entryGeneration,amount:1};
+      this.log("public","Babylon 5 loses 1 influence for an Alliance Superfleet Military declaration override.");
+    }
+    conflict.isaDeclarationChecked=true;
+  }
+  private canDeclareAgainstFirstOnes(actor:string,source:CardInstance):boolean{
+    return source.controllerSeat===actor && source.zone==="agenda" && !source.faceDown && !this.hostTextBlanked(source) && Boolean(this.behavior(source)?.agenda?.declareAgainstFirstOnes) && Boolean(this.state.shadowWar || this.state.shadowWarHasBegun || this.state.shadowVorlonInfluenceLocked) && this.factionMarkTotal(faction(this.state,actor),"shadow")===0 && this.factionMarkTotal(faction(this.state,actor),"vorlon")===0;
+  }
+  private canTransferToBabylon(actor:string,source:CardInstance):boolean{
+    const amount=this.behavior(source)?.agenda?.transferInfluenceToBabylonPerTurn;
+    return Boolean(amount && source.controllerSeat===actor && source.zone==="agenda" && !source.faceDown && !source.neutralized && !this.hostTextBlanked(source) && !this.activeTurnRules("block-transfers").length && faction(this.state,actor).influenceRating-amount>=3 && !(this.state.babylonTransferUsage??[]).some(use=>use.seatId===actor && use.turn===this.state.turn && use.identityKey===this.def(source).identityKey));
+  }
+  private lowerTensionSupportOptions(actor:string,source:CardInstance):Array<{id:string;conflict:ConflictState;sideSeat:string}>{
+    if(!this.inPlay(source) || this.hostTextBlanked(source) || !this.behavior(source)?.fleet?.anyPlayerSupportLowerTension)return [];
+    return this.state.conflicts.flatMap(conflict=>{
+      if(!conflictCanLowerTensions(conflict) || !this.canParticipate(source,conflict,"support",actor) || !this.abilityUseAllowed(source,"military","support",conflict,"military"))return [];
+      return (conflict.multiSide?this.turnOrder():[conflict.initiatorSeat]).map(sideSeat=>({id:`${conflict.id}|${sideSeat}`,conflict,sideSeat}));
+    });
   }
   private mandatoryOppositionConflicts(source:CardInstance):ConflictState[]{
     if(!this.inPlay(source) || this.hostTextBlanked(source) || !this.behavior(source)?.fleet?.mustOpposeMilitaryLocation)return [];
@@ -10400,6 +10492,7 @@ export class Engine {
     if(this.rangersFleetPermission(seat,definition))return Math.max(0,baseCost+this.factionCostDelta(seat,definition)+this.shadowCardSurcharge(seat,definition));
     const fleetBehavior = cardBehavior?.fleet;
     if(fleetBehavior?.sponsorRequireIsaMember && !this.activeIsaMembers().includes(seat.seatId))return "illegal";
+    if(fleetBehavior?.sponsorOtherBabylonFleets && Object.values(this.state.instances).filter(card=>this.inPlay(card)&&babylon5Fleet(this.def(card))).length<fleetBehavior.sponsorOtherBabylonFleets)return "illegal";
     if(fleetBehavior?.sponsorAfterShadowWarAndNamedEntry &&
       (!(this.state.shadowWar || this.state.shadowWarHasBegun || this.state.shadowVorlonInfluenceLocked) || !this.state.everEnteredNames.some(name=>name.toLowerCase()===fleetBehavior.sponsorAfterShadowWarAndNamedEntry!.toLowerCase())))return "illegal";
     if (fleetBehavior?.sponsorMinSameRaceFactions !== undefined &&
@@ -10787,7 +10880,7 @@ export class Engine {
       this.hostTextBlanked(participant) || conflict.initiatorSeat === participant.controllerSeat || this.conflictTargetsController(conflict, participant.controllerSeat));
   }
 
-  private canParticipate(card: CardInstance, conflict: ConflictState, role: "support" | "oppose"): boolean {
+  private canParticipate(card: CardInstance, conflict: ConflictState, role: "support" | "oppose", rotationPayer=card.controllerSeat): boolean {
     if (this.actionBanned(card,role) || !this.participationTextAllows(card, conflict) || !this.canRotateCard(card)) return false;
     if (card.zone !== "support" && card.zone !== "innerCircle") return false;
     if (!this.hostTextBlanked(card)) {
@@ -10807,7 +10900,7 @@ export class Engine {
     if (card.rotated || card.neutralized || card.neutralizedAtTurn === this.state.turn) return false;
     if (conflict.status !== "initiated") return false;
     const rotateCost = this.hostRotateInfluenceCost(card);
-    if (rotateCost > 0 && spendable(faction(this.state, card.controllerSeat)) < rotateCost) return false;
+    if (rotateCost > 0 && spendable(faction(this.state, rotationPayer)) < rotateCost) return false;
     if (this.hostHasAftermathFlag(card, "hostCannotParticipate")) return false;
     if (
       conflict.initiatorSeat === card.controllerSeat &&
@@ -10917,6 +11010,7 @@ export class Engine {
   }
 
   private contextualParticipationOptions(card: CardInstance, conflict: ConflictState, role: "support" | "oppose"): Array<{ source: AbilityName; as: AbilityName; half?: boolean }> {
+    if(role==="support" && !this.hostTextBlanked(card) && this.behavior(card)?.fleet?.anyPlayerSupportLowerTension && conflictCanLowerTensions(conflict))return this.abilityUseAllowed(card,"military",role,conflict,"military")?[{source:"military",as:"military"}]:[];
     if(this.bodyguardHalfPsi(card,conflict,role)){
       const fallback=conflict.type as AbilityName;
       const options:Array<{source:AbilityName;as:AbilityName;half?:boolean}>=[];
@@ -12040,7 +12134,7 @@ export class Engine {
       if(!conflict || this.factionMarkTotal(faction(this.state,conflict.initiatorSeat),activated.conflictInitiatorMarks.mark)<activated.conflictInitiatorMarks.minimum)return false;
     }
     if (activated.target === "faction") return activeFactions(this.state).some(seat => seat.seatId === (target?.controllerSeat ?? targetId?.replace(/^seat:/, "")) && (activated.allowSelfFactionTarget || seat.seatId !== actor));
-    if (activated.target === "conflict") return this.state.conflicts.some(conflict => conflict.id === targetId && conflict.status === "initiated" && (!activated.conflictMustTargetController || this.conflictTargetsController(conflict,source.controllerSeat)) && (!activated.conflictType || conflict.type === activated.conflictType));
+    if (activated.target === "conflict") return this.state.conflicts.some(conflict => conflict.id === targetId && conflict.status === "initiated" && (!activated.requireFactionInfluenceReward || conflictCanRewardFaction(this.state,conflict,actor)) && (!activated.conflictMustTargetController || this.conflictTargetsController(conflict,source.controllerSeat)) && (!activated.conflictType || conflict.type === activated.conflictType));
     if (!target || !this.inPlay(target)) return false;
     if (activated.ops.some(op => op.op === "removeNormalDamage" || (op.op === "removeDamage" && op.repair)) && this.fleetRepairBlocked(target)) return false;
     if (activated.variableInfluence && !this.variableTargetLegal(actor, activated.variableInfluence, target)) return false;
@@ -12361,7 +12455,7 @@ export class Engine {
     if (!card || card.controllerSeat !== actor) throw new Error("That ability is not available.");
     if ((card.rotated && !(activatedOf(behavior) ?? characterActivatedChoices(behavior)[0])?.allowRotated) || (card.neutralized && !activatedOf(behavior)?.allowNeutralized)) throw new Error("That card cannot use its ability.");
     if ((behavior?.fleet?.activated || (activatedOf(behavior)?.validateTargets || activatedOf(behavior)?.requireRecentUnrestIncrease || characterActivatedChoices(behavior).some(choice => choice.validateTargets))) && ((card.neutralizedAtTurn === this.state.turn && !activatedOf(behavior)?.allowNeutralized) || this.hostTextBlanked(card) ||
-        (card.zone !== "support" && card.zone !== "innerCircle"))) throw new Error("That fleet cannot use its ability.");
+        (card.zone !== "support" && card.zone !== "innerCircle" && !(card.zone==="agenda" && !card.faceDown && behavior?.agenda?.activated)))) throw new Error("That fleet cannot use its ability.");
     if (behavior?.character?.initiateConflictExtra) {
       this.beginInitiateConflictExtra(actor, instanceId);
       return;
@@ -12462,7 +12556,7 @@ export class Engine {
         .map((target) => ({ id: target.id, label: this.def(target).name }));
     } else if (activated.target === "conflict") {
       options = this.state.conflicts
-        .filter((conflict) => conflict.status === "initiated" && (!activated.conflictType || conflict.type === activated.conflictType))
+        .filter((conflict) => conflict.status === "initiated" && (!activated.conflictType || conflict.type === activated.conflictType) && (!activated.validateTargets || this.activatedTargetLegal(actor,card,activated,undefined,conflict.id)))
         .map((conflict) => ({ id: conflict.id, label: `${conflict.type} (${conflict.id})` }));
     } else if (activated.target === "faction") {
       options = this.turnOrder()
@@ -12588,7 +12682,7 @@ export class Engine {
     if (activated.rotate && !this.canRotateCard(card, actor)) throw new Error("Unrest prevents rotating that location.");
     if (behavior?.fleet?.activated || activated.validateTargets) {
       if (card.controllerSeat !== actor || (card.rotated && !activated.allowRotated) || card.neutralized || card.neutralizedAtTurn === this.state.turn || this.hostTextBlanked(card) ||
-          (card.zone !== "support" && card.zone !== "innerCircle")) throw new Error("That card cannot use its ability.");
+          (card.zone !== "support" && card.zone !== "innerCircle" && !(card.zone==="agenda" && !card.faceDown && behavior?.agenda?.activated))) throw new Error("That card cannot use its ability.");
       if (!this.activatedTargetLegal(actor, card, activated, targetId ? this.state.instances[targetId] : undefined, targetId ?? undefined)) throw new Error("Choose a legal target.");
     }
     if (activated.requireRecentUnrestIncrease) {
@@ -12711,6 +12805,10 @@ export class Engine {
     this.currentSourceActionId = action.id;
     try {
       if(activated.oncePerTargetPerTurn && targetId)(card.activationTargetUses??=[]).push({turn:this.state.turn,generation:card.entryGeneration,seatId:this.targetSeat([targetId],actor)});
+      if(activated.fixedRewardSupport && targetId){
+        const conflict=this.state.conflicts.find(c=>c.id===targetId)!;
+        this.applyOps(actor,card,[{op:"conflictStrength",role:"support",sideSeat:conflict.multiSide?actor:conflict.initiatorSeat,amount:activated.fixedRewardSupport}],[targetId]);
+      }
       if(strengthChoice && activated.paidConflictStrength)this.applyOps(actor,card,[{op:"conflictStrength",role:strengthChoice.role,sideSeat:strengthChoice.sideSeat,amount:Math.floor(strengthChoice.paid/activated.paidConflictStrength.perPoint)}],[targetId!]);
       if (activated.sustainedBoost) this.startSustainedBoost(actor, card, activated, targetId);
       if (activated.rotateTargetAndPurgeMark && chosenMark && targetId) {
@@ -13343,14 +13441,15 @@ export class Engine {
     const options: Array<{ id: string; label: string }> = [];
     for (const enemy of enemies) {
       if (this.blockedMilitary(actor, enemy)) continue;
-      options.push({ id: `war-seat:${enemy}`, label: `Attack ${this.name(enemy)}` });
+      if(!this.isaDeclarationAllowed(actor,partial.type,partial.behaviorId,enemy))continue;
+      options.push({ id: `war-seat:${enemy}`, label: `Attack ${this.name(enemy)}${this.isaDeclarationRestriction(actor,partial.type,partial.behaviorId,enemy)?" (Babylon 5 loses 1 influence)":""}` });
       for (const location of Object.values(this.state.instances).filter(
         (card) =>
           card.controllerSeat === enemy &&
           this.def(card).primaryType === "location" &&
           (card.zone === "support" || card.zone === "innerCircle"),
       )) {
-        options.push({ id: `war-loc:${location.id}`, label: `Attack ${this.def(location).name}` });
+        options.push({ id: `war-loc:${location.id}`, label: `Attack ${this.def(location).name}${this.isaDeclarationRestriction(actor,partial.type,partial.behaviorId,enemy)?" (Babylon 5 loses 1 influence)":""}` });
       }
     }
     if (options.length === 0) {
@@ -13743,6 +13842,7 @@ export class Engine {
       initiatorSeat: partial.initiatorSeat,
       type: partial.type,
       cardInstanceId: partial.cardInstanceId,
+      elderTarget: partial.elderTarget,
       behaviorId: partial.behaviorId,
       faceDown: partial.faceDown,
       resolveFirst: partial.resolveFirst,
@@ -13752,7 +13852,7 @@ export class Engine {
       automaticOpposition: partial.automaticOpposition,
     };
     this.state.conflicts.push(conflict);
-    if (conflict.status === "initiated") {this.determineDeclarationConflict(conflict);this.applyInitiationSupport(conflict);}
+    if (conflict.status === "initiated") {this.finalizeIsaDeclaration(conflict);this.determineDeclarationConflict(conflict);this.applyInitiationSupport(conflict);}
     return conflict;
   }
 
@@ -14021,7 +14121,8 @@ export class Engine {
         initiatorSeat: conflict.initiatorSeat,
         type: conflict.faceDown && conflict.initiatorSeat !== you ? "hidden" : conflict.type,
         faceDown: conflict.faceDown,
-        name: conflict.faceDown && conflict.initiatorSeat !== you ? undefined : conflict.type,
+        name: conflict.faceDown && conflict.initiatorSeat !== you ? undefined : conflict.elderTarget?`Military against the ${conflict.elderTarget==="shadow"?"Shadows":"Vorlons"}`:conflict.type,
+        elderTarget: conflict.faceDown && conflict.initiatorSeat !== you ? undefined : conflict.elderTarget,
         status: conflict.status,
         resolveFirst: conflict.resolveFirst,
         support: conflict.faceDown ? 0 : conflict.support,

@@ -365,6 +365,11 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
  */
 export function interactionTypesFor(card: CardDefinition, behavior: Behavior | undefined): CardType[] {
   const into = new Set<CardType>();
+  if(behavior?.agenda?.powerPerReadyCharacterAbilityTotal)addType(into,"character");
+  if(behavior?.agenda?.activated?.target==="conflict")addType(into,"conflict");
+  if(behavior?.agenda?.fleetOutgoingAgainstRaces)addType(into,"fleet");
+  if(behavior?.fleet?.sponsorOtherBabylonFleets)addType(into,"fleet");
+  if(behavior?.fleet?.overrideIsaMilitaryDeclarations || behavior?.fleet?.militaryForBabylonOutcome || behavior?.fleet?.anyPlayerSupportLowerTension)addType(into,"conflict");
   if(behavior?.fleet?.militaryWhileLedByMark)addType(into,"character");
   if(behavior?.fleet?.cannotBeEnhanced)addType(into,"enhancement");
   if(behavior?.fleet?.elderFleetAssault || behavior?.fleet?.attackResistanceAgainstFleetRaces)addType(into,"fleet");

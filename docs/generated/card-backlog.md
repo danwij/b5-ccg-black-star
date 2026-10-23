@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 999 blocked printings; 39 assessed; 960 unreviewed. 70 work packages cover the assessed sample. These are not 70 missing engine primitives.
+Current generated pool: 994 blocked printings; 34 assessed; 960 unreviewed. 66 work packages cover the assessed sample. These are not 66 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,26 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### babylon-conflict-outcomes-active-batch
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Active five-printing batch: Babylon influence history, conflict-outcome permissions and agenda power.
+
+Cards:
+
+- A Rising Power (owner:16; agenda; enabled)
+- Against the First Ones (owner:42; agenda; enabled)
+- Alliance Superfleet (owner:62; fleet; enabled)
+- Alliance of Races (owner:63; agenda; enabled)
+- Babylon 5 Fighters (owner:114; fleet; enabled)
+
+Existing code to inspect: docs/babylon-outcome-batch.md; phase4-babylon-outcome-foundation.test.ts; completed Babylon fleet and ISA policy batches; R2:p7:e6.
+
+Remaining assessment/work: Completed all five full printings. Reuse typed outcome capability, ready-character aggregate power, historical pre-war Babylon milestone, real-influence transfer, generated elder conflicts and receipts, ISA declaration override payment, and actor-owned borrowed fleet support choices. See the batch worksheet for source decisions and passing interaction coverage.
+
+Acceptance focus: Full behavior worksheet, capability versus current outcome, floor after total, current/historical war and Babylon threshold, true transfer/floor, owner/controller/payer, legal action costs/choices, blanking/lifecycle/generations, snapshots/reversal, client decisions and five-layer matrix before exact-five enablement.
 
 ### paid-activation-batch
 
@@ -126,22 +146,6 @@ Existing code to inspect: docs/babylon-fleet-batch.md; phase4-babylon-fleet-entr
 Remaining assessment/work: Completed all five full texts. Reuse ISA custody transfer-or-discard, live marked leadership, historical admission, loss-capability restrictions, serializable forced opposition preserving prior choices, distinct attack-point protection, generation-safe sustained current-Military aid, cross-member ambassador repair and resolution-only elder opposition, and attack-local elder-fleet Strife/resistance rules.
 
 Acceptance focus: Exact five mappings and full matrix; legal/illegal sponsorship, current versus historical war, Rangers bypass, no-recipient discard, Strife/halving/armor, current Military, payer and amount choices, cancellation/reversal, entry generations, snapshots, public semantic choices and relevant regressions.
-
-### babylon-fighters-tension-actions
-
-Classification: extension-needed. Currently blocked: 1.
-
-Capability: Babylon influence-outcome participation bonuses and any-player tension-lowering support.
-
-Cards:
-
-- Babylon 5 Fighters (owner:114; fleet; blocked)
-
-Existing code to inspect: Completed Babylon fleet admission/lifecycle hooks; owner114 printed text; typed conflict operation queries.
-
-Remaining assessment/work: Classify potential Babylon influence gain/loss and tension-lowering conflicts without confusing current outcome with capability. Add any-player rotation authority for another controller's fleet and support with Military in an eligible conflict of any ability type.
-
-Acceptance focus: Paired gain/loss versus unrelated conflict, support versus opposition, independent action payer/controller/owner, explicit meaningful conflict choice, current text and generation rechecks, normal ability restrictions, snapshots and five-layer matrix.
 
 ### isa-membership-dependent-table-policies
 
@@ -903,54 +907,6 @@ Remaining assessment/work: Needs a cross-pipeline effect applicability policy; e
 
 Acceptance focus: Distinguish faction effects, directly attached effects, external effects, control changes and source removal.
 
-### agenda-support-power
-
-Classification: extension-needed. Currently blocked: 1.
-
-Capability: Outcome-aware agenda support and ready-Diplomacy power.
-
-Cards:
-
-- A Rising Power (owner:16; agenda; blocked)
-
-Existing code to inspect: agenda behaviors; conflictStrength; powerOf.
-
-Remaining assessment/work: Support permission depends on influence reward; power uses current ready-character Diplomacy totals in tens.
-
-Acceptance focus: Eligible reward conflicts only; dynamic ready/rotate, ability changes, rounding and blanking.
-
-### first-one-conflict
-
-Classification: extension-needed. Currently blocked: 1.
-
-Capability: Agenda-created First One conflicts and fleet damage bonus.
-
-Cards:
-
-- Against the First Ones (owner:42; agenda; blocked)
-
-Existing code to inspect: agenda conflict permissions; Shadow War state; attack pipeline.
-
-Remaining assessment/work: Gate declaration on war and marks; compose First One target, influence transfer and target-specific fleet bonus.
-
-Acceptance focus: War/mark gates, correct defender, win/loss reward, fleet bonus only against specified fleets.
-
-### babylon-transfer-victory
-
-Classification: extension-needed. Currently blocked: 1.
-
-Capability: Once-per-turn Babylon 5 transfer and conditional power.
-
-Cards:
-
-- Alliance of Races (owner:63; agenda; blocked)
-
-Existing code to inspect: Babylon influence accounting; agenda power policies.
-
-Remaining assessment/work: Record transfer limit and evaluate the before-Shadow-War threshold condition with reviewed timing.
-
-Acceptance focus: Transfer once, insufficient influence, threshold crossing, war transition and source blanking.
-
 ### bottom-deck-inspection
 
 Classification: extension-needed. Currently blocked: 1.
@@ -1127,22 +1083,6 @@ Existing code to inspect: conflict cancellation; action lifetime; event reversal
 Remaining assessment/work: Compose first/second action, initiator race/conflict type, faction mark threshold and conditional reversal eligibility.
 
 Acceptance focus: Action boundary, each race/type pair, Vorlon threshold, Doom/Shadow irrevocability and saved-target recheck.
-
-### isa-fleet-control
-
-Classification: extension-needed. Currently blocked: 1.
-
-Capability: Alliance Superfleet membership, board thresholds and paid declaration override.
-
-Cards:
-
-- Alliance Superfleet (owner:62; fleet; blocked)
-
-Existing code to inspect: ISA sponsorship permissions; fleet modifiers; control transfer.
-
-Remaining assessment/work: Alliance Fleet moved into the active five-card Babylon fleet batch. Superfleet remains blocked on board threshold, member scaling, discard checks and paid declaration override.
-
-Acceptance focus: Membership changes, no eligible recipient, three-other-fleet gate, Babylon influence threshold and exactly-once declaration payment.
 
 ### aftermath-fleet-entry
 

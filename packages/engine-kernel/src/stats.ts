@@ -1,3 +1,4 @@
+import {conflictCanChangeBabylon} from "./conflict-outcomes";
 import { factionEnhancementSeats } from "./faction-enhancement-targets";
 import { composePower } from "./power-basis";
 import { ongoingActionActive, ledFleetIds, actionActive, actionGrantAmount } from "./action-lifetime";
@@ -730,6 +731,9 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
         if (leaderDef) total += currentAbility(state, leader, leaderDef, "leadership", catalog);
       }
     }
+    if(!cardTextBlanked(state,card,catalog) && behavior?.fleet?.militaryPerIsaMember && state.isa.exists)total+=behavior.fleet.militaryPerIsaMember*state.factions.filter(seat=>!seat.eliminated&&state.isa.members.includes(seat.seatId)).length;
+    const outcomeBonus=!cardTextBlanked(state,card,catalog)?behavior?.fleet?.militaryForBabylonOutcome:0;
+    if(outcomeBonus && state.conflicts.some(conflict=>(conflict.status==="initiated" || conflict.status==="resolved") && conflict.commitments.some(entry=>entry.instanceId===card.id && (entry.entryGeneration===undefined || entry.entryGeneration===card.entryGeneration) && actionActive(state,entry.cardActionId) && (entry.role==="support" && conflictCanChangeBabylon(conflict,"gain") || entry.role==="oppose" && conflictCanChangeBabylon(conflict,"lose")))))total+=outcomeBonus;
     const markedLeader = !cardTextBlanked(state, card, catalog) ? behavior?.fleet?.militaryWhileLedByMark : undefined;
     if (markedLeader && leaders.some(leader => !leader.neutralized && characterMarkCount(state, leader, markedLeader.mark, catalog) > 0)) total += markedLeader.amount;
     const named = !cardTextBlanked(state, card, catalog) ? behavior?.fleet?.militaryIfNamedInPlay : undefined;
@@ -912,6 +916,12 @@ export function powerOf(
     let sourcePower=0;
     if (per) sourcePower += Math.floor(effectiveBabylonInfluence(state, catalog) / per);
     const agenda = definition && getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId])?.agenda;
+    if(agenda?.babylonPowerAfterPrewarTwenty && (state.babylonReachedTwentyBeforeShadowWar || (!state.shadowWar && !state.shadowWarHasBegun && !state.shadowVorlonInfluenceLocked && effectiveBabylonInfluence(state,catalog)>=20)))sourcePower+=effectiveBabylonInfluence(state,catalog);
+    const readyTotal=agenda?.powerPerReadyCharacterAbilityTotal;
+    if(readyTotal && readyTotal.per>0){
+      const amount=controlled(state,entry.seatId).filter(card=>(card.zone==="support" || card.zone==="innerCircle") && !card.rotated && !card.neutralized && catalog.get(card.definitionId)?.primaryType==="character").reduce((sum,card)=>sum+currentAbility(state,card,catalog.get(card.definitionId)!,readyTotal.ability,catalog),0);
+      sourcePower+=Math.floor(amount/readyTotal.per);
+    }
     if(agenda?.powerPerCharacterWithMark)sourcePower+=controlled(state,entry.seatId).filter(card=>(card.zone==="support" || card.zone==="innerCircle") && catalog.get(card.definitionId)?.primaryType==="character" && characterMarkCount(state,card,agenda.powerPerCharacterWithMark!,catalog)>0).length;
     if (agenda?.powerPerInnerCircleRace) sourcePower += new Set(controlled(state, entry.seatId, "innerCircle").filter(card => catalog.get(card.definitionId)?.primaryType === "character").map(card => effectiveRace(card, catalog.get(card.definitionId)!,state,catalog) ?? "Neutral")).size;
     if (agenda?.powerPerReadyFleetUnmodifiedAbove !== undefined) sourcePower += controlled(state, entry.seatId).filter(card => (card.zone === "support" || card.zone === "innerCircle") && !card.rotated && !card.neutralized && catalog.get(card.definitionId)?.primaryType === "fleet" && (catalog.get(card.definitionId)!.printedAbilities.military ?? 0) > agenda.powerPerReadyFleetUnmodifiedAbove!).length;

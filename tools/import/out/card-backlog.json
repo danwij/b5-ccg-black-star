@@ -2,10 +2,56 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 999,
-  "assessedBlockedCount": 39,
+  "blockedCount": 994,
+  "assessedBlockedCount": 34,
   "unreviewedCount": 960,
   "tasks": [
+    {
+      "id": "babylon-conflict-outcomes-active-batch",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:16",
+          "name": "A Rising Power",
+          "type": "agenda",
+          "coverage": "enabled",
+          "effectiveText": "Rotate this agenda to provide +5 support to any Diplomacy conflict that will give you influence.  Count each 10 Diplomacy you have from ready characters you control as +1 power."
+        },
+        {
+          "id": "owner:42",
+          "name": "Against the First Ones",
+          "type": "agenda",
+          "coverage": "enabled",
+          "effectiveText": "If the Shadow War has begun and you have no Shadow or Vorlon Marks, you may initiate a Military conflict targeting either the Shadows or the Vorlons. If successful, you gain +1 influence and your target loses 1 influence. Your fleets inflict +3 damage when attacking Shadow and Vorlon fleets."
+        },
+        {
+          "id": "owner:62",
+          "name": "Alliance Superfleet",
+          "type": "fleet",
+          "coverage": "enabled",
+          "effectiveText": "Multiple. Any ISA member may sponsor this fleet at normal cost if at least 3 other Babylon 5 fleets are in play. Alliance Superfleet has +3 Military for each ISA member (including you). Discard this fleet if Babylon 5 influence is lower than 6 or if you are not an ISA member. You may initiate Military Conflicts in violation of the Interstellar Alliance card's restrictions, but Babylon 5 loses 1 influence each time you do so."
+        },
+        {
+          "id": "owner:63",
+          "name": "Alliance of Races",
+          "type": "agenda",
+          "coverage": "enabled",
+          "effectiveText": "You may transfer 1 influence per turn to Babylon 5.  If Babylon 5 reaches 20 influence before the Shadow War begins, count Babylon 5's influence as power."
+        },
+        {
+          "id": "owner:114",
+          "name": "Babylon 5 Fighters",
+          "type": "fleet",
+          "coverage": "enabled",
+          "effectiveText": "Any player may sponsor this fleet at normal cost.  Babylon 5 fighters gain +3 Military while supporting a conflict that can increase Babylon 5's influence or opposing a conflict that can lower Babylon 5's influence.  Any player may rotate this fleet to support any conflict of any ability type which will lower tensions."
+        }
+      ],
+      "capability": "Active five-printing batch: Babylon influence history, conflict-outcome permissions and agenda power",
+      "evidence": "docs/babylon-outcome-batch.md; phase4-babylon-outcome-foundation.test.ts; completed Babylon fleet and ISA policy batches; R2:p7:e6",
+      "gap": "Completed all five full printings. Reuse typed outcome capability, ready-character aggregate power, historical pre-war Babylon milestone, real-influence transfer, generated elder conflicts and receipts, ISA declaration override payment, and actor-owned borrowed fleet support choices. See the batch worksheet for source decisions and passing interaction coverage.",
+      "acceptance": "Full behavior worksheet, capability versus current outcome, floor after total, current/historical war and Babylon threshold, true transfer/floor, owner/controller/payer, legal action costs/choices, blanking/lifecycle/generations, snapshots/reversal, client decisions and five-layer matrix before exact-five enablement.",
+      "blockedCount": 0
+    },
     {
       "id": "paid-activation-batch",
       "category": "extension-needed",
@@ -235,24 +281,6 @@
       "gap": "Completed all five full texts. Reuse ISA custody transfer-or-discard, live marked leadership, historical admission, loss-capability restrictions, serializable forced opposition preserving prior choices, distinct attack-point protection, generation-safe sustained current-Military aid, cross-member ambassador repair and resolution-only elder opposition, and attack-local elder-fleet Strife/resistance rules.",
       "acceptance": "Exact five mappings and full matrix; legal/illegal sponsorship, current versus historical war, Rangers bypass, no-recipient discard, Strife/halving/armor, current Military, payer and amount choices, cancellation/reversal, entry generations, snapshots, public semantic choices and relevant regressions.",
       "blockedCount": 0
-    },
-    {
-      "id": "babylon-fighters-tension-actions",
-      "category": "extension-needed",
-      "cards": [
-        {
-          "id": "owner:114",
-          "name": "Babylon 5 Fighters",
-          "type": "fleet",
-          "coverage": "blocked",
-          "effectiveText": "Any player may sponsor this fleet at normal cost.  Babylon 5 fighters gain +3 Military while supporting a conflict that can increase Babylon 5's influence or opposing a conflict that can lower Babylon 5's influence.  Any player may rotate this fleet to support any conflict of any ability type which will lower tensions."
-        }
-      ],
-      "capability": "Babylon influence-outcome participation bonuses and any-player tension-lowering support",
-      "evidence": "Completed Babylon fleet admission/lifecycle hooks; owner114 printed text; typed conflict operation queries",
-      "gap": "Classify potential Babylon influence gain/loss and tension-lowering conflicts without confusing current outcome with capability. Add any-player rotation authority for another controller's fleet and support with Military in an eligible conflict of any ability type.",
-      "acceptance": "Paired gain/loss versus unrelated conflict, support versus opposition, independent action payer/controller/owner, explicit meaningful conflict choice, current text and generation rechecks, normal ability restrictions, snapshots and five-layer matrix.",
-      "blockedCount": 1
     },
     {
       "id": "isa-membership-dependent-table-policies",
@@ -1533,60 +1561,6 @@
       "blockedCount": 1
     },
     {
-      "id": "agenda-support-power",
-      "category": "extension-needed",
-      "cards": [
-        {
-          "id": "owner:16",
-          "name": "A Rising Power",
-          "type": "agenda",
-          "coverage": "blocked",
-          "effectiveText": "Rotate this agenda to provide +5 support to any Diplomacy conflict that will give you influence.  Count each 10 Diplomacy you have from ready characters you control as +1 power."
-        }
-      ],
-      "capability": "Outcome-aware agenda support and ready-Diplomacy power",
-      "evidence": "agenda behaviors; conflictStrength; powerOf",
-      "gap": "Support permission depends on influence reward; power uses current ready-character Diplomacy totals in tens.",
-      "acceptance": "Eligible reward conflicts only; dynamic ready/rotate, ability changes, rounding and blanking.",
-      "blockedCount": 1
-    },
-    {
-      "id": "first-one-conflict",
-      "category": "extension-needed",
-      "cards": [
-        {
-          "id": "owner:42",
-          "name": "Against the First Ones",
-          "type": "agenda",
-          "coverage": "blocked",
-          "effectiveText": "If the Shadow War has begun and you have no Shadow or Vorlon Marks, you may initiate a Military conflict targeting either the Shadows or the Vorlons. If successful, you gain +1 influence and your target loses 1 influence. Your fleets inflict +3 damage when attacking Shadow and Vorlon fleets."
-        }
-      ],
-      "capability": "Agenda-created First One conflicts and fleet damage bonus",
-      "evidence": "agenda conflict permissions; Shadow War state; attack pipeline",
-      "gap": "Gate declaration on war and marks; compose First One target, influence transfer and target-specific fleet bonus.",
-      "acceptance": "War/mark gates, correct defender, win/loss reward, fleet bonus only against specified fleets.",
-      "blockedCount": 1
-    },
-    {
-      "id": "babylon-transfer-victory",
-      "category": "extension-needed",
-      "cards": [
-        {
-          "id": "owner:63",
-          "name": "Alliance of Races",
-          "type": "agenda",
-          "coverage": "blocked",
-          "effectiveText": "You may transfer 1 influence per turn to Babylon 5.  If Babylon 5 reaches 20 influence before the Shadow War begins, count Babylon 5's influence as power."
-        }
-      ],
-      "capability": "Once-per-turn Babylon 5 transfer and conditional power",
-      "evidence": "Babylon influence accounting; agenda power policies",
-      "gap": "Record transfer limit and evaluate the before-Shadow-War threshold condition with reviewed timing.",
-      "acceptance": "Transfer once, insufficient influence, threshold crossing, war transition and source blanking.",
-      "blockedCount": 1
-    },
-    {
       "id": "bottom-deck-inspection",
       "category": "extension-needed",
       "cards": [
@@ -1789,24 +1763,6 @@
       "evidence": "conflict cancellation; action lifetime; event reversal ledger",
       "gap": "Compose first/second action, initiator race/conflict type, faction mark threshold and conditional reversal eligibility.",
       "acceptance": "Action boundary, each race/type pair, Vorlon threshold, Doom/Shadow irrevocability and saved-target recheck.",
-      "blockedCount": 1
-    },
-    {
-      "id": "isa-fleet-control",
-      "category": "extension-needed",
-      "cards": [
-        {
-          "id": "owner:62",
-          "name": "Alliance Superfleet",
-          "type": "fleet",
-          "coverage": "blocked",
-          "effectiveText": "Multiple. Any ISA member may sponsor this fleet at normal cost if at least 3 other Babylon 5 fleets are in play. Alliance Superfleet has +3 Military for each ISA member (including you). Discard this fleet if Babylon 5 influence is lower than 6 or if you are not an ISA member. You may initiate Military Conflicts in violation of the Interstellar Alliance card's restrictions, but Babylon 5 loses 1 influence each time you do so."
-        }
-      ],
-      "capability": "Alliance Superfleet membership, board thresholds and paid declaration override",
-      "evidence": "ISA sponsorship permissions; fleet modifiers; control transfer",
-      "gap": "Alliance Fleet moved into the active five-card Babylon fleet batch. Superfleet remains blocked on board threshold, member scaling, discard checks and paid declaration override.",
-      "acceptance": "Membership changes, no eligible recipient, three-other-fleet gate, Babylon influence threshold and exactly-once declaration payment.",
       "blockedCount": 1
     },
     {

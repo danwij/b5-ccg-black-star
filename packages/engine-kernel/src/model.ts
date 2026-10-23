@@ -276,6 +276,10 @@ export interface Commitment {
 }
 
 export interface ConflictState {
+  elderTarget?: "shadow"|"vorlon";
+  elderRewardApplied?: boolean;
+  isaDeclarationChecked?: boolean;
+  isaOverridePayment?: {sourceId:string;generation:number;amount:number};
   declarationBlankedAtReveal?: boolean;
   declarationSourceGeneration?: number;
   discardSourceOnWin?: {id:string;generation:number};
@@ -580,6 +584,8 @@ export interface MatchState {
   shadowWar: boolean;
   /** Entry requirements can depend on a war having begun even after it ends. */
   shadowWarHasBegun?: boolean;
+  babylonReachedTwentyBeforeShadowWar?: boolean;
+  babylonTransferUsage?: Array<{seatId:string;turn:number;identityKey:string}>;
   /** After Shadow War ends: Shadow/Vorlon influence cannot increase (Who Do You Serve? / We Say It's Over). */
   shadowVorlonInfluenceLocked: boolean;
   /** Turn number when a control-bid was last used on an instance (Ipsha Battleglobe). */

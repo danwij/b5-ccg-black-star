@@ -820,7 +820,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate this agenda to provide +5 support to any Diplomacy conflict that will give you influence.  Count each 10 Diplomacy you have from ready characters you control as +1 power."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.a-rising-power"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "a_rising_power.webp"
@@ -837,9 +839,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate, agenda] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: agenda.a-rising-power; docs/babylon-outcome-batch.md; phase4-babylon-outcome-foundation.test.ts; phase4-babylon-outcome-support.test.ts; phase4-babylon-fighters.test.ts; phase4-alliance-of-races.test.ts; phase4-babylon-outcome-cards.test.ts; babylon-outcome-choice.test.ts; R1 Transfer, conflict sides and effects; R2:p7:e6 (2000-07-05); Interstellar Alliance original restriction text.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -2126,7 +2128,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If the Shadow War has begun and you have no Shadow or Vorlon Marks, you may initiate a Military conflict targeting either the Shadows or the Vorlons. If successful, you gain +1 influence and your target loses 1 influence. Your fleets inflict +3 damage when attacking Shadow and Vorlon fleets."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.against-the-first-ones"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "against_the_first_ones.webp"
@@ -2143,9 +2147,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, damage-attack, marks, vote-isa-war-civil, agenda] wave=politics",
+    "coverageNote": "Enabled published-original-v1: agenda.against-the-first-ones; docs/babylon-outcome-batch.md; phase4-babylon-outcome-foundation.test.ts; phase4-babylon-outcome-support.test.ts; phase4-babylon-fighters.test.ts; phase4-alliance-of-races.test.ts; phase4-babylon-outcome-cards.test.ts; babylon-outcome-choice.test.ts; R1 Transfer, conflict sides and effects; R2:p7:e6 (2000-07-05); Interstellar Alliance original restriction text.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -3200,7 +3204,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple. Any ISA member may sponsor this fleet at normal cost if at least 3 other Babylon 5 fleets are in play. Alliance Superfleet has +3 Military for each ISA member (including you). Discard this fleet if Babylon 5 influence is lower than 6 or if you are not an ISA member. You may initiate Military Conflicts in violation of the Interstellar Alliance card's restrictions, but Babylon 5 loses 1 influence each time you do so."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.alliance-superfleet"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "alliance_superfleet.webp"
@@ -3217,9 +3223,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, vote-isa-war-civil] wave=politics",
+    "coverageNote": "Enabled published-original-v1: fleet.alliance-superfleet; docs/babylon-outcome-batch.md; phase4-babylon-outcome-foundation.test.ts; phase4-babylon-outcome-support.test.ts; phase4-babylon-fighters.test.ts; phase4-alliance-of-races.test.ts; phase4-babylon-outcome-cards.test.ts; babylon-outcome-choice.test.ts; R1 Transfer, conflict sides and effects; R2:p7:e6 (2000-07-05); Interstellar Alliance original restriction text.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -3248,7 +3254,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You may transfer 1 influence per turn to Babylon 5.  If Babylon 5 reaches 20 influence before the Shadow War begins, count Babylon 5's influence as power."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.alliance-of-races"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "alliance_of_races.webp"
@@ -3265,9 +3273,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, vote-isa-war-civil, agenda] wave=politics",
+    "coverageNote": "Enabled published-original-v1: agenda.alliance-of-races; docs/babylon-outcome-batch.md; phase4-babylon-outcome-foundation.test.ts; phase4-babylon-outcome-support.test.ts; phase4-babylon-fighters.test.ts; phase4-alliance-of-races.test.ts; phase4-babylon-outcome-cards.test.ts; babylon-outcome-choice.test.ts; R1 Transfer, conflict sides and effects; R2:p7:e6 (2000-07-05); Interstellar Alliance original restriction text.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -5812,7 +5820,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Any player may sponsor this fleet at normal cost.  Babylon 5 fighters gain +3 Military while supporting a conflict that can increase Babylon 5's influence or opposing a conflict that can lower Babylon 5's influence.  Any player may rotate this fleet to support any conflict of any ability type which will lower tensions."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.babylon-five-fighters"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "babylon_5_fighters.webp"
@@ -5829,9 +5839,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, activated-rotate] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: fleet.babylon-five-fighters; docs/babylon-outcome-batch.md; phase4-babylon-outcome-foundation.test.ts; phase4-babylon-outcome-support.test.ts; phase4-babylon-fighters.test.ts; phase4-alliance-of-races.test.ts; phase4-babylon-outcome-cards.test.ts; babylon-outcome-choice.test.ts; R1 Transfer, conflict sides and effects; R2:p7:e6 (2000-07-05); Interstellar Alliance original restriction text.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
