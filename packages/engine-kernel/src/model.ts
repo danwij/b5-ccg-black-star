@@ -252,6 +252,7 @@ export interface FactionState {
   ambassadorInstanceId: string | null;
   conflictDeclared: boolean;
   extraCardConflictUsed?: boolean;
+  extraCardConflictsUsed?: number;
   healRotations: string[];
   mercenaryBids: Record<string, number>;
   drakh: boolean;
@@ -402,7 +403,7 @@ export interface OperationRecord {
   readyReceipt?: ReadyActionReceipt;
   afterModifiers?: boolean;
   zoneBefore?: CardInstance["zone"];
-  discardedEnhancement?: Pick<CardInstance, "zone" | "attachedTo" | "hostAbilitySelection" | "hostAbilitySnapshot" | "chosenSponsorshipRace" | "linkedInstanceId" | "continuous" | "printedDelta" | "enhancedFactionSeat" | "combatRestrictions" | "sustainedAbility" | "neutralizedAtGeneration" | "readySkips" | "entryGeneration">;
+  discardedEnhancement?: Pick<CardInstance, "zone" | "attachedTo" | "hostAbilitySelection" | "hostAbilitySnapshot" | "chosenSponsorshipRace" | "linkedInstanceId" | "continuous" | "printedDelta" | "enhancedFactionSeat" | "combatRestrictions" | "sustainedAbility" | "neutralizedAtGeneration" | "readySkips" | "entryGeneration"> & {chaos?:number};
   discardedChildren?: Array<{ id: string; zone: CardInstance["zone"]; generation: number }>;
   priorController?: string;
   zoneChange?: "promote" | "discard";

@@ -27935,7 +27935,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If there are any conflicts in play which can raise tension that Frederick Lantz can oppose, Frederick Lantz must oppose one.  You cannot pass until he has done so."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.frederick-lantz"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "frederick_lantz.webp"
@@ -27952,9 +27954,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.frederick-lantz; docs/conflict-policy-cards-batch.md; phase4-conflict-policy-cards.test.ts; conflict-policy-card-choice.test.ts; R1 participation, conflict outcome, Drakh and You/Your; R2:p74:e9 (2000-03-20).",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -42623,7 +42625,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate and discard Lou Welch to negate a Diplomacy or Intrigue conflict which could lower Babylon 5's influence. (The conflict does not resolve.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.lou-welch"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "lou_welch.webp"
@@ -42640,9 +42644,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.lou-welch; docs/conflict-policy-cards-batch.md; phase4-conflict-policy-cards.test.ts; conflict-policy-card-choice.test.ts; R1 participation, conflict outcome, Drakh and You/Your; R2:p74:e9 (2000-03-20).",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -47741,7 +47745,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "The target faction can initiate an additional conflict from a conflict card each turn.  Discard this enhancement when the faction loses a conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.momentum"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "momentum.webp"
@@ -47758,9 +47764,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[enhancement-attach] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: enhancement.momentum; docs/conflict-policy-cards-batch.md; phase4-conflict-policy-cards.test.ts; conflict-policy-card-choice.test.ts; R1 participation, conflict outcome, Drakh and You/Your; R2:p74:e9 (2000-03-20).",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -54862,7 +54868,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Any player who initiates a War conflict must apply 5 Influence unless his Influence rating is higher than Babylon 5's Influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.peaceful-solutions"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "peaceful_solutions.webp"
@@ -54879,9 +54887,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: enhancement.peaceful-solutions; docs/conflict-policy-cards-batch.md; phase4-conflict-policy-cards.test.ts; conflict-policy-card-choice.test.ts; R1 participation, conflict outcome, Drakh and You/Your; R2:p74:e9 (2000-03-20).",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -86248,7 +86256,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Each time another player sponsors a fleet or character loyal to his race, place a Chaos token on this card."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.win-win-schemes"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "win-win_schemes.webp"
@@ -86265,9 +86275,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: enhancement.win-win-schemes; docs/conflict-policy-cards-batch.md; phase4-conflict-policy-cards.test.ts; conflict-policy-card-choice.test.ts; R1 participation, conflict outcome, Drakh and You/Your; R2:p74:e9 (2000-03-20).",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

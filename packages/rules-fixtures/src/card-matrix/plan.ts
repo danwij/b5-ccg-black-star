@@ -370,6 +370,8 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
     if(op.kind==="strife-sponsors"||op.kind==="marks")addType(into,"character");
     if(op.kind==="second-conflict")addType(into,"conflict");
   }
+  if(behavior?.character?.mustOpposeTensionRaisingConflict || behavior?.enhancement?.extraCardConflict || behavior?.enhancement?.warInitiationPaymentUnlessAboveBabylon || behavior?.character?.activated?.requireConflictBabylonLoss)addType(into,"conflict");
+  if(behavior?.enhancement?.chaosOnOtherLoyalSponsor){addType(into,"character");addType(into,"fleet");}
   if(behavior?.agenda?.powerPerReadyCharacterAbilityTotal)addType(into,"character");
   if(behavior?.agenda?.activated?.target==="conflict")addType(into,"conflict");
   if(behavior?.agenda?.fleetOutgoingAgainstRaces)addType(into,"fleet");

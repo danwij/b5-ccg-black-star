@@ -686,6 +686,8 @@ export interface ActivatedBehavior {
    */
   requireOtherControllerRaceRestrictedGroup?: boolean;
   /** Conflict type gate (Non-Aligned Aide). */
+  conflictTypes?: string[];
+  requireConflictBabylonLoss?: boolean;
   conflictType?: string;
   /** Target must be a teep (printed Psi > 0 if fully healed). */
   requireTeep?: boolean;
@@ -750,6 +752,7 @@ export type DamageProtectionSpec =
   | { kind: "reduce"; amount: number; targetRace: string; scope: "all-damage" | "attacked" };
 
 export interface CharacterBehavior {
+  mustOpposeTensionRaisingConflict?: boolean;
   transferNativeReplacementMarks?: boolean;
   forbidReplaceFactionMark?: MarkName;
   sponsorDiscountWhileLeading?: {fleetRace:string;characterTrait:string;normal:number;leading:number;namedLeading:{names:string[];amount:number}};
@@ -979,6 +982,11 @@ export interface GroupBehavior {
 
 /** Enhancement continuous / activated effects. */
 export interface EnhancementBehavior {
+  extraCardConflict?: boolean;
+  discardWhenTargetLosesConflict?: boolean;
+  warInitiationPaymentUnlessAboveBabylon?: number;
+  chaosOnOtherLoyalSponsor?: number;
+  drakhSponsorshipOnly?: boolean;
   declarationOfPrinciples?: boolean;
   rangersIsaPolicy?: boolean;
   requireIsaSponsor?: boolean;
@@ -1958,6 +1966,12 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "character.max-eilerson", character: { enhancementUniversalRace: true } }),
   behavior({ id: "location.racial-homeworld", location: { racialHomeworld: true, rotateForConflictInfluenceBonus: 1 } }),
   behavior({ id: "group.lurkers", group: { activated: { rotate: true, target: "any-in-play", targetParticipatingConflictType: "intrigue", validateTargets: true, ops: [{ op: "dealDamage", amount: 1, attack: false }] } } }),
+  behavior({id:"fixture.conflict.raises-tensions",conflict:{conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,onWin:[{op:"adjustTension",amount:1}]}}),
+  behavior({id:"character.frederick-lantz",character:{mustOpposeTensionRaisingConflict:true}}),
+  behavior({id:"character.lou-welch",character:{activated:{rotate:true,discardSelf:true,target:"conflict",conflictTypes:["diplomacy","intrigue"],requireConflictBabylonLoss:true,validateTargets:true,ops:[{op:"cancelConflict"}]}}}),
+  behavior({id:"enhancement.momentum",enhancement:{targetFaction:true,extraCardConflict:true,discardWhenTargetLosesConflict:true}}),
+  behavior({id:"enhancement.peaceful-solutions",enhancement:{warInitiationPaymentUnlessAboveBabylon:5}}),
+  behavior({id:"enhancement.win-win-schemes",enhancement:{targetFaction:true,requireSponsorRace:"Drakh",drakhSponsorshipOnly:true,chaosOnOtherLoyalSponsor:1}}),
   behavior({ id: "character.na-mel", character: { activated: { rotate: true, discardSelf: true, target: "conflict", conflictType: "intrigue", validateTargets: true, ops: [{ op: "cancelConflict" }] } } }),
   behavior({ id: "character.jeffrey-sinclair", character: { activated: { rotate: true, target: "none", validateTargets: true, ops: [{ op: "turnRule", kind: "avert-tension", race: "Human", fromRace: "Minbari" }] } } }),
   behavior({ id: "character.lennan", character: { activated: { rotate: false, allowRotated: true, discardSelf: true, target: "none", requireLeadingFleet: true, validateTargets: true, ops: [{ op: "repairLedFleet", leadershipMultiplier: 2 }] } } }),

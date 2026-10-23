@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 989 blocked printings; 33 assessed; 956 unreviewed. 67 work packages cover the assessed sample. These are not 67 missing engine primitives.
+Current generated pool: 984 blocked printings; 33 assessed; 951 unreviewed. 68 work packages cover the assessed sample. These are not 68 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,26 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### persistent-conflict-policies-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Tension opposition duty, B5-loss cancellation, ongoing extra declarations, War payment and loyal sponsorship Chaos.
+
+Cards:
+
+- Frederick Lantz (owner:549; character; enabled)
+- Lou Welch (owner:835; character; enabled)
+- Momentum (owner:935; enhancement; enabled)
+- Peaceful Solutions (owner:1076; enhancement; enabled)
+- Win-Win Schemes (owner:1694; enhancement; enabled)
+
+Existing code to inspect: docs/conflict-policy-cards-batch.md; phase4-conflict-policy-cards.test.ts; conflict-policy-card-choice.test.ts; R1 participation, Drakh, You/Your; R2:p74:e9.
+
+Remaining assessment/work: Completed all five full printings; 16,815 full-suite tests and 42 dedicated tests pass. Reuse typed result capability, real participation choices, cancellation, count-based extra card declarations and sponsor-only entry triggers. Win-Win has native Drakh entry/custody and generation-local Chaos with reversible removal state.
+
+Acceptance focus: Exact five full printings; illegal nearest targets/costs; potential versus current outcome; target faction versus sponsor; second/third card composition; source blanking/departure/control; choices/snapshots/reversal and five-layer matrix.
 
 ### future-economy-five-printings
 

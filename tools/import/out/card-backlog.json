@@ -2,10 +2,56 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 989,
+  "blockedCount": 984,
   "assessedBlockedCount": 33,
-  "unreviewedCount": 956,
+  "unreviewedCount": 951,
   "tasks": [
+    {
+      "id": "persistent-conflict-policies-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:549",
+          "name": "Frederick Lantz",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "If there are any conflicts in play which can raise tension that Frederick Lantz can oppose, Frederick Lantz must oppose one.  You cannot pass until he has done so."
+        },
+        {
+          "id": "owner:835",
+          "name": "Lou Welch",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Rotate and discard Lou Welch to negate a Diplomacy or Intrigue conflict which could lower Babylon 5's influence. (The conflict does not resolve.)"
+        },
+        {
+          "id": "owner:935",
+          "name": "Momentum",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "The target faction can initiate an additional conflict from a conflict card each turn.  Discard this enhancement when the faction loses a conflict."
+        },
+        {
+          "id": "owner:1076",
+          "name": "Peaceful Solutions",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "Any player who initiates a War conflict must apply 5 Influence unless his Influence rating is higher than Babylon 5's Influence."
+        },
+        {
+          "id": "owner:1694",
+          "name": "Win-Win Schemes",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "Each time another player sponsors a fleet or character loyal to his race, place a Chaos token on this card."
+        }
+      ],
+      "capability": "Tension opposition duty, B5-loss cancellation, ongoing extra declarations, War payment and loyal sponsorship Chaos",
+      "evidence": "docs/conflict-policy-cards-batch.md; phase4-conflict-policy-cards.test.ts; conflict-policy-card-choice.test.ts; R1 participation, Drakh, You/Your; R2:p74:e9",
+      "gap": "Completed all five full printings; 16,815 full-suite tests and 42 dedicated tests pass. Reuse typed result capability, real participation choices, cancellation, count-based extra card declarations and sponsor-only entry triggers. Win-Win has native Drakh entry/custody and generation-local Chaos with reversible removal state.",
+      "acceptance": "Exact five full printings; illegal nearest targets/costs; potential versus current outcome; target faction versus sponsor; second/third card composition; source blanking/departure/control; choices/snapshots/reversal and five-layer matrix.",
+      "blockedCount": 0
+    },
     {
       "id": "future-economy-five-printings",
       "category": "extension-needed",
@@ -3608,12 +3654,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:549",
-      "name": "Frederick Lantz",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:551",
       "name": "Free the Souls",
       "type": "conflict",
@@ -4550,12 +4590,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:835",
-      "name": "Lou Welch",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:842",
       "name": "Luis Santiago",
       "type": "character",
@@ -4853,12 +4887,6 @@
       "id": "owner:931",
       "name": "Mob Violence",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:935",
-      "name": "Momentum",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {
@@ -5351,12 +5379,6 @@
       "id": "owner:1075",
       "name": "Peace In Our Time",
       "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1076",
-      "name": "Peaceful Solutions",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {
@@ -7505,12 +7527,6 @@
       "id": "owner:1692",
       "name": "William Morgan Clark",
       "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1694",
-      "name": "Win-Win Schemes",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {

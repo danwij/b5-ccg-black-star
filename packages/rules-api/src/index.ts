@@ -257,6 +257,7 @@ export interface PublicCard {
   rotated: boolean;
   neutralized: boolean;
   constructionTokens?: number;
+  chaos?: number;
   normalDamage: number;
   severeDamage: number;
   marks: Partial<Record<MarkName, number>>;

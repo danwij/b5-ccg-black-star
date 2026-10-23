@@ -23,6 +23,7 @@ export function conflictCanRewardFaction(state:MatchState,conflict:ConflictState
  });
 }
 export function conflictCanChangeBabylon(conflict:ResultConflict,direction:"gain"|"lose"):boolean{
+ if(!conflict.declarationBlankedAtReveal && direction==="lose" && (getBehavior(conflict.behaviorId)?.conflict?.loseBabylonInfluencePerWinMargin??0)>0)return true;
  return conflictResultOps(conflict).some(op=>{
   if(op.op==="gainBabylonInfluence")return direction==="gain"&&op.amount>0;
   if(op.op==="loseBabylonInfluence")return direction==="lose"&&op.amount>0;
@@ -35,6 +36,16 @@ export function conflictCanLowerTensions(conflict:ResultConflict):boolean{
   if(op.op==="halveMutualTensionWithTarget")return true;
   if(op.op==="adjustTension"||op.op==="adjustTensionFromTargetRace"||op.op==="adjustTensionBetweenFactions"||op.op==="adjustMutualTensionWithRace")return op.amount<0;
   if(op.op==="councilVote")return [...op.spec.pass,...op.spec.fail,...(op.spec.always??[])].some(outcome=>outcome.kind==="tensions"&&outcome.amount<0);
+  return false;
+ });
+}
+
+export function conflictCanRaiseTensions(conflict:ResultConflict&{war?:boolean}):boolean{
+ if(conflict.declarationBlankedAtReveal)return false;
+ if(conflict.war)return true;
+ return conflictResultOps(conflict).some(op=>{
+  if(op.op==="adjustTension"||op.op==="adjustTensionFromTargetRace"||op.op==="adjustTensionBetweenFactions"||op.op==="adjustMutualTensionWithRace")return op.amount>0;
+  if(op.op==="councilVote")return [...op.spec.pass,...op.spec.fail,...(op.spec.always??[])].some(outcome=>outcome.kind==="tensions"&&outcome.amount>0);
   return false;
  });
 }

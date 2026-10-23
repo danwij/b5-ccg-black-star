@@ -1,4 +1,4 @@
-import {conflictCanRewardFaction,conflictCanLowerTensions,conflictCanChangeBabylon} from "./conflict-outcomes";
+import {conflictCanRewardFaction,conflictCanRaiseTensions,conflictCanLowerTensions,conflictCanChangeBabylon} from "./conflict-outcomes";
 import {activeRangers,babylon5Fleet,cardIrrevocable,declarationBlanks} from "./stats";
 import { activeIsaAftermaths } from "./stats";
 import { factionEnhancementSeats } from "./faction-enhancement-targets";
@@ -219,6 +219,7 @@ export class Engine {
   private moveZone(card:CardInstance,zone:CardInstance["zone"]):void {
     if(card.zone==="hand" && zone!=="hand")delete card.sponsorshipFactionDestination;
     if(["support","innerCircle","agenda"].includes(card.zone) && !["support","innerCircle","agenda"].includes(zone)){delete card.activeIsaAftermathPolicy;delete card.convertedCardType;}
+    if(this.inPlay(card) && !["support","innerCircle","agenda"].includes(zone) && getBehavior(this.def(card).behaviorRefsByRuleset[this.state.manifest.rulesetId])?.enhancement?.chaosOnOtherLoyalSponsor)card.chaos=0;
     if(!this.commandCheckpoint && !this.discardBatch)this.reconcileDiscardLedger();
     if(card.zone===zone)return;
     if(card.zone==="discard")removeDiscardOrderEntry(this.state,card.id);
@@ -1260,7 +1261,12 @@ export class Engine {
     return { ...partial, decisionId: `dec-${this.state.sequence}-${this.state.nextSerial++}` };
   }
 
-  private extraCardConflictAvailable(actor:string):boolean{return !faction(this.state,actor).extraCardConflictUsed && this.activeTurnRules("extra-card-conflict").some(e=>e.actorSeat===actor);}
+  private extraCardConflictAvailable(actor:string):boolean{
+    const seat=faction(this.state,actor),used=seat.extraCardConflictsUsed??(seat.extraCardConflictUsed?1:0);
+    const scheduled=this.activeTurnRules("extra-card-conflict").some(e=>e.actorSeat===actor)?1:0;
+    const ongoing=Object.values(this.state.instances).filter(source=>this.inPlay(source) && !source.faceDown && !this.hostTextBlanked(source) && this.behavior(source)?.enhancement?.extraCardConflict && this.factionEnhancementTargets(source).includes(actor)).length;
+    return used<scheduled+ongoing;
+  }
 
   private promptConflict(): void {
     for(const conflict of this.state.conflicts)if(conflict.declaredTurn===this.state.turn && !conflict.isaDeclarationChecked)this.finalizeIsaDeclaration(conflict);
@@ -1283,7 +1289,7 @@ export class Engine {
     }
     if(!extra && !this.activeTurnRules("no-conflicts").length)for(const source of Object.values(this.state.instances))if(this.inPlay(source) && !this.hostTextBlanked(source) && this.behavior(source)?.enhancement?.generatedDiscardConflict)options.push({id:`declare-discard:${source.id}:${source.entryGeneration}`,label:`Declare a conflict to discard ${this.def(source).name}`});
     if(!extra && !this.activeTurnRules("no-conflicts").length)for(const source of controlled(this.state,seatId,"agenda"))if(this.canDeclareAgainstFirstOnes(seatId,source))for(const target of ["shadow","vorlon"])options.push({id:`declare-first-one:${source.id}:${source.entryGeneration}:${target}`,label:`Declare a Military conflict against the ${target==="shadow"?"Shadows":"Vorlons"}`});
-    if (!extra && this.atWar(seatId) && !this.activeTurnRules("no-conflicts").length) options.push({ id: "declare-war", label: "Declare a Military war conflict" });
+    if (!extra && this.atWar(seatId) && spendable(faction(this.state,seatId))>=this.warInitiationPayment(seatId) && !this.activeTurnRules("no-conflicts").length) options.push({ id: "declare-war", label: "Declare a Military war conflict" });
     this.prompt(this.choice({
       chooserSeat: seatId,
       kind: "declare",
@@ -1304,6 +1310,7 @@ export class Engine {
     if(seat.conflictDeclared){
       if(!this.extraCardConflictAvailable(actor))throw new Error("You already used your conflict declaration.");
       if(option!=="decline" && !option.startsWith("declare:"))throw new Error("The second conflict must be from a conflict card.");
+      seat.extraCardConflictsUsed=(seat.extraCardConflictsUsed??(seat.extraCardConflictUsed?1:0))+1;
       seat.extraCardConflictUsed=true;
     }
     if (
@@ -2001,7 +2008,7 @@ export class Engine {
   }
 
   private actionOptions(seatId: string, mercenary = false): Array<{ id: string; label: string }> {
-    const options = [{ id: "pass", label: "Pass" }];
+    const options = !mercenary && this.hasTensionOppositionDuty(seatId) ? [] : [{ id: "pass", label: "Pass" }];
     if (!mercenary && this.boggedDown(seatId)) return options.filter(option => !this.actionOptionBanned(option.id));
     for (const source of Object.values(this.state.instances)) {
       if(this.canTransferToBabylon(seatId,source))options.push({id:`babylon-transfer:${source.id}`,label:`Transfer 1 influence to Babylon 5 (${this.def(source).name}).`});
@@ -2238,6 +2245,7 @@ export class Engine {
     if (this.actionOptionBanned(option)) throw new Error("That canceled action cannot be repeated this turn.");
     if (!mercenary && option !== "pass" && this.boggedDown(actor)) throw new Error("You can only pass for the rest of this turn (Bogged Down).");
     if (option === "pass") {
+      if(!mercenary && this.hasTensionOppositionDuty(actor))throw new Error("A ready character must oppose a tension-raising conflict before you can pass.");
       for (const effect of this.activeTurnRules("bogged-down")) if (!effect.passedSeats.includes(actor)) effect.passedSeats.push(actor);
       this.noteChance(actor, false);
       this.defer(actor, false, mercenary ? "after-mercenary" : "after-action");
@@ -2565,6 +2573,7 @@ export class Engine {
     if(conflict.won && conflict.discardSourceOnWin){const ref=conflict.discardSourceOnWin,source=this.state.instances[ref.id];if(source && source.entryGeneration===ref.generation && this.inPlay(source))this.removeInstance(source,"discard");}
     this.applyConflictCardRewards(conflict);
     this.discardAftermathsOnHostFactionWin(conflict);
+    this.discardEnhancementsOnConflictLoss(conflict);
     this.applyOutcomeUnrest(conflict);
   }
 
@@ -2631,6 +2640,16 @@ export class Engine {
     }
   }
 
+  private otherLoyalCardSponsored(actor:string,card:CardInstance):void{
+    if(!["character","fleet"].includes(this.def(card).primaryType) || this.race(card)!==faction(this.state,actor).race)return;
+    for(const source of Object.values(this.state.instances)){
+      const amount=this.behavior(source)?.enhancement?.chaosOnOtherLoyalSponsor;
+      if(amount && this.inPlay(source) && !source.faceDown && !this.hostTextBlanked(source) && !this.factionEnhancementTargets(source).includes(actor))source.chaos+=amount;
+    }
+  }
+  private reconcileDrakhEnhancementCustody():void{
+    for(const source of Object.values(this.state.instances))if(this.inPlay(source) && getBehavior(this.def(source).behaviorRefsByRuleset[this.state.manifest.rulesetId])?.enhancement?.drakhSponsorshipOnly && !faction(this.state,source.controllerSeat).drakh)this.removeInstance(source,"discard");
+  }
   private foreignCharacterSponsored(actor: string, card: CardInstance): void {
     const definition = this.def(card);
     const seat = faction(this.state, actor);
@@ -2653,6 +2672,10 @@ export class Engine {
   }
 
   /** Under Pressure: discard attached aftermaths when the host's faction wins the matching conflict type. */
+  private discardEnhancementsOnConflictLoss(conflict:ConflictState):void{
+    if(conflict.won!==false || conflict.status==="canceled")return;
+    for(const source of Object.values(this.state.instances))if(this.inPlay(source) && !source.faceDown && !this.hostTextBlanked(source) && this.behavior(source)?.enhancement?.discardWhenTargetLosesConflict && this.factionEnhancementTargets(source).includes(conflict.initiatorSeat))this.removeInstance(source,"discard");
+  }
   private discardAftermathsOnHostFactionWin(conflict: ConflictState): void {
     if (conflict.won === null || !conflict.type) return;
     for (const card of Object.values(this.state.instances)) {
@@ -3733,6 +3756,7 @@ export class Engine {
     for (const seat of this.state.factions) {
       seat.conflictDeclared = false;
       seat.extraCardConflictUsed = false;
+      seat.extraCardConflictsUsed = 0;
       seat.healRotations = [];
       seat.mercenaryBids = {};
     }
@@ -4111,7 +4135,7 @@ export class Engine {
       if (this.def(prior).identityClass === "limited" || this.def(prior).identityClass === "unique") this.banIdentity(this.def(prior));
       this.removeInstance(prior, "removed");
     }
-    this.enterPlay(card, definition.primaryType === "agenda" ? "agenda" : "support", destinationSeat, "sponsor", actor);
+    this.enterPlay(card, definition.primaryType === "agenda" ? "agenda" : "support", destinationSeat, "sponsor", actor, sponsor?.id);
     for(const attachment of agendaTransfers)attachment.attachedTo=card.id;
     this.foreignCharacterSponsored(actor, card);
     const controllerSeat = faction(this.state, destinationSeat);
@@ -5648,8 +5672,8 @@ export class Engine {
         const target = this.state.instances[targets[0]];
         if (!target || !this.inPlay(target)) throw new Error("Choose a card in play.");
         const host = target.attachedTo ? this.state.instances[target.attachedTo] : undefined;
-        const {zone, attachedTo, hostAbilitySelection, hostAbilitySnapshot, chosenSponsorshipRace, linkedInstanceId, continuous, printedDelta, enhancedFactionSeat, isaEnhancementRelay, uncontrolledGlobal, combatRestrictions, sustainedAbility, neutralizedAtGeneration, readySkips, entryGeneration} = target;
-        const discardedEnhancement = structuredClone({zone, attachedTo, hostAbilitySelection, hostAbilitySnapshot, chosenSponsorshipRace, linkedInstanceId, continuous, printedDelta, enhancedFactionSeat, isaEnhancementRelay, uncontrolledGlobal, combatRestrictions, sustainedAbility, neutralizedAtGeneration, readySkips, entryGeneration});
+        const {zone, attachedTo, hostAbilitySelection, hostAbilitySnapshot, chosenSponsorshipRace, linkedInstanceId, continuous, printedDelta, enhancedFactionSeat, isaEnhancementRelay, uncontrolledGlobal, combatRestrictions, sustainedAbility, neutralizedAtGeneration, readySkips, entryGeneration, chaos} = target;
+        const discardedEnhancement = structuredClone({zone, attachedTo, hostAbilitySelection, hostAbilitySnapshot, chosenSponsorshipRace, linkedInstanceId, continuous, printedDelta, enhancedFactionSeat, isaEnhancementRelay, uncontrolledGlobal, combatRestrictions, sustainedAbility, neutralizedAtGeneration, readySkips, entryGeneration, chaos});
         const discardedChildren = this.attachedDescendants(target.id).map(card => ({id: card.id, zone: card.zone, generation: card.entryGeneration}));
         if (op.op === "promoteReversibly") {
           if (this.def(target).primaryType !== "character" || target.zone !== "support" || (!this.hostTextBlanked(target) && this.behavior(target)?.character?.cannotPromote) || this.hostHasAftermathFlag(target, "hostCannotPromote")) throw new Error("That character cannot be promoted.");
@@ -8224,6 +8248,10 @@ export class Engine {
   }
 
   /** At a Standstill: rotate a ready Inner Circle character when declaring. */
+  private warInitiationPayment(actor:string):number{
+    if(effectiveInfluenceRating(this.state,faction(this.state,actor),this.deps.catalog)>this.effectiveBabylonInfluence())return 0;
+    return Object.values(this.state.instances).filter(source=>this.inPlay(source) && !source.faceDown && !this.hostTextBlanked(source)).reduce((sum,source)=>sum+(this.behavior(source)?.enhancement?.warInitiationPaymentUnlessAboveBabylon??0),0);
+  }
   private payStandstillInitiateCost(actor: string): void {
     const ambId = faction(this.state, actor).ambassadorInstanceId;
     const amb = ambId ? this.state.instances[ambId] : undefined;
@@ -9411,6 +9439,7 @@ export class Engine {
     for (let guard = 0; guard < 5000; guard += 1) {
       if (this.state.status === "finished") return;
       this.recordBabylonMilestone();
+      this.reconcileDrakhEnhancementCustody();
       this.reconcileFleetLeaderEligibility();
       this.reconcileDirectRating();
       this.reconcileSourceAllowances();
@@ -10348,6 +10377,10 @@ export class Engine {
     const amount=this.behavior(source)?.agenda?.transferInfluenceToBabylonPerTurn;
     return Boolean(amount && source.controllerSeat===actor && source.zone==="agenda" && !source.faceDown && !source.neutralized && !this.hostTextBlanked(source) && !this.activeTurnRules("block-transfers").length && faction(this.state,actor).influenceRating-amount>=3 && !(this.state.babylonTransferUsage??[]).some(use=>use.seatId===actor && use.turn===this.state.turn && use.identityKey===this.def(source).identityKey));
   }
+  private hasTensionOppositionDuty(actor:string):boolean{
+    if(this.boggedDown(actor))return false;
+    return controlled(this.state,actor).some(source=>this.inPlay(source) && !this.hostTextBlanked(source) && this.behavior(source)?.character?.mustOpposeTensionRaisingConflict && this.state.conflicts.some(c=>!c.multiSide && conflictCanRaiseTensions(c) && this.canParticipate(source,c,"oppose")));
+  }
   private lowerTensionSupportOptions(actor:string,source:CardInstance):Array<{id:string;conflict:ConflictState;sideSeat:string}>{
     if(!this.inPlay(source) || this.hostTextBlanked(source) || !this.behavior(source)?.fleet?.anyPlayerSupportLowerTension)return [];
     return this.state.conflicts.flatMap(conflict=>{
@@ -10515,6 +10548,7 @@ export class Engine {
 
   private sponsorBaseCost(seat: FactionState, definition: CardDefinition, hostId?: string, sponsorId?: string): number | "illegal" {
     const cardBehavior = getBehavior(definition.behaviorRefsByRuleset[this.state.manifest.rulesetId]);
+    if(cardBehavior?.enhancement?.drakhSponsorshipOnly && !seat.drakh)return "illegal";
     if (definition.printedCost === null && !cardBehavior?.enhancement?.sponsorCostPerPlayer) return "illegal";
     const override=cardBehavior?.character?.sponsorBaseCostForRaces;
     const baseCost = override?.races.includes(seat.race) ? override.cost : cardBehavior?.enhancement?.sponsorCostPerPlayer ? activeFactions(this.state).length : definition.printedCost!;
@@ -11844,6 +11878,7 @@ export class Engine {
   }
 
   private enhancementSponsorLegal(source: CardInstance, sponsor: CardInstance): boolean {
+    if(getBehavior(this.def(source).behaviorRefsByRuleset[this.state.manifest.rulesetId])?.enhancement?.drakhSponsorshipOnly && (this.def(sponsor).primaryType!=="character" || this.race(sponsor)!=="Drakh"))return false;
     const race = this.behavior(source)?.enhancement?.requireSponsorRace ?? (this.def(source).primaryType === "enhancement" && this.def(source).raceRestricted ? this.race(source) : null);
     const trait = this.behavior(source)?.enhancement?.requireSponsorTrait;
     if (trait && !this.effectiveBoldTraits(sponsor).some(text => text.toLowerCase().includes(trait.toLowerCase()))) return false;
@@ -11905,7 +11940,11 @@ export class Engine {
     controller: string,
     method: NonNullable<CardInstance["lastEntryMethod"]> = "putIntoPlay",
     sponsoringSeat = controller,
+    sponsorInstanceId?: string,
   ): void {
+    const native=getBehavior(this.def(card).behaviorRefsByRuleset[this.state.manifest.rulesetId])?.enhancement;
+    const entrySponsor=sponsorInstanceId?this.state.instances[sponsorInstanceId]:undefined;
+    if(native?.drakhSponsorshipOnly && (method!=="sponsor" || !entrySponsor || !this.inPlay(entrySponsor) || this.def(entrySponsor).primaryType!=="character" || this.race(entrySponsor)!=="Drakh" || entrySponsor.controllerSeat!==sponsoringSeat || !faction(this.state,controller).drakh || !faction(this.state,sponsoringSeat).drakh))throw new Error("This Drakh enhancement must be sponsored by a Drakh faction.");
     if (!this.flagshipControlAllowed(card,controller)) throw new Error("You may only control one Flagship at a time.");
     if(method === "sponsor") {
       const seat = faction(this.state,sponsoringSeat), definition = this.def(card);
@@ -12000,6 +12039,7 @@ export class Engine {
         this.applyOps(controller, card, characterBehavior.onSponsored, []);
       }
     }
+    if(method==="sponsor")this.otherLoyalCardSponsored(sponsoringSeat,card);
   }
 
   private returnToPlayFromDiscard(): void {
@@ -12163,7 +12203,7 @@ export class Engine {
       if(!conflict || this.factionMarkTotal(faction(this.state,conflict.initiatorSeat),activated.conflictInitiatorMarks.mark)<activated.conflictInitiatorMarks.minimum)return false;
     }
     if (activated.target === "faction") return activeFactions(this.state).some(seat => seat.seatId === (target?.controllerSeat ?? targetId?.replace(/^seat:/, "")) && (activated.allowSelfFactionTarget || seat.seatId !== actor));
-    if (activated.target === "conflict") return this.state.conflicts.some(conflict => conflict.id === targetId && conflict.status === "initiated" && (!activated.requireFactionInfluenceReward || conflictCanRewardFaction(this.state,conflict,actor)) && (!activated.conflictMustTargetController || this.conflictTargetsController(conflict,source.controllerSeat)) && (!activated.conflictType || conflict.type === activated.conflictType));
+    if (activated.target === "conflict") return this.state.conflicts.some(conflict => conflict.id === targetId && conflict.status === "initiated" && (!activated.requireFactionInfluenceReward || conflictCanRewardFaction(this.state,conflict,actor)) && (!activated.conflictMustTargetController || this.conflictTargetsController(conflict,source.controllerSeat)) && (!activated.conflictType || conflict.type === activated.conflictType) && (!activated.conflictTypes || activated.conflictTypes.includes(conflict.type)) && (!activated.requireConflictBabylonLoss || conflictCanChangeBabylon(conflict,"lose")));
     if (!target || !this.inPlay(target)) return false;
     if (activated.ops.some(op => op.op === "removeNormalDamage" || (op.op === "removeDamage" && op.repair)) && this.fleetRepairBlocked(target)) return false;
     if (activated.variableInfluence && !this.variableTargetLegal(actor, activated.variableInfluence, target)) return false;
@@ -13841,6 +13881,7 @@ export class Engine {
     },
   ): ConflictState {
     if (this.activeTurnRules("no-conflicts").length) throw new Error("No conflicts may be initiated this turn.");
+    if(partial.war){const error=applyInfluence(faction(this.state,partial.initiatorSeat),this.warInitiationPayment(partial.initiatorSeat));if(error)throw new Error(error);}
     const conflict: ConflictState = {
       initiatingCardTraits: partial.initiatingCardTraits ?? (partial.cardInstanceId && this.state.instances[partial.cardInstanceId] ? [...this.effectiveBoldTraits(this.state.instances[partial.cardInstanceId])] : []),
       id: `conflict-${this.state.nextSerial++}`,
@@ -14073,6 +14114,7 @@ export class Engine {
       normalDamage: reveal || !card.faceDown ? card.normalDamage : 0,
       severeDamage: reveal || !card.faceDown ? card.severeDamage : 0,
       ...((reveal || !card.faceDown) && card.constructionTokens !== undefined ? { constructionTokens: card.constructionTokens } : {}),
+      ...((reveal || !card.faceDown) && card.chaos>0 ? {chaos:card.chaos}:{}),
       marks: reveal || !card.faceDown ? this.visibleAppliedMarks(card) : {},
       hidden: !reveal,
       enhancedFactionSeat: reveal ? card.enhancedFactionSeat : undefined,
