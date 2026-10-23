@@ -1,3 +1,4 @@
+import { contextualMarkTotal } from "./contextual-marks";
 import {conflictCanChangeBabylon} from "./conflict-outcomes";
 import { factionEnhancementSeats } from "./faction-enhancement-targets";
 import { composePower } from "./power-basis";
@@ -70,7 +71,7 @@ export function factionMarkCount(state: MatchState, seat: FactionState, mark: Ma
     const bestowed = behavior(card)?.enhancement?.hostGrantsPrintedMarks;
     const groupBestowed = behavior(card)?.group?.ambassadorGrantsPrintedMarks;
     if (bestowed && card.attachedTo) continue;
-    total += (card.marks[mark] ?? 0) + (bestowed || groupBestowed || behavior(card)?.enhancement?.hostMarkWhileParticipatingUsing?.mark === mark ? 0 : Math.max(0, (definition(card).printedMarks[mark] ?? 0) - (card.purgedPrintedMarks?.[mark] ?? 0)));
+    total += contextualMarkTotal(state, card, mark, source => !cardTextBlanked(state, source, catalog)) + (card.marks[mark] ?? 0) + (bestowed || groupBestowed || behavior(card)?.enhancement?.hostMarkWhileParticipatingUsing?.mark === mark ? 0 : Math.max(0, (definition(card).printedMarks[mark] ?? 0) - (card.purgedPrintedMarks?.[mark] ?? 0)));
     let granted = temporary(card) + conditionalAttachedMarkTotal(state, card, mark, catalog);
     if (card.id === seat.ambassadorInstanceId) granted += instances.filter(source => inPlay(source) && source.controllerSeat === seat.seatId &&
       behavior(source)?.group?.ambassadorGrantsPrintedMarks && !cardTextBlanked(state, source, catalog)).reduce((sum, source) => sum + (definition(source).printedMarks[mark] ?? 0), 0);
@@ -94,7 +95,7 @@ export function characterMarkCount(state: MatchState,card:CardInstance,mark:Mark
     const bestowed = behavior(card)?.enhancement?.hostGrantsPrintedMarks;
     const groupBestowed = behavior(card)?.group?.ambassadorGrantsPrintedMarks;
     if (bestowed && card.attachedTo) return 0;
-    const basic = (card.marks[mark] ?? 0) + (bestowed || groupBestowed || behavior(card)?.enhancement?.hostMarkWhileParticipatingUsing?.mark === mark ? 0 : Math.max(0, (definition(card).printedMarks[mark] ?? 0) - (card.purgedPrintedMarks?.[mark] ?? 0)));
+    const basic = contextualMarkTotal(state, card, mark, source => !cardTextBlanked(state, source, catalog)) + (card.marks[mark] ?? 0) + (bestowed || groupBestowed || behavior(card)?.enhancement?.hostMarkWhileParticipatingUsing?.mark === mark ? 0 : Math.max(0, (definition(card).printedMarks[mark] ?? 0) - (card.purgedPrintedMarks?.[mark] ?? 0)));
     let granted = temporary(card) + conditionalAttachedMarkTotal(state, card, mark, catalog);
     if (card.id === seat.ambassadorInstanceId) granted += instances.filter(source => inPlay(source) && source.controllerSeat === seat.seatId &&
       behavior(source)?.group?.ambassadorGrantsPrintedMarks && !cardTextBlanked(state, source, catalog)).reduce((sum, source) => sum + (definition(source).printedMarks[mark] ?? 0), 0);

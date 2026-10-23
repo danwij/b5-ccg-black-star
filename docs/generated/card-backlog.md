@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 974 blocked printings; 32 assessed; 942 unreviewed. 69 work packages cover the assessed sample. These are not 69 missing engine primitives.
+Current generated pool: 974 blocked printings; 36 assessed; 938 unreviewed. 69 work packages cover the assessed sample. These are not 69 missing engine primitives.
 
 ## How to use
 
@@ -583,21 +583,25 @@ Remaining assessment/work: Completed The Young Races Rise. Each active source ad
 
 Acceptance focus: Both elder forces, exact threshold, source stacking/blanking/removal, effective Babylon bonuses, ordinary twenty trigger, persistent war and reversal retaining secondary consequences.
 
-### entry-bestowed-racial-marks
+### contextual-strife-five
 
-Classification: extension-needed. Currently blocked: 1.
+Classification: extension-needed. Currently blocked: 5.
 
-Capability: Source-bestowed Strife at initial and subsequent Narn character entries, with purge history.
+Capability: Source-bound, conflict-participation, turn and attack-context Strife grant receipts.
 
 Cards:
 
 - Thenta Makur (owner:1519; group; blocked)
+- Play for Keeps (owner:1104; event; blocked)
+- Silent Majority (owner:1362; enhancement; blocked)
+- Blood Oath (owner:150; aftermath; blocked)
+- Vendetta (owner:1617; aftermath; blocked)
 
-Existing code to inspect: R2:p124:e2-e4, p47:e3; Thenta Makur owner printing.
+Existing code to inspect: docs/contextual-strife-batch.md; contextual-marks.ts; phase4-contextual-mark-foundation.test.ts; R2:p124:e2-e4,p47:e3.
 
-Remaining assessment/work: Thenta Makur remains blocked. A continuously recomputed mark aura is incorrect: purged marks do not return. Implement per-source recipient entry receipts, source teardown, replacement and source-symbolic-mark handling before enabling.
+Remaining assessment/work: Batch in progress: typed serialized grant/depletion foundation is integrated with possessed-mark queries, purge, reversal and native-entry reset. No printing enabled. Remaining: native grant issuance/symbolic marks and replacement handling for Thenta Makur; reversible conflict grant operation for Play for Keeps; Nightwatch rotation/target choice for Silent Majority; eligible-opponent choice for Blood Oath; attack-neutralization history and aftermath eligibility for Vendetta; full worksheets, command/client/matrix tests and completion gates.
 
-Acceptance focus: Initial and later entries; purging never refreshes; source leaving, re-entry generations, G'Kar Forsaken replacement and character-only recipients.
+Acceptance focus: Exactly five full printings. Initial and later entries; purge must not refresh a grant; source and recipient generations; actual participation rather than supplied strength; outgoing attack versus retaliation; real choices, timing, source teardown, replacement, snapshots and reversal.
 
 ### fixed-ability-and-printed-fleet-penalties
 

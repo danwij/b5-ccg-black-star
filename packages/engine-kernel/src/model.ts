@@ -104,6 +104,7 @@ export interface ReadyActionReceipt {
   dispositions: Array<{actionId:string;revision:number;before:{canceled:boolean;preserved:boolean};after:{canceled:boolean;preserved:boolean};sourceId:string;generation:number}>;
 }
 export interface CardInstance {
+  contextualMarkGrants?: import("./contextual-marks").ContextualMarkGrant[];
   activeIsaAftermathPolicy?: boolean;
   convertedCardType?: "aftermath";
   isaEnhancementRelay?: import("./faction-enhancement-targets").IsaEnhancementRelay;
@@ -379,6 +380,7 @@ export type OperationKind =
   | "damageRemoval"
   | "garrisonDuty"
   | "temporaryMarkGrant"
+  | "contextualMarkPurge"
   | "conflictDiscard"
   | "oppositionPermission"
   | "leadershipClear"

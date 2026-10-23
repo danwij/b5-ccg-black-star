@@ -1,3 +1,4 @@
+import { contextualMarkTotal, purgeContextualMarks } from "./contextual-marks";
 import {conflictCanRewardFaction,conflictCanRaiseTensions,conflictCanLowerTensions,conflictCanChangeBabylon} from "./conflict-outcomes";
 import {activeRangers,babylon5Fleet,cardIrrevocable,declarationBlanks} from "./stats";
 import { activeIsaAftermaths } from "./stats";
@@ -6188,6 +6189,8 @@ export class Engine {
           if (removedPrinted > 0) host.purgedPrintedMarks = { ...host.purgedPrintedMarks, [op.mark]: (host.purgedPrintedMarks?.[op.mark] ?? 0) + removedPrinted };
           const remaining = Math.max(0, op.amount - removed - removedPrinted);
           const removedAttached = Math.min(remaining, this.attachedMarkTotal(host, op.mark));
+          const contextualPurges = purgeContextualMarks(this.state, host, op.mark, remaining - removedAttached, source => !this.hostTextBlanked(source));
+          for (const delta of contextualPurges) this.recordBenefit({ kind: "contextualMarkPurge", seatId: host.controllerSeat, amount: delta.amount, mark: op.mark, targetInstanceId: host.id, targetEntryGeneration: host.entryGeneration, combatRestrictionId: delta.id });
           if (removedAttached) host.purgedAttachedMarks = { ...host.purgedAttachedMarks, [op.mark]: (host.purgedAttachedMarks?.[op.mark] ?? 0) + removedAttached };
           if (removedAttached) this.recordBenefit({ kind: "attachedMarkPurge", seatId: host.controllerSeat, amount: removedAttached, mark: op.mark, targetInstanceId: host.id, targetEntryGeneration: host.entryGeneration });
           this.recordBenefit({ kind: "markGrant", targetEntryGeneration: host.entryGeneration, seatId: host.controllerSeat, amount: -removed - removedPrinted,
@@ -7477,6 +7480,13 @@ export class Engine {
       const seat = faction(this.state, entry.seatId); const before = seat.unrest;
       seat.unrest = clampTension(seat.unrest - entry.amount); this.recordUnrestChange(entry.seatId, seat.unrest - before);
       if (target && this.inPlay(target) && target.entryGeneration === entry.targetEntryGeneration && target.neutralizedAtSequence === entry.effectSequence) target.neutralized = false;
+    } else if (entry.kind === "contextualMarkPurge" && entry.targetInstanceId) {
+      if (entry.reversed || !entry.reversible) return;
+      const target = this.state.instances[entry.targetInstanceId];
+      if (target?.entryGeneration === entry.targetEntryGeneration) {
+        const grant = target.contextualMarkGrants?.find(grant => grant.id === entry.combatRestrictionId && grant.recipientGeneration === target.entryGeneration);
+        if (grant) grant.purged = Math.max(0, grant.purged - entry.amount);
+      }
     } else if (entry.kind === "temporaryMarkGrant" && entry.targetInstanceId) {
       const target = this.state.instances[entry.targetInstanceId];
       if (target?.entryGeneration === entry.targetEntryGeneration) target.temporaryMarkGrants = (target.temporaryMarkGrants ?? []).filter(grant => grant.id !== entry.combatRestrictionId);
@@ -10900,6 +10910,8 @@ export class Engine {
     for (const mark of ["strife", "shadow", "vorlon", "destiny", "doom", "conspiracy"] as const) {
       const amount = Object.values(this.state.instances).filter(source => source.attachedTo === card.id && this.inPlay(source) && !source.neutralized && !this.hostTextBlanked(source)).reduce((sum, source) => sum + (this.behavior(source)?.enhancement?.hostMarks?.[mark] ?? 0), 0) + conditionalAttachedMarkTotal(this.state, card, mark, this.deps.catalog) + this.groupAmbassadorMarks(card, mark) + (card.temporaryMarkGrants ?? []).filter(grant => grant.mark === mark && grant.turn >= this.state.turn).reduce((sum, grant) => sum + grant.amount, 0);
       if (amount) marks[mark] = (marks[mark] ?? 0) + Math.max(0, amount - (card.purgedAttachedMarks?.[mark] ?? 0));
+      const contextual = contextualMarkTotal(this.state, card, mark, source => !this.hostTextBlanked(source));
+      if (contextual) marks[mark] = (marks[mark] ?? 0) + contextual;
     }
     return marks;
   }
@@ -10923,7 +10935,7 @@ export class Engine {
   }
 
   private markTotal(card: CardInstance, mark: MarkName): number {
-    return (card.marks[mark] ?? 0) + (this.behavior(card)?.group?.ambassadorGrantsPrintedMarks || this.behavior(card)?.enhancement?.hostMarkWhileParticipatingUsing?.mark === mark ? 0 : Math.max(0, (this.def(card).printedMarks[mark] ?? 0) - (card.purgedPrintedMarks?.[mark] ?? 0))) + this.attachedMarkTotal(card, mark);
+    return contextualMarkTotal(this.state, card, mark, source => !this.hostTextBlanked(source)) + (card.marks[mark] ?? 0) + (this.behavior(card)?.group?.ambassadorGrantsPrintedMarks || this.behavior(card)?.enhancement?.hostMarkWhileParticipatingUsing?.mark === mark ? 0 : Math.max(0, (this.def(card).printedMarks[mark] ?? 0) - (card.purgedPrintedMarks?.[mark] ?? 0))) + this.attachedMarkTotal(card, mark);
   }
 
   /** Stored Babylon 5 influence plus continuous enhancement bonuses still in play. */
@@ -12090,6 +12102,7 @@ export class Engine {
     card.sponsorshipHostId = undefined; card.sponsorshipHostGeneration = undefined;
     card.purgedAttachedMarks = {};
     card.temporaryMarkGrants = [];
+    card.contextualMarkGrants = [];
     card.purgedPrintedMarks = {};
     card.textSuppressions = [];
     card.continuous = [];

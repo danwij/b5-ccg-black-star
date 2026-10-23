@@ -2108,3 +2108,10 @@ Completed Babylon outcome batch: owner16, owner42, owner62, owner63 and owner114
 Future economy (`docs/future-economy-batch.md`) adds typed next-turn location sponsorship, a card-only second conflict declaration, purpose-restricted character sponsorship funds, mark-at-activation allowances/mark-at-due forced payments, and a draw-cost policy that permanently stops at hand-size parity. These use standard event history, reversal and serialized turn policies; restricted funds are never mixed into general spendable influence.
 
 Persistent conflict policy hooks (`docs/conflict-policy-cards-batch.md`) add typed positive tension outcome capability, legal-opposition pass duties, selective B5-loss cancellation, counted ongoing extra card declarations, War-initiation payments and sponsor-entry-only Chaos triggers. Faction-relative trigger identity follows R1 You/Your. Native Drakh sponsorship/custody is distinct from blankable text; public Chaos counters and reversible removal snapshots preserve their lifecycle.
+
+
+### Contextual mark receipt foundation (batch in progress)
+
+`contextual-marks.ts` stores typed, serialized grants on the recipient entry. Optional source entry, conflict participation, turn expiry and outgoing-attack predicates bound a grant. Deriving marks never issues or refreshes a grant. Each receipt retains its own purge depletion, separate from aggregate attachment purge debt. Shared engine/character/faction queries and visible applied marks count only active remaining grants; native entry clears old receipts. `contextualMarkPurge` reversal restores only the identified receipt on its original recipient entry.
+
+This is infrastructure, not enabled card coverage. `docs/contextual-strife-batch.md` records the five selected printings and remaining card-specific work. In particular, replacement transfer and source-symbolic marks require their own implementation; contextual receipts are not automatically copied by replacement.

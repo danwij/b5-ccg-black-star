@@ -3,8 +3,8 @@
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
   "blockedCount": 974,
-  "assessedBlockedCount": 32,
-  "unreviewedCount": 942,
+  "assessedBlockedCount": 36,
+  "unreviewedCount": 938,
   "tasks": [
     {
       "id": "deck-hand-inspection-five",
@@ -1079,7 +1079,7 @@
       "blockedCount": 0
     },
     {
-      "id": "entry-bestowed-racial-marks",
+      "id": "contextual-strife-five",
       "category": "extension-needed",
       "cards": [
         {
@@ -1088,13 +1088,41 @@
           "type": "group",
           "coverage": "blocked",
           "effectiveText": "All Narn characters in play gain a Strife Mark while Thenta Makur is in play."
+        },
+        {
+          "id": "owner:1104",
+          "name": "Play for Keeps",
+          "type": "event",
+          "coverage": "blocked",
+          "effectiveText": "Target a conflict. All characters gain a Strife Mark while participating in the conflict."
+        },
+        {
+          "id": "owner:1362",
+          "name": "Silent Majority",
+          "type": "enhancement",
+          "coverage": "blocked",
+          "effectiveText": "You may rotate a Nightwatch character and target a Multiple Nightwatch character you control to cause the target to gain a Strife Mark for the rest of this turn."
+        },
+        {
+          "id": "owner:150",
+          "name": "Blood Oath",
+          "type": "aftermath",
+          "coverage": "blocked",
+          "effectiveText": "Target a participant character, and choose a player whose character opposed the conflict.  The target participant character gains a Strife Mark when attacking characters controlled by that player."
+        },
+        {
+          "id": "owner:1617",
+          "name": "Vendetta",
+          "type": "aftermath",
+          "coverage": "blocked",
+          "effectiveText": "Target one of your characters.  Play only after another player has neutralized one of your supporting characters in an attack.  Your target character gains a Strife Mark whenever attacking the neutralized character's attacker."
         }
       ],
-      "capability": "Source-bestowed Strife at initial and subsequent Narn character entries, with purge history",
-      "evidence": "R2:p124:e2-e4, p47:e3; Thenta Makur owner printing",
-      "gap": "Thenta Makur remains blocked. A continuously recomputed mark aura is incorrect: purged marks do not return. Implement per-source recipient entry receipts, source teardown, replacement and source-symbolic-mark handling before enabling.",
-      "acceptance": "Initial and later entries; purging never refreshes; source leaving, re-entry generations, G'Kar Forsaken replacement and character-only recipients.",
-      "blockedCount": 1
+      "capability": "Source-bound, conflict-participation, turn and attack-context Strife grant receipts",
+      "evidence": "docs/contextual-strife-batch.md; contextual-marks.ts; phase4-contextual-mark-foundation.test.ts; R2:p124:e2-e4,p47:e3",
+      "gap": "Batch in progress: typed serialized grant/depletion foundation is integrated with possessed-mark queries, purge, reversal and native-entry reset. No printing enabled. Remaining: native grant issuance/symbolic marks and replacement handling for Thenta Makur; reversible conflict grant operation for Play for Keeps; Nightwatch rotation/target choice for Silent Majority; eligible-opponent choice for Blood Oath; attack-neutralization history and aftermath eligibility for Vendetta; full worksheets, command/client/matrix tests and completion gates.",
+      "acceptance": "Exactly five full printings. Initial and later entries; purge must not refresh a grant; source and recipient generations; actual participation rather than supplied strength; outgoing attack versus retaliation; real choices, timing, source teardown, replacement, snapshots and reversal.",
+      "blockedCount": 5
     },
     {
       "id": "fixed-ability-and-printed-fleet-penalties",
@@ -2453,12 +2481,6 @@
       "id": "owner:149",
       "name": "Blockade",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:150",
-      "name": "Blood Oath",
-      "type": "aftermath",
       "category": "unreviewed"
     },
     {
@@ -5516,12 +5538,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1104",
-      "name": "Play for Keeps",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1105",
       "name": "Playing Both Sides",
       "type": "agenda",
@@ -6416,12 +6432,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1362",
-      "name": "Silent Majority",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1366",
       "name": "Sleeper Personality",
       "type": "conflict",
@@ -7294,12 +7304,6 @@
     {
       "id": "owner:1616",
       "name": "Valen's War",
-      "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1617",
-      "name": "Vendetta",
       "type": "aftermath",
       "category": "unreviewed"
     },
