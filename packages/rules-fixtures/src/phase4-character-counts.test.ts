@@ -64,7 +64,8 @@ describe("Character count wave (R1 Marks / Neutralization / Mundane; C20 C48)", 
     injectCard(s.engine, HUMAN, catalogMap().get("fixture.human.diplomat")!, "innerCircle");
     expect(countRating(s, "diplomacy")).toBe(2);
     own.neutralized = true; expect(countRating(s, "diplomacy")).toBe(2);
-    own.suppressed = true; expect(countRating(s, "diplomacy")).toBe(1);
+    // R1 glossary Boldface: blanking retains the title; explicit title loss below does not.
+    own.suppressed = true; expect(countRating(s, "diplomacy")).toBe(2);
     own.suppressed = false;
     own.suppressedBoldTraits = [...council().boldTraits]; expect(countRating(s, "diplomacy")).toBe(1);
     own.suppressedBoldTraits = []; own.controllerSeat = NARN; expect(countRating(s, "diplomacy")).toBe(1);

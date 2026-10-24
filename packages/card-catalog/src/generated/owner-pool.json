@@ -43854,7 +43854,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple. This character becomes loyal to your race when you sponsor him. While Malcontent is a Nightwatch character, he gains +1 Diplomacy and +1 Intrigue, and inflicts +3 extra damage when attacking a target who is not loyal to your race."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.malcontent"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "malcontent.webp"
@@ -43871,9 +43873,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.malcontent; docs/nightwatch-batch.md; phase4-nightwatch-five.test.ts; phase4-acquired-traits-foundation.test.ts; nightwatch-five-choice.test.ts; R1 Boldface, loyalty and attacks; R2:p79:e11-e12,p80:e1-e3,p85:e10.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -50769,7 +50771,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a character you control who is loyal to your race. Reveal after the target attacks a character loyal to a race other than the target's race. The target gains the text Nightwatch."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "contingency.newtons-third-law"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "newton's_third_law.webp"
@@ -50786,9 +50790,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[contingency] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: contingency.newtons-third-law; docs/nightwatch-batch.md; phase4-nightwatch-five.test.ts; phase4-acquired-traits-foundation.test.ts; nightwatch-five-choice.test.ts; R1 Boldface, loyalty and attacks; R2:p79:e11-e12,p80:e1-e3,p85:e10.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -51026,7 +51030,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple. Each player may only control one copy of this group. When a character that you control becomes Nightwatch, choose to give that character one of the following: +2 Diplomacy; +1 Intrigue; or a Conspiracy Mark."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.nightwatch-collaborators"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "nightwatch_collaborators.webp"
@@ -51043,9 +51049,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: group.nightwatch-collaborators; docs/nightwatch-batch.md; phase4-nightwatch-five.test.ts; phase4-acquired-traits-foundation.test.ts; nightwatch-five-choice.test.ts; R1 Boldface, loyalty and attacks; R2:p79:e11-e12,p80:e1-e3,p85:e10.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -69887,7 +69893,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple. This character becomes loyal to your race when you sponsor him. While Sniper is a Nightwatch character, he gains +1 Intrigue and a Strife Mark. While Sniper is a Nightwatch character, you may rotate him and apply 4 influence to inflict 1 point of damage on a target character. Reduce this cost by 1 if the target is not loyal to your race, and by 1 if you are at war with the target's race."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.sniper"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "sniper.webp"
@@ -69904,9 +69912,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, damage-attack, marks, sponsorship-replace, activated-rotate] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.sniper; docs/nightwatch-batch.md; phase4-nightwatch-five.test.ts; phase4-acquired-traits-foundation.test.ts; nightwatch-five-choice.test.ts; R1 Boldface, loyalty and attacks; R2:p79:e11-e12,p80:e1-e3,p85:e10.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -87104,7 +87112,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "No human faction may play this event. Target a character you control who is loyal to your race. The target permanently gains the text Nightwatch."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.xenophobia"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "xenophobia.webp"
@@ -87121,9 +87131,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.xenophobia; docs/nightwatch-batch.md; phase4-nightwatch-five.test.ts; phase4-acquired-traits-foundation.test.ts; nightwatch-five-choice.test.ts; R1 Boldface, loyalty and attacks; R2:p79:e11-e12,p80:e1-e3,p85:e10.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

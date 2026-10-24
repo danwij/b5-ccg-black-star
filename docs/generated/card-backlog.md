@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 939 blocked printings; 32 assessed; 907 unreviewed. 76 work packages cover the assessed sample. These are not 76 missing engine primitives.
+Current generated pool: 934 blocked printings; 32 assessed; 902 unreviewed. 77 work packages cover the assessed sample. These are not 77 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,26 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### nightwatch-acquisition-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Acquired bold traits, Nightwatch transition choices and trait-gated combat/action behavior.
+
+Cards:
+
+- Xenophobia (owner:1709; event; enabled)
+- Newton's Third Law (owner:994; contingency; enabled)
+- Malcontent (owner:859; character; enabled)
+- Nightwatch Collaborators (owner:999; group; enabled)
+- Sniper (owner:1371; character; enabled)
+
+Existing code to inspect: docs/nightwatch-batch.md; phase4-nightwatch-five.test.ts; phase4-acquired-traits-foundation.test.ts; nightwatch-five-choice.test.ts; acquired-trait-face.test.ts; R1 Boldface/Neutral/loyalty/attacks; R2:p79:e11-e12,p80:e1-e3,p85:e10.
+
+Remaining assessment/work: Completed all five: 18,620 full-suite tests and 12,969 matrix cases pass, including 47 whole-card tests, 19 foundation tests, 3 semantic client tests, 2 card-face tests and 80 selected-printing matrix cases. Coverage is 782 enabled / 934 blocked / 13 overlay-linked; exact-five raw-field audit passes. R1 Boldface population expectations are corrected with explicit-title-loss counterexamples. Shared acquired-trait continuations preserve earned benefits independently of later source/trait loss or event reversal. Native loyalty gates, real post-attack reveal, custody admission, conditional combat/Strife and current target prices are complete.
+
+Acceptance focus: Printed versus gained designation, duplicate gain, lost/regained Nightwatch, actual controller/entry/loyalty, native optional choices and continuations, blanking/neutralization/departure, snapshot/replay, event reversal, costs/damage/mark pipelines, all five matrix layers and exact-five raw-field audit.
 
 ### mark-offers-and-unrest-five
 

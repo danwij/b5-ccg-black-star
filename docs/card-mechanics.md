@@ -2162,7 +2162,7 @@ Unused source token-bank grants and activated combat restrictions retain source 
 
 ## Draw provenance and round-boundary hand sizes (foundation)
 
-Optional DrawContext/DrawRecord state distinguishes native free cards, purchases with actual influence paid, and card effects; the ledger is private and survives snapshots. The shared drawCards operation goes through drawOne with source-entry attribution, and native Crusade draws retain a distinct pile. beginDraw captures hand sizes before optional discards. Legacy snapshots need neither new field. These hooks do not enable the pending draw-policy five: trigger dispatch, draw suppression/replacement, public declaration/reveal choices and remaining direct-draw audits are documented in docs/draw-policy-batch.md.
+Optional DrawContext/DrawRecord state distinguishes native free cards, purchases with actual influence paid, and card effects; the ledger is private and survives snapshots. The shared drawCards operation goes through drawOne with source-entry attribution, and native Crusade draws retain a distinct pile. beginDraw captures hand sizes before optional discards. Legacy snapshots need neither new field. The complete draw-policy behavior built on these hooks is described below and in docs/draw-policy-batch.md.
 
 
 ## Complete draw policies and modal events
@@ -2174,3 +2174,11 @@ Relaxation links a one-shot reward to positive native purchase payment and keeps
 ## Public mark offers and unrest events
 
 EventSelectionPlan retains the original event actor across other players' ambassador accept/decline decisions. Typed ambassadorMarkOffer and cheat-fate selections preserve public quantities, partial token allocations, entry generations, snapshot continuations and final atomic validation. massRioting uses one global power/rating-loss mode; spreadUnrestFromShadowInfluence applies its explicit half-up rounding to current unmarked factions through native unrest deltas. Printed-purge receipts restore printed provenance on reversal, and live purge prohibitions guard reversal of actual mark grants. See docs/mark-events-batch.md and phase4-mark-offers.test.ts.
+
+## Acquired bold text foundation
+
+grantTrait stores a source-attributed, recipient-generation-scoped acquired trait without modifying printing data. Existing effectiveTraits queries consume it; duplicate semantic traits (including punctuated combined printed bold text) create no extra receipt. Trait-grant reversal removes only its exact grant id. Bold acquired text survives blanking and neutralization, while native leave/new-entry clears it. Authorized public cards expose current acquired names and the shared card face appends an acquired-text line; hidden opposing cards omit it. See docs/nightwatch-batch.md and phase4-acquired-traits-foundation.test.ts. The complete five-printing behavior built on this foundation is described in the next section.
+
+## Nightwatch acquisition and conditional benefits
+
+Acquired-trait transitions queue source/recipient-attributed public benefit choices while preserving the prior pending decision. Earned permanent ability/mark benefits are secondary consequences and survive later trait/source loss or reversal of the granting event. Native custody caps apply at sponsor/entry/control transfer. Foreign-character post-attack contingencies retain actual attack loyalty/type/entry through damage cleanup. Trait-conditional ability arrays, attack bonuses and possessed self marks use central current-state queries; target-race/war activation prices share menu, target preview and payment logic. See docs/nightwatch-batch.md and phase4-nightwatch-five.test.ts.

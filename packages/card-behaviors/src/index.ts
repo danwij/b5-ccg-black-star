@@ -36,6 +36,8 @@ export type CouncilVoteAction =
 export interface CouncilVoteSpec { pass:CouncilVoteAction[]; fail:CouncilVoteAction[]; always?:CouncilVoteAction[] }
 
 export type EffectOp =
+  /** Entry-local acquired bold text; independent of the granting source after resolution. */
+  | {op:"grantTrait";trait:string}
   | {op:"massRioting"; loss:"influence"|"power"}
   | {op:"spreadUnrestFromShadowInfluence"}
   | {op:"inspectDeckAndBottom";amount:number;who:"actor"|"target"}
@@ -145,7 +147,7 @@ export type EffectOp =
       family?: string;
       ability: AbilityName;
       amount: number;
-      until: "endOfTurn" | "whileSourceInPlay" | "whileSourceRotated";
+      until: "endOfTurn" | "whileSourceInPlay" | "whileSourceRotated" | "permanent";
       createsPsi?: boolean;
       requiresExistingPsi?: boolean;
       /** Extra ability equal to perMarkAmount × current marks of this type on the target. */
@@ -481,6 +483,8 @@ export interface AbilityActionSpec {
 }
 
 export interface EventBehavior {
+  forbidActorRace?: string;
+  targetOwnLoyalCharacter?: boolean;
   ambassadorMarkOffer?: "shadow" | "vorlon";
   requiredDrawCards?: number;
   modes?: Array<{id:string;label:string;event:EventBehavior}>;
@@ -699,6 +703,7 @@ export interface ActivatedBehavior {
   rotate: boolean;
   /** Flat influence payment before the ability resolves (Wastelands). */
   influenceCost?: number;
+  targetRaceDiscount?: {foreign:number;war:number};
   /** Discard this card as part of activating (Nightwatch Agent). */
   discardSelf?: boolean;
   /** Payment: reduce printed ability by amount (D03 Non-Aligned payments). */
@@ -799,6 +804,8 @@ export type DamageProtectionSpec =
   | { kind: "reduce"; amount: number; targetRace: string; scope: "all-damage" | "attacked" };
 
 export interface CharacterBehavior {
+  selfTraitAbilityBonuses?: Array<{trait:string;ability:AbilityName;amount:number}>;
+  selfTraitMark?: {trait:string;mark:MarkName;amount:number};
   selfTraitAbilityBonus?: {trait:string;ability:AbilityName;amount:number};
   mustOpposeTensionRaisingConflict?: boolean;
   transferNativeReplacementMarks?: boolean;
@@ -838,7 +845,7 @@ export interface CharacterBehavior {
   sponsorAtNormalCostIfDrakh?: boolean;
   sponsorMinRaceFactions?: { race: string; count: number };
   countedAbilityModifiers?: Array<{ ability: AbilityName; amount: number; zone?: "innerCircle"; race?: string; notRace?: string; trait?: string; otherFaction?: boolean }>;
-  attackModifiers?: { ability?: AbilityName; opponentRace?: string; opponentType?: "character" | "fleet"; attackerOnly?: boolean; outgoing?: number; resist?: number };
+  attackModifiers?: { requireTrait?:string; opponentNotControllerRace?:boolean; ability?: AbilityName; opponentRace?: string; opponentType?: "character" | "fleet"; attackerOnly?: boolean; outgoing?: number; resist?: number };
   sponsorAsRaceFactionCount?: { race: string; count: number };
   innerCircleAbilityAura?: { ability: AbilityName; amount: number; excludeTrait: string };
   enhancementUniversalRace?: boolean;
@@ -990,6 +997,7 @@ export interface CharacterBehavior {
 }
 
 export interface GroupBehavior {
+  acquiredTraitBenefit?: string;
   firstFreeDrawTypeGuess?: boolean;
   entryCharacterMarks?: {race:string;mark:MarkName;amount:number};
   additionalPsiInspection?: boolean;
@@ -1765,7 +1773,8 @@ export type ContingencyTrigger =
   | /** After the host is attacked and is neutralized by that attack. */
     "hostAttackedAndNeutralized"
   | /** After the host, as attacker, neutralizes its attack target. */
-    "hostNeutralizesAttackTarget"
+    "hostAttacksForeignCharacter"
+  | "hostNeutralizesAttackTarget"
   | /** After losing influence while it is not your action (Hidden Treasury). */
     "loseInfluenceNotYourAction"
   | /** When a Doom-marked faction retrieves a card from discard (Lost Opportunities). */
@@ -1781,6 +1790,7 @@ export type ContingencyAttachTo =
   | "any";
 
 export interface ContingencyBehavior {
+  requireHostOwnLoyalty?: boolean;
   requireAttackAbilityNotPsi?: boolean;
   requireAttackerRaceTensionAtMost?: number;
   requireHostWithoutWeapon?: boolean;
@@ -1869,6 +1879,7 @@ export interface LocationBehavior {
 }
 
 export interface Behavior {
+  maxControlledCopies?: number;
   symbolicMarks?: boolean;
   isaAftermathPolicy?: "free-trade" | "universal-policeman";
   discardRecoveryActions?: DiscardRecoveryAction[];
@@ -1907,6 +1918,12 @@ function behavior(entry: Behavior): Behavior {
 }
 
 const BASE_BEHAVIORS: readonly Behavior[] = [
+  behavior({id:"event.xenophobia",event:{influenceCost:3,target:"controlled-character",forbidActorRace:"Human",targetOwnLoyalCharacter:true,recordEffects:true,ops:[{op:"grantTrait",trait:"Nightwatch"}]}}),
+  behavior({id:"contingency.newtons-third-law",contingency:{trigger:"hostAttacksForeignCharacter",attachTo:"character",requiresConflictCard:false,requireHostOwnLoyalty:true,ops:[{op:"grantTrait",trait:"Nightwatch"}]}}),
+  behavior({id:"character.malcontent",character:{onSponsoredLoyaltyToController:true,selfTraitAbilityBonuses:[{trait:"Nightwatch",ability:"diplomacy",amount:1},{trait:"Nightwatch",ability:"intrigue",amount:1}],attackModifiers:{requireTrait:"Nightwatch",opponentNotControllerRace:true,attackerOnly:true,outgoing:3}}}),
+  behavior({id:"group.nightwatch-collaborators",maxControlledCopies:1,group:{acquiredTraitBenefit:"Nightwatch"}}),
+  behavior({id:"character.sniper",character:{onSponsoredLoyaltyToController:true,selfTraitAbilityBonus:{trait:"Nightwatch",ability:"intrigue",amount:1},selfTraitMark:{trait:"Nightwatch",mark:"strife",amount:1},activated:{rotate:true,influenceCost:4,targetRaceDiscount:{foreign:1,war:1},target:"character",requireSourceTrait:"Nightwatch",validateTargets:true,ops:[{op:"dealDamage",amount:1,attack:false}]}}}),
+  behavior({id:"fixture.event.grant-nightwatch",event:{influenceCost:0,target:"controlled-character",recordEffects:true,ops:[{op:"grantTrait",trait:"Nightwatch"}]}}),
   behavior({id:"event.cheat-fate",event:{influenceCost:0,target:"none",selection:"cheat-fate",recordEffects:true,ops:[]}}),
   behavior({id:"event.mass-rioting",event:{influenceCost:7,target:"none",ops:[],modes:(["influence","power"] as const).map(loss=>({id:loss,label:`All affected players lose ${loss}`,event:{influenceCost:7,target:"none",recordEffects:true,ops:[{op:"massRioting",loss}]}}))}}),
   behavior({id:"event.spread-unrest",event:{influenceCost:5,target:"none",marksRequired:3,requireFactionMarks:{mark:"shadow",amount:3},recordEffects:true,ops:[{op:"spreadUnrestFromShadowInfluence"}]}}),

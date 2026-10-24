@@ -41,7 +41,7 @@ export function ownerFaceFromPublic(card: PublicCard, raceHint: string | null = 
       vorlon: card.marks.vorlon,
     },
     boldText: "",
-    rulesText: (card.text ?? "") + (card.chosenEffectRace ? `\nChosen race: ${card.chosenEffectRace}` : "") + (card.chosenAttackTargetLabel ? `\nStrife when attacking: ${card.chosenAttackTargetLabel}` : "") + (card.chaos !== undefined ? `\nChaos tokens: ${card.chaos}` : "") + (card.constructionTokens !== undefined ? `\nConstruction tokens: ${card.constructionTokens}` : ""),
+    rulesText: (card.text ?? "") + (card.acquiredTraits?.length ? `\nAcquired text: ${card.acquiredTraits.join(", ")}` : "") + (card.chosenEffectRace ? `\nChosen race: ${card.chosenEffectRace}` : "") + (card.chosenAttackTargetLabel ? `\nStrife when attacking: ${card.chosenAttackTargetLabel}` : "") + (card.chaos !== undefined ? `\nChaos tokens: ${card.chaos}` : "") + (card.constructionTokens !== undefined ? `\nConstruction tokens: ${card.constructionTokens}` : ""),
     flavorText: "",
     imageFile: null,
     frameFile: frameFile(primaryType, primaryType === "Character" ? race : null),

@@ -27,13 +27,14 @@ export function hasCharacterTrait(card: CardInstance, definition: CardDefinition
 
 /** Printed traits plus reviewed "treat as" effects, without modifying catalog provenance. */
 export function effectiveTraits(state: MatchState, card: CardInstance, definition: CardDefinition, catalog: Map<string, CardDefinition>): string[] {
+  const acquired=["support","innerCircle","agenda"].includes(card.zone) ? (card.acquiredTraits??[]).filter(grant=>grant.generation===card.entryGeneration).map(grant=>grant.trait) : [];
   const aliases = cardTextBlanked(state, card, catalog) ? [] : getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId])?.character?.inherentTraits ?? [];
   const granted = Object.values(state.instances).flatMap(source => {
     if (source.attachedTo !== card.id || source.neutralized || !["support", "innerCircle"].includes(source.zone) || cardTextBlanked(state, source, catalog)) return [];
     return getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.enhancement?.hostBoldTraits ?? [];
   });
-  const isa=activeRangers(state,catalog) && (babylon5Fleet(definition) || [...definition.boldTraits,...aliases,...granted].some(trait=>/\bRanger\b/i.test(trait))) ? ["ISA"] : [];
-  return [...new Set([...definition.boldTraits, ...aliases, ...granted,...isa])].filter(trait => !card.suppressedBoldTraits.some(suppressed => suppressed.toLowerCase() === trait.toLowerCase()));
+  const isa=activeRangers(state,catalog) && (babylon5Fleet(definition) || [...definition.boldTraits,...aliases,...granted,...acquired].some(trait=>/\bRanger\b/i.test(trait))) ? ["ISA"] : [];
+  return [...new Set([...definition.boldTraits, ...aliases, ...granted,...acquired,...isa])].filter(trait => !card.suppressedBoldTraits.some(suppressed => suppressed.toLowerCase() === trait.toLowerCase()));
 }
 
 /** Attack-local White Star Fleet permission; never a placed or permanent mark. */
@@ -46,12 +47,15 @@ export function elderFleetAssaultActive(state: MatchState, source: CardInstance,
 /** Source-bestowed participation and leadership marks, never permanent tokens. */
 export function conditionalAttachedMarkTotal(state: MatchState, host: CardInstance, mark: MarkName, catalog: Map<string, CardDefinition>): number {
   if (host.zone !== "support" && host.zone !== "innerCircle") return 0;
+  const definition=catalog.get(host.definitionId)!;
+  const own=getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId])?.character?.selfTraitMark;
+  const ownAmount=own?.mark===mark && !cardTextBlanked(state,host,catalog) && hasCharacterTrait(host,definition,own.trait,state,catalog)?own.amount:0;
   const leading = Object.values(state.instances).reduce((sum, source) => {
     if (source.neutralized || cardTextBlanked(state, source, catalog) || !ledFleetIds(state, source).includes(host.id)) return sum;
     const effect = getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.character?.ledFleetMark;
     return sum + (effect?.mark === mark ? effect.amount : 0);
   }, 0);
-  return (mark === "strife" && elderFleetAssaultActive(state, host, catalog) ? 1 : 0) + leading + Object.values(state.instances).reduce((sum, source) => {
+  return ownAmount + (mark === "strife" && elderFleetAssaultActive(state, host, catalog) ? 1 : 0) + leading + Object.values(state.instances).reduce((sum, source) => {
     if (source.attachedTo !== host.id || source.neutralized || (source.zone !== "support" && source.zone !== "innerCircle") || cardTextBlanked(state, source, catalog)) return sum;
     const effect = getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.enhancement?.hostMarkWhileParticipatingUsing;
     if (!effect || effect.mark !== mark) return sum;
@@ -577,8 +581,8 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
   if (behavior?.character?.destinyToDiplomacyLeadership && (ability === "diplomacy" || ability === "leadership")) {
     total += card.marks.destiny ?? 0;
   }
-  const ownTraitBonus=behavior?.character?.selfTraitAbilityBonus;
-  if(ownTraitBonus && ownTraitBonus.ability===ability && !cardTextBlanked(state,card,catalog) && hasCharacterTrait(card,definition,ownTraitBonus.trait,state,catalog) && !(blocksIncrease && ownTraitBonus.amount>0))total+=ownTraitBonus.amount;
+  const ownTraitBonuses=[...(behavior?.character?.selfTraitAbilityBonuses??[]),...(behavior?.character?.selfTraitAbilityBonus?[behavior.character.selfTraitAbilityBonus]:[])];
+  for(const ownTraitBonus of ownTraitBonuses)if(ownTraitBonus && ownTraitBonus.ability===ability && !cardTextBlanked(state,card,catalog) && hasCharacterTrait(card,definition,ownTraitBonus.trait,state,catalog) && !(blocksIncrease && ownTraitBonus.amount>0))total+=ownTraitBonus.amount;
   if (behavior?.character?.abilityWhile && !cardTextBlanked(state, card, catalog) && !(blocksIncrease && behavior.character.abilityWhile.amount > 0)) {
     total += abilityWhileBonus(state, card, behavior.character.abilityWhile, ability, catalog);
   }
@@ -591,9 +595,7 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
         if (definition?.primaryType !== "character") return false;
         if (inner.race && effectiveRace(member, definition,state,catalog) !== inner.race) return false;
         if (inner.trait) {
-          if (cardTextBlanked(state, member, catalog)) return false;
-          const suppressed = new Set(member.suppressedBoldTraits.map((trait) => trait.toLowerCase()));
-          if (!definition.boldTraits.some((trait) => !suppressed.has(trait.toLowerCase()) && trait.toLowerCase().includes(inner.trait!.toLowerCase()))) return false;
+          if(!hasCharacterTrait(member,definition,inner.trait,state,catalog))return false;
         }
         return true;
       }).length;
@@ -603,7 +605,7 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
       const count = Object.values(state.instances).filter(member => {
         const def = catalog.get(member.definitionId);
         return (mod.otherFaction ? member.controllerSeat !== card.controllerSeat : member.controllerSeat === card.controllerSeat) && (member.zone === "support" || member.zone === "innerCircle") && (!mod.zone || member.zone === mod.zone) && def?.primaryType === "character" &&
-          (!mod.race || effectiveRace(member, def,state,catalog) === mod.race) && (!mod.notRace || effectiveRace(member, def,state,catalog) !== mod.notRace) && (!mod.trait || (!cardTextBlanked(state, member, catalog) && hasCharacterTrait(member, def, mod.trait,state,catalog)));
+          (!mod.race || effectiveRace(member, def,state,catalog) === mod.race) && (!mod.notRace || effectiveRace(member, def,state,catalog) !== mod.notRace) && (!mod.trait || hasCharacterTrait(member, def, mod.trait,state,catalog));
       }).length;
       total += count * mod.amount;
     }

@@ -184,6 +184,8 @@ export interface CardInstance {
    * Honored Position: this character may be replaced for free by a hand card of this name.
    */
   freeReplaceWithName: string | null;
+  /** Acquired bold text belongs to this entry, independently of its granting source. */
+  acquiredTraits?: Array<{id:string;trait:string;generation:number;sourceId:string;sourceGeneration:number}>;
   /** Boldface traits suppressed on this instance (Den'sha strips Ranger One). */
   suppressedBoldTraits: string[];
   readySkips?: Array<{ id: string; turn: number; generation: number }>;
@@ -381,6 +383,7 @@ export interface DirectedChangeRecord {
 }
 
 export type OperationKind =
+  | "traitGrant"
   | "participationEffect"
   | "participationWithdrawal"
   | "directedChange"
@@ -611,6 +614,8 @@ export interface DrawRecord extends DrawContext {
 }
 
 export interface MatchState {
+  traitBenefits?: Array<{id:string;sourceId:string;sourceGeneration:number;targetId:string;generation:number;seatId:string}>;
+  traitBenefitResume?: {pending:PendingChoice|null};
   drawAwards?: {queue:Array<{seatId:string;count:number;sourceId:string;generation:number}>;returnSeat:string;after:"buy"|"action"|"event"};
   drawHistory?: DrawRecord[];
   drawRoundStart?: {turn:number;handSizes:Record<string,number>};
@@ -738,6 +743,7 @@ export interface MatchState {
     rotations: Array<{id: string; generation: number; seatId: string; cost: number}>;
   };
   attackContext: {
+    attackerRace?: string|null; targetRace?: string|null; targetType?: import("@b5/rules-api").CardType;
     returnSource?: AbilityName;
     attackerId: string; targetId: string; conflictId: string;
     attackOption?: string; actor?: string; forceHalfOnTarget?: boolean;

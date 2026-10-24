@@ -41,10 +41,10 @@ describe("Character policies / R1 Effects and R2 Londo, Pierce, Delenn",()=>{
  });
  it("Lady Daggair counts both rows, neutralized wives, and foreign wives with opposite signs",()=>{
   const s=characterPolicySetup("owner:769"), own=statPeer(s,"Centauri","character",10,HUMAN),foreign=statPeer(s,"Centauri");for(const c of [own,foreign])s.engine["deps"].catalog.get(c.definitionId)!.boldTraits=["Wife of Londo."];
-  own.neutralized=true;expect(characterRating(s)).toBe(3);expect(characterRating(s,"intrigue")).toBe(4);foreign.zone="discard";expect(characterRating(s)).toBe(4);own.zone="innerCircle";expect(characterRating(s)).toBe(4);own.controllerSeat=NARN;expect(characterRating(s)).toBe(2);own.suppressed=true;expect(characterRating(s)).toBe(3);
+  own.neutralized=true;expect(characterRating(s)).toBe(3);expect(characterRating(s,"intrigue")).toBe(4);foreign.zone="discard";expect(characterRating(s)).toBe(4);own.zone="innerCircle";expect(characterRating(s)).toBe(4);own.controllerSeat=NARN;expect(characterRating(s)).toBe(2);own.suppressed=true;expect(characterRating(s)).toBe(2);own.suppressedBoldTraits=["Wife of Londo."];expect(characterRating(s)).toBe(3);
  });
- it("Lady Daggair's trait and effect text both disappear when blanked; fleet wives never count",()=>{
-  const s=characterPolicySetup("owner:769"), fleet=statPeer(s,"Centauri","fleet",5,HUMAN);s.engine["deps"].catalog.get(fleet.definitionId)!.boldTraits=["Wife of Londo."];expect(characterRating(s)).toBe(3);s.subject.suppressed=true;expect(characterRating(s)).toBe(2);s.subject.suppressed=false;expect(characterRating(s)).toBe(3);
+ it("R1 Boldface: Lady Daggair loses her effect when blanked but retains Wife; fleet wives never count",()=>{
+  const s=characterPolicySetup("owner:769"), fleet=statPeer(s,"Centauri","fleet",5,HUMAN);s.engine["deps"].catalog.get(fleet.definitionId)!.boldTraits=["Wife of Londo."];expect(characterRating(s)).toBe(3);s.subject.suppressed=true;expect(characterRating(s)).toBe(2);expect(s.engine["effectiveBoldTraits"](s.subject)).toContain("Wife of Londo.");s.subject.suppressed=false;expect(characterRating(s)).toBe(3);
  });
  it("Lady Daggair losing a wife rechecks the damage threshold",()=>{
   const s=characterPolicySetup("owner:769"),wife=statPeer(s,"Centauri","character",10,HUMAN);s.engine["deps"].catalog.get(wife.definitionId)!.boldTraits=["Wife of Londo."];s.engine["damage"](s.subject,4,false);expect(s.subject.neutralized).toBe(false);s.engine["removeInstance"](wife,"discard");must(chooseAction(s.engine,NARN,"pass"));expect(s.engine.state.instances[s.subject.id].neutralized).toBe(true);

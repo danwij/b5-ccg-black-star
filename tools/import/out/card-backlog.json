@@ -2,10 +2,56 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 939,
+  "blockedCount": 934,
   "assessedBlockedCount": 32,
-  "unreviewedCount": 907,
+  "unreviewedCount": 902,
   "tasks": [
+    {
+      "id": "nightwatch-acquisition-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:1709",
+          "name": "Xenophobia",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "No human faction may play this event. Target a character you control who is loyal to your race. The target permanently gains the text Nightwatch."
+        },
+        {
+          "id": "owner:994",
+          "name": "Newton's Third Law",
+          "type": "contingency",
+          "coverage": "enabled",
+          "effectiveText": "Target a character you control who is loyal to your race. Reveal after the target attacks a character loyal to a race other than the target's race. The target gains the text Nightwatch."
+        },
+        {
+          "id": "owner:859",
+          "name": "Malcontent",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Multiple. This character becomes loyal to your race when you sponsor him. While Malcontent is a Nightwatch character, he gains +1 Diplomacy and +1 Intrigue, and inflicts +3 extra damage when attacking a target who is not loyal to your race."
+        },
+        {
+          "id": "owner:999",
+          "name": "Nightwatch Collaborators",
+          "type": "group",
+          "coverage": "enabled",
+          "effectiveText": "Multiple. Each player may only control one copy of this group. When a character that you control becomes Nightwatch, choose to give that character one of the following: +2 Diplomacy; +1 Intrigue; or a Conspiracy Mark."
+        },
+        {
+          "id": "owner:1371",
+          "name": "Sniper",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Multiple. This character becomes loyal to your race when you sponsor him. While Sniper is a Nightwatch character, he gains +1 Intrigue and a Strife Mark. While Sniper is a Nightwatch character, you may rotate him and apply 4 influence to inflict 1 point of damage on a target character. Reduce this cost by 1 if the target is not loyal to your race, and by 1 if you are at war with the target's race."
+        }
+      ],
+      "capability": "Acquired bold traits, Nightwatch transition choices and trait-gated combat/action behavior",
+      "evidence": "docs/nightwatch-batch.md; phase4-nightwatch-five.test.ts; phase4-acquired-traits-foundation.test.ts; nightwatch-five-choice.test.ts; acquired-trait-face.test.ts; R1 Boldface/Neutral/loyalty/attacks; R2:p79:e11-e12,p80:e1-e3,p85:e10",
+      "gap": "Completed all five: 18,620 full-suite tests and 12,969 matrix cases pass, including 47 whole-card tests, 19 foundation tests, 3 semantic client tests, 2 card-face tests and 80 selected-printing matrix cases. Coverage is 782 enabled / 934 blocked / 13 overlay-linked; exact-five raw-field audit passes. R1 Boldface population expectations are corrected with explicit-title-loss counterexamples. Shared acquired-trait continuations preserve earned benefits independently of later source/trait loss or event reversal. Native loyalty gates, real post-attack reveal, custody admission, conditional combat/Strife and current target prices are complete.",
+      "acceptance": "Printed versus gained designation, duplicate gain, lost/regained Nightwatch, actual controller/entry/loyalty, native optional choices and continuations, blanking/neutralization/departure, snapshot/replay, event reversal, costs/damage/mark pipelines, all five matrix layers and exact-five raw-field audit.",
+      "blockedCount": 0
+    },
     {
       "id": "mark-offers-and-unrest-five",
       "category": "extension-needed",
@@ -4944,12 +4990,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:859",
-      "name": "Malcontent",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:860",
       "name": "Man for All Seasons",
       "type": "enhancement",
@@ -5316,12 +5356,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:994",
-      "name": "Newton's Third Law",
-      "type": "contingency",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:995",
       "name": "Nhuk/Vrek",
       "type": "character",
@@ -5331,12 +5365,6 @@
       "id": "owner:996",
       "name": "Night of the Long Knives",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:999",
-      "name": "Nightwatch Collaborators",
-      "type": "group",
       "category": "unreviewed"
     },
     {
@@ -6630,12 +6658,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1371",
-      "name": "Sniper",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1372",
       "name": "Snoop",
       "type": "enhancement",
@@ -7695,12 +7717,6 @@
       "id": "owner:1708",
       "name": "Wushmeshkeshlep Fo",
       "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1709",
-      "name": "Xenophobia",
-      "type": "event",
       "category": "unreviewed"
     },
     {
