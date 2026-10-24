@@ -41,6 +41,7 @@ export type EffectOp =
   | {op:"massRioting"; loss:"influence"|"power"}
   | {op:"spreadUnrestFromShadowInfluence"}
   | {op:"inspectDeckAndBottom";amount:number;who:"actor"|"target"}
+  | {op:"inspectDeckAndReorder";amount:number;who:"actor"|"target"}
   | {op:"revealSponsorTopCharacter"}
   | {op:"inspectHandsFromRotations"}
   | {op:"boostRaceCharacters";race:string;excludeTrait?:string;abilities:AbilityName[];amount:number}

@@ -3,9 +3,55 @@
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
   "blockedCount": 934,
-  "assessedBlockedCount": 32,
-  "unreviewedCount": 902,
+  "assessedBlockedCount": 37,
+  "unreviewedCount": 897,
   "tasks": [
+    {
+      "id": "private-inspection-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:220",
+          "name": "Centauri Telepath",
+          "type": "character",
+          "coverage": "blocked",
+          "effectiveText": "Rotate Centauri Telepath to look at 3 random cards from one player's hand.  You may place one of these cards on the top of his deck."
+        },
+        {
+          "id": "owner:636",
+          "name": "Hidden Knowledge",
+          "type": "event",
+          "coverage": "blocked",
+          "effectiveText": "Requires 2 Vorlon Marks to play.  Apply up to 5 influence per player.  You may look at a number of cards from the top of each player's deck equal to the amount of influence you applied for that player.  Replace the cards in any order you desire."
+        },
+        {
+          "id": "owner:693",
+          "name": "Inflexible Plans",
+          "type": "event",
+          "coverage": "blocked",
+          "effectiveText": "Target a player with a Doom Mark. Look at the player's hand, and discard all but one copy of each event in his hand."
+        },
+        {
+          "id": "owner:823",
+          "name": "Looking Ahead",
+          "type": "conflict",
+          "coverage": "blocked",
+          "effectiveText": "If successful, this conflict becomes a faction enhancement for you.  This enhancement allows you to, once per turn, look at the top card of your deck, then replace it either at the top or bottom of your deck."
+        },
+        {
+          "id": "owner:1372",
+          "name": "Snoop",
+          "type": "enhancement",
+          "coverage": "blocked",
+          "effectiveText": "Target a character you control with a Conspiracy Mark. You may rotate the target to look at one face-down Contingency Card in play."
+        }
+      ],
+      "capability": "Private card inspection with ordered deck choices, hand reduction and face-down contingency access",
+      "evidence": "docs/private-inspection-five.md; phase4-private-deck-order-foundation.test.ts; docs/deck-hand-inspection-batch.md; R2:p53:e10,p83:e3,p126:e12",
+      "gap": "Selected next exact-five batch; all five remain blocked. Typed private prefix inspection/reordering foundation is implemented with serialized, generation/key/owner-checked choices and atomic ordering. Remaining: Centauri Telepath random-hand return choice; Hidden Knowledge per-player payments and sequential reorder; Inflexible Plans duplicate-event discard/reversal; Looking Ahead success-to-enhancement and once-per-turn top/bottom action; Snoop host-paid private contingency inspection. Complete source stack, whole-card/client/matrix tests and exact-five catalog audit before enabling.",
+      "acceptance": "No information leaks or partial deck mutation; native costs/targets; identity-based duplicate retention; real host rotation and contingency secrecy; source/recipient lifecycle; snapshots; reversible discards versus irreversible inspection; all five matrix layers.",
+      "blockedCount": 5
+    },
     {
       "id": "nightwatch-acquisition-five",
       "category": "extension-needed",
@@ -2980,12 +3026,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:220",
-      "name": "Centauri Telepath",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:222",
       "name": "Challenge Psi Corps",
       "type": "agenda",
@@ -4294,12 +4334,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:636",
-      "name": "Hidden Knowledge",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:637",
       "name": "Hidden Pressures",
       "type": "event",
@@ -4483,12 +4517,6 @@
       "id": "owner:692",
       "name": "Infiltrate and Exploit",
       "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:693",
-      "name": "Inflexible Plans",
-      "type": "event",
       "category": "unreviewed"
     },
     {
@@ -4903,12 +4931,6 @@
       "id": "owner:819",
       "name": "Londo Mollari",
       "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:823",
-      "name": "Looking Ahead",
-      "type": "conflict",
       "category": "unreviewed"
     },
     {
@@ -6655,12 +6677,6 @@
       "id": "owner:1370",
       "name": "Sneak Attack",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1372",
-      "name": "Snoop",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {

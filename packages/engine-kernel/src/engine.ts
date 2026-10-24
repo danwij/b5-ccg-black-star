@@ -949,6 +949,16 @@ export class Engine {
       const source=this.state.instances[String(pending.resume.sourceId)],target=optionIds[0];if(!source||source.entryGeneration!==pending.resume.generation||!this.canDeclarePsiInspection(actor,source)||!activeFactions(this.state).some(seat=>seat.seatId===target&&target!==actor))throw new Error("That additional conflict changed.");
       this.payStandstillInitiateCost(actor);this.rotateCard(source,actor);beginCardAction(this.state,source,"declare-inspection");const conflict=this.addConflict({alternateParticipationAbilities:[],locationsCapturedIds:[],locationsNeutralizedIds:[],revealedCardId:null,origin:"group",initiatorSeat:actor,type:"psi",cardInstanceId:null,behaviorId:"conflict.psi-corps-inspection",faceDown:false,resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,deckInspectionReward:{sourceId:source.id,deckSeat:target,amount:4}});conflict.targetFactionSeat=target;this.promptConflict();return;
     }
+    if(pending.resume.flow==="inspection-order"){
+      const entries=pending.resume.entries as Array<{id:string;key:string;generation:number}>,deckSeat=String(pending.resume.deckSeat);
+      this.validateInspectedDeckPrefix(deckSeat,entries);
+      const ordered=pending.resume.ordered as string[],selected=optionIds[0];
+      if(!entries.some(e=>e.id===selected)||ordered.includes(selected))throw new Error("Choose an unplaced inspected card.");
+      const next=ordered.concat(selected);
+      if(next.length===entries.length)this.state.deckOrder[deckSeat]=next.concat(this.state.deckOrder[deckSeat].slice(entries.length));
+      else this.promptInspectedDeckOrder(actor,String(pending.resume.sourceId),deckSeat,entries,next);
+      return;
+    }
     if(pending.resume.flow==="inspection-bottom"){
       const selected=optionIds[0];if(selected==="decline"){if(pending.resume.afterConflictId && pending.resume.afterConflictId===this.state.resolvingConflictId)this.continueResolvedConflict(this.currentResolving()!);return;}
       const entries=pending.resume.entries as Array<{id:string;key:string;generation:number}>,card=this.state.instances[selected],seatId=String(pending.resume.deckSeat);
@@ -968,7 +978,7 @@ export class Engine {
     }
     if (pending.resume.flow === "hand-inspection") {
       const next=pending.resume.inspectionNext as Record<string,unknown>|undefined;
-      if (optionIds[0] === "done") {if(next?.kind==="bottom")this.promptInspectedBottom(actor,String(pending.resume.sourceId),String(next.deckSeat),next.entries as Array<{id:string;key:string;generation:number}>,next.afterConflictId?String(next.afterConflictId):undefined);if(next?.kind==="hands")this.promptPaidHandInspection(actor,String(next.sourceId),Number(next.remaining));return;}
+      if (optionIds[0] === "done") {if(next?.kind==="order")this.promptInspectedDeckOrder(actor,String(pending.resume.sourceId),String(next.deckSeat),next.entries as Array<{id:string;key:string;generation:number}>,[]);if(next?.kind==="bottom")this.promptInspectedBottom(actor,String(pending.resume.sourceId),String(next.deckSeat),next.entries as Array<{id:string;key:string;generation:number}>,next.afterConflictId?String(next.afterConflictId):undefined);if(next?.kind==="hands")this.promptPaidHandInspection(actor,String(next.sourceId),Number(next.remaining));return;}
       if (!optionIds[0].startsWith("page:")) throw new Error("Finish reviewing the hand.");
       this.promptHandInspection(actor, String(pending.resume.sourceId), pending.resume.cards as Array<{ id: string; key: string; generation: number }>, Number(optionIds[0].slice(5)), pending.resume.zone === "deck" ? "deck" : "hand");
       if(next&&this.state.pending)this.state.pending.resume.inspectionNext=next;return;
@@ -5674,6 +5684,23 @@ export class Engine {
     if(definition.marksGranted.shadow||definition.marksGranted.vorlon)this.giveMarks(seat,definition.marksGranted,top.id,true);
   }
 
+  private validateInspectedDeckPrefix(deckSeat:string,entries:Array<{id:string;key:string;generation:number}>):void{
+    const prefix=this.deck(deckSeat).slice(0,entries.length);
+    if(prefix.length!==entries.length||entries.some((entry,index)=>{
+      const card=prefix[index];return card.id!==entry.id||card.ownerSeat!==deckSeat||card.secretKey!==entry.key||card.entryGeneration!==entry.generation;
+    }))throw new Error("The inspected deck cards changed.");
+  }
+  private promptInspectedDeckOrder(actor:string,sourceId:string,deckSeat:string,entries:Array<{id:string;key:string;generation:number}>,ordered:string[]):void{
+    this.validateInspectedDeckPrefix(deckSeat,entries);
+    if(entries.length<2)return;
+    this.prompt(this.choice({chooserSeat:actor,kind:"list",optional:false,visibility:"chooser",prompt:`Choose position ${ordered.length+1} from the top of the deck.`,publicPrompt:`${this.name(actor)} is ordering inspected cards.`,options:entries.flatMap((e,index)=>ordered.includes(e.id)?[]:[{id:e.id,label:`${this.def(this.state.instances[e.id]).name} (original position ${index+1})`}] ),min:1,max:1,resume:{flow:"inspection-order",sourceId,deckSeat,entries,ordered}}));
+  }
+  private beginDeckOrderInspection(actor:string,sourceId:string,deckSeat:string,amount:number):void{
+    if(!Number.isInteger(amount)||amount<0)throw new Error("Choose a nonnegative inspection count.");
+    const cards=this.deck(deckSeat).slice(0,amount);if(!cards.length)return;
+    this.beginCardInspection(actor,sourceId,cards,"deck");
+    if(this.state.pending)this.state.pending.resume.inspectionNext={kind:"order",deckSeat,entries:cards.map(c=>({id:c.id,key:c.secretKey,generation:c.entryGeneration}))};
+  }
   private beginDeckBottomInspection(actor:string,sourceId:string,deckSeat:string,amount:number,afterConflictId?:string):void{
     const cards=this.deck(deckSeat).slice(0,amount);if(!cards.length)return;
     this.beginCardInspection(actor,sourceId,cards,"deck");if(this.state.pending)this.state.pending.resume.inspectionNext={kind:"bottom",deckSeat,afterConflictId,entries:cards.map(c=>({id:c.id,key:c.secretKey,generation:c.entryGeneration}))};
@@ -7312,6 +7339,8 @@ export class Engine {
         conflict.sides[actor] = (conflict.sides[actor] ?? 0) + op.amount;
       } else if(op.op==="revealSponsorTopCharacter"){
         this.revealSponsorTopCharacter(actor,source,this.targetSeat(targets,actor));
+      } else if(op.op==="inspectDeckAndReorder"){
+        this.beginDeckOrderInspection(actor,source.id,op.who==="actor"?actor:this.targetSeat(targets,actor),op.amount);
       } else if(op.op==="inspectDeckAndBottom"){
         this.beginDeckBottomInspection(actor,source.id,op.who==="actor"?actor:this.targetSeat(targets,actor),op.amount);
       } else if(op.op==="inspectHandsFromRotations"){

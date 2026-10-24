@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 934 blocked printings; 32 assessed; 902 unreviewed. 77 work packages cover the assessed sample. These are not 77 missing engine primitives.
+Current generated pool: 934 blocked printings; 37 assessed; 897 unreviewed. 78 work packages cover the assessed sample. These are not 78 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,26 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### private-inspection-five
+
+Classification: extension-needed. Currently blocked: 5.
+
+Capability: Private card inspection with ordered deck choices, hand reduction and face-down contingency access.
+
+Cards:
+
+- Centauri Telepath (owner:220; character; blocked)
+- Hidden Knowledge (owner:636; event; blocked)
+- Inflexible Plans (owner:693; event; blocked)
+- Looking Ahead (owner:823; conflict; blocked)
+- Snoop (owner:1372; enhancement; blocked)
+
+Existing code to inspect: docs/private-inspection-five.md; phase4-private-deck-order-foundation.test.ts; docs/deck-hand-inspection-batch.md; R2:p53:e10,p83:e3,p126:e12.
+
+Remaining assessment/work: Selected next exact-five batch; all five remain blocked. Typed private prefix inspection/reordering foundation is implemented with serialized, generation/key/owner-checked choices and atomic ordering. Remaining: Centauri Telepath random-hand return choice; Hidden Knowledge per-player payments and sequential reorder; Inflexible Plans duplicate-event discard/reversal; Looking Ahead success-to-enhancement and once-per-turn top/bottom action; Snoop host-paid private contingency inspection. Complete source stack, whole-card/client/matrix tests and exact-five catalog audit before enabling.
+
+Acceptance focus: No information leaks or partial deck mutation; native costs/targets; identity-based duplicate retention; real host rotation and contingency secrecy; source/recipient lifecycle; snapshots; reversible discards versus irreversible inspection; all five matrix layers.
 
 ### nightwatch-acquisition-five
 
