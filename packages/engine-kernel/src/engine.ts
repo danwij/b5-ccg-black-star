@@ -162,6 +162,8 @@ export class Engine {
   /** Card id being retrieved from discard (Lost Opportunities contingency context). */
   private retrievingCardId: string | null = null;
   private recordingEventEffects = false;
+  /** Seductive Arguments sponsors without consuming discounts it is forbidden to apply. */
+  private preserveSponsorDiscounts = false;
   private commandCheckpoint?: MatchState;
   private executingCommand?: {actor: string; command: MatchCommand};
   private replayingCommand?: CommandDecisionFrame;
@@ -1062,6 +1064,79 @@ export class Engine {
       return this.applyAttachEnhancement(actor,source.id,host.id,Boolean(pending.resume.openResponses),undefined,option);
     }
     if (pending.resume.flow === "agenda-cycle-hand") return this.finishCycleHand(actor, option, pending);
+    if (pending.resume.flow === "sponsor-action-target") {
+      const event = this.mustControlHand(actor, String(pending.resume.instanceId));
+      if (event.entryGeneration !== pending.resume.sourceGeneration) throw new Error("That event changed.");
+      const [action, characterId] = option.split(":") as ["sponsor" | "promote", string];
+      const mode = pending.resume.mode === "seductive" ? "seductive" : "affirm-alliance";
+      if (!this.sponsorActionTargets(actor, mode).some(target => target.action === action && target.id === characterId)) throw new Error("That character is no longer legal.");
+      const character = this.state.instances[characterId];
+      character.sponsorActionMode = mode;
+      character.sponsorActionEventId = event.id;
+      this.state.acolyteUses = [];
+      if (action === "sponsor") this.finishSponsor(actor, characterId, "faction", actor, "ask");
+      else this.finishPromote(actor, characterId, "faction", "ask");
+      return;
+    }
+    if (pending.resume.flow === "acolyte-use") {
+      const action = pending.resume.action === "promote" ? "promote" : "sponsor";
+      const uses = (pending.resume.uses ?? []) as NonNullable<MatchState["acolyteUses"]>;
+      const subject = this.state.instances[String(pending.resume.instanceId)];
+      if (!subject || subject.entryGeneration !== pending.resume.sourceGeneration) throw new Error("That character changed.");
+      if (option === "decline") {
+        this.state.acolyteUses = uses;
+        if (action === "sponsor") this.finishSponsor(actor, subject.id, String(pending.resume.sponsorId), String(pending.resume.destination ?? actor), "apply");
+        else this.finishPromote(actor, subject.id, String(pending.resume.sponsorId ?? "faction"), "apply");
+        return;
+      }
+      const source = this.state.instances[option];
+      if (!source || !this.acolyteCandidates(faction(this.state, actor), uses).some(card => card.id === source.id)) throw new Error("That discount character changed.");
+      const discards = this.acolyteDiscards(actor, subject, subject.sponsorActionEventId);
+      if (!discards.length) throw new Error("There is no card to discard.");
+      this.prompt(this.choice({ chooserSeat: actor, kind: "list", optional: false, visibility: "public", prompt: "Choose a card in your hand to discard.", publicPrompt: `${this.name(actor)} is discarding a card.`, options: discards.map(card => ({ id: card.id, label: this.def(card).name })), min: 1, max: 1, resume: { flow: "acolyte-discard", instanceId: subject.id, sponsorId: pending.resume.sponsorId, destination: pending.resume.destination, action, sourceGeneration: subject.entryGeneration, discountId: source.id, discountGeneration: source.entryGeneration, uses } }));
+      return;
+    }
+    if (pending.resume.flow === "acolyte-discard") {
+      const action = pending.resume.action === "promote" ? "promote" : "sponsor";
+      const subject = this.state.instances[String(pending.resume.instanceId)];
+      const discarded = this.state.instances[option];
+      const uses = (pending.resume.uses ?? []) as NonNullable<MatchState["acolyteUses"]>;
+      if (!subject || subject.entryGeneration !== pending.resume.sourceGeneration || !discarded || discarded.zone !== "hand" || discarded.ownerSeat !== actor || !this.acolyteDiscards(actor, subject, subject.sponsorActionEventId).some(card => card.id === discarded.id)) throw new Error("That discarded card changed.");
+      const next = [...uses, { sourceId: String(pending.resume.discountId), sourceGeneration: Number(pending.resume.discountGeneration), discardId: discarded.id, discardGeneration: discarded.entryGeneration, discardKey: discarded.secretKey }];
+      this.state.acolyteUses = next;
+      if (action === "sponsor") this.finishSponsor(actor, subject.id, String(pending.resume.sponsorId), String(pending.resume.destination ?? actor), "ask");
+      else this.finishPromote(actor, subject.id, String(pending.resume.sponsorId ?? "faction"), "ask");
+      return;
+    }
+    if (pending.resume.flow === "chaos-count") {
+      const event = this.mustControlHand(actor, String(pending.resume.instanceId));
+      if (event.entryGeneration !== pending.resume.sourceGeneration) throw new Error("That event changed.");
+      const count = Number(option);
+      const total = this.chaosHolders(actor).reduce((sum, card) => sum + card.chaos, 0);
+      if (!Number.isInteger(count) || count < 0 || count > total) throw new Error("Choose a legal number of Chaos Tokens.");
+      this.promptChaosSources(actor, event, count, []);
+      return;
+    }
+    if (pending.resume.flow === "chaos-source") {
+      const event = this.mustControlHand(actor, String(pending.resume.instanceId));
+      if (event.entryGeneration !== pending.resume.sourceGeneration) throw new Error("That event changed.");
+      const spent = (pending.resume.spent ?? []) as Array<{ id: string; generation: number; amount: number }>;
+      const source = this.state.instances[option];
+      const used = spent.filter(entry => entry.id === option).reduce((sum, entry) => sum + entry.amount, 0);
+      if (!source || !this.inPlay(source) || source.controllerSeat !== actor || source.chaos - used < 1) throw new Error("That Chaos Token changed.");
+      const next = spent.map(entry => ({ ...entry }));
+      const existing = next.find(entry => entry.id === source.id);
+      if (existing) existing.amount += 1; else next.push({ id: source.id, generation: source.entryGeneration, amount: 1 });
+      this.promptChaosSources(actor, event, Number(pending.resume.remaining) - 1, next);
+      return;
+    }
+    if (pending.resume.flow === "chaos-draw") {
+      const event = this.mustControlHand(actor, String(pending.resume.instanceId));
+      if (event.entryGeneration !== pending.resume.sourceGeneration) throw new Error("That event changed.");
+      if (option !== "draw" && option !== "decline") throw new Error("Choose whether to draw.");
+      this.commitChaos(actor, event, (pending.resume.spent ?? []) as Array<{ id: string; generation: number; amount: number }>, option === "draw");
+      return;
+    }
     if (kind === "sponsor-pick") {
       if (pending.resume.mode === "promote") return this.finishPromote(actor, String(pending.resume.instanceId), option);
       const entering = this.state.instances[String(pending.resume.instanceId)];
@@ -3750,6 +3825,7 @@ export class Engine {
     this.state.actionBans=this.state.actionBans?.filter(ban=>ban.turn>this.state.turn);
     this.state.participationHistory=this.state.participationHistory?.filter(entry=>entry.turn>this.state.turn);
     for (const seat of this.state.factions) seat.typedSponsorshipDiscounts = seat.typedSponsorshipDiscounts?.filter(grant => grant.turn > this.state.turn);
+    for (const seat of this.state.factions) seat.sponsorActionGrants = seat.sponsorActionGrants?.filter(grant => grant.turn > this.state.turn);
     for(const seat of this.state.factions) seat.assistantDiscounts = seat.assistantDiscounts?.filter(grant => grant.turn > this.state.turn);
     for(const card of Object.values(this.state.instances))card.participationGuards=card.participationGuards?.filter(guard=>guard.turn>this.state.turn);
     this.withDiscardBatch(() => {
@@ -4127,7 +4203,277 @@ export class Engine {
     return def.primaryType === "character" && !def.subtypes.includes("Drakh") && !!this.activeAgenda(seat)?.characterEntryWithoutRotation;
   }
 
+  private nextSponsorDiscount(seatId: string): number {
+    return (faction(this.state, seatId).sponsorActionGrants ?? []).filter(grant => !grant.consumed && grant.kind === "next-discount" && grant.turn === this.state.turn).reduce((sum, grant) => sum + grant.amount, 0);
+  }
+
+  private consumeNextSponsorDiscount(seatId: string): void {
+    for (const grant of faction(this.state, seatId).sponsorActionGrants ?? []) if (!grant.consumed && grant.kind === "next-discount" && grant.turn === this.state.turn) grant.consumed = true;
+  }
+
+  private supportingSponsorsActive(seatId: string): boolean {
+    return (faction(this.state, seatId).sponsorActionGrants ?? []).some(grant => !grant.consumed && grant.kind === "supporting-sponsors" && grant.turn === this.state.turn);
+  }
+
+  private hindsightSponsor(card: CardInstance, action?: string): boolean {
+    if (action !== "sponsor" && action !== "promote") return false;
+    if (!this.supportingSponsorsActive(card.controllerSeat) || card.zone !== "support" || this.def(card).primaryType !== "character" || this.hostTextBlanked(card)) return false;
+    return !card.rotated && !card.neutralized && card.neutralizedAtTurn !== this.state.turn && (!action || !this.actionBanned(card, action));
+  }
+
+  private ambassadorDiplomacyDiscount(seat: FactionState): number {
+    const ambassador = this.ambassadorCard(seat);
+    return ambassador && this.inPlay(ambassador) ? Math.ceil(currentAbility(this.state, ambassador, this.def(ambassador), "diplomacy", this.deps.catalog) / 2) : 0;
+  }
+
+  private loyaltySubstitutedCost(seat: FactionState, definition: CardDefinition, promotion: boolean): number {
+    const printed = definition.printedCost ?? 0;
+    let increases = promotion ? 0 : this.unrestPlaySurcharge(seat.seatId);
+    increases += this.shadowCardSurcharge(seat, definition);
+    for (const source of Object.values(this.state.instances)) {
+      if (!this.inPlay(source) || this.hostTextBlanked(source)) continue;
+      const effect = this.behavior(source)?.enhancement?.factionCost;
+      if (!effect || (promotion && !effect.promotion)) continue;
+      if (effect.scope === "target" && !this.factionEnhancementTargets(source).includes(seat.seatId)) continue;
+      if (effect.minUnrest !== undefined && seat.unrest < effect.minUnrest) continue;
+      if (effect.atWar && !this.atWar(seat.seatId)) continue;
+      if (effect.neutralOnly) continue;
+      if (effect.cardType === "fleet-or-leader") {
+        if (definition.primaryType !== "fleet" && !(definition.primaryType === "character" && (definition.printedAbilities.leadership ?? 0) >= 2)) continue;
+      } else if (definition.primaryType !== effect.cardType) continue;
+      const piece = (effect.amount ?? 0) + (effect.perUnrest ? seat.unrest : 0) + (effect.perFactionMarks ?? []).reduce((sum, mark) => sum + this.factionMarkTotal(seat, mark), 0);
+      if (piece > 0) increases += piece;
+    }
+    return Math.max(0, printed + increases + (promotion ? controlled(this.state, seat.seatId, "innerCircle").length : 0));
+  }
+
+  private acolyteCandidates(seat: FactionState, uses: NonNullable<MatchState["acolyteUses"]>): CardInstance[] {
+    return controlled(this.state, seat.seatId).filter(card => {
+      const spec = this.hostTextBlanked(card) ? undefined : this.behavior(card)?.character?.optionalSponsorDiscount;
+      return Boolean(spec && this.inPlay(card) && !card.rotated && !card.neutralized && card.neutralizedAtTurn !== this.state.turn && !uses.some(use => use.sourceId === card.id));
+    }).sort((left, right) => left.id.localeCompare(right.id));
+  }
+
+  private acolyteDiscards(actor: string, subject: CardInstance, eventId?: string): CardInstance[] {
+    return this.hand(actor).filter(card => card.id !== subject.id && card.id !== eventId).sort((left, right) => left.id.localeCompare(right.id));
+  }
+
+  private characterActionCost(seat: FactionState, card: CardInstance, action: "sponsor" | "promote", sponsorId: string | undefined, uses: NonNullable<MatchState["acolyteUses"]>): number | "illegal" {
+    if (card.sponsorActionMode === "seductive") return this.loyaltySubstitutedCost(seat, this.def(card), action === "promote");
+    const base = action === "promote" ? this.promotionCost(seat, card) : this.sponsorCost(seat, this.def(card), card.sponsorshipHostId, sponsorId);
+    if (base === "illegal") return base;
+    const affirm = card.sponsorActionMode === "affirm-alliance" ? this.ambassadorDiplomacyDiscount(seat) : 0;
+    return Math.max(0, base - affirm - uses.length * 2);
+  }
+
+  private rotateForSponsorship(card: CardInstance, action: "sponsor" | "promote"): number {
+    if (!card.rotated) this.markRotated(card);
+    card.rotationPurpose = { turn: this.state.turn, action };
+    return card.rotationSequence ?? 0;
+  }
+
+  private applyAcolyteUses(actor: string, action: "sponsor" | "promote", uses: NonNullable<MatchState["acolyteUses"]>): { rotations: Array<{ id: string; generation: number; sequence: number }>; discards: Array<{ id: string; generation: number; key: string }> } {
+    const rotations: Array<{ id: string; generation: number; sequence: number }> = [];
+    const discards: Array<{ id: string; generation: number; key: string }> = [];
+    for (const use of uses) {
+      const source = this.state.instances[use.sourceId];
+      const discarded = this.state.instances[use.discardId];
+      const spec = source && !this.hostTextBlanked(source) ? this.behavior(source)?.character?.optionalSponsorDiscount : undefined;
+      if (!source || !spec || source.entryGeneration !== use.sourceGeneration || !this.inPlay(source) || source.rotated || source.neutralized) throw new Error("That discount character changed.");
+      if (!discarded || discarded.entryGeneration !== use.discardGeneration || discarded.secretKey !== use.discardKey || discarded.zone !== "hand" || discarded.ownerSeat !== actor) throw new Error("That discarded card changed.");
+      this.moveZone(discarded, "discard");
+      discarded.faceDown = false;
+      discards.push({ id: discarded.id, generation: discarded.entryGeneration, key: use.discardKey });
+      if (!source.rotated) {
+        this.markRotated(source);
+        rotations.push({ id: source.id, generation: source.entryGeneration, sequence: source.rotationSequence ?? 0 });
+      }
+    }
+    this.state.acolyteUses = undefined;
+    return { rotations, discards };
+  }
+
+  private offerAcolyte(actor: string, instanceId: string, sponsorId: string | undefined, destination: string, action: "sponsor" | "promote", phase: "ask" | "apply", uses: NonNullable<MatchState["acolyteUses"]>): boolean {
+    const card = action === "promote" ? this.state.instances[instanceId] : this.mustControlHand(actor, instanceId);
+    const seat = faction(this.state, actor);
+    const definition = this.def(card);
+    const spec = card.sponsorActionMode === "seductive" ? undefined : definition.primaryType === "character" && definition.printedRace ? { race: definition.printedRace } : undefined;
+    const eligible = spec && controlled(this.state, actor).some(source => {
+      const discount = this.hostTextBlanked(source) ? undefined : this.behavior(source)?.character?.optionalSponsorDiscount;
+      return discount?.race === spec.race && discount.actions.includes(action);
+    });
+    if (phase === "apply" || !eligible) return false;
+    const candidates = this.acolyteCandidates(seat, uses).filter(source => this.behavior(source)?.character?.optionalSponsorDiscount?.race === definition.printedRace);
+    const discards = this.acolyteDiscards(actor, card, card.sponsorActionEventId);
+    const quoted = this.characterActionCost(seat, card, action, sponsorId, uses);
+    if (quoted === "illegal") throw new Error("That card's cost is undefined.");
+    const payableFor = (amount: number) => action === "promote" || card.sponsorActionMode === "seductive" ? amount : this.sponsorPayable(seat, definition, amount);
+    const canDecline = spendable(seat) >= payableFor(quoted);
+    const withAll = Math.max(0, quoted - candidates.length * 2);
+    if (!candidates.length || !discards.length) {
+      if (!canDecline) throw new Error("Not enough influence.");
+      return false;
+    }
+    if (!canDecline && spendable(seat) < payableFor(withAll)) throw new Error("Not enough influence.");
+    this.state.acolyteUses = uses;
+    this.prompt(this.choice({ chooserSeat: actor, kind: "list", optional: false, visibility: "public", prompt: canDecline ? "Discard a card and rotate an Acolyte to reduce this cost by 2, or decline." : "Discard a card and rotate an Acolyte to pay for this action.", publicPrompt: `${this.name(actor)} is choosing an optional sponsorship discount.`, options: [...(canDecline ? [{ id: "decline", label: "Do not use another discount" }] : []), ...candidates.map(source => ({ id: source.id, label: `${this.def(source).name}: discard a card and rotate for -2` }))], min: 1, max: 1, resume: { flow: "acolyte-use", instanceId, sponsorId, destination, action, sourceGeneration: card.entryGeneration, eventId: card.sponsorActionEventId, uses } }));
+    return true;
+  }
+
+  private seductiveCharacterLegal(seat: FactionState, card: CardInstance): boolean {
+    const race = this.race(card);
+    return this.def(card).primaryType === "character" && Boolean(race) && race !== seat.race && !this.def(card).subtypes.includes("Drakh");
+  }
+
+  private rotateAmbassadorForAction(seat: FactionState, action: "sponsor" | "promote"): { id: string; generation: number; sequence: number } {
+    const ambassador = this.ambassadorCard(seat);
+    if (!ambassador || !this.inPlay(ambassador) || ambassador.rotated || ambassador.neutralized || ambassador.neutralizedAtTurn === this.state.turn || this.actionBanned(ambassador, action)) throw new Error("Your ambassador must be ready to rotate.");
+    beginCardAction(this.state, ambassador, action);
+    return { id: ambassador.id, generation: ambassador.entryGeneration, sequence: this.rotateForSponsorship(ambassador, action) };
+  }
+
+  private completeSponsorActionEvent(actor: string, card: CardInstance, receipt: NonNullable<OperationRecord["sponsorActionReceipt"]>): void {
+    const event = card.sponsorActionEventId ? this.state.instances[card.sponsorActionEventId] : undefined;
+    const mode = card.sponsorActionMode;
+    if (!event || !mode || event.ownerSeat !== actor || event.zone !== "hand" || event.entryGeneration === undefined) throw new Error("That event changed.");
+    delete card.sponsorActionMode;
+    delete card.sponsorActionEventId;
+    const opStart = this.state.operations.length;
+    const previous = this.recordingEventEffects;
+    this.recordingEventEffects = true;
+    try { this.recordBenefit({ kind: "sponsorAction", seatId: actor, amount: receipt.ordinaryApplied ?? 0, ordinaryApplied: receipt.ordinaryApplied, temporaryApplied: receipt.temporaryApplied, sponsorActionReceipt: { ...receipt, mode } }); }
+    finally { this.recordingEventEffects = previous; }
+    this.moveZone(event, "discard");
+    event.faceDown = false;
+    this.state.eventPlays.push({ id: `event-play-${this.state.nextSerial++}`, sourceInstanceId: event.id, definitionId: event.definitionId, playerSeat: actor, sequence: this.state.sequence, turn: this.state.turn, influencePaid: 0, marksRequired: 0, operationIds: this.state.operations.slice(opStart).map(op => op.id), reversed: false });
+    this.log("public", `${this.name(actor)} plays ${this.def(event).name}.`);
+    this.noteChance(actor, true);
+  }
+
+  private sponsorActionTargets(actor: string, mode: "affirm-alliance" | "seductive"): Array<{ id: string; action: "sponsor" | "promote" }> {
+    const seat = faction(this.state, actor);
+    const ambassador = this.ambassadorCard(seat);
+    if (mode === "affirm-alliance" && (!ambassador || !this.inPlay(ambassador) || ambassador.rotated || ambassador.neutralized || ambassador.neutralizedAtTurn === this.state.turn)) return [];
+    const targets: Array<{ id: string; action: "sponsor" | "promote" }> = [];
+    const priced = (card: CardInstance, action: "sponsor" | "promote") => {
+      card.sponsorActionMode = mode;
+      const cost = this.characterActionCost(seat, card, action, undefined, []);
+      delete card.sponsorActionMode;
+      return typeof cost === "number" && spendable(seat) >= (action === "promote" || mode === "seductive" ? cost : this.sponsorPayable(seat, this.def(card), cost));
+    };
+    for (const card of this.hand(actor)) {
+      if (this.def(card).primaryType !== "character") continue;
+      const requirements = this.canSponsor(seat, card, false, true) && (mode === "seductive" ? this.seductiveCharacterLegal(seat, card) : true);
+      if (requirements && priced(card, "sponsor")) targets.push({ id: card.id, action: "sponsor" });
+    }
+    for (const card of controlled(this.state, actor, "support")) {
+      if (this.def(card).primaryType !== "character" || card.rotated || card.neutralized) continue;
+      if ((this.hostTextBlanked(card) ? false : Boolean(this.behavior(card)?.character?.cannotPromote)) || this.hostHasAftermathFlag(card, "hostCannotPromote")) continue;
+      const requirements = mode === "seductive" ? this.seductiveCharacterLegal(seat, card) : true;
+      if (requirements && priced(card, "promote")) targets.push({ id: card.id, action: "promote" });
+    }
+    return targets;
+  }
+
+  private beginSponsorActionEvent(actor: string, card: CardInstance): void {
+    const mode = this.behavior(card)?.event?.sponsorAction;
+    if (!mode) throw new Error("That card is not a sponsorship action.");
+    if (mode === "crawling-chaos") return this.promptChaosCount(actor, card);
+    if (mode === "hindsight") return this.commitHindsight(actor, card);
+    const targets = this.sponsorActionTargets(actor, mode);
+    if (!targets.length) throw new Error("There is no legal character for that action.");
+    this.prompt(this.choice({ chooserSeat: actor, kind: "list", optional: false, visibility: "public", prompt: mode === "affirm-alliance" ? "Rotate your ambassador to sponsor or promote a character." : "Sponsor or promote a character of another race without rotating an Inner Circle character.", publicPrompt: `${this.name(actor)} is choosing a character.`, options: targets.map(target => ({ id: `${target.action}:${target.id}`, label: `${target.action === "sponsor" ? "Sponsor" : "Promote"} ${this.def(this.state.instances[target.id]).name}` })), min: 1, max: 1, resume: { flow: "sponsor-action-target", instanceId: card.id, sourceGeneration: card.entryGeneration, mode } }));
+  }
+
+  private chaosHolders(actor: string): CardInstance[] {
+    return controlled(this.state, actor).filter(card => this.inPlay(card) && card.chaos > 0).sort((left, right) => left.id.localeCompare(right.id));
+  }
+
+  private promptChaosCount(actor: string, event: CardInstance): void {
+    const total = this.chaosHolders(actor).reduce((sum, card) => sum + card.chaos, 0);
+    if (total === 0) return this.promptChaosDraw(actor, event, []);
+    const options = Array.from({ length: total + 1 }, (_, count) => ({ id: String(count), label: count === 0 ? "Discard no Chaos Tokens" : `Discard ${count} Chaos Token${count === 1 ? "" : "s"}` }));
+    this.prompt(this.choice({ chooserSeat: actor, kind: "list", optional: false, visibility: "public", prompt: "Choose how many Chaos Tokens to discard.", publicPrompt: `${this.name(actor)} is discarding Chaos Tokens.`, options, min: 1, max: 1, resume: { flow: "chaos-count", instanceId: event.id, sourceGeneration: event.entryGeneration } }));
+  }
+
+  private promptChaosSources(actor: string, event: CardInstance, remaining: number, spent: Array<{ id: string; generation: number; amount: number }>): void {
+    if (remaining <= 0) return this.promptChaosDraw(actor, event, spent);
+    const sources = this.chaosHolders(actor).filter(card => card.chaos - spent.filter(entry => entry.id === card.id).reduce((sum, entry) => sum + entry.amount, 0) > 0);
+    if (sources.length === 1) {
+      const source = sources[0];
+      const existing = spent.find(entry => entry.id === source.id);
+      if (existing) existing.amount += remaining; else spent.push({ id: source.id, generation: source.entryGeneration, amount: remaining });
+      return this.promptChaosDraw(actor, event, spent);
+    }
+    this.prompt(this.choice({ chooserSeat: actor, kind: "list", optional: false, visibility: "public", prompt: `Choose a card to lose 1 of the remaining ${remaining} Chaos Tokens.`, publicPrompt: `${this.name(actor)} is choosing a Chaos Token.`, options: sources.map(source => ({ id: source.id, label: `${this.def(source).name} (${source.chaos - spent.filter(entry => entry.id === source.id).reduce((sum, entry) => sum + entry.amount, 0)} remaining)` })), min: 1, max: 1, resume: { flow: "chaos-source", instanceId: event.id, sourceGeneration: event.entryGeneration, remaining, spent } }));
+  }
+
+  private promptChaosDraw(actor: string, event: CardInstance, spent: Array<{ id: string; generation: number; amount: number }>): void {
+    if (spendable(faction(this.state, actor)) < 3 || this.deck(actor).length === 0) return this.commitChaos(actor, event, spent, false);
+    this.prompt(this.choice({ chooserSeat: actor, kind: "list", optional: false, visibility: "public", prompt: "You may apply 3 influence to draw a card.", publicPrompt: `${this.name(actor)} may draw a card.`, options: [{ id: "draw", label: "Apply 3 influence and draw a card" }, { id: "decline", label: "Do not draw" }], min: 1, max: 1, resume: { flow: "chaos-draw", instanceId: event.id, sourceGeneration: event.entryGeneration, spent } }));
+  }
+
+  private commitChaos(actor: string, event: CardInstance, spent: Array<{ id: string; generation: number; amount: number }>, draw: boolean): void {
+    if (event.ownerSeat !== actor || event.zone !== "hand" || !faction(this.state, actor).drakh) throw new Error("That event changed.");
+    for (const entry of spent) {
+      const card = this.state.instances[entry.id];
+      if (!card || card.entryGeneration !== entry.generation || !this.inPlay(card) || card.controllerSeat !== actor || card.chaos < entry.amount) throw new Error("Those Chaos Tokens changed.");
+      card.chaos -= entry.amount;
+    }
+    const count = spent.reduce((sum, entry) => sum + entry.amount, 0);
+    const grantId = `sponsor-grant-${this.state.nextSerial++}`;
+    if (count > 0) (faction(this.state, actor).sponsorActionGrants ??= []).push({ id: grantId, kind: "next-discount", amount: count * 2, turn: this.state.turn });
+    let ordinaryApplied = 0, temporaryApplied = 0, drawn: NonNullable<OperationRecord["sponsorActionReceipt"]>["drawn"];
+    if (draw) {
+      const seat = faction(this.state, actor);
+      const top = this.deck(actor)[0];
+      if (!top) throw new Error("There is no card to draw.");
+      const appliedBefore = seat.appliedInfluence, temporaryBefore = seat.temporaryInfluence;
+      const paymentError = applyInfluence(seat, 3);
+      if (paymentError) throw new Error(paymentError);
+      ordinaryApplied = seat.appliedInfluence - appliedBefore;
+      temporaryApplied = temporaryBefore - seat.temporaryInfluence;
+      this.drawOne(actor, this.deck(actor));
+      drawn = { id: top.id, key: top.secretKey, generation: top.entryGeneration };
+    }
+    const opStart = this.state.operations.length;
+    const previous = this.recordingEventEffects;
+    this.recordingEventEffects = true;
+    try { this.recordBenefit({ kind: "sponsorAction", seatId: actor, amount: count * 2, ordinaryApplied, temporaryApplied, sponsorActionReceipt: { mode: "crawling-chaos", ordinaryApplied, temporaryApplied, chaos: spent, drawn, grantId: count > 0 ? grantId : undefined } }); }
+    finally { this.recordingEventEffects = previous; }
+    this.moveZone(event, "discard");
+    event.faceDown = false;
+    this.state.eventPlays.push({ id: `event-play-${this.state.nextSerial++}`, sourceInstanceId: event.id, definitionId: event.definitionId, playerSeat: actor, sequence: this.state.sequence, turn: this.state.turn, influencePaid: draw ? 3 : 0, marksRequired: 0, operationIds: this.state.operations.slice(opStart).map(op => op.id), reversed: false });
+    this.log("public", `${this.name(actor)} plays ${this.def(event).name}.`);
+    this.noteChance(actor, true);
+    this.defer(actor, true);
+  }
+
+  private commitHindsight(actor: string, event: CardInstance): void {
+    if (event.ownerSeat !== actor || event.zone !== "hand") throw new Error("That event changed.");
+    const readied: Array<{ id: string; generation: number; sequence: number }> = [];
+    for (const card of controlled(this.state, actor, "innerCircle")) {
+      if (!card.rotated || card.rotationPurpose?.turn !== this.state.turn || (card.rotationPurpose.action !== "sponsor" && card.rotationPurpose.action !== "promote")) continue;
+      readied.push({ id: card.id, generation: card.entryGeneration, sequence: card.rotationSequence ?? 0 });
+      card.rotated = false;
+    }
+    const grantId = `sponsor-grant-${this.state.nextSerial++}`;
+    (faction(this.state, actor).sponsorActionGrants ??= []).push({ id: grantId, kind: "supporting-sponsors", amount: 0, turn: this.state.turn });
+    const opStart = this.state.operations.length;
+    const previous = this.recordingEventEffects;
+    this.recordingEventEffects = true;
+    try { this.recordBenefit({ kind: "sponsorAction", seatId: actor, amount: readied.length, sponsorActionReceipt: { mode: "hindsight", readied, grantId } }); }
+    finally { this.recordingEventEffects = previous; }
+    this.moveZone(event, "discard");
+    event.faceDown = false;
+    this.state.eventPlays.push({ id: `event-play-${this.state.nextSerial++}`, sourceInstanceId: event.id, definitionId: event.definitionId, playerSeat: actor, sequence: this.state.sequence, turn: this.state.turn, influencePaid: 0, marksRequired: 0, operationIds: this.state.operations.slice(opStart).map(op => op.id), reversed: false });
+    this.log("public", `${this.name(actor)} plays ${this.def(event).name}.`);
+    this.noteChance(actor, true);
+    this.defer(actor, true);
+  }
+
   private beginSponsor(actor: string, instanceId: string, destinationSeat?: string, enhancementHostId?: string): void {
+    this.state.acolyteUses = undefined;
     const card = this.mustControlHand(actor, instanceId);
     if (!this.canSponsor(faction(this.state, actor), card)) throw new Error("That sponsorship is not legal.");
     const sharedHosts=this.legalIsaEnhancementHosts(card);
@@ -4196,7 +4542,18 @@ export class Engine {
     }
   }
 
-  private finishSponsor(actor: string, instanceId: string, sponsorId: string, destinationSeat = actor): void {
+  private optionalSponsorSavings(seat: FactionState, card: CardInstance, action: "sponsor" | "promote"): number {
+    if (card.sponsorActionMode === "seductive" || this.def(card).primaryType !== "character" || !this.def(card).printedRace) return 0;
+    const uses = this.state.acolyteUses ?? [];
+    const affirm = card.sponsorActionMode === "affirm-alliance" ? this.ambassadorDiplomacyDiscount(seat) : 0;
+    const extra = this.acolyteCandidates(seat, uses).filter(source => {
+      const spec = this.behavior(source)?.character?.optionalSponsorDiscount;
+      return spec?.race === this.def(card).printedRace && spec.actions.includes(action);
+    }).length;
+    return affirm + uses.length * 2 + 2 * Math.min(extra, Math.max(0, this.acolyteDiscards(seat.seatId, card, card.sponsorActionEventId).length - uses.length));
+  }
+
+  private finishSponsor(actor: string, instanceId: string, sponsorId: string, destinationSeat = actor, acolytePhase: "ask" | "apply" = "ask"): void {
     const seat = faction(this.state, actor);
     const card = this.mustControlHand(actor, instanceId);
     const sponsor = this.state.instances[sponsorId];
@@ -4208,30 +4565,40 @@ export class Engine {
         throw new Error(`That faction needs ${destMark.mark} marks.`);
       }
     }
-    const factionSponsor = sponsorId === "faction" && this.factionMaySponsor(seat, card);
-    if (!this.canSponsor(seat, card) || (!factionSponsor && (!sponsor || !this.sponsorshipSponsors(seat, card).some(entry => entry.id === sponsor.id) || !this.enhancementSponsorLegal(card, sponsor) || sponsor.controllerSeat !== actor))) throw new Error("That sponsorship is not legal.");
+    const factionSponsor = sponsorId === "faction" && (this.factionMaySponsor(seat, card) || card.sponsorActionMode === "affirm-alliance" || card.sponsorActionMode === "seductive");
+    if (card.sponsorActionMode === "seductive") {
+      if (!this.canSponsor(seat, card, false, true) || !this.seductiveCharacterLegal(seat, card)) throw new Error("That sponsorship is not legal.");
+    } else if (!this.canSponsor(seat, card) || (!factionSponsor && (!sponsor || !this.sponsorshipSponsors(seat, card).some(entry => entry.id === sponsor.id) || !this.enhancementSponsorLegal(card, sponsor) || sponsor.controllerSeat !== actor))) throw new Error("That sponsorship is not legal.");
     if (definition.subtypes.includes("Drakh")) throw new Error("Drakh cards cannot enter by ordinary sponsorship.");
     const factionDestination=card.sponsorshipFactionDestination;
     if(factionDestination?.kind==="isa-relay" && !this.legalIsaEnhancementHosts(card).some(host=>host.id===factionDestination.hostId && host.entryGeneration===factionDestination.generation))throw new Error("That shared enhancement destination is no longer legal.");
     if(factionDestination?.kind==="faction" && !this.legalFactionEnhancementTargets(card).includes(factionDestination.seatId))throw new Error("That faction enhancement target changed.");
     const hostId = card.sponsorshipHostId;
     if (hostId && (!this.state.instances[hostId] || this.state.instances[hostId].entryGeneration !== card.sponsorshipHostGeneration || !this.enhancementAttachmentLegal(card, this.state.instances[hostId]))) throw new Error("The chosen enhancement host changed.");
-    const cost = this.sponsorCost(seat, definition, hostId, factionSponsor ? "faction" : sponsorId);
+    if (acolytePhase === "ask" && this.offerAcolyte(actor, instanceId, sponsorId, destinationSeat, "sponsor", "ask", this.state.acolyteUses ?? [])) return;
+    const uses = this.state.acolyteUses ?? [];
+    const cost = this.characterActionCost(seat, card, "sponsor", factionSponsor ? "faction" : sponsorId, uses);
     if (cost === "illegal") throw new Error("That card's cost is undefined or the race restriction fails.");
-    const payable = this.sponsorPayable(seat,definition,cost);
+    const payable = card.sponsorActionMode === "seductive" ? cost : this.sponsorPayable(seat,definition,cost);
+    const appliedBefore = seat.appliedInfluence, temporaryBefore = seat.temporaryInfluence;
     const paymentError = applyInfluence(seat, payable);
     if (paymentError) throw new Error(paymentError);
+    const ordinaryApplied = seat.appliedInfluence - appliedBefore, temporaryApplied = temporaryBefore - seat.temporaryInfluence;
+    const acolytePayment = this.applyAcolyteUses(actor, "sponsor", uses);
     let restrictedUsed=Math.min(this.characterSponsorAllowance(seat,definition),Math.max(0,cost-seat.sponsorDiscount-this.sponsorTextApplication(definition)));
     for(const grant of seat.scheduledInfluence??[])if(grant.turn===this.state.turn && grant.activated && grant.purpose==="character-sponsor" && restrictedUsed>0){const used=Math.min(restrictedUsed,grant.remaining??grant.amount);grant.remaining=(grant.remaining??grant.amount)-used;restrictedUsed-=used;}
     seat.assistantDiscounts = (seat.assistantDiscounts ?? []).filter(grant => grant.turn === this.state.turn && grant.ambassadorId !== sponsorId);
-    if (!factionSponsor && !this.namedSponsorDiscount(sponsor, definition)) { if(this.actionBanned(sponsor,"sponsor"))throw new Error("That canceled sponsorship cannot repeat."); this.markRotated(sponsor); beginCardAction(this.state,sponsor,"sponsor"); }
+    const eventRotations = card.sponsorActionMode === "affirm-alliance" ? [this.rotateAmbassadorForAction(seat, "sponsor")] : [];
+    if (card.sponsorActionMode !== "affirm-alliance" && card.sponsorActionMode !== "seductive" && !factionSponsor && !this.namedSponsorDiscount(sponsor, definition)) { if(this.actionBanned(sponsor,"sponsor"))throw new Error("That canceled sponsorship cannot repeat."); this.rotateForSponsorship(sponsor, "sponsor"); beginCardAction(this.state,sponsor,"sponsor"); }
     const agendaTransfers: CardInstance[] = [];
     if (definition.primaryType === "agenda") for (const prior of controlled(this.state, actor, "agenda")) {
       for(const attachment of Object.values(this.state.instances))if(attachment.attachedTo===prior.id && this.inPlay(attachment) && !this.hostTextBlanked(attachment) && this.behavior(attachment)?.aftermath?.transferOnAgendaReplacement){attachment.attachedTo=null;agendaTransfers.push(attachment);}
       if (this.def(prior).identityClass === "limited" || this.def(prior).identityClass === "unique") this.banIdentity(this.def(prior));
       this.removeInstance(prior, "removed");
     }
-    this.enterPlay(card, definition.primaryType === "agenda" ? "agenda" : "support", destinationSeat, "sponsor", actor, sponsor?.id);
+    this.preserveSponsorDiscounts = card.sponsorActionMode === "seductive";
+    try { this.enterPlay(card, definition.primaryType === "agenda" ? "agenda" : "support", destinationSeat, "sponsor", actor, sponsor?.id); }
+    finally { this.preserveSponsorDiscounts = false; }
     for(const attachment of agendaTransfers)attachment.attachedTo=card.id;
     this.foreignCharacterSponsored(actor, card);
     const controllerSeat = faction(this.state, destinationSeat);
@@ -4244,6 +4611,7 @@ export class Engine {
         ? `${this.name(actor)} sponsors ${definition.name}.`
         : `${this.name(actor)} sponsors ${definition.name} into ${this.name(destinationSeat)}'s control.`,
     );
+    if (card.sponsorActionEventId && card.sponsorActionMode) this.completeSponsorActionEvent(actor, card, { mode: card.sponsorActionMode, characterId: card.id, characterGeneration: card.entryGeneration, fromZone: "hand", toZone: "support", ordinaryApplied, temporaryApplied, rotations: [...eventRotations, ...acolytePayment.rotations], discards: acolytePayment.discards });
     this.defer(actor, true);
     if(this.state.pending?.resume.flow==="group-effect-race")return;
     delete card.sponsorshipFactionDestination;
@@ -4695,6 +5063,7 @@ export class Engine {
     if (behavior.requireActorRace && faction(this.state, actor).race !== behavior.requireActorRace) return false;
     if (behavior.requireDiscardCount && Object.values(this.state.instances).filter(card => card.ownerSeat === actor && card.zone === "discard").length < behavior.requireDiscardCount) return false;
     if (behavior.requireDrakhFaction && !faction(this.state, actor).drakh) return false;
+    if ((behavior.sponsorAction === "affirm-alliance" || behavior.sponsorAction === "seductive") && !this.sponsorActionTargets(actor, behavior.sponsorAction).length) return false;
     if (this.activeTurnRules("no-conflicts").length && (this.behavior(card)?.id === "event.news-of-galactic-import" || behavior.ops.some(op => op.op === "generateConflict"))) return false;
     if (behavior.rotateControlledLocation || behavior.rotateControlledCharacter || behavior.rotateAmbassadorAndTrait || behavior.rotateControlledTrait || behavior.rotateControlledMinPsi !== undefined) {
       const ambassador = this.state.instances[faction(this.state, actor).ambassadorInstanceId ?? ""];
@@ -4860,6 +5229,7 @@ export class Engine {
     if (!behavior?.event) throw new Error("That card is not an event.");
     if(behavior.event.findFocus && !this.findFocusLegal(actor))throw new Error("Find Focus requires no agenda and a ready ambassador.");
     if (!this.eventPlayLegal(actor, card)) throw new Error("That event's requirements are not met.");
+    if (behavior.event.sponsorAction) return this.beginSponsorActionEvent(actor, card);
     if (behavior.event.selection) { this.promptEventSelection(actor, card); return; }
     const targetKind = behavior.event.target;
     if (behavior.event.chooseSpecies) {
@@ -7549,6 +7919,53 @@ export class Engine {
       this.state.turnRules = (this.state.turnRules ?? []).filter(effect => effect.id !== entry.ruleEffectId);
       entry.reversed = true; return;
     }
+    if (entry.kind === "sponsorAction" && entry.sponsorActionReceipt) {
+      if (entry.reversed || !entry.reversible) return;
+      const receipt = entry.sponsorActionReceipt;
+      const seat = faction(this.state, entry.seatId);
+      const grant = seat.sponsorActionGrants?.find(item => item.id === receipt.grantId);
+      if (receipt.mode === "crawling-chaos" || receipt.mode === "hindsight") {
+        if (grant && !grant.consumed) {
+          seat.sponsorActionGrants = seat.sponsorActionGrants?.filter(item => item.id !== grant.id);
+          if (receipt.mode === "crawling-chaos") for (const spent of receipt.chaos ?? []) {
+            const card = this.state.instances[spent.id];
+            if (card && card.entryGeneration === spent.generation && this.inPlay(card)) card.chaos += spent.amount;
+          }
+        }
+        if (receipt.mode === "hindsight") for (const ready of receipt.readied ?? []) {
+          const card = this.state.instances[ready.id];
+          if (card && card.entryGeneration === ready.generation && this.inPlay(card) && !card.rotated && card.rotationSequence === ready.sequence) card.rotated = true;
+        }
+        if (receipt.drawn) {
+          const card = this.state.instances[receipt.drawn.id];
+          if (card?.zone === "hand" && card.secretKey === receipt.drawn.key && card.entryGeneration === receipt.drawn.generation) {
+            this.moveZone(card, "deck");
+            card.faceDown = true;
+            this.state.deckOrder[entry.seatId] = [card.id, ...(this.state.deckOrder[entry.seatId] ?? []).filter(id => id !== card.id)];
+            seat.appliedInfluence = Math.max(0, seat.appliedInfluence - (receipt.ordinaryApplied ?? 0));
+            seat.temporaryInfluence += receipt.temporaryApplied ?? 0;
+          }
+        }
+        entry.reversed = true; return;
+      }
+      const character = receipt.characterId ? this.state.instances[receipt.characterId] : undefined;
+      const intact = Boolean(character && character.entryGeneration === receipt.characterGeneration && character.zone === receipt.toZone && character.controllerSeat === entry.seatId && receipt.fromZone);
+      if (intact && character && receipt.fromZone) {
+        this.moveZone(character, receipt.fromZone);
+        if (receipt.fromZone === "hand") { character.faceDown = true; character.controllerSeat = character.ownerSeat; character.secretKey = `hand-${character.id}-${this.state.nextSerial++}`; }
+        seat.appliedInfluence = Math.max(0, seat.appliedInfluence - (receipt.ordinaryApplied ?? 0));
+        seat.temporaryInfluence += receipt.temporaryApplied ?? 0;
+        for (const rotation of receipt.rotations ?? []) {
+          const rotated = this.state.instances[rotation.id];
+          if (rotated && rotated.entryGeneration === rotation.generation && this.inPlay(rotated) && rotated.rotated && rotated.rotationSequence === rotation.sequence) rotated.rotated = false;
+        }
+        for (const discarded of receipt.discards ?? []) {
+          const card = this.state.instances[discarded.id];
+          if (card?.zone === "discard" && card.entryGeneration === discarded.generation) { this.moveZone(card, "hand"); card.faceDown = true; card.controllerSeat = card.ownerSeat; card.secretKey = discarded.key; }
+        }
+      }
+      entry.reversed = true; return;
+    }
     if (entry.reversed || !entry.reversible) return;
     if (entry.kind === "garrisonDuty" && entry.targetInstanceId) {
       const target = this.state.instances[entry.targetInstanceId];
@@ -8755,6 +9172,7 @@ export class Engine {
   }
 
   private beginPromote(actor: string, instanceId: string): void {
+    this.state.acolyteUses = undefined;
     const card = this.state.instances[instanceId];
     const seat = faction(this.state, actor);
     if (!this.canPromote(seat, card)) throw new Error("That promotion is not legal.");
@@ -8778,18 +9196,31 @@ export class Engine {
     this.finishPromote(actor, instanceId, sponsors[0].id);
   }
 
-  private finishPromote(actor: string, instanceId: string, sponsorId: string): void {
+  private finishPromote(actor: string, instanceId: string, sponsorId: string, acolytePhase: "ask" | "apply" = "ask"): void {
     const card = this.state.instances[instanceId];
     const seat = faction(this.state, actor);
     const sponsor = this.state.instances[sponsorId];
-    const factionSponsor = sponsorId === "faction" && !!this.activeAgenda(seat)?.characterEntryWithoutRotation;
-    if (!this.canPromote(seat, card) || (!factionSponsor && (!sponsor || !this.legalSponsors(seat,"promote").some(entry => entry.id === sponsor.id)))) throw new Error("That promotion is not legal.");
-    const paymentError = applyInfluence(seat, this.promotionCost(seat, card));
+    const eventMode = card?.sponsorActionMode;
+    const factionSponsor = (sponsorId === "faction" && !!this.activeAgenda(seat)?.characterEntryWithoutRotation) || eventMode === "affirm-alliance" || eventMode === "seductive";
+    if (eventMode === "seductive") {
+      if (!card || card.zone !== "support" || card.controllerSeat !== actor || card.neutralized || card.rotated || this.def(card).primaryType !== "character" || (!this.hostTextBlanked(card) && this.behavior(card)?.character?.cannotPromote) || this.hostHasAftermathFlag(card, "hostCannotPromote") || !this.seductiveCharacterLegal(seat, card)) throw new Error("That promotion is not legal.");
+    } else if (!this.canPromote(seat, card) || (!factionSponsor && (!sponsor || !this.legalSponsors(seat,"promote").some(entry => entry.id === sponsor.id)))) throw new Error("That promotion is not legal.");
+    if (acolytePhase === "ask" && card && this.offerAcolyte(actor, instanceId, sponsorId, actor, "promote", "ask", this.state.acolyteUses ?? [])) return;
+    const uses = this.state.acolyteUses ?? [];
+    const cost = this.characterActionCost(seat, card, "promote", sponsorId, uses);
+    if (cost === "illegal") throw new Error("That promotion cost is undefined.");
+    const appliedBefore = seat.appliedInfluence, temporaryBefore = seat.temporaryInfluence;
+    const paymentError = applyInfluence(seat, cost);
     if (paymentError) throw new Error(paymentError);
-    if (!factionSponsor) { if(this.actionBanned(sponsor,"promote"))throw new Error("That canceled promotion cannot repeat."); this.markRotated(sponsor); beginCardAction(this.state,sponsor,"promote"); }
+    if (eventMode !== "seductive") this.consumeNextSponsorDiscount(actor);
+    const acolytePayment = this.applyAcolyteUses(actor, "promote", uses);
+    const eventRotations = eventMode === "affirm-alliance" ? [this.rotateAmbassadorForAction(seat, "promote")] : [];
+    if (!factionSponsor) { if(this.actionBanned(sponsor,"promote"))throw new Error("That canceled promotion cannot repeat."); this.rotateForSponsorship(sponsor, "promote"); beginCardAction(this.state,sponsor,"promote"); }
+    const fromGeneration = card.entryGeneration;
     this.moveZone(card, "innerCircle");
     this.log("public", `${this.name(actor)} promotes ${this.def(card).name}.`);
-    this.noteChance(actor, true);
+    if (card.sponsorActionEventId && card.sponsorActionMode) this.completeSponsorActionEvent(actor, card, { mode: card.sponsorActionMode, characterId: card.id, characterGeneration: fromGeneration, fromZone: "support", toZone: "innerCircle", ordinaryApplied: seat.appliedInfluence - appliedBefore, temporaryApplied: temporaryBefore - seat.temporaryInfluence, rotations: [...eventRotations, ...acolytePayment.rotations], discards: acolytePayment.discards });
+    else this.noteChance(actor, true);
     this.afterAction(actor, true);
   }
 
@@ -10835,7 +11266,7 @@ export class Engine {
     const locationDiscount=definition.primaryType==="location"?this.activeTurnRules("location-sponsorship").reduce((sum,e)=>sum+(e.actorSeat===seat.seatId?2:1),0):0;
     const typed = (seat.typedSponsorshipDiscounts ?? []).filter(grant => grant.turn === this.state.turn && this.typedSponsorshipMatches(definition, grant)).reduce((sum, grant) => sum + grant.amount, 0);
     const construction = this.constructionSources(seat.seatId, definition).reduce((sum, source) => sum + (source.constructionTokens ?? 0) * this.behavior(source)!.constructionDiscount!.amount, 0);
-    return typeof cost==="number" ? Math.max(0,cost-locationDiscount-(seat.bankedSponsorshipDiscount ?? 0)-typed-construction-this.assistantSponsorshipDiscount(seat, sponsorId))+this.sponsorTextApplication(definition) : cost;
+    return typeof cost==="number" ? Math.max(0,cost-locationDiscount-(seat.bankedSponsorshipDiscount ?? 0)-typed-construction-this.assistantSponsorshipDiscount(seat, sponsorId)-this.nextSponsorDiscount(seat.seatId))+this.sponsorTextApplication(definition) : cost;
   }
 
   private typedSponsorshipMatches(definition: CardDefinition, grant: {trait?:string;race?:string}): boolean {
@@ -11139,7 +11570,7 @@ export class Engine {
       const discount = this.behavior(attached)?.aftermath?.hostPromoteDiscount ?? 0;
       cost -= discount;
     }
-    return Math.max(0, cost + this.factionCostDelta(seat, definition, true, this.race(card)));
+    return Math.max(0, cost + this.factionCostDelta(seat, definition, true, this.race(card)) - this.nextSponsorDiscount(seat.seatId));
   }
 
   private canPromote(seat: FactionState, card: CardInstance | undefined): boolean {
@@ -11147,7 +11578,7 @@ export class Engine {
     if (card.neutralized || card.rotated) return false;
     if (!this.hostTextBlanked(card) && this.behavior(card)?.character?.cannotPromote) return false;
     if (this.hostHasAftermathFlag(card, "hostCannotPromote")) return false;
-    if (spendable(seat) < this.promotionCost(seat, card)) return false;
+    if (spendable(seat) < Math.max(0, this.promotionCost(seat, card) - this.optionalSponsorSavings(seat, card, "promote"))) return false;
     return !!this.activeAgenda(seat)?.characterEntryWithoutRotation || this.legalSponsors(seat,"promote").length > 0;
   }
 
@@ -12204,7 +12635,8 @@ export class Engine {
 
   private sponsorshipSponsors(seat: FactionState, card: CardInstance): CardInstance[] {
     return controlled(this.state, seat.seatId).filter(source => (source.zone === "innerCircle" ||
-      (source.zone === "support" && !this.hostTextBlanked(source) && (this.behavior(source)?.group?.sponsorAsInnerCircle || (this.def(card).primaryType === "enhancement" && this.behavior(source)?.group?.sponsorEnhancements)))) &&
+      (source.zone === "support" && !this.hostTextBlanked(source) && (this.behavior(source)?.group?.sponsorAsInnerCircle || (this.def(card).primaryType === "enhancement" && this.behavior(source)?.group?.sponsorEnhancements))) ||
+      this.hindsightSponsor(source, "sponsor")) &&
       !this.actionBanned(source,"sponsor") && !source.neutralized && source.neutralizedAtTurn !== this.state.turn && (!source.rotated || this.namedSponsorDiscount(source, this.def(card)) > 0));
   }
 
@@ -12212,7 +12644,9 @@ export class Engine {
     const definition=this.def(card);
     if(definition.primaryType==="group" && definition.raceRestricted && definition.printedRace!==seat.race && definition.printedRace!=="Neutral" && this.ownFactionPolicy(seat,"sponsorForeignGroups") && ((this.def(source).primaryType!=="character" && !(!this.hostTextBlanked(source) && this.behavior(source)?.group?.sponsorAsInnerCircle)) || this.race(source)!==definition.printedRace))return false;
     const cost = this.sponsorCost(seat, definition, card.sponsorshipHostId, source.id);
-    return typeof cost === "number" && spendable(seat) >= this.sponsorPayable(seat,definition,cost);
+    if (typeof cost !== "number") return false;
+    const saved = Math.min(cost, this.optionalSponsorSavings(seat, card, "sponsor"));
+    return spendable(seat) >= this.sponsorPayable(seat, definition, cost - saved);
   }
 
   private markGainAllowed(host: CardInstance, mark: MarkName): boolean {
@@ -12220,7 +12654,7 @@ export class Engine {
   }
 
   private legalSponsors(seat: FactionState, action?: string): CardInstance[] {
-    return controlled(this.state,seat.seatId).filter(card=>(card.zone==="innerCircle" || ((action==="promote" || action==="sponsor") && card.zone==="support" && !this.hostTextBlanked(card) && this.behavior(card)?.group?.sponsorAsInnerCircle)) && (!action || !this.actionBanned(card,action)) && !card.rotated && !card.neutralized && card.neutralizedAtTurn!==this.state.turn);
+    return controlled(this.state,seat.seatId).filter(card=>(card.zone==="innerCircle" || ((action==="promote" || action==="sponsor") && card.zone==="support" && !this.hostTextBlanked(card) && this.behavior(card)?.group?.sponsorAsInnerCircle) || this.hindsightSponsor(card, action)) && (!action || !this.actionBanned(card,action)) && !card.rotated && !card.neutralized && card.neutralizedAtTurn!==this.state.turn);
   }
 
   private flagshipControlAllowed(card: CardInstance, controller: string): boolean {
@@ -12275,11 +12709,12 @@ export class Engine {
     const entrySponsor=sponsorInstanceId?this.state.instances[sponsorInstanceId]:undefined;
     if(native?.drakhSponsorshipOnly && (method!=="sponsor" || !entrySponsor || !this.inPlay(entrySponsor) || this.def(entrySponsor).primaryType!=="character" || this.race(entrySponsor)!=="Drakh" || entrySponsor.controllerSeat!==sponsoringSeat || !faction(this.state,controller).drakh || !faction(this.state,sponsoringSeat).drakh))throw new Error("This Drakh enhancement must be sponsored by a Drakh faction.");
     if (!this.flagshipControlAllowed(card,controller)) throw new Error("You may only control one Flagship at a time.");
-    if(method === "sponsor") {
+    if(method === "sponsor" && !this.preserveSponsorDiscounts) {
       const seat = faction(this.state,sponsoringSeat), definition = this.def(card);
       seat.bankedSponsorshipDiscount = 0;
       seat.typedSponsorshipDiscounts = seat.typedSponsorshipDiscounts?.filter(grant => grant.turn === this.state.turn && !this.typedSponsorshipMatches(definition, grant));
       for (const source of this.constructionSources(sponsoringSeat, definition)) source.constructionTokens = 0;
+      this.consumeNextSponsorDiscount(sponsoringSeat);
     }
     this.moveZone(card, zone);
     card.controllerSeat = controller;

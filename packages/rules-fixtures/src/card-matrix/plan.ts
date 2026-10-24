@@ -365,6 +365,7 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
  */
 export function interactionTypesFor(card: CardDefinition, behavior: Behavior | undefined): CardType[] {
   const into = new Set<CardType>();
+  if (["owner:30","owner:37","owner:294","owner:643","owner:1311"].includes(card.id)) addType(into,"character");
   if (["owner:126","owner:238","owner:931","owner:1123"].includes(card.id)) { addType(into,"character"); addType(into,"fleet"); }
   if (card.id === "owner:126") addType(into,"location");
   if (card.id === "owner:1500") for (const type of ["character","fleet","location","agenda","enhancement","group","conflict","contingency","event"] as CardType[]) addType(into,type);
@@ -809,6 +810,8 @@ function mechanismKeysFor(behavior: Behavior | undefined, vanilla: boolean): str
   if (behavior.character?.maxDamageWhenAttackedExceptPsi) keys.add("flag:maxDamageWhenAttackedExceptPsi");
   if (behavior.fleet?.extraDamageWhenAttackedPerLeaderMarks) keys.add("flag:extraDamageWhenAttackedPerLeaderMarks");
   if (behavior.character?.sponsorDiscountPerFactionMark) keys.add("flag:sponsorDiscountPerFactionMark");
+  if (behavior.character?.optionalSponsorDiscount) keys.add("flag:optionalSponsorDiscount");
+  if (behavior.event?.sponsorAction) keys.add(`flag:sponsorAction:${behavior.event.sponsorAction}`);
   if (behavior.character?.sponsorDiscountOwnUnrestRace) keys.add("flag:sponsorDiscountOwnUnrestRace");
   if (behavior.fleet?.readyDamageIfDamaged) keys.add("flag:readyDamageIfDamaged");
   if (behavior.character?.supportOwnConflictRequiresPriorCharacter) keys.add("flag:priorCharacterSupport");

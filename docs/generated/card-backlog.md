@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 959 blocked printings; 31 assessed; 928 unreviewed. 71 work packages cover the assessed sample. These are not 71 missing engine primitives.
+Current generated pool: 954 blocked printings; 30 assessed; 924 unreviewed. 71 work packages cover the assessed sample. These are not 71 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,26 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### sponsor-action-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Optional sponsor/promote discounts, ambassador-paid entry, chaos-token banks, supporting-character sponsor permission and foreign loyalty substitution.
+
+Cards:
+
+- Acolyte (owner:30; character; enabled)
+- Affirm Alliance (owner:37; event; enabled)
+- Crawling Chaos (owner:294; event; enabled)
+- Hindsight (owner:643; event; enabled)
+- Seductive Arguments (owner:1311; event; enabled)
+
+Existing code to inspect: docs/sponsor-action-batch.md; sponsorCost; promotionCost; markRotated; event reversal; R1 Drakh events and Double, etc.; R2:p30:e7,p105:e2-e4.
+
+Remaining assessment/work: Completed all five printings: 17,941 full-suite tests, 12,517 matrix cases, 111 selected-printing matrix cases, and 17 dedicated engine/client tests pass. Optional Minbari discard-and-rotate discounts, ambassador-paid entry with rounded-up half Diplomacy, Drakh Chaos banks for the next sponsor or promote, supporting-character sponsor authority, and foreign loyalty substitution without other reductions. Evidence is in docs/sponsor-action-batch.md.
+
+Acceptance focus: Full printed text; Minbari-only optional payment; half current Diplomacy rounded up; no other reductions versus live surcharges; Drakh-only chaos discard; next action only; Inner Circle sponsor/promote rotations versus other rotations; legal and illegal choices, snapshots, reversal and five matrix layers.
 
 ### turn-event-policies-five
 
@@ -1029,22 +1049,6 @@ Existing code to inspect: stats.ts continuous-source scans; cardTextBlanked; tar
 Remaining assessment/work: Needs a cross-pipeline effect applicability policy; exact scope requires rules review rather than treating this as text blanking.
 
 Acceptance focus: Distinguish faction effects, directly attached effects, external effects, control changes and source removal.
-
-### sponsor-promote-cost-window
-
-Classification: extension-needed. Currently blocked: 1.
-
-Capability: Optional discard-and-rotate discount during sponsorship or promotion.
-
-Cards:
-
-- Acolyte (owner:30; character; blocked)
-
-Existing code to inspect: sponsorDiscount; sponsorship and promotion cost pipelines.
-
-Remaining assessment/work: Offer compound optional payment inside the action cost window, not as an unrelated advance discount.
-
-Acceptance focus: Minbari-only sponsor/promote, optional decline, discard selection, atomic payment and no reuse.
 
 ### typed-next-sponsor-discount
 

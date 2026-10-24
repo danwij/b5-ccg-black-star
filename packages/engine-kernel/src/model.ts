@@ -161,6 +161,11 @@ export interface CardInstance {
   grantedSpecialAttack?: { generation:number; untilTurn:number; spec:SpecialAttackSpec };
   /** Completed special declarations grant retaliation against this entry, using the same ability. */
   specialRetaliations?: Array<{ generation:number; ability:AbilityName; seat?:string }>;
+  /** Why this entry last rotated, for effects that ready only sponsor or promote rotations. */
+  rotationPurpose?: { turn: number; action: "sponsor" | "promote" };
+  /** Event that is currently sponsoring or promoting this character as the same action. */
+  sponsorActionMode?: "affirm-alliance" | "seductive";
+  sponsorActionEventId?: string;
   secretKey: string;
   faceDown: boolean;
   attachedTo: string | null;
@@ -236,6 +241,8 @@ export interface FactionState {
   psiInspectionDeclinedTurn?: number;
   bankedSponsorshipDiscount?: number;
   typedSponsorshipDiscounts?: Array<{ amount: number; trait?: string; race?:string; turn: number }>;
+  /** One-shot next sponsor/promote discounts and temporary supporting-character sponsor permission. */
+  sponsorActionGrants?: Array<{ id: string; kind: "next-discount" | "supporting-sponsors"; amount: number; turn: number; consumed?: boolean }>;
   directRatingBonusApplied?:number;
   seatId: string;
   race: string;
@@ -409,7 +416,8 @@ export type OperationKind =
   | "continuousAbility"
   | "combatRestriction"
   | "attackResistance"
-  | "chaos";
+  | "chaos"
+  | "sponsorAction";
 
 export interface OperationRecord {
   /** Direct delayed effect belongs to this turn rule, not to the action that triggered it. */
@@ -467,6 +475,21 @@ export interface OperationRecord {
   sourceInstanceId?: string;
   until?: ContinuousMod["until"];
   createsPsi?: boolean;
+  sponsorActionReceipt?: {
+    mode: "affirm-alliance" | "seductive" | "crawling-chaos" | "hindsight";
+    characterId?: string;
+    characterGeneration?: number;
+    fromZone?: "hand" | "support";
+    toZone?: "support" | "innerCircle";
+    ordinaryApplied?: number;
+    temporaryApplied?: number;
+    readied?: Array<{ id: string; generation: number; sequence: number }>;
+    rotations?: Array<{ id: string; generation: number; sequence: number }>;
+    discards?: Array<{ id: string; generation: number; key: string }>;
+    chaos?: Array<{ id: string; generation: number; amount: number }>;
+    drawn?: { id: string; key: string; generation: number };
+    grantId?: string;
+  };
 }
 
 /** Ledger entry for an aftermath play (In the Spotlight). */
@@ -563,6 +586,8 @@ export interface ParticipationEffect {
 
 export interface MatchState {
   grantedAbilityActions?: Array<{id:string;seatId:string;turn:number;spec:import("@b5/card-behaviors").AbilityActionSpec;target?:{id:string;generation:number}} >;
+  /** In-progress optional Acolyte payments for the character action being committed. */
+  acolyteUses?: Array<{ sourceId: string; sourceGeneration: number; discardId: string; discardGeneration: number; discardKey: string }>;
   isaFleetTransfer?: {fleetId:string;generation:number;priorPending:PendingChoice|null};
   mandatoryFleetOpposition?: {fleetId:string;generation:number;priorPending:PendingChoice|null};
   influenceOnlyAgendaBindings?: Array<{seatId:string;agendaId:string;generation:number}>;

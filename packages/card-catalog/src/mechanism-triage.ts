@@ -133,6 +133,10 @@ function stripIdentityPrefix(text: string): string {
 }
 
 function simpleEventBehavior(card: OwnerCardFace): string | null {
+  if (card.id === "owner:37" && normalizeText(card.rulesText) === normalizeText("Rotate your ambassador to sponsor or promote a character at a cost reduced by half the ambassador's Diplomacy.")) return "event.affirm-alliance";
+  if (card.id === "owner:294" && normalizeText(card.rulesText) === normalizeText("Discard any number of Chaos Tokens when you play this card. The cost for your next sponsor or promote action this turn is reduced by 2 for every Chaos Token you discard. You may apply 3 influence to draw a card.")) return "event.crawling-chaos";
+  if (card.id === "owner:643" && normalizeText(card.rulesText) === normalizeText("Ready all of your Inner Circle characters who rotated to sponsor or promote a card this turn. For the rest of this turn, your supporting characters can sponsor and promote cards as if they were Inner Circle characters.")) return "event.hindsight";
+  if (card.id === "owner:1311" && normalizeText(card.rulesText) === normalizeText("Sponsor or promote a character loyal to a race other than your own as if they were loyal to your own race (you do not have to apply double influence). You cannot apply any other cost reductions to this action.")) return "event.seductive-arguments";
   if (card.id === "owner:187" && normalizeText(card.rulesText) === normalizeText("Rotate Caliban and target any character. The target character inflicts no additional damage due to any Strife Marks for the rest of the turn. Caliban may sustain this action. Caliban suffers 2 less damage during attacks for each Strife Mark attached to his opponent.")) return "character.caliban";
   if (card.id === "owner:561" && normalizeText(card.rulesText) === normalizeText("Any ready fleet led by  G'Drog can take damage in place of any Narn fleet being attacked.  G'Drog's fleet is then rotated.")) return "character.gdrog";
   if (card.id === "owner:792" && normalizeText(card.rulesText) === normalizeText("Lennier's intrigue may only be used to oppose Intrigue conflicts.  While Lennier is ready, Lennier may take all damage inflicted in an attack on Delenn in her place. He then rotates.")) return "character.lennier";
@@ -1045,6 +1049,7 @@ function simpleAftermathBehavior(card: OwnerCardFace): string | null {
 }
 
 function simpleCharacterBehavior(card: OwnerCardFace): string | null {
+  if (card.id === "owner:30" && normalizeText(card.rulesText) === normalizeText("You may discard a card from your hand and rotate this character when you sponsor or promote a Minbari character. If you do so, your cost for that action is reduced by 2.")) return "character.acolyte";
   if (card.id === "owner:595" && normalizeText(card.rulesText) === normalizeText("Gordon may only be attacked by Psi Corps characters. Gordon gains +2 Diplomacy and +2 Psi while participating in a conflict that targets a non-Psi Corps teep.")) return "character.gordon";
   if (card.id === "owner:620" && normalizeText(card.rulesText) === normalizeText("Harriman Gray may use Psi to oppose a Military conflict that you could participate in. While doing so, he may be attacked using Leadership (or Psi).")) return "character.harriman-gray";
 

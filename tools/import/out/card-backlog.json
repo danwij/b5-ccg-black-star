@@ -2,10 +2,56 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 959,
-  "assessedBlockedCount": 31,
-  "unreviewedCount": 928,
+  "blockedCount": 954,
+  "assessedBlockedCount": 30,
+  "unreviewedCount": 924,
   "tasks": [
+    {
+      "id": "sponsor-action-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:30",
+          "name": "Acolyte",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "You may discard a card from your hand and rotate this character when you sponsor or promote a Minbari character.  If you do so, your cost for that action is reduced by 2."
+        },
+        {
+          "id": "owner:37",
+          "name": "Affirm Alliance",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Rotate your ambassador to sponsor or promote a character at a cost reduced by half the ambassador's Diplomacy."
+        },
+        {
+          "id": "owner:294",
+          "name": "Crawling Chaos",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Discard any number of Chaos Tokens when you play this card. The cost for your next sponsor or promote action this turn is reduced by 2 for every Chaos Token you discard. You may apply 3 influence to draw a card."
+        },
+        {
+          "id": "owner:643",
+          "name": "Hindsight",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Ready all of your Inner Circle characters who rotated to sponsor or promote a card this turn. For the rest of this turn, your supporting characters can sponsor and promote cards as if they were Inner Circle characters."
+        },
+        {
+          "id": "owner:1311",
+          "name": "Seductive Arguments",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Sponsor or promote a character loyal to a race other than your own as if they were loyal to your own race (you do not have to apply double influence). You cannot apply any other cost reductions to this action."
+        }
+      ],
+      "capability": "Optional sponsor/promote discounts, ambassador-paid entry, chaos-token banks, supporting-character sponsor permission and foreign loyalty substitution",
+      "evidence": "docs/sponsor-action-batch.md; sponsorCost; promotionCost; markRotated; event reversal; R1 Drakh events and Double, etc.; R2:p30:e7,p105:e2-e4",
+      "gap": "Completed all five printings: 17,941 full-suite tests, 12,517 matrix cases, 111 selected-printing matrix cases, and 17 dedicated engine/client tests pass. Optional Minbari discard-and-rotate discounts, ambassador-paid entry with rounded-up half Diplomacy, Drakh Chaos banks for the next sponsor or promote, supporting-character sponsor authority, and foreign loyalty substitution without other reductions. Evidence is in docs/sponsor-action-batch.md.",
+      "acceptance": "Full printed text; Minbari-only optional payment; half current Diplomacy rounded up; no other reductions versus live surcharges; Drakh-only chaos discard; next action only; Inner Circle sponsor/promote rotations versus other rotations; legal and illegal choices, snapshots, reversal and five matrix layers.",
+      "blockedCount": 0
+    },
     {
       "id": "turn-event-policies-five",
       "category": "extension-needed",
@@ -1858,24 +1904,6 @@
       "blockedCount": 1
     },
     {
-      "id": "sponsor-promote-cost-window",
-      "category": "extension-needed",
-      "cards": [
-        {
-          "id": "owner:30",
-          "name": "Acolyte",
-          "type": "character",
-          "coverage": "blocked",
-          "effectiveText": "You may discard a card from your hand and rotate this character when you sponsor or promote a Minbari character.  If you do so, your cost for that action is reduced by 2."
-        }
-      ],
-      "capability": "Optional discard-and-rotate discount during sponsorship or promotion",
-      "evidence": "sponsorDiscount; sponsorship and promotion cost pipelines",
-      "gap": "Offer compound optional payment inside the action cost window, not as an unrelated advance discount.",
-      "acceptance": "Minbari-only sponsor/promote, optional decline, discard selection, atomic payment and no reuse.",
-      "blockedCount": 1
-    },
-    {
       "id": "typed-next-sponsor-discount",
       "category": "extension-needed",
       "cards": [
@@ -2218,12 +2246,6 @@
     {
       "id": "owner:32",
       "name": "Additional Force",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:37",
-      "name": "Affirm Alliance",
       "type": "event",
       "category": "unreviewed"
     },
@@ -3016,12 +3038,6 @@
     {
       "id": "owner:292",
       "name": "Covering Weaknesses",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:294",
-      "name": "Crawling Chaos",
       "type": "event",
       "category": "unreviewed"
     },
@@ -4121,12 +4137,6 @@
       "id": "owner:642",
       "name": "Higher Calling",
       "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:643",
-      "name": "Hindsight",
-      "type": "event",
       "category": "unreviewed"
     },
     {
@@ -6263,12 +6273,6 @@
       "id": "owner:1309",
       "name": "Security Training",
       "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1311",
-      "name": "Seductive Arguments",
-      "type": "event",
       "category": "unreviewed"
     },
     {

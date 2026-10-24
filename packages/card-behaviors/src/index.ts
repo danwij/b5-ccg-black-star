@@ -533,6 +533,11 @@ export interface EventBehavior {
   /** Mandatory printed-text purge; player chooses a controlled in-play source. */
   purgeMarkCost?: MarkName;
   influenceCost: number;
+  /**
+   * The event is a sponsor/promote action or a turn policy for that action.
+   * Affirm Alliance and Seductive Arguments commit the character in the same action.
+   */
+  sponsorAction?: "affirm-alliance" | "seductive" | "crawling-chaos" | "hindsight";
   /** Marks required to play this event (feeds Not Meant to Be cost). */
   marksRequired?: number;
   target:
@@ -931,6 +936,8 @@ export interface CharacterBehavior {
   extraApplyPerTurn?: number;
   /** Faction must possess at least this many marks among controlled characters to sponsor. */
   sponsorMarksRequired?: { mark: MarkName; amount: number };
+  /** Optional discard-and-rotate discount while sponsoring or promoting a matching character (Acolyte). */
+  optionalSponsorDiscount?: { amount: number; race: string; actions: Array<"sponsor" | "promote"> };
   /** Remove this many normal damage during each Ready round while not neutralized. */
   readyHeal?: number;
   /** Ability bonus while a conflict participation/targeting condition holds. */
@@ -2040,6 +2047,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "location.centauri-beta-i", location: { activated: { rotate: true, target: "character", targetPrintedRace: "Centauri", requireTargetCurrentAbility: { ability: "leadership", equals: 0 }, validateTargets: true, sustainedBoost: { kind: "ability", ability: "leadership", amount: 3 }, ops: [] } } }),
   behavior({ id: "location.tolonius-vii", location: { halveEnhancementSponsorCost: true } }),
   behavior({ id: "location.border-world", location: { controlledFleetMilitaryOnDefense: { printedRace: "Minbari", amount: 1 } } }),
+  behavior({ id: "character.acolyte", character: { optionalSponsorDiscount: { amount: 2, race: "Minbari", actions: ["sponsor", "promote"] } } }),
+  behavior({ id: "event.affirm-alliance", event: { influenceCost: 0, target: "none", sponsorAction: "affirm-alliance", recordEffects: true, ops: [] } }),
+  behavior({ id: "event.crawling-chaos", event: { influenceCost: 0, target: "none", sponsorAction: "crawling-chaos", requireDrakhFaction: true, recordEffects: true, ops: [] } }),
+  behavior({ id: "event.hindsight", event: { influenceCost: 0, target: "none", sponsorAction: "hindsight", recordEffects: true, ops: [] } }),
+  behavior({ id: "event.seductive-arguments", event: { influenceCost: 0, target: "none", sponsorAction: "seductive", recordEffects: true, ops: [] } }),
   behavior({ id: "event.dedicated-follower", event: { influenceCost: 4, target: "none", ambassadorDestinyConversion: true, recordEffects: true, ops: [] } }),
   behavior({ id: "event.taree", event: { influenceCost: 5, target: "character", recordEffects: true, ops: [{ op: "raceDrink", boostRace: "Narn", damageRace: "Centauri" }] } }),
   behavior({ id: "event.living-legends", event: { influenceCost: 3, target: "none", recordEffects: true, ops: [{ op: "boostCharactersPerDestiny" }] } }),
