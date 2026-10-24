@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 954 blocked printings; 30 assessed; 924 unreviewed. 71 work packages cover the assessed sample. These are not 71 missing engine primitives.
+Current generated pool: 949 blocked printings; 31 assessed; 918 unreviewed. 73 work packages cover the assessed sample. These are not 73 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,42 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### sponsor-source-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Sponsor-local token discounts, acquired Irrevocable, conditional sponsorship sources and racial Psi totals.
+
+Cards:
+
+- Arms Race (owner:88; event; enabled)
+- Surgeon of Darkness (owner:1432; character; enabled)
+- Transfer Point Io (owner:1559; location; enabled)
+- Underground Railroad (owner:1583; group; enabled)
+- Wade (owner:1649; character; enabled)
+
+Existing code to inspect: docs/sponsor-source-batch.md; sponsor-action-batch.md; optionalSponsorDiscount; enterPlay; cardIrrevocable; R2:p10:e3,p67:e3,p116:e7.
+
+Remaining assessment/work: Completed exactly Arms Race, Surgeon of Darkness, Transfer Point Io, Underground Railroad and Wade: 18,088 full-suite tests, 12,615 matrix cases and 98 selected-printing matrix cases pass. Dedicated tests cover 35 whole-card/source cases, 11 acquired-keyword cases and 4 semantic client cases (the fourth is a final UI-label check). Native optional spending, action cancellation/reversal, source generations, fleet entry continuation and current racial Psi pricing are complete. Credit Chip remains blocked in its separate action-scope package.
+
+Acceptance focus: Complete printed text and exact source/recipient entries; actual sponsor versus host/faction; optional payments and snapshots; scope/cost floors and current values; source blanking/departure; keyword persistence versus new entries; internal versus external discard; irreversible/civil-war restrictions, client choices and all five matrix layers.
+
+### credit-chip-action-scope
+
+Classification: rules-clarification-needed. Currently blocked: 1.
+
+Capability: Host-owned action payment by discarding an enhancement.
+
+Cards:
+
+- Credit Chip (owner:295; enhancement; blocked)
+
+Existing code to inspect: docs/sponsor-source-batch.md; R1 action ownership; no named R2/RE entry; R3 inaccessible 2026-10-24.
+
+Remaining assessment/work: Resolve which host actions may use the optional cost reduction, including faction actions with a rotating character. Remains blocked; do not substitute a next-sponsor-only or arbitrary faction discount.
+
+Acceptance focus: Scope ruling, native optional discard/payment, affordability, source entry, snapshot and reversal of later effects without refunding costs.
 
 ### sponsor-action-five
 

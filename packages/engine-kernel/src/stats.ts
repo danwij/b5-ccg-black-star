@@ -793,6 +793,7 @@ export function isaMemberSeats(state:MatchState):string[]{return state.isa.exist
 export function babylon5Fleet(definition:CardDefinition):boolean{return definition.primaryType==="fleet" && (definition.printedRace==="Babylon 5" || definition.subtypes.some(type=>type.toLowerCase()==="babylon 5"));}
 export function cardIrrevocable(state:MatchState,card:CardInstance,catalog:Map<string,CardDefinition>):boolean{
   if(!["support","innerCircle","agenda"].includes(card.zone)||card.faceDown)return false;
+  if (card.sponsoredIrrevocable) return true;
   const definition=catalog.get(card.definitionId),effect=getBehavior(definition?.behaviorRefsByRuleset[state.manifest.rulesetId])?.enhancement;
   if(effect?.irrevocableAtIsaMembers!==undefined)return isaMemberSeats(state).length>=effect.irrevocableAtIsaMembers;
   return Boolean(definition?.irrevocable || effect?.irrevocable);

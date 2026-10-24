@@ -2143,3 +2143,18 @@ The completed five-printing implementation is recorded in `docs/contextual-strif
 ## Sponsor and promote action window
 
 Acolyte (30), Affirm Alliance (37), Crawling Chaos (294), Hindsight (643), and Seductive Arguments (1311) share the sponsorship and promotion payment. Optional Acolyte discard-and-rotate discounts apply only to Minbari characters. Affirm Alliance rotates the ambassador and subtracts the rounded-up half of current Diplomacy from the normal cost in that same action. Crawling Chaos banks a one-shot reduction for the next sponsor or promote. Hindsight readies Inner Circle characters who rotated for those actions and lets supporting characters sponsor and promote. Seductive Arguments waives foreign doubling and every other reduction, while positive surcharges remain. See `docs/sponsor-action-batch.md`.
+
+
+## Acquired keyword provenance at sponsorship (foundation)
+
+A character descriptor may grant Irrevocable to Character Enhancements it actually sponsors. enterPlay records sponsoredIrrevocable with the actual sponsor id/generation and clears it at every new entry; shared cardIrrevocable derives the acquired keyword while its recipient is in play. The grant survives source departure/blanking and recipient control changes, while return/replacement creates a fresh entry. Internal discard continues through native removal rather than being confused with external targeting. Surgeon of Darkness combines this hook with its complete rotation and own-Chaos discount behavior. See docs/sponsor-source-batch.md for source-backed counterexamples and validation.
+
+
+## Source-specific sponsorship and Psi protection
+
+`ownChaosEnhancementDiscount` opens a serialized zero-to-current-own-token payment and banks an entry-local current-turn discount for that sponsor's next Character Enhancement. Cost queries select the actual sponsor; native entry consumes only that source's bank. `optionalSponsorDiscountPerNamedCard` adds an optional generation-checked location rotation to native non-character sponsorship and counts named live dependencies. `readyNeutralTeepDiscount` and `discardIfControllerHasCharacterTrait` share current loyalty, fully healed teep classification and continuous text reconciliation.
+
+`no-psi-attacks` is a target-entry turn restriction checked against both source and effective attack abilities, including conversions. `costDiscountFromHighestRacePsi` recomputes a unique highest current racial Psi total at sponsor/promote payment. `fleetSponsorByRace` offers immediate race-selected fleet sponsorship, retains native fleet entry choices and serializes separate optional tension responses with directed-change reversal receipts. All five full worksheets and the Credit Chip deferral are in docs/sponsor-source-batch.md.
+
+
+Unused source token-bank grants and activated combat restrictions retain source action ids. Native ready/cancel effects remove only the ongoing contribution; paid token removal remains completed. Reversing the disposition can restore an unconsumed grant, without recreating a new sponsorship or refunding its payment. Serialized old restriction records without an action id retain their prior semantics.

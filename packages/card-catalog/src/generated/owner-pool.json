@@ -4494,7 +4494,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a race toward whom you have a tension of 4 or more. Rotate your ambassador to sponsor a fleet. The cost is reduced by one for each fleet in play loyal to the target race. Players of other races may increase their tension toward you by one."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.arms-race"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "arms_race.webp"
@@ -4511,9 +4513,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, activated-rotate] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: event.arms-race; docs/sponsor-source-batch.md; phase4-sponsor-source.test.ts; phase4-sponsor-source-foundation.test.ts; sponsor-source-choice.test.ts; R1 sponsorship, promotion, Ready, Teep, Irrevocable and Civil War; R2:p10:e3,p67:e3,p116:e7.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -72970,7 +72972,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate to place a Chaos Token on this character. Remove any number of Chaos Tokens from this character to reduce the cost of the next Character Enhancement he sponsors this turn by an equal amount.  Character Enhancements sponsored by this character gain the effect text Irrevocable."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.surgeon-of-darkness"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "surgeon_of_darkness.webp"
@@ -72987,9 +72991,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.surgeon-of-darkness; docs/sponsor-source-batch.md; phase4-sponsor-source.test.ts; phase4-sponsor-source-foundation.test.ts; sponsor-source-choice.test.ts; R1 sponsorship, promotion, Ready, Teep, Irrevocable and Civil War; R2:p10:e3,p67:e3,p116:e7.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -79399,7 +79403,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Location's Military may only be used to oppose conflicts targeting this location.  Rotate with a character when you sponsor a card besides a character. Reduce the cost of that card by the number of Trade Pacts in play."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "location.transfer-point-io"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "transfer_point_io.webp"
@@ -79416,9 +79422,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, activated-rotate] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: location.transfer-point-io; docs/sponsor-source-batch.md; phase4-sponsor-source.test.ts; phase4-sponsor-source-foundation.test.ts; sponsor-source-choice.test.ts; R1 sponsorship, promotion, Ready, Teep, Irrevocable and Civil War; R2:p10:e3,p67:e3,p116:e7.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -80626,7 +80632,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Discard this group if it is in the same faction as a Psi Cop. While ready, your cost to sponsor and promote Neutral teeps is reduced by 2. Rotate this group and target a Neutral teep. The target cannot be attacked using Psi for the rest of this turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.underground-railroad"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "underground_railroad.webp"
@@ -80643,9 +80651,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, activated-rotate] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: group.underground-railroad; docs/sponsor-source-batch.md; phase4-sponsor-source.test.ts; phase4-sponsor-source-foundation.test.ts; sponsor-source-choice.test.ts; R1 sponsorship, promotion, Ready, Teep, Irrevocable and Civil War; R2:p10:e3,p67:e3,p116:e7.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -84005,7 +84013,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Your cost to sponsor and promote Wade is reduced by an amount equal to your race's tension level with the race (if any) with the single highest total Psi in play."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.wade"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "wade.webp"
@@ -84022,9 +84032,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.wade; docs/sponsor-source-batch.md; phase4-sponsor-source.test.ts; phase4-sponsor-source-foundation.test.ts; sponsor-source-choice.test.ts; R1 sponsorship, promotion, Ready, Teep, Irrevocable and Civil War; R2:p10:e3,p67:e3,p116:e7.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

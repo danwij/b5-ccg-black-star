@@ -3,7 +3,7 @@ import type { AbilityName, MarkName, CardType } from "@b5/rules-api";
 /** Reviewed predicates for a filtered main-deck search. */
 export type DeckSearchFilter = "location" | "contingency" | "conspiracy-requirement" | "brakiri-ambassador" | "brakiri-character-or-fleet" | "character" | "character-enhancement";
 
-export type CombatRestriction = "no-attack" | "no-being-attacked" | "no-attack-damage" | "no-damage-when-attacked" | "no-large-fleet-attackers" | "ignore-leader-military";
+export type CombatRestriction = "no-psi-attacks" | "no-attack" | "no-being-attacked" | "no-attack-damage" | "no-damage-when-attacked" | "no-large-fleet-attackers" | "ignore-leader-military";
 
 export type ConflictPolicyKind = "dangerous-game" | "protect-aftermath" | "exclude-neutral" | "insufficient-support" | "intrigue-opposition" | "neutral-sponsor-cost";
 
@@ -537,6 +537,7 @@ export interface EventBehavior {
    * The event is a sponsor/promote action or a turn policy for that action.
    * Affirm Alliance and Seductive Arguments commit the character in the same action.
    */
+  fleetSponsorByRace?: boolean;
   sponsorAction?: "affirm-alliance" | "seductive" | "crawling-chaos" | "hindsight";
   /** Marks required to play this event (feeds Not Meant to Be cost). */
   marksRequired?: number;
@@ -726,6 +727,7 @@ export interface ActivatedBehavior {
   conflictType?: string;
   /** Target must be a teep (printed Psi > 0 if fully healed). */
   requireTeep?: boolean;
+  requireNeutralTeep?: boolean;
   /** After target selection, choose +amount or −amount for the single adjustUnrest/adjustTension op. */
   signedDelta?: boolean;
   /** Character target must match this printed race (Hedronn → Minbari). */
@@ -938,6 +940,10 @@ export interface CharacterBehavior {
   sponsorMarksRequired?: { mark: MarkName; amount: number };
   /** Optional discard-and-rotate discount while sponsoring or promoting a matching character (Acolyte). */
   optionalSponsorDiscount?: { amount: number; race: string; actions: Array<"sponsor" | "promote"> };
+  /** Character Enhancements this character actually sponsors acquire Irrevocable for that entry. */
+  sponsoredCharacterEnhancementsIrrevocable?: boolean;
+  ownChaosEnhancementDiscount?: boolean;
+  costDiscountFromHighestRacePsi?: boolean;
   /** Remove this many normal damage during each Ready round while not neutralized. */
   readyHeal?: number;
   /** Ability bonus while a conflict participation/targeting condition holds. */
@@ -990,6 +996,8 @@ export interface GroupBehavior {
   readyDamageOtherRaceWithBasePsi?: {exceptRace:string;amount:number};
   opposingCharacterBonusAgainstMarkedSupporter?: {race:string;mark:MarkName;amount:number};
   discardIfControllerHasMark?: MarkName;
+  discardIfControllerHasCharacterTrait?: string;
+  readyNeutralTeepDiscount?: number;
   senatorAttackDamageResist?: number;
   ambassadorGrantsPrintedMarks?: boolean;
   onSponsored?: EffectOp[];
@@ -1824,6 +1832,7 @@ export interface AgendaBehavior {
 
 /** Location continuous effects. */
 export interface LocationBehavior {
+  optionalSponsorDiscountPerNamedCard?: string;
   usableTextWhileCaptured?: boolean;
   removeWhenNeutralized?: boolean;
   halveEnhancementSponsorCost?: boolean;
@@ -2048,6 +2057,7 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "location.tolonius-vii", location: { halveEnhancementSponsorCost: true } }),
   behavior({ id: "location.border-world", location: { controlledFleetMilitaryOnDefense: { printedRace: "Minbari", amount: 1 } } }),
   behavior({ id: "character.acolyte", character: { optionalSponsorDiscount: { amount: 2, race: "Minbari", actions: ["sponsor", "promote"] } } }),
+  behavior({id:"event.arms-race",event:{influenceCost:0,target:"none",fleetSponsorByRace:true,recordEffects:true,ops:[]}}),
   behavior({ id: "event.affirm-alliance", event: { influenceCost: 0, target: "none", sponsorAction: "affirm-alliance", recordEffects: true, ops: [] } }),
   behavior({ id: "event.crawling-chaos", event: { influenceCost: 0, target: "none", sponsorAction: "crawling-chaos", requireDrakhFaction: true, recordEffects: true, ops: [] } }),
   behavior({ id: "event.hindsight", event: { influenceCost: 0, target: "none", sponsorAction: "hindsight", recordEffects: true, ops: [] } }),
@@ -2077,6 +2087,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "enhancement.exploitation", enhancement: { attachTo: "location", allowNeutralizedHost: true, uniquePerHost: true, requireForeignRaceLocation: true, restoreCapturedLocationText: true } }),
   behavior({id:"event.find-focus",event:{influenceCost:8,target:"none",findFocus:true,irreversibleEffectReason:"Search and shuffle cannot be reversed (REV01).",ops:[{op:"findFocusAgenda"}]}}),
   behavior({id:"aftermath.foiled-scheme",aftermath:{needsWon:false,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,target:"initiator-agenda",failedMarginAtLeast:25,suppressHostAgendaPower:true,transferOnAgendaReplacement:true,remainsInPlay:true,validateTargetEntries:true,ops:[]}}),
+  behavior({id:"location.transfer-point-io",location:{optionalSponsorDiscountPerNamedCard:"Trade Pact"}}),
+  behavior({id:"character.wade",character:{costDiscountFromHighestRacePsi:true}}),
+  behavior({id:"group.underground-railroad",group:{discardIfControllerHasCharacterTrait:"Psi Cop",readyNeutralTeepDiscount:2,activated:{rotate:true,target:"character",requireNeutralTeep:true,validateTargets:true,ops:[{op:"grantCombatRestriction",restriction:"no-psi-attacks"}]}}}),
+  behavior({id:"character.surgeon-of-darkness",character:{sponsoredCharacterEnhancementsIrrevocable:true,ownChaosEnhancementDiscount:true,activated:{rotate:true,target:"none",validateTargets:true,ops:[{op:"grantChaos",amount:1}]}}}),
+  behavior({id:"fixture.character.irrevocable-sponsor",character:{sponsoredCharacterEnhancementsIrrevocable:true}}),
   behavior({id:"fixture.enhancement.faction-self-only",enhancement:{targetFaction:true,targetSelfFaction:true}}),
   behavior({id:"fixture.enhancement.faction-race-only",enhancement:{targetFaction:true,targetFactionRace:"Narn"}}),
   behavior({id:"enhancement.declaration-of-principles",enhancement:{global:true,irrevocable:true,declarationOfPrinciples:true}}),

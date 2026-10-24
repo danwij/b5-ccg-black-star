@@ -104,6 +104,10 @@ export interface ReadyActionReceipt {
   dispositions: Array<{actionId:string;revision:number;before:{canceled:boolean;preserved:boolean};after:{canceled:boolean;preserved:boolean};sourceId:string;generation:number}>;
 }
 export interface CardInstance {
+  sponsorshipLocationUse?: {id:string;generation:number;sponsorId:string;sponsorGeneration:number};
+  sourceChaosDiscount?: {amount:number;turn:number;grants?:Array<{amount:number;actionId:string}>};
+  /** Entry-local acquired text; independent of the sponsor after the grant. */
+  sponsoredIrrevocable?: {sourceId: string; sourceGeneration: number};
   chosenAttackTargetLabel?: string;
   contextualMarkGrants?: import("./contextual-marks").ContextualMarkGrant[];
   activeIsaAftermathPolicy?: boolean;
@@ -138,7 +142,7 @@ export interface CardInstance {
   purgedAttachedMarks?: Partial<Record<MarkName, number>>;
   textSuppressions?: Array<{ cardActionId?: string; id: string; sourceId: string; turn: number; generation: number }>;
   sustainedAbility?: { id: string; generation: number; spec: SustainedBoostSpec; targets: Array<{ id: string; generation: number }> };
-  combatRestrictions?: Array<{ id: string; kind: CombatRestriction; generation: number; untilTurn: number }>;
+  combatRestrictions?: Array<{ id: string; kind: CombatRestriction; generation: number; untilTurn: number; cardActionId?: string }>;
   /** Faction enhancement target, independent of controller. */
   enhancedFactionSeat?: string;
   purgedPrintedMarks?: Partial<Record<MarkName, number>>;
@@ -476,7 +480,7 @@ export interface OperationRecord {
   until?: ContinuousMod["until"];
   createsPsi?: boolean;
   sponsorActionReceipt?: {
-    mode: "affirm-alliance" | "seductive" | "crawling-chaos" | "hindsight";
+    mode: "affirm-alliance" | "seductive" | "crawling-chaos" | "hindsight" | "arms-race";
     characterId?: string;
     characterGeneration?: number;
     fromZone?: "hand" | "support";

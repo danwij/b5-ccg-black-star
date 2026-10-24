@@ -2,10 +2,74 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 954,
-  "assessedBlockedCount": 30,
-  "unreviewedCount": 924,
+  "blockedCount": 949,
+  "assessedBlockedCount": 31,
+  "unreviewedCount": 918,
   "tasks": [
+    {
+      "id": "sponsor-source-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:88",
+          "name": "Arms Race",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Target a race toward whom you have a tension of 4 or more. Rotate your ambassador to sponsor a fleet. The cost is reduced by one for each fleet in play loyal to the target race. Players of other races may increase their tension toward you by one."
+        },
+        {
+          "id": "owner:1432",
+          "name": "Surgeon of Darkness",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Rotate to place a Chaos Token on this character. Remove any number of Chaos Tokens from this character to reduce the cost of the next Character Enhancement he sponsors this turn by an equal amount.  Character Enhancements sponsored by this character gain the effect text Irrevocable."
+        },
+        {
+          "id": "owner:1559",
+          "name": "Transfer Point Io",
+          "type": "location",
+          "coverage": "enabled",
+          "effectiveText": "Location's Military may only be used to oppose conflicts targeting this location.  Rotate with a character when you sponsor a card besides a character. Reduce the cost of that card by the number of Trade Pacts in play."
+        },
+        {
+          "id": "owner:1583",
+          "name": "Underground Railroad",
+          "type": "group",
+          "coverage": "enabled",
+          "effectiveText": "Discard this group if it is in the same faction as a Psi Cop. While ready, your cost to sponsor and promote Neutral teeps is reduced by 2. Rotate this group and target a Neutral teep. The target cannot be attacked using Psi for the rest of this turn."
+        },
+        {
+          "id": "owner:1649",
+          "name": "Wade",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Your cost to sponsor and promote Wade is reduced by an amount equal to your race's tension level with the race (if any) with the single highest total Psi in play."
+        }
+      ],
+      "capability": "Sponsor-local token discounts, acquired Irrevocable, conditional sponsorship sources and racial Psi totals",
+      "evidence": "docs/sponsor-source-batch.md; sponsor-action-batch.md; optionalSponsorDiscount; enterPlay; cardIrrevocable; R2:p10:e3,p67:e3,p116:e7",
+      "gap": "Completed exactly Arms Race, Surgeon of Darkness, Transfer Point Io, Underground Railroad and Wade: 18,088 full-suite tests, 12,615 matrix cases and 98 selected-printing matrix cases pass. Dedicated tests cover 35 whole-card/source cases, 11 acquired-keyword cases and 4 semantic client cases (the fourth is a final UI-label check). Native optional spending, action cancellation/reversal, source generations, fleet entry continuation and current racial Psi pricing are complete. Credit Chip remains blocked in its separate action-scope package.",
+      "acceptance": "Complete printed text and exact source/recipient entries; actual sponsor versus host/faction; optional payments and snapshots; scope/cost floors and current values; source blanking/departure; keyword persistence versus new entries; internal versus external discard; irreversible/civil-war restrictions, client choices and all five matrix layers.",
+      "blockedCount": 0
+    },
+    {
+      "id": "credit-chip-action-scope",
+      "category": "rules-clarification-needed",
+      "cards": [
+        {
+          "id": "owner:295",
+          "name": "Credit Chip",
+          "type": "enhancement",
+          "coverage": "blocked",
+          "effectiveText": "Target character may discard this enhancement to reduce the Influence cost of an action by 2."
+        }
+      ],
+      "capability": "Host-owned action payment by discarding an enhancement",
+      "evidence": "docs/sponsor-source-batch.md; R1 action ownership; no named R2/RE entry; R3 inaccessible 2026-10-24",
+      "gap": "Resolve which host actions may use the optional cost reduction, including faction actions with a rotating character. Remains blocked; do not substitute a next-sponsor-only or arbitrary faction discount.",
+      "acceptance": "Scope ruling, native optional discard/payment, affordability, source entry, snapshot and reversal of later effects without refunding costs.",
+      "blockedCount": 1
+    },
     {
       "id": "sponsor-action-five",
       "category": "extension-needed",
@@ -2418,12 +2482,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:88",
-      "name": "Arms Race",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:89",
       "name": "Arrest Dissidents",
       "type": "conflict",
@@ -3039,12 +3097,6 @@
       "id": "owner:292",
       "name": "Covering Weaknesses",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:295",
-      "name": "Credit Chip",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {
@@ -6684,12 +6736,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1432",
-      "name": "Surgeon of Darkness",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1433",
       "name": "Surgical Strike",
       "type": "conflict",
@@ -7152,12 +7198,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1559",
-      "name": "Transfer Point Io",
-      "type": "location",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1560",
       "name": "Treachery",
       "type": "contingency",
@@ -7233,12 +7273,6 @@
       "id": "owner:1582",
       "name": "Underground Leader",
       "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1583",
-      "name": "Underground Railroad",
-      "type": "group",
       "category": "unreviewed"
     },
     {
@@ -7455,12 +7489,6 @@
       "id": "owner:1647",
       "name": "Vree Saucers",
       "type": "fleet",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1649",
-      "name": "Wade",
-      "type": "character",
       "category": "unreviewed"
     },
     {

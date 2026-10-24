@@ -1,24 +1,24 @@
 {
-  "generatedAt": "2026-10-24T08:15:57.330Z",
-  "enabledCount": 762,
-  "blockedCount": 954,
+  "generatedAt": "2026-10-24T10:05:23.260Z",
+  "enabledCount": 767,
+  "blockedCount": 949,
   "overlayLinkedCount": 13,
   "byType": {
-    "event": 186,
+    "event": 185,
     "conflict": 182,
     "enhancement": 148,
     "aftermath": 81,
     "contingency": 49,
-    "character": 174,
+    "character": 172,
     "agenda": 69,
     "fleet": 24,
-    "location": 16,
-    "group": 25
+    "location": 15,
+    "group": 24
   },
   "byBucket": {
     "search-shuffle": 60,
-    "activated-rotate": 271,
-    "enhancement-attach": 121,
+    "activated-rotate": 267,
+    "enhancement-attach": 120,
     "conflict-declare": 182,
     "marks": 246,
     "vote-isa-war-civil": 83,
@@ -27,12 +27,12 @@
     "complex-unclassified": 68,
     "aftermath-targeting": 134,
     "contingency": 66,
-    "sponsorship-replace": 219,
+    "sponsorship-replace": 215,
     "agenda": 105,
     "psi-corps": 18
   },
   "byReason": {
-    "needs-manual-worksheet": 954
+    "needs-manual-worksheet": 949
   },
   "blockedIds": [
     "owner:1",
@@ -85,7 +85,6 @@
     "owner:84",
     "owner:86",
     "owner:87",
-    "owner:88",
     "owner:89",
     "owner:90",
     "owner:93",
@@ -811,7 +810,6 @@
     "owner:1419",
     "owner:1420",
     "owner:1422",
-    "owner:1432",
     "owner:1433",
     "owner:1434",
     "owner:1435",
@@ -889,7 +887,6 @@
     "owner:1553",
     "owner:1557",
     "owner:1558",
-    "owner:1559",
     "owner:1560",
     "owner:1561",
     "owner:1563",
@@ -903,7 +900,6 @@
     "owner:1579",
     "owner:1581",
     "owner:1582",
-    "owner:1583",
     "owner:1584",
     "owner:1587",
     "owner:1589",
@@ -942,7 +938,6 @@
     "owner:1642",
     "owner:1644",
     "owner:1647",
-    "owner:1649",
     "owner:1650",
     "owner:1652",
     "owner:1653",

@@ -365,6 +365,10 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
  */
 export function interactionTypesFor(card: CardDefinition, behavior: Behavior | undefined): CardType[] {
   const into = new Set<CardType>();
+  if(card.id==="owner:88"){addType(into,"fleet");addType(into,"character");}
+  if(card.id==="owner:1432")addType(into,"enhancement");
+  if(card.id==="owner:1559")for(const type of ["character","fleet","location","enhancement","agenda","group","conflict"] as CardType[])addType(into,type);
+  if(["owner:1583","owner:1649"].includes(card.id))addType(into,"character");
   if (["owner:30","owner:37","owner:294","owner:643","owner:1311"].includes(card.id)) addType(into,"character");
   if (["owner:126","owner:238","owner:931","owner:1123"].includes(card.id)) { addType(into,"character"); addType(into,"fleet"); }
   if (card.id === "owner:126") addType(into,"location");
@@ -811,6 +815,13 @@ function mechanismKeysFor(behavior: Behavior | undefined, vanilla: boolean): str
   if (behavior.fleet?.extraDamageWhenAttackedPerLeaderMarks) keys.add("flag:extraDamageWhenAttackedPerLeaderMarks");
   if (behavior.character?.sponsorDiscountPerFactionMark) keys.add("flag:sponsorDiscountPerFactionMark");
   if (behavior.character?.optionalSponsorDiscount) keys.add("flag:optionalSponsorDiscount");
+  if(behavior.event?.fleetSponsorByRace)keys.add("flag:fleetSponsorByRace");
+  if(behavior.character?.ownChaosEnhancementDiscount)keys.add("flag:ownChaosEnhancementDiscount");
+  if(behavior.character?.sponsoredCharacterEnhancementsIrrevocable)keys.add("flag:sponsoredIrrevocable");
+  if(behavior.character?.costDiscountFromHighestRacePsi)keys.add("flag:highestRacePsiCost");
+  if(behavior.group?.readyNeutralTeepDiscount)keys.add("flag:readyNeutralTeepCost");
+  if(behavior.group?.discardIfControllerHasCharacterTrait)keys.add("flag:continuousTraitDiscard");
+  if(behavior.location?.optionalSponsorDiscountPerNamedCard)keys.add("flag:jointLocationSponsorDiscount");
   if (behavior.event?.sponsorAction) keys.add(`flag:sponsorAction:${behavior.event.sponsorAction}`);
   if (behavior.character?.sponsorDiscountOwnUnrestRace) keys.add("flag:sponsorDiscountOwnUnrestRace");
   if (behavior.fleet?.readyDamageIfDamaged) keys.add("flag:readyDamageIfDamaged");
