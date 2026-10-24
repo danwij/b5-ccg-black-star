@@ -2,10 +2,56 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 934,
+  "blockedCount": 929,
   "assessedBlockedCount": 37,
-  "unreviewedCount": 897,
+  "unreviewedCount": 892,
   "tasks": [
+    {
+      "id": "inspection-follow-on-discard-and-order",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:1124",
+          "name": "Precision Strike",
+          "type": "conflict",
+          "coverage": "blocked",
+          "effectiveText": "Requires 3 Shadow Marks to play.  Target one player.  If successful, look at one player's hand and, for each 5 points by which this conflict succeeded, discard one card of your choice."
+        },
+        {
+          "id": "owner:1464",
+          "name": "Telepathic Scan",
+          "type": "conflict",
+          "coverage": "blocked",
+          "effectiveText": "Target another player.  If successful, the target player must show you a number of random cards from his hand equal to the base Psi score of the character you first rotated to support the conflict (up to his entire hand).  Select and discard one of the cards."
+        },
+        {
+          "id": "owner:1513",
+          "name": "The Truth Is Out...",
+          "type": "enhancement",
+          "coverage": "blocked",
+          "effectiveText": "Target your ambassador's assistant. As an action, rotate the target and apply 4 influence to look at another player's hand. You may then apply 1 influence to place one Event card of your choice that you find there on top of that player's deck. You may not use this ability on a race-specific event or an event with \"Irrevocable\" in its effect text."
+        },
+        {
+          "id": "owner:1587",
+          "name": "Underutilized Resources",
+          "type": "enhancement",
+          "coverage": "blocked",
+          "effectiveText": "Rotate this enhancement to initiate an Intrigue conflict targeting another player. If this conflict succeeds, look at the target's hand. He must discard each card in his hand which is identical to a face-up card in play that he controls."
+        },
+        {
+          "id": "owner:1626",
+          "name": "Visions in Time",
+          "type": "conflict",
+          "coverage": "blocked",
+          "effectiveText": "Target another faction. Any Seeress or Techno-Mage may participate using her highest ability, which is doubled (during resolution). Seeress and Techno-Mage participants cannot be attacked (in this conflict). If successful, look at the top 10 cards of the target's deck. For each Seeress or Techno-Mage that supported the conflict, you may discard 1 of the cards. Place the remaining cards on top of his deck, in any order you choose."
+        }
+      ],
+      "capability": "Follow-on private hand discard and deck ordering using the reviewed inspection continuations",
+      "evidence": "Owner printing text; docs/private-inspection-five.md; beginCardInspection, inspectionQueue, promptInspectedDeckOrder and handDiscard receipts",
+      "gap": "Planning group, not an unlock estimate or selected implementation batch. Precision Strike needs complete Shadow-mark admission and margin-counted chosen discards. Telepathic Scan needs the historical first supporter's base Psi and random hand reveal followed by one chosen discard. The Truth Is Out... needs ambassador-assistant host rotation, two distinct influence payments and race-specific/Irrevocable Event exclusions. Underutilized Resources needs its enhancement-generated Intrigue conflict and current face-up controlled identity comparisons. Visions in Time additionally needs Seeress/Techno-mage participation permissions, highest-ability doubling, attack immunity, supporting-character discard counts and top-ten ordering. Each whole card still requires its full source stack and behavior worksheet before selection/enabling.",
+      "acceptance": "Historical versus current quantities, actual random reveal, optional choices and payment provenance, exact identities and face-up state, current deck prefix and discarded entries, native conflict/participation continuations, privacy, snapshots and applicable reversal.",
+      "blockedCount": 5
+    },
     {
       "id": "private-inspection-five",
       "category": "extension-needed",
@@ -14,43 +60,43 @@
           "id": "owner:220",
           "name": "Centauri Telepath",
           "type": "character",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Rotate Centauri Telepath to look at 3 random cards from one player's hand.  You may place one of these cards on the top of his deck."
         },
         {
           "id": "owner:636",
           "name": "Hidden Knowledge",
           "type": "event",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Requires 2 Vorlon Marks to play.  Apply up to 5 influence per player.  You may look at a number of cards from the top of each player's deck equal to the amount of influence you applied for that player.  Replace the cards in any order you desire."
         },
         {
           "id": "owner:693",
           "name": "Inflexible Plans",
           "type": "event",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Target a player with a Doom Mark. Look at the player's hand, and discard all but one copy of each event in his hand."
         },
         {
           "id": "owner:823",
           "name": "Looking Ahead",
           "type": "conflict",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "If successful, this conflict becomes a faction enhancement for you.  This enhancement allows you to, once per turn, look at the top card of your deck, then replace it either at the top or bottom of your deck."
         },
         {
           "id": "owner:1372",
           "name": "Snoop",
           "type": "enhancement",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Target a character you control with a Conspiracy Mark. You may rotate the target to look at one face-down Contingency Card in play."
         }
       ],
       "capability": "Private card inspection with ordered deck choices, hand reduction and face-down contingency access",
       "evidence": "docs/private-inspection-five.md; phase4-private-deck-order-foundation.test.ts; docs/deck-hand-inspection-batch.md; R2:p53:e10,p83:e3,p126:e12",
-      "gap": "Selected next exact-five batch; all five remain blocked. Typed private prefix inspection/reordering foundation is implemented with serialized, generation/key/owner-checked choices and atomic ordering. Remaining: Centauri Telepath random-hand return choice; Hidden Knowledge per-player payments and sequential reorder; Inflexible Plans duplicate-event discard/reversal; Looking Ahead success-to-enhancement and once-per-turn top/bottom action; Snoop host-paid private contingency inspection. Complete source stack, whole-card/client/matrix tests and exact-five catalog audit before enabling.",
+      "gap": "Completed all five: 18,969 full-suite tests and 13,241 matrix cases pass; 47 whole-card tests, 5 semantic client tests, 3 new canvas geometry cases and 272 exact-subject matrix cases cover the batch. Coverage is 787 enabled / 929 blocked / 13 overlay-linked; exact-five raw-field audit passes. Reuse atomic per-player payment allocation and optional inspection queues, deterministic random-hand top returns, native duplicate-event discard/reversal chains, host-paid private contingency inspection, success-gated faction conversion and once-per-turn source-action receipts. Looking Ahead gains enhancement targeting only after success and failed copies discard at cleanup.",
       "acceptance": "No information leaks or partial deck mutation; native costs/targets; identity-based duplicate retention; real host rotation and contingency secrecy; source/recipient lifecycle; snapshots; reversible discards versus irreversible inspection; all five matrix layers.",
-      "blockedCount": 5
+      "blockedCount": 0
     },
     {
       "id": "nightwatch-acquisition-five",
@@ -5846,12 +5892,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1124",
-      "name": "Precision Strike",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1125",
       "name": "Predestination",
       "type": "event",
@@ -6950,12 +6990,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1464",
-      "name": "Telepathic Scan",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1465",
       "name": "Temporary Aid",
       "type": "event",
@@ -7133,12 +7167,6 @@
       "id": "owner:1512",
       "name": "The Trap Is Sprung",
       "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1513",
-      "name": "The Truth Is Out...",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {
@@ -7376,12 +7404,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1587",
-      "name": "Underutilized Resources",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1589",
       "name": "Unexpected Activity",
       "type": "event",
@@ -7481,12 +7503,6 @@
       "id": "owner:1622",
       "name": "Vicious Rumors",
       "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1626",
-      "name": "Visions in Time",
-      "type": "conflict",
       "category": "unreviewed"
     },
     {

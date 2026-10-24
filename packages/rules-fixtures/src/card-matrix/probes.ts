@@ -1,3 +1,4 @@
+import {privateInspectionIds,probePrivateInspection} from "../private-inspection-five-fixtures";
 import {nightwatchIds,probeNightwatch} from "../nightwatch-five-fixtures";
 import {markOfferIds,probeMarkOffer} from "../mark-offer-fixtures";
 import {drawPolicyIds,probeDrawPolicy} from "../draw-policy-fixtures";
@@ -301,6 +302,7 @@ export function probeSpot(plan: CardTestPlan): void {
  * attack exchange / participation / influence floors.
  */
 export function probeCore(plan: CardTestPlan): void {
+  if(privateInspectionIds.includes(plan.card.id)){probePrivateInspection(plan.card);return;}
   if(nightwatchIds.includes(plan.card.id)){probeNightwatch(plan.card);return;}
   if(markOfferIds.includes(plan.card.id)){probeMarkOffer(plan.card);return;}
   if(drawPolicyIds.includes(plan.card.id)){probeDrawPolicy(plan.card);return;}
@@ -363,6 +365,7 @@ export function probeCore(plan: CardTestPlan): void {
  * Also asserts the nearest illegal neighbor when a target kind exists.
  */
 export function probeMechanism(plan: CardTestPlan): void {
+  if(privateInspectionIds.includes(plan.card.id)){probePrivateInspection(plan.card);return;}
   if(nightwatchIds.includes(plan.card.id)){probeNightwatch(plan.card);return;}
   if(markOfferIds.includes(plan.card.id)){probeMarkOffer(plan.card);return;}
   if(drawPolicyIds.includes(plan.card.id)){probeDrawPolicy(plan.card);return;}
@@ -2397,6 +2400,7 @@ export function probeMechanism(plan: CardTestPlan): void {
  * Asserts type eligibility and, for fleet-AOE aftermaths, that each fleet is a participant target.
  */
 export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefinition, interactType: CardType): void {
+  if(privateInspectionIds.includes(plan.card.id)){probePrivateInspection(plan.card,counterpart);return;}
   if(nightwatchIds.includes(plan.card.id)){probeNightwatch(plan.card,counterpart);return;}
   if(markOfferIds.includes(plan.card.id)){probeMarkOffer(plan.card,counterpart);return;}
   if(drawPolicyIds.includes(plan.card.id)){probeDrawPolicy(plan.card,counterpart);return;}
@@ -2739,6 +2743,7 @@ export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefini
  * Layer: property — short sequence keeps invariants after the card is in the match.
  */
 export function probeProperty(plan: CardTestPlan): void {
+  if(privateInspectionIds.includes(plan.card.id)){probePrivateInspection(plan.card);return;}
   if(nightwatchIds.includes(plan.card.id)){probeNightwatch(plan.card);return;}
   if(markOfferIds.includes(plan.card.id)){probeMarkOffer(plan.card);return;}
   if(drawPolicyIds.includes(plan.card.id)){probeDrawPolicy(plan.card);return;}

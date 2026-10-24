@@ -385,6 +385,8 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
   if(["owner:1519","owner:1104","owner:1362","owner:150","owner:1617"].includes(card.id))addType(into,"character");
   if(card.id==="owner:1104")addType(into,"conflict");
   if(card.id==="owner:1617")addType(into,"fleet");
+  if(["owner:220","owner:636","owner:693","owner:823"].includes(card.id))for(const type of ["character","group","fleet","location","enhancement","event","agenda","conflict","aftermath","contingency"]as CardType[])addType(into,type);
+  if(card.id==="owner:1372"){addType(into,"character");addType(into,"contingency");}
   const inspectionOps=[...(behavior?.event?.ops??[]),...(behavior?.group?.activated?.ops??[]),...(behavior?.character?.activatedChoices??[]).flatMap(c=>c.ops)];
   if(inspectionOps.some(op=>op.op==="inspectDeckAndBottom" || op.op==="revealSponsorTopCharacter" || op.op==="inspectHandsFromRotations" || (op.op==="inspectCards" && op.deckEnd==="bottom")))for(const type of ["character","group","fleet","location","enhancement","event","agenda","conflict","aftermath","contingency"]as CardType[])addType(into,type);
   if(behavior?.group?.activatedChoices?.some(choice=>choice.target==="conflict"))addType(into,"conflict");

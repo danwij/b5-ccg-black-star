@@ -393,7 +393,7 @@ export function gainInfluence(
 export function tableEnhancements(state:MatchState,catalog:Map<string,CardDefinition>) {
   return Object.values(state.instances).flatMap(source=>{
     const effect=getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.enhancement;
-    return effect && ["support","innerCircle"].includes(source.zone) && !source.neutralized && !source.faceDown && !cardTextBlanked(state,source,catalog) ? [{source,effect}] : [];
+    return effect && (!effect.activated?.requireFactionEnhancement || Boolean(source.enhancedFactionSeat)) && ["support","innerCircle"].includes(source.zone) && !source.neutralized && !source.faceDown && !cardTextBlanked(state,source,catalog) ? [{source,effect}] : [];
   });
 }
 

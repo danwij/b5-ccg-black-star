@@ -237,7 +237,7 @@ export function layoutMatchTable(
       (card) => card.controllerSeat === opponent.seatId && isBoardZone(card.zone) && !card.hidden,
     );
     const handCount = observation.opponentHandCounts[opponent.seatId] ?? 0;
-    const shownHand = observation.cards.filter(card => card.ownerSeat === opponent.seatId && card.zone === "hand" && !card.hidden);
+    const shownHand = observation.cards.filter(card => card.ownerSeat === opponent.seatId && (card.zone === "hand" || card.zone === "deck") && !card.hidden);
     opponents.push({
       seatId: opponent.seatId,
       role: "facing",
@@ -277,7 +277,7 @@ export function layoutMatchTable(
           h: dockH,
           label: `${opponent.displayName} · ${handCount} in hand · ${influenceText(opponent, false)}`,
         },
-        board: placeRow(observation.cards.filter(card => card.ownerSeat === opponent.seatId && card.zone === "hand" && !card.hidden),
+        board: placeRow(observation.cards.filter(card => card.ownerSeat === opponent.seatId && (card.zone === "hand" || card.zone === "deck") && !card.hidden),
           opponentHandY + dockH + 6 + pileH + 6, 3, width, margin,
           Math.round(Math.min(cardH, Math.max(64, centerY - (opponentHandY + dockH + 6 + pileH) - 12)) * 356 / 510),
           Math.min(cardH, Math.max(64, centerY - (opponentHandY + dockH + 6 + pileH) - 12)), phone),

@@ -42,6 +42,9 @@ export type EffectOp =
   | {op:"spreadUnrestFromShadowInfluence"}
   | {op:"inspectDeckAndBottom";amount:number;who:"actor"|"target"}
   | {op:"inspectDeckAndReorder";amount:number;who:"actor"|"target"}
+  | {op:"inspectRandomHandAndTop";amount:number}
+  | {op:"inspectPaidDecks"}
+  | {op:"reduceDuplicateEvents"}
   | {op:"revealSponsorTopCharacter"}
   | {op:"inspectHandsFromRotations"}
   | {op:"boostRaceCharacters";race:string;excludeTrait?:string;abilities:AbilityName[];amount:number}
@@ -478,12 +481,13 @@ export interface CharacterAbilityTrade {
 }
 
 export interface AbilityActionSpec {
-  effect: "rotate" | "damage";
+  effect: "rotate" | "damage" | "inspect-contingency";
   teepPayer?: boolean;
   compare?: {source:AbilityName;target:AbilityName|"highest";targetPositive?:boolean};
 }
 
 export interface EventBehavior {
+  targetFactionMark?: MarkName;
   forbidActorRace?: string;
   targetOwnLoyalCharacter?: boolean;
   ambassadorMarkOffer?: "shadow" | "vorlon";
@@ -516,7 +520,7 @@ export interface EventBehavior {
   requireDiscardCount?: number;
   targetPrintedCostPayment?: { multiplier: number; minimum?: number; vorlonRequirement?: boolean };
   promoteOwnLoyalConspiracy?: boolean;
-  chooseInfluence?: "military-strength" | "next-turn-investment" | "draw-return" | "return-half" | "reveal-agendas";
+  chooseInfluence?: "military-strength" | "next-turn-investment" | "draw-return" | "return-half" | "reveal-agendas" | "per-player-inspection";
   effectTextCost?: "ready-neutral-characters" | "intrigue-conflicts";
   variableInfluence?: VariableInfluenceSpec;
   requireTargetAmbassador?: boolean;
@@ -646,6 +650,8 @@ export interface DiscardRecoveryAction {
 }
 
 export interface ActivatedBehavior {
+  requireFactionEnhancement?: boolean;
+  oncePerTurn?: boolean;
   requireSourceTrait?: string;
   targetForeignFactionRace?: boolean;
   requireTargetControlled?: boolean;
@@ -1055,6 +1061,7 @@ export interface GroupBehavior {
 
 /** Enhancement continuous / activated effects. */
 export interface EnhancementBehavior {
+  requireHostMark?: MarkName;
   globalPaidDrawAction?: {cost:number};
   hostAbilityAction?: AbilityActionSpec;
   extraCardConflict?: boolean;
@@ -1919,6 +1926,11 @@ function behavior(entry: Behavior): Behavior {
 }
 
 const BASE_BEHAVIORS: readonly Behavior[] = [
+  behavior({id:"event.inflexible-plans",event:{influenceCost:1,target:"faction",allowSelfFactionTarget:true,targetFactionMark:"doom",recordEffects:true,ops:[{op:"reduceDuplicateEvents"}]}}),
+  behavior({id:"event.hidden-knowledge",event:{target:"none",influenceCost:0,marksRequired:2,requireFactionMarks:{mark:"vorlon",amount:2},chooseInfluence:"per-player-inspection",recordEffects:true,ops:[{op:"inspectPaidDecks"}]}}),
+  behavior({id:"character.centauri-telepath",character:{activated:{rotate:true,target:"faction",allowSelfFactionTarget:true,validateTargets:true,ops:[{op:"inspectRandomHandAndTop",amount:3}]}}}),
+  behavior({id:"enhancement.snoop",enhancement:{attachTo:"character",requireHostMark:"conspiracy",allowNeutralizedHost:true,hostAbilityAction:{effect:"inspect-contingency"}}}),
+  behavior({id:"conflict.looking-ahead",conflict:{conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,onWin:[{op:"attachSelfAsFactionEnhancement"}]},enhancement:{activated:{requireFactionEnhancement:true,rotate:false,allowRotated:true,oncePerTurn:true,target:"none",validateTargets:true,ops:[{op:"inspectDeckAndBottom",amount:1,who:"actor"}]}}}),
   behavior({id:"event.xenophobia",event:{influenceCost:3,target:"controlled-character",forbidActorRace:"Human",targetOwnLoyalCharacter:true,recordEffects:true,ops:[{op:"grantTrait",trait:"Nightwatch"}]}}),
   behavior({id:"contingency.newtons-third-law",contingency:{trigger:"hostAttacksForeignCharacter",attachTo:"character",requiresConflictCard:false,requireHostOwnLoyalty:true,ops:[{op:"grantTrait",trait:"Nightwatch"}]}}),
   behavior({id:"character.malcontent",character:{onSponsoredLoyaltyToController:true,selfTraitAbilityBonuses:[{trait:"Nightwatch",ability:"diplomacy",amount:1},{trait:"Nightwatch",ability:"intrigue",amount:1}],attackModifiers:{requireTrait:"Nightwatch",opponentNotControllerRace:true,attackerOnly:true,outgoing:3}}}),

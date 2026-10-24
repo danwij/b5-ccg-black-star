@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 934 blocked printings; 37 assessed; 897 unreviewed. 78 work packages cover the assessed sample. These are not 78 missing engine primitives.
+Current generated pool: 929 blocked printings; 37 assessed; 892 unreviewed. 79 work packages cover the assessed sample. These are not 79 missing engine primitives.
 
 ## How to use
 
@@ -27,23 +27,43 @@ This order uses reuse and bounded scope within the sample, not a claim about the
 
 ## Work packages
 
-### private-inspection-five
+### inspection-follow-on-discard-and-order
 
 Classification: extension-needed. Currently blocked: 5.
+
+Capability: Follow-on private hand discard and deck ordering using the reviewed inspection continuations.
+
+Cards:
+
+- Precision Strike (owner:1124; conflict; blocked)
+- Telepathic Scan (owner:1464; conflict; blocked)
+- The Truth Is Out... (owner:1513; enhancement; blocked)
+- Underutilized Resources (owner:1587; enhancement; blocked)
+- Visions in Time (owner:1626; conflict; blocked)
+
+Existing code to inspect: Owner printing text; docs/private-inspection-five.md; beginCardInspection, inspectionQueue, promptInspectedDeckOrder and handDiscard receipts.
+
+Remaining assessment/work: Planning group, not an unlock estimate or selected implementation batch. Precision Strike needs complete Shadow-mark admission and margin-counted chosen discards. Telepathic Scan needs the historical first supporter's base Psi and random hand reveal followed by one chosen discard. The Truth Is Out... needs ambassador-assistant host rotation, two distinct influence payments and race-specific/Irrevocable Event exclusions. Underutilized Resources needs its enhancement-generated Intrigue conflict and current face-up controlled identity comparisons. Visions in Time additionally needs Seeress/Techno-mage participation permissions, highest-ability doubling, attack immunity, supporting-character discard counts and top-ten ordering. Each whole card still requires its full source stack and behavior worksheet before selection/enabling.
+
+Acceptance focus: Historical versus current quantities, actual random reveal, optional choices and payment provenance, exact identities and face-up state, current deck prefix and discarded entries, native conflict/participation continuations, privacy, snapshots and applicable reversal.
+
+### private-inspection-five
+
+Classification: extension-needed. Currently blocked: 0.
 
 Capability: Private card inspection with ordered deck choices, hand reduction and face-down contingency access.
 
 Cards:
 
-- Centauri Telepath (owner:220; character; blocked)
-- Hidden Knowledge (owner:636; event; blocked)
-- Inflexible Plans (owner:693; event; blocked)
-- Looking Ahead (owner:823; conflict; blocked)
-- Snoop (owner:1372; enhancement; blocked)
+- Centauri Telepath (owner:220; character; enabled)
+- Hidden Knowledge (owner:636; event; enabled)
+- Inflexible Plans (owner:693; event; enabled)
+- Looking Ahead (owner:823; conflict; enabled)
+- Snoop (owner:1372; enhancement; enabled)
 
 Existing code to inspect: docs/private-inspection-five.md; phase4-private-deck-order-foundation.test.ts; docs/deck-hand-inspection-batch.md; R2:p53:e10,p83:e3,p126:e12.
 
-Remaining assessment/work: Selected next exact-five batch; all five remain blocked. Typed private prefix inspection/reordering foundation is implemented with serialized, generation/key/owner-checked choices and atomic ordering. Remaining: Centauri Telepath random-hand return choice; Hidden Knowledge per-player payments and sequential reorder; Inflexible Plans duplicate-event discard/reversal; Looking Ahead success-to-enhancement and once-per-turn top/bottom action; Snoop host-paid private contingency inspection. Complete source stack, whole-card/client/matrix tests and exact-five catalog audit before enabling.
+Remaining assessment/work: Completed all five: 18,969 full-suite tests and 13,241 matrix cases pass; 47 whole-card tests, 5 semantic client tests, 3 new canvas geometry cases and 272 exact-subject matrix cases cover the batch. Coverage is 787 enabled / 929 blocked / 13 overlay-linked; exact-five raw-field audit passes. Reuse atomic per-player payment allocation and optional inspection queues, deterministic random-hand top returns, native duplicate-event discard/reversal chains, host-paid private contingency inspection, success-gated faction conversion and once-per-turn source-action receipts. Looking Ahead gains enhancement targeting only after success and failed copies discard at cleanup.
 
 Acceptance focus: No information leaks or partial deck mutation; native costs/targets; identity-based duplicate retention; real host rotation and contingency secrecy; source/recipient lifecycle; snapshots; reversible discards versus irreversible inspection; all five matrix layers.
 

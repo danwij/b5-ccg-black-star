@@ -104,6 +104,7 @@ export interface ReadyActionReceipt {
   dispositions: Array<{actionId:string;revision:number;before:{canceled:boolean;preserved:boolean};after:{canceled:boolean;preserved:boolean};sourceId:string;generation:number}>;
 }
 export interface CardInstance {
+  inspectionAllocations?: Array<{seatId:string;amount:number}>;
   eventMode?: string;
   revealedHandKey?: string;
   globalDrawUses?: Array<{turn:number;seatId:string}>;
@@ -397,6 +398,7 @@ export type OperationKind =
   | "readySkip"
   | "turnRule"
   | "handDiscard"
+  | "handReductionReversal"
   | "effectTextApplication"
   | "damageRemoval"
   | "garrisonDuty"
@@ -522,6 +524,7 @@ export interface AftermathPlayRecord {
 
 /** Ledger entry for an event play (Not Meant to Be / REV). */
 export interface EventPlayRecord {
+  handReductionSeat?: string;
   irrevocableWhileTargetDrakhSeat?: string;
   origin?: {zone:"discard"; ownerSeat:string; permissionSourceId:string};
   sourceEntryGeneration?:number;
@@ -614,6 +617,7 @@ export interface DrawRecord extends DrawContext {
 }
 
 export interface MatchState {
+  inspectionQueue?: {actor:string;sourceId:string;allocations:Array<{seatId:string;amount:number}>};
   traitBenefits?: Array<{id:string;sourceId:string;sourceGeneration:number;targetId:string;generation:number;seatId:string}>;
   traitBenefitResume?: {pending:PendingChoice|null};
   drawAwards?: {queue:Array<{seatId:string;count:number;sourceId:string;generation:number}>;returnSeat:string;after:"buy"|"action"|"event"};

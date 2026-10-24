@@ -184,6 +184,14 @@ describe("match table layout", () => {
 
 
 describe("private shown-hand geometry", () => {
+  it.each([[1200,800,2],[390,844,2],[390,844,3]])("%s by %s with %s seats exposes only privately shown foreign deck cards",(width,height,seats)=>{
+    const observation=baseObservation();if(seats===3)observation.factions.push({...observation.factions[1],seatId:"seat-3"});
+    observation.cards.push(...Array.from({length:3},(_,index)=>({...observation.hand[0],viewRef:`deck-shown-${index}`,ownerSeat:"seat-2",controllerSeat:"seat-2",zone:"deck" as const})));
+    observation.pending={decisionId:"review-deck",chooserSeat:"seat-1",youAreChooser:true,publicPrompt:"Reviewing a deck",decision:{decisionId:"review-deck",kind:"hand-inspection",optional:false,prompt:"Review shown deck",chooserSeat:"seat-1",min:1,max:1,options:[{id:"done",label:"Finished reviewing"}]}};
+    const layout=layoutMatchTable(width,height,observation),lane=layout.opponents.find(l=>l.seatId==="seat-2")!;expect(lane.board.map(entry=>entry.card.viewRef)).toEqual(["deck-shown-0","deck-shown-1","deck-shown-2"]);
+    for(const card of lane.board){expect(card.y+card.h).toBeLessThanOrEqual(layout.prompt.y);expect(hitTable(layout.hits,card.x+card.w/2,card.y+card.h/2)?.viewRef).toBe(card.card.viewRef);}
+  });
+
   it.each([[1200, 700], [390, 844]])("%s by %s keeps multi-seat shown cards clear of other decks", (width, height) => {
     const observation = baseObservation(); observation.factions.push({ ...observation.factions[1], seatId: "seat-3" });
     observation.cards.push(...Array.from({ length: 3 }, (_, index) => ({ ...observation.hand[0], viewRef: "shown-" + index, ownerSeat: "seat-2", controllerSeat: "seat-2", zone: "hand" as const })));

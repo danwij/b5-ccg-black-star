@@ -11281,7 +11281,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate Centauri Telepath to look at 3 random cards from one player's hand.  You may place one of these cards on the top of his deck."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.centauri-telepath"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "centauri_telepath.webp"
@@ -11298,9 +11300,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.centauri-telepath; docs/private-inspection-five.md; phase4-private-inspection-five.test.ts; private-inspection-five-choice.test.ts; R1 Deck/Owner/Discarding/Actions; R2:p17:e7,p53:e10,p83:e3,p126:e12.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -32470,7 +32472,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires 2 Vorlon Marks to play.  Apply up to 5 influence per player.  You may look at a number of cards from the top of each player's deck equal to the amount of influence you applied for that player.  Replace the cards in any order you desire."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.hidden-knowledge"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "hidden_knowledge.webp"
@@ -32487,9 +32491,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: event.hidden-knowledge; docs/private-inspection-five.md; phase4-private-inspection-five.test.ts; private-inspection-five-choice.test.ts; R1 Deck/Owner/Discarding/Actions; R2:p17:e7,p53:e10,p83:e3,p126:e12.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -35346,7 +35350,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a player with a Doom Mark. Look at the player's hand, and discard all but one copy of each event in his hand."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.inflexible-plans"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "inflexible_plans.webp"
@@ -35363,9 +35369,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.inflexible-plans; docs/private-inspection-five.md; phase4-private-inspection-five.test.ts; private-inspection-five-choice.test.ts; R1 Deck/Owner/Discarding/Actions; R2:p17:e7,p53:e10,p83:e3,p126:e12.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -42024,7 +42030,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If successful, this conflict becomes a faction enhancement for you.  This enhancement allows you to, once per turn, look at the top card of your deck, then replace it either at the top or bottom of your deck."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.looking-ahead"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "looking_ahead.webp"
@@ -42041,9 +42049,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, search-shuffle, enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.looking-ahead; docs/private-inspection-five.md; phase4-private-inspection-five.test.ts; private-inspection-five-choice.test.ts; R1 Deck/Owner/Discarding/Actions; R2:p17:e7,p53:e10,p83:e3,p126:e12.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -69945,7 +69953,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a character you control with a Conspiracy Mark. You may rotate the target to look at one face-down Contingency Card in play."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.snoop"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "snoop.webp"
@@ -69962,9 +69972,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, contingency, activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: enhancement.snoop; docs/private-inspection-five.md; phase4-private-inspection-five.test.ts; private-inspection-five-choice.test.ts; R1 Deck/Owner/Discarding/Actions; R2:p17:e7,p53:e10,p83:e3,p126:e12.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

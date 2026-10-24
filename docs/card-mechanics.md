@@ -2182,3 +2182,8 @@ grantTrait stores a source-attributed, recipient-generation-scoped acquired trai
 ## Nightwatch acquisition and conditional benefits
 
 Acquired-trait transitions queue source/recipient-attributed public benefit choices while preserving the prior pending decision. Earned permanent ability/mark benefits are secondary consequences and survive later trait/source loss or reversal of the granting event. Native custody caps apply at sponsor/entry/control transfer. Foreign-character post-attack contingencies retain actual attack loyalty/type/entry through damage cleanup. Trait-conditional ability arrays, attack bonuses and possessed self marks use central current-state queries; target-race/war activation prices share menu, target preview and payment logic. See docs/nightwatch-batch.md and phase4-nightwatch-five.test.ts.
+
+
+## Private inspection and per-player payment continuations
+
+The private-inspection five batch (`docs/private-inspection-five.md`) adds per-recipient effect-text payment allocation with atomic aggregate affordability, a serialized optional inspection queue and ordered top-prefix replacement. Actual private inspection uses REV03; source costs remain separate from reversible effects. The specifically sourced Inflexible Plans hand-reduction receipts support native reversal/reversal-of-reversal against the current hand. Host-granted contingency inspection pays the character's rotation and preserves the contingency's face-down state; target menus never disclose its name. All clients use the same semantic choices and chooser-only projection.
