@@ -104,6 +104,7 @@ export interface ReadyActionReceipt {
   dispositions: Array<{actionId:string;revision:number;before:{canceled:boolean;preserved:boolean};after:{canceled:boolean;preserved:boolean};sourceId:string;generation:number}>;
 }
 export interface CardInstance {
+  chosenAttackTargetLabel?: string;
   contextualMarkGrants?: import("./contextual-marks").ContextualMarkGrant[];
   activeIsaAftermathPolicy?: boolean;
   convertedCardType?: "aftermath";
@@ -283,6 +284,8 @@ export interface Commitment {
 }
 
 export interface ConflictState {
+  attackNeutralizations?: Array<{victimId:string;victimGeneration:number;seatId:string;attackerId:string;attackerGeneration:number;attackerSeat:string}>;
+  participationMarkGrants?: Array<{id:string;mark:MarkName;amount:number}>;
   deckInspectionReward?: {sourceId:string;deckSeat:string;amount:number;applied?:boolean};
   elderTarget?: "shadow"|"vorlon";
   elderRewardApplied?: boolean;
@@ -381,6 +384,8 @@ export type OperationKind =
   | "garrisonDuty"
   | "temporaryMarkGrant"
   | "contextualMarkPurge"
+  | "contextualMarkGrant"
+  | "conflictParticipationMark"
   | "conflictDiscard"
   | "oppositionPermission"
   | "leadershipClear"

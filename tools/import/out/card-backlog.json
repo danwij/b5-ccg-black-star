@@ -2,8 +2,8 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 974,
-  "assessedBlockedCount": 36,
+  "blockedCount": 969,
+  "assessedBlockedCount": 31,
   "unreviewedCount": 938,
   "tasks": [
     {
@@ -1086,43 +1086,43 @@
           "id": "owner:1519",
           "name": "Thenta Makur",
           "type": "group",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "All Narn characters in play gain a Strife Mark while Thenta Makur is in play."
         },
         {
           "id": "owner:1104",
           "name": "Play for Keeps",
           "type": "event",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Target a conflict. All characters gain a Strife Mark while participating in the conflict."
         },
         {
           "id": "owner:1362",
           "name": "Silent Majority",
           "type": "enhancement",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "You may rotate a Nightwatch character and target a Multiple Nightwatch character you control to cause the target to gain a Strife Mark for the rest of this turn."
         },
         {
           "id": "owner:150",
           "name": "Blood Oath",
           "type": "aftermath",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Target a participant character, and choose a player whose character opposed the conflict.  The target participant character gains a Strife Mark when attacking characters controlled by that player."
         },
         {
           "id": "owner:1617",
           "name": "Vendetta",
           "type": "aftermath",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Target one of your characters.  Play only after another player has neutralized one of your supporting characters in an attack.  Your target character gains a Strife Mark whenever attacking the neutralized character's attacker."
         }
       ],
       "capability": "Source-bound, conflict-participation, turn and attack-context Strife grant receipts",
       "evidence": "docs/contextual-strife-batch.md; contextual-marks.ts; phase4-contextual-mark-foundation.test.ts; R2:p124:e2-e4,p47:e3",
-      "gap": "Batch in progress: typed serialized grant/depletion foundation is integrated with possessed-mark queries, purge, reversal and native-entry reset. No printing enabled. Remaining: native grant issuance/symbolic marks and replacement handling for Thenta Makur; reversible conflict grant operation for Play for Keeps; Nightwatch rotation/target choice for Silent Majority; eligible-opponent choice for Blood Oath; attack-neutralization history and aftermath eligibility for Vendetta; full worksheets, command/client/matrix tests and completion gates.",
+      "gap": "All five full printings implemented. Typed entry, participation and attack-context grants; symbolic marks; source-bound depletion and replacement; Nightwatch payment choices; Lost aftermath choices and supporting-row attack-neutralization provenance; ledger reversal/replay. Completed all five printings: 17,470 full-suite tests, 12,157 matrix cases, 110 selected-printing matrix cases and 56 dedicated card/foundation/client tests pass. Final evidence is in docs/contextual-strife-batch.md",
       "acceptance": "Exactly five full printings. Initial and later entries; purge must not refresh a grant; source and recipient generations; actual participation rather than supplied strength; outgoing attack versus retaliation; real choices, timing, source teardown, replacement, snapshots and reversal.",
-      "blockedCount": 5
+      "blockedCount": 0
     },
     {
       "id": "fixed-ability-and-printed-fleet-penalties",

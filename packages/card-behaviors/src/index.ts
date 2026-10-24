@@ -98,6 +98,8 @@ export type EffectOp =
   | { op: "rotateTargetIfReady" }
   | { op: "boostConflictParticipantCharacters"; role: "support" | "oppose"; ability: AbilityName; amount: number }
   | { op: "temporaryMark"; mark: MarkName; amount: number }
+  | { op: "conflictParticipationMark"; mark: MarkName; amount: number }
+  | { op: "contextualAttackMark"; attacking: ({kind:"seat";seatId:string}|{kind:"card";entry:{id:string;generation:number}}) & {characterOnly?:boolean} }
   | { op: "repeatAmbassadorShadowVorlonMarks" }
   | { op: "discardConflictCard" }
   | { op: "garrisonDuty" }
@@ -613,6 +615,8 @@ export interface DiscardRecoveryAction {
 }
 
 export interface ActivatedBehavior {
+  requireTargetControlled?: boolean;
+  requireTargetMultiple?: boolean;
   currentAbilityCost?: {ability:AbilityName;divisor:number};
   opsTargetSelf?: boolean;
   /** Ordered, original-owner discard access; never infer chronology from enumeration. */
@@ -627,7 +631,7 @@ export interface ActivatedBehavior {
   oppositionPerInitiatorUnrest?: number;
   targetChosenEffectRace?: boolean;
   payTargetPrintedCostWithoutDiscount?: boolean;
-  rotateNamedCost?: {name:string;type:CardType};
+  rotateNamedCost?: {name?:string;trait?:string;type:CardType};
   pickOwnTensionRace?: boolean;
   conflictInitiatorMarks?: {mark:MarkName;minimum:number};
   requireTargetEventInfluenceGain?: boolean;
@@ -950,6 +954,7 @@ export interface CharacterBehavior {
 }
 
 export interface GroupBehavior {
+  entryCharacterMarks?: {race:string;mark:MarkName;amount:number};
   additionalPsiInspection?: boolean;
   sponsorOutsideCorpsQuota?: boolean;
   halfCostWithPsiCopAmbassador?: boolean;
@@ -1470,6 +1475,7 @@ export interface EnhancementOpenControlByPurge {
 }
 
 export interface AftermathBehavior {
+  attackMark?: "opposing-player" | "neutralizing-attacker";
   failedMarginAtLeast?: number;
   suppressHostAgendaPower?: boolean;
   transferOnAgendaReplacement?: boolean;
@@ -1821,6 +1827,7 @@ export interface LocationBehavior {
 }
 
 export interface Behavior {
+  symbolicMarks?: boolean;
   isaAftermathPolicy?: "free-trade" | "universal-policeman";
   discardRecoveryActions?: DiscardRecoveryAction[];
   constructionDiscount?: { amount: number; fleetsOnly?: boolean };
@@ -2180,6 +2187,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "group.star-chamber", group: { ambassadorGrantsPrintedMarks: true, activated: { rotate: true, target: "character", requireTargetMark: "conspiracy", validateTargets: true, sustainedBoost: { kind: "ability", ability: "intrigue", targetMarkAmount: "conspiracy" }, ops: [] } } }),
   behavior({ id: "group.voice-of-the-resistance", group: { activated: { rotate: true, influenceCost: 3, target: "any-in-play", requireTargetTrait: "Media", validateTargets: true, ops: [{ op: "rotateTargetIfReady" }, { op: "suppressTextUntilEot", anyCard: true }] } } }),
   behavior({ id: "event.security-override", event: { influenceCost: 2, recordEffects: true, target: "conflict", conflictType: "intrigue", chooseParticipantRole: true, ops: [{ op: "boostConflictParticipantCharacters", role: "support", ability: "intrigue", amount: 1 }] } }),
+  behavior({id:"aftermath.blood-oath",symbolicMarks:true,aftermath:{attackMark:"opposing-player",needsWon:false,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,target:"any-participant",allowParticipantLeaders:true,anyPlayerMayPlay:true,validateTargetEntries:true,remainsInPlay:true,ops:[]}}),
+  behavior({id:"aftermath.vendetta",symbolicMarks:true,aftermath:{attackMark:"neutralizing-attacker",needsWon:false,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,target:"character",requireTargetOwnController:true,anyPlayerMayPlay:true,validateTargetEntries:true,remainsInPlay:true,ops:[]}}),
+  behavior({id:"group.thenta-makur",symbolicMarks:true,group:{entryCharacterMarks:{race:"Narn",mark:"strife",amount:1}}}),
+  behavior({id:"event.play-for-keeps",event:{influenceCost:1,target:"conflict",recordEffects:true,ops:[{op:"conflictParticipationMark",mark:"strife",amount:1}]}}),
+  behavior({id:"enhancement.silent-majority",enhancement:{activated:{rotate:false,allowRotated:true,target:"character",requireTargetControlled:true,requireTargetMultiple:true,requireTargetTrait:"Nightwatch",rotateNamedCost:{trait:"Nightwatch",type:"character"},validateTargets:true,ops:[{op:"temporaryMark",mark:"strife",amount:1}]}}}),
   behavior({ id: "event.big-guns", event: { influenceCost: 1, recordEffects: true, target: "any-in-play", targetMarkRequired: "strife", ops: [{ op: "temporaryMark", mark: "strife", amount: 1 }] } }),
   behavior({ id: "event.evidence-of-shadows", event: { influenceCost: 5, recordEffects: true, target: "none", ops: [{ op: "repeatAmbassadorShadowVorlonMarks" }, { op: "gainShadowInfluence", amount: 1 }] } }),
   behavior({ id: "event.like-unto-the-gods", event: { influenceCost: 1, target: "none", requireAllMajorAgendasBeforeShadowWar: true, irreversibleEffectReason: "The Shadow War ends only when an effect specifically says so (R2 1999-12-09).", ops: [{ op: "startShadowWar" }] } }),

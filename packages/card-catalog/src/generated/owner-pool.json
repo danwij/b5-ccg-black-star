@@ -7667,7 +7667,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a participant character, and choose a player whose character opposed the conflict.  The target participant character gains a Strife Mark when attacking characters controlled by that player."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.blood-oath"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "blood_oath.webp"
@@ -7684,9 +7686,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, aftermath-targeting] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: aftermath.blood-oath; docs/contextual-strife-batch.md; phase4-contextual-strife.test.ts; contextual-strife-choice.test.ts; R1 marks, Lost aftermaths, participation and attack; R2:p47:e3,p59:e10,p124:e2-e4.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -56303,7 +56305,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a conflict. All characters gain a Strife Mark while participating in the conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.play-for-keeps"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "play_for_keeps.webp"
@@ -56320,9 +56324,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.play-for-keeps; docs/contextual-strife-batch.md; phase4-contextual-strife.test.ts; contextual-strife-choice.test.ts; R1 marks, Lost aftermaths, participation and attack; R2:p47:e3,p59:e10,p124:e2-e4.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -69390,7 +69394,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You may rotate a Nightwatch character and target a Multiple Nightwatch character you control to cause the target to gain a Strife Mark for the rest of this turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.silent-majority"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "silent_majority.webp"
@@ -69407,9 +69413,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: enhancement.silent-majority; docs/contextual-strife-batch.md; phase4-contextual-strife.test.ts; contextual-strife-choice.test.ts; R1 marks, Lost aftermaths, participation and attack; R2:p47:e3,p59:e10,p124:e2-e4.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -77330,7 +77336,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "All Narn characters in play gain a Strife Mark while Thenta Makur is in play."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.thenta-makur"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "thenta_makur.webp"
@@ -77347,9 +77355,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: group.thenta-makur; docs/contextual-strife-batch.md; phase4-contextual-strife.test.ts; contextual-strife-choice.test.ts; R1 marks, Lost aftermaths, participation and attack; R2:p47:e3,p59:e10,p124:e2-e4.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -82313,7 +82321,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target one of your characters.  Play only after another player has neutralized one of your supporting characters in an attack.  Your target character gains a Strife Mark whenever attacking the neutralized character's attacker."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.vendetta"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "vendetta.webp"
@@ -82330,9 +82340,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, aftermath-targeting] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: aftermath.vendetta; docs/contextual-strife-batch.md; phase4-contextual-strife.test.ts; contextual-strife-choice.test.ts; R1 marks, Lost aftermaths, participation and attack; R2:p47:e3,p59:e10,p124:e2-e4.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

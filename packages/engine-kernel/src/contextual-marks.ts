@@ -1,4 +1,4 @@
-import type { MarkName } from "@b5/rules-api";
+import type { CardDefinition, MarkName } from "@b5/rules-api";
 import type { CardInstance, MatchState } from "./model";
 
 export interface MarkEntryRef { id: string; generation: number }
@@ -6,6 +6,7 @@ export interface MarkEntryRef { id: string; generation: number }
 /** Serialized grant identity and depletion; deriving a value never creates a mark. */
 export interface ContextualMarkGrant {
   id: string;
+  originId?: string;
   recipientGeneration: number;
   mark: MarkName;
   amount: number;
@@ -13,14 +14,14 @@ export interface ContextualMarkGrant {
   source?: MarkEntryRef;
   untilTurn?: number;
   participatingIn?: string;
-  attacking?: { kind: "seat"; seatId: string } | { kind: "card"; entry: MarkEntryRef };
+  attacking?: ({ kind: "seat"; seatId: string } | { kind: "card"; entry: MarkEntryRef }) & {characterOnly?:boolean};
 }
 
 const inPlay = (card: CardInstance) => ["support", "innerCircle", "agenda"].includes(card.zone);
 
 export function contextualMarkActive(
   state: MatchState, recipient: CardInstance, grant: ContextualMarkGrant,
-  sourceActive: (source: CardInstance) => boolean,
+  sourceActive: (source: CardInstance) => boolean, catalog?: Map<string,CardDefinition>,
 ): boolean {
   if (!inPlay(recipient) || recipient.entryGeneration !== grant.recipientGeneration) return false;
   if (grant.untilTurn !== undefined && state.turn > grant.untilTurn) return false;
@@ -39,6 +40,7 @@ export function contextualMarkActive(
     if (!attack || attack.attackerId !== recipient.id || !target || !inPlay(target)) return false;
     if (attack.attackerGeneration !== undefined && attack.attackerGeneration !== recipient.entryGeneration) return false;
     if (attack.targetGeneration !== undefined && attack.targetGeneration !== target.entryGeneration) return false;
+    if (grant.attacking.characterOnly && catalog?.get(target.definitionId)?.primaryType !== "character") return false;
     if (grant.attacking.kind === "seat") {
       if (target.controllerSeat !== grant.attacking.seatId) return false;
     } else if (target.id !== grant.attacking.entry.id || target.entryGeneration !== grant.attacking.entry.generation) return false;
@@ -47,9 +49,9 @@ export function contextualMarkActive(
 }
 
 export function contextualMarkTotal(state: MatchState, recipient: CardInstance, mark: MarkName,
-  sourceActive: (source: CardInstance) => boolean): number {
+  sourceActive: (source: CardInstance) => boolean, catalog?: Map<string,CardDefinition>): number {
   return (recipient.contextualMarkGrants ?? []).reduce((total, grant) => total +
-    (grant.mark === mark && contextualMarkActive(state, recipient, grant, sourceActive) ? Math.max(0, grant.amount - grant.purged) : 0), 0);
+    (grant.mark === mark && contextualMarkActive(state, recipient, grant, sourceActive, catalog) ? Math.max(0, grant.amount - grant.purged) : 0), 0);
 }
 
 /** Re-evaluating entry hooks must not refresh a depleted grant. */
@@ -63,12 +65,12 @@ export function addContextualMark(recipient: CardInstance, grant: Omit<Contextua
 
 /** Return exact deltas so reversal can restore only these grants on this entry. */
 export function purgeContextualMarks(state: MatchState, recipient: CardInstance, mark: MarkName, amount: number,
-  sourceActive: (source: CardInstance) => boolean): Array<{ id: string; amount: number }> {
+  sourceActive: (source: CardInstance) => boolean, catalog?: Map<string,CardDefinition>): Array<{ id: string; amount: number }> {
   if (!Number.isSafeInteger(amount) || amount < 0) throw new Error("A mark purge requires a nonnegative integer amount.");
   const deltas: Array<{ id: string; amount: number }> = [];
   for (const grant of recipient.contextualMarkGrants ?? []) {
     if (!amount) break;
-    if (grant.mark !== mark || !contextualMarkActive(state, recipient, grant, sourceActive)) continue;
+    if (grant.mark !== mark || !contextualMarkActive(state, recipient, grant, sourceActive, catalog)) continue;
     const removed = Math.min(amount, Math.max(0, grant.amount - grant.purged));
     if (!removed) continue;
     grant.purged += removed;

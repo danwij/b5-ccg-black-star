@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 974 blocked printings; 36 assessed; 938 unreviewed. 69 work packages cover the assessed sample. These are not 69 missing engine primitives.
+Current generated pool: 969 blocked printings; 31 assessed; 938 unreviewed. 69 work packages cover the assessed sample. These are not 69 missing engine primitives.
 
 ## How to use
 
@@ -585,21 +585,21 @@ Acceptance focus: Both elder forces, exact threshold, source stacking/blanking/r
 
 ### contextual-strife-five
 
-Classification: extension-needed. Currently blocked: 5.
+Classification: extension-needed. Currently blocked: 0.
 
 Capability: Source-bound, conflict-participation, turn and attack-context Strife grant receipts.
 
 Cards:
 
-- Thenta Makur (owner:1519; group; blocked)
-- Play for Keeps (owner:1104; event; blocked)
-- Silent Majority (owner:1362; enhancement; blocked)
-- Blood Oath (owner:150; aftermath; blocked)
-- Vendetta (owner:1617; aftermath; blocked)
+- Thenta Makur (owner:1519; group; enabled)
+- Play for Keeps (owner:1104; event; enabled)
+- Silent Majority (owner:1362; enhancement; enabled)
+- Blood Oath (owner:150; aftermath; enabled)
+- Vendetta (owner:1617; aftermath; enabled)
 
 Existing code to inspect: docs/contextual-strife-batch.md; contextual-marks.ts; phase4-contextual-mark-foundation.test.ts; R2:p124:e2-e4,p47:e3.
 
-Remaining assessment/work: Batch in progress: typed serialized grant/depletion foundation is integrated with possessed-mark queries, purge, reversal and native-entry reset. No printing enabled. Remaining: native grant issuance/symbolic marks and replacement handling for Thenta Makur; reversible conflict grant operation for Play for Keeps; Nightwatch rotation/target choice for Silent Majority; eligible-opponent choice for Blood Oath; attack-neutralization history and aftermath eligibility for Vendetta; full worksheets, command/client/matrix tests and completion gates.
+Remaining assessment/work: All five full printings implemented. Typed entry, participation and attack-context grants; symbolic marks; source-bound depletion and replacement; Nightwatch payment choices; Lost aftermath choices and supporting-row attack-neutralization provenance; ledger reversal/replay. Completed all five printings: 17,470 full-suite tests, 12,157 matrix cases, 110 selected-printing matrix cases and 56 dedicated card/foundation/client tests pass. Final evidence is in docs/contextual-strife-batch.md
 
 Acceptance focus: Exactly five full printings. Initial and later entries; purge must not refresh a grant; source and recipient generations; actual participation rather than supplied strength; outgoing attack versus retaliation; real choices, timing, source teardown, replacement, snapshots and reversal.
 

@@ -258,6 +258,7 @@ export interface PublicCard {
   neutralized: boolean;
   constructionTokens?: number;
   chosenEffectRace?: string;
+  chosenAttackTargetLabel?: string;
   chaos?: number;
   normalDamage: number;
   severeDamage: number;
