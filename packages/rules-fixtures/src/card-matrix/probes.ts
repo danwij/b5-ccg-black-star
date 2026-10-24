@@ -1,3 +1,4 @@
+import {turnEventIds,probeTurnEvent} from "../turn-event-fixtures";
 import {abilityRotationIds,probeAbilityRotation} from "../ability-rotation-fixtures";
 import {contextualStrifeIds,probeContextualStrife} from "../contextual-strife-fixtures";
 import {deckInspectionIds,probeDeckInspection} from "../deck-hand-inspection-fixtures";
@@ -296,6 +297,7 @@ export function probeSpot(plan: CardTestPlan): void {
  */
 export function probeCore(plan: CardTestPlan): void {
   if(deckInspectionIds.includes(plan.card.id)){probeDeckInspection(plan.card.id);return;}
+  if(turnEventIds.includes(plan.card.id)){probeTurnEvent(plan.card);return;}
   if(abilityRotationIds.includes(plan.card.id)){probeAbilityRotation(plan.card);return;}
   if(contextualStrifeIds.includes(plan.card.id)){probeContextualStrife(plan.card);return;}
   if(groupActivationIds.includes(plan.card.id)){probeGroupActivation(plan.card.id);return;}
@@ -352,6 +354,7 @@ export function probeCore(plan: CardTestPlan): void {
  */
 export function probeMechanism(plan: CardTestPlan): void {
   if(deckInspectionIds.includes(plan.card.id)){probeDeckInspection(plan.card.id);return;}
+  if(turnEventIds.includes(plan.card.id)){probeTurnEvent(plan.card);return;}
   if(abilityRotationIds.includes(plan.card.id)){probeAbilityRotation(plan.card);return;}
   if(contextualStrifeIds.includes(plan.card.id)){probeContextualStrife(plan.card);return;}
   if(groupActivationIds.includes(plan.card.id)){probeGroupActivation(plan.card.id);return;}
@@ -2380,6 +2383,7 @@ export function probeMechanism(plan: CardTestPlan): void {
  */
 export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefinition, interactType: CardType): void {
   if(deckInspectionIds.includes(plan.card.id)){probeDeckInspection(plan.card.id,counterpart);return;}
+  if(turnEventIds.includes(plan.card.id)){probeTurnEvent(plan.card,counterpart);return;}
   if(abilityRotationIds.includes(plan.card.id)){probeAbilityRotation(plan.card,counterpart);return;}
   if(contextualStrifeIds.includes(plan.card.id)){probeContextualStrife(plan.card,counterpart);return;}
   if(groupActivationIds.includes(plan.card.id)){probeGroupActivation(plan.card.id,counterpart);return;}
@@ -2716,6 +2720,7 @@ export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefini
  */
 export function probeProperty(plan: CardTestPlan): void {
   if(deckInspectionIds.includes(plan.card.id)){probeDeckInspection(plan.card.id);return;}
+  if(turnEventIds.includes(plan.card.id)){probeTurnEvent(plan.card);return;}
   if(abilityRotationIds.includes(plan.card.id)){probeAbilityRotation(plan.card);return;}
   if(contextualStrifeIds.includes(plan.card.id)){probeContextualStrife(plan.card);return;}
   if(groupActivationIds.includes(plan.card.id)){probeGroupActivation(plan.card.id);return;}

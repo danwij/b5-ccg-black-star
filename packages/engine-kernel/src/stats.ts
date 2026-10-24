@@ -781,6 +781,11 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
   if(allBonus && !blocksIncrease && ability!=="military" && (ability!=="psi" || total>0) && !cardTextBlanked(state,card,catalog) && whileBonusApplies(state,card,{conflictBoldTrait:allBonus.trait,anyParticipationRole:true},catalog))total+=allBonus.amount;
   if(!blocksIncrease)total += markedSupporterOppositionBonus(state,card,ability,catalog);
   total += card.continuous.filter(mod => mod.afterModifiers && mod.ability === ability && continuousActive(state, mod)).reduce((sum, mod) => sum + mod.amount, 0);
+  for (const rule of state.turnRules ?? []) {
+    if (rule.kind !== "halve-sponsored-abilities" || rule.startTurn > state.turn || rule.endTurn < state.turn || !actionActive(state, rule.cardActionId)) continue;
+    const receipt = rule.sponsoredAbilityReductions?.find(entry => entry.id === card.id && entry.generation === card.entryGeneration);
+    total += receipt?.amounts[ability] ?? 0;
+  }
   return total;
 }
 

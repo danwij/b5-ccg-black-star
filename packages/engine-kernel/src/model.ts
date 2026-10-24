@@ -412,6 +412,8 @@ export type OperationKind =
   | "chaos";
 
 export interface OperationRecord {
+  /** Direct delayed effect belongs to this turn rule, not to the action that triggered it. */
+  causalRuleId?: string;
   withdrawnCommitments?: Array<{conflictId:string;entry:Commitment}>;
   readyReceipt?: ReadyActionReceipt;
   afterModifiers?: boolean;
@@ -529,6 +531,8 @@ export interface GrantLink {
 }
 
 export interface TurnRuleEffect {
+  /** Fixed-at-sponsorship reductions, bound to the recipient entry rather than its controller. */
+  sponsoredAbilityReductions?: Array<{id: string; generation: number; amounts: Partial<Record<AbilityName, number>>}>;
   actorSeat?: string;
   targetSeat?: string;
   cardActionId?: string;

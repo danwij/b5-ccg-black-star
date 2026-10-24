@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 964 blocked printings; 31 assessed; 933 unreviewed. 70 work packages cover the assessed sample. These are not 70 missing engine primitives.
+Current generated pool: 959 blocked printings; 31 assessed; 928 unreviewed. 71 work packages cover the assessed sample. These are not 71 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,26 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### turn-event-policies-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Turn-long sponsored-entry, rotation-damage, attack-damage and sponsorship/event-cost policies.
+
+Cards:
+
+- Behind the Curve (owner:126; event; enabled)
+- Cloud of Doom (owner:238; event; enabled)
+- Mob Violence (owner:931; event; enabled)
+- Precise Targeting (owner:1123; event; enabled)
+- The Opposition Rises (owner:1500; event; enabled)
+
+Existing code to inspect: docs/turn-event-policies-batch.md; activeTurnRules; enterPlay; markRotated; attackDamageProposal; sponsorCost; eventInfluenceCost; R1 Double, etc..
+
+Remaining assessment/work: Completed all five full printings: 17,874 full-suite tests, 12,467 matrix cases, 248 selected-printing matrix cases and 59 dedicated whole-card/client tests pass. Reuse generation-local sponsored-entry receipts, fresh-rotation damage with direct delayed-effect provenance, current non-Neutral race attack bonuses, actual source-attributed severe overflow/leader packets and live faction sponsorship/event surcharges including variable reversal costs. Full evidence is recorded in docs/turn-event-policies-batch.md.
+
+Acceptance focus: Full printed texts; sponsor versus put/return/replace; every native rotation path and damage protection; attack/return distinctions and same-race checks; actual severe packets and leader entries; live versus snapshot unrest; player choices, affordability, expiry, reversal and all five matrix layers.
 
 ### ability-rotation-five
 

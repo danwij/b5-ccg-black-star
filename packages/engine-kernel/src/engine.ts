@@ -2099,8 +2099,8 @@ export class Engine {
         options.push({ id: `sponsor:${card.id}`, label: `Sponsor ${definition.name} for ${cost} influence.${this.factionMaySponsor(seat, card) ? " No character rotates." : " Sponsor rotates."}` });
       }
       if (behavior?.event && this.eventPlayLegal(seatId, card)) {
-        const quoted = this.targetsFor(seatId, behavior.event.target).filter(target => this.eventCharacterTargetLegal(behavior.event!, target)).map(target => this.eventInfluenceCost(seatId, card, target.id));
-        const high = this.eventInfluenceCost(seatId, card, null);
+        const quoted = behavior.event.target === "reversible-event" ? this.eligibleReversiblePlays(seatId).map(play => this.eventInfluenceCost(seatId, card, play.id)) : this.targetsFor(seatId, behavior.event.target).filter(target => this.eventCharacterTargetLegal(behavior.event!, target)).map(target => this.eventInfluenceCost(seatId, card, target.id));
+        const high = behavior.event.target === "reversible-event" && quoted.length ? Math.max(...quoted) : this.eventInfluenceCost(seatId, card, null);
         const low = Math.min(high, ...quoted);
         const price = low === high ? `${low}` : `${low}–${high}, depending on target`;
         const selectionPrice = behavior.event.selection === "newly-sponsored" ? "Apply 4 influence per selected card." :
@@ -5253,10 +5253,17 @@ export class Engine {
     return 0;
   }
 
+  /** A persistent cost policy evaluates the target faction's current unrest at each payment. */
+  private unrestPlaySurcharge(actor: string): number {
+    return this.activeTurnRules("unrest-play-surcharge").filter(rule => rule.targetSeat === actor).length * faction(this.state, actor).unrest;
+  }
+
   private eventInfluenceCost(actor: string, source: CardInstance, targetId: string | null): number {
+    const reversal = this.behavior(source)?.event?.ops.some(op => op.op === "reverseEventPlay") && this.state.eventPlays.find(play => play.id === targetId);
+    if (reversal) return reversal.influencePaid + 2 * reversal.marksRequired + this.unrestPlaySurcharge(actor);
     const target = targetId ? this.state.instances[targetId] : undefined;
     const discount = !this.behavior(source)?.event?.targetPrintedCostPayment && target?.controllerSeat === actor && this.inPlay(target) && !this.hostTextBlanked(target) ? this.behavior(target)?.character?.ownEventOnSelfDiscount ?? 0 : 0;
-    return Math.max(0, (this.behavior(source)?.event?.influenceCost ?? 0) + this.eventEffectTextCost(source, targetId, actor) + this.shadowCardSurcharge(faction(this.state, actor), this.def(source)) - discount);
+    return Math.max(0, (this.behavior(source)?.event?.influenceCost ?? 0) + this.eventEffectTextCost(source, targetId, actor) + this.unrestPlaySurcharge(actor) + this.shadowCardSurcharge(faction(this.state, actor), this.def(source)) - discount);
   }
 
   private eventHostProtected(actor: string, targetId: string | null, targetKind?: string): boolean {
@@ -5387,7 +5394,7 @@ export class Engine {
       if (!play || !this.eligibleReversiblePlays(actor).some((entry) => entry.id === play.id)) {
         throw new Error("That event play cannot be reversed.");
       }
-      influencePaid = play.influencePaid + 2 * play.marksRequired;
+      influencePaid = this.eventInfluenceCost(actor, card, targetId);
     }
     if (behavior.event.pickTensionDestinationRace && !destinationRace && targetId) {
       const fromSeat = this.targetSeat([targetId], actor);
@@ -5635,7 +5642,7 @@ export class Engine {
     if (["draw-return","return-half","reveal-agendas"].includes(behavior.event.chooseInfluence ?? "") || behavior.event.ops.some(op => op.op === "blindDiscardToDeck" || op.op === "refreshShadowHands")) {delete this.state.instances[card.id];this.state.instances[card.id]=card;}
     this.log("public", `${this.name(actor)} plays ${this.def(card).name}.`);
     if (!isReversal) {
-      const operationIds = this.state.operations.slice(opStart).map((op) => op.id);
+      const operationIds = this.state.operations.slice(opStart).filter(op => !op.causalRuleId).map((op) => op.id);
       const hasSearch = behavior.event.ops.some((op) => op.op === "searchDeck" || op.op === "filteredDeckSearch");
       this.state.eventPlays.push({
         id: `event-play-${this.state.nextSerial++}`,
@@ -5913,7 +5920,7 @@ export class Engine {
       }
       if (op.op === "turnRule") {
         const id = "turn-rule-" + this.state.nextSerial++, turn = this.state.turn + (op.nextTurn ? 1 : 0);
-        (this.state.turnRules ??= []).push({ id, kind: op.kind, sourceId: source.id, cardActionId: op.kind==="ignore-player-power" ? undefined : this.ongoingActionId(source), actorSeat:op.kind==="ignore-player-power"?actor:undefined,targetSeat:op.kind==="ignore-player-power"?this.targetSeat(targets,actor):undefined, startTurn: turn, endTurn: turn, race: op.kind === "avert-tension" ? op.race ?? seat.race : undefined, fromRace: op.fromRace, passedSeats: [] });
+        (this.state.turnRules ??= []).push({ id, kind: op.kind, sourceId: source.id, cardActionId: op.kind==="ignore-player-power" ? undefined : this.ongoingActionId(source), actorSeat:op.kind==="ignore-player-power" || op.kind==="fleet-severe-to-leader"?actor:undefined,targetSeat:op.kind==="ignore-player-power" || op.kind==="unrest-play-surcharge"?this.targetSeat(targets,actor):undefined, startTurn: turn, endTurn: turn, race: op.kind === "avert-tension" ? op.race ?? seat.race : undefined, fromRace: op.fromRace, passedSeats: [] });
         this.recordBenefit({ kind: "turnRule", ruleEffectId: id, seatId: actor, amount: 1 }); continue;
       }
 
@@ -8144,8 +8151,27 @@ export class Engine {
 
   /** Track every new rotation, including action costs that bypass on-rotate triggers. */
   private markRotated(card: CardInstance): void {
+    if (card.rotated) return;
     card.rotated = true;
     card.rotationSequence = this.state.nextSerial++;
+    if (this.def(card).primaryType === "character") {
+      for (const rule of this.activeTurnRules("doom-rotation-damage")) {
+        const amount = this.markTotal(card, "doom");
+        if (amount > 0) this.applyRotationRuleDamage(card, amount, rule);
+      }
+    }
+  }
+
+  private applyRotationRuleDamage(card: CardInstance, amount: number, rule: NonNullable<MatchState["turnRules"]>[number]): void {
+    const start = this.state.operations.length, recording = this.recordingEventEffects;
+    this.recordingEventEffects = true;
+    try { this.damage(card, amount, false, rule.sourceId, true); }
+    finally { this.recordingEventEffects = recording; }
+    const receipts = this.state.operations.slice(start).filter(entry => entry.kind === "damage" && entry.targetInstanceId === card.id && entry.sourceInstanceId === rule.sourceId && !entry.causalRuleId);
+    for (const receipt of receipts) { receipt.causalRuleId = rule.id; receipt.conflictId = undefined; receipt.aftermathPlayId = undefined; }
+    const grant = this.state.operations.find(entry => entry.kind === "turnRule" && entry.ruleEffectId === rule.id);
+    const play = grant && this.state.eventPlays.find(event => event.operationIds.includes(grant.id));
+    if (play) play.operationIds.push(...receipts.map(entry => entry.id));
   }
 
   /** Rotate a card and apply fleet-on-rotate influence (Ipsha Battleglobe). */
@@ -9167,6 +9193,7 @@ export class Engine {
         this.strifeAttackDamage(attacker) +
         this.attackOutgoingBonus(attacker);
       outgoingAttack+=this.agendaFleetAttackBonus(attacker,target);
+      outgoingAttack += this.sameRaceAttackBonus(attacker, target);
       outgoingAttack += this.activeHostEnhancements(attacker).reduce((sum, effect) => sum + (effect.hostAttackOutgoingBonus ?? 0), 0);
       const perTeep = this.hostTextBlanked(attacker) ? 0 : this.behavior(attacker)?.character?.attackBonusPerTeepNeutralizedThisTurn ?? 0;
       if (perTeep) outgoingAttack += perTeep * Object.values(this.state.instances).filter(other => other.controllerSeat === attacker.controllerSeat && this.inPlay(other) && this.def(other).primaryType === "character" &&
@@ -9316,7 +9343,7 @@ export class Engine {
       const card = this.state.instances[proposal.recipientId];
       if (card?.entryGeneration === proposal.recipientGeneration && this.inPlay(card)) {
         const wasNeutralized=card.neutralized;
-        this.checkNeutralization(card);
+        this.checkNeutralization(card, amounts[batch.proposals.indexOf(proposal)] > 0 ? proposal.sourceId ?? undefined : undefined);
         const source=proposal.sourceId?this.state.instances[proposal.sourceId]:undefined,conflict=this.state.conflicts.find(c=>c.id===this.state.attackContext?.conflictId);
         if(!wasNeutralized && card.neutralized && card.zone==="support" && this.def(card).primaryType==="character" && proposal.attack && amounts[batch.proposals.indexOf(proposal)]>0 && source && source.controllerSeat!==card.controllerSeat && conflict)
           (conflict.attackNeutralizations??=[]).push({victimId:card.id,victimGeneration:card.entryGeneration,seatId:card.controllerSeat,attackerId:source.id,attackerGeneration:source.entryGeneration,attackerSeat:source.controllerSeat});
@@ -10184,8 +10211,8 @@ export class Engine {
   private damage(card: CardInstance, amount: number, attack: boolean, sourceId = this.damageSourceId, record = false): void {
     const applied = attack ? this.ignoreFirstAttackPoints(card,this.resist(card, amount)) : amount;
     const before=card.normalDamage;this.addNormalDamage(card, applied,sourceId);
-    if(record)this.recordBenefit({kind:"damage",seatId:card.controllerSeat,amount:card.normalDamage-before,targetInstanceId:card.id,targetEntryGeneration:card.entryGeneration});
-    this.checkNeutralization(card);
+    if(record)this.recordBenefit({kind:"damage",seatId:card.controllerSeat,amount:card.normalDamage-before,sourceInstanceId:sourceId,targetInstanceId:card.id,targetEntryGeneration:card.entryGeneration});
+    this.checkNeutralization(card, sourceId);
   }
 
   private factionHasDoomMark(seatId: string): boolean {
@@ -10346,7 +10373,10 @@ export class Engine {
   }
 
   private addSevereDamage(card: CardInstance, amount: number, sourceId = this.damageSourceId): void {
-    if(amount>0)card.severeDamage+=this.protectCommandDamage(card,amount,"severe",sourceId);
+    if (amount <= 0) return;
+    const applied = this.protectCommandDamage(card, amount, "severe", sourceId);
+    card.severeDamage += applied;
+    if (applied > 0 && card.neutralized) this.applyFleetSevereToLeaders(card, applied, sourceId);
   }
 
   private addNormalDamage(card: CardInstance, amount: number, sourceId = this.damageSourceId): void {
@@ -10379,7 +10409,7 @@ export class Engine {
     if (this.inPlay(card) && !this.hostTextBlanked(card) && this.behavior(card)?.location?.removeWhenNeutralized) { this.banIdentity(this.def(card)); this.removeInstance(card, "removed"); }
   }
 
-  private checkNeutralization(card: CardInstance): void {
+  private checkNeutralization(card: CardInstance, damageSourceId?: string): void {
     if (card.ignoreNormalDamageUntilEot || actionGrantAmount(this.state,card,"ignoreDamage") > 0) return;
     if (card.neutralized || card.zone === "deck" || card.zone === "hand" || card.zone === "discard") return;
     const definition = this.def(card);
@@ -10398,6 +10428,7 @@ export class Engine {
       card.neutralizedAtTurn = this.state.turn;
       if (definition.primaryType === "fleet") {
         this.neutralizeFleetLeaders(card);
+        if (excess > 0) this.applyFleetSevereToLeaders(card, excess, damageSourceId);
       }
       if (definition.primaryType === "location") {
         for (const conflict of this.state.conflicts) {
@@ -10416,6 +10447,17 @@ export class Engine {
       .flatMap((source) => this.behavior(source)?.enhancement ? [this.behavior(source)!.enhancement!] : []);
   }
 
+  /** Duplicate actual newly inflicted severe damage; historical totals are never copied. */
+  private applyFleetSevereToLeaders(fleet: CardInstance, amount: number, sourceId?: string): void {
+    const source = sourceId ? this.state.instances[sourceId] : undefined;
+    if (!source || !fleet.neutralized || this.def(source).primaryType !== "fleet" || this.def(fleet).primaryType !== "fleet") return;
+    const copies = this.activeTurnRules("fleet-severe-to-leader").filter(rule => rule.actorSeat === source.controllerSeat).length;
+    if (!copies) return;
+    for (const leader of Object.values(this.state.instances).filter(card => this.inPlay(card) && ledFleetIds(this.state, card).includes(fleet.id))) {
+      this.addSevereDamage(leader, amount * copies, source.id);
+    }
+  }
+
   private neutralizeFleetLeaders(fleet: CardInstance): void {
     if (this.activeHostEnhancements(fleet).some((effect) => effect.protectsFleetLeaders)) return;
     for (const leader of Object.values(this.state.instances).filter((other) => ledFleetIds(this.state, other).includes(fleet.id))) {
@@ -10429,6 +10471,12 @@ export class Engine {
     const attacker=this.state.attackContext && this.state.instances[this.state.attackContext.attackerId];
     if(attacker && this.state.attackContext?.targetId===card.id && elderFleetAssaultActive(this.state,attacker,this.deps.catalog))return 0;
     return actionGrantAmount(this.state,card,"suppressStrife")>0?0:2*this.markTotal(card,"strife");
+  }
+
+  private sameRaceAttackBonus(attacker: CardInstance, target: CardInstance): number {
+    const race = this.race(attacker);
+    return this.def(attacker).primaryType === "character" && this.def(target).primaryType === "character" && race && race !== "Neutral" && race === this.race(target)
+      ? this.activeTurnRules("same-race-attack-damage").length * faction(this.state, target.controllerSeat).unrest : 0;
   }
 
   private agendaFleetAttackBonus(attacker:CardInstance,target:CardInstance):number{
@@ -10690,6 +10738,7 @@ export class Engine {
 
   private factionCostDelta(seat: FactionState, definition: CardDefinition, promotion = false, race = definition.printedRace): number {
     let delta = !promotion && definition.primaryType === "character" && (!race || race === "Neutral") ? 2 * this.activeConflictPolicies("neutral-sponsor-cost").length : 0;
+    if (!promotion) delta += this.unrestPlaySurcharge(seat.seatId);
     const agenda = this.activeAgenda(seat);
     const controlledCards = controlled(this.state, seat.seatId).filter(card => this.inPlay(card));
     if (!promotion && definition.primaryType === "fleet" && agenda?.fleetDiscountWhenNone && !controlledCards.some(card => this.def(card).primaryType === "fleet")) delta -= agenda.fleetDiscountWhenNone;
@@ -12197,6 +12246,22 @@ export class Engine {
     return true;
   }
 
+  /** R1 Double, etc.: a later sponsor entry receives a sequential halving.
+   * The event owns its receipt: reversal removes the direct modifier without
+   * undoing sponsorship, its costs, or later independent ability changes.
+   */
+  private applySponsoredAbilityRules(card: CardInstance): void {
+    if (!["character", "fleet"].includes(this.def(card).primaryType)) return;
+    for (const rule of this.activeTurnRules("halve-sponsored-abilities")) {
+      const receipts = rule.sponsoredAbilityReductions ??= [];
+      if (receipts.some(receipt => receipt.id === card.id && receipt.generation === card.entryGeneration)) continue;
+      const amounts = Object.fromEntries(ABILITIES.map(ability => [ability,
+        -Math.floor(currentAbility(this.state, card, this.def(card), ability, this.deps.catalog) / 2)]));
+      receipts.push({id: card.id, generation: card.entryGeneration, amounts});
+    }
+    this.checkNeutralization(card);
+  }
+
   private enterPlay(
     card: CardInstance,
     zone: CardInstance["zone"],
@@ -12308,6 +12373,7 @@ export class Engine {
         this.applyOps(controller, card, characterBehavior.onSponsored, []);
       }
     }
+    if(method==="sponsor")this.applySponsoredAbilityRules(card);
     if(method==="sponsor")this.otherLoyalCardSponsored(sponsoringSeat,card);
     if(this.behavior(card)?.group?.chooseEffectRaceOnEntry){
       const races=this.effectRaceChoices();this.prompt(this.choice({chooserSeat:controller,kind:"list",optional:false,visibility:"public",prompt:"Choose the race this group affects.",publicPrompt:`${this.name(controller)} is choosing a race.`,options:races.map(id=>({id,label:id})),min:1,max:1,resume:{flow:"group-effect-race",sourceId:card.id,generation:card.entryGeneration,sponsored:method==="sponsor"}}));

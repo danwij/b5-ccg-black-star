@@ -2,10 +2,56 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 964,
+  "blockedCount": 959,
   "assessedBlockedCount": 31,
-  "unreviewedCount": 933,
+  "unreviewedCount": 928,
   "tasks": [
+    {
+      "id": "turn-event-policies-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:126",
+          "name": "Behind the Curve",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "All characters and fleets sponsored during the rest of the turn have their abilities halved for the rest of this turn."
+        },
+        {
+          "id": "owner:238",
+          "name": "Cloud of Doom",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "For the rest of the turn, every character who rotates suffers 1 damage for each Doom Mark attached to that character."
+        },
+        {
+          "id": "owner:931",
+          "name": "Mob Violence",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Any character who attacks a character of his own race this turn does additional damage equal to the target's unrest."
+        },
+        {
+          "id": "owner:1123",
+          "name": "Precise Targeting",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Any severe damage inflicted by your fleets this turn is also applied to the leader of the neutralized fleet(s)."
+        },
+        {
+          "id": "owner:1500",
+          "name": "The Opposition Rises",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Target a player.  The cost for that player to sponsor any card or play events increases by an amount equal to his unrest for the rest of the turn."
+        }
+      ],
+      "capability": "Turn-long sponsored-entry, rotation-damage, attack-damage and sponsorship/event-cost policies",
+      "evidence": "docs/turn-event-policies-batch.md; activeTurnRules; enterPlay; markRotated; attackDamageProposal; sponsorCost; eventInfluenceCost; R1 Double, etc.",
+      "gap": "Completed all five full printings: 17,874 full-suite tests, 12,467 matrix cases, 248 selected-printing matrix cases and 59 dedicated whole-card/client tests pass. Reuse generation-local sponsored-entry receipts, fresh-rotation damage with direct delayed-effect provenance, current non-Neutral race attack bonuses, actual source-attributed severe overflow/leader packets and live faction sponsorship/event surcharges including variable reversal costs. Full evidence is recorded in docs/turn-event-policies-batch.md.",
+      "acceptance": "Full printed texts; sponsor versus put/return/replace; every native rotation path and damage protection; attack/return distinctions and same-race checks; actual severe packets and leader entries; live versus snapshot unrest; player choices, affordability, expiry, reversal and all five matrix layers.",
+      "blockedCount": 0
+    },
     {
       "id": "ability-rotation-five",
       "category": "extension-needed",
@@ -2452,12 +2498,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:126",
-      "name": "Behind the Curve",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:130",
       "name": "Between You & The Abyss",
       "type": "event",
@@ -2779,12 +2819,6 @@
       "id": "owner:235",
       "name": "Citizen G'Kar",
       "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:238",
-      "name": "Cloud of Doom",
-      "type": "event",
       "category": "unreviewed"
     },
     {
@@ -4996,12 +5030,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:931",
-      "name": "Mob Violence",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:936",
       "name": "Monitored Deal",
       "type": "event",
@@ -5629,12 +5657,6 @@
       "id": "owner:1121",
       "name": "Power in Consensus",
       "type": "contingency",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1123",
-      "name": "Precise Targeting",
-      "type": "event",
       "category": "unreviewed"
     },
     {
@@ -6901,12 +6923,6 @@
       "id": "owner:1497",
       "name": "The Messiah Effect",
       "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1500",
-      "name": "The Opposition Rises",
-      "type": "event",
       "category": "unreviewed"
     },
     {

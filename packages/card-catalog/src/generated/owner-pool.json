@@ -6430,7 +6430,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "All characters and fleets sponsored during the rest of the turn have their abilities halved for the rest of this turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.behind-the-curve"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "behind_the_curve.webp"
@@ -6447,9 +6449,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.behind-the-curve; docs/turn-event-policies-batch.md; phase4-turn-event-foundation.test.ts; phase4-turn-event-policies.test.ts; turn-event-choice.test.ts; R1 rotation, sponsor, attack, severe damage, costs and Double, etc.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -12169,7 +12171,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "For the rest of the turn, every character who rotates suffers 1 damage for each Doom Mark attached to that character."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.cloud-of-doom"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "cloud_of_doom.webp"
@@ -12186,9 +12190,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.cloud-of-doom; docs/turn-event-policies-batch.md; phase4-turn-event-foundation.test.ts; phase4-turn-event-policies.test.ts; turn-event-choice.test.ts; R1 rotation, sponsor, attack, severe damage, costs and Double, etc.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -47555,7 +47559,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Any character who attacks a character of his own race this turn does additional damage equal to the target's unrest."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.mob-violence"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "mob_violence.webp"
@@ -47572,9 +47578,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.mob-violence; docs/turn-event-policies-batch.md; phase4-turn-event-foundation.test.ts; phase4-turn-event-policies.test.ts; turn-event-choice.test.ts; R1 rotation, sponsor, attack, severe damage, costs and Double, etc.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -57258,7 +57264,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Any severe damage inflicted by your fleets this turn is also applied to the leader of the neutralized fleet(s)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.precise-targeting"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "precise_targeting.webp"
@@ -57275,9 +57283,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.precise-targeting; docs/turn-event-policies-batch.md; phase4-turn-event-foundation.test.ts; phase4-turn-event-policies.test.ts; turn-event-choice.test.ts; R1 rotation, sponsor, attack, severe damage, costs and Double, etc.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -76390,7 +76398,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a player.  The cost for that player to sponsor any card or play events increases by an amount equal to his unrest for the rest of the turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.the-opposition-rises"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "the_opposition_rises.webp"
@@ -76407,9 +76417,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: event.the-opposition-rises; docs/turn-event-policies-batch.md; phase4-turn-event-foundation.test.ts; phase4-turn-event-policies.test.ts; turn-event-choice.test.ts; R1 rotation, sponsor, attack, severe damage, costs and Double, etc.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

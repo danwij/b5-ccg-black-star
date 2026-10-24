@@ -7,7 +7,7 @@ export type CombatRestriction = "no-attack" | "no-being-attacked" | "no-attack-d
 
 export type ConflictPolicyKind = "dangerous-game" | "protect-aftermath" | "exclude-neutral" | "insufficient-support" | "intrigue-opposition" | "neutral-sponsor-cost";
 
-export type TurnRuleKind = "location-sponsorship" | "extra-card-conflict" | "catchup-draw" | "ignore-player-power" | "avert-tension" | "block-transfers" | "bogged-down" | "ignore-aftermath-outcome" | "no-conflicts" | "open-season";
+export type TurnRuleKind = "doom-rotation-damage" | "same-race-attack-damage" | "fleet-severe-to-leader" | "unrest-play-surcharge" | "halve-sponsored-abilities" | "location-sponsorship" | "extra-card-conflict" | "catchup-draw" | "ignore-player-power" | "avert-tension" | "block-transfers" | "bogged-down" | "ignore-aftermath-outcome" | "no-conflicts" | "open-season";
 
 
 export interface AbilityConversion { source: AbilityName; as: AbilityName; }
@@ -1951,6 +1951,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"character.human-fanatic",character:{sponsorMinRaceFactions:{race:"Human",count:2},outsideAttackRace:{race:"Human",ability:"diplomacy",requireTargetPositiveAbility:true}}}),
   behavior({id:"character.minbari-fanatic",character:{sponsorMinRaceFactions:{race:"Minbari",count:2},outsideAttackRace:{race:"Minbari",ability:"diplomacy",requireTargetPositiveAbility:true}}}),
   behavior({id:"character.narn-fanatic",character:{sponsorMinRaceFactions:{race:"Narn",count:2},outsideAttackRace:{race:"Narn",ability:"leadership",requireTargetPositiveAbility:true}}}),
+  behavior({id:"event.cloud-of-doom",event:{influenceCost:1,target:"none",recordEffects:true,ops:[{op:"turnRule",kind:"doom-rotation-damage"}]}}),
+  behavior({id:"event.mob-violence",event:{influenceCost:1,target:"none",recordEffects:true,ops:[{op:"turnRule",kind:"same-race-attack-damage"}]}}),
+  behavior({id:"event.precise-targeting",event:{influenceCost:3,target:"none",recordEffects:true,ops:[{op:"turnRule",kind:"fleet-severe-to-leader"}]}}),
+  behavior({id:"event.the-opposition-rises",event:{influenceCost:1,target:"faction",allowSelfFactionTarget:true,recordEffects:true,ops:[{op:"turnRule",kind:"unrest-play-surcharge"}]}}),
+  behavior({id:"event.behind-the-curve",event:{influenceCost:1,target:"none",recordEffects:true,ops:[{op:"turnRule",kind:"halve-sponsored-abilities"}]}}),
   behavior({id:"event.open-season",event:{influenceCost:6,target:"none",recordEffects:true,ops:[{op:"turnRule",kind:"open-season"}]}}),
   behavior({id:"fleet.expeditionary",fleet:{outsideAttackAtTension:5}}),
   behavior({id:"character.jha-dur",character:{ledFleetsMayBeAttackedOutsideConflict:true}}),

@@ -1,0 +1,13 @@
+import {describe,it,expect} from "vitest";
+import {MatchSession} from "./match-session";
+import {turnEventSetup,castTurnEvent,turnAttack,HUMAN,NARN,injectCard,must} from "../../../packages/rules-fixtures/src/turn-event-fixtures";
+import {command} from "../../../packages/rules-fixtures/src/helpers";
+function sessionFor(s:ReturnType<typeof turnEventSetup>){const session=new MatchSession();session.lobby={matchId:s.engine.state.matchId}as NonNullable<MatchSession["lobby"]>;session.observation=s.engine.project(HUMAN);session["send"]=message=>{if(message.type!=="submitCommand")throw new Error("Expected semantic command");must(s.engine.apply(HUMAN,message.command));session.observation=s.engine.project(HUMAN);};return session;}
+describe("turn event semantic client decisions",()=>{
+ it("Opposition offers faction choices and resumes to a different legal target after snapshot restore",async()=>{
+  const s=turnEventSetup("owner:1500");s.engine.state.cursor=s.engine["turnOrder"]().indexOf(HUMAN);s.engine.state.activeSeat=HUMAN;s.engine["promptAction"](false);const session=sessionFor(s);await session.chooseLegalAction(`play:${s.subject.id}`);expect(s.engine.state.pending?.resume.flow).toBe("target");const saved=s.engine.snapshot(),other=s.engine.state.factions.find(f=>f.seatId===NARN)!.ambassadorInstanceId!;expect(session.observation!.legalActions.some(a=>a.id===other)).toBe(true);await session.chooseLegalAction(other);expect(s.engine.state.turnRules?.[0].targetSeat).toBe(NARN);s.engine.restore(saved);await sessionFor(s).chooseLegalAction(s.host.id);expect(s.engine.state.turnRules?.[0].targetSeat).toBe(HUMAN);
+ });
+ it("Cloud preserves the optional protection choice and its decline through serialized continuation",async()=>{
+  const s=turnEventSetup("owner:238");castTurnEvent(s);s.attacker.loyaltyRace="Narn";s.attacker.marks.doom=2;const guard=injectCard(s.engine,HUMAN,s.catalog.get("owner:959")!,"support");must(command(s.engine,HUMAN,"setPreference",{autoDeclineOptional:false}));turnAttack(s);expect(s.engine.state.pending?.resume.flow).toBe("damage-command-protection");const saved=JSON.parse(JSON.stringify(s.engine.snapshot())),session=sessionFor(s);expect(session.observation!.legalActions.some(a=>a.id==="decline")).toBe(true);await session.chooseLegalAction(`${guard.id}|${s.attacker.id}`);expect(s.engine.state.instances[s.attacker.id].normalDamage).toBe(6);s.engine.restore(saved);await sessionFor(s).chooseLegalAction("decline");expect(s.engine.state.pending?.resume.flow).toBe("damage-protection");await sessionFor(s).chooseLegalAction("decline");expect(s.engine.state.instances[s.attacker.id].normalDamage).toBe(8);expect(s.engine.state.instances[guard.id].rotated).toBe(false);
+ });
+});
