@@ -2158,3 +2158,19 @@ A character descriptor may grant Irrevocable to Character Enhancements it actual
 
 
 Unused source token-bank grants and activated combat restrictions retain source action ids. Native ready/cancel effects remove only the ongoing contribution; paid token removal remains completed. Reversing the disposition can restore an unconsumed grant, without recreating a new sponsorship or refunding its payment. Serialized old restriction records without an action id retain their prior semantics.
+
+
+## Draw provenance and round-boundary hand sizes (foundation)
+
+Optional DrawContext/DrawRecord state distinguishes native free cards, purchases with actual influence paid, and card effects; the ledger is private and survives snapshots. The shared drawCards operation goes through drawOne with source-entry attribution, and native Crusade draws retain a distinct pile. beginDraw captures hand sizes before optional discards. Legacy snapshots need neither new field. These hooks do not enable the pending draw-policy five: trigger dispatch, draw suppression/replacement, public declaration/reveal choices and remaining direct-draw audits are documented in docs/draw-policy-batch.md.
+
+
+## Complete draw policies and modal events
+
+Deep Agent uses sponsorship-only loyalty, selfTraitAbilityBonus, requireSourceTrait and targetForeignFactionRace. no-free-draws is a current-turn action-traced faction policy, shared by all native free draws. GlobalPaidDrawAction supplies any-player paid actions with per-player/turn/entry usage and generation-checked targets. drawAwards serializes required card awards and exhaustion sacrifices while retaining the original action/event/buyer continuation.
+
+Relaxation links a one-shot reward to positive native purchase payment and keeps Limited event presence through expiry; actual hidden rewards mark its event history irreversible. firstFreeDrawTypeGuess offers a declaration before deck access and reveals only the first free card; revealedHandKey limits public knowledge to that exact hand key. EventBehavior.modes reuses native event legality, targets, costs and reversal for State Visit, with fresh choices after recovery. Whole-card evidence and the Information Overload deferral are in docs/draw-policy-batch.md.
+
+## Public mark offers and unrest events
+
+EventSelectionPlan retains the original event actor across other players' ambassador accept/decline decisions. Typed ambassadorMarkOffer and cheat-fate selections preserve public quantities, partial token allocations, entry generations, snapshot continuations and final atomic validation. massRioting uses one global power/rating-loss mode; spreadUnrestFromShadowInfluence applies its explicit half-up rounding to current unmarked factions through native unrest deltas. Printed-purge receipts restore printed provenance on reversal, and live purge prohibitions guard reversal of actual mark grants. See docs/mark-events-batch.md and phase4-mark-offers.test.ts.

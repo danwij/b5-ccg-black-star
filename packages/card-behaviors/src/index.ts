@@ -7,7 +7,7 @@ export type CombatRestriction = "no-psi-attacks" | "no-attack" | "no-being-attac
 
 export type ConflictPolicyKind = "dangerous-game" | "protect-aftermath" | "exclude-neutral" | "insufficient-support" | "intrigue-opposition" | "neutral-sponsor-cost";
 
-export type TurnRuleKind = "doom-rotation-damage" | "same-race-attack-damage" | "fleet-severe-to-leader" | "unrest-play-surcharge" | "halve-sponsored-abilities" | "location-sponsorship" | "extra-card-conflict" | "catchup-draw" | "ignore-player-power" | "avert-tension" | "block-transfers" | "bogged-down" | "ignore-aftermath-outcome" | "no-conflicts" | "open-season";
+export type TurnRuleKind = "no-free-draws" | "relaxation" | "doom-rotation-damage" | "same-race-attack-damage" | "fleet-severe-to-leader" | "unrest-play-surcharge" | "halve-sponsored-abilities" | "location-sponsorship" | "extra-card-conflict" | "catchup-draw" | "ignore-player-power" | "avert-tension" | "block-transfers" | "bogged-down" | "ignore-aftermath-outcome" | "no-conflicts" | "open-season";
 
 
 export interface AbilityConversion { source: AbilityName; as: AbilityName; }
@@ -36,6 +36,8 @@ export type CouncilVoteAction =
 export interface CouncilVoteSpec { pass:CouncilVoteAction[]; fail:CouncilVoteAction[]; always?:CouncilVoteAction[] }
 
 export type EffectOp =
+  | {op:"massRioting"; loss:"influence"|"power"}
+  | {op:"spreadUnrestFromShadowInfluence"}
   | {op:"inspectDeckAndBottom";amount:number;who:"actor"|"target"}
   | {op:"revealSponsorTopCharacter"}
   | {op:"inspectHandsFromRotations"}
@@ -479,6 +481,12 @@ export interface AbilityActionSpec {
 }
 
 export interface EventBehavior {
+  ambassadorMarkOffer?: "shadow" | "vorlon";
+  requiredDrawCards?: number;
+  modes?: Array<{id:string;label:string;event:EventBehavior}>;
+  forbidActorIsa?: boolean;
+  rotateAmbassadorCost?: boolean;
+  targetOwnInnerCircle?: boolean;
   rotationSelectionOnly?: boolean;
   requireSourcePsiParticipation?: boolean;
   requireMundaneTarget?: boolean;
@@ -494,7 +502,7 @@ export interface EventBehavior {
   requireTargetPositivePsi?: boolean;
   rotationSourceDifferentFromTarget?: boolean;
   /** Public, simultaneous selections; costs remain separate from event effects. */
-  selection?: "same-conflict-fleets" | "newly-sponsored" | "severe-damage" | "weapons" | "diplomatic-adjustments";
+  selection?: "same-conflict-fleets" | "newly-sponsored" | "severe-damage" | "weapons" | "diplomatic-adjustments" | "cheat-fate" | "ambassador-offers";
   readyAction?: ReadyActionSpec;
   rotateControlledLocation?: boolean;
   chooseSpecies?: boolean;
@@ -633,6 +641,8 @@ export interface DiscardRecoveryAction {
 }
 
 export interface ActivatedBehavior {
+  requireSourceTrait?: string;
+  targetForeignFactionRace?: boolean;
   requireTargetControlled?: boolean;
   requireTargetMultiple?: boolean;
   currentAbilityCost?: {ability:AbilityName;divisor:number};
@@ -789,6 +799,7 @@ export type DamageProtectionSpec =
   | { kind: "reduce"; amount: number; targetRace: string; scope: "all-damage" | "attacked" };
 
 export interface CharacterBehavior {
+  selfTraitAbilityBonus?: {trait:string;ability:AbilityName;amount:number};
   mustOpposeTensionRaisingConflict?: boolean;
   transferNativeReplacementMarks?: boolean;
   forbidReplaceFactionMark?: MarkName;
@@ -979,6 +990,7 @@ export interface CharacterBehavior {
 }
 
 export interface GroupBehavior {
+  firstFreeDrawTypeGuess?: boolean;
   entryCharacterMarks?: {race:string;mark:MarkName;amount:number};
   additionalPsiInspection?: boolean;
   sponsorOutsideCorpsQuota?: boolean;
@@ -1034,6 +1046,7 @@ export interface GroupBehavior {
 
 /** Enhancement continuous / activated effects. */
 export interface EnhancementBehavior {
+  globalPaidDrawAction?: {cost:number};
   hostAbilityAction?: AbilityActionSpec;
   extraCardConflict?: boolean;
   discardWhenTargetLosesConflict?: boolean;
@@ -1894,6 +1907,11 @@ function behavior(entry: Behavior): Behavior {
 }
 
 const BASE_BEHAVIORS: readonly Behavior[] = [
+  behavior({id:"event.cheat-fate",event:{influenceCost:0,target:"none",selection:"cheat-fate",recordEffects:true,ops:[]}}),
+  behavior({id:"event.mass-rioting",event:{influenceCost:7,target:"none",ops:[],modes:(["influence","power"] as const).map(loss=>({id:loss,label:`All affected players lose ${loss}`,event:{influenceCost:7,target:"none",recordEffects:true,ops:[{op:"massRioting",loss}]}}))}}),
+  behavior({id:"event.spread-unrest",event:{influenceCost:5,target:"none",marksRequired:3,requireFactionMarks:{mark:"shadow",amount:3},recordEffects:true,ops:[{op:"spreadUnrestFromShadowInfluence"}]}}),
+  behavior({id:"event.what-do-you-want",event:{influenceCost:0,target:"none",selection:"ambassador-offers",ambassadorMarkOffer:"shadow",recordEffects:true,ops:[]}}),
+  behavior({id:"event.who-are-you",event:{influenceCost:0,target:"none",selection:"ambassador-offers",ambassadorMarkOffer:"vorlon",recordEffects:true,ops:[]}}),
   behavior({id:"character.archaeologist-d-taylor",character:{assistantIfAmbassadorTrait:"Corporate",allAbilitiesWhileConflictTrait:{trait:"Explorer",amount:2}}}),
   behavior({id:"character.captain-pierce",character:{activated:{rotate:true,target:"character",targetPrintedRace:"Human",validateTargets:true,ops:[{op:"protectFleetLeader"}]}}}),
   behavior({id:"character.gneb",character:{blockNarnFleetLeaders:true}}),
@@ -2087,6 +2105,15 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "enhancement.exploitation", enhancement: { attachTo: "location", allowNeutralizedHost: true, uniquePerHost: true, requireForeignRaceLocation: true, restoreCapturedLocationText: true } }),
   behavior({id:"event.find-focus",event:{influenceCost:8,target:"none",findFocus:true,irreversibleEffectReason:"Search and shuffle cannot be reversed (REV01).",ops:[{op:"findFocusAgenda"}]}}),
   behavior({id:"aftermath.foiled-scheme",aftermath:{needsWon:false,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,target:"initiator-agenda",failedMarginAtLeast:25,suppressHostAgendaPower:true,transferOnAgendaReplacement:true,remainsInPlay:true,validateTargetEntries:true,ops:[]}}),
+  behavior({id:"character.deep-agent",character:{onSponsoredLoyaltyToController:true,selfTraitAbilityBonus:{trait:"Nightwatch",ability:"intrigue",amount:2},activated:{rotate:true,influenceCost:4,target:"faction",requireSourceTrait:"Nightwatch",targetForeignFactionRace:true,validateTargets:true,ops:[{op:"turnRule",kind:"no-free-draws"}]}}}),
+  behavior({id:"enhancement.new-opportunities",enhancement:{global:true,globalPaidDrawAction:{cost:5}}}),
+  behavior({id:"group.the-right-contacts",group:{firstFreeDrawTypeGuess:true}}),
+  behavior({id:"event.relaxation",event:{influenceCost:0,target:"faction",recordEffects:true,staysUntilEndOfTurn:true,ops:[{op:"turnRule",kind:"relaxation"}]}}),
+  behavior({id:"event.state-visit",event:{influenceCost:0,target:"none",forbidActorIsa:true,ops:[],modes:[
+    {id:"draw",label:"Rotate your ambassador to draw a card",event:{influenceCost:0,target:"none",forbidActorIsa:true,rotateAmbassadorCost:true,requiredDrawCards:1,irreversibleEffectReason:"A drawn card cannot be unrevealed (REV03).",ops:[]}},
+    ...(["diplomacy","intrigue","psi","leadership"] as const).map(ability=>({id:ability,label:`Give a character +2 ${ability}`,event:{influenceCost:0,target:"character" as const,forbidActorIsa:true,recordEffects:true,ops:[{op:"continuousAbility" as const,ability,amount:2,until:"endOfTurn" as const,requiresExistingPsi:ability==="psi"}]}})),
+    {id:"heal",label:"Remove all severe damage from one of your Inner Circle characters",event:{influenceCost:0,target:"character",forbidActorIsa:true,targetOwnInnerCircle:true,recordEffects:true,ops:[{op:"removeDamage",kind:"severe",amount:Number.MAX_SAFE_INTEGER}]}}
+  ]}}),
   behavior({id:"location.transfer-point-io",location:{optionalSponsorDiscountPerNamedCard:"Trade Pact"}}),
   behavior({id:"character.wade",character:{costDiscountFromHighestRacePsi:true}}),
   behavior({id:"group.underground-railroad",group:{discardIfControllerHasCharacterTrait:"Psi Cop",readyNeutralTeepDiscount:2,activated:{rotate:true,target:"character",requireNeutralTeep:true,validateTargets:true,ops:[{op:"grantCombatRestriction",restriction:"no-psi-attacks"}]}}}),

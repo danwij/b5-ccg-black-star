@@ -2,10 +2,138 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 949,
-  "assessedBlockedCount": 31,
-  "unreviewedCount": 918,
+  "blockedCount": 939,
+  "assessedBlockedCount": 32,
+  "unreviewedCount": 907,
   "tasks": [
+    {
+      "id": "mark-offers-and-unrest-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:230",
+          "name": "Cheat Fate",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Purge any number of Destiny Marks from a character you control. You may purge up to twice as many Doom Marks from any combination of characters you control."
+        },
+        {
+          "id": "owner:876",
+          "name": "Mass Rioting",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Every player with an Unrest of 4 loses 1 influence. Every player with an Unrest of 5 loses 3 influence. You may choose to have such players lose that much power instead."
+        },
+        {
+          "id": "owner:1388",
+          "name": "Spread Unrest",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Requires 3 Shadow Marks to play.  Target all players who do not have any Shadow or Vorlon Marks. Their unrest increases by an amount equal to Shadow Influence divided by 10 (.5 rounds up)."
+        },
+        {
+          "id": "owner:1681",
+          "name": "What Do You Want?",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Any player who wishes rotates his ambassador.  Each ambassador who rotates gains a Shadow Mark.  The Shadows gain +1 influence for each mark taken."
+        },
+        {
+          "id": "owner:1686",
+          "name": "Who Are You?",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Any player who wishes rotates his ambassador.  Each ambassador who rotates gains a Vorlon Mark.  The Vorlons gain +1 influence for each mark taken."
+        }
+      ],
+      "capability": "Public cross-player ambassador offers, selectable mark purges and global unrest outcomes",
+      "evidence": "docs/mark-events-batch.md; phase4-mark-offers.test.ts; mark-event-choice.test.ts; R1 marks/Ready/Unrest; R2:p70:e4,p82:e6,p113:e4-e5,p138:e8,e13",
+      "gap": "Completed all five: 18,469 full-suite tests, 12,889 matrix cases, 50 selected-printing matrix cases, 45 whole-card tests and 4 semantic client cases pass. Coverage is 777 enabled / 939 blocked / 13 overlay-linked; exact-five raw-field audit passes. Reuse original-actor event selections, optional quantities and multi-recipient Doom allocation, atomic entry validation, shared loss modes, explicit rounding, printed-purge provenance and purge-protected reversal. Burnt From Both Ends remains separately blocked for neutralization/reversal work.",
+      "acceptance": "Actual faction ambassador versus species title, accept/decline and foreign choosers, no-effect grants versus actual force rewards, snapshots/generations, partial/zero purges, printed/attached marks, unrest rounding/floor and all matrix layers.",
+      "blockedCount": 0
+    },
+    {
+      "id": "controlled-neutralization-and-restoration",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:180",
+          "name": "Burnt From Both Ends",
+          "type": "event",
+          "coverage": "blocked",
+          "effectiveText": "Neutralize a target character who you control. You may restore influence from your applied influence to your available influence, up to the printed influence cost of the target character."
+        }
+      ],
+      "capability": "Controlled-character neutralization with optional applied-influence restoration",
+      "evidence": "Burnt From Both Ends owner text; neutralizeTarget; markNeutralized; restoreAppliedInfluence",
+      "gap": "Keep blocked. Neutralization side effects, participation history and causal reversal must be implemented with native receipts before optional printed-cost-capped restoration can enable the whole card.",
+      "acceptance": "Actual controlled character, neutralization costs/side effects, printed cost versus applied influence, optional zero/partial restoration, linked neutralizations, snapshots and reversal without restoring unrelated state.",
+      "blockedCount": 1
+    },
+    {
+      "id": "draw-policy-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:326",
+          "name": "Deep Agent",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Multiple. This character becomes loyal to your race when you sponsor him. While Deep Agent is a Nightwatch character, he gains +2 Intrigue. While Deep Agent is a Nightwatch character, you may rotate him, apply 4 influence, and target a player not of your race to cause that player to draw no free cards this turn."
+        },
+        {
+          "id": "owner:988",
+          "name": "New Opportunities",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "Each player may, once per turn as an action, apply 5 influence to cause any player to immediately draw a card from his deck."
+        },
+        {
+          "id": "owner:1223",
+          "name": "Relaxation",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Limited. Target another player.  During this turn's Draw Round, if that player spends influence to draw one or more additional cards, you draw 3 additional cards."
+        },
+        {
+          "id": "owner:1394",
+          "name": "State Visit",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "You cannot play this card if you are an ISA member. Rotate your ambassador to draw a card. Or target a character to give him +2 to one ability of your choice for the rest of this turn. Or remove all severe damage from one of your Inner Circle characters."
+        },
+        {
+          "id": "owner:1507",
+          "name": "The Right Contacts",
+          "type": "group",
+          "coverage": "enabled",
+          "effectiveText": "Before drawing your first free card in the Draw round, you may name a card type. If you do so, show your free card to all players. If it matches the card type you named, immediately draw an additional free card."
+        }
+      ],
+      "capability": "Authoritative draw causes, free-draw prohibition, any-player paid draw, declaration/reveal and modal events",
+      "evidence": "docs/draw-policy-batch.md; requiredDraw; finishBuy; drawCards; drawOne; R1 Draw Round steps; C40/C45; R2:p53:e12,p66:e12,p113:e7",
+      "gap": "Completed Deep Agent, New Opportunities, Relaxation, State Visit and The Right Contacts: 18,370 full-suite tests, 12,839 matrix cases, 224 selected-printing matrix cases, 42 whole-card tests, 11 draw-foundation cases and 4 semantic client cases pass. Native positive-payment reward, free-draw suppression, any-player paid draw, declaration/reveal, required exhaustion and modal event reversal are complete. Information Overload remains blocked in its separate tie-ruling group. Coverage is 772 enabled / 944 blocked / 13 overlay-linked; exact-five raw-field audit passes.",
+      "acceptance": "Native legal/illegal commands, free versus zero/positive paid versus card effects, beginning-of-round snapshot, source/entry/action lifetime, hidden information, source-linked discard, exhaustion, serialized nested choices/replay, exact-five raw-text guards and all matrix layers.",
+      "blockedCount": 0
+    },
+    {
+      "id": "information-overload-largest-hand",
+      "category": "rules-clarification-needed",
+      "cards": [
+        {
+          "id": "owner:697",
+          "name": "Information Overload",
+          "type": "enhancement",
+          "coverage": "blocked",
+          "effectiveText": "The player with the largest hand size at the beginning of each turn's Draw round must discard all cards he draws during that Draw round."
+        }
+      ],
+      "capability": "Draw Round largest-hand snapshot and draw-to-discard replacement",
+      "evidence": "docs/draw-policy-batch.md; R1 Draw Round; R2:p53:e12; no named tie decision in available R1/RE/C-series/R2; R3 inaccessible 2026-10-24",
+      "gap": "Keep blocked: resolve tied largest-hand recipients before mapping. The typed draw ledger and pre-discard hand snapshot are available, but neither settles unique-largest versus all-tied or player choice. Complete discard routing for every draw and player-versus-card protection afterward.",
+      "acceptance": "Source-backed tie policy, beginning-of-round versus later hand sizes, all draw causes, native discard protections, snapshot recipients/lifetime, Egyptian God of Frustration, saved choices and full matrix.",
+      "blockedCount": 1
+    },
     {
       "id": "sponsor-source-five",
       "category": "extension-needed",
@@ -1409,24 +1537,6 @@
       "blockedCount": 2
     },
     {
-      "id": "limited-draw-trigger-events",
-      "category": "extension-needed",
-      "cards": [
-        {
-          "id": "owner:1223",
-          "name": "Relaxation",
-          "type": "event",
-          "coverage": "blocked",
-          "effectiveText": "Limited. Target another player.  During this turn's Draw Round, if that player spends influence to draw one or more additional cards, you draw 3 additional cards."
-        }
-      ],
-      "capability": "Limited event table lifetime with a target paid-draw trigger",
-      "evidence": "EventBehavior.staysUntilEndOfTurn; Relaxation owner printing; R1 Discards and Limited",
-      "gap": "Reuse real event presence for Limited identity, but add the exact first qualifying paid-draw trigger and three-card award. Merely retaining the event card on the table does not implement Relaxation.",
-      "acceptance": "Another-player target, zero/one/multiple paid draws, no repeat award, card/deck exhaustion, event reversal before information is revealed, expiry and saved draw choices.",
-      "blockedCount": 1
-    },
-    {
       "id": "racial-fanatic-attacks",
       "category": "extension-needed",
       "cards": [
@@ -2698,12 +2808,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:180",
-      "name": "Burnt From Both Ends",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:181",
       "name": "Burnt Out",
       "type": "aftermath",
@@ -2868,12 +2972,6 @@
     {
       "id": "owner:229",
       "name": "Charting the Course",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:230",
-      "name": "Cheat Fate",
       "type": "event",
       "category": "unreviewed"
     },
@@ -3157,12 +3255,6 @@
       "id": "owner:317",
       "name": "Death of Kosh",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:326",
-      "name": "Deep Agent",
-      "type": "character",
       "category": "unreviewed"
     },
     {
@@ -4360,12 +4452,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:697",
-      "name": "Information Overload",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:699",
       "name": "Insurrection",
       "type": "enhancement",
@@ -4930,12 +5016,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:876",
-      "name": "Mass Rioting",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:877",
       "name": "Master Manipulation",
       "type": "enhancement",
@@ -5221,12 +5301,6 @@
       "id": "owner:986",
       "name": "Neutrality Treaty",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:988",
-      "name": "New Opportunities",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {
@@ -6610,12 +6684,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1388",
-      "name": "Spread Unrest",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1390",
       "name": "Stagnation",
       "type": "enhancement",
@@ -6631,12 +6699,6 @@
       "id": "owner:1393",
       "name": "Stasis",
       "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1394",
-      "name": "State Visit",
-      "type": "event",
       "category": "unreviewed"
     },
     {
@@ -7003,12 +7065,6 @@
       "id": "owner:1506",
       "name": "The Regent",
       "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1507",
-      "name": "The Right Contacts",
-      "type": "group",
       "category": "unreviewed"
     },
     {
@@ -7576,21 +7632,9 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1681",
-      "name": "What Do You Want?",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1683",
       "name": "Wheel of Fire",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1686",
-      "name": "Who Are You?",
-      "type": "event",
       "category": "unreviewed"
     },
     {

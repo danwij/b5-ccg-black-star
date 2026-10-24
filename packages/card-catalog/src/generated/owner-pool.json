@@ -11771,7 +11771,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Purge any number of Destiny Marks from a character you control. You may purge up to twice as many Doom Marks from any combination of characters you control."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.cheat-fate"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "cheat_fate.webp"
@@ -11788,9 +11790,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.cheat-fate; docs/mark-events-batch.md; phase4-mark-offers.test.ts; mark-event-choice.test.ts; R1 marks/Ready/Unrest; R2:p70:e4,p82:e6,p113:e4-e5,p138:e8,e13.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -16610,7 +16612,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple. This character becomes loyal to your race when you sponsor him. While Deep Agent is a Nightwatch character, he gains +2 Intrigue. While Deep Agent is a Nightwatch character, you may rotate him, apply 4 influence, and target a player not of your race to cause that player to draw no free cards this turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.deep-agent"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "deep_agent.webp"
@@ -16627,9 +16631,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, activated-rotate] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.deep-agent; docs/draw-policy-batch.md; phase4-draw-policy.test.ts; phase4-draw-policy-foundation.test.ts; draw-policy-choice.test.ts; R1 Draw Round, Global, Limited, Psi, costs and loyalty; R2:p66:e12,p113:e7; REV03.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -44714,7 +44718,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Every player with an Unrest of 4 loses 1 influence. Every player with an Unrest of 5 loses 3 influence. You may choose to have such players lose that much power instead."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.mass-rioting"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "mass_rioting.webp"
@@ -44731,9 +44737,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.mass-rioting; docs/mark-events-batch.md; phase4-mark-offers.test.ts; mark-event-choice.test.ts; R1 marks/Ready/Unrest; R2:p70:e4,p82:e6,p113:e4-e5,p138:e8,e13.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -50459,7 +50465,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Each player may, once per turn as an action, apply 5 influence to cause any player to immediately draw a card from his deck."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.new-opportunities"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "new_opportunities.webp"
@@ -50476,9 +50484,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: enhancement.new-opportunities; docs/draw-policy-batch.md; phase4-draw-policy.test.ts; phase4-draw-policy-foundation.test.ts; draw-policy-choice.test.ts; R1 Draw Round, Global, Limited, Psi, costs and loyalty; R2:p66:e12,p113:e7; REV03.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -62335,7 +62343,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Limited. Target another player.  During this turn's Draw Round, if that player spends influence to draw one or more additional cards, you draw 3 additional cards."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.relaxation"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "relaxation.webp"
@@ -62352,9 +62362,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.relaxation; docs/draw-policy-batch.md; phase4-draw-policy.test.ts; phase4-draw-policy-foundation.test.ts; draw-policy-choice.test.ts; R1 Draw Round, Global, Limited, Psi, costs and loyalty; R2:p66:e12,p113:e7; REV03.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -70750,7 +70760,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires 3 Shadow Marks to play.  Target all players who do not have any Shadow or Vorlon Marks. Their unrest increases by an amount equal to Shadow Influence divided by 10 (.5 rounds up)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.spread-unrest"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "spread_unrest.webp"
@@ -70767,9 +70779,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.spread-unrest; docs/mark-events-batch.md; phase4-mark-offers.test.ts; mark-event-choice.test.ts; R1 marks/Ready/Unrest; R2:p70:e4,p82:e6,p113:e4-e5,p138:e8,e13.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -71054,7 +71066,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You cannot play this card if you are an ISA member. Rotate your ambassador to draw a card. Or target a character to give him +2 to one ability of your choice for the rest of this turn. Or remove all severe damage from one of your Inner Circle characters."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.state-visit"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "state_visit.webp"
@@ -71071,9 +71085,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, vote-isa-war-civil, activated-rotate] wave=politics",
+    "coverageNote": "Enabled published-original-v1: event.state-visit; docs/draw-policy-batch.md; phase4-draw-policy.test.ts; phase4-draw-policy-foundation.test.ts; draw-policy-choice.test.ts; R1 Draw Round, Global, Limited, Psi, costs and loyalty; R2:p66:e12,p113:e7; REV03.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -76768,7 +76782,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Before drawing your first free card in the Draw round, you may name a card type. If you do so, show your free card to all players. If it matches the card type you named, immediately draw an additional free card."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.the-right-contacts"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "the_right_contacts.webp"
@@ -76785,9 +76801,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: group.the-right-contacts; docs/draw-policy-batch.md; phase4-draw-policy.test.ts; phase4-draw-policy-foundation.test.ts; draw-policy-choice.test.ts; R1 Draw Round, Global, Limited, Psi, costs and loyalty; R2:p66:e12,p113:e7; REV03.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -85647,7 +85663,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Any player who wishes rotates his ambassador.  Each ambassador who rotates gains a Shadow Mark.  The Shadows gain +1 influence for each mark taken."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.what-do-you-want"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "what_do_you_want.webp"
@@ -85664,9 +85682,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.what-do-you-want; docs/mark-events-batch.md; phase4-mark-offers.test.ts; mark-event-choice.test.ts; R1 marks/Ready/Unrest; R2:p70:e4,p82:e6,p113:e4-e5,p138:e8,e13.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -85905,7 +85923,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Any player who wishes rotates his ambassador.  Each ambassador who rotates gains a Vorlon Mark.  The Vorlons gain +1 influence for each mark taken."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.who-are-you"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "who_are_you.webp"
@@ -85922,9 +85942,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.who-are-you; docs/mark-events-batch.md; phase4-mark-offers.test.ts; mark-event-choice.test.ts; R1 marks/Ready/Unrest; R2:p70:e4,p82:e6,p113:e4-e5,p138:e8,e13.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

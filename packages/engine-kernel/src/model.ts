@@ -104,6 +104,9 @@ export interface ReadyActionReceipt {
   dispositions: Array<{actionId:string;revision:number;before:{canceled:boolean;preserved:boolean};after:{canceled:boolean;preserved:boolean};sourceId:string;generation:number}>;
 }
 export interface CardInstance {
+  eventMode?: string;
+  revealedHandKey?: string;
+  globalDrawUses?: Array<{turn:number;seatId:string}>;
   sponsorshipLocationUse?: {id:string;generation:number;sponsorId:string;sponsorGeneration:number};
   sourceChaosDiscount?: {amount:number;turn:number;grants?:Array<{amount:number;actionId:string}>};
   /** Entry-local acquired text; independent of the sponsor after the grant. */
@@ -242,6 +245,7 @@ export interface CardInstance {
 }
 
 export interface FactionState {
+  firstFreeDrawDeclaration?: {turn:number;type:string;sourceId?:string;generation?:number};
   psiInspectionDeclinedTurn?: number;
   bankedSponsorshipDiscount?: number;
   typedSponsorshipDiscounts?: Array<{ amount: number; trait?: string; race?:string; turn: number }>;
@@ -424,6 +428,7 @@ export type OperationKind =
   | "sponsorAction";
 
 export interface OperationRecord {
+  removedPrinted?: number;
   /** Direct delayed effect belongs to this turn rule, not to the action that triggered it. */
   causalRuleId?: string;
   withdrawnCommitments?: Array<{conflictId:string;entry:Commitment}>;
@@ -588,7 +593,27 @@ export interface ParticipationEffect {
  targetId?:string;generation?:number;conflictId?:string;ability?:AbilityName;actionId?:string;active?:boolean;
 }
 
+/** Private authoritative provenance, never projected as an opponent's draw identities. */
+export interface DrawContext {
+  kind: "free" | "purchase" | "card-effect";
+  influencePaid?: number;
+  sourceId?: string;
+  sourceGeneration?: number;
+}
+export interface DrawRecord extends DrawContext {
+  seatId: string;
+  instanceId: string;
+  generation: number;
+  turn: number;
+  phase: MatchState["phase"];
+  sequence: number;
+  pile: "deck" | "crusade";
+}
+
 export interface MatchState {
+  drawAwards?: {queue:Array<{seatId:string;count:number;sourceId:string;generation:number}>;returnSeat:string;after:"buy"|"action"|"event"};
+  drawHistory?: DrawRecord[];
+  drawRoundStart?: {turn:number;handSizes:Record<string,number>};
   grantedAbilityActions?: Array<{id:string;seatId:string;turn:number;spec:import("@b5/card-behaviors").AbilityActionSpec;target?:{id:string;generation:number}} >;
   /** In-progress optional Acolyte payments for the character action being committed. */
   acolyteUses?: Array<{ sourceId: string; sourceGeneration: number; discardId: string; discardGeneration: number; discardKey: string }>;

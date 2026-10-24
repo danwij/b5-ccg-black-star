@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 949 blocked printings; 31 assessed; 918 unreviewed. 73 work packages cover the assessed sample. These are not 73 missing engine primitives.
+Current generated pool: 939 blocked printings; 32 assessed; 907 unreviewed. 76 work packages cover the assessed sample. These are not 76 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,78 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### mark-offers-and-unrest-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Public cross-player ambassador offers, selectable mark purges and global unrest outcomes.
+
+Cards:
+
+- Cheat Fate (owner:230; event; enabled)
+- Mass Rioting (owner:876; event; enabled)
+- Spread Unrest (owner:1388; event; enabled)
+- What Do You Want? (owner:1681; event; enabled)
+- Who Are You? (owner:1686; event; enabled)
+
+Existing code to inspect: docs/mark-events-batch.md; phase4-mark-offers.test.ts; mark-event-choice.test.ts; R1 marks/Ready/Unrest; R2:p70:e4,p82:e6,p113:e4-e5,p138:e8,e13.
+
+Remaining assessment/work: Completed all five: 18,469 full-suite tests, 12,889 matrix cases, 50 selected-printing matrix cases, 45 whole-card tests and 4 semantic client cases pass. Coverage is 777 enabled / 939 blocked / 13 overlay-linked; exact-five raw-field audit passes. Reuse original-actor event selections, optional quantities and multi-recipient Doom allocation, atomic entry validation, shared loss modes, explicit rounding, printed-purge provenance and purge-protected reversal. Burnt From Both Ends remains separately blocked for neutralization/reversal work.
+
+Acceptance focus: Actual faction ambassador versus species title, accept/decline and foreign choosers, no-effect grants versus actual force rewards, snapshots/generations, partial/zero purges, printed/attached marks, unrest rounding/floor and all matrix layers.
+
+### controlled-neutralization-and-restoration
+
+Classification: extension-needed. Currently blocked: 1.
+
+Capability: Controlled-character neutralization with optional applied-influence restoration.
+
+Cards:
+
+- Burnt From Both Ends (owner:180; event; blocked)
+
+Existing code to inspect: Burnt From Both Ends owner text; neutralizeTarget; markNeutralized; restoreAppliedInfluence.
+
+Remaining assessment/work: Keep blocked. Neutralization side effects, participation history and causal reversal must be implemented with native receipts before optional printed-cost-capped restoration can enable the whole card.
+
+Acceptance focus: Actual controlled character, neutralization costs/side effects, printed cost versus applied influence, optional zero/partial restoration, linked neutralizations, snapshots and reversal without restoring unrelated state.
+
+### draw-policy-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Authoritative draw causes, free-draw prohibition, any-player paid draw, declaration/reveal and modal events.
+
+Cards:
+
+- Deep Agent (owner:326; character; enabled)
+- New Opportunities (owner:988; enhancement; enabled)
+- Relaxation (owner:1223; event; enabled)
+- State Visit (owner:1394; event; enabled)
+- The Right Contacts (owner:1507; group; enabled)
+
+Existing code to inspect: docs/draw-policy-batch.md; requiredDraw; finishBuy; drawCards; drawOne; R1 Draw Round steps; C40/C45; R2:p53:e12,p66:e12,p113:e7.
+
+Remaining assessment/work: Completed Deep Agent, New Opportunities, Relaxation, State Visit and The Right Contacts: 18,370 full-suite tests, 12,839 matrix cases, 224 selected-printing matrix cases, 42 whole-card tests, 11 draw-foundation cases and 4 semantic client cases pass. Native positive-payment reward, free-draw suppression, any-player paid draw, declaration/reveal, required exhaustion and modal event reversal are complete. Information Overload remains blocked in its separate tie-ruling group. Coverage is 772 enabled / 944 blocked / 13 overlay-linked; exact-five raw-field audit passes.
+
+Acceptance focus: Native legal/illegal commands, free versus zero/positive paid versus card effects, beginning-of-round snapshot, source/entry/action lifetime, hidden information, source-linked discard, exhaustion, serialized nested choices/replay, exact-five raw-text guards and all matrix layers.
+
+### information-overload-largest-hand
+
+Classification: rules-clarification-needed. Currently blocked: 1.
+
+Capability: Draw Round largest-hand snapshot and draw-to-discard replacement.
+
+Cards:
+
+- Information Overload (owner:697; enhancement; blocked)
+
+Existing code to inspect: docs/draw-policy-batch.md; R1 Draw Round; R2:p53:e12; no named tie decision in available R1/RE/C-series/R2; R3 inaccessible 2026-10-24.
+
+Remaining assessment/work: Keep blocked: resolve tied largest-hand recipients before mapping. The typed draw ledger and pre-discard hand snapshot are available, but neither settles unique-largest versus all-tied or player choice. Complete discard routing for every draw and player-versus-card protection afterward.
+
+Acceptance focus: Source-backed tie policy, beginning-of-round versus later hand sizes, all draw causes, native discard protections, snapshot recipients/lifetime, Egyptian God of Frustration, saved choices and full matrix.
 
 ### sponsor-source-five
 
@@ -750,22 +822,6 @@ Existing code to inspect: Timed printedAbility and initiative snapshots; Fast Le
 Remaining assessment/work: Fast Learner still needs exact participation-history timing, used source ability and cap-five learning. Vorlon Enhancement still needs entry-only Psi eligibility, current-versus-printed rebasing and its named Latent Telepath/Dust/Exercises interactions. Neither is enabled from the new fixed penalty or snapshot hooks.
 
 Acceptance focus: Multiple participations, neutralization late in turn, real Psi versus conversion, subsequent ability changes, source departure, mark requirements and named reversal interactions.
-
-### limited-draw-trigger-events
-
-Classification: extension-needed. Currently blocked: 1.
-
-Capability: Limited event table lifetime with a target paid-draw trigger.
-
-Cards:
-
-- Relaxation (owner:1223; event; blocked)
-
-Existing code to inspect: EventBehavior.staysUntilEndOfTurn; Relaxation owner printing; R1 Discards and Limited.
-
-Remaining assessment/work: Reuse real event presence for Limited identity, but add the exact first qualifying paid-draw trigger and three-card award. Merely retaining the event card on the table does not implement Relaxation.
-
-Acceptance focus: Another-player target, zero/one/multiple paid draws, no repeat award, card/deck exhaustion, event reversal before information is revealed, expiry and saved draw choices.
 
 ### racial-fanatic-attacks
 

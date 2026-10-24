@@ -577,6 +577,8 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
   if (behavior?.character?.destinyToDiplomacyLeadership && (ability === "diplomacy" || ability === "leadership")) {
     total += card.marks.destiny ?? 0;
   }
+  const ownTraitBonus=behavior?.character?.selfTraitAbilityBonus;
+  if(ownTraitBonus && ownTraitBonus.ability===ability && !cardTextBlanked(state,card,catalog) && hasCharacterTrait(card,definition,ownTraitBonus.trait,state,catalog) && !(blocksIncrease && ownTraitBonus.amount>0))total+=ownTraitBonus.amount;
   if (behavior?.character?.abilityWhile && !cardTextBlanked(state, card, catalog) && !(blocksIncrease && behavior.character.abilityWhile.amount > 0)) {
     total += abilityWhileBonus(state, card, behavior.character.abilityWhile, ability, catalog);
   }
