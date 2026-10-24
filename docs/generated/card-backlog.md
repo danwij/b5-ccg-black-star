@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 969 blocked printings; 31 assessed; 938 unreviewed. 69 work packages cover the assessed sample. These are not 69 missing engine primitives.
+Current generated pool: 964 blocked printings; 31 assessed; 933 unreviewed. 70 work packages cover the assessed sample. These are not 70 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,26 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### ability-rotation-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Chosen-character ability comparisons, host rotation and temporary faction action permissions.
+
+Cards:
+
+- Block (owner:148; event; enabled)
+- Falsified Orders (owner:494; event; enabled)
+- Pain (owner:1060; event; enabled)
+- Psychic Projection (owner:1161; event; enabled)
+- Telepath Block (owner:1457; enhancement; enabled)
+
+Existing code to inspect: docs/ability-rotation-batch.md; currentAbilityTarget; eventRotationCandidates; rotateControlledMinPsi; character.hyach-matriarch; character.movekk; enhancement.requireHostPsiGreaterThan.
+
+Remaining assessment/work: All five printed texts implemented with chosen current-ability sources, effect-only choices, generation-checked rotation costs, temporary faction permissions and host-controlled actions. Selected-printing five-layer matrix passes 62 cases; dedicated whole-card and semantic client tests pass. Completed all five printings: 17,567 full-suite tests, 12,219 matrix cases, 62 selected-printing matrix cases and 35 dedicated engine/client tests pass. Full evidence is recorded in docs/ability-rotation-batch.md
+
+Acceptance focus: Full printed text; current versus printed Psi/Intrigue/Military and nonzero gates; strict less-than versus equality; actual Psi participation; chosen rotator versus source enhancement; costs before effects; generation-safe pending choices, expiry, reversal, client choices and all five matrix layers.
 
 ### deck-hand-inspection-five
 

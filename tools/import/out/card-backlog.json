@@ -2,10 +2,56 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 969,
+  "blockedCount": 964,
   "assessedBlockedCount": 31,
-  "unreviewedCount": 938,
+  "unreviewedCount": 933,
   "tasks": [
+    {
+      "id": "ability-rotation-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:148",
+          "name": "Block",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Target a teep who is using Psi to participate in a conflict. For the rest of the turn, reduce all of the target's abilities by an amount equal to the Psi of a teep you control."
+        },
+        {
+          "id": "owner:494",
+          "name": "Falsified Orders",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Requires 1 Shadow Mark to play. Rotate a character you control with Intrigue greater than 0. Rotate any fleet with less Military than your character's Intrigue for no effect."
+        },
+        {
+          "id": "owner:1060",
+          "name": "Pain",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "For the rest of the turn, you may rotate any teep (who you control) as an action to rotate any target character (for no effect) whose highest ability is lower than the teep's Psi."
+        },
+        {
+          "id": "owner:1161",
+          "name": "Psychic Projection",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Target a mundane.  For the rest of the turn you may, as an action, rotate a teep you control to put one point of damage on the target."
+        },
+        {
+          "id": "owner:1457",
+          "name": "Telepath Block",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "Target a character with Psi above 0.  The target may rotate to rotate (for no effect) any character whose Psi is less than the enhanced character's Psi, but greater than 0."
+        }
+      ],
+      "capability": "Chosen-character ability comparisons, host rotation and temporary faction action permissions",
+      "evidence": "docs/ability-rotation-batch.md; currentAbilityTarget; eventRotationCandidates; rotateControlledMinPsi; character.hyach-matriarch; character.movekk; enhancement.requireHostPsiGreaterThan",
+      "gap": "All five printed texts implemented with chosen current-ability sources, effect-only choices, generation-checked rotation costs, temporary faction permissions and host-controlled actions. Selected-printing five-layer matrix passes 62 cases; dedicated whole-card and semantic client tests pass. Completed all five printings: 17,567 full-suite tests, 12,219 matrix cases, 62 selected-printing matrix cases and 35 dedicated engine/client tests pass. Full evidence is recorded in docs/ability-rotation-batch.md",
+      "acceptance": "Full printed text; current versus printed Psi/Intrigue/Military and nonzero gates; strict less-than versus equality; actual Psi participation; chosen rotator versus source enhancement; costs before effects; generation-safe pending choices, expiry, reversal, client choices and all five matrix layers.",
+      "blockedCount": 0
+    },
     {
       "id": "deck-hand-inspection-five",
       "category": "extension-needed",
@@ -2472,12 +2518,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:148",
-      "name": "Block",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:149",
       "name": "Blockade",
       "type": "conflict",
@@ -3579,12 +3619,6 @@
       "id": "owner:492",
       "name": "Factional Inertia",
       "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:494",
-      "name": "Falsified Orders",
-      "type": "event",
       "category": "unreviewed"
     },
     {
@@ -5400,12 +5434,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1060",
-      "name": "Pain",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1061",
       "name": "Pak'ma'ra Lurkers",
       "type": "group",
@@ -5739,12 +5767,6 @@
       "id": "owner:1159",
       "name": "Psychedelic Program",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1161",
-      "name": "Psychic Projection",
-      "type": "event",
       "category": "unreviewed"
     },
     {
@@ -6747,12 +6769,6 @@
       "id": "owner:1455",
       "name": "Technological Espionage",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1457",
-      "name": "Telepath Block",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {

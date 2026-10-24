@@ -95,9 +95,11 @@ export type EffectOp =
   | { op: "damagePerTargetDoomAndLostAftermath" }
   | { op: "skipNextReady" }
   | { op: "offerDiscardedConflict" }
-  | { op: "rotateTargetIfReady" }
+  | { op: "rotateTargetIfReady"; record?: boolean }
   | { op: "boostConflictParticipantCharacters"; role: "support" | "oppose"; ability: AbilityName; amount: number }
   | { op: "temporaryMark"; mark: MarkName; amount: number }
+  | {op:"grantAbilityAction";spec:AbilityActionSpec;fixedTarget?:boolean}
+  | {op:"reduceAllFromSelectedPsi"}
   | { op: "conflictParticipationMark"; mark: MarkName; amount: number }
   | { op: "contextualAttackMark"; attacking: ({kind:"seat";seatId:string}|{kind:"card";entry:{id:string;generation:number}}) & {characterOnly?:boolean} }
   | { op: "repeatAmbassadorShadowVorlonMarks" }
@@ -470,7 +472,17 @@ export interface CharacterAbilityTrade {
   teeps?: boolean;
 }
 
+export interface AbilityActionSpec {
+  effect: "rotate" | "damage";
+  teepPayer?: boolean;
+  compare?: {source:AbilityName;target:AbilityName|"highest";targetPositive?:boolean};
+}
+
 export interface EventBehavior {
+  rotationSelectionOnly?: boolean;
+  requireSourcePsiParticipation?: boolean;
+  requireMundaneTarget?: boolean;
+  rotationTargetComparison?: {source:AbilityName;target:AbilityName};
   rotationInspectionTrait?: string;
   findFocus?: boolean;
   irrevocableWhileTargetDrakh?: boolean;
@@ -508,7 +520,7 @@ export interface EventBehavior {
   requireAllMajorAgendasBeforeShadowWar?: boolean;
   irreversibleEffectReason?: string;
   allowSelfFactionTarget?: boolean;
-  rotateControlledCharacter?: { trait?: string; mark?: MarkName; marks?: number; ambassador?: boolean };
+  rotateControlledCharacter?: { trait?: string; mark?: MarkName; marks?: number; ambassador?: boolean; abilityAbove?:{ability:AbilityName;value:number} };
   conflictStrength?: { mode: "support-or-oppose" | "oppose"; amount: number | "vorlon-influence" | "paid-half" };
   targetForeignRace?: boolean;
   rotateControlledMinPsi?: number;
@@ -1007,6 +1019,7 @@ export interface GroupBehavior {
 
 /** Enhancement continuous / activated effects. */
 export interface EnhancementBehavior {
+  hostAbilityAction?: AbilityActionSpec;
   extraCardConflict?: boolean;
   discardWhenTargetLosesConflict?: boolean;
   warInitiationPaymentUnlessAboveBabylon?: number;
@@ -2187,6 +2200,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "group.star-chamber", group: { ambassadorGrantsPrintedMarks: true, activated: { rotate: true, target: "character", requireTargetMark: "conspiracy", validateTargets: true, sustainedBoost: { kind: "ability", ability: "intrigue", targetMarkAmount: "conspiracy" }, ops: [] } } }),
   behavior({ id: "group.voice-of-the-resistance", group: { activated: { rotate: true, influenceCost: 3, target: "any-in-play", requireTargetTrait: "Media", validateTargets: true, ops: [{ op: "rotateTargetIfReady" }, { op: "suppressTextUntilEot", anyCard: true }] } } }),
   behavior({ id: "event.security-override", event: { influenceCost: 2, recordEffects: true, target: "conflict", conflictType: "intrigue", chooseParticipantRole: true, ops: [{ op: "boostConflictParticipantCharacters", role: "support", ability: "intrigue", amount: 1 }] } }),
+  behavior({id:"event.block",event:{influenceCost:3,target:"character",requireSourcePsiParticipation:true,rotationSelectionOnly:true,rotateControlledMinPsi:0,recordEffects:true,ops:[{op:"reduceAllFromSelectedPsi"}]}}),
+  behavior({id:"event.falsified-orders",event:{influenceCost:0,target:"fleet",requireFactionMarks:{mark:"shadow",amount:1},rotateControlledCharacter:{abilityAbove:{ability:"intrigue",value:0}},rotationTargetComparison:{source:"intrigue",target:"military"},recordEffects:true,ops:[{op:"rotateTargetIfReady",record:true}]}}),
+  behavior({id:"event.pain",event:{influenceCost:0,target:"none",recordEffects:true,ops:[{op:"grantAbilityAction",spec:{effect:"rotate",teepPayer:true,compare:{source:"psi",target:"highest"}}}]}}),
+  behavior({id:"event.psychic-projection",event:{influenceCost:0,target:"character",requireMundaneTarget:true,recordEffects:true,ops:[{op:"grantAbilityAction",spec:{effect:"damage",teepPayer:true},fixedTarget:true}]}}),
+  behavior({id:"enhancement.telepath-block",enhancement:{attachTo:"character",hostControl:"any",allowNeutralizedHost:true,requireHostPsiGreaterThan:0,hostAbilityAction:{effect:"rotate",compare:{source:"psi",target:"psi",targetPositive:true}}}}),
   behavior({id:"aftermath.blood-oath",symbolicMarks:true,aftermath:{attackMark:"opposing-player",needsWon:false,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,target:"any-participant",allowParticipantLeaders:true,anyPlayerMayPlay:true,validateTargetEntries:true,remainsInPlay:true,ops:[]}}),
   behavior({id:"aftermath.vendetta",symbolicMarks:true,aftermath:{attackMark:"neutralizing-attacker",needsWon:false,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,target:"character",requireTargetOwnController:true,anyPlayerMayPlay:true,validateTargetEntries:true,remainsInPlay:true,ops:[]}}),
   behavior({id:"group.thenta-makur",symbolicMarks:true,group:{entryCharacterMarks:{race:"Narn",mark:"strife",amount:1}}}),

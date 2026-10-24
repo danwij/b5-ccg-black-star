@@ -1,22 +1,22 @@
 # Generated blocked-card inventory
 
-Generated: 2026-10-24T03:11:16.472Z
+Generated: 2026-10-24T04:15:04.716Z
 
 ## Totals
 
 | State | Count |
 | --- | ---: |
-| Enabled | 747 |
-| Blocked | 969 |
+| Enabled | 752 |
+| Blocked | 964 |
 | Overlay-linked (normalized) | 13 |
 | Owner printings | 1729 |
 
 ## Blocked by primary type
 
-- **event**: 199
+- **event**: 195
 - **conflict**: 182
 - **character**: 175
-- **enhancement**: 149
+- **enhancement**: 148
 - **aftermath**: 81
 - **agenda**: 69
 - **contingency**: 49
@@ -27,23 +27,23 @@ Generated: 2026-10-24T03:11:16.472Z
 ## Blocked by triage bucket (multi-label)
 
 - **influence-economy**: 298
-- **activated-rotate**: 277
-- **marks**: 248
+- **activated-rotate**: 273
+- **marks**: 247
 - **sponsorship-replace**: 225
 - **conflict-declare**: 182
-- **damage-attack**: 172
+- **damage-attack**: 171
 - **aftermath-targeting**: 134
 - **enhancement-attach**: 121
 - **agenda**: 105
 - **vote-isa-war-civil**: 83
-- **complex-unclassified**: 70
+- **complex-unclassified**: 69
 - **contingency**: 66
 - **search-shuffle**: 60
 - **psi-corps**: 18
 
 ## Blocked by reason class
 
-- **needs-manual-worksheet**: 969
+- **needs-manual-worksheet**: 964
 
 ## Sample blocked rows (first 80 by type then name)
 
@@ -130,4 +130,4 @@ Generated: 2026-10-24T03:11:16.472Z
 | aftermath | Vicious Rumors | — | Blocked: Needs manual behavior worksheet. buckets=[marks, aftermath-targeting] wave=blocked |
 | aftermath | Walkabout | — | Blocked: Needs manual behavior worksheet. buckets=[marks, aftermath-targeting] wave=blocked |
 
-_Full blocked set: 969 definitions in owner-pool.json with coverage blocked._
+_Full blocked set: 964 definitions in owner-pool.json with coverage blocked._

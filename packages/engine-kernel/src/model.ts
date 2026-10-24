@@ -385,6 +385,7 @@ export type OperationKind =
   | "temporaryMarkGrant"
   | "contextualMarkPurge"
   | "contextualMarkGrant"
+  | "abilityActionGrant"
   | "conflictParticipationMark"
   | "conflictDiscard"
   | "oppositionPermission"
@@ -557,6 +558,7 @@ export interface ParticipationEffect {
 }
 
 export interface MatchState {
+  grantedAbilityActions?: Array<{id:string;seatId:string;turn:number;spec:import("@b5/card-behaviors").AbilityActionSpec;target?:{id:string;generation:number}} >;
   isaFleetTransfer?: {fleetId:string;generation:number;priorPending:PendingChoice|null};
   mandatoryFleetOpposition?: {fleetId:string;generation:number;priorPending:PendingChoice|null};
   influenceOnlyAgendaBindings?: Array<{seatId:string;agendaId:string;generation:number}>;

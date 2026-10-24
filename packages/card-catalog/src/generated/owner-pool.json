@@ -7515,7 +7515,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a teep who is using Psi to participate in a conflict. For the rest of the turn, reduce all of the target's abilities by an amount equal to the Psi of a teep you control."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.block"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "block.webp"
@@ -7532,9 +7534,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.block; docs/ability-rotation-batch.md; phase4-ability-rotation.test.ts; ability-rotation-choice.test.ts; R1 Teep/Mundane/Used As/rotation/costs; C03 and complete owner text.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -25165,7 +25167,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires 1 Shadow Mark to play. Rotate a character you control with Intrigue greater than 0. Rotate any fleet with less Military than your character's Intrigue for no effect."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.falsified-orders"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "falsified_orders.webp"
@@ -25182,9 +25186,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.falsified-orders; docs/ability-rotation-batch.md; phase4-ability-rotation.test.ts; ability-rotation-choice.test.ts; R1 Teep/Mundane/Used As/rotation/costs; C03 and complete owner text.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -54068,7 +54072,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "For the rest of the turn, you may rotate any teep (who you control) as an action to rotate any target character (for no effect) whose highest ability is lower than the teep's Psi."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.pain"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "pain.webp"
@@ -54085,9 +54091,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.pain; docs/ability-rotation-batch.md; phase4-ability-rotation.test.ts; ability-rotation-choice.test.ts; R1 Teep/Mundane/Used As/rotation/costs; C03 and complete owner text.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -59178,7 +59184,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a mundane.  For the rest of the turn you may, as an action, rotate a teep you control to put one point of damage on the target."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.psychic-projection"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "psychic_projection.webp"
@@ -59195,9 +59203,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.psychic-projection; docs/ability-rotation-batch.md; phase4-ability-rotation.test.ts; ability-rotation-choice.test.ts; R1 Teep/Mundane/Used As/rotation/costs; C03 and complete owner text.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -74210,7 +74218,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a character with Psi above 0.  The target may rotate to rotate (for no effect) any character whose Psi is less than the enhanced character's Psi, but greater than 0."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.telepath-block"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "telepath_block.webp"
@@ -74227,9 +74237,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: enhancement.telepath-block; docs/ability-rotation-batch.md; phase4-ability-rotation.test.ts; ability-rotation-choice.test.ts; R1 Teep/Mundane/Used As/rotation/costs; C03 and complete owner text.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

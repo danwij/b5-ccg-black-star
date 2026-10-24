@@ -2120,3 +2120,10 @@ This foundation now supports the five completed printings in `docs/contextual-st
 ### Contextual Strife cards
 
 The completed five-printing implementation is recorded in `docs/contextual-strife-batch.md`. `GroupBehavior.entryCharacterMarks` issues source/recipient entry receipts; `Behavior.symbolicMarks` prevents reference symbols from becoming possessed marks. `conflictParticipationMark` grants character-only actual-participation marks independently of the event card's zone and reverses by root grant provenance. `contextualAttackMark` carries a chosen player or attacker-entry predicate through the aftermath ledger, reversal and replay. Attack damage records supporting-row neutralization provenance for aftermath eligibility, independently of conflict support roles. Trait-based companion rotation costs retain source, target and payer entry checks. Replacement transfers authorized mark receipts and attachment effects without reissuing their entry grants.
+
+
+### Ability comparison and granted character actions
+
+`AbilityActionSpec` and `grantAbilityAction` provide typed, turn-scoped faction permissions and host-attachment actions through the same generation, legality and target-choice path. Host actions belong to the host controller; faction permissions retain fixed target entries where printed. Payer rotation uses normal costs and action provenance; subsequent damage goes through the ordinary non-attack damage pipeline. Permission reversal removes future actions without rewinding subsequent paid actions. Expiry occurs at turn end.
+
+`rotationSelectionOnly` distinguishes an event's effect-only source choice from a rotation payment. `rotationTargetComparison`/`abilityAbove` recheck current quantities before payment; `reduceAllFromSelectedPsi` snapshots the source value into existing temporary modifiers. Teep/mundane classification uses fully-healed Psi while amounts and comparisons use current abilities. `rotateTargetIfReady.record` records exact direct rotation provenance for event reversal. Complete card worksheets and tests are in `docs/ability-rotation-batch.md`.
