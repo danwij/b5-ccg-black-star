@@ -2,10 +2,56 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 869,
-  "assessedBlockedCount": 41,
-  "unreviewedCount": 828,
+  "blockedCount": 864,
+  "assessedBlockedCount": 40,
+  "unreviewedCount": 824,
   "tasks": [
+    {
+      "id": "council-timing-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:38",
+          "name": "Affirmation of Peace",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "If this conflict succeeds, all tensions for all players are lowered by 1. Also if this conflict succeeds, hold a Babylon 5 vote. if the vote passes you and Babylon 5 each gain 2 influence."
+        },
+        {
+          "id": "owner:218",
+          "name": "Centauri Festival",
+          "type": "contingency",
+          "coverage": "enabled",
+          "effectiveText": "Reveal after a successful Babylon 5 vote. Reduce the tension of all other races toward the Centauri by 1."
+        },
+        {
+          "id": "owner:368",
+          "name": "Diplomatic Payoff",
+          "type": "contingency",
+          "coverage": "enabled",
+          "effectiveText": "Play on your ambassador.  Reveal this card during a Babylon 5 vote.  Rotate your ambassador.  Cancel the vote.  Lose one power."
+        },
+        {
+          "id": "owner:433",
+          "name": "Elder Statesman",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "The target character gains +1 Diplomacy.  The target gains an additional +1 Diplomacy each time a Babylon 5 vote passes in which your ambassador voted \"Yes\"."
+        },
+        {
+          "id": "owner:1109",
+          "name": "Political Pull",
+          "type": "aftermath",
+          "coverage": "enabled",
+          "effectiveText": "Target your faction.  You may discard this aftermath when it is your turn to vote.  This will cancel a Babylon 5 vote, and all results of that vote."
+        }
+      ],
+      "capability": "Completed five: council cancellation windows, vote-pass triggers and conflict-to-vote continuation",
+      "evidence": "docs/council-timing-five.md; R1 Votes/Contingency/Resolution/Enhancement; R2:p36:e3,p56:e9,p85:e7; existing VOT01-03 and native council outcome ledger",
+      "gap": "All five complete texts implemented through native placement/sponsorship/aftermath/declaration. Reusable council-only private response windows, current-ambassador rotation costs, own-ballot cancellation, successful-vote directed tensions, source-owned counters tied to actual ambassador Yes entries, and saved conflict continuations preserve paid costs and independent effects. Exact selection passes 111 checks (55 native/client and 56 matrix); full regression passes 21,673 tests across 233 files, including all 15,181 matrix cases. Typecheck retains 249 existing diagnostics with zero in new files or changed lines. Exact-five immutable-data and whitespace audits pass. Pool 852 enabled / 864 blocked / 13 overlay-linked. Ostracized remains blocked for separate next-vote abstention work. Stop between batches; leave changes uncommitted and automation paused.",
+      "acceptance": "Exactly five printings; race-specific host and ambassador identities, ready/neutralized costs, council versus ISA/player/League distinctions, chair ordering and optional windows, once-only pass triggers, no vote rewards on cancellation, before-vote effects retained, success/failure, live source counters, saved continuations, applicable reversal and stratified matrix.",
+      "blockedCount": 0
+    },
     {
       "id": "resolution-contingencies-five",
       "category": "extension-needed",
@@ -2850,24 +2896,6 @@
       "blockedCount": 2
     },
     {
-      "id": "post-conflict-vote",
-      "category": "extension-needed",
-      "cards": [
-        {
-          "id": "owner:38",
-          "name": "Affirmation of Peace",
-          "type": "conflict",
-          "coverage": "blocked",
-          "effectiveText": "If this conflict succeeds, all tensions for all players are lowered by 1. Also if this conflict succeeds, hold a Babylon 5 vote. if the vote passes you and Babylon 5 each gain 2 influence."
-        }
-      ],
-      "capability": "Queue Babylon 5 vote after successful conflict effects",
-      "evidence": "vote decisions; conflict resolution; directed tension changes",
-      "gap": "Resolve all tension reductions before vote and apply conditional rewards after the saved vote resumes.",
-      "acceptance": "Failure skips effects; success lowers all tensions, vote passes/fails, snapshot while awaiting votes.",
-      "blockedCount": 1
-    },
-    {
       "id": "conquest-contingency",
       "category": "extension-needed",
       "cards": [
@@ -3597,12 +3625,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:218",
-      "name": "Centauri Festival",
-      "type": "contingency",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:222",
       "name": "Challenge Psi Corps",
       "type": "agenda",
@@ -4029,12 +4051,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:368",
-      "name": "Diplomatic Payoff",
-      "type": "contingency",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:369",
       "name": "Diplomatic Recognition",
       "type": "enhancement",
@@ -4199,12 +4215,6 @@
     {
       "id": "owner:432",
       "name": "Elder Races Triumph",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:433",
-      "name": "Elder Statesman",
       "type": "enhancement",
       "category": "unreviewed"
     },
@@ -6222,12 +6232,6 @@
       "id": "owner:1106",
       "name": "Point of No Return",
       "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1109",
-      "name": "Political Pull",
-      "type": "aftermath",
       "category": "unreviewed"
     },
     {

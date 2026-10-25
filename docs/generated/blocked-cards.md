@@ -1,49 +1,49 @@
 # Generated blocked-card inventory
 
-Generated: 2026-10-25T18:31:05.490Z
+Generated: 2026-10-25T21:12:28.158Z
 
 ## Totals
 
 | State | Count |
 | --- | ---: |
-| Enabled | 847 |
-| Blocked | 869 |
+| Enabled | 852 |
+| Blocked | 864 |
 | Overlay-linked (normalized) | 13 |
 | Owner printings | 1729 |
 
 ## Blocked by primary type
 
 - **event**: 165
-- **conflict**: 164
+- **conflict**: 163
 - **character**: 145
-- **enhancement**: 142
-- **aftermath**: 80
+- **enhancement**: 141
+- **aftermath**: 79
 - **agenda**: 69
-- **contingency**: 44
+- **contingency**: 42
 - **fleet**: 24
 - **group**: 21
 - **location**: 15
 
 ## Blocked by triage bucket (multi-label)
 
-- **influence-economy**: 269
-- **activated-rotate**: 238
+- **influence-economy**: 268
+- **activated-rotate**: 237
 - **marks**: 222
 - **sponsorship-replace**: 189
-- **conflict-declare**: 164
+- **conflict-declare**: 163
 - **damage-attack**: 153
-- **aftermath-targeting**: 126
+- **aftermath-targeting**: 125
 - **enhancement-attach**: 111
 - **agenda**: 101
-- **vote-isa-war-civil**: 80
+- **vote-isa-war-civil**: 75
 - **complex-unclassified**: 62
-- **contingency**: 57
 - **search-shuffle**: 55
+- **contingency**: 55
 - **psi-corps**: 18
 
 ## Blocked by reason class
 
-- **needs-manual-worksheet**: 869
+- **needs-manual-worksheet**: 864
 
 ## Sample blocked rows (first 80 by type then name)
 
@@ -99,7 +99,6 @@ Generated: 2026-10-25T18:31:05.490Z
 | aftermath | Paralyzing Injury | — | Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked |
 | aftermath | Permanent Wound | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, aftermath-targeting] wave=blocked |
 | aftermath | Personal Growth | — | Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, search-shuffle, aftermath-targeting] wave=replac |
-| aftermath | Political Pull | — | Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil, aftermath-targeting] wave=politics |
 | aftermath | Public Apology | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, aftermath-targeting] wave=blocked |
 | aftermath | Public Resentment | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, aftermath-targeting] wave=blocked |
 | aftermath | Pushing Limits | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, aftermath-targeting] wave=blocked |
@@ -129,5 +128,6 @@ Generated: 2026-10-25T18:31:05.490Z
 | aftermath | Vicious Rumors | — | Blocked: Needs manual behavior worksheet. buckets=[marks, aftermath-targeting] wave=blocked |
 | aftermath | Walkabout | — | Blocked: Needs manual behavior worksheet. buckets=[marks, aftermath-targeting] wave=blocked |
 | aftermath | We Are Both Damned | — | Blocked: Needs manual behavior worksheet. buckets=[marks, aftermath-targeting] wave=blocked |
+| agenda | Altruism | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, activated-rotate, agenda] wave=blocked |
 
-_Full blocked set: 869 definitions in owner-pool.json with coverage blocked._
+_Full blocked set: 864 definitions in owner-pool.json with coverage blocked._

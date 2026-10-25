@@ -36,6 +36,7 @@ export type CouncilVoteAction =
 export interface CouncilVoteSpec { pass:CouncilVoteAction[]; fail:CouncilVoteAction[]; always?:CouncilVoteAction[] }
 
 export type EffectOp =
+  | {op:"adjustAllTensions";amount:number;towardRace?:string}
   | {op:"shuffleDeck";who:"actor"|"target"}
   | {op:"reduceConflictCharacterContribution";amount:number}
   /** Entry-local acquired bold text; independent of the granting source after resolution. */
@@ -1124,6 +1125,7 @@ export interface GroupBehavior {
 
 /** Enhancement continuous / activated effects. */
 export interface EnhancementBehavior {
+  hostDiplomacyPerCouncilYes?:boolean;
   nonzeroAbilityBonus?:number;
   activatedChoices?:ActivatedBehavior[];
   hostCannotAttackControllerCharacters?:boolean;
@@ -1617,6 +1619,7 @@ export interface EnhancementOpenControlByPurge {
 }
 
 export interface AftermathBehavior {
+  cancelCouncilVoteOnBallot?:boolean;
   readyHealing?:{normal:number;severe:number};
   targetBaseAbility?:{ability:AbilityName;minimum:number};
   targetFactionWithoutMark?:MarkName;
@@ -1868,6 +1871,7 @@ export interface AftermathBehavior {
 
 /** Contingency reveal timing (R1 Contingency Cards; C28 one copy per occurrence). */
 export type ContingencyTrigger =
+  | "duringCouncilVote" | "councilVotePassed"
   | "hostConflictResolved"
   | "hostAboutToBeAttacked"
   | "hostAboutToAttack"
@@ -1894,6 +1898,8 @@ export type ContingencyAttachTo =
   | "any";
 
 export interface ContingencyBehavior {
+  requireHostRace?:string;
+  voteResponse?:"cancel-payoff"|"centauri-festival";
   firstActionOnly?:boolean;
   resolutionOutcome?:"margin-influence"|"participant-enhancement"|"peace-babylon"|"consensus-influence";
   requireUnrestrictedConflict?:boolean;
@@ -2040,6 +2046,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"contingency.parlay-gains",contingency:{firstActionOnly:true,resolutionOutcome:"participant-enhancement",requireUnrestrictedConflict:true,attachTo:"conflict",trigger:"hostConflictResolved",requiresConflictCard:true,ops:[]},enhancement:{attachTo:"character",hostControl:"any",allowNeutralizedHost:true,nonzeroAbilityBonus:1}}),
   behavior({id:"contingency.peace-dividend",contingency:{firstActionOnly:true,resolutionOutcome:"peace-babylon",requireUnrestrictedConflict:true,attachTo:"conflict",trigger:"hostConflictResolved",requiresConflictCard:true,ops:[]}}),
   behavior({id:"contingency.power-in-consensus",contingency:{firstActionOnly:true,resolutionOutcome:"consensus-influence",requireOpposableConflict:true,attachTo:"conflict",trigger:"hostConflictResolved",requiresConflictCard:true,ops:[]}}),
+  behavior({id:"conflict.affirmation-of-peace",conflict:{conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,onWin:[{op:"adjustAllTensions",amount:-1},{op:"councilVote",spec:{pass:[{kind:"actorInfluence",amount:2},{kind:"babylon",amount:2}],fail:[]}}]}}),
+  behavior({id:"contingency.centauri-festival",contingency:{attachTo:"character",requireHostRace:"Centauri",trigger:"councilVotePassed",requiresConflictCard:false,voteResponse:"centauri-festival",ops:[{op:"adjustAllTensions",amount:-1,towardRace:"Centauri"}]}}),
+  behavior({id:"contingency.diplomatic-payoff",contingency:{attachTo:"character",requireHostAmbassador:true,trigger:"duringCouncilVote",requiresConflictCard:false,voteResponse:"cancel-payoff",ops:[]}}),
+  behavior({id:"enhancement.elder-statesman",enhancement:{attachTo:"character",hostControl:"any",allowNeutralizedHost:true,hostDiplomacyPerCouncilYes:true}}),
+  behavior({id:"aftermath.political-pull",aftermath:{needsWon:true,needsParticipant:false,needsSupported:false,conflictTypes:["diplomacy"],immediate:false,useSelectedFilter:false,target:"none",anyPlayerMayPlay:true,factionAftermath:true,remainsInPlay:true,cancelCouncilVoteOnBallot:true,ops:[]}}),
   behavior({id:"event.raising-the-stakes",event:{firstActionOnly:true,target:"conflict",influenceCost:5,recordEffects:true,ops:[{op:"conflictPolicy",kind:"stakes-marks"}]}}),
   behavior({id:"event.hollow-victory",event:{target:"conflict",influenceCost:0,conflictControl:"agenda-no-gain",recordEffects:true,ops:[{op:"conflictPolicy",kind:"no-conflict-gains"}]}}),
   behavior({id:"event.too-predictable",event:{target:"conflict",influenceCost:0,conflictControl:"generated-cancel",recordEffects:true,ops:[{op:"controlConflict",mode:"cancel"}]}}),

@@ -1355,7 +1355,7 @@ export class Engine {
     if (kind === "densha-reveal") {
       return this.finishDenshaReveal(actor, option, pending);
     }
-    if (kind === "response") return this.resolveResponse(actor, option, String(pending.resume.trigger ?? ""));
+    if (kind === "response") return this.resolveResponse(actor, option, String(pending.resume.trigger ?? ""),pending.resume.entries as Record<string,number>|undefined);
     if (kind === "aftermath") return this.resolveAftermath(actor, option);
     if (kind === "fleet-conflict-target") return this.finishFleetConflictTarget(actor, option, pending);
     if (kind === "location-conflict-target") return this.finishLocationConflictTarget(actor, option, pending);
@@ -1388,7 +1388,7 @@ export class Engine {
     if (kind === "council-vote-order") {
       const order=pending.resume.order as string[], index=Number(pending.resume.index);
       const rearranged=[...order.slice(0,index),option,...order.slice(index).filter(id=>id!==option)];
-      this.askVote(rearranged,index,pending.resume.votes as Record<string,string>,Boolean(pending.resume.isa),Boolean(pending.resume.league),false,true); return;
+      this.askVote(rearranged,index,pending.resume.votes as Record<string,string>,Boolean(pending.resume.isa),Boolean(pending.resume.league),false,true,false); return;
     }
     if (kind === "council-discard") {
       const effect=this.state.councilVoteEffect, entries=pending.resume.entries as Record<string,number>;
@@ -1399,7 +1399,7 @@ export class Engine {
       });}
       finally {this.recordingEventEffects=false;}
       this.linkCouncilVoteOperations(effect,start);this.state.councilVoteEffect=undefined;
-      if(effect.aftermathPlayId)this.advanceAftermathRound();return;
+      this.completeVoteRound({aftermathPlayId:effect.aftermathPlayId,afterConflictId:effect.afterConflictId});return;
     }
     if (kind === "activate-choice") {
       if (pending.resume.sourceGeneration !== undefined && this.state.instances[String(pending.resume.instanceId)]?.entryGeneration !== pending.resume.sourceGeneration) throw new Error("That ability source changed.");
@@ -3927,7 +3927,7 @@ export class Engine {
     if (aftermath?.immediate && conflict) {
       conflict.immediateAftermaths.push(`${card.definitionId}:${conflict.id}`);
     }
-    if (aftermath?.remainsInPlay && effectTargets[0]) this.checkNeutralization(this.state.instances[effectTargets[0]]);
+    if (aftermath?.remainsInPlay && effectTargets[0] && this.state.instances[effectTargets[0]]) this.checkNeutralization(this.state.instances[effectTargets[0]]);
     this.state.aftermathMarks = [];
     this.log("public", `${this.name(actor)} plays ${this.def(card).name}.`);
     // Ops may have opened a nested choice (Casualty Reports / Well Publicized / Purge).
@@ -6956,7 +6956,7 @@ export class Engine {
       if (op.op === "councilVote") {
         if(this.state.councilVoteEffect)throw new Error("A council vote is already pending.");
         const human=activeFactions(this.state).find(seat=>seat.race==="Human" && !seat.homeFaction && Boolean(this.ambassadorCard(seat)))?.seatId;
-        this.state.councilVoteEffect={sourceId:source.id,actorSeat:actor,chair:this.state.isa.exists ? this.state.isa.founderSeat ?? actor : human ?? actor,targetId:targets[0],targetSeat:this.targetSeat(targets,actor),spec:op.spec,sequence:this.state.sequence,turn:this.state.turn,aftermathPlayId:this.aftermathPlayContextId ?? undefined,yesSeats:[]};
+        this.state.councilVoteEffect={sourceSnapshot:structuredClone(source),afterConflictId:this.def(source).primaryType==="conflict" && this.state.resolvingConflictId?this.state.resolvingConflictId:undefined,sourceId:source.id,actorSeat:actor,chair:this.state.isa.exists ? this.state.isa.founderSeat ?? actor : human ?? actor,targetId:targets[0],targetSeat:this.targetSeat(targets,actor),spec:op.spec,sequence:this.state.sequence,turn:this.state.turn,aftermathPlayId:this.aftermathPlayContextId ?? undefined,yesSeats:[]};
         this.openVote(actor);continue;
       }
       if(op.op==="grantAbilityAction"){
@@ -8124,6 +8124,14 @@ export class Engine {
           if (this.def(card).primaryType !== "fleet") continue;
           card.attackOutgoingBonusUntilEot = (card.attackOutgoingBonusUntilEot ?? 0) + op.amount;
         }
+      } else if(op.op==="adjustAllTensions"){
+        const start=this.state.changeLog.length;
+        const race=(value:string)=>this.state.factions.find(f=>f.factionId===value)?.race??value;
+        for(const [key,before]of Object.entries(this.state.tensions)){
+          const [from,to]=key.split("->");if(op.towardRace && (race(to)!==op.towardRace || race(from)===op.towardRace))continue;
+          const after=this.setTension(key,before+op.amount);this.recordTensionChange(key,after-before);
+        }
+        for(const change of this.state.changeLog.slice(start))this.recordBenefit({kind:"directedChange",seatId:actor,amount:change.amount,ruleEffectId:change.id});
       } else if (op.op === "adjustTension") {
         const targetSeat = this.targetSeat(targets, actor);
         const fromRace = faction(this.state, actor).race;
@@ -11031,6 +11039,7 @@ export class Engine {
       if (behavior.requiresConflictCard && type !== "conflict") return false;
       if(behavior.requireHostOwnLoyalty && this.race(host)!==faction(this.state,actor).race)return false;
       if (behavior.requireHostAmbassador && host.id !== ambassadorId) return false;
+      if (behavior.requireHostRace && this.race(host)!==behavior.requireHostRace)return false;
       if (behavior.requireHostTeep && (this.def(host).printedAbilities.psi ?? 0) <= 0) return false;
       if (behavior.requireHostTrait) {
         const needle = behavior.requireHostTrait.toLowerCase();
@@ -11062,6 +11071,11 @@ export class Engine {
   private contingencyMatchesTrigger(card: CardInstance, trigger: string): boolean {
     const behavior = this.behavior(card)?.contingency;
     if (!behavior) return false;
+    if(trigger==="duringCouncilVote" || trigger==="councilVotePassed"){
+      const round=this.state.voteRound,host=card.attachedTo?this.state.instances[card.attachedTo]:undefined;
+      if(!round || round.kind!=="council" || behavior.trigger!==trigger || !host || !this.inPlay(host) || !this.inPlay(card) || this.hostTextBlanked(card))return false;
+      return trigger==="duringCouncilVote"?round.phase==="before" && !!this.payoffAmbassador(card.controllerSeat):round.phase==="passed" && round.passed===true;
+    }
     if(trigger==="hostConflictResolved")return this.resolutionContingencyEligible(card);
     if (trigger === "discardRetrieve" && this.state.pendingDiscardRetrieval) {
       return behavior.trigger === "discardRetrieve" && (!behavior.requireRetrieverHasDoomMark ||
@@ -11248,18 +11262,22 @@ export class Engine {
       chooserSeat: seatId,
       kind: "response",
       optional: true,
-      visibility: trigger==="hostConflictResolved"?"chooser":options.length > 1 ? "chooser" : "public",
+      visibility: ["hostConflictResolved","duringCouncilVote","councilVotePassed"].includes(trigger)?"chooser":options.length > 1 ? "chooser" : "public",
       prompt: "You may reveal a contingency.",
       publicPrompt: "A response window is open.",
       options: options.length > 1 ? options : [{ id: "decline", label: "Continue" }],
       min: 1,
       max: 1,
-      resume: { flow: "response", trigger },
+      resume: { flow: "response", trigger,entries:Object.fromEntries(options.filter(o=>o.id.startsWith("reveal:")).map(o=>{const id=o.id.slice(7);return [id,this.state.instances[id].entryGeneration];})) },
     }));
   }
 
   private finishResponseWindow(trigger: string): void {
     this.state.responseQueue = [];
+    if(trigger==="duringCouncilVote"){
+      const ballot=this.state.voteRound?.ballot;if(ballot)this.askVote(ballot.order,ballot.index,ballot.votes,ballot.isa,ballot.league,ballot.playerVote,ballot.ordered,true);return;
+    }
+    if(trigger==="councilVotePassed"){this.finishVoteRound();return;}
     if(trigger==="hostConflictResolved"){const conflict=this.currentResolving();if(conflict)this.continueResolvedConflict(conflict);return;}
     if (trigger === "discardRetrieve" && this.state.pendingDiscardRetrieval) {
       const picked = this.state.instances[this.state.pendingDiscardRetrieval.cardId];
@@ -11288,15 +11306,19 @@ export class Engine {
     }
   }
 
-  private resolveResponse(actor: string, option: string, trigger: string): void {
+  private resolveResponse(actor: string, option: string, trigger: string, entries?:Record<string,number>): void {
     if (option.startsWith("reveal:")) {
       const card = this.state.instances[option.slice(7)];
-      if (!card || card.controllerSeat !== actor) throw new Error("That contingency cannot be revealed.");
+      if (!card || card.controllerSeat !== actor || (entries && entries[card.id]!==card.entryGeneration)) throw new Error("That contingency cannot be revealed.");
       if (!this.contingencyMatchesTrigger(card, trigger)) throw new Error("That contingency cannot be revealed now.");
       if (this.state.revealedThisTrigger.includes(card.definitionId)) throw new Error("That contingency already answered this occurrence.");
       this.state.revealedThisTrigger.push(card.definitionId);
       const behavior = this.behavior(card)?.contingency;
       const hostId = card.attachedTo;
+      if(behavior?.voteResponse==="cancel-payoff"){
+        const ambassador=this.payoffAmbassador(actor);if(!ambassador)throw new Error("Your ambassador cannot pay the rotation cost.");
+        this.rotateCard(ambassador,actor);card.faceDown=false;this.removeInstance(card,"discard");this.applyOps(actor,card,[{op:"powerBonus",amount:-1}],[]);this.cancelCouncilVote(actor);return;
+      }
       if(behavior?.resolutionOutcome){this.revealResolutionContingency(actor,card,behavior.resolutionOutcome);return;}
       card.faceDown = false;
       this.moveZone(card, "discard");
@@ -11492,9 +11514,11 @@ export class Engine {
 
   private resolveCouncilVote(yes: number, no: number, yesSeats: string[]): void {
     const effect=this.state.councilVoteEffect!;
-    const source=this.state.instances[effect.sourceId];
+    const source=this.state.instances[effect.sourceId]??effect.sourceSnapshot;
+    if(!source)throw new Error("The accepted vote source is missing.");
     const actions=[...(effect.spec.always ?? []),...(yes>no?effect.spec.pass:effect.spec.fail)];
-    const start=this.state.operations.length, previousRecording=this.recordingEventEffects, previousAftermath=this.aftermathPlayContextId;
+    const start=this.state.operations.length, previousRecording=this.recordingEventEffects, previousAftermath=this.aftermathPlayContextId,previousConflict=this.conflictRewardContextId;
+    this.conflictRewardContextId=effect.afterConflictId??previousConflict;
     this.recordingEventEffects=true;this.aftermathPlayContextId=effect.aftermathPlayId ?? null;
     let discard=0, drew=false;
     try {
@@ -11529,17 +11553,57 @@ export class Engine {
           this.applyOps(seat,source,[action.amount>=0?{op:"gainInfluence",amount:action.amount}:{op:"loseInfluence",amount:-action.amount}],[]);
         }
       }
-    }finally{this.recordingEventEffects=previousRecording;this.aftermathPlayContextId=previousAftermath;}
+    }finally{this.recordingEventEffects=previousRecording;this.aftermathPlayContextId=previousAftermath;this.conflictRewardContextId=previousConflict;}
     this.linkCouncilVoteOperations(effect,start);
     if(drew){const record=this.state.eventPlays.find(play=>play.id===effect.eventPlayId);if(record)record.irreversibleReason="Cards drawn after a vote reveal private information (REV03).";}
     const hand=this.hand(effect.actorSeat).filter(card=>card.id!==source.id), count=Math.min(discard,hand.length);
     if(count){this.prompt(this.choice({chooserSeat:effect.actorSeat,kind:"hand-discard",optional:false,visibility:"chooser",prompt:`Choose ${count} cards to discard.`,publicPrompt:`${this.name(effect.actorSeat)} is choosing cards to discard.`,options:hand.map(card=>({id:card.id,label:this.def(card).name})),min:count,max:count,resume:{flow:"council-discard",entries:Object.fromEntries(hand.map(card=>[card.id,card.entryGeneration]))}}));return;}
     this.state.councilVoteEffect=undefined;
-    if(effect.aftermathPlayId && this.state.aftermathPlays.some(play=>play.id===effect.aftermathPlayId))this.advanceAftermathRound();
+    this.completeVoteRound({aftermathPlayId:effect.aftermathPlayId,afterConflictId:effect.afterConflictId});
+  }
+
+  private payoffAmbassador(actor:string):CardInstance|undefined {
+    const card=this.ambassadorCard(faction(this.state,actor));
+    return card && this.inPlay(card) && !card.rotated && !card.neutralized && card.neutralizedAtTurn!==this.state.turn && !this.actionBanned(card,"vote-payoff") && this.canRotateCard(card,actor) && spendable(faction(this.state,actor))>=this.hostRotateInfluenceCost(card)?card:undefined;
+  }
+  private politicalPullSources(actor:string):CardInstance[]{return Object.values(this.state.instances).filter(source=>source.controllerSeat===actor && this.inPlay(source) && !source.faceDown && !this.hostTextBlanked(source) && this.behavior(source)?.aftermath?.cancelCouncilVoteOnBallot && this.factionEnhancementTargets(source).includes(actor));}
+  private hasHiddenVoteContingencies():boolean{return Object.values(this.state.instances).some(source=>source.faceDown && this.inPlay(source) && !!source.attachedTo && this.def(source).primaryType==="contingency");}
+  private noteVoteResult(passed:boolean):void {
+    const round=this.state.voteRound;if(!round)return;round.passed=passed;
+    if(round.kind!=="council" || !passed || round.passivesApplied)return;round.passivesApplied=true;
+    for(const source of Object.values(this.state.instances)){
+      const host=source.attachedTo?this.state.instances[source.attachedTo]:undefined;
+      if(!this.inPlay(source) || source.faceDown || source.neutralized || this.hostTextBlanked(source) || !this.behavior(source)?.enhancement?.hostDiplomacyPerCouncilYes || !host || !this.inPlay(host))continue;
+      const ambassador=this.ambassadorCard(faction(this.state,source.controllerSeat));
+      if(ambassador && round.yesAmbassadors.some(vote=>vote.id===ambassador.id && vote.generation===ambassador.entryGeneration && vote.seatId===source.controllerSeat)){
+        (source.effectCounters??={}).councilYes=(source.effectCounters?.councilYes??0)+1;
+        this.checkNeutralization(host);
+      }
+    }
+  }
+  private completeVoteRound(after:{aftermathPlayId?:string;afterConflictId?:string}):void {
+    const round=this.state.voteRound;
+    if(round){round.after=after;
+      if(round.kind==="council" && round.passed && this.hasHiddenVoteContingencies()){round.phase="passed";delete round.ballot;this.openResponses("councilVotePassed");return;}
+    }
+    this.finishVoteRound(after);
+  }
+  private finishVoteRound(fallback?:{aftermathPlayId?:string;afterConflictId?:string}):void {
+    const after=this.state.voteRound?.after??fallback;delete this.state.voteRound;
+    if(after?.afterConflictId && this.state.resolvingConflictId===after.afterConflictId){const conflict=this.currentResolving();if(conflict)this.continueResolvedConflict(conflict);}
+    else if(after?.aftermathPlayId && this.state.aftermathPlays.some(play=>play.id===after.aftermathPlayId))this.advanceAftermathRound();
+  }
+  private cancelCouncilVote(actor:string):void {
+    if(!this.state.voteRound || this.state.voteRound.kind!=="council" || !["before","ballot"].includes(this.state.voteRound.phase))throw new Error("There is no council vote to cancel.");
+    const effect=this.state.councilVoteEffect,after={aftermathPlayId:effect?.aftermathPlayId,afterConflictId:effect?.afterConflictId};
+    this.state.councilVoteEffect=undefined;this.state.responseQueue=[];this.state.responseIndex=0;
+    this.log("public",`${this.name(actor)} cancels the Babylon 5 vote; its results are not applied.`);
+    this.finishVoteRound(after);
   }
 
   private openVote(actor: string): void {
     const isa = this.state.isa.exists;
+    this.state.voteRound={id:`vote-${this.state.nextSerial++}`,kind:isa?"isa":"council",phase:"before",yesAmbassadors:[]};
     const voters = isa
       ? this.state.isa.members.filter((seatId) => activeFactions(this.state).some((seat) => seat.seatId === seatId))
       : activeFactions(this.state).filter((seat) => COUNCIL.has(seat.race) && (!this.state.councilVoteEffect || (!seat.homeFaction && Boolean(this.ambassadorCard(seat))))).map((seat) => seat.seatId);
@@ -11551,6 +11615,7 @@ export class Engine {
 
   /** Secrets of Success: every active seat votes once at weight 1. */
   private openPlayerVote(actor: string): void {
+    this.state.voteRound={id:`vote-${this.state.nextSerial++}`,kind:"player",phase:"before",yesAmbassadors:[]};
     const order = activeFactions(this.state).map((seat) => seat.seatId);
     const chair = order.includes(actor) ? actor : order[0];
     const sorted = order.includes(chair) ? [chair, ...order.filter((seatId) => seatId !== chair)] : order;
@@ -11565,12 +11630,16 @@ export class Engine {
     league: boolean,
     playerVote = false,
     ordered = false,
+    responded = false,
   ): void {
     if (index >= order.length) {
       this.finishVoteTally(votes, isa, order, league, playerVote);
       return;
     }
     const effect=this.state.councilVoteEffect;
+    const round=this.state.voteRound??= {id:`vote-${this.state.nextSerial++}`,kind:playerVote?"player":isa?"isa":"council",phase:"before",yesAmbassadors:[]};
+    if(round.kind==="council" && !responded && this.hasHiddenVoteContingencies()){round.phase="before";round.ballot={order,index,votes,isa,league,playerVote,ordered};this.openResponses("duringCouncilVote");return;}
+    round.phase="ballot";
     if(effect && !playerVote && !ordered && index<order.length-1){
       this.prompt(this.choice({chooserSeat:effect.chair,kind:"list",optional:false,visibility:"public",prompt:"Choose who votes next.",publicPrompt:`${this.name(effect.chair)} is ordering the vote.`,options:order.slice(index).map(id=>({id,label:effect.ballotSeats?.[id] ? `${this.name(effect.ballotSeats[id])}: ${this.def(this.state.instances[id]).name}` : this.name(id)})),min:1,max:1,resume:{flow:"council-vote-order",order,index,votes,isa,league}}));return;
     }
@@ -11592,14 +11661,24 @@ export class Engine {
         { id: "yes", label: "Yes" },
         { id: "no", label: "No" },
         { id: "abstain", label: "Abstain" },
+        ...(round.kind==="council"?this.politicalPullSources(seatId).map(source=>({id:`cancel-vote:${source.id}`,label:`Discard ${this.def(source).name} to cancel the vote`})) : []),
       ],
       min: 1,
       max: 1,
-      resume: { flow: "vote", order, index, votes, isa, league, playerVote },
+      resume: { flow: "vote", order, index, votes, isa, league, playerVote,voteRoundId:round.id,cancelEntries:Object.fromEntries(this.politicalPullSources(seatId).map(source=>[source.id,source.entryGeneration])) },
     }));
   }
 
   private finishVote(actor: string, option: string, pending: PendingChoice): void {
+    if(option.startsWith("cancel-vote:")){
+      const source=this.state.instances[option.slice(12)],round=this.state.voteRound;
+      if(!round || round.id!==pending.resume.voteRoundId || round.kind!=="council" || !source || source.entryGeneration!==(pending.resume.cancelEntries as Record<string,number>)[source.id] || !this.politicalPullSources(actor).some(c=>c.id===source.id))throw new Error("That vote cancellation is no longer legal.");
+      this.removeInstance(source,"discard");this.cancelCouncilVote(actor);return;
+    }
+    if(option==="yes" && this.state.voteRound?.kind==="council"){
+      const order=pending.resume.order as string[],ballotId=order[Number(pending.resume.index)],card=this.state.councilVoteEffect?.ballotSeats?.[ballotId]?this.state.instances[ballotId]:this.ambassadorCard(faction(this.state,actor));
+      if(card)this.state.voteRound.yesAmbassadors.push({id:card.id,generation:card.entryGeneration,seatId:actor});
+    }
     const votes = { ...(pending.resume.votes as Record<string, string>) };
     const order = pending.resume.order as string[];
     votes[order[Number(pending.resume.index)]] = option;
@@ -11645,9 +11724,11 @@ export class Engine {
       const yesSeats=[...new Set([...effect.yesSeats,...order.filter(id=>votes[id]==="yes").map(id=>effect.ballotSeats?.[id] ?? id)])];
       const totalYes=league ? (effect.councilYes ?? 0)+(yes>no?1:0) : yes;
       const totalNo=league ? (effect.councilNo ?? 0)+(no>yes?1:0) : no;
+      this.noteVoteResult(totalYes>totalNo);
       this.log("public",totalYes>totalNo?"The measure passes.":"The measure fails.");
       this.resolveCouncilVote(totalYes,totalNo,yesSeats);return;
     }
+    this.noteVoteResult(yes>no);
     if (league && yes === no) this.log("public", "The League tie vote abstains.");
     else this.log("public", yes > no ? "The measure passes." : "The measure fails.");
     if (playerVote) {
@@ -11663,6 +11744,7 @@ export class Engine {
         }
       }
     }
+    this.completeVoteRound({});
   }
 
   private queueChaos(actor: string): void {

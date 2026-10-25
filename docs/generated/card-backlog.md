@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 869 blocked printings; 41 assessed; 828 unreviewed. 92 work packages cover the assessed sample. These are not 92 missing engine primitives.
+Current generated pool: 864 blocked printings; 40 assessed; 824 unreviewed. 92 work packages cover the assessed sample. These are not 92 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,26 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### council-timing-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Completed five: council cancellation windows, vote-pass triggers and conflict-to-vote continuation.
+
+Cards:
+
+- Affirmation of Peace (owner:38; conflict; enabled)
+- Centauri Festival (owner:218; contingency; enabled)
+- Diplomatic Payoff (owner:368; contingency; enabled)
+- Elder Statesman (owner:433; enhancement; enabled)
+- Political Pull (owner:1109; aftermath; enabled)
+
+Existing code to inspect: docs/council-timing-five.md; R1 Votes/Contingency/Resolution/Enhancement; R2:p36:e3,p56:e9,p85:e7; existing VOT01-03 and native council outcome ledger.
+
+Remaining assessment/work: All five complete texts implemented through native placement/sponsorship/aftermath/declaration. Reusable council-only private response windows, current-ambassador rotation costs, own-ballot cancellation, successful-vote directed tensions, source-owned counters tied to actual ambassador Yes entries, and saved conflict continuations preserve paid costs and independent effects. Exact selection passes 111 checks (55 native/client and 56 matrix); full regression passes 21,673 tests across 233 files, including all 15,181 matrix cases. Typecheck retains 249 existing diagnostics with zero in new files or changed lines. Exact-five immutable-data and whitespace audits pass. Pool 852 enabled / 864 blocked / 13 overlay-linked. Ostracized remains blocked for separate next-vote abstention work. Stop between batches; leave changes uncommitted and automation paused.
+
+Acceptance focus: Exactly five printings; race-specific host and ambassador identities, ready/neutralized costs, council versus ISA/player/League distinctions, chair ordering and optional windows, once-only pass triggers, no vote rewards on cancellation, before-vote effects retained, success/failure, live source counters, saved continuations, applicable reversal and stratified matrix.
 
 ### resolution-contingencies-five
 
@@ -1493,22 +1513,6 @@ Existing code to inspect: conflict result handling; attached aftermath and ongoi
 Remaining assessment/work: Add result transformation with per-card policies: peace-history Babylon income versus racial voting franchise and once-per-game race tracking.
 
 Acceptance focus: Thresholds 10/20, turn history, transformed source departure, race vote eligibility, duplicate race rejection and save/replay.
-
-### post-conflict-vote
-
-Classification: extension-needed. Currently blocked: 1.
-
-Capability: Queue Babylon 5 vote after successful conflict effects.
-
-Cards:
-
-- Affirmation of Peace (owner:38; conflict; blocked)
-
-Existing code to inspect: vote decisions; conflict resolution; directed tension changes.
-
-Remaining assessment/work: Resolve all tension reductions before vote and apply conditional rewards after the saved vote resumes.
-
-Acceptance focus: Failure skips effects; success lowers all tensions, vote passes/fails, snapshot while awaiting votes.
 
 ### conquest-contingency
 

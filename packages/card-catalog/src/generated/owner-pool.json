@@ -1932,7 +1932,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If this conflict succeeds, all tensions for all players are lowered by 1. Also if this conflict succeeds, hold a Babylon 5 vote. if the vote passes you and Babylon 5 each gain 2 influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.affirmation-of-peace"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "affirmation_of_peace.webp"
@@ -1949,9 +1951,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, vote-isa-war-civil, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.affirmation-of-peace; docs/council-timing-five.md; phase4-council-timing-five.test.ts; phase4-council-timing-entry.test.ts; council-timing-five-choice.test.ts; R1 Votes/Contingency/Resolution; VOT01-03; R2:p36:e3,p56:e9,p85:e7.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -11197,7 +11199,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Reveal after a successful Babylon 5 vote. Reduce the tension of all other races toward the Centauri by 1."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "contingency.centauri-festival"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "centauri_festival.webp"
@@ -11214,9 +11218,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil, contingency] wave=politics",
+    "coverageNote": "Enabled published-original-v1: contingency.centauri-festival; docs/council-timing-five.md; phase4-council-timing-five.test.ts; phase4-council-timing-entry.test.ts; council-timing-five-choice.test.ts; R1 Votes/Contingency/Resolution; VOT01-03; R2:p36:e3,p56:e9,p85:e7.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -18782,7 +18786,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Play on your ambassador.  Reveal this card during a Babylon 5 vote.  Rotate your ambassador.  Cancel the vote.  Lose one power."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "contingency.diplomatic-payoff"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "diplomatic_payoff.webp"
@@ -18799,9 +18805,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil, activated-rotate, contingency] wave=politics",
+    "coverageNote": "Enabled published-original-v1: contingency.diplomatic-payoff; docs/council-timing-five.md; phase4-council-timing-five.test.ts; phase4-council-timing-entry.test.ts; council-timing-five-choice.test.ts; R1 Votes/Contingency/Resolution; VOT01-03; R2:p36:e3,p56:e9,p85:e7.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -22078,7 +22084,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "The target character gains +1 Diplomacy.  The target gains an additional +1 Diplomacy each time a Babylon 5 vote passes in which your ambassador voted \"Yes\"."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.elder-statesman"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "elder_statesman.webp"
@@ -22095,9 +22103,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil] wave=politics",
+    "coverageNote": "Enabled published-original-v1: enhancement.elder-statesman; docs/council-timing-five.md; phase4-council-timing-five.test.ts; phase4-council-timing-entry.test.ts; council-timing-five-choice.test.ts; R1 Votes/Contingency/Resolution; VOT01-03; R2:p36:e3,p56:e9,p85:e7.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -56665,7 +56673,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target your faction.  You may discard this aftermath when it is your turn to vote.  This will cancel a Babylon 5 vote, and all results of that vote."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.political-pull"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "political_pull.webp"
@@ -56682,9 +56692,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil, aftermath-targeting] wave=politics",
+    "coverageNote": "Enabled published-original-v1: aftermath.political-pull; docs/council-timing-five.md; phase4-council-timing-five.test.ts; phase4-council-timing-entry.test.ts; council-timing-five-choice.test.ts; R1 Votes/Contingency/Resolution; VOT01-03; R2:p36:e3,p56:e9,p85:e7.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

@@ -679,6 +679,12 @@ export interface MatchState {
   mandatoryFleetOpposition?: {fleetId:string;generation:number;priorPending:PendingChoice|null};
   influenceOnlyAgendaBindings?: Array<{seatId:string;agendaId:string;generation:number}>;
   resolvingConflictId?: string;
+  voteRound?: {
+    id:string;kind:"council"|"isa"|"player";phase:"before"|"ballot"|"passed"|"done";
+    passed?:boolean;passivesApplied?:boolean;yesAmbassadors:Array<{id:string;generation:number;seatId:string}>;
+    ballot?:{order:string[];index:number;votes:Record<string,string>;isa:boolean;league:boolean;playerVote:boolean;ordered:boolean};
+    after?:{aftermathPlayId?:string;afterConflictId?:string};
+  };
   agendaWinMarkTriggers?: string[];
   borrowedDiscardCharacters?: Array<{instanceId: string; generation: number; turn: number; ownerSeat: string}>;
   discardEventPlay?: {actor: string; eventId: string; eventGeneration: number; sourceId: string; sourceGeneration: number; discardOwner: string; committed?: boolean};
@@ -813,6 +819,8 @@ export interface MatchState {
    * Active player-vote effect (Secrets of Success): resolved when the vote tallies.
    */
   councilVoteEffect?: {
+    sourceSnapshot?:CardInstance;
+    afterConflictId?:string;
     sourceId:string; actorSeat:string; chair:string; targetId?:string; targetSeat:string;
     spec:CouncilVoteSpec; eventPlayId?:string; sequence:number; turn:number; aftermathPlayId?:string;
     councilYes?:number; councilNo?:number; yesSeats:string[];

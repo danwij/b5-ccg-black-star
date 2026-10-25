@@ -2239,6 +2239,10 @@ See `docs/passive-conversion-five.md`. Conversion supports explicit ambassador/g
 
 The typed `chooseAlternateParticipation` conflict policy exposes native, alternate and converted abilities as an explicit pre-rotation choice, preserving source-use restrictions and half-ability receipts. Dishonor certifies this choice in native declaration and snapshot/replay tests. Conflict declaration also uses the shared identity/Unique admission gate both for generated options and for authoritative command validation, so recording a prior Unique use cannot be bypassed by a later copy.
 
+## Council vote timing and independent source history
+
+See `docs/council-timing-five.md`. A serializable vote frame distinguishes council, ISA and player votes, retains actual ambassador entry generations and resumes parent conflict/aftermath continuations. Optional private contingency responses run before ballots and after successful council outcomes; public persistent-aftermath cancellation belongs to the actual ballot owner. Generation checks and native current-ambassador rotation costs prevent stale or unpaid reveals. Cancellation skips vote outcomes while preserving paid costs and independent earlier effects. Deferred council rewards retain their original conflict attribution. Successful-vote enhancement counters provide live, source-dependent Diplomacy and preserve independent trigger history through reversal of the vote-calling event. Race-specific contingency hosts and directed tension operations use native identity and tension clamps. Accepted source snapshots retain already-authorized outcomes after source departure.
+
 
 ## Shared healing and participant attack protection
 
