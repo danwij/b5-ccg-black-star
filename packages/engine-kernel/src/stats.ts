@@ -789,6 +789,7 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
     }
   }
   if (ability === "psi" && (definition.printedAbilities.psi ?? 0) <= 0 && total > 0) total += card.continuous.filter(mod => mod.ability === "psi" && mod.requiresExistingPsi && !mod.afterModifiers && continuousActive(state, mod)).reduce((sum, mod) => sum + mod.amount, 0);
+  if(!blocksIncrease && total>0)for(const {source,effect} of tableEnhancements(state,catalog))if(source.attachedTo===card.id && source.convertedCardType==="enhancement" && effect.nonzeroAbilityBonus)total+=effect.nonzeroAbilityBonus;
   const allBonus=behavior?.character?.allAbilitiesWhileConflictTrait;
   if(allBonus && !blocksIncrease && ability!=="military" && (ability!=="psi" || total>0) && !cardTextBlanked(state,card,catalog) && whileBonusApplies(state,card,{conflictBoldTrait:allBonus.trait,anyParticipationRole:true},catalog))total+=allBonus.amount;
   if(!blocksIncrease)total += markedSupporterOppositionBonus(state,card,ability,catalog);

@@ -11,6 +11,8 @@
     "@b5/card-catalog": "0.1.0",
     "@b5/protocol": "0.1.0",
     "@b5/rules-api": "0.1.0",
+    "@babylonjs/core": "9.32.0",
+    "@babylonjs/gui": "9.32.0",
     "pixi.js": "^8.6.6"
   },
   "devDependencies": {

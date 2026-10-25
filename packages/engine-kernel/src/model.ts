@@ -105,6 +105,7 @@ export interface ReadyActionReceipt {
   dispositions: Array<{actionId:string;revision:number;before:{canceled:boolean;preserved:boolean};after:{canceled:boolean;preserved:boolean};sourceId:string;generation:number}>;
 }
 export interface CardInstance {
+  conflictContingencyId?:string;
   eventConflictDestination?:string;
   eventConflictOrder?:string[];
   zathrasRemovedByEffect?:boolean;
@@ -317,6 +318,8 @@ export interface Commitment {
 }
 
 export interface ConflictState {
+  contingencyResponsesDone?:boolean;
+  attackOccurred?:boolean;
   initiatedTurn?:number;
   printedSource?:{id:string;generation:number;kind:"arthur"|"sebastian"|"media-circus";rewardApplied?:boolean;snapshot?:CardInstance};
   /** Influence required by the source to initiate this conflict, never its sponsorship price. */
@@ -622,6 +625,8 @@ export interface TurnRuleEffect {
 }
 
 export interface ConflictPolicyEffect {
+  outcomeApplied?:boolean;
+  sourceSnapshot?:CardInstance;
   id: string;
   sourceId: string;
   kind: ConflictPolicyKind;

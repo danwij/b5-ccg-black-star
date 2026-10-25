@@ -46,15 +46,22 @@ function typeLine(card: OwnerCardFace): string {
   return card.subtype ? `${card.primaryType} ${card.subtype}` : card.primaryType;
 }
 
+export type ComposeCardOptions = {
+  /** Wait until artwork succeeds or fails before returning. Existing callers keep progressive loading. */
+  awaitArtwork?: boolean;
+};
+
 /**
  * Build a card face from in-memory card info + shared `/assets/graphics` chrome.
  * `card_images` artwork is fetched only when this face is composed, and attached
  * asynchronously so search/result scrolling never bulk-loads every portrait.
+ * Pass `options.awaitArtwork` when the caller needs the portrait in the returned tree.
  */
 export async function composeCard(
   card: OwnerCardFace,
   width: number,
   onArtLoaded?: () => void,
+  options?: ComposeCardOptions,
 ): Promise<Container> {
   const scale = width / CARD_FRAME_WIDTH;
   const height = CARD_FRAME_HEIGHT * scale;
@@ -88,7 +95,8 @@ export async function composeCard(
 
   if (card.imageFile) {
     const artUrl = `/assets/cards/${encodeURIComponent(card.imageFile)}`;
-    void loadSprite(artUrl).then((art) => {
+    const attachArt = async (): Promise<void> => {
+      const art = await loadSprite(artUrl);
       if (!art || root.destroyed) return;
       art.x = ART_WINDOW.x * scale;
       art.y = ART_WINDOW.y * scale;
@@ -102,7 +110,9 @@ export async function composeCard(
       root.addChildAt(mask, insertAt);
       root.addChildAt(art, insertAt + 1);
       onArtLoaded?.();
-    });
+    };
+    if (options?.awaitArtwork) await attachArt();
+    else void attachArt();
   }
 
   const name = new Text({

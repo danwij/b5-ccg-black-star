@@ -1,7 +1,7 @@
 import { Container, Graphics, Text } from "pixi.js";
 import { hitTest, type HitBox } from "./layout";
 
-export type HomeAction = "practice" | "catalog" | "lab" | "host" | "join" | "reconnect";
+export type HomeAction = "practice" | "catalog" | "lab" | "preview" | "host" | "join" | "reconnect";
 
 /**
  * Canvas home: practice, private 2-player room, catalog, and reconnect.
@@ -27,24 +27,32 @@ export class HomeScreen {
     y += 48;
 
     const blurb = new Text({
-      text: "Practice versus a scripted seat, host a private 2-player table, inspect card mechanics, or browse the catalog.",
+      text: "Practice versus a scripted seat, host a private 2-player table, inspect card mechanics, or browse the catalog. 3D Table Preview is a visual demo without gameplay rules.",
       style: { fill: "#c8d2c4", fontFamily: "Georgia, serif", fontSize: 16, wordWrap: true, wordWrapWidth: panelW },
     });
     blurb.x = x;
     blurb.y = y;
     this.root.addChild(blurb);
-    y += 56;
+    y += blurb.height + 20;
 
-    this.hits = [
-      { id: "menu:practice", x, y, w: panelW, h: 48, label: "Practice versus scripted seat", kind: "menu" },
-      { id: "menu:host", x, y: y + 56, w: panelW, h: 48, label: "Host private table", kind: "menu" },
-      { id: "menu:join", x, y: y + 112, w: panelW, h: 48, label: "Join with code", kind: "menu" },
-      { id: "menu:catalog", x, y: y + 168, w: panelW, h: 48, label: "Card catalog", kind: "menu" },
-      { id: "menu:lab", x, y: y + 224, w: panelW, h: 48, label: "Mechanic lab", kind: "menu" },
+    const entries = [
+      { id: "menu:practice", label: "Practice versus scripted seat" },
+      { id: "menu:host", label: "Host private table" },
+      { id: "menu:join", label: "Join with code" },
+      { id: "menu:catalog", label: "Card catalog" },
+      { id: "menu:lab", label: "Mechanic lab" },
+      { id: "menu:preview", label: "3D Table Preview" },
     ];
-    if (canReconnect) {
-      this.hits.push({ id: "menu:reconnect", x, y: y + 280, w: panelW, h: 48, label: "Reconnect to match", kind: "menu" });
-    }
+    if (canReconnect) entries.push({ id: "menu:reconnect", label: "Reconnect to match" });
+    this.hits = entries.map((entry, index) => ({
+      id: entry.id,
+      x,
+      y: y + index * 56,
+      w: panelW,
+      h: 48,
+      label: entry.label,
+      kind: "menu" as const,
+    }));
     for (const hit of this.hits) {
       const row = new Graphics();
       row.roundRect(hit.x, hit.y, hit.w, hit.h, 6).fill(0x3d5c49);
@@ -58,13 +66,14 @@ export class HomeScreen {
       this.root.addChild(label);
     }
 
-    if (status) {
+    const last = this.hits[this.hits.length - 1];
+    if (status && last) {
       const note = new Text({
         text: status,
         style: { fill: "#8a9688", fontFamily: "Georgia, serif", fontSize: 14, wordWrap: true, wordWrapWidth: panelW },
       });
       note.x = x;
-      note.y = y + (canReconnect ? 346 : 292);
+      note.y = last.y + last.h + 16;
       this.root.addChild(note);
     }
   }
@@ -76,6 +85,7 @@ export class HomeScreen {
     if (box?.id === "menu:join") return "join";
     if (box?.id === "menu:catalog") return "catalog";
     if (box?.id === "menu:lab") return "lab";
+    if (box?.id === "menu:preview") return "preview";
     if (box?.id === "menu:reconnect") return "reconnect";
     return null;
   }

@@ -28508,7 +28508,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Play as your first action on a conflict you initiated which has no participation restrictions (besides conflict type).  Reveal when the conflict resolves, if you win by 10 or more.  Gain +1 influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "contingency.further-gains"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "further_gains.webp"
@@ -28525,9 +28527,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, contingency] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: contingency.further-gains; docs/resolution-contingencies-five.md; phase4-resolution-contingencies-five.test.ts; phase4-resolution-contingency-entry.test.ts; resolution-contingencies-five-choice.test.ts; R1 Contingency/Resolution; C28/C29; R2:p25:e4,e7,p45:e9-e13,p54:e4,p87:e8,p90:e4,p96:e4.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -54525,7 +54527,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Play as your first action on a conflict you initiated which has no participation restrictions (besides conflict type). Reveal when the conflict resolves if you Won. This card becomes a character enhancement on a participant of your choice which provides +1 to all of that character's non-zero abilities."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "contingency.parlay-gains"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "parlay_gains.webp"
@@ -54542,9 +54546,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[enhancement-attach, contingency] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: contingency.parlay-gains; docs/resolution-contingencies-five.md; phase4-resolution-contingencies-five.test.ts; phase4-resolution-contingency-entry.test.ts; resolution-contingencies-five-choice.test.ts; R1 Contingency/Resolution; C28/C29; R2:p25:e4,e7,p45:e9-e13,p54:e4,p87:e8,p90:e4,p96:e4.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -54881,7 +54885,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Play as your first action on a conflict you initiated which has no participation restrictions (besides conflict type).  Reveal when the conflict resolves if there are no participants who attacked during the conflict.  Babylon 5 gains +2 influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "contingency.peace-dividend"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "peace_dividend.webp"
@@ -54898,9 +54904,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[contingency] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: contingency.peace-dividend; docs/resolution-contingencies-five.md; phase4-resolution-contingencies-five.test.ts; phase4-resolution-contingency-entry.test.ts; resolution-contingencies-five-choice.test.ts; R1 Contingency/Resolution; C28/C29; R2:p25:e4,e7,p45:e9-e13,p54:e4,p87:e8,p90:e4,p96:e4.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -57255,7 +57261,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Play as your first action on an opposable conflict you initiated.  Reveal when the conflict resolves if participants from three or more factions supported the conflict.  Gain +1 influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "contingency.power-in-consensus"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "power_in_consensus.webp"
@@ -57272,9 +57280,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, contingency] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: contingency.power-in-consensus; docs/resolution-contingencies-five.md; phase4-resolution-contingencies-five.test.ts; phase4-resolution-contingency-entry.test.ts; resolution-contingencies-five-choice.test.ts; R1 Contingency/Resolution; C28/C29; R2:p25:e4,e7,p45:e9-e13,p54:e4,p87:e8,p90:e4,p96:e4.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -60846,7 +60854,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You may only play this event as your first action during a turn. Target a conflict in play.  If the conflict is Won by 5 or more, the initiator's ambassador gains a Destiny Mark.  If it is Lost by 5 or more, the ambassador gains a Doom Mark."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.raising-the-stakes"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "raising_the_stakes.webp"
@@ -60863,9 +60873,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.raising-the-stakes; docs/resolution-contingencies-five.md; phase4-resolution-contingencies-five.test.ts; phase4-resolution-contingency-entry.test.ts; resolution-contingencies-five-choice.test.ts; R1 Contingency/Resolution; C28/C29; R2:p25:e4,e7,p45:e9-e13,p54:e4,p87:e8,p90:e4,p96:e4.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

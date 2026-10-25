@@ -1,6 +1,7 @@
 import { Application, Container } from "pixi.js";
 import type { OwnerCardFace } from "@b5/card-catalog/face";
 import { buildCardInspector, type CardInspectorHandle } from "./card-inspector";
+import { hitPreviewGate, renderPreviewGate } from "./table-preview/preview-gate";
 import { CatalogScreen } from "./catalog-screen";
 import { HomeScreen } from "./home-screen";
 import { LobbyScreen } from "./lobby-screen";
@@ -10,12 +11,25 @@ import { ownerFaceFromPublic } from "./public-card-face";
 import type { ChatChannelId } from "./table-layout";
 import { TableScreen } from "./table-screen";
 
-type AppMode = "home" | "catalog" | "lab" | "lobby" | "table";
+type AppMode = "home" | "catalog" | "lab" | "lobby" | "table" | "preview";
+
+interface PreviewScreen {
+  resize(width: number, height: number): void;
+  activate(): void;
+  dispose(): void;
+  handleKey(event: KeyboardEvent): void;
+  focusAction(id: string | null): void;
+  getActions(): { id: string; label: string; disabled: boolean }[];
+  getStatusText(): string;
+  perform(id: string): void;
+}
 
 const canvasEl = document.querySelector<HTMLCanvasElement>("#table");
+const previewCanvasEl = document.querySelector<HTMLCanvasElement>("#table-preview");
 const a11yEl = document.querySelector<HTMLDivElement>("#a11y");
-if (!canvasEl || !a11yEl) throw new Error("Missing canvas.");
+if (!canvasEl || !previewCanvasEl || !a11yEl) throw new Error("Missing canvas.");
 const canvas = canvasEl;
+const previewCanvas = previewCanvasEl;
 const a11y = a11yEl;
 
 const app = new Application();
@@ -33,6 +47,12 @@ overlay.zIndex = 1000;
 app.stage.addChild(overlay);
 
 let mode: AppMode = "home";
+let preview: PreviewScreen | null = null;
+let previewToken = 0;
+let previewGateMessage = "";
+let previewGateRetry = false;
+let previewGateHits: import("./layout").HitBox[] = [];
+let previewGateRoot: Container | null = null;
 let statusMessage = "";
 let inspector: CardInspectorHandle | null = null;
 let inspectorToken = 0;
@@ -199,9 +219,120 @@ function ensureTable(): TableScreen {
   return table;
 }
 
+function setPreviewVisible(active: boolean): void {
+  previewCanvas.classList.toggle("active", active);
+  canvas.classList.toggle("preview-hidden", active);
+  previewCanvas.setAttribute("aria-hidden", active ? "false" : "true");
+}
+
+function clearPreviewGate(): void {
+  if (!previewGateRoot) return;
+  previewGateRoot.destroy({ children: true });
+  previewGateRoot = null;
+  previewGateHits = [];
+}
+
+function showPreviewGate(message: string, showRetry: boolean): void {
+  previewGateMessage = message;
+  previewGateRetry = showRetry;
+  clearPreviewGate();
+  stage.removeChildren();
+  const gate = renderPreviewGate(app.screen.width, app.screen.height, message, showRetry);
+  previewGateRoot = gate.root;
+  previewGateHits = gate.hits;
+  stage.addChild(gate.root);
+  a11y.replaceChildren();
+  if (showRetry) {
+    const retry = document.createElement("button");
+    retry.textContent = "Retry";
+    retry.addEventListener("click", () => void openPreview());
+    a11y.append(retry);
+  }
+  const back = document.createElement("button");
+  back.textContent = "Back";
+  back.addEventListener("click", () => void closePreview());
+  a11y.append(back);
+  paint();
+}
+
+function focusPreviewMenu(): void {
+  const button = [...a11y.querySelectorAll("button")].find((entry) => entry.textContent === "3D Table Preview");
+  if (button instanceof HTMLButtonElement) button.focus();
+}
+
+function syncPreviewA11y(): void {
+  if (!preview || mode !== "preview") return;
+  const focused = document.activeElement instanceof HTMLButtonElement ? document.activeElement.dataset.previewAction : undefined;
+  a11y.replaceChildren();
+  const status = document.createElement("div");
+  status.textContent = preview.getStatusText();
+  a11y.append(status);
+  for (const action of preview.getActions()) {
+    const button = document.createElement("button");
+    button.dataset.previewAction = action.id;
+    button.textContent = action.label;
+    button.disabled = action.disabled;
+    button.addEventListener("click", () => preview?.perform(action.id));
+    button.addEventListener("focus", () => preview?.focusAction(action.id));
+    a11y.append(button);
+    if (focused === action.id) button.focus();
+  }
+}
+
+async function closePreview(): Promise<void> {
+  await setMode("home");
+  focusPreviewMenu();
+}
+
+async function openPreview(): Promise<void> {
+  const token = ++previewToken;
+  preview?.dispose();
+  preview = null;
+  mode = "preview";
+  setPreviewVisible(false);
+  showPreviewGate("Loading 3D table preview…", false);
+  try {
+    const { createTablePreview } = await import("./table-preview/table-preview-screen");
+    if (token !== previewToken) return;
+    const screen = await createTablePreview(previewCanvas, catalog, {
+      onExit: () => {
+        void closePreview();
+      },
+      onAccessibility: () => syncPreviewA11y(),
+      onContextLost: () => {
+        if (token !== previewToken) return;
+        preview?.dispose();
+        preview = null;
+        setPreviewVisible(false);
+        showPreviewGate("The 3D preview lost its graphics context. Retry or go back.", true);
+      },
+    });
+    if (token !== previewToken) {
+      screen.dispose();
+      return;
+    }
+    preview = screen;
+    setPreviewVisible(true);
+    screen.activate();
+    syncPreviewA11y();
+  } catch (error) {
+    if (token !== previewToken) return;
+    preview?.dispose();
+    preview = null;
+    setPreviewVisible(false);
+    const message = error instanceof Error ? error.message : "The 3D preview could not start.";
+    showPreviewGate(`${message} Retry or go back.`, true);
+  }
+}
+
 async function refresh(): Promise<void> {
+  if (mode === "preview" && preview) return;
   if (inspector) {
     paint();
+    return;
+  }
+  if (mode === "preview") {
+    showPreviewGate(previewGateMessage || "Loading 3D table preview…", previewGateRetry);
     return;
   }
   stage.removeChildren();
@@ -229,7 +360,10 @@ async function refresh(): Promise<void> {
     const labBtn = document.createElement("button");
     labBtn.textContent = "Mechanic lab";
     labBtn.addEventListener("click", () => void setMode("lab"));
-    a11y.append(practiceBtn, hostBtn, joinBtn, catalogBtn, labBtn);
+    const previewBtn = document.createElement("button");
+    previewBtn.textContent = "3D Table Preview";
+    previewBtn.addEventListener("click", () => void openPreview());
+    a11y.append(practiceBtn, hostBtn, joinBtn, catalogBtn, labBtn, previewBtn);
     if (canReconnect) {
       const reconnectBtn = document.createElement("button");
       reconnectBtn.textContent = "Reconnect to match";
@@ -349,6 +483,15 @@ async function refresh(): Promise<void> {
 async function setMode(next: AppMode): Promise<void> {
   if (mode === "catalog" && next !== "catalog") catalogScreen.deactivate();
   if (mode === "lab" && next !== "lab") labScreen.deactivate();
+  if (mode === "preview" && next !== "preview") {
+    previewToken += 1;
+    preview?.dispose();
+    preview = null;
+    clearPreviewGate();
+    setPreviewVisible(false);
+    const size = readViewportSize();
+    app.renderer.resize(size.width, size.height);
+  }
   mode = next;
   await refresh();
 }
@@ -487,6 +630,14 @@ canvas.addEventListener("pointerdown", (event) => {
     if (action === "reconnect") void startReconnect();
     if (action === "catalog") void setMode("catalog");
     if (action === "lab") void setMode("lab");
+    if (action === "preview") void openPreview();
+    return;
+  }
+  if (mode === "preview") {
+    if (preview) return;
+    const gateAction = hitPreviewGate(previewGateHits, point.x, point.y);
+    if (gateAction === "back") void closePreview();
+    if (gateAction === "retry") void openPreview();
     return;
   }
   if (mode === "lobby") {
@@ -532,6 +683,11 @@ window.addEventListener("keydown", (event) => {
     closeInspector();
     return;
   }
+  if (mode === "preview") {
+    if (preview) preview.handleKey(event);
+    else if (event.key === "Escape") void closePreview();
+    return;
+  }
   if (mode === "catalog") catalogScreen.handleKey(event);
   if (mode === "lab") labScreen.handleKey(event);
 });
@@ -561,6 +717,10 @@ async function applyViewportSync(force = false): Promise<void> {
   lastViewportW = width;
   lastViewportH = height;
   const token = ++viewportSyncGeneration;
+  if (mode === "preview" && preview) {
+    preview.resize(width, height);
+    return;
+  }
   app.renderer.resize(width, height);
   if (inspector && inspectFace) {
     await openInspector(inspectFace);

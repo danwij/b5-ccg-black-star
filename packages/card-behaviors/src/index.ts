@@ -5,7 +5,7 @@ export type DeckSearchFilter = "location" | "contingency" | "conspiracy-requirem
 
 export type CombatRestriction = "no-attacks-on-actor-characters" | "no-psi-attacks" | "no-attack" | "no-being-attacked" | "no-attack-damage" | "no-damage-when-attacked" | "no-large-fleet-attackers" | "ignore-leader-military";
 
-export type ConflictPolicyKind = "no-conflict-gains" | "dangerous-game" | "protect-aftermath" | "exclude-neutral" | "insufficient-support" | "intrigue-opposition" | "neutral-sponsor-cost";
+export type ConflictPolicyKind = "stakes-marks" | "no-conflict-gains" | "dangerous-game" | "protect-aftermath" | "exclude-neutral" | "insufficient-support" | "intrigue-opposition" | "neutral-sponsor-cost";
 
 export type TurnRuleKind = "open-conflict-declarations" | "no-victory-checks" | "event-cost-surcharge" | "no-free-draws" | "relaxation" | "doom-rotation-damage" | "same-race-attack-damage" | "fleet-severe-to-leader" | "unrest-play-surcharge" | "halve-sponsored-abilities" | "location-sponsorship" | "extra-card-conflict" | "catchup-draw" | "ignore-player-power" | "avert-tension" | "block-transfers" | "bogged-down" | "ignore-aftermath-outcome" | "no-conflicts" | "open-season";
 
@@ -502,6 +502,7 @@ export interface AbilityActionSpec {
 }
 
 export interface EventBehavior {
+  firstActionOnly?:boolean;
   immediateConflictDeclaration?:boolean;
   conflictControl?:"agenda-no-gain"|"generated-cancel"|"retarget-faction"|"discard-own-empty";
   reorderConflicts?:boolean;
@@ -1123,6 +1124,7 @@ export interface GroupBehavior {
 
 /** Enhancement continuous / activated effects. */
 export interface EnhancementBehavior {
+  nonzeroAbilityBonus?:number;
   activatedChoices?:ActivatedBehavior[];
   hostCannotAttackControllerCharacters?:boolean;
   hostCannotOpposeControllerAtMargin?:number;
@@ -1866,6 +1868,7 @@ export interface AftermathBehavior {
 
 /** Contingency reveal timing (R1 Contingency Cards; C28 one copy per occurrence). */
 export type ContingencyTrigger =
+  | "hostConflictResolved"
   | "hostAboutToBeAttacked"
   | "hostAboutToAttack"
   | "characterSponsored"
@@ -1891,6 +1894,10 @@ export type ContingencyAttachTo =
   | "any";
 
 export interface ContingencyBehavior {
+  firstActionOnly?:boolean;
+  resolutionOutcome?:"margin-influence"|"participant-enhancement"|"peace-babylon"|"consensus-influence";
+  requireUnrestrictedConflict?:boolean;
+  requireOpposableConflict?:boolean;
   requireHostOwnLoyalty?: boolean;
   requireAttackAbilityNotPsi?: boolean;
   requireAttackerRaceTensionAtMost?: number;
@@ -2029,6 +2036,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"conflict.printed-arthur",conflict:{conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0}}),
   behavior({id:"conflict.printed-sebastian",conflict:{conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0}}),
   behavior({id:"conflict.printed-media-circus",conflict:{conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0}}),
+  behavior({id:"contingency.further-gains",contingency:{firstActionOnly:true,resolutionOutcome:"margin-influence",requireUnrestrictedConflict:true,attachTo:"conflict",trigger:"hostConflictResolved",requiresConflictCard:true,ops:[]}}),
+  behavior({id:"contingency.parlay-gains",contingency:{firstActionOnly:true,resolutionOutcome:"participant-enhancement",requireUnrestrictedConflict:true,attachTo:"conflict",trigger:"hostConflictResolved",requiresConflictCard:true,ops:[]},enhancement:{attachTo:"character",hostControl:"any",allowNeutralizedHost:true,nonzeroAbilityBonus:1}}),
+  behavior({id:"contingency.peace-dividend",contingency:{firstActionOnly:true,resolutionOutcome:"peace-babylon",requireUnrestrictedConflict:true,attachTo:"conflict",trigger:"hostConflictResolved",requiresConflictCard:true,ops:[]}}),
+  behavior({id:"contingency.power-in-consensus",contingency:{firstActionOnly:true,resolutionOutcome:"consensus-influence",requireOpposableConflict:true,attachTo:"conflict",trigger:"hostConflictResolved",requiresConflictCard:true,ops:[]}}),
+  behavior({id:"event.raising-the-stakes",event:{firstActionOnly:true,target:"conflict",influenceCost:5,recordEffects:true,ops:[{op:"conflictPolicy",kind:"stakes-marks"}]}}),
   behavior({id:"event.hollow-victory",event:{target:"conflict",influenceCost:0,conflictControl:"agenda-no-gain",recordEffects:true,ops:[{op:"conflictPolicy",kind:"no-conflict-gains"}]}}),
   behavior({id:"event.too-predictable",event:{target:"conflict",influenceCost:0,conflictControl:"generated-cancel",recordEffects:true,ops:[{op:"controlConflict",mode:"cancel"}]}}),
   behavior({id:"event.pointing-fingers",event:{target:"conflict",influenceCost:5,conflictControl:"retarget-faction",recordEffects:true,ops:[{op:"controlConflict",mode:"retarget"}]}}),

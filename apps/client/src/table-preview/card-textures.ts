@@ -1,0 +1,126 @@
+import { Application } from "pixi.js";
+import type { OwnerCardFace } from "@b5/card-catalog/face";
+import { CARD_FRAME_HEIGHT, CARD_FRAME_WIDTH } from "@b5/card-catalog/face";
+import { composeCard } from "../card-view";
+
+/** Fixed face size. Height keeps the printed frame aspect. */
+export const FACE_TEXTURE_WIDTH = 768;
+export const FACE_TEXTURE_HEIGHT = Math.round((FACE_TEXTURE_WIDTH * CARD_FRAME_HEIGHT) / CARD_FRAME_WIDTH);
+
+export const CARD_BACK_URL = "/assets/graphics/cardback.webp";
+
+/**
+ * Compose each unique face once, wait for artwork, and copy pixels off an extract canvas.
+ * The offscreen Pixi renderer is destroyed before Babylon starts so the page does not keep a third WebGL context.
+ * Texture sources in the shared asset cache are left alone.
+ */
+export async function renderFaceCanvases(faces: readonly OwnerCardFace[]): Promise<Map<string, HTMLCanvasElement>> {
+  const unique: OwnerCardFace[] = [];
+  const seen = new Set<string>();
+  for (const face of faces) {
+    if (seen.has(face.id)) continue;
+    seen.add(face.id);
+    unique.push(face);
+  }
+  const painted = new Map<string, HTMLCanvasElement>();
+  if (typeof document !== "undefined" && document.fonts?.ready) {
+    try {
+      await document.fonts.ready;
+    } catch {
+      /* System fonts still draw if the font set rejects. */
+    }
+  }
+
+  let app: Application | null = null;
+  try {
+    app = new Application();
+    await app.init({
+      width: FACE_TEXTURE_WIDTH,
+      height: FACE_TEXTURE_HEIGHT,
+      antialias: true,
+      backgroundAlpha: 0,
+      resolution: 1,
+      autoDensity: false,
+      preference: "webgl",
+    });
+  } catch {
+    app = null;
+  }
+
+  try {
+    for (const face of unique) {
+      painted.set(face.id, await renderOne(app, face));
+    }
+  } finally {
+    app?.destroy(true, { children: true });
+  }
+  return painted;
+}
+
+export function fallbackFaceCanvas(
+  name: string,
+  width = FACE_TEXTURE_WIDTH,
+  height = FACE_TEXTURE_HEIGHT,
+): HTMLCanvasElement {
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return canvas;
+  ctx.fillStyle = "#1c2430";
+  ctx.fillRect(0, 0, width, height);
+  ctx.strokeStyle = "#d7c39a";
+  ctx.lineWidth = 10;
+  ctx.strokeRect(18, 18, width - 36, height - 36);
+  ctx.fillStyle = "#f4e7c5";
+  ctx.font = "600 42px Georgia, serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  wrapLines(ctx, name.trim() || "Card", width / 2, height / 2, width - 96, 54);
+  return canvas;
+}
+
+async function renderOne(app: Application | null, face: OwnerCardFace): Promise<HTMLCanvasElement> {
+  if (!app) return fallbackFaceCanvas(face.name);
+  let root: Awaited<ReturnType<typeof composeCard>> | null = null;
+  try {
+    root = await composeCard(face, FACE_TEXTURE_WIDTH, undefined, { awaitArtwork: true });
+    const extracted = app.renderer.extract.canvas(root);
+    const copy = document.createElement("canvas");
+    copy.width = FACE_TEXTURE_WIDTH;
+    copy.height = FACE_TEXTURE_HEIGHT;
+    const ctx = copy.getContext("2d");
+    if (!ctx) return fallbackFaceCanvas(face.name);
+    ctx.drawImage(extracted as CanvasImageSource, 0, 0, FACE_TEXTURE_WIDTH, FACE_TEXTURE_HEIGHT);
+    return copy;
+  } catch {
+    return fallbackFaceCanvas(face.name);
+  } finally {
+    root?.destroy({ children: true });
+  }
+}
+
+function wrapLines(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  x: number,
+  y: number,
+  maxWidth: number,
+  lineHeight: number,
+): void {
+  const words = text.split(/\s+/);
+  const lines: string[] = [];
+  let line = "";
+  for (const word of words) {
+    const next = line ? `${line} ${word}` : word;
+    if (ctx.measureText(next).width > maxWidth && line) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = next;
+    }
+  }
+  if (line) lines.push(line);
+  const start = y - ((lines.length - 1) * lineHeight) / 2;
+  lines.forEach((row, index) => ctx.fillText(row, x, start + index * lineHeight));
+}

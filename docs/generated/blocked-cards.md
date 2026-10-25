@@ -1,49 +1,49 @@
 # Generated blocked-card inventory
 
-Generated: 2026-10-25T17:47:13.127Z
+Generated: 2026-10-25T18:31:05.490Z
 
 ## Totals
 
 | State | Count |
 | --- | ---: |
-| Enabled | 842 |
-| Blocked | 874 |
+| Enabled | 847 |
+| Blocked | 869 |
 | Overlay-linked (normalized) | 13 |
 | Owner printings | 1729 |
 
 ## Blocked by primary type
 
-- **event**: 166
+- **event**: 165
 - **conflict**: 164
 - **character**: 145
 - **enhancement**: 142
 - **aftermath**: 80
 - **agenda**: 69
-- **contingency**: 48
+- **contingency**: 44
 - **fleet**: 24
 - **group**: 21
 - **location**: 15
 
 ## Blocked by triage bucket (multi-label)
 
-- **influence-economy**: 271
+- **influence-economy**: 269
 - **activated-rotate**: 238
-- **marks**: 223
+- **marks**: 222
 - **sponsorship-replace**: 189
 - **conflict-declare**: 164
 - **damage-attack**: 153
 - **aftermath-targeting**: 126
-- **enhancement-attach**: 112
+- **enhancement-attach**: 111
 - **agenda**: 101
 - **vote-isa-war-civil**: 80
 - **complex-unclassified**: 62
-- **contingency**: 61
+- **contingency**: 57
 - **search-shuffle**: 55
 - **psi-corps**: 18
 
 ## Blocked by reason class
 
-- **needs-manual-worksheet**: 874
+- **needs-manual-worksheet**: 869
 
 ## Sample blocked rows (first 80 by type then name)
 
@@ -130,4 +130,4 @@ Generated: 2026-10-25T17:47:13.127Z
 | aftermath | Walkabout | — | Blocked: Needs manual behavior worksheet. buckets=[marks, aftermath-targeting] wave=blocked |
 | aftermath | We Are Both Damned | — | Blocked: Needs manual behavior worksheet. buckets=[marks, aftermath-targeting] wave=blocked |
 
-_Full blocked set: 874 definitions in owner-pool.json with coverage blocked._
+_Full blocked set: 869 definitions in owner-pool.json with coverage blocked._

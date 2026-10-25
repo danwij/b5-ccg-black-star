@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 874 blocked printings; 41 assessed; 833 unreviewed. 91 work packages cover the assessed sample. These are not 91 missing engine primitives.
+Current generated pool: 869 blocked printings; 41 assessed; 828 unreviewed. 92 work packages cover the assessed sample. These are not 92 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,26 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### resolution-contingencies-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Completed five: first-action conflict contingencies and delayed ambassador marks.
+
+Cards:
+
+- Further Gains (owner:559; contingency; enabled)
+- Parlay Gains (owner:1067; contingency; enabled)
+- Peace Dividend (owner:1074; contingency; enabled)
+- Power in Consensus (owner:1121; contingency; enabled)
+- Raising the Stakes (owner:1192; event; enabled)
+
+Existing code to inspect: docs/resolution-contingencies-five.md; R1 pp13/18 Contingency and Resolution; C28/C29; R2:p45:e9-e13,p87:e8,p90:e4,p96:e4; native response, score, mark and conversion pipelines.
+
+Remaining assessment/work: All five complete texts implemented with reusable first-action/physical-host admission, generation-safe private placement, one-copy conflict-resolution response occurrences, actual attack history and strongest-rival margins, separate contingency gain attribution, Parlay participant conversion and live nonzero abilities, deferred Stakes marks and real reversal. Exact selection passes 147 checks (55 native/client, 92 matrix); full regression passes 21,537 tests across 228 files, including all 15,125 matrix cases. Typecheck retains 249 existing diagnostics with none in this batch; batch-owned whitespace checks and the exact-five immutable-data audit pass. Pool 847 enabled / 869 blocked / 13 overlay-linked. Preserve unrelated concurrent 3D/client work. Stop before the next batch; automation remains paused.
+
+Acceptance focus: Exactly five printings; first action including pass, legal and restricted/cardless/dual hosts, Won versus margin, three distinct factions, actual attack history, optional private reveals, one copy per occurrence, target departure, native conversion and nonzero abilities, delayed marks, snapshots and applicable reversal.
 
 ### additional-conflicts-five
 

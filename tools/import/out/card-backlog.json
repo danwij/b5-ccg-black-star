@@ -2,10 +2,56 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 874,
+  "blockedCount": 869,
   "assessedBlockedCount": 41,
-  "unreviewedCount": 833,
+  "unreviewedCount": 828,
   "tasks": [
+    {
+      "id": "resolution-contingencies-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:559",
+          "name": "Further Gains",
+          "type": "contingency",
+          "coverage": "enabled",
+          "effectiveText": "Play as your first action on a conflict you initiated which has no participation restrictions (besides conflict type).  Reveal when the conflict resolves, if you win by 10 or more.  Gain +1 influence."
+        },
+        {
+          "id": "owner:1067",
+          "name": "Parlay Gains",
+          "type": "contingency",
+          "coverage": "enabled",
+          "effectiveText": "Play as your first action on a conflict you initiated which has no participation restrictions (besides conflict type). Reveal when the conflict resolves if you Won. This card becomes a character enhancement on a participant of your choice which provides +1 to all of that character's non-zero abilities."
+        },
+        {
+          "id": "owner:1074",
+          "name": "Peace Dividend",
+          "type": "contingency",
+          "coverage": "enabled",
+          "effectiveText": "Play as your first action on a conflict you initiated which has no participation restrictions (besides conflict type).  Reveal when the conflict resolves if there are no participants who attacked during the conflict.  Babylon 5 gains +2 influence."
+        },
+        {
+          "id": "owner:1121",
+          "name": "Power in Consensus",
+          "type": "contingency",
+          "coverage": "enabled",
+          "effectiveText": "Play as your first action on an opposable conflict you initiated.  Reveal when the conflict resolves if participants from three or more factions supported the conflict.  Gain +1 influence."
+        },
+        {
+          "id": "owner:1192",
+          "name": "Raising the Stakes",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "You may only play this event as your first action during a turn. Target a conflict in play.  If the conflict is Won by 5 or more, the initiator's ambassador gains a Destiny Mark.  If it is Lost by 5 or more, the ambassador gains a Doom Mark."
+        }
+      ],
+      "capability": "Completed five: first-action conflict contingencies and delayed ambassador marks",
+      "evidence": "docs/resolution-contingencies-five.md; R1 pp13/18 Contingency and Resolution; C28/C29; R2:p45:e9-e13,p87:e8,p90:e4,p96:e4; native response, score, mark and conversion pipelines",
+      "gap": "All five complete texts implemented with reusable first-action/physical-host admission, generation-safe private placement, one-copy conflict-resolution response occurrences, actual attack history and strongest-rival margins, separate contingency gain attribution, Parlay participant conversion and live nonzero abilities, deferred Stakes marks and real reversal. Exact selection passes 147 checks (55 native/client, 92 matrix); full regression passes 21,537 tests across 228 files, including all 15,125 matrix cases. Typecheck retains 249 existing diagnostics with none in this batch; batch-owned whitespace checks and the exact-five immutable-data audit pass. Pool 847 enabled / 869 blocked / 13 overlay-linked. Preserve unrelated concurrent 3D/client work. Stop before the next batch; automation remains paused.",
+      "acceptance": "Exactly five printings; first action including pass, legal and restricted/cardless/dual hosts, Won versus margin, three distinct factions, actual attack history, optional private reveals, one copy per occurrence, target departure, native conversion and nonzero abilities, delayed marks, snapshots and applicable reversal.",
+      "blockedCount": 0
+    },
     {
       "id": "additional-conflicts-five",
       "category": "extension-needed",
@@ -4553,12 +4599,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:559",
-      "name": "Further Gains",
-      "type": "contingency",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:560",
       "name": "Futility",
       "type": "aftermath",
@@ -6071,12 +6111,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1067",
-      "name": "Parlay Gains",
-      "type": "contingency",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1069",
       "name": "Partnership for Peace",
       "type": "conflict",
@@ -6086,12 +6120,6 @@
       "id": "owner:1070",
       "name": "Past Victories",
       "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1074",
-      "name": "Peace Dividend",
-      "type": "contingency",
       "category": "unreviewed"
     },
     {
@@ -6236,12 +6264,6 @@
       "id": "owner:1120",
       "name": "Power Supreme",
       "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1121",
-      "name": "Power in Consensus",
-      "type": "contingency",
       "category": "unreviewed"
     },
     {
@@ -6488,12 +6510,6 @@
       "id": "owner:1191",
       "name": "Raid Shipping",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1192",
-      "name": "Raising the Stakes",
-      "type": "event",
       "category": "unreviewed"
     },
     {
