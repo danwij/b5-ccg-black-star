@@ -146,4 +146,6 @@ describe("Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges an
   const s=authoritySetup("owner:750");must(enterAuthority(s));must(chooseAction(s.engine,HUMAN,`activate:${s.subject.id}`));s.engine["removeInstance"](s.subject,"discard");reconcile(s);s.sponsor.rotated=false;const before=s.seat.appliedInfluence;must(sponsorTarget(s));expect(s.seat.appliedInfluence-before).toBe(1);expect(s.seat.typedSponsorshipDiscounts).toEqual([]);
   s.seat.typedSponsorshipDiscounts=[{race:"Narn",amount:2,turn:s.engine.state.turn}];s.engine["expireEndOfTurn"]();expect(s.seat.typedSponsorshipDiscounts).toEqual([]);
  });
+ it("Telepath Recruiters sponsors Seat of Power with its required legal location link",()=>{const definition=[...catalogMap().values()].find(card=>card.name==="Seat of Power")!,s=probeSponsorAuthority("owner:1461",definition);expect(s.target.zone).toBe("support");expect(s.engine.state.instances[s.target.attachedTo!].definitionId).toBe(s.matchSponsor.definitionId);const linked=s.engine.state.instances[s.target.linkedInstanceId!];expect(s.catalog.get(linked.definitionId)!.primaryType).toBe("location");expect(linked.controllerSeat).toBe(HUMAN);expect(linked.zone).toBe("support");});
+
 });

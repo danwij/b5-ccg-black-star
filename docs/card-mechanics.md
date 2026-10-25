@@ -2187,3 +2187,8 @@ Acquired-trait transitions queue source/recipient-attributed public benefit choi
 ## Private inspection and per-player payment continuations
 
 The private-inspection five batch (`docs/private-inspection-five.md`) adds per-recipient effect-text payment allocation with atomic aggregate affordability, a serialized optional inspection queue and ordered top-prefix replacement. Actual private inspection uses REV03; source costs remain separate from reversible effects. The specifically sourced Inflexible Plans hand-reduction receipts support native reversal/reversal-of-reversal against the current hand. Host-granted contingency inspection pays the character's rotation and preserves the contingency's face-down state; target menus never disclose its name. All clients use the same semantic choices and chooser-only projection.
+
+
+## Conflict inspection rewards and source-controlled host actions
+
+`docs/follow-inspection-five.md` documents conflict-linked private inspection/discard continuations that return to the original aftermath boundary, margin and base-Psi rewards, first-rotation entry provenance and supporter-counted ordered deck replacement. Generated enhancement conflicts retain an enhancement origin and no conflict card. Native mandatory hand-discard batches preserve the affected player's discard-order decision and actual reversal receipts. Highest-trait participation is an optional typed permission; reviewed D01 doubles its damaged current contribution only at resolution, and scoped immunity applies only to attacks in that conflict. Source-controlled host actions separate enhancement-controller payment from the attached character's custody and retain native rotation costs.

@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 929 blocked printings; 37 assessed; 892 unreviewed. 79 work packages cover the assessed sample. These are not 79 missing engine primitives.
+Current generated pool: 924 blocked printings; 37 assessed; 887 unreviewed. 80 work packages cover the assessed sample. These are not 80 missing engine primitives.
 
 ## How to use
 
@@ -27,23 +27,43 @@ This order uses reuse and bounded scope within the sample, not a claim about the
 
 ## Work packages
 
+### advanced-hidden-card-custody-and-targeting
+
+Classification: new-mechanism-candidate. Currently blocked: 5.
+
+Capability: Advanced hidden-card targeting, retained deck entries and scoped conflict inspection.
+
+Cards:
+
+- Emperor Refa (owner:450; character; blocked)
+- Lethke Zum Bartrado (owner:796; character; blocked)
+- Psi Spies (owner:1154; enhancement; blocked)
+- Trakis (owner:1557; character; blocked)
+- Undercover Investigation (owner:1581; conflict; blocked)
+
+Existing code to inspect: Owner printing text; docs/private-inspection-five.md; docs/follow-inspection-five.md; private review, exact-entry selection and conflict reward continuations.
+
+Remaining assessment/work: Intake/planning group only, not a selected batch or an unlock estimate. Emperor Refa also requires full Prime Minister Refa replacement transfers and both printed victory thresholds with agenda exceptions. Lethke Zum Bartrado needs a retained top-deck card under the source, a one-card capacity gate and owner-deck restoration on neutralization. Psi Spies needs both enhancement rotation and selectable teep rotations with aggregate current Psi strictly above two different target-faction maxima. Trakis needs an explicit title guess before private disclosure, correct/incorrect branches, Centauri-host/controller discard substitution and controlled-deck shuffle. Undercover Investigation needs racial opposition admission, scoped attack-damage-reduction bypass and whole-race multi-hand inspection with its margin reward. Review the full source stack and every remaining clause before enabling or scheduling these printings.
+
+Acceptance focus: No secret identity in target menus, meaningful title/teep choices, actual source/host/controller/owner distinctions, strict comparison boundaries, retained-card custody, native replacement/victory and combat policies, snapshots and applicable reversal.
+
 ### inspection-follow-on-discard-and-order
 
-Classification: extension-needed. Currently blocked: 5.
+Classification: extension-needed. Currently blocked: 0.
 
 Capability: Follow-on private hand discard and deck ordering using the reviewed inspection continuations.
 
 Cards:
 
-- Precision Strike (owner:1124; conflict; blocked)
-- Telepathic Scan (owner:1464; conflict; blocked)
-- The Truth Is Out... (owner:1513; enhancement; blocked)
-- Underutilized Resources (owner:1587; enhancement; blocked)
-- Visions in Time (owner:1626; conflict; blocked)
+- Precision Strike (owner:1124; conflict; enabled)
+- Telepathic Scan (owner:1464; conflict; enabled)
+- The Truth Is Out... (owner:1513; enhancement; enabled)
+- Underutilized Resources (owner:1587; enhancement; enabled)
+- Visions in Time (owner:1626; conflict; enabled)
 
-Existing code to inspect: Owner printing text; docs/private-inspection-five.md; beginCardInspection, inspectionQueue, promptInspectedDeckOrder and handDiscard receipts.
+Existing code to inspect: docs/follow-inspection-five.md; phase4-follow-inspection-five.test.ts; follow-inspection-five-choice.test.ts; R1 Base ability/Assistants/Discards; D01/C17; R2:p133:e8.
 
-Remaining assessment/work: Planning group, not an unlock estimate or selected implementation batch. Precision Strike needs complete Shadow-mark admission and margin-counted chosen discards. Telepathic Scan needs the historical first supporter's base Psi and random hand reveal followed by one chosen discard. The Truth Is Out... needs ambassador-assistant host rotation, two distinct influence payments and race-specific/Irrevocable Event exclusions. Underutilized Resources needs its enhancement-generated Intrigue conflict and current face-up controlled identity comparisons. Visions in Time additionally needs Seeress/Techno-mage participation permissions, highest-ability doubling, attack immunity, supporting-character discard counts and top-ten ordering. Each whole card still requires its full source stack and behavior worksheet before selection/enabling.
+Remaining assessment/work: Completed all five: all 19,358 full-suite tests and 13,561 matrix cases pass. Dedicated coverage includes 63 whole-card engine cases, 5 semantic client cases, 320 exact-printing matrix cases and actual hand-discard reversal checks. Coverage is 792 enabled / 924 blocked / 13 overlay-linked; exact-five raw-field audit passes. Reuse conflict inspection continuations with native aftermath/discard ordering, first-rotation base-Psi provenance, optional highest-trait participation and scoped immunity, source-controlled assistant actions and separate optional payments. Expanded sampling also verifies the required Seat of Power location link in the sponsorship fixture; production legality is preserved.
 
 Acceptance focus: Historical versus current quantities, actual random reveal, optional choices and payment provenance, exact identities and face-up state, current deck prefix and discarded entries, native conflict/participation continuations, privacy, snapshots and applicable reversal.
 

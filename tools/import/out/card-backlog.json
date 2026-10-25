@@ -2,10 +2,56 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 929,
+  "blockedCount": 924,
   "assessedBlockedCount": 37,
-  "unreviewedCount": 892,
+  "unreviewedCount": 887,
   "tasks": [
+    {
+      "id": "advanced-hidden-card-custody-and-targeting",
+      "category": "new-mechanism-candidate",
+      "cards": [
+        {
+          "id": "owner:450",
+          "name": "Emperor Refa",
+          "type": "character",
+          "coverage": "blocked",
+          "effectiveText": "Must replace Prime Minister Refa, transferring all attached cards and marks. Rotate to return another player's face-down contingency card to the top of his deck. Your minimum power required to score a Standard Victory is 19. To score a Major Victory, you need at least 19 power and at least 9 more than each other player. Ignore these power minimums if you fulfill an agenda's victory conditions."
+        },
+        {
+          "id": "owner:796",
+          "name": "Lethke Zum Bartrado",
+          "type": "character",
+          "coverage": "blocked",
+          "effectiveText": "Rotate Lethke Zum Bartrado to look at the top card of each player's deck. Place one of those cards under him, and put the rest back on top of those player's decks. Lethke Zum Bartrado cannot take this action if there is already a card from any player's deck under him. If Lethke Zum Bartrado is neutralized, return the card to the top of its owner's deck."
+        },
+        {
+          "id": "owner:1154",
+          "name": "Psi Spies",
+          "type": "enhancement",
+          "coverage": "blocked",
+          "effectiveText": "Rotate this enhancement and one or more teeps you control to look at one face-down contingency card in play.  The teeps you rotate for this action must have a total Psi higher than the highest current Psi and the highest current Intrigue in the faction that controls the contingency."
+        },
+        {
+          "id": "owner:1557",
+          "name": "Trakis",
+          "type": "character",
+          "coverage": "blocked",
+          "effectiveText": "Apply 4 influence to rotate Trakis, target a contingency, and guess the target's title. Look at the target. If you guessed correctly, shuffle the target back into its controller's deck. If the target was on a Centauri card, or a card controlled by a Centauri faction, discard it instead. If you did not guess the title correctly, return the target (face-down)."
+        },
+        {
+          "id": "owner:1581",
+          "name": "Undercover Investigation",
+          "type": "conflict",
+          "coverage": "blocked",
+          "effectiveText": "Target a race other than your own.  Only members of the target race may oppose this conflict.  During this conflict, ignore effects which would reduce the damage your participant characters and fleets take during attacks. If successful, look at the hand of every player of that race. If you win by 15 or more, gain +1 influence."
+        }
+      ],
+      "capability": "Advanced hidden-card targeting, retained deck entries and scoped conflict inspection",
+      "evidence": "Owner printing text; docs/private-inspection-five.md; docs/follow-inspection-five.md; private review, exact-entry selection and conflict reward continuations",
+      "gap": "Intake/planning group only, not a selected batch or an unlock estimate. Emperor Refa also requires full Prime Minister Refa replacement transfers and both printed victory thresholds with agenda exceptions. Lethke Zum Bartrado needs a retained top-deck card under the source, a one-card capacity gate and owner-deck restoration on neutralization. Psi Spies needs both enhancement rotation and selectable teep rotations with aggregate current Psi strictly above two different target-faction maxima. Trakis needs an explicit title guess before private disclosure, correct/incorrect branches, Centauri-host/controller discard substitution and controlled-deck shuffle. Undercover Investigation needs racial opposition admission, scoped attack-damage-reduction bypass and whole-race multi-hand inspection with its margin reward. Review the full source stack and every remaining clause before enabling or scheduling these printings.",
+      "acceptance": "No secret identity in target menus, meaningful title/teep choices, actual source/host/controller/owner distinctions, strict comparison boundaries, retained-card custody, native replacement/victory and combat policies, snapshots and applicable reversal.",
+      "blockedCount": 5
+    },
     {
       "id": "inspection-follow-on-discard-and-order",
       "category": "extension-needed",
@@ -14,43 +60,43 @@
           "id": "owner:1124",
           "name": "Precision Strike",
           "type": "conflict",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Requires 3 Shadow Marks to play.  Target one player.  If successful, look at one player's hand and, for each 5 points by which this conflict succeeded, discard one card of your choice."
         },
         {
           "id": "owner:1464",
           "name": "Telepathic Scan",
           "type": "conflict",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Target another player.  If successful, the target player must show you a number of random cards from his hand equal to the base Psi score of the character you first rotated to support the conflict (up to his entire hand).  Select and discard one of the cards."
         },
         {
           "id": "owner:1513",
           "name": "The Truth Is Out...",
           "type": "enhancement",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Target your ambassador's assistant. As an action, rotate the target and apply 4 influence to look at another player's hand. You may then apply 1 influence to place one Event card of your choice that you find there on top of that player's deck. You may not use this ability on a race-specific event or an event with \"Irrevocable\" in its effect text."
         },
         {
           "id": "owner:1587",
           "name": "Underutilized Resources",
           "type": "enhancement",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Rotate this enhancement to initiate an Intrigue conflict targeting another player. If this conflict succeeds, look at the target's hand. He must discard each card in his hand which is identical to a face-up card in play that he controls."
         },
         {
           "id": "owner:1626",
           "name": "Visions in Time",
           "type": "conflict",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Target another faction. Any Seeress or Techno-Mage may participate using her highest ability, which is doubled (during resolution). Seeress and Techno-Mage participants cannot be attacked (in this conflict). If successful, look at the top 10 cards of the target's deck. For each Seeress or Techno-Mage that supported the conflict, you may discard 1 of the cards. Place the remaining cards on top of his deck, in any order you choose."
         }
       ],
       "capability": "Follow-on private hand discard and deck ordering using the reviewed inspection continuations",
-      "evidence": "Owner printing text; docs/private-inspection-five.md; beginCardInspection, inspectionQueue, promptInspectedDeckOrder and handDiscard receipts",
-      "gap": "Planning group, not an unlock estimate or selected implementation batch. Precision Strike needs complete Shadow-mark admission and margin-counted chosen discards. Telepathic Scan needs the historical first supporter's base Psi and random hand reveal followed by one chosen discard. The Truth Is Out... needs ambassador-assistant host rotation, two distinct influence payments and race-specific/Irrevocable Event exclusions. Underutilized Resources needs its enhancement-generated Intrigue conflict and current face-up controlled identity comparisons. Visions in Time additionally needs Seeress/Techno-mage participation permissions, highest-ability doubling, attack immunity, supporting-character discard counts and top-ten ordering. Each whole card still requires its full source stack and behavior worksheet before selection/enabling.",
+      "evidence": "docs/follow-inspection-five.md; phase4-follow-inspection-five.test.ts; follow-inspection-five-choice.test.ts; R1 Base ability/Assistants/Discards; D01/C17; R2:p133:e8",
+      "gap": "Completed all five: all 19,358 full-suite tests and 13,561 matrix cases pass. Dedicated coverage includes 63 whole-card engine cases, 5 semantic client cases, 320 exact-printing matrix cases and actual hand-discard reversal checks. Coverage is 792 enabled / 924 blocked / 13 overlay-linked; exact-five raw-field audit passes. Reuse conflict inspection continuations with native aftermath/discard ordering, first-rotation base-Psi provenance, optional highest-trait participation and scoped immunity, source-controlled assistant actions and separate optional payments. Expanded sampling also verifies the required Seat of Power location link in the sponsorship fixture; production legality is preserved.",
       "acceptance": "Historical versus current quantities, actual random reveal, optional choices and payment provenance, exact identities and face-up state, current deck prefix and discarded entries, native conflict/participation continuations, privacy, snapshots and applicable reversal.",
-      "blockedCount": 5
+      "blockedCount": 0
     },
     {
       "id": "private-inspection-five",
@@ -3810,12 +3856,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:450",
-      "name": "Emperor Refa",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:454",
       "name": "Enrage",
       "type": "aftermath",
@@ -4902,12 +4942,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:796",
-      "name": "Lethke Zum Bartrado",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:797",
       "name": "Level the Playing Field",
       "type": "event",
@@ -5991,12 +6025,6 @@
       "id": "owner:1149",
       "name": "Psi Attack",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1154",
-      "name": "Psi Spies",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {
@@ -7308,12 +7336,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1557",
-      "name": "Trakis",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1558",
       "name": "Transcendence",
       "type": "agenda",
@@ -7383,12 +7405,6 @@
       "id": "owner:1579",
       "name": "Under Our Protection",
       "type": "contingency",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1581",
-      "name": "Undercover Investigation",
-      "type": "conflict",
       "category": "unreviewed"
     },
     {

@@ -288,6 +288,7 @@ export interface FactionState {
 }
 
 export interface Commitment {
+  highestTraitAbility?: boolean;
   cardActionId?: string;
   leadingFleetId?: string;
   entryGeneration?: number;
@@ -302,6 +303,9 @@ export interface Commitment {
 }
 
 export interface ConflictState {
+  inspectionRewardDone?: boolean;
+  inspectionSourceId?: string;
+  firstRotatedSupporter?: {id:string;generation:number;basePsi:number};
   attackNeutralizations?: Array<{victimId:string;victimGeneration:number;seatId:string;attackerId:string;attackerGeneration:number;attackerSeat:string}>;
   participationMarkGrants?: Array<{id:string;mark:MarkName;amount:number}>;
   deckInspectionReward?: {sourceId:string;deckSeat:string;amount:number;applied?:boolean};
@@ -323,7 +327,7 @@ export interface ConflictState {
   fleetSupportEntries?: Array<{ id: string; generation: number }>;
   neutralizedCharacterEntries?: Array<{ id: string; generation: number; seatId: string; multiple: boolean }>;
   id: string;
-  origin: "card" | "agenda" | "war" | "group";
+  origin: "card" | "agenda" | "war" | "group" | "enhancement";
   initiatorSeat: string;
   type: string;
   cardInstanceId: string | null;

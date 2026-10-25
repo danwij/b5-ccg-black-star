@@ -17,6 +17,7 @@ export function authoritySetup(id:string,counterpart?:CardDefinition){
  }else if(id==="owner:175"){
   const base=catalog.get("fixture.human.diplomat")!,def={...base,id:"fixture.corps-authority-character",identityKey:"fixture.corps-authority-character",boldTraits:["Psi Corps Character."],identityClass:"multiple" as const,personalityKey:null,printedCost:3,printedRace:"Human",printedMarks:{}};catalog.set(def.id,def);target=injectCard(s.engine,HUMAN,def,"hand");
  }else{target=statPeer(s,id==="owner:1703"||id==="owner:750"?"Narn":"Human","character",3,HUMAN);target.zone="hand";target.faceDown=true;}
+ if(getBehavior(catalog.get(target.definitionId)!.behaviorRefsByRuleset["published-original-v1"])?.enhancement?.requireLinkedLocation){const linked=injectCard(s.engine,HUMAN,catalog.get("fixture.human.outpost")!,"support");linked.faceDown=false;}
  return {...s,catalog,other,matchSponsor,target,targetDef:catalog.get(target.definitionId)!};
 }
 export type AuthoritySetup=ReturnType<typeof authoritySetup>;

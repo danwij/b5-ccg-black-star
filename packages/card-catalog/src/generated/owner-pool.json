@@ -57348,7 +57348,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires 3 Shadow Marks to play.  Target one player.  If successful, look at one player's hand and, for each 5 points by which this conflict succeeded, discard one card of your choice."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.precision-strike"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "precision_strike.webp"
@@ -57365,9 +57367,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.precision-strike; docs/follow-inspection-five.md; phase4-follow-inspection-five.test.ts; follow-inspection-five-choice.test.ts; R1 Base ability, Assistants, Discards and conflict resolution; reviewed D01; R2:p133:e8.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -74637,7 +74639,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target another player.  If successful, the target player must show you a number of random cards from his hand equal to the base Psi score of the character you first rotated to support the conflict (up to his entire hand).  Select and discard one of the cards."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.telepathic-scan"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "telepathic_scan.webp"
@@ -74654,9 +74658,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.telepathic-scan; docs/follow-inspection-five.md; phase4-follow-inspection-five.test.ts; follow-inspection-five-choice.test.ts; R1 Base ability, Assistants, Discards and conflict resolution; reviewed D01; R2:p133:e8.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -77097,7 +77101,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target your ambassador's assistant. As an action, rotate the target and apply 4 influence to look at another player's hand. You may then apply 1 influence to place one Event card of your choice that you find there on top of that player's deck. You may not use this ability on a race-specific event or an event with \"Irrevocable\" in its effect text."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.the-truth-is-out"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "the_truth_is_out....webp"
@@ -77114,9 +77120,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: enhancement.the-truth-is-out; docs/follow-inspection-five.md; phase4-follow-inspection-five.test.ts; follow-inspection-five-choice.test.ts; R1 Base ability, Assistants, Discards and conflict resolution; reviewed D01; R2:p133:e8.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -80872,7 +80878,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate this enhancement to initiate an Intrigue conflict targeting another player. If this conflict succeeds, look at the target's hand. He must discard each card in his hand which is identical to a face-up card in play that he controls."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.underutilized-resources"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "underutilized_resources.webp"
@@ -80889,9 +80897,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: enhancement.underutilized-resources; docs/follow-inspection-five.md; phase4-follow-inspection-five.test.ts; follow-inspection-five-choice.test.ts; R1 Base ability, Assistants, Discards and conflict resolution; reviewed D01; R2:p133:e8.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -82864,7 +82872,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target another faction. Any Seeress or Techno-Mage may participate using her highest ability, which is doubled (during resolution). Seeress and Techno-Mage participants cannot be attacked (in this conflict). If successful, look at the top 10 cards of the target's deck. For each Seeress or Techno-Mage that supported the conflict, you may discard 1 of the cards. Place the remaining cards on top of his deck, in any order you choose."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.visions-in-time"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "visions_in_time.webp"
@@ -82881,9 +82891,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[search-shuffle, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.visions-in-time; docs/follow-inspection-five.md; phase4-follow-inspection-five.test.ts; follow-inspection-five-choice.test.ts; R1 Base ability, Assistants, Discards and conflict resolution; reviewed D01; R2:p133:e8.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

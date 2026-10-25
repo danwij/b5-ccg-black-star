@@ -481,7 +481,9 @@ export interface CharacterAbilityTrade {
 }
 
 export interface AbilityActionSpec {
-  effect: "rotate" | "damage" | "inspect-contingency";
+  effect: "rotate" | "damage" | "inspect-contingency" | "inspect-hand-event-top";
+  influenceCost?: number;
+  sourceControllerActs?: boolean;
   teepPayer?: boolean;
   compare?: {source:AbilityName;target:AbilityName|"highest";targetPositive?:boolean};
 }
@@ -1061,6 +1063,8 @@ export interface GroupBehavior {
 
 /** Enhancement continuous / activated effects. */
 export interface EnhancementBehavior {
+  additionalHandInspectionConflict?: boolean;
+  requireOwnAssistant?: boolean;
   requireHostMark?: MarkName;
   globalPaidDrawAction?: {cost:number};
   hostAbilityAction?: AbilityActionSpec;
@@ -1362,6 +1366,8 @@ export interface CrusadeBehavior {
 }
 
 export interface ConflictBehavior {
+  inspectionReward?: "margin-hand-discard" | "first-psi-hand-discard" | "matching-inplay-hand-discard" | "supporter-deck-discard";
+  highestTraitParticipation?: string[];
   elderTargetReward?: {gain:number;loss:number};
   /** Explicit Drakh-only initiation, independent of the initiator currently being Drakh. */
   requireDrakhFaction?: boolean;
@@ -1926,6 +1932,12 @@ function behavior(entry: Behavior): Behavior {
 }
 
 const BASE_BEHAVIORS: readonly Behavior[] = [
+  behavior({id:"conflict.precision-strike",conflict:{conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,requireFactionMarks:{mark:"shadow",amount:3},targetFaction:{otherFaction:false},inspectionReward:"margin-hand-discard"}}),
+  behavior({id:"conflict.telepathic-scan",conflict:{conflictType:"psi",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,targetFaction:{otherFaction:true},inspectionReward:"first-psi-hand-discard"}}),
+  behavior({id:"conflict.visions-in-time",conflict:{unrestrictedParticipation:true,conflictType:"psi",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,targetFaction:{otherFaction:true},highestTraitParticipation:["Seeress","Techno-mage"],inspectionReward:"supporter-deck-discard"}}),
+  behavior({id:"enhancement.the-truth-is-out",enhancement:{attachTo:"character",hostControl:"any",allowNeutralizedHost:true,requireOwnAssistant:true,hostAbilityAction:{effect:"inspect-hand-event-top",influenceCost:4,sourceControllerActs:true}}}),
+  behavior({id:"enhancement.underutilized-resources",enhancement:{additionalHandInspectionConflict:true}}),
+  behavior({id:"conflict.underutilized-resources",conflict:{conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,targetFaction:{otherFaction:true},inspectionReward:"matching-inplay-hand-discard"}}),
   behavior({id:"event.inflexible-plans",event:{influenceCost:1,target:"faction",allowSelfFactionTarget:true,targetFactionMark:"doom",recordEffects:true,ops:[{op:"reduceDuplicateEvents"}]}}),
   behavior({id:"event.hidden-knowledge",event:{target:"none",influenceCost:0,marksRequired:2,requireFactionMarks:{mark:"vorlon",amount:2},chooseInfluence:"per-player-inspection",recordEffects:true,ops:[{op:"inspectPaidDecks"}]}}),
   behavior({id:"character.centauri-telepath",character:{activated:{rotate:true,target:"faction",allowSelfFactionTarget:true,validateTargets:true,ops:[{op:"inspectRandomHandAndTop",amount:3}]}}}),
