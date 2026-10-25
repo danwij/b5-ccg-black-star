@@ -5,9 +5,9 @@ export type DeckSearchFilter = "location" | "contingency" | "conspiracy-requirem
 
 export type CombatRestriction = "no-attacks-on-actor-characters" | "no-psi-attacks" | "no-attack" | "no-being-attacked" | "no-attack-damage" | "no-damage-when-attacked" | "no-large-fleet-attackers" | "ignore-leader-military";
 
-export type ConflictPolicyKind = "dangerous-game" | "protect-aftermath" | "exclude-neutral" | "insufficient-support" | "intrigue-opposition" | "neutral-sponsor-cost";
+export type ConflictPolicyKind = "no-conflict-gains" | "dangerous-game" | "protect-aftermath" | "exclude-neutral" | "insufficient-support" | "intrigue-opposition" | "neutral-sponsor-cost";
 
-export type TurnRuleKind = "no-victory-checks" | "event-cost-surcharge" | "no-free-draws" | "relaxation" | "doom-rotation-damage" | "same-race-attack-damage" | "fleet-severe-to-leader" | "unrest-play-surcharge" | "halve-sponsored-abilities" | "location-sponsorship" | "extra-card-conflict" | "catchup-draw" | "ignore-player-power" | "avert-tension" | "block-transfers" | "bogged-down" | "ignore-aftermath-outcome" | "no-conflicts" | "open-season";
+export type TurnRuleKind = "open-conflict-declarations" | "no-victory-checks" | "event-cost-surcharge" | "no-free-draws" | "relaxation" | "doom-rotation-damage" | "same-race-attack-damage" | "fleet-severe-to-leader" | "unrest-play-surcharge" | "halve-sponsored-abilities" | "location-sponsorship" | "extra-card-conflict" | "catchup-draw" | "ignore-player-power" | "avert-tension" | "block-transfers" | "bogged-down" | "ignore-aftermath-outcome" | "no-conflicts" | "open-season";
 
 
 export interface AbilityConversion { source: AbilityName; as: AbilityName; }
@@ -180,7 +180,10 @@ export type EffectOp =
   | { op: "zeroAbilityNoDamage" }
   | { op: "resolutionDouble" }
   | { op: "cancelConflict" }
-  | { op: "generateConflict"; conflictType: string; resolveFirst?: boolean; rewardMargin?: number }
+  | { op: "reorderConflicts" }
+  | { op: "immediateConflictDeclaration" }
+  | { op: "controlConflict"; mode:"cancel"|"retarget"|"discard-empty" }
+  | { op: "generateConflict"; conflictType: string; resolveFirst?: boolean; rewardMargin?: number; initiationCost?:number }
   | { op: "reverseLastGain" }
   | { op: "tryReverseBuild" }
   | { op: "reverseEventPlay" }
@@ -499,6 +502,9 @@ export interface AbilityActionSpec {
 }
 
 export interface EventBehavior {
+  immediateConflictDeclaration?:boolean;
+  conflictControl?:"agenda-no-gain"|"generated-cancel"|"retarget-faction"|"discard-own-empty";
+  reorderConflicts?:boolean;
   minTargetUnrest?: number;
   targetFactionMark?: MarkName;
   forbidActorRace?: string;
@@ -842,6 +848,7 @@ export type DamageProtectionSpec =
   | { kind: "reduce"; amount: number; targetRace: string; scope: "all-damage" | "attacked" };
 
 export interface CharacterBehavior {
+  additionalConflictSource?:"arthur"|"sebastian";
   /** Effective personality shared by equivalent printings; imported keys remain immutable. */
   personalityGroup?:string;
   zathrasReplacement?:boolean;
@@ -1058,6 +1065,7 @@ export interface CharacterBehavior {
 }
 
 export interface GroupBehavior {
+  additionalConflictSource?:"media-circus";
   acquiredTraitBenefit?: string;
   firstFreeDrawTypeGuess?: boolean;
   entryCharacterMarks?: {race:string;mark:MarkName;amount:number};
@@ -1422,6 +1430,8 @@ export interface CrusadeBehavior {
 }
 
 export interface ConflictBehavior {
+  firstActionOnly?:boolean;
+  resolveLast?:boolean;
   /** Offer the allowed native, alternate and converted abilities before rotating. */
   chooseAlternateParticipation?:boolean;
   participantAnyTraits?: string[];
@@ -2010,6 +2020,20 @@ function behavior(entry: Behavior): Behavior {
 }
 
 const BASE_BEHAVIORS: readonly Behavior[] = [
+  behavior({id:"event.secret-strike",event:{target:"none",influenceCost:5,immediateConflictDeclaration:true,rotateControlledCharacter:{abilityAbove:{ability:"intrigue",value:0}},recordEffects:true,ops:[{op:"immediateConflictDeclaration"}]}}),
+  behavior({id:"fixture.conflict.first-action",conflict:{firstActionOnly:true,conflictType:"intrigue",resolveFirst:true,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0}}),
+  behavior({id:"event.opportunity-for-chaos",event:{target:"none",influenceCost:1,marksRequired:5,requireFactionMarks:{mark:"shadow",amount:5},recordEffects:true,ops:[{op:"turnRule",kind:"open-conflict-declarations",nextTurn:true}]}}),
+  behavior({id:"character.king-arthur",character:{additionalConflictSource:"arthur"}}),
+  behavior({id:"character.sebastian",character:{sponsorMarksRequired:{mark:"vorlon",amount:3},additionalConflictSource:"sebastian"}}),
+  behavior({id:"group.media-circus",group:{additionalConflictSource:"media-circus"}}),
+  behavior({id:"conflict.printed-arthur",conflict:{conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0}}),
+  behavior({id:"conflict.printed-sebastian",conflict:{conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0}}),
+  behavior({id:"conflict.printed-media-circus",conflict:{conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0}}),
+  behavior({id:"event.hollow-victory",event:{target:"conflict",influenceCost:0,conflictControl:"agenda-no-gain",recordEffects:true,ops:[{op:"conflictPolicy",kind:"no-conflict-gains"}]}}),
+  behavior({id:"event.too-predictable",event:{target:"conflict",influenceCost:0,conflictControl:"generated-cancel",recordEffects:true,ops:[{op:"controlConflict",mode:"cancel"}]}}),
+  behavior({id:"event.pointing-fingers",event:{target:"conflict",influenceCost:5,conflictControl:"retarget-faction",recordEffects:true,ops:[{op:"controlConflict",mode:"retarget"}]}}),
+  behavior({id:"event.this-was-a-mistake",event:{target:"conflict",influenceCost:2,conflictControl:"discard-own-empty",recordEffects:true,ops:[{op:"controlConflict",mode:"discard-empty"}]}}),
+  behavior({id:"event.directing-events",event:{target:"none",influenceCost:1,marksRequired:1,requireFactionMarks:{mark:"vorlon",amount:1},reorderConflicts:true,recordEffects:true,ops:[{op:"reorderConflicts"}]}}),
   behavior({id:"conflict.precision-strike",conflict:{conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,requireFactionMarks:{mark:"shadow",amount:3},targetFaction:{otherFaction:false},inspectionReward:"margin-hand-discard"}}),
   behavior({id:"conflict.telepathic-scan",conflict:{conflictType:"psi",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,targetFaction:{otherFaction:true},inspectionReward:"first-psi-hand-discard"}}),
   behavior({id:"conflict.visions-in-time",conflict:{unrestrictedParticipation:true,conflictType:"psi",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,targetFaction:{otherFaction:true},highestTraitParticipation:["Seeress","Techno-mage"],inspectionReward:"supporter-deck-discard"}}),

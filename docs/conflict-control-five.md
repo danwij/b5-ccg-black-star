@@ -1,0 +1,46 @@
+# Conflict control five
+
+Implemented 2026-10-25: exactly five previously blocked owner printings receive complete-text guarded mappings for `published-original-v1`: Directing Events (`owner:372`), Hollow Victory (`owner:646`), Pointing Fingers (`owner:1107`), This Was a Mistake (`owner:1532`) and Too Predictable (`owner:1549`). Imported text, artwork, printed costs, marks, abilities, traits and identities remain unchanged. The preceding shared-healing batch was incorporated by external commit `8dc9e9c`; this batch remains uncommitted.
+
+## Evidence and shared worksheet
+
+Use the implementation specification sections 5.4 (Resolution), conflict targets and reversal; original clarifications/decisions; R1 Psi Corps v1.3b (10 March 2000), Conflict/Resolution and Canceled, Negate, Cannot, Irrevocable and Owner glossary entries; and local RE published errata. R1 resolves each conflict and its aftermaths before moving to the next, uses current strengths, and sends canceled physical conflicts to discard instead of resolution. The R3 mirror was inaccessible on this date; no unseen erratum is assumed. Engine-profile functional changes are excluded from the original profile.
+
+Named R2 evidence: `R2:p31:e13` (12 June 2000) says Directing Events cannot change mandatory first/last resolution; `R2:p32:e1` and `R2:p104:e7` (1 November 1999) put a later Secret Strike after the whole designated sequence; `R2:p117:e7` (7 December 1999) preserves Taking Credit first priority and initiative among multiple copies. Named searches of R2, RE, clarifications and decisions found no extra correction for the other four.
+
+Separate printed event costs, effect-text influence applications, source-defined conflict initiation costs and unrelated sponsorship prices. Every action uses the native event admission, payment, target choice, event ledger and reversal paths. Public decisions are serializable; target legality and affordability are rechecked before commitment. No natural-language evaluation, match-state rollback or partial behavior mapping is used.
+
+## Exact-printing worksheets
+
+**Directing Events.** Pay printed cost one and satisfy the one Vorlon Mark requirement. Publicly choose a complete permutation of existing movable conflicts before paying. Mandatory first and last conflicts remain outside that choice. First-priority ties stay in initiative order. Later declarations follow the entire designated sequence; canceled/resolved entries are omitted. The engine resolves forced single options without asking for redundant input. The complete original conflict-ID set and source generation are checked on resume.
+
+A typed, turn-bound ordering layer supplies the resolution sequence. Newer ordering layers supersede older ones. Reversing an ordering event removes its own layer and exposes the previous layer; it does not restore a match snapshot. Normal initiative/declaration order remains when no layer exists. Effects survive their source event's normal discard and expire at the turn checkpoint. Explicit `resolveLast` metadata composes with existing `resolveFirst` metadata.
+
+**Hollow Victory.** Only an active agenda-origin conflict is eligible, with an evidenced nonnegative initiation influence cost. Apply that cost through the event effect-text payment pipeline, independently of the agenda's cost to enter play. A turn-bound policy prevents every player's gains attributed to that exact conflict. It leaves unrelated gains, other conflicts, influence losses and nonplayer influence changes separate. A transfer still applies its donor loss while the prohibited recipient gain fails. There is no artificial participant or change to the conflict's outcome. Normal event reversal removes the policy and reverses the actual effect-text application through existing receipts.
+
+**Too Predictable.** Target an active generated conflict whose origin is neither a conflict card nor an event. Apply three plus its source-defined initiation price. Native generated conflicts record origin and cost at creation; the source's sponsorship price is not a substitute. Event-generated conflicts carry their own origin and cannot be laundered through an agenda label. War initiation costs are captured from the native war payment policy. The generated-discard enhancement is explicitly enhancement-origin.
+
+The accepted cancellation has an exact conflict ID, turn and control revision. The conflict does not resolve, produce a won/lost aftermath window, or execute resolution rewards. Source departure does not undo an accepted cancellation. A valid event reversal restores the same conflict's previous status without erasing declaration history. Old snapshots with missing price evidence fail these cost-dependent event targets explicitly rather than silently guessing zero; newly created conflicts always carry their native price.
+
+**Pointing Fingers.** Target a conflict that actually targets a faction, then choose a different active faction of the original target's current race. Character, location and race targets are not promoted into faction targets. Reuse the original typed faction gates for other-faction/same-race/other-race, unrest, Major agenda and faction-mark requirements. Preserve applicable war enemy, ISA and non-aggression restrictions. Only legal candidates appear in the public choice.
+
+Recheck the source generation, original target, conflict revision, target gates and affordability before applying printed cost five. Change the target faction while retaining conflict identity, source and commitments. A snapshot resumes the exact choice. Reversal restores the original target only while the recorded revision and destination still match; it cannot overwrite a later retarget or different entry.
+
+**This Was a Mistake.** Pay printed cost two and target the actor's own active physical conflict-card-origin conflict. Recalculate live support and opposition, including automatic opposition, current participants and applied strength. Every side must have zero strength in a multi-side conflict. Zero-strength participants alone do not prohibit play; an apparently empty commitment list with automatic opposition does.
+
+Discard the physical card and cancel the conflict, retaining Unique usage and historical costs. Leaving play disables its ongoing source text. Record and negate the actual direct printed initiation mark/unrest deltas separately from costs and effects of other cards. The native declaration pipeline now captures those direct receipts. Existing marks already purged or recipients from another entry are not fabricated back into existence. Irrevocable prevents this direct discard target.
+
+Reversal requires the same conflict revision and physical discarded entry. It restores the prior zone/status and reapplies only the initiation amounts actually removed by this event, without replaying sponsorship, declaration or Unique consumption. Unrelated changes and a later target/control revision remain authoritative.
+
+## Validation and coverage
+
+The scoped run passes **109 checks**: 16 ordering-foundation tests, six native Directing Events tests, 33 conflict-control effect tests, four semantic client tests and 50 exact-printing matrix cases. Matrix samples use actual enabled conflict definitions for legal/illegal targeting, automatic opposition and mandatory-first behavior. Tests cover legal payment, missing/invalid prices and insufficient influence, source origins, gain attribution and transfers, source departure, actual cancellation without resolution, original target requirements, zero/current strength, stale public choices, generation-safe snapshots and real Not Meant To Be reversal events. Native generation proves the initiation price is applied and retained independently of the source's sponsorship price. A native With An Iron Fist declaration proves initiation-unrest capture and negation.
+
+The full run passes **21,244 tests across 221 files**, including **14,941 matrix cases**. A final scoped run passes all 109 checks again after strengthening native initiation coverage, distinct-identity faction fixtures and public price previews. The full run is a complete regression result; the final bounded follow-up is reported separately.
+
+The immutable-data audit compares all 1,729 owner definitions against the pre-batch snapshot. Only these five behavior references, coverage states and source/test notes change. Generated coverage is **837 enabled / 879 blocked / 13 overlay-linked**. Triage, owner coverage, blocked inventory and backlog are regenerated. Type checking retains 249 pre-existing diagnostics (down from 260 before the batch), with none on changed or new code.
+
+No commit, push, deployment or other-chat message was performed for this batch. Preserve unrelated working-tree changes.
+
+
+Follow-up validated with additional-conflicts-five: This Was a Mistake admission and cost previews now score an isolated engine clone. Scoring a shallow-cloned conflict on the live engine could apply Kidnapping's Doom reward while merely inspecting actions. The new real-card regression failed before the fix and brings `phase4-conflict-control-effects.test.ts` to 34 tests; the additional-conflict final full suite covers the correction (21,390 tests across 225 files, all passing).

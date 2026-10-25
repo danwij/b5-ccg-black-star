@@ -2,10 +2,102 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 884,
+  "blockedCount": 874,
   "assessedBlockedCount": 41,
-  "unreviewedCount": 843,
+  "unreviewedCount": 833,
   "tasks": [
+    {
+      "id": "additional-conflicts-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:754",
+          "name": "King Arthur",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Rotate during the Conflict Round to initiate an additional Intrigue conflict. This character automatically supports the conflict using his Intrigue (this makes him a participant). If the conflict succeeds, draw a card."
+        },
+        {
+          "id": "owner:890",
+          "name": "Media Circus",
+          "type": "group",
+          "coverage": "enabled",
+          "effectiveText": "Multiple. During the Conflict Round, rotate to initiated an additional Media Diplomacy Conflict targeting a Media Character. Participant Media Characters whose highest base ability is less than 3 cannot be attacked during this conflict. If successful, the target gains +1 Diplomacy."
+        },
+        {
+          "id": "owner:1042",
+          "name": "Opportunity for Chaos",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Requires 5 Shadow marks to play. All players may initiate any number of conflicts on the next turn. Each player may only initiate one conflict from each source that is not a conflict card."
+        },
+        {
+          "id": "owner:1285",
+          "name": "Sebastian",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Unique. Requires 3 Vorlon Marks to sponsor.  Rotate Sebastian to initiate an additional Diplomacy conflict targeting a character. The conflict has automatic support equal to that character's Destiny Marks. If successful, purge one of that character's Destiny Marks. If it fails, discard Sebastian and the character gains a Vorlon Mark."
+        },
+        {
+          "id": "owner:1295",
+          "name": "Secret Strike",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "If you did not initiate a conflict this turn, rotate a character with Intrigue to do so immediately."
+        }
+      ],
+      "capability": "Completed five: additional printed sources, immediate declarations and next-turn source quotas",
+      "evidence": "docs/additional-conflicts-five.md; R1 Conflict/Action/Resolution/Base Ability; R2:p2:e1,p32:e1,p70:e9,p71:e1,p88:e6,p103:e5,p104:e6-e8,p117:e10,p118:e2; native declaration, generation, participation, ordering and private projection",
+      "gap": "All five complete texts implemented with reusable typed source authority. Actual Arthur participation, live Sebastian Destiny strength, Media base-ability protection, generation-bound outcomes, unlimited next-turn card declarations and per-physical-source quotas, full native Secret Strike source choices, prior-initiation and first-action/pass admission, nested snapshots, private hand alternatives and applicable reversal. Exact selection passes 145 checks (92 five-layer matrix, 53 native/client), and the full regression passes 21,390 tests across 225 files, including all 15,033 matrix cases. Typecheck retains 249 existing diagnostics with none in the new batch. Owner pool 842 enabled / 874 blocked / 13 overlay-linked; exact-five immutable-data audit passes. Validation complete; stop before another batch. Automation remains paused.",
+      "acceptance": "Exactly five complete printings; native costs and source permissions, Conflict versus Action round, entry generations, zero Destiny target, live strength versus participation, base ability and Media trait, success/failure and departure, per-turn source limits, full source/target choices, first action including passes, no prior initiation, snapshots, reversal, private recipient views and all five matrix layers.",
+      "blockedCount": 0
+    },
+    {
+      "id": "conflict-control-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:372",
+          "name": "Directing Events",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Requires 1 Vorlon Mark to play.  You may rearrange the order in which conflicts will be resolved this turn.  You must designate the new sequence when you play this card."
+        },
+        {
+          "id": "owner:646",
+          "name": "Hollow Victory",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Target a conflict initiated by an agenda.  Apply influence equal to the cost of the conflict.  No player may gain influence from that conflict this turn."
+        },
+        {
+          "id": "owner:1107",
+          "name": "Pointing Fingers",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Change the target of a conflict that targets a faction to another faction of the same race that is a valid target for the conflict."
+        },
+        {
+          "id": "owner:1532",
+          "name": "This Was a Mistake",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Target a conflict you initiated from a conflict card. The conflict must have no support or opposition. Discard the conflict. (The conflict and any other effects of the card are negated)."
+        },
+        {
+          "id": "owner:1549",
+          "name": "Too Predictable",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Target a conflict which was not generated by a conflict or event card.  Apply influence equal to 3 plus the cost to initiate the conflict.  The conflict does not resolve."
+        }
+      ],
+      "capability": "Completed five: ordered resolution, generated-conflict costs, faction retargeting and scoped cancellation",
+      "evidence": "docs/conflict-control-five.md; R1 conflicts and resolution; R2:p31:e13,p32:e1,p104:e7,p117:e7; native event payment, target validation and reversal ledger",
+      "gap": "Implemented all five complete texts. Explicit first/last-safe ordering layers, source-origin and initiation-price receipts, exact-conflict player-gain suppression, shared typed faction target gates, revision-safe retarget/cancellation, live empty-conflict scoring and negation/reversal of direct printed initiation deltas. Scoped validation passes 109 checks (55 engine, four client, 50 exact-printing matrix). Full regression passes 21,244 tests across 221 files including 14,941 matrix cases; final focused follow-up passes all 109 checks again. Exact-five imported-data audit passes; coverage is 837 enabled / 879 blocked / 13 overlay-linked. Preserve external commit 8dc9e9c and unrelated work.",
+      "acceptance": "Exactly five complete printings; legal and illegal native commands, prepayment choices, actual conflict source/cost records, same-race targets and original targeting restrictions, zero current support/opposition, nonresolving canceled conflicts, first/last priorities and late declarations, generation-safe snapshots, applicable reversal and five-layer matrix.",
+      "blockedCount": 0
+    },
     {
       "id": "shared-healing-five",
       "category": "extension-needed",
@@ -3915,12 +4007,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:372",
-      "name": "Directing Events",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:373",
       "name": "Disaffected Centauri",
       "type": "character",
@@ -4743,12 +4829,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:646",
-      "name": "Hollow Victory",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:647",
       "name": "Holo-Demons",
       "type": "event",
@@ -5064,12 +5144,6 @@
       "id": "owner:753",
       "name": "Kill Them All",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:754",
-      "name": "King Arthur",
-      "type": "character",
       "category": "unreviewed"
     },
     {
@@ -5487,12 +5561,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:890",
-      "name": "Media Circus",
-      "type": "group",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:891",
       "name": "Media Mogul",
       "type": "agenda",
@@ -5907,12 +5975,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1042",
-      "name": "Opportunity for Chaos",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1043",
       "name": "Oqmrritkz",
       "type": "location",
@@ -6132,12 +6194,6 @@
       "id": "owner:1106",
       "name": "Point of No Return",
       "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1107",
-      "name": "Pointing Fingers",
-      "type": "event",
       "category": "unreviewed"
     },
     {
@@ -6717,21 +6773,9 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1285",
-      "name": "Sebastian",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1291",
       "name": "Second United Fleet",
       "type": "fleet",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1295",
-      "name": "Secret Strike",
-      "type": "event",
       "category": "unreviewed"
     },
     {
@@ -7461,12 +7505,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1532",
-      "name": "This Was a Mistake",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1533",
       "name": "Thomas",
       "type": "character",
@@ -7518,12 +7556,6 @@
       "id": "owner:1547",
       "name": "Tomorrow's Children",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1549",
-      "name": "Too Predictable",
-      "type": "event",
       "category": "unreviewed"
     },
     {

@@ -18983,7 +18983,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires 1 Vorlon Mark to play.  You may rearrange the order in which conflicts will be resolved this turn.  You must designate the new sequence when you play this card."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.directing-events"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "directing_events.webp"
@@ -19000,9 +19002,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.directing-events; docs/conflict-control-five.md; phase4-conflict-control-effects.test.ts; phase4-conflict-control-five.test.ts; R1 Conflict/Resolution/Event/Reversal; R2:p31:e13,p32:e1,p104:e7,p117:e7.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -33003,7 +33005,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a conflict initiated by an agenda.  Apply influence equal to the cost of the conflict.  No player may gain influence from that conflict this turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.hollow-victory"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "hollow_victory.webp"
@@ -33020,9 +33024,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, agenda] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.hollow-victory; docs/conflict-control-five.md; phase4-conflict-control-effects.test.ts; phase4-conflict-control-five.test.ts; R1 Conflict/Resolution/Event/Reversal; R2:p31:e13,p32:e1,p104:e7,p117:e7.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -38554,7 +38558,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate during the Conflict Round to initiate an additional Intrigue conflict. This character automatically supports the conflict using his Intrigue (this makes him a participant). If the conflict succeeds, draw a card."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.king-arthur"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "king_arthur.webp"
@@ -38571,9 +38577,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.king-arthur; docs/additional-conflicts-five.md; phase4-additional-conflicts-five.test.ts; phase4-secret-strike.test.ts; phase4-additional-conflict-entry.test.ts; additional-conflicts-five-choice.test.ts; R1 Conflict/Action/Base Ability; R2:p2:e1,p32:e1,p70:e9,p71:e1,p88:e6,p103:e5,p104:e6-e8,p117:e10,p118:e2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -45507,7 +45513,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple. During the Conflict Round, rotate to initiated an additional Media Diplomacy Conflict targeting a Media Character. Participant Media Characters whose highest base ability is less than 3 cannot be attacked during this conflict. If successful, the target gains +1 Diplomacy."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.media-circus"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "media_circus.webp"
@@ -45524,9 +45532,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: group.media-circus; docs/additional-conflicts-five.md; phase4-additional-conflicts-five.test.ts; phase4-secret-strike.test.ts; phase4-additional-conflict-entry.test.ts; additional-conflicts-five-choice.test.ts; R1 Conflict/Action/Base Ability; R2:p2:e1,p32:e1,p70:e9,p71:e1,p88:e6,p103:e5,p104:e6-e8,p117:e10,p118:e2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -53249,7 +53257,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires 5 Shadow marks to play. All players may initiate any number of conflicts on the next turn. Each player may only initiate one conflict from each source that is not a conflict card."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.opportunity-for-chaos"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "opportunity_for_chaos.webp"
@@ -53266,9 +53276,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.opportunity-for-chaos; docs/additional-conflicts-five.md; phase4-additional-conflicts-five.test.ts; phase4-secret-strike.test.ts; phase4-additional-conflict-entry.test.ts; additional-conflicts-five-choice.test.ts; R1 Conflict/Action/Base Ability; R2:p2:e1,p32:e1,p70:e9,p71:e1,p88:e6,p103:e5,p104:e6-e8,p117:e10,p118:e2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -56545,7 +56555,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Change the target of a conflict that targets a faction to another faction of the same race that is a valid target for the conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.pointing-fingers"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "pointing_fingers.webp"
@@ -56562,9 +56574,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.pointing-fingers; docs/conflict-control-five.md; phase4-conflict-control-effects.test.ts; phase4-conflict-control-five.test.ts; R1 Conflict/Resolution/Event/Reversal; R2:p31:e13,p32:e1,p104:e7,p117:e7.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -65552,7 +65564,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Unique. Requires 3 Vorlon Marks to sponsor.  Rotate Sebastian to initiate an additional Diplomacy conflict targeting a character. The conflict has automatic support equal to that character's Destiny Marks. If successful, purge one of that character's Destiny Marks. If it fails, discard Sebastian and the character gains a Vorlon Mark."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.sebastian"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "sebastian.webp"
@@ -65569,9 +65583,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, activated-rotate] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.sebastian; docs/additional-conflicts-five.md; phase4-additional-conflicts-five.test.ts; phase4-secret-strike.test.ts; phase4-additional-conflict-entry.test.ts; additional-conflicts-five-choice.test.ts; R1 Conflict/Action/Base Ability; R2:p2:e1,p32:e1,p70:e9,p71:e1,p88:e6,p103:e5,p104:e6-e8,p117:e10,p118:e2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -66058,7 +66072,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If you did not initiate a conflict this turn, rotate a character with Intrigue to do so immediately."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.secret-strike"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "secret_strike.webp"
@@ -66075,9 +66091,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.secret-strike; docs/additional-conflicts-five.md; phase4-additional-conflicts-five.test.ts; phase4-secret-strike.test.ts; phase4-additional-conflict-entry.test.ts; additional-conflicts-five-choice.test.ts; R1 Conflict/Action/Base Ability; R2:p2:e1,p32:e1,p70:e9,p71:e1,p88:e6,p103:e5,p104:e6-e8,p117:e10,p118:e2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -78135,7 +78151,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a conflict you initiated from a conflict card. The conflict must have no support or opposition. Discard the conflict. (The conflict and any other effects of the card are negated)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.this-was-a-mistake"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "this_was_a_mistake.webp"
@@ -78152,9 +78170,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.this-was-a-mistake; docs/conflict-control-five.md; phase4-conflict-control-effects.test.ts; phase4-conflict-control-five.test.ts; R1 Conflict/Resolution/Event/Reversal; R2:p31:e13,p32:e1,p104:e7,p117:e7.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -78995,7 +79013,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a conflict which was not generated by a conflict or event card.  Apply influence equal to 3 plus the cost to initiate the conflict.  The conflict does not resolve."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.too-predictable"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "too_predictable.webp"
@@ -79012,9 +79032,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.too-predictable; docs/conflict-control-five.md; phase4-conflict-control-effects.test.ts; phase4-conflict-control-five.test.ts; R1 Conflict/Resolution/Event/Reversal; R2:p31:e13,p32:e1,p104:e7,p117:e7.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

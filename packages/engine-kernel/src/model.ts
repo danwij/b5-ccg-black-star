@@ -105,6 +105,8 @@ export interface ReadyActionReceipt {
   dispositions: Array<{actionId:string;revision:number;before:{canceled:boolean;preserved:boolean};after:{canceled:boolean;preserved:boolean};sourceId:string;generation:number}>;
 }
 export interface CardInstance {
+  eventConflictDestination?:string;
+  eventConflictOrder?:string[];
   zathrasRemovedByEffect?:boolean;
   inspectionAllocations?: Array<{seatId:string;amount:number}>;
   eventMode?: string;
@@ -258,6 +260,8 @@ export interface CardInstance {
 }
 
 export interface FactionState {
+  openDeclarationsDeclinedTurn?:number;
+  printedConflictDeclinedTurn?:number;
   firstFreeDrawDeclaration?: {turn:number;type:string;sourceId?:string;generation?:number};
   psiInspectionDeclinedTurn?: number;
   bankedSponsorshipDiscount?: number;
@@ -313,6 +317,14 @@ export interface Commitment {
 }
 
 export interface ConflictState {
+  initiatedTurn?:number;
+  printedSource?:{id:string;generation:number;kind:"arthur"|"sebastian"|"media-circus";rewardApplied?:boolean;snapshot?:CardInstance};
+  /** Influence required by the source to initiate this conflict, never its sponsorship price. */
+  initiationInfluenceCost?:number;
+  generatedByEvent?:boolean;
+  controlRevision?:number;
+  initiationOperations?:Array<{kind:"mark";targetId:string;generation:number;mark:MarkName;amount:number}|{kind:"unrest";seatId:string;amount:number}>;
+  resolveLast?:boolean;
   attackedReductions?:Array<{amount:number;seatId:string;turn:number;cardActionId?:string}>;
   characterContributionReductions?:Array<{id:string;amount:number;turn:number;cardActionId?:string}>;
   resolutionOppositionOffers?:string[];
@@ -343,7 +355,7 @@ export interface ConflictState {
   fleetSupportEntries?: Array<{ id: string; generation: number }>;
   neutralizedCharacterEntries?: Array<{ id: string; generation: number; seatId: string; multiple: boolean }>;
   id: string;
-  origin: "card" | "agenda" | "war" | "group" | "enhancement";
+  origin: "card" | "agenda" | "war" | "group" | "enhancement" | "event" | "character" | "location" | "aftermath" | "contingency" | "fleet";
   initiatorSeat: string;
   type: string;
   cardInstanceId: string | null;
@@ -404,6 +416,9 @@ export interface DirectedChangeRecord {
 }
 
 export type OperationKind =
+  | "conflictGeneration"
+  | "conflictControl"
+  | "conflictOrder"
   | "traitGrant"
   | "participationEffect"
   | "participationWithdrawal"
@@ -453,6 +468,8 @@ export type OperationKind =
   | "sponsorAction";
 
 export interface OperationRecord {
+  generatedConflicts?:Array<{id:string;cardId?:string;generation?:number}>;
+  conflictControlReceipt?:{id:string;revision:number;turn:number;status:ConflictState["status"];target:string|null;afterTarget:string|null;mode:"cancel"|"retarget"|"discard-empty";cardId?:string;generation?:number;zone?:CardInstance["zone"];negated?:ConflictState["initiationOperations"]};
   removedPrinted?: number;
   /** Direct delayed effect belongs to this turn rule, not to the action that triggered it. */
   causalRuleId?: string;
@@ -637,6 +654,11 @@ export interface DrawRecord extends DrawContext {
 }
 
 export interface MatchState {
+  immediateDeclaration?:{actor:string;eventId:string;generation:number;beforeIds:string[];cursor:number;ordinal:number;choosing:boolean};
+  declarationSourceUses?:Array<{actor:string;turn:number;key:string}>;
+  pendingDeclarationSource?:{actor:string;key:string};
+  repeatConflictSeat?:string;
+  conflictOrderEffects?:import("./conflict-order").ConflictOrderEffect[];
   zathrasReplacementReturns?:Array<{actor:string;targetId:string;generation:number;owner:string}>;
   entryMarkPurges?:Array<{actor:string;sourceId:string;generation:number;mark:MarkName}>;
   inspectionQueue?: {actor:string;sourceId:string;allocations:Array<{seatId:string;amount:number}>};
@@ -755,6 +777,8 @@ export interface MatchState {
   responseIndex: number;
   lastChanceSequence: Record<string, number>;
   actionOrdinal: Record<string, number>;
+  /** Action opportunities, including passes, scoped to their turn. Optional for old snapshots. */
+  actionChances?: Record<string,{turn:number;count:number}>;
   configFrozen: boolean;
   mercenaryTie: boolean;
   currentArgs: Record<string, unknown>;
@@ -933,6 +957,7 @@ ambassadorInstanceId: null,
     responseIndex: 0,
     lastChanceSequence: {},
     actionOrdinal: {},
+    actionChances: {},
     configFrozen: false,
     mercenaryTie: false,
     currentArgs: {},

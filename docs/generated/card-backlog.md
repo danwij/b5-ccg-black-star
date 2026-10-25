@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 884 blocked printings; 41 assessed; 843 unreviewed. 89 work packages cover the assessed sample. These are not 89 missing engine primitives.
+Current generated pool: 874 blocked printings; 41 assessed; 833 unreviewed. 91 work packages cover the assessed sample. These are not 91 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,46 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### additional-conflicts-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Completed five: additional printed sources, immediate declarations and next-turn source quotas.
+
+Cards:
+
+- King Arthur (owner:754; character; enabled)
+- Media Circus (owner:890; group; enabled)
+- Opportunity for Chaos (owner:1042; event; enabled)
+- Sebastian (owner:1285; character; enabled)
+- Secret Strike (owner:1295; event; enabled)
+
+Existing code to inspect: docs/additional-conflicts-five.md; R1 Conflict/Action/Resolution/Base Ability; R2:p2:e1,p32:e1,p70:e9,p71:e1,p88:e6,p103:e5,p104:e6-e8,p117:e10,p118:e2; native declaration, generation, participation, ordering and private projection.
+
+Remaining assessment/work: All five complete texts implemented with reusable typed source authority. Actual Arthur participation, live Sebastian Destiny strength, Media base-ability protection, generation-bound outcomes, unlimited next-turn card declarations and per-physical-source quotas, full native Secret Strike source choices, prior-initiation and first-action/pass admission, nested snapshots, private hand alternatives and applicable reversal. Exact selection passes 145 checks (92 five-layer matrix, 53 native/client), and the full regression passes 21,390 tests across 225 files, including all 15,033 matrix cases. Typecheck retains 249 existing diagnostics with none in the new batch. Owner pool 842 enabled / 874 blocked / 13 overlay-linked; exact-five immutable-data audit passes. Validation complete; stop before another batch. Automation remains paused.
+
+Acceptance focus: Exactly five complete printings; native costs and source permissions, Conflict versus Action round, entry generations, zero Destiny target, live strength versus participation, base ability and Media trait, success/failure and departure, per-turn source limits, full source/target choices, first action including passes, no prior initiation, snapshots, reversal, private recipient views and all five matrix layers.
+
+### conflict-control-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Completed five: ordered resolution, generated-conflict costs, faction retargeting and scoped cancellation.
+
+Cards:
+
+- Directing Events (owner:372; event; enabled)
+- Hollow Victory (owner:646; event; enabled)
+- Pointing Fingers (owner:1107; event; enabled)
+- This Was a Mistake (owner:1532; event; enabled)
+- Too Predictable (owner:1549; event; enabled)
+
+Existing code to inspect: docs/conflict-control-five.md; R1 conflicts and resolution; R2:p31:e13,p32:e1,p104:e7,p117:e7; native event payment, target validation and reversal ledger.
+
+Remaining assessment/work: Implemented all five complete texts. Explicit first/last-safe ordering layers, source-origin and initiation-price receipts, exact-conflict player-gain suppression, shared typed faction target gates, revision-safe retarget/cancellation, live empty-conflict scoring and negation/reversal of direct printed initiation deltas. Scoped validation passes 109 checks (55 engine, four client, 50 exact-printing matrix). Full regression passes 21,244 tests across 221 files including 14,941 matrix cases; final focused follow-up passes all 109 checks again. Exact-five imported-data audit passes; coverage is 837 enabled / 879 blocked / 13 overlay-linked. Preserve external commit 8dc9e9c and unrelated work.
+
+Acceptance focus: Exactly five complete printings; legal and illegal native commands, prepayment choices, actual conflict source/cost records, same-race targets and original targeting restrictions, zero current support/opposition, nonresolving canceled conflicts, first/last priorities and late declarations, generation-safe snapshots, applicable reversal and five-layer matrix.
 
 ### shared-healing-five
 

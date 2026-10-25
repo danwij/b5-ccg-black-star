@@ -1,0 +1,21 @@
+import {describe,it,expect} from "vitest";
+import {conflictResolutionOrder,reorderableConflicts,validateConflictOrder} from "../../engine-kernel/src/conflict-order";
+import type {OrderedConflict,ConflictOrderEffect} from "../../engine-kernel/src/conflict-order";
+const c=(id:string,seat="a",extra:Partial<OrderedConflict>={}):OrderedConflict=>({id,initiatorSeat:seat,declarationOrder:Number(id.replace(/\D/g,""))||0,status:"initiated",resolveFirst:false,...extra});
+const ids=(cards:OrderedConflict[],effects:ConflictOrderEffect[]=[],turn=3)=>conflictResolutionOrder(cards,["a","b"],turn,effects).map(c=>c.id);
+const effect=(conflictIds:string[],id="order-1",turn=3)=>({id,turn,conflictIds});
+describe("R1 Resolution / R2 Directing Events ordering foundation",()=>{
+ it("retains initiative and declaration order without a card override",()=>expect(ids([c("c3","b"),c("c2"),c("c1")])).toEqual(["c1","c2","c3"]));
+ it("applies the player's whole explicit permutation",()=>expect(ids([c("c1"),c("c2","b"),c("c3")],[effect(["c2","c3","c1"])])).toEqual(["c2","c3","c1"]));
+ it("keeps Taking Credit-style first conflicts ahead in initiative order",()=>expect(ids([c("c1","b",{resolveFirst:true}),c("c2","a",{resolveFirst:true}),c("c3"),c("c4")],[effect(["c4","c3"])])).toEqual(["c2","c1","c4","c3"]));
+ it("preserves mandatory last conflicts even for late declarations",()=>expect(ids([c("c1", "a",{resolveLast:true}),c("c2"),c("c3","b")],[effect(["c2"])])).toEqual(["c2","c3","c1"]));
+ it("excludes first and last conflicts from the player's movable choices",()=>expect(reorderableConflicts([c("c1", "a",{resolveFirst:true}),c("c2"),c("c3","a",{resolveLast:true})]).map(c=>c.id)).toEqual(["c2"]));
+ it("puts a later Secret Strike after all still-active designated conflicts",()=>expect(ids([c("c1"),c("c2","b"),c("c3")],[effect(["c2","c1"])])).toEqual(["c2","c1","c3"]));
+ it("omits canceled and resolved conflicts without substituting another target",()=>expect(ids([c("c1", "a",{status:"canceled"}),c("c2"),c("c3","a",{status:"resolved"})],[effect(["c3","c1","c2"])])).toEqual(["c2"]));
+ it("uses the latest ordering and exposes the old one when it is reversed",()=>{const cards=[c("c1"),c("c2"),c("c3")],old=effect(["c3","c2","c1"]),latest=effect(["c2","c1","c3"],"order-2");expect(ids(cards,[old,latest])).toEqual(["c2","c1","c3"]);expect(ids(cards,[old])).toEqual(["c3","c2","c1"]);});
+ it("expires ordering by turn rather than retaining a previous turn's sequence",()=>expect(ids([c("c1"),c("c2")],[effect(["c2","c1"])],4)).toEqual(["c1","c2"]));
+ it("accepts a complete unique permutation including the empty case",()=>{expect(()=>validateConflictOrder([c("c1"),c("c2")],["c2","c1"])).not.toThrow();expect(()=>validateConflictOrder([],[])).not.toThrow();});
+ it.each([["c1"],["c1","c1"],["c1","unknown"],["c1","c2","c3"]].map(sequence=>({sequence})))("rejects an incomplete, duplicated or foreign sequence $sequence",({sequence})=>expect(()=>validateConflictOrder([c("c1"),c("c2")],sequence)).toThrow("Choose every movable conflict exactly once."));
+ it("does not mutate input conflicts or recorded effect order",()=>{const cards=[c("c2"),c("c1")],effects=[effect(["c2","c1"])],before=JSON.stringify({cards,effects});ids(cards,effects);expect(JSON.stringify({cards,effects})).toBe(before);});
+ it("serializes the pending ordering data without engine closures",()=>{const cards=[c("c1"),c("c2")],effects=[effect(["c2","c1"])],snapshot=JSON.parse(JSON.stringify({cards,effects}));expect(ids(snapshot.cards,snapshot.effects)).toEqual(ids(cards,effects));});
+});
