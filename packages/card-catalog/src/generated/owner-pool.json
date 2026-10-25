@@ -11431,7 +11431,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires 4 Shadow Marks to play.  Target a player with unrest of 3 or higher.  He must reveal his current hand to you.  If he currently has an agenda in play, and has a legal replacement in his hand, you may replace it for him. If he does not have an agenda in play, you may play any legal agenda in his hand for him."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.change-of-direction"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "change_of_direction.webp"
@@ -11448,9 +11450,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, agenda] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: event.change-of-direction; docs/branching-inspection-five.md; phase4-branching-inspection-five.test.ts; phase4-public-type-reveal-foundation.test.ts; branching-inspection-five-choice.test.ts; R1 agendas/entry/printed cost/shuffle; R2:p138:e6; REV03.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -48761,7 +48763,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Cannot be reversed. Reveal cards one by one from the top of your deck until you reveal a character, then restore any amount of your spent influence, up to the character's printed cost. Take that character into your hand, then discard all of the other revealed cards."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.my-good-friend"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "my_good_friend.webp"
@@ -48778,9 +48782,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.my-good-friend; docs/branching-inspection-five.md; phase4-branching-inspection-five.test.ts; phase4-public-type-reveal-foundation.test.ts; branching-inspection-five-choice.test.ts; R1 agendas/entry/printed cost/shuffle; R2:p138:e6; REV03.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -71343,7 +71347,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a player. If successful, the target must go through his deck and show all players every agenda card in it. He must also reveal every agenda card in his hand. Reshuffle the deck afterwards."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.stealing-secrets"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "stealing_secrets.webp"
@@ -71360,9 +71366,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[agenda, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.stealing-secrets; docs/branching-inspection-five.md; phase4-branching-inspection-five.test.ts; phase4-public-type-reveal-foundation.test.ts; branching-inspection-five-choice.test.ts; R1 agendas/entry/printed cost/shuffle; R2:p138:e6; REV03.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -73164,7 +73170,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target another player.  If successful, he must reveal his hand to you. If he has a location in his hand that is playable, it is brought into play under his control during the resolution round at no cost."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.survey-in-force"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "survey_in_force.webp"
@@ -73181,9 +73189,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.survey-in-force; docs/branching-inspection-five.md; phase4-branching-inspection-five.test.ts; phase4-public-type-reveal-foundation.test.ts; branching-inspection-five-choice.test.ts; R1 agendas/entry/printed cost/shuffle; R2:p138:e6; REV03.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -85599,7 +85607,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires 2 Destiny Marks. Any player may be supported in this conflict.  Only Legacy and Crusade characters may participate in this conflict, using their single highest ability. The player with the single most support gains +1 influence. Also, he may look at the hand of one player in the game, and may choose to discard 1 card of his choice found in that hand."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.well-of-forever"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "well_of_forever.webp"
@@ -85616,9 +85626,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, conflict-declare] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: conflict.well-of-forever; docs/branching-inspection-five.md; phase4-branching-inspection-five.test.ts; phase4-public-type-reveal-foundation.test.ts; branching-inspection-five-choice.test.ts; R1 agendas/entry/printed cost/shuffle; R2:p138:e6; REV03.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

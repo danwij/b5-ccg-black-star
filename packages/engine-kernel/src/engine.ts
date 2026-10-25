@@ -951,6 +951,17 @@ export class Engine {
       const source=this.state.instances[String(pending.resume.sourceId)],target=optionIds[0];if(!source||source.entryGeneration!==pending.resume.generation||!this.canDeclarePsiInspection(actor,source)||!activeFactions(this.state).some(seat=>seat.seatId===target&&target!==actor))throw new Error("That additional conflict changed.");
       this.payStandstillInitiateCost(actor);this.rotateCard(source,actor);beginCardAction(this.state,source,"declare-inspection");const conflict=this.addConflict({alternateParticipationAbilities:[],locationsCapturedIds:[],locationsNeutralizedIds:[],revealedCardId:null,origin:this.behavior(source)?.enhancement?.additionalHandInspectionConflict?"enhancement":"group",initiatorSeat:actor,type:this.behavior(source)?.enhancement?.additionalHandInspectionConflict?"intrigue":"psi",cardInstanceId:null,behaviorId:this.behavior(source)?.enhancement?.additionalHandInspectionConflict?"conflict.underutilized-resources":"conflict.psi-corps-inspection",faceDown:false,resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,inspectionSourceId:source.id,...(this.behavior(source)?.enhancement?.additionalHandInspectionConflict?{}:{deckInspectionReward:{sourceId:source.id,deckSeat:target,amount:4}})});conflict.targetFactionSeat=target;this.promptConflict();return;
     }
+    if(pending.resume.flow==="participation-side"){
+      const card=this.state.instances[String(pending.resume.instanceId)];if(!card || card.entryGeneration!==pending.resume.generation)throw new Error("That participant changed.");
+      this.participate(actor,String(pending.resume.action),undefined,pending.resume.permission as {source:AbilityName;as:AbilityName;half?:boolean;highest?:boolean},optionIds[0]);return;
+    }
+    if(pending.resume.flow==="well-hand"){
+      const conflict=this.state.conflicts.find(c=>c.id===pending.resume.conflictId);if(!conflict || actor!==conflict.leadingInspectionSeat)throw new Error("That leading-side reward changed.");
+      if(optionIds[0]==="decline"){this.finishFollowInspection(conflict.id);return;}
+      if(!activeFactions(this.state).some(seat=>seat.seatId===optionIds[0]))throw new Error("Choose an active hand owner.");
+      const cards=this.hand(optionIds[0]);if(!cards.length){this.finishFollowInspection(conflict.id);return;}
+      this.beginCardInspection(actor,String(pending.resume.sourceId),cards,"hand");if(this.state.pending)this.state.pending.resume.inspectionNext={kind:"follow-reward",rewardKind:"well",optionalDiscard:true,conflictId:conflict.id,seatId:optionIds[0],sourceId:pending.resume.sourceId,zone:"hand",entries:cards.map(card=>({id:card.id,generation:card.entryGeneration,key:card.secretKey})),remaining:1};return;
+    }
     if(pending.resume.flow==="follow-hand-player"){
       const conflict=this.state.conflicts.find(c=>c.id===pending.resume.conflictId);if(!conflict || !activeFactions(this.state).some(f=>f.seatId===optionIds[0]))throw new Error("That inspection target changed.");
       this.startFollowReview(conflict,optionIds[0],"margin-hand-discard",Math.floor(((conflict.support??0)-(conflict.opposition??0))/5),true);return;
@@ -958,6 +969,7 @@ export class Engine {
     if(pending.resume.flow==="follow-discard"){
       const context=pending.resume,entries=context.entries as Array<{id:string;key:string;generation:number}>,zone=context.zone as "hand"|"deck",seat=String(context.seatId),selected=optionIds[0];
       if(zone==="deck")this.validateInspectedDeckPrefix(seat,entries);
+      if(selected==="decline" && context.optionalDiscard){this.finishFollowInspection(String(context.conflictId));return;}
       if(selected==="decline"){this.promptInspectedDeckOrder(actor,String(context.sourceId),seat,entries,[],String(context.conflictId));return;}
       const card=this.state.instances[selected];if(!card || card.zone!==zone || card.ownerSeat!==seat || !entries.some(entry=>entry.id===card.id && entry.key===card.secretKey && entry.generation===card.entryGeneration))throw new Error("That inspected card changed.");
       this.removeInstance(card,"discard");card.faceDown=false;
@@ -1015,6 +1027,8 @@ export class Engine {
       if(!source||source.entryGeneration!==pending.resume.generation||!this.behavior(source)?.event?.rotationInspectionTrait)throw new Error("That event source changed.");
       source.inspectionRotationCosts=optionIds.map(id=>({id,generation:entries[id]}));this.finishPlay(actor,source.id,null);return;
     }
+    if(pending.resume.flow==="inspected-hand-entry"){this.finishInspectedHandEntry(actor,pending.resume,optionIds[0]);return;}
+    if(pending.resume.flow==="revealed-prefix-restore"){this.finishRevealedPrefix(actor,pending.resume,Number(optionIds[0]));return;}
     if(pending.resume.flow==="hidden-title-guess"){this.finishHiddenTitleGuess(actor,pending,optionIds[0]);return;}
     if(pending.resume.flow==="retain-top-entry"){this.finishRetainedTopEntry(actor,pending,optionIds[0]);return;}
     if (pending.resume.flow === "contingency-inspection-teep-cost") {
@@ -1022,7 +1036,7 @@ export class Engine {
     }
     if (pending.resume.flow === "hand-inspection") {
       const next=pending.resume.inspectionNext as Record<string,unknown>|undefined;
-      if (optionIds[0] === "done") {if(next?.kind==="race-hands"){const conflict=this.state.conflicts.find(c=>c.id===next.conflictId);if(conflict)this.promptRaceHandInspections(conflict,next.remaining as string[],true);}if(next?.kind==="retain-top")this.promptRetainedTopEntry(actor,next);if(next?.kind==="guess-result")this.finishGuessedContingency(actor,next);if(next?.kind==="truth-top")this.promptInspectedHandTop(actor,String(pending.resume.sourceId),String(next.deckSeat),next.entries as Array<{id:string;key:string;generation:number}>,true);if(next?.kind==="follow-reward")this.promptFollowDiscard(actor,next);if(next?.kind==="reduce-events")this.promptDuplicateEventKeep(actor,String(pending.resume.sourceId),String(next.seatId),next.entries as Array<{id:string;key:string;generation:number}>);if(next?.kind==="hand-top")this.promptInspectedHandTop(actor,String(pending.resume.sourceId),String(next.deckSeat),next.entries as Array<{id:string;key:string;generation:number}>);if(next?.kind==="order")this.promptInspectedDeckOrder(actor,String(pending.resume.sourceId),String(next.deckSeat),next.entries as Array<{id:string;key:string;generation:number}>,[]);if(next?.kind==="bottom")this.promptInspectedBottom(actor,String(pending.resume.sourceId),String(next.deckSeat),next.entries as Array<{id:string;key:string;generation:number}>,next.afterConflictId?String(next.afterConflictId):undefined);if(next?.kind==="hands")this.promptPaidHandInspection(actor,String(next.sourceId),Number(next.remaining));return;}
+      if (optionIds[0] === "done") {if(next?.kind==="hand-entry")this.promptInspectedHandEntry(actor,next);if(next?.kind==="race-hands"){const conflict=this.state.conflicts.find(c=>c.id===next.conflictId);if(conflict)this.promptRaceHandInspections(conflict,next.remaining as string[],true);}if(next?.kind==="retain-top")this.promptRetainedTopEntry(actor,next);if(next?.kind==="guess-result")this.finishGuessedContingency(actor,next);if(next?.kind==="truth-top")this.promptInspectedHandTop(actor,String(pending.resume.sourceId),String(next.deckSeat),next.entries as Array<{id:string;key:string;generation:number}>,true);if(next?.kind==="follow-reward")this.promptFollowDiscard(actor,next);if(next?.kind==="reduce-events")this.promptDuplicateEventKeep(actor,String(pending.resume.sourceId),String(next.seatId),next.entries as Array<{id:string;key:string;generation:number}>);if(next?.kind==="hand-top")this.promptInspectedHandTop(actor,String(pending.resume.sourceId),String(next.deckSeat),next.entries as Array<{id:string;key:string;generation:number}>);if(next?.kind==="order")this.promptInspectedDeckOrder(actor,String(pending.resume.sourceId),String(next.deckSeat),next.entries as Array<{id:string;key:string;generation:number}>,[]);if(next?.kind==="bottom")this.promptInspectedBottom(actor,String(pending.resume.sourceId),String(next.deckSeat),next.entries as Array<{id:string;key:string;generation:number}>,next.afterConflictId?String(next.afterConflictId):undefined);if(next?.kind==="hands")this.promptPaidHandInspection(actor,String(next.sourceId),Number(next.remaining));return;}
       if (!optionIds[0].startsWith("page:")) throw new Error("Finish reviewing the hand.");
       this.promptHandInspection(actor, String(pending.resume.sourceId), pending.resume.cards as Array<{ id: string; key: string; generation: number }>, Number(optionIds[0].slice(5)), pending.resume.zone === "deck" ? "deck" : pending.resume.zone === "support" ? "support" : "hand");
       if(next&&this.state.pending)this.state.pending.resume.inspectionNext=next;return;
@@ -2736,7 +2750,8 @@ export class Engine {
       conflict.rewardThresholdMet = conflict.won;
       const conflictCard = conflict.cardInstanceId ? this.state.instances[conflict.cardInstanceId] : undefined;
       const leadingReward = this.behavior(conflictCard)?.conflict?.rewardUniqueLeadingSideInfluence;
-      if (leadingReward && leadingReward > 0 && leaders.length === 1) {
+      if (leadingReward && leadingReward > 0 && leaders.length === 1 && !conflict.declarationBlankedAtReveal) {
+        if(getBehavior(conflict.behaviorId)?.conflict?.uniqueLeadingHandDiscard)conflict.leadingInspectionSeat=leaders[0][0];
         const winnerSeat = leaders[0][0];
         gainInfluence(this.state, faction(this.state, winnerSeat), leadingReward, {
           conflictId: conflict.id,
@@ -2755,6 +2770,7 @@ export class Engine {
         conflict.rewardThresholdMet = false;
       }
       this.applyOutcomeUnrest(conflict);
+      if(getBehavior(conflict.behaviorId)?.conflict?.uniqueLeadingHandDiscard)this.applyConflictCardRewards(conflict);
       return;
     }
     let support = (conflict.initiationAutomaticSupport ?? 0) + this.activeStrengthAdjustments(conflict).filter(effect => effect.role === "support").reduce((sum, effect) => sum + effect.amount, 0);
@@ -2976,6 +2992,10 @@ export class Engine {
   }
 
   private applyConflictCardRewards(conflict: ConflictState): void {
+    if(conflict.leadingInspectionSeat && !conflict.inspectionRewardDone && !conflict.declarationBlankedAtReveal && conflict.status!=="canceled"){
+      conflict.inspectionRewardDone=true;const actor=conflict.leadingInspectionSeat;
+      this.prompt(this.choice({chooserSeat:actor,kind:"list",optional:true,visibility:"chooser",prompt:"You may inspect one player's hand.",publicPrompt:`${this.name(actor)} may inspect a hand.`,options:[{id:"decline",label:"Do not inspect a hand"},...activeFactions(this.state).map(seat=>({id:seat.seatId,label:this.name(seat.seatId)}))],min:1,max:1,resume:{flow:"well-hand",conflictId:conflict.id,sourceId:conflict.cardInstanceId}}));
+    }
     const reward=getBehavior(conflict.behaviorId)?.conflict?.inspectionReward;
     if(reward && conflict.won && conflict.status!=="canceled" && !conflict.declarationBlankedAtReveal && !conflict.inspectionRewardDone){conflict.inspectionRewardDone=true;this.beginFollowInspection(conflict,reward);}
     const inspection=conflict.deckInspectionReward;
@@ -4825,12 +4845,7 @@ export class Engine {
     seat.assistantDiscounts = (seat.assistantDiscounts ?? []).filter(grant => grant.turn === this.state.turn && grant.ambassadorId !== sponsorId);
     const eventRotations = card.sponsorActionMode === "affirm-alliance" ? [this.rotateAmbassadorForAction(seat, "sponsor")] : [];
     if (card.sponsorActionMode !== "affirm-alliance" && card.sponsorActionMode !== "seductive" && !factionSponsor && !this.namedSponsorDiscount(sponsor, definition)) { if(this.actionBanned(sponsor,"sponsor"))throw new Error("That canceled sponsorship cannot repeat."); this.rotateForSponsorship(sponsor, "sponsor"); beginCardAction(this.state,sponsor,"sponsor"); }
-    const agendaTransfers: CardInstance[] = [];
-    if (definition.primaryType === "agenda") for (const prior of controlled(this.state, actor, "agenda")) {
-      for(const attachment of Object.values(this.state.instances))if(attachment.attachedTo===prior.id && this.inPlay(attachment) && !this.hostTextBlanked(attachment) && this.behavior(attachment)?.aftermath?.transferOnAgendaReplacement){attachment.attachedTo=null;agendaTransfers.push(attachment);}
-      if (this.def(prior).identityClass === "limited" || this.def(prior).identityClass === "unique") this.banIdentity(this.def(prior));
-      this.removeInstance(prior, "removed");
-    }
+    const agendaTransfers = definition.primaryType === "agenda" ? this.removePriorAgendasForReplacement(actor) : [];
     this.preserveSponsorDiscounts = card.sponsorActionMode === "seductive";
     try { this.enterPlay(card, definition.primaryType === "agenda" ? "agenda" : "support", destinationSeat, "sponsor", actor, sponsor?.id); }
     finally { this.preserveSponsorDiscounts = false; }
@@ -5594,6 +5609,7 @@ export class Engine {
       const otherRaceOnly = Boolean(behavior.event.pickTensionDestinationRace);
       const actorRace = faction(this.state, actor).race;
       const seats = this.turnOrder().filter((seatId) => {
+        if(behavior.event!.minTargetUnrest!==undefined && faction(this.state,seatId).unrest<behavior.event!.minTargetUnrest)return false;
         if(behavior.event!.targetFactionMark && this.factionMarkTotal(faction(this.state,seatId),behavior.event!.targetFactionMark)<1)return false;
         if (!allowSelf && seatId === actor) return false;
         if (otherRaceOnly && faction(this.state, seatId).race === actorRace) return false;
@@ -5733,6 +5749,74 @@ export class Engine {
     this.promptHandInspection(actor, sourceId, cards.map(card => ({ id: card.id, key: card.secretKey, generation: card.entryGeneration })), 0, zone);
   }
 
+  private removePriorAgendasForReplacement(actor:string):CardInstance[]{
+    const transfers:CardInstance[]=[];
+    for(const prior of controlled(this.state,actor,"agenda")){
+      for(const attachment of Object.values(this.state.instances))if(attachment.attachedTo===prior.id && this.inPlay(attachment) && !this.hostTextBlanked(attachment) && this.behavior(attachment)?.aftermath?.transferOnAgendaReplacement){attachment.attachedTo=null;transfers.push(attachment);}
+      if(["limited","unique"].includes(this.def(prior).identityClass))this.banIdentity(this.def(prior));
+      this.removeInstance(prior,"removed");
+    }return transfers;
+  }
+  private beginHandEntryInspection(actor:string,sourceId:string,seatId:string,entry:"agenda"|"location",conflictId?:string):void{
+    const cards=this.hand(seatId);if(!cards.length)return;
+    this.beginCardInspection(actor,sourceId,cards,"hand");if(this.state.pending)this.state.pending.resume.inspectionNext={kind:"hand-entry",sourceId,seatId,entry,conflictId,entries:cards.map(card=>({id:card.id,key:card.secretKey,generation:card.entryGeneration})),agendas:controlled(this.state,seatId,"agenda").map(card=>({id:card.id,generation:card.entryGeneration}))};
+  }
+  private inspectedHandEntryCandidates(context:Record<string,unknown>):CardInstance[]{
+    const seatId=String(context.seatId),seat=faction(this.state,seatId),entries=context.entries as Array<{id:string;key:string;generation:number}>;
+    return entries.flatMap(entry=>{const card=this.state.instances[entry.id];if(!card || card.ownerSeat!==seatId || card.zone!=="hand" || card.secretKey!==entry.key || card.entryGeneration!==entry.generation || this.def(card).primaryType!==context.entry || !this.canSponsor(seat,card,false,true))return [];
+      if(context.entry==="agenda"){const cost=this.sponsorCost(seat,this.def(card));if(typeof cost!=="number" || cost>spendable(seat))return [];}
+      return [card];});
+  }
+  private promptInspectedHandEntry(actor:string,context:Record<string,unknown>):void{
+    const candidates=this.inspectedHandEntryCandidates(context);if(!candidates.length){if(context.conflictId)this.finishFollowInspection(String(context.conflictId));return;}
+    this.prompt(this.choice({chooserSeat:actor,kind:"list",optional:context.entry==="agenda",visibility:"chooser",prompt:context.entry==="agenda"?"You may choose a legal agenda to play or replace for this player.":"Choose a playable location to put into play for its owner at no cost.",publicPrompt:`${this.name(actor)} is resolving an inspected hand.`,options:[...(context.entry==="agenda"?[{id:"decline",label:"Do not change the agenda"}]:[]),...candidates.map(card=>({id:card.id,label:this.def(card).name}))],min:1,max:1,resume:{...context,flow:"inspected-hand-entry"}}));
+  }
+  private finishInspectedHandEntry(actor:string,context:Record<string,unknown>,id:string):void{
+    if(id==="decline" && context.entry==="agenda")return;
+    const seatId=String(context.seatId),card=this.inspectedHandEntryCandidates(context).find(card=>card.id===id);if(!card)throw new Error("That inspected card is no longer a legal entry.");
+    const old=context.agendas as Array<{id:string;generation:number}>,current=controlled(this.state,seatId,"agenda");
+    if(context.entry==="agenda" && (old.length!==current.length || old.some(entry=>!current.some(card=>card.id===entry.id && card.entryGeneration===entry.generation))))throw new Error("That player's agenda changed during inspection.");
+    if(context.entry==="agenda"){
+      const cost=this.sponsorCost(faction(this.state,seatId),this.def(card));if(typeof cost!=="number")throw new Error("That agenda has no legal play cost.");
+      const error=applyInfluence(faction(this.state,seatId),cost);if(error)throw new Error(error);
+      const transfers=this.removePriorAgendasForReplacement(seatId);this.enterPlay(card,"agenda",seatId,"sponsor",seatId);if(old.length)card.faceDown=false;for(const attachment of transfers)attachment.attachedTo=card.id;
+      if(this.def(card).marksGranted.shadow || this.def(card).marksGranted.vorlon)this.giveMarks(faction(this.state,seatId),this.def(card).marksGranted,card.id,true);
+    }else this.enterPlay(card,"support",seatId,"putIntoPlay");
+    this.log("public",`${this.name(actor)} puts ${this.def(card).name} into play for ${this.name(seatId)}.`);
+    if(context.conflictId)this.finishFollowInspection(String(context.conflictId));
+  }
+  private beginRevealedCharacterPrefix(actor:string,sourceId:string):void{
+    const deck=this.deck(actor),index=deck.findIndex(card=>this.def(card).primaryType==="character"),cards=index<0?deck:deck.slice(0,index+1),character=index<0?undefined:deck[index];
+    this.log("public",`${this.name(actor)} reveals from the top of the deck: ${cards.map(card=>this.def(card).name).join(", ")||"none"}.`);
+    const resume={flow:"revealed-prefix-restore",sourceId,characterId:character?.id,entries:cards.map(card=>({id:card.id,generation:card.entryGeneration,key:card.secretKey}))};
+    const cost=character?this.def(character).printedCost:null,maximum=cost===null || (character && this.def(character).undefinedInfluenceCost)?0:Math.min(cost,faction(this.state,actor).appliedInfluence);
+    if(maximum<=0){this.finishRevealedPrefix(actor,resume,0);return;}
+    this.prompt(this.choice({chooserSeat:actor,kind:"list",optional:false,visibility:"public",prompt:`Restore any amount from 0 to ${maximum} of your spent influence.`,publicPrompt:`${this.name(actor)} is choosing how much spent influence to restore.`,options:Array.from({length:maximum+1},(_,amount)=>({id:String(amount),label:`Restore ${amount} spent influence`})),min:1,max:1,resume}));
+  }
+  private finishRevealedPrefix(actor:string,resume:Record<string,unknown>,amount:number):void{
+    const entries=resume.entries as Array<{id:string;generation:number;key:string}>,deck=this.deck(actor),character=resume.characterId?this.state.instances[String(resume.characterId)]:undefined;
+    if(!Number.isInteger(amount) || amount<0)throw new Error("Choose a nonnegative influence restoration.");
+    for(const [index,entry]of entries.entries()){const card=deck[index];if(!card || card.id!==entry.id || card.entryGeneration!==entry.generation || card.secretKey!==entry.key)throw new Error("The revealed deck prefix changed.");}
+    if(character && (character.id!==entries.at(-1)?.id || this.def(character).primaryType!=="character"))throw new Error("That revealed character changed.");
+    const cost=character?this.def(character).printedCost:null,maximum=cost===null || (character && this.def(character).undefinedInfluenceCost)?0:Math.min(cost,faction(this.state,actor).appliedInfluence);
+    if(amount>maximum)throw new Error("That restoration exceeds the printed cost or actual spent influence.");
+    this.withDiscardBatch(()=>{
+      faction(this.state,actor).appliedInfluence-=amount;
+      if(character){this.moveZone(character,"hand");character.faceDown=true;character.secretKey=`hand-${actor}-${this.state.nextSerial++}`;character.revealedHandKey=character.secretKey;}
+      this.state.deckOrder[actor]=(this.state.deckOrder[actor]??[]).filter(id=>!entries.some(entry=>entry.id===id));
+      for(const entry of entries)if(entry.id!==character?.id)this.removeInstance(this.state.instances[entry.id],"discard");
+    });
+  }
+  private revealSelectedCardType(seatId:string,op:Extract<EffectOp,{op:"revealCardType"}>):void{
+    if(!activeFactions(this.state).some(seat=>seat.seatId===seatId))throw new Error("Choose an active player for public revelation.");
+    // Publish only the matching identities, never the searched deck's nonmatching entries or order.
+    for(const zone of [...new Set(op.zones)]){
+      const candidates=zone==="deck"?this.deck(seatId):this.hand(seatId),cards=candidates.filter(card=>this.def(card).primaryType===op.cardType);
+      if(zone==="hand")for(const card of cards)card.revealedHandKey=card.secretKey;
+      this.log("public",`${this.name(seatId)} reveals ${op.cardType} cards from ${zone}: ${cards.map(card=>this.def(card).name).join(", ")||"none"}.`);
+    }
+    if(op.shuffleDeck)this.shuffleOwnedDeck(seatId,"public-type-reveal");
+  }
   private revealSponsorTopCharacter(actor:string,source:CardInstance,targetSeat:string):void{
     const top=this.deck(targetSeat)[0];if(!top)return;const definition=this.def(top),seat=faction(this.state,targetSeat);
     this.log("public",`${this.name(targetSeat)} reveals ${definition.name} from the top of the deck.`);this.noteChance(actor,true);
@@ -5760,6 +5844,7 @@ export class Engine {
     if(conflictId && this.state.phase==="resolution" && this.state.resolvingConflictId===conflictId){const conflict=this.state.conflicts.find(c=>c.id===conflictId);if(conflict)this.continueResolvedConflict(conflict);}
   }
   private beginFollowInspection(conflict:ConflictState,kind:NonNullable<NonNullable<Behavior["conflict"]>["inspectionReward"]>):void{
+    if(kind==="free-location"){if(conflict.targetFactionSeat)this.beginHandEntryInspection(conflict.initiatorSeat,conflict.cardInstanceId!,conflict.targetFactionSeat,"location",conflict.id);return;}
     if(kind==="race-hands"){this.promptRaceHandInspections(conflict,activeFactions(this.state).filter(seat=>seat.race===conflict.targetRace).map(seat=>seat.seatId));return;}
     if(kind==="margin-hand-discard"){
       this.prompt(this.choice({chooserSeat:conflict.initiatorSeat,kind:"list",optional:false,visibility:"chooser",prompt:"Choose the player's hand to inspect.",publicPrompt:`${this.name(conflict.initiatorSeat)} is choosing a hand.`,options:activeFactions(this.state).map(f=>({id:f.seatId,label:this.name(f.seatId)})),min:1,max:1,resume:{flow:"follow-hand-player",conflictId:conflict.id}}));return;
@@ -5792,7 +5877,7 @@ export class Engine {
       this.withDiscardBatch(()=>{for(const c of this.hand(seat)){if(identities.has(this.def(c).identityKey)){this.removeInstance(c,"discard");c.faceDown=false;this.recordBenefit({kind:"handDiscard",seatId:seat,amount:1,targetInstanceId:c.id,targetEntryGeneration:c.entryGeneration,conflictId,sourceInstanceId:sourceId});}}});this.finishFollowInspection(conflictId);return;
     }
     if(!entries.length || Number(context.remaining)<=0){if(zone==="deck")this.promptInspectedDeckOrder(actor,sourceId,seat,entries,[],conflictId);else this.finishFollowInspection(conflictId);return;}
-    this.prompt(this.choice({chooserSeat:actor,kind:"list",optional:false,visibility:"chooser",prompt:zone==="deck"?`You may discard up to ${context.remaining} more inspected cards.`:`Choose an inspected card to discard (${context.remaining} remaining).`,publicPrompt:`${this.name(actor)} is resolving inspected cards.`,options:[...(zone==="deck"?[{id:"decline",label:"Keep the remaining cards and choose their order"}]:[]),...entries.map(entry=>({id:entry.id,label:this.def(this.state.instances[entry.id]).name}))],min:1,max:1,resume:{...context,flow:"follow-discard",entries}}));
+    this.prompt(this.choice({chooserSeat:actor,kind:"list",optional:false,visibility:"chooser",prompt:zone==="deck"?`You may discard up to ${context.remaining} more inspected cards.`:`Choose an inspected card to discard (${context.remaining} remaining).`,publicPrompt:`${this.name(actor)} is resolving inspected cards.`,options:[...(zone==="deck" || context.optionalDiscard?[{id:"decline",label:zone==="deck"?"Keep the remaining cards and choose their order":"Do not discard an inspected card"}]:[]),...entries.map(entry=>({id:entry.id,label:this.def(this.state.instances[entry.id]).name}))],min:1,max:1,resume:{...context,flow:"follow-discard",entries}}));
   }
   private beginDuplicateEventInspection(actor:string,sourceId:string,seatId:string):void{
     const cards=this.hand(seatId);if(!cards.length)return;const entries=cards.map(c=>({id:c.id,key:c.secretKey,generation:c.entryGeneration}));
@@ -6052,6 +6137,7 @@ export class Engine {
   }
 
   private eventAdditionalTargetLegal(actor: string, event: NonNullable<Behavior["event"]>, target: CardInstance): boolean {
+    if(event.minTargetUnrest!==undefined && faction(this.state,target.controllerSeat).unrest<event.minTargetUnrest)return false;
     if(event.targetFactionMark && this.factionMarkTotal(faction(this.state,target.controllerSeat),event.targetFactionMark)<1)return false;
     if(event.targetOwnInnerCircle && (target.controllerSeat!==actor || target.zone!=="innerCircle" || this.def(target).primaryType!=="character"))return false;
     if(event.requireMundaneTarget && (this.def(target).primaryType!=="character" || this.isTeep(target)))return false;
@@ -6257,6 +6343,7 @@ export class Engine {
     if (behavior.event.maxTargetPrintedMilitary !== undefined && (!targetId || this.def(this.state.instances[targetId]).primaryType !== "fleet" || (this.def(this.state.instances[targetId]).printedAbilities.military ?? 0) > behavior.event.maxTargetPrintedMilitary)) throw new Error("That fleet's printed Military is too high.");
     if (behavior.event.allowSelfFactionTarget && (!targetId || !activeFactions(this.state).some(entry => entry.ambassadorInstanceId === targetId || `seat:${entry.seatId}` === targetId))) throw new Error("Choose an active player.");
     if (behavior.event.target === "faction") {
+      if(behavior.event.minTargetUnrest!==undefined && faction(this.state,this.targetSeat([targetId!],actor)).unrest<behavior.event.minTargetUnrest)throw new Error("That faction no longer has the required unrest.");
       if(behavior.event.targetFactionMark && this.factionMarkTotal(faction(this.state,this.targetSeat([targetId!],actor)),behavior.event.targetFactionMark)<1)throw new Error("That faction lacks the required mark.");
       const allowSelf = behavior.event.allowSelfFactionTarget || behavior.event.ops.some(op => op.op === "adjustUnrest");
       if (!activeFactions(this.state).some(entry => (allowSelf || entry.seatId !== actor) && (entry.ambassadorInstanceId === targetId || `seat:${entry.seatId}` === targetId))) throw new Error("Choose an active eligible player.");
@@ -6420,7 +6507,7 @@ export class Engine {
         influencePaid,
         marksRequired: behavior.event.marksRequired ?? 0,
         operationIds,
-        irreversibleReason: (!behavior.event.ops.some(op=>op.op==="reduceDuplicateEvents") && this.state.pending?.resume.flow === "hand-inspection" && this.state.pending.resume.sourceId === card.id ? "Private hand information cannot be unrevealed (REV03)." : undefined) ?? behavior.event.irreversibleEffectReason ?? (behavior.event.irrevocable
+        irreversibleReason: (!behavior.event.ops.some(op=>op.op==="reduceDuplicateEvents") && this.state.pending?.resume.flow === "hand-inspection" && this.state.pending.resume.sourceId === card.id ? "Private hand information cannot be unrevealed (REV03)." : undefined) ?? behavior.event.irreversibleEffectReason ?? (behavior.event.ops.some(op=>op.op==="revealCardType")?"Public revelation cannot be unrevealed (REV03).":undefined) ?? (behavior.event.irrevocable
           ? "Irrevocable."
           : hasSearch
             ? "Search and shuffle are irreversible (REV01)."
@@ -7469,6 +7556,12 @@ export class Engine {
         if (!conflict) throw new Error("Choose a conflict.");
         conflict.support += op.amount;
         conflict.sides[actor] = (conflict.sides[actor] ?? 0) + op.amount;
+      } else if(op.op==="inspectHandForEntry"){
+        this.beginHandEntryInspection(actor,source.id,this.targetSeat(targets,actor),op.entry);
+      } else if(op.op==="revealUntilCharacterRestore"){
+        this.beginRevealedCharacterPrefix(actor,source.id);
+      } else if(op.op==="revealCardType"){
+        this.revealSelectedCardType(op.who==="actor"?actor:this.targetSeat(targets,actor),op);
       } else if(op.op==="revealSponsorTopCharacter"){
         this.revealSponsorTopCharacter(actor,source,this.targetSeat(targets,actor));
       } else if(op.op==="reduceDuplicateEvents"){
@@ -9788,7 +9881,7 @@ export class Engine {
     this.afterAction(actor, true);
   }
 
-  private participate(actor: string, option: string, selectedSource?: AbilityName, selectedPermission?: { source: AbilityName; as: AbilityName; half?: boolean; highest?:boolean }): void {
+  private participate(actor: string, option: string, selectedSource?: AbilityName, selectedPermission?: { source: AbilityName; as: AbilityName; half?: boolean; highest?:boolean },selectedSide?:string): void {
     const [role, instanceId, conflictId] = option.split(":");
     const card = this.state.instances[instanceId];
     const conflict = this.state.conflicts.find((entry) => entry.id === conflictId);
@@ -9811,12 +9904,17 @@ export class Engine {
     } else if (selectedSource) throw new Error("That conversion is no longer legal.");
     if (!this.abilityUseAllowed(card, ability.source, role === "support" ? "support" : "oppose", conflict, ability.as)) throw new Error("That ability cannot be used for this participation.");
     if(getBehavior(conflict.behaviorId)?.conflict?.inspectionReward==="first-psi-hand-discard" && actor===conflict.initiatorSeat && role==="support" && this.def(card).primaryType==="character" && !conflict.firstRotatedSupporter)conflict.firstRotatedSupporter={id:card.id,generation:card.entryGeneration,basePsi:this.restingAbility(card,"psi")};
+    if(role==="support" && conflict.multiSide && getBehavior(conflict.behaviorId)?.conflict?.chooseSupportedSide){
+      const seats=activeFactions(this.state).map(seat=>seat.seatId);
+      if(!selectedSide){this.prompt(this.choice({chooserSeat:actor,kind:"list",optional:false,visibility:"public",prompt:"Choose the player this character supports.",publicPrompt:`${this.name(actor)} is choosing a supported player.`,options:seats.map(id=>({id,label:this.name(id)})),min:1,max:1,resume:{flow:"participation-side",instanceId:card.id,generation:card.entryGeneration,action:option,permission:ability}}));return;}
+      if(!seats.includes(selectedSide))throw new Error("Choose an active supported player.");
+    }
     this.rotateCard(card);
     beginCardAction(this.state,card,role);
     conflict.commitments.push({
       instanceId: card.id,
       seatId: actor,
-      sideSeat: role === "support" ? conflict.initiatorSeat : actor,
+      sideSeat: role === "support" ? selectedSide ?? conflict.initiatorSeat : actor,
       role: role === "support" ? "support" : "oppose",
       sourceAbility: ability.source,
       asAbility: ability.as,
@@ -12141,6 +12239,8 @@ export class Engine {
   }
 
   private participationTextAllows(card: CardInstance, conflict: ConflictState, joiningAsLeader=false): boolean {
+    const strictTraits=!conflict.declarationBlankedAtReveal?getBehavior(conflict.behaviorId)?.conflict?.participantAnyTraits:undefined;
+    if(strictTraits && (this.def(card).primaryType!=="character" || !strictTraits.some(trait=>hasCharacterTrait(card,this.def(card),trait,this.state,this.deps.catalog))))return false;
     const participants = [card, ...Object.values(this.state.instances).filter((leader) => ledFleetIds(this.state, leader).includes(card.id) && !leader.neutralized)];
     if(participants.some(participant=>this.activeParticipationEffects().some(effect=>effect.kind==="block-entry" && effect.conflictId===conflict.id && effect.targetId===participant.id && effect.generation===participant.entryGeneration)))return false;
     const activeEntries=conflict.commitments.filter(entry=>{const member=this.state.instances[entry.instanceId];return member && this.inPlay(member) && (entry.entryGeneration===undefined || entry.entryGeneration===member.entryGeneration) && (entry.role!=="leader" || (entry.leadingFleetId ? ledFleetIds(this.state,member).includes(entry.leadingFleetId) : ledFleetIds(this.state,member).some(id=>conflict.commitments.some(other=>other.instanceId===id && other.role!=="leader")))) && actionActive(this.state,entry.cardActionId);});
@@ -12243,6 +12343,7 @@ export class Engine {
         return false;
       }
     }
+    if(!conflict.declarationBlankedAtReveal && getBehavior(conflict.behaviorId)?.conflict?.singleHighestParticipation)return this.contextualParticipationOptions(card,conflict,role).length>0;
     if (this.contextualParticipationOptions(card, conflict, role).length) return true;
     const chosen = this.participationAbility(card, conflict, role);
     if (!ABILITIES.includes(chosen.source) || !this.abilityUseAllowed(card, chosen.source, role, conflict, chosen.as)) return false;
@@ -12302,6 +12403,10 @@ export class Engine {
   }
 
   private contextualParticipationOptions(card: CardInstance, conflict: ConflictState, role: "support" | "oppose"): Array<{ source: AbilityName; as: AbilityName; half?: boolean; highest?:boolean }> {
+    if(!conflict.declarationBlankedAtReveal && getBehavior(conflict.behaviorId)?.conflict?.singleHighestParticipation){
+      const highest=Math.max(0,...ABILITIES.map(ability=>currentAbility(this.state,card,this.def(card),ability,this.deps.catalog))),sources=ABILITIES.filter(ability=>currentAbility(this.state,card,this.def(card),ability,this.deps.catalog)===highest);
+      return highest>0 && sources.length===1 && this.abilityUseAllowed(card,sources[0],role,conflict,sources[0])?[{source:sources[0],as:sources[0]}]:[];
+    }
     if(this.highestTraitParticipant(card,conflict)){
       const highest=Math.max(...ABILITIES.map(ability=>currentAbility(this.state,card,this.def(card),ability,this.deps.catalog)));
       const native=[conflict.type as AbilityName,...conflict.alternateParticipationAbilities,...(role==="oppose"?this.oppositionAbilities(conflict):[])].filter(ability=>ABILITIES.includes(ability) && currentAbility(this.state,card,this.def(card),ability,this.deps.catalog)>0 && this.abilityUseAllowed(card,ability,role,conflict,ability)).map(source=>({source,as:source}));

@@ -2,10 +2,56 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 919,
+  "blockedCount": 914,
   "assessedBlockedCount": 37,
-  "unreviewedCount": 882,
+  "unreviewedCount": 877,
   "tasks": [
+    {
+      "id": "paid-character-succession-and-mark-scaling",
+      "category": "new-mechanism-candidate",
+      "cards": [
+        {
+          "id": "owner:1134",
+          "name": "Prime Minister Refa",
+          "type": "character",
+          "coverage": "blocked",
+          "effectiveText": "Apply 15 influence, minus 1 for each Lord, Lady, or Minister you control, to replace Lord Refa if he is your ambassador, transferring all attached cards and marks. For each mark type transferred, Prime Minister Refa gains an additional mark of that type. Your cost to sponsor and promote Lords, Ladies, and Ministers is reduced by an amount equal to Prime Minister Refa's Destiny Marks."
+        },
+        {
+          "id": "owner:67",
+          "name": "Alyt Neroon",
+          "type": "character",
+          "coverage": "blocked",
+          "effectiveText": "Apply 10 influence to replace Neroon if he is your ambassador, transferring all attached cards and marks. You may sponsor Minbari fleets and Warrior Caste characters at -1 cost, or at -2 cost while Alyt Neroon is leading a fleet."
+        },
+        {
+          "id": "owner:103",
+          "name": "Attache Cotto",
+          "type": "character",
+          "coverage": "blocked",
+          "effectiveText": "Must replace Vir Cotto, transferring all attached cards and marks. When he rotates to enhance the Centauri Ambassador, Attache Cotto reduces costs by an additional 1 or increases the ambassador's abilities by an additional +1. For each 2 points of Diplomacy he has, he gains +1 damage resistance, usable only when being attacked."
+        },
+        {
+          "id": "owner:194",
+          "name": "Captain Ivanova",
+          "type": "character",
+          "coverage": "blocked",
+          "effectiveText": "Discard Captain Ivanova if your ambassador is not Human. Must either: replace Susan Ivanova if she has 2 or more Destiny Marks, or replace Commander Ivanova. Transfer all attached cards and marks. Whenever you win a war conflict, or a Military Conflict initiated by another player that targets you is lost, gain +1 influence and reduce your Unrest by 1."
+        },
+        {
+          "id": "owner:200",
+          "name": "Captain Sinclair",
+          "type": "character",
+          "coverage": "blocked",
+          "effectiveText": "Apply 11 influence to replace Jeffrey Sinclair, transferring all attached cards and marks. Rotate Captain Sinclair and choose a conflict that targets a player other than its initiator. Apply opposition to the conflict equal to Babylon 5's influence. Captain Sinclair gains +1 damage resistance for each of his Destiny Marks and Vorlon Marks."
+        }
+      ],
+      "capability": "Paid named replacement, transferred mark scaling and conditional character benefits",
+      "evidence": "Owner full printing text; docs/advanced-hidden-inspection-five.md; native named replacement, authorized transfers, current marks and contextual ability costs",
+      "gap": "Planning-only intake; not selected or a certified unlock estimate. Prime Minister Refa is the blocked prerequisite for enabled Emperor Refa: it needs a Lord/Lady/Minister-discounted 15 influence replacement, ambassador identity, per-type transferred mark increments and Destiny-scaled sponsorship/promotion discounts. Alyt Neroon adds a paid ambassador replacement and leading-dependent sponsorship discounts. Attache Cotto adds enhanced assistant actions and current Diplomacy-based attacked-only resistance. Captain Ivanova adds alternative replacement requirements, ambassador-race lifecycle discard and exact conflict-outcome triggers. Captain Sinclair adds a paid named replacement, Babylon-influence opposition and current mark-scaled resistance. Audit each full worksheet and named ruling before selecting a five-printing batch.",
+      "acceptance": "Exact prior identity and ambassador role, atomic current costs, transferred native/placed marks, meaningful mark/payment choices, lifecycle teardown, timing outside Action, native outcome attribution, snapshots and applicable reversal.",
+      "blockedCount": 5
+    },
     {
       "id": "inspection-branching-entry-and-public-reveal",
       "category": "new-mechanism-candidate",
@@ -14,43 +60,43 @@
           "id": "owner:223",
           "name": "Change of Direction",
           "type": "event",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Requires 4 Shadow Marks to play.  Target a player with unrest of 3 or higher.  He must reveal his current hand to you.  If he currently has an agenda in play, and has a legal replacement in his hand, you may replace it for him. If he does not have an agenda in play, you may play any legal agenda in his hand for him."
         },
         {
           "id": "owner:955",
           "name": "My Good Friend!",
           "type": "event",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Cannot be reversed. Reveal cards one by one from the top of your deck until you reveal a character, then restore any amount of your spent influence, up to the character's printed cost. Take that character into your hand, then discard all of the other revealed cards."
         },
         {
           "id": "owner:1399",
           "name": "Stealing Secrets",
           "type": "conflict",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Target a player. If successful, the target must go through his deck and show all players every agenda card in it. He must also reveal every agenda card in his hand. Reshuffle the deck afterwards."
         },
         {
           "id": "owner:1435",
           "name": "Survey In Force",
           "type": "conflict",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Target another player.  If successful, he must reveal his hand to you. If he has a location in his hand that is playable, it is brought into play under his control during the resolution round at no cost."
         },
         {
           "id": "owner:1679",
           "name": "Well of Forever",
           "type": "conflict",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Requires 2 Destiny Marks. Any player may be supported in this conflict.  Only Legacy and Crusade characters may participate in this conflict, using their single highest ability. The player with the single most support gains +1 influence. Also, he may look at the hand of one player in the game, and may choose to discard 1 card of his choice found in that hand."
         }
       ],
       "capability": "Inspection followed by legal entry, ordered public reveal or multi-side rewards",
       "evidence": "Owner full printing text; docs/advanced-hidden-inspection-five.md; docs/follow-inspection-five.md; native private review, sponsorship and multi-side resolution",
-      "gap": "Planning-only intake; not selected or a certified unlock estimate. Change of Direction requires legal foreign agenda replacement/entry after inspection. My Good Friend! needs reveal-until-character, influence restoration bounded by printed cost and ordered discard of the revealed prefix. Stealing Secrets publicly reveals all deck/hand agendas then shuffles. Survey In Force requires legal free location entry during Resolution. Well of Forever combines Legacy/Crusade highest-ability participation, unique leading side influence and optional selected-hand discard. Audit every clause and named ruling before scheduling.",
+      "gap": "Implemented all five with exact-ID/full-text guards. docs/branching-inspection-five.md records public type reveal/shuffle, ordered prefix restoration and native discard replay, private inspected agenda/location entry, strict single-highest Legacy/Crusade participation, supported-player choices and actual leading-side hand rewards. Focused acceptance passes 61 tests and 320 exact-printing matrix cases. All 20,001 full-suite tests pass, including all 14,069 matrix cases. The exact-five immutable-data audit passes; coverage is 802 enabled / 914 blocked / 13 overlay-linked.",
       "acceptance": "Private versus public disclosure, true ordered reveal, undefined costs, current entry legality and actual controller/owner, multi-side ties, meaningful optional choices, snapshots and applicable reversal.",
-      "blockedCount": 5
+      "blockedCount": 0
     },
     {
       "id": "advanced-hidden-card-custody-and-targeting",
@@ -2738,12 +2784,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:67",
-      "name": "Alyt Neroon",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:69",
       "name": "Ambassador Kosh",
       "type": "character",
@@ -2855,12 +2895,6 @@
       "id": "owner:99",
       "name": "At Any Cost",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:103",
-      "name": "Attache Cotto",
-      "type": "character",
       "category": "unreviewed"
     },
     {
@@ -3104,12 +3138,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:194",
-      "name": "Captain Ivanova",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:195",
       "name": "Captain Lochley",
       "type": "character",
@@ -3130,12 +3158,6 @@
     {
       "id": "owner:199",
       "name": "Captain Sheridan",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:200",
-      "name": "Captain Sinclair",
       "type": "character",
       "category": "unreviewed"
     },
@@ -5998,12 +6020,6 @@
     {
       "id": "owner:1133",
       "name": "Prime Minister Mollari",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1134",
-      "name": "Prime Minister Refa",
       "type": "character",
       "category": "unreviewed"
     },

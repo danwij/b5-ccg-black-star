@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 919 blocked printings; 37 assessed; 882 unreviewed. 81 work packages cover the assessed sample. These are not 81 missing engine primitives.
+Current generated pool: 914 blocked printings; 37 assessed; 877 unreviewed. 82 work packages cover the assessed sample. These are not 82 missing engine primitives.
 
 ## How to use
 
@@ -27,23 +27,43 @@ This order uses reuse and bounded scope within the sample, not a claim about the
 
 ## Work packages
 
-### inspection-branching-entry-and-public-reveal
+### paid-character-succession-and-mark-scaling
 
 Classification: new-mechanism-candidate. Currently blocked: 5.
+
+Capability: Paid named replacement, transferred mark scaling and conditional character benefits.
+
+Cards:
+
+- Prime Minister Refa (owner:1134; character; blocked)
+- Alyt Neroon (owner:67; character; blocked)
+- Attache Cotto (owner:103; character; blocked)
+- Captain Ivanova (owner:194; character; blocked)
+- Captain Sinclair (owner:200; character; blocked)
+
+Existing code to inspect: Owner full printing text; docs/advanced-hidden-inspection-five.md; native named replacement, authorized transfers, current marks and contextual ability costs.
+
+Remaining assessment/work: Planning-only intake; not selected or a certified unlock estimate. Prime Minister Refa is the blocked prerequisite for enabled Emperor Refa: it needs a Lord/Lady/Minister-discounted 15 influence replacement, ambassador identity, per-type transferred mark increments and Destiny-scaled sponsorship/promotion discounts. Alyt Neroon adds a paid ambassador replacement and leading-dependent sponsorship discounts. Attache Cotto adds enhanced assistant actions and current Diplomacy-based attacked-only resistance. Captain Ivanova adds alternative replacement requirements, ambassador-race lifecycle discard and exact conflict-outcome triggers. Captain Sinclair adds a paid named replacement, Babylon-influence opposition and current mark-scaled resistance. Audit each full worksheet and named ruling before selecting a five-printing batch.
+
+Acceptance focus: Exact prior identity and ambassador role, atomic current costs, transferred native/placed marks, meaningful mark/payment choices, lifecycle teardown, timing outside Action, native outcome attribution, snapshots and applicable reversal.
+
+### inspection-branching-entry-and-public-reveal
+
+Classification: new-mechanism-candidate. Currently blocked: 0.
 
 Capability: Inspection followed by legal entry, ordered public reveal or multi-side rewards.
 
 Cards:
 
-- Change of Direction (owner:223; event; blocked)
-- My Good Friend! (owner:955; event; blocked)
-- Stealing Secrets (owner:1399; conflict; blocked)
-- Survey In Force (owner:1435; conflict; blocked)
-- Well of Forever (owner:1679; conflict; blocked)
+- Change of Direction (owner:223; event; enabled)
+- My Good Friend! (owner:955; event; enabled)
+- Stealing Secrets (owner:1399; conflict; enabled)
+- Survey In Force (owner:1435; conflict; enabled)
+- Well of Forever (owner:1679; conflict; enabled)
 
 Existing code to inspect: Owner full printing text; docs/advanced-hidden-inspection-five.md; docs/follow-inspection-five.md; native private review, sponsorship and multi-side resolution.
 
-Remaining assessment/work: Planning-only intake; not selected or a certified unlock estimate. Change of Direction requires legal foreign agenda replacement/entry after inspection. My Good Friend! needs reveal-until-character, influence restoration bounded by printed cost and ordered discard of the revealed prefix. Stealing Secrets publicly reveals all deck/hand agendas then shuffles. Survey In Force requires legal free location entry during Resolution. Well of Forever combines Legacy/Crusade highest-ability participation, unique leading side influence and optional selected-hand discard. Audit every clause and named ruling before scheduling.
+Remaining assessment/work: Implemented all five with exact-ID/full-text guards. docs/branching-inspection-five.md records public type reveal/shuffle, ordered prefix restoration and native discard replay, private inspected agenda/location entry, strict single-highest Legacy/Crusade participation, supported-player choices and actual leading-side hand rewards. Focused acceptance passes 61 tests and 320 exact-printing matrix cases. All 20,001 full-suite tests pass, including all 14,069 matrix cases. The exact-five immutable-data audit passes; coverage is 802 enabled / 914 blocked / 13 overlay-linked.
 
 Acceptance focus: Private versus public disclosure, true ordered reveal, undefined costs, current entry legality and actual controller/owner, multi-side ties, meaningful optional choices, snapshots and applicable reversal.
 

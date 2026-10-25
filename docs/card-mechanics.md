@@ -2199,3 +2199,15 @@ The private-inspection five batch (`docs/private-inspection-five.md`) adds per-r
 `ActivatedBehavior.hiddenCardAction` shares native activation costs and generation-checked continuations for private multi-deck custody, contingency top-deck return and title guesses before disclosure. Retained entries are excluded from playable outside cards; neutralization and Consultants return restore the original owner's top deck entry. `contingencyInspectionTeeps` supports a player-selected pool with current Psi strictly above both target-faction maxima and aggregate native rotation taxes. Client selection remains local until Confirm.
 
 `ConflictBehavior.opposeOnlyTargetRace` uses current participant loyalty and a persisted declared race. `ignoreParticipantAttackDamageReductions` checks the actual attack conflict, initiator controller, commitment generation and active action before bypassing passive reductions and optional protection offers. `inspectionReward: "race-hands"` serializes each matching faction's private review and resumes the existing aftermath boundary. Character `victoryThresholds` affect ordinary Standard/Major checks while the native agenda-condition path remains independent. See docs/advanced-hidden-inspection-five.md.
+
+
+## Public type-filtered hand and deck revelation
+
+The branching inspection batch adds trusted `revealCardType` for mandatory public disclosure of matching hand/deck identities and optional native seeded deck shuffle. Public hand receipts are scoped to each card's secret key; nonmatching hand cards and the post-shuffle deck order remain concealed. Duplicate printings are revealed individually, and ordinary public logs preserve the revealed deck identities. The Event path uses REV03 information irreversibility separately from irrevocability. See docs/branching-inspection-five.md and phase4-public-type-reveal-foundation.test.ts; the complete five-card behavior and validation are recorded in that document.
+
+
+## Revealed prefixes, inspected entry and supported-player choices
+
+`revealUntilCharacterRestore` uses a serializable bounded restoration choice followed by native owner-ordered discard replay. Taking the revealed character is a hand entry, not a draw. `inspectHandForEntry` and the free-location inspection reward retain exact secret-key/generation receipts, beneficiary ownership and live entry legality across private review. Agenda effects share ordinary sponsorship's replacement cleanup and authorized attachment transfers; free locations use put-into-play semantics.
+
+Strict participant traits are distinct from racial/faction restrictions. `singleHighestParticipation` supplies one authoritative highest source ability without Visions in Time's doubling or immunity. `chooseSupportedSide` persists a strategic side choice before rotation; `uniqueLeadingHandDiscard` grants the optional hand/discard decisions to the actual unique leading player, even when the initiator lost. See docs/branching-inspection-five.md.

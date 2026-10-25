@@ -305,6 +305,7 @@ export interface Commitment {
 }
 
 export interface ConflictState {
+  leadingInspectionSeat?: string;
   targetRace?: string;
   inspectionRewardDone?: boolean;
   inspectionSourceId?: string;

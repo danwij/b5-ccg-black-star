@@ -46,7 +46,7 @@ export function probeParticipationUpgrade(id: string, counterpart?: CardDefiniti
     const card = id === "owner:932" ? s.host : s.subject, definition = s.engine["deps"].catalog.get(card.definitionId)!;
     const ability = ["military", "diplomacy", "intrigue", "psi", "leadership"].includes(s.conflict.type) ? s.conflict.type as AbilityName : "diplomacy";
     const hasAbility = (definition.printedAbilities[ability] ?? 0) > 0 || (id === "owner:620" && ability === "military");
-    const traitAllowed = !spec?.participationRequireBoldTrait || s.engine["effectiveBoldTraits"](card).some(trait => trait.toLowerCase().includes(spec.participationRequireBoldTrait!.toLowerCase()));
+    const traitAllowed = (!spec?.participationRequireBoldTrait || s.engine["effectiveBoldTraits"](card).some(trait => trait.toLowerCase().includes(spec.participationRequireBoldTrait!.toLowerCase()))) && (!spec?.participantAnyTraits || definition.primaryType==="character" && spec.participantAnyTraits.some(trait=>s.engine["effectiveBoldTraits"](card).some(actual=>actual.toLowerCase()===trait.toLowerCase())));
     if(spec?.opposeOnlyTargetRace)s.conflict.targetRace=s.engine.state.factions.find(seat=>seat.seatId===s.conflict.targetFactionSeat)!.race;
     const raceAllowed = (!spec?.participationRequireActorRaceFleets || (definition.primaryType === "fleet" && definition.printedRace === "Narn")) && (!spec?.opposeOnlyTargetRace || s.engine["race"](card)===s.conflict.targetRace);
     expect(opposeParticipation(s, card).ok).toBe(hasAbility && traitAllowed && raceAllowed);

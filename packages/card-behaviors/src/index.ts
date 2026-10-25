@@ -45,7 +45,10 @@ export type EffectOp =
   | {op:"inspectRandomHandAndTop";amount:number}
   | {op:"inspectPaidDecks"}
   | {op:"reduceDuplicateEvents"}
+  | {op:"inspectHandForEntry";entry:"agenda"|"location"}
+  | {op:"revealUntilCharacterRestore"}
   | {op:"revealSponsorTopCharacter"}
+  | {op:"revealCardType";cardType:CardType;who:"actor"|"target";zones:Array<"hand"|"deck">;shuffleDeck?:boolean}
   | {op:"inspectHandsFromRotations"}
   | {op:"boostRaceCharacters";race:string;excludeTrait?:string;abilities:AbilityName[];amount:number}
   | {op:"scheduleEconomy";kind:"locations"|"second-conflict"|"strife-sponsors"|"marks"|"catchup-draw"}
@@ -489,6 +492,7 @@ export interface AbilityActionSpec {
 }
 
 export interface EventBehavior {
+  minTargetUnrest?: number;
   targetFactionMark?: MarkName;
   forbidActorRace?: string;
   targetOwnLoyalCharacter?: boolean;
@@ -1370,9 +1374,13 @@ export interface CrusadeBehavior {
 }
 
 export interface ConflictBehavior {
+  participantAnyTraits?: string[];
+  singleHighestParticipation?: boolean;
+  uniqueLeadingHandDiscard?: boolean;
+  chooseSupportedSide?: boolean;
   ignoreParticipantAttackDamageReductions?: boolean;
   opposeOnlyTargetRace?: boolean;
-  inspectionReward?: "race-hands" | "margin-hand-discard" | "first-psi-hand-discard" | "matching-inplay-hand-discard" | "supporter-deck-discard";
+  inspectionReward?: "free-location" | "race-hands" | "margin-hand-discard" | "first-psi-hand-discard" | "matching-inplay-hand-discard" | "supporter-deck-discard";
   highestTraitParticipation?: string[];
   elderTargetReward?: {gain:number;loss:number};
   /** Explicit Drakh-only initiation, independent of the initiator currently being Drakh. */
@@ -1948,6 +1956,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"event.inflexible-plans",event:{influenceCost:1,target:"faction",allowSelfFactionTarget:true,targetFactionMark:"doom",recordEffects:true,ops:[{op:"reduceDuplicateEvents"}]}}),
   behavior({id:"event.hidden-knowledge",event:{target:"none",influenceCost:0,marksRequired:2,requireFactionMarks:{mark:"vorlon",amount:2},chooseInfluence:"per-player-inspection",recordEffects:true,ops:[{op:"inspectPaidDecks"}]}}),
   behavior({id:"character.centauri-telepath",character:{activated:{rotate:true,target:"faction",allowSelfFactionTarget:true,validateTargets:true,ops:[{op:"inspectRandomHandAndTop",amount:3}]}}}),
+  behavior({id:"event.change-of-direction",event:{influenceCost:5,target:"faction",allowSelfFactionTarget:true,minTargetUnrest:3,marksRequired:4,requireFactionMarks:{mark:"shadow",amount:4},recordEffects:true,ops:[{op:"inspectHandForEntry",entry:"agenda"}]}}),
+  behavior({id:"conflict.survey-in-force",conflict:{conflictType:"military",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,validateTargetEntries:true,targetFaction:{otherFaction:true},inspectionReward:"free-location"}}),
+  behavior({id:"conflict.well-of-forever",conflict:{conflictType:"special",resolveFirst:false,rewardMargin:null,multiSide:true,war:false,automaticOpposition:0,requireFactionMarks:{mark:"destiny",amount:2},participantAnyTraits:["Legacy","Crusade"],singleHighestParticipation:true,rewardUniqueLeadingSideInfluence:1,uniqueLeadingHandDiscard:true,chooseSupportedSide:true}}),
+  behavior({id:"event.my-good-friend",event:{influenceCost:0,target:"none",recordEffects:true,irreversibleEffectReason:"Cannot be reversed (printed text); public knowledge cannot be unrevealed (REV03).",ops:[{op:"revealUntilCharacterRestore"}]}}),
+  behavior({id:"conflict.stealing-secrets",conflict:{conflictType:"psi",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,validateTargetEntries:true,targetFaction:{otherFaction:false},onWin:[{op:"revealCardType",cardType:"agenda",who:"target",zones:["hand","deck"],shuffleDeck:true}]}}),
   behavior({id:"conflict.undercover-investigation",conflict:{conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,validateTargetEntries:true,targetFaction:{otherFaction:true,otherRace:true},opposeOnlyTargetRace:true,ignoreParticipantAttackDamageReductions:true,inspectionReward:"race-hands",winMarginOps:{atLeast:15,ops:[{op:"gainInfluence",amount:1}]}}}),
   behavior({id:"character.emperor-refa",character:{canReplaceNamed:["Prime Minister Refa"],mustReplaceNamed:["Prime Minister Refa"],transferAllReplacementAttachments:true,transferReplacementMarks:true,victoryThresholds:{standard:19,major:19,margin:9},activated:{rotate:true,target:"any-in-play",validateTargets:true,hiddenCardAction:"return-contingency",ops:[]}}}),
   behavior({id:"character.lethke-zum-bartrado",character:{activated:{rotate:true,target:"none",validateTargets:true,hiddenCardAction:"retain-deck-top",ops:[]}}}),
