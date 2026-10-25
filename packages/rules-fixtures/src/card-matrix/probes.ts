@@ -1,3 +1,4 @@
+import {conversionIds as persistentConversionIds,probeConversion} from "../persistent-conversion-five-fixtures";
 import {zathrasIds,probeZathras} from "../zathras-five-fixtures";
 import {defenseIds,probeDefense} from "../defense-five-fixtures";
 import {successionIds,probeSuccession} from "../succession-five-fixtures";
@@ -308,6 +309,7 @@ export function probeSpot(plan: CardTestPlan): void {
  * attack exchange / participation / influence floors.
  */
 export function probeCore(plan: CardTestPlan): void {
+  if(persistentConversionIds.includes(plan.card.id)){probeConversion(plan.card);return;}
   if(zathrasIds.includes(plan.card.id)){probeZathras(plan.card);return;}
   if(defenseIds.includes(plan.card.id)){probeDefense(plan.card);return;}
   if(successionIds.includes(plan.card.id)){probeSuccession(plan.card);return;}
@@ -377,6 +379,7 @@ export function probeCore(plan: CardTestPlan): void {
  * Also asserts the nearest illegal neighbor when a target kind exists.
  */
 export function probeMechanism(plan: CardTestPlan): void {
+  if(persistentConversionIds.includes(plan.card.id)){probeConversion(plan.card);return;}
   if(zathrasIds.includes(plan.card.id)){probeZathras(plan.card);return;}
   if(defenseIds.includes(plan.card.id)){probeDefense(plan.card);return;}
   if(successionIds.includes(plan.card.id)){probeSuccession(plan.card);return;}
@@ -2418,6 +2421,7 @@ export function probeMechanism(plan: CardTestPlan): void {
  * Asserts type eligibility and, for fleet-AOE aftermaths, that each fleet is a participant target.
  */
 export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefinition, interactType: CardType): void {
+  if(persistentConversionIds.includes(plan.card.id)){probeConversion(plan.card,counterpart);return;}
   if(zathrasIds.includes(plan.card.id)){probeZathras(plan.card,counterpart);return;}
   if(defenseIds.includes(plan.card.id)){probeDefense(plan.card,counterpart);return;}
   if(successionIds.includes(plan.card.id)){probeSuccession(plan.card,counterpart);return;}
@@ -2767,6 +2771,7 @@ export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefini
  * Layer: property — short sequence keeps invariants after the card is in the match.
  */
 export function probeProperty(plan: CardTestPlan): void {
+  if(persistentConversionIds.includes(plan.card.id)){probeConversion(plan.card);return;}
   if(zathrasIds.includes(plan.card.id)){probeZathras(plan.card);return;}
   if(defenseIds.includes(plan.card.id)){probeDefense(plan.card);return;}
   if(successionIds.includes(plan.card.id)){probeSuccession(plan.card);return;}

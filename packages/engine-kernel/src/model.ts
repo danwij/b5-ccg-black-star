@@ -117,7 +117,10 @@ export interface CardInstance {
   chosenAttackTargetLabel?: string;
   contextualMarkGrants?: import("./contextual-marks").ContextualMarkGrant[];
   activeIsaAftermathPolicy?: boolean;
-  convertedCardType?: "aftermath";
+  convertedCardType?: "aftermath" | "enhancement";
+  convertedSubtypes?:string[];
+  resolutionDamageTurn?:number;
+  effectCounters?:Record<string,number>;
   isaEnhancementRelay?: import("./faction-enhancement-targets").IsaEnhancementRelay;
   uncontrolledGlobal?: boolean;
   activationTargetUses?:Array<{turn:number;seatId:string;generation:number}>;
@@ -453,7 +456,7 @@ export interface OperationRecord {
   readyReceipt?: ReadyActionReceipt;
   afterModifiers?: boolean;
   zoneBefore?: CardInstance["zone"];
-  discardedEnhancement?: Pick<CardInstance, "zone" | "attachedTo" | "hostAbilitySelection" | "hostAbilitySnapshot" | "chosenSponsorshipRace" | "linkedInstanceId" | "continuous" | "printedDelta" | "enhancedFactionSeat" | "combatRestrictions" | "sustainedAbility" | "neutralizedAtGeneration" | "readySkips" | "entryGeneration"> & {chaos?:number};
+  discardedEnhancement?: Pick<CardInstance, "zone" | "attachedTo" | "hostAbilitySelection" | "hostAbilitySnapshot" | "chosenSponsorshipRace" | "linkedInstanceId" | "continuous" | "printedDelta" | "enhancedFactionSeat" | "combatRestrictions" | "sustainedAbility" | "neutralizedAtGeneration" | "readySkips" | "entryGeneration" | "convertedCardType" | "convertedSubtypes" | "effectCounters" | "resolutionDamageTurn"> & {chaos?:number};
   discardedChildren?: Array<{ id: string; zone: CardInstance["zone"]; generation: number }>;
   priorController?: string;
   zoneChange?: "promote" | "discard";

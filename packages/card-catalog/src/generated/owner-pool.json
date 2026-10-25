@@ -9833,7 +9833,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Babylon 4 Conflict. If successful, this card becomes a Won Aftermath targeting your faction. You may discard this aftermath as an action to prevent all players from checking for victory this turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.cannot-run-out-of-time"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "cannot_run_out_of_time.webp"
@@ -9850,9 +9852,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.cannot-run-out-of-time; docs/persistent-conversion-five.md; phase4-persistent-conversion-five.test.ts; persistent-conversion-five-choice.test.ts; R1 Resolution/Enhancement/Aftermath/Damage/Healing; R2:p16:e2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -33953,7 +33955,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If successful, this card becomes a faction enhancement which you can rotate to apply 2 Intrigue support or opposition to any Intrigue conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.hunter-prey"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "hunter,_prey.webp"
@@ -33970,9 +33974,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate, enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.hunter-prey; docs/persistent-conversion-five.md; phase4-persistent-conversion-five.test.ts; persistent-conversion-five-choice.test.ts; R1 Resolution/Enhancement/Aftermath/Damage/Healing; R2:p16:e2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -57993,7 +57997,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If successful, this conflict becomes a Faction Enhancement targeting you with a Probe Token on it for each point by which the conflict succeeded. As an action, rotate this enhancement and remove any number of Probe Tokens to provide +1 support or opposition to a target conflict for each Probe Token removed. Discard this enhancement if it has no Probe Tokens."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.probes"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "probes.webp"
@@ -58010,9 +58016,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate, enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.probes; docs/persistent-conversion-five.md; phase4-persistent-conversion-five.test.ts; persistent-conversion-five-choice.test.ts; R1 Resolution/Enhancement/Aftermath/Damage/Healing; R2:p16:e2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -69783,7 +69789,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a character.  If successful, this conflict becomes an aftermath affecting the target character. At the end of each turn's resolution round, the target character suffers 1 point of damage."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.slow-poison"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "slow_poison.webp"
@@ -69800,9 +69808,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, aftermath-targeting, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.slow-poison; docs/persistent-conversion-five.md; phase4-persistent-conversion-five.test.ts; persistent-conversion-five-choice.test.ts; R1 Resolution/Enhancement/Aftermath/Damage/Healing; R2:p16:e2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -85010,7 +85018,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Babylon 4 Conflict. If successful, this card becomes a Won Aftermath targeting your faction. As an action, you may discard this aftermath to fully heal a character you control and/or discard one aftermath or enhancement of your choice attached to that character."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.watch-your-back"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "watch_your_back.webp"
@@ -85027,9 +85037,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.watch-your-back; docs/persistent-conversion-five.md; phase4-persistent-conversion-five.test.ts; persistent-conversion-five-choice.test.ts; R1 Resolution/Enhancement/Aftermath/Damage/Healing; R2:p16:e2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

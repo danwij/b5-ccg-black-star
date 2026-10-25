@@ -258,6 +258,7 @@ export interface PublicCard {
   zone: ZoneName;
   rotated: boolean;
   neutralized: boolean;
+  effectCounters?:Record<string,number>;
   constructionTokens?: number;
   chosenEffectRace?: string;
   chosenAttackTargetLabel?: string;

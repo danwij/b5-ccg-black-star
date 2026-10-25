@@ -7,7 +7,7 @@ export type CombatRestriction = "no-attacks-on-actor-characters" | "no-psi-attac
 
 export type ConflictPolicyKind = "dangerous-game" | "protect-aftermath" | "exclude-neutral" | "insufficient-support" | "intrigue-opposition" | "neutral-sponsor-cost";
 
-export type TurnRuleKind = "event-cost-surcharge" | "no-free-draws" | "relaxation" | "doom-rotation-damage" | "same-race-attack-damage" | "fleet-severe-to-leader" | "unrest-play-surcharge" | "halve-sponsored-abilities" | "location-sponsorship" | "extra-card-conflict" | "catchup-draw" | "ignore-player-power" | "avert-tension" | "block-transfers" | "bogged-down" | "ignore-aftermath-outcome" | "no-conflicts" | "open-season";
+export type TurnRuleKind = "no-victory-checks" | "event-cost-surcharge" | "no-free-draws" | "relaxation" | "doom-rotation-damage" | "same-race-attack-damage" | "fleet-severe-to-leader" | "unrest-play-surcharge" | "halve-sponsored-abilities" | "location-sponsorship" | "extra-card-conflict" | "catchup-draw" | "ignore-player-power" | "avert-tension" | "block-transfers" | "bogged-down" | "ignore-aftermath-outcome" | "no-conflicts" | "open-season";
 
 
 export interface AbilityConversion { source: AbilityName; as: AbilityName; }
@@ -423,6 +423,8 @@ export type EffectOp =
   | { op: "attachSelfAsEnhancementOnConflictTarget" }
   /** Supplement Security: leave this conflict card in support as an unattached faction enhancement. */
   | { op: "attachSelfAsFactionEnhancement" }
+  | { op: "convertConflict"; cardType:"enhancement"|"aftermath"; target:"faction"|"conflict-target"; subtypes:string[]; marginTokens?:string }
+  | { op: "fullyHealCharacter" }
   /**
    * News of Defeat: rewritten in finishAftermathPlay after the actor picks an ability —
    * reduce the target faction ambassador's chosen printed ability by `amount`.
@@ -660,6 +662,10 @@ export interface DiscardRecoveryAction {
 }
 
 export interface ActivatedBehavior {
+  requireConvertedType?: "enhancement"|"aftermath";
+  /** Fixed strength or a chosen quantity of counters, with an explicit conflict side. */
+  chosenConflictStrength?: {amount:number}|{token:string};
+  restoreCharacter?:boolean;
   targetOtherZathras?:boolean;
   babylonSupport?:boolean;
   requireConflictTrait?:string;
@@ -1582,6 +1588,8 @@ export interface EnhancementOpenControlByPurge {
 }
 
 export interface AftermathBehavior {
+  conflictConversionOnly?:boolean;
+  resolutionEndDamage?:number;
   attackMark?: "opposing-player" | "neutralizing-attacker";
   failedMarginAtLeast?: number;
   suppressHostAgendaPower?: boolean;
@@ -2010,6 +2018,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"character.trakis",character:{activated:{rotate:true,influenceCost:4,target:"any-in-play",validateTargets:true,hiddenCardAction:"guess-contingency",ops:[]}}}),
   behavior({id:"enhancement.psi-spies",enhancement:{activated:{rotate:true,target:"any-in-play",validateTargets:true,contingencyInspectionTeeps:true,ops:[]}}}),
   behavior({id:"enhancement.snoop",enhancement:{attachTo:"character",requireHostMark:"conspiracy",allowNeutralizedHost:true,hostAbilityAction:{effect:"inspect-contingency"}}}),
+  behavior({id:"conflict.cannot-run-out-of-time",conflict:{conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,onWin:[{op:"convertConflict",cardType:"aftermath",target:"faction",subtypes:["Won"]}]},aftermath:{conflictConversionOnly:true,needsWon:null,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,ops:[],activated:{requireConvertedType:"aftermath",requireFactionEnhancement:true,rotate:false,allowRotated:true,discardSelf:true,target:"none",validateTargets:true,ops:[{op:"turnRule",kind:"no-victory-checks"}]}}}),
+  behavior({id:"conflict.hunter-prey",conflict:{conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,onWin:[{op:"convertConflict",cardType:"enhancement",target:"faction",subtypes:["Faction"]}]},enhancement:{activated:{requireConvertedType:"enhancement",requireFactionEnhancement:true,rotate:true,target:"conflict",conflictType:"intrigue",chosenConflictStrength:{amount:2},validateTargets:true,ops:[]}}}),
+  behavior({id:"conflict.probes",conflict:{conflictType:"leadership",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,onWin:[{op:"convertConflict",cardType:"enhancement",target:"faction",subtypes:["Faction"],marginTokens:"probe"}]},enhancement:{activated:{requireConvertedType:"enhancement",requireFactionEnhancement:true,rotate:true,target:"conflict",chosenConflictStrength:{token:"probe"},validateTargets:true,ops:[]}}}),
+  behavior({id:"conflict.slow-poison",conflict:{conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,validateTargetEntries:true,targetCharacter:{supporting:false},onWin:[{op:"convertConflict",cardType:"aftermath",target:"conflict-target",subtypes:[]}]},aftermath:{conflictConversionOnly:true,needsWon:null,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,ops:[],resolutionEndDamage:1}}),
+  behavior({id:"conflict.watch-your-back",conflict:{conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,onWin:[{op:"convertConflict",cardType:"aftermath",target:"faction",subtypes:["Won"]}]},aftermath:{conflictConversionOnly:true,needsWon:null,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,ops:[],activated:{requireConvertedType:"aftermath",requireFactionEnhancement:true,rotate:false,allowRotated:true,discardSelf:true,target:"character",requireTargetControlled:true,restoreCharacter:true,validateTargets:true,ops:[]}}}),
   behavior({id:"conflict.looking-ahead",conflict:{conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,onWin:[{op:"attachSelfAsFactionEnhancement"}]},enhancement:{activated:{requireFactionEnhancement:true,rotate:false,allowRotated:true,oncePerTurn:true,target:"none",validateTargets:true,ops:[{op:"inspectDeckAndBottom",amount:1,who:"actor"}]}}}),
   behavior({id:"event.xenophobia",event:{influenceCost:3,target:"controlled-character",forbidActorRace:"Human",targetOwnLoyalCharacter:true,recordEffects:true,ops:[{op:"grantTrait",trait:"Nightwatch"}]}}),
   behavior({id:"contingency.newtons-third-law",contingency:{trigger:"hostAttacksForeignCharacter",attachTo:"character",requiresConflictCard:false,requireHostOwnLoyalty:true,ops:[{op:"grantTrait",trait:"Nightwatch"}]}}),

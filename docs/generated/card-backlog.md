@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 899 blocked printings; 41 assessed; 858 unreviewed. 86 work packages cover the assessed sample. These are not 86 missing engine primitives.
+Current generated pool: 894 blocked printings; 41 assessed; 853 unreviewed. 87 work packages cover the assessed sample. These are not 87 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,26 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### persistent-conversion-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Completed five: successful conflicts become typed persistent enhancements or aftermaths.
+
+Cards:
+
+- Cannot Run Out of Time (owner:192; conflict; enabled)
+- Hunter, Prey (owner:665; conflict; enabled)
+- Probes (owner:1136; conflict; enabled)
+- Slow Poison (owner:1368; conflict; enabled)
+- Watch Your Back (owner:1667; conflict; enabled)
+
+Existing code to inspect: docs/persistent-conversion-five.md; R1 resolution and aftermath cards; R2:p16:e2.
+
+Remaining assessment/work: Completed all five: 20,769 full-suite tests across 213 files, including 14,641 matrix cases and 74 exact-printing cases. Dedicated coverage has 54 engine and four semantic client tests. Reuse typed conversion, fixed or counter-paid side choices, all-player victory prevention, end-of-resolution damage and optional character healing/attachment discard. Three supporting-row cleanup regressions were demonstrated failing before correction. Exact-five immutable-data audit passes; coverage is 822 enabled / 894 blocked / 13 overlay-linked. Future conversions must define effective type/subtypes, target/entry, duplicate policy and cleanup; counter costs and simultaneous-round choices must use native authoritative continuations.
+
+Acceptance focus: Exactly five guarded printings; legal declarations and success gate; no direct aftermath play; source/target generations; amounts and side choices before costs; native damage/discard continuations; semantic UI choices, snapshots and reversal.
 
 ### zathras-remaining-effects
 
