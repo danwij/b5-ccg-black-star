@@ -87728,7 +87728,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Up to 12 Zathras cards may be in play at a time.  May replace any Zathras you control.  A Replaced Zathras may return to play.  If you Replace a Zathras, you may apply 3 Influence to put the Zathras being replaced back in your hand.  Rotate this character and target another Zathras.  Rotate the targeted character for no effect."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.z-prime-athras"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "z'athras.webp"
@@ -87745,9 +87747,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, activated-rotate] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.z-prime-athras; docs/zathras-five.md; phase4-zathras-five.test.ts; zathras-five-choice.test.ts; R1 p24 personalities and Owner glossary; R2:p140:e8-e9.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -87929,7 +87931,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Up to 12 Zathras cards may be in play at a time.  May replace any Zathras you control.  A Replaced Zathras may return to play.  If you Replace a Zathras, you may apply 3 Influence to put the Zathras being replaced back in your hand. Rotate this character and target a conflict.  All characters participating in that conflict apply 1 less support or opposition than normal (to a minimum of 0)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.zat-hras"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "zat'hras.webp"
@@ -87946,9 +87950,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, activated-rotate] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.zat-hras; docs/zathras-five.md; phase4-zathras-five.test.ts; zathras-five-choice.test.ts; R1 p24 personalities and Owner glossary; R2:p140:e8-e9.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -87979,7 +87983,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Up to 12 Zathras cards may be in play at a time.  May replace any Zathras you control.  A Replaced Zathras may return to play.  If you Replace a Zathras, you may apply 3 Influence to put the Zathras being replaced back in your hand.  Rotate this character, apply 3 Influence and target a player.  That player must shuffle his deck."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.zath-ras"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "zath'ras.webp"
@@ -87996,9 +88002,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, search-shuffle, activated-rotate] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.zath-ras; docs/zathras-five.md; phase4-zathras-five.test.ts; zathras-five-choice.test.ts; R1 p24 personalities and Owner glossary; R2:p140:e8-e9.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -88029,7 +88035,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Up to 12 Zathras cards may be in play at a time.  May replace any Zathras you control.  A Replaced Zathras may return to play.  If you Replace a Zathras, you may apply 3 Influence to put the Zathras being replaced back in your hand. Rotate this character and target another character.  The targeted character cannot attack any character in your faction for the rest of the turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.zathr-as"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "zathr'as.webp"
@@ -88046,9 +88054,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, damage-attack, sponsorship-replace, activated-rotate] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.zathr-as; docs/zathras-five.md; phase4-zathras-five.test.ts; zathras-five-choice.test.ts; R1 p24 personalities and Owner glossary; R2:p140:e8-e9.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -88079,7 +88087,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Up to 12 Zathras cards may be in play at a time.  May replace any Zathras you control.  A replaced Zathras may return to play.  If you replace a Zathras, you may apply 3 Influence to put the Zathras being replaced back in your hand.  Rotate to increase the cost for all players to play events by +1 for the rest of the turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.zathra-s"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "zathra's.webp"
@@ -88096,9 +88106,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, activated-rotate] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.zathra-s; docs/zathras-five.md; phase4-zathras-five.test.ts; zathras-five-choice.test.ts; R1 p24 personalities and Owner glossary; R2:p140:e8-e9.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

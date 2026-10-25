@@ -105,6 +105,7 @@ export interface ReadyActionReceipt {
   dispositions: Array<{actionId:string;revision:number;before:{canceled:boolean;preserved:boolean};after:{canceled:boolean;preserved:boolean};sourceId:string;generation:number}>;
 }
 export interface CardInstance {
+  zathrasRemovedByEffect?:boolean;
   inspectionAllocations?: Array<{seatId:string;amount:number}>;
   eventMode?: string;
   revealedHandKey?: string;
@@ -147,7 +148,7 @@ export interface CardInstance {
   purgedAttachedMarks?: Partial<Record<MarkName, number>>;
   textSuppressions?: Array<{ cardActionId?: string; id: string; sourceId: string; turn: number; generation: number }>;
   sustainedAbility?: { id: string; generation: number; spec: SustainedBoostSpec; targets: Array<{ id: string; generation: number }> };
-  combatRestrictions?: Array<{ id: string; kind: CombatRestriction; generation: number; untilTurn: number; cardActionId?: string }>;
+  combatRestrictions?: Array<{ protectedSeat?:string;id: string; kind: CombatRestriction; generation: number; untilTurn: number; cardActionId?: string }>;
   /** Faction enhancement target, independent of controller. */
   enhancedFactionSeat?: string;
   purgedPrintedMarks?: Partial<Record<MarkName, number>>;
@@ -306,6 +307,7 @@ export interface Commitment {
 }
 
 export interface ConflictState {
+  characterContributionReductions?:Array<{id:string;amount:number;turn:number;cardActionId?:string}>;
   resolutionOppositionOffers?:string[];
   characterOutcomeRewards?: string[];
   leadingInspectionSeat?: string;
@@ -628,6 +630,7 @@ export interface DrawRecord extends DrawContext {
 }
 
 export interface MatchState {
+  zathrasReplacementReturns?:Array<{actor:string;targetId:string;generation:number;owner:string}>;
   entryMarkPurges?:Array<{actor:string;sourceId:string;generation:number;mark:MarkName}>;
   inspectionQueue?: {actor:string;sourceId:string;allocations:Array<{seatId:string;amount:number}>};
   traitBenefits?: Array<{id:string;sourceId:string;sourceGeneration:number;targetId:string;generation:number;seatId:string}>;

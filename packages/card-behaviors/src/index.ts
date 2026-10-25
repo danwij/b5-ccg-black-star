@@ -3,11 +3,11 @@ import type { AbilityName, MarkName, CardType } from "@b5/rules-api";
 /** Reviewed predicates for a filtered main-deck search. */
 export type DeckSearchFilter = "location" | "contingency" | "conspiracy-requirement" | "brakiri-ambassador" | "brakiri-character-or-fleet" | "character" | "character-enhancement";
 
-export type CombatRestriction = "no-psi-attacks" | "no-attack" | "no-being-attacked" | "no-attack-damage" | "no-damage-when-attacked" | "no-large-fleet-attackers" | "ignore-leader-military";
+export type CombatRestriction = "no-attacks-on-actor-characters" | "no-psi-attacks" | "no-attack" | "no-being-attacked" | "no-attack-damage" | "no-damage-when-attacked" | "no-large-fleet-attackers" | "ignore-leader-military";
 
 export type ConflictPolicyKind = "dangerous-game" | "protect-aftermath" | "exclude-neutral" | "insufficient-support" | "intrigue-opposition" | "neutral-sponsor-cost";
 
-export type TurnRuleKind = "no-free-draws" | "relaxation" | "doom-rotation-damage" | "same-race-attack-damage" | "fleet-severe-to-leader" | "unrest-play-surcharge" | "halve-sponsored-abilities" | "location-sponsorship" | "extra-card-conflict" | "catchup-draw" | "ignore-player-power" | "avert-tension" | "block-transfers" | "bogged-down" | "ignore-aftermath-outcome" | "no-conflicts" | "open-season";
+export type TurnRuleKind = "event-cost-surcharge" | "no-free-draws" | "relaxation" | "doom-rotation-damage" | "same-race-attack-damage" | "fleet-severe-to-leader" | "unrest-play-surcharge" | "halve-sponsored-abilities" | "location-sponsorship" | "extra-card-conflict" | "catchup-draw" | "ignore-player-power" | "avert-tension" | "block-transfers" | "bogged-down" | "ignore-aftermath-outcome" | "no-conflicts" | "open-season";
 
 
 export interface AbilityConversion { source: AbilityName; as: AbilityName; }
@@ -36,6 +36,8 @@ export type CouncilVoteAction =
 export interface CouncilVoteSpec { pass:CouncilVoteAction[]; fail:CouncilVoteAction[]; always?:CouncilVoteAction[] }
 
 export type EffectOp =
+  | {op:"shuffleDeck";who:"actor"|"target"}
+  | {op:"reduceConflictCharacterContribution";amount:number}
   /** Entry-local acquired bold text; independent of the granting source after resolution. */
   | {op:"grantTrait";trait:string}
   | {op:"massRioting"; loss:"influence"|"power"}
@@ -658,6 +660,7 @@ export interface DiscardRecoveryAction {
 }
 
 export interface ActivatedBehavior {
+  targetOtherZathras?:boolean;
   babylonSupport?:boolean;
   requireConflictTrait?:string;
   targetLostAftermathOnControlledCharacter?:boolean;
@@ -826,6 +829,7 @@ export type DamageProtectionSpec =
   | { kind: "reduce"; amount: number; targetRace: string; scope: "all-damage" | "attacked" };
 
 export interface CharacterBehavior {
+  zathrasReplacement?:boolean;
   personalityNames?:string[];
   requiredControllerRace?:string;
   promoteOnEntry?:boolean;
@@ -1981,6 +1985,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"event.inflexible-plans",event:{influenceCost:1,target:"faction",allowSelfFactionTarget:true,targetFactionMark:"doom",recordEffects:true,ops:[{op:"reduceDuplicateEvents"}]}}),
   behavior({id:"event.hidden-knowledge",event:{target:"none",influenceCost:0,marksRequired:2,requireFactionMarks:{mark:"vorlon",amount:2},chooseInfluence:"per-player-inspection",recordEffects:true,ops:[{op:"inspectPaidDecks"}]}}),
   behavior({id:"character.centauri-telepath",character:{activated:{rotate:true,target:"faction",allowSelfFactionTarget:true,validateTargets:true,ops:[{op:"inspectRandomHandAndTop",amount:3}]}}}),
+  behavior({id:"character.z-prime-athras",character:{zathrasReplacement:true,activated:{rotate:true,target:"character",excludeSelf:true,targetOtherZathras:true,validateTargets:true,ops:[{op:"rotateTarget"}]}}}),
+  behavior({id:"character.zat-hras",character:{zathrasReplacement:true,activated:{rotate:true,target:"conflict",validateTargets:true,ops:[{op:"reduceConflictCharacterContribution",amount:1}]}}}),
+  behavior({id:"character.zath-ras",character:{zathrasReplacement:true,activated:{rotate:true,influenceCost:3,target:"faction",allowSelfFactionTarget:true,validateTargets:true,ops:[{op:"shuffleDeck",who:"target"}]}}}),
+  behavior({id:"character.zathra-s",character:{zathrasReplacement:true,activated:{rotate:true,target:"none",validateTargets:true,ops:[{op:"turnRule",kind:"event-cost-surcharge"}]}}}),
+  behavior({id:"character.zathr-as",character:{zathrasReplacement:true,activated:{rotate:true,target:"character",excludeSelf:true,validateTargets:true,ops:[{op:"grantCombatRestriction",restriction:"no-attacks-on-actor-characters"}]}}}),
   behavior({id:"character.captain-lochley",character:{personalityNames:["Captain Lochley","Elizabeth Lochley"],canReplaceNamed:["Elizabeth Lochley"],mustReplaceNamed:["Elizabeth Lochley"],transferAllReplacementAttachments:true,transferReplacementMarks:true,babylonInfluenceWhileInPlay:1,resolutionOppositionForOwnCharacter:true,activated:{rotate:true,target:"conflict",requireConflictTrait:"Crusade",babylonSupport:true,validateTargets:true,ops:[]}}}),
   behavior({id:"character.chief-allan",character:{requiredControllerRace:"Human",canReplaceNamed:["Zack Allan","Mister Allan"],mustReplaceNamed:["Zack Allan","Mister Allan"],transferAllReplacementAttachments:true,transferReplacementMarks:true,excludedReplacementMarks:["conspiracy"],promoteOnEntry:true,abilitiesPerBabylonInfluence:[{ability:"intrigue",per:2},{ability:"diplomacy",per:4}],attackResistancePerBabylonInfluence:5}}),
   behavior({id:"character.coplann",character:{personalityNames:["Hedronn"],canReplaceNamed:["Hedronn"],removeNamedOnEntry:["Hedronn"],onReplaceBanTarget:true,transferAllReplacementAttachments:true,transferReplacementMarks:true,purgeMarkOnEntry:"vorlon",attackedResistancePerInnerCircleTrait:"Warrior Caste"}}),

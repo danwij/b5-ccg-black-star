@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 904 blocked printings; 37 assessed; 867 unreviewed. 84 work packages cover the assessed sample. These are not 84 missing engine primitives.
+Current generated pool: 899 blocked printings; 41 assessed; 858 unreviewed. 86 work packages cover the assessed sample. These are not 86 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,45 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### zathras-remaining-effects
+
+Classification: new-mechanism-candidate. Currently blocked: 4.
+
+Capability: Remaining Zathras turn effects.
+
+Cards:
+
+- Zathras Who Was (owner:1721; character; blocked)
+- Za'thras (owner:1726; character; blocked)
+- Zathras (owner:1727; character; blocked)
+- Zathras' (owner:1729; character; blocked)
+
+Existing code to inspect: Owner complete printing text; docs/zathras-five.md; native shared family cap, replacement return, mark transfers, draws, text blanking, influence receipts and action authority.
+
+Remaining assessment/work: Planning-only follow-up, not selected or certified. Zathras Who Was needs an optional entry Destiny transfer and a paid target-specific free-draw prohibition. Za'thras needs a next-card surcharge consumed by the actual next card play across card types and entry methods. Zathras needs sustained restoration of a selected blanked enhancement. Zathras' needs initiative-ordered interception of influence gains with protected-building and reversal distinctions. Related Draal the Caretaker stays in the separate replacement-triggered group. Review dated rulings and complete worksheets, and select a compatible fifth printing before scheduling another exact-five batch.
+
+Acceptance focus: Four remaining family printings to assess; distinct identities, global cap, normal versus protected gains, meaningful transfers/actions, exact turn/entry boundaries, snapshots and applicable reversals.
+
+### zathras-replacement-and-turn-effects
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Shared Zathras replacement, optional return and bounded turn effects.
+
+Cards:
+
+- Z'athras (owner:1725; character; enabled)
+- Zat'hras (owner:1722; character; enabled)
+- Zath'ras (owner:1723; character; enabled)
+- Zathra's (owner:1724; character; enabled)
+- Zathr'as (owner:1728; character; enabled)
+
+Existing code to inspect: R1 p24 personalities and Owner glossary; R2:p140:e8-e9; native named replacement, action lifetime, shuffle, Event costs and attack targets.
+
+Remaining assessment/work: Selected and implemented 2026-10-25. docs/zathras-five.md records the global twelve-body exception without Multiple reclassification, per-instance removal, optional paid owner-hand return with parent preservation, source/target rotation, per-character contribution reduction, seeded deck shuffle, global Event surcharge and actor-faction attack protection. The full run passed all 20,635 tests across 211 files, including 14,567 matrix cases and 188 exact-printing cases. Final return-state cleanup passes 241 focused follow-up checks, including two regressions first demonstrated failing and 43 dedicated engine/client tests. Exact-five immutable-data audit passes; coverage is 817 enabled / 899 blocked / 13 overlay-linked.
+
+Acceptance focus: Exactly five guarded printings; duplicate spellings and cap across admission paths; no unauthorized transfers; pre-cost choices, private-parent preservation, current costs, native combat, snapshots and action disposition.
 
 ### replacement-triggered-conflict-and-attack-choices
 
