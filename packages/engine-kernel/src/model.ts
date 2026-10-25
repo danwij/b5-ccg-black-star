@@ -56,6 +56,7 @@ export interface DiscardCommandContinuation extends CommandDecisionFrame {
 }
 
 export interface ContinuousMod {
+  assistantPrintedExtra?: number;
   cardActionId?: string;
   afterModifiers?: boolean;
   family?: string;
@@ -274,7 +275,7 @@ export interface FactionState {
   powerBonus: number;
   thresholdReduction: number;
   sponsorDiscount: number;
-  assistantDiscounts?: Array<{ ambassadorId: string; generation: number; turn: number; amount: number; actionId: string }>;
+  assistantDiscounts?: Array<{ printedExtra?:number;ambassadorId: string; generation: number; turn: number; amount: number; actionId: string }>;
   ambassadorInstanceId: string | null;
   conflictDeclared: boolean;
   extraCardConflictUsed?: boolean;
@@ -305,6 +306,7 @@ export interface Commitment {
 }
 
 export interface ConflictState {
+  characterOutcomeRewards?: string[];
   leadingInspectionSeat?: string;
   targetRace?: string;
   inspectionRewardDone?: boolean;
@@ -322,7 +324,7 @@ export interface ConflictState {
   discardSourceOnWin?: {id:string;generation:number};
   targetCardGeneration?: number;
   /** Instant applied strength, distinct from commitments and removed by its own reversal record. */
-  strengthAdjustments?: Array<{ cardActionId?:string; turn?:number; id: string; sourceInstanceId: string; amount: number; role: "support" | "oppose"; sideSeat?: string }>;
+  strengthAdjustments?: Array<{ actorSeat?:string;sourceGeneration?:number;cardActionId?:string; turn?:number; id: string; sourceInstanceId: string; amount: number; role: "support" | "oppose"; sideSeat?: string }>;
   /** Outcome-triggered unrest is applied once, including when scoring opens a choice. */
   unrestOutcomeApplied?: boolean;
   /** Effective traits of the card that initiated this conflict, including generated conflicts. */

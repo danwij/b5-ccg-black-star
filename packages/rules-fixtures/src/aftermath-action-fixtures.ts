@@ -60,7 +60,7 @@ export function probeAftermathAction(id:string,counterpart?:CardDefinition){
   if(counterpart?.primaryType==="character"&&!s.engine["effectiveBoldTraits"](s.host).some(t=>/explorer/i.test(t))){expect(activateAftermath(s).ok).toBe(false);return s;}
   must(activateAftermath(s));if(s.engine.state.pending?.resume.flow==="activate-target")must(play(s.engine,HUMAN,s.host.id));expect(s.subject.rotated).toBe(true);expect(s.engine["cannotBeAttacked"](s.host,s.enemy)).toBe(true);
  } else {
-  s.engine.state.shadowInfluence=10;s.host.marks.destiny=5;must(activateAftermath(s));must(play(s.engine,HUMAN,"shadow"));expect(s.engine.state.shadowInfluence).toBe(5);expect(s.subject.zone).toBe("discard");
+  s.engine.state.shadowInfluence=10;s.host.marks.destiny=5;must(activateAftermath(s));must(play(s.engine,HUMAN,"shadow"));expect(s.engine.state.shadowInfluence).toBe(10-5-(s.engine["deps"].catalog.get(s.host.definitionId)!.printedMarks.destiny??0));expect(s.subject.zone).toBe("discard");
  }
  return s;
 }

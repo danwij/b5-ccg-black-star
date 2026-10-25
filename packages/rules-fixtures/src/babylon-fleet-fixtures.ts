@@ -19,7 +19,7 @@ export function probeBabylonFleet(id:string,peer?:CardDefinition){
  const s=fleetSetup(id,"hand");if(id==="owner:1516")s.host.marks.vorlon=2;
  must(chooseAction(s.engine,HUMAN,`sponsor:${s.fleet.id}`));if(s.engine.state.pending?.resume.flow==="sponsor-pick")must(play(s.engine,HUMAN,s.host.id));expect(s.fleet.zone).toBe("support");expect(s.seat.appliedInfluence).toBe(s.definition.printedCost);
  if(id==="owner:61"){
-  const leader=peer?.primaryType==="character"?injectCard(s.engine,HUMAN,peer,"innerCircle"):s.host;leader.neutralized=false;leader.leaderOf=s.fleet.id;leader.marks={};const before=rating(s);leader.marks.destiny=1;expect(rating(s)).toBe(before+3);
+  const leader=peer?.primaryType==="character"?injectCard(s.engine,HUMAN,peer,"innerCircle"):s.host;leader.neutralized=false;leader.leaderOf=s.fleet.id;leader.marks={};const alreadyHasDestiny=(s.catalog.get(leader.definitionId)!.printedMarks.destiny??0)>0;const before=rating(s);leader.marks.destiny=1;expect(rating(s)).toBe(before+(alreadyHasDestiny?0:3));const withMark=rating(s);leader.marks.destiny=2;expect(rating(s)).toBe(withMark);
   s.engine.state.isa.members=[NARN];expect(s.engine["promptRangersTransfer"]()).toBe(true);must(play(s.engine,HUMAN,NARN));expect(s.fleet.controllerSeat).toBe(NARN);expect(s.fleet.ownerSeat).toBe(HUMAN);
  }else if(id==="owner:708"){
   const conflict=conflictFor(s.engine,s.host.id,"military");conflict.commitments=[];conflict.targetFactionSeat=NARN;conflict.behaviorId="conflict.affirmation-of-power";expect(s.engine["canParticipate"](s.fleet,conflict,"support")).toBe(false);expect(s.engine["cannotDeclareAttack"](s.fleet,conflict)).toBe(true);

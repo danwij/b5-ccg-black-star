@@ -19,10 +19,12 @@ export function effectiveRace(card: CardInstance, definition: CardDefinition, st
 }
 
 /** R2 Oversight Committee, 30 Nov 1999: Senator Young qualifies by his title. */
-export function hasCharacterTrait(card: CardInstance, definition: CardDefinition, trait: string, state?: MatchState, catalog?: Map<string, CardDefinition>): boolean {
+export function hasCharacterTrait(card: CardInstance | undefined, definition: CardDefinition, trait: string, state?: MatchState, catalog?: Map<string, CardDefinition>): boolean {
   if (definition.primaryType !== "character") return false;
+  // Titles explicitly named by Prime Minister Refa count as Lords, Ladies and Ministers.
+  if (["lord","lady","minister"].includes(trait.toLowerCase()) && new RegExp(`\\b${trait}\\b`,"i").test(definition.name)) return true;
   if (trait.toLowerCase() === "senator" && /^senator\b/i.test(definition.name)) return true;
-  return (state && catalog ? effectiveTraits(state, card, definition, catalog) : definition.boldTraits).some(text => !card.suppressedBoldTraits.some(suppressed => suppressed.toLowerCase() === text.toLowerCase()) && text.toLowerCase().includes(trait.toLowerCase()));
+  return (state && catalog && card ? effectiveTraits(state, card, definition, catalog) : definition.boldTraits).some(text => !(card?.suppressedBoldTraits??[]).some(suppressed => suppressed.toLowerCase() === text.toLowerCase()) && text.toLowerCase().includes(trait.toLowerCase()));
 }
 
 /** Printed traits plus reviewed "treat as" effects, without modifying catalog provenance. */
@@ -556,6 +558,7 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
   }
   for (const mod of card.continuous) {
     const source = state.instances[mod.sourceId];
+    if(mod.assistantPrintedExtra && mod.ability===ability && continuousActive(state,mod) && source && cardTextBlanked(state,source,catalog))total-=mod.assistantPrintedExtra;
     const legacyPrintedBonus = mod.family === "assistant" && state.sourceActions?.find(action => action.id === mod.cardActionId)?.boost?.spec.assistantPrintedBonus === undefined && source && getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.character?.assistantDiplomacyBonus;
     if ((mod.family === "assistant-printed-bonus" || legacyPrintedBonus) && mod.ability === ability && mod.amount > 1 && continuousActive(state, mod) && source && cardTextBlanked(state, source, catalog)) total -= mod.amount - 1;
   }

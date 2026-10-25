@@ -2,10 +2,56 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 914,
+  "blockedCount": 909,
   "assessedBlockedCount": 37,
-  "unreviewedCount": 877,
+  "unreviewedCount": 872,
   "tasks": [
+    {
+      "id": "replacement-entry-and-babylon-scaled-defense",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:195",
+          "name": "Captain Lochley",
+          "type": "character",
+          "coverage": "blocked",
+          "effectiveText": "Must replace your Elizabeth Lochley, transferring all attached cards and marks.  Babylon 5 has +1 influence while Captain Lochley is in play. As an action, rotate to apply support to a Crusade conflict equal to Babylon 5's influence. At resolution of any conflict targeting one of your characters, you may apply additional opposition to the conflict equal to Babylon 5's influence."
+        },
+        {
+          "id": "owner:196",
+          "name": "Captain Lochley",
+          "type": "character",
+          "coverage": "blocked",
+          "effectiveText": "Must replace your Elizabeth Lochley, transferring all attached cards and marks.  Babylon 5 has +1 influence while Captain Lochley is in play. As an action, rotate to apply support to a Crusade conflict equal to Babylon 5's influence. At resolution of any conflict targeting one of your characters, you may apply additional opposition to the conflict equal to Babylon 5's influence."
+        },
+        {
+          "id": "owner:232",
+          "name": "Chief Allan",
+          "type": "character",
+          "coverage": "blocked",
+          "effectiveText": "Only Human factions may play this card. Must replace Zack Allan or Mister Allan, transferring all attached cards and marks, except Conspiracy Marks. Promote Chief Allan when he enters play. Chief Allan counts +1 Intrigue for every 2 points of Babylon 5 Influence, +1 Diplomacy for every 4 points of Babylon 5 Influence, and +1 damage resistance for every 5 points of Babylon 5 Influence."
+        },
+        {
+          "id": "owner:281",
+          "name": "Coplann",
+          "type": "character",
+          "coverage": "blocked",
+          "effectiveText": "May replace Hedronn, transferring all attached cards and marks. Remove Hedronn from the game. You must purge one of your Vorlon Marks (if you have any) when Coplann enters play. When attacked, Coplann has +1 damage resistance for each Warrior Caste character in your Inner Circle."
+        },
+        {
+          "id": "owner:392",
+          "name": "Dodger",
+          "type": "character",
+          "coverage": "blocked",
+          "effectiveText": "May replace Private Durman. Remove Private Durman from the game.  Rotate and discard Dodger to discard one Lost Aftermath from a character you control."
+        }
+      ],
+      "capability": "Conditional replacement entry and resolution-time defense",
+      "evidence": "Owner full printing text; docs/succession-five.md; native replacement, transfers, current Babylon influence, damage and conflict activation",
+      "gap": "Planning-only follow-up, not selected or certified. Captain Lochley has two printings requiring typed Crusade support and optional opposition at resolution of a conflict targeting a controlled character, plus a live Babylon influence bonus. Chief Allan needs Human-faction entry, exclusion of Conspiracy transfers, immediate promotion and three Babylon-scaled current values. Coplann needs an optional replacement plus a mandatory Vorlon purge when available and attacked-only caste resistance. Dodger needs a named replacement and a rotate/discard cost before removing a chosen controlled Lost Aftermath. Review all dated rulings and admission/reward continuations before selecting the next five.",
+      "acceptance": "Exactly five owner printings; real mandatory and optional entry costs; no early rotation; current Babylon values; resolution-time choices, snapshots, source departure and native discard/reversal rules.",
+      "blockedCount": 5
+    },
     {
       "id": "paid-character-succession-and-mark-scaling",
       "category": "new-mechanism-candidate",
@@ -14,43 +60,43 @@
           "id": "owner:1134",
           "name": "Prime Minister Refa",
           "type": "character",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Apply 15 influence, minus 1 for each Lord, Lady, or Minister you control, to replace Lord Refa if he is your ambassador, transferring all attached cards and marks. For each mark type transferred, Prime Minister Refa gains an additional mark of that type. Your cost to sponsor and promote Lords, Ladies, and Ministers is reduced by an amount equal to Prime Minister Refa's Destiny Marks."
         },
         {
           "id": "owner:67",
           "name": "Alyt Neroon",
           "type": "character",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Apply 10 influence to replace Neroon if he is your ambassador, transferring all attached cards and marks. You may sponsor Minbari fleets and Warrior Caste characters at -1 cost, or at -2 cost while Alyt Neroon is leading a fleet."
         },
         {
           "id": "owner:103",
           "name": "Attache Cotto",
           "type": "character",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Must replace Vir Cotto, transferring all attached cards and marks. When he rotates to enhance the Centauri Ambassador, Attache Cotto reduces costs by an additional 1 or increases the ambassador's abilities by an additional +1. For each 2 points of Diplomacy he has, he gains +1 damage resistance, usable only when being attacked."
         },
         {
           "id": "owner:194",
           "name": "Captain Ivanova",
           "type": "character",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Discard Captain Ivanova if your ambassador is not Human. Must either: replace Susan Ivanova if she has 2 or more Destiny Marks, or replace Commander Ivanova. Transfer all attached cards and marks. Whenever you win a war conflict, or a Military Conflict initiated by another player that targets you is lost, gain +1 influence and reduce your Unrest by 1."
         },
         {
           "id": "owner:200",
           "name": "Captain Sinclair",
           "type": "character",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Apply 11 influence to replace Jeffrey Sinclair, transferring all attached cards and marks. Rotate Captain Sinclair and choose a conflict that targets a player other than its initiator. Apply opposition to the conflict equal to Babylon 5's influence. Captain Sinclair gains +1 damage resistance for each of his Destiny Marks and Vorlon Marks."
         }
       ],
       "capability": "Paid named replacement, transferred mark scaling and conditional character benefits",
       "evidence": "Owner full printing text; docs/advanced-hidden-inspection-five.md; native named replacement, authorized transfers, current marks and contextual ability costs",
-      "gap": "Planning-only intake; not selected or a certified unlock estimate. Prime Minister Refa is the blocked prerequisite for enabled Emperor Refa: it needs a Lord/Lady/Minister-discounted 15 influence replacement, ambassador identity, per-type transferred mark increments and Destiny-scaled sponsorship/promotion discounts. Alyt Neroon adds a paid ambassador replacement and leading-dependent sponsorship discounts. Attache Cotto adds enhanced assistant actions and current Diplomacy-based attacked-only resistance. Captain Ivanova adds alternative replacement requirements, ambassador-race lifecycle discard and exact conflict-outcome triggers. Captain Sinclair adds a paid named replacement, Babylon-influence opposition and current mark-scaled resistance. Audit each full worksheet and named ruling before selecting a five-printing batch.",
+      "gap": "Selected and implemented 2026-10-25; docs/succession-five.md records paid ambassador replacements, transferred mark-type increments, current-mark economy, assistant bonuses and attacked-only resistance, ambassador-loyalty lifecycle checks, outcome receipts and nonparticipant Babylon opposition. Exact-ID/full-text mappings preserve imported data, with the R2-sourced normalized undefined-cost flag for Captain Sinclair. All 20,209 full-suite tests pass across 207 files, including 14,227 matrix cases, 158 exact-printing matrix cases and 50 dedicated engine/client tests. Exact-five immutable-data audit passes; coverage is 807 enabled / 909 blocked / 13 overlay-linked.",
       "acceptance": "Exact prior identity and ambassador role, atomic current costs, transferred native/placed marks, meaningful mark/payment choices, lifecycle teardown, timing outside Action, native outcome attribution, snapshots and applicable reversal.",
-      "blockedCount": 5
+      "blockedCount": 0
     },
     {
       "id": "inspection-branching-entry-and-public-reveal",
@@ -140,7 +186,7 @@
       ],
       "capability": "Advanced hidden-card targeting, retained deck entries and scoped conflict inspection",
       "evidence": "Owner printing text; docs/private-inspection-five.md; docs/follow-inspection-five.md; private review, exact-entry selection and conflict reward continuations",
-      "gap": "Implemented all five with exact-printing/full-text guards; docs/advanced-hidden-inspection-five.md records source worksheets, native replacement/victory thresholds, retained top-deck custody and Consultants return, pooled teep rotation costs, title guesses before private disclosure and race-scoped conflict inspection/damage policies. All 19,620 full-suite tests pass, including 74 dedicated engine/client tests and 188 exact-printing matrix cases; the exact-five immutable-data audit passes. Coverage is 797 enabled / 919 blocked / 13 overlay-linked. Prime Minister Refa remains separately blocked, so currently enabled-only decks cannot yet complete Emperor Refa's named replacement chain. Reuse these continuations and admission checks for the next reviewed group.",
+      "gap": "Implemented all five with exact-printing/full-text guards; docs/advanced-hidden-inspection-five.md records source worksheets, native replacement/victory thresholds, retained top-deck custody and Consultants return, pooled teep rotation costs, title guesses before private disclosure and race-scoped conflict inspection/damage policies. All 19,620 full-suite tests pass, including 74 dedicated engine/client tests and 188 exact-printing matrix cases; the exact-five immutable-data audit passes. Coverage is 797 enabled / 919 blocked / 13 overlay-linked. Prime Minister Refa was separately blocked at this validation point; the subsequent paid-succession batch in docs/succession-five.md completes the enabled Emperor Refa replacement chain. Reuse these continuations and admission checks for the next reviewed group.",
       "acceptance": "No secret identity in target menus, meaningful title/teep choices, actual source/host/controller/owner distinctions, strict comparison boundaries, retained-card custody, native replacement/victory and combat policies, snapshots and applicable reversal.",
       "blockedCount": 0
     },
@@ -3138,18 +3184,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:195",
-      "name": "Captain Lochley",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:196",
-      "name": "Captain Lochley",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:198",
       "name": "Captain Sheridan",
       "type": "character",
@@ -3213,12 +3247,6 @@
       "id": "owner:229",
       "name": "Charting the Course",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:232",
-      "name": "Chief Allan",
-      "type": "character",
       "category": "unreviewed"
     },
     {
@@ -3375,12 +3403,6 @@
       "id": "owner:280",
       "name": "Coordinated Fire",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:281",
-      "name": "Coplann",
-      "type": "character",
       "category": "unreviewed"
     },
     {
@@ -3740,12 +3762,6 @@
     {
       "id": "owner:389",
       "name": "Doctor Franklin",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:392",
-      "name": "Dodger",
       "type": "character",
       "category": "unreviewed"
     },

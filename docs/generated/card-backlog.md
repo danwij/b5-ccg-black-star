@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 914 blocked printings; 37 assessed; 877 unreviewed. 82 work packages cover the assessed sample. These are not 82 missing engine primitives.
+Current generated pool: 909 blocked printings; 37 assessed; 872 unreviewed. 83 work packages cover the assessed sample. These are not 83 missing engine primitives.
 
 ## How to use
 
@@ -27,23 +27,43 @@ This order uses reuse and bounded scope within the sample, not a claim about the
 
 ## Work packages
 
+### replacement-entry-and-babylon-scaled-defense
+
+Classification: extension-needed. Currently blocked: 5.
+
+Capability: Conditional replacement entry and resolution-time defense.
+
+Cards:
+
+- Captain Lochley (owner:195; character; blocked)
+- Captain Lochley (owner:196; character; blocked)
+- Chief Allan (owner:232; character; blocked)
+- Coplann (owner:281; character; blocked)
+- Dodger (owner:392; character; blocked)
+
+Existing code to inspect: Owner full printing text; docs/succession-five.md; native replacement, transfers, current Babylon influence, damage and conflict activation.
+
+Remaining assessment/work: Planning-only follow-up, not selected or certified. Captain Lochley has two printings requiring typed Crusade support and optional opposition at resolution of a conflict targeting a controlled character, plus a live Babylon influence bonus. Chief Allan needs Human-faction entry, exclusion of Conspiracy transfers, immediate promotion and three Babylon-scaled current values. Coplann needs an optional replacement plus a mandatory Vorlon purge when available and attacked-only caste resistance. Dodger needs a named replacement and a rotate/discard cost before removing a chosen controlled Lost Aftermath. Review all dated rulings and admission/reward continuations before selecting the next five.
+
+Acceptance focus: Exactly five owner printings; real mandatory and optional entry costs; no early rotation; current Babylon values; resolution-time choices, snapshots, source departure and native discard/reversal rules.
+
 ### paid-character-succession-and-mark-scaling
 
-Classification: new-mechanism-candidate. Currently blocked: 5.
+Classification: new-mechanism-candidate. Currently blocked: 0.
 
 Capability: Paid named replacement, transferred mark scaling and conditional character benefits.
 
 Cards:
 
-- Prime Minister Refa (owner:1134; character; blocked)
-- Alyt Neroon (owner:67; character; blocked)
-- Attache Cotto (owner:103; character; blocked)
-- Captain Ivanova (owner:194; character; blocked)
-- Captain Sinclair (owner:200; character; blocked)
+- Prime Minister Refa (owner:1134; character; enabled)
+- Alyt Neroon (owner:67; character; enabled)
+- Attache Cotto (owner:103; character; enabled)
+- Captain Ivanova (owner:194; character; enabled)
+- Captain Sinclair (owner:200; character; enabled)
 
 Existing code to inspect: Owner full printing text; docs/advanced-hidden-inspection-five.md; native named replacement, authorized transfers, current marks and contextual ability costs.
 
-Remaining assessment/work: Planning-only intake; not selected or a certified unlock estimate. Prime Minister Refa is the blocked prerequisite for enabled Emperor Refa: it needs a Lord/Lady/Minister-discounted 15 influence replacement, ambassador identity, per-type transferred mark increments and Destiny-scaled sponsorship/promotion discounts. Alyt Neroon adds a paid ambassador replacement and leading-dependent sponsorship discounts. Attache Cotto adds enhanced assistant actions and current Diplomacy-based attacked-only resistance. Captain Ivanova adds alternative replacement requirements, ambassador-race lifecycle discard and exact conflict-outcome triggers. Captain Sinclair adds a paid named replacement, Babylon-influence opposition and current mark-scaled resistance. Audit each full worksheet and named ruling before selecting a five-printing batch.
+Remaining assessment/work: Selected and implemented 2026-10-25; docs/succession-five.md records paid ambassador replacements, transferred mark-type increments, current-mark economy, assistant bonuses and attacked-only resistance, ambassador-loyalty lifecycle checks, outcome receipts and nonparticipant Babylon opposition. Exact-ID/full-text mappings preserve imported data, with the R2-sourced normalized undefined-cost flag for Captain Sinclair. All 20,209 full-suite tests pass across 207 files, including 14,227 matrix cases, 158 exact-printing matrix cases and 50 dedicated engine/client tests. Exact-five immutable-data audit passes; coverage is 807 enabled / 909 blocked / 13 overlay-linked.
 
 Acceptance focus: Exact prior identity and ambassador role, atomic current costs, transferred native/placed marks, meaningful mark/payment choices, lifecycle teardown, timing outside Action, native outcome attribution, snapshots and applicable reversal.
 
@@ -83,7 +103,7 @@ Cards:
 
 Existing code to inspect: Owner printing text; docs/private-inspection-five.md; docs/follow-inspection-five.md; private review, exact-entry selection and conflict reward continuations.
 
-Remaining assessment/work: Implemented all five with exact-printing/full-text guards; docs/advanced-hidden-inspection-five.md records source worksheets, native replacement/victory thresholds, retained top-deck custody and Consultants return, pooled teep rotation costs, title guesses before private disclosure and race-scoped conflict inspection/damage policies. All 19,620 full-suite tests pass, including 74 dedicated engine/client tests and 188 exact-printing matrix cases; the exact-five immutable-data audit passes. Coverage is 797 enabled / 919 blocked / 13 overlay-linked. Prime Minister Refa remains separately blocked, so currently enabled-only decks cannot yet complete Emperor Refa's named replacement chain. Reuse these continuations and admission checks for the next reviewed group.
+Remaining assessment/work: Implemented all five with exact-printing/full-text guards; docs/advanced-hidden-inspection-five.md records source worksheets, native replacement/victory thresholds, retained top-deck custody and Consultants return, pooled teep rotation costs, title guesses before private disclosure and race-scoped conflict inspection/damage policies. All 19,620 full-suite tests pass, including 74 dedicated engine/client tests and 188 exact-printing matrix cases; the exact-five immutable-data audit passes. Coverage is 797 enabled / 919 blocked / 13 overlay-linked. Prime Minister Refa was separately blocked at this validation point; the subsequent paid-succession batch in docs/succession-five.md completes the enabled Emperor Refa replacement chain. Reuse these continuations and admission checks for the next reviewed group.
 
 Acceptance focus: No secret identity in target menus, meaningful title/teep choices, actual source/host/controller/owner distinctions, strict comparison boundaries, retained-card custody, native replacement/victory and combat policies, snapshots and applicable reversal.
 

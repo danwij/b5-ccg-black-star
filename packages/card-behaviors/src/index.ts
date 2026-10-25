@@ -45,6 +45,7 @@ export type EffectOp =
   | {op:"inspectRandomHandAndTop";amount:number}
   | {op:"inspectPaidDecks"}
   | {op:"reduceDuplicateEvents"}
+  | {op:"opposeConflictWithBabylon"}
   | {op:"inspectHandForEntry";entry:"agenda"|"location"}
   | {op:"revealUntilCharacterRestore"}
   | {op:"revealSponsorTopCharacter"}
@@ -619,6 +620,7 @@ export interface SustainedBoostSpec {
   /** Standard R1 ambassador assistance, independent of printed activated text. */
   assistant?: boolean;
   assistantPrintedBonus?: boolean;
+  assistantPrintedExtra?: number;
   abilityAmounts?: Partial<Record<AbilityName, number>>;
   actorAmbassador?: boolean;
   kind: "nonzero" | "sourceMilitary" | "sourcePsi" | "intrigue" | "ability" | "all" | "suppressStrife";
@@ -656,6 +658,7 @@ export interface DiscardRecoveryAction {
 }
 
 export interface ActivatedBehavior {
+  targetOtherPlayerConflict?: boolean;
   hiddenCardAction?: "return-contingency" | "guess-contingency" | "retain-deck-top";
   /** Rotate a selected pool of teeps; current Psi must exceed both target-faction maxima. */
   contingencyInspectionTeeps?: boolean;
@@ -820,13 +823,22 @@ export type DamageProtectionSpec =
   | { kind: "reduce"; amount: number; targetRace: string; scope: "all-damage" | "attacked" };
 
 export interface CharacterBehavior {
+  replacementTerms?: {cost:number;ambassadorOnly?:boolean;discountTraits?:string[];targetMarks?:Array<{name:string;mark:MarkName;minimum:number}>};
+  bonusTransferredMarkTypes?: boolean;
+  traitCostDiscountPerMark?: {traits:string[];mark:MarkName};
+  assistantExtra?: number;
+  attackResistancePerMarks?: MarkName[];
+  attackedResistancePerAbility?: {ability:AbilityName;per:number};
+  requireAmbassadorRaceInPlay?: string;
+  conflictOutcomeReward?: "war-win-or-targeted-military-loss";
+  forbidReplacementNames?: string[];
   selfTraitAbilityBonuses?: Array<{trait:string;ability:AbilityName;amount:number}>;
   selfTraitMark?: {trait:string;mark:MarkName;amount:number};
   selfTraitAbilityBonus?: {trait:string;ability:AbilityName;amount:number};
   mustOpposeTensionRaisingConflict?: boolean;
   transferNativeReplacementMarks?: boolean;
   forbidReplaceFactionMark?: MarkName;
-  sponsorDiscountWhileLeading?: {fleetRace:string;characterTrait:string;normal:number;leading:number;namedLeading:{names:string[];amount:number}};
+  sponsorDiscountWhileLeading?: {fleetRace:string;characterTrait:string;normal:number;leading:number;namedLeading?:{names:string[];amount:number}};
   assistantIfAmbassadorTrait?: string;
   allAbilitiesWhileConflictTrait?: {trait:string;amount:number};
   blockNarnFleetLeaders?: boolean;
@@ -1956,6 +1968,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"event.inflexible-plans",event:{influenceCost:1,target:"faction",allowSelfFactionTarget:true,targetFactionMark:"doom",recordEffects:true,ops:[{op:"reduceDuplicateEvents"}]}}),
   behavior({id:"event.hidden-knowledge",event:{target:"none",influenceCost:0,marksRequired:2,requireFactionMarks:{mark:"vorlon",amount:2},chooseInfluence:"per-player-inspection",recordEffects:true,ops:[{op:"inspectPaidDecks"}]}}),
   behavior({id:"character.centauri-telepath",character:{activated:{rotate:true,target:"faction",allowSelfFactionTarget:true,validateTargets:true,ops:[{op:"inspectRandomHandAndTop",amount:3}]}}}),
+  behavior({id:"character.prime-minister-refa",character:{canReplaceNamed:["Lord Refa"],mustReplaceNamed:["Lord Refa"],replacementTerms:{cost:15,ambassadorOnly:true,discountTraits:["Lord","Lady","Minister"]},transferAllReplacementAttachments:true,transferReplacementMarks:true,bonusTransferredMarkTypes:true,traitCostDiscountPerMark:{traits:["Lord","Lady","Minister"],mark:"destiny"}}}),
+  behavior({id:"character.alyt-neroon",character:{canReplaceNamed:["Neroon"],mustReplaceNamed:["Neroon"],replacementTerms:{cost:10,ambassadorOnly:true},transferAllReplacementAttachments:true,transferReplacementMarks:true,sponsorDiscountWhileLeading:{fleetRace:"Minbari",characterTrait:"Warrior Caste",normal:1,leading:2}}}),
+  behavior({id:"character.attache-cotto",character:{canReplaceNamed:["Vir Cotto"],mustReplaceNamed:["Vir Cotto"],transferAllReplacementAttachments:true,transferReplacementMarks:true,assistantExtra:1,attackedResistancePerAbility:{ability:"diplomacy",per:2}}}),
+  behavior({id:"character.captain-ivanova",character:{canReplaceNamed:["Susan Ivanova","Commander Ivanova"],mustReplaceNamed:["Susan Ivanova","Commander Ivanova"],replacementTerms:{cost:0,targetMarks:[{name:"Susan Ivanova",mark:"destiny",minimum:2}]},transferAllReplacementAttachments:true,transferReplacementMarks:true,requireAmbassadorRaceInPlay:"Human",conflictOutcomeReward:"war-win-or-targeted-military-loss"}}),
+  behavior({id:"character.captain-sinclair",character:{canReplaceNamed:["Jeffrey Sinclair"],mustReplaceNamed:["Jeffrey Sinclair"],replacementTerms:{cost:11},transferAllReplacementAttachments:true,transferReplacementMarks:true,attackResistancePerMarks:["destiny","vorlon"],forbidReplacementNames:["Captain Sinclair","John Sheridan","Captain Sheridan","President Sheridan","Sheridan Reborn","Sheridan Starkiller","Entil'Zha Sheridan"],activated:{rotate:true,target:"conflict",validateTargets:true,targetOtherPlayerConflict:true,ops:[{op:"opposeConflictWithBabylon"}]}}}),
   behavior({id:"event.change-of-direction",event:{influenceCost:5,target:"faction",allowSelfFactionTarget:true,minTargetUnrest:3,marksRequired:4,requireFactionMarks:{mark:"shadow",amount:4},recordEffects:true,ops:[{op:"inspectHandForEntry",entry:"agenda"}]}}),
   behavior({id:"conflict.survey-in-force",conflict:{conflictType:"military",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,validateTargetEntries:true,targetFaction:{otherFaction:true},inspectionReward:"free-location"}}),
   behavior({id:"conflict.well-of-forever",conflict:{conflictType:"special",resolveFirst:false,rewardMargin:null,multiSide:true,war:false,automaticOpposition:0,requireFactionMarks:{mark:"destiny",amount:2},participantAnyTraits:["Legacy","Crusade"],singleHighestParticipation:true,rewardUniqueLeadingSideInfluence:1,uniqueLeadingHandDiscard:true,chooseSupportedSide:true}}),
