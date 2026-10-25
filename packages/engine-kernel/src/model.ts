@@ -223,6 +223,8 @@ export interface CardInstance {
   /** Dust: started the boost at printed Psi 0. */
   dustStartedZeroPsi: boolean;
   /** Consultants group: instance ids stored face-down on this group. */
+  consultantDeployment?: {groupId:string;generation:number};
+  retainedDeckEntry?: {id:string;generation:number};
   storedInstanceIds: string[];
   /** Character stored on a Consultants group. */
   storedOnInstanceId: string | null;
@@ -303,6 +305,7 @@ export interface Commitment {
 }
 
 export interface ConflictState {
+  targetRace?: string;
   inspectionRewardDone?: boolean;
   inspectionSourceId?: string;
   firstRotatedSupporter?: {id:string;generation:number;basePsi:number};

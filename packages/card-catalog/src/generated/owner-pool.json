@@ -22946,7 +22946,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Must replace Prime Minister Refa, transferring all attached cards and marks. Rotate to return another player's face-down contingency card to the top of his deck. Your minimum power required to score a Standard Victory is 19. To score a Major Victory, you need at least 19 power and at least 9 more than each other player. Ignore these power minimums if you fulfill an agenda's victory conditions."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.emperor-refa"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "emperor_refa.webp"
@@ -22963,9 +22965,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, contingency, activated-rotate, agenda] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.emperor-refa; docs/advanced-hidden-inspection-five.md; phase4-advanced-hidden-five.test.ts; phase4-contingency-teep-inspection-foundation.test.ts; advanced-hidden-five-choice.test.ts; R1 Base/Teep/ownership/costs/attacks; R2:p24:e5,p63:e5-e7,p123:e8,p126:e12,p128:e11; REV03.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -40694,7 +40696,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate Lethke Zum Bartrado to look at the top card of each player's deck. Place one of those cards under him, and put the rest back on top of those player's decks. Lethke Zum Bartrado cannot take this action if there is already a card from any player's deck under him. If Lethke Zum Bartrado is neutralized, return the card to the top of its owner's deck."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.lethke-zum-bartrado"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "lethke_zum_bartrado.webp"
@@ -40711,9 +40715,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[search-shuffle, activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.lethke-zum-bartrado; docs/advanced-hidden-inspection-five.md; phase4-advanced-hidden-five.test.ts; phase4-contingency-teep-inspection-foundation.test.ts; advanced-hidden-five-choice.test.ts; R1 Base/Teep/ownership/costs/attacks; R2:p24:e5,p63:e5-e7,p123:e8,p126:e12,p128:e11; REV03.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -58877,7 +58881,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate this enhancement and one or more teeps you control to look at one face-down contingency card in play.  The teeps you rotate for this action must have a total Psi higher than the highest current Psi and the highest current Intrigue in the faction that controls the contingency."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.psi-spies"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "psi_spies.webp"
@@ -58894,9 +58900,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[contingency, activated-rotate, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: enhancement.psi-spies; docs/advanced-hidden-inspection-five.md; phase4-advanced-hidden-five.test.ts; phase4-contingency-teep-inspection-foundation.test.ts; advanced-hidden-five-choice.test.ts; R1 Base/Teep/ownership/costs/attacks; R2:p24:e5,p63:e5-e7,p123:e8,p126:e12,p128:e11; REV03.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -79343,7 +79349,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Apply 4 influence to rotate Trakis, target a contingency, and guess the target's title. Look at the target. If you guessed correctly, shuffle the target back into its controller's deck. If the target was on a Centauri card, or a card controlled by a Centauri faction, discard it instead. If you did not guess the title correctly, return the target (face-down)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.trakis"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "trakis.webp"
@@ -79360,9 +79368,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, search-shuffle, contingency, activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.trakis; docs/advanced-hidden-inspection-five.md; phase4-advanced-hidden-five.test.ts; phase4-contingency-teep-inspection-foundation.test.ts; advanced-hidden-five-choice.test.ts; R1 Base/Teep/ownership/costs/attacks; R2:p24:e5,p63:e5-e7,p123:e8,p126:e12,p128:e11; REV03.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -80572,7 +80580,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a race other than your own.  Only members of the target race may oppose this conflict.  During this conflict, ignore effects which would reduce the damage your participant characters and fleets take during attacks. If successful, look at the hand of every player of that race. If you win by 15 or more, gain +1 influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.undercover-investigation"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "undercover_investigation.webp"
@@ -80589,9 +80599,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, damage-attack, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.undercover-investigation; docs/advanced-hidden-inspection-five.md; phase4-advanced-hidden-five.test.ts; phase4-contingency-teep-inspection-foundation.test.ts; advanced-hidden-five-choice.test.ts; R1 Base/Teep/ownership/costs/attacks; R2:p24:e5,p63:e5-e7,p123:e8,p126:e12,p128:e11; REV03.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

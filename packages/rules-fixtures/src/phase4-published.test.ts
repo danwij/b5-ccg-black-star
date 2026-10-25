@@ -141,7 +141,9 @@ describe("Phase 4 entry methods and errata cards", () => {
     must(play(engine, HUMAN, `consultants-deploy:${limited.id}`));
     expect(limited.zone).toBe("support");
     expect(limited.lastEntryMethod).toBe("consultants");
-    expect(limited.suppressed).toBe(true);
+    expect(limited.suppressed).toBe(false);
+    expect(limited.consultantDeployment?.groupId).toBe(group.id);
+    expect(engine["cannotDeclareAttack"](limited)).toBe(true);
     expect(engine.state.events.some((entry) => entry.summary.includes("not sponsorship"))).toBe(true);
   });
 

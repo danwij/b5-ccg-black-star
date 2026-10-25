@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 924 blocked printings; 37 assessed; 887 unreviewed. 80 work packages cover the assessed sample. These are not 80 missing engine primitives.
+Current generated pool: 919 blocked printings; 37 assessed; 882 unreviewed. 81 work packages cover the assessed sample. These are not 81 missing engine primitives.
 
 ## How to use
 
@@ -27,23 +27,43 @@ This order uses reuse and bounded scope within the sample, not a claim about the
 
 ## Work packages
 
-### advanced-hidden-card-custody-and-targeting
+### inspection-branching-entry-and-public-reveal
 
 Classification: new-mechanism-candidate. Currently blocked: 5.
+
+Capability: Inspection followed by legal entry, ordered public reveal or multi-side rewards.
+
+Cards:
+
+- Change of Direction (owner:223; event; blocked)
+- My Good Friend! (owner:955; event; blocked)
+- Stealing Secrets (owner:1399; conflict; blocked)
+- Survey In Force (owner:1435; conflict; blocked)
+- Well of Forever (owner:1679; conflict; blocked)
+
+Existing code to inspect: Owner full printing text; docs/advanced-hidden-inspection-five.md; docs/follow-inspection-five.md; native private review, sponsorship and multi-side resolution.
+
+Remaining assessment/work: Planning-only intake; not selected or a certified unlock estimate. Change of Direction requires legal foreign agenda replacement/entry after inspection. My Good Friend! needs reveal-until-character, influence restoration bounded by printed cost and ordered discard of the revealed prefix. Stealing Secrets publicly reveals all deck/hand agendas then shuffles. Survey In Force requires legal free location entry during Resolution. Well of Forever combines Legacy/Crusade highest-ability participation, unique leading side influence and optional selected-hand discard. Audit every clause and named ruling before scheduling.
+
+Acceptance focus: Private versus public disclosure, true ordered reveal, undefined costs, current entry legality and actual controller/owner, multi-side ties, meaningful optional choices, snapshots and applicable reversal.
+
+### advanced-hidden-card-custody-and-targeting
+
+Classification: new-mechanism-candidate. Currently blocked: 0.
 
 Capability: Advanced hidden-card targeting, retained deck entries and scoped conflict inspection.
 
 Cards:
 
-- Emperor Refa (owner:450; character; blocked)
-- Lethke Zum Bartrado (owner:796; character; blocked)
-- Psi Spies (owner:1154; enhancement; blocked)
-- Trakis (owner:1557; character; blocked)
-- Undercover Investigation (owner:1581; conflict; blocked)
+- Emperor Refa (owner:450; character; enabled)
+- Lethke Zum Bartrado (owner:796; character; enabled)
+- Psi Spies (owner:1154; enhancement; enabled)
+- Trakis (owner:1557; character; enabled)
+- Undercover Investigation (owner:1581; conflict; enabled)
 
 Existing code to inspect: Owner printing text; docs/private-inspection-five.md; docs/follow-inspection-five.md; private review, exact-entry selection and conflict reward continuations.
 
-Remaining assessment/work: Intake/planning group only, not a selected batch or an unlock estimate. Emperor Refa also requires full Prime Minister Refa replacement transfers and both printed victory thresholds with agenda exceptions. Lethke Zum Bartrado needs a retained top-deck card under the source, a one-card capacity gate and owner-deck restoration on neutralization. Psi Spies needs both enhancement rotation and selectable teep rotations with aggregate current Psi strictly above two different target-faction maxima. Trakis needs an explicit title guess before private disclosure, correct/incorrect branches, Centauri-host/controller discard substitution and controlled-deck shuffle. Undercover Investigation needs racial opposition admission, scoped attack-damage-reduction bypass and whole-race multi-hand inspection with its margin reward. Review the full source stack and every remaining clause before enabling or scheduling these printings.
+Remaining assessment/work: Implemented all five with exact-printing/full-text guards; docs/advanced-hidden-inspection-five.md records source worksheets, native replacement/victory thresholds, retained top-deck custody and Consultants return, pooled teep rotation costs, title guesses before private disclosure and race-scoped conflict inspection/damage policies. All 19,620 full-suite tests pass, including 74 dedicated engine/client tests and 188 exact-printing matrix cases; the exact-five immutable-data audit passes. Coverage is 797 enabled / 919 blocked / 13 overlay-linked. Prime Minister Refa remains separately blocked, so currently enabled-only decks cannot yet complete Emperor Refa's named replacement chain. Reuse these continuations and admission checks for the next reviewed group.
 
 Acceptance focus: No secret identity in target menus, meaningful title/teep choices, actual source/host/controller/owner distinctions, strict comparison boundaries, retained-card custody, native replacement/victory and combat policies, snapshots and applicable reversal.
 

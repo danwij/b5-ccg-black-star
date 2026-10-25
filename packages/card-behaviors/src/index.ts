@@ -652,6 +652,9 @@ export interface DiscardRecoveryAction {
 }
 
 export interface ActivatedBehavior {
+  hiddenCardAction?: "return-contingency" | "guess-contingency" | "retain-deck-top";
+  /** Rotate a selected pool of teeps; current Psi must exceed both target-faction maxima. */
+  contingencyInspectionTeeps?: boolean;
   requireFactionEnhancement?: boolean;
   oncePerTurn?: boolean;
   requireSourceTrait?: string;
@@ -918,6 +921,7 @@ export interface CharacterBehavior {
    */
   canReplaceNamed?: string[];
   mustReplaceNamed?: string[];
+  victoryThresholds?: {standard:number;major:number;margin:number};
   transferReplacementAttachments?: boolean;
   transferAllReplacementAttachments?: boolean;
   transferReplacementMarks?: boolean;
@@ -1366,7 +1370,9 @@ export interface CrusadeBehavior {
 }
 
 export interface ConflictBehavior {
-  inspectionReward?: "margin-hand-discard" | "first-psi-hand-discard" | "matching-inplay-hand-discard" | "supporter-deck-discard";
+  ignoreParticipantAttackDamageReductions?: boolean;
+  opposeOnlyTargetRace?: boolean;
+  inspectionReward?: "race-hands" | "margin-hand-discard" | "first-psi-hand-discard" | "matching-inplay-hand-discard" | "supporter-deck-discard";
   highestTraitParticipation?: string[];
   elderTargetReward?: {gain:number;loss:number};
   /** Explicit Drakh-only initiation, independent of the initiator currently being Drakh. */
@@ -1442,6 +1448,7 @@ export interface ConflictBehavior {
     otherFaction: boolean;
     requireMajorAgenda?: boolean;
     sameRace?: boolean;
+    otherRace?: boolean;
     /** Loss of Support: target unrest must be at least this high. */
     minUnrest?: number;
     /** Attack the Underlings / Resist Control: target faction must possess these marks. */
@@ -1941,6 +1948,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"event.inflexible-plans",event:{influenceCost:1,target:"faction",allowSelfFactionTarget:true,targetFactionMark:"doom",recordEffects:true,ops:[{op:"reduceDuplicateEvents"}]}}),
   behavior({id:"event.hidden-knowledge",event:{target:"none",influenceCost:0,marksRequired:2,requireFactionMarks:{mark:"vorlon",amount:2},chooseInfluence:"per-player-inspection",recordEffects:true,ops:[{op:"inspectPaidDecks"}]}}),
   behavior({id:"character.centauri-telepath",character:{activated:{rotate:true,target:"faction",allowSelfFactionTarget:true,validateTargets:true,ops:[{op:"inspectRandomHandAndTop",amount:3}]}}}),
+  behavior({id:"conflict.undercover-investigation",conflict:{conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,validateTargetEntries:true,targetFaction:{otherFaction:true,otherRace:true},opposeOnlyTargetRace:true,ignoreParticipantAttackDamageReductions:true,inspectionReward:"race-hands",winMarginOps:{atLeast:15,ops:[{op:"gainInfluence",amount:1}]}}}),
+  behavior({id:"character.emperor-refa",character:{canReplaceNamed:["Prime Minister Refa"],mustReplaceNamed:["Prime Minister Refa"],transferAllReplacementAttachments:true,transferReplacementMarks:true,victoryThresholds:{standard:19,major:19,margin:9},activated:{rotate:true,target:"any-in-play",validateTargets:true,hiddenCardAction:"return-contingency",ops:[]}}}),
+  behavior({id:"character.lethke-zum-bartrado",character:{activated:{rotate:true,target:"none",validateTargets:true,hiddenCardAction:"retain-deck-top",ops:[]}}}),
+  behavior({id:"character.trakis",character:{activated:{rotate:true,influenceCost:4,target:"any-in-play",validateTargets:true,hiddenCardAction:"guess-contingency",ops:[]}}}),
+  behavior({id:"enhancement.psi-spies",enhancement:{activated:{rotate:true,target:"any-in-play",validateTargets:true,contingencyInspectionTeeps:true,ops:[]}}}),
   behavior({id:"enhancement.snoop",enhancement:{attachTo:"character",requireHostMark:"conspiracy",allowNeutralizedHost:true,hostAbilityAction:{effect:"inspect-contingency"}}}),
   behavior({id:"conflict.looking-ahead",conflict:{conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,onWin:[{op:"attachSelfAsFactionEnhancement"}]},enhancement:{activated:{requireFactionEnhancement:true,rotate:false,allowRotated:true,oncePerTurn:true,target:"none",validateTargets:true,ops:[{op:"inspectDeckAndBottom",amount:1,who:"actor"}]}}}),
   behavior({id:"event.xenophobia",event:{influenceCost:3,target:"controlled-character",forbidActorRace:"Human",targetOwnLoyalCharacter:true,recordEffects:true,ops:[{op:"grantTrait",trait:"Nightwatch"}]}}),

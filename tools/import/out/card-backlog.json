@@ -2,10 +2,56 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 924,
+  "blockedCount": 919,
   "assessedBlockedCount": 37,
-  "unreviewedCount": 887,
+  "unreviewedCount": 882,
   "tasks": [
+    {
+      "id": "inspection-branching-entry-and-public-reveal",
+      "category": "new-mechanism-candidate",
+      "cards": [
+        {
+          "id": "owner:223",
+          "name": "Change of Direction",
+          "type": "event",
+          "coverage": "blocked",
+          "effectiveText": "Requires 4 Shadow Marks to play.  Target a player with unrest of 3 or higher.  He must reveal his current hand to you.  If he currently has an agenda in play, and has a legal replacement in his hand, you may replace it for him. If he does not have an agenda in play, you may play any legal agenda in his hand for him."
+        },
+        {
+          "id": "owner:955",
+          "name": "My Good Friend!",
+          "type": "event",
+          "coverage": "blocked",
+          "effectiveText": "Cannot be reversed. Reveal cards one by one from the top of your deck until you reveal a character, then restore any amount of your spent influence, up to the character's printed cost. Take that character into your hand, then discard all of the other revealed cards."
+        },
+        {
+          "id": "owner:1399",
+          "name": "Stealing Secrets",
+          "type": "conflict",
+          "coverage": "blocked",
+          "effectiveText": "Target a player. If successful, the target must go through his deck and show all players every agenda card in it. He must also reveal every agenda card in his hand. Reshuffle the deck afterwards."
+        },
+        {
+          "id": "owner:1435",
+          "name": "Survey In Force",
+          "type": "conflict",
+          "coverage": "blocked",
+          "effectiveText": "Target another player.  If successful, he must reveal his hand to you. If he has a location in his hand that is playable, it is brought into play under his control during the resolution round at no cost."
+        },
+        {
+          "id": "owner:1679",
+          "name": "Well of Forever",
+          "type": "conflict",
+          "coverage": "blocked",
+          "effectiveText": "Requires 2 Destiny Marks. Any player may be supported in this conflict.  Only Legacy and Crusade characters may participate in this conflict, using their single highest ability. The player with the single most support gains +1 influence. Also, he may look at the hand of one player in the game, and may choose to discard 1 card of his choice found in that hand."
+        }
+      ],
+      "capability": "Inspection followed by legal entry, ordered public reveal or multi-side rewards",
+      "evidence": "Owner full printing text; docs/advanced-hidden-inspection-five.md; docs/follow-inspection-five.md; native private review, sponsorship and multi-side resolution",
+      "gap": "Planning-only intake; not selected or a certified unlock estimate. Change of Direction requires legal foreign agenda replacement/entry after inspection. My Good Friend! needs reveal-until-character, influence restoration bounded by printed cost and ordered discard of the revealed prefix. Stealing Secrets publicly reveals all deck/hand agendas then shuffles. Survey In Force requires legal free location entry during Resolution. Well of Forever combines Legacy/Crusade highest-ability participation, unique leading side influence and optional selected-hand discard. Audit every clause and named ruling before scheduling.",
+      "acceptance": "Private versus public disclosure, true ordered reveal, undefined costs, current entry legality and actual controller/owner, multi-side ties, meaningful optional choices, snapshots and applicable reversal.",
+      "blockedCount": 5
+    },
     {
       "id": "advanced-hidden-card-custody-and-targeting",
       "category": "new-mechanism-candidate",
@@ -14,43 +60,43 @@
           "id": "owner:450",
           "name": "Emperor Refa",
           "type": "character",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Must replace Prime Minister Refa, transferring all attached cards and marks. Rotate to return another player's face-down contingency card to the top of his deck. Your minimum power required to score a Standard Victory is 19. To score a Major Victory, you need at least 19 power and at least 9 more than each other player. Ignore these power minimums if you fulfill an agenda's victory conditions."
         },
         {
           "id": "owner:796",
           "name": "Lethke Zum Bartrado",
           "type": "character",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Rotate Lethke Zum Bartrado to look at the top card of each player's deck. Place one of those cards under him, and put the rest back on top of those player's decks. Lethke Zum Bartrado cannot take this action if there is already a card from any player's deck under him. If Lethke Zum Bartrado is neutralized, return the card to the top of its owner's deck."
         },
         {
           "id": "owner:1154",
           "name": "Psi Spies",
           "type": "enhancement",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Rotate this enhancement and one or more teeps you control to look at one face-down contingency card in play.  The teeps you rotate for this action must have a total Psi higher than the highest current Psi and the highest current Intrigue in the faction that controls the contingency."
         },
         {
           "id": "owner:1557",
           "name": "Trakis",
           "type": "character",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Apply 4 influence to rotate Trakis, target a contingency, and guess the target's title. Look at the target. If you guessed correctly, shuffle the target back into its controller's deck. If the target was on a Centauri card, or a card controlled by a Centauri faction, discard it instead. If you did not guess the title correctly, return the target (face-down)."
         },
         {
           "id": "owner:1581",
           "name": "Undercover Investigation",
           "type": "conflict",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Target a race other than your own.  Only members of the target race may oppose this conflict.  During this conflict, ignore effects which would reduce the damage your participant characters and fleets take during attacks. If successful, look at the hand of every player of that race. If you win by 15 or more, gain +1 influence."
         }
       ],
       "capability": "Advanced hidden-card targeting, retained deck entries and scoped conflict inspection",
       "evidence": "Owner printing text; docs/private-inspection-five.md; docs/follow-inspection-five.md; private review, exact-entry selection and conflict reward continuations",
-      "gap": "Intake/planning group only, not a selected batch or an unlock estimate. Emperor Refa also requires full Prime Minister Refa replacement transfers and both printed victory thresholds with agenda exceptions. Lethke Zum Bartrado needs a retained top-deck card under the source, a one-card capacity gate and owner-deck restoration on neutralization. Psi Spies needs both enhancement rotation and selectable teep rotations with aggregate current Psi strictly above two different target-faction maxima. Trakis needs an explicit title guess before private disclosure, correct/incorrect branches, Centauri-host/controller discard substitution and controlled-deck shuffle. Undercover Investigation needs racial opposition admission, scoped attack-damage-reduction bypass and whole-race multi-hand inspection with its margin reward. Review the full source stack and every remaining clause before enabling or scheduling these printings.",
+      "gap": "Implemented all five with exact-printing/full-text guards; docs/advanced-hidden-inspection-five.md records source worksheets, native replacement/victory thresholds, retained top-deck custody and Consultants return, pooled teep rotation costs, title guesses before private disclosure and race-scoped conflict inspection/damage policies. All 19,620 full-suite tests pass, including 74 dedicated engine/client tests and 188 exact-printing matrix cases; the exact-five immutable-data audit passes. Coverage is 797 enabled / 919 blocked / 13 overlay-linked. Prime Minister Refa remains separately blocked, so currently enabled-only decks cannot yet complete Emperor Refa's named replacement chain. Reuse these continuations and admission checks for the next reviewed group.",
       "acceptance": "No secret identity in target menus, meaningful title/teep choices, actual source/host/controller/owner distinctions, strict comparison boundaries, retained-card custody, native replacement/victory and combat policies, snapshots and applicable reversal.",
-      "blockedCount": 5
+      "blockedCount": 0
     },
     {
       "id": "inspection-follow-on-discard-and-order",
@@ -3124,12 +3170,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:223",
-      "name": "Change of Direction",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:224",
       "name": "Change of Heart",
       "type": "event",
@@ -5380,12 +5420,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:955",
-      "name": "My Good Friend!",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:956",
       "name": "My Hands Are Tied",
       "type": "event",
@@ -6826,12 +6860,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1399",
-      "name": "Stealing Secrets",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1401",
       "name": "Stephen Franklin",
       "type": "character",
@@ -6913,12 +6941,6 @@
       "id": "owner:1434",
       "name": "Surprising Allies",
       "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1435",
-      "name": "Survey In Force",
-      "type": "conflict",
       "category": "unreviewed"
     },
     {
@@ -7693,12 +7715,6 @@
       "id": "owner:1678",
       "name": "We'll Take Over",
       "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1679",
-      "name": "Well of Forever",
-      "type": "conflict",
       "category": "unreviewed"
     },
     {
