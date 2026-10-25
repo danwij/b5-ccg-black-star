@@ -2,10 +2,56 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 864,
-  "assessedBlockedCount": 40,
-  "unreviewedCount": 824,
+  "blockedCount": 859,
+  "assessedBlockedCount": 39,
+  "unreviewedCount": 820,
   "tasks": [
+    {
+      "id": "conflict-responses-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:9",
+          "name": "A Dying People",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "As your first or second action, target an Intrigue Conflict initiated by a Centauri player or a Military Conflict initiated by a Narn player. The target conflict is canceled. You may not target a conflict initiated by a player who has 3 or more Vorlon Marks. This event is Irrevocable if the target's initiator has any Doom Marks or Shadow Marks."
+        },
+        {
+          "id": "owner:21",
+          "name": "A Warning",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Each player may only play this event once per turn. For each Techno-mage character and fleet you control, apply +3 opposition to a conflict targeting you, or +3 support for a Crusade or Legacy conflict you initiated."
+        },
+        {
+          "id": "owner:915",
+          "name": "Minds That Matter",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Target a Psi conflict that is targeting you or a card in your faction. Add up the total current Diplomacy of all characters in your faction, and that of all characters in the conflict initiator's faction. If your total Diplomacy is higher, the Psi Conflict gains +20 opposition."
+        },
+        {
+          "id": "owner:1509",
+          "name": "The Spider's Web",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Purge a Conspiracy Mark and target a participant character who is opposing a conflict you initiated. The target applies no opposition during resolution. The target remains rotated and is still a participant (e.g., he can still be attacked)."
+        },
+        {
+          "id": "owner:1714",
+          "name": "You Didn't Mean That",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Target a conflict that targets your race, your faction, or a card in your faction. You and the initiator must have a mutual tension of 1. The conflict must have no support or opposition. Negate the conflict. (The conflict does not resolve.)"
+        }
+      ],
+      "capability": "Completed five: reactive conflict admission, cancellation and applied opposition",
+      "evidence": "docs/conflict-responses-five.md; R1 Canceled/Negate/Action/Resolution; C13/C19/C49; R2:p140:e4; native control, applied strength and participation-effect receipts",
+      "gap": "All five full texts implemented through native event admission, chosen targets/payments and reversible receipts. Shared first-two-action and per-player limits, race/mark qualification, trait-counted fixed strength, current-faction Diplomacy comparison, generation-safe mark payment and live empty-conflict scoring. Exact selection passes 141 checks (55 native/client, 86 matrix); full regression passes 21,814 tests across 235 files, including all 15,267 matrix cases. Typecheck retains 249 existing diagnostics with none in new files or changed lines. Immutable-data audit confirms exactly five enablements; whitespace checks pass. Pool 857 enabled / 859 blocked / 13 overlay-linked. Batch complete, uncommitted; automation remains paused.",
+      "acceptance": "Exactly five full texts; real faction/race/card targeting, current versus printed/snapshot values, no phantom participants, no aftermaths on cancellation, directionality, protected cards, paid choices and stratified peers.",
+      "blockedCount": 0
+    },
     {
       "id": "council-timing-five",
       "category": "extension-needed",
@@ -2986,24 +3032,6 @@
       "blockedCount": 1
     },
     {
-      "id": "conditional-conflict-cancel",
-      "category": "extension-needed",
-      "cards": [
-        {
-          "id": "owner:9",
-          "name": "A Dying People",
-          "type": "event",
-          "coverage": "blocked",
-          "effectiveText": "As your first or second action, target an Intrigue Conflict initiated by a Centauri player or a Military Conflict initiated by a Narn player. The target conflict is canceled. You may not target a conflict initiated by a player who has 3 or more Vorlon Marks. This event is Irrevocable if the target's initiator has any Doom Marks or Shadow Marks."
-        }
-      ],
-      "capability": "Early-action conflict cancellation with conditional irrevocability",
-      "evidence": "conflict cancellation; action lifetime; event reversal ledger",
-      "gap": "Compose first/second action, initiator race/conflict type, faction mark threshold and conditional reversal eligibility.",
-      "acceptance": "Action boundary, each race/type pair, Vorlon threshold, Doom/Shadow irrevocability and saved-target recheck.",
-      "blockedCount": 1
-    },
-    {
       "id": "aftermath-fleet-entry",
       "category": "extension-needed",
       "cards": [
@@ -3141,12 +3169,6 @@
     {
       "id": "owner:20",
       "name": "A Time for Peace",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:21",
-      "name": "A Warning",
       "type": "event",
       "category": "unreviewed"
     },
@@ -5647,12 +5669,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:915",
-      "name": "Minds That Matter",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:916",
       "name": "Mindwalkers",
       "type": "enhancement",
@@ -7453,12 +7469,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1509",
-      "name": "The Spider's Web",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1510",
       "name": "The Tech",
       "type": "enhancement",
@@ -8025,12 +8035,6 @@
     {
       "id": "owner:1712",
       "name": "You Are Expendable",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1714",
-      "name": "You Didn't Mean That",
       "type": "event",
       "category": "unreviewed"
     },

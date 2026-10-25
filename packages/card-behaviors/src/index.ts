@@ -36,6 +36,7 @@ export type CouncilVoteAction =
 export interface CouncilVoteSpec { pass:CouncilVoteAction[]; fail:CouncilVoteAction[]; always?:CouncilVoteAction[] }
 
 export type EffectOp =
+  | {op:"compareDiplomacyOpposition";amount:number}
   | {op:"adjustAllTensions";amount:number;towardRace?:string}
   | {op:"shuffleDeck";who:"actor"|"target"}
   | {op:"reduceConflictCharacterContribution";amount:number}
@@ -503,9 +504,12 @@ export interface AbilityActionSpec {
 }
 
 export interface EventBehavior {
+  firstActionCount?:number;
+  requireOpposingOwnConflict?:boolean;
+  irrevocableIfInitiatorMarked?:boolean;
   firstActionOnly?:boolean;
   immediateConflictDeclaration?:boolean;
-  conflictControl?:"agenda-no-gain"|"generated-cancel"|"retarget-faction"|"discard-own-empty";
+  conflictControl?:"agenda-no-gain"|"generated-cancel"|"retarget-faction"|"discard-own-empty"|"early-racial-cancel"|"empty-mutual-peace"|"targeted-warning"|"psi-diplomacy";
   reorderConflicts?:boolean;
   minTargetUnrest?: number;
   targetFactionMark?: MarkName;
@@ -559,7 +563,7 @@ export interface EventBehavior {
   irreversibleEffectReason?: string;
   allowSelfFactionTarget?: boolean;
   rotateControlledCharacter?: { trait?: string; mark?: MarkName; marks?: number; ambassador?: boolean; abilityAbove?:{ability:AbilityName;value:number} };
-  conflictStrength?: { mode: "support-or-oppose" | "oppose"; amount: number | "vorlon-influence" | "paid-half" };
+  conflictStrength?: { mode: "support-or-oppose" | "oppose"; amount: number | "vorlon-influence" | "paid-half" | "techno-mages" };
   targetForeignRace?: boolean;
   rotateControlledMinPsi?: number;
   rotateControlledTrait?: string;
@@ -605,6 +609,7 @@ export interface EventBehavior {
   requireTensionTowardTarget?: number;
   /** Each player may play this card only once per match (The Great Maker). */
   oncePerPlayerPerGame?: boolean;
+  oncePerPlayerPerTurn?:boolean;
   /** Global printed limit, including a reversed play. */
   oncePerTurn?: boolean;
   /** Who Do You Serve?: actor influence rating must exceed Shadow+Vorlon influence. */
@@ -2033,6 +2038,11 @@ function behavior(entry: Behavior): Behavior {
 }
 
 const BASE_BEHAVIORS: readonly Behavior[] = [
+  behavior({id:"event.a-dying-people",event:{firstActionCount:2,target:"conflict",influenceCost:0,conflictControl:"early-racial-cancel",irrevocableIfInitiatorMarked:true,recordEffects:true,ops:[{op:"controlConflict",mode:"cancel"}]}}),
+  behavior({id:"event.a-warning",event:{target:"conflict",influenceCost:0,oncePerPlayerPerTurn:true,conflictControl:"targeted-warning",conflictStrength:{mode:"support-or-oppose",amount:"techno-mages"},recordEffects:true,ops:[]}}),
+  behavior({id:"event.minds-that-matter",event:{target:"conflict",influenceCost:1,conflictControl:"psi-diplomacy",recordEffects:true,ops:[{op:"compareDiplomacyOpposition",amount:20}]}}),
+  behavior({id:"event.the-spiders-web",event:{target:"character",influenceCost:4,purgeMarkCost:"conspiracy",requireOpposingOwnConflict:true,recordEffects:true,ops:[{op:"suppressOppositionAtResolution"}]}}),
+  behavior({id:"event.you-didnt-mean-that",event:{target:"conflict",influenceCost:2,conflictControl:"empty-mutual-peace",recordEffects:true,ops:[{op:"controlConflict",mode:"cancel"}]}}),
   behavior({id:"event.secret-strike",event:{target:"none",influenceCost:5,immediateConflictDeclaration:true,rotateControlledCharacter:{abilityAbove:{ability:"intrigue",value:0}},recordEffects:true,ops:[{op:"immediateConflictDeclaration"}]}}),
   behavior({id:"fixture.conflict.first-action",conflict:{firstActionOnly:true,conflictType:"intrigue",resolveFirst:true,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0}}),
   behavior({id:"event.opportunity-for-chaos",event:{target:"none",influenceCost:1,marksRequired:5,requireFactionMarks:{mark:"shadow",amount:5},recordEffects:true,ops:[{op:"turnRule",kind:"open-conflict-declarations",nextTurn:true}]}}),

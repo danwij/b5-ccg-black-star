@@ -1,20 +1,20 @@
 # Generated blocked-card inventory
 
-Generated: 2026-10-25T21:12:28.158Z
+Generated: 2026-10-25T21:36:12.376Z
 
 ## Totals
 
 | State | Count |
 | --- | ---: |
-| Enabled | 852 |
-| Blocked | 864 |
+| Enabled | 857 |
+| Blocked | 859 |
 | Overlay-linked (normalized) | 13 |
 | Owner printings | 1729 |
 
 ## Blocked by primary type
 
-- **event**: 165
 - **conflict**: 163
+- **event**: 160
 - **character**: 145
 - **enhancement**: 141
 - **aftermath**: 79
@@ -28,7 +28,7 @@ Generated: 2026-10-25T21:12:28.158Z
 
 - **influence-economy**: 268
 - **activated-rotate**: 237
-- **marks**: 222
+- **marks**: 220
 - **sponsorship-replace**: 189
 - **conflict-declare**: 163
 - **damage-attack**: 153
@@ -36,14 +36,14 @@ Generated: 2026-10-25T21:12:28.158Z
 - **enhancement-attach**: 111
 - **agenda**: 101
 - **vote-isa-war-civil**: 75
-- **complex-unclassified**: 62
+- **complex-unclassified**: 59
 - **search-shuffle**: 55
 - **contingency**: 55
 - **psi-corps**: 18
 
 ## Blocked by reason class
 
-- **needs-manual-worksheet**: 864
+- **needs-manual-worksheet**: 859
 
 ## Sample blocked rows (first 80 by type then name)
 
@@ -130,4 +130,4 @@ Generated: 2026-10-25T21:12:28.158Z
 | aftermath | We Are Both Damned | — | Blocked: Needs manual behavior worksheet. buckets=[marks, aftermath-targeting] wave=blocked |
 | agenda | Altruism | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, activated-rotate, agenda] wave=blocked |
 
-_Full blocked set: 864 definitions in owner-pool.json with coverage blocked._
+_Full blocked set: 859 definitions in owner-pool.json with coverage blocked._

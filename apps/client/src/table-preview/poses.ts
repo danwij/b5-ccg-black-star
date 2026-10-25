@@ -18,6 +18,8 @@ export interface CardPose {
   position: Vec3;
   /** XYZ Euler radians. Flat face-up is zero. Face-down is a half-turn on X. */
   rotation: Vec3;
+  /** Uniform size. Hands use this so the near fan is large and the far fan is small. */
+  scale?: number;
 }
 
 export interface CameraFrame {
@@ -27,6 +29,8 @@ export interface CameraFrame {
   target: Vec3;
   position: Vec3;
   elevationDeg: number;
+  tanX: number;
+  tanY: number;
 }
 
 /** Degrees above the table. ArcRotate beta is the angle from vertical. */
@@ -50,9 +54,7 @@ export const CARD_HEIGHT = CARD_WIDTH * (510 / 356);
 export const CARD_THICKNESS = CARD_WIDTH * 0.02;
 
 const TABLE_COLS = 4;
-const HAND_GAP = CARD_WIDTH + 0.1;
 const FOV_Y = 0.8;
-const FRAME_PADDING = 1.14;
 
 /** One seat's area, matching the printed playing field. Each seat stays on its own half of the table. */
 const CIRCLE_Z = CARD_HEIGHT * 1.45;
@@ -64,6 +66,11 @@ const CIRCLE_PITCH = CARD_WIDTH * 1.14;
 const SUPPORT_X0 = CIRCLE_X0;
 const OVERLAP_X = CARD_WIDTH * 0.28;
 const OVERLAP_Z = -CARD_HEIGHT * 0.05;
+/** Outer edge of a seat's supporting row, toward that seat's hand. */
+const BOARD_EDGE_Z = SUPPORT_Z + CARD_HEIGHT * 0.5;
+/** Screen band for the board. The near edge sits just above the player's hand. */
+const BOARD_NEAR_Y = -0.52;
+const BOARD_FAR_Y = 0.78;
 
 export interface FieldCard {
   instanceId: string;
@@ -101,19 +108,67 @@ export function tableSlotPosition(slot: number): Vec3 {
   };
 }
 
-/** Five cards use a full gap. A larger hand compresses into that same width so the camera can stay close. */
-function handPitch(count: number): number {
-  if (count <= 5) return HAND_GAP;
-  return (4 * HAND_GAP) / Math.max(count - 1, 1);
+export function handPosition(index: number, count: number): Vec3 {
+  return playerHandPose(index, count, frameCamera("medium", 16 / 9)).position;
 }
 
-export function handPosition(index: number, count: number): Vec3 {
-  const pitch = handPitch(count);
+/**
+ * This seat's hand lies on the table, just in front of that seat's cards.
+ * The left card is closest to this seat, so it covers the card to its right.
+ */
+function playerHandPose(index: number, count: number, camera: CameraFrame): CardPose {
   const safeCount = Math.max(count, 1);
+  const center = (safeCount - 1) / 2;
+  const offset = index - center;
+  const pitch = safeCount <= 1 ? 0 : Math.min(CARD_WIDTH * 0.48, (CARD_WIDTH * 2.1) / (safeCount - 1));
+  const aboveRight = safeCount - 1 - index;
   return {
-    x: (index - (safeCount - 1) / 2) * pitch,
-    y: CARD_THICKNESS / 2,
-    z: SUPPORT_Z + CARD_HEIGHT * 0.95,
+    position: {
+      x: offset * pitch,
+      y: CARD_THICKNESS / 2 + aboveRight * 0.14,
+      z: zAtScreenY(camera, BOARD_NEAR_Y - 0.18) + offset * offset * 0.04,
+    },
+    rotation: { x: 0, y: 0, z: -offset * HAND_FAN_ROLL },
+  };
+}
+
+/** World z on the table that projects to a screen y. Larger z is closer to this seat. */
+function zAtScreenY(camera: CameraFrame, ndcY: number): number {
+  let lo = -2;
+  let hi = 16;
+  for (let step = 0; step < 18; step += 1) {
+    const mid = (lo + hi) / 2;
+    if (projectNdc({ x: 0, y: 0, z: mid }, camera).y > ndcY) lo = mid;
+    else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+/** In-plane fan, radians per step from the center. Both seats use the same angle. */
+const HAND_FAN_ROLL = 0.035;
+
+/**
+ * The other seat's hand is a short row of backs along the top of the view.
+ * Cards lie flat so the back faces this seat, the same way the reference board does.
+ */
+function opponentHandPose(index: number, count: number, camera: CameraFrame): CardPose {
+  const safeCount = Math.max(count, 1);
+  const center = (safeCount - 1) / 2;
+  const offset = index - center;
+  const ndcWidth = 0.105;
+  const elev = (camera.elevationDeg * Math.PI) / 180;
+  const depth = CARD_WIDTH / (ndcWidth * camera.tanX);
+  const ndcHeight = (CARD_HEIGHT * Math.sin(elev)) / (depth * camera.tanY);
+  const stride = safeCount <= 1 ? 0 : Math.min(ndcWidth * 0.7, 0.72 / (safeCount - 1));
+  const anchor = projectNdc({ x: 0, y: 0, z: 0 }, camera).x;
+  return {
+    position: viewPoint(
+      camera,
+      anchor - offset * stride,
+      0.97 - ndcHeight / 2 + offset * offset * 0.008,
+      depth - index * 0.08,
+    ),
+    rotation: { x: Math.PI, y: 0, z: offset * HAND_FAN_ROLL },
   };
 }
 
@@ -124,7 +179,7 @@ export function deckPosition(order: number, deckCount: number): Vec3 {
   return {
     x: right,
     y: CARD_THICKNESS / 2 + stacked * (CARD_THICKNESS + 0.004),
-    z: handPosition(0, 1).z,
+    z: SUPPORT_Z,
   };
 }
 
@@ -136,40 +191,38 @@ export function layoutPose(input: {
   seat?: DemoSeat;
   instanceId?: string;
   tableCards?: readonly FieldCard[];
+  camera?: CameraFrame;
 }): CardPose {
-  const player = playerPose(input);
+  const camera = input.camera ?? frameCamera("medium", 16 / 9);
+  if (input.zone === "hand" && input.seat === "opponent") return opponentHandPose(input.order, input.handCount, camera);
+  const player = playerPose(input, camera);
   if (input.seat !== "opponent") return player;
-  return {
-    // Keep both decks on the visible side of the table. Hands and played cards mirror across.
-    position: {
-      x: input.zone === "deck" ? player.position.x : -player.position.x,
-      y: player.position.y,
-      z: -player.position.z,
-    },
-    rotation: opponentRotation(input.zone),
+  const position = {
+    x: input.zone === "deck" ? player.position.x : -player.position.x,
+    y: player.position.y,
+    z: -player.position.z,
   };
+  return { position, rotation: opponentRotation(input.zone) };
 }
 
-function playerPose(input: {
-  zone: DemoZone;
-  order: number;
-  handCount: number;
-  deckCount: number;
-  instanceId?: string;
-  tableCards?: readonly FieldCard[];
-}): CardPose {
+function playerPose(
+  input: {
+    zone: DemoZone;
+    order: number;
+    handCount: number;
+    deckCount: number;
+    instanceId?: string;
+    tableCards?: readonly FieldCard[];
+  },
+  camera: CameraFrame,
+): CardPose {
   if (input.zone === "deck") {
     return {
       position: deckPosition(input.order, input.deckCount),
       rotation: { x: Math.PI, y: 0, z: 0 },
     };
   }
-  if (input.zone === "hand") {
-    return {
-      position: handPosition(input.order, input.handCount),
-      rotation: { x: 0, y: 0, z: 0 },
-    };
-  }
+  if (input.zone === "hand") return playerHandPose(input.order, input.handCount, camera);
   const placed = input.tableCards?.find((card) => card.instanceId === input.instanceId);
   if (placed && input.tableCards) {
     return { position: fieldPosition(placed, input.tableCards), rotation: { x: 0, y: 0, z: 0 } };
@@ -277,47 +330,114 @@ export function hoverPose(camera: CameraFrame): CardPose {
   };
 }
 
-/** Played cards and the hand face their owner. Only the deck is face down, with the back turned toward that owner. */
+/** The deck back is turned toward its owner. Played cards face that owner. */
 function opponentRotation(zone: DemoZone): Vec3 {
   if (zone === "deck") return { x: Math.PI, y: Math.PI, z: 0 };
   return { x: 0, y: Math.PI, z: 0 };
 }
 
-export function frameCamera(preset: CameraPreset, aspect: number, leftInsetFraction = 0): CameraFrame {
-  const elevationDeg = CAMERA_ELEVATION[preset];
-  const beta = cameraBeta(preset);
-  const aspectSafe = Math.max(aspect, 0.2);
-  const tanY = Math.tan(FOV_Y / 2);
-  const tanX = tanY * aspectSafe;
+export function projectNdc(point: Vec3, camera: CameraFrame): { x: number; y: number; depth: number } {
+  const { forward, right, up } = cameraAxes(camera.elevationDeg);
+  const offset = sub(point, camera.position);
+  const depth = dot(offset, forward);
+  const safe = Math.abs(depth) < 1e-4 ? 1e-4 : depth;
+  return {
+    x: dot(offset, right) / (safe * camera.tanX),
+    y: dot(offset, up) / (safe * camera.tanY),
+    depth,
+  };
+}
+
+function viewPoint(camera: CameraFrame, ndcX: number, ndcY: number, depth: number): Vec3 {
+  const { forward, right, up } = cameraAxes(camera.elevationDeg);
+  return add(
+    camera.position,
+    add(scale(forward, depth), add(scale(right, ndcX * depth * camera.tanX), scale(up, ndcY * depth * camera.tanY))),
+  );
+}
+
+function cameraAxes(elevationDeg: number): { dir: Vec3; forward: Vec3; right: Vec3; up: Vec3 } {
   const elev = (elevationDeg * Math.PI) / 180;
   const dir = { x: 0, y: Math.sin(elev), z: Math.cos(elev) };
-  const forward = { x: 0, y: -dir.y, z: -dir.z };
-  const rightRaw = cross(forward, { x: 0, y: 1, z: 0 });
-  const right = normalize(rightRaw);
-  const up = normalize(cross(right, forward));
-  const corners = layoutCorners();
-  const target = boundsCenter(corners);
-  let radius = 0.5;
-  for (const corner of corners) {
-    const offset = sub(corner, target);
-    const vx = Math.abs(dot(offset, right));
-    const vy = Math.abs(dot(offset, up));
-    const along = dot(offset, dir);
-    const need = Math.max(vx / tanX, vy / tanY) + along;
-    radius = Math.max(radius, need);
-  }
-  radius *= FRAME_PADDING;
-  const inset = Math.min(0.45, Math.max(0, leftInsetFraction));
-  // Look slightly left so the table sits in the area beside the control column.
-  target.x -= radius * tanX * inset;
+  const forward = { x: -dir.x, y: -dir.y, z: -dir.z };
+  return {
+    dir,
+    forward,
+    right: { x: 1, y: 0, z: 0 },
+    up: { x: 0, y: Math.cos(elev), z: -Math.sin(elev) },
+  };
+}
+
+function assembleCamera(preset: CameraPreset, target: Vec3, radius: number, tanX: number, tanY: number): CameraFrame {
+  const elevationDeg = CAMERA_ELEVATION[preset];
+  const { dir } = cameraAxes(elevationDeg);
   return {
     alpha: CAMERA_ALPHA,
-    beta,
+    beta: cameraBeta(preset),
     radius,
     target,
     position: add(target, scale(dir, radius)),
     elevationDeg,
+    tanX,
+    tanY,
   };
+}
+
+export function frameCamera(preset: CameraPreset, aspect: number, leftInsetFraction = 0): CameraFrame {
+  const aspectSafe = Math.max(aspect, 0.2);
+  const tanY = Math.tan(FOV_Y / 2);
+  const tanX = tanY * aspectSafe;
+  const corners = layoutCorners();
+  const center = boundsCenter(corners);
+  const inset = Math.min(0.45, Math.max(0, leftInsetFraction));
+  const focus = { x: center.x, y: 0, z: 0 };
+  let radius = 8;
+  let targetZ = 0;
+  let targetX = center.x;
+  const aimX = (atRadius: number, atZ: number): number => {
+    let x = center.x - atRadius * tanX * inset;
+    for (let attempt = 0; attempt < 6; attempt += 1) {
+      const frame = assembleCamera(preset, { x, y: 0, z: atZ }, atRadius, tanX, tanY);
+      const current = projectNdc(focus, frame).x;
+      const nudged = assembleCamera(preset, { x: x - 0.25, y: 0, z: atZ }, atRadius, tanX, tanY);
+      const slope = (projectNdc(focus, nudged).x - current) / -0.25;
+      if (Math.abs(slope) < 1e-5) break;
+      const next = x + (inset - current) / slope;
+      if (!Number.isFinite(next)) break;
+      if (Math.abs(next - x) < 0.01) return next;
+      x = next;
+    }
+    return x;
+  };
+  for (let step = 0; step < 24; step += 1) {
+    targetX = aimX(radius, targetZ);
+    const target = { x: targetX, y: 0, z: targetZ };
+    const frame = assembleCamera(preset, target, radius, tanX, tanY);
+    const nearY = projectNdc({ x: 0, y: 0, z: BOARD_EDGE_Z }, frame).y;
+    const farY = projectNdc({ x: 0, y: 0, z: -BOARD_EDGE_Z }, frame).y;
+    const span = farY - nearY;
+    const desiredSpan = BOARD_FAR_Y - BOARD_NEAR_Y;
+    const mid = (nearY + farY) / 2;
+    const desiredMid = (BOARD_NEAR_Y + BOARD_FAR_Y) / 2;
+    let maxAbsX = 0;
+    for (const corner of corners) maxAbsX = Math.max(maxAbsX, Math.abs(projectNdc(corner, frame).x));
+    const radiusScale = Math.max(span / Math.max(desiredSpan, 0.05), maxAbsX / 0.9);
+    const probe = assembleCamera(preset, { x: targetX, y: 0, z: targetZ + 0.25 }, radius, tanX, tanY);
+    const probeMid =
+      (projectNdc({ x: 0, y: 0, z: BOARD_EDGE_Z }, probe).y + projectNdc({ x: 0, y: 0, z: -BOARD_EDGE_Z }, probe).y) / 2;
+    const slope = (probeMid - mid) / 0.25;
+    const nextRadius = clamp(radius * (Number.isFinite(radiusScale) && radiusScale > 0 ? radiusScale : 1), 4, 80);
+    const nextZ = Math.abs(slope) > 1e-4 ? targetZ + (desiredMid - mid) / slope : targetZ;
+    if (Math.abs(nextRadius - radius) < 0.03 && Math.abs(nextZ - targetZ) < 0.03) {
+      radius = nextRadius;
+      targetZ = nextZ;
+      break;
+    }
+    radius = nextRadius;
+    targetZ = nextZ;
+  }
+  targetX = aimX(radius, targetZ);
+  return assembleCamera(preset, { x: targetX, y: 0, z: targetZ }, radius, tanX, tanY);
 }
 
 /** Card between the table center and the camera, turned to face the viewer. */
@@ -336,19 +456,24 @@ export function sampleCardMotion(kind: MotionKind, from: CardPose, to: CardPose,
     const position = lerpVec(from.position, to.position, s);
     position.y = lerp(from.position.y, to.position.y, s) + Math.sin(Math.PI * clamped) * 1.35;
     const reveal = clamp01((s - 0.42) / 0.58);
-    return { position, rotation: lerpVec(from.rotation, to.rotation, reveal) };
+    return withScale({ position, rotation: lerpVec(from.rotation, to.rotation, reveal) }, from, to, s);
   }
   if (kind === "play") {
     const position = lerpVec(from.position, to.position, s);
     position.y = lerp(from.position.y, to.position.y, s) + Math.sin(Math.PI * clamped) * 0.95;
     const rotation = lerpVec(from.rotation, to.rotation, s);
     rotation.y = Math.sin(Math.PI * clamped) * 0.35;
-    return { position, rotation };
+    return withScale({ position, rotation }, from, to, s);
   }
-  return {
+  return withScale({
     position: lerpVec(from.position, to.position, s),
     rotation: lerpVec(from.rotation, to.rotation, s),
-  };
+  }, from, to, s);
+}
+
+function withScale(pose: CardPose, from: CardPose, to: CardPose, s: number): CardPose {
+  pose.scale = (from.scale ?? 1) + ((to.scale ?? 1) - (from.scale ?? 1)) * s;
+  return pose;
 }
 
 export function distance(a: Vec3, b: Vec3): number {
@@ -362,8 +487,6 @@ function layoutCorners(): Vec3[] {
     { x: SUPPORT_X0, y: 0, z: SUPPORT_Z },
     { x: SUPPORT_X0 + 4 * CARD_WIDTH, y: 0, z: SUPPORT_Z },
     tableDivider().position,
-    handPosition(0, 5),
-    handPosition(4, 5),
     deckPosition(0, 8),
   ];
   for (const center of [...centers]) centers.push({ x: -center.x, y: center.y, z: -center.z });
@@ -397,6 +520,10 @@ function clamp01(t: number): number {
   return Math.min(1, Math.max(0, t));
 }
 
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value));
+}
+
 function smoothstep(t: number): number {
   return t * t * (3 - 2 * t);
 }
@@ -423,14 +550,6 @@ function scale(a: Vec3, factor: number): Vec3 {
 
 function dot(a: Vec3, b: Vec3): number {
   return a.x * b.x + a.y * b.y + a.z * b.z;
-}
-
-function cross(a: Vec3, b: Vec3): Vec3 {
-  return {
-    x: a.y * b.z - a.z * b.y,
-    y: a.z * b.x - a.x * b.z,
-    z: a.x * b.y - a.y * b.x,
-  };
 }
 
 function normalize(a: Vec3): Vec3 {

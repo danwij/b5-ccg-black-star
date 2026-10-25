@@ -472,7 +472,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "As your first or second action, target an Intrigue Conflict initiated by a Centauri player or a Military Conflict initiated by a Narn player. The target conflict is canceled. You may not target a conflict initiated by a player who has 3 or more Vorlon Marks. This event is Irrevocable if the target's initiator has any Doom Marks or Shadow Marks."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.a-dying-people"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "a_dying_people.webp"
@@ -489,9 +491,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.a-dying-people; docs/conflict-responses-five.md; phase4-conflict-responses-five.test.ts; conflict-responses-five-choice.test.ts; R1 Action/Resolution/Canceled/Negate; C13/C19/C49; R2:p140:e4.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -1070,7 +1072,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Each player may only play this event once per turn. For each Techno-mage character and fleet you control, apply +3 opposition to a conflict targeting you, or +3 support for a Crusade or Legacy conflict you initiated."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.a-warning"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "a_warning.webp"
@@ -1087,9 +1091,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.a-warning; docs/conflict-responses-five.md; phase4-conflict-responses-five.test.ts; conflict-responses-five-choice.test.ts; R1 Action/Resolution/Canceled/Negate; C13/C19/C49; R2:p140:e4.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -46812,7 +46816,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a Psi conflict that is targeting you or a card in your faction. Add up the total current Diplomacy of all characters in your faction, and that of all characters in the conflict initiator's faction. If your total Diplomacy is higher, the Psi Conflict gains +20 opposition."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.minds-that-matter"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "minds_that_matter.webp"
@@ -46829,9 +46835,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.minds-that-matter; docs/conflict-responses-five.md; phase4-conflict-responses-five.test.ts; conflict-responses-five-choice.test.ts; R1 Action/Resolution/Canceled/Negate; C13/C19/C49; R2:p140:e4.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -76999,7 +77005,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Purge a Conspiracy Mark and target a participant character who is opposing a conflict you initiated. The target applies no opposition during resolution. The target remains rotated and is still a participant (e.g., he can still be attacked)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.the-spiders-web"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "the_spider's_web.webp"
@@ -77016,9 +77024,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.the-spiders-web; docs/conflict-responses-five.md; phase4-conflict-responses-five.test.ts; conflict-responses-five-choice.test.ts; R1 Action/Resolution/Canceled/Negate; C13/C19/C49; R2:p140:e4.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -87501,7 +87509,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a conflict that targets your race, your faction, or a card in your faction. You and the initiator must have a mutual tension of 1. The conflict must have no support or opposition. Negate the conflict. (The conflict does not resolve.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.you-didnt-mean-that"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "you_didn't_mean_that.webp"
@@ -87518,9 +87528,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.you-didnt-mean-that; docs/conflict-responses-five.md; phase4-conflict-responses-five.test.ts; conflict-responses-five-choice.test.ts; R1 Action/Resolution/Canceled/Negate; C13/C19/C49; R2:p140:e4.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

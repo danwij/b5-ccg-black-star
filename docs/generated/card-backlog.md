@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 864 blocked printings; 40 assessed; 824 unreviewed. 92 work packages cover the assessed sample. These are not 92 missing engine primitives.
+Current generated pool: 859 blocked printings; 39 assessed; 820 unreviewed. 92 work packages cover the assessed sample. These are not 92 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,26 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### conflict-responses-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Completed five: reactive conflict admission, cancellation and applied opposition.
+
+Cards:
+
+- A Dying People (owner:9; event; enabled)
+- A Warning (owner:21; event; enabled)
+- Minds That Matter (owner:915; event; enabled)
+- The Spider's Web (owner:1509; event; enabled)
+- You Didn't Mean That (owner:1714; event; enabled)
+
+Existing code to inspect: docs/conflict-responses-five.md; R1 Canceled/Negate/Action/Resolution; C13/C19/C49; R2:p140:e4; native control, applied strength and participation-effect receipts.
+
+Remaining assessment/work: All five full texts implemented through native event admission, chosen targets/payments and reversible receipts. Shared first-two-action and per-player limits, race/mark qualification, trait-counted fixed strength, current-faction Diplomacy comparison, generation-safe mark payment and live empty-conflict scoring. Exact selection passes 141 checks (55 native/client, 86 matrix); full regression passes 21,814 tests across 235 files, including all 15,267 matrix cases. Typecheck retains 249 existing diagnostics with none in new files or changed lines. Immutable-data audit confirms exactly five enablements; whitespace checks pass. Pool 857 enabled / 859 blocked / 13 overlay-linked. Batch complete, uncommitted; automation remains paused.
+
+Acceptance focus: Exactly five full texts; real faction/race/card targeting, current versus printed/snapshot values, no phantom participants, no aftermaths on cancellation, directionality, protected cards, paid choices and stratified peers.
 
 ### council-timing-five
 
@@ -1593,22 +1613,6 @@ Existing code to inspect: contextual participation choices; conflict role valida
 Remaining assessment/work: Unique minimum Inner Circle faction, actor-controlled choice and explicit race/faction restriction bypass.
 
 Acceptance focus: Tie rejects target; rotate selected character, choose support/opposition and preserve all non-waived restrictions.
-
-### conditional-conflict-cancel
-
-Classification: extension-needed. Currently blocked: 1.
-
-Capability: Early-action conflict cancellation with conditional irrevocability.
-
-Cards:
-
-- A Dying People (owner:9; event; blocked)
-
-Existing code to inspect: conflict cancellation; action lifetime; event reversal ledger.
-
-Remaining assessment/work: Compose first/second action, initiator race/conflict type, faction mark threshold and conditional reversal eligibility.
-
-Acceptance focus: Action boundary, each race/type pair, Vorlon threshold, Doom/Shadow irrevocability and saved-target recheck.
 
 ### aftermath-fleet-entry
 

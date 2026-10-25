@@ -16,6 +16,7 @@ import {
   inspectPose,
   layoutPose,
   motionDuration,
+  projectNdc,
   sampleCardMotion,
   tableDivider,
   tableSlotPosition,
@@ -24,8 +25,20 @@ import {
 
 describe("table preview poses", () => {
   it("spaces the hand on X and keeps table slots in a stable grid", () => {
-    expect(handPosition(0, 5).x).toBeLessThan(handPosition(1, 5).x);
-    expect(handPosition(1, 5).z).toBeCloseTo(handPosition(4, 5).z);
+    const camera = frameCamera("medium", 16 / 9);
+    const left = projectNdc(handPosition(0, 5), camera);
+    const middle = projectNdc(handPosition(2, 5), camera);
+    const right = projectNdc(handPosition(4, 5), camera);
+    expect(left.x).toBeLessThan(right.x);
+    expect(middle.y).toBeGreaterThan(left.y);
+    expect(middle.y).toBeGreaterThan(right.y);
+    const cameraDistance = (index: number) => distance(handPosition(index, 5), camera.position);
+    expect(cameraDistance(0)).toBeLessThan(cameraDistance(1));
+    expect(cameraDistance(1)).toBeLessThan(cameraDistance(2));
+    expect(cameraDistance(2)).toBeLessThan(cameraDistance(3));
+    expect(cameraDistance(3)).toBeLessThan(cameraDistance(4));
+    expect(left.y).toBeLessThan(-0.55);
+    expect(right.y).toBeLessThan(-0.55);
     const slot0 = tableSlotPosition(0);
     const slot1 = tableSlotPosition(1);
     const slot4 = tableSlotPosition(4);
@@ -63,16 +76,32 @@ describe("table preview poses", () => {
   });
 
   it("turns the opponent's hand and table toward them, and their deck back toward them", () => {
-    const playerHand = layoutPose({ zone: "hand", order: 0, handCount: 5, deckCount: 16 });
-    const playerDeck = layoutPose({ zone: "deck", order: 0, handCount: 5, deckCount: 16 });
-    const opponentHand = layoutPose({ zone: "hand", order: 0, handCount: 5, deckCount: 16, seat: "opponent" });
-    const opponentTable = layoutPose({ zone: "table", order: 1, handCount: 5, deckCount: 16, seat: "opponent" });
-    const opponentDeck = layoutPose({ zone: "deck", order: 0, handCount: 5, deckCount: 16, seat: "opponent" });
-    expect(opponentHand.position.z).toBeLessThan(0);
-    expect(playerHand.position.z).toBeGreaterThan(0);
-    expect(opponentHand.position.z).toBeLessThan(opponentTable.position.z);
-    expect(opponentHand.rotation.x).toBe(0);
-    expect(opponentHand.rotation.y).toBeCloseTo(Math.PI);
+    const camera = frameCamera("medium", 16 / 9);
+    const playerHand = layoutPose({ zone: "hand", order: 2, handCount: 5, deckCount: 16, camera });
+    const playerDeck = layoutPose({ zone: "deck", order: 0, handCount: 5, deckCount: 16, camera });
+    const opponentHand = layoutPose({ zone: "hand", order: 2, handCount: 5, deckCount: 16, seat: "opponent", camera });
+    const opponentTable = layoutPose({ zone: "table", order: 1, handCount: 5, deckCount: 16, seat: "opponent", camera });
+    const opponentDeck = layoutPose({ zone: "deck", order: 0, handCount: 5, deckCount: 16, seat: "opponent", camera });
+    const support: FieldCard = { instanceId: "wing", name: "Wing", primaryType: "Fleet", ambassador: false };
+    const supportEdge = projectNdc({ x: 0, y: 0, z: fieldPosition(support, [support]).z + CARD_HEIGHT / 2 }, camera);
+    const handY = projectNdc(playerHand.position, camera).y;
+    expect(playerHand.position.y).toBeGreaterThan(0);
+    expect(playerHand.position.z).toBeGreaterThan(fieldPosition(support, [support]).z + CARD_HEIGHT / 2);
+    expect(handY).toBeLessThan(supportEdge.y - 0.08);
+    expect(supportEdge.y - handY).toBeLessThan(0.34);
+    expect(projectNdc({ x: playerHand.position.x, y: 0, z: playerHand.position.z + CARD_HEIGHT / 2 }, camera).y).toBeGreaterThan(-1);
+    expect(projectNdc(opponentHand.position, camera).y).toBeGreaterThan(0.7);
+    expect(projectNdc(opponentHand.position, camera).y).toBeGreaterThan(-supportEdge.y);
+    expect(opponentHand.rotation.x).toBeCloseTo(Math.PI);
+    expect(opponentHand.scale ?? 1).toBe(1);
+    expect(playerHand.rotation.x).toBe(0);
+    expect(playerHand.rotation.z).toBeCloseTo(0);
+    const playerEdge = layoutPose({ zone: "hand", order: 0, handCount: 5, deckCount: 16, camera });
+    const opponentEdge = layoutPose({ zone: "hand", order: 0, handCount: 5, deckCount: 16, seat: "opponent", camera });
+    expect(Math.abs(playerEdge.rotation.z)).toBeCloseTo(Math.abs(opponentEdge.rotation.z));
+    expect(Math.abs(handPosition(1, 5).x - handPosition(0, 5).x)).toBeLessThan(CARD_WIDTH);
+    expect(Math.abs(projectNdc(layoutPose({ zone: "hand", order: 0, handCount: 5, deckCount: 16, seat: "opponent", camera }).position, camera).x
+      - projectNdc(layoutPose({ zone: "hand", order: 4, handCount: 5, deckCount: 16, seat: "opponent", camera }).position, camera).x)).toBeGreaterThan(0.2);
     expect(opponentTable.rotation.y).toBeCloseTo(Math.PI);
     expect(opponentTable.rotation.x).toBe(0);
     expect(opponentDeck.rotation.x).toBeCloseTo(Math.PI);
@@ -101,6 +130,10 @@ describe("table preview poses", () => {
     expect(medium.position.z).toBeGreaterThan(medium.target.z);
     expect(medium.position.y).toBeGreaterThan(medium.target.y);
     expect(medium.radius).toBeGreaterThan(0);
+    const inset = 292 / 1586;
+    const shifted = frameCamera("medium", 1586 / 628, inset);
+    expect(Math.abs(projectNdc({ x: 0, y: 0, z: 0 }, shifted).x - inset)).toBeLessThan(0.04);
+    expect(Math.abs(projectNdc({ x: 0, y: 0, z: 0 }, medium).x)).toBeLessThan(0.04);
     expect(Number.isFinite(low.radius)).toBe(true);
     expect(Number.isFinite(high.radius)).toBe(true);
   });

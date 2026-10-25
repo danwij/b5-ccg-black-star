@@ -724,6 +724,7 @@ export class TablePreviewScreen {
       seat: card.seat,
       instanceId: card.instanceId,
       tableCards,
+      camera: this.cameraFrame,
     });
   }
 
@@ -733,6 +734,8 @@ export class TablePreviewScreen {
     if (!nodes || !card || !this.state) return;
     nodes.root.position.set(pose.position.x, pose.position.y, pose.position.z);
     nodes.root.rotation.set(pose.rotation.x, pose.rotation.y, pose.rotation.z);
+    const size = pose.scale ?? 1;
+    nodes.root.scaling.set(size, size, size);
     const hidden = card.zone === "deck";
     const selected = this.state.selectedId === instanceId && !hidden;
     nodes.outline.setEnabled(selected);
