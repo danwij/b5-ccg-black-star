@@ -321,12 +321,34 @@ export function tableDivider(): TableDivider {
   };
 }
 
-/** Readable popup in front of the camera, turned to face the player. */
-export function hoverPose(camera: CameraFrame): CardPose {
-  const towardCamera = normalize(sub(camera.position, camera.target));
+/** Rise just enough that a turned card clears the cards beside it. */
+const HOVER_LIFT = 0.95;
+/** Uniform growth so a hovered card is easier to read and stays in proportion. */
+export const HOVER_SCALE = 1.55;
+
+/**
+ * Turn a card toward the player and grow it slightly, without leaving its place.
+ * Growth is uniform, so the card keeps its printed proportions.
+ */
+export function hoverPose(base: CardPose, camera: CameraFrame): CardPose {
   return {
-    position: add(camera.target, scale(towardCamera, camera.radius * 0.62)),
+    position: { x: base.position.x, y: base.position.y + HOVER_LIFT, z: base.position.z },
     rotation: { x: camera.beta, y: 0, z: 0 },
+    scale: (base.scale ?? 1) * HOVER_SCALE,
+  };
+}
+
+/** Rise in place, then turn. Scale stays uniform for the whole move. */
+export function sampleHoverMotion(from: CardPose, to: CardPose, t: number): CardPose {
+  const clamped = clamp01(t);
+  const rise = smoothstep(clamp01(clamped / 0.45));
+  const turn = smoothstep(clamp01((clamped - 0.28) / 0.72));
+  const fromScale = from.scale ?? 1;
+  const toScale = to.scale ?? 1;
+  return {
+    position: lerpVec(from.position, to.position, rise),
+    rotation: lerpVec(from.rotation, to.rotation, turn),
+    scale: fromScale + (toScale - fromScale) * rise,
   };
 }
 

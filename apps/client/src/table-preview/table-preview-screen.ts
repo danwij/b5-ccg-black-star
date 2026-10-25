@@ -57,6 +57,7 @@ import {
   tableDivider,
   motionDuration,
   sampleCardMotion,
+  sampleHoverMotion,
   type CameraFrame,
   type CardPose,
 } from "./poses";
@@ -129,9 +130,8 @@ export class TablePreviewScreen {
   private nameText: TextBlock | null = null;
   private countText: TextBlock | null = null;
   private reasonText: TextBlock | null = null;
-  private hoverRoot: TransformNode | null = null;
-  private hoverFace: AbstractMesh | null = null;
   private hoverId: string | null = null;
+  private readonly hoverTweens = new Map<string, { from: CardPose; to: CardPose; elapsed: number }>();
   private motionFrom: CardPose | null = null;
   private elapsed = 0;
   private focused = "";
@@ -183,6 +183,7 @@ export class TablePreviewScreen {
     this.engine.resize();
     this.state = snapMotion(this.state);
     this.motionFrom = null;
+    this.dismissHover();
     this.cameraFrame = this.framedCamera(this.state.camera);
     this.applyCamera();
     this.snapAll();
@@ -347,7 +348,6 @@ export class TablePreviewScreen {
     this.buildTable(scene);
     this.buildCards(scene, canvases, shadows);
     this.buildDivider(scene);
-    this.buildHoverCard(scene);
     this.buildGui(scene);
     this.snapAll();
     this.syncView();
@@ -394,18 +394,6 @@ export class TablePreviewScreen {
     mesh.receiveShadows = false;
   }
 
-  private buildHoverCard(scene: Scene): void {
-    const root = new TransformNode("hover-card", scene);
-    const face = MeshBuilder.CreatePlane("hover-face", { width: CARD_WIDTH * 1.7, height: CARD_HEIGHT * 1.7 }, scene);
-    face.parent = root;
-    face.rotation.x = Math.PI / 2;
-    face.position.y = 0.02;
-    face.isPickable = false;
-    root.setEnabled(false);
-    this.hoverRoot = root;
-    this.hoverFace = face;
-  }
-
   private pointerOverChrome(): boolean {
     if (!this.scene) return false;
     return this.scene.pointerX < 292 || this.scene.pointerX > this.canvas.clientWidth - 24;
@@ -413,35 +401,60 @@ export class TablePreviewScreen {
 
   private hoverFromPointer(mesh: AbstractMesh | null): void {
     if (!this.state || this.state.inspectingId || this.state.motion) {
-      this.clearHover();
+      this.releaseHover();
       return;
     }
     const cardId = cardIdOf(mesh);
-    if (!cardId || !this.nodes.has(cardId)) {
-      this.clearHover();
+    const card = cardId ? this.state.cards.find((entry) => entry.instanceId === cardId) : undefined;
+    if (!cardId || !card || !this.nodes.has(cardId) || this.hidesFace(card)) {
+      this.releaseHover();
       return;
     }
     if (this.hoverId === cardId) return;
-    const nodes = this.nodes.get(cardId);
-    const card = this.state.cards.find((entry) => entry.instanceId === cardId);
-    if (!nodes || !card || !this.hoverRoot || !this.hoverFace) return;
-    const faceDown = card.zone === "deck";
-    this.hoverFace.material = faceDown ? nodes.back.material : nodes.front.material;
-    const pose = hoverPose(this.cameraFrame);
-    this.hoverRoot.position.set(pose.position.x, pose.position.y, pose.position.z);
-    this.hoverRoot.rotation.set(pose.rotation.x, pose.rotation.y, pose.rotation.z);
-    this.hoverRoot.setEnabled(true);
+    this.releaseHover();
     this.hoverId = cardId;
+    this.tweenCard(cardId, hoverPose(this.poseOf(cardId), this.cameraFrame));
     if (this.nameText) this.nameText.text = card.name;
   }
 
-  private clearHover(): void {
-    if (!this.hoverId && !this.hoverRoot?.isEnabled()) return;
+  private hidesFace(card: { zone: string; seat: string }): boolean {
+    return card.zone === "deck" || (card.seat === "opponent" && card.zone === "hand");
+  }
+
+  private releaseHover(): void {
+    if (!this.hoverId) {
+      this.restoreHoverName();
+      return;
+    }
+    const id = this.hoverId;
     this.hoverId = null;
-    this.hoverRoot?.setEnabled(false);
+    this.tweenCard(id, this.poseOf(id));
+    this.restoreHoverName();
+  }
+
+  private dismissHover(): void {
+    this.hoverTweens.clear();
+    this.hoverId = null;
+    this.restoreHoverName();
+  }
+
+  private tweenCard(id: string, to: CardPose): void {
+    const from = this.displayed.get(id) ?? this.poseOf(id);
+    this.hoverTweens.set(id, {
+      from: { position: { ...from.position }, rotation: { ...from.rotation }, scale: from.scale ?? 1 },
+      to: { position: { ...to.position }, rotation: { ...to.rotation }, scale: to.scale ?? 1 },
+      elapsed: 0,
+    });
+  }
+
+  private restoreHoverName(): void {
     if (!this.nameText || !this.state) return;
     const selected = this.state.cards.find((card) => card.instanceId === this.state?.selectedId);
     this.nameText.text = selected ? selected.name : "No card selected";
+  }
+
+  private clearHover(): void {
+    this.releaseHover();
   }
 
   private buildCards(scene: Scene, canvases: Map<string, HTMLCanvasElement>, shadows: ShadowGenerator): void {
@@ -666,11 +679,25 @@ export class TablePreviewScreen {
         if (!this.closing) this.handlers.onAccessibility();
       }
     }
+    this.advanceHover(this.state.reducedMotion ? 1000 : Math.min(dt, 64));
     this.scene.render();
   }
 
+  private advanceHover(step: number): void {
+    if (!this.state || this.hoverTweens.size === 0) return;
+    const finished: string[] = [];
+    for (const [id, tween] of this.hoverTweens) {
+      if (this.state.motion?.cardId === id) continue;
+      tween.elapsed += step;
+      const t = Math.min(1, tween.elapsed / 150);
+      this.applyPose(id, sampleHoverMotion(tween.from, tween.to, t));
+      if (t >= 1) finished.push(id);
+    }
+    for (const id of finished) this.hoverTweens.delete(id);
+  }
+
   private commit(result: CommandResult): void {
-    this.clearHover();
+    this.dismissHover();
     if (!this.state) return;
     const previousMotion = this.state.motion;
     const previousCamera = this.state.camera;
@@ -741,7 +768,11 @@ export class TablePreviewScreen {
     nodes.outline.setEnabled(selected);
     const pickable = !this.state.motion;
     for (const mesh of nodes.pickable) mesh.isPickable = pickable;
-    this.displayed.set(instanceId, { position: { ...pose.position }, rotation: { ...pose.rotation } });
+    this.displayed.set(instanceId, {
+      position: { ...pose.position },
+      rotation: { ...pose.rotation },
+      scale: pose.scale ?? 1,
+    });
   }
 
   private framedCamera(preset: DemoState["camera"]): CameraFrame {

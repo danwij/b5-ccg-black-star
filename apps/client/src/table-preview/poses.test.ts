@@ -18,6 +18,8 @@ import {
   motionDuration,
   projectNdc,
   sampleCardMotion,
+  sampleHoverMotion,
+  HOVER_SCALE,
   tableDivider,
   tableSlotPosition,
   type FieldCard,
@@ -146,16 +148,35 @@ describe("table preview poses", () => {
     expect(innerEdge).toBeGreaterThan(divider.depth / 2 + 0.8);
   });
 
-  it("faces a hovered card toward the player, closer than the table", () => {
+  it("turns a hovered card toward the player in place without scaling it", () => {
     const camera = frameCamera("medium", 16 / 9);
     const inspected = inspectPose(camera);
-    const hovered = hoverPose(camera);
     const table = tableSlotPosition(0);
     expect(distance(inspected.position, camera.position)).toBeLessThan(distance(table, camera.position));
     expect(inspected.rotation.x).toBeCloseTo(camera.beta);
-    expect(distance(hovered.position, camera.position)).toBeLessThan(distance(inspected.position, camera.position));
-    expect(hovered.rotation.x).toBeCloseTo(camera.beta);
-    expect(hovered.rotation.y).toBe(0);
+    const near = layoutPose({ zone: "table", order: 0, handCount: 5, deckCount: 16 });
+    const far = layoutPose({ zone: "table", order: 1, handCount: 5, deckCount: 16, seat: "opponent" });
+    const nearHover = hoverPose(near, camera);
+    const farHover = hoverPose(far, camera);
+    expect(nearHover.scale).toBe(HOVER_SCALE);
+    expect(farHover.scale).toBe(HOVER_SCALE);
+    expect(nearHover.rotation.x).toBeCloseTo(camera.beta);
+    expect(farHover.rotation.x).toBeCloseTo(camera.beta);
+    expect(farHover.rotation.y).toBe(0);
+    expect(nearHover.position.x).toBeCloseTo(near.position.x);
+    expect(nearHover.position.z).toBeCloseTo(near.position.z);
+    expect(farHover.position.x).toBeCloseTo(far.position.x);
+    expect(farHover.position.z).toBeCloseTo(far.position.z);
+    expect(nearHover.position.y - near.position.y).toBeGreaterThan(0.4);
+    expect(nearHover.position.y - near.position.y).toBeLessThan(CARD_HEIGHT);
+    expect(distance(nearHover.position, near.position)).toBeLessThan(CARD_HEIGHT);
+    const mid = sampleHoverMotion(near, nearHover, 0.2);
+    expect(sampleHoverMotion(near, nearHover, 0).scale).toBe(1);
+    expect(sampleHoverMotion(near, nearHover, 1).scale).toBe(HOVER_SCALE);
+    expect(mid.scale ?? 0).toBeGreaterThan(1);
+    expect(mid.scale ?? 0).toBeLessThan(HOVER_SCALE);
+    expect(sampleHoverMotion(near, nearHover, 1).position.x).toBeCloseTo(near.position.x);
+    expect(sampleHoverMotion(far, farHover, 0).rotation.y).toBeCloseTo(far.rotation.y);
   });
 
   it("uses the published durations and snaps reduced motion", () => {
