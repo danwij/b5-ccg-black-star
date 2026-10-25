@@ -4757,7 +4757,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a character.  If successful, this conflict becomes a character enhancement.  The enhancement prevents that character from attacking any of your characters.  If this conflict succeeds by 10 or more, the character also cannot oppose any conflict you initiate."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.asimov-laws"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "asimov_laws.webp"
@@ -4774,9 +4776,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.asimov-laws; docs/passive-conversion-five.md; phase4-passive-conversion-five.test.ts; passive-conversion-five-choice.test.ts; R1 Resolution/Enhancement/Aftermath/Sponsoring/Neutral.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -6914,7 +6916,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target one fleet you control.  If you win by 5 or more, this conflict becomes a fleet enhancement for that fleet.  During each ready round, place a bio-weapon token on the fleet.  The target fleet gains +1 Military for each bio-weapon token to a maximum of +5.  If you lose by 5 or more, discard one supporting or non-ambassador Inner Circle character."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.bio-weapon-discovery"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "bio-weapon_discovery.webp"
@@ -6931,9 +6935,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.bio-weapon-discovery; docs/passive-conversion-five.md; phase4-passive-conversion-five.test.ts; passive-conversion-five-choice.test.ts; R1 Resolution/Enhancement/Aftermath/Sponsoring/Neutral.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -13027,7 +13031,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If this conflict succeeds by 5 or more, this card becomes aftermath targeting your ambassador.  Your ambassador may sponsor characters from any race whose ambassador is not in play at 2 less influence cost."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.compatible-goals"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "compatible_goals.webp"
@@ -13044,9 +13050,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, aftermath-targeting, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.compatible-goals; docs/passive-conversion-five.md; phase4-passive-conversion-five.test.ts; passive-conversion-five-choice.test.ts; R1 Resolution/Enhancement/Aftermath/Sponsoring/Neutral.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -19429,7 +19435,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target another player's ambassador. Diplomacy may be used to support or oppose the conflict.  If successful, this card becomes an aftermath on the target ambassador, reducing all his abilities by 1 per 5 points by which the conflict succeeded (to a minimum of 0)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.dishonor"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "dishonor.webp"
@@ -19446,9 +19454,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.dishonor; docs/passive-conversion-five.md; phase4-passive-conversion-five.test.ts; passive-conversion-five-choice.test.ts; R1 Resolution/Enhancement/Aftermath/Sponsoring/Neutral.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -69076,7 +69084,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Unique. If successful, your ambassador gains a Vorlon Mark, and Babylon 5 and the Vorlons each gain +1 influence. If successful, this card becomes a Global Aftermath which gives any opposable conflict requiring Shadow Marks automatic opposition equal to Vorlon influence plus Babylon 5 influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.shining-beacon-in-space"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "shining_beacon_in_space.webp"
@@ -69093,9 +69103,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, aftermath-targeting, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.shining-beacon-in-space; docs/passive-conversion-five.md; phase4-passive-conversion-five.test.ts; passive-conversion-five-choice.test.ts; R1 Resolution/Enhancement/Aftermath/Sponsoring/Neutral.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

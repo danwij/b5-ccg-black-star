@@ -119,6 +119,8 @@ export interface CardInstance {
   activeIsaAftermathPolicy?: boolean;
   convertedCardType?: "aftermath" | "enhancement";
   convertedSubtypes?:string[];
+  conversionMargin?:number;
+  readyCounterRound?:number;
   resolutionDamageTurn?:number;
   effectCounters?:Record<string,number>;
   isaEnhancementRelay?: import("./faction-enhancement-targets").IsaEnhancementRelay;
@@ -456,7 +458,7 @@ export interface OperationRecord {
   readyReceipt?: ReadyActionReceipt;
   afterModifiers?: boolean;
   zoneBefore?: CardInstance["zone"];
-  discardedEnhancement?: Pick<CardInstance, "zone" | "attachedTo" | "hostAbilitySelection" | "hostAbilitySnapshot" | "chosenSponsorshipRace" | "linkedInstanceId" | "continuous" | "printedDelta" | "enhancedFactionSeat" | "combatRestrictions" | "sustainedAbility" | "neutralizedAtGeneration" | "readySkips" | "entryGeneration" | "convertedCardType" | "convertedSubtypes" | "effectCounters" | "resolutionDamageTurn"> & {chaos?:number};
+  discardedEnhancement?: Pick<CardInstance, "zone" | "attachedTo" | "hostAbilitySelection" | "hostAbilitySnapshot" | "chosenSponsorshipRace" | "linkedInstanceId" | "continuous" | "printedDelta" | "enhancedFactionSeat" | "combatRestrictions" | "sustainedAbility" | "neutralizedAtGeneration" | "readySkips" | "entryGeneration" | "convertedCardType" | "convertedSubtypes" | "conversionMargin" | "readyCounterRound" | "effectCounters" | "resolutionDamageTurn"> & {chaos?:number};
   discardedChildren?: Array<{ id: string; zone: CardInstance["zone"]; generation: number }>;
   priorController?: string;
   zoneChange?: "promote" | "discard";

@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 894 blocked printings; 41 assessed; 853 unreviewed. 87 work packages cover the assessed sample. These are not 87 missing engine primitives.
+Current generated pool: 889 blocked printings; 41 assessed; 848 unreviewed. 88 work packages cover the assessed sample. These are not 88 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,26 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### passive-conversion-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Completed five: host restrictions, fleet counters, absent-race sponsorship and global opposition.
+
+Cards:
+
+- Asimov Laws (owner:93; conflict; enabled)
+- Bio-Weapon Discovery (owner:135; conflict; enabled)
+- Compatible Goals (owner:254; conflict; enabled)
+- Dishonor (owner:381; conflict; enabled)
+- Shining Beacon in Space (owner:1354; conflict; enabled)
+
+Existing code to inspect: docs/passive-conversion-five.md; docs/persistent-conversion-five.md; R1 conflicts, enhancements, aftermaths, sponsoring and Neutral.
+
+Remaining assessment/work: Completed all five: 20,947 full-suite tests across 215 files, including 14,757 matrix cases and 116 exact-printing cases; 58 dedicated engine and four semantic client tests. Coverage is 827 enabled / 889 blocked / 13 overlay-linked and the exact-five immutable-data audit passes. Reuse explicit ambassador/global conversion destinations, margin gates and snapshots, host-owned Ready-round counters, role-bound attachment transfer, absent-race sponsor quotes, public failure-penalty choices, live ability/automatic-opposition modifiers and reversible conversion metadata. Native Unique re-use and explicit alternate participation choices have discriminating regressions first demonstrated failing. Consolidated Position remains unselected for its separate threshold/protection worksheet.
+
+Acceptance focus: All clauses, native entry/score/attack/sponsor/penalty paths, exact thresholds, real penalty choices, public counters, blanking/departure/neutralization, snapshots, reversal and all five matrix layers before certification.
 
 ### persistent-conversion-five
 

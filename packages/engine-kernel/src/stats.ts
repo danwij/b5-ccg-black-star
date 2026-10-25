@@ -650,6 +650,7 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
     ) {
       total += abilityWhileBonus(state, card, otherBehavior.aftermath.hostAbilityWhile, ability, catalog);
     }
+    if(other.attachedTo===card.id && other.convertedCardType==="aftermath" && otherBehavior?.aftermath?.hostAbilityPenaltyPerMargin && !cardTextBlanked(state,other,catalog))total-=Math.floor((other.conversionMargin??0)/otherBehavior.aftermath.hostAbilityPenaltyPerMargin);
     if (other.attachedTo === card.id && otherBehavior?.aftermath?.hostAbilityBonus?.ability === ability && !blocksIncrease && !cardTextBlanked(state, other, catalog)) total += otherBehavior.aftermath.hostAbilityBonus.amount;
     if (other.attachedTo === card.id && otherBehavior?.aftermath?.chooseAbilityPerSupportingFaction &&
         other.aftermathDevelopment?.hostGeneration === card.entryGeneration && other.aftermathDevelopment.ability === ability && !blocksIncrease && !cardTextBlanked(state, other, catalog)) total += other.aftermathDevelopment.amount ?? 0;
@@ -771,6 +772,8 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
     const enhancement = cardTextBlanked(state, attached, catalog) ? undefined : getBehavior(attachedBehaviorId)?.enhancement;
     if (!blocksIncrease && enhancement?.hostHighestAbilityBonus && attached.hostAbilitySelection?.ability === ability && attached.hostAbilitySelection.hostGeneration === card.entryGeneration) total += enhancement.hostHighestAbilityBonus;
     if(!blocksIncrease && enhancement?.initiativeAbilitySnapshot?.ability===ability && attached.hostAbilitySnapshot?.hostGeneration===card.entryGeneration)total+=attached.hostAbilitySnapshot.amount;
+    const counter=enhancement?.readyHostCounter;
+    if(!blocksIncrease && attached.convertedCardType==="enhancement" && counter?.ability===ability)total+=Math.min(counter.maximum,card.effectCounters?.[counter.name]??0);
     const targeted = enhancement?.hostAbilityWhenFactionTargeted;
     if (!blocksIncrease && targeted?.ability === ability && state.conflicts.some(conflict => (conflict.status === "initiated" || conflict.status === "resolved") && conflict.type === targeted.conflictType && conflictTargetsController(state, conflict, targeted.faction === "source" ? attached.controllerSeat : card.controllerSeat))) total += targeted.amount;
     const scaled = enhancement?.hostAbilityPerBabylonInfluence;

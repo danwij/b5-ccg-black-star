@@ -2,10 +2,56 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 894,
+  "blockedCount": 889,
   "assessedBlockedCount": 41,
-  "unreviewedCount": 853,
+  "unreviewedCount": 848,
   "tasks": [
+    {
+      "id": "passive-conversion-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:93",
+          "name": "Asimov Laws",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "Target a character.  If successful, this conflict becomes a character enhancement.  The enhancement prevents that character from attacking any of your characters.  If this conflict succeeds by 10 or more, the character also cannot oppose any conflict you initiate."
+        },
+        {
+          "id": "owner:135",
+          "name": "Bio-Weapon Discovery",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "Target one fleet you control.  If you win by 5 or more, this conflict becomes a fleet enhancement for that fleet.  During each ready round, place a bio-weapon token on the fleet.  The target fleet gains +1 Military for each bio-weapon token to a maximum of +5.  If you lose by 5 or more, discard one supporting or non-ambassador Inner Circle character."
+        },
+        {
+          "id": "owner:254",
+          "name": "Compatible Goals",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "If this conflict succeeds by 5 or more, this card becomes aftermath targeting your ambassador.  Your ambassador may sponsor characters from any race whose ambassador is not in play at 2 less influence cost."
+        },
+        {
+          "id": "owner:381",
+          "name": "Dishonor",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "Target another player's ambassador. Diplomacy may be used to support or oppose the conflict.  If successful, this card becomes an aftermath on the target ambassador, reducing all his abilities by 1 per 5 points by which the conflict succeeded (to a minimum of 0)."
+        },
+        {
+          "id": "owner:1354",
+          "name": "Shining Beacon in Space",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "Unique. If successful, your ambassador gains a Vorlon Mark, and Babylon 5 and the Vorlons each gain +1 influence. If successful, this card becomes a Global Aftermath which gives any opposable conflict requiring Shadow Marks automatic opposition equal to Vorlon influence plus Babylon 5 influence."
+        }
+      ],
+      "capability": "Completed five: host restrictions, fleet counters, absent-race sponsorship and global opposition",
+      "evidence": "docs/passive-conversion-five.md; docs/persistent-conversion-five.md; R1 conflicts, enhancements, aftermaths, sponsoring and Neutral",
+      "gap": "Completed all five: 20,947 full-suite tests across 215 files, including 14,757 matrix cases and 116 exact-printing cases; 58 dedicated engine and four semantic client tests. Coverage is 827 enabled / 889 blocked / 13 overlay-linked and the exact-five immutable-data audit passes. Reuse explicit ambassador/global conversion destinations, margin gates and snapshots, host-owned Ready-round counters, role-bound attachment transfer, absent-race sponsor quotes, public failure-penalty choices, live ability/automatic-opposition modifiers and reversible conversion metadata. Native Unique re-use and explicit alternate participation choices have discriminating regressions first demonstrated failing. Consolidated Position remains unselected for its separate threshold/protection worksheet.",
+      "acceptance": "All clauses, native entry/score/attack/sponsor/penalty paths, exact thresholds, real penalty choices, public counters, blanking/departure/neutralization, snapshots, reversal and all five matrix layers before certification.",
+      "blockedCount": 0
+    },
     {
       "id": "persistent-conversion-five",
       "category": "extension-needed",
@@ -3091,12 +3137,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:93",
-      "name": "Asimov Laws",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:95",
       "name": "Assault Troops",
       "type": "enhancement",
@@ -3184,12 +3224,6 @@
       "id": "owner:134",
       "name": "Bio-Adaptive Shielding",
       "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:135",
-      "name": "Bio-Weapon Discovery",
-      "type": "conflict",
       "category": "unreviewed"
     },
     {
@@ -3460,12 +3494,6 @@
       "id": "owner:252",
       "name": "Commerce Raiding",
       "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:254",
-      "name": "Compatible Goals",
-      "type": "conflict",
       "category": "unreviewed"
     },
     {
@@ -3880,12 +3908,6 @@
       "id": "owner:378",
       "name": "Disciple of Light",
       "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:381",
-      "name": "Dishonor",
-      "type": "conflict",
       "category": "unreviewed"
     },
     {
@@ -6880,12 +6902,6 @@
       "id": "owner:1352",
       "name": "Sheridan Starkiller",
       "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1354",
-      "name": "Shining Beacon in Space",
-      "type": "conflict",
       "category": "unreviewed"
     },
     {

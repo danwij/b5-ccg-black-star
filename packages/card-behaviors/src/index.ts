@@ -423,8 +423,9 @@ export type EffectOp =
   | { op: "attachSelfAsEnhancementOnConflictTarget" }
   /** Supplement Security: leave this conflict card in support as an unattached faction enhancement. */
   | { op: "attachSelfAsFactionEnhancement" }
-  | { op: "convertConflict"; cardType:"enhancement"|"aftermath"; target:"faction"|"conflict-target"; subtypes:string[]; marginTokens?:string }
+  | { op: "convertConflict"; cardType:"enhancement"|"aftermath"; target:"faction"|"conflict-target"|"ambassador"|"global"; subtypes:string[]; minimumMargin?:number; marginTokens?:string }
   | { op: "fullyHealCharacter" }
+  | { op: "discardControlledCharacterOnFailure"; margin:number }
   /**
    * News of Defeat: rewritten in finishAftermathPlay after the actor picks an ability —
    * reduce the target faction ambassador's chosen printed ability by `amount`.
@@ -1106,6 +1107,9 @@ export interface GroupBehavior {
 
 /** Enhancement continuous / activated effects. */
 export interface EnhancementBehavior {
+  hostCannotAttackControllerCharacters?:boolean;
+  hostCannotOpposeControllerAtMargin?:number;
+  readyHostCounter?:{name:string;ability:AbilityName;maximum:number};
   additionalHandInspectionConflict?: boolean;
   requireOwnAssistant?: boolean;
   requireHostMark?: MarkName;
@@ -1409,6 +1413,8 @@ export interface CrusadeBehavior {
 }
 
 export interface ConflictBehavior {
+  /** Offer the allowed native, alternate and converted abilities before rotating. */
+  chooseAlternateParticipation?:boolean;
   participantAnyTraits?: string[];
   singleHighestParticipation?: boolean;
   uniqueLeadingHandDiscard?: boolean;
@@ -1459,6 +1465,7 @@ export interface ConflictBehavior {
    * whose unrest is in `requireControllerUnrest`.
    */
   targetFleet?: {
+    ownController?:boolean;
     ownRaceOtherController: boolean;
     otherController?: boolean;
     requireControllerUnrest?: readonly number[];
@@ -1480,6 +1487,7 @@ export interface ConflictBehavior {
   targetAnyInPlay?: boolean;
   /** Target a supporting character (Shadow Symbiont). */
   targetCharacter?: {
+    ambassador?:boolean;
     supporting: boolean;
     ownController?: boolean;
     requireNoMark?: MarkName;
@@ -1588,6 +1596,11 @@ export interface EnhancementOpenControlByPurge {
 }
 
 export interface AftermathBehavior {
+  /** Role-bound attachment follows a change of faction ambassador without re-entry. */
+  ambassadorOnlyAttachment?:boolean;
+  hostAbilityPenaltyPerMargin?:number;
+  hostSponsorAbsentRaceDiscount?:number;
+  shadowMarkConflictOpposition?:boolean;
   conflictConversionOnly?:boolean;
   resolutionEndDamage?:number;
   attackMark?: "opposing-player" | "neutralizing-attacker";
@@ -2018,6 +2031,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"character.trakis",character:{activated:{rotate:true,influenceCost:4,target:"any-in-play",validateTargets:true,hiddenCardAction:"guess-contingency",ops:[]}}}),
   behavior({id:"enhancement.psi-spies",enhancement:{activated:{rotate:true,target:"any-in-play",validateTargets:true,contingencyInspectionTeeps:true,ops:[]}}}),
   behavior({id:"enhancement.snoop",enhancement:{attachTo:"character",requireHostMark:"conspiracy",allowNeutralizedHost:true,hostAbilityAction:{effect:"inspect-contingency"}}}),
+  behavior({id:"conflict.asimov-laws",conflict:{conflictType:"psi",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,validateTargetEntries:true,targetCharacter:{supporting:false},onWin:[{op:"convertConflict",cardType:"enhancement",target:"conflict-target",subtypes:["Character"]}]},enhancement:{hostCannotAttackControllerCharacters:true,hostCannotOpposeControllerAtMargin:10}}),
+  behavior({id:"conflict.bio-weapon-discovery",conflict:{conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,validateTargetEntries:true,targetFleet:{ownRaceOtherController:false,ownController:true},onWin:[{op:"convertConflict",cardType:"enhancement",target:"conflict-target",subtypes:["Fleet"],minimumMargin:5}],onLose:[{op:"discardControlledCharacterOnFailure",margin:5}]},enhancement:{readyHostCounter:{name:"bio-weapon",ability:"military",maximum:5}}}),
+  behavior({id:"conflict.compatible-goals",conflict:{conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,onWin:[{op:"convertConflict",cardType:"aftermath",target:"ambassador",subtypes:[],minimumMargin:5}]},aftermath:{conflictConversionOnly:true,needsWon:null,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,ops:[],ambassadorOnlyAttachment:true,hostSponsorAbsentRaceDiscount:2}}),
+  behavior({id:"conflict.dishonor",conflict:{conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,validateTargetEntries:true,targetCharacter:{supporting:false,otherController:true,ambassador:true},chooseAlternateParticipation:true,allowAlternateParticipation:["diplomacy"],onWin:[{op:"convertConflict",cardType:"aftermath",target:"conflict-target",subtypes:[]}]},aftermath:{conflictConversionOnly:true,needsWon:null,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,ops:[],hostAbilityPenaltyPerMargin:5}}),
+  behavior({id:"conflict.shining-beacon-in-space",conflict:{conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,onWin:[{op:"addMark",mark:"vorlon",amount:1,toActorAmbassador:true},{op:"gainBabylonInfluence",amount:1},{op:"gainVorlonInfluence",amount:1},{op:"convertConflict",cardType:"aftermath",target:"global",subtypes:["Global"]}]},aftermath:{conflictConversionOnly:true,needsWon:null,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,ops:[],shadowMarkConflictOpposition:true}}),
   behavior({id:"conflict.cannot-run-out-of-time",conflict:{conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,onWin:[{op:"convertConflict",cardType:"aftermath",target:"faction",subtypes:["Won"]}]},aftermath:{conflictConversionOnly:true,needsWon:null,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,ops:[],activated:{requireConvertedType:"aftermath",requireFactionEnhancement:true,rotate:false,allowRotated:true,discardSelf:true,target:"none",validateTargets:true,ops:[{op:"turnRule",kind:"no-victory-checks"}]}}}),
   behavior({id:"conflict.hunter-prey",conflict:{conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,onWin:[{op:"convertConflict",cardType:"enhancement",target:"faction",subtypes:["Faction"]}]},enhancement:{activated:{requireConvertedType:"enhancement",requireFactionEnhancement:true,rotate:true,target:"conflict",conflictType:"intrigue",chosenConflictStrength:{amount:2},validateTargets:true,ops:[]}}}),
   behavior({id:"conflict.probes",conflict:{conflictType:"leadership",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,onWin:[{op:"convertConflict",cardType:"enhancement",target:"faction",subtypes:["Faction"],marginTokens:"probe"}]},enhancement:{activated:{requireConvertedType:"enhancement",requireFactionEnhancement:true,rotate:true,target:"conflict",chosenConflictStrength:{token:"probe"},validateTargets:true,ops:[]}}}),
