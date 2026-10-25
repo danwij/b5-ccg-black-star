@@ -1,13 +1,13 @@
 # Generated blocked-card inventory
 
-Generated: 2026-10-25T13:53:17.033Z
+Generated: 2026-10-25T15:05:22.668Z
 
 ## Totals
 
 | State | Count |
 | --- | ---: |
-| Enabled | 827 |
-| Blocked | 889 |
+| Enabled | 832 |
+| Blocked | 884 |
 | Overlay-linked (normalized) | 13 |
 | Owner printings | 1729 |
 
@@ -15,9 +15,9 @@ Generated: 2026-10-25T13:53:17.033Z
 
 - **event**: 173
 - **conflict**: 164
-- **character**: 150
-- **enhancement**: 143
-- **aftermath**: 81
+- **character**: 147
+- **enhancement**: 142
+- **aftermath**: 80
 - **agenda**: 69
 - **contingency**: 48
 - **fleet**: 24
@@ -26,16 +26,16 @@ Generated: 2026-10-25T13:53:17.033Z
 
 ## Blocked by triage bucket (multi-label)
 
-- **influence-economy**: 274
-- **activated-rotate**: 245
-- **marks**: 228
-- **sponsorship-replace**: 192
+- **influence-economy**: 273
+- **activated-rotate**: 242
+- **marks**: 226
+- **sponsorship-replace**: 190
 - **conflict-declare**: 164
-- **damage-attack**: 158
-- **aftermath-targeting**: 127
+- **damage-attack**: 153
+- **aftermath-targeting**: 126
 - **enhancement-attach**: 112
 - **agenda**: 102
-- **vote-isa-war-civil**: 82
+- **vote-isa-war-civil**: 80
 - **complex-unclassified**: 64
 - **contingency**: 61
 - **search-shuffle**: 55
@@ -43,7 +43,7 @@ Generated: 2026-10-25T13:53:17.033Z
 
 ## Blocked by reason class
 
-- **needs-manual-worksheet**: 889
+- **needs-manual-worksheet**: 884
 
 ## Sample blocked rows (first 80 by type then name)
 
@@ -120,7 +120,6 @@ Generated: 2026-10-25T13:53:17.033Z
 | aftermath | The Trap Is Sprung | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, aftermath-targeting, activated-rotate] wave=blocked |
 | aftermath | There Is Danger, Remember | — | Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked |
 | aftermath | Toast to Victory | — | Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked |
-| aftermath | Touched By Vorlons | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, aftermath-targeting] wave=blocked |
 | aftermath | Unauthorized Scan | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, aftermath-targeting] wave=blocked |
 | aftermath | United We Stand | — | Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, activated-rotate] wave=blocked |
 | aftermath | Universal Enemy | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, aftermath-targeting] wave=blocked |
@@ -129,5 +128,6 @@ Generated: 2026-10-25T13:53:17.033Z
 | aftermath | Valen's War | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, aftermath-targeting] wave=blocked |
 | aftermath | Vicious Rumors | — | Blocked: Needs manual behavior worksheet. buckets=[marks, aftermath-targeting] wave=blocked |
 | aftermath | Walkabout | — | Blocked: Needs manual behavior worksheet. buckets=[marks, aftermath-targeting] wave=blocked |
+| aftermath | We Are Both Damned | — | Blocked: Needs manual behavior worksheet. buckets=[marks, aftermath-targeting] wave=blocked |
 
-_Full blocked set: 889 definitions in owner-pool.json with coverage blocked._
+_Full blocked set: 884 definitions in owner-pool.json with coverage blocked._

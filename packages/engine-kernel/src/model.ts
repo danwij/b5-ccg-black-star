@@ -121,6 +121,7 @@ export interface CardInstance {
   convertedSubtypes?:string[];
   conversionMargin?:number;
   readyCounterRound?:number;
+  readyHealingRound?:number;
   resolutionDamageTurn?:number;
   effectCounters?:Record<string,number>;
   isaEnhancementRelay?: import("./faction-enhancement-targets").IsaEnhancementRelay;
@@ -312,6 +313,7 @@ export interface Commitment {
 }
 
 export interface ConflictState {
+  attackedReductions?:Array<{amount:number;seatId:string;turn:number;cardActionId?:string}>;
   characterContributionReductions?:Array<{id:string;amount:number;turn:number;cardActionId?:string}>;
   resolutionOppositionOffers?:string[];
   characterOutcomeRewards?: string[];
@@ -458,7 +460,7 @@ export interface OperationRecord {
   readyReceipt?: ReadyActionReceipt;
   afterModifiers?: boolean;
   zoneBefore?: CardInstance["zone"];
-  discardedEnhancement?: Pick<CardInstance, "zone" | "attachedTo" | "hostAbilitySelection" | "hostAbilitySnapshot" | "chosenSponsorshipRace" | "linkedInstanceId" | "continuous" | "printedDelta" | "enhancedFactionSeat" | "combatRestrictions" | "sustainedAbility" | "neutralizedAtGeneration" | "readySkips" | "entryGeneration" | "convertedCardType" | "convertedSubtypes" | "conversionMargin" | "readyCounterRound" | "effectCounters" | "resolutionDamageTurn"> & {chaos?:number};
+  discardedEnhancement?: Pick<CardInstance, "zone" | "attachedTo" | "hostAbilitySelection" | "hostAbilitySnapshot" | "chosenSponsorshipRace" | "linkedInstanceId" | "continuous" | "printedDelta" | "enhancedFactionSeat" | "combatRestrictions" | "sustainedAbility" | "neutralizedAtGeneration" | "readySkips" | "entryGeneration" | "convertedCardType" | "convertedSubtypes" | "conversionMargin" | "readyCounterRound" | "readyHealingRound" | "effectCounters" | "resolutionDamageTurn"> & {chaos?:number};
   discardedChildren?: Array<{ id: string; zone: CardInstance["zone"]; generation: number }>;
   priorController?: string;
   zoneChange?: "promote" | "discard";
@@ -666,6 +668,7 @@ export interface MatchState {
   actionBans?: Array<{id:string;sourceId:string;generation:number;turn:number;key:string}>;
 
   conflictPolicies?: ConflictPolicyEffect[];
+  readyHealingQueue?:Array<{sourceId:string;generation:number;targetId:string;targetGeneration:number;actor:string;round:number}>;
   turnRules?: TurnRuleEffect[];
   matchId: string;
   version: number;

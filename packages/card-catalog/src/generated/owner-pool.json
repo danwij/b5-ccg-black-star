@@ -20416,7 +20416,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Any ISA Member may sponsor Dr. Sarah Chambers at normal cost. As an action, rotate Dr. Sarah Chambers and target a conflict. When your participants in that conflict are attacked, they take 1 less damage. Or rotate Dr. Sarah Chambers as an action to remove all damage or 1 severe damage from a character, or to unneutralize a neutralized character who has no severe damage tokens."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.dr-sarah-chambers"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "dr._sarah_chambers_(brown_smock).webp"
@@ -20433,9 +20435,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, sponsorship-replace, vote-isa-war-civil, activated-rotate] wave=politics",
+    "coverageNote": "Enabled published-original-v1: character.dr-sarah-chambers; docs/shared-healing-five.md; phase4-shared-healing-five.test.ts; shared-healing-five-choice.test.ts; R1 Healing/Ready/Base ability/Aftermath/Marks; C20-C22/C38.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -20469,7 +20471,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Any ISA Member may sponsor Dr. Sarah Chambers at normal cost. As an action, rotate Dr. Sarah Chambers and target a conflict. When your participants in that conflict are attacked, they take 1 less damage. Or rotate Dr. Sarah Chambers as an action to remove all damage or 1 severe damage from a character, or to unneutralize a neutralized character who has no severe damage tokens."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.dr-sarah-chambers"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "dr._sarah_chambers_(purple_smock).webp"
@@ -20486,9 +20490,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, sponsorship-replace, vote-isa-war-civil, activated-rotate] wave=politics",
+    "coverageNote": "Enabled published-original-v1: character.dr-sarah-chambers; docs/shared-healing-five.md; phase4-shared-healing-five.test.ts; shared-healing-five-choice.test.ts; R1 Healing/Ready/Base ability/Aftermath/Marks; C20-C22/C38.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -45351,7 +45355,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Any player may apply 6 influence to remove one point of severe damage from any target character with no Shadow or Vorlon Marks. Any player may apply 6 influence to remove all normal damage from any ready character with no Shadow or Vorlon Marks."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.med-lab"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "med_lab.webp"
@@ -45368,9 +45374,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, damage-attack, marks] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: enhancement.med-lab; docs/shared-healing-five.md; phase4-shared-healing-five.test.ts; shared-healing-five-choice.test.ts; R1 Healing/Ready/Base ability/Aftermath/Marks; C20-C22/C38.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -71490,7 +71496,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate to remove all damage tokens from a character who has not been neutralized, or up to 2 severe damage tokens from a neutralized character.  Any player may rotate Stephen Franklin as an action to heal the player's ambassador (as above) if the ambassador is injured."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.stephen-franklin"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "stephen_franklin.webp"
@@ -71507,9 +71515,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.stephen-franklin; docs/shared-healing-five.md; phase4-shared-healing-five.test.ts; shared-healing-five-choice.test.ts; R1 Healing/Ready/Base ability/Aftermath/Marks; C20-C22/C38.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -79090,7 +79098,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Limited. Target a Participant Character with a base Psi of 13 or higher in a faction with no Shadow Marks. The target gains a Vorlon Mark and a Strife Mark. During each Ready Round, remove up to 5 damage or 2 severe damage from the character."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.touched-by-vorlons"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "touched_by_vorlons.webp"
@@ -79107,9 +79117,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, aftermath-targeting] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: aftermath.touched-by-vorlons; docs/shared-healing-five.md; phase4-shared-healing-five.test.ts; shared-healing-five-choice.test.ts; R1 Healing/Ready/Base ability/Aftermath/Marks; C20-C22/C38.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

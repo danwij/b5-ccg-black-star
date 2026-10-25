@@ -1,3 +1,4 @@
+import {healingIds,probeHealing} from "../shared-healing-five-fixtures";
 import {passiveConversionIds,probePassiveConversion} from "../passive-conversion-five-fixtures";
 import {conversionIds as persistentConversionIds,probeConversion} from "../persistent-conversion-five-fixtures";
 import {zathrasIds,probeZathras} from "../zathras-five-fixtures";
@@ -310,6 +311,7 @@ export function probeSpot(plan: CardTestPlan): void {
  * attack exchange / participation / influence floors.
  */
 export function probeCore(plan: CardTestPlan): void {
+  if(healingIds.includes(plan.card.id)){probeHealing(plan.card);return;}
   if(passiveConversionIds.includes(plan.card.id)){probePassiveConversion(plan.card);return;}
   if(persistentConversionIds.includes(plan.card.id)){probeConversion(plan.card);return;}
   if(zathrasIds.includes(plan.card.id)){probeZathras(plan.card);return;}
@@ -381,6 +383,7 @@ export function probeCore(plan: CardTestPlan): void {
  * Also asserts the nearest illegal neighbor when a target kind exists.
  */
 export function probeMechanism(plan: CardTestPlan): void {
+  if(healingIds.includes(plan.card.id)){probeHealing(plan.card);return;}
   if(passiveConversionIds.includes(plan.card.id)){probePassiveConversion(plan.card);return;}
   if(persistentConversionIds.includes(plan.card.id)){probeConversion(plan.card);return;}
   if(zathrasIds.includes(plan.card.id)){probeZathras(plan.card);return;}
@@ -2424,6 +2427,7 @@ export function probeMechanism(plan: CardTestPlan): void {
  * Asserts type eligibility and, for fleet-AOE aftermaths, that each fleet is a participant target.
  */
 export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefinition, interactType: CardType): void {
+  if(healingIds.includes(plan.card.id)){probeHealing(plan.card,counterpart);return;}
   if(passiveConversionIds.includes(plan.card.id)){probePassiveConversion(plan.card,counterpart);return;}
   if(persistentConversionIds.includes(plan.card.id)){probeConversion(plan.card,counterpart);return;}
   if(zathrasIds.includes(plan.card.id)){probeZathras(plan.card,counterpart);return;}
@@ -2775,6 +2779,7 @@ export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefini
  * Layer: property — short sequence keeps invariants after the card is in the match.
  */
 export function probeProperty(plan: CardTestPlan): void {
+  if(healingIds.includes(plan.card.id)){probeHealing(plan.card);return;}
   if(passiveConversionIds.includes(plan.card.id)){probePassiveConversion(plan.card);return;}
   if(persistentConversionIds.includes(plan.card.id)){probeConversion(plan.card);return;}
   if(zathrasIds.includes(plan.card.id)){probeZathras(plan.card);return;}

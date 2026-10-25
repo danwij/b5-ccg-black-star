@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 889 blocked printings; 41 assessed; 848 unreviewed. 88 work packages cover the assessed sample. These are not 88 missing engine primitives.
+Current generated pool: 884 blocked printings; 41 assessed; 843 unreviewed. 89 work packages cover the assessed sample. These are not 89 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,26 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### shared-healing-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Completed five: shared character healing, scoped conflict protection and optional Ready-round recovery.
+
+Cards:
+
+- Dr. Sarah Chambers (owner:400; character; enabled)
+- Dr. Sarah Chambers (owner:401; character; enabled)
+- Med Lab (owner:887; enhancement; enabled)
+- Stephen Franklin (owner:1401; character; enabled)
+- Touched By Vorlons (owner:1551; aftermath; enabled)
+
+Existing code to inspect: docs/shared-healing-five.md; R1 healing, Ready rounds, base abilities and aftermaths; native activation, damage and snapshot pipelines.
+
+Remaining assessment/work: Implemented all five complete printings: typed any-player activation with actor-owned costs, normal/severe/revival distinctions, optional quantities before payment and after rotation-triggered neutralization, canonical Sarah personality, ISA sponsorship, current participant attack reduction and source-owned Ready-healing continuations. Full regression: 21,135 tests across 217 files, including 14,891 matrix cases. Final participation-lifetime refinement passes 188 focused follow-up checks (50 engine, four client, 134 exact-printing matrix). Exact-five immutable-data audit passes; coverage is 832 enabled / 884 blocked / 13 overlay-linked. Doctor Franklin and Lazarenn remain blocked for their separate as-if-action worksheet.
+
+Acceptance focus: Full printed clauses for five owner printings; meaningful choices with single payment; exact actor/recipient rules; source/target generation, blanking and departure; real attacks, sponsorship and aftermath entry; snapshots, reversal and five-layer matrix before certification.
 
 ### passive-conversion-five
 

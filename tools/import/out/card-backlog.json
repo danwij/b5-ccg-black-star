@@ -2,10 +2,56 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 889,
+  "blockedCount": 884,
   "assessedBlockedCount": 41,
-  "unreviewedCount": 848,
+  "unreviewedCount": 843,
   "tasks": [
+    {
+      "id": "shared-healing-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:400",
+          "name": "Dr. Sarah Chambers",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Any ISA Member may sponsor Dr. Sarah Chambers at normal cost. As an action, rotate Dr. Sarah Chambers and target a conflict. When your participants in that conflict are attacked, they take 1 less damage. Or rotate Dr. Sarah Chambers as an action to remove all damage or 1 severe damage from a character, or to unneutralize a neutralized character who has no severe damage tokens."
+        },
+        {
+          "id": "owner:401",
+          "name": "Dr. Sarah Chambers",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Any ISA Member may sponsor Dr. Sarah Chambers at normal cost. As an action, rotate Dr. Sarah Chambers and target a conflict. When your participants in that conflict are attacked, they take 1 less damage. Or rotate Dr. Sarah Chambers as an action to remove all damage or 1 severe damage from a character, or to unneutralize a neutralized character who has no severe damage tokens."
+        },
+        {
+          "id": "owner:887",
+          "name": "Med Lab",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "Any player may apply 6 influence to remove one point of severe damage from any target character with no Shadow or Vorlon Marks. Any player may apply 6 influence to remove all normal damage from any ready character with no Shadow or Vorlon Marks."
+        },
+        {
+          "id": "owner:1401",
+          "name": "Stephen Franklin",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Rotate to remove all damage tokens from a character who has not been neutralized, or up to 2 severe damage tokens from a neutralized character.  Any player may rotate Stephen Franklin as an action to heal the player's ambassador (as above) if the ambassador is injured."
+        },
+        {
+          "id": "owner:1551",
+          "name": "Touched By Vorlons",
+          "type": "aftermath",
+          "coverage": "enabled",
+          "effectiveText": "Limited. Target a Participant Character with a base Psi of 13 or higher in a faction with no Shadow Marks. The target gains a Vorlon Mark and a Strife Mark. During each Ready Round, remove up to 5 damage or 2 severe damage from the character."
+        }
+      ],
+      "capability": "Completed five: shared character healing, scoped conflict protection and optional Ready-round recovery",
+      "evidence": "docs/shared-healing-five.md; R1 healing, Ready rounds, base abilities and aftermaths; native activation, damage and snapshot pipelines",
+      "gap": "Implemented all five complete printings: typed any-player activation with actor-owned costs, normal/severe/revival distinctions, optional quantities before payment and after rotation-triggered neutralization, canonical Sarah personality, ISA sponsorship, current participant attack reduction and source-owned Ready-healing continuations. Full regression: 21,135 tests across 217 files, including 14,891 matrix cases. Final participation-lifetime refinement passes 188 focused follow-up checks (50 engine, four client, 134 exact-printing matrix). Exact-five immutable-data audit passes; coverage is 832 enabled / 884 blocked / 13 overlay-linked. Doctor Franklin and Lazarenn remain blocked for their separate as-if-action worksheet.",
+      "acceptance": "Full printed clauses for five owner printings; meaningful choices with single payment; exact actor/recipient rules; source/target generation, blanking and departure; real attacks, sponsorship and aftermath entry; snapshots, reversal and five-layer matrix before certification.",
+      "blockedCount": 0
+    },
     {
       "id": "passive-conversion-five",
       "category": "extension-needed",
@@ -3971,18 +4017,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:400",
-      "name": "Dr. Sarah Chambers",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:401",
-      "name": "Dr. Sarah Chambers",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:407",
       "name": "Drakh Mothership",
       "type": "fleet",
@@ -5438,12 +5472,6 @@
       "id": "owner:883",
       "name": "Matthew Gideon",
       "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:887",
-      "name": "Med Lab",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {
@@ -7031,12 +7059,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1401",
-      "name": "Stephen Franklin",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1403",
       "name": "Stirring Rebuke",
       "type": "event",
@@ -7508,12 +7530,6 @@
       "id": "owner:1550",
       "name": "Total War",
       "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1551",
-      "name": "Touched By Vorlons",
-      "type": "aftermath",
       "category": "unreviewed"
     },
     {

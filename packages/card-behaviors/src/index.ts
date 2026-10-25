@@ -425,6 +425,7 @@ export type EffectOp =
   | { op: "attachSelfAsFactionEnhancement" }
   | { op: "convertConflict"; cardType:"enhancement"|"aftermath"; target:"faction"|"conflict-target"|"ambassador"|"global"; subtypes:string[]; minimumMargin?:number; marginTokens?:string }
   | { op: "fullyHealCharacter" }
+  | { op: "protectFactionParticipantsWhenAttacked"; amount:number }
   | { op: "discardControlledCharacterOnFailure"; margin:number }
   /**
    * News of Defeat: rewritten in finishAftermathPlay after the actor picks an ability —
@@ -663,6 +664,11 @@ export interface DiscardRecoveryAction {
 }
 
 export interface ActivatedBehavior {
+  anyPlayer?:boolean;
+  healing?: "normal"|"severe"|"unneutralize"|"stephen";
+  targetActorAmbassadorInjured?:boolean;
+  healingReadyTarget?:boolean;
+  healingNoElderMarks?:boolean;
   requireConvertedType?: "enhancement"|"aftermath";
   /** Fixed strength or a chosen quantity of counters, with an explicit conflict side. */
   chosenConflictStrength?: {amount:number}|{token:string};
@@ -836,6 +842,8 @@ export type DamageProtectionSpec =
   | { kind: "reduce"; amount: number; targetRace: string; scope: "all-damage" | "attacked" };
 
 export interface CharacterBehavior {
+  /** Effective personality shared by equivalent printings; imported keys remain immutable. */
+  personalityGroup?:string;
   zathrasReplacement?:boolean;
   personalityNames?:string[];
   requiredControllerRace?:string;
@@ -1107,6 +1115,7 @@ export interface GroupBehavior {
 
 /** Enhancement continuous / activated effects. */
 export interface EnhancementBehavior {
+  activatedChoices?:ActivatedBehavior[];
   hostCannotAttackControllerCharacters?:boolean;
   hostCannotOpposeControllerAtMargin?:number;
   readyHostCounter?:{name:string;ability:AbilityName;maximum:number};
@@ -1596,6 +1605,9 @@ export interface EnhancementOpenControlByPurge {
 }
 
 export interface AftermathBehavior {
+  readyHealing?:{normal:number;severe:number};
+  targetBaseAbility?:{ability:AbilityName;minimum:number};
+  targetFactionWithoutMark?:MarkName;
   /** Role-bound attachment follows a change of faction ambassador without re-entry. */
   ambassadorOnlyAttachment?:boolean;
   hostAbilityPenaltyPerMargin?:number;
@@ -1985,6 +1997,7 @@ export function activatedOf(behavior: Behavior | undefined): ActivatedBehavior |
 /** Activated options on characters, groups and aftermaths. */
 export function characterActivatedChoices(behavior: Behavior | undefined): ActivatedBehavior[] {
   if (behavior?.aftermath?.activatedChoices?.length) return [...behavior.aftermath.activatedChoices];
+  if (behavior?.enhancement?.activatedChoices?.length) return [...behavior.enhancement.activatedChoices];
   if (behavior?.group?.activatedChoices?.length) return [...behavior.group.activatedChoices];
   if (!behavior?.character) return [];
   if (behavior.character.activatedChoices?.length) return [...behavior.character.activatedChoices];
@@ -2031,6 +2044,10 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"character.trakis",character:{activated:{rotate:true,influenceCost:4,target:"any-in-play",validateTargets:true,hiddenCardAction:"guess-contingency",ops:[]}}}),
   behavior({id:"enhancement.psi-spies",enhancement:{activated:{rotate:true,target:"any-in-play",validateTargets:true,contingencyInspectionTeeps:true,ops:[]}}}),
   behavior({id:"enhancement.snoop",enhancement:{attachTo:"character",requireHostMark:"conspiracy",allowNeutralizedHost:true,hostAbilityAction:{effect:"inspect-contingency"}}}),
+  behavior({id:"character.dr-sarah-chambers",character:{personalityGroup:"sarah-chambers",sponsorAtNormalCostIfIsa:true,activatedChoices:[{choiceId:"protect",label:"Protect your participants in a conflict",rotate:true,target:"conflict",validateTargets:true,ops:[{op:"protectFactionParticipantsWhenAttacked",amount:1}]},{choiceId:"normal",label:"Remove all normal damage",rotate:true,target:"character",healing:"normal",validateTargets:true,ops:[]},{choiceId:"severe",label:"Remove one severe damage",rotate:true,target:"character",healing:"severe",validateTargets:true,ops:[]},{choiceId:"unneutralize",label:"Unneutralize a character with no severe damage",rotate:true,target:"character",healing:"unneutralize",validateTargets:true,ops:[]}]}}),
+  behavior({id:"character.stephen-franklin",character:{activatedChoices:[{choiceId:"heal",label:"Heal a character",rotate:true,target:"character",healing:"stephen",validateTargets:true,ops:[]},{choiceId:"ambassador",label:"Heal your injured ambassador",anyPlayer:true,rotate:true,target:"character",healing:"stephen",targetActorAmbassadorInjured:true,validateTargets:true,ops:[]}]}}),
+  behavior({id:"enhancement.med-lab",enhancement:{global:true,activatedChoices:[{choiceId:"severe",label:"Apply 6 to remove one severe damage",anyPlayer:true,rotate:false,allowRotated:true,influenceCost:6,target:"character",healing:"severe",healingNoElderMarks:true,validateTargets:true,ops:[]},{choiceId:"normal",label:"Apply 6 to remove all normal damage from a ready character",anyPlayer:true,rotate:false,allowRotated:true,influenceCost:6,target:"character",healing:"normal",healingReadyTarget:true,healingNoElderMarks:true,validateTargets:true,ops:[]}]}}),
+  behavior({id:"aftermath.touched-by-vorlons",symbolicMarks:true,aftermath:{needsWon:null,needsParticipant:true,anyPlayerMayPlay:true,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,target:"any-participant",participantTypes:["character"],requireTargetOwnController:false,requireTargetInitiatorFaction:false,allowParticipantLeaders:true,targetBaseAbility:{ability:"psi",minimum:13},targetFactionWithoutMark:"shadow",validateTargetEntries:true,remainsInPlay:true,uniquePerHost:true,readyHealing:{normal:5,severe:2},ops:[{op:"addMark",mark:"vorlon",amount:1},{op:"addMark",mark:"strife",amount:1}]}}),
   behavior({id:"conflict.asimov-laws",conflict:{conflictType:"psi",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,validateTargetEntries:true,targetCharacter:{supporting:false},onWin:[{op:"convertConflict",cardType:"enhancement",target:"conflict-target",subtypes:["Character"]}]},enhancement:{hostCannotAttackControllerCharacters:true,hostCannotOpposeControllerAtMargin:10}}),
   behavior({id:"conflict.bio-weapon-discovery",conflict:{conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,validateTargetEntries:true,targetFleet:{ownRaceOtherController:false,ownController:true},onWin:[{op:"convertConflict",cardType:"enhancement",target:"conflict-target",subtypes:["Fleet"],minimumMargin:5}],onLose:[{op:"discardControlledCharacterOnFailure",margin:5}]},enhancement:{readyHostCounter:{name:"bio-weapon",ability:"military",maximum:5}}}),
   behavior({id:"conflict.compatible-goals",conflict:{conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,onWin:[{op:"convertConflict",cardType:"aftermath",target:"ambassador",subtypes:[],minimumMargin:5}]},aftermath:{conflictConversionOnly:true,needsWon:null,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,ops:[],ambassadorOnlyAttachment:true,hostSponsorAbsentRaceDiscount:2}}),
