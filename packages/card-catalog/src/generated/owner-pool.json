@@ -9997,7 +9997,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Must replace your Elizabeth Lochley, transferring all attached cards and marks.  Babylon 5 has +1 influence while Captain Lochley is in play. As an action, rotate to apply support to a Crusade conflict equal to Babylon 5's influence. At resolution of any conflict targeting one of your characters, you may apply additional opposition to the conflict equal to Babylon 5's influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.captain-lochley"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "captain_lochley_(desk).webp"
@@ -10014,9 +10016,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, activated-rotate] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.captain-lochley; docs/replacement-defense-five.md; phase4-defense-five.test.ts; defense-five-choice.test.ts; R1 replacement/purge/entry/resolution; R2:p25:e8-e9,p49:e6-e7.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -10053,7 +10055,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Must replace your Elizabeth Lochley, transferring all attached cards and marks.  Babylon 5 has +1 influence while Captain Lochley is in play. As an action, rotate to apply support to a Crusade conflict equal to Babylon 5's influence. At resolution of any conflict targeting one of your characters, you may apply additional opposition to the conflict equal to Babylon 5's influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.captain-lochley"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "captain_lochley_(close_up).webp"
@@ -10070,9 +10074,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, activated-rotate] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.captain-lochley; docs/replacement-defense-five.md; phase4-defense-five.test.ts; defense-five-choice.test.ts; R1 replacement/purge/entry/resolution; R2:p25:e8-e9,p49:e6-e7.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -11897,7 +11901,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Only Human factions may play this card. Must replace Zack Allan or Mister Allan, transferring all attached cards and marks, except Conspiracy Marks. Promote Chief Allan when he enters play. Chief Allan counts +1 Intrigue for every 2 points of Babylon 5 Influence, +1 Diplomacy for every 4 points of Babylon 5 Influence, and +1 damage resistance for every 5 points of Babylon 5 Influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.chief-allan"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "chief_allan.webp"
@@ -11914,9 +11920,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.chief-allan; docs/replacement-defense-five.md; phase4-defense-five.test.ts; defense-five-choice.test.ts; R1 replacement/purge/entry/resolution; R2:p25:e8-e9,p49:e6-e7.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -14369,7 +14375,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "May replace Hedronn, transferring all attached cards and marks. Remove Hedronn from the game. You must purge one of your Vorlon Marks (if you have any) when Coplann enters play. When attacked, Coplann has +1 damage resistance for each Warrior Caste character in your Inner Circle."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.coplann"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "coplann.webp"
@@ -14386,9 +14394,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.coplann; docs/replacement-defense-five.md; phase4-defense-five.test.ts; defense-five-choice.test.ts; R1 replacement/purge/entry/resolution; R2:p25:e8-e9,p49:e6-e7.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -19990,7 +19998,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "May replace Private Durman. Remove Private Durman from the game.  Rotate and discard Dodger to discard one Lost Aftermath from a character you control."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.dodger"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "dodger.webp"
@@ -20007,9 +20017,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, aftermath-targeting, activated-rotate] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.dodger; docs/replacement-defense-five.md; phase4-defense-five.test.ts; defense-five-choice.test.ts; R1 replacement/purge/entry/resolution; R2:p25:e8-e9,p49:e6-e7.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,

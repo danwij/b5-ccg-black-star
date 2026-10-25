@@ -306,6 +306,7 @@ export interface Commitment {
 }
 
 export interface ConflictState {
+  resolutionOppositionOffers?:string[];
   characterOutcomeRewards?: string[];
   leadingInspectionSeat?: string;
   targetRace?: string;
@@ -627,6 +628,7 @@ export interface DrawRecord extends DrawContext {
 }
 
 export interface MatchState {
+  entryMarkPurges?:Array<{actor:string;sourceId:string;generation:number;mark:MarkName}>;
   inspectionQueue?: {actor:string;sourceId:string;allocations:Array<{seatId:string;amount:number}>};
   traitBenefits?: Array<{id:string;sourceId:string;sourceGeneration:number;targetId:string;generation:number;seatId:string}>;
   traitBenefitResume?: {pending:PendingChoice|null};

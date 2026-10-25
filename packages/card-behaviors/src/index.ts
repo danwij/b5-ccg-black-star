@@ -658,6 +658,9 @@ export interface DiscardRecoveryAction {
 }
 
 export interface ActivatedBehavior {
+  babylonSupport?:boolean;
+  requireConflictTrait?:string;
+  targetLostAftermathOnControlledCharacter?:boolean;
   targetOtherPlayerConflict?: boolean;
   hiddenCardAction?: "return-contingency" | "guess-contingency" | "retain-deck-top";
   /** Rotate a selected pool of teeps; current Psi must exceed both target-faction maxima. */
@@ -823,6 +826,16 @@ export type DamageProtectionSpec =
   | { kind: "reduce"; amount: number; targetRace: string; scope: "all-damage" | "attacked" };
 
 export interface CharacterBehavior {
+  personalityNames?:string[];
+  requiredControllerRace?:string;
+  promoteOnEntry?:boolean;
+  excludedReplacementMarks?:MarkName[];
+  purgeMarkOnEntry?:MarkName;
+  babylonInfluenceWhileInPlay?:number;
+  resolutionOppositionForOwnCharacter?:boolean;
+  abilitiesPerBabylonInfluence?:Array<{ability:AbilityName;per:number}>;
+  attackResistancePerBabylonInfluence?:number;
+  attackedResistancePerInnerCircleTrait?:string;
   replacementTerms?: {cost:number;ambassadorOnly?:boolean;discountTraits?:string[];targetMarks?:Array<{name:string;mark:MarkName;minimum:number}>};
   bonusTransferredMarkTypes?: boolean;
   traitCostDiscountPerMark?: {traits:string[];mark:MarkName};
@@ -1968,6 +1981,10 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"event.inflexible-plans",event:{influenceCost:1,target:"faction",allowSelfFactionTarget:true,targetFactionMark:"doom",recordEffects:true,ops:[{op:"reduceDuplicateEvents"}]}}),
   behavior({id:"event.hidden-knowledge",event:{target:"none",influenceCost:0,marksRequired:2,requireFactionMarks:{mark:"vorlon",amount:2},chooseInfluence:"per-player-inspection",recordEffects:true,ops:[{op:"inspectPaidDecks"}]}}),
   behavior({id:"character.centauri-telepath",character:{activated:{rotate:true,target:"faction",allowSelfFactionTarget:true,validateTargets:true,ops:[{op:"inspectRandomHandAndTop",amount:3}]}}}),
+  behavior({id:"character.captain-lochley",character:{personalityNames:["Captain Lochley","Elizabeth Lochley"],canReplaceNamed:["Elizabeth Lochley"],mustReplaceNamed:["Elizabeth Lochley"],transferAllReplacementAttachments:true,transferReplacementMarks:true,babylonInfluenceWhileInPlay:1,resolutionOppositionForOwnCharacter:true,activated:{rotate:true,target:"conflict",requireConflictTrait:"Crusade",babylonSupport:true,validateTargets:true,ops:[]}}}),
+  behavior({id:"character.chief-allan",character:{requiredControllerRace:"Human",canReplaceNamed:["Zack Allan","Mister Allan"],mustReplaceNamed:["Zack Allan","Mister Allan"],transferAllReplacementAttachments:true,transferReplacementMarks:true,excludedReplacementMarks:["conspiracy"],promoteOnEntry:true,abilitiesPerBabylonInfluence:[{ability:"intrigue",per:2},{ability:"diplomacy",per:4}],attackResistancePerBabylonInfluence:5}}),
+  behavior({id:"character.coplann",character:{personalityNames:["Hedronn"],canReplaceNamed:["Hedronn"],removeNamedOnEntry:["Hedronn"],onReplaceBanTarget:true,transferAllReplacementAttachments:true,transferReplacementMarks:true,purgeMarkOnEntry:"vorlon",attackedResistancePerInnerCircleTrait:"Warrior Caste"}}),
+  behavior({id:"character.dodger",character:{canReplaceNamed:["Private Durman"],removeNamedOnEntry:["Private Durman"],onReplaceBanTarget:true,activated:{rotate:true,discardSelf:true,target:"any-in-play",targetLostAftermathOnControlledCharacter:true,validateTargets:true,ops:[{op:"discardTarget"}]}}}),
   behavior({id:"character.prime-minister-refa",character:{canReplaceNamed:["Lord Refa"],mustReplaceNamed:["Lord Refa"],replacementTerms:{cost:15,ambassadorOnly:true,discountTraits:["Lord","Lady","Minister"]},transferAllReplacementAttachments:true,transferReplacementMarks:true,bonusTransferredMarkTypes:true,traitCostDiscountPerMark:{traits:["Lord","Lady","Minister"],mark:"destiny"}}}),
   behavior({id:"character.alyt-neroon",character:{canReplaceNamed:["Neroon"],mustReplaceNamed:["Neroon"],replacementTerms:{cost:10,ambassadorOnly:true},transferAllReplacementAttachments:true,transferReplacementMarks:true,sponsorDiscountWhileLeading:{fleetRace:"Minbari",characterTrait:"Warrior Caste",normal:1,leading:2}}}),
   behavior({id:"character.attache-cotto",character:{canReplaceNamed:["Vir Cotto"],mustReplaceNamed:["Vir Cotto"],transferAllReplacementAttachments:true,transferReplacementMarks:true,assistantExtra:1,attackedResistancePerAbility:{ability:"diplomacy",per:2}}}),

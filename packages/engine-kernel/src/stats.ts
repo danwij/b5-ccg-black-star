@@ -612,6 +612,7 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
       }).length;
       total += count * mod.amount;
     }
+    if(!blocksIncrease)for(const spec of behavior?.character?.abilitiesPerBabylonInfluence??[])if(spec.ability===ability)total+=Math.floor(effectiveBabylonInfluence(state,catalog)/spec.per);
     const babylon = behavior?.character?.abilityPerBabylonInfluence;
     if (!blocksIncrease && babylon?.ability === ability) total += Math.floor(effectiveBabylonInfluence(state, catalog) / babylon.per);
     const marks = behavior?.character?.abilityPerMarksInPlay;
@@ -832,10 +833,10 @@ export function cardTextBlanked(state: MatchState, card: CardInstance, catalog: 
 export function effectiveBabylonInfluence(state: MatchState, catalog: Map<string, CardDefinition>): number {
   let total = state.babylon5Influence;
   for (const source of Object.values(state.instances)) {
-    if (source.neutralized || (source.zone !== "support" && source.zone !== "innerCircle" && source.zone !== "agenda")) continue;
+    if (source.zone !== "support" && source.zone !== "innerCircle" && source.zone !== "agenda") continue;
     if (cardTextBlanked(state, source, catalog)) continue;
     const definition = catalog.get(source.definitionId);
-    if (definition) total += getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId])?.enhancement?.babylonInfluenceWhileInPlay ?? 0;
+    if (definition) {const behavior=getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId]);if(!source.neutralized)total+=behavior?.enhancement?.babylonInfluenceWhileInPlay??0;total+=behavior?.character?.babylonInfluenceWhileInPlay??0;}
   }
   return total;
 }

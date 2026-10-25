@@ -1,3 +1,4 @@
+import {defenseIds,probeDefense} from "../defense-five-fixtures";
 import {successionIds,probeSuccession} from "../succession-five-fixtures";
 import {branchIds,probeBranch} from "../branching-inspection-five-fixtures";
 import {advancedIds,probeAdvanced} from "../advanced-hidden-five-fixtures";
@@ -306,6 +307,7 @@ export function probeSpot(plan: CardTestPlan): void {
  * attack exchange / participation / influence floors.
  */
 export function probeCore(plan: CardTestPlan): void {
+  if(defenseIds.includes(plan.card.id)){probeDefense(plan.card);return;}
   if(successionIds.includes(plan.card.id)){probeSuccession(plan.card);return;}
   if(branchIds.includes(plan.card.id)){probeBranch(plan.card);return;}
   if(advancedIds.includes(plan.card.id)){probeAdvanced(plan.card);return;}
@@ -373,6 +375,7 @@ export function probeCore(plan: CardTestPlan): void {
  * Also asserts the nearest illegal neighbor when a target kind exists.
  */
 export function probeMechanism(plan: CardTestPlan): void {
+  if(defenseIds.includes(plan.card.id)){probeDefense(plan.card);return;}
   if(successionIds.includes(plan.card.id)){probeSuccession(plan.card);return;}
   if(branchIds.includes(plan.card.id)){probeBranch(plan.card);return;}
   if(advancedIds.includes(plan.card.id)){probeAdvanced(plan.card);return;}
@@ -2412,6 +2415,7 @@ export function probeMechanism(plan: CardTestPlan): void {
  * Asserts type eligibility and, for fleet-AOE aftermaths, that each fleet is a participant target.
  */
 export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefinition, interactType: CardType): void {
+  if(defenseIds.includes(plan.card.id)){probeDefense(plan.card,counterpart);return;}
   if(successionIds.includes(plan.card.id)){probeSuccession(plan.card,counterpart);return;}
   if(branchIds.includes(plan.card.id)){probeBranch(plan.card,counterpart);return;}
   if(advancedIds.includes(plan.card.id)){probeAdvanced(plan.card,counterpart);return;}
@@ -2759,6 +2763,7 @@ export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefini
  * Layer: property — short sequence keeps invariants after the card is in the match.
  */
 export function probeProperty(plan: CardTestPlan): void {
+  if(defenseIds.includes(plan.card.id)){probeDefense(plan.card);return;}
   if(successionIds.includes(plan.card.id)){probeSuccession(plan.card);return;}
   if(branchIds.includes(plan.card.id)){probeBranch(plan.card);return;}
   if(advancedIds.includes(plan.card.id)){probeAdvanced(plan.card);return;}

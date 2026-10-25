@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 909 blocked printings; 37 assessed; 872 unreviewed. 83 work packages cover the assessed sample. These are not 83 missing engine primitives.
+Current generated pool: 904 blocked printings; 37 assessed; 867 unreviewed. 84 work packages cover the assessed sample. These are not 84 missing engine primitives.
 
 ## How to use
 
@@ -27,23 +27,43 @@ This order uses reuse and bounded scope within the sample, not a claim about the
 
 ## Work packages
 
+### replacement-triggered-conflict-and-attack-choices
+
+Classification: new-mechanism-candidate. Currently blocked: 5.
+
+Capability: Conditional replacement followed by conflict and attack choices.
+
+Cards:
+
+- Alfred Bester (owner:54; character; blocked)
+- Dark Talia (owner:312; character; blocked)
+- Disillusioned Garibaldi (owner:382; character; blocked)
+- Draal the Caretaker (owner:402; character; blocked)
+- Ranger Lennier (owner:1198; character; blocked)
+
+Existing code to inspect: Owner complete printing text; docs/replacement-defense-five.md; native named replacement, attack interception, current marks, deck search and conflict continuations.
+
+Remaining assessment/work: Planning-only intake, not selected or a certified unlock estimate. Alfred Bester needs a five-Conspiracy-mark replacement requirement and a Conflict-Round first-conflict deck search with failed initiation and shuffle. Dark Talia needs a three-Conspiracy-mark entry requirement, a permanent predecessor ban and attack scaling against factions that ever controlled Talia. Disillusioned Garibaldi needs version/race/current Doom-plus-Lost-aftermath admission and attack modifiers. Draal the Caretaker combines transfers of all aftermaths and enhancements, attack eligibility, Babylon 4 applied strength, Zathras discounts and a chosen other-character action. Ranger Lennier combines paid optional post-resolution conflict recovery and a ready-only Delenn damage interception choice. Review complete worksheets and named dated rulings before scheduling.
+
+Acceptance focus: Exactly five fully reviewed owner printings; pre-cost meaningful choices, actual initiation/recovery and attack boundaries, historical controller receipts, snapshot/replay and permitted reversals.
+
 ### replacement-entry-and-babylon-scaled-defense
 
-Classification: extension-needed. Currently blocked: 5.
+Classification: extension-needed. Currently blocked: 0.
 
 Capability: Conditional replacement entry and resolution-time defense.
 
 Cards:
 
-- Captain Lochley (owner:195; character; blocked)
-- Captain Lochley (owner:196; character; blocked)
-- Chief Allan (owner:232; character; blocked)
-- Coplann (owner:281; character; blocked)
-- Dodger (owner:392; character; blocked)
+- Captain Lochley (owner:195; character; enabled)
+- Captain Lochley (owner:196; character; enabled)
+- Chief Allan (owner:232; character; enabled)
+- Coplann (owner:281; character; enabled)
+- Dodger (owner:392; character; enabled)
 
 Existing code to inspect: Owner full printing text; docs/succession-five.md; native replacement, transfers, current Babylon influence, damage and conflict activation.
 
-Remaining assessment/work: Planning-only follow-up, not selected or certified. Captain Lochley has two printings requiring typed Crusade support and optional opposition at resolution of a conflict targeting a controlled character, plus a live Babylon influence bonus. Chief Allan needs Human-faction entry, exclusion of Conspiracy transfers, immediate promotion and three Babylon-scaled current values. Coplann needs an optional replacement plus a mandatory Vorlon purge when available and attacked-only caste resistance. Dodger needs a named replacement and a rotate/discard cost before removing a chosen controlled Lost Aftermath. Review all dated rulings and admission/reward continuations before selecting the next five.
+Remaining assessment/work: Selected and implemented 2026-10-25. docs/replacement-defense-five.md records complete transfer/entry semantics, source-selected mandatory mark purges, live Babylon values, meaningful multi-side support and pre-score optional opposition, intrinsic personality aliases, current resistance and paid Lost-aftermath removal. All 20,406 full-suite tests across 209 files pass, including 14,379 matrix cases, 152 exact-printing matrix cases and 45 dedicated engine/client cases. Exact-five immutable-data audit passes. Coverage is 812 enabled / 904 blocked / 13 overlay-linked.
 
 Acceptance focus: Exactly five owner printings; real mandatory and optional entry costs; no early rotation; current Babylon values; resolution-time choices, snapshots, source departure and native discard/reversal rules.
 

@@ -2,10 +2,56 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 909,
+  "blockedCount": 904,
   "assessedBlockedCount": 37,
-  "unreviewedCount": 872,
+  "unreviewedCount": 867,
   "tasks": [
+    {
+      "id": "replacement-triggered-conflict-and-attack-choices",
+      "category": "new-mechanism-candidate",
+      "cards": [
+        {
+          "id": "owner:54",
+          "name": "Alfred Bester",
+          "type": "character",
+          "coverage": "blocked",
+          "effectiveText": "May not be sponsored. You may replace Bester with Alfred Bester if you have 5 Conspiracy Marks. Transfer all enhancements, contingencies, aftermaths, and marks. Rotate Alfred Bester instead of initiating any conflicts during the Conflict Round to search through your deck and initiate the first conflict you find. If that conflict cannot be viably initiated, discard it and you initiate no conflicts this turn. Shuffle your deck afterwards."
+        },
+        {
+          "id": "owner:312",
+          "name": "Dark Talia",
+          "type": "character",
+          "coverage": "blocked",
+          "effectiveText": "Requires 3 Conspiracy Marks to bring into play. May replace Talia Winters. Remove Talia Winters from the game (she may not re-enter play). While attacking characters in any faction that ever controlled Talia Winters, Dark Talia's Strife Marks count double."
+        },
+        {
+          "id": "owner:382",
+          "name": "Disillusioned Garibaldi",
+          "type": "character",
+          "coverage": "blocked",
+          "effectiveText": "May replace Michael Garibaldi, or any Human version of Garibaldi whose combined Doom Marks and attached Lost Aftermaths exceed his Diplomacy; transfer all attached cards. While attacking a character who has Conspiracy Marks, Disillusioned Garibaldi has +1 damage resistance and inflicts +1 damage for each of the target's Conspiracy Marks."
+        },
+        {
+          "id": "owner:402",
+          "name": "Draal the Caretaker",
+          "type": "character",
+          "coverage": "blocked",
+          "effectiveText": "Must replace Draal, transferring all aftermaths and enhancements. Draal the Caretaker cannot be attacked unless he attacked this turn. Rotate this character to apply +5 support or opposition to a Babylon 4 conflict. Draal the Caretaker may sponsor any Zathras character at -2 cost. You may target any Zathras in play and apply 5 influence to cause the target to perform any legal action you choose."
+        },
+        {
+          "id": "owner:1198",
+          "name": "Ranger Lennier",
+          "type": "character",
+          "coverage": "blocked",
+          "effectiveText": "Must replace your Lennier, transferring all attached cards and marks. If you win an Intrigue conflict that has no participation restrictions in which Ranger Lennier participated and was not neutralized, you may apply 6 influence after resolution to return the conflict to your hand. While Ranger Lennier is ready, he may take all damaged inflicted in an attack on any version of Delenn in her place. He then rotates."
+        }
+      ],
+      "capability": "Conditional replacement followed by conflict and attack choices",
+      "evidence": "Owner complete printing text; docs/replacement-defense-five.md; native named replacement, attack interception, current marks, deck search and conflict continuations",
+      "gap": "Planning-only intake, not selected or a certified unlock estimate. Alfred Bester needs a five-Conspiracy-mark replacement requirement and a Conflict-Round first-conflict deck search with failed initiation and shuffle. Dark Talia needs a three-Conspiracy-mark entry requirement, a permanent predecessor ban and attack scaling against factions that ever controlled Talia. Disillusioned Garibaldi needs version/race/current Doom-plus-Lost-aftermath admission and attack modifiers. Draal the Caretaker combines transfers of all aftermaths and enhancements, attack eligibility, Babylon 4 applied strength, Zathras discounts and a chosen other-character action. Ranger Lennier combines paid optional post-resolution conflict recovery and a ready-only Delenn damage interception choice. Review complete worksheets and named dated rulings before scheduling.",
+      "acceptance": "Exactly five fully reviewed owner printings; pre-cost meaningful choices, actual initiation/recovery and attack boundaries, historical controller receipts, snapshot/replay and permitted reversals.",
+      "blockedCount": 5
+    },
     {
       "id": "replacement-entry-and-babylon-scaled-defense",
       "category": "extension-needed",
@@ -14,43 +60,43 @@
           "id": "owner:195",
           "name": "Captain Lochley",
           "type": "character",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Must replace your Elizabeth Lochley, transferring all attached cards and marks.  Babylon 5 has +1 influence while Captain Lochley is in play. As an action, rotate to apply support to a Crusade conflict equal to Babylon 5's influence. At resolution of any conflict targeting one of your characters, you may apply additional opposition to the conflict equal to Babylon 5's influence."
         },
         {
           "id": "owner:196",
           "name": "Captain Lochley",
           "type": "character",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Must replace your Elizabeth Lochley, transferring all attached cards and marks.  Babylon 5 has +1 influence while Captain Lochley is in play. As an action, rotate to apply support to a Crusade conflict equal to Babylon 5's influence. At resolution of any conflict targeting one of your characters, you may apply additional opposition to the conflict equal to Babylon 5's influence."
         },
         {
           "id": "owner:232",
           "name": "Chief Allan",
           "type": "character",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Only Human factions may play this card. Must replace Zack Allan or Mister Allan, transferring all attached cards and marks, except Conspiracy Marks. Promote Chief Allan when he enters play. Chief Allan counts +1 Intrigue for every 2 points of Babylon 5 Influence, +1 Diplomacy for every 4 points of Babylon 5 Influence, and +1 damage resistance for every 5 points of Babylon 5 Influence."
         },
         {
           "id": "owner:281",
           "name": "Coplann",
           "type": "character",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "May replace Hedronn, transferring all attached cards and marks. Remove Hedronn from the game. You must purge one of your Vorlon Marks (if you have any) when Coplann enters play. When attacked, Coplann has +1 damage resistance for each Warrior Caste character in your Inner Circle."
         },
         {
           "id": "owner:392",
           "name": "Dodger",
           "type": "character",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "May replace Private Durman. Remove Private Durman from the game.  Rotate and discard Dodger to discard one Lost Aftermath from a character you control."
         }
       ],
       "capability": "Conditional replacement entry and resolution-time defense",
       "evidence": "Owner full printing text; docs/succession-five.md; native replacement, transfers, current Babylon influence, damage and conflict activation",
-      "gap": "Planning-only follow-up, not selected or certified. Captain Lochley has two printings requiring typed Crusade support and optional opposition at resolution of a conflict targeting a controlled character, plus a live Babylon influence bonus. Chief Allan needs Human-faction entry, exclusion of Conspiracy transfers, immediate promotion and three Babylon-scaled current values. Coplann needs an optional replacement plus a mandatory Vorlon purge when available and attacked-only caste resistance. Dodger needs a named replacement and a rotate/discard cost before removing a chosen controlled Lost Aftermath. Review all dated rulings and admission/reward continuations before selecting the next five.",
+      "gap": "Selected and implemented 2026-10-25. docs/replacement-defense-five.md records complete transfer/entry semantics, source-selected mandatory mark purges, live Babylon values, meaningful multi-side support and pre-score optional opposition, intrinsic personality aliases, current resistance and paid Lost-aftermath removal. All 20,406 full-suite tests across 209 files pass, including 14,379 matrix cases, 152 exact-printing matrix cases and 45 dedicated engine/client cases. Exact-five immutable-data audit passes. Coverage is 812 enabled / 904 blocked / 13 overlay-linked.",
       "acceptance": "Exactly five owner printings; real mandatory and optional entry costs; no early rotation; current Babylon values; resolution-time choices, snapshots, source departure and native discard/reversal rules.",
-      "blockedCount": 5
+      "blockedCount": 0
     },
     {
       "id": "paid-character-succession-and-mark-scaling",
@@ -2776,12 +2822,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:54",
-      "name": "Alfred Bester",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:56",
       "name": "Alien Takeover",
       "type": "conflict",
@@ -3496,12 +3536,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:312",
-      "name": "Dark Talia",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:315",
       "name": "Death Incarnate",
       "type": "enhancement",
@@ -3730,12 +3764,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:382",
-      "name": "Disillusioned Garibaldi",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:383",
       "name": "Disinformation",
       "type": "conflict",
@@ -3804,12 +3832,6 @@
     {
       "id": "owner:401",
       "name": "Dr. Sarah Chambers",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:402",
-      "name": "Draal the Caretaker",
       "type": "character",
       "category": "unreviewed"
     },
@@ -6271,12 +6293,6 @@
       "id": "owner:1196",
       "name": "Rampage",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1198",
-      "name": "Ranger Lennier",
-      "type": "character",
       "category": "unreviewed"
     },
     {
