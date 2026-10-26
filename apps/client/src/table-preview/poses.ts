@@ -125,10 +125,21 @@ function playerHandPose(index: number, count: number, camera: CameraFrame): Card
   const pitch = safeCount <= 1 ? 0 : Math.min(width * 0.62, 0.94 / (safeCount - 1));
   const normalized = center > 0 ? offset / center : 0;
   const anchor = projectNdc({ x: 0, y: 0, z: 0 }, camera).x;
+  const layerGap = (CARD_THICKNESS + 0.012) * depth / sizeDepth + 0.002;
+  const cardDepth = depth - index * layerGap;
+  // Compose pitch followed by a LOCAL Y turn: this fans the printed face in
+  // its own plane. World Y yaw would tilt adjacent cards through each other.
+  const roll = -normalized * 0.13;
+  const beta = camera.beta;
+  const rotation = {
+    x: Math.asin(Math.sin(beta) * Math.cos(roll)),
+    y: Math.atan2(Math.sin(roll), Math.cos(beta) * Math.cos(roll)),
+    z: Math.atan2(Math.sin(beta) * Math.sin(roll), Math.cos(beta)),
+  };
   return {
-    position: viewPoint(camera, anchor + offset * pitch, -0.87 - normalized * normalized * 0.075, depth - index * 0.006),
-    rotation: { x: camera.beta, y: -normalized * 0.13, z: 0 },
-    scale: depth / sizeDepth,
+    position: viewPoint(camera, anchor + offset * pitch, -0.87 - normalized * normalized * 0.075, cardDepth),
+    rotation,
+    scale: cardDepth / sizeDepth,
   };
 }
 

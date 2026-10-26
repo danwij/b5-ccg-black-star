@@ -3,6 +3,7 @@ import { Matrix, Vector3 } from "@babylonjs/core/Maths/math.vector";
 import {
   CAMERA_ALPHA,
   CARD_HEIGHT,
+  CARD_THICKNESS,
   CARD_WIDTH,
   DRAW_MS,
   INSPECT_MS,
@@ -116,7 +117,7 @@ describe("table preview poses", () => {
     expect(deckPosition(0, 5).y).toBeGreaterThan(deckPosition(4, 5).y);
     const pose = layoutPose({ zone: "deck", order: 0, handCount: 5, deckCount: 16 });
     expect(pose.rotation.x).toBeCloseTo(Math.PI);
-    expect(layoutPose({ zone: "hand", order: 0, handCount: 5, deckCount: 16 }).rotation.x).toBeCloseTo(frameCamera("medium", 16 / 9).beta);
+    expect(layoutPose({ zone: "hand", order: 2, handCount: 5, deckCount: 16 }).rotation.x).toBeCloseTo(frameCamera("medium", 16 / 9).beta);
   });
 
   it("frames three elevations with the player side near the camera", () => {
@@ -195,6 +196,39 @@ describe("table preview poses", () => {
             const drag = projectNdc(handDragPose(0.2, 0.1, base, camera).position, camera);
             expect(drag.x).toBeCloseTo(0.2);
             expect(drag.y).toBeCloseTo(0.1);
+          }
+        }
+      }
+    }
+  });
+
+  it("keeps fanned hand faces parallel with non-intersecting depth layers", () => {
+    for (const preset of ["low", "medium", "high"] as const) {
+      for (const aspect of [16 / 9, 4 / 3, 9 / 16]) {
+        const camera = frameCamera(preset, aspect);
+        for (const count of [1, 5, 10]) {
+          let previousNear = Infinity;
+          for (let order = 0; order < count; order++) {
+            const pose = layoutPose({ zone: "hand", order, handCount: count, deckCount: 16, camera });
+            const rotation = Matrix.RotationYawPitchRoll(pose.rotation.y, pose.rotation.x, pose.rotation.z);
+            let near = Infinity;
+            let far = -Infinity;
+            const faceDepths: number[] = [];
+            for (const x of [-CARD_WIDTH / 2, CARD_WIDTH / 2]) {
+              for (const z of [-CARD_HEIGHT / 2, CARD_HEIGHT / 2]) {
+                for (const y of [-(CARD_THICKNESS / 2 + 0.004), CARD_THICKNESS / 2 + 0.004]) {
+                  const corner = Vector3.TransformCoordinates(new Vector3(x, y, z).scale(pose.scale!), rotation)
+                    .add(new Vector3(pose.position.x, pose.position.y, pose.position.z));
+                  const depth = projectNdc(corner, camera).depth;
+                  near = Math.min(near, depth);
+                  far = Math.max(far, depth);
+                  if (y > 0) faceDepths.push(depth);
+                }
+              }
+            }
+            expect(Math.max(...faceDepths) - Math.min(...faceDepths)).toBeLessThan(1e-6);
+            expect(far).toBeLessThan(previousNear);
+            previousNear = near;
           }
         }
       }
