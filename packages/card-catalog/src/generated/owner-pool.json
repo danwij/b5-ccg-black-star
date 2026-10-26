@@ -3789,7 +3789,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If at least one card requiring Shadow Marks and one card requiring Vorlon Marks were played during this turn, Babylon 5 loses 2 influence.  May only be played once per turn.  (Discard this aftermath after play.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.ancient-rivals"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "ancient_rivals.webp"
@@ -3806,9 +3808,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, aftermath-targeting] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: aftermath.ancient-rivals; docs/elder-aftermath-five.md; phase4-elder-aftermath-five.test.ts; elder-aftermath-five-choice.test.ts; R1 Aftermath/Marks; R2:p24:e7.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -4981,7 +4983,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target an ambassador with a Shadow Mark. The player of that faction must have played a card which required Shadow Marks this turn.The target ambassador loses 2 Diplomacy. His faction and the Shadows lose 1 Influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.associates-revealed"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "associates_revealed.webp"
@@ -4998,9 +5002,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, aftermath-targeting] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: aftermath.associates-revealed; docs/elder-aftermath-five.md; phase4-elder-aftermath-five.test.ts; elder-aftermath-five-choice.test.ts; R1 Aftermath/Marks; R2:p24:e7.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -7453,7 +7457,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Play after any conflict during which Vorlon Rescue has been played.  Babylon 5 gains 3 influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.blessings"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "blessings.webp"
@@ -7470,9 +7476,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: aftermath.blessings; docs/elder-aftermath-five.md; phase4-elder-aftermath-five.test.ts; elder-aftermath-five-choice.test.ts; R1 Aftermath/Marks; R2:p24:e7.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -9298,7 +9304,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a non-ambassador participant character. Target's controller can no longer use the target for any actions. The target gains a Doom Mark. Discard this aftermath if the target has no Doom Marks."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.burnt-out"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "burnt_out.webp"
@@ -9315,9 +9323,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, aftermath-targeting] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: aftermath.burnt-out; docs/elder-aftermath-five.md; phase4-elder-aftermath-five.test.ts; elder-aftermath-five-choice.test.ts; R1 Aftermath/Marks; R2:p24:e7.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -13957,7 +13965,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Play only after the Great Machine conflict, if either you or Babylon 5 gained influence.  Target one character with a Shadow Mark. Convert all the character's Destiny Marks to Doom Marks."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.contact-first-ones"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "contact_first_ones.webp"
@@ -13974,9 +13984,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, aftermath-targeting] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: aftermath.contact-first-ones; docs/elder-aftermath-five.md; phase4-elder-aftermath-five.test.ts; elder-aftermath-five-choice.test.ts; R1 Aftermath/Marks; R2:p24:e7.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

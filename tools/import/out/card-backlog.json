@@ -2,10 +2,74 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 779,
-  "assessedBlockedCount": 39,
-  "unreviewedCount": 740,
+  "blockedCount": 774,
+  "assessedBlockedCount": 40,
+  "unreviewedCount": 734,
   "tasks": [
+    {
+      "id": "paralyzing-mark-restoration",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:1065",
+          "name": "Paralyzing Injury",
+          "type": "aftermath",
+          "coverage": "blocked",
+          "effectiveText": "Target a neutralized participating character.  All marks attached to the target character are suppressed (treated as if they had been purged).  Discard this aftermath when the character becomes unneutralized."
+        }
+      ],
+      "capability": "Purged-state mark suppression with one-time compatible restoration on aftermath departure",
+      "evidence": "R2:p86:e12 (1999-03-25); R1 incompatible marks; docs/elder-aftermath-five.md",
+      "gap": "Keep blocked. A simple temporary mark-hiding aura is insufficient: restoration is attempted exactly once when Paralyzing Injury leaves, and an incompatible Shadow mark is permanently lost even if the opposing Vorlon mark later disappears. Healing itself must still succeed.",
+      "acceptance": "Direct/printed/attached marks; source/host generations; healing and neutralization; source departure and blanking; one-shot restoration under faction compatibility; no delayed mark resurrection; native choices, snapshots and reversal.",
+      "blockedCount": 1
+    },
+    {
+      "id": "elder-aftermath-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:74",
+          "name": "Ancient Rivals",
+          "type": "aftermath",
+          "coverage": "enabled",
+          "effectiveText": "If at least one card requiring Shadow Marks and one card requiring Vorlon Marks were played during this turn, Babylon 5 loses 2 influence.  May only be played once per turn.  (Discard this aftermath after play.)"
+        },
+        {
+          "id": "owner:97",
+          "name": "Associates Revealed",
+          "type": "aftermath",
+          "coverage": "enabled",
+          "effectiveText": "Target an ambassador with a Shadow Mark. The player of that faction must have played a card which required Shadow Marks this turn.The target ambassador loses 2 Diplomacy. His faction and the Shadows lose 1 Influence."
+        },
+        {
+          "id": "owner:145",
+          "name": "Blessings",
+          "type": "aftermath",
+          "coverage": "enabled",
+          "effectiveText": "Play after any conflict during which Vorlon Rescue has been played.  Babylon 5 gains 3 influence."
+        },
+        {
+          "id": "owner:181",
+          "name": "Burnt Out",
+          "type": "aftermath",
+          "coverage": "enabled",
+          "effectiveText": "Target a non-ambassador participant character. Target's controller can no longer use the target for any actions. The target gains a Doom Mark. Discard this aftermath if the target has no Doom Marks."
+        },
+        {
+          "id": "owner:272",
+          "name": "Contact First Ones",
+          "type": "aftermath",
+          "coverage": "enabled",
+          "effectiveText": "Play only after the Great Machine conflict, if either you or Babylon 5 gained influence.  Target one character with a Shadow Mark. Convert all the character's Destiny Marks to Doom Marks."
+        }
+      ],
+      "capability": "Typed historical elder-mark play requirements, event/conflict windows, global once-turn aftermath and mark-dependent character action locks",
+      "evidence": "docs/elder-aftermath-five.md; R1 Aftermath/Marks/Event timing; R2:p24:e7",
+      "gap": "Completed all five; docs/elder-aftermath-five.md records typed historical mark requirements, native sponsor and rescue history, global play limits, explicit character choices, attached Doom accounting and character action locks. All 24,095 tests across 270 files pass, including all 16,688 matrix cases. Revalidated selected cases: 62 matrix plus 33 native and two client tests, 97 passing. Compiler diagnostics unchanged at 249 before/after. Exact-five immutable-data audit passes. Pool: 942 enabled / 774 blocked / 13 overlay-linked. The Great Machine dual-conflict card itself remains blocked; its complete post-conflict aftermath boundary is implemented here. Changes remain uncommitted; stop after this batch.",
+      "acceptance": "Every clause; mark families versus granted marks; historical player, turn and conflict windows; global limits; ambassador and participant targets; permanent source-bound penalties; Doom grant/purge/action-lock teardown; snapshots, reversal, native/client and all five matrix layers.",
+      "blockedCount": 0
+    },
     {
       "id": "search-services-five",
       "category": "extension-needed",
@@ -4024,12 +4088,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:74",
-      "name": "Ancient Rivals",
-      "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:78",
       "name": "Anna Sheridan",
       "type": "character",
@@ -4081,12 +4139,6 @@
       "id": "owner:95",
       "name": "Assault Troops",
       "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:97",
-      "name": "Associates Revealed",
-      "type": "aftermath",
       "category": "unreviewed"
     },
     {
@@ -4180,12 +4232,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:145",
-      "name": "Blessings",
-      "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:146",
       "name": "Blind the Watchers",
       "type": "conflict",
@@ -4249,12 +4295,6 @@
       "id": "owner:179",
       "name": "Bureaucratic Infighting",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:181",
-      "name": "Burnt Out",
-      "type": "aftermath",
       "category": "unreviewed"
     },
     {
@@ -4470,12 +4510,6 @@
     {
       "id": "owner:271",
       "name": "Consumed by Shadows",
-      "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:272",
-      "name": "Contact First Ones",
       "type": "aftermath",
       "category": "unreviewed"
     },
@@ -6523,12 +6557,6 @@
       "id": "owner:1063",
       "name": "Pak'ma'ra's Hump",
       "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1065",
-      "name": "Paralyzing Injury",
-      "type": "aftermath",
       "category": "unreviewed"
     },
     {

@@ -79,7 +79,7 @@ export function factionMarkCount(state: MatchState, seat: FactionState, mark: Ma
   let total = 0;
   for (const card of instances.filter(card => card.controllerSeat === seat.seatId && inPlay(card))) {
     if(!cardTextBlanked(state,card,catalog) && behavior(card)?.character?.ignoredMarks?.includes(mark))continue;
-    const bestowed = behavior(card)?.enhancement?.hostGrantsPrintedMarks;
+    const bestowed = behavior(card)?.enhancement?.hostGrantsPrintedMarks || behavior(card)?.aftermath?.hostGrantsPrintedMarks;
     const groupBestowed = behavior(card)?.symbolicMarks || behavior(card)?.group?.ambassadorGrantsPrintedMarks || behavior(card)?.group?.entryCharacterMarks;
     if (bestowed && card.attachedTo) continue;
     total += contextualMarkTotal(state, card, mark, source => !cardTextBlanked(state, source, catalog), catalog) + (card.marks[mark] ?? 0) + (bestowed || groupBestowed || behavior(card)?.enhancement?.hostMarkWhileParticipatingUsing?.mark === mark ? 0 : Math.max(0, (definition(card).printedMarks[mark] ?? 0) - (card.purgedPrintedMarks?.[mark] ?? 0)));
@@ -87,7 +87,7 @@ export function factionMarkCount(state: MatchState, seat: FactionState, mark: Ma
     if (card.id === seat.ambassadorInstanceId) granted += instances.filter(source => inPlay(source) && source.controllerSeat === seat.seatId &&
       behavior(source)?.group?.ambassadorGrantsPrintedMarks && !cardTextBlanked(state, source, catalog)).reduce((sum, source) => sum + (definition(source).printedMarks[mark] ?? 0), 0);
     for (const attached of instances) {
-      if (attached.attachedTo !== card.id || !inPlay(attached) || attached.neutralized || cardTextBlanked(state, attached, catalog) || !(behavior(attached)?.enhancement?.hostGrantsPrintedMarks || behavior(attached)?.enhancement?.hostMarks)) continue;
+      if (attached.attachedTo !== card.id || !inPlay(attached) || attached.neutralized || !behavior(attached)?.aftermath?.hostGrantsPrintedMarks && cardTextBlanked(state, attached, catalog) || !(behavior(attached)?.aftermath?.hostGrantsPrintedMarks || behavior(attached)?.enhancement?.hostGrantsPrintedMarks || behavior(attached)?.enhancement?.hostMarks)) continue;
       granted += (attached.marks[mark] ?? 0) + (definition(attached).printedMarks[mark] ?? 0) + (behavior(attached)?.enhancement?.hostMarks?.[mark] ?? 0) + temporary(attached);
     }
     total += Math.max(0, granted - (card.purgedAttachedMarks?.[mark] ?? 0));
@@ -104,7 +104,7 @@ export function characterMarkCount(state: MatchState,card:CardInstance,mark:Mark
   const behavior = (card: CardInstance) => getBehavior(definition(card).behaviorRefsByRuleset[state.manifest.rulesetId]);
   const temporary = (card: CardInstance) => (card.temporaryMarkGrants ?? []).filter(grant => grant.mark === mark && grant.turn >= state.turn).reduce((sum, grant) => sum + grant.amount, 0);
   const instances = Object.values(state.instances);
-    const bestowed = behavior(card)?.enhancement?.hostGrantsPrintedMarks;
+    const bestowed = behavior(card)?.enhancement?.hostGrantsPrintedMarks || behavior(card)?.aftermath?.hostGrantsPrintedMarks;
     const groupBestowed = behavior(card)?.symbolicMarks || behavior(card)?.group?.ambassadorGrantsPrintedMarks || behavior(card)?.group?.entryCharacterMarks;
     if (bestowed && card.attachedTo) return 0;
     const basic = contextualMarkTotal(state, card, mark, source => !cardTextBlanked(state, source, catalog), catalog) + (card.marks[mark] ?? 0) + (bestowed || groupBestowed || behavior(card)?.enhancement?.hostMarkWhileParticipatingUsing?.mark === mark ? 0 : Math.max(0, (definition(card).printedMarks[mark] ?? 0) - (card.purgedPrintedMarks?.[mark] ?? 0)));
@@ -112,7 +112,7 @@ export function characterMarkCount(state: MatchState,card:CardInstance,mark:Mark
     if (card.id === seat.ambassadorInstanceId) granted += instances.filter(source => inPlay(source) && source.controllerSeat === seat.seatId &&
       behavior(source)?.group?.ambassadorGrantsPrintedMarks && !cardTextBlanked(state, source, catalog)).reduce((sum, source) => sum + (definition(source).printedMarks[mark] ?? 0), 0);
     for (const attached of instances) {
-      if (attached.attachedTo !== card.id || !inPlay(attached) || attached.neutralized || cardTextBlanked(state, attached, catalog) || !(behavior(attached)?.enhancement?.hostGrantsPrintedMarks || behavior(attached)?.enhancement?.hostMarks)) continue;
+      if (attached.attachedTo !== card.id || !inPlay(attached) || attached.neutralized || !behavior(attached)?.aftermath?.hostGrantsPrintedMarks && cardTextBlanked(state, attached, catalog) || !(behavior(attached)?.aftermath?.hostGrantsPrintedMarks || behavior(attached)?.enhancement?.hostGrantsPrintedMarks || behavior(attached)?.enhancement?.hostMarks)) continue;
       granted += (attached.marks[mark] ?? 0) + (definition(attached).printedMarks[mark] ?? 0) + (behavior(attached)?.enhancement?.hostMarks?.[mark] ?? 0) + temporary(attached);
     }
     return basic + Math.max(0, granted - (card.purgedAttachedMarks?.[mark] ?? 0));

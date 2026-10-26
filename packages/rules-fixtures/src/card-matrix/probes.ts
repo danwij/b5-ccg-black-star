@@ -1,3 +1,4 @@
+import {elderIds,probeElder} from "../elder-aftermath-five-fixtures";
 import {searchServiceIds,probeSearchServices} from "../search-services-five-fixtures";
 import {combatAuraIds,probeCombatAura} from "../combat-auras-five-fixtures";
 import {fleetServicesIds,probeFleetServices} from "../fleet-services-five-fixtures";
@@ -332,6 +333,7 @@ export function probeSpot(plan: CardTestPlan): void {
  * attack exchange / participation / influence floors.
  */
 export function probeCore(plan: CardTestPlan): void {
+  if(elderIds.includes(plan.card.id)){probeElder(plan.card);return;}
   if(searchServiceIds.includes(plan.card.id)){probeSearchServices(plan.card);return;}
   if(combatAuraIds.includes(plan.card.id)){probeCombatAura(plan.card);return;}
   if(fleetServicesIds.includes(plan.card.id)){probeFleetServices(plan.card);return;}
@@ -425,6 +427,7 @@ export function probeCore(plan: CardTestPlan): void {
  * Also asserts the nearest illegal neighbor when a target kind exists.
  */
 export function probeMechanism(plan: CardTestPlan): void {
+  if(elderIds.includes(plan.card.id)){probeElder(plan.card);return;}
   if(searchServiceIds.includes(plan.card.id)){probeSearchServices(plan.card);return;}
   if(combatAuraIds.includes(plan.card.id)){probeCombatAura(plan.card);return;}
   if(fleetServicesIds.includes(plan.card.id)){probeFleetServices(plan.card);return;}
@@ -2490,6 +2493,7 @@ export function probeMechanism(plan: CardTestPlan): void {
  * Asserts type eligibility and, for fleet-AOE aftermaths, that each fleet is a participant target.
  */
 export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefinition, interactType: CardType): void {
+  if(elderIds.includes(plan.card.id)){probeElder(plan.card,counterpart);return;}
   if(searchServiceIds.includes(plan.card.id)){probeSearchServices(plan.card,counterpart);return;}
   if(combatAuraIds.includes(plan.card.id)){probeCombatAura(plan.card,counterpart);return;}
   if(fleetServicesIds.includes(plan.card.id)){probeFleetServices(plan.card,counterpart);return;}
@@ -2863,6 +2867,7 @@ export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefini
  * Layer: property — short sequence keeps invariants after the card is in the match.
  */
 export function probeProperty(plan: CardTestPlan): void {
+  if(elderIds.includes(plan.card.id)){probeElder(plan.card);return;}
   if(searchServiceIds.includes(plan.card.id)){probeSearchServices(plan.card);return;}
   if(combatAuraIds.includes(plan.card.id)){probeCombatAura(plan.card);return;}
   if(fleetServicesIds.includes(plan.card.id)){probeFleetServices(plan.card);return;}

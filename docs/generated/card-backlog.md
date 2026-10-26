@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 779 blocked printings; 39 assessed; 740 unreviewed. 107 work packages cover the assessed sample. These are not 107 missing engine primitives.
+Current generated pool: 774 blocked printings; 40 assessed; 734 unreviewed. 109 work packages cover the assessed sample. These are not 109 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,42 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### paralyzing-mark-restoration
+
+Classification: extension-needed. Currently blocked: 1.
+
+Capability: Purged-state mark suppression with one-time compatible restoration on aftermath departure.
+
+Cards:
+
+- Paralyzing Injury (owner:1065; aftermath; blocked)
+
+Existing code to inspect: R2:p86:e12 (1999-03-25); R1 incompatible marks; docs/elder-aftermath-five.md.
+
+Remaining assessment/work: Keep blocked. A simple temporary mark-hiding aura is insufficient: restoration is attempted exactly once when Paralyzing Injury leaves, and an incompatible Shadow mark is permanently lost even if the opposing Vorlon mark later disappears. Healing itself must still succeed.
+
+Acceptance focus: Direct/printed/attached marks; source/host generations; healing and neutralization; source departure and blanking; one-shot restoration under faction compatibility; no delayed mark resurrection; native choices, snapshots and reversal.
+
+### elder-aftermath-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Typed historical elder-mark play requirements, event/conflict windows, global once-turn aftermath and mark-dependent character action locks.
+
+Cards:
+
+- Ancient Rivals (owner:74; aftermath; enabled)
+- Associates Revealed (owner:97; aftermath; enabled)
+- Blessings (owner:145; aftermath; enabled)
+- Burnt Out (owner:181; aftermath; enabled)
+- Contact First Ones (owner:272; aftermath; enabled)
+
+Existing code to inspect: docs/elder-aftermath-five.md; R1 Aftermath/Marks/Event timing; R2:p24:e7.
+
+Remaining assessment/work: Completed all five; docs/elder-aftermath-five.md records typed historical mark requirements, native sponsor and rescue history, global play limits, explicit character choices, attached Doom accounting and character action locks. All 24,095 tests across 270 files pass, including all 16,688 matrix cases. Revalidated selected cases: 62 matrix plus 33 native and two client tests, 97 passing. Compiler diagnostics unchanged at 249 before/after. Exact-five immutable-data audit passes. Pool: 942 enabled / 774 blocked / 13 overlay-linked. The Great Machine dual-conflict card itself remains blocked; its complete post-conflict aftermath boundary is implemented here. Changes remain uncommitted; stop after this batch.
+
+Acceptance focus: Every clause; mark families versus granted marks; historical player, turn and conflict windows; global limits; ambassador and participant targets; permanent source-bound penalties; Doom grant/purge/action-lock teardown; snapshots, reversal, native/client and all five matrix layers.
 
 ### search-services-five
 

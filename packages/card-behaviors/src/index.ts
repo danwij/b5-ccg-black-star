@@ -1707,6 +1707,15 @@ export interface EnhancementOpenControlByPurge {
 }
 
 export interface AftermathBehavior {
+  anyCharacterTarget?:boolean;
+  oncePerTurnGlobal?:boolean;
+  requireBothElderMarkPlays?:boolean;
+  requireEventDuringConflict?:string;
+  requireConflictNamedInfluenceGain?:string;
+  requireTargetFactionPlayedMark?:MarkName;
+  hostCannotAct?:boolean;
+  hostGrantsPrintedMarks?:boolean;
+  discardWithoutHostMark?:MarkName;
   hostBoost?:HostBoostSpec;
   nextCouncilRaceAbstention?:boolean;
   outcomesByType?:Array<{type:string;won:boolean|null}>;
@@ -2101,6 +2110,7 @@ export interface LocationBehavior {
 }
 
 export interface Behavior {
+  playedMarkRequirements?:MarkName[];
   maxControlledCopies?: number;
   symbolicMarks?: boolean;
   isaAftermathPolicy?: "free-trade" | "universal-policeman";
@@ -2188,7 +2198,7 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"event.recover-and-regroup",event:{influenceCost:1,target:"character",stateTreatment:"regroup",purgeMarkCost:"destiny",purgeSourceType:"character",recordEffects:true,ops:[{op:"eventStateTreatment",kind:"regroup"}]}}),
   behavior({id:"event.scapegoats",event:{influenceCost:5,target:"none",stateTreatment:"scapegoats",recordEffects:true,ops:[{op:"eventStateTreatment",kind:"scapegoats"}]}}),
   behavior({id:"event.shadow-strike",event:{influenceCost:0,target:"fleet",stateTreatment:"shadow-strike",requireFactionMarks:{mark:"shadow",amount:2},marksRequired:2,targetCurrentAbilityPayment:"military",recordEffects:true,ops:[{op:"eventStateTreatment",kind:"shadow-strike"}]}}),
-  behavior({id:"event.vorlon-rescue",event:{influenceCost:2,target:"character",stateTreatment:"vorlon-rescue",marksRequired:2,recordEffects:true,ops:[{op:"eventStateTreatment",kind:"vorlon-rescue"}]}}),
+  behavior({id:"event.vorlon-rescue",playedMarkRequirements:["vorlon"],event:{influenceCost:2,target:"character",stateTreatment:"vorlon-rescue",marksRequired:2,recordEffects:true,ops:[{op:"eventStateTreatment",kind:"vorlon-rescue"}]}}),
   behavior({id:"event.50-credits-a-week",event:{influenceCost:3,target:"none",rotateControlledCharacter:{trait:"Nightwatch"},irreversibleEffectReason:"Search and shuffle are irreversible (R2:p82:e4).",ops:[{op:"orderedDistinctTraitSearch",trait:"Nightwatch",count:2}]}}),
   behavior({id:"aftermath.ancient-data-crystal",aftermath:{needsWon:null,needsParticipant:true,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,target:"none",anyPlayerMayPlay:true,recovery:"enhancements",validateTargetEntries:true,requireConflictTraitsAny:["Crusade","Explorer","Legacy"],ops:[]}}),
   behavior({id:"aftermath.eva-salvaging",aftermath:{needsWon:true,needsParticipant:false,needsSupported:false,conflictTypes:["military"],immediate:false,useSelectedFilter:false,target:"none",recovery:"conflict-casualties",validateTargetEntries:true,ops:[]}}),
@@ -2257,6 +2267,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"character.coplann",character:{personalityNames:["Hedronn"],canReplaceNamed:["Hedronn"],removeNamedOnEntry:["Hedronn"],onReplaceBanTarget:true,transferAllReplacementAttachments:true,transferReplacementMarks:true,purgeMarkOnEntry:"vorlon",attackedResistancePerInnerCircleTrait:"Warrior Caste"}}),
   behavior({id:"character.dodger",character:{canReplaceNamed:["Private Durman"],removeNamedOnEntry:["Private Durman"],onReplaceBanTarget:true,activated:{rotate:true,discardSelf:true,target:"any-in-play",targetLostAftermathOnControlledCharacter:true,validateTargets:true,ops:[{op:"discardTarget"}]}}}),
   behavior({id:"character.prime-minister-refa",character:{canReplaceNamed:["Lord Refa"],mustReplaceNamed:["Lord Refa"],replacementTerms:{cost:15,ambassadorOnly:true,discountTraits:["Lord","Lady","Minister"]},transferAllReplacementAttachments:true,transferReplacementMarks:true,bonusTransferredMarkTypes:true,traitCostDiscountPerMark:{traits:["Lord","Lady","Minister"],mark:"destiny"}}}),
+  behavior({id:"aftermath.ancient-rivals",aftermath:{needsWon:null,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,target:"none",requireBothElderMarkPlays:true,oncePerTurnGlobal:true,ops:[{op:"loseBabylonInfluence",amount:2}]}}),
+  behavior({id:"aftermath.associates-revealed",aftermath:{needsWon:false,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,target:"any-ambassador",simpleAmbassadorTarget:true,validateTargetEntries:true,requireTargetMark:"shadow",requireTargetFactionPlayedMark:"shadow",remainsInPlay:true,ops:[{op:"continuousAbility",ability:"diplomacy",amount:-2,until:"whileSourceInPlay"},{op:"loseInfluence",amount:1},{op:"loseShadowInfluence",amount:1}]}}),
+  behavior({id:"aftermath.blessings",aftermath:{needsWon:null,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,target:"none",requireEventDuringConflict:"event.vorlon-rescue",ops:[{op:"gainBabylonInfluence",amount:3}]}}),
+  behavior({id:"aftermath.burnt-out",aftermath:{hostGrantsPrintedMarks:true,needsWon:false,needsParticipant:false,needsSupported:false,conflictTypes:["psi"],immediate:false,useSelectedFilter:false,target:"any-participant",participantTypes:["character"],requireNotAmbassador:true,allowParticipantLeaders:true,validateTargetEntries:true,remainsInPlay:true,hostCannotAct:true,discardWithoutHostMark:"doom",ops:[]}}),
+  behavior({id:"aftermath.contact-first-ones",aftermath:{needsWon:null,needsParticipant:true,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,target:"character",anyCharacterTarget:true,requireTargetMark:"shadow",validateTargetEntries:true,requireConflictNamedInfluenceGain:"The Great Machine",ops:[{op:"convertMark",from:"destiny",to:"doom",amount:Number.MAX_SAFE_INTEGER}]}}),
   behavior({id:"character.leonard-anderson",character:{normalSponsorWithBabylonFleet:true,retrievalAction:{from:"deck",filter:"babylon-fleet",selection:"choose",discardHandType:"fleet"}}}),
   behavior({id:"character.lord-kiro",character:{retrievalAction:{from:"deck",filter:"named",name:"The Eye",selection:"choose",discardSource:true,attachAmbassador:true}}}),
   behavior({id:"character.luis-santiago",character:{cannotInnerCircle:true,restoreRaceTurnStats:"Human"}}),

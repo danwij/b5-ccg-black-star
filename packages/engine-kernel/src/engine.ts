@@ -3406,6 +3406,7 @@ export class Engine {
   }
 
   private canRotateCard(card: CardInstance, actor = card.controllerSeat): boolean {
+    if(this.hostHasAftermathFlag(card,"hostCannotAct"))return false;
     if (this.def(card).primaryType !== "location" || card.controllerSeat !== actor) return true;
     return !Object.values(this.state.instances).some(source => {
       const threshold = this.behavior(source)?.enhancement?.forbidOwnLocationRotationAtUnrest;
@@ -3815,7 +3816,7 @@ export class Engine {
       throw new Error("That aftermath has no legal target.");
     }
     if (
-      (aftermath?.requireTargetInLocationVictimFaction || aftermath?.requireAssistedParticipatingAmbassador ||
+      (aftermath?.anyCharacterTarget || aftermath?.requireTargetInLocationVictimFaction || aftermath?.requireAssistedParticipatingAmbassador ||
         aftermath?.target === "other-faction" ||
         aftermath?.target === "any-faction" ||
         aftermath?.target === "own-supporting-with-mark" ||
@@ -6739,6 +6740,7 @@ export class Engine {
   }
 
   private actionBanned(card: CardInstance, key: string): boolean {
+    if(this.hostHasAftermathFlag(card,"hostCannotAct"))return true;
     return Boolean(this.state.actionBans?.some(ban=>ban.sourceId===card.id && ban.generation===card.entryGeneration && ban.turn===this.state.turn && ban.key===key));
   }
 
@@ -7263,6 +7265,7 @@ export class Engine {
         turn: this.state.turn,
         influencePaid,
         marksRequired: behavior.event.marksRequired ?? 0,
+        conflictIds:this.state.conflicts.filter(c=>c.status==="initiated" || c.id===this.state.resolvingConflictId && c.status==="resolved").map(c=>c.id),
         operationIds,
         irreversibleReason: (behavior.event.irrevocableIfInitiatorMarked && this.state.conflicts.some(c=>c.id===targetId && (["doom","shadow"] as const).some(mark=>this.factionMarkTotal(faction(this.state,c.initiatorSeat),mark)>0))?"Irrevocable: the conflict initiator has Doom or Shadow Marks.":undefined) ?? (!behavior.event.ops.some(op=>op.op==="reduceDuplicateEvents") && this.state.pending?.resume.flow === "hand-inspection" && this.state.pending.resume.sourceId === card.id ? "Private hand information cannot be unrevealed (REV03)." : undefined) ?? behavior.event.irreversibleEffectReason ?? (behavior.event.ops.some(op=>op.op==="revealCardType")?"Public revelation cannot be unrevealed (REV03).":undefined) ?? (behavior.event.irrevocable
           ? "Irrevocable."
@@ -10175,6 +10178,15 @@ export class Engine {
     return false;
   }
 
+  private definitionPlayedMark(definitionId:string,mark:MarkName):boolean {
+    const behavior=getBehavior(this.deps.catalog.get(definitionId)?.behaviorRefsByRuleset[this.state.manifest.rulesetId]);
+    if(behavior?.playedMarkRequirements?.includes(mark))return true;
+    return [behavior?.event?.requireFactionMarks,behavior?.conflict?.requireFactionMarks,behavior?.character?.sponsorMarksRequired,behavior?.group?.sponsorMarksRequired,behavior?.enhancement?.sponsorMarksRequired,behavior?.aftermath?.requireFactionMarks].some(gate=>gate?.mark===mark && gate.amount>0);
+  }
+  private playedMarkThisTurn(mark:MarkName,playerSeat?:string):boolean {
+    const matches=(entry:{definitionId:string;playerSeat:string;turn?:number;reversed?:boolean})=>entry.turn===this.state.turn && !entry.reversed && (!playerSeat || entry.playerSeat===playerSeat) && this.definitionPlayedMark(entry.definitionId,mark);
+    return this.state.eventPlays.some(matches) || this.state.aftermathPlays.some(matches) || (this.state.sponsoredCardHistory??[]).some(matches) || this.state.conflicts.some(c=>c.declaredTurn===this.state.turn && c.status!=="canceled" && (!playerSeat || c.initiatorSeat===playerSeat) && c.cardInstanceId && this.definitionPlayedMark(this.state.instances[c.cardInstanceId].definitionId,mark));
+  }
   private initiatorPlayedSvMarkCardThisTurn(initiatorSeat: string, conflict: ConflictState): boolean {
     const turn = this.state.turn;
     for (const play of this.state.eventPlays) {
@@ -11725,6 +11737,7 @@ export class Engine {
         const seat=source.attachedTo?this.state.instances[source.attachedTo]?.controllerSeat:source.controllerSeat;
         if(marks && seat && this.inPlay(source) && !source.neutralized && !this.hostTextBlanked(source) && marks.some(mark=>this.factionMarkTotal(faction(this.state,seat),mark)>0))this.removeInstance(source,"discard");
       }
+      for(const source of Object.values(this.state.instances)){const mark=this.behavior(source)?.aftermath?.discardWithoutHostMark,host=source.attachedTo?this.state.instances[source.attachedTo]:undefined;if(mark && host && this.inPlay(source) && !this.hostTextBlanked(source) && this.markTotal(host,mark)===0)this.removeInstance(source,"discard");}
       this.reconcileSourceAllowances();
       const controlTargets = new Set((this.state.actionControls ?? []).filter(effect=>effect.turn===this.state.turn).map(effect=>effect.targetId));
       for (const targetId of controlTargets) {
@@ -13524,6 +13537,7 @@ export class Engine {
   private hostHasAftermathFlag(
     card: CardInstance,
     flag:
+      | "hostCannotAct"
       | "hostCannotPromote"
       | "hostCannotAttack"
       | "hostCannotParticipateInControllerInitiated"
@@ -13534,7 +13548,7 @@ export class Engine {
     for (const attached of Object.values(this.state.instances)) {
       if (attached.attachedTo !== card.id) continue;
       if (attached.neutralized || (attached.zone !== "support" && attached.zone !== "innerCircle")) continue;
-      if (this.behavior(attached)?.aftermath?.[flag]) return true;
+      if ((flag!=="hostCannotAct" || !this.hostTextBlanked(attached)) && this.behavior(attached)?.aftermath?.[flag]) return true;
     }
     return false;
   }
@@ -14082,6 +14096,7 @@ export class Engine {
       if(effect?.requireTargetFactionMark && this.factionMarkTotal(faction(this.state,this.targetSeat([id],actor)),effect.requireTargetFactionMark.mark)<effect.requireTargetFactionMark.amount)return false;
       if(this.damagedAftermathOverride(conflict,effect) && !this.activeTurnRules("ignore-aftermath-outcome").length && faction(this.state,this.targetSeat([id],actor)).unrest!==5)return false;
       const host = this.state.instances[id];
+      if(effect?.requireTargetMark && (!host || this.markTotal(host,effect.requireTargetMark)<1) || effect?.requireTargetFactionPlayedMark && (!host || !this.playedMarkThisTurn(effect.requireTargetFactionPlayedMark,host.controllerSeat)))return false;
       if(effect?.settlement==="front-page" && this.factionMarkTotal(faction(this.state,this.targetSeat([id],actor)),"conspiracy")<1)return false;
       if(effect?.settlement==="rivalry"){const cards=this.settlementEntries(actor,"rivalry",conflict,[id]);if(cards.length<2 || !cards.some(c=>this.settlementParticipant(c,conflict)))return false;}
       if (!effect || !host) return true;
@@ -14123,6 +14138,7 @@ export class Engine {
   ): string[] {
     if (target === "initiator-agenda") return controlled(this.state,conflict.initiatorSeat,"agenda").map(card=>card.id);
     if (target === "none") return [];
+    if(aftermath?.anyCharacterTarget)return Object.values(this.state.instances).filter(c=>this.inPlay(c) && this.def(c).primaryType==="character").map(c=>c.id);
     if (aftermath?.requireAssistedParticipatingAmbassador) return Object.values(this.state.instances).filter(card => this.dedicatedAssistantTarget(card, conflict) && (!aftermath.uniquePerHost || !Object.values(this.state.instances).some(source => source.attachedTo === card.id && this.inPlay(source) && this.behavior(source)?.aftermath === aftermath))).map(card => card.id);
     if (aftermath?.targetAllControlledCharacters) return controlled(this.state, actor).filter(card => this.inPlay(card) && this.def(card).primaryType === "character" && (!aftermath.requireTargetSupportingRow || card.zone === "support") && (!aftermath.forbidTargetNeutralized || !card.neutralized) && (this.hostTextBlanked(card) || !this.behavior(card)?.character?.cannotPromote) && !this.hostHasAftermathFlag(card, "hostCannotPromote") && (!aftermath.requireTitleWords || aftermath.requireTitleWords.some(word => this.def(card).name.split(/[^a-z]+/i).some(part => part.toLowerCase() === word.toLowerCase())))).map(card => card.id);
     if (target === "any-ambassador") {
@@ -14517,6 +14533,10 @@ export class Engine {
     if (!card || card.zone !== "hand" || card.ownerSeat !== seatId) return false;
     const behavior = this.behavior(card)?.aftermath;
     if (!behavior || behavior.conflictConversionOnly || conflict.status === "canceled" || conflict.won === null) return false;
+    if(behavior.oncePerTurnGlobal && this.state.aftermathPlays.some(play=>play.turn===this.state.turn && getBehavior(this.deps.catalog.get(play.definitionId)?.behaviorRefsByRuleset[this.state.manifest.rulesetId])?.id===this.behavior(card)?.id))return false;
+    if(behavior.requireBothElderMarkPlays && !(this.playedMarkThisTurn("shadow") && this.playedMarkThisTurn("vorlon")))return false;
+    if(behavior.requireEventDuringConflict && !this.state.eventPlays.some(play=>!play.reversed && play.turn===this.state.turn && play.conflictIds?.includes(conflict.id) && getBehavior(this.deps.catalog.get(play.definitionId)?.behaviorRefsByRuleset[this.state.manifest.rulesetId])?.id===behavior.requireEventDuringConflict))return false;
+    if(behavior.requireConflictNamedInfluenceGain && (!conflict.cardInstanceId || this.def(this.state.instances[conflict.cardInstanceId]).name!==behavior.requireConflictNamedInfluenceGain || !this.state.operations.some(op=>op.conflictId===conflict.id && !op.reversed && op.amount>0 && (op.kind==="babylonInfluence" || op.kind==="gainInfluence" && op.seatId===seatId))))return false;
     if(behavior.settlement && !this.settlementLegal(seatId,card,conflict))return false;
     if(behavior.recovery==="enhancements" && !this.crystalParticipant(seatId,conflict))return false;
     if(behavior.recovery==="loyal-character" && (conflict.initiatorSeat!==seatId || conflict.targetFactionSeat || conflict.targetCardId || conflict.targetLocationId || conflict.targetRace || this.state.operations.some(e=>e.conflictId===conflict.id && !e.aftermathPlayId && e.seatId===seatId && !e.reversed && e.amount>0 && ["gainInfluence","powerBonus"].includes(e.kind))))return false;
@@ -14835,6 +14855,7 @@ export class Engine {
     }
     this.moveZone(card, zone);
     card.controllerSeat = controller;
+    if(method==="sponsor")(this.state.sponsoredCardHistory??=[]).push({definitionId:card.definitionId,playerSeat:sponsoringSeat,turn:this.state.turn});
     card.uncontrolledGlobal=Boolean(this.behavior(card)?.enhancement?.global);
     card.faceDown = this.behavior(card)?.agenda?.hidden ?? false;
     card.rotated = false;

@@ -595,6 +595,7 @@ export interface AftermathPlayRecord {
 
 /** Ledger entry for an event play (Not Meant to Be / REV). */
 export interface EventPlayRecord {
+  conflictIds?:string[];
   handReductionSeat?: string;
   irrevocableWhileTargetDrakhSeat?: string;
   origin?: {zone:"discard"; ownerSeat:string; permissionSourceId:string};
@@ -690,6 +691,7 @@ export interface DrawRecord extends DrawContext {
 }
 
 export interface MatchState {
+  sponsoredCardHistory?:Array<{definitionId:string;playerSeat:string;turn:number}>;
   councilAbstentions?:Array<{id:string;ambassadorId:string;generation:number;seatId:string;sourceVoteId:string}>;
   drawServiceUses?:Record<string,number>;
   drawRotationOffers?:Array<{id:string;sourceId:string;sourceGeneration:number;hostId:string;hostGeneration:number;rotation:number;actor:string;turn:number}>;
