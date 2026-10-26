@@ -1,5 +1,8 @@
 import type { AbilityName, MarkName, CardType } from "@b5/rules-api";
 
+/** Reviewed interaction metadata only; this does not enable Permanent Wound. R2:p134:e10. */
+export const ORIGINAL_HOST_DAMAGE_PRINTINGS:ReadonlySet<string>=new Set(["owner:1081"]);
+
 /** Reviewed predicates for a filtered main-deck search. */
 export type DeckSearchFilter = "location" | "contingency" | "conspiracy-requirement" | "brakiri-ambassador" | "brakiri-character-or-fleet" | "character" | "character-enhancement";
 
@@ -36,6 +39,9 @@ export type CouncilVoteAction =
 export interface CouncilVoteSpec { pass:CouncilVoteAction[]; fail:CouncilVoteAction[]; always?:CouncilVoteAction[] }
 
 export type EffectOp =
+  | {op:"demoteReversibly"}
+  | {op:"neutralizeReversibly"}
+  | {op:"eventStateTreatment";kind:"burnt"|"regroup"|"scapegoats"|"shadow-strike"|"vorlon-rescue"}
   | {op:"orderedDistinctTraitSearch";trait:string;count:number}
   | {op:"recoverSelectedCards";from:"deck"|"discard";entries:Array<{id:string;generation:number}>}
   | {op:"compareDiplomacyOpposition";amount:number}
@@ -63,7 +69,7 @@ export type EffectOp =
   | {op:"findFocusAgenda"}
   | {op:"grantChaosPerRaceInfluence";race:string;per:number}
   | {op:"oppositionPerInitiatorMarks";mark:MarkName}
-  | {op:"withdrawParticipation"}
+  | {op:"withdrawParticipation";anyController?:boolean}
   | {op:"blockTargetConflictParticipation"}
   | {op:"suppressOppositionAtResolution"}
   | {op:"banParticipationAbilityNextAction";ability:AbilityName}
@@ -242,7 +248,7 @@ export type EffectOp =
   | { op: "gainVorlonInfluence"; amount: number }
   | { op: "gainBabylonInfluence"; amount: number }
   /** Unrest change; `who` selects actor vs conflict/aftermath target (default: target if present, else actor). */
-  | { op: "adjustUnrest"; amount: number; who?: "actor" | "target"; race?: string }
+  | { op: "adjustUnrest"; amount: number; who?: "actor" | "target"; race?: string; record?:boolean }
   | { op: "loseShadowInfluence"; amount: number }
   | { op: "loseVorlonInfluence"; amount: number }
   /** Loss of Face: initiator loses influence when conflict support was 0. */
@@ -506,6 +512,9 @@ export interface AbilityActionSpec {
 }
 
 export interface EventBehavior {
+  stateTreatment?:"burnt"|"regroup"|"scapegoats"|"shadow-strike"|"vorlon-rescue";
+  targetCurrentAbilityPayment?:AbilityName;
+  purgeSourceType?:CardType;
   firstActionCount?:number;
   requireOpposingOwnConflict?:boolean;
   irrevocableIfInitiatorMarked?:boolean;
@@ -1626,6 +1635,7 @@ export interface EnhancementOpenControlByPurge {
 }
 
 export interface AftermathBehavior {
+  settlement?:"front-page"|"rivalry"|"techno-virus"|"rumors"|"damned";
   recovery?:"enhancements"|"conflict-casualties"|"loyal-character"|"replacement-character";
   cancelCouncilVoteOnBallot?:boolean;
   readyHealing?:{normal:number;severe:number};
@@ -2041,6 +2051,16 @@ function behavior(entry: Behavior): Behavior {
 }
 
 const BASE_BEHAVIORS: readonly Behavior[] = [
+  behavior({id:"aftermath.front-page-exposure",aftermath:{settlement:"front-page",target:"initiator-faction",needsWon:false,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,validateTargetEntries:true,ops:[]}}),
+  behavior({id:"aftermath.rivalry",aftermath:{settlement:"rivalry",target:"initiator-faction",needsWon:false,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,validateTargetEntries:true,ops:[]}}),
+  behavior({id:"aftermath.techno-virus",aftermath:{settlement:"techno-virus",target:"none",needsWon:null,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,validateTargetEntries:true,ops:[]}}),
+  behavior({id:"aftermath.vicious-rumors",aftermath:{settlement:"rumors",target:"any-participant",anyPlayerMayPlay:true,allowParticipantLeaders:true,needsWon:null,needsParticipant:true,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,validateTargetEntries:true,requireTargetMark:"doom",ops:[]}}),
+  behavior({id:"aftermath.we-are-both-damned",aftermath:{settlement:"damned",target:"initiator-faction",anyPlayerMayPlay:true,needsWon:true,needsParticipant:false,needsSupported:false,conflictTypes:["intrigue","military"],immediate:false,useSelectedFilter:false,validateTargetEntries:true,ops:[]}}),
+  behavior({id:"event.burnt-from-both-ends",event:{influenceCost:0,target:"controlled-character",stateTreatment:"burnt",recordEffects:true,ops:[{op:"eventStateTreatment",kind:"burnt"}]}}),
+  behavior({id:"event.recover-and-regroup",event:{influenceCost:1,target:"character",stateTreatment:"regroup",purgeMarkCost:"destiny",purgeSourceType:"character",recordEffects:true,ops:[{op:"eventStateTreatment",kind:"regroup"}]}}),
+  behavior({id:"event.scapegoats",event:{influenceCost:5,target:"none",stateTreatment:"scapegoats",recordEffects:true,ops:[{op:"eventStateTreatment",kind:"scapegoats"}]}}),
+  behavior({id:"event.shadow-strike",event:{influenceCost:0,target:"fleet",stateTreatment:"shadow-strike",requireFactionMarks:{mark:"shadow",amount:2},marksRequired:2,targetCurrentAbilityPayment:"military",recordEffects:true,ops:[{op:"eventStateTreatment",kind:"shadow-strike"}]}}),
+  behavior({id:"event.vorlon-rescue",event:{influenceCost:2,target:"character",stateTreatment:"vorlon-rescue",marksRequired:2,recordEffects:true,ops:[{op:"eventStateTreatment",kind:"vorlon-rescue"}]}}),
   behavior({id:"event.50-credits-a-week",event:{influenceCost:3,target:"none",rotateControlledCharacter:{trait:"Nightwatch"},irreversibleEffectReason:"Search and shuffle are irreversible (R2:p82:e4).",ops:[{op:"orderedDistinctTraitSearch",trait:"Nightwatch",count:2}]}}),
   behavior({id:"aftermath.ancient-data-crystal",aftermath:{needsWon:null,needsParticipant:true,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,target:"none",anyPlayerMayPlay:true,recovery:"enhancements",validateTargetEntries:true,requireConflictTraitsAny:["Crusade","Explorer","Legacy"],ops:[]}}),
   behavior({id:"aftermath.eva-salvaging",aftermath:{needsWon:true,needsParticipant:false,needsSupported:false,conflictTypes:["military"],immediate:false,useSelectedFilter:false,target:"none",recovery:"conflict-casualties",validateTargetEntries:true,ops:[]}}),

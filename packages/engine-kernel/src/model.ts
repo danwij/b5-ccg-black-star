@@ -105,6 +105,8 @@ export interface ReadyActionReceipt {
   dispositions: Array<{actionId:string;revision:number;before:{canceled:boolean;preserved:boolean};after:{canceled:boolean;preserved:boolean};sourceId:string;generation:number}>;
 }
 export interface CardInstance {
+  rowRevision?:number;
+  eventTreatmentTargets?:Array<{id:string;generation:number}>;
   conflictContingencyId?:string;
   eventConflictDestination?:string;
   eventConflictOrder?:string[];
@@ -421,6 +423,7 @@ export interface DirectedChangeRecord {
 }
 
 export type OperationKind =
+  | "neutralizationState" | "rowTransition" | "influenceRestoration"
   | "conflictGeneration"
   | "conflictControl"
   | "conflictOrder"
@@ -473,6 +476,10 @@ export type OperationKind =
   | "sponsorAction";
 
 export interface OperationRecord {
+  neutralizationBefore?:boolean;
+  neutralizationAfter?:boolean;
+  neutralizationSequence?:number;
+  rowReceipt?:{before:CardInstance["zone"];after:CardInstance["zone"];revision:number;controller:string};
   generatedConflicts?:Array<{id:string;cardId?:string;generation?:number}>;
   conflictControlReceipt?:{id:string;revision:number;turn:number;status:ConflictState["status"];target:string|null;afterTarget:string|null;mode:"cancel"|"retarget"|"discard-empty";cardId?:string;generation?:number;zone?:CardInstance["zone"];negated?:ConflictState["initiationOperations"]};
   removedPrinted?: number;

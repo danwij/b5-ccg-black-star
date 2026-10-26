@@ -9234,7 +9234,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Neutralize a target character who you control. You may restore influence from your applied influence to your available influence, up to the printed influence cost of the target character."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.burnt-from-both-ends"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "burnt_from_both_ends.webp"
@@ -9251,9 +9253,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.burnt-from-both-ends; docs/revival-five.md; phase4-revival-five.test.ts; revival-five-choice.test.ts; R1 damage/neutralization/turn ban; R2:p102:e11-e12,p134:e10,p83:e8,p82:e8.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -28378,7 +28380,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate a Media card you control and target a faction with a Conspiracy Mark. Raise the Unrest of the target by +1. If the conflict failed by 10 or more raise the target's Unrest by an additional +1. (Discard this aftermath after play.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.front-page-exposure"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "front_page_exposure.webp"
@@ -28395,9 +28399,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, aftermath-targeting, activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: aftermath.front-page-exposure; docs/aftermath-settlement-five.md; phase4-aftermath-settlement-five.test.ts; aftermath-settlement-five-choice.test.ts; R1 Legal Targets/aftermaths/marks; R2:p101:e6,p136:e11,p12:e12,p63:e8.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -62001,7 +62005,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a neutralized character.  Purge a Destiny Mark from one of your characters.  The character becomes face-up and unneutralized but rotated with no damage. The character is no longer participating in any conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.recover-and-regroup"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "recover_and_regroup.webp"
@@ -62018,9 +62024,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.recover-and-regroup; docs/revival-five.md; phase4-revival-five.test.ts; revival-five-choice.test.ts; R1 damage/neutralization/turn ban; R2:p102:e11-e12,p134:e10,p83:e8,p82:e8.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -64139,7 +64145,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Choose two non-ambassador Inner Circle characters the target controls, at least one of whom must be a participant character.  The target must demote one of the two characters to a supporting character.  (Discard this aftermath after play.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.rivalry"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "rivalry.webp"
@@ -64156,9 +64164,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: aftermath.rivalry; docs/aftermath-settlement-five.md; phase4-aftermath-settlement-five.test.ts; aftermath-settlement-five-choice.test.ts; R1 Legal Targets/aftermaths/marks; R2:p101:e6,p136:e11,p12:e12,p63:e8.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -65299,7 +65307,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target any number of neutralized Inner Circle character characters you control. The characters are rotated, healed and unneutralized, but are demoted to the supporting cards row."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.scapegoats"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "scapegoats.webp"
@@ -65316,9 +65326,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.scapegoats; docs/revival-five.md; phase4-revival-five.test.ts; revival-five-choice.test.ts; R1 damage/neutralization/turn ban; R2:p102:e11-e12,p134:e10,p83:e8,p82:e8.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -68143,7 +68153,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires 2 Shadow Marks to play.  Target a fleet.  Apply an amount of influence equal to the target fleet's current Military.  If target fleet's current Military is not greater than current Shadow influence, neutralize it."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.shadow-strike"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "shadow_strike.webp"
@@ -68160,9 +68172,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.shadow-strike; docs/revival-five.md; phase4-revival-five.test.ts; revival-five-choice.test.ts; R1 damage/neutralization/turn ban; R2:p102:e11-e12,p134:e10,p83:e8,p82:e8.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -74182,7 +74194,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate a Techno-mage to play this aftermath on a conflict you initiated. You may neutralize up to one participant of your choice in each faction that does not control a Techno-mage character or fleet. (Discard this aftermath after play.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.techno-virus"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "techno-virus.webp"
@@ -74199,9 +74213,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: aftermath.techno-virus; docs/aftermath-settlement-five.md; phase4-aftermath-settlement-five.test.ts; aftermath-settlement-five-choice.test.ts; R1 Legal Targets/aftermaths/marks; R2:p101:e6,p136:e11,p12:e12,p63:e8.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -82788,7 +82802,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a participant character with a Doom Mark.  The target's highest ability is reduced by 1.  The target faction's unrest increases by +1.  Purge a Doom Mark from the target character.  (Discard this aftermath after play.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.vicious-rumors"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "vicious_rumors.webp"
@@ -82805,9 +82821,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, aftermath-targeting] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: aftermath.vicious-rumors; docs/aftermath-settlement-five.md; phase4-aftermath-settlement-five.test.ts; aftermath-settlement-five-choice.test.ts; R1 Legal Targets/aftermaths/marks; R2:p101:e6,p136:e11,p12:e12,p63:e8.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -83773,7 +83789,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires 2 or more Vorlon Marks on the target neutralized participant Inner Circle character. The character becomes rotated (if ready), unneutralized with no damage.  Discard any enhancement or aftermath targeting this character which can cause damage to this character."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.vorlon-rescue"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "vorlon_rescue.webp"
@@ -83790,9 +83808,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, aftermath-targeting, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: event.vorlon-rescue; docs/revival-five.md; phase4-revival-five.test.ts; revival-five-choice.test.ts; R1 damage/neutralization/turn ban; R2:p102:e11-e12,p134:e10,p83:e8,p82:e8.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -85148,7 +85166,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target two characters in the initiator's faction. Choose one of the two characters (but not the ambassador) and reduce all of his abilities by an amount equal to both characters' combined Doom Marks. (Discard this aftermath after play.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.we-are-both-damned"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "we_are_both_damned.webp"
@@ -85165,9 +85185,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, aftermath-targeting] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: aftermath.we-are-both-damned; docs/aftermath-settlement-five.md; phase4-aftermath-settlement-five.test.ts; aftermath-settlement-five-choice.test.ts; R1 Legal Targets/aftermaths/marks; R2:p101:e6,p136:e11,p12:e12,p63:e8.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

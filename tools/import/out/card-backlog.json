@@ -2,10 +2,102 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 854,
-  "assessedBlockedCount": 38,
-  "unreviewedCount": 816,
+  "blockedCount": 844,
+  "assessedBlockedCount": 37,
+  "unreviewedCount": 807,
   "tasks": [
+    {
+      "id": "aftermath-settlement-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:556",
+          "name": "Front Page Exposure",
+          "type": "aftermath",
+          "coverage": "enabled",
+          "effectiveText": "Rotate a Media card you control and target a faction with a Conspiracy Mark. Raise the Unrest of the target by +1. If the conflict failed by 10 or more raise the target's Unrest by an additional +1. (Discard this aftermath after play.)"
+        },
+        {
+          "id": "owner:1256",
+          "name": "Rivalry",
+          "type": "aftermath",
+          "coverage": "enabled",
+          "effectiveText": "Choose two non-ambassador Inner Circle characters the target controls, at least one of whom must be a participant character.  The target must demote one of the two characters to a supporting character.  (Discard this aftermath after play.)"
+        },
+        {
+          "id": "owner:1453",
+          "name": "Techno-Virus",
+          "type": "aftermath",
+          "coverage": "enabled",
+          "effectiveText": "Rotate a Techno-mage to play this aftermath on a conflict you initiated. You may neutralize up to one participant of your choice in each faction that does not control a Techno-mage character or fleet. (Discard this aftermath after play.)"
+        },
+        {
+          "id": "owner:1622",
+          "name": "Vicious Rumors",
+          "type": "aftermath",
+          "coverage": "enabled",
+          "effectiveText": "Target a participant character with a Doom Mark.  The target's highest ability is reduced by 1.  The target faction's unrest increases by +1.  Purge a Doom Mark from the target character.  (Discard this aftermath after play.)"
+        },
+        {
+          "id": "owner:1668",
+          "name": "We Are Both Damned",
+          "type": "aftermath",
+          "coverage": "enabled",
+          "effectiveText": "Target two characters in the initiator's faction. Choose one of the two characters (but not the ambassador) and reduce all of his abilities by an amount equal to both characters' combined Doom Marks. (Discard this aftermath after play.)"
+        }
+      ],
+      "capability": "Completed five: multi-stage aftermath choices, rotation payments and permanent character penalties",
+      "evidence": "docs/aftermath-settlement-five.md; R1 Legal Targets; R2:p101:e6,p136:e11,p12:e12,p63:e8",
+      "gap": "All five full texts implemented with generation-validated payer/pair/victim choices, affected-player demotion, optional one-per-faction participant neutralization, live Techno-mage protection, initiator/Participant target scope and permanent snapshotted ability penalties. Capped unrest and causal row/status/mark/ability receipts preserve later history; rotation-payment damage stays with its independent source. Focused checks pass 175 cases (59 native/client, 116 matrix); full suite passes 22,278 tests across 241 files, including all 15,561 matrix cases. Compiler comparison is unchanged at 249 existing diagnostics with no additions/removals. Exact-five raw-data and whitespace audits pass. Pool 872 enabled / 844 blocked / 13 overlay-linked. Complete, uncommitted; automation remains paused.",
+      "acceptance": "Exactly five full texts; outcome/type/participation requirements; payment and entry validation, genuine payer and victim choices, zero subsets, faction immunity, native thresholds, permanent modifiers, snapshots and causal reversal; five matrix layers.",
+      "blockedCount": 0
+    },
+    {
+      "id": "revival-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:180",
+          "name": "Burnt From Both Ends",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Neutralize a target character who you control. You may restore influence from your applied influence to your available influence, up to the printed influence cost of the target character."
+        },
+        {
+          "id": "owner:1214",
+          "name": "Recover and Regroup",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Target a neutralized character.  Purge a Destiny Mark from one of your characters.  The character becomes face-up and unneutralized but rotated with no damage. The character is no longer participating in any conflict."
+        },
+        {
+          "id": "owner:1279",
+          "name": "Scapegoats",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Target any number of neutralized Inner Circle character characters you control. The characters are rotated, healed and unneutralized, but are demoted to the supporting cards row."
+        },
+        {
+          "id": "owner:1336",
+          "name": "Shadow Strike",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Requires 2 Shadow Marks to play.  Target a fleet.  Apply an amount of influence equal to the target fleet's current Military.  If target fleet's current Military is not greater than current Shadow influence, neutralize it."
+        },
+        {
+          "id": "owner:1640",
+          "name": "Vorlon Rescue",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Requires 2 or more Vorlon Marks on the target neutralized participant Inner Circle character. The character becomes rotated (if ready), unneutralized with no damage.  Discard any enhancement or aftermath targeting this character which can cause damage to this character."
+        }
+      ],
+      "capability": "Completed five: direct neutralization, explicit recovery and capped applied-influence restoration",
+      "evidence": "docs/revival-five.md; R1 damage/neutralization; R2:p102:e11-e12,p134:e10,p83:e8,p82:e8",
+      "gap": "All five full texts implemented with actual quantity/subset and character-payer choices, current-Military text payment, explicit recovery, normal-only healing, foreign withdrawal, ambassador-protected demotion and typed harmful-attachment removal. Generation/status/row receipts preserve secondary effects and later history during native reversal. Focused checks pass 123 cases (55 native/client, 68 matrix); full suite passes 22,103 tests across 239 files, including all 15,445 matrix cases. Compiler comparison retains the same 249 existing diagnostics with no additions/removals. Exact-five raw-data and whitespace audits pass. Pool 867 enabled / 849 blocked / 13 overlay-linked. Complete, uncommitted; automation remains paused.",
+      "acceptance": "Exactly five full texts, quantity/subset and payer choices, inclusive current-Military comparison, ambassador protection, normal versus severe damage, host damage capability, snapshots, causal reversal and all five matrix layers.",
+      "blockedCount": 0
+    },
     {
       "id": "search-recovery-five",
       "category": "extension-needed",
@@ -918,24 +1010,6 @@
       "gap": "Completed all five: 18,469 full-suite tests, 12,889 matrix cases, 50 selected-printing matrix cases, 45 whole-card tests and 4 semantic client cases pass. Coverage is 777 enabled / 939 blocked / 13 overlay-linked; exact-five raw-field audit passes. Reuse original-actor event selections, optional quantities and multi-recipient Doom allocation, atomic entry validation, shared loss modes, explicit rounding, printed-purge provenance and purge-protected reversal. Burnt From Both Ends remains separately blocked for neutralization/reversal work.",
       "acceptance": "Actual faction ambassador versus species title, accept/decline and foreign choosers, no-effect grants versus actual force rewards, snapshots/generations, partial/zero purges, printed/attached marks, unrest rounding/floor and all matrix layers.",
       "blockedCount": 0
-    },
-    {
-      "id": "controlled-neutralization-and-restoration",
-      "category": "extension-needed",
-      "cards": [
-        {
-          "id": "owner:180",
-          "name": "Burnt From Both Ends",
-          "type": "event",
-          "coverage": "blocked",
-          "effectiveText": "Neutralize a target character who you control. You may restore influence from your applied influence to your available influence, up to the printed influence cost of the target character."
-        }
-      ],
-      "capability": "Controlled-character neutralization with optional applied-influence restoration",
-      "evidence": "Burnt From Both Ends owner text; neutralizeTarget; markNeutralized; restoreAppliedInfluence",
-      "gap": "Keep blocked. Neutralization side effects, participation history and causal reversal must be implemented with native receipts before optional printed-cost-capped restoration can enable the whole card.",
-      "acceptance": "Actual controlled character, neutralization costs/side effects, printed cost versus applied influence, optional zero/partial restoration, linked neutralizations, snapshots and reversal without restoring unrelated state.",
-      "blockedCount": 1
     },
     {
       "id": "draw-policy-five",
@@ -4629,12 +4703,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:556",
-      "name": "Front Page Exposure",
-      "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:557",
       "name": "Fulcrum of Power",
       "type": "agenda",
@@ -6585,12 +6653,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1214",
-      "name": "Recover and Regroup",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1215",
       "name": "Red Tape",
       "type": "aftermath",
@@ -6717,12 +6779,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1256",
-      "name": "Rivalry",
-      "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1257",
       "name": "Roam the Stars",
       "type": "location",
@@ -6786,12 +6842,6 @@
       "id": "owner:1274",
       "name": "Sanctuary",
       "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1279",
-      "name": "Scapegoats",
-      "type": "event",
       "category": "unreviewed"
     },
     {
@@ -6942,12 +6992,6 @@
       "id": "owner:1334",
       "name": "Shadow Ship",
       "type": "fleet",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1336",
-      "name": "Shadow Strike",
-      "type": "event",
       "category": "unreviewed"
     },
     {
@@ -7290,12 +7334,6 @@
       "id": "owner:1452",
       "name": "Team Player",
       "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1453",
-      "name": "Techno-Virus",
-      "type": "aftermath",
       "category": "unreviewed"
     },
     {
@@ -7791,12 +7829,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1622",
-      "name": "Vicious Rumors",
-      "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1627",
       "name": "Vital Interests",
       "type": "enhancement",
@@ -7863,12 +7895,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1640",
-      "name": "Vorlon Rescue",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1641",
       "name": "Vorlon Space",
       "type": "location",
@@ -7932,12 +7958,6 @@
       "id": "owner:1665",
       "name": "Warriors Council",
       "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1668",
-      "name": "We Are Both Damned",
-      "type": "aftermath",
       "category": "unreviewed"
     },
     {

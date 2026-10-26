@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 854 blocked printings; 38 assessed; 816 unreviewed. 92 work packages cover the assessed sample. These are not 92 missing engine primitives.
+Current generated pool: 844 blocked printings; 37 assessed; 807 unreviewed. 93 work packages cover the assessed sample. These are not 93 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,46 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### aftermath-settlement-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Completed five: multi-stage aftermath choices, rotation payments and permanent character penalties.
+
+Cards:
+
+- Front Page Exposure (owner:556; aftermath; enabled)
+- Rivalry (owner:1256; aftermath; enabled)
+- Techno-Virus (owner:1453; aftermath; enabled)
+- Vicious Rumors (owner:1622; aftermath; enabled)
+- We Are Both Damned (owner:1668; aftermath; enabled)
+
+Existing code to inspect: docs/aftermath-settlement-five.md; R1 Legal Targets; R2:p101:e6,p136:e11,p12:e12,p63:e8.
+
+Remaining assessment/work: All five full texts implemented with generation-validated payer/pair/victim choices, affected-player demotion, optional one-per-faction participant neutralization, live Techno-mage protection, initiator/Participant target scope and permanent snapshotted ability penalties. Capped unrest and causal row/status/mark/ability receipts preserve later history; rotation-payment damage stays with its independent source. Focused checks pass 175 cases (59 native/client, 116 matrix); full suite passes 22,278 tests across 241 files, including all 15,561 matrix cases. Compiler comparison is unchanged at 249 existing diagnostics with no additions/removals. Exact-five raw-data and whitespace audits pass. Pool 872 enabled / 844 blocked / 13 overlay-linked. Complete, uncommitted; automation remains paused.
+
+Acceptance focus: Exactly five full texts; outcome/type/participation requirements; payment and entry validation, genuine payer and victim choices, zero subsets, faction immunity, native thresholds, permanent modifiers, snapshots and causal reversal; five matrix layers.
+
+### revival-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Completed five: direct neutralization, explicit recovery and capped applied-influence restoration.
+
+Cards:
+
+- Burnt From Both Ends (owner:180; event; enabled)
+- Recover and Regroup (owner:1214; event; enabled)
+- Scapegoats (owner:1279; event; enabled)
+- Shadow Strike (owner:1336; event; enabled)
+- Vorlon Rescue (owner:1640; event; enabled)
+
+Existing code to inspect: docs/revival-five.md; R1 damage/neutralization; R2:p102:e11-e12,p134:e10,p83:e8,p82:e8.
+
+Remaining assessment/work: All five full texts implemented with actual quantity/subset and character-payer choices, current-Military text payment, explicit recovery, normal-only healing, foreign withdrawal, ambassador-protected demotion and typed harmful-attachment removal. Generation/status/row receipts preserve secondary effects and later history during native reversal. Focused checks pass 123 cases (55 native/client, 68 matrix); full suite passes 22,103 tests across 239 files, including all 15,445 matrix cases. Compiler comparison retains the same 249 existing diagnostics with no additions/removals. Exact-five raw-data and whitespace audits pass. Pool 867 enabled / 849 blocked / 13 overlay-linked. Complete, uncommitted; automation remains paused.
+
+Acceptance focus: Exactly five full texts, quantity/subset and payer choices, inclusive current-Military comparison, ambassador protection, normal versus severe damage, host damage capability, snapshots, causal reversal and all five matrix layers.
 
 ### search-recovery-five
 
@@ -425,22 +465,6 @@ Existing code to inspect: docs/mark-events-batch.md; phase4-mark-offers.test.ts;
 Remaining assessment/work: Completed all five: 18,469 full-suite tests, 12,889 matrix cases, 50 selected-printing matrix cases, 45 whole-card tests and 4 semantic client cases pass. Coverage is 777 enabled / 939 blocked / 13 overlay-linked; exact-five raw-field audit passes. Reuse original-actor event selections, optional quantities and multi-recipient Doom allocation, atomic entry validation, shared loss modes, explicit rounding, printed-purge provenance and purge-protected reversal. Burnt From Both Ends remains separately blocked for neutralization/reversal work.
 
 Acceptance focus: Actual faction ambassador versus species title, accept/decline and foreign choosers, no-effect grants versus actual force rewards, snapshots/generations, partial/zero purges, printed/attached marks, unrest rounding/floor and all matrix layers.
-
-### controlled-neutralization-and-restoration
-
-Classification: extension-needed. Currently blocked: 1.
-
-Capability: Controlled-character neutralization with optional applied-influence restoration.
-
-Cards:
-
-- Burnt From Both Ends (owner:180; event; blocked)
-
-Existing code to inspect: Burnt From Both Ends owner text; neutralizeTarget; markNeutralized; restoreAppliedInfluence.
-
-Remaining assessment/work: Keep blocked. Neutralization side effects, participation history and causal reversal must be implemented with native receipts before optional printed-cost-capped restoration can enable the whole card.
-
-Acceptance focus: Actual controlled character, neutralization costs/side effects, printed cost versus applied influence, optional zero/partial restoration, linked neutralizations, snapshots and reversal without restoring unrelated state.
 
 ### draw-policy-five
 
