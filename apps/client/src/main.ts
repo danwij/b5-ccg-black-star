@@ -275,7 +275,7 @@ function syncPreviewA11y(): void {
     button.addEventListener("click", () => preview?.perform(action.id));
     button.addEventListener("focus", () => preview?.focusAction(action.id));
     a11y.append(button);
-    if (focused === action.id) button.focus();
+    if (focused === action.id) button.focus({ preventScroll: true });
   }
 }
 

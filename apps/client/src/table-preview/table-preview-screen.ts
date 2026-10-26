@@ -22,6 +22,7 @@ import {
   Button,
   Control,
   Rectangle,
+  Image as GuiImage,
   ScrollViewer,
   StackPanel,
   TextBlock,
@@ -102,6 +103,8 @@ const CAMERA_LABEL: Record<DemoState["camera"], string> = {
   high: "High 65°",
 };
 
+type PreviewStyle = "place" | "side";
+
 /**
  * Isolated Babylon view of the demo table. Demo commands live in `demo-state`;
  * this class only poses meshes and screen-space controls.
@@ -132,6 +135,12 @@ export class TablePreviewScreen {
   private reasonText: TextBlock | null = null;
   private hoverId: string | null = null;
   private readonly hoverTweens = new Map<string, { from: CardPose; to: CardPose; elapsed: number }>();
+  private readonly faceCanvases = new Map<string, HTMLCanvasElement>();
+  private readonly faceUrls = new Map<string, string>();
+  private previewStyle: PreviewStyle = "place";
+  private sidePreview: Rectangle | null = null;
+  private sideImage: GuiImage | null = null;
+  private borderPulse = 0;
   private motionFrom: CardPose | null = null;
   private elapsed = 0;
   private focused = "";
@@ -146,8 +155,8 @@ export class TablePreviewScreen {
     const bounds = this.canvas.getBoundingClientRect();
     const x = event.clientX - bounds.left;
     const y = event.clientY - bounds.top;
-    if (x < 292 || x > bounds.width - 24 || this.state.inspectingId || this.state.motion) {
-      this.clearHover();
+    if (x < 292 || this.pointerOverSidePreview(x, bounds.width) || this.state.inspectingId || this.state.motion) {
+      if (!this.pointerOverSidePreview(x, bounds.width)) this.clearHover();
       return;
     }
     const pick = this.scene.pick(x, y, (mesh) => mesh.isPickable);
@@ -257,6 +266,7 @@ export class TablePreviewScreen {
       { id: "reset", label: "Reset", disabled: false },
       { id: "camera", label: `Camera: ${CAMERA_LABEL[state.camera]}`, disabled: !gate.camera },
       { id: "motion", label: `Reduced motion: ${state.reducedMotion ? "On" : "Off"}`, disabled: false },
+      { id: "style", label: `Preview: ${this.previewStyle === "place" ? "In place" : "Side"}`, disabled: false },
       { id: "back", label: "Back", disabled: false },
     );
     return actions;
@@ -290,6 +300,12 @@ export class TablePreviewScreen {
     else if (id === "reset") this.commit(resetDemo(this.state));
     else if (id === "camera") this.commit(cycleCamera(this.state));
     else if (id === "motion") this.commit(toggleReducedMotion(this.state));
+    else if (id === "style") {
+      this.releaseHover();
+      this.previewStyle = this.previewStyle === "place" ? "side" : "place";
+      this.syncView();
+      this.handlers.onAccessibility();
+    }
   }
 
   private async build(catalog: readonly OwnerCardFace[]): Promise<void> {
@@ -312,6 +328,7 @@ export class TablePreviewScreen {
     this.aspect = Math.max(this.canvas.clientWidth, 1) / Math.max(this.canvas.clientHeight || 1, 1);
     this.cameraFrame = this.framedCamera(this.state.camera);
     const canvases = await renderFaceCanvases([...deck, ...opponentDeck]);
+    for (const [id, canvas] of canvases) this.faceCanvases.set(id, canvas);
     if (this.closing) throw new Error("The 3D preview closed before it finished loading.");
 
     const engine = new Engine(this.canvas, true, { preserveDrawingBuffer: false, stencil: true, antialias: true }, true);
@@ -410,10 +427,15 @@ export class TablePreviewScreen {
       this.releaseHover();
       return;
     }
-    if (this.hoverId === cardId) return;
+    if (this.hoverId === cardId && (this.previewStyle === "place" || this.sidePreview?.isVisible)) return;
     this.releaseHover();
     this.hoverId = cardId;
-    this.tweenCard(cardId, hoverPose(this.poseOf(cardId), this.cameraFrame));
+    if (this.previewStyle === "side") {
+      this.showSidePreview(card);
+      this.applyPose(cardId, this.poseOf(cardId));
+    } else {
+      this.tweenCard(cardId, hoverPose(this.poseOf(cardId), this.cameraFrame));
+    }
     if (this.nameText) this.nameText.text = card.name;
   }
 
@@ -422,19 +444,25 @@ export class TablePreviewScreen {
   }
 
   private releaseHover(): void {
-    if (!this.hoverId) {
-      this.restoreHoverName();
-      return;
-    }
     const id = this.hoverId;
     this.hoverId = null;
-    this.tweenCard(id, this.poseOf(id));
+    if (this.previewStyle === "side") {
+      this.hideSidePreview();
+      if (id) {
+        const nodes = this.nodes.get(id);
+        if (nodes) nodes.outline.scaling.setAll(1);
+        this.applyPose(id, this.poseOf(id));
+      }
+    } else if (id) {
+      this.tweenCard(id, this.poseOf(id));
+    }
     this.restoreHoverName();
   }
 
   private dismissHover(): void {
     this.hoverTweens.clear();
     this.hoverId = null;
+    this.hideSidePreview();
     this.restoreHoverName();
   }
 
@@ -573,7 +601,7 @@ export class TablePreviewScreen {
     this.countText = bodyText("counts", 15, 52);
     stack.addControl(this.nameText);
     stack.addControl(this.countText);
-    for (const id of ["draw", "play", "inspect", "reset", "camera", "motion", "back"]) {
+    for (const id of ["draw", "play", "inspect", "reset", "camera", "motion", "style", "back"]) {
       const button = this.makeButton(id, id);
       this.buttons.set(id, button);
       stack.addControl(button);
@@ -627,6 +655,60 @@ export class TablePreviewScreen {
     text.textVerticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
     reader.addControl(text);
     this.inspectText = text;
+    this.buildSidePreview(ui);
+  }
+
+  private buildSidePreview(ui: AdvancedDynamicTexture): void {
+    const panel = new Rectangle("side-preview");
+    panel.width = "358px";
+    panel.height = "535px";
+    panel.thickness = 4;
+    panel.color = "#e7c27a";
+    panel.background = "#0c1218";
+    panel.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_RIGHT;
+    panel.verticalAlignment = Control.VERTICAL_ALIGNMENT_CENTER;
+    panel.left = "-18px";
+    panel.isVisible = false;
+    panel.isPointerBlocker = true;
+    ui.addControl(panel);
+    const image = new GuiImage("side-preview-face", "");
+    image.width = "317px";
+    image.height = "455px";
+    image.stretch = GuiImage.STRETCH_UNIFORM;
+    panel.addControl(image);
+    this.sidePreview = panel;
+    this.sideImage = image;
+  }
+
+  private pointerOverSidePreview(x: number, width: number): boolean {
+    return this.previewStyle === "side" && Boolean(this.sidePreview?.isVisible) && x > width - 390;
+  }
+
+  private showSidePreview(card: { definitionId: string }): void {
+    const canvas = this.faceCanvases.get(card.definitionId);
+    if (!canvas || !this.sideImage || !this.sidePreview) return;
+    let url = this.faceUrls.get(card.definitionId);
+    if (!url) {
+      url = canvas.toDataURL("image/webp", 0.85);
+      this.faceUrls.set(card.definitionId, url);
+    }
+    if (this.sideImage.source !== url) this.sideImage.source = url;
+    this.sidePreview.isVisible = true;
+  }
+
+  private hideSidePreview(): void {
+    if (this.sidePreview) this.sidePreview.isVisible = false;
+  }
+
+  private pulsePreviewBorder(dt: number): void {
+    if (!this.state || this.previewStyle !== "side" || !this.hoverId) return;
+    this.borderPulse += dt;
+    const nodes = this.nodes.get(this.hoverId);
+    if (!nodes) return;
+    const wave = this.state.reducedMotion ? 0.5 : 0.5 + 0.5 * Math.sin(this.borderPulse / 520);
+    const grow = 0.964 + wave * 0.008;
+    nodes.outline.scaling.set(grow, grow, 1);
+    if (this.sidePreview) this.sidePreview.color = wave > 0.5 ? "#f0dc9a" : "#e4c98a";
   }
 
   private makeButton(id: string, label: string): Button {
@@ -680,6 +762,7 @@ export class TablePreviewScreen {
       }
     }
     this.advanceHover(this.state.reducedMotion ? 1000 : Math.min(dt, 64));
+    this.pulsePreviewBorder(dt);
     this.scene.render();
   }
 
@@ -765,7 +848,9 @@ export class TablePreviewScreen {
     nodes.root.scaling.set(size, size, size);
     const hidden = card.zone === "deck";
     const selected = this.state.selectedId === instanceId && !hidden;
-    nodes.outline.setEnabled(selected);
+    const previewed = this.previewStyle === "side" && this.hoverId === instanceId;
+    nodes.outline.setEnabled(selected || previewed);
+    if (!previewed) nodes.outline.scaling.setAll(1);
     const pickable = !this.state.motion;
     for (const mesh of nodes.pickable) mesh.isPickable = pickable;
     this.displayed.set(instanceId, {
