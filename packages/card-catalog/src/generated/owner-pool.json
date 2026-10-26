@@ -4614,7 +4614,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "As an action, rotate this card to sponsor a Character Enhancement onto one of your characters (as if this card were an Inner Circle character). You may sponsor Character Enhancements on your characters at -1 cost, -4 cost if the target of the enhancement is Corporate or Explorer."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.arsenal-of-yesterdays"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "arsenal_of_yesterdays.webp"
@@ -4631,9 +4633,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, activated-rotate, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: enhancement.arsenal-of-yesterdays; docs/fleet-services-five.md; phase4-fleet-services-five.test.ts; fleet-services-five-choice.test.ts; R1 costs, repair, ready and actions; R2:p19:e7,p26:e11,p121:e3,p123:e3,p136:e9.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -5952,7 +5954,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You cannot sponsor this enhancement if you have any Shadow or Vorlon Marks.  All players with no Shadow or Vorlon Marks may sponsor fleets at 1 less influence cost and their fleets repair 2 points of damage for each point of influence, rather than 1."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.babylon-5-war-council"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "babylon_5_war_council.webp"
@@ -5969,9 +5973,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, sponsorship-replace, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: enhancement.babylon-5-war-council; docs/fleet-services-five.md; phase4-fleet-services-five.test.ts; fleet-services-five-choice.test.ts; R1 costs, repair, ready and actions; R2:p19:e7,p26:e11,p121:e3,p123:e3,p136:e9.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -19067,7 +19071,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple.  Each player may only have 1 Disaffected Centauri in play.  While Disaffected Centauri is a member of your Inner Circle, you may sponsor Centauri characters at normal (instead of double) influence cost.  If you use this ability, you cannot apply any other cost reduction."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.disaffected-centauri"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "disaffected_centauri.webp"
@@ -19084,9 +19090,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.disaffected-centauri; docs/pricing-five.md; phase4-pricing-five.test.ts; pricing-five-choice.test.ts; R1 sponsorship/promotion/costs; R2:p32:e2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -19117,7 +19123,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple.  Each player may only have 1 Disaffected Human in play.  While Disaffected Human is a member of your Inner Circle, you may sponsor Human characters at normal (instead of double) influence cost.  If you use this ability, you cannot apply any other cost reduction."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.disaffected-human"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "disaffected_human.webp"
@@ -19134,9 +19142,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.disaffected-human; docs/pricing-five.md; phase4-pricing-five.test.ts; pricing-five-choice.test.ts; R1 sponsorship/promotion/costs; R2:p32:e2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -19167,7 +19175,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple.  Each player may only have 1 Disaffected Minbari in play.  While Disaffected Minbari is a member of your Inner Circle, you may sponsor Minbari characters at normal (instead of double) influence cost.  If you use this ability, you cannot apply any other cost reduction."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.disaffected-minbari"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "disaffected_minbari.webp"
@@ -19184,9 +19194,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.disaffected-minbari; docs/pricing-five.md; phase4-pricing-five.test.ts; pricing-five-choice.test.ts; R1 sponsorship/promotion/costs; R2:p32:e2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -19217,7 +19227,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple.  Each player may only have 1 Disaffected Narn in play.  While Disaffected Narn is a member of your Inner Circle, you may sponsor Narn characters at normal (instead of double) influence cost.  If you use this ability, you cannot apply any other cost reduction."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.disaffected-narn"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "disaffected_narn.webp"
@@ -19234,9 +19246,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.disaffected-narn; docs/pricing-five.md; phase4-pricing-five.test.ts; pricing-five-choice.test.ts; R1 sponsorship/promotion/costs; R2:p32:e2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -22810,7 +22822,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Emperor Turhan is discarded and cannot reenter play once Emperor Cartagia enters play.  Centauri unrest grows by 1 when Emperor Cartagia is sponsored. Emperor Cartagia gains +2 Diplomacy for each Inner Circle Centauri Character who is currently neutralized."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.emperor-cartagia"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "emperor_cartagia.webp"
@@ -22827,9 +22841,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.emperor-cartagia; docs/court-five.md; phase4-court-five.test.ts; court-five-choice.test.ts; R1 traits/costs/resistance; R2:p24:e6,p36:e12-e13,p60:e9.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -36787,7 +36801,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Any Centauri Emperor may sponsor Isdrell at -3 cost. Isdrell gains +1 Diplomacy, Intrigue, and Psi for every Imperial Telepath character in play, including herself. Isdrell gains +4 Psi while any Centauri Emperor is targeted by a conflict that you did not initiate."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.isdrell"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "isdrell.webp"
@@ -36804,9 +36820,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.isdrell; docs/court-five.md; phase4-court-five.test.ts; court-five-choice.test.ts; R1 traits/costs/resistance; R2:p24:e6,p36:e12-e13,p60:e9.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -37359,7 +37375,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Any Centauri Emperor may sponsor Jecinda at -3 cost. Jecinda gains +1 Psi for every Centauri Seeress character in play, including herself.  Jecinda gains +4 Psi while any Centauri Emperor is targeted by a conflict that you did not initiate."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.jecinda"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "jecinda.webp"
@@ -37376,9 +37394,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.jecinda; docs/court-five.md; phase4-court-five.test.ts; court-five-choice.test.ts; R1 traits/costs/resistance; R2:p24:e6,p36:e12-e13,p60:e9.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -39670,7 +39688,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "For each Wife of Londo in her faction (including herself), Lady Timov gains +1 Diplomacy. Lady Timov gains +2 Diplomacy while your ambassador is a Lord, +4 Diplomacy while your ambassador is a Prime Minister, and +8 Diplomacy while your ambassador is an Emperor"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.lady-timov"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "lady_timov.webp"
@@ -39687,9 +39707,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.lady-timov; docs/court-five.md; phase4-court-five.test.ts; court-five-choice.test.ts; R1 traits/costs/resistance; R2:p24:e6,p36:e12-e13,p60:e9.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -39985,7 +40005,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate Lavindra to provide each Imperial Telepath and Centauri Emperor in play with 2 points of damage resistance. This damage resistance lasts until the end of the turn. Lavindra gains +4 Psi while any Centauri Emperor is targeted by a conflict that you did not initiate."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.lavindra"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "lavindra.webp"
@@ -40002,9 +40024,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.lavindra; docs/court-five.md; phase4-court-five.test.ts; court-five-choice.test.ts; R1 traits/costs/resistance; R2:p24:e6,p36:e12-e13,p60:e9.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -51120,11 +51142,13 @@
       "intrigue": 3
     },
     "printedMarks": {},
-    "boldTraits": [],
+    "boldTraits": [
+      "Nightwatch."
+    ],
     "identityClass": "limited",
-    "printedText": "Nightwatch. Rotate and discard this character to reverse a change in Human unrest that occurred since your last action.",
+    "printedText": "Rotate and discard this character to reverse a change in Human unrest that occurred since your last action.",
     "effectiveTextByRuleset": {
-      "published-original-v1": "Nightwatch. Rotate and discard this character to reverse a change in Human unrest that occurred since your last action."
+      "published-original-v1": "Rotate and discard this character to reverse a change in Human unrest that occurred since your last action."
     },
     "behaviorRefsByRuleset": {
       "published-original-v1": "character.nightwatch-reverse-human-unrest"
@@ -52284,7 +52308,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple. If you are at war, as an action you may rotate a General you control and discard a card from your hand to return one of your neutralized Nova Dreadnoughts to your hand."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.nova-dreadnoughts"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "nova_dreadnoughts.webp"
@@ -52301,9 +52327,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: fleet.nova-dreadnoughts; docs/fleet-services-five.md; phase4-fleet-services-five.test.ts; fleet-services-five-choice.test.ts; R1 costs, repair, ready and actions; R2:p19:e7,p26:e11,p121:e3,p123:e3,p136:e9.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -63103,7 +63129,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If your ambassador is a Psi Cop, you may promote Reprogrammer for 10 influence (no modifiers are applied). The cost for Reprogrammer to promote a Psi Corps character is reduced by an amount equal to the number of Psi Cops in your Inner Circle."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.reprogrammer"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "reprogrammer.webp"
@@ -63120,9 +63148,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, psi-corps] wave=politics",
+    "coverageNote": "Enabled published-original-v1: character.reprogrammer; docs/pricing-five.md; phase4-pricing-five.test.ts; pricing-five-choice.test.ts; R1 sponsorship/promotion/costs; R2:p32:e2.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -66802,7 +66830,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "May only be sponsored if there are at least two Non-Aligned factions in the game. This fleet may attack any Non-Aligned fleet controlled by another player. Other Non-Aligned fleets may attack this fleet in return."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.security-fleet"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "security_fleet_(non-aligned).webp"
@@ -66819,9 +66849,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: fleet.security-fleet; docs/fleet-services-five.md; phase4-fleet-services-five.test.ts; fleet-services-five-choice.test.ts; R1 costs, repair, ready and actions; R2:p19:e7,p26:e11,p121:e3,p123:e3,p136:e9.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -84182,7 +84212,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Any player may sponsor this fleet at double normal influence cost.  While ready, any fleet that attacks one of your fleets suffers 1 point of damage after the attack is resolved."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.vree-saucers"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "vree_saucers.webp"
@@ -84199,9 +84231,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: fleet.vree-saucers; docs/fleet-services-five.md; phase4-fleet-services-five.test.ts; fleet-services-five-choice.test.ts; R1 costs, repair, ready and actions; R2:p19:e7,p26:e11,p121:e3,p123:e3,p136:e9.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,

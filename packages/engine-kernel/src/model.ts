@@ -197,6 +197,7 @@ export interface CardInstance {
   /** Event that is currently sponsoring or promoting this character as the same action. */
   sponsorActionMode?: "affirm-alliance" | "seductive";
   sponsorActionEventId?: string;
+  alternatePrice?:{kind:"disaffected";generation:number;sourceId:string;sourceGeneration:number}|{kind:"fixed-promotion";generation:number};
   secretKey: string;
   faceDown: boolean;
   attachedTo: string | null;
@@ -854,6 +855,7 @@ export interface MatchState {
     returnSource?: AbilityName;
     attackerId: string; targetId: string; conflictId: string;
     attackOption?: string; actor?: string; forceHalfOnTarget?: boolean;
+    fleetRetaliationDone?: boolean;
     discardSpecialAttacker?: boolean;
     outsideConflict?: boolean; attackerGeneration?:number; targetGeneration?:number; attackAbility?:AbilityName; sourceAbility?:AbilityName;
     preventDamage?: boolean; attackBonus?: number; entrap?: boolean; revenge?: boolean;

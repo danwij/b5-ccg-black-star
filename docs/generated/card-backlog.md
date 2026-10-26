@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 804 blocked printings; 38 assessed; 766 unreviewed. 101 work packages cover the assessed sample. These are not 101 missing engine primitives.
+Current generated pool: 789 blocked printings; 38 assessed; 751 unreviewed. 104 work packages cover the assessed sample. These are not 104 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,66 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### fleet-services-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Reciprocal fleet attacks, ready fleet retaliation, General-paid recovery, unmarked fleet services and character-enhancement sponsorship.
+
+Cards:
+
+- Arsenal of Yesterdays (owner:90; enhancement; enabled)
+- Babylon 5 War Council (owner:116; enhancement; enabled)
+- Nova Dreadnoughts (owner:1021; fleet; enabled)
+- Security Fleet (owner:1307; fleet; enabled)
+- Vree Saucers (owner:1647; fleet; enabled)
+
+Existing code to inspect: docs/fleet-services-five.md; R1 costs/repair/actions; R2:p19:e7,p26:e11,p121:e3,p123:e3,p136:e9.
+
+Remaining assessment/work: Completed all five; docs/fleet-services-five.md records source decisions and live fleet services, reciprocal attacks, non-attack retaliation, private General/discard recovery and enhancement payer/host/price guards. All 23,768 tests across 263 files pass, including 16,507 matrix cases. Dedicated validation: 53 native plus three client cases; selected matrix: 62 cases; expanded matrix: 830. Compiler multiset remains 249 before/after with none added or removed. Exact-five enablement and immutable raw-data audits pass. Pool: 927 enabled / 789 blocked / 13 overlay-linked. Preserve existing user database changes and completed uncommitted court/pricing work.
+
+Acceptance focus: Every printed clause, real entry/actions/costs, illegal and distinguishing interactions, source/target lifetimes and marks, normal damage protection, snapshots, applicable reversal, all five matrix layers and full regression.
+
+### pricing-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Selectable non-stacking normal-race sponsorship and fixed/source-specific promotion prices.
+
+Cards:
+
+- Disaffected Centauri (owner:373; character; enabled)
+- Disaffected Human (owner:374; character; enabled)
+- Disaffected Minbari (owner:375; character; enabled)
+- Disaffected Narn (owner:376; character; enabled)
+- Reprogrammer (owner:1234; character; enabled)
+
+Existing code to inspect: docs/pricing-five.md; R1 costs/Inner Circle/sponsorship/promotion; R2:p32:e2.
+
+Remaining assessment/work: Completed all five; docs/pricing-five.md records source-bound nonstacking normal-price sponsorship, explicit fixed-ten versus ordinary promotion, real payer-specific Corps discounts, preserved unused reductions, positive surcharges and separate payment allowances, caps, stale-entry cleanup/cancellation and exact-entry payer metadata. Full regression passes 23,650 tests across 261 files, including all 16,445 matrix cases. The batch passes 42 native, three client and 50 exact-printing matrix cases (95); expanded validation passes 103 with two Nightwatch split-field guards, the existing native reversal and five existing matrix cases. A separate user edit moved Nightwatch Agent into its bold field; exact compatibility mapping preserves its existing enabled behavior and all database changes. Compiler multiset remains 249 baseline/current diagnostics with none added or removed. Audit confirms exactly five enablements, unchanged selected raw data, and the separately documented external 998 split. Pool: 922 enabled / 794 blocked / 13 overlay-linked. Preserve completed uncommitted court work.
+
+Acceptance focus: Exactly five full printings; genuine pricing choices and source rotations, current source/ambassador/trait/entry validation, preserved unused discounts, positive surcharges versus reductions, payment allowances, unique controller limits, cancellation and snapshots, applicable reversal and full matrix/regression.
+
+### court-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Live court trait populations, Emperor-targeted Psi, qualified sponsor discounts and temporary group resistance.
+
+Cards:
+
+- Emperor Cartagia (owner:446; character; enabled)
+- Isdrell (owner:719; character; enabled)
+- Jecinda (owner:730; character; enabled)
+- Lady Timov (owner:774; character; enabled)
+- Lavindra (owner:780; character; enabled)
+
+Existing code to inspect: docs/court-five.md; R1 abilities/traits/costs/resistance; R2:p24:e6,p36:e12-e13,p60:e9.
+
+Remaining assessment/work: Completed all five full printings. docs/court-five.md records live own/all-faction populations, current loyalty and title predicates, foreign-initiated Emperor targeting, genuine sponsor qualification and normal rotation, every-entry discard/bans versus sponsor-only racial unrest, and earned per-attack resistance. Neutralization reconciles immediately after live bonuses disappear. Full regression passes 23,553 tests across 259 files, including all 16,395 matrix cases. The batch passes 51 native, three client and 50 exact-printing matrix cases (104 checks); the expanded rerun passes 154 including the prior host-ability matrix. Two old sample assumptions now correctly exclude immutable Drakh loyalty. Compiler comparison remains 249 baseline/current diagnostics, none added or removed. Exact-five immutable-data audit passes; pool 917 enabled / 799 blocked / 13 overlay-linked.
+
+Acceptance focus: Exactly five full printings; all versus own factions, neutralized Inner Circle and current traits, actual Emperor sponsor eligibility/rotation, current target and initiator, non-sponsor entry bans versus sponsor unrest, earned protection lifetime, snapshots/reversal and full matrix/regression.
 
 ### host-ability-five
 

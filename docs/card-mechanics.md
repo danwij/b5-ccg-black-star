@@ -2391,3 +2391,48 @@ Faction-aftermath entry now records a selected faction when a target exists and 
 `readyControlToHighestInfluence` checks the unique largest effective Influence Rating at Ready, preserving owner and moving the card to support even from its controller's Inner Circle. Ties and blanking prevent movement; faction ambassadors retain R1's no-demotion protection. The Ready checkpoint prevents duplicate application. `boostNonZeroAbilities.toActorAmbassador` targets the current actor's ambassador through the same temporary modifier pipeline without granting sustain.
 
 `targetLoyalToActor` checks current loyalty separately from controller. Thug composes it with existing Nightwatch source/target gates, sponsorship loyalty, conditional Intrigue/Strife, and native temporary mark grants. Real activation-to-replacement and activation-to-Shai-recovery tests preserve the R2 transfer and purge decisions; becoming Minbari does not invent caste membership.
+
+
+## Centauri court populations and protection
+
+`docs/court-five.md` records Emperor Cartagia (446), Isdrell (719), Jecinda (730), Lady Timov (774), and Lavindra (780), including R2's dated entry, title, sponsor-authority and resistance clarifications.
+
+`selfCountedBonuses` now supports all-faction populations and an explicit neutralized filter. It continues to use current loyalty, authoritative traits, card type and zone; blanking suspends the source's bonus but does not erase a counted card's irrevocable printed designation. Centauri Seeress means Centauri loyalty plus Seeress, rather than an invented combined trait. `psiWhileForeignEmperorTargeted` checks the current direct character target and initiator of a live conflict, in any faction, grants four once, and requires no participation. `ambassadorTraitBonuses` reads the controller's current ambassador; the existing title predicate recognizes actual Prime Minister titles under R2:p13:e10 without inventing racial affiliations. The native reconciliation loop rechecks neutralization when these populations, titles or targeted conflicts change, including source blanking.
+
+`sponsorByRaceTraitDiscount` modifies cost only for a genuinely eligible sponsor with the specified current race and trait. It reuses normal sponsorship permissions, source menu, costs and final validation. A supporting Emperor has no inherent authority; a separate permission such as Hindsight may authorize him. Foreign-race doubling precedes the additive discount. The discount does not waive rotation, neutralization restrictions or normal resources. Discovery and final selection use the same qualified source set.
+
+`discardNamedAndBanOnEntry` uses native discard plus identity bans on every entry method, separately from `onSponsored` racial unrest. Cartagia therefore discards Turhan and prevents reentry even through nonsponsoring entry, without incorrectly charging sponsor unrest then. Native entry generations/participation remove Turhan's supplied strength. Completed bans survive source departure.
+
+`grantTraitAttackResistance` snapshots current in-play character recipients matching any typed trait/race selector and records ordinary end-turn resistance grants on the accepted source action. Lavindra protects all Imperial Telepaths and Centauri Emperors, in any faction, once per matching recipient. Resistance applies per attack, through the existing damage pipeline; it does not prevent event/nonattack damage. Source departure or later trait loss does not erase earned protection, later entrants do not receive it, and generation checks prevent inheritance after reentry. The action provides resistance rather than an ability-score bonus, so R1 does not grant sustain. Native, client, snapshot, real attack, event reversal and five-layer matrix cases exercise these distinctions.
+
+The expanded court pool also refreshes matrix samples. Host-ability probes now distinguish Drakh peers whose loyalty cannot change: Human No ballots do not count for their Nay-Sayer hosts, and Thug excludes them from Human-loyal targets while retaining a legal self-grant. Named Ur'nammu regressions preserve these illegal-neighbor assertions.
+
+
+## Selectable sponsorship and promotion prices
+
+`docs/pricing-five.md` records Disaffected Centauri (373), Human (374), Minbari (375), Narn (376), and Reprogrammer (1234). The four Disaffected printings remain Neutral (R2:p32:e2); names confer no racial loyalty. Each combines the existing maximum-one-controlled-copy policy with `disaffectedSponsorRace` while in its controller's Inner Circle. This passive permission survives rotation/neutralization, but not blanking, departure or control/IC changes.
+
+`alternatePrice` binds selected character and granting source entries to typed nonstacking sponsorship or fixed promotion. Separate actions preserve ordinary modified prices. The Disaffected path reuses the reviewed positive-surcharge-only own-race base computation. Other reductions are excluded and left unused, while restricted payment allowances remain usable. It grants no sponsor authority or rotation waiver. Native source selection, validation, payment and entry remain authoritative. Pending payer choices may cancel alternate terms before costs and return the same opportunity. Discovery restores transient inspection terms without mutating resources or serials.
+
+`fixedPromotionWithPsiCopAmbassador` offers exactly ten for Reprogrammer when the current ambassador is a Psi Cop, retaining normal ready/unneutralized target and payer requirements and the ordinary price choice. `promoteCorpsDiscountPerInnerCirclePsiCop` belongs to the actual Reprogrammer payer of a Psi Corps promotion, using current IC Psi Cops, including neutralized or blanked printed designations. Discovery selects the best eligible payer; source menus show actual prices and final payment uses the selected one. Affirm Alliance uses its real ambassador payer. Seductive Arguments continues to exclude other reductions.
+
+These price paths create no event-play reversal receipt. Reversing an earlier unrest event changes prospective prices, not a completed later purchase. Actual Subliminal Influence/Not Meant to Be fixtures verify that separation. Native entry, legality, payments, control limits, exact-budget choices, snapshots, semantic clients and the five-layer matrix cover all five cards.
+
+During this batch the owner database independently split Nightwatch Agent's Nightwatch designation into its bold field. The exact printing/body guard now preserves its existing behavior under that normalized split; mismatched effect text remains blocked. Raw provenance and the external data.sqlite change are preserved. This is compatibility for an already-enabled printing, separately audited from the five new enablements.
+
+Temporary price terms clear at the native zone boundary. Promotion payer choices now carry recipient and payer generations, retaining backward compatibility for older choices without those fields. A stale alternate choice remains cancelable even if its selected entry has departed; it cannot silently promote a returned entry at a different price.
+
+
+## Fleet services and enhancement sponsorship
+
+`docs/fleet-services-five.md` records Security Fleet (1307), Vree Saucers (1647), Nova Dreadnoughts (1021), Babylon 5 War Council (116) and Arsenal of Yesterdays (90).
+
+Fleet `sponsorMinRaceFactions` reuses actual racial faction counts and the existing Llort Bodyguard substitution. `outsideAttackRaceReciprocal` grants both directions through ordinary outside-attack legality, preserving prohibitions and native exchange rules. `sponsorCostMultiplier` multiplies the normal base before additive adjustments, including when the payer's faction already matches the fleet's race.
+
+`readyFleetAttackRetaliation` earns normal non-attack damage after the exchange. A serialized attack-context checkpoint prevents repeated delivery when the damage batch or response window resumes. Readiness is checked after the exchange; neutralizing the source during the attack removes its ready-dependent grant. Attack-only armor and character-only damage protection do not acquire a broader scope.
+
+`neutralizedFleetRecovery` offers source/target entry-bound actions, ready General selection and a chooser-private hand discard. Costs revalidate together before committing, use native rotation/discard handling, and return a clean hand entry to its original owner. Matching uses gameplay identity, not an instance ID. Source text is permission; neither its readiness nor rotating the fleet is an additional cost.
+
+`unmarkedFleetServices` is a live table policy conditional on each recipient faction's current Shadow/Vorlon totals. Fleet sponsorship reductions stack additively; the fixed two-damage repair ratio uses a maximum rather than repeated doubling. Ordinary repair preserves caps, prohibitions, severe damage and rotation and exposes affordable amount choices. Explicit card repair prices remain separate. `sponsorForbidFactionMarks` is an admission requirement, not a later discard trigger.
+
+`characterEnhancementSponsor` extends ordinary payer discovery and final validation only for controlled character hosts. `ownCharacterEnhancementDiscount` computes normal versus current trait-qualified discounts before payment, for every eligible sponsor. Blanking/removal disables permission and discount; readiness limits the rotating payer, not the passive reduction. The existing target-generation and payer-generation checks remain authoritative.

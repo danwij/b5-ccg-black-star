@@ -2,10 +2,148 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 804,
+  "blockedCount": 789,
   "assessedBlockedCount": 38,
-  "unreviewedCount": 766,
+  "unreviewedCount": 751,
   "tasks": [
+    {
+      "id": "fleet-services-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:90",
+          "name": "Arsenal of Yesterdays",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "As an action, rotate this card to sponsor a Character Enhancement onto one of your characters (as if this card were an Inner Circle character). You may sponsor Character Enhancements on your characters at -1 cost, -4 cost if the target of the enhancement is Corporate or Explorer."
+        },
+        {
+          "id": "owner:116",
+          "name": "Babylon 5 War Council",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "You cannot sponsor this enhancement if you have any Shadow or Vorlon Marks.  All players with no Shadow or Vorlon Marks may sponsor fleets at 1 less influence cost and their fleets repair 2 points of damage for each point of influence, rather than 1."
+        },
+        {
+          "id": "owner:1021",
+          "name": "Nova Dreadnoughts",
+          "type": "fleet",
+          "coverage": "enabled",
+          "effectiveText": "Multiple. If you are at war, as an action you may rotate a General you control and discard a card from your hand to return one of your neutralized Nova Dreadnoughts to your hand."
+        },
+        {
+          "id": "owner:1307",
+          "name": "Security Fleet",
+          "type": "fleet",
+          "coverage": "enabled",
+          "effectiveText": "May only be sponsored if there are at least two Non-Aligned factions in the game. This fleet may attack any Non-Aligned fleet controlled by another player. Other Non-Aligned fleets may attack this fleet in return."
+        },
+        {
+          "id": "owner:1647",
+          "name": "Vree Saucers",
+          "type": "fleet",
+          "coverage": "enabled",
+          "effectiveText": "Any player may sponsor this fleet at double normal influence cost.  While ready, any fleet that attacks one of your fleets suffers 1 point of damage after the attack is resolved."
+        }
+      ],
+      "capability": "Reciprocal fleet attacks, ready fleet retaliation, General-paid recovery, unmarked fleet services and character-enhancement sponsorship",
+      "evidence": "docs/fleet-services-five.md; R1 costs/repair/actions; R2:p19:e7,p26:e11,p121:e3,p123:e3,p136:e9",
+      "gap": "Completed all five; docs/fleet-services-five.md records source decisions and live fleet services, reciprocal attacks, non-attack retaliation, private General/discard recovery and enhancement payer/host/price guards. All 23,768 tests across 263 files pass, including 16,507 matrix cases. Dedicated validation: 53 native plus three client cases; selected matrix: 62 cases; expanded matrix: 830. Compiler multiset remains 249 before/after with none added or removed. Exact-five enablement and immutable raw-data audits pass. Pool: 927 enabled / 789 blocked / 13 overlay-linked. Preserve existing user database changes and completed uncommitted court/pricing work.",
+      "acceptance": "Every printed clause, real entry/actions/costs, illegal and distinguishing interactions, source/target lifetimes and marks, normal damage protection, snapshots, applicable reversal, all five matrix layers and full regression.",
+      "blockedCount": 0
+    },
+    {
+      "id": "pricing-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:373",
+          "name": "Disaffected Centauri",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Multiple.  Each player may only have 1 Disaffected Centauri in play.  While Disaffected Centauri is a member of your Inner Circle, you may sponsor Centauri characters at normal (instead of double) influence cost.  If you use this ability, you cannot apply any other cost reduction."
+        },
+        {
+          "id": "owner:374",
+          "name": "Disaffected Human",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Multiple.  Each player may only have 1 Disaffected Human in play.  While Disaffected Human is a member of your Inner Circle, you may sponsor Human characters at normal (instead of double) influence cost.  If you use this ability, you cannot apply any other cost reduction."
+        },
+        {
+          "id": "owner:375",
+          "name": "Disaffected Minbari",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Multiple.  Each player may only have 1 Disaffected Minbari in play.  While Disaffected Minbari is a member of your Inner Circle, you may sponsor Minbari characters at normal (instead of double) influence cost.  If you use this ability, you cannot apply any other cost reduction."
+        },
+        {
+          "id": "owner:376",
+          "name": "Disaffected Narn",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Multiple.  Each player may only have 1 Disaffected Narn in play.  While Disaffected Narn is a member of your Inner Circle, you may sponsor Narn characters at normal (instead of double) influence cost.  If you use this ability, you cannot apply any other cost reduction."
+        },
+        {
+          "id": "owner:1234",
+          "name": "Reprogrammer",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "If your ambassador is a Psi Cop, you may promote Reprogrammer for 10 influence (no modifiers are applied). The cost for Reprogrammer to promote a Psi Corps character is reduced by an amount equal to the number of Psi Cops in your Inner Circle."
+        }
+      ],
+      "capability": "Selectable non-stacking normal-race sponsorship and fixed/source-specific promotion prices",
+      "evidence": "docs/pricing-five.md; R1 costs/Inner Circle/sponsorship/promotion; R2:p32:e2",
+      "gap": "Completed all five; docs/pricing-five.md records source-bound nonstacking normal-price sponsorship, explicit fixed-ten versus ordinary promotion, real payer-specific Corps discounts, preserved unused reductions, positive surcharges and separate payment allowances, caps, stale-entry cleanup/cancellation and exact-entry payer metadata. Full regression passes 23,650 tests across 261 files, including all 16,445 matrix cases. The batch passes 42 native, three client and 50 exact-printing matrix cases (95); expanded validation passes 103 with two Nightwatch split-field guards, the existing native reversal and five existing matrix cases. A separate user edit moved Nightwatch Agent into its bold field; exact compatibility mapping preserves its existing enabled behavior and all database changes. Compiler multiset remains 249 baseline/current diagnostics with none added or removed. Audit confirms exactly five enablements, unchanged selected raw data, and the separately documented external 998 split. Pool: 922 enabled / 794 blocked / 13 overlay-linked. Preserve completed uncommitted court work.",
+      "acceptance": "Exactly five full printings; genuine pricing choices and source rotations, current source/ambassador/trait/entry validation, preserved unused discounts, positive surcharges versus reductions, payment allowances, unique controller limits, cancellation and snapshots, applicable reversal and full matrix/regression.",
+      "blockedCount": 0
+    },
+    {
+      "id": "court-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:446",
+          "name": "Emperor Cartagia",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Emperor Turhan is discarded and cannot reenter play once Emperor Cartagia enters play.  Centauri unrest grows by 1 when Emperor Cartagia is sponsored. Emperor Cartagia gains +2 Diplomacy for each Inner Circle Centauri Character who is currently neutralized."
+        },
+        {
+          "id": "owner:719",
+          "name": "Isdrell",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Any Centauri Emperor may sponsor Isdrell at -3 cost. Isdrell gains +1 Diplomacy, Intrigue, and Psi for every Imperial Telepath character in play, including herself. Isdrell gains +4 Psi while any Centauri Emperor is targeted by a conflict that you did not initiate."
+        },
+        {
+          "id": "owner:730",
+          "name": "Jecinda",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Any Centauri Emperor may sponsor Jecinda at -3 cost. Jecinda gains +1 Psi for every Centauri Seeress character in play, including herself.  Jecinda gains +4 Psi while any Centauri Emperor is targeted by a conflict that you did not initiate."
+        },
+        {
+          "id": "owner:774",
+          "name": "Lady Timov",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "For each Wife of Londo in her faction (including herself), Lady Timov gains +1 Diplomacy. Lady Timov gains +2 Diplomacy while your ambassador is a Lord, +4 Diplomacy while your ambassador is a Prime Minister, and +8 Diplomacy while your ambassador is an Emperor"
+        },
+        {
+          "id": "owner:780",
+          "name": "Lavindra",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Rotate Lavindra to provide each Imperial Telepath and Centauri Emperor in play with 2 points of damage resistance. This damage resistance lasts until the end of the turn. Lavindra gains +4 Psi while any Centauri Emperor is targeted by a conflict that you did not initiate."
+        }
+      ],
+      "capability": "Live court trait populations, Emperor-targeted Psi, qualified sponsor discounts and temporary group resistance",
+      "evidence": "docs/court-five.md; R1 abilities/traits/costs/resistance; R2:p24:e6,p36:e12-e13,p60:e9",
+      "gap": "Completed all five full printings. docs/court-five.md records live own/all-faction populations, current loyalty and title predicates, foreign-initiated Emperor targeting, genuine sponsor qualification and normal rotation, every-entry discard/bans versus sponsor-only racial unrest, and earned per-attack resistance. Neutralization reconciles immediately after live bonuses disappear. Full regression passes 23,553 tests across 259 files, including all 16,395 matrix cases. The batch passes 51 native, three client and 50 exact-printing matrix cases (104 checks); the expanded rerun passes 154 including the prior host-ability matrix. Two old sample assumptions now correctly exclude immutable Drakh loyalty. Compiler comparison remains 249 baseline/current diagnostics, none added or removed. Exact-five immutable-data audit passes; pool 917 enabled / 799 blocked / 13 overlay-linked.",
+      "acceptance": "Exactly five full printings; all versus own factions, neutralized Inner Circle and current traits, actual Emperor sponsor eligibility/rotation, current target and initiator, non-sponsor entry bans versus sponsor unrest, earned protection lifetime, snapshots/reversal and full matrix/regression.",
+      "blockedCount": 0
+    },
     {
       "id": "host-ability-five",
       "category": "extension-needed",
@@ -3830,12 +3968,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:90",
-      "name": "Arsenal of Yesterdays",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:95",
       "name": "Assault Troops",
       "type": "enhancement",
@@ -3874,12 +4006,6 @@
     {
       "id": "owner:115",
       "name": "Babylon 5 Unrest",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:116",
-      "name": "Babylon 5 War Council",
       "type": "enhancement",
       "category": "unreviewed"
     },
@@ -4520,30 +4646,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:373",
-      "name": "Disaffected Centauri",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:374",
-      "name": "Disaffected Human",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:375",
-      "name": "Disaffected Minbari",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:376",
-      "name": "Disaffected Narn",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:377",
       "name": "Disarray",
       "type": "aftermath",
@@ -4673,12 +4775,6 @@
       "id": "owner:445",
       "name": "Empathy",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:446",
-      "name": "Emperor Cartagia",
-      "type": "character",
       "category": "unreviewed"
     },
     {
@@ -5438,12 +5534,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:719",
-      "name": "Isdrell",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:721",
       "name": "Isolationism",
       "type": "enhancement",
@@ -5464,12 +5554,6 @@
     {
       "id": "owner:726",
       "name": "Jacob Redway",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:730",
-      "name": "Jecinda",
       "type": "character",
       "category": "unreviewed"
     },
@@ -5600,12 +5684,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:774",
-      "name": "Lady Timov",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:776",
       "name": "Lashing Out",
       "type": "event",
@@ -5615,12 +5693,6 @@
       "id": "owner:777",
       "name": "Last Ditch Effort",
       "type": "contingency",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:780",
-      "name": "Lavindra",
-      "type": "character",
       "category": "unreviewed"
     },
     {
@@ -6233,12 +6305,6 @@
       "id": "owner:1020",
       "name": "Not in Vain",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1021",
-      "name": "Nova Dreadnoughts",
-      "type": "fleet",
       "category": "unreviewed"
     },
     {
@@ -6872,12 +6938,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1234",
-      "name": "Reprogrammer",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1235",
       "name": "Reprogramming Team",
       "type": "group",
@@ -7049,12 +7109,6 @@
       "id": "owner:1302",
       "name": "Security Detail",
       "type": "group",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1307",
-      "name": "Security Fleet",
-      "type": "fleet",
       "category": "unreviewed"
     },
     {
@@ -8038,12 +8092,6 @@
     {
       "id": "owner:1644",
       "name": "Vorlon War Fleet",
-      "type": "fleet",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1647",
-      "name": "Vree Saucers",
       "type": "fleet",
       "category": "unreviewed"
     },

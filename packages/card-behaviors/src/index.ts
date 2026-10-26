@@ -77,6 +77,7 @@ export type EffectOp =
   | {op:"suppressOppositionAtResolution"}
   | {op:"banParticipationAbilityNextAction";ability:AbilityName}
   | {op:"protectFleetLeader"}
+  | { op:"grantTraitAttackResistance";amount:number;selectors:Array<{trait:string;race?:string}> }
   | { op:"grantActionAttackResistance"; amount:number }
   | { op:"grantSpecialAttack"; spec:SpecialAttackSpec }
   | { op:"scheduleReadyPayment"; amount:number; timing:"ready"|"endReady"; perFreeTrade?:boolean }
@@ -870,6 +871,13 @@ export type DamageProtectionSpec =
   | { kind: "reduce"; amount: number; targetRace: string; scope: "all-damage" | "attacked" };
 
 export interface CharacterBehavior {
+  disaffectedSponsorRace?:string;
+  fixedPromotionWithPsiCopAmbassador?:number;
+  promoteCorpsDiscountPerInnerCirclePsiCop?:boolean;
+  discardNamedAndBanOnEntry?:string[];
+  sponsorByRaceTraitDiscount?:{race:string;trait:string;amount:number};
+  psiWhileForeignEmperorTargeted?:number;
+  ambassadorTraitBonuses?:Array<{trait:string;ability:AbilityName;amount:number}>;
   readyControlToHighestInfluence?:boolean;
   drawCrusadeServiceCost?:number;
   randomDiscardAtDrawUnlessInnerCircle?:boolean;
@@ -882,7 +890,7 @@ export interface CharacterBehavior {
   replacementAttachmentTypes?:CardType[];
   rotateNeutralizeOnReplace?:boolean;
   abilityPerOwnMark?:{ability:AbilityName;mark:MarkName;amount:number};
-  selfCountedBonuses?:Array<{ability:AbilityName;amount:number;race?:string;notRace?:string;trait?:string;innerCircle?:boolean}>;
+  selfCountedBonuses?:Array<{ability:AbilityName;amount:number;race?:string;notRace?:string;trait?:string;innerCircle?:boolean;allFactions?:boolean;neutralized?:boolean}>;
   additionalConflictSource?:"arthur"|"sebastian";
   /** Effective personality shared by equivalent printings; imported keys remain immutable. */
   personalityGroup?:string;
@@ -1159,6 +1167,10 @@ export interface GroupBehavior {
 /** Enhancement continuous / activated effects. */
 export interface HostBoostSpec { abilities: AbilityName[]; amount:number; influenceCost?:number; rotateSource?:boolean; hostActs?:boolean; oncePerTurn?:boolean; endDamage?:number; }
 export interface EnhancementBehavior {
+  sponsorForbidFactionMarks?: MarkName[];
+  unmarkedFleetServices?: {discount:number;repairPerInfluence:number};
+  characterEnhancementSponsor?: boolean;
+  ownCharacterEnhancementDiscount?: {normal:number;traits:string[];special:number};
   hostBoost?:HostBoostSpec;
   discardUnlessHostMark?:MarkName;
   requireHostAmbassador?:boolean;
@@ -1395,6 +1407,11 @@ export interface MilitaryWhileBonus {
 
 /** Fleet continuous effects. */
 export interface FleetBehavior {
+  sponsorMinRaceFactions?: {race:string;count:number};
+  outsideAttackRaceReciprocal?: string;
+  sponsorCostMultiplier?: number;
+  readyFleetAttackRetaliation?: number;
+  neutralizedFleetRecovery?: {rotateTrait:string;requireWar:boolean};
   discardAtDrawWhenDamaged?:boolean;
   sponsorRequireIsaMember?: boolean;
   sponsorOtherBabylonFleets?: number;
@@ -2191,6 +2208,16 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"enhancement.pulling-strings",enhancement:{attachTo:"character",hostControl:"any",allowNeutralizedHost:true,discardUnlessHostMark:"destiny",hostBoost:{abilities:["diplomacy"],amount:2,influenceCost:2,rotateSource:true}}}),
   behavior({id:"aftermath.pushing-limits",aftermath:{needsWon:true,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,validateTargetEntries:true,remainsInPlay:true,uniquePerHost:true,target:"any-participant",participantTypes:["character"],allowParticipantLeaders:true,ops:[],hostBoost:{abilities:["diplomacy","intrigue","psi","leadership"],amount:2,hostActs:true,oncePerTurn:true,endDamage:2}}}),
   behavior({id:"character.sycophant",character:{readyControlToHighestInfluence:true,activated:{rotate:true,target:"none",validateTargets:true,ops:[{op:"boostNonZeroAbilities",amount:1,until:"endOfTurn",toActorAmbassador:true}]}}}),
+  behavior({id:"character.disaffected-centauri",maxControlledCopies:1,character:{disaffectedSponsorRace:"Centauri"}}),
+  behavior({id:"character.disaffected-human",maxControlledCopies:1,character:{disaffectedSponsorRace:"Human"}}),
+  behavior({id:"character.disaffected-minbari",maxControlledCopies:1,character:{disaffectedSponsorRace:"Minbari"}}),
+  behavior({id:"character.disaffected-narn",maxControlledCopies:1,character:{disaffectedSponsorRace:"Narn"}}),
+  behavior({id:"character.reprogrammer",character:{fixedPromotionWithPsiCopAmbassador:10,promoteCorpsDiscountPerInnerCirclePsiCop:true}}),
+  behavior({id:"character.emperor-cartagia",character:{discardNamedAndBanOnEntry:["Emperor Turhan"],onSponsored:[{op:"adjustUnrest",amount:1,race:"Centauri"}],selfCountedBonuses:[{ability:"diplomacy",amount:2,race:"Centauri",innerCircle:true,neutralized:true}]}}),
+  behavior({id:"character.isdrell",character:{sponsorByRaceTraitDiscount:{race:"Centauri",trait:"Emperor",amount:3},selfCountedBonuses:[{ability:"diplomacy",amount:1,trait:"Imperial Telepath",allFactions:true},{ability:"intrigue",amount:1,trait:"Imperial Telepath",allFactions:true},{ability:"psi",amount:1,trait:"Imperial Telepath",allFactions:true}],psiWhileForeignEmperorTargeted:4}}),
+  behavior({id:"character.jecinda",character:{sponsorByRaceTraitDiscount:{race:"Centauri",trait:"Emperor",amount:3},selfCountedBonuses:[{ability:"psi",amount:1,trait:"Seeress",race:"Centauri",allFactions:true}],psiWhileForeignEmperorTargeted:4}}),
+  behavior({id:"character.lady-timov",character:{selfCountedBonuses:[{ability:"diplomacy",amount:1,trait:"Wife of Londo"}],ambassadorTraitBonuses:[{trait:"Lord",ability:"diplomacy",amount:2},{trait:"Prime Minister",ability:"diplomacy",amount:4},{trait:"Emperor",ability:"diplomacy",amount:8}]}}),
+  behavior({id:"character.lavindra",character:{psiWhileForeignEmperorTargeted:4,activated:{rotate:true,target:"none",validateTargets:true,ops:[{op:"grantTraitAttackResistance",amount:2,selectors:[{trait:"Imperial Telepath"},{trait:"Emperor",race:"Centauri"}]}]}}}),
   behavior({id:"character.thug",character:{onSponsoredLoyaltyToController:true,selfTraitAbilityBonus:{trait:"Nightwatch",ability:"intrigue",amount:1},selfTraitMark:{trait:"Nightwatch",mark:"strife",amount:1},activated:{rotate:true,target:"character",requireSourceTrait:"Nightwatch",requireTargetTrait:"Nightwatch",targetLoyalToActor:true,validateTargets:true,ops:[{op:"temporaryMark",mark:"strife",amount:1}]}}}),
   behavior({id:"enhancement.elder-statesman",enhancement:{attachTo:"character",hostControl:"any",allowNeutralizedHost:true,hostDiplomacyPerCouncilYes:true}}),
   behavior({id:"aftermath.political-pull",aftermath:{needsWon:true,needsParticipant:false,needsSupported:false,conflictTypes:["diplomacy"],immediate:false,useSelectedFilter:false,target:"none",anyPlayerMayPlay:true,factionAftermath:true,remainsInPlay:true,cancelCouncilVoteOnBallot:true,ops:[]}}),
@@ -2219,6 +2246,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"character.coplann",character:{personalityNames:["Hedronn"],canReplaceNamed:["Hedronn"],removeNamedOnEntry:["Hedronn"],onReplaceBanTarget:true,transferAllReplacementAttachments:true,transferReplacementMarks:true,purgeMarkOnEntry:"vorlon",attackedResistancePerInnerCircleTrait:"Warrior Caste"}}),
   behavior({id:"character.dodger",character:{canReplaceNamed:["Private Durman"],removeNamedOnEntry:["Private Durman"],onReplaceBanTarget:true,activated:{rotate:true,discardSelf:true,target:"any-in-play",targetLostAftermathOnControlledCharacter:true,validateTargets:true,ops:[{op:"discardTarget"}]}}}),
   behavior({id:"character.prime-minister-refa",character:{canReplaceNamed:["Lord Refa"],mustReplaceNamed:["Lord Refa"],replacementTerms:{cost:15,ambassadorOnly:true,discountTraits:["Lord","Lady","Minister"]},transferAllReplacementAttachments:true,transferReplacementMarks:true,bonusTransferredMarkTypes:true,traitCostDiscountPerMark:{traits:["Lord","Lady","Minister"],mark:"destiny"}}}),
+  behavior({id:"fleet.security-fleet",fleet:{sponsorMinRaceFactions:{race:"Non-Aligned",count:2},outsideAttackRaceReciprocal:"Non-Aligned"}}),
+  behavior({id:"fleet.vree-saucers",fleet:{sponsorAnyFaction:true,sponsorCostMultiplier:2,readyFleetAttackRetaliation:1}}),
+  behavior({id:"fleet.nova-dreadnoughts",fleet:{neutralizedFleetRecovery:{rotateTrait:"General",requireWar:true}}}),
+  behavior({id:"enhancement.babylon-5-war-council",enhancement:{sponsorForbidFactionMarks:["shadow","vorlon"],unmarkedFleetServices:{discount:1,repairPerInfluence:2}}}),
+  behavior({id:"enhancement.arsenal-of-yesterdays",enhancement:{targetFaction:true,targetSelfFaction:true,characterEnhancementSponsor:true,ownCharacterEnhancementDiscount:{normal:1,traits:["Corporate","Explorer"],special:4}}}),
   behavior({id:"character.alyt-neroon",character:{canReplaceNamed:["Neroon"],mustReplaceNamed:["Neroon"],replacementTerms:{cost:10,ambassadorOnly:true},transferAllReplacementAttachments:true,transferReplacementMarks:true,sponsorDiscountWhileLeading:{fleetRace:"Minbari",characterTrait:"Warrior Caste",normal:1,leading:2}}}),
   behavior({id:"character.attache-cotto",character:{canReplaceNamed:["Vir Cotto"],mustReplaceNamed:["Vir Cotto"],transferAllReplacementAttachments:true,transferReplacementMarks:true,assistantExtra:1,attackedResistancePerAbility:{ability:"diplomacy",per:2}}}),
   behavior({id:"character.captain-ivanova",character:{canReplaceNamed:["Susan Ivanova","Commander Ivanova"],mustReplaceNamed:["Susan Ivanova","Commander Ivanova"],replacementTerms:{cost:0,targetMarks:[{name:"Susan Ivanova",mark:"destiny",minimum:2}]},transferAllReplacementAttachments:true,transferReplacementMarks:true,requireAmbassadorRaceInPlay:"Human",conflictOutcomeReward:"war-win-or-targeted-military-loss"}}),

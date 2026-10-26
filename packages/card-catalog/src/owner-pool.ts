@@ -106,6 +106,9 @@ function toDefinition(face: OwnerCardFace, entry: TriageEntry): CardDefinition {
   const behaviorId = coverage === "enabled" ? mappedBehavior : undefined;
   const text = face.rulesText.trim() || face.boldText.trim() || face.name;
   const note =
+    [90,116,1021,1307,1647].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/fleet-services-five.md; phase4-fleet-services-five.test.ts; fleet-services-five-choice.test.ts; R1 costs, repair, ready and actions; R2:p19:e7,p26:e11,p121:e3,p123:e3,p136:e9.` :
+    [373,374,375,376,1234].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/pricing-five.md; phase4-pricing-five.test.ts; pricing-five-choice.test.ts; R1 sponsorship/promotion/costs; R2:p32:e2.` :
+    [446,719,730,774,780].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/court-five.md; phase4-court-five.test.ts; court-five-choice.test.ts; R1 traits/costs/resistance; R2:p24:e6,p36:e12-e13,p60:e9.` :
     [978,1168,1175,1439,1535].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/host-ability-five.md; phase4-host-ability-five.test.ts; host-ability-five-choice.test.ts; R1 abilities/Ready/votes; R2:p56:e9,p17:e5,p99:e7,p108:e14,p131:e8.` :
     [211,720,851,1048,1359].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/council-host-five.md; phase4-council-host-five.test.ts; council-host-five-choice.test.ts; R1 vote/modifiers; R2:p17:e6,p56:e12-e13,p57:e1,p67:e10,p85:e6,p110:e3-e4.` :
     [334,411,429,440,670].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/draw-services-five.md; phase4-draw-services-five.test.ts; draw-services-five-choice.test.ts; R1 Draw/rotation/costs; R2:p34:e8,p36:e6,p113:e7; RE p1 published Elizabeth Trent correction.` :

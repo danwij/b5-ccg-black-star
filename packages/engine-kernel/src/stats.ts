@@ -22,7 +22,7 @@ export function effectiveRace(card: CardInstance, definition: CardDefinition, st
 export function hasCharacterTrait(card: CardInstance | undefined, definition: CardDefinition, trait: string, state?: MatchState, catalog?: Map<string, CardDefinition>): boolean {
   if (definition.primaryType !== "character") return false;
   // Titles explicitly named by Prime Minister Refa count as Lords, Ladies and Ministers.
-  if (["lord","lady","minister"].includes(trait.toLowerCase()) && new RegExp(`\\b${trait}\\b`,"i").test(definition.name)) return true;
+  if (["lord","lady","minister","prime minister"].includes(trait.toLowerCase()) && new RegExp(`\\b${trait}\\b`,"i").test(definition.name)) return true;
   if (trait.toLowerCase() === "senator" && /^senator\b/i.test(definition.name)) return true;
   return (state && catalog && card ? effectiveTraits(state, card, definition, catalog) : definition.boldTraits).some(text => !(card?.suppressedBoldTraits??[]).some(suppressed => suppressed.toLowerCase() === text.toLowerCase()) && text.toLowerCase().includes(trait.toLowerCase()));
 }
@@ -608,7 +608,16 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
   if(["support","innerCircle"].includes(card.zone) && !cardTextBlanked(state,card,catalog)){
     if(ability==="psi" && behavior?.character?.readyPsiGrowth)total+=card.effectCounters?.readyPsi??0;
     const own=behavior?.character?.abilityPerOwnMark;if(own?.ability===ability && !blocksIncrease)total+=characterMarkCount(state,card,own.mark,catalog)*own.amount;
-    for(const spec of behavior?.character?.selfCountedBonuses??[]){if(spec.ability!==ability || (blocksIncrease && spec.amount>0))continue;total+=Object.values(state.instances).filter(member=>{const def=catalog.get(member.definitionId);return !!def && member.controllerSeat===card.controllerSeat && ["support","innerCircle"].includes(member.zone) && def.primaryType==="character" && (!spec.innerCircle || member.zone==="innerCircle") && (!spec.race || effectiveRace(member,def,state,catalog)===spec.race) && (!spec.notRace || effectiveRace(member,def,state,catalog)!==spec.notRace) && (!spec.trait || hasCharacterTrait(member,def,spec.trait,state,catalog));}).length*spec.amount;}
+    if(!blocksIncrease){
+      const ambassador=state.instances[state.factions.find(seat=>seat.seatId===card.controllerSeat)?.ambassadorInstanceId??""];
+      for(const bonus of behavior?.character?.ambassadorTraitBonuses??[])if(bonus.ability===ability && ambassador && ["support","innerCircle"].includes(ambassador.zone) && hasCharacterTrait(ambassador,catalog.get(ambassador.definitionId)!,bonus.trait,state,catalog))total+=bonus.amount;
+      const emperorBonus=behavior?.character?.psiWhileForeignEmperorTargeted;
+      if(ability==="psi" && emperorBonus && state.conflicts.some(conflict=>{
+        const target=state.instances[conflict.targetCardId??""];const def=target?catalog.get(target.definitionId):undefined;
+        return (conflict.status==="initiated" || conflict.status==="resolved") && conflict.initiatorSeat!==card.controllerSeat && target && def?.primaryType==="character" && ["support","innerCircle"].includes(target.zone) && effectiveRace(target,def,state,catalog)==="Centauri" && hasCharacterTrait(target,def,"Emperor",state,catalog);
+      }))total+=emperorBonus;
+    }
+    for(const spec of behavior?.character?.selfCountedBonuses??[]){if(spec.ability!==ability || (blocksIncrease && spec.amount>0))continue;total+=Object.values(state.instances).filter(member=>{const def=catalog.get(member.definitionId);return !!def && (spec.allFactions || member.controllerSeat===card.controllerSeat) && (spec.neutralized===undefined || !!member.neutralized===spec.neutralized) && ["support","innerCircle"].includes(member.zone) && def.primaryType==="character" && (!spec.innerCircle || member.zone==="innerCircle") && (!spec.race || effectiveRace(member,def,state,catalog)===spec.race) && (!spec.notRace || effectiveRace(member,def,state,catalog)!==spec.notRace) && (!spec.trait || hasCharacterTrait(member,def,spec.trait,state,catalog));}).length*spec.amount;}
   }
   const ownTraitBonuses=[...(behavior?.character?.selfTraitAbilityBonuses??[]),...(behavior?.character?.selfTraitAbilityBonus?[behavior.character.selfTraitAbilityBonus]:[])];
   for(const ownTraitBonus of ownTraitBonuses)if(ownTraitBonus && ownTraitBonus.ability===ability && !cardTextBlanked(state,card,catalog) && hasCharacterTrait(card,definition,ownTraitBonus.trait,state,catalog) && !(blocksIncrease && ownTraitBonus.amount>0))total+=ownTraitBonus.amount;
