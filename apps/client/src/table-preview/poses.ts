@@ -112,24 +112,32 @@ export function handPosition(index: number, count: number): Vec3 {
   return playerHandPose(index, count, frameCamera("medium", 16 / 9)).position;
 }
 
-/**
- * This seat's hand lies on the table, just in front of that seat's cards.
- * The left card is closest to this seat, so it covers the card to its right.
- */
+/** Camera-facing fan anchored to the viewport, independent of table perspective. */
 function playerHandPose(index: number, count: number, camera: CameraFrame): CardPose {
   const safeCount = Math.max(count, 1);
   const center = (safeCount - 1) / 2;
   const offset = index - center;
-  const pitch = safeCount <= 1 ? 0 : Math.min(CARD_WIDTH * 0.48, (CARD_WIDTH * 2.1) / (safeCount - 1));
-  const aboveRight = safeCount - 1 - index;
+  const width = Math.min(0.22, 0.32 / (camera.tanX / camera.tanY));
+  const sizeDepth = CARD_WIDTH / (width * camera.tanX);
+  // Screen anchoring alone can put a hand below the table, especially at low
+  // elevation. Keep it in the foreground and scale to preserve its screen size.
+  const depth = Math.min(sizeDepth, camera.radius * 0.38);
+  const pitch = safeCount <= 1 ? 0 : Math.min(width * 0.62, 0.94 / (safeCount - 1));
+  const normalized = center > 0 ? offset / center : 0;
+  const anchor = projectNdc({ x: 0, y: 0, z: 0 }, camera).x;
   return {
-    position: {
-      x: offset * pitch,
-      y: CARD_THICKNESS / 2 + aboveRight * 0.14,
-      z: zAtScreenY(camera, BOARD_NEAR_Y - 0.18) + offset * offset * 0.04,
-    },
-    rotation: { x: 0, y: 0, z: -offset * HAND_FAN_ROLL },
+    position: viewPoint(camera, anchor + offset * pitch, -0.87 - normalized * normalized * 0.075, depth - index * 0.006),
+    rotation: { x: camera.beta, y: -normalized * 0.13, z: 0 },
+    scale: depth / sizeDepth,
   };
+}
+
+export function handFocusPose(base: CardPose, camera: CameraFrame): CardPose {
+  return hoverPose(base, camera);
+}
+
+export function handDragPose(x: number, y: number, base: CardPose, camera: CameraFrame): CardPose {
+  return { position: viewPoint(camera, x, y, projectNdc(base.position, camera).depth * 0.72), rotation: { x: camera.beta, y: 0, z: 0 }, scale: base.scale ?? 1 };
 }
 
 /** World z on the table that projects to a screen y. Larger z is closer to this seat. */
@@ -157,8 +165,9 @@ function opponentHandPose(index: number, count: number, camera: CameraFrame): Ca
   const offset = index - center;
   const ndcWidth = 0.105;
   const elev = (camera.elevationDeg * Math.PI) / 180;
-  const depth = CARD_WIDTH / (ndcWidth * camera.tanX);
-  const ndcHeight = (CARD_HEIGHT * Math.sin(elev)) / (depth * camera.tanY);
+  const sizeDepth = CARD_WIDTH / (ndcWidth * camera.tanX);
+  const depth = Math.min(sizeDepth, camera.radius * 0.38);
+  const ndcHeight = (CARD_HEIGHT * Math.sin(elev)) / (sizeDepth * camera.tanY);
   const stride = safeCount <= 1 ? 0 : Math.min(ndcWidth * 0.7, 0.72 / (safeCount - 1));
   const anchor = projectNdc({ x: 0, y: 0, z: 0 }, camera).x;
   return {
@@ -169,6 +178,7 @@ function opponentHandPose(index: number, count: number, camera: CameraFrame): Ca
       depth - index * 0.08,
     ),
     rotation: { x: Math.PI, y: 0, z: offset * HAND_FAN_ROLL },
+    scale: depth / sizeDepth,
   };
 }
 
@@ -321,20 +331,22 @@ export function tableDivider(): TableDivider {
   };
 }
 
-/** Rise just enough that a turned card clears the cards beside it. */
-const HOVER_LIFT = 0.95;
-/** Uniform growth so a hovered card is easier to read and stays in proportion. */
-export const HOVER_SCALE = 1.55;
+/** All previews occupy the same viewport height, regardless of source depth/scale. */
+export const PREVIEW_HEIGHT_NDC = 0.78;
 
-/**
- * Turn a card toward the player and grow it slightly, without leaving its place.
- * Growth is uniform, so the card keeps its printed proportions.
- */
 export function hoverPose(base: CardPose, camera: CameraFrame): CardPose {
+  const center = projectNdc(base.position, camera);
+  const depth = camera.radius * 0.3;
+  const size = PREVIEW_HEIGHT_NDC * depth * camera.tanY / CARD_HEIGHT;
+  const halfWidth = CARD_WIDTH * size / (2 * depth * camera.tanX);
+  const halfHeight = PREVIEW_HEIGHT_NDC / 2;
+  const margin = 0.05;
   return {
-    position: { x: base.position.x, y: base.position.y + HOVER_LIFT, z: base.position.z },
+    position: viewPoint(camera,
+      clamp(center.x, -1 + margin + halfWidth, 1 - margin - halfWidth),
+      clamp(center.y, -1 + margin + halfHeight, 1 - margin - halfHeight), depth),
     rotation: { x: camera.beta, y: 0, z: 0 },
-    scale: (base.scale ?? 1) * HOVER_SCALE,
+    scale: size,
   };
 }
 

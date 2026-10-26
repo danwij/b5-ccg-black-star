@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { Matrix, Vector3 } from "@babylonjs/core/Maths/math.vector";
 import {
   CAMERA_ALPHA,
   CARD_HEIGHT,
@@ -12,6 +13,8 @@ import {
   fieldPosition,
   frameCamera,
   handPosition,
+  handFocusPose,
+  handDragPose,
   hoverPose,
   inspectPose,
   layoutPose,
@@ -19,7 +22,7 @@ import {
   projectNdc,
   sampleCardMotion,
   sampleHoverMotion,
-  HOVER_SCALE,
+  PREVIEW_HEIGHT_NDC,
   tableDivider,
   tableSlotPosition,
   type FieldCard,
@@ -34,11 +37,6 @@ describe("table preview poses", () => {
     expect(left.x).toBeLessThan(right.x);
     expect(middle.y).toBeGreaterThan(left.y);
     expect(middle.y).toBeGreaterThan(right.y);
-    const cameraDistance = (index: number) => distance(handPosition(index, 5), camera.position);
-    expect(cameraDistance(0)).toBeLessThan(cameraDistance(1));
-    expect(cameraDistance(1)).toBeLessThan(cameraDistance(2));
-    expect(cameraDistance(2)).toBeLessThan(cameraDistance(3));
-    expect(cameraDistance(3)).toBeLessThan(cameraDistance(4));
     expect(left.y).toBeLessThan(-0.55);
     expect(right.y).toBeLessThan(-0.55);
     const slot0 = tableSlotPosition(0);
@@ -88,19 +86,21 @@ describe("table preview poses", () => {
     const supportEdge = projectNdc({ x: 0, y: 0, z: fieldPosition(support, [support]).z + CARD_HEIGHT / 2 }, camera);
     const handY = projectNdc(playerHand.position, camera).y;
     expect(playerHand.position.y).toBeGreaterThan(0);
-    expect(playerHand.position.z).toBeGreaterThan(fieldPosition(support, [support]).z + CARD_HEIGHT / 2);
+
     expect(handY).toBeLessThan(supportEdge.y - 0.08);
-    expect(supportEdge.y - handY).toBeLessThan(0.34);
-    expect(projectNdc({ x: playerHand.position.x, y: 0, z: playerHand.position.z + CARD_HEIGHT / 2 }, camera).y).toBeGreaterThan(-1);
+    expect(supportEdge.y - handY).toBeLessThan(0.5);
+
     expect(projectNdc(opponentHand.position, camera).y).toBeGreaterThan(0.7);
     expect(projectNdc(opponentHand.position, camera).y).toBeGreaterThan(-supportEdge.y);
     expect(opponentHand.rotation.x).toBeCloseTo(Math.PI);
-    expect(opponentHand.scale ?? 1).toBe(1);
-    expect(playerHand.rotation.x).toBe(0);
+    expect(opponentHand.scale ?? 1).toBeGreaterThan(0);
+    expect(opponentHand.scale ?? 1).toBeLessThan(1);
+    expect(playerHand.rotation.x).toBeCloseTo(camera.beta);
     expect(playerHand.rotation.z).toBeCloseTo(0);
     const playerEdge = layoutPose({ zone: "hand", order: 0, handCount: 5, deckCount: 16, camera });
     const opponentEdge = layoutPose({ zone: "hand", order: 0, handCount: 5, deckCount: 16, seat: "opponent", camera });
-    expect(Math.abs(playerEdge.rotation.z)).toBeCloseTo(Math.abs(opponentEdge.rotation.z));
+    expect(Math.abs(playerEdge.rotation.y)).toBeGreaterThan(0);
+    expect(Math.abs(opponentEdge.rotation.z)).toBeGreaterThan(0);
     expect(Math.abs(handPosition(1, 5).x - handPosition(0, 5).x)).toBeLessThan(CARD_WIDTH);
     expect(Math.abs(projectNdc(layoutPose({ zone: "hand", order: 0, handCount: 5, deckCount: 16, seat: "opponent", camera }).position, camera).x
       - projectNdc(layoutPose({ zone: "hand", order: 4, handCount: 5, deckCount: 16, seat: "opponent", camera }).position, camera).x)).toBeGreaterThan(0.2);
@@ -116,7 +116,7 @@ describe("table preview poses", () => {
     expect(deckPosition(0, 5).y).toBeGreaterThan(deckPosition(4, 5).y);
     const pose = layoutPose({ zone: "deck", order: 0, handCount: 5, deckCount: 16 });
     expect(pose.rotation.x).toBeCloseTo(Math.PI);
-    expect(layoutPose({ zone: "hand", order: 0, handCount: 5, deckCount: 16 }).rotation.x).toBe(0);
+    expect(layoutPose({ zone: "hand", order: 0, handCount: 5, deckCount: 16 }).rotation.x).toBeCloseTo(frameCamera("medium", 16 / 9).beta);
   });
 
   it("frames three elevations with the player side near the camera", () => {
@@ -148,35 +148,84 @@ describe("table preview poses", () => {
     expect(innerEdge).toBeGreaterThan(divider.depth / 2 + 0.8);
   });
 
-  it("turns a hovered card toward the player in place without scaling it", () => {
-    const camera = frameCamera("medium", 16 / 9);
-    const inspected = inspectPose(camera);
-    const table = tableSlotPosition(0);
-    expect(distance(inspected.position, camera.position)).toBeLessThan(distance(table, camera.position));
-    expect(inspected.rotation.x).toBeCloseTo(camera.beta);
-    const near = layoutPose({ zone: "table", order: 0, handCount: 5, deckCount: 16 });
-    const far = layoutPose({ zone: "table", order: 1, handCount: 5, deckCount: 16, seat: "opponent" });
-    const nearHover = hoverPose(near, camera);
-    const farHover = hoverPose(far, camera);
-    expect(nearHover.scale).toBe(HOVER_SCALE);
-    expect(farHover.scale).toBe(HOVER_SCALE);
-    expect(nearHover.rotation.x).toBeCloseTo(camera.beta);
-    expect(farHover.rotation.x).toBeCloseTo(camera.beta);
-    expect(farHover.rotation.y).toBe(0);
-    expect(nearHover.position.x).toBeCloseTo(near.position.x);
-    expect(nearHover.position.z).toBeCloseTo(near.position.z);
-    expect(farHover.position.x).toBeCloseTo(far.position.x);
-    expect(farHover.position.z).toBeCloseTo(far.position.z);
-    expect(nearHover.position.y - near.position.y).toBeGreaterThan(0.4);
-    expect(nearHover.position.y - near.position.y).toBeLessThan(CARD_HEIGHT);
-    expect(distance(nearHover.position, near.position)).toBeLessThan(CARD_HEIGHT);
-    const mid = sampleHoverMotion(near, nearHover, 0.2);
-    expect(sampleHoverMotion(near, nearHover, 0).scale).toBe(1);
-    expect(sampleHoverMotion(near, nearHover, 1).scale).toBe(HOVER_SCALE);
-    expect(mid.scale ?? 0).toBeGreaterThan(1);
-    expect(mid.scale ?? 0).toBeLessThan(HOVER_SCALE);
-    expect(sampleHoverMotion(near, nearHover, 1).position.x).toBeCloseTo(near.position.x);
-    expect(sampleHoverMotion(far, farHover, 0).rotation.y).toBeCloseTo(far.rotation.y);
+  it("previews every source at equal screen size and keeps all four corners in view", () => {
+    for (const preset of ["low", "medium", "high"] as const) {
+      for (const aspect of [16 / 9, 4 / 3, 9 / 16]) {
+        const camera = frameCamera(preset, aspect, 0.18);
+        for (const seat of ["player", "opponent"] as const) {
+          for (const zone of ["hand", "table"] as const) {
+            for (const order of [0, 4]) {
+              const base = layoutPose({ zone, order, handCount: 5, deckCount: 16, seat, camera });
+              const pose = hoverPose(base, camera);
+              const center = projectNdc(pose.position, camera);
+              expect(CARD_HEIGHT * pose.scale! / (center.depth * camera.tanY)).toBeCloseTo(PREVIEW_HEIGHT_NDC);
+              expect(pose.rotation.x).toBeCloseTo(camera.beta);
+              expect(pose.rotation.y).toBe(0);
+              const rotation = Matrix.RotationYawPitchRoll(pose.rotation.y, pose.rotation.x, pose.rotation.z);
+              for (const x of [-CARD_WIDTH / 2, CARD_WIDTH / 2]) {
+                for (const z of [-CARD_HEIGHT / 2, CARD_HEIGHT / 2]) {
+                  const corner = Vector3.TransformCoordinates(new Vector3(x, 0, z).scale(pose.scale!), rotation)
+                    .add(new Vector3(pose.position.x, pose.position.y, pose.position.z));
+                  const projected = projectNdc(corner, camera);
+                  expect(Math.abs(projected.x)).toBeLessThanOrEqual(0.951);
+                  expect(Math.abs(projected.y)).toBeLessThanOrEqual(0.951);
+                }
+              }
+              expect(sampleHoverMotion(base, pose, 1).scale).toBeCloseTo(pose.scale!);
+            }
+          }
+        }
+      }
+    }
+  });
+
+  it("anchors the fan across cameras and hand sizes", () => {
+    for (const preset of ["low", "medium", "high"] as const) {
+      for (const aspect of [16 / 9, 4 / 3, 9 / 16]) {
+        const camera = frameCamera(preset, aspect);
+        for (const count of [1, 5, 10]) {
+          for (let index = 0; index < count; index++) {
+            const base = layoutPose({ zone: "hand", order: index, handCount: count, deckCount: 16, camera });
+            const center = projectNdc(base.position, camera);
+            expect(center.y).toBeLessThan(-0.8);
+            expect(center.y).toBeGreaterThan(-1);
+            const focus = handFocusPose(base, camera);
+            expect(projectNdc(focus.position, camera).y).toBeCloseTo(-0.95 + PREVIEW_HEIGHT_NDC / 2);
+            expect(focus.rotation.y).toBe(0);
+            const drag = projectNdc(handDragPose(0.2, 0.1, base, camera).position, camera);
+            expect(drag.x).toBeCloseTo(0.2);
+            expect(drag.y).toBeCloseTo(0.1);
+          }
+        }
+      }
+    }
+  });
+
+  it("keeps both hands and their full card surfaces above the table at every elevation", () => {
+    for (const preset of ["low", "medium", "high"] as const) {
+      for (const aspect of [16 / 9, 2.5, 4 / 3, 9 / 16]) {
+        const camera = frameCamera(preset, aspect, 0.18);
+        for (const seat of ["player", "opponent"] as const) {
+          for (const count of [1, 5, 10]) {
+            for (let order = 0; order < count; order++) {
+              const base = layoutPose({ zone: "hand", order, handCount: count, deckCount: 16, seat, camera });
+              const poses = seat === "player"
+                ? [base, handFocusPose(base, camera), handDragPose(0, -1, base, camera)]
+                : [base];
+              for (const pose of poses) {
+                const rotation = Matrix.RotationYawPitchRoll(pose.rotation.y, pose.rotation.x, pose.rotation.z);
+                for (const x of [-CARD_WIDTH / 2, CARD_WIDTH / 2]) {
+                  for (const z of [-CARD_HEIGHT / 2, CARD_HEIGHT / 2]) {
+                    const corner = Vector3.TransformCoordinates(new Vector3(x, 0, z).scale(pose.scale ?? 1), rotation);
+                    expect(pose.position.y + corner.y).toBeGreaterThan(0.05);
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
   });
 
   it("uses the published durations and snaps reduced motion", () => {

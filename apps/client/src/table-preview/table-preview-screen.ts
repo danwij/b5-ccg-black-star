@@ -8,7 +8,6 @@ import {
   Engine,
   HemisphericLight,
   MeshBuilder,
-  PointerEventTypes,
   Scene,
   ShadowGenerator,
   StandardMaterial,
@@ -27,6 +26,7 @@ import {
   StackPanel,
   TextBlock,
 } from "@babylonjs/gui";
+import { pickCardMesh } from "./card-picking";
 import { CARD_BACK_URL, renderFaceCanvases } from "./card-textures";
 import { demoDeckForPreview, opponentDeckForPreview } from "./demo-deck";
 import {
@@ -53,6 +53,8 @@ import {
   CARD_WIDTH,
   frameCamera,
   hoverPose,
+  handFocusPose,
+  handDragPose,
   inspectPose,
   layoutPose,
   tableDivider,
@@ -134,6 +136,9 @@ export class TablePreviewScreen {
   private countText: TextBlock | null = null;
   private reasonText: TextBlock | null = null;
   private hoverId: string | null = null;
+  private hoverCopy: TransformNode | null = null;
+  private readonly hiddenPreviewSource = new Map<AbstractMesh, boolean>();
+  private hoverCopyTween: { from: CardPose; to: CardPose; elapsed: number } | null = null;
   private readonly hoverTweens = new Map<string, { from: CardPose; to: CardPose; elapsed: number }>();
   private readonly faceCanvases = new Map<string, HTMLCanvasElement>();
   private readonly faceUrls = new Map<string, string>();
@@ -146,6 +151,56 @@ export class TablePreviewScreen {
   private focused = "";
   private loopStarted = false;
   private closing = false;
+  private drag: { id: string; pointerId: number; x: number; y: number; active: boolean; previous: string | null } | null = null;
+  private pointerPoint(event: PointerEvent): { x: number; y: number; width: number; height: number } {
+    const bounds = this.canvas.getBoundingClientRect();
+    return { x: event.clientX - bounds.left, y: event.clientY - bounds.top, width: bounds.width, height: bounds.height };
+  }
+  private readonly onCanvasDown = (event: PointerEvent) => {
+    if (!this.state || !this.scene || event.button !== 0 || this.state.motion || this.state.inspectingId) return;
+    const p = this.pointerPoint(event);
+    if (p.x < 292 || this.pointerOverSidePreview(p.x, p.y, p.width, p.height)) return;
+    const id = cardIdOf(pickCardMesh(this.scene, p.x, p.y));
+    const card = this.state.cards.find((entry) => entry.instanceId === id);
+    if (!card || this.hidesFace(card)) return;
+    const previous = this.state.selectedId;
+    this.commit(selectCard(this.state, card.instanceId));
+    if (card.zone === "hand" && card.seat === "player") {
+      this.drag = { id: card.instanceId, pointerId: event.pointerId, x: p.x, y: p.y, active: false, previous };
+      this.canvas.setPointerCapture(event.pointerId);
+    }
+  };
+  private readonly onCanvasUp = (event: PointerEvent) => {
+    if (!this.drag || this.drag.pointerId !== event.pointerId || !this.state) return;
+    const drag = this.drag;
+    const p = this.pointerPoint(event);
+    this.drag = null;
+    if (this.canvas.hasPointerCapture(event.pointerId)) this.canvas.releasePointerCapture(event.pointerId);
+    this.canvas.style.cursor = "";
+    if (!drag.active) {
+      // Selecting a card must not dismiss the preview under a stationary pointer.
+      this.hoverFromPointer(this.nodes.get(drag.id)?.front ?? null);
+      return;
+    }
+    if (p.x > 292 && p.x < p.width - 24 && p.y > p.height * 0.18 && p.y < p.height * 0.7 && actionAvailability(this.state).play) {
+      this.commit(playSelected(this.state));
+    } else this.restoreDrag(drag);
+  };
+  private restoreDrag(drag: { id: string; previous: string | null }): void {
+    if (!this.state) return;
+    this.state = { ...this.state, selectedId: drag.previous };
+    this.tweenCard(drag.id, this.poseOf(drag.id));
+    this.syncView();
+    this.handlers.onAccessibility();
+  }
+  private readonly cancelDrag = () => {
+    const drag = this.drag;
+    this.drag = null;
+    if (!drag) return;
+    if (this.canvas.hasPointerCapture(drag.pointerId)) this.canvas.releasePointerCapture(drag.pointerId);
+    this.canvas.style.cursor = "";
+    this.restoreDrag(drag);
+  };
   private readonly onCanvasLost = (event: Event) => {
     event.preventDefault();
     this.handleLost();
@@ -155,14 +210,24 @@ export class TablePreviewScreen {
     const bounds = this.canvas.getBoundingClientRect();
     const x = event.clientX - bounds.left;
     const y = event.clientY - bounds.top;
-    if (x < 292 || this.pointerOverSidePreview(x, bounds.width) || this.state.inspectingId || this.state.motion) {
-      if (!this.pointerOverSidePreview(x, bounds.width)) this.clearHover();
+    if (this.drag) {
+      if (event.pointerId !== this.drag.pointerId) return;
+      this.drag.active ||= Math.hypot(x - this.drag.x, y - this.drag.y) > 8;
+      if (this.drag.active) {
+        this.hoverTweens.delete(this.drag.id);
+        this.canvas.style.cursor = "grabbing";
+        this.applyPose(this.drag.id, handDragPose(x / bounds.width * 2 - 1, 1 - y / bounds.height * 2, this.poseOf(this.drag.id), this.cameraFrame));
+      }
       return;
     }
-    const pick = this.scene.pick(x, y, (mesh) => mesh.isPickable);
-    this.hoverFromPointer(pick?.pickedMesh ?? null);
+    if (x < 292 || this.pointerOverSidePreview(x, y, bounds.width, bounds.height) || this.state.inspectingId || this.state.motion) {
+      if (!this.pointerOverSidePreview(x, y, bounds.width, bounds.height)) this.clearHover();
+      return;
+    }
+    this.hoverFromPointer(pickCardMesh(this.scene, x, y));
   };
   private readonly onCanvasLeave = () => {
+    if (this.drag) return;
     this.clearHover();
   };
 
@@ -188,6 +253,7 @@ export class TablePreviewScreen {
 
   resize(width: number, height: number): void {
     if (this.closing || !this.engine || !this.state) return;
+    this.cancelDrag();
     this.aspect = Math.max(width, 1) / Math.max(height, 1);
     this.engine.resize();
     this.state = snapMotion(this.state);
@@ -209,12 +275,17 @@ export class TablePreviewScreen {
 
   dispose(): void {
     if (this.closing) return;
+    this.cancelDrag();
     this.closing = true;
     this.stats.running = false;
     if (window.__b5TablePreview === this.stats) delete window.__b5TablePreview;
     this.canvas.removeEventListener("webglcontextlost", this.onCanvasLost);
     this.canvas.removeEventListener("pointermove", this.onCanvasMove);
     this.canvas.removeEventListener("pointerleave", this.onCanvasLeave);
+    this.canvas.removeEventListener("pointerdown", this.onCanvasDown);
+    this.canvas.removeEventListener("pointerup", this.onCanvasUp);
+    this.canvas.removeEventListener("pointercancel", this.cancelDrag);
+    this.canvas.removeEventListener("lostpointercapture", this.cancelDrag);
     this.engine?.stopRenderLoop();
     this.engine?.onContextLostObservable.removeCallback(this.handleLost);
     this.ui?.dispose();
@@ -222,6 +293,9 @@ export class TablePreviewScreen {
     this.engine?.dispose();
     this.engine = null;
     this.scene = null;
+    this.restorePreviewSource();
+    this.hoverCopy?.dispose();
+    this.hoverCopy = null;
     this.nodes.clear();
     this.displayed.clear();
   }
@@ -231,6 +305,7 @@ export class TablePreviewScreen {
     const target = event.target;
     if (target instanceof HTMLElement && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) return;
     if (event.key === "Escape") {
+      if (this.drag) { event.preventDefault(); this.cancelDrag(); return; }
       if (this.state.inspectingId || this.state.motion?.kind === "inspect-open") {
         event.preventDefault();
         this.perform("close");
@@ -289,6 +364,7 @@ export class TablePreviewScreen {
 
   perform(id: string): void {
     if (this.closing || !this.state) return;
+    this.cancelDrag();
     if (id === "back") {
       this.handlers.onExit();
       return;
@@ -371,16 +447,10 @@ export class TablePreviewScreen {
 
     this.canvas.addEventListener("pointermove", this.onCanvasMove);
     this.canvas.addEventListener("pointerleave", this.onCanvasLeave);
-    scene.onPointerObservable.add((pointer) => {
-      if (this.closing || !this.state || !this.scene) return;
-      if (pointer.type === PointerEventTypes.POINTERMOVE) return;
-      if (pointer.type !== PointerEventTypes.POINTERDOWN) return;
-      if (this.state.inspectingId || this.state.motion) return;
-      if (this.pointerOverChrome()) return;
-      const cardId = cardIdOf(pointer.pickInfo?.pickedMesh ?? null);
-      if (!cardId) return;
-      this.commit(selectCard(this.state, cardId));
-    });
+    this.canvas.addEventListener("pointerdown", this.onCanvasDown);
+    this.canvas.addEventListener("pointerup", this.onCanvasUp);
+    this.canvas.addEventListener("pointercancel", this.cancelDrag);
+    this.canvas.addEventListener("lostpointercapture", this.cancelDrag);
   }
 
   private buildTable(scene: Scene): void {
@@ -434,7 +504,27 @@ export class TablePreviewScreen {
       this.showSidePreview(card);
       this.applyPose(cardId, this.poseOf(cardId));
     } else {
-      this.tweenCard(cardId, hoverPose(this.poseOf(cardId), this.cameraFrame));
+      const base = this.poseOf(cardId);
+      // The source remains still and remains the only pickable card. Enlargement
+      // must not replace the hit region with a moving, overlapping neighbor.
+      this.hoverCopy = this.nodes.get(cardId)!.root.clone(`preview-${cardId}`, null);
+      if (this.hoverCopy) {
+        for (const mesh of this.hoverCopy.getChildMeshes()) {
+          mesh.isPickable = false;
+          mesh.metadata = null;
+          mesh.renderingGroupId = 2;
+          if (mesh.name.includes("outline")) mesh.setEnabled(false);
+        }
+        const to = card.zone === "hand" ? handFocusPose(base, this.cameraFrame) : hoverPose(base, this.cameraFrame);
+        this.hoverCopyTween = { from: base, to, elapsed: 0 };
+        this.applyHoverCopy(base);
+        for (const mesh of this.nodes.get(cardId)!.root.getChildMeshes()) {
+          this.hiddenPreviewSource.set(mesh, mesh.isVisible);
+          // Custom card picking retains this stationary hit region even when
+          // the source is hidden, so browsing cards remains stable.
+          mesh.isVisible = false;
+        }
+      }
     }
     if (this.nameText) this.nameText.text = card.name;
   }
@@ -443,7 +533,16 @@ export class TablePreviewScreen {
     return card.zone === "deck" || (card.seat === "opponent" && card.zone === "hand");
   }
 
+  private restorePreviewSource(): void {
+    for (const [mesh, visible] of this.hiddenPreviewSource) mesh.isVisible = visible;
+    this.hiddenPreviewSource.clear();
+  }
+
   private releaseHover(): void {
+    this.restorePreviewSource();
+    this.hoverCopy?.dispose();
+    this.hoverCopy = null;
+    this.hoverCopyTween = null;
     const id = this.hoverId;
     this.hoverId = null;
     if (this.previewStyle === "side") {
@@ -453,13 +552,15 @@ export class TablePreviewScreen {
         if (nodes) nodes.outline.scaling.setAll(1);
         this.applyPose(id, this.poseOf(id));
       }
-    } else if (id) {
-      this.tweenCard(id, this.poseOf(id));
     }
     this.restoreHoverName();
   }
 
   private dismissHover(): void {
+    this.restorePreviewSource();
+    this.hoverCopy?.dispose();
+    this.hoverCopy = null;
+    this.hoverCopyTween = null;
     this.hoverTweens.clear();
     this.hoverId = null;
     this.hideSidePreview();
@@ -601,6 +702,9 @@ export class TablePreviewScreen {
     this.countText = bodyText("counts", 15, 52);
     stack.addControl(this.nameText);
     stack.addControl(this.countText);
+    const help = bodyText("hand-help", 14, 76);
+    help.text = "Hover to read • Click to select\nDrag onto table to play\nEscape cancels a drag";
+    stack.addControl(help);
     for (const id of ["draw", "play", "inspect", "reset", "camera", "motion", "style", "back"]) {
       const button = this.makeButton(id, id);
       this.buttons.set(id, button);
@@ -680,8 +784,9 @@ export class TablePreviewScreen {
     this.sideImage = image;
   }
 
-  private pointerOverSidePreview(x: number, width: number): boolean {
-    return this.previewStyle === "side" && Boolean(this.sidePreview?.isVisible) && x > width - 390;
+  private pointerOverSidePreview(x: number, y: number, width: number, height: number): boolean {
+    return this.previewStyle === "side" && Boolean(this.sidePreview?.isVisible)
+      && x >= width - 376 && x <= width - 18 && Math.abs(y - height / 2) <= 267.5;
   }
 
   private showSidePreview(card: { definitionId: string }): void {
@@ -766,7 +871,21 @@ export class TablePreviewScreen {
     this.scene.render();
   }
 
+  private applyHoverCopy(pose: CardPose): void {
+    if (!this.hoverCopy) return;
+    this.hoverCopy.position.set(pose.position.x, pose.position.y, pose.position.z);
+    this.hoverCopy.rotation.set(pose.rotation.x, pose.rotation.y, pose.rotation.z);
+    this.hoverCopy.scaling.setAll(pose.scale ?? 1);
+  }
+
   private advanceHover(step: number): void {
+    if (this.hoverCopyTween) {
+      const tween = this.hoverCopyTween;
+      tween.elapsed += step;
+      const t = Math.min(1, tween.elapsed / 150);
+      this.applyHoverCopy(sampleHoverMotion(tween.from, tween.to, t));
+      if (t >= 1) this.hoverCopyTween = null;
+    }
     if (!this.state || this.hoverTweens.size === 0) return;
     const finished: string[] = [];
     for (const [id, tween] of this.hoverTweens) {
@@ -846,6 +965,8 @@ export class TablePreviewScreen {
     nodes.root.rotation.set(pose.rotation.x, pose.rotation.y, pose.rotation.z);
     const size = pose.scale ?? 1;
     nodes.root.scaling.set(size, size, size);
+    // Full inspection also belongs in front of the camera-anchored hands.
+    for (const mesh of [...nodes.pickable, nodes.outline]) mesh.renderingGroupId = this.state.inspectingId === instanceId ? 2 : 0;
     const hidden = card.zone === "deck";
     const selected = this.state.selectedId === instanceId && !hidden;
     const previewed = this.previewStyle === "side" && this.hoverId === instanceId;

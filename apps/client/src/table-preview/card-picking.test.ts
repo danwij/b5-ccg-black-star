@@ -1,0 +1,109 @@
+import { describe, expect, it } from "vitest";
+import { ArcRotateCamera, MeshBuilder, NullEngine, Scene, Vector3, Matrix, TransformNode } from "@babylonjs/core";
+import { TablePreviewScreen } from "./table-preview-screen";
+import { createDemoState } from "./demo-state";
+import { pickCardMesh } from "./card-picking";
+import { CARD_HEIGHT, CARD_WIDTH, frameCamera, handFocusPose, layoutPose, type CardPose } from "./poses";
+
+describe("rendered hand picking", () => {
+  it.each(["hand", "table"] as const)("hides the %s source during enlargement while keeping its stationary hit region", (zone) => {
+    const engine = new NullEngine();
+    const scene = new Scene(engine);
+    const screen = new TablePreviewScreen({} as HTMLCanvasElement, { onExit() {}, onAccessibility() {}, onContextLost() {} });
+    try {
+      const state = createDemoState(Array.from({ length: 12 }, (_, index) => ({ id: `face-${index}`, name: `Card ${index}` })));
+      Reflect.set(screen, "state", state);
+      const card = state.cards.find((entry) => entry.zone === zone)!;
+      const root = new TransformNode(card.instanceId, scene);
+      root.position.set(3, 2, 1);
+      const front = MeshBuilder.CreatePlane("source-front", {}, scene);
+      front.parent = root;
+      front.metadata = { cardId: card.instanceId };
+      const outline = MeshBuilder.CreatePlane("source-outline", {}, scene);
+      outline.parent = root;
+      const nodes = Reflect.get(screen, "nodes") as Map<string, unknown>;
+      nodes.set(card.instanceId, { root, front, back: front, edge: front, outline, pickable: [front] });
+      Reflect.get(screen, "hoverFromPointer").call(screen, front);
+      expect(root.position.asArray()).toEqual([3, 2, 1]);
+      expect(front.isVisible).toBe(false);
+      expect(front.isPickable).toBe(true);
+      const camera = new ArcRotateCamera("source-picking", -Math.PI / 2, Math.PI / 2, 5, root.position.clone(), scene);
+      scene.activeCamera = camera;
+      scene.render();
+      expect(pickCardMesh(scene, engine.getRenderWidth() / 2, engine.getRenderHeight() / 2)).toBe(front);
+      const copy = Reflect.get(screen, "hoverCopy") as TransformNode;
+      expect(copy).toBeTruthy();
+      for (const mesh of copy.getChildMeshes()) {
+        expect(mesh.isVisible).toBe(true);
+        expect(mesh.isPickable).toBe(false);
+        expect(mesh.metadata).toBeNull();
+        expect(mesh.renderingGroupId).toBe(2);
+      }
+      Reflect.get(screen, "releaseHover").call(screen);
+      expect(copy.isDisposed()).toBe(true);
+      expect(front.isVisible).toBe(true);
+      Reflect.get(screen, "hoverFromPointer").call(screen, front);
+      expect(front.isVisible).toBe(false);
+      Reflect.get(screen, "dismissHover").call(screen);
+      expect(front.isVisible).toBe(true);
+      expect(root.position.asArray()).toEqual([3, 2, 1]);
+    } finally { scene.dispose(); engine.dispose(); }
+  });
+
+  it("blocks only the side preview rectangle, leaving the hand below it interactive", () => {
+    const screen = new TablePreviewScreen({} as HTMLCanvasElement, { onExit() {}, onAccessibility() {}, onContextLost() {} });
+    Reflect.set(screen, "previewStyle", "side");
+    Reflect.set(screen, "sidePreview", { isVisible: true });
+    const over = Reflect.get(screen, "pointerOverSidePreview").bind(screen);
+    expect(over(1200, 450, 1400, 900)).toBe(true);
+    expect(over(1200, 850, 1400, 900)).toBe(false);
+    expect(over(1200, 40, 1400, 900)).toBe(false);
+  });
+
+  it("follows the nearest rendered face as a hand card rises over its neighbors", () => {
+    const engine = new NullEngine({ renderWidth: 1000, renderHeight: 600, textureSize: 512, deterministicLockstep: false, lockstepMaxSteps: 4 });
+    const scene = new Scene(engine);
+    try {
+      for (const preset of ["low", "medium", "high"] as const) {
+        const frame = frameCamera(preset, 1000 / 600);
+        const camera = new ArcRotateCamera("camera", frame.alpha, frame.beta, frame.radius, new Vector3(frame.target.x, frame.target.y, frame.target.z), scene);
+        camera.fov = 0.8;
+        scene.activeCamera = camera;
+        const meshes = [0, 1, 2, 3, 4].map((order) => {
+          // Same local face orientation as makeCard's front plane.
+          const root = MeshBuilder.CreatePlane(`card-${order}`, { width: CARD_WIDTH, height: CARD_HEIGHT }, scene);
+          root.metadata = { cardId: `card-${order}` };
+          root.parent = new TransformNode(`root-${order}`, scene);
+          root.rotation.x = Math.PI / 2;
+          return root;
+        });
+        const apply = (order: number, pose: CardPose) => {
+          const mesh = meshes[order]!.parent as TransformNode;
+          mesh.rotation.set(pose.rotation.x, pose.rotation.y, pose.rotation.z);
+          mesh.position.set(pose.position.x, pose.position.y, pose.position.z);
+          mesh.scaling.setAll(pose.scale ?? 1);
+          mesh.computeWorldMatrix(true);
+        };
+        const base = (order: number) => layoutPose({ zone: "hand", order, handCount: 5, deckCount: 16, camera: frame });
+        meshes.forEach((_, order) => apply(order, base(order)));
+        scene.render();
+        const screenPoint = (pose: CardPose) => Vector3.Project(new Vector3(pose.position.x, pose.position.y, pose.position.z), Matrix.Identity(), scene.getTransformMatrix(), camera.viewport.toGlobal(1000, 600));
+        const center = screenPoint(base(4));
+        expect(pickCardMesh(scene, center.x, center.y)?.metadata.cardId).toBe("card-4");
+        const raised = handFocusPose(base(0), frame);
+        apply(0, raised);
+        scene.render();
+        const focused = screenPoint(raised);
+        expect(pickCardMesh(scene, focused.x, focused.y)?.metadata.cardId).toBe("card-0");
+        const ground = MeshBuilder.CreateGround("non-card", { width: 100, height: 100 }, scene);
+        expect(pickCardMesh(scene, 500, 100)).toBeNull();
+        ground.dispose();
+        meshes.forEach((mesh) => mesh.parent!.dispose());
+        camera.dispose();
+      }
+    } finally {
+      scene.dispose();
+      engine.dispose();
+    }
+  });
+});
