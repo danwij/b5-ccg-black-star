@@ -348,6 +348,7 @@ export interface ConflictState {
   controlRevision?:number;
   initiationOperations?:Array<{kind:"mark";targetId:string;generation:number;mark:MarkName;amount:number}|{kind:"unrest";seatId:string;amount:number}>;
   resolveLast?:boolean;
+  attackPreludeGrants?:Array<{amount:number;seatId:string;turn:number;cardActionId?:string}>;
   attackedReductions?:Array<{amount:number;seatId:string;turn:number;cardActionId?:string}>;
   characterContributionReductions?:Array<{id:string;amount:number;turn:number;cardActionId?:string}>;
   resolutionOppositionOffers?:string[];

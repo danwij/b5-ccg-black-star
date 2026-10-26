@@ -60,9 +60,12 @@ export function conditionalAttachedMarkTotal(state: MatchState, host: CardInstan
   }, 0);
   return ownAmount + (mark === "strife" && elderFleetAssaultActive(state, host, catalog) ? 1 : 0) + leading + Object.values(state.instances).reduce((sum, source) => {
     if (source.attachedTo !== host.id || source.neutralized || (source.zone !== "support" && source.zone !== "innerCircle") || cardTextBlanked(state, source, catalog)) return sum;
-    const effect = getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.enhancement?.hostMarkWhileParticipatingUsing;
-    if (!effect || effect.mark !== mark) return sum;
-    return sum + (state.conflicts.some(conflict => (conflict.status === "initiated" || conflict.status === "resolved") && conflict.commitments.some(entry => entry.instanceId === host.id && entry.asAbility === effect.ability && (entry.entryGeneration === undefined || entry.entryGeneration === host.entryGeneration))) ? effect.amount : 0);
+    const enhancement=getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.enhancement;
+    const typeMark=enhancement?.hostMarkWhileConflictType;
+    const typeAmount=typeMark?.mark===mark && state.conflicts.some(conflict=>["initiated","resolved"].includes(conflict.status) && conflict.type===typeMark.type && conflict.commitments.some(entry=>entry.instanceId===host.id && (entry.entryGeneration===undefined || entry.entryGeneration===host.entryGeneration) && actionActive(state,entry.cardActionId)))?typeMark.amount:0;
+    const effect = enhancement?.hostMarkWhileParticipatingUsing;
+    if (!effect || effect.mark !== mark) return sum+typeAmount;
+    return sum + typeAmount + (state.conflicts.some(conflict => (conflict.status === "initiated" || conflict.status === "resolved") && conflict.commitments.some(entry => entry.instanceId === host.id && entry.asAbility === effect.ability && (entry.entryGeneration === undefined || entry.entryGeneration === host.entryGeneration))) ? effect.amount : 0);
   }, 0);
 }
 
@@ -549,6 +552,23 @@ function fleetLeadershipBonus(state: MatchState, leader: CardInstance, catalog: 
   }, 0);
 }
 
+/** Participants on a binary side, or the same chosen multi-side, independent of controller. */
+export function sameSideFleetPeers(state:MatchState,source:CardInstance,catalog:Map<string,CardDefinition>):CardInstance[]{
+  const spec=getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.fleet?.sameSideFleetAura;
+  if(!spec || source.neutralized || !["support","innerCircle"].includes(source.zone) || cardTextBlanked(state,source,catalog))return [];
+  const result=new Map<string,CardInstance>();
+  for(const conflict of state.conflicts){
+    if(!["initiated","resolved"].includes(conflict.status) || conflict.type!==spec.conflictType)continue;
+    const valid=conflict.commitments.filter(entry=>{const card=state.instances[entry.instanceId];return card && ["support","innerCircle"].includes(card.zone) && (entry.entryGeneration===undefined || entry.entryGeneration===card.entryGeneration) && actionActive(state,entry.cardActionId);});
+    const own=valid.find(entry=>entry.instanceId===source.id && ["support","oppose"].includes(entry.role));if(!own)continue;
+    const side=(entry:typeof own):string=>conflict.multiSide?entry.sideSeat:entry.role==="oppose"?"opposition":entry.role==="support"?"support":entry.sideSeat===conflict.initiatorSeat?"support":"opposition";
+    for(const entry of valid){const peer=state.instances[entry.instanceId],definition=catalog.get(peer.definitionId)!;
+      if(peer.id!==source.id && ["support","oppose"].includes(entry.role) && !peer.neutralized && definition.primaryType==="fleet" && effectiveRace(peer,definition,state,catalog)===spec.race && side(entry)===side(own))result.set(peer.id,peer);
+    }
+  }
+  return [...result.values()];
+}
+
 export function preDamageAbility(state: MatchState, card: CardInstance, definition: CardDefinition, ability: AbilityName, catalog: Map<string, CardDefinition>, checkingTargets?: ReadonlySet<string>): number {
   if(card.abilityZeroUntilTurn?.[ability]===state.turn)return 0;
   // R2 Nowhere But Down, 12 August 1999: positive card bonuses have no effect while targeted.
@@ -823,6 +843,24 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
         : [];
     for (const hostAbility of hostAbilities) {
       if (!(floorValue && ability==="psi" && enhancement?.hostAbilityRequirePrintedPsi===0) && (!enhancement?.hostAbilityRequiresReadySource || !attached.rotated) && hostAbility.ability === ability && (enhancement?.hostAbilityRequirePrintedPsi === undefined || (definition.printedAbilities.psi ?? 0) === enhancement.hostAbilityRequirePrintedPsi)) total += hostAbility.amount;
+    }
+  }
+  if(!blocksIncrease && definition.primaryType==="character" && ["support","innerCircle"].includes(card.zone)){
+    const printed=Object.entries(definition.printedAbilities).filter(([,value])=>value>0);
+    if(printed.length===1 && printed[0][0]===ability){
+      let best=0;
+      for(const {source,effect} of tableEnhancements(state,catalog)){
+        const roles=effect.racialSingleAbilityRoles,host=state.instances[source.attachedTo??""],hostDef=host && catalog.get(host.definitionId);
+        if(roles && host && hostDef?.primaryType==="location" && ["support","innerCircle"].includes(host.zone) && effectiveRace(host,hostDef,state,catalog)===effectiveRace(card,definition,state,catalog) && roles.roles.some(role=>new RegExp(`\\b${role}\\b`,"i").test(definition.name)))best=Math.max(best,roles.amount);
+      }
+      total+=best;
+    }
+  }
+  if(!blocksIncrease && ability==="military" && definition.primaryType==="fleet")for(const source of Object.values(state.instances))if(sameSideFleetPeers(state,source,catalog).some(peer=>peer.id===card.id))total+=getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])!.fleet!.sameSideFleetAura!.amount;
+  if(!blocksIncrease && total>0 && definition.primaryType==="character" && state.phase==="resolution"){
+    const conflict=state.conflicts.find(c=>c.id===state.resolvingConflictId && ["initiated","resolved"].includes(c.status));
+    if(conflict && conflict.initiatorSeat===card.controllerSeat && conflict.commitments.some(entry=>entry.instanceId===card.id && (entry.entryGeneration===undefined || entry.entryGeneration===card.entryGeneration) && actionActive(state,entry.cardActionId)))for(const {source,effect}of tableEnhancements(state,catalog)){
+      const bonus=effect.resolutionParticipantNonzeroBonus;if(bonus && factionEnhancementSeats(state,source,{textActive:c=>!cardTextBlanked(state,c,catalog),identity:c=>catalog.get(c.definitionId)!.identityKey}).includes(card.controllerSeat) && hasCharacterTrait(card,definition,bonus.trait,state,catalog))total+=bonus.amount+characterMarkCount(state,card,bonus.perMark,catalog);
     }
   }
   if (!floorValue && ability === "psi" && (definition.printedAbilities.psi ?? 0) <= 0 && total > 0) total += card.continuous.filter(mod => mod.ability === "psi" && mod.requiresExistingPsi && !mod.afterModifiers && continuousActive(state, mod)).reduce((sum, mod) => sum + mod.amount, 0);

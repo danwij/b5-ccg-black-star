@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 789 blocked printings; 38 assessed; 751 unreviewed. 104 work packages cover the assessed sample. These are not 104 missing engine primitives.
+Current generated pool: 784 blocked printings; 38 assessed; 746 unreviewed. 105 work packages cover the assessed sample. These are not 105 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,26 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### combat-auras-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Scoped pre-exchange damage, resolution-only nonzero abilities, conflict-type marks, same-side fleet auras and nonstacking racial starting abilities.
+
+Cards:
+
+- Biased Reporting (owner:132; enhancement; enabled)
+- Cocksure (owner:239; enhancement; enabled)
+- Minbari Fighting Pike (owner:911; enhancement; enabled)
+- Munitions Convoy (owner:950; fleet; enabled)
+- University Complex (owner:1599; enhancement; enabled)
+
+Existing code to inspect: docs/combat-auras-five.md; R1 participation, damage, Resolution; R2:p22:e10,p38:e2,p73:e12,p130:e5-e6.
+
+Remaining assessment/work: Completed all five; docs/combat-auras-five.md records sourced admission rules, pre-exchange non-attack damage, resolution-only bonuses, conflict-type marks, same-side fleet protection and nonstacking single-ability racial auras. Cocksure retains the R1 foreign-faction target choice and uses the enhanced faction as You/Your. All 23,890 tests across 266 files pass, including all 16,563 matrix cases and 56 selected-printing cases. Dedicated validation passes 56 native plus three client cases. Compiler multiset is unchanged at 249 before/after. Exact-five enablement and immutable raw-data audits pass. Pool: 932 enabled / 784 blocked / 13 overlay-linked. Changes remain uncommitted.
+
+Acceptance focus: Every printed clause and choice, admission versus ongoing targeting, actual non-attack damage and protection, conflict type versus used ability, sides versus controllers, resolution scope, source/host/entry lifetime, snapshots, reversal and exact-five immutable provenance.
 
 ### fleet-services-five
 

@@ -1,3 +1,4 @@
+import {combatAuraIds,probeCombatAura} from "../combat-auras-five-fixtures";
 import {fleetServicesIds,probeFleetServices} from "../fleet-services-five-fixtures";
 import {pricingIds,probePricing} from "../pricing-five-fixtures";
 import {courtIds,probeCourt} from "../court-five-fixtures";
@@ -330,6 +331,7 @@ export function probeSpot(plan: CardTestPlan): void {
  * attack exchange / participation / influence floors.
  */
 export function probeCore(plan: CardTestPlan): void {
+  if(combatAuraIds.includes(plan.card.id)){probeCombatAura(plan.card);return;}
   if(fleetServicesIds.includes(plan.card.id)){probeFleetServices(plan.card);return;}
   if(pricingIds.includes(plan.card.id)){probePricing(plan.card);return;}
   if(courtIds.includes(plan.card.id)){probeCourt(plan.card);return;}
@@ -421,6 +423,7 @@ export function probeCore(plan: CardTestPlan): void {
  * Also asserts the nearest illegal neighbor when a target kind exists.
  */
 export function probeMechanism(plan: CardTestPlan): void {
+  if(combatAuraIds.includes(plan.card.id)){probeCombatAura(plan.card);return;}
   if(fleetServicesIds.includes(plan.card.id)){probeFleetServices(plan.card);return;}
   if(pricingIds.includes(plan.card.id)){probePricing(plan.card);return;}
   if(courtIds.includes(plan.card.id)){probeCourt(plan.card);return;}
@@ -2484,6 +2487,7 @@ export function probeMechanism(plan: CardTestPlan): void {
  * Asserts type eligibility and, for fleet-AOE aftermaths, that each fleet is a participant target.
  */
 export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefinition, interactType: CardType): void {
+  if(combatAuraIds.includes(plan.card.id)){probeCombatAura(plan.card,counterpart);return;}
   if(fleetServicesIds.includes(plan.card.id)){probeFleetServices(plan.card,counterpart);return;}
   if(pricingIds.includes(plan.card.id)){probePricing(plan.card,counterpart);return;}
   if(courtIds.includes(plan.card.id)){probeCourt(plan.card,counterpart);return;}
@@ -2855,6 +2859,7 @@ export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefini
  * Layer: property — short sequence keeps invariants after the card is in the match.
  */
 export function probeProperty(plan: CardTestPlan): void {
+  if(combatAuraIds.includes(plan.card.id)){probeCombatAura(plan.card);return;}
   if(fleetServicesIds.includes(plan.card.id)){probeFleetServices(plan.card);return;}
   if(pricingIds.includes(plan.card.id)){probePricing(plan.card);return;}
   if(courtIds.includes(plan.card.id)){probeCourt(plan.card);return;}

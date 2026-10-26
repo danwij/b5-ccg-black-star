@@ -106,6 +106,7 @@ function toDefinition(face: OwnerCardFace, entry: TriageEntry): CardDefinition {
   const behaviorId = coverage === "enabled" ? mappedBehavior : undefined;
   const text = face.rulesText.trim() || face.boldText.trim() || face.name;
   const note =
+    [132,239,911,950,1599].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/combat-auras-five.md; phase4-combat-auras-five.test.ts; combat-auras-five-choice.test.ts; R1 participation, damage, modifiers; R2:p22:e10,p38:e2,p73:e12,p130:e5-e6.` :
     [90,116,1021,1307,1647].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/fleet-services-five.md; phase4-fleet-services-five.test.ts; fleet-services-five-choice.test.ts; R1 costs, repair, ready and actions; R2:p19:e7,p26:e11,p121:e3,p123:e3,p136:e9.` :
     [373,374,375,376,1234].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/pricing-five.md; phase4-pricing-five.test.ts; pricing-five-choice.test.ts; R1 sponsorship/promotion/costs; R2:p32:e2.` :
     [446,719,730,774,780].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/court-five.md; phase4-court-five.test.ts; court-five-choice.test.ts; R1 traits/costs/resistance; R2:p24:e6,p36:e12-e13,p60:e9.` :

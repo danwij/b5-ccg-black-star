@@ -74,6 +74,7 @@ import {
   clampTension,
   completedGroups,
   conflictSupporterCount,
+  sameSideFleetPeers,
   conditionalAttachedMarkTotal,
   controlled,
   currentAbility,
@@ -5542,6 +5543,9 @@ export class Engine {
     const effect = this.behavior(source)?.enhancement;
     if (!effect) return false;
     if (!this.hostTextBlanked(host) && this.behavior(host)?.fleet?.cannotBeEnhanced) return false;
+    const entry=effect.entryHostAnyOf;
+    if(entry && !entry.races.includes(this.race(host)??"Neutral") && !entry.names.includes(this.def(host).name) && !entry.traits.some(trait=>hasCharacterTrait(host,this.def(host),trait,this.state,this.deps.catalog)))return false;
+    if(effect.entryHostLoyalToController && this.race(host)!==faction(this.state,host.controllerSeat).race)return false;
     if (host.id === source.id || (host.zone !== "support" && host.zone !== "innerCircle" && !(effect.attachTo === "any-in-play" && host.zone === "agenda"))) return false;
     if (effect.attachTo && effect.attachTo !== "any-in-play" && this.def(host).primaryType !== effect.attachTo) return false;
     if(effect.ambassadorRaceSponsorship && (host.id!==faction(this.state,source.controllerSeat).ambassadorInstanceId || !this.workingRaceChoices(source,host).length))return false;
@@ -9076,6 +9080,9 @@ export class Engine {
         if(!conflict || conflict.won!==false || (conflict.opposition??0)-(conflict.support??0)<op.margin)continue;
         const candidates=Object.values(this.state.instances).filter(c=>c.controllerSeat===actor && this.inPlay(c) && this.def(c).primaryType==="character" && c.id!==seat.ambassadorInstanceId && ["support","innerCircle"].includes(c.zone));
         if(candidates.length)this.prompt(this.choice({chooserSeat:actor,kind:"target",optional:false,visibility:"public",prompt:"Choose a supporting or non-ambassador Inner Circle character to discard.",publicPrompt:`${this.name(actor)} is choosing the conflict penalty.`,options:candidates.map(c=>({id:c.id,label:this.def(c).name})),min:1,max:1,resume:{flow:"conflict-character-penalty",conflictId:conflict.id,entries:Object.fromEntries(candidates.map(c=>[c.id,c.entryGeneration]))}}));
+      } else if(op.op === "damageAttackingParticipantCharactersBeforeExchange"){
+        const conflict=this.state.conflicts.find(c=>c.id===targets[0] && c.status==="initiated");if(!conflict)throw new Error("Choose an active conflict.");
+        (conflict.attackPreludeGrants??=[]).push({amount:op.amount,seatId:actor,turn:this.state.turn,cardActionId:this.ongoingActionId(source)});
       } else if(op.op === "protectFactionParticipantsWhenAttacked"){
         const conflict=this.state.conflicts.find(c=>c.id===targets[0] && c.status==="initiated");if(!conflict)throw new Error("Choose an active conflict.");
         (conflict.attackedReductions??=[]).push({amount:op.amount,seatId:actor,turn:this.state.turn,cardActionId:this.ongoingActionId(source)});
@@ -11046,6 +11053,10 @@ export class Engine {
     if (stage === "initial") {
       const proposals=[this.attackDamageProposal(target,attacker,this.fleetPreludeDamage(target,attacker),attackAbility,false,false),this.attackDamageProposal(attacker,target,this.fleetPreludeDamage(attacker,target),attackAbility,true,false)];
       for(const proposal of proposals)proposal.ignoreResistance=true;
+      if(this.def(attacker).primaryType==="character" && this.def(target).primaryType==="character")for(const active of this.state.conflicts){
+        if(!["initiated","resolved"].includes(active.status) || !active.commitments.some(entry=>entry.instanceId===target.id && (entry.entryGeneration===undefined || entry.entryGeneration===target.entryGeneration) && actionActive(this.state,entry.cardActionId)))continue;
+        for(const grant of active.attackPreludeGrants??[])if(grant.turn===this.state.turn && grant.seatId===target.controllerSeat && actionActive(this.state,grant.cardActionId))proposals.push({...this.attackDamageProposal(target,attacker,grant.amount,attackAbility,false,false),attack:false});
+      }
       this.state.attackDamageBatch={actor,option,forceHalfOnTarget,nextStage:"exchange",attackerGeneration:attacker.entryGeneration,targetGeneration:target.entryGeneration,proposals,index:0,rotations:[]};
       this.continueAttackDamageBatch();return;
     }
@@ -13860,6 +13871,7 @@ export class Engine {
     if(attacker && !this.hostTextBlanked(attacker) && this.behavior(attacker)?.character?.cannotAttackPsiCorps && this.instancePsiCorps(card))return true;
     if (!this.hostTextBlanked(card)) {
       if (this.behavior(card)?.fleet?.cannotBeAttacked) return true;
+      if(this.behavior(card)?.fleet?.sameSideFleetAura?.protectSource && sameSideFleetPeers(this.state,card,this.deps.catalog).length>0)return true;
       const trait = this.behavior(card)?.character?.onlyAttackedByTrait;
       if (trait && (!attacker || !hasCharacterTrait(attacker, this.def(attacker), trait, this.state, this.deps.catalog))) return true;
     }

@@ -443,6 +443,7 @@ export type EffectOp =
   | { op: "convertConflict"; cardType:"enhancement"|"aftermath"; target:"faction"|"conflict-target"|"ambassador"|"global"; subtypes:string[]; minimumMargin?:number; marginTokens?:string }
   | { op: "fullyHealCharacter" }
   | { op: "protectFactionParticipantsWhenAttacked"; amount:number }
+  | { op:"damageAttackingParticipantCharactersBeforeExchange";amount:number }
   | { op: "discardControlledCharacterOnFailure"; margin:number }
   /**
    * News of Defeat: rewritten in finishAftermathPlay after the actor picks an ability —
@@ -1167,6 +1168,11 @@ export interface GroupBehavior {
 /** Enhancement continuous / activated effects. */
 export interface HostBoostSpec { abilities: AbilityName[]; amount:number; influenceCost?:number; rotateSource?:boolean; hostActs?:boolean; oncePerTurn?:boolean; endDamage?:number; }
 export interface EnhancementBehavior {
+  entryHostAnyOf?: {races:string[];traits:string[];names:string[]};
+  entryHostLoyalToController?: boolean;
+  hostMarkWhileConflictType?: {type:string;mark:MarkName;amount:number};
+  resolutionParticipantNonzeroBonus?: {trait:string;amount:number;perMark:MarkName};
+  racialSingleAbilityRoles?: {roles:string[];amount:number};
   sponsorForbidFactionMarks?: MarkName[];
   unmarkedFleetServices?: {discount:number;repairPerInfluence:number};
   characterEnhancementSponsor?: boolean;
@@ -1407,6 +1413,7 @@ export interface MilitaryWhileBonus {
 
 /** Fleet continuous effects. */
 export interface FleetBehavior {
+  sameSideFleetAura?: {race:string;conflictType:string;amount:number;protectSource:boolean};
   sponsorMinRaceFactions?: {race:string;count:number};
   outsideAttackRaceReciprocal?: string;
   sponsorCostMultiplier?: number;
@@ -2246,6 +2253,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"character.coplann",character:{personalityNames:["Hedronn"],canReplaceNamed:["Hedronn"],removeNamedOnEntry:["Hedronn"],onReplaceBanTarget:true,transferAllReplacementAttachments:true,transferReplacementMarks:true,purgeMarkOnEntry:"vorlon",attackedResistancePerInnerCircleTrait:"Warrior Caste"}}),
   behavior({id:"character.dodger",character:{canReplaceNamed:["Private Durman"],removeNamedOnEntry:["Private Durman"],onReplaceBanTarget:true,activated:{rotate:true,discardSelf:true,target:"any-in-play",targetLostAftermathOnControlledCharacter:true,validateTargets:true,ops:[{op:"discardTarget"}]}}}),
   behavior({id:"character.prime-minister-refa",character:{canReplaceNamed:["Lord Refa"],mustReplaceNamed:["Lord Refa"],replacementTerms:{cost:15,ambassadorOnly:true,discountTraits:["Lord","Lady","Minister"]},transferAllReplacementAttachments:true,transferReplacementMarks:true,bonusTransferredMarkTypes:true,traitCostDiscountPerMark:{traits:["Lord","Lady","Minister"],mark:"destiny"}}}),
+  behavior({id:"enhancement.biased-reporting",enhancement:{targetFaction:true,targetSelfFaction:true,activated:{rotate:true,target:"conflict",validateTargets:true,requireFactionEnhancement:true,ops:[{op:"damageAttackingParticipantCharactersBeforeExchange",amount:1}]}}}),
+  behavior({id:"enhancement.cocksure",enhancement:{targetFaction:true,resolutionParticipantNonzeroBonus:{trait:"Nightwatch",amount:1,perMark:"conspiracy"}}}),
+  behavior({id:"enhancement.minbari-fighting-pike",enhancement:{attachTo:"character",exclusiveWeapon:true,hostControl:"any",hostGrantsPrintedMarks:true,entryHostAnyOf:{races:["Minbari"],traits:["Ranger"],names:["Marcus Cole"]},hostMarkWhileConflictType:{type:"intrigue",mark:"strife",amount:1}}}),
+  behavior({id:"fleet.munitions-convoy",fleet:{sameSideFleetAura:{race:"Non-Aligned",conflictType:"military",amount:1,protectSource:true}}}),
+  behavior({id:"enhancement.university-complex",enhancement:{attachTo:"location",hostControl:"any",entryHostLoyalToController:true,racialSingleAbilityRoles:{roles:["Aide","Agent","Captain"],amount:1}}}),
   behavior({id:"fleet.security-fleet",fleet:{sponsorMinRaceFactions:{race:"Non-Aligned",count:2},outsideAttackRaceReciprocal:"Non-Aligned"}}),
   behavior({id:"fleet.vree-saucers",fleet:{sponsorAnyFaction:true,sponsorCostMultiplier:2,readyFleetAttackRetaliation:1}}),
   behavior({id:"fleet.nova-dreadnoughts",fleet:{neutralizedFleetRecovery:{rotateTrait:"General",requireWar:true}}}),

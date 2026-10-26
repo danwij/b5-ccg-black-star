@@ -2436,3 +2436,18 @@ Fleet `sponsorMinRaceFactions` reuses actual racial faction counts and the exist
 `unmarkedFleetServices` is a live table policy conditional on each recipient faction's current Shadow/Vorlon totals. Fleet sponsorship reductions stack additively; the fixed two-damage repair ratio uses a maximum rather than repeated doubling. Ordinary repair preserves caps, prohibitions, severe damage and rotation and exposes affordable amount choices. Explicit card repair prices remain separate. `sponsorForbidFactionMarks` is an admission requirement, not a later discard trigger.
 
 `characterEnhancementSponsor` extends ordinary payer discovery and final validation only for controlled character hosts. `ownCharacterEnhancementDiscount` computes normal versus current trait-qualified discounts before payment, for every eligible sponsor. Blanking/removal disables permission and discount; readiness limits the rotating payer, not the passive reduction. The existing target-generation and payer-generation checks remain authoritative.
+
+
+## Combat auras and conflict-scoped damage
+
+`docs/combat-auras-five.md` records Biased Reporting (132), Cocksure (239), Minbari Fighting Pike (911), Munitions Convoy (950) and University Complex (1599), including the dated R2 targeting and Captain distinctions.
+
+`entryHostAnyOf` and `entryHostLoyalToController` constrain enhancement admission without turning an initial target restriction into an ongoing aura condition. `hostMarkWhileConflictType` adds a separate conditional mark through authoritative attached-mark accounting. It checks the actual conflict type, active participant action and recipient entry generation, and does not replace the enhancement's ordinary printed mark or multiply for duplicate commitments.
+
+`damageAttackingParticipantCharactersBeforeExchange` stores an issued conflict grant in the existing source-action ledger. A matching character attack earns a normal non-attack proposal in the prelude batch. All-damage protection, simultaneous prelude commitment, neutralization before exchange, cancellation and saved choices retain native behavior. The grant does not reinterpret return damage, fleet attacks or source departure as a new printed event effect.
+
+`resolutionParticipantNonzeroBonus` is evaluated only for a valid participant in the currently resolving, controller-initiated conflict. It reads current traits and possessed marks, respects ability-increase prohibitions and leaves absent abilities absent. A participating leader's applicable Leadership still feeds the fleet through the ordinary derived-value kernel.
+
+`sameSideFleetAura` shares a live, generation-checked participant query between Military bonuses and source attack immunity. It distinguishes support/opposition sides from controllers and multi-side destinations. An attack-only participant does not acquire a support/opposition side. It grants neither fake commitments nor a self bonus, and checks current source and peer neutralization.
+
+`racialSingleAbilityRoles` reads a live attached location's race, applies across factions to characters with a qualifying name/designation and exactly one positive printed ability, and takes the strongest applicable University bonus rather than summing duplicates. R2 includes Captain Pierce and excludes the multi-ability Captain Sheridan, Captain Sinclair and Ambitious Captain. Printed metadata is never rewritten.
