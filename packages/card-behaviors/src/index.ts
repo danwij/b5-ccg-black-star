@@ -866,6 +866,15 @@ export type DamageProtectionSpec =
   | { kind: "reduce"; amount: number; targetRace: string; scope: "all-damage" | "attacked" };
 
 export interface CharacterBehavior {
+  resolutionOppositionPerLocation?:boolean;
+  readyPsiGrowth?:number;
+  resolutionDiscardAtRestingPsi?:number;
+  cannotInnerCircle?:boolean;
+  ignoredMarks?:MarkName[];
+  replacementAttachmentTypes?:CardType[];
+  rotateNeutralizeOnReplace?:boolean;
+  abilityPerOwnMark?:{ability:AbilityName;mark:MarkName;amount:number};
+  selfCountedBonuses?:Array<{ability:AbilityName;amount:number;race?:string;notRace?:string;trait?:string;innerCircle?:boolean}>;
   additionalConflictSource?:"arthur"|"sebastian";
   /** Effective personality shared by equivalent printings; imported keys remain immutable. */
   personalityGroup?:string;
@@ -880,7 +889,7 @@ export interface CharacterBehavior {
   abilitiesPerBabylonInfluence?:Array<{ability:AbilityName;per:number}>;
   attackResistancePerBabylonInfluence?:number;
   attackedResistancePerInnerCircleTrait?:string;
-  replacementTerms?: {cost:number;ambassadorOnly?:boolean;discountTraits?:string[];targetMarks?:Array<{name:string;mark:MarkName;minimum:number}>};
+  replacementTerms?: {targetAbility?:{ability:AbilityName;above:number};cost:number;ambassadorOnly?:boolean;discountTraits?:string[];targetMarks?:Array<{name:string;mark:MarkName;minimum:number}>};
   bonusTransferredMarkTypes?: boolean;
   traitCostDiscountPerMark?: {traits:string[];mark:MarkName};
   assistantExtra?: number;
@@ -2051,6 +2060,12 @@ function behavior(entry: Behavior): Behavior {
 }
 
 const BASE_BEHAVIORS: readonly Behavior[] = [
+  behavior({id:"character.captain-daniels",character:{resolutionOppositionPerLocation:true}}),
+  behavior({id:"character.gkar-enlightened",character:{canReplaceNamed:["G'Kar"],mustReplaceNamed:["G'Kar"],replacementTerms:{cost:0,targetAbility:{ability:"psi",above:0}},transferReplacementAttachments:true,replacementAttachmentTypes:["enhancement","aftermath"],transferReplacementMarks:true,rotateNeutralizeOnReplace:true,ignoresDamageAbilityReduction:true,ignoredMarks:["strife"]}}),
+  behavior({id:"character.jason-ironheart",character:{cannotPromote:true,cannotInnerCircle:true,readyPsiGrowth:2,resolutionDiscardAtRestingPsi:20}}),
+  behavior({id:"character.lord-mollari",character:{canReplaceNamed:["Londo Mollari"],mustReplaceNamed:["Londo Mollari"],replacementTerms:{cost:0,targetMarks:[{name:"Londo Mollari",mark:"shadow",minimum:3}]},transferReplacementAttachments:true,transferReplacementMarks:true,abilityPerOwnMark:{ability:"leadership",mark:"shadow",amount:1}}}),
+  behavior({id:"character.mister-allan",character:{canReplaceNamed:["Zack Allan"],mustReplaceNamed:["Zack Allan"],transferReplacementAttachments:true,replacementAttachmentTypes:["enhancement"],transferReplacementMarks:true,selfCountedBonuses:[{ability:"diplomacy",amount:1,race:"Human",trait:"Nightwatch",innerCircle:true},{ability:"intrigue",amount:1,race:"Human",trait:"Nightwatch",innerCircle:true},{ability:"intrigue",amount:-3,notRace:"Human"}]}}),
+
   behavior({id:"aftermath.front-page-exposure",aftermath:{settlement:"front-page",target:"initiator-faction",needsWon:false,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,validateTargetEntries:true,ops:[]}}),
   behavior({id:"aftermath.rivalry",aftermath:{settlement:"rivalry",target:"initiator-faction",needsWon:false,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,validateTargetEntries:true,ops:[]}}),
   behavior({id:"aftermath.techno-virus",aftermath:{settlement:"techno-virus",target:"none",needsWon:null,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,validateTargetEntries:true,ops:[]}}),

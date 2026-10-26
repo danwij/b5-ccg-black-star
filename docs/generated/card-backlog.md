@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 844 blocked printings; 37 assessed; 807 unreviewed. 93 work packages cover the assessed sample. These are not 93 missing engine primitives.
+Current generated pool: 839 blocked printings; 41 assessed; 798 unreviewed. 95 work packages cover the assessed sample. These are not 95 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,45 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### character-growth-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Completed five: character replacement, blankable growth, mark/stat policy and optional location opposition.
+
+Cards:
+
+- Captain Daniels (owner:193; character; enabled)
+- G'Kar Enlightened (owner:562; character; enabled)
+- Jason Ironheart (owner:728; character; enabled)
+- Lord Mollari (owner:825; character; enabled)
+- Mister Allan (owner:928; character; enabled)
+
+Existing code to inspect: docs/character-growth-five.md; R1 replacement/marks/modifiers/Ready/Resolution; R2:p46:e11,p57:e8-e9,p65:e6,e12,p74:e8,p99:e9.
+
+Remaining assessment/work: All five full texts implemented with exact attachment-type transfer, deferred entry treatment under blanking, ignored marks without purge, live own-mark and faction-character stat counts, Ready-bound growth, resting-Psi departure in Resolution without conflicts, protected Inner Circle entry and optional C49 location opposition. Source, target and continuation identities survive snapshots; accepted strength remains fixed. Personal Growth regression now distinguishes Chief Allan's Human-controller requirement from the newly legal Mister Allan search. Selected checks pass 196 cases (44 native/client, 152 matrix), plus 52 search-recovery regressions. Full suite passes 22,475 tests across 243 files, including all 15,713 matrix cases. Compiler comparison is unchanged at 249 existing diagnostics with no additions/removals. Exact-five data and whitespace audits pass. Pool 877 enabled / 839 blocked / 13 overlay-linked. Complete, uncommitted; automation remains paused.
+
+Acceptance focus: Exactly five full texts; legal/illegal replacement and target requirements; source/host blanking and lifetimes; temporary/attached marks; damage versus neutralization; resting Psi threshold; optional choices, source/target generations, snapshots, reversal pairings and all five matrix layers.
+
+### optional-replacement-and-free-ministers
+
+Classification: new-mechanism-candidate. Currently blocked: 4.
+
+Capability: Source-aware optional replacement transfers and immediate free entry.
+
+Cards:
+
+- Emperor Mollari (owner:447; character; blocked)
+- Emperor Mollari II (owner:448; character; blocked)
+- Emperor Mollari II (owner:449; character; blocked)
+- G'Kar the Prophet (owner:564; character; blocked)
+
+Existing code to inspect: R1 Free and replacement; R2:p99:e9,p36:e9-e11; docs/character-growth-five.md.
+
+Remaining assessment/work: Keep blocked. Optional attachment/mark selection must preserve native, temporary and contextual mark sources, aggregate depletion and source-bound expiry. Emperor Mollari II also needs immediate free sponsorship/promotion in any round with nested response and reconnect continuations; a numeric discount or action-only permission would be partial.
+
+Acceptance focus: Choose zero/partial/all attachments and mark units before an atomic replacement; preserve lifetime and visibility, source depletion, ambassador reassignment and fresh entry. Free Minister entry must waive both influence and sponsor rotation, preserve other restrictions and work across phases without losing the parent decision; Standard-to-Major conversion must honor Standard eligibility including Steal Babylon 4.
 
 ### aftermath-settlement-five
 

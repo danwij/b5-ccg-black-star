@@ -74,6 +74,7 @@ export function factionMarkCount(state: MatchState, seat: FactionState, mark: Ma
   const instances = Object.values(state.instances);
   let total = 0;
   for (const card of instances.filter(card => card.controllerSeat === seat.seatId && inPlay(card))) {
+    if(!cardTextBlanked(state,card,catalog) && behavior(card)?.character?.ignoredMarks?.includes(mark))continue;
     const bestowed = behavior(card)?.enhancement?.hostGrantsPrintedMarks;
     const groupBestowed = behavior(card)?.symbolicMarks || behavior(card)?.group?.ambassadorGrantsPrintedMarks || behavior(card)?.group?.entryCharacterMarks;
     if (bestowed && card.attachedTo) continue;
@@ -92,6 +93,7 @@ export function factionMarkCount(state: MatchState, seat: FactionState, mark: Ma
 
 /** Current possessed marks on one character, including source-bestowed and purged grants. */
 export function characterMarkCount(state: MatchState,card:CardInstance,mark:MarkName,catalog:Map<string,CardDefinition>):number {
+  if(!cardTextBlanked(state,card,catalog) && getBehavior(catalog.get(card.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.character?.ignoredMarks?.includes(mark))return 0;
   const seat=state.factions.find(seat=>seat.seatId===card.controllerSeat)!;
   const inPlay = (card: CardInstance) => ["support", "innerCircle", "agenda"].includes(card.zone);
   const definition = (card: CardInstance) => catalog.get(card.definitionId)!;
@@ -584,6 +586,11 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
   }
   if (behavior?.character?.destinyToDiplomacyLeadership && (ability === "diplomacy" || ability === "leadership")) {
     total += card.marks.destiny ?? 0;
+  }
+  if(["support","innerCircle"].includes(card.zone) && !cardTextBlanked(state,card,catalog)){
+    if(ability==="psi" && behavior?.character?.readyPsiGrowth)total+=card.effectCounters?.readyPsi??0;
+    const own=behavior?.character?.abilityPerOwnMark;if(own?.ability===ability && !blocksIncrease)total+=characterMarkCount(state,card,own.mark,catalog)*own.amount;
+    for(const spec of behavior?.character?.selfCountedBonuses??[]){if(spec.ability!==ability || (blocksIncrease && spec.amount>0))continue;total+=Object.values(state.instances).filter(member=>{const def=catalog.get(member.definitionId);return !!def && member.controllerSeat===card.controllerSeat && ["support","innerCircle"].includes(member.zone) && def.primaryType==="character" && (!spec.innerCircle || member.zone==="innerCircle") && (!spec.race || effectiveRace(member,def,state,catalog)===spec.race) && (!spec.notRace || effectiveRace(member,def,state,catalog)!==spec.notRace) && (!spec.trait || hasCharacterTrait(member,def,spec.trait,state,catalog));}).length*spec.amount;}
   }
   const ownTraitBonuses=[...(behavior?.character?.selfTraitAbilityBonuses??[]),...(behavior?.character?.selfTraitAbilityBonus?[behavior.character.selfTraitAbilityBonus]:[])];
   for(const ownTraitBonus of ownTraitBonuses)if(ownTraitBonus && ownTraitBonus.ability===ability && !cardTextBlanked(state,card,catalog) && hasCharacterTrait(card,definition,ownTraitBonus.trait,state,catalog) && !(blocksIncrease && ownTraitBonus.amount>0))total+=ownTraitBonus.amount;

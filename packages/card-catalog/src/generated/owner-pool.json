@@ -9902,7 +9902,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You may apply +1 automatic opposition for each location you control to any conflict targeting you, or +2 automatic opposition for each location you control to a Military Conflict targeting you."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.captain-daniels"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "captain_daniels.webp"
@@ -9919,9 +9921,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.captain-daniels; docs/character-growth-five.md; phase4-character-growth-five.test.ts; character-growth-five-choice.test.ts; R1 replacement/modifiers/Ready/Resolution; R2:p46:e11,p57:e8-e9,p65:e6,e12,p74:e8,p99:e9.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -28800,7 +28802,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Must replace G'Kar.  G'Kar must have a Psi above 0.  Transfer all aftermaths, enhancements and marks, then rotate and neutralize G'Kar Enlightened.  Damage to G'Kar Enlightened does not reduce his abilities, unless the damage is enough to neutralize him.  All Strife Marks attached to G'Kar Enlightened are ignored."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.gkar-enlightened"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "g'kar_enlightened.webp"
@@ -28817,9 +28821,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, sponsorship-replace, activated-rotate] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.gkar-enlightened; docs/character-growth-five.md; phase4-character-growth-five.test.ts; character-growth-five-choice.test.ts; R1 replacement/modifiers/Ready/Resolution; R2:p46:e11,p57:e8-e9,p65:e6,e12,p74:e8,p99:e9.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -37204,7 +37208,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Unique.  Jason Ironheart gains +2 Psi during each ready round.  If Jason Ironheart's Psi is 20 or higher during the resolution round, discard him.  Jason Ironheart cannot become an Inner Circle character."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.jason-ironheart"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "jason_ironheart.webp"
@@ -37221,9 +37227,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.jason-ironheart; docs/character-growth-five.md; phase4-character-growth-five.test.ts; character-growth-five-choice.test.ts; R1 replacement/modifiers/Ready/Resolution; R2:p46:e11,p57:e8-e9,p65:e6,e12,p74:e8,p99:e9.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -42211,7 +42217,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Replaces Londo Mollari if he has 3 or more Shadow Marks. Transfer all Marks, Aftermaths and Enhancements from Londo Mollari.  Lord Mollari gains Leadership equal to his Shadow Marks."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.lord-mollari"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "lord_mollari.webp"
@@ -42228,9 +42236,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.lord-mollari; docs/character-growth-five.md; phase4-character-growth-five.test.ts; character-growth-five-choice.test.ts; R1 replacement/modifiers/Ready/Resolution; R2:p46:e11,p57:e8-e9,p65:e6,e12,p74:e8,p99:e9.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -47502,7 +47510,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Must replace Zack Allan, transferring all Enhancements and Marks. Mister Allan gains +1 Diplomacy and +1 Intrigue for each Human Nightwatch character in your Inner Circle. Mister Allan loses 3 Intrigue for each character you control who is not Human."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.mister-allan"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "mister_allan.webp"
@@ -47519,9 +47529,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.mister-allan; docs/character-growth-five.md; phase4-character-growth-five.test.ts; character-growth-five-choice.test.ts; R1 replacement/modifiers/Ready/Resolution; R2:p46:e11,p57:e8-e9,p65:e6,e12,p74:e8,p99:e9.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,

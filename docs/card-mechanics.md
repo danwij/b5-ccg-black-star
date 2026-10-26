@@ -2286,3 +2286,12 @@ Direct printed neutralization status has its own reversible receipt. Historical 
 See `docs/aftermath-settlement-five.md`. Aftermath settlement compiles typed effects after validating a selected rotation payer, bounded target entries and a designated victim. Selection stages preserve source, target, payer and pair generations; Rivalry transfers the victim decision to the affected controller while retaining the original aftermath actor. Optional participant selections enforce one per faction and live Techno-mage character/fleet immunity.
 
 Initiator-only aftermath targeting remains distinct from Participant target scope and from who may play the aftermath. Current highest abilities and combined Doom Marks are evaluated at commitment, then native permanent modifiers persist after the instant source is discarded. Native damage checks retain secondary neutralization when an ability penalty lowers an already-damaged target's threshold. Actual capped unrest changes, row transitions and direct neutralization use causal receipts; rotation-payment side effects are excluded from the aftermath's benefit ledger.
+
+
+## Replacement attachment scopes and blankable character growth
+
+See `docs/character-growth-five.md`. Typed replacement terms can require a current target ability, and replacement attachment scopes distinguish enhancements from aftermaths and contingencies. An entry-treatment marker survives replacement under a transferred text blanker, executes once when text returns and clears on departure. Ignored marks remain physically stored while both kernel and derived faction/character counts treat them as absent.
+
+Live character modifiers can depend on own marks and controlled characters filtered by current loyalty, traits and Inner Circle membership. Ready-bound Psi growth uses entry-bound, blankable counters. Resolution checks fully-healed Psi before conflict processing and during continuations, including rounds with no conflicts; ordinary damage does not postpone Ironheart's departure. A strong Inner Circle prohibition validates the zone boundary independently of ordinary promotion.
+
+Location opposition offers serialize source and target identity, revalidate C49 targeting, and snapshot the current controlled-location count on acceptance. Military doubles that count; the resulting automatic strength creates no participant and remains applied after its source leaves.

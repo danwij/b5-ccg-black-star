@@ -105,6 +105,7 @@ export interface ReadyActionReceipt {
   dispositions: Array<{actionId:string;revision:number;before:{canceled:boolean;preserved:boolean};after:{canceled:boolean;preserved:boolean};sourceId:string;generation:number}>;
 }
 export interface CardInstance {
+  replacementTreatmentPending?:boolean;
   rowRevision?:number;
   eventTreatmentTargets?:Array<{id:string;generation:number}>;
   conflictContingencyId?:string;

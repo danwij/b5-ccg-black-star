@@ -2,10 +2,95 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 844,
-  "assessedBlockedCount": 37,
-  "unreviewedCount": 807,
+  "blockedCount": 839,
+  "assessedBlockedCount": 41,
+  "unreviewedCount": 798,
   "tasks": [
+    {
+      "id": "character-growth-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:193",
+          "name": "Captain Daniels",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "You may apply +1 automatic opposition for each location you control to any conflict targeting you, or +2 automatic opposition for each location you control to a Military Conflict targeting you."
+        },
+        {
+          "id": "owner:562",
+          "name": "G'Kar Enlightened",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Must replace G'Kar.  G'Kar must have a Psi above 0.  Transfer all aftermaths, enhancements and marks, then rotate and neutralize G'Kar Enlightened.  Damage to G'Kar Enlightened does not reduce his abilities, unless the damage is enough to neutralize him.  All Strife Marks attached to G'Kar Enlightened are ignored."
+        },
+        {
+          "id": "owner:728",
+          "name": "Jason Ironheart",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Unique.  Jason Ironheart gains +2 Psi during each ready round.  If Jason Ironheart's Psi is 20 or higher during the resolution round, discard him.  Jason Ironheart cannot become an Inner Circle character."
+        },
+        {
+          "id": "owner:825",
+          "name": "Lord Mollari",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Replaces Londo Mollari if he has 3 or more Shadow Marks. Transfer all Marks, Aftermaths and Enhancements from Londo Mollari.  Lord Mollari gains Leadership equal to his Shadow Marks."
+        },
+        {
+          "id": "owner:928",
+          "name": "Mister Allan",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Must replace Zack Allan, transferring all Enhancements and Marks. Mister Allan gains +1 Diplomacy and +1 Intrigue for each Human Nightwatch character in your Inner Circle. Mister Allan loses 3 Intrigue for each character you control who is not Human."
+        }
+      ],
+      "capability": "Completed five: character replacement, blankable growth, mark/stat policy and optional location opposition",
+      "evidence": "docs/character-growth-five.md; R1 replacement/marks/modifiers/Ready/Resolution; R2:p46:e11,p57:e8-e9,p65:e6,e12,p74:e8,p99:e9",
+      "gap": "All five full texts implemented with exact attachment-type transfer, deferred entry treatment under blanking, ignored marks without purge, live own-mark and faction-character stat counts, Ready-bound growth, resting-Psi departure in Resolution without conflicts, protected Inner Circle entry and optional C49 location opposition. Source, target and continuation identities survive snapshots; accepted strength remains fixed. Personal Growth regression now distinguishes Chief Allan's Human-controller requirement from the newly legal Mister Allan search. Selected checks pass 196 cases (44 native/client, 152 matrix), plus 52 search-recovery regressions. Full suite passes 22,475 tests across 243 files, including all 15,713 matrix cases. Compiler comparison is unchanged at 249 existing diagnostics with no additions/removals. Exact-five data and whitespace audits pass. Pool 877 enabled / 839 blocked / 13 overlay-linked. Complete, uncommitted; automation remains paused.",
+      "acceptance": "Exactly five full texts; legal/illegal replacement and target requirements; source/host blanking and lifetimes; temporary/attached marks; damage versus neutralization; resting Psi threshold; optional choices, source/target generations, snapshots, reversal pairings and all five matrix layers.",
+      "blockedCount": 0
+    },
+    {
+      "id": "optional-replacement-and-free-ministers",
+      "category": "new-mechanism-candidate",
+      "cards": [
+        {
+          "id": "owner:447",
+          "name": "Emperor Mollari",
+          "type": "character",
+          "coverage": "blocked",
+          "effectiveText": "Cannot be blanked. Must replace your Prime Minister Mollari, transferring any attached cards and marks you choose. Rotate to gain +1 power. You cannot score a Standard Victory."
+        },
+        {
+          "id": "owner:448",
+          "name": "Emperor Mollari II",
+          "type": "character",
+          "coverage": "blocked",
+          "effectiveText": "Must replace Prime Minister Mollari, transferring all attached cards and marks. Emperor Mollari II may sponsor and promote Ministers for free. Whenever you would score a Standard Victory, you score a Major Victory instead."
+        },
+        {
+          "id": "owner:449",
+          "name": "Emperor Mollari II",
+          "type": "character",
+          "coverage": "blocked",
+          "effectiveText": "Must replace Prime Minister Mollari, transferring all attached cards and marks. Emperor Mollari II may sponsor and promote Ministers for free. Whenever you would score a Standard Victory, you score a Major Victory instead."
+        },
+        {
+          "id": "owner:564",
+          "name": "G'Kar the Prophet",
+          "type": "character",
+          "coverage": "blocked",
+          "effectiveText": "Must replace G'Kar Enlightened, transferring any attached cards and marks you choose. Rotate G'Kar the Prophet: Narn characters you control cannot be attacked while he remains rotated. (This action cannot be sustained.)"
+        }
+      ],
+      "capability": "Source-aware optional replacement transfers and immediate free entry",
+      "evidence": "R1 Free and replacement; R2:p99:e9,p36:e9-e11; docs/character-growth-five.md",
+      "gap": "Keep blocked. Optional attachment/mark selection must preserve native, temporary and contextual mark sources, aggregate depletion and source-bound expiry. Emperor Mollari II also needs immediate free sponsorship/promotion in any round with nested response and reconnect continuations; a numeric discount or action-only permission would be partial.",
+      "acceptance": "Choose zero/partial/all attachments and mark units before an atomic replacement; preserve lifetime and visibility, source depletion, ambassador reassignment and fresh entry. Free Minister entry must waive both influence and sponsor rotation, preserve other restrictions and work across phases without losing the parent decision; Standard-to-Major conversion must honor Standard eligibility including Steal Babylon 4.",
+      "blockedCount": 4
+    },
     {
       "id": "aftermath-settlement-five",
       "category": "extension-needed",
@@ -3707,12 +3792,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:193",
-      "name": "Captain Daniels",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:198",
       "name": "Captain Sheridan",
       "type": "character",
@@ -4373,24 +4452,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:447",
-      "name": "Emperor Mollari",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:448",
-      "name": "Emperor Mollari II",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:449",
-      "name": "Emperor Mollari II",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:454",
       "name": "Enrage",
       "type": "aftermath",
@@ -4727,20 +4788,8 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:562",
-      "name": "G'Kar Enlightened",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:563",
       "name": "G'Kar Forsaken",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:564",
-      "name": "G'Kar the Prophet",
       "type": "character",
       "category": "unreviewed"
     },
@@ -5225,12 +5274,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:728",
-      "name": "Jason Ironheart",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:730",
       "name": "Jecinda",
       "type": "character",
@@ -5525,12 +5568,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:825",
-      "name": "Lord Mollari",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:829",
       "name": "Lorien",
       "type": "character",
@@ -5792,12 +5829,6 @@
       "id": "owner:927",
       "name": "Mistaken Identity",
       "type": "contingency",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:928",
-      "name": "Mister Allan",
-      "type": "character",
       "category": "unreviewed"
     },
     {
