@@ -15728,7 +15728,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "While any player's unrest is at 5, he can be targeted with Lost aftermaths even if the resolving conflict was Won."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.damaged-from-within"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "damaged_from_within.webp"
@@ -15745,9 +15747,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: enhancement.damaged-from-within; docs/persistent-enhancement-five.md; phase4-persistent-enhancement-five.test.ts; persistent-enhancement-five-choice.test.ts; R1 influence/aftermaths/war/Draw; R2:p53:e8,p3:e1,p123:e2,p134:e2-e4,p60:e6.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -35275,7 +35277,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target your agenda.  Discard this enhancement if you have any Shadow or Vorlon Marks.  You may apply additional influence each turn equal to one fifth of your Influence Rating."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.independent-support"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "independent_support.webp"
@@ -35292,9 +35296,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, enhancement-attach, agenda] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: enhancement.independent-support; docs/persistent-enhancement-five.md; phase4-persistent-enhancement-five.test.ts; persistent-enhancement-five-choice.test.ts; R1 influence/aftermaths/war/Draw; R2:p53:e8,p3:e1,p123:e2,p134:e2-e4,p60:e6.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -62218,7 +62222,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If a player loses Influence from a conflict, that player's faction cannot perform a Build Influence action on the next turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.reeling-from-the-blows"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "reeling_from_the_blows.webp"
@@ -62235,9 +62241,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: enhancement.reeling-from-the-blows; docs/persistent-enhancement-five.md; phase4-persistent-enhancement-five.test.ts; persistent-enhancement-five-choice.test.ts; R1 influence/aftermaths/war/Draw; R2:p53:e8,p3:e1,p123:e2,p134:e2-e4,p60:e6.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -83075,7 +83081,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If you initiate a war conflict, and the conflict is successful, your target loses 1 influence.  Apply 5 influence during the draw round, or discard this enhancement."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.vital-interests"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "vital_interests.webp"
@@ -83092,9 +83100,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: enhancement.vital-interests; docs/persistent-enhancement-five.md; phase4-persistent-enhancement-five.test.ts; persistent-enhancement-five-choice.test.ts; R1 influence/aftermaths/war/Draw; R2:p53:e8,p3:e1,p123:e2,p134:e2-e4,p60:e6.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -83493,7 +83501,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires 4 Vorlon marks to play.  Target a character with a Psi of 1 or more.  That characters Psi is raised to 15."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.vorlon-enhancement"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "vorlon_enhancement.webp"
@@ -83510,9 +83520,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: enhancement.vorlon-enhancement; docs/persistent-enhancement-five.md; phase4-persistent-enhancement-five.test.ts; persistent-enhancement-five-choice.test.ts; R1 influence/aftermaths/war/Draw; R2:p53:e8,p3:e1,p123:e2,p134:e2-e4,p60:e6.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

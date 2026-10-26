@@ -2295,3 +2295,16 @@ See `docs/character-growth-five.md`. Typed replacement terms can require a curre
 Live character modifiers can depend on own marks and controlled characters filtered by current loyalty, traits and Inner Circle membership. Ready-bound Psi growth uses entry-bound, blankable counters. Resolution checks fully-healed Psi before conflict processing and during continuations, including rounds with no conflicts; ordinary damage does not postpone Ironheart's departure. A strong Inner Circle prohibition validates the zone boundary independently of ordinary promotion.
 
 Location opposition offers serialize source and target identity, revalidate C49 targeting, and snapshot the current controlled-location count on acceptance. Military doubles that count; the resulting automatic strength creates no participant and remains applied after its source leaves.
+
+
+## Persistent enhancement policy hooks
+
+The published-original-v1 five-printing worksheet is `docs/persistent-enhancement-five.md` (owner:307, owner:690, owner:1218, owner:1627 and owner:1634).
+
+- `lostAftermathAtMaxUnrest` opens only Lost-on-Won admission for otherwise legal targets at unrest five. The native aftermath filter and final settlement validation retain participant, initiator, type, marks and payer conditions; source blanking and a changing target are rechecked.
+- `additionalInfluencePerRating` reuses source-bound scheduled allowances with `allowanceSpent` debt. A ceiling-based live cap cannot refresh previously spent influence after shrink/growth, source suspension, host custody changes or a refund. Expiry and source removal withdraw only unused capacity. `discardIfFactionMarks` is a live attachment condition, separate from entry requirements.
+- Conflict-origin rating loss goes through `loseRating`/`transferRating`. Only actual positive losses trigger `conflictLossBlocksNextBuild`, stored as source/entry/conflict/next-turn faction prohibitions. Gain reversal retains its original conflict attribution; applications and independent enhancement losses do not acquire it. Source departure cannot undo a triggered future prohibition.
+- `wonWarTargetLoss` settles once against the recorded pre-capture defender. `drawUpkeepCost` produces an authoritative pay-or-discard choice at the closing Draw boundary with source generation, payer, turn and phase validation; `drawUpkeepTurn` prevents duplicate payment and is cleared on departure.
+- `hostAbilityFloor` supplies current Psi without altering printed Psi. Printed changes are evaluated first, Psi-creation grants are subsumed by the floor, and supplemental ability modifiers and damage remain effective. Latent Telepath leaving does not remove an already attached Vorlon Enhancement. Blanking/removal removes the source-dependent floor.
+
+Native tests: `phase4-persistent-enhancement-five.test.ts`; semantic client choices: `persistent-enhancement-five-choice.test.ts`; all five matrix routes use `persistent-enhancement-five-fixtures.ts`.

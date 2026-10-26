@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 839 blocked printings; 41 assessed; 798 unreviewed. 95 work packages cover the assessed sample. These are not 95 missing engine primitives.
+Current generated pool: 834 blocked printings; 40 assessed; 794 unreviewed. 96 work packages cover the assessed sample. These are not 96 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,26 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### persistent-enhancement-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Lost aftermath admission, live additional influence, next-turn build bans, war triggers and Psi floor.
+
+Cards:
+
+- Damaged from Within (owner:307; enhancement; enabled)
+- Independent Support (owner:690; enhancement; enabled)
+- Reeling from the Blows (owner:1218; enhancement; enabled)
+- Vital Interests (owner:1627; enhancement; enabled)
+- Vorlon Enhancement (owner:1634; enhancement; enabled)
+
+Existing code to inspect: docs/persistent-enhancement-five.md; R1 influence/aftermaths/war/Draw; R2:p53:e8,p3:e1,p123:e2,p134:e2-e4,p60:e6.
+
+Remaining assessment/work: Completed all five full printings. Source-ledger allowances retain spent debt, conflict-loss attribution distinguishes independent enhancement loss, Draw upkeep is serialized and the Psi floor retains supplemental modifiers. Full regression: 22,631 tests across 245 files, including 15,823 matrix cases; 44 focused native and two client tests pass. Exact-five immutable-data audit passes. Typecheck preserves 249 baseline diagnostics. Pool: 882 enabled / 834 blocked / 13 overlay-linked.
+
+Acceptance focus: Full printed text; legal native commands and nearest illegal cases; current versus printed abilities, rounded-up live influence allowance, source and target lifetimes, blanking, reversals, private projections, snapshots and all five matrix layers.
 
 ### character-growth-five
 
@@ -1250,18 +1270,17 @@ Acceptance focus: Both entry orders, no feedback across repeated refresh, odd ro
 
 ### ability-learning-and-current-psi
 
-Classification: extension-needed. Currently blocked: 2.
+Classification: extension-needed. Currently blocked: 1.
 
-Capability: Printed ability learning and persistent current-Psi rebasing.
+Capability: Printed ability learning.
 
 Cards:
 
 - Fast Learner (owner:497; enhancement; blocked)
-- Vorlon Enhancement (owner:1634; enhancement; blocked)
 
 Existing code to inspect: Timed printedAbility and initiative snapshots; Fast Learner and Vorlon Enhancement owner text; R2 Vorlon Enhancement entries.
 
-Remaining assessment/work: Fast Learner still needs exact participation-history timing, used source ability and cap-five learning. Vorlon Enhancement still needs entry-only Psi eligibility, current-versus-printed rebasing and its named Latent Telepath/Dust/Exercises interactions. Neither is enabled from the new fixed penalty or snapshot hooks.
+Remaining assessment/work: Fast Learner still needs exact participation-history timing, used source ability and cap-five learning. Vorlon Enhancement moved to the persistent-enhancement-five group, with entry-only Psi eligibility and named Latent Telepath/Dust/Exercises interactions implemented there. Fast Learner remains blocked.
 
 Acceptance focus: Multiple participations, neutralization late in turn, real Psi versus conversion, subsequent ability changes, source departure, mark requirements and named reversal interactions.
 

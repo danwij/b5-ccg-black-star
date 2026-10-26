@@ -361,7 +361,7 @@ export function applyInfluence(entry: FactionState, amount: number, payment?: { 
   entry.appliedInfluence += ordinary;
   entry.temporaryInfluence -= temporary;
   let expiringPayment = temporary;
-  for (const grant of entry.scheduledInfluence ?? []) if (grant.activated && !grant.suspended && !grant.purpose && expiringPayment > 0) { const used = Math.min(expiringPayment, grant.remaining ?? grant.amount); grant.remaining = (grant.remaining ?? grant.amount) - used; expiringPayment -= used; }
+  for (const grant of entry.scheduledInfluence ?? []) if (grant.activated && !grant.suspended && !grant.purpose && expiringPayment > 0) { const used = Math.min(expiringPayment, grant.remaining ?? grant.amount); grant.remaining = (grant.remaining ?? grant.amount) - used;if(grant.allowanceSpent!==undefined)grant.allowanceSpent+=used; expiringPayment -= used; }
   return null;
 }
 
@@ -553,6 +553,13 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
   const blocksIncrease = Object.values(state.instances).some(source => source.attachedTo === card.id && !source.neutralized && (source.zone === "support" || source.zone === "innerCircle") && !cardTextBlanked(state, source, catalog) && getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.aftermath?.hostCannotIncreaseAbilitiesExceptHealing);
 
   let total = baseAbility(card, definition, ability, state);
+  const floorValue=!blocksIncrease && ["support","innerCircle"].includes(card.zone)?Math.max(0,...tableEnhancements(state,catalog).filter(({source,effect})=>source.attachedTo===card.id && effect.hostAbilityFloor?.ability===ability).map(({effect})=>effect.hostAbilityFloor!.value)):0;
+  if(floorValue && !card.zeroed){
+    const printed=baseAbility({...card,continuous:[]},definition,ability,state);
+    const modifiers=card.continuous.filter(mod=>mod.ability===ability && !mod.createsPsi && !mod.afterModifiers && continuousActive(state,mod)).reduce((sum,mod)=>sum+mod.amount+(mod.perMark&&mod.perMarkAmount?(card.marks[mod.perMark]??0)*mod.perMarkAmount:0),0);
+    total=Math.max(printed,floorValue)+modifiers;
+  }
+
   if(!blocksIncrease && definition.primaryType==="character" && ["support","innerCircle"].includes(card.zone)) {
     for(const {effect} of tableEnhancements(state,catalog)) {
       const aura=effect.characterTraitAura;
@@ -792,10 +799,10 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
         ? [enhancement.hostAbility]
         : [];
     for (const hostAbility of hostAbilities) {
-      if ((!enhancement?.hostAbilityRequiresReadySource || !attached.rotated) && hostAbility.ability === ability && (enhancement?.hostAbilityRequirePrintedPsi === undefined || (definition.printedAbilities.psi ?? 0) === enhancement.hostAbilityRequirePrintedPsi)) total += hostAbility.amount;
+      if (!(floorValue && ability==="psi" && enhancement?.hostAbilityRequirePrintedPsi===0) && (!enhancement?.hostAbilityRequiresReadySource || !attached.rotated) && hostAbility.ability === ability && (enhancement?.hostAbilityRequirePrintedPsi === undefined || (definition.printedAbilities.psi ?? 0) === enhancement.hostAbilityRequirePrintedPsi)) total += hostAbility.amount;
     }
   }
-  if (ability === "psi" && (definition.printedAbilities.psi ?? 0) <= 0 && total > 0) total += card.continuous.filter(mod => mod.ability === "psi" && mod.requiresExistingPsi && !mod.afterModifiers && continuousActive(state, mod)).reduce((sum, mod) => sum + mod.amount, 0);
+  if (!floorValue && ability === "psi" && (definition.printedAbilities.psi ?? 0) <= 0 && total > 0) total += card.continuous.filter(mod => mod.ability === "psi" && mod.requiresExistingPsi && !mod.afterModifiers && continuousActive(state, mod)).reduce((sum, mod) => sum + mod.amount, 0);
   if(!blocksIncrease && ability==="diplomacy")for(const {source,effect}of tableEnhancements(state,catalog))if(source.attachedTo===card.id && effect.hostDiplomacyPerCouncilYes)total+=1+(source.effectCounters?.councilYes??0);
   if(!blocksIncrease && total>0)for(const {source,effect} of tableEnhancements(state,catalog))if(source.attachedTo===card.id && source.convertedCardType==="enhancement" && effect.nonzeroAbilityBonus)total+=effect.nonzeroAbilityBonus;
   const allBonus=behavior?.character?.allAbilitiesWhileConflictTrait;

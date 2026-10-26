@@ -105,6 +105,7 @@ export interface ReadyActionReceipt {
   dispositions: Array<{actionId:string;revision:number;before:{canceled:boolean;preserved:boolean};after:{canceled:boolean;preserved:boolean};sourceId:string;generation:number}>;
 }
 export interface CardInstance {
+  drawUpkeepTurn?:number;
   replacementTreatmentPending?:boolean;
   rowRevision?:number;
   eventTreatmentTargets?:Array<{id:string;generation:number}>;
@@ -282,7 +283,8 @@ export interface FactionState {
   influenceRating: number;
   appliedInfluence: number;
   temporaryInfluence: number;
-  scheduledInfluence?: Array<{ id: string; turn: number; amount: number; remaining?: number; activated?: boolean; countsForInitiative?: boolean; purpose?:"character-sponsor"; markAtActivation?:MarkName; sourceId?: string; sourceGeneration?: number; suspended?: boolean }>;
+  buildInfluenceBans?:Array<{turn:number;sourceId:string;sourceGeneration:number;conflictId:string}>;
+  scheduledInfluence?: Array<{ id: string; turn: number; amount: number; remaining?: number; allowanceSpent?:number; activated?: boolean; countsForInitiative?: boolean; purpose?:"character-sponsor"; markAtActivation?:MarkName; sourceId?: string; sourceGeneration?: number; suspended?: boolean }>;
   unrest: number;
   eliminated: boolean;
   forfeitCause: string | null;
@@ -321,6 +323,8 @@ export interface Commitment {
 }
 
 export interface ConflictState {
+  warDefenderSeat?:string;
+  vitalInterestsApplied?:boolean;
   contingencyResponsesDone?:boolean;
   attackOccurred?:boolean;
   initiatedTurn?:number;

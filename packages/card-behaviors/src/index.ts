@@ -1150,6 +1150,13 @@ export interface GroupBehavior {
 
 /** Enhancement continuous / activated effects. */
 export interface EnhancementBehavior {
+  lostAftermathAtMaxUnrest?:boolean;
+  additionalInfluencePerRating?:number;
+  discardIfFactionMarks?:MarkName[];
+  conflictLossBlocksNextBuild?:boolean;
+  wonWarTargetLoss?:number;
+  drawUpkeepCost?:number;
+  hostAbilityFloor?:{ability:AbilityName;value:number};
   hostDiplomacyPerCouncilYes?:boolean;
   nonzeroAbilityBonus?:number;
   activatedChoices?:ActivatedBehavior[];
@@ -2060,6 +2067,12 @@ function behavior(entry: Behavior): Behavior {
 }
 
 const BASE_BEHAVIORS: readonly Behavior[] = [
+  behavior({id:"enhancement.damaged-from-within",enhancement:{global:true,lostAftermathAtMaxUnrest:true}}),
+  behavior({id:"enhancement.independent-support",enhancement:{attachTo:"any-in-play",requireHostType:"agenda",allowNeutralizedHost:true,uniquePerHost:true,additionalInfluencePerRating:5,discardIfFactionMarks:["shadow","vorlon"]}}),
+  behavior({id:"enhancement.reeling-from-the-blows",enhancement:{global:true,conflictLossBlocksNextBuild:true}}),
+  behavior({id:"enhancement.vital-interests",enhancement:{targetFaction:true,targetSelfFaction:true,wonWarTargetLoss:1,drawUpkeepCost:5}}),
+  behavior({id:"enhancement.vorlon-enhancement",enhancement:{attachTo:"character",hostControl:"any",uniquePerHost:true,sponsorMarksRequired:{mark:"vorlon",amount:4},requireHostPsiGreaterThan:0,hostAbilityFloor:{ability:"psi",value:15}}}),
+
   behavior({id:"character.captain-daniels",character:{resolutionOppositionPerLocation:true}}),
   behavior({id:"character.gkar-enlightened",character:{canReplaceNamed:["G'Kar"],mustReplaceNamed:["G'Kar"],replacementTerms:{cost:0,targetAbility:{ability:"psi",above:0}},transferReplacementAttachments:true,replacementAttachmentTypes:["enhancement","aftermath"],transferReplacementMarks:true,rotateNeutralizeOnReplace:true,ignoresDamageAbilityReduction:true,ignoredMarks:["strife"]}}),
   behavior({id:"character.jason-ironheart",character:{cannotPromote:true,cannotInnerCircle:true,readyPsiGrowth:2,resolutionDiscardAtRestingPsi:20}}),

@@ -1,13 +1,13 @@
 # Generated blocked-card inventory
 
-Generated: 2026-10-26T09:58:16.288Z
+Generated: 2026-10-26T10:35:45.677Z
 
 ## Totals
 
 | State | Count |
 | --- | ---: |
-| Enabled | 877 |
-| Blocked | 839 |
+| Enabled | 882 |
+| Blocked | 834 |
 | Overlay-linked (normalized) | 13 |
 | Owner printings | 1729 |
 
@@ -15,8 +15,8 @@ Generated: 2026-10-26T09:58:16.288Z
 
 - **conflict**: 163
 - **event**: 154
-- **enhancement**: 141
 - **character**: 140
+- **enhancement**: 136
 - **aftermath**: 70
 - **agenda**: 69
 - **contingency**: 42
@@ -26,24 +26,24 @@ Generated: 2026-10-26T09:58:16.288Z
 
 ## Blocked by triage bucket (multi-label)
 
-- **influence-economy**: 267
+- **influence-economy**: 264
 - **activated-rotate**: 233
-- **marks**: 212
+- **marks**: 210
 - **sponsorship-replace**: 186
 - **conflict-declare**: 163
 - **damage-attack**: 150
 - **aftermath-targeting**: 115
-- **enhancement-attach**: 109
-- **agenda**: 101
+- **enhancement-attach**: 107
+- **agenda**: 100
 - **vote-isa-war-civil**: 75
-- **complex-unclassified**: 55
 - **contingency**: 55
+- **complex-unclassified**: 54
 - **search-shuffle**: 52
 - **psi-corps**: 18
 
 ## Blocked by reason class
 
-- **needs-manual-worksheet**: 839
+- **needs-manual-worksheet**: 834
 
 ## Sample blocked rows (first 80 by type then name)
 
@@ -130,4 +130,4 @@ Generated: 2026-10-26T09:58:16.288Z
 | agenda | Eye of the Storm | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, agenda] wave=blocked |
 | agenda | Eyes and Ears | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, agenda] wave=blocked |
 
-_Full blocked set: 839 definitions in owner-pool.json with coverage blocked._
+_Full blocked set: 834 definitions in owner-pool.json with coverage blocked._

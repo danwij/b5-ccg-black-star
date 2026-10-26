@@ -1,3 +1,4 @@
+import {policyEnhancementIds,probePolicyEnhancement} from "../persistent-enhancement-five-fixtures";
 import {growthIds,probeGrowth} from "../character-growth-five-fixtures";
 import {settlementIds,probeSettlement} from "../aftermath-settlement-five-fixtures";
 import {revivalIds,probeRevival} from "../revival-five-fixtures";
@@ -320,6 +321,7 @@ export function probeSpot(plan: CardTestPlan): void {
  * attack exchange / participation / influence floors.
  */
 export function probeCore(plan: CardTestPlan): void {
+  if(policyEnhancementIds.includes(plan.card.id)){probePolicyEnhancement(plan.card);return;}
   if(growthIds.includes(plan.card.id)){probeGrowth(plan.card);return;}
   if(settlementIds.includes(plan.card.id)){probeSettlement(plan.card);return;}
   if(revivalIds.includes(plan.card.id)){probeRevival(plan.card);return;}
@@ -401,6 +403,7 @@ export function probeCore(plan: CardTestPlan): void {
  * Also asserts the nearest illegal neighbor when a target kind exists.
  */
 export function probeMechanism(plan: CardTestPlan): void {
+  if(policyEnhancementIds.includes(plan.card.id)){probePolicyEnhancement(plan.card);return;}
   if(growthIds.includes(plan.card.id)){probeGrowth(plan.card);return;}
   if(settlementIds.includes(plan.card.id)){probeSettlement(plan.card);return;}
   if(revivalIds.includes(plan.card.id)){probeRevival(plan.card);return;}
@@ -2454,6 +2457,7 @@ export function probeMechanism(plan: CardTestPlan): void {
  * Asserts type eligibility and, for fleet-AOE aftermaths, that each fleet is a participant target.
  */
 export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefinition, interactType: CardType): void {
+  if(policyEnhancementIds.includes(plan.card.id)){probePolicyEnhancement(plan.card,counterpart);return;}
   if(growthIds.includes(plan.card.id)){probeGrowth(plan.card,counterpart);return;}
   if(settlementIds.includes(plan.card.id)){probeSettlement(plan.card,counterpart);return;}
   if(revivalIds.includes(plan.card.id)){probeRevival(plan.card,counterpart);return;}
@@ -2815,6 +2819,7 @@ export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefini
  * Layer: property — short sequence keeps invariants after the card is in the match.
  */
 export function probeProperty(plan: CardTestPlan): void {
+  if(policyEnhancementIds.includes(plan.card.id)){probePolicyEnhancement(plan.card);return;}
   if(growthIds.includes(plan.card.id)){probeGrowth(plan.card);return;}
   if(settlementIds.includes(plan.card.id)){probeSettlement(plan.card);return;}
   if(revivalIds.includes(plan.card.id)){probeRevival(plan.card);return;}
