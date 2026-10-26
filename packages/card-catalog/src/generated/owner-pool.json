@@ -2248,7 +2248,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "May not target Imperialism. Reveal when you conquer a location from another player to gain +2 influence and draw 3 cards."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "contingency.age-of-conquest"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "age_of_conquest.webp"
@@ -2265,9 +2267,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, contingency] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: contingency.age-of-conquest; docs/conquest-five.md; phase4-conquest-five.test.ts; conquest-five-choice.test.ts; R1 conquest/contingencies/victory; R2:p100:e9-e10,p51:e6,p72:e3.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -4410,7 +4412,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a location you played which was conquered.  The unrest level of the current controller of the location increases by 1.  You may initiate an extra Intrigue conflict each turn.  If you win this conflict by 10 or more, you reconquer the location and this enhancement is discarded."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.armed-resistance"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "armed_resistance.webp"
@@ -4427,9 +4431,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[enhancement-attach] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: enhancement.armed-resistance; docs/conquest-five.md; phase4-conquest-five.test.ts; conquest-five-choice.test.ts; R1 conquest/contingencies/victory; R2:p100:e9-e10,p51:e6,p72:e3.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -30947,7 +30951,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Reveal when the location is targeted by a conflict which could conquer the location.  This card becomes an enhancement which provides the location +10 Military."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "contingency.ground-forces"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "ground_forces.webp"
@@ -30964,9 +30970,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[enhancement-attach, contingency] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: contingency.ground-forces; docs/conquest-five.md; phase4-conquest-five.test.ts; conquest-five-choice.test.ts; R1 conquest/contingencies/victory; R2:p100:e9-e10,p51:e6,p72:e3.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -63700,7 +63706,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "All of your fleets gain +2 Military while attacking Centauri fleets.  Your tension towards the Centauri counts as power.  Gain +2 influence whenever you conquer a Centauri location."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.revenge"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "revenge.webp"
@@ -63717,9 +63725,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, agenda] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: agenda.revenge; docs/conquest-five.md; phase4-conquest-five.test.ts; conquest-five-choice.test.ts; R1 conquest/contingencies/victory; R2:p100:e9-e10,p51:e6,p72:e3.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -75030,7 +75038,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If you conquer a homeworld, gain +2 influence.  If you control at least 3 homeworlds, and the homeworld of every faction in the game, you score a Major Victory this turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.terra-firma"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "terra_firma.webp"
@@ -75047,9 +75057,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, agenda] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: agenda.terra-firma; docs/conquest-five.md; phase4-conquest-five.test.ts; conquest-five-choice.test.ts; R1 conquest/contingencies/victory; R2:p100:e9-e10,p51:e6,p72:e3.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

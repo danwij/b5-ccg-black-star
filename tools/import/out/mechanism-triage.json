@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-26T10:32:53.863Z",
+  "generatedAt": "2026-10-26T10:54:30.165Z",
   "ownerCards": 1729,
   "bucketCounts": {
     "damage-attack": 327,
@@ -24,16 +24,16 @@
   "waveCounts": {
     "activated": 312,
     "simple-events": 199,
-    "conflict-aftermath": 355,
-    "blocked": 427,
-    "replace-attach": 315,
+    "conflict-aftermath": 357,
+    "blocked": 426,
+    "replace-attach": 314,
     "politics": 74,
     "vanilla": 45,
     "reversal-uncommon": 2
   },
   "primitiveCounts": {
-    "covered": 882,
-    "needs-review": 846,
+    "covered": 887,
+    "needs-review": 841,
     "needs-new-primitive": 1
   },
   "decisionGateCounts": {},
@@ -42,8 +42,8 @@
     "reversal"
   ],
   "pool": {
-    "enabledCount": 882,
-    "blockedCount": 834,
+    "enabledCount": 887,
+    "blockedCount": 829,
     "overlayLinkedCount": 13,
     "fullyMapped": true
   },
@@ -883,12 +883,12 @@
         "influence-economy",
         "contingency"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
-      "suggestedWave": "blocked",
-      "proposedBehaviorId": null,
+      "suggestedWave": "conflict-aftermath",
+      "proposedBehaviorId": "contingency.age-of-conquest",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 45,
@@ -1693,12 +1693,12 @@
       "buckets": [
         "enhancement-attach"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
-      "proposedBehaviorId": null,
+      "proposedBehaviorId": "enhancement.armed-resistance",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 87,
@@ -11470,12 +11470,12 @@
         "enhancement-attach",
         "contingency"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
-      "suggestedWave": "replace-attach",
-      "proposedBehaviorId": null,
+      "suggestedWave": "conflict-aftermath",
+      "proposedBehaviorId": "contingency.ground-forces",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 606,
@@ -23478,12 +23478,12 @@
         "influence-economy",
         "agenda"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
       "suggestedWave": "blocked",
-      "proposedBehaviorId": null,
+      "proposedBehaviorId": "agenda.revenge",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 1247,
@@ -27681,12 +27681,12 @@
         "influence-economy",
         "agenda"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
       "suggestedWave": "blocked",
-      "proposedBehaviorId": null,
+      "proposedBehaviorId": "agenda.terra-firma",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 1470,

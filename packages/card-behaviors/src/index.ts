@@ -1150,6 +1150,9 @@ export interface GroupBehavior {
 
 /** Enhancement continuous / activated effects. */
 export interface EnhancementBehavior {
+  recaptureLocationConflict?:boolean;
+  requireHostSponsoredAndCaptured?:boolean;
+  hostControllerUnrestOnEntry?:number;
   lostAftermathAtMaxUnrest?:boolean;
   additionalInfluencePerRating?:number;
   discardIfFactionMarks?:MarkName[];
@@ -1905,6 +1908,7 @@ export interface AftermathBehavior {
 
 /** Contingency reveal timing (R1 Contingency Cards; C28 one copy per occurrence). */
 export type ContingencyTrigger =
+  | "conquerLocation" | "hostConquestThreat"
   | "duringCouncilVote" | "councilVotePassed"
   | "hostConflictResolved"
   | "hostAboutToBeAttacked"
@@ -1932,6 +1936,9 @@ export type ContingencyAttachTo =
   | "any";
 
 export interface ContingencyBehavior {
+  forbiddenHostBehavior?:string;
+  conquestReward?:{influence:number;draw:number};
+  convertToHostMilitary?:number;
   requireHostRace?:string;
   voteResponse?:"cancel-payoff"|"centauri-festival";
   firstActionOnly?:boolean;
@@ -1960,6 +1967,11 @@ export interface ContingencyBehavior {
 }
 
 export interface AgendaBehavior {
+  fleetMilitaryWhenAttackingRace?:{race:string;amount:number};
+  powerFromTensionToward?:string;
+  onCaptureRaceGain?:{race:string;amount:number};
+  onCaptureHomeworldGain?:number;
+  victoryAllFactionHomeworlds?:boolean;
   activated?: ActivatedBehavior;
   sponsorMinimumPower?: number;
   transferInfluenceToBabylonPerTurn?: number;
@@ -2067,6 +2079,12 @@ function behavior(entry: Behavior): Behavior {
 }
 
 const BASE_BEHAVIORS: readonly Behavior[] = [
+  behavior({id:"conflict.armed-resistance",conflict:{conflictType:"intrigue",resolveFirst:false,rewardMargin:10,multiSide:false,war:false,automaticOpposition:0,onWin:[],onLose:[]}}),
+  behavior({id:"contingency.age-of-conquest",contingency:{trigger:"conquerLocation",attachTo:"agenda",forbiddenHostBehavior:"agenda.imperialism",requiresConflictCard:false,conquestReward:{influence:2,draw:3},ops:[]}}),
+  behavior({id:"enhancement.armed-resistance",enhancement:{attachTo:"location",hostControl:"any",allowNeutralizedHost:true,requireHostSponsoredAndCaptured:true,recaptureLocationConflict:true,hostControllerUnrestOnEntry:1}}),
+  behavior({id:"contingency.ground-forces",contingency:{trigger:"hostConquestThreat",attachTo:"location",requiresConflictCard:false,convertToHostMilitary:10,ops:[]},enhancement:{attachTo:"location",hostAbility:{ability:"military",amount:10}}}),
+  behavior({id:"agenda.revenge",agenda:{hidden:false,major:false,blocksStandardVictory:false,fleetMilitaryWhenAttackingRace:{race:"Centauri",amount:2},powerFromTensionToward:"Centauri",onCaptureRaceGain:{race:"Centauri",amount:2}}}),
+  behavior({id:"agenda.terra-firma",agenda:{hidden:false,major:true,blocksStandardVictory:false,onCaptureHomeworldGain:2,victoryAllFactionHomeworlds:true}}),
   behavior({id:"enhancement.damaged-from-within",enhancement:{global:true,lostAftermathAtMaxUnrest:true}}),
   behavior({id:"enhancement.independent-support",enhancement:{attachTo:"any-in-play",requireHostType:"agenda",allowNeutralizedHost:true,uniquePerHost:true,additionalInfluencePerRating:5,discardIfFactionMarks:["shadow","vorlon"]}}),
   behavior({id:"enhancement.reeling-from-the-blows",enhancement:{global:true,conflictLossBlocksNextBuild:true}}),

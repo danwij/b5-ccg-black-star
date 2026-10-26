@@ -576,6 +576,13 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
     definition.behaviorRefsByRuleset[state.manifest.rulesetId] ??
     Object.values(definition.behaviorRefsByRuleset)[0];
   const behavior = getBehavior(behaviorId);
+  if(!blocksIncrease && ability==="military" && definition.primaryType==="fleet" && state.attackContext?.attackerId===card.id){
+    const target=state.instances[state.attackContext.targetId],targetDef=target&&catalog.get(target.definitionId);
+    if(target && targetDef?.primaryType==="fleet")for(const source of controlled(state,card.controllerSeat,"agenda")){
+      const effect=!source.faceDown && !source.neutralized && !cardTextBlanked(state,source,catalog)?getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.agenda?.fleetMilitaryWhenAttackingRace:undefined;
+      if(effect?.race===effectiveRace(target,targetDef,state,catalog))total+=effect.amount;
+    }
+  }
   if (ability === "leadership") total += fleetLeadershipBonus(state, card, catalog);
   const targetBonus = behavior?.character?.bonusWhileTargetingNonCorpsTeep;
   if (targetBonus?.abilities.includes(ability) && (card.zone === "support" || card.zone === "innerCircle") && !blocksIncrease && !cardTextBlanked(state, card, catalog) && !checkingTargets?.has(card.id)) {
@@ -784,7 +791,7 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
     const attachedBehaviorId =
       attachedDef.behaviorRefsByRuleset[state.manifest.rulesetId] ??
       Object.values(attachedDef.behaviorRefsByRuleset)[0];
-    const enhancement = cardTextBlanked(state, attached, catalog) ? undefined : getBehavior(attachedBehaviorId)?.enhancement;
+    const enhancement = attached.faceDown || cardTextBlanked(state, attached, catalog) ? undefined : getBehavior(attachedBehaviorId)?.enhancement;
     if (!blocksIncrease && enhancement?.hostHighestAbilityBonus && attached.hostAbilitySelection?.ability === ability && attached.hostAbilitySelection.hostGeneration === card.entryGeneration) total += enhancement.hostHighestAbilityBonus;
     if(!blocksIncrease && enhancement?.initiativeAbilitySnapshot?.ability===ability && attached.hostAbilitySnapshot?.hostGeneration===card.entryGeneration)total+=attached.hostAbilitySnapshot.amount;
     const counter=enhancement?.readyHostCounter;
@@ -951,6 +958,7 @@ export function powerOf(
     let sourcePower=0;
     if (per) sourcePower += Math.floor(effectiveBabylonInfluence(state, catalog) / per);
     const agenda = definition && getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId])?.agenda;
+    if(agenda?.powerFromTensionToward)sourcePower+=state.tensions[tensionKey(entry.race,agenda.powerFromTensionToward)]??2;
     if(agenda?.babylonPowerAfterPrewarTwenty && (state.babylonReachedTwentyBeforeShadowWar || (!state.shadowWar && !state.shadowWarHasBegun && !state.shadowVorlonInfluenceLocked && effectiveBabylonInfluence(state,catalog)>=20)))sourcePower+=effectiveBabylonInfluence(state,catalog);
     const readyTotal=agenda?.powerPerReadyCharacterAbilityTotal;
     if(readyTotal && readyTotal.per>0){

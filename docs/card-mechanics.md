@@ -2308,3 +2308,17 @@ The published-original-v1 five-printing worksheet is `docs/persistent-enhancemen
 - `hostAbilityFloor` supplies current Psi without altering printed Psi. Printed changes are evaluated first, Psi-creation grants are subsumed by the floor, and supplemental ability modifiers and damage remain effective. Latent Telepath leaving does not remove an already attached Vorlon Enhancement. Blanking/removal removes the source-dependent floor.
 
 Native tests: `phase4-persistent-enhancement-five.test.ts`; semantic client choices: `persistent-enhancement-five-choice.test.ts`; all five matrix routes use `persistent-enhancement-five-fixtures.ts`.
+
+
+## Conquest occurrence and recapture hooks
+
+The five-printing worksheet is `docs/conquest-five.md` (owner:44, owner:86, owner:605, owner:1248, owner:1469).
+
+- `conquestResponses` snapshots eligible physical source/host generations at the actual capture or visible conquest-capable location-target occurrence. Each occurrence has its own definition-level reveal limit. The private reveal/decline decision suspends and restores the existing pending choice through serialized `conquestResponseResume`; it does not expose a hidden agenda identity. New contingencies do not answer old occurrences.
+- Ground Forces converts the same contingency into a Location Enhancement. Its host Military bonus is inactive while face down and is handled by the normal ability/blanking/capture pipelines after conversion. `conflictCanConquerLocation` covers war, explicit capture rewards and generated recapture conflicts independently of current margin.
+- `requireHostSponsoredAndCaptured` uses the location's actual sponsorship actor and capture history. Armed Resistance records its entry unrest once, then offers one extra cardless Intrigue declaration per physical source entry per turn. `recaptureSource` binds the generated reward to the original location generation. Winning the conflict and meeting the ten-point reward threshold remain separate.
+- `fleetMilitaryWhenAttackingRace` changes the fleet's Military in attack context, including damage exchange and neutralization threshold. Removing attack context immediately rechecks the attacker before subsequent action opportunities, including after post-attack responses.
+- `powerFromTensionToward` derives current directed agenda power without requiring an opponent of that race. `onCaptureRaceGain` and `onCaptureHomeworldGain` are instantaneous agenda income from actual foreign conquests, independently of conflict influence gain. Source removal does not reverse completed income.
+- `victoryAllFactionHomeworlds` joins the normal simultaneous victory boundary. Species homeworlds count toward the three-homeworld total; only printed faction homeworlds satisfy each faction's requirement. Zhabar satisfies Non-Aligned factions, whereas Melat and Brakir do not.
+
+Native and ruling cases are in `phase4-conquest-five.test.ts`, recipient and semantic choices in `conquest-five-choice.test.ts`, and all five matrix routes in `conquest-five-fixtures.ts`.

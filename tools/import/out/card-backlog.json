@@ -2,10 +2,56 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 834,
-  "assessedBlockedCount": 40,
-  "unreviewedCount": 794,
+  "blockedCount": 829,
+  "assessedBlockedCount": 39,
+  "unreviewedCount": 790,
   "tasks": [
+    {
+      "id": "conquest-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:44",
+          "name": "Age of Conquest",
+          "type": "contingency",
+          "coverage": "enabled",
+          "effectiveText": "May not target Imperialism. Reveal when you conquer a location from another player to gain +2 influence and draw 3 cards."
+        },
+        {
+          "id": "owner:86",
+          "name": "Armed Resistance",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "Target a location you played which was conquered.  The unrest level of the current controller of the location increases by 1.  You may initiate an extra Intrigue conflict each turn.  If you win this conflict by 10 or more, you reconquer the location and this enhancement is discarded."
+        },
+        {
+          "id": "owner:605",
+          "name": "Ground Forces",
+          "type": "contingency",
+          "coverage": "enabled",
+          "effectiveText": "Reveal when the location is targeted by a conflict which could conquer the location.  This card becomes an enhancement which provides the location +10 Military."
+        },
+        {
+          "id": "owner:1248",
+          "name": "Revenge",
+          "type": "agenda",
+          "coverage": "enabled",
+          "effectiveText": "All of your fleets gain +2 Military while attacking Centauri fleets.  Your tension towards the Centauri counts as power.  Gain +2 influence whenever you conquer a Centauri location."
+        },
+        {
+          "id": "owner:1469",
+          "name": "Terra Firma",
+          "type": "agenda",
+          "coverage": "enabled",
+          "effectiveText": "If you conquer a homeworld, gain +2 influence.  If you control at least 3 homeworlds, and the homeworld of every faction in the game, you score a Major Victory this turn."
+        }
+      ],
+      "capability": "Conquest occurrence responses, defensive conversion, recapture declarations and homeworld victory",
+      "evidence": "docs/conquest-five.md; R1 conquest/contingencies/victory; R2:p100:e9-e10,p51:e6,p72:e3",
+      "gap": "Completed all five full printings. Reuse occurrence-scoped private reveals with source/host entries and suspended choices, Military conversion, sponsored-location provenance, extra recapture declarations, attack-only ability bonuses and faction-homeworld victory. Final full regression: 22,772 tests across 247 files, including 15,921 matrix cases; 39 focused native and four client tests pass. Exact-five immutable-data audit passes; typecheck retains 249 baseline diagnostics with no changes. Pool: 887 enabled / 829 blocked / 13 overlay-linked.",
+      "acceptance": "Actual conquest versus control transfer; optional generation-bound reveals; full location Military rather than damage bonus; sponsored-location provenance; extra Intrigue source quota; attack bonus lifetime; live Centauri tension with no Centauri player; species versus faction homeworlds; snapshots, reversal and all five matrix layers.",
+      "blockedCount": 0
+    },
     {
       "id": "persistent-enhancement-five",
       "category": "extension-needed",
@@ -3186,24 +3232,6 @@
       "blockedCount": 2
     },
     {
-      "id": "conquest-contingency",
-      "category": "extension-needed",
-      "cards": [
-        {
-          "id": "owner:44",
-          "name": "Age of Conquest",
-          "type": "contingency",
-          "coverage": "blocked",
-          "effectiveText": "May not target Imperialism. Reveal when you conquer a location from another player to gain +2 influence and draw 3 cards."
-        }
-      ],
-      "capability": "Reveal contingency on conquest from another player",
-      "evidence": "ContingencyBehavior trigger dispatch; location conquest; gainInfluence and drawCards",
-      "gap": "Review/add conquest trigger context and Imperialism host exclusion.",
-      "acceptance": "Correct conquest owner/controller context, no trigger on unrelated entry, optional reveal and once-only rewards.",
-      "blockedCount": 1
-    },
-    {
       "id": "identity-search-trigger",
       "category": "extension-needed",
       "cards": [
@@ -3564,12 +3592,6 @@
       "id": "owner:84",
       "name": "Apriori Flentak & Nix",
       "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:86",
-      "name": "Armed Resistance",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {
@@ -4938,12 +4960,6 @@
       "id": "owner:602",
       "name": "Grey Council Fleet",
       "type": "fleet",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:605",
-      "name": "Ground Forces",
-      "type": "contingency",
       "category": "unreviewed"
     },
     {
@@ -6795,12 +6811,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1248",
-      "name": "Revenge",
-      "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1250",
       "name": "Reverse Engineering",
       "type": "conflict",
@@ -7422,12 +7432,6 @@
       "id": "owner:1468",
       "name": "Tenuous Control",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1469",
-      "name": "Terra Firma",
-      "type": "agenda",
       "category": "unreviewed"
     },
     {

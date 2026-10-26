@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 834 blocked printings; 40 assessed; 794 unreviewed. 96 work packages cover the assessed sample. These are not 96 missing engine primitives.
+Current generated pool: 829 blocked printings; 39 assessed; 790 unreviewed. 96 work packages cover the assessed sample. These are not 96 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,26 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### conquest-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Conquest occurrence responses, defensive conversion, recapture declarations and homeworld victory.
+
+Cards:
+
+- Age of Conquest (owner:44; contingency; enabled)
+- Armed Resistance (owner:86; enhancement; enabled)
+- Ground Forces (owner:605; contingency; enabled)
+- Revenge (owner:1248; agenda; enabled)
+- Terra Firma (owner:1469; agenda; enabled)
+
+Existing code to inspect: docs/conquest-five.md; R1 conquest/contingencies/victory; R2:p100:e9-e10,p51:e6,p72:e3.
+
+Remaining assessment/work: Completed all five full printings. Reuse occurrence-scoped private reveals with source/host entries and suspended choices, Military conversion, sponsored-location provenance, extra recapture declarations, attack-only ability bonuses and faction-homeworld victory. Final full regression: 22,772 tests across 247 files, including 15,921 matrix cases; 39 focused native and four client tests pass. Exact-five immutable-data audit passes; typecheck retains 249 baseline diagnostics with no changes. Pool: 887 enabled / 829 blocked / 13 overlay-linked.
+
+Acceptance focus: Actual conquest versus control transfer; optional generation-bound reveals; full location Military rather than damage bonus; sponsored-location provenance; extra Intrigue source quota; attack bonus lifetime; live Centauri tension with no Centauri player; species versus faction homeworlds; snapshots, reversal and all five matrix layers.
 
 ### persistent-enhancement-five
 
@@ -1635,22 +1655,6 @@ Existing code to inspect: conflict result handling; attached aftermath and ongoi
 Remaining assessment/work: Add result transformation with per-card policies: peace-history Babylon income versus racial voting franchise and once-per-game race tracking.
 
 Acceptance focus: Thresholds 10/20, turn history, transformed source departure, race vote eligibility, duplicate race rejection and save/replay.
-
-### conquest-contingency
-
-Classification: extension-needed. Currently blocked: 1.
-
-Capability: Reveal contingency on conquest from another player.
-
-Cards:
-
-- Age of Conquest (owner:44; contingency; blocked)
-
-Existing code to inspect: ContingencyBehavior trigger dispatch; location conquest; gainInfluence and drawCards.
-
-Remaining assessment/work: Review/add conquest trigger context and Imperialism host exclusion.
-
-Acceptance focus: Correct conquest owner/controller context, no trigger on unrelated entry, optional reveal and once-only rewards.
 
 ### identity-search-trigger
 

@@ -266,6 +266,7 @@ export interface CardInstance {
 
 export interface FactionState {
   openDeclarationsDeclinedTurn?:number;
+  recaptureDeclinedTurn?:number;
   printedConflictDeclinedTurn?:number;
   firstFreeDrawDeclaration?: {turn:number;type:string;sourceId?:string;generation?:number};
   psiInspectionDeclinedTurn?: number;
@@ -323,6 +324,8 @@ export interface Commitment {
 }
 
 export interface ConflictState {
+  conquestThreatKey?:string;
+  recaptureSource?:{id:string;generation:number;locationId:string;locationGeneration:number;rewardApplied?:boolean};
   warDefenderSeat?:string;
   vitalInterestsApplied?:boolean;
   contingencyResponsesDone?:boolean;
@@ -792,6 +795,8 @@ export interface MatchState {
   resolutionQueue: string[];
   aftermathMarks: string[];
   grantLinks: GrantLink[];
+  conquestResponses?:Array<{id:string;kind:"conquerLocation"|"hostConquestThreat";actor:string;locationId:string;locationGeneration:number;conflictId?:string;sources:Array<{id:string;generation:number;hostId:string;hostGeneration:number}>;revealed:string[]}>;
+  conquestResponseResume?:{pending:PendingChoice|null};
   preferences: Record<string, { autoDeclineOptional: boolean }>;
   winners: Array<{ seatId: string; method: string }>;
   fractionProbe: { rounded: number; groups: number } | null;
