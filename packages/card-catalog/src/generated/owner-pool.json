@@ -74,7 +74,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You must rotate a Nightwatch character to play this event. Search your deck and take into your hand the first two non-event cards you find, of different types, that have the word \"Nightwatch\" (boldface) in their game text or title (Shuffle your deck afterwards.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.50-credits-a-week"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "50_credits_a_week.webp"
@@ -91,9 +93,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[search-shuffle, activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.50-credits-a-week; docs/search-recovery-five.md; phase4-search-recovery-five.test.ts; search-recovery-five-choice.test.ts; R1 Aftermaths/Participant/Replace/search shuffle; R2:p87:e11-e12,p82:e4.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -3685,7 +3687,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Play after participating in a Crusade, Explorer, or Legacy conflict with a Corporate, Crusade, Explorer, or Legacy character. Select up to two Enhancement cards in your discard pile and place them in your hand. (Discard this aftermath after play.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.ancient-data-crystal"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "ancient_data_crystal.webp"
@@ -3702,9 +3706,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: aftermath.ancient-data-crystal; docs/search-recovery-five.md; phase4-search-recovery-five.test.ts; search-recovery-five-choice.test.ts; R1 Aftermaths/Participant/Replace/search shuffle; R2:p87:e11-e12,p82:e4.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -21686,7 +21690,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "For each character controlled by another player that was neutralized during your conflict, you may take a character from your discard pile and place it in your hand. For each fleet controlled by another player that was neutralized during your conflict, you may take a fleet from your discard pile and place it in your hand. (Discard this aftermath after play.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.eva-salvaging"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "eva_salvaging.webp"
@@ -21703,9 +21709,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: aftermath.eva-salvaging; docs/search-recovery-five.md; phase4-search-recovery-five.test.ts; search-recovery-five-choice.test.ts; R1 Aftermaths/Participant/Replace/search shuffle; R2:p87:e11-e12,p82:e4.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -50696,7 +50702,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Play on a conflict you initiated which had no target and did not provide you influence or power. Search your deck and take one character loyal to your race into your hand. (Discard this Aftermath after play.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.new-uniforms"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "new_uniforms.webp"
@@ -50713,9 +50721,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[search-shuffle, aftermath-targeting] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: aftermath.new-uniforms; docs/search-recovery-five.md; phase4-search-recovery-five.test.ts; search-recovery-five-choice.test.ts; R1 Aftermaths/Participant/Replace/search shuffle; R2:p87:e11-e12,p82:e4.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -55451,7 +55459,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a participant character you control who can be replaced.  Take one character from your deck who can replace the target character and place it in your hand.  Shuffle your deck. (Discard this aftermath after play.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.personal-growth"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "personal_growth.webp"
@@ -55468,9 +55478,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, search-shuffle, aftermath-targeting] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: aftermath.personal-growth; docs/search-recovery-five.md; phase4-search-recovery-five.test.ts; search-recovery-five-choice.test.ts; R1 Aftermaths/Participant/Replace/search shuffle; R2:p87:e11-e12,p82:e4.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

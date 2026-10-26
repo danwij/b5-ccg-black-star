@@ -36,6 +36,8 @@ export type CouncilVoteAction =
 export interface CouncilVoteSpec { pass:CouncilVoteAction[]; fail:CouncilVoteAction[]; always?:CouncilVoteAction[] }
 
 export type EffectOp =
+  | {op:"orderedDistinctTraitSearch";trait:string;count:number}
+  | {op:"recoverSelectedCards";from:"deck"|"discard";entries:Array<{id:string;generation:number}>}
   | {op:"compareDiplomacyOpposition";amount:number}
   | {op:"adjustAllTensions";amount:number;towardRace?:string}
   | {op:"shuffleDeck";who:"actor"|"target"}
@@ -1624,6 +1626,7 @@ export interface EnhancementOpenControlByPurge {
 }
 
 export interface AftermathBehavior {
+  recovery?:"enhancements"|"conflict-casualties"|"loyal-character"|"replacement-character";
   cancelCouncilVoteOnBallot?:boolean;
   readyHealing?:{normal:number;severe:number};
   targetBaseAbility?:{ability:AbilityName;minimum:number};
@@ -2038,6 +2041,11 @@ function behavior(entry: Behavior): Behavior {
 }
 
 const BASE_BEHAVIORS: readonly Behavior[] = [
+  behavior({id:"event.50-credits-a-week",event:{influenceCost:3,target:"none",rotateControlledCharacter:{trait:"Nightwatch"},irreversibleEffectReason:"Search and shuffle are irreversible (R2:p82:e4).",ops:[{op:"orderedDistinctTraitSearch",trait:"Nightwatch",count:2}]}}),
+  behavior({id:"aftermath.ancient-data-crystal",aftermath:{needsWon:null,needsParticipant:true,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,target:"none",anyPlayerMayPlay:true,recovery:"enhancements",validateTargetEntries:true,requireConflictTraitsAny:["Crusade","Explorer","Legacy"],ops:[]}}),
+  behavior({id:"aftermath.eva-salvaging",aftermath:{needsWon:true,needsParticipant:false,needsSupported:false,conflictTypes:["military"],immediate:false,useSelectedFilter:false,target:"none",recovery:"conflict-casualties",validateTargetEntries:true,ops:[]}}),
+  behavior({id:"aftermath.new-uniforms",aftermath:{needsWon:true,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,target:"none",recovery:"loyal-character",validateTargetEntries:true,ops:[]}}),
+  behavior({id:"aftermath.personal-growth",aftermath:{needsWon:true,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,target:"participant",recovery:"replacement-character",requireTargetOwnController:true,requireTargetInitiatorFaction:true,immediatePerTarget:true,validateTargetEntries:true,allowParticipantLeaders:true,ops:[]}}),
   behavior({id:"event.a-dying-people",event:{firstActionCount:2,target:"conflict",influenceCost:0,conflictControl:"early-racial-cancel",irrevocableIfInitiatorMarked:true,recordEffects:true,ops:[{op:"controlConflict",mode:"cancel"}]}}),
   behavior({id:"event.a-warning",event:{target:"conflict",influenceCost:0,oncePerPlayerPerTurn:true,conflictControl:"targeted-warning",conflictStrength:{mode:"support-or-oppose",amount:"techno-mages"},recordEffects:true,ops:[]}}),
   behavior({id:"event.minds-that-matter",event:{target:"conflict",influenceCost:1,conflictControl:"psi-diplomacy",recordEffects:true,ops:[{op:"compareDiplomacyOpposition",amount:20}]}}),

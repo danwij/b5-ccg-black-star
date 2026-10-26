@@ -357,6 +357,8 @@ export interface ConflictState {
   supportingParticipantCount?: number;
   fleetSupportEntries?: Array<{ id: string; generation: number }>;
   neutralizedCharacterEntries?: Array<{ id: string; generation: number; seatId: string; multiple: boolean }>;
+  recoveryNeutralizations?:Array<{id:string;generation:number;seatId:string;type:"character"|"fleet"}>;
+  recoveryParticipants?:Array<{id:string;generation:number;seatId:string;actionId?:string}>;
   id: string;
   origin: "card" | "agenda" | "war" | "group" | "enhancement" | "event" | "character" | "location" | "aftermath" | "contingency" | "fleet";
   initiatorSeat: string;
@@ -796,6 +798,7 @@ export interface MatchState {
   deckBottomsArePrivate: true;
   /** Active ordinary attack while contingency response windows run (postAttack). */
   pendingDiscardRetrieval?: { cardId: string; seatId: string; generation?:number; ownerSeat?:string };
+  aftermathRecoveryQueue?:{actor:string;sourceId:string;playId?:string;entries:Array<{id:string;generation:number}>};
   damageCommandContinuation?: DamageCommandContinuation;
   /** Frozen exchange packets and a serializable continuation; no damage commits while choices wait. */
   attackDamageBatch?: {

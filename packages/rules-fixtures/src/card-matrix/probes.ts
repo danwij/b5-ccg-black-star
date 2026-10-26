@@ -1,3 +1,4 @@
+import {recoveryIds as searchRecoveryIds,probeRecovery as probeSearchRecovery} from "../search-recovery-five-fixtures";
 import {responseIds,probeResponse} from "../conflict-responses-five-fixtures";
 import {timingIds,probeTiming} from "../council-timing-five-fixtures";
 import {resolutionIds,probeResolution} from "../resolution-contingencies-five-fixtures";
@@ -316,6 +317,7 @@ export function probeSpot(plan: CardTestPlan): void {
  * attack exchange / participation / influence floors.
  */
 export function probeCore(plan: CardTestPlan): void {
+  if(searchRecoveryIds.includes(plan.card.id)){probeSearchRecovery(plan.card);return;}
   if(responseIds.includes(plan.card.id)){probeResponse(plan.card);return;}
   if(timingIds.includes(plan.card.id)){probeTiming(plan.card);return;}
   if(resolutionIds.includes(plan.card.id)){probeResolution(plan.card);return;}
@@ -393,6 +395,7 @@ export function probeCore(plan: CardTestPlan): void {
  * Also asserts the nearest illegal neighbor when a target kind exists.
  */
 export function probeMechanism(plan: CardTestPlan): void {
+  if(searchRecoveryIds.includes(plan.card.id)){probeSearchRecovery(plan.card);return;}
   if(responseIds.includes(plan.card.id)){probeResponse(plan.card);return;}
   if(timingIds.includes(plan.card.id)){probeTiming(plan.card);return;}
   if(resolutionIds.includes(plan.card.id)){probeResolution(plan.card);return;}
@@ -2442,6 +2445,7 @@ export function probeMechanism(plan: CardTestPlan): void {
  * Asserts type eligibility and, for fleet-AOE aftermaths, that each fleet is a participant target.
  */
 export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefinition, interactType: CardType): void {
+  if(searchRecoveryIds.includes(plan.card.id)){probeSearchRecovery(plan.card,counterpart);return;}
   if(responseIds.includes(plan.card.id)){probeResponse(plan.card,counterpart);return;}
   if(timingIds.includes(plan.card.id)){probeTiming(plan.card,counterpart);return;}
   if(resolutionIds.includes(plan.card.id)){probeResolution(plan.card,counterpart);return;}
@@ -2799,6 +2803,7 @@ export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefini
  * Layer: property — short sequence keeps invariants after the card is in the match.
  */
 export function probeProperty(plan: CardTestPlan): void {
+  if(searchRecoveryIds.includes(plan.card.id)){probeSearchRecovery(plan.card);return;}
   if(responseIds.includes(plan.card.id)){probeResponse(plan.card);return;}
   if(timingIds.includes(plan.card.id)){probeTiming(plan.card);return;}
   if(resolutionIds.includes(plan.card.id)){probeResolution(plan.card);return;}

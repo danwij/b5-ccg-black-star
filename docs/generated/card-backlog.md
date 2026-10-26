@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 859 blocked printings; 39 assessed; 820 unreviewed. 92 work packages cover the assessed sample. These are not 92 missing engine primitives.
+Current generated pool: 854 blocked printings; 38 assessed; 816 unreviewed. 92 work packages cover the assessed sample. These are not 92 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,26 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### search-recovery-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Completed five: ordered trait search, typed recovery limits and private replacement search.
+
+Cards:
+
+- 50 Credits a Week (owner:1; event; enabled)
+- Ancient Data Crystal (owner:72; aftermath; enabled)
+- EVA Salvaging (owner:425; aftermath; enabled)
+- New Uniforms (owner:991; aftermath; enabled)
+- Personal Growth (owner:1085; aftermath; enabled)
+
+Existing code to inspect: docs/search-recovery-five.md; R1 Aftermaths/Participant/Replace/deck shuffle; R2:p87:e11-e12,p82:e4; native search, replacement permissions and discard-retrieval responses.
+
+Remaining assessment/work: All five full texts implemented with ordered distinct-type main-deck search, private/multi-card recovery choices, historical participation and character/fleet casualty limits, actual conflict reward gating, native replacement permission search and per-target instant-aftermath history. Serialized discard-retrieval responses resume once after all cards; hand-entry receipts protect later concealment during reversal. Final selected checks pass 166 cases (56 native/client, 110 matrix); full regression passes 21,980 tests across 237 files, including all 15,377 matrix cases. Full compiler comparison is unchanged at 249 existing diagnostics, with no additions/removals. Exact-five immutable-data and whitespace audits pass. Pool 862 enabled / 854 blocked / 13 overlay-linked. Complete, uncommitted; automation remains paused.
+
+Acceptance focus: Exactly five original-profile printings; physical deck order, bold/title versus ordinary text, legal rotation and costs, zero/partial recovery, independent type limits, actual conflict and participant history, replacement permissions without free entry, private and multi-card client decisions, Lost Opportunities, snapshots and shuffle/reversal distinctions.
 
 ### conflict-responses-five
 
@@ -1581,22 +1601,6 @@ Existing code to inspect: ContingencyBehavior; action choices; zone transitions.
 Remaining assessment/work: Any-card host and per-turn reveal limit tracked across returning/replayed entries.
 
 Acceptance focus: Legal hosts, action reveal, same-turn second Bluff rejection, next-turn reset and hidden projection.
-
-### nightwatch-ordered-search
-
-Classification: extension-needed. Currently blocked: 1.
-
-Capability: First matching deck cards with distinct types and rotate cost.
-
-Cards:
-
-- 50 Credits a Week (owner:1; event; blocked)
-
-Existing code to inspect: DeckSearchFilter; searchDeck; character rotation costs.
-
-Remaining assessment/work: Ordered first-two search, different non-event types and Nightwatch title/bold-text predicate.
-
-Acceptance focus: Rotate eligible character, deck order determines results, distinct types, fewer matches, private reveal and shuffle.
 
 ### forced-participation
 
