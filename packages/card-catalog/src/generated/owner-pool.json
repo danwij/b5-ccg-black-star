@@ -40687,7 +40687,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Any player who controls a Babylon 5 fleet may sponsor Leonard Anderson at normal cost. As an action, rotate Leonard Anderson and discard a fleet from your hand to search your deck for a Babylon 5 fleet and take it into your hand."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.leonard-anderson"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "leonard_anderson.webp"
@@ -40704,9 +40706,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, search-shuffle, activated-rotate] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.leonard-anderson; docs/search-services-five.md; phase4-search-services-five.test.ts; search-services-five-choice.test.ts; R1 searches, costs, entry; R2:p67:e1-e2,p74:e3,p90:e7.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -42232,7 +42234,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate and discard Lord Kiro to go through your deck, find The Eye, and play it on your ambassador for no cost, then shuffle your deck."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.lord-kiro"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "lord_kiro.webp"
@@ -42249,9 +42253,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[search-shuffle, activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.lord-kiro; docs/search-services-five.md; phase4-search-services-five.test.ts; search-services-five-choice.test.ts; R1 searches, costs, entry; R2:p67:e1-e2,p74:e3,p90:e7.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -43182,7 +43186,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Luis Santiago cannot become an Inner Circle character.  Rotate Luis Santiago to move any altered Human tension or unrest to the level at which it began the turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.luis-santiago"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "luis_santiago.webp"
@@ -43199,9 +43205,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.luis-santiago; docs/search-services-five.md; phase4-search-services-five.test.ts; search-services-five-choice.test.ts; R1 searches, costs, entry; R2:p67:e1-e2,p74:e3,p90:e7.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -47113,7 +47119,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "As an action, rotate Minister Chorlini and apply 2 influence to search your deck and take into your hand the first fleet with the text \"Can only participate in conflicts targeting you\" (shuffle your deck afterwards). While leading a fleet that is opposing a conflict that targets you, Minister Chorlini has +3 Leadership.  While you control a non-homeworld Centauri Location, you may promote Minister Chorlini at -3 cost."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.minister-chorlini"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "minister_chorlini.webp"
@@ -47130,9 +47138,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, search-shuffle, activated-rotate] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.minister-chorlini; docs/search-services-five.md; phase4-search-services-five.test.ts; search-services-five-choice.test.ts; R1 searches, costs, entry; R2:p67:e1-e2,p74:e3,p90:e7.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -47165,7 +47173,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Strife Marks cannot be attached to this character.  Rotate this character and lose 1 influence to put any contingency card in your discard pile back into your hand."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.minister-durano"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "minister_durano.webp"
@@ -47182,9 +47192,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, contingency, activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.minister-durano; docs/search-services-five.md; phase4-search-services-five.test.ts; search-services-five-choice.test.ts; R1 searches, costs, entry; R2:p67:e1-e2,p74:e3,p90:e7.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,

@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 784 blocked printings; 38 assessed; 746 unreviewed. 105 work packages cover the assessed sample. These are not 105 missing engine primitives.
+Current generated pool: 779 blocked printings; 39 assessed; 740 unreviewed. 107 work packages cover the assessed sample. These are not 107 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,42 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### search-services-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Typed character search and recovery costs, free named-card effect entry, conditional prices and historical race-stat restoration.
+
+Cards:
+
+- Leonard Anderson (owner:793; character; enabled)
+- Lord Kiro (owner:824; character; enabled)
+- Luis Santiago (owner:842; character; enabled)
+- Minister Chorlini (owner:919; character; enabled)
+- Minister Durano (owner:920; character; enabled)
+
+Existing code to inspect: docs/search-services-five.md; R1 costs, search, entry; R2:p67:e1-e2,p74:e3,p90:e7.
+
+Remaining assessment/work: Completed all five; docs/search-services-five.md records typed payment/search continuations, source-discard persistence, native discard retrieval responses, effect entry, live conditional prices and historical race-stat restoration. All 23,998 tests across 268 files pass, including all 16,626 matrix cases and 63 selected-printing cases. Dedicated validation: 42 native plus three client cases. Compiler diagnostics unchanged at 249 before/after. Exact-five enablement and immutable raw-data audits pass. Pool: 937 enabled / 779 blocked / 13 overlay-linked. Changes remain uncommitted; stop after this batch.
+
+Acceptance focus: Every printed clause; real cards and legal/illegal costs; source/target/entry/hand-key and private choices; first versus arbitrary searches; actual influence loss versus application; live discount conditions; normal entry versus effect entry; exact historical reset without secondary rollback; snapshots, reversal and all matrix layers.
+
+### version-family-search-audit
+
+Classification: extension-needed. Currently blocked: 1.
+
+Capability: Authoritative personality-version families for Jacob Redway.
+
+Cards:
+
+- Jacob Redway (owner:726; character; blocked)
+
+Existing code to inspect: R1 character personalities; CardDefinition.personalityKey; reviewed personalityGroup/personalityNames; docs/search-services-five.md.
+
+Remaining assessment/work: Keep blocked until all relevant versions have a reviewed identity mapping. Owner printing personality keys remain separate for many actual versions, while replacement links can connect different people. Do not infer families from replacement permission or names alone.
+
+Acceptance focus: Distinguish Sinclair from Sheridan, shared and different-named versions, exact reprints versus other versions, source/companion rotations, target loyalty/control/entry, private search, shuffle and snapshots.
 
 ### combat-auras-five
 

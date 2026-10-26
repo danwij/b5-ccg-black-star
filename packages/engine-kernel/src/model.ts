@@ -429,6 +429,7 @@ export interface ConflictState {
 
 /** Reversible tension/unrest ledger for ISN / Nightwatch Agent. */
 export interface DirectedChangeRecord {
+  before?: number;
   turn?: number;
   id: string;
   kind: "tension" | "unrest";

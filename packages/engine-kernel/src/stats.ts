@@ -225,7 +225,8 @@ function whileBonusApplies(
       if (bonus.targetsLocation && !conflict.targetLocationId) continue;
       if (bonus.whileInitiatorIsController && conflict.initiatorSeat !== card.controllerSeat) continue;
       const fleetCommitment = conflict.commitments.find(
-        (entry) => entry.instanceId === fleet.id && entry.role !== "leader",
+        (entry) => entry.instanceId === fleet.id && entry.role !== "leader" &&
+          (entry.entryGeneration === undefined || entry.entryGeneration === fleet.entryGeneration) && actionActive(state, entry.cardActionId),
       );
       if (!fleetCommitment) continue;
       if (bonus.leadingFleetRole === "support" && fleetCommitment.role !== "support") continue;

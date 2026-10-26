@@ -1530,6 +1530,7 @@ export class Engine {
       this.finishAftermathPlay(actor, card, conflict, [targetId], undefined, reduceAbility, raiseAbility);
       return;
     }
+    if(kind==="character-retrieval-cost" || kind==="character-retrieval-search")return this.finishCharacterRetrievalChoice(actor,option,pending);
     if(kind==="fleet-recovery-general" || kind==="fleet-recovery-discard")return this.finishFleetRecovery(actor,option,pending);
     if (kind === "repair-amount") {
       const card=this.state.instances[String(pending.resume.instanceId)];
@@ -2618,6 +2619,8 @@ export class Engine {
       if(this.lowerTensionSupportOptions(seatId,source).length)options.push({id:`tension-support:${source.id}`,label:`Rotate ${this.def(source).name} to support a tension-lowering conflict.`});
       if (this.canReturnHostEnhancement(seatId, source)) options.push({ id: `return-enhancement:${source.id}`, label: `Return ${this.def(source).name} to its owner's hand.` });
     }
+    for(const source of controlled(this.state,seatId))if(this.characterRetrievalLegal(seatId,source))options.push({id:`retrieve-card:${source.id}:${source.entryGeneration}`,label:`${this.def(source).name}: ${this.retrievalLabel(source)}`});
+    for(const plan of this.restoreRaceStatPlans(seatId))options.push({id:plan.id,label:plan.label});
     for(const plan of this.fleetRecoveryPlans(seatId))options.push({id:plan.id,label:`Rotate a General and discard a card to return ${this.def(plan.target).name} to hand`});
     for(const plan of this.alternatePricingPlans(seatId))options.push({id:plan.id,label:plan.label});
     for(const plan of this.hostBoostPlans(seatId))options.push({id:plan.id,label:`${this.def(plan.host).name}: +${plan.spec.amount} ${plan.ability} this turn (${this.def(plan.source).name}${plan.spec.influenceCost?`, apply ${plan.spec.influenceCost} influence`:""}${plan.spec.rotateSource?", rotate enhancement":""}${plan.spec.endDamage?`, suffer ${plan.spec.endDamage} damage at turn end`:""}).`});
@@ -2911,6 +2914,8 @@ export class Engine {
       const [, enhancementId, conflictId] = option.split(":");
       return this.finishSeatOppose(actor, enhancementId, conflictId);
     }
+    if(option.startsWith("retrieve-card:")){const source=controlled(this.state,actor).find(card=>option===`retrieve-card:${card.id}:${card.entryGeneration}`);if(!source || !this.characterRetrievalLegal(actor,source))throw new Error("That retrieval is unavailable.");this.beginCharacterRetrieval(actor,source);return;}
+    if(option.startsWith("restore-race-stat:")){const plan=this.restoreRaceStatPlans(actor).find(plan=>plan.id===option);if(!plan)throw new Error("That restoration quote changed.");beginCardAction(this.state,plan.source,"restore-race-stat");this.rotateCard(plan.source,actor);if(plan.kind==="unrest"){const seat=faction(this.state,plan.key),before=seat.unrest;seat.unrest=clampTension(plan.before);this.recordUnrestChange(seat.seatId,seat.unrest-before);}else{const before=this.state.tensions[plan.key]??2,after=this.setTension(plan.key,plan.before);this.recordTensionChange(plan.key,after-before);}this.noteChance(actor,true);this.afterAction(actor,true);return;}
     if(option.startsWith("fleet-recover:")){const plan=this.fleetRecoveryPlans(actor).find(plan=>plan.id===option);if(!plan)throw new Error("That fleet recovery is unavailable.");this.chooseFleetRecovery(actor,plan.source.id,plan.target.id);return;}
     if(option.startsWith("normal-race-sponsor:") || option.startsWith("fixed-promote:")){
       const plan=this.alternatePricingPlans(actor).find(plan=>plan.id===option);if(!plan)throw new Error("That alternate price is unavailable.");
@@ -11934,6 +11939,60 @@ export class Engine {
   private fixedPromotionEligible(seat:FactionState,card:CardInstance):boolean {
     const ambassador=this.ambassadorCard(seat);return card.controllerSeat===seat.seatId && card.alternatePrice?.kind==="fixed-promotion" && card.alternatePrice.generation===card.entryGeneration && !this.hostTextBlanked(card) && this.behavior(card)?.character?.fixedPromotionWithPsiCopAmbassador!==undefined && !!ambassador && this.inPlay(ambassador) && hasCharacterTrait(ambassador,this.def(ambassador),"Psi Cop",this.state,this.deps.catalog);
   }
+  private retrievalLabel(source:CardInstance):string{
+    const spec=this.behavior(source)!.character!.retrievalAction!;
+    return `Rotate${spec.discardSource?" and discard this character":""}${spec.influence?`, apply ${spec.influence} influence`:""}${spec.loseInfluence?`, lose ${spec.loseInfluence} influence`:""}${spec.discardHandType?`, discard a hand ${spec.discardHandType}`:""} to ${spec.from==="deck"?"search the deck":"recover a contingency"}`;
+  }
+  private characterServiceReady(actor:string,source:CardInstance,action="retrieve-card"):boolean{return source.controllerSeat===actor && this.inPlay(source) && !source.rotated && !source.neutralized && source.neutralizedAtTurn!==this.state.turn && !this.hostTextBlanked(source) && !this.actionBanned(source,action) && this.canRotateCard(source,actor);}
+  private characterRetrievalLegal(actor:string,source:CardInstance):boolean{
+    const spec=this.behavior(source)?.character?.retrievalAction,seat=faction(this.state,actor);
+    if(!spec || !this.characterServiceReady(actor,source) || spendable(seat)<(spec.influence??0)+this.hostRotateInfluenceCost(source) || spec.loseInfluence && seat.influenceRating-spec.loseInfluence<3)return false;
+    if(spec.discardHandType && !this.hand(actor).some(card=>this.def(card).primaryType===spec.discardHandType))return false;
+    return spec.from!=="discard" || this.characterRetrievalMatches(actor,spec).length>0;
+  }
+  private characterRetrievalMatches(actor:string,spec:NonNullable<NonNullable<Behavior["character"]>["retrievalAction"]>):CardInstance[]{
+    const cards=spec.from==="deck"?this.deck(actor):Object.values(this.state.instances).filter(card=>card.ownerSeat===actor && card.zone==="discard");
+    return cards.filter(card=>{const definition=this.def(card);
+      const matches=spec.filter==="named"?definition.name===spec.name:spec.filter==="contingency"?definition.primaryType==="contingency":spec.filter==="babylon-fleet"?babylon5Fleet(definition):definition.primaryType==="fleet" && Boolean(this.behavior(card)?.fleet?.homeDefenseOnly);
+      if(!matches)return false;
+      if(spec.attachAmbassador){const host=this.ambassadorCard(faction(this.state,actor));return !!host && this.inPlay(host) && this.identityAllows(definition) && this.enhancementAttachmentLegal(card,host);}
+      return true;
+    });
+  }
+  private beginCharacterRetrieval(actor:string,source:CardInstance,handId?:string,pending?:PendingChoice):void{
+    if(!this.characterRetrievalLegal(actor,source))throw new Error("That retrieval cost is unavailable.");
+    const spec=this.behavior(source)!.character!.retrievalAction!;
+    if(spec.discardHandType && !handId){const cards=this.hand(actor).filter(card=>this.def(card).primaryType===spec.discardHandType);this.prompt(this.choice({chooserSeat:actor,kind:"list",optional:false,visibility:"chooser",prompt:"Choose a fleet from your hand to discard as a cost.",publicPrompt:`${this.name(actor)} is choosing a retrieval cost.`,options:cards.map(card=>({id:card.id,label:this.def(card).name})),min:1,max:1,resume:{flow:"character-retrieval-cost",sourceId:source.id,generation:source.entryGeneration,entries:cards.map(card=>({id:card.id,generation:card.entryGeneration,key:card.secretKey}))}}));return;}
+    const discarded=handId?this.state.instances[handId]:undefined;
+    if(spec.discardHandType && (!discarded || discarded.zone!=="hand" || discarded.ownerSeat!==actor || this.def(discarded).primaryType!==spec.discardHandType || !(pending?.resume.entries as Array<{id:string;generation:number;key:string}>).some(ref=>ref.id===discarded.id && ref.generation===discarded.entryGeneration && ref.key===discarded.secretKey)))throw new Error("That hand payment changed.");
+    const error=applyInfluence(faction(this.state,actor),spec.influence??0);if(error)throw new Error(error);
+    if(spec.loseInfluence)this.loseRating(faction(this.state,actor),spec.loseInfluence,3);
+    beginCardAction(this.state,source,"retrieve-card");this.rotateCard(source,actor);
+    this.withDiscardBatch(()=>{if(discarded)this.removeInstance(discarded,"discard");if(spec.discardSource)this.removeInstance(source,"discard");});
+    const matches=this.characterRetrievalMatches(actor,spec),chosen=spec.selection==="first"?matches.slice(0,1):matches;
+    if(!chosen.length){if(spec.from==="deck")this.finishFilteredSearch(actor,[]);this.noteChance(actor,true);this.afterAction(actor,true);return;}
+    const ambassador=spec.attachAmbassador?this.ambassadorCard(faction(this.state,actor)):undefined;
+    this.prompt(this.choice({chooserSeat:actor,kind:"list",optional:false,visibility:spec.from==="deck"?"chooser":"public",prompt:spec.from==="deck"?"Choose a matching card from your deck.":"Choose a contingency from your discard pile.",publicPrompt:`${this.name(actor)} is completing a retrieval.`,options:chosen.map(card=>({id:card.id,label:this.def(card).name})),min:1,max:1,resume:{flow:"character-retrieval-search",spec,entries:chosen.map(card=>({id:card.id,generation:card.entryGeneration,key:card.secretKey})),ambassadorId:ambassador?.id,ambassadorGeneration:ambassador?.entryGeneration}}));
+  }
+  private finishCharacterRetrievalChoice(actor:string,option:string,pending:PendingChoice):void{
+    if(pending.resume.flow==="character-retrieval-cost"){const source=this.state.instances[String(pending.resume.sourceId)];if(!source || source.entryGeneration!==pending.resume.generation)throw new Error("That retrieval source changed.");this.beginCharacterRetrieval(actor,source,option,pending);return;}
+    const spec=pending.resume.spec as NonNullable<NonNullable<Behavior["character"]>["retrievalAction"]>,card=this.state.instances[option];
+    if(!card || !(pending.resume.entries as Array<{id:string;generation:number;key:string}>).some(ref=>ref.id===card.id && ref.generation===card.entryGeneration && ref.key===card.secretKey) || !this.characterRetrievalMatches(actor,spec).some(candidate=>candidate.id===card.id))throw new Error("That search entry changed.");
+    if(spec.attachAmbassador){const host=this.ambassadorCard(faction(this.state,actor));if(!host || host.id!==pending.resume.ambassadorId || host.entryGeneration!==pending.resume.ambassadorGeneration)throw new Error("That ambassador entry changed.");this.enterPlay(card,"support",actor,"putIntoPlay");card.attachedTo=host.id;this.finishFilteredSearch(actor,[]);}
+    else if(spec.from==="deck")this.finishFilteredSearch(actor,[card.id]);
+    else {this.noteChance(actor,true);this.defer(actor,true);this.state.pendingDiscardRetrieval={cardId:card.id,seatId:actor,generation:card.entryGeneration,ownerSeat:card.ownerSeat};this.openResponses("discardRetrieve");return;}
+    this.noteChance(actor,true);this.afterAction(actor,true);
+  }
+  private restoreRaceStatPlans(actor:string){
+    const plans:Array<{id:string;label:string;source:CardInstance;kind:"unrest"|"tension";key:string;before:number}>=[];
+    for(const source of controlled(this.state,actor)){
+      const race=this.behavior(source)?.character?.restoreRaceTurnStats;if(!race || !this.characterServiceReady(actor,source,"restore-race-stat") || spendable(faction(this.state,actor))<this.hostRotateInfluenceCost(source))continue;
+      const first=new Map<string,typeof this.state.changeLog[number]>();
+      for(const change of this.state.changeLog){if(change.turn!==this.state.turn || change.before===undefined)continue;const key=change.kind==="unrest"?change.unrestSeatId:change.tensionKey;if(!key)continue;const matches=change.kind==="unrest"?faction(this.state,key).race===race:(this.state.factions.find(seat=>seat.factionId===key.split("->")[0])?.race??key.split("->")[0])===race;if(matches && !first.has(`${change.kind}|${key}`))first.set(`${change.kind}|${key}`,change);}
+      for(const change of first.values()){const key=(change.unrestSeatId??change.tensionKey)!,current=change.kind==="unrest"?faction(this.state,key).unrest:this.state.tensions[key]??2,before=change.before!;if(current===before)continue;plans.push({id:`restore-race-stat:${source.id}:${source.entryGeneration}:${change.kind}:${encodeURIComponent(key)}:${current}:${before}`,label:`Rotate ${this.def(source).name}: restore ${change.kind==="unrest"?this.name(key)+" unrest":key} from ${current} to ${before}`,source,kind:change.kind,key,before});}
+    }
+    return plans;
+  }
   private fleetRecoveryPlans(actor:string){
     const plans:Array<{id:string;source:CardInstance;target:CardInstance}>=[];
     for(const source of controlled(this.state,actor)){
@@ -13208,7 +13267,7 @@ export class Engine {
         this.effectiveBoldTraits(card).some(trait => trait.replace(/\.$/, "").toLowerCase() === discount.trait.toLowerCase())).length;
     }
     if (definition.primaryType === "character" && definition.printedRace && definition.printedRace !== "Neutral" && definition.printedRace !== seat.race && definition.printedRace !== "Psi Corps") {
-      cost = baseCost * 2;
+      if(!(cardBehavior?.character?.normalSponsorWithBabylonFleet && controlled(this.state,seat.seatId).some(source=>this.inPlay(source) && babylon5Fleet(this.def(source)))))cost = baseCost * 2;
     }
     if (definition.primaryType === "character" && (definition.printedAbilities.leadership ?? 0) > 0) {
       for (const group of controlled(this.state, seat.seatId)) {
@@ -13433,6 +13492,8 @@ export class Engine {
     const race = this.race(card);
     const racial = race && race !== "Neutral" && race !== seat.race ? base * 2 : base;
     let cost = racial + controlled(this.state, seat.seatId, "innerCircle").length;
+    const locationDiscount=!this.hostTextBlanked(card)?this.behavior(card)?.character?.promotionDiscountWithRacialLocation:undefined;
+    if(locationDiscount && controlled(this.state,seat.seatId).some(source=>this.inPlay(source) && this.def(source).primaryType==="location" && this.race(source)===locationDiscount.race && (!locationDiscount.nonHomeworld || !this.behavior(source)?.location?.racialHomeworld && !this.def(source).boldTraits.some(trait=>/homeworld/i.test(trait)))))cost-=locationDiscount.amount;
     const ignoredTraits = new Set(controlled(this.state, seat.seatId).filter(source => this.inPlay(source) && !source.neutralized && !this.hostTextBlanked(source))
       .map(source => this.behavior(source)?.group?.promotionIgnoreInnerCircleTrait).filter((trait): trait is string => Boolean(trait)));
     for (const trait of ignoredTraits) {
@@ -17173,6 +17234,8 @@ export class Engine {
     this.state.changeLog.push({
       id: `chg-${this.state.nextSerial++}`,
       kind: "tension",
+      turn:this.state.turn,
+      before:(this.state.tensions[key]??2)-amount,
       tensionKey: key,
       amount,
       sequence: this.state.sequence,
@@ -17185,6 +17248,7 @@ export class Engine {
     this.state.changeLog.push({
       id: `chg-${this.state.nextSerial++}`,
       kind: "unrest",
+      before:faction(this.state,seatId).unrest-amount,
       unrestSeatId: seatId,
       turn: this.state.turn,
       amount,

@@ -872,6 +872,10 @@ export type DamageProtectionSpec =
   | { kind: "reduce"; amount: number; targetRace: string; scope: "all-damage" | "attacked" };
 
 export interface CharacterBehavior {
+  retrievalAction?: {from:"deck"|"discard";filter:"babylon-fleet"|"named"|"home-defense-fleet"|"contingency";name?:string;selection:"first"|"choose";discardSource?:boolean;discardHandType?:CardType;influence?:number;loseInfluence?:number;attachAmbassador?:boolean};
+  restoreRaceTurnStats?: string;
+  normalSponsorWithBabylonFleet?: boolean;
+  promotionDiscountWithRacialLocation?: {race:string;amount:number;nonHomeworld:boolean};
   disaffectedSponsorRace?:string;
   fixedPromotionWithPsiCopAmbassador?:number;
   promoteCorpsDiscountPerInnerCirclePsiCop?:boolean;
@@ -2253,6 +2257,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"character.coplann",character:{personalityNames:["Hedronn"],canReplaceNamed:["Hedronn"],removeNamedOnEntry:["Hedronn"],onReplaceBanTarget:true,transferAllReplacementAttachments:true,transferReplacementMarks:true,purgeMarkOnEntry:"vorlon",attackedResistancePerInnerCircleTrait:"Warrior Caste"}}),
   behavior({id:"character.dodger",character:{canReplaceNamed:["Private Durman"],removeNamedOnEntry:["Private Durman"],onReplaceBanTarget:true,activated:{rotate:true,discardSelf:true,target:"any-in-play",targetLostAftermathOnControlledCharacter:true,validateTargets:true,ops:[{op:"discardTarget"}]}}}),
   behavior({id:"character.prime-minister-refa",character:{canReplaceNamed:["Lord Refa"],mustReplaceNamed:["Lord Refa"],replacementTerms:{cost:15,ambassadorOnly:true,discountTraits:["Lord","Lady","Minister"]},transferAllReplacementAttachments:true,transferReplacementMarks:true,bonusTransferredMarkTypes:true,traitCostDiscountPerMark:{traits:["Lord","Lady","Minister"],mark:"destiny"}}}),
+  behavior({id:"character.leonard-anderson",character:{normalSponsorWithBabylonFleet:true,retrievalAction:{from:"deck",filter:"babylon-fleet",selection:"choose",discardHandType:"fleet"}}}),
+  behavior({id:"character.lord-kiro",character:{retrievalAction:{from:"deck",filter:"named",name:"The Eye",selection:"choose",discardSource:true,attachAmbassador:true}}}),
+  behavior({id:"character.luis-santiago",character:{cannotInnerCircle:true,restoreRaceTurnStats:"Human"}}),
+  behavior({id:"character.minister-chorlini",character:{retrievalAction:{from:"deck",filter:"home-defense-fleet",selection:"first",influence:2},abilityWhile:{ability:"leadership",amount:3,whileLeading:true,leadingFleetRole:"oppose",targetsController:true},promotionDiscountWithRacialLocation:{race:"Centauri",amount:3,nonHomeworld:true}}}),
+  behavior({id:"character.minister-durano",character:{cannotGainMarks:["strife"],ignoredMarks:["strife"],retrievalAction:{from:"discard",filter:"contingency",selection:"choose",loseInfluence:1}}}),
   behavior({id:"enhancement.biased-reporting",enhancement:{targetFaction:true,targetSelfFaction:true,activated:{rotate:true,target:"conflict",validateTargets:true,requireFactionEnhancement:true,ops:[{op:"damageAttackingParticipantCharactersBeforeExchange",amount:1}]}}}),
   behavior({id:"enhancement.cocksure",enhancement:{targetFaction:true,resolutionParticipantNonzeroBonus:{trait:"Nightwatch",amount:1,perMark:"conspiracy"}}}),
   behavior({id:"enhancement.minbari-fighting-pike",enhancement:{attachTo:"character",exclusiveWeapon:true,hostControl:"any",hostGrantsPrintedMarks:true,entryHostAnyOf:{races:["Minbari"],traits:["Ranger"],names:["Marcus Cole"]},hostMarkWhileConflictType:{type:"intrigue",mark:"strife",amount:1}}}),
