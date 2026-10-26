@@ -36,7 +36,8 @@ export function effectiveTraits(state: MatchState, card: CardInstance, definitio
     return getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.enhancement?.hostBoldTraits ?? [];
   });
   const isa=activeRangers(state,catalog) && (babylon5Fleet(definition) || [...definition.boldTraits,...aliases,...granted,...acquired].some(trait=>/\bRanger\b/i.test(trait))) ? ["ISA"] : [];
-  return [...new Set([...definition.boldTraits, ...aliases, ...granted,...acquired,...isa])].filter(trait => !card.suppressedBoldTraits.some(suppressed => suppressed.toLowerCase() === trait.toLowerCase()));
+  const forbidCorps=Object.values(state.instances).some(source=>source.attachedTo===card.id && !source.neutralized && ["support","innerCircle"].includes(source.zone) && !cardTextBlanked(state,source,catalog) && getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.enhancement?.hostCannotBePsiCorps);
+  return [...new Set([...definition.boldTraits, ...aliases, ...granted,...acquired,...isa])].filter(trait => !(forbidCorps && /psi corps/i.test(trait)) && !card.suppressedBoldTraits.some(suppressed => suppressed.toLowerCase() === trait.toLowerCase()));
 }
 
 /** Attack-local White Star Fleet permission; never a placed or permanent mark. */
@@ -810,6 +811,7 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
     }
   }
   if (!floorValue && ability === "psi" && (definition.printedAbilities.psi ?? 0) <= 0 && total > 0) total += card.continuous.filter(mod => mod.ability === "psi" && mod.requiresExistingPsi && !mod.afterModifiers && continuousActive(state, mod)).reduce((sum, mod) => sum + mod.amount, 0);
+  if(!blocksIncrease && ability==="psi" && total>0 && state.conflicts.some(conflict=>(conflict.status==="initiated" || conflict.status==="resolved") && state.factions.find(seat=>seat.seatId===conflict.initiatorSeat)?.psiCorps && conflict.commitments.some(entry=>entry.instanceId===card.id && entry.role==="oppose" && (entry.entryGeneration===undefined || entry.entryGeneration===card.entryGeneration) && actionActive(state,entry.cardActionId))))for(const {source,effect}of tableEnhancements(state,catalog))if(source.attachedTo===card.id && effect.hostPsiOpposingCorpsFaction)total+=effect.hostPsiOpposingCorpsFaction;
   if(!blocksIncrease && ability==="diplomacy")for(const {source,effect}of tableEnhancements(state,catalog))if(source.attachedTo===card.id && effect.hostDiplomacyPerCouncilYes)total+=1+(source.effectCounters?.councilYes??0);
   if(!blocksIncrease && total>0)for(const {source,effect} of tableEnhancements(state,catalog))if(source.attachedTo===card.id && source.convertedCardType==="enhancement" && effect.nonzeroAbilityBonus)total+=effect.nonzeroAbilityBonus;
   const allBonus=behavior?.character?.allAbilitiesWhileConflictTrait;

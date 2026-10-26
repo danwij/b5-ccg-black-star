@@ -2322,3 +2322,16 @@ The five-printing worksheet is `docs/conquest-five.md` (owner:44, owner:86, owne
 - `victoryAllFactionHomeworlds` joins the normal simultaneous victory boundary. Species homeworlds count toward the three-homeworld total; only printed faction homeworlds satisfy each faction's requirement. Zhabar satisfies Non-Aligned factions, whereas Melat and Brakir do not.
 
 Native and ruling cases are in `phase4-conquest-five.test.ts`, recipient and semantic choices in `conquest-five-choice.test.ts`, and all five matrix routes in `conquest-five-fixtures.ts`.
+
+
+## Aftermath redirection and agenda qualification
+
+The five-printing worksheet is `docs/qualification-five.md` (owner:385, owner:983, owner:1179, owner:1238 and owner:1261).
+
+- `simpleAmbassadorTarget` is trusted target metadata, not a runtime text heuristic. Quality Leadership extends only these ambassador-only targets to controlled characters; Neroon supplies a physical-host alternative while retaining additional target restrictions. Faction effects and non-targeting ambassador instructions do not acquire character targets. The existing aftermath choice and final validation paths preserve actor, outcome, participation, marks, per-host uniqueness and both card entry generations.
+- `redirectOwnAmbassadorAftermath` follows the chosen Neroon printing and controller. Its personality aliases include the starting Neroon and the reviewed Alyt/Shai Alyt replacement chain, while the imported printing identity remains unchanged. Persistent redirected aftermaths stay attached to the chosen host rather than moving to a later ambassador.
+- `agendaUnrestUpkeep` adds a serialized pay-or-blank opportunity at end Ready. It binds source, agenda, controller, Ready round, turn and displayed unrest cost. `agendaQualificationReadyRound` prevents a duplicate charge and survives a reversed enhancement discard. Failure creates ordinary turn-limited text suppression; later source departure does not undo completed blanking.
+- `checkAgendaSponsorAtEndReady` reuses the authoritative requirements-only sponsorship gate. Ready sponsors and available influence are ignored, while identity, mark and printed admission restrictions remain. The published Limited-already-in-play restriction is retained. The check runs at the boundary and does not retroactively blank an agenda that becomes ineligible later.
+- Rogue uses fully healed telepath admission, a conditional opposition bonus against the Psi Corps faction, a prohibition on acquiring Psi Corps character status and a host-faction sponsorship ban for the Psi Cop trait. These are separate from faction membership, an opposing character's traits, replacement and put-into-play. Host custody, blanking and departure are live dependencies; the bonus cannot create Psi when a qualifying Latent Telepath has left.
+
+Native and source-linked cases: `phase4-qualification-five.test.ts`; semantic choices: `qualification-five-choice.test.ts`; all five matrix routes: `qualification-five-fixtures.ts`.

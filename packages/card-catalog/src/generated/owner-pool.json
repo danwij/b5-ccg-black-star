@@ -19675,7 +19675,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "The target agenda's controller must apply influence equal to his unrest at the end of each Ready round or the agenda is blanked for the rest of the turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.dissent"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "dissent.webp"
@@ -19692,9 +19694,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, agenda] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: enhancement.dissent; docs/qualification-five.md; phase4-qualification-five.test.ts; qualification-five-choice.test.ts; R1 Teep/personality/Ready/blanking; R2:p32:e6,p95:e8-e9,p80:e7,p100:e4.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -50320,7 +50322,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You may choose to play aftermath cards which target your ambassador on Neroon instead.  If this is done, anytime the card refers to your ambassador, it affects Neroon instead."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.neroon-aftermath"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "neroon.webp"
@@ -50337,9 +50341,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.neroon-aftermath; docs/qualification-five.md; phase4-qualification-five.test.ts; qualification-five-choice.test.ts; R1 Teep/personality/Ready/blanking; R2:p32:e6,p95:e8-e9,p80:e7,p100:e4.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -60251,7 +60255,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target your faction. You may play aftermaths which can normally only target an ambassador on any other character you control instead."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.quality-leadership"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "quality_leadership.webp"
@@ -60268,9 +60274,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: enhancement.quality-leadership; docs/qualification-five.md; phase4-qualification-five.test.ts; qualification-five-choice.test.ts; R1 Teep/personality/Ready/blanking; R2:p32:e6,p95:e8-e9,p80:e7,p100:e4.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -63260,7 +63266,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "At the end of the Ready round, any play that no longer has the ability to sponsor his agenda has that agenda blanked for the rest of the turn.."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.reservations"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "reservations.webp"
@@ -63277,9 +63285,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, agenda] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: enhancement.reservations; docs/qualification-five.md; phase4-qualification-five.test.ts; qualification-five-choice.test.ts; R1 Teep/personality/Ready/blanking; R2:p32:e6,p95:e8-e9,p80:e7,p100:e4.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -64326,7 +64334,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a Neutral teep who you control. The target gains +2 Psi while opposing a conflict initiated by the Psi Corps faction. The target cannot become a Psi Corps character. The target's faction cannot sponsor Psi Cops."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.rogue"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "rogue.webp"
@@ -64343,9 +64353,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, psi-corps] wave=politics",
+    "coverageNote": "Enabled published-original-v1: enhancement.rogue; docs/qualification-five.md; phase4-qualification-five.test.ts; qualification-five-choice.test.ts; R1 Teep/personality/Ready/blanking; R2:p32:e6,p95:e8-e9,p80:e7,p100:e4.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

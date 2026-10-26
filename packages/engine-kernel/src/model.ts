@@ -105,6 +105,7 @@ export interface ReadyActionReceipt {
   dispositions: Array<{actionId:string;revision:number;before:{canceled:boolean;preserved:boolean};after:{canceled:boolean;preserved:boolean};sourceId:string;generation:number}>;
 }
 export interface CardInstance {
+  agendaQualificationReadyRound?:number;
   drawUpkeepTurn?:number;
   replacementTreatmentPending?:boolean;
   rowRevision?:number;
@@ -497,7 +498,7 @@ export interface OperationRecord {
   readyReceipt?: ReadyActionReceipt;
   afterModifiers?: boolean;
   zoneBefore?: CardInstance["zone"];
-  discardedEnhancement?: Pick<CardInstance, "zone" | "attachedTo" | "hostAbilitySelection" | "hostAbilitySnapshot" | "chosenSponsorshipRace" | "linkedInstanceId" | "continuous" | "printedDelta" | "enhancedFactionSeat" | "combatRestrictions" | "sustainedAbility" | "neutralizedAtGeneration" | "readySkips" | "entryGeneration" | "convertedCardType" | "convertedSubtypes" | "conversionMargin" | "readyCounterRound" | "readyHealingRound" | "effectCounters" | "resolutionDamageTurn"> & {chaos?:number};
+  discardedEnhancement?: Pick<CardInstance, "zone" | "attachedTo" | "hostAbilitySelection" | "hostAbilitySnapshot" | "chosenSponsorshipRace" | "linkedInstanceId" | "continuous" | "printedDelta" | "enhancedFactionSeat" | "combatRestrictions" | "sustainedAbility" | "neutralizedAtGeneration" | "readySkips" | "entryGeneration" | "convertedCardType" | "convertedSubtypes" | "conversionMargin" | "readyCounterRound" | "readyHealingRound" | "effectCounters" | "resolutionDamageTurn" | "agendaQualificationReadyRound"> & {chaos?:number};
   discardedChildren?: Array<{ id: string; zone: CardInstance["zone"]; generation: number }>;
   priorController?: string;
   zoneChange?: "promote" | "discard";

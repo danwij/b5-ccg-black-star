@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 829 blocked printings; 39 assessed; 790 unreviewed. 96 work packages cover the assessed sample. These are not 96 missing engine primitives.
+Current generated pool: 824 blocked printings; 38 assessed; 786 unreviewed. 97 work packages cover the assessed sample. These are not 97 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,26 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### target-and-agenda-qualification-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Ambassador aftermath redirection, end-Ready agenda qualification and Neutral telepath Corps restrictions.
+
+Cards:
+
+- Dissent (owner:385; enhancement; enabled)
+- Neroon (owner:983; character; enabled)
+- Quality Leadership (owner:1179; enhancement; enabled)
+- Reservations (owner:1238; enhancement; enabled)
+- Rogue (owner:1261; enhancement; enabled)
+
+Existing code to inspect: docs/qualification-five.md; R1 Teep/personality/blanking; R2:p32:e6,p95:e8-e9,p80:e7,p100:e4.
+
+Remaining assessment/work: Completed all five full printings with explicit ambassador-target metadata and entry-safe choices, Neroon personality aliases, end-Ready agenda qualification, serialized Dissent payment/failure, fully-healed telepath admission and live Corps restrictions. Full regression: 22,926 tests across 249 files, including all 16,025 matrix cases; 46 native and four client tests pass. Exact-five immutable-data audit passes. Typecheck preserves 249 baseline diagnostics with none added or removed. Pool: 892 enabled / 824 blocked / 13 overlay-linked.
+
+Acceptance focus: Simple ambassador targets versus extra requirements and faction effects; physical Neroon identity; legal alternate hosts and revalidation; real Dissent payment/failure opportunity; sponsor eligibility without resources; source and host lifetimes, Psi Cop taxonomy, Corps faction versus character, snapshots, reversal and all five matrix layers.
 
 ### conquest-five
 
@@ -915,18 +935,17 @@ Acceptance focus: Legal versus illegal negotiated obligations, both-player autho
 
 ### target-mark-and-corps-host-policies
 
-Classification: extension-needed. Currently blocked: 2.
+Classification: extension-needed. Currently blocked: 1.
 
 Capability: Faction target mark requirements and conditional Corps-host restrictions.
 
 Cards:
 
 - Lise Hampton (owner:812; character; blocked)
-- Rogue (owner:1261; enhancement; blocked)
 
 Existing code to inspect: Lise Hampton and Rogue owner printings; active attachment Corps oracle; participation-control and Corps-combat worksheets.
 
-Remaining assessment/work: Keep both blocked. Lise needs the complete targeted-card Conspiracy requirement across play routes, plus her attack prohibition. Rogue needs Neutral-teep entry, a Corps-initiated opposition bonus, prohibition on Corps conversion and a host-faction Psi Cops sponsorship ban. Existing Corps classification alone does not implement either full printing.
+Remaining assessment/work: Lise remains blocked pending the complete targeted-card Conspiracy requirement across play routes and her attack prohibition. Rogue moved to target-and-agenda-qualification-five, including fully-healed Neutral-teep admission, Corps-faction opposition, Corps designation prohibition and host-faction Psi Cop sponsorship restrictions.
 
 Acceptance focus: Entry versus continuous requirements, source blanking/departure/control changes, targeting cards versus factions, mark shortages and rechecks, all conversion routes and exact named Psi Cops admission. Planning only, with no claimed unlock count.
 

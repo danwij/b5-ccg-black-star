@@ -866,6 +866,7 @@ export type DamageProtectionSpec =
   | { kind: "reduce"; amount: number; targetRace: string; scope: "all-damage" | "attacked" };
 
 export interface CharacterBehavior {
+  redirectOwnAmbassadorAftermath?:boolean;
   resolutionOppositionPerLocation?:boolean;
   readyPsiGrowth?:number;
   resolutionDiscardAtRestingPsi?:number;
@@ -1150,6 +1151,13 @@ export interface GroupBehavior {
 
 /** Enhancement continuous / activated effects. */
 export interface EnhancementBehavior {
+  redirectSimpleAmbassadorAftermath?:boolean;
+  agendaUnrestUpkeep?:boolean;
+  checkAgendaSponsorAtEndReady?:boolean;
+  requireHostTeep?:boolean;
+  hostCannotBePsiCorps?:boolean;
+  hostFactionForbidSponsorTraits?:string[];
+  hostPsiOpposingCorpsFaction?:number;
   recaptureLocationConflict?:boolean;
   requireHostSponsoredAndCaptured?:boolean;
   hostControllerUnrestOnEntry?:number;
@@ -1654,6 +1662,7 @@ export interface EnhancementOpenControlByPurge {
 }
 
 export interface AftermathBehavior {
+  simpleAmbassadorTarget?:boolean;
   settlement?:"front-page"|"rivalry"|"techno-virus"|"rumors"|"damned";
   recovery?:"enhancements"|"conflict-casualties"|"loyal-character"|"replacement-character";
   cancelCouncilVoteOnBallot?:boolean;
@@ -2079,6 +2088,11 @@ function behavior(entry: Behavior): Behavior {
 }
 
 const BASE_BEHAVIORS: readonly Behavior[] = [
+  behavior({id:"enhancement.dissent",enhancement:{attachTo:"any-in-play",requireHostType:"agenda",hostControl:"any",allowNeutralizedHost:true,agendaUnrestUpkeep:true}}),
+  behavior({id:"character.neroon-aftermath",character:{personalityNames:["Neroon","Alyt Neroon","Shai Alyt Neroon"],redirectOwnAmbassadorAftermath:true}}),
+  behavior({id:"enhancement.quality-leadership",enhancement:{targetFaction:true,targetSelfFaction:true,redirectSimpleAmbassadorAftermath:true}}),
+  behavior({id:"enhancement.reservations",enhancement:{global:true,checkAgendaSponsorAtEndReady:true}}),
+  behavior({id:"enhancement.rogue",enhancement:{attachTo:"character",requireHostRace:"Neutral",requireHostTeep:true,allowNeutralizedHost:true,hostCannotBePsiCorps:true,hostFactionForbidSponsorTraits:["Psi Cop"],hostPsiOpposingCorpsFaction:2}}),
   behavior({id:"conflict.armed-resistance",conflict:{conflictType:"intrigue",resolveFirst:false,rewardMargin:10,multiSide:false,war:false,automaticOpposition:0,onWin:[],onLose:[]}}),
   behavior({id:"contingency.age-of-conquest",contingency:{trigger:"conquerLocation",attachTo:"agenda",forbiddenHostBehavior:"agenda.imperialism",requiresConflictCard:false,conquestReward:{influence:2,draw:3},ops:[]}}),
   behavior({id:"enhancement.armed-resistance",enhancement:{attachTo:"location",hostControl:"any",allowNeutralizedHost:true,requireHostSponsoredAndCaptured:true,recaptureLocationConflict:true,hostControllerUnrestOnEntry:1}}),
@@ -6287,7 +6301,8 @@ for (let amount = 1; amount <= 12; amount += 1) {
   }
 }
 
-export const BEHAVIORS: readonly Behavior[] = [...BASE_BEHAVIORS, ...AMOUNT_BEHAVIORS];
+const SIMPLE_AMBASSADOR_AFTERMATHS=new Set(["aftermath.amb-lose-dip-2", "aftermath.a-show-of-guile", "aftermath.amb-dip-1", "aftermath.amb-dip-2", "aftermath.amb-int-1", "aftermath.amb-int-2", "aftermath.amb-lead-1", "aftermath.amb-lead-2", "aftermath.amb-destiny", "aftermath.amb-int-dip-1", "aftermath.united-front", "aftermath.war-hero", "aftermath.personal-enemies", "aftermath.lamentations", "aftermath.at-a-standstill", "aftermath.chain-of-command"]);
+export const BEHAVIORS: readonly Behavior[] = [...BASE_BEHAVIORS, ...AMOUNT_BEHAVIORS].map(b=>SIMPLE_AMBASSADOR_AFTERMATHS.has(b.id)&&b.aftermath?{...b,aftermath:{...b.aftermath,simpleAmbassadorTarget:true}}:b);
 
 const byId = new Map(BEHAVIORS.map((entry) => [entry.id, entry]));
 byId.set("event.gain-1", byId.get("event.gain-one")!);

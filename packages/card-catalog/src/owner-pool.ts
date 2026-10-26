@@ -106,6 +106,7 @@ function toDefinition(face: OwnerCardFace, entry: TriageEntry): CardDefinition {
   const behaviorId = coverage === "enabled" ? mappedBehavior : undefined;
   const text = face.rulesText.trim() || face.boldText.trim() || face.name;
   const note =
+    [385,983,1179,1238,1261].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/qualification-five.md; phase4-qualification-five.test.ts; qualification-five-choice.test.ts; R1 Teep/personality/Ready/blanking; R2:p32:e6,p95:e8-e9,p80:e7,p100:e4.` :
     [44,86,605,1248,1469].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/conquest-five.md; phase4-conquest-five.test.ts; conquest-five-choice.test.ts; R1 conquest/contingencies/victory; R2:p100:e9-e10,p51:e6,p72:e3.` :
     [307,690,1218,1627,1634].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/persistent-enhancement-five.md; phase4-persistent-enhancement-five.test.ts; persistent-enhancement-five-choice.test.ts; R1 influence/aftermaths/war/Draw; R2:p53:e8,p3:e1,p123:e2,p134:e2-e4,p60:e6.` :
     coverage === "enabled"
