@@ -10858,7 +10858,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate your ambassador and select a target fleet. Call a Babylon 5 vote.  If the vote passes, Babylon 5 gains +1 influence and the target fleet loses Military equal to half Babylon 5's influence, rounded up, to a minimum ability of 1."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.censure"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "censure.webp"
@@ -10875,9 +10877,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil, activated-rotate] wave=politics",
+    "coverageNote": "Enabled published-original-v1: enhancement.censure; docs/council-host-five.md; phase4-council-host-five.test.ts; council-host-five-choice.test.ts; R1 vote/modifiers; R2:p17:e6,p56:e12-e13,p57:e1,p67:e10,p85:e6,p110:e3-e4.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -17074,7 +17076,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "The target ambassador's faction must have lost influence as a result of the conflict. The target's controller must discard all free cards drawn during the Draw round. Discard this aftermath when the target's faction initiates and wins a conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.defeated"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "defeated.webp"
@@ -17091,9 +17095,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: aftermath.defeated; docs/draw-services-five.md; phase4-draw-services-five.test.ts; draw-services-five-choice.test.ts; R1 Draw/rotation/costs; R2:p34:e8,p36:e6,p113:e7; RE p1 published Elizabeth Trent correction.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -21027,7 +21031,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple. Any player may sponsor this fleet at double normal influence cost.  If Drazi Sunhawk becomes damaged, discard it during next draw round."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.drazi-sunhawk"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "drazi_sunhawk.webp"
@@ -21044,9 +21050,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: fleet.drazi-sunhawk; docs/draw-services-five.md; phase4-draw-services-five.test.ts; draw-services-five-choice.test.ts; R1 Draw/rotation/costs; R2:p34:e8,p36:e6,p113:e7; RE p1 published Elizabeth Trent correction.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -21860,7 +21866,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "For each ready Inner Circle character the target faction rotates during the Draw round, that player may discard one card from his hand and draw one card from his deck."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.efficiency"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "efficiency.webp"
@@ -21877,9 +21885,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: enhancement.efficiency; docs/draw-services-five.md; phase4-draw-services-five.test.ts; draw-services-five-choice.test.ts; R1 Draw/rotation/costs; R2:p34:e8,p36:e6,p113:e7; RE p1 published Elizabeth Trent correction.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -22478,9 +22486,11 @@
     "identityClass": "limited",
     "printedText": "If Elizabeth Trent is not in your Inner Circle during the Draw Round, discard a random card from your hand.  As an action, you may apply any amount of influence to add +1 support to a target conflict for every point of influence applied.",
     "effectiveTextByRuleset": {
-      "published-original-v1": "If Elizabeth Trent is not in your Inner Circle during the Draw Round, discard a random card from your hand.  As an action, you may apply any amount of influence to add +1 support to a target conflict for every point of influence applied."
+      "published-original-v1": "Corporate. At the beginning of the Draw Round, if Elizabeth Trent is not in your Inner Circle, discard a random card from your hand. Action: rotate and apply X influence to target a conflict. Target gets +X support (to a side of your choice if more than one side can be supported)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.elizabeth-trent"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "elizabeth_trent.webp"
@@ -22494,12 +22504,21 @@
         "url": null,
         "category": "errata",
         "use": "Phase-4 owner-pool enablement"
+      },
+      {
+        "id": "RE-elizabeth-trent",
+        "title": "B5:CCG Engine Rules Summary — Errata to published cards",
+        "publicationDate": "2006-11-10",
+        "locator": "rule_books/2. Enginechanges.md p1, Elizabeth Trent",
+        "url": "rule_books/2. Enginechanges.md",
+        "category": "errata",
+        "use": "Published-card correction: rotate to apply X support; beginning-of-Draw random discard. Supersedes R2:p36:e6 repeated-activation permission."
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.elizabeth-trent; docs/draw-services-five.md; phase4-draw-services-five.test.ts; draw-services-five-choice.test.ts; R1 Draw/rotation/costs; R2:p34:e8,p36:e6,p113:e7; RE p1 published Elizabeth Trent correction.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -34327,7 +34346,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple. During the draw round you may apply 2 influence to draw the top card from your Crusade pile. (You may only do this once per turn no matter how many copies of this character are in play.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.ipx-official"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "ipx_official.webp"
@@ -34344,9 +34365,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.ipx-official; docs/draw-services-five.md; phase4-draw-services-five.test.ts; draw-services-five-choice.test.ts; R1 Draw/rotation/costs; R2:p34:e8,p36:e6,p113:e7; RE p1 published Elizabeth Trent correction.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -36816,7 +36837,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate your ambassador and select a target character. Call a Babylon 5 vote.  If the vote passes, B5 gains +1 influence and the target character loses Intrigue equal to half of Babylon 5's influence, rounded up, to minimum ability of 1."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.isolated"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "isolated.webp"
@@ -36833,9 +36856,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil, activated-rotate] wave=politics",
+    "coverageNote": "Enabled published-original-v1: enhancement.isolated; docs/council-host-five.md; phase4-council-host-five.test.ts; council-host-five-choice.test.ts; R1 vote/modifiers; R2:p17:e6,p56:e12-e13,p57:e1,p67:e10,p85:e6,p110:e3-e4.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -43554,7 +43577,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Hold a Babylon 5 vote.  If the vote passes, Babylon 5 gains +2 influence, and each ambassador who voted against the measure must abstain from the next Babylon 5 vote.."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.machiavellian-politics"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "machiavellian_politics.webp"
@@ -43571,9 +43596,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil] wave=politics",
+    "coverageNote": "Enabled published-original-v1: event.machiavellian-politics; docs/council-host-five.md; phase4-council-host-five.test.ts; council-host-five-choice.test.ts; R1 vote/modifiers; R2:p17:e6,p56:e12-e13,p57:e1,p67:e10,p85:e6,p110:e3-e4.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -50067,7 +50092,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target an ambassador. Each time the character's race votes No in a Babylon 5 vote, place a Nay-Sayer Token on this card. The target counts -1 Diplomacy for each Nay-Sayer Token on this card."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.nay-sayer"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "nay-sayer.webp"
@@ -50084,9 +50111,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil] wave=politics",
+    "coverageNote": "Enabled published-original-v1: enhancement.nay-sayer; docs/host-ability-five.md; phase4-host-ability-five.test.ts; host-ability-five-choice.test.ts; R1 abilities/Ready/votes; R2:p56:e9,p17:e5,p99:e7,p108:e14,p131:e8.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -53625,7 +53652,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target faction's race must abstain from the next Babylon 5 vote.  Discard after that vote."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.ostracized"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "ostracized.webp"
@@ -53642,9 +53671,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil, aftermath-targeting] wave=politics",
+    "coverageNote": "Enabled published-original-v1: aftermath.ostracized; docs/council-host-five.md; phase4-council-host-five.test.ts; council-host-five-choice.test.ts; R1 vote/modifiers; R2:p17:e6,p56:e12-e13,p57:e1,p67:e10,p85:e6,p110:e3-e4.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -59711,7 +59740,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If target character does not have a Destiny Mark, discard this enhancement.  As an action, the character's controller may rotate this enhancement and apply 2 influence to give the target character +2 Diplomacy for the rest of the turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.pulling-strings"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "pulling_strings.webp"
@@ -59728,9 +59759,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, activated-rotate, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: enhancement.pulling-strings; docs/host-ability-five.md; phase4-host-ability-five.test.ts; host-ability-five-choice.test.ts; R1 abilities/Ready/votes; R2:p56:e9,p17:e5,p99:e7,p108:e14,p131:e8.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -60061,7 +60092,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a participant character.  Once per turn, the target character may, as an action, gain +2 to any ability for the rest of the turn.  At the end of each turn he does so, he suffers 2 points of damage."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.pushing-limits"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "pushing_limits.webp"
@@ -60078,9 +60111,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, aftermath-targeting] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: aftermath.pushing-limits; docs/host-ability-five.md; phase4-host-ability-five.test.ts; host-ability-five-choice.test.ts; R1 abilities/Ready/votes; R2:p56:e9,p17:e5,p99:e7,p108:e14,p131:e8.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -69455,7 +69488,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate your ambassador and target a character. Call a Babylon 5 vote.  If the passes Babylon 5 gains +1 influence and the target character loses Diplomacy equal to half Babylon 5's influence, rounded up, to a minimum ability of 1."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.shunned"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "shunned.webp"
@@ -69472,9 +69507,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil, activated-rotate] wave=politics",
+    "coverageNote": "Enabled published-original-v1: enhancement.shunned; docs/council-host-five.md; phase4-council-host-five.test.ts; council-host-five-choice.test.ts; R1 vote/modifiers; R2:p17:e6,p56:e12-e13,p57:e1,p67:e10,p85:e6,p110:e3-e4.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -73532,7 +73567,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate to give your ambassador +1 to all of his non-zero abilities for the rest of this turn. Sycophant may not sustain this action. During each ready round, move Sycophant to the supporting row of the player (if any) with the single most influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.sycophant"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "sycophant.webp"
@@ -73549,9 +73586,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.sycophant; docs/host-ability-five.md; phase4-host-ability-five.test.ts; host-ability-five-choice.test.ts; R1 abilities/Ready/votes; R2:p56:e9,p17:e5,p99:e7,p108:e14,p131:e8.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -78400,7 +78437,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple. This character becomes loyal to your race when you sponsor him. While Thug is a Nightwatch character, he gains +1 Intrigue and a Strife Mark, and may rotate to give a Nightwatch character loyal to your race a Strife Mark for the rest of this turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.thug"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "thug.webp"
@@ -78417,9 +78456,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, activated-rotate] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.thug; docs/host-ability-five.md; phase4-host-ability-five.test.ts; host-ability-five-choice.test.ts; R1 abilities/Ready/votes; R2:p56:e9,p17:e5,p99:e7,p108:e14,p131:e8.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

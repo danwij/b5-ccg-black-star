@@ -106,6 +106,9 @@ function toDefinition(face: OwnerCardFace, entry: TriageEntry): CardDefinition {
   const behaviorId = coverage === "enabled" ? mappedBehavior : undefined;
   const text = face.rulesText.trim() || face.boldText.trim() || face.name;
   const note =
+    [978,1168,1175,1439,1535].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/host-ability-five.md; phase4-host-ability-five.test.ts; host-ability-five-choice.test.ts; R1 abilities/Ready/votes; R2:p56:e9,p17:e5,p99:e7,p108:e14,p131:e8.` :
+    [211,720,851,1048,1359].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/council-host-five.md; phase4-council-host-five.test.ts; council-host-five-choice.test.ts; R1 vote/modifiers; R2:p17:e6,p56:e12-e13,p57:e1,p67:e10,p85:e6,p110:e3-e4.` :
+    [334,411,429,440,670].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/draw-services-five.md; phase4-draw-services-five.test.ts; draw-services-five-choice.test.ts; R1 Draw/rotation/costs; R2:p34:e8,p36:e6,p113:e7; RE p1 published Elizabeth Trent correction.` :
     [276,351,454,539,1390].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/obligation-five.md; phase4-obligation-five.test.ts; obligation-five-choice.test.ts; R1 Won/Action/Draw/modifiers; R2:p113:e7.` :
     [385,983,1179,1238,1261].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/qualification-five.md; phase4-qualification-five.test.ts; qualification-five-choice.test.ts; R1 Teep/personality/Ready/blanking; R2:p32:e6,p95:e8-e9,p80:e7,p100:e4.` :
     [44,86,605,1248,1469].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/conquest-five.md; phase4-conquest-five.test.ts; conquest-five-choice.test.ts; R1 conquest/contingencies/victory; R2:p100:e9-e10,p51:e6,p72:e3.` :
@@ -118,6 +121,8 @@ function toDefinition(face: OwnerCardFace, entry: TriageEntry): CardDefinition {
           ? `Blocked pending ${gates.join("/")}: ${entry.notes}`
           : blockedReason(entry, face.rulesText);
 
+  // RE p1 published-card erratum; never change the immutable printed layer.
+  const elizabethErrata = face.id==="owner:440" && face.name==="Elizabeth Trent" && face.rulesText.replace(/\s+/g," ").trim()==="If Elizabeth Trent is not in your Inner Circle during the Draw Round, discard a random card from your hand. As an action, you may apply any amount of influence to add +1 support to a target conflict for every point of influence applied.";
   const guerillasVariableCost = face.id === "owner:610" && face.name === "Guerillas" && face.rulesText === "The cost to sponsor this enhancement is equal to the number of players in the game. Each player's power is reduced by an amount equal to 1 less than his Unrest.";
 
   return {
@@ -145,7 +150,7 @@ function toDefinition(face: OwnerCardFace, entry: TriageEntry): CardDefinition {
     identityClass: identityClassFrom(`${face.rulesText} ${face.boldText}`, primaryType),
     ...(/^(?:(?:unique|limited|multiple)\.?\s+)*irrevocable\b/i.test(face.rulesText.trim()) ? { irrevocable: true } : {}),
     printedText: text,
-    effectiveTextByRuleset: { [RULESET]: text },
+    effectiveTextByRuleset: { [RULESET]: elizabethErrata ? "Corporate. At the beginning of the Draw Round, if Elizabeth Trent is not in your Inner Circle, discard a random card from your hand. Action: rotate and apply X influence to target a conflict. Target gets +X support (to a side of your choice if more than one side can be supported)." : text },
     behaviorRefsByRuleset: behaviorId ? { [RULESET]: behaviorId } : {},
     clarificationIds: [],
     imageRefs: face.imageFile ? [face.imageFile] : [],
@@ -159,6 +164,7 @@ function toDefinition(face: OwnerCardFace, entry: TriageEntry): CardDefinition {
         category: "errata",
         use: "Phase-4 owner-pool enablement",
       },
+      ...(elizabethErrata ? [{id:"RE-elizabeth-trent",title:"B5:CCG Engine Rules Summary — Errata to published cards",publicationDate:"2006-11-10",locator:"rule_books/2. Enginechanges.md p1, Elizabeth Trent",url:"rule_books/2. Enginechanges.md",category:"errata" as const,use:"Published-card correction: rotate to apply X support; beginning-of-Draw random discard. Supersedes R2:p36:e6 repeated-activation permission."}] : []),
       ...(guerillasVariableCost ? [{ id: "R2-guerillas-cost", title: "Babylon 5 Rulings Update", publicationDate: "1999-08-12", locator: "Guerillas; PDF p48 (compiled 17 July 2001)", url: "https://obj.vassalengine.org/images/b/b1/Rulings.pdf", category: "rulings" as const, use: "Undefined cost for cost-referencing effects; calculate sponsorship price separately." }] : []),
     ],
     coverageByRuleset: { [RULESET]: coverage },

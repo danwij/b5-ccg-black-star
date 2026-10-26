@@ -105,6 +105,9 @@ export interface ReadyActionReceipt {
   dispositions: Array<{actionId:string;revision:number;before:{canceled:boolean;preserved:boolean};after:{canceled:boolean;preserved:boolean};sourceId:string;generation:number}>;
 }
 export interface CardInstance {
+  councilPenaltyActive?:boolean;
+  discardOnDrawTurn?:number;
+  drawPenaltyTurn?:number;
   actionStartPaymentTurn?:number;
   abilityZeroUntilTurn?:Partial<Record<AbilityName,number>>;
   actionDutyPaid?:Record<string,number>;
@@ -448,6 +451,7 @@ export type OperationKind =
   | "readyAction"
   | "forcedRotation"
   | "scheduledInfluence"
+  | "councilAbstention"
   | "drawObligation"
   | "readyPayment"
   | "eventZoneChange"
@@ -504,7 +508,7 @@ export interface OperationRecord {
   readyReceipt?: ReadyActionReceipt;
   afterModifiers?: boolean;
   zoneBefore?: CardInstance["zone"];
-  discardedEnhancement?: Pick<CardInstance, "zone" | "attachedTo" | "hostAbilitySelection" | "hostAbilitySnapshot" | "chosenSponsorshipRace" | "linkedInstanceId" | "continuous" | "printedDelta" | "enhancedFactionSeat" | "combatRestrictions" | "sustainedAbility" | "neutralizedAtGeneration" | "readySkips" | "entryGeneration" | "convertedCardType" | "convertedSubtypes" | "conversionMargin" | "readyCounterRound" | "readyHealingRound" | "effectCounters" | "resolutionDamageTurn" | "agendaQualificationReadyRound" | "actionStartPaymentTurn" | "actionDutyPaid" | "actionDutyOffered"> & {chaos?:number};
+  discardedEnhancement?: Pick<CardInstance, "zone" | "attachedTo" | "hostAbilitySelection" | "hostAbilitySnapshot" | "chosenSponsorshipRace" | "linkedInstanceId" | "continuous" | "printedDelta" | "enhancedFactionSeat" | "combatRestrictions" | "sustainedAbility" | "neutralizedAtGeneration" | "readySkips" | "entryGeneration" | "convertedCardType" | "convertedSubtypes" | "conversionMargin" | "readyCounterRound" | "readyHealingRound" | "effectCounters" | "resolutionDamageTurn" | "agendaQualificationReadyRound" | "actionStartPaymentTurn" | "actionDutyPaid" | "actionDutyOffered" | "discardOnDrawTurn" | "drawPenaltyTurn" | "councilPenaltyActive"> & {chaos?:number};
   discardedChildren?: Array<{ id: string; zone: CardInstance["zone"]; generation: number }>;
   priorController?: string;
   zoneChange?: "promote" | "discard";
@@ -683,6 +687,10 @@ export interface DrawRecord extends DrawContext {
 }
 
 export interface MatchState {
+  councilAbstentions?:Array<{id:string;ambassadorId:string;generation:number;seatId:string;sourceVoteId:string}>;
+  drawServiceUses?:Record<string,number>;
+  drawRotationOffers?:Array<{id:string;sourceId:string;sourceGeneration:number;hostId:string;hostGeneration:number;rotation:number;actor:string;turn:number}>;
+  drawRotationResume?:{pending:PendingChoice|null};
   immediateDeclaration?:{actor:string;eventId:string;generation:number;beforeIds:string[];cursor:number;ordinal:number;choosing:boolean};
   declarationSourceUses?:Array<{actor:string;turn:number;key:string}>;
   pendingDeclarationSource?:{actor:string;key:string};
@@ -706,6 +714,11 @@ export interface MatchState {
   voteRound?: {
     id:string;kind:"council"|"isa"|"player";phase:"before"|"ballot"|"passed"|"done";
     passed?:boolean;passivesApplied?:boolean;yesAmbassadors:Array<{id:string;generation:number;seatId:string}>;
+    noRaces?:string[];noPassivesApplied?:boolean;
+    noAmbassadors?:Array<{id:string;generation:number;seatId:string}>;
+    abstentionIds?:string[];
+    raceAbstentions?:Array<{id:string;generation:number;race:string}>;
+    sponsored?:{actor:string;id:string;generation:number};
     ballot?:{order:string[];index:number;votes:Record<string,string>;isa:boolean;league:boolean;playerVote:boolean;ordered:boolean};
     after?:{aftermathPlayId?:string;afterConflictId?:string};
   };
@@ -718,6 +731,8 @@ export interface MatchState {
   discardUnknown?: Record<string, string[]>;
   discardCommandContinuation?: DiscardCommandContinuation;
   participationEffects?:ParticipationEffect[];
+  hostBoostUses?:Array<{id:string;generation:number;turn:number}>;
+  delayedCharacterDamage?:Array<{id:string;generation:number;turn:number;amount:number;sourceId:string}>;
   sourceActions?: CardActionRecord[];
   actionGrants?: ActionGrant[];
   actionControls?: Array<{actionId:string;targetId:string;generation:number;turn:number;priorSeat:string;seat:string;appliedSeat:string}>;
@@ -851,7 +866,7 @@ export interface MatchState {
   councilVoteEffect?: {
     sourceSnapshot?:CardInstance;
     afterConflictId?:string;
-    sourceId:string; actorSeat:string; chair:string; targetId?:string; targetSeat:string;
+    sourceId:string; actorSeat:string; chair:string; targetId?:string; targetGeneration?:number; targetSeat:string;
     spec:CouncilVoteSpec; eventPlayId?:string; sequence:number; turn:number; aftermathPlayId?:string;
     councilYes?:number; councilNo?:number; yesSeats:string[];
     ballotSeats?:Record<string,string>;

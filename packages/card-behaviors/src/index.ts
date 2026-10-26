@@ -27,6 +27,8 @@ export interface ReadyActionSpec {
 }
 
 export type CouncilVoteAction =
+  | {kind:"activateHostPenalty"}
+  | {kind:"abstainNoAmbassadors"}
   | { kind:"forceInfluence"; amount:number; perYes?:boolean }
   | { kind:"readyPayment"; who:"actor"|"target"; amount:number; timing:"ready"|"endReady" }
   | { kind:"babylon"; amount:number; perVote?:"yes"|"no" }
@@ -343,7 +345,7 @@ export type EffectOp =
   /** Well Publicized: initiator gains +N power; actor must rotate a controlled Media character. */
   | { op: "initiatorPowerBonusRotatingMedia"; amount: number }
   /** +N to each currently non-zero ability until end of turn (That's the Spirit). */
-  | { op: "boostNonZeroAbilities"; amount: number; until: "endOfTurn" }
+  | { op: "boostNonZeroAbilities"; amount: number; until: "endOfTurn"; toActorAmbassador?:boolean }
   | { op: "damageParticipantFleets"; amount: number }
   /**
    * Political Firestorm: initiator's supporting characters take 1 damage per
@@ -718,7 +720,7 @@ export interface ActivatedBehavior {
   orderedDiscard?: "top-to-deck" | "bottom-to-deck" | "borrow-character" | "play-event";
   allowNeutralized?: boolean;
   endReadyInfluenceCost?: number;
-  paidConflictStrength?: {perPoint:number};
+  paidConflictStrength?: {perPoint:number;supportOnly?:boolean};
   requireFactionInfluenceReward?: boolean;
   fixedRewardSupport?: number;
   requireInfluenceRewardRace?: string;
@@ -754,6 +756,7 @@ export interface ActivatedBehavior {
   allowRotated?: boolean;
   forbidOwnTarget?: boolean;
   requireTargetTrait?: string;
+  targetLoyalToActor?:boolean;
   requireTargetMark?: MarkName;
   targetParticipatingConflictType?: string;
   sustainedBoost?: SustainedBoostSpec;
@@ -867,6 +870,9 @@ export type DamageProtectionSpec =
   | { kind: "reduce"; amount: number; targetRace: string; scope: "all-damage" | "attacked" };
 
 export interface CharacterBehavior {
+  readyControlToHighestInfluence?:boolean;
+  drawCrusadeServiceCost?:number;
+  randomDiscardAtDrawUnlessInnerCircle?:boolean;
   redirectOwnAmbassadorAftermath?:boolean;
   resolutionOppositionPerLocation?:boolean;
   readyPsiGrowth?:number;
@@ -1151,7 +1157,15 @@ export interface GroupBehavior {
 }
 
 /** Enhancement continuous / activated effects. */
+export interface HostBoostSpec { abilities: AbilityName[]; amount:number; influenceCost?:number; rotateSource?:boolean; hostActs?:boolean; oncePerTurn?:boolean; endDamage?:number; }
 export interface EnhancementBehavior {
+  hostBoost?:HostBoostSpec;
+  discardUnlessHostMark?:MarkName;
+  requireHostAmbassador?:boolean;
+  hostDiplomacyPerCouncilNo?:boolean;
+  ambassadorOnlySponsor?:boolean;
+  councilHostPenalty?:{ability:AbilityName;per:number;minimum:number};
+  drawRotationCycle?:boolean;
   actionInfluenceDutyCost?:number;
   redirectSimpleAmbassadorAftermath?:boolean;
   agendaUnrestUpkeep?:boolean;
@@ -1381,6 +1395,7 @@ export interface MilitaryWhileBonus {
 
 /** Fleet continuous effects. */
 export interface FleetBehavior {
+  discardAtDrawWhenDamaged?:boolean;
   sponsorRequireIsaMember?: boolean;
   sponsorOtherBabylonFleets?: number;
   militaryPerIsaMember?: number;
@@ -1664,6 +1679,11 @@ export interface EnhancementOpenControlByPurge {
 }
 
 export interface AftermathBehavior {
+  hostBoost?:HostBoostSpec;
+  nextCouncilRaceAbstention?:boolean;
+  outcomesByType?:Array<{type:string;won:boolean|null}>;
+  requireTargetConflictInfluenceLoss?:boolean;
+  hostFactionDiscardsFreeDraws?:boolean;
   requireTargetFactionMark?:{mark:MarkName;amount:number};
   nextTurnCharacterPenaltyOnLoss?:number;
   hostActionStartPayment?:{cost:number;otherwiseZero:AbilityName};
@@ -2093,6 +2113,16 @@ function behavior(entry: Behavior): Behavior {
 }
 
 const BASE_BEHAVIORS: readonly Behavior[] = [
+  behavior({id:"enhancement.censure",enhancement:{attachTo:"fleet",hostControl:"any",allowNeutralizedHost:true,uniquePerHost:true,ambassadorOnlySponsor:true,councilHostPenalty:{ability:"military",per:2,minimum:1}}}),
+  behavior({id:"enhancement.isolated",enhancement:{attachTo:"character",hostControl:"any",allowNeutralizedHost:true,uniquePerHost:true,ambassadorOnlySponsor:true,councilHostPenalty:{ability:"intrigue",per:2,minimum:1}}}),
+  behavior({id:"enhancement.shunned",enhancement:{attachTo:"character",hostControl:"any",allowNeutralizedHost:true,uniquePerHost:true,ambassadorOnlySponsor:true,councilHostPenalty:{ability:"diplomacy",per:2,minimum:1}}}),
+  behavior({id:"event.machiavellian-politics",event:{influenceCost:1,target:"none",recordEffects:true,ops:[{op:"councilVote",spec:{pass:[{kind:"babylon",amount:2},{kind:"abstainNoAmbassadors"}],fail:[]}}]}}),
+  behavior({id:"aftermath.ostracized",aftermath:{needsWon:null,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,target:"any-faction",factionAftermath:true,validateTargetEntries:true,remainsInPlay:true,nextCouncilRaceAbstention:true,outcomesByType:[{type:"military",won:null},{type:"intrigue",won:false}],ops:[]}}),
+  behavior({id:"aftermath.defeated",aftermath:{needsWon:false,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,target:"any-ambassador",simpleAmbassadorTarget:true,validateTargetEntries:true,remainsInPlay:true,requireTargetConflictInfluenceLoss:true,hostFactionDiscardsFreeDraws:true,discardWhenHostFactionWinsConflictType:"any",ops:[]}}),
+  behavior({id:"fleet.drazi-sunhawk",fleet:{sponsorAnyRaceAtDoubleCost:true,discardAtDrawWhenDamaged:true}}),
+  behavior({id:"enhancement.efficiency",enhancement:{targetFaction:true,drawRotationCycle:true}}),
+  behavior({id:"character.elizabeth-trent",character:{randomDiscardAtDrawUnlessInnerCircle:true,activated:{rotate:true,target:"conflict",validateTargets:true,paidConflictStrength:{perPoint:1,supportOnly:true},ops:[]}}}),
+  behavior({id:"character.ipx-official",character:{drawCrusadeServiceCost:2}}),
   behavior({id:"event.continued-progress",event:{influenceCost:5,target:"none",recordEffects:true,ops:[{op:"scheduleDrawObligation",kind:"unique-conflict-winner",amount:1}]}}),
   behavior({id:"event.force-the-issue",event:{influenceCost:6,marksRequired:1,requireFactionMarks:{mark:"shadow",amount:1},target:"faction",allowSelfFactionTarget:true,recordEffects:true,ops:[{op:"scheduleDrawObligation",kind:"initiate-conflict",amount:1}]}}),
   behavior({id:"aftermath.despair",aftermath:{needsWon:false,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,target:"any-faction",validateTargetEntries:true,factionAftermath:true,remainsInPlay:true,requireTargetFactionMark:{mark:"doom",amount:1},nextTurnCharacterPenaltyOnLoss:1,ops:[]}}),
@@ -2157,6 +2187,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"conflict.affirmation-of-peace",conflict:{conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,onWin:[{op:"adjustAllTensions",amount:-1},{op:"councilVote",spec:{pass:[{kind:"actorInfluence",amount:2},{kind:"babylon",amount:2}],fail:[]}}]}}),
   behavior({id:"contingency.centauri-festival",contingency:{attachTo:"character",requireHostRace:"Centauri",trigger:"councilVotePassed",requiresConflictCard:false,voteResponse:"centauri-festival",ops:[{op:"adjustAllTensions",amount:-1,towardRace:"Centauri"}]}}),
   behavior({id:"contingency.diplomatic-payoff",contingency:{attachTo:"character",requireHostAmbassador:true,trigger:"duringCouncilVote",requiresConflictCard:false,voteResponse:"cancel-payoff",ops:[]}}),
+  behavior({id:"enhancement.nay-sayer",enhancement:{attachTo:"character",hostControl:"any",allowNeutralizedHost:true,requireHostAmbassador:true,hostDiplomacyPerCouncilNo:true}}),
+  behavior({id:"enhancement.pulling-strings",enhancement:{attachTo:"character",hostControl:"any",allowNeutralizedHost:true,discardUnlessHostMark:"destiny",hostBoost:{abilities:["diplomacy"],amount:2,influenceCost:2,rotateSource:true}}}),
+  behavior({id:"aftermath.pushing-limits",aftermath:{needsWon:true,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,validateTargetEntries:true,remainsInPlay:true,uniquePerHost:true,target:"any-participant",participantTypes:["character"],allowParticipantLeaders:true,ops:[],hostBoost:{abilities:["diplomacy","intrigue","psi","leadership"],amount:2,hostActs:true,oncePerTurn:true,endDamage:2}}}),
+  behavior({id:"character.sycophant",character:{readyControlToHighestInfluence:true,activated:{rotate:true,target:"none",validateTargets:true,ops:[{op:"boostNonZeroAbilities",amount:1,until:"endOfTurn",toActorAmbassador:true}]}}}),
+  behavior({id:"character.thug",character:{onSponsoredLoyaltyToController:true,selfTraitAbilityBonus:{trait:"Nightwatch",ability:"intrigue",amount:1},selfTraitMark:{trait:"Nightwatch",mark:"strife",amount:1},activated:{rotate:true,target:"character",requireSourceTrait:"Nightwatch",requireTargetTrait:"Nightwatch",targetLoyalToActor:true,validateTargets:true,ops:[{op:"temporaryMark",mark:"strife",amount:1}]}}}),
   behavior({id:"enhancement.elder-statesman",enhancement:{attachTo:"character",hostControl:"any",allowNeutralizedHost:true,hostDiplomacyPerCouncilYes:true}}),
   behavior({id:"aftermath.political-pull",aftermath:{needsWon:true,needsParticipant:false,needsSupported:false,conflictTypes:["diplomacy"],immediate:false,useSelectedFilter:false,target:"none",anyPlayerMayPlay:true,factionAftermath:true,remainsInPlay:true,cancelCouncilVoteOnBallot:true,ops:[]}}),
   behavior({id:"event.raising-the-stakes",event:{firstActionOnly:true,target:"conflict",influenceCost:5,recordEffects:true,ops:[{op:"conflictPolicy",kind:"stakes-marks"}]}}),
@@ -3109,15 +3144,15 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   // Owner-pool compiled templates (shared mechanics).
   behavior({
     id: "event.damage-1",
-    event: { influenceCost: 0, target: "character-or-fleet", ops: [{ op: "dealDamage", amount: 1, attack: false }] },
+    event: { influenceCost: 0, recordEffects: true, target: "character-or-fleet", ops: [{ op: "dealDamage", amount: 1, attack: false }] },
   }),
   behavior({
     id: "event.damage-2",
-    event: { influenceCost: 0, target: "character-or-fleet", ops: [{ op: "dealDamage", amount: 2, attack: false }] },
+    event: { influenceCost: 0, recordEffects: true, target: "character-or-fleet", ops: [{ op: "dealDamage", amount: 2, attack: false }] },
   }),
   behavior({
     id: "event.damage-3",
-    event: { influenceCost: 0, target: "character-or-fleet", ops: [{ op: "dealDamage", amount: 3, attack: false }] },
+    event: { influenceCost: 0, recordEffects: true, target: "character-or-fleet", ops: [{ op: "dealDamage", amount: 3, attack: false }] },
   }),
   behavior({
     id: "event.mark-conspiracy",

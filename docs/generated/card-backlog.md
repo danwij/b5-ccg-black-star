@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 819 blocked printings; 38 assessed; 781 unreviewed. 98 work packages cover the assessed sample. These are not 98 missing engine primitives.
+Current generated pool: 804 blocked printings; 38 assessed; 766 unreviewed. 101 work packages cover the assessed sample. These are not 101 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,66 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### host-ability-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Hosted ability permissions, council No counters, delayed self-damage and Ready control.
+
+Cards:
+
+- Nay-Sayer (owner:978; enhancement; enabled)
+- Pulling Strings (owner:1168; enhancement; enabled)
+- Pushing Limits (owner:1175; aftermath; enabled)
+- Sycophant (owner:1439; character; enabled)
+- Thug (owner:1535; character; enabled)
+
+Existing code to inspect: docs/host-ability-five.md; R1 ability/vote/Ready; R2:p56:e9,p17:e5,p99:e7,p108:e14,p131:e8.
+
+Remaining assessment/work: Completed all five full printings; docs/host-ability-five.md records exact-source choices and shared typed host boosts, earned end-turn damage, council No-race counters, ambassador-position attachment transfer, Ready control and Nightwatch loyalty/mark composition. Full regression passes 23,449 tests across 257 files, including all 16,345 matrix cases; final selected validation passes 46 native, four client and 50 exact-printing matrix cases (100 checks). Compiler multiset remains 249 baseline/current diagnostics, none added or removed. Exact-five immutable-data audit passes. Pool: 912 enabled / 804 blocked / 13 overlay-linked. Preserve the two prior completed uncommitted batches.
+
+Acceptance focus: Full printed clauses; real entry/activation/ballot choices; payer/owner/loyalty distinctions; source/host entry lifetimes, temporary mark purge/transfer, snapshots, reversal and all five matrix layers.
+
+### council-host-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Ambassador-only council sponsorship, dynamic host penalties and next-vote abstention.
+
+Cards:
+
+- Censure (owner:211; enhancement; enabled)
+- Isolated (owner:720; enhancement; enabled)
+- Machiavellian Politics (owner:851; event; enabled)
+- Ostracized (owner:1048; aftermath; enabled)
+- Shunned (owner:1359; enhancement; enabled)
+
+Existing code to inspect: docs/council-host-five.md; R1 vote/modifier rules; R2:p17:e6,p56:e12-e13,p57:e1,p67:e10,p85:e6,p110:e3-e4.
+
+Remaining assessment/work: Completed all five full printings: ambassador-only entry votes, live Babylon-dependent host penalties with independent station gains, No-ambassador and faction-race abstention lifetimes, mixed Military/Lost Intrigue admission and effective Lost classification. Faction-aftermath targeting regression preserves both selected opponents and targetless self effects. Full regression passes 23,349 tests across 255 files, including all 16,295 matrix cases; 49 native, four client and 50 exact-printing matrix cases pass (103 selected). Compiler multiset remains 249 baseline diagnostics with none added or removed. Exact-five immutable-data audit passes; raw and effective printing data preserved. Pool: 907 enabled / 809 blocked / 13 overlay-linked.
+
+Acceptance focus: Only the ambassador sponsors; dynamic rounded-up penalties/minimum/damage; fail/cancel versus pass; persistent independent Babylon gain; source/host entries and blanking; actual No ballots and replacement ambassadors; council versus ISA/League/player voting; mixed Military/Lost Intrigue admission and Lost classification; snapshots, real event reversals and all five matrix layers.
+
+### draw-services-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Draw-round services, rotation-triggered private cycling, Crusade purchases and entry-bound cleanup.
+
+Cards:
+
+- Defeated (owner:334; aftermath; enabled)
+- Drazi Sunhawk (owner:411; fleet; enabled)
+- Efficiency (owner:429; enhancement; enabled)
+- Elizabeth Trent (owner:440; character; enabled)
+- IPX Official (owner:670; character; enabled)
+
+Existing code to inspect: docs/draw-services-five.md; R1 Draw/rotation/costs; R2:p34:e8,p36:e6,p113:e7; RE p1 Elizabeth Trent published-card correction.
+
+Remaining assessment/work: Completed all five full printings. Defeated free-draw forfeiture, Sunhawk damage-triggered Draw discard, serialized Efficiency cycling with refreshed choices, sourced RE Trent correction/support/random discard, IPX shared once-per-turn Crusade purchase and generic damage-event reversal receipts. Full regression passes 23,246 tests across 253 files, including all 16,245 matrix cases; 55 native and four client tests plus 116 exact-printing matrix cases pass (175 selected). Source identity/text guards and overlay idempotence pass. Exact-five immutable-data audit passes with only the sourced Trent effective-text/provenance addition. Compiler multiset remains 249 baseline diagnostics with none added or removed. Pool: 902 enabled / 814 blocked / 13 overlay-linked.
+
+Acceptance focus: Positive conflict-origin loss versus zero/independent loss; all Bester free draws versus effect/purchased draws; Non-Aligned sponsorship price; damage prevention/healing and source entries; rotation costs, optional private discards and suspended Draw choices; corrected Trent rotation/support; hidden Crusade order and shared usage; snapshots, reversal, semantic clients and all five matrix layers.
 
 ### obligation-five
 

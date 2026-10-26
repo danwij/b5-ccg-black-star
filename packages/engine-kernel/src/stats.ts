@@ -787,6 +787,7 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
       if (grant && !cardTextBlanked(state,other,catalog) && factionEnhancementSeats(state,other,{textActive:source=>!cardTextBlanked(state,source,catalog),identity:source=>catalog.get(source.definitionId)?.identityKey??source.definitionId,defaultTarget:source=>getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.enhancement?.controlledFleetsMilitaryWhile?source.controllerSeat:undefined}).includes(card.controllerSeat)) total += militaryWhileBonus(state, card, grant);
     }
   }
+  let councilReduction=0,councilMinimum=0;
   for (const attached of Object.values(state.instances)) {
     if (attached.attachedTo !== card.id) continue;
     if (attached.neutralized || (attached.zone !== "support" && attached.zone !== "innerCircle")) continue;
@@ -798,10 +799,12 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
     const enhancement = attached.faceDown || cardTextBlanked(state, attached, catalog) ? undefined : getBehavior(attachedBehaviorId)?.enhancement;
     if (!blocksIncrease && enhancement?.hostHighestAbilityBonus && attached.hostAbilitySelection?.ability === ability && attached.hostAbilitySelection.hostGeneration === card.entryGeneration) total += enhancement.hostHighestAbilityBonus;
     if(!blocksIncrease && enhancement?.initiativeAbilitySnapshot?.ability===ability && attached.hostAbilitySnapshot?.hostGeneration===card.entryGeneration)total+=attached.hostAbilitySnapshot.amount;
+    if(ability==="diplomacy" && enhancement?.hostDiplomacyPerCouncilNo)total-=attached.effectCounters?.councilNo??0;
     const counter=enhancement?.readyHostCounter;
     if(!blocksIncrease && attached.convertedCardType==="enhancement" && counter?.ability===ability)total+=Math.min(counter.maximum,card.effectCounters?.[counter.name]??0);
     const targeted = enhancement?.hostAbilityWhenFactionTargeted;
     if (!blocksIncrease && targeted?.ability === ability && state.conflicts.some(conflict => (conflict.status === "initiated" || conflict.status === "resolved") && conflict.type === targeted.conflictType && conflictTargetsController(state, conflict, targeted.faction === "source" ? attached.controllerSeat : card.controllerSeat))) total += targeted.amount;
+    const penalty=enhancement?.councilHostPenalty;if(attached.councilPenaltyActive && penalty?.ability===ability){councilReduction+=Math.ceil(effectiveBabylonInfluence(state,catalog)/penalty.per);councilMinimum=Math.max(councilMinimum,penalty.minimum);}
     const scaled = enhancement?.hostAbilityPerBabylonInfluence;
     if (scaled?.ability === ability) total += scaled.base + Math.floor(effectiveBabylonInfluence(state, catalog) / scaled.per);
     const hostAbilities = enhancement?.hostAbilities?.length
@@ -820,6 +823,7 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
   const allBonus=behavior?.character?.allAbilitiesWhileConflictTrait;
   if(allBonus && !blocksIncrease && ability!=="military" && (ability!=="psi" || total>0) && !cardTextBlanked(state,card,catalog) && whileBonusApplies(state,card,{conflictBoldTrait:allBonus.trait,anyParticipationRole:true},catalog))total+=allBonus.amount;
   if(!blocksIncrease)total += markedSupporterOppositionBonus(state,card,ability,catalog);
+  total-=Math.min(councilReduction,Math.max(0,total-councilMinimum));
   total += card.continuous.filter(mod => mod.afterModifiers && mod.ability === ability && continuousActive(state, mod)).reduce((sum, mod) => sum + mod.amount, 0);
   for (const rule of state.turnRules ?? []) {
     if (rule.kind !== "halve-sponsored-abilities" || rule.startTurn > state.turn || rule.endTurn < state.turn || !actionActive(state, rule.cardActionId)) continue;

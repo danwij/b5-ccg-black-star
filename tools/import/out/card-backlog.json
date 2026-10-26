@@ -2,10 +2,148 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 819,
+  "blockedCount": 804,
   "assessedBlockedCount": 38,
-  "unreviewedCount": 781,
+  "unreviewedCount": 766,
   "tasks": [
+    {
+      "id": "host-ability-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:978",
+          "name": "Nay-Sayer",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "Target an ambassador. Each time the character's race votes No in a Babylon 5 vote, place a Nay-Sayer Token on this card. The target counts -1 Diplomacy for each Nay-Sayer Token on this card."
+        },
+        {
+          "id": "owner:1168",
+          "name": "Pulling Strings",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "If target character does not have a Destiny Mark, discard this enhancement.  As an action, the character's controller may rotate this enhancement and apply 2 influence to give the target character +2 Diplomacy for the rest of the turn."
+        },
+        {
+          "id": "owner:1175",
+          "name": "Pushing Limits",
+          "type": "aftermath",
+          "coverage": "enabled",
+          "effectiveText": "Target a participant character.  Once per turn, the target character may, as an action, gain +2 to any ability for the rest of the turn.  At the end of each turn he does so, he suffers 2 points of damage."
+        },
+        {
+          "id": "owner:1439",
+          "name": "Sycophant",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Rotate to give your ambassador +1 to all of his non-zero abilities for the rest of this turn. Sycophant may not sustain this action. During each ready round, move Sycophant to the supporting row of the player (if any) with the single most influence."
+        },
+        {
+          "id": "owner:1535",
+          "name": "Thug",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Multiple. This character becomes loyal to your race when you sponsor him. While Thug is a Nightwatch character, he gains +1 Intrigue and a Strife Mark, and may rotate to give a Nightwatch character loyal to your race a Strife Mark for the rest of this turn."
+        }
+      ],
+      "capability": "Hosted ability permissions, council No counters, delayed self-damage and Ready control",
+      "evidence": "docs/host-ability-five.md; R1 ability/vote/Ready; R2:p56:e9,p17:e5,p99:e7,p108:e14,p131:e8",
+      "gap": "Completed all five full printings; docs/host-ability-five.md records exact-source choices and shared typed host boosts, earned end-turn damage, council No-race counters, ambassador-position attachment transfer, Ready control and Nightwatch loyalty/mark composition. Full regression passes 23,449 tests across 257 files, including all 16,345 matrix cases; final selected validation passes 46 native, four client and 50 exact-printing matrix cases (100 checks). Compiler multiset remains 249 baseline/current diagnostics, none added or removed. Exact-five immutable-data audit passes. Pool: 912 enabled / 804 blocked / 13 overlay-linked. Preserve the two prior completed uncommitted batches.",
+      "acceptance": "Full printed clauses; real entry/activation/ballot choices; payer/owner/loyalty distinctions; source/host entry lifetimes, temporary mark purge/transfer, snapshots, reversal and all five matrix layers.",
+      "blockedCount": 0
+    },
+    {
+      "id": "council-host-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:211",
+          "name": "Censure",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "Rotate your ambassador and select a target fleet. Call a Babylon 5 vote.  If the vote passes, Babylon 5 gains +1 influence and the target fleet loses Military equal to half Babylon 5's influence, rounded up, to a minimum ability of 1."
+        },
+        {
+          "id": "owner:720",
+          "name": "Isolated",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "Rotate your ambassador and select a target character. Call a Babylon 5 vote.  If the vote passes, B5 gains +1 influence and the target character loses Intrigue equal to half of Babylon 5's influence, rounded up, to minimum ability of 1."
+        },
+        {
+          "id": "owner:851",
+          "name": "Machiavellian Politics",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Hold a Babylon 5 vote.  If the vote passes, Babylon 5 gains +2 influence, and each ambassador who voted against the measure must abstain from the next Babylon 5 vote.."
+        },
+        {
+          "id": "owner:1048",
+          "name": "Ostracized",
+          "type": "aftermath",
+          "coverage": "enabled",
+          "effectiveText": "Target faction's race must abstain from the next Babylon 5 vote.  Discard after that vote."
+        },
+        {
+          "id": "owner:1359",
+          "name": "Shunned",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "Rotate your ambassador and target a character. Call a Babylon 5 vote.  If the passes Babylon 5 gains +1 influence and the target character loses Diplomacy equal to half Babylon 5's influence, rounded up, to a minimum ability of 1."
+        }
+      ],
+      "capability": "Ambassador-only council sponsorship, dynamic host penalties and next-vote abstention",
+      "evidence": "docs/council-host-five.md; R1 vote/modifier rules; R2:p17:e6,p56:e12-e13,p57:e1,p67:e10,p85:e6,p110:e3-e4",
+      "gap": "Completed all five full printings: ambassador-only entry votes, live Babylon-dependent host penalties with independent station gains, No-ambassador and faction-race abstention lifetimes, mixed Military/Lost Intrigue admission and effective Lost classification. Faction-aftermath targeting regression preserves both selected opponents and targetless self effects. Full regression passes 23,349 tests across 255 files, including all 16,295 matrix cases; 49 native, four client and 50 exact-printing matrix cases pass (103 selected). Compiler multiset remains 249 baseline diagnostics with none added or removed. Exact-five immutable-data audit passes; raw and effective printing data preserved. Pool: 907 enabled / 809 blocked / 13 overlay-linked.",
+      "acceptance": "Only the ambassador sponsors; dynamic rounded-up penalties/minimum/damage; fail/cancel versus pass; persistent independent Babylon gain; source/host entries and blanking; actual No ballots and replacement ambassadors; council versus ISA/League/player voting; mixed Military/Lost Intrigue admission and Lost classification; snapshots, real event reversals and all five matrix layers.",
+      "blockedCount": 0
+    },
+    {
+      "id": "draw-services-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:334",
+          "name": "Defeated",
+          "type": "aftermath",
+          "coverage": "enabled",
+          "effectiveText": "The target ambassador's faction must have lost influence as a result of the conflict. The target's controller must discard all free cards drawn during the Draw round. Discard this aftermath when the target's faction initiates and wins a conflict."
+        },
+        {
+          "id": "owner:411",
+          "name": "Drazi Sunhawk",
+          "type": "fleet",
+          "coverage": "enabled",
+          "effectiveText": "Multiple. Any player may sponsor this fleet at double normal influence cost.  If Drazi Sunhawk becomes damaged, discard it during next draw round."
+        },
+        {
+          "id": "owner:429",
+          "name": "Efficiency",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "For each ready Inner Circle character the target faction rotates during the Draw round, that player may discard one card from his hand and draw one card from his deck."
+        },
+        {
+          "id": "owner:440",
+          "name": "Elizabeth Trent",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Corporate. At the beginning of the Draw Round, if Elizabeth Trent is not in your Inner Circle, discard a random card from your hand. Action: rotate and apply X influence to target a conflict. Target gets +X support (to a side of your choice if more than one side can be supported)."
+        },
+        {
+          "id": "owner:670",
+          "name": "IPX Official",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Multiple. During the draw round you may apply 2 influence to draw the top card from your Crusade pile. (You may only do this once per turn no matter how many copies of this character are in play.)"
+        }
+      ],
+      "capability": "Draw-round services, rotation-triggered private cycling, Crusade purchases and entry-bound cleanup",
+      "evidence": "docs/draw-services-five.md; R1 Draw/rotation/costs; R2:p34:e8,p36:e6,p113:e7; RE p1 Elizabeth Trent published-card correction",
+      "gap": "Completed all five full printings. Defeated free-draw forfeiture, Sunhawk damage-triggered Draw discard, serialized Efficiency cycling with refreshed choices, sourced RE Trent correction/support/random discard, IPX shared once-per-turn Crusade purchase and generic damage-event reversal receipts. Full regression passes 23,246 tests across 253 files, including all 16,245 matrix cases; 55 native and four client tests plus 116 exact-printing matrix cases pass (175 selected). Source identity/text guards and overlay idempotence pass. Exact-five immutable-data audit passes with only the sourced Trent effective-text/provenance addition. Compiler multiset remains 249 baseline diagnostics with none added or removed. Pool: 902 enabled / 814 blocked / 13 overlay-linked.",
+      "acceptance": "Positive conflict-origin loss versus zero/independent loss; all Bester free draws versus effect/purchased draws; Non-Aligned sponsorship price; damage prevention/healing and source entries; rotation costs, optional private discards and suspended Draw choices; corrected Trent rotation/support; hidden Crusade order and shared usage; snapshots, reversal, semantic clients and all five matrix layers.",
+      "blockedCount": 0
+    },
     {
       "id": "obligation-five",
       "category": "extension-needed",
@@ -3962,12 +4100,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:211",
-      "name": "Censure",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:222",
       "name": "Challenge Psi Corps",
       "type": "agenda",
@@ -4250,12 +4382,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:334",
-      "name": "Defeated",
-      "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:335",
       "name": "Defector Revealed",
       "type": "event",
@@ -4490,12 +4616,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:411",
-      "name": "Drazi Sunhawk",
-      "type": "fleet",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:414",
       "name": "Drone Fleet",
       "type": "fleet",
@@ -4517,12 +4637,6 @@
       "id": "owner:418",
       "name": "Duel to the Death",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:429",
-      "name": "Efficiency",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {
@@ -4552,12 +4666,6 @@
     {
       "id": "owner:439",
       "name": "Elizabeth Lochley",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:440",
-      "name": "Elizabeth Trent",
       "type": "character",
       "category": "unreviewed"
     },
@@ -5204,12 +5312,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:670",
-      "name": "IPX Official",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:671",
       "name": "ISA President",
       "type": "enhancement",
@@ -5339,12 +5441,6 @@
       "id": "owner:719",
       "name": "Isdrell",
       "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:720",
-      "name": "Isolated",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {
@@ -5696,12 +5792,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:851",
-      "name": "Machiavellian Politics",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:853",
       "name": "Main Gun",
       "type": "enhancement",
@@ -6032,12 +6122,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:978",
-      "name": "Nay-Sayer",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:979",
       "name": "Negotiated Surrender",
       "type": "aftermath",
@@ -6263,12 +6347,6 @@
       "id": "owner:1046",
       "name": "Organelle Transfer",
       "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1048",
-      "name": "Ostracized",
-      "type": "aftermath",
       "category": "unreviewed"
     },
     {
@@ -6620,12 +6698,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1168",
-      "name": "Pulling Strings",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1170",
       "name": "Punitive Sanctions",
       "type": "conflict",
@@ -6647,12 +6719,6 @@
       "id": "owner:1174",
       "name": "Pushed to War",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1175",
-      "name": "Pushing Limits",
-      "type": "aftermath",
       "category": "unreviewed"
     },
     {
@@ -7172,12 +7238,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1359",
-      "name": "Shunned",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1360",
       "name": "Sigma 957",
       "type": "location",
@@ -7367,12 +7427,6 @@
       "id": "owner:1438",
       "name": "Sworn to Shadows",
       "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1439",
-      "name": "Sycophant",
-      "type": "character",
       "category": "unreviewed"
     },
     {
@@ -7673,12 +7727,6 @@
       "id": "owner:1534",
       "name": "Thought Police",
       "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1535",
-      "name": "Thug",
-      "type": "character",
       "category": "unreviewed"
     },
     {
