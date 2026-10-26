@@ -39,6 +39,7 @@ export type CouncilVoteAction =
 export interface CouncilVoteSpec { pass:CouncilVoteAction[]; fail:CouncilVoteAction[]; always?:CouncilVoteAction[] }
 
 export type EffectOp =
+  | {op:"scheduleDrawObligation";kind:"unique-conflict-winner"|"initiate-conflict";amount:number}
   | {op:"demoteReversibly"}
   | {op:"neutralizeReversibly"}
   | {op:"eventStateTreatment";kind:"burnt"|"regroup"|"scapegoats"|"shadow-strike"|"vorlon-rescue"}
@@ -1151,6 +1152,7 @@ export interface GroupBehavior {
 
 /** Enhancement continuous / activated effects. */
 export interface EnhancementBehavior {
+  actionInfluenceDutyCost?:number;
   redirectSimpleAmbassadorAftermath?:boolean;
   agendaUnrestUpkeep?:boolean;
   checkAgendaSponsorAtEndReady?:boolean;
@@ -1662,6 +1664,9 @@ export interface EnhancementOpenControlByPurge {
 }
 
 export interface AftermathBehavior {
+  requireTargetFactionMark?:{mark:MarkName;amount:number};
+  nextTurnCharacterPenaltyOnLoss?:number;
+  hostActionStartPayment?:{cost:number;otherwiseZero:AbilityName};
   simpleAmbassadorTarget?:boolean;
   settlement?:"front-page"|"rivalry"|"techno-virus"|"rumors"|"damned";
   recovery?:"enhancements"|"conflict-casualties"|"loyal-character"|"replacement-character";
@@ -2088,6 +2093,11 @@ function behavior(entry: Behavior): Behavior {
 }
 
 const BASE_BEHAVIORS: readonly Behavior[] = [
+  behavior({id:"event.continued-progress",event:{influenceCost:5,target:"none",recordEffects:true,ops:[{op:"scheduleDrawObligation",kind:"unique-conflict-winner",amount:1}]}}),
+  behavior({id:"event.force-the-issue",event:{influenceCost:6,marksRequired:1,requireFactionMarks:{mark:"shadow",amount:1},target:"faction",allowSelfFactionTarget:true,recordEffects:true,ops:[{op:"scheduleDrawObligation",kind:"initiate-conflict",amount:1}]}}),
+  behavior({id:"aftermath.despair",aftermath:{needsWon:false,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,target:"any-faction",validateTargetEntries:true,factionAftermath:true,remainsInPlay:true,requireTargetFactionMark:{mark:"doom",amount:1},nextTurnCharacterPenaltyOnLoss:1,ops:[]}}),
+  behavior({id:"aftermath.enrage",aftermath:{needsWon:false,needsParticipant:false,needsSupported:false,conflictTypes:["diplomacy"],immediate:false,useSelectedFilter:false,target:"any-ambassador",simpleAmbassadorTarget:true,validateTargetEntries:true,remainsInPlay:true,hostActionStartPayment:{cost:1,otherwiseZero:"diplomacy"},ops:[]}}),
+  behavior({id:"enhancement.stagnation",enhancement:{targetFaction:true,actionInfluenceDutyCost:1}}),
   behavior({id:"enhancement.dissent",enhancement:{attachTo:"any-in-play",requireHostType:"agenda",hostControl:"any",allowNeutralizedHost:true,agendaUnrestUpkeep:true}}),
   behavior({id:"character.neroon-aftermath",character:{personalityNames:["Neroon","Alyt Neroon","Shai Alyt Neroon"],redirectOwnAmbassadorAftermath:true}}),
   behavior({id:"enhancement.quality-leadership",enhancement:{targetFaction:true,targetSelfFaction:true,redirectSimpleAmbassadorAftermath:true}}),

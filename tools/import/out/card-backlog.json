@@ -2,10 +2,56 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 824,
+  "blockedCount": 819,
   "assessedBlockedCount": 38,
-  "unreviewedCount": 786,
+  "unreviewedCount": 781,
   "tasks": [
+    {
+      "id": "obligation-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:276",
+          "name": "Continued Progress",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "If only one player wins a conflict next turn, he gains +1 influence during that turn's draw round."
+        },
+        {
+          "id": "owner:351",
+          "name": "Despair",
+          "type": "aftermath",
+          "coverage": "enabled",
+          "effectiveText": "Target a player with a Doom mark.  Whenever the player loses a conflict, all of his characters have -1 to each ability on the following turn (minimum 0)."
+        },
+        {
+          "id": "owner:454",
+          "name": "Enrage",
+          "type": "aftermath",
+          "coverage": "enabled",
+          "effectiveText": "Target ambassador must apply 1 influence each turn at the beginning of the action round, or his Diplomacy ability for the turn is 0."
+        },
+        {
+          "id": "owner:539",
+          "name": "Force the Issue",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Requires 1 Shadow Mark to play.  Target any player.  On the next turn, he must initiate a conflict or lose 1 influence."
+        },
+        {
+          "id": "owner:1390",
+          "name": "Stagnation",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "The target player must apply 1 Influence for no effect as an action each turn, or he must discard his free card during the following Draw round."
+        }
+      ],
+      "capability": "Next-turn event settlement, loss-triggered faction penalties, Action-start payment and mandatory free-draw forfeiture",
+      "evidence": "docs/obligation-five.md; R1 Won/Action/Draw/modifiers; R2:p113:e7",
+      "gap": "Completed all five full printings: typed reversible Draw obligations, live next-turn character penalties, Enrage payment/zero decision and Stagnation normal action with all mandatory free draws discarded. Full regression passes 23,071 tests across 251 files, including all 16,129 matrix cases; 38 native and three client tests pass, and the final strengthened 145 selected checks pass. Exact-five immutable-data audit passes. Compiler-host multiset remains 249 baseline diagnostics with none added or removed. Pool: 897 enabled / 819 blocked / 13 overlay-linked.",
+      "acceptance": "Zero/one/multiple distinct winners; actual initiation versus declarations; real payments and printed costs; source/host entries, blanking, triggered consequence lifetimes; Bester free draws versus paid draws; snapshots, semantic client choices, event reversal and all five matrix layers.",
+      "blockedCount": 0
+    },
     {
       "id": "target-and-agenda-qualification-five",
       "category": "extension-needed",
@@ -4084,12 +4130,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:276",
-      "name": "Continued Progress",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:277",
       "name": "Convene the Grey Council",
       "type": "event",
@@ -4291,12 +4331,6 @@
       "id": "owner:349",
       "name": "Demonstrative Victory",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:351",
-      "name": "Despair",
-      "type": "aftermath",
       "category": "unreviewed"
     },
     {
@@ -4537,12 +4571,6 @@
       "id": "owner:446",
       "name": "Emperor Cartagia",
       "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:454",
-      "name": "Enrage",
-      "type": "aftermath",
       "category": "unreviewed"
     },
     {
@@ -4795,12 +4823,6 @@
       "id": "owner:538",
       "name": "Force Them Back",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:539",
-      "name": "Force the Issue",
-      "type": "event",
       "category": "unreviewed"
     },
     {
@@ -7225,12 +7247,6 @@
       "id": "owner:1386",
       "name": "Sponsor Rebels",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1390",
-      "name": "Stagnation",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {

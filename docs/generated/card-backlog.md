@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 824 blocked printings; 38 assessed; 786 unreviewed. 97 work packages cover the assessed sample. These are not 97 missing engine primitives.
+Current generated pool: 819 blocked printings; 38 assessed; 781 unreviewed. 98 work packages cover the assessed sample. These are not 98 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,26 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### obligation-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Next-turn event settlement, loss-triggered faction penalties, Action-start payment and mandatory free-draw forfeiture.
+
+Cards:
+
+- Continued Progress (owner:276; event; enabled)
+- Despair (owner:351; aftermath; enabled)
+- Enrage (owner:454; aftermath; enabled)
+- Force the Issue (owner:539; event; enabled)
+- Stagnation (owner:1390; enhancement; enabled)
+
+Existing code to inspect: docs/obligation-five.md; R1 Won/Action/Draw/modifiers; R2:p113:e7.
+
+Remaining assessment/work: Completed all five full printings: typed reversible Draw obligations, live next-turn character penalties, Enrage payment/zero decision and Stagnation normal action with all mandatory free draws discarded. Full regression passes 23,071 tests across 251 files, including all 16,129 matrix cases; 38 native and three client tests pass, and the final strengthened 145 selected checks pass. Exact-five immutable-data audit passes. Compiler-host multiset remains 249 baseline diagnostics with none added or removed. Pool: 897 enabled / 819 blocked / 13 overlay-linked.
+
+Acceptance focus: Zero/one/multiple distinct winners; actual initiation versus declarations; real payments and printed costs; source/host entries, blanking, triggered consequence lifetimes; Bester free draws versus paid draws; snapshots, semantic client choices, event reversal and all five matrix layers.
 
 ### target-and-agenda-qualification-five
 

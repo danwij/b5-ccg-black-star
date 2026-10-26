@@ -2335,3 +2335,15 @@ The five-printing worksheet is `docs/qualification-five.md` (owner:385, owner:98
 - Rogue uses fully healed telepath admission, a conditional opposition bonus against the Psi Corps faction, a prohibition on acquiring Psi Corps character status and a host-faction sponsorship ban for the Psi Cop trait. These are separate from faction membership, an opposing character's traits, replacement and put-into-play. Host custody, blanking and departure are live dependencies; the bonus cannot create Psi when a qualifying Latent Telepath has left.
 
 Native and source-linked cases: `phase4-qualification-five.test.ts`; semantic choices: `qualification-five-choice.test.ts`; all five matrix routes: `qualification-five-fixtures.ts`.
+
+
+## Faction obligations and delayed Draw settlement
+
+The five-printing worksheet is `docs/obligation-five.md` (owner:276,351,454,539,1390).
+
+- `scheduleDrawObligation` records a reversible event operation and a next-turn queue item. Draw settlement counts distinct winning conflict initiators or checks actual `initiatedTurn`; it records any resulting gain/loss on the original event receipt. Completed event effects survive source departure. Reversal before collection removes the queue item.
+- `nextTurnCharacterPenaltyOnLoss` records each actual conflict-loss boundary once, before aftermath entry. The following-turn penalty affects the faction's live character set and adds with other modifiers, with the ordinary minimum of zero. It is a triggered consequence rather than a continuing source aura.
+- `hostActionStartPayment` opens a serialized payment/zero choice before normal Action opportunities. Source and host entries, controller, turn and displayed terms are revalidated. `abilityZeroUntilTurn` belongs to the current host entry and prevents later bonuses from undoing the fixed zero.
+- `actionInfluenceDutyCost` exposes a normal faction action and records paid/offered turns per source entry and affected faction. Draw snapshots unpaid active duties into `freeDrawForfeits`. All mandatory free cards are discarded through the native discard-order batch (R2:p113:e7, including Bester); purchases and effect draws keep their existing paths. Blanking/removal before the boundary removes the demand; a recorded Draw consequence is independent thereafter. Reversible enhancement removal preserves duty checkpoints.
+
+Native tests: `phase4-obligation-five.test.ts`; semantic client choices: `obligation-five-choice.test.ts`; all five matrix layers route through `obligation-five-fixtures.ts`.

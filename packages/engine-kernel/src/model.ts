@@ -105,6 +105,10 @@ export interface ReadyActionReceipt {
   dispositions: Array<{actionId:string;revision:number;before:{canceled:boolean;preserved:boolean};after:{canceled:boolean;preserved:boolean};sourceId:string;generation:number}>;
 }
 export interface CardInstance {
+  actionStartPaymentTurn?:number;
+  abilityZeroUntilTurn?:Partial<Record<AbilityName,number>>;
+  actionDutyPaid?:Record<string,number>;
+  actionDutyOffered?:Record<string,number>;
   agendaQualificationReadyRound?:number;
   drawUpkeepTurn?:number;
   replacementTreatmentPending?:boolean;
@@ -325,6 +329,7 @@ export interface Commitment {
 }
 
 export interface ConflictState {
+  outcomeObligationsTurn?:number;
   conquestThreatKey?:string;
   recaptureSource?:{id:string;generation:number;locationId:string;locationGeneration:number;rewardApplied?:boolean};
   warDefenderSeat?:string;
@@ -443,6 +448,7 @@ export type OperationKind =
   | "readyAction"
   | "forcedRotation"
   | "scheduledInfluence"
+  | "drawObligation"
   | "readyPayment"
   | "eventZoneChange"
   | "conflictStrength"
@@ -498,7 +504,7 @@ export interface OperationRecord {
   readyReceipt?: ReadyActionReceipt;
   afterModifiers?: boolean;
   zoneBefore?: CardInstance["zone"];
-  discardedEnhancement?: Pick<CardInstance, "zone" | "attachedTo" | "hostAbilitySelection" | "hostAbilitySnapshot" | "chosenSponsorshipRace" | "linkedInstanceId" | "continuous" | "printedDelta" | "enhancedFactionSeat" | "combatRestrictions" | "sustainedAbility" | "neutralizedAtGeneration" | "readySkips" | "entryGeneration" | "convertedCardType" | "convertedSubtypes" | "conversionMargin" | "readyCounterRound" | "readyHealingRound" | "effectCounters" | "resolutionDamageTurn" | "agendaQualificationReadyRound"> & {chaos?:number};
+  discardedEnhancement?: Pick<CardInstance, "zone" | "attachedTo" | "hostAbilitySelection" | "hostAbilitySnapshot" | "chosenSponsorshipRace" | "linkedInstanceId" | "continuous" | "printedDelta" | "enhancedFactionSeat" | "combatRestrictions" | "sustainedAbility" | "neutralizedAtGeneration" | "readySkips" | "entryGeneration" | "convertedCardType" | "convertedSubtypes" | "conversionMargin" | "readyCounterRound" | "readyHealingRound" | "effectCounters" | "resolutionDamageTurn" | "agendaQualificationReadyRound" | "actionStartPaymentTurn" | "actionDutyPaid" | "actionDutyOffered"> & {chaos?:number};
   discardedChildren?: Array<{ id: string; zone: CardInstance["zone"]; generation: number }>;
   priorController?: string;
   zoneChange?: "promote" | "discard";
@@ -798,6 +804,9 @@ export interface MatchState {
   grantLinks: GrantLink[];
   conquestResponses?:Array<{id:string;kind:"conquerLocation"|"hostConquestThreat";actor:string;locationId:string;locationGeneration:number;conflictId?:string;sources:Array<{id:string;generation:number;hostId:string;hostGeneration:number}>;revealed:string[]}>;
   conquestResponseResume?:{pending:PendingChoice|null};
+  drawObligations?:Array<{id:string;turn:number;kind:"unique-conflict-winner"|"initiate-conflict";amount:number;seatId:string;sourceId:string;operationId:string}>;
+  characterPenalties?:Array<{turn:number;seatId:string;amount:number;sourceId:string;sourceGeneration:number;conflictId:string}>;
+  freeDrawForfeits?:{turn:number;seats:string[]};
   preferences: Record<string, { autoDeclineOptional: boolean }>;
   winners: Array<{ seatId: string; method: string }>;
   fractionProbe: { rounded: number; groups: number } | null;

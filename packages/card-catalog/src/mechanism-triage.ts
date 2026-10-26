@@ -133,6 +133,11 @@ function stripIdentityPrefix(text: string): string {
 }
 
 function simpleEventBehavior(card: OwnerCardFace): string | null {
+  if (card.id === "owner:276" && normalizeText(card.rulesText) === normalizeText("If only one player wins a conflict next turn, he gains +1 influence during that turn's draw round.")) return "event.continued-progress";
+  if (card.id === "owner:351" && normalizeText(card.rulesText) === normalizeText("Target a player with a Doom mark.  Whenever the player loses a conflict, all of his characters have -1 to each ability on the following turn (minimum 0).")) return "aftermath.despair";
+  if (card.id === "owner:454" && normalizeText(card.rulesText) === normalizeText("Target ambassador must apply 1 influence each turn at the beginning of the action round, or his Diplomacy ability for the turn is 0.")) return "aftermath.enrage";
+  if (card.id === "owner:539" && normalizeText(card.rulesText) === normalizeText("Requires 1 Shadow Mark to play.  Target any player.  On the next turn, he must initiate a conflict or lose 1 influence.")) return "event.force-the-issue";
+  if (card.id === "owner:1390" && normalizeText(card.rulesText) === normalizeText("The target player must apply 1 Influence for no effect as an action each turn, or he must discard his free card during the following Draw round.")) return "enhancement.stagnation";
   if (card.id === "owner:385" && normalizeText(card.rulesText) === normalizeText("The target agenda's controller must apply influence equal to his unrest at the end of each Ready round or the agenda is blanked for the rest of the turn.")) return "enhancement.dissent";
   if (card.id === "owner:983" && normalizeText(card.rulesText) === normalizeText("You may choose to play aftermath cards which target your ambassador on Neroon instead.  If this is done, anytime the card refers to your ambassador, it affects Neroon instead.")) return "character.neroon-aftermath";
   if (card.id === "owner:1179" && normalizeText(card.rulesText) === normalizeText("Target your faction. You may play aftermaths which can normally only target an ambassador on any other character you control instead.")) return "enhancement.quality-leadership";

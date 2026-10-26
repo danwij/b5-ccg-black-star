@@ -14151,7 +14151,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If only one player wins a conflict next turn, he gains +1 influence during that turn's draw round."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.continued-progress"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "continued_progress.webp"
@@ -14168,9 +14170,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.continued-progress; docs/obligation-five.md; phase4-obligation-five.test.ts; obligation-five-choice.test.ts; R1 Won/Action/Draw/modifiers; R2:p113:e7.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -17947,7 +17949,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a player with a Doom mark.  Whenever the player loses a conflict, all of his characters have -1 to each ability on the following turn (minimum 0)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.despair"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "despair.webp"
@@ -17964,9 +17968,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, aftermath-targeting] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: aftermath.despair; docs/obligation-five.md; phase4-obligation-five.test.ts; obligation-five-choice.test.ts; R1 Won/Action/Draw/modifiers; R2:p113:e7.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -23222,7 +23226,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target ambassador must apply 1 influence each turn at the beginning of the action round, or his Diplomacy ability for the turn is 0."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.enrage"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "enrage.webp"
@@ -23239,9 +23245,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, aftermath-targeting] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: aftermath.enrage; docs/obligation-five.md; phase4-obligation-five.test.ts; obligation-five-choice.test.ts; R1 Won/Action/Draw/modifiers; R2:p113:e7.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -27524,7 +27530,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires 1 Shadow Mark to play.  Target any player.  On the next turn, he must initiate a conflict or lose 1 influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.force-the-issue"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "force_the_issue.webp"
@@ -27541,9 +27549,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.force-the-issue; docs/obligation-five.md; phase4-obligation-five.test.ts; obligation-five-choice.test.ts; R1 Won/Action/Draw/modifiers; R2:p113:e7.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -71035,7 +71043,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "The target player must apply 1 Influence for no effect as an action each turn, or he must discard his free card during the following Draw round."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.stagnation"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "stagnation.webp"
@@ -71052,9 +71062,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: enhancement.stagnation; docs/obligation-five.md; phase4-obligation-five.test.ts; obligation-five-choice.test.ts; R1 Won/Action/Draw/modifiers; R2:p113:e7.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

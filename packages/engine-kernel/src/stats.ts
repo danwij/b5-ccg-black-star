@@ -550,6 +550,7 @@ function fleetLeadershipBonus(state: MatchState, leader: CardInstance, catalog: 
 }
 
 export function preDamageAbility(state: MatchState, card: CardInstance, definition: CardDefinition, ability: AbilityName, catalog: Map<string, CardDefinition>, checkingTargets?: ReadonlySet<string>): number {
+  if(card.abilityZeroUntilTurn?.[ability]===state.turn)return 0;
   // R2 Nowhere But Down, 12 August 1999: positive card bonuses have no effect while targeted.
   const blocksIncrease = Object.values(state.instances).some(source => source.attachedTo === card.id && !source.neutralized && (source.zone === "support" || source.zone === "innerCircle") && !cardTextBlanked(state, source, catalog) && getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.aftermath?.hostCannotIncreaseAbilitiesExceptHealing);
 
@@ -560,6 +561,8 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
     const modifiers=card.continuous.filter(mod=>mod.ability===ability && !mod.createsPsi && !mod.afterModifiers && continuousActive(state,mod)).reduce((sum,mod)=>sum+mod.amount+(mod.perMark&&mod.perMarkAmount?(card.marks[mod.perMark]??0)*mod.perMarkAmount:0),0);
     total=Math.max(printed,floorValue)+modifiers;
   }
+
+  if(definition.primaryType==="character")total-=(state.characterPenalties??[]).filter(p=>p.turn===state.turn && p.seatId===card.controllerSeat).reduce((sum,p)=>sum+p.amount,0);
 
   if(!blocksIncrease && definition.primaryType==="character" && ["support","innerCircle"].includes(card.zone)) {
     for(const {effect} of tableEnhancements(state,catalog)) {
