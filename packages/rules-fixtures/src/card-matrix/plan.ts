@@ -364,6 +364,15 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
  * Type-interaction tests expand against every enabled owner card of each type.
  */
 export function interactionTypesFor(card: CardDefinition, behavior: Behavior | undefined): CardType[] {
+  if(card.id==="owner:611")return ["character","fleet","group","location","enhancement"];
+  if(card.id==="owner:1135" || card.id==="owner:1524")return ["character"];
+  if(card.id==="owner:1243")return ["fleet","conflict"];
+  if(card.id==="owner:1302")return ["character","enhancement","conflict"];
+  if(card.id==="owner:95")return ["location","conflict"];
+  if(card.id==="owner:1002")return ["character","fleet","conflict"];
+  if(card.id==="owner:1482")return ["conflict"];
+  if(card.id==="owner:1631")return ["location","conflict"];
+  if(card.id==="owner:1653")return ["character","conflict"];
   if(card.id==="owner:1004")return ["character","fleet","conflict"];
   if(["owner:881","owner:1166","owner:1520","owner:1650"].includes(card.id))return ["character","conflict"];
   if(["owner:171","owner:522","owner:1117","owner:1696"].includes(card.id))return ["character"];
@@ -998,6 +1007,11 @@ function mechanismKeysFor(behavior: Behavior | undefined, vanilla: boolean): str
   if (behavior.group?.initiativeInfluenceBonus) keys.add("flag:initiativeInfluence");
   if (behavior.group?.characterAbilityAuras) keys.add("flag:groupCharacterAuras");
   if (behavior.group?.onSponsored) keys.add("flag:groupOnSponsored");
+  if(behavior.group?.sponsorPromotionUnionDiscount)keys.add("flag:sponsorPromotionUnionDiscount");
+  if(behavior.group?.additionalInfluencePerCharacterTrait)keys.add("flag:populationAllowance");
+  if(behavior.group?.requireSponsorTrait)keys.add("flag:groupSponsorTrait");
+  if(behavior.group?.ambassadorAbilityBonus)keys.add("flag:groupAmbassadorAbility");
+  for(const activation of [behavior.group?.activated,...(behavior.group?.activatedChoices??[])]){if(activation?.readyCharacterSelection)keys.add("flag:paidCharacterSelection");if(activation?.recoverNamedDiscard)keys.add("flag:namedDiscardService");if(activation?.blankParticipantWeapons)keys.add("flag:participantWeaponSnapshot");if(activation?.targetPassedSinceLastAction)keys.add("flag:passHistoryService");}
   if (behavior.group?.automaticOppositionWhenControllerTargeted) keys.add("flag:controllerAutomaticOpposition");
   if (behavior.group?.sponsorDiscountRaceFleetOrLeader) keys.add("flag:raceFleetOrLeaderCost");
   if (behavior.group?.sponsorDiscountTrait) keys.add("flag:sponsorDiscountTrait");

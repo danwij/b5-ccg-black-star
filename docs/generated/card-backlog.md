@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 714 blocked printings; 42 assessed; 672 unreviewed. 123 work packages cover the assessed sample. These are not 123 missing engine primitives.
+Current generated pool: 704 blocked printings; 43 assessed; 661 unreviewed. 126 work packages cover the assessed sample. These are not 126 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,62 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### corporate-services-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Union sponsor/promotion discounts, Merchant allowance, chosen paid Corporate readying, racial damage removal and conditional discard recovery, participant weapon blanking and pass-history influence service.
+
+Cards:
+
+- Guilds (owner:611; group; enabled)
+- Pro Zeta Corporation (owner:1135; group; enabled)
+- Resupply Network (owner:1243; group; enabled)
+- Security Detail (owner:1302; group; enabled)
+- Thieves' Guild (owner:1524; group; enabled)
+
+Existing code to inspect: docs/corporate-services-five.md; R1 costs, readying and Action: Pass; R2:p35:e9.
+
+Remaining assessment/work: Complete: all five full printings enabled. 45 native, five MatchSession and 92 exact-printing matrix checks pass (142 focused checks). Full regression: 26,082 tests in 298 files, including all 17,997 matrix cases. Compiler unchanged at 249 diagnostics, none added. Exact-five immutable-data and prior-work preservation audits pass. Pool 1012 enabled / 704 blocked / 13 overlay-linked. No unfinished work; stop after this batch. Shared descriptors and serializable choices are documented in the worksheet.
+
+Acceptance focus: All printed clauses; no double discount, spent allowance retention, real Corporate sponsor, selected recipients excluding all participant roles, nested ready costs, remove versus repair, owned named discard choices and prior-turn won-war history, snapshot weapon set including attackers, real pass boundaries, current ambassador marks/Intrigue, optional restoration, restart/reversal, five-layer matrix and full suite.
+
+### man-for-all-seasons-initiation
+
+Classification: extension-needed. Currently blocked: 1.
+
+Capability: Conflict-Round opposition election and source-rotation exceptions across selected conflicts.
+
+Cards:
+
+- Man for All Seasons (owner:860; enhancement; blocked)
+
+Existing code to inspect: docs/conflict-allegiance-five.md; R2:p68:e10 (2000-07-05).
+
+Remaining assessment/work: Planning-only follow-up, not selected or enabled. The dated ruling puts the opposition choice in the Conflict Round when conflicts are initiated; an Action-only exemption ability would be partial. Review declaration/reveal visibility, source rotation and plural conflict selection together before scheduling a compatible exact-five batch.
+
+Acceptance focus: Complete printed effect plus dated timing, ordinary/opposable versus multisided conflicts, current Destiny quantity, voluntary source rotation and any-number exemptions, source/target generations, snapshots and full validation.
+
+### conflict-allegiance-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Beneficiary paid-strength multipliers, opposed-elder support admission, win counters and reusable spend-all strength, source-bound faction penalties and Shadow-targeted location bonuses.
+
+Cards:
+
+- Assault Troops (owner:95; enhancement; enabled)
+- No Compromises (owner:1002; enhancement; enabled)
+- The Dreaming (owner:1482; enhancement; enabled)
+- Vorlon Allies (owner:1631; enhancement; enabled)
+- War Fever (owner:1653; enhancement; enabled)
+
+Existing code to inspect: docs/conflict-allegiance-five.md; R1 actions, enhancements, marks and conflicts; C18/C30; R2:p121:e7.
+
+Remaining assessment/work: Complete: all five full printings enabled. 48 native, three MatchSession and 80 owned matrix checks pass. Full suite: 25,940 tests across 296 files, including all 17,905 matrix cases; zero failures. Compiler multiset unchanged at 249; exact-five immutable-data and 330 prior-fixture preservation audits pass. Pool 1007 enabled / 709 blocked / 13 overlay-linked. No incomplete work remains; stop after this batch.
+
+Acceptance focus: Complete text, actual sponsoring/activation, beneficiary authority, payment and side choices, mandatory pool spending, ordinary/multisided wins, missed-blanked occurrences, marked-character versus racial-fleet support, direct location targets and marks, current directed tension, source/target lifecycle, snapshots, applicable reversal, all matrix layers and full suite.
 
 ### aftermath-control-five
 

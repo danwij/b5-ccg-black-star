@@ -2,10 +2,120 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 714,
-  "assessedBlockedCount": 42,
-  "unreviewedCount": 672,
+  "blockedCount": 704,
+  "assessedBlockedCount": 43,
+  "unreviewedCount": 661,
   "tasks": [
+    {
+      "id": "corporate-services-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:611",
+          "name": "Guilds",
+          "type": "group",
+          "coverage": "enabled",
+          "effectiveText": "Draw a card when you sponsor this Group. You may sponsor and promote Merchants, Vree cards, and Brakiri cards at -1 cost (non-cumulative for the same card). You may apply additional influence each turn equal to the number of Merchants you control."
+        },
+        {
+          "id": "owner:1135",
+          "name": "Pro Zeta Corporation",
+          "type": "group",
+          "coverage": "enabled",
+          "effectiveText": "Must be sponsored by a Corporate character. As an action, rotate this group, target any number of Corporate Characters you control who are not participating in a conflict, and apply 3 influence for each character to ready those characters."
+        },
+        {
+          "id": "owner:1243",
+          "name": "Resupply Network",
+          "type": "group",
+          "coverage": "enabled",
+          "effectiveText": "Rotate Resupply Network to remove 2 damage from one fleet of your race.  Rotate Resupply Network and apply 3 influence to return a Support Fleet to your hand from your discard pile if you were not the target of a won war conflict last turn."
+        },
+        {
+          "id": "owner:1302",
+          "name": "Security Detail",
+          "type": "group",
+          "coverage": "enabled",
+          "effectiveText": "Multiple.  Apply 6 influence and target a conflict.  All weapon enhancements on participant characters in the target conflict (including attacking characters) are blanked."
+        },
+        {
+          "id": "owner:1524",
+          "name": "Thieves' Guild",
+          "type": "group",
+          "coverage": "enabled",
+          "effectiveText": "Your ambassador gains a Doom Mark and +2 Intrigue. Rotate this group and target a player who took a pass action since your last action. The target must apply 3 influence (or all of his influence if less than 3) for no effect, and you may restore up to 3 spent influence."
+        }
+      ],
+      "capability": "Union sponsor/promotion discounts, Merchant allowance, chosen paid Corporate readying, racial damage removal and conditional discard recovery, participant weapon blanking and pass-history influence service",
+      "evidence": "docs/corporate-services-five.md; R1 costs, readying and Action: Pass; R2:p35:e9",
+      "gap": "Complete: all five full printings enabled. 45 native, five MatchSession and 92 exact-printing matrix checks pass (142 focused checks). Full regression: 26,082 tests in 298 files, including all 17,997 matrix cases. Compiler unchanged at 249 diagnostics, none added. Exact-five immutable-data and prior-work preservation audits pass. Pool 1012 enabled / 704 blocked / 13 overlay-linked. No unfinished work; stop after this batch. Shared descriptors and serializable choices are documented in the worksheet.",
+      "acceptance": "All printed clauses; no double discount, spent allowance retention, real Corporate sponsor, selected recipients excluding all participant roles, nested ready costs, remove versus repair, owned named discard choices and prior-turn won-war history, snapshot weapon set including attackers, real pass boundaries, current ambassador marks/Intrigue, optional restoration, restart/reversal, five-layer matrix and full suite.",
+      "blockedCount": 0
+    },
+    {
+      "id": "man-for-all-seasons-initiation",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:860",
+          "name": "Man for All Seasons",
+          "type": "enhancement",
+          "coverage": "blocked",
+          "effectiveText": "All opposable conflicts initiated by other players gain automatic opposition equal to the number of Destiny Marks in your faction. You may rotate this enhancement and target any number of conflicts to negate this effect for those conflicts."
+        }
+      ],
+      "capability": "Conflict-Round opposition election and source-rotation exceptions across selected conflicts",
+      "evidence": "docs/conflict-allegiance-five.md; R2:p68:e10 (2000-07-05)",
+      "gap": "Planning-only follow-up, not selected or enabled. The dated ruling puts the opposition choice in the Conflict Round when conflicts are initiated; an Action-only exemption ability would be partial. Review declaration/reveal visibility, source rotation and plural conflict selection together before scheduling a compatible exact-five batch.",
+      "acceptance": "Complete printed effect plus dated timing, ordinary/opposable versus multisided conflicts, current Destiny quantity, voluntary source rotation and any-number exemptions, source/target generations, snapshots and full validation.",
+      "blockedCount": 1
+    },
+    {
+      "id": "conflict-allegiance-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:95",
+          "name": "Assault Troops",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "For every influence the target player applies, he may apply +2 Military support to a Military conflict targeting a location."
+        },
+        {
+          "id": "owner:1002",
+          "name": "No Compromises",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "Vorlon fleets and characters with Vorlon Marks cannot support opposable conflicts initiated by a faction with Shadow Marks. Shadow fleets and characters with Shadow Marks cannot support opposable conflicts initiated by a faction with Vorlon Marks."
+        },
+        {
+          "id": "owner:1482",
+          "name": "The Dreaming",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "Each time you win a conflict, place a Dreaming token on this card.  As an action, remove all Dreaming tokens on this card to apply support or opposition to a conflict equal to the number of Dreaming tokens you removed."
+        },
+        {
+          "id": "owner:1631",
+          "name": "Vorlon Allies",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "Requires 3 Vorlon Marks to sponsor.  Target one of your locations.  The target location gains a Vorlon Mark (which applies to your faction total) and gains +5 Military.  While targeted by a conflict which requires Shadow Marks to initiate, this location gains +10 Military."
+        },
+        {
+          "id": "owner:1653",
+          "name": "War Fever",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "Target your faction.  All your characters lose 1 Diplomacy.  Rotate War Fever and target a Military conflict you initiated which targets a card in another player's faction or that faction as a whole.  Apply support to the conflict equal to your tension toward that faction."
+        }
+      ],
+      "capability": "Beneficiary paid-strength multipliers, opposed-elder support admission, win counters and reusable spend-all strength, source-bound faction penalties and Shadow-targeted location bonuses",
+      "evidence": "docs/conflict-allegiance-five.md; R1 actions, enhancements, marks and conflicts; C18/C30; R2:p121:e7",
+      "gap": "Complete: all five full printings enabled. 48 native, three MatchSession and 80 owned matrix checks pass. Full suite: 25,940 tests across 296 files, including all 17,905 matrix cases; zero failures. Compiler multiset unchanged at 249; exact-five immutable-data and 330 prior-fixture preservation audits pass. Pool 1007 enabled / 709 blocked / 13 overlay-linked. No incomplete work remains; stop after this batch.",
+      "acceptance": "Complete text, actual sponsoring/activation, beneficiary authority, payment and side choices, mandatory pool spending, ordinary/multisided wins, missed-blanked occurrences, marked-character versus racial-fleet support, direct location targets and marks, current directed tension, source/target lifecycle, snapshots, applicable reversal, all matrix layers and full suite.",
+      "blockedCount": 0
+    },
     {
       "id": "aftermath-control-five",
       "category": "extension-needed",
@@ -4698,12 +4808,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:95",
-      "name": "Assault Troops",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:99",
       "name": "At Any Cost",
       "type": "event",
@@ -5886,12 +5990,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:611",
-      "name": "Guilds",
-      "type": "group",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:613",
       "name": "Gunboat Diplomacy",
       "type": "conflict",
@@ -6474,12 +6572,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:860",
-      "name": "Man for All Seasons",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:862",
       "name": "Manifest Destiny",
       "type": "agenda",
@@ -6735,12 +6827,6 @@
       "id": "owner:996",
       "name": "Night of the Long Knives",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1002",
-      "name": "No Compromises",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {
@@ -7110,12 +7196,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1135",
-      "name": "Pro Zeta Corporation",
-      "type": "group",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1137",
       "name": "Prohibited Area",
       "type": "conflict",
@@ -7380,12 +7460,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1243",
-      "name": "Resupply Network",
-      "type": "group",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1245",
       "name": "Retributive Strike",
       "type": "event",
@@ -7521,12 +7595,6 @@
       "id": "owner:1300",
       "name": "Secure the Home Front",
       "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1302",
-      "name": "Security Detail",
-      "type": "group",
       "category": "unreviewed"
     },
     {
@@ -7968,12 +8036,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1482",
-      "name": "The Dreaming",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1484",
       "name": "The Family Zathras",
       "type": "group",
@@ -8091,12 +8153,6 @@
       "id": "owner:1523",
       "name": "They're Killing Us!",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1524",
-      "name": "Thieves' Guild",
-      "type": "group",
       "category": "unreviewed"
     },
     {
@@ -8346,12 +8402,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1631",
-      "name": "Vorlon Allies",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1633",
       "name": "Vorlon Dreams",
       "type": "conflict",
@@ -8397,12 +8447,6 @@
       "id": "owner:1652",
       "name": "War Crimes Trial",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1653",
-      "name": "War Fever",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {

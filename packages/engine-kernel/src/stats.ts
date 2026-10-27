@@ -712,6 +712,8 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
         other.aftermathDevelopment?.hostGeneration === card.entryGeneration && other.aftermathDevelopment.ability === ability && !blocksIncrease && !cardTextBlanked(state, other, catalog)) total += other.aftermathDevelopment.amount ?? 0;
     if ((other.zone === "support" || other.zone === "innerCircle" || other.zone === "agenda") && !cardTextBlanked(state, other, catalog)) {
       if (definition.primaryType === "character" && (card.zone === "support" || card.zone === "innerCircle")) {
+        const factionAbility=otherBehavior?.enhancement?.factionCharacterAbility;
+        if(factionAbility?.ability===ability && (!blocksIncrease || factionAbility.amount<0) && !other.neutralized && factionEnhancementSeats(state,other,{textActive:source=>!cardTextBlanked(state,source,catalog),identity:source=>catalog.get(source.definitionId)!.identityKey}).includes(card.controllerSeat))total+=factionAbility.amount;
         for (const aura of otherBehavior?.group?.characterAbilityAuras ?? []) {
           if ((blocksIncrease && aura.amount > 0) || (aura.scope !== "all" && other.controllerSeat !== card.controllerSeat) || !aura.abilities.includes(ability) || (aura.printedRace && effectiveRace(card, definition,state,catalog) !== aura.printedRace)) continue;
           const traits = definition.boldTraits.filter(trait => !card.suppressedBoldTraits.some(value => value.toLowerCase() === trait.toLowerCase()));
@@ -753,7 +755,7 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
       }
     }
     if (
-      other.zone === "agenda" &&
+      (other.zone === "agenda" || (!!otherBehavior?.group?.ambassadorAbilityBonus && (other.zone === "support" || other.zone === "innerCircle") && !other.neutralized)) &&
       other.controllerSeat === card.controllerSeat &&
       !other.suppressed &&
       !Object.values(state.instances).some((attached) => {
@@ -766,7 +768,7 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
         return Boolean(blank);
       })
     ) {
-      const bonus = otherBehavior?.agenda?.ambassadorAbilityBonus;
+      const bonus = otherBehavior?.agenda?.ambassadorAbilityBonus ?? (!blocksIncrease && !cardTextBlanked(state,other,catalog)?otherBehavior?.group?.ambassadorAbilityBonus:undefined);
       if (
         bonus &&
         bonus.ability === ability &&
@@ -832,6 +834,8 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
     if(ability==="diplomacy" && enhancement?.hostDiplomacyPerCouncilNo)total-=attached.effectCounters?.councilNo??0;
     const counter=enhancement?.readyHostCounter;
     if(!blocksIncrease && attached.convertedCardType==="enhancement" && counter?.ability===ability)total+=Math.min(counter.maximum,card.effectCounters?.[counter.name]??0);
+    const shadowTargeted=enhancement?.hostBonusWhenShadowTargeted;
+    if(!blocksIncrease && shadowTargeted?.ability===ability && state.conflicts.some(conflict=>["initiated","resolved"].includes(conflict.status) && (conflict.targetLocationId===card.id || conflict.targetCardId===card.id) && (conflict.targetCardGeneration===undefined || conflict.targetCardGeneration===card.entryGeneration) && (getBehavior(conflict.behaviorId)?.conflict?.requireFactionMarks?.mark==="shadow" && (getBehavior(conflict.behaviorId)?.conflict?.requireFactionMarks?.amount??0)>0)))total+=shadowTargeted.amount;
     const targeted = enhancement?.hostAbilityWhenFactionTargeted;
     if (!blocksIncrease && targeted?.ability === ability && state.conflicts.some(conflict => (conflict.status === "initiated" || conflict.status === "resolved") && conflict.type === targeted.conflictType && conflictTargetsController(state, conflict, targeted.faction === "source" ? attached.controllerSeat : card.controllerSeat))) total += targeted.amount;
     const penalty=enhancement?.councilHostPenalty;if(attached.councilPenaltyActive && penalty?.ability===ability){councilReduction+=Math.ceil(effectiveBabylonInfluence(state,catalog)/penalty.per);councilMinimum=Math.max(councilMinimum,penalty.minimum);}

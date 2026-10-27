@@ -318,6 +318,8 @@ export interface FactionState {
   homeFaction: boolean;
   voteWeight: number;
   /** Match sequence of the last substantive action (ISN / Nightwatch “since your last action”). */
+  lastPassSequence?: number;
+  lastTargetOfWonWarTurn?: number;
   lastSubstantiveSequence: number;
 }
 
@@ -710,6 +712,7 @@ export interface MatchState {
   readyResourcesOpen?:boolean;
   sponsoredCardHistory?:Array<{definitionId:string;playerSeat:string;turn:number}>;
   councilAbstentions?:Array<{id:string;ambassadorId:string;generation:number;seatId:string;sourceVoteId:string}>;
+  groupReadyQueue?: {actor:string;sourceId:string;sourceGeneration:number;turn:number;entries:Array<{id:string;generation:number}>};
   drawServiceUses?:Record<string,number>;
   drawRotationOffers?:Array<{id:string;sourceId:string;sourceGeneration:number;hostId:string;hostGeneration:number;rotation:number;actor:string;turn:number}>;
   drawRotationResume?:{pending:PendingChoice|null};

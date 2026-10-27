@@ -1,13 +1,13 @@
 # Generated blocked-card inventory
 
-Generated: 2026-10-27T18:16:57.715Z
+Generated: 2026-10-27T19:44:26.283Z
 
 ## Totals
 
 | State | Count |
 | --- | ---: |
-| Enabled | 1002 |
-| Blocked | 714 |
+| Enabled | 1012 |
+| Blocked | 704 |
 | Overlay-linked (normalized) | 13 |
 | Owner printings | 1729 |
 
@@ -15,35 +15,35 @@ Generated: 2026-10-27T18:16:57.715Z
 
 - **conflict**: 159
 - **event**: 138
-- **enhancement**: 108
+- **enhancement**: 103
 - **character**: 98
 - **agenda**: 67
 - **aftermath**: 55
 - **contingency**: 40
-- **group**: 21
+- **group**: 16
 - **location**: 15
 - **fleet**: 13
 
 ## Blocked by triage bucket (multi-label)
 
-- **influence-economy**: 235
-- **activated-rotate**: 200
-- **marks**: 179
+- **influence-economy**: 229
+- **activated-rotate**: 196
+- **marks**: 176
 - **conflict-declare**: 159
-- **sponsorship-replace**: 157
-- **damage-attack**: 127
+- **sponsorship-replace**: 155
+- **damage-attack**: 126
 - **aftermath-targeting**: 98
 - **agenda**: 95
 - **enhancement-attach**: 92
 - **vote-isa-war-civil**: 61
 - **contingency**: 52
 - **search-shuffle**: 43
-- **complex-unclassified**: 40
+- **complex-unclassified**: 39
 - **psi-corps**: 14
 
 ## Blocked by reason class
 
-- **needs-manual-worksheet**: 714
+- **needs-manual-worksheet**: 704
 
 ## Sample blocked rows (first 80 by type then name)
 
@@ -130,4 +130,4 @@ Generated: 2026-10-27T18:16:57.715Z
 | agenda | Infiltrate and Exploit | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, agenda] wave=blocked |
 | agenda | Knowledge is Power | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, agenda] wave=blocked |
 
-_Full blocked set: 714 definitions in owner-pool.json with coverage blocked._
+_Full blocked set: 704 definitions in owner-pool.json with coverage blocked._

@@ -710,6 +710,12 @@ export interface DiscardRecoveryAction {
 }
 
 export interface ActivatedBehavior {
+  readyCharacterSelection?: {trait:string;costEach:number};
+  recoverNamedDiscard?: {name:string;forbidWonWarTargetLastTurn?:boolean};
+  blankParticipantWeapons?: boolean;
+  targetFleetOfActorRace?: boolean;
+  targetPassedSinceLastAction?: boolean;
+  optionalRestoreUpTo?: number;
   requireActorDrakh?: boolean;
   requireActorUnrestAbove?: number;
   targetParticipantInInfluenceTransfer?: boolean;
@@ -721,13 +727,16 @@ export interface ActivatedBehavior {
   healingNoElderMarks?:boolean;
   requireConvertedType?: "enhancement"|"aftermath";
   /** Fixed strength or a chosen quantity of counters, with an explicit conflict side. */
-  chosenConflictStrength?: {amount:number}|{token:string};
+  chosenConflictStrength?: {amount:number}|{token:string;spendAll?:boolean;discardWhenEmpty?:boolean};
   restoreCharacter?:boolean;
   targetOtherZathras?:boolean;
   babylonSupport?:boolean;
   requireConflictTrait?:string;
   targetLostAftermathOnControlledCharacter?:boolean;
   targetOtherPlayerConflict?: boolean;
+  beneficiaryOnly?: boolean;
+  conflictTargetsLocation?: boolean;
+  supportFromTargetTension?: boolean;
   hiddenCardAction?: "return-contingency" | "guess-contingency" | "retain-deck-top";
   /** Rotate a selected pool of teeps; current Psi must exceed both target-faction maxima. */
   contingencyInspectionTeeps?: boolean;
@@ -743,7 +752,7 @@ export interface ActivatedBehavior {
   orderedDiscard?: "top-to-deck" | "bottom-to-deck" | "borrow-character" | "play-event";
   allowNeutralized?: boolean;
   endReadyInfluenceCost?: number;
-  paidConflictStrength?: {perPoint:number;supportOnly?:boolean};
+  paidConflictStrength?: {perPoint:number;supportOnly?:boolean;multiplier?:number};
   requireFactionInfluenceReward?: boolean;
   fixedRewardSupport?: number;
   requireInfluenceRewardRace?: string;
@@ -1158,6 +1167,10 @@ export interface CharacterBehavior {
 }
 
 export interface GroupBehavior {
+  requireSponsorTrait?: string;
+  sponsorPromotionUnionDiscount?: {trait:string;species:string[];amount:number};
+  additionalInfluencePerCharacterTrait?: string;
+  ambassadorAbilityBonus?: {ability:AbilityName;amount:number};
   additionalConflictSource?:"media-circus";
   acquiredTraitBenefit?: string;
   firstFreeDrawTypeGuess?: boolean;
@@ -1217,6 +1230,10 @@ export interface GroupBehavior {
 /** Enhancement continuous / activated effects. */
 export interface HostBoostSpec { abilities: AbilityName[]; amount:number; influenceCost?:number; rotateSource?:boolean; hostActs?:boolean; oncePerTurn?:boolean; endDamage?:number; }
 export interface EnhancementBehavior {
+  conflictWinCounter?: string;
+  forbidOpposedElderSupport?: boolean;
+  factionCharacterAbility?: {ability:AbilityName;amount:number};
+  hostBonusWhenShadowTargeted?: {ability:AbilityName;amount:number};
   forbidHostMark?:MarkName;
   requireHostRotated?:boolean;
   requireHostPromotionRestriction?:boolean;
@@ -2255,6 +2272,16 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"event.level-the-playing-field",event:{influenceCost:1,target:"character-or-fleet",recordEffects:true,ops:[{op:"participationPolicy",kind:"highest"}]}}),
   behavior({id:"event.not-our-concern",event:{influenceCost:5,target:"faction",allowSelfFactionTarget:true,minTargetUnrest:3,recordEffects:true,ops:[{op:"participationPolicy",kind:"own-conflicts"}]}}),
   behavior({id:"event.not-in-vain",event:{influenceCost:4,target:"character",recordEffects:true,ops:[{op:"participationPolicy",kind:"full-ability"}]}}),
+  behavior({id:"group.guilds",group:{onSponsored:[{op:"drawCards",amount:1}],sponsorPromotionUnionDiscount:{trait:"Merchant",species:["Vree","Brakiri"],amount:1},additionalInfluencePerCharacterTrait:"Merchant"}}),
+  behavior({id:"group.pro-zeta-corporation",group:{requireSponsorTrait:"Corporate",activated:{rotate:true,target:"none",readyCharacterSelection:{trait:"Corporate",costEach:3},validateTargets:true,ops:[]}}}),
+  behavior({id:"group.resupply-network",group:{activatedChoices:[{choiceId:"remove-damage",label:"Rotate to remove 2 normal damage from a fleet of your race",rotate:true,target:"any-in-play",targetFleetOfActorRace:true,validateTargets:true,ops:[{op:"removeDamage",kind:"normal",amount:2}]},{choiceId:"recover-support",label:"Rotate and apply 3 influence to recover a Support Fleet",rotate:true,influenceCost:3,target:"none",recoverNamedDiscard:{name:"Support Fleet",forbidWonWarTargetLastTurn:true},validateTargets:true,ops:[]}]}}),
+  behavior({id:"group.security-detail",group:{activated:{rotate:false,allowRotated:true,influenceCost:6,target:"conflict",blankParticipantWeapons:true,validateTargets:true,ops:[]}}}),
+  behavior({id:"group.thieves-guild",group:{ambassadorGrantsPrintedMarks:true,ambassadorAbilityBonus:{ability:"intrigue",amount:2},activated:{rotate:true,target:"faction",allowSelfFactionTarget:true,targetPassedSinceLastAction:true,optionalRestoreUpTo:3,validateTargets:true,ops:[{op:"forceApplyInfluence",basis:"fixed",amount:3}]}}}),
+  behavior({id:"enhancement.assault-troops",enhancement:{targetFaction:true,activated:{rotate:false,allowRotated:true,anyPlayer:true,beneficiaryOnly:true,target:"conflict",conflictType:"military",conflictTargetsLocation:true,validateTargets:true,paidConflictStrength:{perPoint:1,multiplier:2,supportOnly:true},ops:[]}}}),
+  behavior({id:"enhancement.no-compromises",enhancement:{global:true,forbidOpposedElderSupport:true}}),
+  behavior({id:"enhancement.the-dreaming",enhancement:{targetFaction:true,targetSelfFaction:true,conflictWinCounter:"dreaming",activated:{rotate:false,allowRotated:true,target:"conflict",validateTargets:true,chosenConflictStrength:{token:"dreaming",spendAll:true,discardWhenEmpty:false},ops:[]}}}),
+  behavior({id:"enhancement.vorlon-allies",enhancement:{attachTo:"location",sponsorMarksRequired:{mark:"vorlon",amount:3},hostGrantsPrintedMarks:true,hostAbility:{ability:"military",amount:5},hostBonusWhenShadowTargeted:{ability:"military",amount:10}}}),
+  behavior({id:"enhancement.war-fever",enhancement:{targetFaction:true,targetSelfFaction:true,factionCharacterAbility:{ability:"diplomacy",amount:-1},activated:{rotate:true,target:"conflict",conflictType:"military",supportFromTargetTension:true,validateTargets:true,ops:[]}}}),
   behavior({id:"enhancement.do-as-you-are-told",enhancement:{global:true,beginTurnUnrestPerCombinedElderMarks:3}}),
   behavior({id:"character.shadow-contact",character:{sponsorMarksRequired:{mark:"shadow",amount:1},readyVorlonRequirementIncrease:1}}),
   behavior({id:"character.sogayu",character:{freePromotionOnCorporateNeutralization:true}}),

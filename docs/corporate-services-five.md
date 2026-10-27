@@ -1,0 +1,45 @@
+# Corporate services five
+
+Invocation: 2026-10-27 19:13 UTC. Status: complete. No unfinished work. Stop after these five cards for this invocation. Preserve the completed uncommitted conflict-allegiance-five batch and all other existing work. No commit or push authorized.
+
+Exactly five originally blocked owner printings, in published-original-v1:
+
+- owner:611 Guilds: sponsor-only draw; one union discount for Merchant characters or Vree/Brakiri cards, applying to sponsorship and promotion; additional influence equal to currently controlled Merchant characters.
+- owner:1135 Pro Zeta Corporation: Corporate character sponsor required; rotate and choose any number of eligible Corporate characters; apply three influence per selected character, then perform ordinary ready actions.
+- owner:1243 Resupply Network: rotate to remove two normal damage from a fleet of your race, irrespective of its controller; alternatively rotate and apply three to choose an owned discarded Support Fleet and return it to hand, provided you were not the target of a won war last turn.
+- owner:1302 Security Detail: Multiple identity preserved; apply six without rotating; target an initiated conflict and blank the current weapon enhancements of every character participant, including attackers and leaders, through the turn.
+- owner:1524 Thieves' Guild: current ambassador receives its printed Doom mark and +2 Intrigue; rotate, choose a player who passed since your last action, force application of up to three available influence, and independently choose restoration of zero through three spent influence.
+
+Starting pool: 1007 enabled / 709 blocked / 13 overlay-linked. Resulting pool: 1012 enabled / 704 blocked / 13 overlay-linked. Exactly the five selected IDs change behavior references, coverage and coverage notes; all other printing fields and 1,729 identities remain unchanged.
+
+## Sources and interpretation
+
+Use the card/engine/validation/rules skills and their project contracts, behavior worksheet, counterexamples and evidence procedure; `.cursor/rules/b5-card-implementation-tests.mdc` and `docs/card-testing.md` require full printed behavior, all five matrix layers and the full regression suite.
+
+R1 is the local Psi Corps v1.3b rulebook (10 March 2000), `rule_books/1. B5r13.md`: Action Round, sponsorship and racial restrictions, promotion, use of abilities, readying/repair, marks and glossary participation/You. The specification and C-series/decisions were checked, including C12's cross-turn since-last-action windows. R1 Action: Pass (local lines1145-1147) explicitly calls passing an action. Thieves therefore compares a target's latest pass with both the actor's last substantive action and the actor's own last pass; an actor cannot recycle an old opponent pass by passing themselves. The history persists across turns, rather than inventing a same-turn restriction.
+
+The local R2 packet is Babylon 5 Rulings Update, compiled 17 July 2001, SHA-256 `3e054f5b18a8594b2ecdfb97b94ef3f1752d1bc541fa8ccddbfd107c82197779`, retained in `packages/card-catalog/data/rulings-r2.json`. No named entries were found for these five cards. R2:p35:e9, Dwindling Resources, 21 October 1999, distinguishes effects that say repair from effects that merely remove damage. R1 glossary Damage (local line1846) defines unspecified damage as normal damage. Resupply uses normal-damage removal, bypassing repair-only prohibitions and costs; it neither removes severe damage nor unneutralizes/readies the fleet. A real Dwindling Resources fixture distinguishes this interpretation. R2:p102:e12, Scapegoats, 27 September 1999, also distinguishes normal from severe healing and requires actual healed deltas for applicable reversal.
+
+The local RE published errata and reviewed clarifications/decisions contain no named change for these five. Engine functional changes are not imported into published-original-v1. R3 Published Cards Errata was attempted on 27 October 2026; the page was inaccessible through the web tool, so no fresh R3 retrieval is claimed. No unresolved card-specific ruling was invented.
+
+Security Detail resolves a set of current participants and attached printed Weapon enhancements at activation; later participants/weapons are not retrospectively swept. Its turn-limited suppression is an independent generation-bound effect, not sustained source text. Blank or departed sources cannot undo an already completed effect. Corporate readying excludes live support, opposition, attack and leadership commitments, including a character leading a participating fleet. Zero selections are explicit and still pay the source's rotation. Additional ready costs such as Hunted remain independently optional and are never silently waived.
+
+## Shared authoritative implementation
+
+`GroupBehavior` adds typed Corporate sponsor requirements, union sponsor/promotion discount descriptors, population-based additional influence and current ambassador ability bonuses. The existing granted-mark machinery supplies Thieves' printed Doom icon without duplicating it into instance marks. Live control, blanking, source departure and ambassador changes re-evaluate these passives.
+
+The allowance uses the existing per-turn source/generation ledger, including `allowanceSpent` and suspension. A population reduction or blank/reappear cycle cannot refund spent capacity. Count Merchant characters you control, including neutralized ones; exclude Merchant-trait noncharacters and foreign-controlled characters. The union discount applies once per matching source/card rather than once for each matching trait/species.
+
+`ActivatedBehavior` adds typed selected-character ready services, named-discard retrieval, same-race fleet targeting, participant-weapon blanking and pass-history/restoration services. Serializable `activated-service-entries` and `activated-service-restore` choices capture source generation, turn and target entry generations; final validation rejects stale targets before committing costs. `groupReadyQueue` serializes a paid selection through nested ordinary ready-cost decisions. Later entry changes cannot ready a replacement card. Completed effects may continue after their already-paid source departs.
+
+Faction history records accepted pass sequences and the turn of actual won-war targeting, before a location capture changes its controller. The history is part of snapshots. It does not confuse declaration, targeting a lost war, initiating a war or an older win with the exact previous-turn condition.
+
+Named discard retrieval chooses an actual owned Support Fleet instance rather than searching only the top discard. Returning to hand refreshes its hidden reference and does not sponsor/re-enter the fleet. Weapon blanking uses the existing suppression primitive and its entry/lifetime rules. Restoring applied influence is separate from the opponent's forced application and from Influence Rating.
+
+## Validation
+
+Native fixtures: `packages/rules-fixtures/src/phase4-corporate-services-five.test.ts` and shared `corporate-services-five-fixtures.ts`. MatchSession fixtures: `apps/client/src/corporate-services-five-choice.test.ts`. All five matrix dispatches and declared interaction types are integrated through `card-matrix/plan.ts` and `probes.ts`.
+
+Focused result: 142 passing checks: 45 native, five client and 92 exact-printing matrix cases. They cover legal commands, illegal costs/targets/source state, union versus additive discounts, sponsor versus direct entry, ordinary versus temporary spending, zero/subset/multiple recipient choices, stale generation rollback, all participation roles, nested Hunted continuation, original discard ownership, normal versus severe damage and repair prohibition, real won-war scoring, snapshot weapon sets, source departure/expiry, current ambassador roles, real pass boundaries, optional restoration, snapshot/restart equivalence and recipient projections. Reversing a real Glitch preserves an independent Security Detail suppression; group activations are not falsely registered as reversible events. Headless MatchSession tests demonstrate semantic choices, not visual canvas QA.
+
+Full regression: **26,082 tests pass across 298 files**, including **17,997 matrix cases**; zero failed/skipped full-suite cases, exit 0, duration 1409.53 seconds. TypeScript diagnostic multiset is unchanged at **249 before / 249 after, none added**; the repository has existing diagnostics, so this is not a claim of a globally clean typecheck. The final compiler audit includes the two explicit undefined target arguments used by predicate fixtures (runtime-equivalent to the original calls). Regenerated triage, owner-pool coverage, blocked inventory and backlog. Preservation audit confirms all 332 pre-existing non-matrix rules-fixture files and 98 existing client tests unchanged. Existing `.task-lifetime-baseline.json` belongs to prior work and is preserved. This invocation's scratch artifacts are removed after recording these results. Stop after this batch.

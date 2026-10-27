@@ -106,6 +106,8 @@ function toDefinition(face: OwnerCardFace, entry: TriageEntry): CardDefinition {
   const behaviorId = coverage === "enabled" ? mappedBehavior : undefined;
   const text = face.rulesText.trim() || face.boldText.trim() || face.name;
   const note =
+    [611,1135,1243,1302,1524].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/corporate-services-five.md; phase4-corporate-services-five.test.ts; corporate-services-five-choice.test.ts; R1 sponsor/ready/costs/Pass/marks; R2:p35:e9 (damage removal is not repair).` :
+    [95,1002,1482,1631,1653].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/conflict-allegiance-five.md; phase4-conflict-allegiance-five.test.ts; R1 influence, enhancements, marks and conflicts; R2:p121:e7.` :
     [881,1004,1166,1520,1650].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/aftermath-control-five.md; phase4-aftermath-control-five.test.ts; R1 aftermaths, participation, marks and Ready; R2:p71:e6,p80:e7.` :
     [171,522,1117,1696,1718].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/racial-event-five.md; phase4-racial-event-five.test.ts; R1 costs, marks and event duration; R2:p14:e6,p90:e5-e8,p93:e11.` :
     [956,1045,1131,1167,1358].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/conflict-boundaries-five.md; phase4-conflict-boundaries-five.test.ts; R1 conflicts and C49; R2:p76:e8-e9,p85:e5,p91:e11,p92:e1-e2,p109:e12-e13.` :

@@ -4887,7 +4887,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "For every influence the target player applies, he may apply +2 Military support to a Military conflict targeting a location."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.assault-troops"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "assault_troops.webp"
@@ -4904,9 +4906,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: enhancement.assault-troops; docs/conflict-allegiance-five.md; phase4-conflict-allegiance-five.test.ts; R1 influence, enhancements, marks and conflicts; R2:p121:e7.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -31345,7 +31347,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Draw a card when you sponsor this Group. You may sponsor and promote Merchants, Vree cards, and Brakiri cards at -1 cost (non-cumulative for the same card). You may apply additional influence each turn equal to the number of Merchants you control."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.guilds"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "guilds.webp"
@@ -31362,9 +31366,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: group.guilds; docs/corporate-services-five.md; phase4-corporate-services-five.test.ts; corporate-services-five-choice.test.ts; R1 sponsor/ready/costs/Pass/marks; R2:p35:e9 (damage removal is not repair).",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -51438,7 +51442,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Vorlon fleets and characters with Vorlon Marks cannot support opposable conflicts initiated by a faction with Shadow Marks. Shadow fleets and characters with Shadow Marks cannot support opposable conflicts initiated by a faction with Vorlon Marks."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.no-compromises"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "no_compromises.webp"
@@ -51455,9 +51461,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: enhancement.no-compromises; docs/conflict-allegiance-five.md; phase4-conflict-allegiance-five.test.ts; R1 influence, enhancements, marks and conflicts; R2:p121:e7.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -58196,7 +58202,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Must be sponsored by a Corporate character. As an action, rotate this group, target any number of Corporate Characters you control who are not participating in a conflict, and apply 3 influence for each character to ready those characters."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.pro-zeta-corporation"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "pro_zeta_corporation.webp"
@@ -58213,9 +58221,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: group.pro-zeta-corporation; docs/corporate-services-five.md; phase4-corporate-services-five.test.ts; corporate-services-five-choice.test.ts; R1 sponsor/ready/costs/Pass/marks; R2:p35:e9 (damage removal is not repair).",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -63689,7 +63697,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate Resupply Network to remove 2 damage from one fleet of your race.  Rotate Resupply Network and apply 3 influence to return a Support Fleet to your hand from your discard pile if you were not the target of a won war conflict last turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.resupply-network"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "resupply_network.webp"
@@ -63706,9 +63716,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, damage-attack, activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: group.resupply-network; docs/corporate-services-five.md; phase4-corporate-services-five.test.ts; corporate-services-five-choice.test.ts; R1 sponsor/ready/costs/Pass/marks; R2:p35:e9 (damage removal is not repair).",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -66678,7 +66688,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple.  Apply 6 influence and target a conflict.  All weapon enhancements on participant characters in the target conflict (including attacking characters) are blanked."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.security-detail"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "security_detail.webp"
@@ -66695,9 +66707,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: group.security-detail; docs/corporate-services-five.md; phase4-corporate-services-five.test.ts; corporate-services-five-choice.test.ts; R1 sponsor/ready/costs/Pass/marks; R2:p35:e9 (damage removal is not repair).",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -75905,7 +75917,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Each time you win a conflict, place a Dreaming token on this card.  As an action, remove all Dreaming tokens on this card to apply support or opposition to a conflict equal to the number of Dreaming tokens you removed."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.the-dreaming"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "the_dreaming.webp"
@@ -75922,9 +75936,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: enhancement.the-dreaming; docs/conflict-allegiance-five.md; phase4-conflict-allegiance-five.test.ts; R1 influence, enhancements, marks and conflicts; R2:p121:e7.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -78034,7 +78048,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Your ambassador gains a Doom Mark and +2 Intrigue. Rotate this group and target a player who took a pass action since your last action. The target must apply 3 influence (or all of his influence if less than 3) for no effect, and you may restore up to 3 spent influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.thieves-guild"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "thieves'_guild.webp"
@@ -78051,9 +78067,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: group.thieves-guild; docs/corporate-services-five.md; phase4-corporate-services-five.test.ts; corporate-services-five-choice.test.ts; R1 sponsor/ready/costs/Pass/marks; R2:p35:e9 (damage removal is not repair).",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -83586,7 +83602,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires 3 Vorlon Marks to sponsor.  Target one of your locations.  The target location gains a Vorlon Mark (which applies to your faction total) and gains +5 Military.  While targeted by a conflict which requires Shadow Marks to initiate, this location gains +10 Military."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.vorlon-allies"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "vorlon_allies.webp"
@@ -83603,9 +83621,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: enhancement.vorlon-allies; docs/conflict-allegiance-five.md; phase4-conflict-allegiance-five.test.ts; R1 influence, enhancements, marks and conflicts; R2:p121:e7.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -84669,7 +84687,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target your faction.  All your characters lose 1 Diplomacy.  Rotate War Fever and target a Military conflict you initiated which targets a card in another player's faction or that faction as a whole.  Apply support to the conflict equal to your tension toward that faction."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.war-fever"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "war_fever.webp"
@@ -84686,9 +84706,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: enhancement.war-fever; docs/conflict-allegiance-five.md; phase4-conflict-allegiance-five.test.ts; R1 influence, enhancements, marks and conflicts; R2:p121:e7.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
