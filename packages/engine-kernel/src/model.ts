@@ -445,6 +445,7 @@ export interface DirectedChangeRecord {
 }
 
 export type OperationKind =
+  | "councilSuccessPenalty"
   | "neutralizationState" | "rowTransition" | "influenceRestoration"
   | "conflictGeneration"
   | "conflictControl"
@@ -671,7 +672,7 @@ export interface ConflictPolicyEffect {
 }
 
 export interface ParticipationEffect {
- id:string;kind:"block-entry"|"suppress-opposition"|"ban-ability";turn:number;sourceSeat:string;
+ id:string;kind:"block-entry"|"suppress-opposition"|"ban-ability"|"global-entry-ban";turn:number;sourceSeat:string;
  targetId?:string;generation?:number;conflictId?:string;ability?:AbilityName;actionId?:string;active?:boolean;
 }
 
@@ -692,7 +693,14 @@ export interface DrawRecord extends DrawContext {
   pile: "deck" | "crusade";
 }
 
+export interface CharacterSearchRequest {
+ actor:string;sourceId:string;filter:"any"|"group"|"non-ambassador"|"different-ambassador"|"aftermath-copies";excludeName?:string;names?:string[];
+}
 export interface MatchState {
+  characterSearches?: CharacterSearchRequest[];
+  characterSearchResume?: {pending:PendingChoice|null;afterDraw?:boolean};
+  retainedAftermathHistory?: Array<{actor:string;turn:number;definitionId:string;name:string}>;
+  resolutionSearchTurn?: number;
   readyResourcesOpen?:boolean;
   sponsoredCardHistory?:Array<{definitionId:string;playerSeat:string;turn:number}>;
   councilAbstentions?:Array<{id:string;ambassadorId:string;generation:number;seatId:string;sourceVoteId:string}>;
@@ -875,8 +883,10 @@ export interface MatchState {
   /**
    * Active player-vote effect (Secrets of Success): resolved when the vote tallies.
    */
+  councilConflictPenalties?: Array<{id:string;conflictId:string;turn:number;sourceId:string;operationId?:string;settled?:boolean}>;
   councilVoteEffect?: {
     sourceSnapshot?:CardInstance;
+    actionId?:string;
     afterConflictId?:string;
     sourceId:string; actorSeat:string; chair:string; targetId?:string; targetGeneration?:number; targetSeat:string;
     spec:CouncilVoteSpec; eventPlayId?:string; sequence:number; turn:number; aftermathPlayId?:string;

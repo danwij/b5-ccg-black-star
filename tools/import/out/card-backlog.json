@@ -2,10 +2,102 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 749,
+  "blockedCount": 739,
   "assessedBlockedCount": 41,
-  "unreviewedCount": 708,
+  "unreviewedCount": 698,
   "tasks": [
+    {
+      "id": "council-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:15",
+          "name": "A New Era",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "If any opposable Military conflicts are in play, any player may rotate his ambassador as an action to rotate this enhancement and call a Babylon 5 vote. If successful, all opposable Military conflicts in play gain 2 opposition for each yes vote."
+        },
+        {
+          "id": "owner:20",
+          "name": "A Time for Peace",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Call a Babylon 5 vote. If the vote passes, all (opposable) Military conflicts in play gain opposition equal to Babylon 5's influence. Reduce Babylon 5's influence by one for each of these conflicts that succeeds."
+        },
+        {
+          "id": "owner:369",
+          "name": "Diplomatic Recognition",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "Any player may rotate this card and target a location loyal to a race other than the race of the faction that controls it to call a Babylon 5 vote.  If the vote is successful, Babylon 5 gains 1 influence and the location becomes loyal to the race that currently controls it, allowing its game text to be used as normal. (It retains its new loyalty even if re-conquered by another race.)"
+        },
+        {
+          "id": "owner:954",
+          "name": "Mutual Understanding",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Limited. Call a Babylon 5 vote. (Even if the vote fails,) each player who votes \"Yes\" may apply 2 additional influence next turn for each \"Yes\" vote that was cast in this vote. If the vote passes, no more cards may participate in any conflicts this turn."
+        },
+        {
+          "id": "owner:1106",
+          "name": "Point of No Return",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "Unique. May only be played if the influence rating of each player is 10 or higher. Cannot be targeted by events. Draw a card when you sponsor this Enhancement. As an action, any player may rotate his ambassador and call a Babylon 5 vote, which, if successful, discards this enhancement. While Point of No Return is in play, no player may build influence."
+        }
+      ],
+      "capability": "Global Military vote opposition, result-scoped station losses, persistent location loyalty, Yes-voter future influence and participant admission, and global influence-building prohibition",
+      "evidence": "docs/council-five.md; R1 Votes and Captured Locations; R2:p76:e6-e7",
+      "gap": "Complete: all five full printings enabled. 42 native, two MatchSession and 68 exact-printing matrix checks pass. Full regression: 25,128 tests across 284 files, including all 17,381 matrix cases. Compiler signatures unchanged at 249; exact-five immutable-data audit and prior-work preservation checks pass. Regenerated pool: 977 enabled / 739 blocked / 13 overlay-linked. No unfinished work; stop after this batch.",
+      "acceptance": "Any-player actual rotation payments, point enhancement not rotated, source/target entries, current values and opposable Military subset, successful/failing votes, independent delayed result receipts including zero station influence, nonparticipant strength versus new participants, persisted loyalty and captured text, source loss/blanking, snapshots, event and scoped-action reversal, all matrix layers and full regression.",
+      "blockedCount": 0
+    },
+    {
+      "id": "drakh-search-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:286",
+          "name": "Councilor La'shan",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "When sponsored, you may search through your deck and take one Drakh card of your choice into your hand. If another player controls Councilor La'shan, you may discard this card from your hand as an action to search your deck and take a different Drakh Ambassador into your hand. If a fleet led by Councilor La'shan is neutralized, Councilor La'shan is not neutralized."
+        },
+        {
+          "id": "owner:1252",
+          "name": "Rimush",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "When sponsored, you may search through your deck and take one Drakh card of your choice into your hand. As an action, you may (permanently) reduce Rimush's printed Leadership by 1 to increase the Military of a fleet he is leading by +3 for the rest of this turn. If another player controls Rimush, you may discard this card from your hand as an action to search your deck and take a different Drakh Ambassador into your hand."
+        },
+        {
+          "id": "owner:1324",
+          "name": "Sh'Sak",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "At the end of the resolution round, if you played an aftermath that was not discarded after play, you may search through your deck and take into your hand one copy of that aftermath. Reshuffle your deck afterwards."
+        },
+        {
+          "id": "owner:1348",
+          "name": "Shar'kali",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "When sponsored, you may search your deck and take one Drakh Group of your choice into your hand. While being attacked with Psi, Shar'kali gains damage resistance equal to half his Psi. If another player controls Shar'kali, you may discard this card from your hand as an action to search your deck and take a different Drakh Ambassador into your hand."
+        },
+        {
+          "id": "owner:1355",
+          "name": "Shiv'kala",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "When sponsored, you may search through your deck and take one non-ambassador Drakh card of your choice into your hand. Any Drakh player may rotate Shiv'kala to reduce his Unrest by 1. If another player controls Shiv'kala, you may discard this card from your hand as an action to search your deck and take a different Drakh Ambassador into your hand."
+        }
+      ],
+      "capability": "Optional sponsorship and duplicate-hand searches, printed Leadership payments, Psi resistance and retained-aftermath copy recovery",
+      "evidence": "docs/drakh-search-five.md; R1 Drakh, search, leadership and costs; R2:p15:e9,p109:e9,p110:e1-e2",
+      "gap": "Complete: all five printings enabled. 41 native + 2 client + 218 owned matrix checks pass. Full regression: 25,016 tests across 282 files, including 17,313 matrix cases. First Drakh sponsor selection and owner-role recognition, private issued-search queue, actual retained-aftermath history and terminal Resolution multi-select are validated. Compiler diagnostic multiset unchanged at 249; exact-five immutable-data audit passes. Pool 972 enabled / 744 blocked / 13 overlay-linked. Stop after this batch.",
+      "acceptance": "Actual sponsorship only; duplicate in another faction and hand-discard cost; correct Drakh subtype/role filters; chosen led fleet, permanent printed payment, Psi-only resistance, any Drakh payer and minimum unrest; one copy of each retained aftermath including a neutralized Sh'Sak; private choices, nested continuation/replay, reversal and full matrix/regression.",
+      "blockedCount": 0
+    },
     {
       "id": "faction-services-five",
       "category": "extension-needed",
@@ -4202,20 +4294,8 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:15",
-      "name": "A New Era",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:17",
       "name": "A Shot in the Dark",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:20",
-      "name": "A Time for Peace",
       "type": "event",
       "category": "unreviewed"
     },
@@ -4802,12 +4882,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:286",
-      "name": "Councilor La'shan",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:287",
       "name": "Councilor Na'Far",
       "type": "character",
@@ -5009,12 +5083,6 @@
       "id": "owner:359",
       "name": "Develop Relationship",
       "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:369",
-      "name": "Diplomatic Recognition",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {
@@ -6416,12 +6484,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:954",
-      "name": "Mutual Understanding",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:956",
       "name": "My Hands Are Tied",
       "type": "event",
@@ -6824,12 +6886,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1106",
-      "name": "Point of No Return",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1114",
       "name": "Portrait of the Past",
       "type": "event",
@@ -7226,12 +7282,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1252",
-      "name": "Rimush",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1253",
       "name": "Rise of the Republic",
       "type": "agenda",
@@ -7406,12 +7456,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1324",
-      "name": "Sh'Sak",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1325",
       "name": "Shadow Aid",
       "type": "conflict",
@@ -7478,12 +7522,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1348",
-      "name": "Shar'kali",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1349",
       "name": "Sharrukin",
       "type": "character",
@@ -7492,12 +7530,6 @@
     {
       "id": "owner:1352",
       "name": "Sheridan Starkiller",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1355",
-      "name": "Shiv'kala",
       "type": "character",
       "category": "unreviewed"
     },

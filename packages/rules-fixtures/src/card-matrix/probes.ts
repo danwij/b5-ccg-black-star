@@ -1,3 +1,5 @@
+import {councilFiveIds,probeCouncilFive} from "../council-five-fixtures";
+import {drakhSearchIds,probeDrakhSearch} from "../drakh-search-five-fixtures";
 import {factionServiceIds,probeFactionService} from "../faction-services-five-fixtures";
 import {commandSupportIds,probeCommandSupport} from "../command-support-five-fixtures";
 import {reactionIds,probeReaction} from "../rotation-reactions-five-fixtures";
@@ -338,6 +340,8 @@ export function probeSpot(plan: CardTestPlan): void {
  * attack exchange / participation / influence floors.
  */
 export function probeCore(plan: CardTestPlan): void {
+  if(councilFiveIds.includes(plan.card.id)){probeCouncilFive(plan.card);return;}
+  if(drakhSearchIds.includes(plan.card.id)){probeDrakhSearch(plan.card);return;}
   if(factionServiceIds.includes(plan.card.id)){probeFactionService(plan.card);return;}
   if(commandSupportIds.includes(plan.card.id)){probeCommandSupport(plan.card);return;}
   if(reactionIds.includes(plan.card.id)){probeReaction(plan.card);return;}
@@ -437,6 +441,8 @@ export function probeCore(plan: CardTestPlan): void {
  * Also asserts the nearest illegal neighbor when a target kind exists.
  */
 export function probeMechanism(plan: CardTestPlan): void {
+  if(councilFiveIds.includes(plan.card.id)){probeCouncilFive(plan.card);return;}
+  if(drakhSearchIds.includes(plan.card.id)){probeDrakhSearch(plan.card);return;}
   if(factionServiceIds.includes(plan.card.id)){probeFactionService(plan.card);return;}
   if(commandSupportIds.includes(plan.card.id)){probeCommandSupport(plan.card);return;}
   if(reactionIds.includes(plan.card.id)){probeReaction(plan.card);return;}
@@ -2508,6 +2514,8 @@ export function probeMechanism(plan: CardTestPlan): void {
  * Asserts type eligibility and, for fleet-AOE aftermaths, that each fleet is a participant target.
  */
 export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefinition, interactType: CardType): void {
+  if(councilFiveIds.includes(plan.card.id)){probeCouncilFive(plan.card,counterpart);return;}
+  if(drakhSearchIds.includes(plan.card.id)){probeDrakhSearch(plan.card,counterpart);return;}
   if(factionServiceIds.includes(plan.card.id)){probeFactionService(plan.card,counterpart);return;}
   if(commandSupportIds.includes(plan.card.id)){probeCommandSupport(plan.card,counterpart);return;}
   if(reactionIds.includes(plan.card.id)){probeReaction(plan.card,counterpart);return;}
@@ -2887,6 +2895,8 @@ export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefini
  * Layer: property — short sequence keeps invariants after the card is in the match.
  */
 export function probeProperty(plan: CardTestPlan): void {
+  if(councilFiveIds.includes(plan.card.id)){probeCouncilFive(plan.card);return;}
+  if(drakhSearchIds.includes(plan.card.id)){probeDrakhSearch(plan.card);return;}
   if(factionServiceIds.includes(plan.card.id)){probeFactionService(plan.card);return;}
   if(commandSupportIds.includes(plan.card.id)){probeCommandSupport(plan.card);return;}
   if(reactionIds.includes(plan.card.id)){probeReaction(plan.card);return;}

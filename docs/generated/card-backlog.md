@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 749 blocked printings; 41 assessed; 708 unreviewed. 116 work packages cover the assessed sample. These are not 116 missing engine primitives.
+Current generated pool: 739 blocked printings; 41 assessed; 698 unreviewed. 118 work packages cover the assessed sample. These are not 118 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,46 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### council-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Global Military vote opposition, result-scoped station losses, persistent location loyalty, Yes-voter future influence and participant admission, and global influence-building prohibition.
+
+Cards:
+
+- A New Era (owner:15; enhancement; enabled)
+- A Time for Peace (owner:20; event; enabled)
+- Diplomatic Recognition (owner:369; enhancement; enabled)
+- Mutual Understanding (owner:954; event; enabled)
+- Point of No Return (owner:1106; enhancement; enabled)
+
+Existing code to inspect: docs/council-five.md; R1 Votes and Captured Locations; R2:p76:e6-e7.
+
+Remaining assessment/work: Complete: all five full printings enabled. 42 native, two MatchSession and 68 exact-printing matrix checks pass. Full regression: 25,128 tests across 284 files, including all 17,381 matrix cases. Compiler signatures unchanged at 249; exact-five immutable-data audit and prior-work preservation checks pass. Regenerated pool: 977 enabled / 739 blocked / 13 overlay-linked. No unfinished work; stop after this batch.
+
+Acceptance focus: Any-player actual rotation payments, point enhancement not rotated, source/target entries, current values and opposable Military subset, successful/failing votes, independent delayed result receipts including zero station influence, nonparticipant strength versus new participants, persisted loyalty and captured text, source loss/blanking, snapshots, event and scoped-action reversal, all matrix layers and full regression.
+
+### drakh-search-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Optional sponsorship and duplicate-hand searches, printed Leadership payments, Psi resistance and retained-aftermath copy recovery.
+
+Cards:
+
+- Councilor La'shan (owner:286; character; enabled)
+- Rimush (owner:1252; character; enabled)
+- Sh'Sak (owner:1324; character; enabled)
+- Shar'kali (owner:1348; character; enabled)
+- Shiv'kala (owner:1355; character; enabled)
+
+Existing code to inspect: docs/drakh-search-five.md; R1 Drakh, search, leadership and costs; R2:p15:e9,p109:e9,p110:e1-e2.
+
+Remaining assessment/work: Complete: all five printings enabled. 41 native + 2 client + 218 owned matrix checks pass. Full regression: 25,016 tests across 282 files, including 17,313 matrix cases. First Drakh sponsor selection and owner-role recognition, private issued-search queue, actual retained-aftermath history and terminal Resolution multi-select are validated. Compiler diagnostic multiset unchanged at 249; exact-five immutable-data audit passes. Pool 972 enabled / 744 blocked / 13 overlay-linked. Stop after this batch.
+
+Acceptance focus: Actual sponsorship only; duplicate in another faction and hand-discard cost; correct Drakh subtype/role filters; chosen led fleet, permanent printed payment, Psi-only resistance, any Drakh payer and minimum unrest; one copy of each retained aftermath including a neutralized Sh'Sak; private choices, nested continuation/replay, reversal and full matrix/regression.
 
 ### faction-services-five
 

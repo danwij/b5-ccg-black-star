@@ -14,7 +14,7 @@ export function effectiveRace(card: CardInstance, definition: CardDefinition, st
     const source=Object.values(state.instances).find(source=>source.attachedTo===card.id && !source.neutralized && ["support","innerCircle"].includes(source.zone) && !cardTextBlanked(state,source,catalog) && getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.enhancement?.hostRace);
     if(source)return getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])!.enhancement!.hostRace!;
   }
-  return definition.primaryType === "character" && definition.printedRace !== "Drakh" &&
+  return ["character","location"].includes(definition.primaryType) && definition.printedRace !== "Drakh" &&
     (card.zone === "support" || card.zone === "innerCircle") ? card.loyaltyRace ?? definition.printedRace : definition.printedRace;
 }
 

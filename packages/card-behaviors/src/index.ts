@@ -27,6 +27,11 @@ export interface ReadyActionSpec {
 }
 
 export type CouncilVoteAction =
+  | {kind:"militaryOpposition";amount:"babylon"|number;perYes?:boolean;stationLossOnSuccess?:boolean}
+  | {kind:"recognizeLocation"}
+  | {kind:"yesVoterAllowance";perYes:number}
+  | {kind:"stopNewParticipants"}
+  | {kind:"discardVoteSource"}
   | {kind:"activateHostPenalty"}
   | {kind:"abstainNoAmbassadors"}
   | { kind:"forceInfluence"; amount:number; perYes?:boolean }
@@ -696,6 +701,8 @@ export interface DiscardRecoveryAction {
 }
 
 export interface ActivatedBehavior {
+  requireActorDrakh?: boolean;
+  requireActorUnrestAbove?: number;
   targetParticipantInInfluenceTransfer?: boolean;
   chooseNormalHealing?: number;
   anyPlayer?:boolean;
@@ -877,6 +884,11 @@ export type DamageProtectionSpec =
   | { kind: "reduce"; amount: number; targetRace: string; scope: "all-damage" | "attacked" };
 
 export interface CharacterBehavior {
+  drakhAmbassador?: boolean;
+  onSponsorDrakhSearch?: "any"|"group"|"non-ambassador";
+  duplicateDrakhHandSearch?: boolean;
+  ignoreLedFleetNeutralization?: boolean;
+  searchRetainedAftermathCopies?: boolean;
   targetedMarkRequirementIncrease?: {mark:MarkName;amount:number};
   sponsorEnhancementTraitDiscount?: {traits:string[];amount:number};
   additionalInfluencePerWarPair?: boolean;
@@ -934,7 +946,7 @@ export interface CharacterBehavior {
   traitCostDiscountPerMark?: {traits:string[];mark:MarkName};
   assistantExtra?: number;
   attackResistancePerMarks?: MarkName[];
-  attackedResistancePerAbility?: {ability:AbilityName;per:number};
+  attackedResistancePerAbility?: {ability:AbilityName;per:number;attackAbility?:AbilityName;roundUp?:boolean};
   requireAmbassadorRaceInPlay?: string;
   conflictOutcomeReward?: "war-win-or-targeted-military-loss";
   forbidReplacementNames?: string[];
@@ -1221,6 +1233,9 @@ export interface EnhancementBehavior {
   requireHostAmbassador?:boolean;
   hostDiplomacyPerCouncilNo?:boolean;
   ambassadorOnlySponsor?:boolean;
+  councilAction?: "new-era"|"recognition"|"point-of-no-return";
+  allPlayersMinimumInfluence?:number;
+  globalBuildBan?:boolean;
   councilHostPenalty?:{ability:AbilityName;per:number;minimum:number};
   drawRotationCycle?:boolean;
   actionInfluenceDutyCost?:number;
@@ -2196,6 +2211,11 @@ function behavior(entry: Behavior): Behavior {
 }
 
 const BASE_BEHAVIORS: readonly Behavior[] = [
+  behavior({id:"enhancement.a-new-era",enhancement:{global:true,councilAction:"new-era"}}),
+  behavior({id:"event.a-time-for-peace",event:{influenceCost:3,target:"none",recordEffects:true,ops:[{op:"councilVote",spec:{pass:[{kind:"militaryOpposition",amount:"babylon",stationLossOnSuccess:true}],fail:[]}}]}}),
+  behavior({id:"enhancement.diplomatic-recognition",enhancement:{global:true,councilAction:"recognition"}}),
+  behavior({id:"event.mutual-understanding",event:{influenceCost:6,target:"none",recordEffects:true,ops:[{op:"councilVote",spec:{always:[{kind:"yesVoterAllowance",perYes:2}],pass:[{kind:"stopNewParticipants"}],fail:[]}}]}}),
+  behavior({id:"enhancement.point-of-no-return",enhancement:{global:true,allPlayersMinimumInfluence:10,globalBuildBan:true,untargetableByEvents:true,onSponsored:[{op:"drawCards",amount:1}],councilAction:"point-of-no-return"}}),
   behavior({id:"enhancement.censure",enhancement:{attachTo:"fleet",hostControl:"any",allowNeutralizedHost:true,uniquePerHost:true,ambassadorOnlySponsor:true,councilHostPenalty:{ability:"military",per:2,minimum:1}}}),
   behavior({id:"enhancement.isolated",enhancement:{attachTo:"character",hostControl:"any",allowNeutralizedHost:true,uniquePerHost:true,ambassadorOnlySponsor:true,councilHostPenalty:{ability:"intrigue",per:2,minimum:1}}}),
   behavior({id:"enhancement.shunned",enhancement:{attachTo:"character",hostControl:"any",allowNeutralizedHost:true,uniquePerHost:true,ambassadorOnlySponsor:true,councilHostPenalty:{ability:"diplomacy",per:2,minimum:1}}}),
@@ -2609,6 +2629,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"fleet.alliance-fleet",fleet:{sponsorAnyFaction:true,sponsorRequireIsaMember:true,requireIsaControllerOrTransferDiscard:true,attackDamageResist:3,militaryWhileLedByMark:{mark:"destiny",amount:3}}}),
   behavior({id:"fleet.intervention-force",fleet:{sponsorAnyFaction:true,sponsorAfterShadowWarAndNamedEntry:"The White Star",attackDamageResist:1,mustOpposeMilitaryLocation:true,cannotSupportOrAttackInfluenceLoss:true}}),
   behavior({id:"fixture.event.targeted-conspiracy",event:{target:"character",influenceCost:1,marksRequired:1,requireFactionMarks:{mark:"conspiracy",amount:1},recordEffects:true,ops:[{op:"dealDamage",amount:1,attack:false}]}}),
+  behavior({id:"character.councilor-lashan",character:{drakhAmbassador:true,onSponsorDrakhSearch:"any",duplicateDrakhHandSearch:true,ignoreLedFleetNeutralization:true}}),
+  behavior({id:"character.rimush",character:{drakhAmbassador:true,onSponsorDrakhSearch:"any",duplicateDrakhHandSearch:true,activated:{rotate:false,allowRotated:true,target:"fleet",requireLeadingFleet:true,validateTargets:true,printedPayment:{ability:"leadership",amount:1},ops:[{op:"continuousAbility",ability:"military",amount:3,until:"endOfTurn"}]}}}),
+  behavior({id:"character.sharkali",character:{drakhAmbassador:true,onSponsorDrakhSearch:"group",duplicateDrakhHandSearch:true,attackedResistancePerAbility:{ability:"psi",per:2,attackAbility:"psi",roundUp:true}}}),
+  behavior({id:"character.shivkala",character:{drakhAmbassador:true,onSponsorDrakhSearch:"non-ambassador",duplicateDrakhHandSearch:true,activated:{rotate:true,anyPlayer:true,requireActorDrakh:true,requireActorUnrestAbove:1,target:"none",validateTargets:true,ops:[{op:"adjustUnrest",amount:-1,who:"actor"}]}}}),
+  behavior({id:"character.shsak",character:{searchRetainedAftermathCopies:true}}),
   behavior({id:"character.lindstrom",character:{retrievalAction:{from:"deck",filter:"psi-bonus-event",selection:"first",discardSource:true}}}),
   behavior({id:"character.mr-adams",character:{activatedChoices:(["diplomacy","intrigue","psi","leadership"] as const).map(ability=>({choiceId:ability,label:`Give +2 ${ability}`,rotate:true as const,target:"controlled-character" as const,targetParticipantInInfluenceTransfer:true,requireTeep:ability==="psi",validateTargets:true,ops:[{op:"continuousAbility" as const,ability,amount:2,until:"endOfTurn" as const}]}))}}),
   behavior({id:"character.lise-hampton",character:{cannotAttack:true,targetedMarkRequirementIncrease:{mark:"conspiracy",amount:1}}}),

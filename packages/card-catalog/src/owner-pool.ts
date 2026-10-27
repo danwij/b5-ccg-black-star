@@ -106,6 +106,8 @@ function toDefinition(face: OwnerCardFace, entry: TriageEntry): CardDefinition {
   const behaviorId = coverage === "enabled" ? mappedBehavior : undefined;
   const text = face.rulesText.trim() || face.boldText.trim() || face.name;
   const note =
+    [15,20,369,954,1106].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/council-five.md; phase4-council-five.test.ts; R1 votes, influence and conquest; R2:p76:e6-e7.` :
+    [286,1252,1324,1348,1355].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/drakh-search-five.md; phase4-drakh-search-five.test.ts; R1 search, Drakh sponsorship and leadership; R2:p15:e9,p109:e9,p110:e1-e2.` :
     [389,808,812,944,945].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/faction-services-five.md; phase4-faction-services-five.test.ts; R1 sponsorship, healing, conflict strength and searches.` :
     [733,734,755,882,883].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/command-support-five.md; phase4-command-support-five.test.ts; command-support-five-choice.test.ts; R1 abilities, damage, sustain, leadership, sponsorship and assistants; R2:p3:e10.` :
     [186,417,790,1628,1644].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/rotation-reactions-five.md; phase4-rotation-reactions-five.test.ts; R1 actions, readying, participation and discard; R2:p15:e10,p35:e2-e3,p62:e4,p133:e9.` :

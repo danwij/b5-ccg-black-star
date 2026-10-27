@@ -776,7 +776,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If any opposable Military conflicts are in play, any player may rotate his ambassador as an action to rotate this enhancement and call a Babylon 5 vote. If successful, all opposable Military conflicts in play gain 2 opposition for each yes vote."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.a-new-era"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "a_new_era.webp"
@@ -793,9 +795,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil, activated-rotate, enhancement-attach] wave=politics",
+    "coverageNote": "Enabled published-original-v1: enhancement.a-new-era; docs/council-five.md; phase4-council-five.test.ts; R1 votes, influence and conquest; R2:p76:e6-e7.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -1024,7 +1026,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Call a Babylon 5 vote. If the vote passes, all (opposable) Military conflicts in play gain opposition equal to Babylon 5's influence. Reduce Babylon 5's influence by one for each of these conflicts that succeeds."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.a-time-for-peace"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "a_time_for_peace.webp"
@@ -1041,9 +1045,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, vote-isa-war-civil] wave=politics",
+    "coverageNote": "Enabled published-original-v1: event.a-time-for-peace; docs/council-five.md; phase4-council-five.test.ts; R1 votes, influence and conquest; R2:p76:e6-e7.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -14692,7 +14696,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "When sponsored, you may search through your deck and take one Drakh card of your choice into your hand. If another player controls Councilor La'shan, you may discard this card from your hand as an action to search your deck and take a different Drakh Ambassador into your hand. If a fleet led by Councilor La'shan is neutralized, Councilor La'shan is not neutralized."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.councilor-lashan"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "councilor_la'shan.webp"
@@ -14709,9 +14715,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[search-shuffle] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.councilor-lashan; docs/drakh-search-five.md; phase4-drakh-search-five.test.ts; R1 search, Drakh sponsorship and leadership; R2:p15:e9,p109:e9,p110:e1-e2.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -18884,7 +18890,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Any player may rotate this card and target a location loyal to a race other than the race of the faction that controls it to call a Babylon 5 vote.  If the vote is successful, Babylon 5 gains 1 influence and the location becomes loyal to the race that currently controls it, allowing its game text to be used as normal. (It retains its new loyalty even if re-conquered by another race.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.diplomatic-recognition"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "diplomatic_recognition.webp"
@@ -18901,9 +18909,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil, activated-rotate] wave=politics",
+    "coverageNote": "Enabled published-original-v1: enhancement.diplomatic-recognition; docs/council-five.md; phase4-council-five.test.ts; R1 votes, influence and conquest; R2:p76:e6-e7.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -48919,7 +48927,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Limited. Call a Babylon 5 vote. (Even if the vote fails,) each player who votes \"Yes\" may apply 2 additional influence next turn for each \"Yes\" vote that was cast in this vote. If the vote passes, no more cards may participate in any conflicts this turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.mutual-understanding"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "mutual_understanding.webp"
@@ -48936,9 +48946,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, vote-isa-war-civil] wave=politics",
+    "coverageNote": "Enabled published-original-v1: event.mutual-understanding; docs/council-five.md; phase4-council-five.test.ts; R1 votes, influence and conquest; R2:p76:e6-e7.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -56688,7 +56698,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Unique. May only be played if the influence rating of each player is 10 or higher. Cannot be targeted by events. Draw a card when you sponsor this Enhancement. As an action, any player may rotate his ambassador and call a Babylon 5 vote, which, if successful, discards this enhancement. While Point of No Return is in play, no player may build influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.point-of-no-return"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "point_of_no_return.webp"
@@ -56705,9 +56717,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, vote-isa-war-civil, activated-rotate, enhancement-attach] wave=politics",
+    "coverageNote": "Enabled published-original-v1: enhancement.point-of-no-return; docs/council-five.md; phase4-council-five.test.ts; R1 votes, influence and conquest; R2:p76:e6-e7.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -64104,7 +64116,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "When sponsored, you may search through your deck and take one Drakh card of your choice into your hand. As an action, you may (permanently) reduce Rimush's printed Leadership by 1 to increase the Military of a fleet he is leading by +3 for the rest of this turn. If another player controls Rimush, you may discard this card from your hand as an action to search your deck and take a different Drakh Ambassador into your hand."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.rimush"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "rimush.webp"
@@ -64121,9 +64135,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[search-shuffle] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.rimush; docs/drakh-search-five.md; phase4-drakh-search-five.test.ts; R1 search, Drakh sponsorship and leadership; R2:p15:e9,p109:e9,p110:e1-e2.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -67757,7 +67771,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "At the end of the resolution round, if you played an aftermath that was not discarded after play, you may search through your deck and take into your hand one copy of that aftermath. Reshuffle your deck afterwards."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.shsak"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "sh'sak.webp"
@@ -67774,9 +67790,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[search-shuffle, aftermath-targeting] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.shsak; docs/drakh-search-five.md; phase4-drakh-search-five.test.ts; R1 search, Drakh sponsorship and leadership; R2:p15:e9,p109:e9,p110:e1-e2.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -69009,7 +69025,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "When sponsored, you may search your deck and take one Drakh Group of your choice into your hand. While being attacked with Psi, Shar'kali gains damage resistance equal to half his Psi. If another player controls Shar'kali, you may discard this card from your hand as an action to search your deck and take a different Drakh Ambassador into your hand."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.sharkali"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "shar'kali.webp"
@@ -69026,9 +69044,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, search-shuffle] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.sharkali; docs/drakh-search-five.md; phase4-drakh-search-five.test.ts; R1 search, Drakh sponsorship and leadership; R2:p15:e9,p109:e9,p110:e1-e2.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -69384,7 +69402,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "When sponsored, you may search through your deck and take one non-ambassador Drakh card of your choice into your hand. Any Drakh player may rotate Shiv'kala to reduce his Unrest by 1. If another player controls Shiv'kala, you may discard this card from your hand as an action to search your deck and take a different Drakh Ambassador into your hand."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.shivkala"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "shiv'kala.webp"
@@ -69401,9 +69421,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[search-shuffle, activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.shivkala; docs/drakh-search-five.md; phase4-drakh-search-five.test.ts; R1 search, Drakh sponsorship and leadership; R2:p15:e9,p109:e9,p110:e1-e2.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
