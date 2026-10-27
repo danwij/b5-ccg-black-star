@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 759 blocked printings; 42 assessed; 717 unreviewed. 114 work packages cover the assessed sample. These are not 114 missing engine primitives.
+Current generated pool: 749 blocked printings; 41 assessed; 708 unreviewed. 116 work packages cover the assessed sample. These are not 116 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,46 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### faction-services-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Any-player ordinary healing, typed first Psi-bonus search, conditional chosen-ability boosts, targeted marks and spending allowance.
+
+Cards:
+
+- Doctor Franklin (owner:389; character; enabled)
+- Lindstrom (owner:808; character; enabled)
+- Lise Hampton (owner:812; character; enabled)
+- Mr. Adams (owner:944; character; enabled)
+- Mr. Chase (owner:945; character; enabled)
+
+Existing code to inspect: docs/faction-services-five.md; R1 healing, search, effects and costs; existing conflict capability and spending ledgers.
+
+Remaining assessment/work: Complete: 39 native + 2 MatchSession + 80 owned five-layer cases pass. Full suite: 24,755 tests / 280 files, including 17,095 matrix cases. Compiler signatures unchanged at 249; exact-five immutable-data audit passes. Pool: 967 enabled / 749 blocked / 13 overlay-linked. Emperor Mollari II 448/449 remain blocked on reviewed immediate Free entry; 447 remains blocked on optional transfer provenance. Stop after this batch.
+
+Acceptance focus: Whole printed text, native targets/costs/choices, first matching private search and shuffle, potential gain and distinct-player loss versus actual outcome, target/source generations, blanking/lifecycle, snapshots, scoped reversal, all matrix layers and full regression.
+
+### command-support-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Crusade assistance, bounded healing, fleet-qualified discounts, safe leader readying and Hyach assistant opposition.
+
+Cards:
+
+- John Matheson (owner:733; character; enabled)
+- John Matheson (owner:734; character; enabled)
+- Kirrin (owner:755; character; enabled)
+- Matthew Gideon (owner:882; character; enabled)
+- Matthew Gideon (owner:883; character; enabled)
+
+Existing code to inspect: docs/command-support-five.md; R1 leadership, abilities and normal damage; R2:p3:e10.
+
+Remaining assessment/work: Complete: all five exact printings enabled. 50 native + 2 client + 80 owned matrix checks pass. Full suite: 24,634 tests / 278 files, including 17,015 matrix cases. Ready projection accounts for declined Human Support Fleet aid. Compiler diagnostics unchanged at 249; exact-five immutable-data audit passes. Pool 962 enabled / 754 blocked / 13 overlay-linked. Stop after this batch.
+
+Acceptance focus: Real ability/target/amount choices, neutralized fleet control, native foreign prices and promotion surcharges, preserved leadership versus normal readying, automatic versus contested opposition, generation and source lifecycle, snapshots, scoped reversal and all matrix layers.
 
 ### rotation-reactions-five
 
@@ -1259,17 +1299,16 @@ Acceptance focus: Legal versus illegal negotiated obligations, both-player autho
 
 ### target-mark-and-corps-host-policies
 
-Classification: extension-needed. Currently blocked: 1.
+Classification: extension-needed. Currently blocked: 0.
 
 Capability: Faction target mark requirements and conditional Corps-host restrictions.
 
 Cards:
 
-- Lise Hampton (owner:812; character; blocked)
 
 Existing code to inspect: Lise Hampton and Rogue owner printings; active attachment Corps oracle; participation-control and Corps-combat worksheets.
 
-Remaining assessment/work: Lise remains blocked pending the complete targeted-card Conspiracy requirement across play routes and her attack prohibition. Rogue moved to target-and-agenda-qualification-five, including fully-healed Neutral-teep admission, Corps-faction opposition, Corps designation prohibition and host-faction Psi Cop sponsorship restrictions.
+Remaining assessment/work: Lise moved to faction-services-five for the complete targeted-card Conspiracy requirement and attack prohibition. Rogue moved to target-and-agenda-qualification-five, including fully-healed Neutral-teep admission, Corps-faction opposition, Corps designation prohibition and host-faction Psi Cop sponsorship restrictions.
 
 Acceptance focus: Entry versus continuous requirements, source blanking/departure/control changes, targeting cards versus factions, mark shortages and rechecks, all conversion routes and exact named Psi Cops admission. Planning only, with no claimed unlock count.
 

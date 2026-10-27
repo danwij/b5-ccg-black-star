@@ -518,6 +518,7 @@ export interface AbilityActionSpec {
 }
 
 export interface EventBehavior {
+  psiSpecificModifier?: boolean;
   stateTreatment?:"burnt"|"regroup"|"scapegoats"|"shadow-strike"|"vorlon-rescue";
   targetCurrentAbilityPayment?:AbilityName;
   purgeSourceType?:CardType;
@@ -695,8 +696,10 @@ export interface DiscardRecoveryAction {
 }
 
 export interface ActivatedBehavior {
+  targetParticipantInInfluenceTransfer?: boolean;
+  chooseNormalHealing?: number;
   anyPlayer?:boolean;
-  healing?: "normal"|"severe"|"unneutralize"|"stephen";
+  healing?: "normal"|"severe"|"unneutralize"|"stephen"|"standard";
   targetActorAmbassadorInjured?:boolean;
   healingReadyTarget?:boolean;
   healingNoElderMarks?:boolean;
@@ -874,11 +877,21 @@ export type DamageProtectionSpec =
   | { kind: "reduce"; amount: number; targetRace: string; scope: "all-damage" | "attacked" };
 
 export interface CharacterBehavior {
+  targetedMarkRequirementIncrease?: {mark:MarkName;amount:number};
+  sponsorEnhancementTraitDiscount?: {traits:string[];amount:number};
+  additionalInfluencePerWarPair?: boolean;
+  discardWhileNamedInPlay?: string;
+  sponsorFleetDiscount?: {race:string;forbidPsiCorps:boolean;amount:number};
+  promotionDiscountWithNamedAttachment?: {name:string;amount:number};
+  cannotReadyIfLedFleetWouldNeutralize?: boolean;
+  doubleOppositionWhenControllerTargeted?: string;
+  automaticOppositionToControllerTarget?: number;
+  assistantFactionRace?: string;
   readyOnlyDuringReady?: boolean;
   lossPerSponsoredRace?: {race:string;ability:AbilityName;amount:number};
   participationDamage?: number;
   discardDamage?: {race:string;amount:number};
-  retrievalAction?: {from:"deck"|"discard";filter:"babylon-fleet"|"named"|"home-defense-fleet"|"contingency";name?:string;selection:"first"|"choose";discardSource?:boolean;discardHandType?:CardType;influence?:number;loseInfluence?:number;attachAmbassador?:boolean};
+  retrievalAction?: {from:"deck"|"discard";filter:"babylon-fleet"|"named"|"home-defense-fleet"|"contingency"|"psi-bonus-event";name?:string;selection:"first"|"choose";discardSource?:boolean;discardHandType?:CardType;influence?:number;loseInfluence?:number;attachAmbassador?:boolean};
   restoreRaceTurnStats?: string;
   normalSponsorWithBabylonFleet?: boolean;
   promotionDiscountWithRacialLocation?: {race:string;amount:number;nonHomeworld:boolean};
@@ -2464,7 +2477,7 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({"id": "event.a-time-for-heroes", "event": {"influenceCost": 0, "target": "none", "recordEffects": true, "abilityTrade": {"ability": "leadership", "penalties": ["intrigue", "diplomacy"]}, "ops": []}}),
   behavior({"id": "event.cloak-and-dagger", "event": {"influenceCost": 0, "target": "none", "recordEffects": true, "abilityTrade": {"ability": "intrigue", "penalties": ["diplomacy", "leadership"]}, "ops": []}}),
   behavior({"id": "event.silver-tongue", "event": {"influenceCost": 0, "target": "none", "recordEffects": true, "abilityTrade": {"ability": "diplomacy", "penalties": ["intrigue", "leadership"]}, "ops": []}}),
-  behavior({"id": "event.war-of-information", "event": {"influenceCost": 0, "target": "none", "recordEffects": true, "abilityTrade": {"ability": "psi", "penalties": ["diplomacy", "intrigue", "leadership"], "teeps": true}, "ops": []}}),
+  behavior({"id": "event.war-of-information", "event": { psiSpecificModifier:true,"influenceCost": 0, "target": "none", "recordEffects": true, "abilityTrade": {"ability": "psi", "penalties": ["diplomacy", "intrigue", "leadership"], "teeps": true}, "ops": []}}),
   behavior({"id": "event.a-meeting-of-minds", "event": {"influenceCost": 1, "target": "character", "recordEffects": true, "rotateControlledMinPsi": 1, "requireTargetPositivePsi": true, "rotationSourceDifferentFromTarget": true, "ops": [{"op": "boostNonzeroFromRotationPsi"}]}}),
   behavior({"id": "aftermath.a-good-lead", "aftermath": {"needsWon": true, "needsParticipant": false, "needsSupported": false, "conflictTypes": [], "immediate": false, "useSelectedFilter": false, "validateTargetEntries": true, "remainsInPlay": true, "uniquePerHost": true, "target": "any-participant", "requireTargetOwnController": true, "requireTargetInitiatorFaction": true, "allowParticipantLeaders": true, "ops": [], "requireTargetTraitsAny": ["Crusade", "Explorer", "Legacy"], "requireConflictTraitsAny": ["Crusade", "Explorer", "Legacy"], "requireTargetSupporting": true, "activatedChoices": [{"rotate": false, "allowRotated": true, "validateTargets": true, "target": "none", "choiceId": "main-deck", "label": "Discard to draw 2 from your deck", "discardSelf": true, "ops": [{"op": "drawCards", "amount": 2}]}, {"rotate": false, "allowRotated": true, "validateTargets": true, "target": "none", "choiceId": "crusade-pile", "label": "Discard to draw 2 from your Crusade pile", "discardSelf": true, "requireCrusadePile": true, "ops": [{"op": "drawCrusadeCards", "amount": 2}]}]}}),
   behavior({"id": "aftermath.a-show-of-guile", "aftermath": {"needsWon": true, "needsParticipant": false, "needsSupported": false, "conflictTypes": ["intrigue"], "immediate": false, "useSelectedFilter": false, "validateTargetEntries": true, "remainsInPlay": true, "uniquePerHost": true, "target": "own-ambassador", "requireTargetOwnController": true, "requireTargetInitiatorFaction": true, "allowParticipantLeaders": true, "ops": [], "requireOpposingCharacterNeutralized": true, "hostParticipation": {"conflictType": "intrigue", "ability": "diplomacy"}, "discardWhenHostFactionLosesConflictType": "intrigue"}}),
@@ -2595,6 +2608,15 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"fixture.agenda.ready-diplomacy",agenda:{hidden:false,major:false,blocksStandardVictory:false,powerPerReadyCharacterAbilityTotal:{ability:"diplomacy",per:10}}}),
   behavior({id:"fleet.alliance-fleet",fleet:{sponsorAnyFaction:true,sponsorRequireIsaMember:true,requireIsaControllerOrTransferDiscard:true,attackDamageResist:3,militaryWhileLedByMark:{mark:"destiny",amount:3}}}),
   behavior({id:"fleet.intervention-force",fleet:{sponsorAnyFaction:true,sponsorAfterShadowWarAndNamedEntry:"The White Star",attackDamageResist:1,mustOpposeMilitaryLocation:true,cannotSupportOrAttackInfluenceLoss:true}}),
+  behavior({id:"fixture.event.targeted-conspiracy",event:{target:"character",influenceCost:1,marksRequired:1,requireFactionMarks:{mark:"conspiracy",amount:1},recordEffects:true,ops:[{op:"dealDamage",amount:1,attack:false}]}}),
+  behavior({id:"character.lindstrom",character:{retrievalAction:{from:"deck",filter:"psi-bonus-event",selection:"first",discardSource:true}}}),
+  behavior({id:"character.mr-adams",character:{activatedChoices:(["diplomacy","intrigue","psi","leadership"] as const).map(ability=>({choiceId:ability,label:`Give +2 ${ability}`,rotate:true as const,target:"controlled-character" as const,targetParticipantInInfluenceTransfer:true,requireTeep:ability==="psi",validateTargets:true,ops:[{op:"continuousAbility" as const,ability,amount:2,until:"endOfTurn" as const}]}))}}),
+  behavior({id:"character.lise-hampton",character:{cannotAttack:true,targetedMarkRequirementIncrease:{mark:"conspiracy",amount:1}}}),
+  behavior({id:"character.mr-chase",character:{sponsorEnhancementTraitDiscount:{traits:["Weapon","Armor"],amount:2},additionalInfluencePerWarPair:true}}),
+  behavior({id:"character.doctor-franklin",character:{discardWhileNamedInPlay:"Stephen Franklin",activated:{rotate:true,anyPlayer:true,target:"character",healing:"standard",validateTargets:true,ops:[]}}}),
+  behavior({id:"character.john-matheson",character:{doubleOppositionWhenControllerTargeted:"psi",activatedChoices:[...(["diplomacy","intrigue","psi","leadership"] as const).map(ability=>({choiceId:ability,label:`Give +2 ${ability} while rotated`,rotate:true as const,target:"character" as const,requireTargetTrait:"Crusade",requireTeep:ability==="psi",validateTargets:true,sustainedBoost:{kind:"ability" as const,ability,amount:2,targetTrait:"Crusade",whileRotated:true},ops:[]})),{choiceId:"heal",label:"Remove up to 3 normal damage",rotate:true,target:"character",requireTargetTrait:"Crusade",healing:"normal",chooseNormalHealing:3,validateTargets:true,ops:[]}]}}),
+  behavior({id:"character.matthew-gideon",character:{sponsorFleetDiscount:{race:"Human",forbidPsiCorps:true,amount:9},promotionDiscountWithNamedAttachment:{name:"Apocalypse Box",amount:9},cannotReadyIfLedFleetWouldNeutralize:true}}),
+  behavior({id:"character.kirrin",character:{assistantIfAmbassadorTrait:"Hyach",assistantFactionRace:"Non-Aligned",automaticOppositionToControllerTarget:1}}),
   behavior({id:"character.calenn",character:{lossPerSponsoredRace:{race:"Minbari",ability:"diplomacy",amount:1},activated:{rotate:true,target:"none",validateTargets:true,opsTargetSelf:true,ops:[{op:"neutralizeTarget"},{op:"continuousAbility",ability:"diplomacy",amount:1,until:"permanent"}]}}}),
   behavior({id:"character.du-rog",character:{discardDamage:{race:"Narn",amount:4}}}),
   behavior({id:"character.lemm-uh-ekim",character:{cannotBeBlanked:true,readyOnlyDuringReady:true,activated:{rotate:true,target:"none",validateTargets:true,ops:[{op:"powerBonus",amount:1},{op:"schedulePowerBonus",amount:-2}]}}}),
@@ -2683,7 +2705,7 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "event.interference", event: { influenceCost: 0, target: "character", readyAction: { preserve: false, otherController: true, banPreviousAction: true, cost: "highestAbility" }, recordEffects: true, ops: [{ op: "readyAction", spec: { preserve: false, otherController: true, banPreviousAction: true } }] } }),
   behavior({ id: "character.shal-mayan", character: { activated: { rotate: true, influenceCost: 5, target: "character", validateTargets: true, readyAction: { preserve: true, innerCircle: true, noRepeatConflict: true }, ops: [{ op: "readyAction", spec: { preserve: true, innerCircle: true, noRepeatConflict: true } }] } } }),
   behavior({ id: "location.sector-90", location: { activated: { rotate: true, target: "group", validateTargets: true, readyAction: { preserve: false, own: true, cost: "halfPrintedCost" }, ops: [{ op: "readyAction", spec: { preserve: false, own: true } }] } } }),
-  behavior({ id: "event.psychic-blunder", event: { influenceCost:1, target:"character", requireReadyPositivePsiTarget:true, recordEffects:true, ops:[{op:"setCurrentAbility",ability:"psi",value:1}] } }),
+  behavior({ id: "event.psychic-blunder", event: { psiSpecificModifier:true, influenceCost:1, target:"character", requireReadyPositivePsiTarget:true, recordEffects:true, ops:[{op:"setCurrentAbility",ability:"psi",value:1}] } }),
   behavior({ id: "event.religious-festival", event: { influenceCost:6, target:"none", chooseSpecies:true, recordEffects:true, ops:[{op:"rotateSpecies"}] } }),
   behavior({ id: "fleet.drakh-raiders", fleet: { activated: { rotate: true, target: "fleet", fleetTargetAnyFaction: true, forbidOwnTarget: true, requireReadyLowerMilitaryTarget: true, validateTargets: true, ops: [{op:"rotateTargetIfReady"},{op:"dealDamage",amount:1,attack:false}] } } }),
   behavior({ id: "fleet.flying-fortress", fleet: { freeSmallDrakhRepair: { printedMaximum: 5, amount: 2 } } }),
@@ -4554,7 +4576,7 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   }),
   behavior({
     id: "event.temp-psi-2-per-conspiracy",
-    event: {
+    event: { psiSpecificModifier:true,
       influenceCost: 0,
       target: "character",
       ops: [

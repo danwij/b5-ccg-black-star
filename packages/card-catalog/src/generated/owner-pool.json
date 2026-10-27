@@ -19915,7 +19915,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Any player may rotate Doctor Franklin as an action to heal any target character as if that character had rotated to heal.  Doctor Franklin is discarded if Stephen Franklin is in play."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.doctor-franklin"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "doctor_franklin.webp"
@@ -19932,9 +19934,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.doctor-franklin; docs/faction-services-five.md; phase4-faction-services-five.test.ts; R1 sponsorship, healing, conflict strength and searches.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -37561,7 +37563,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "As an action, rotate to give a target Crusade character +2 to an ability of your choice while John Matheson remains rotated, or to remove up to 3 points of damage from the target. John Matheson applies double opposition at resolution while opposing a Psi Conflict that targets you."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.john-matheson"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "john_matheson_(grey-red).webp"
@@ -37578,9 +37582,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.john-matheson; docs/command-support-five.md; phase4-command-support-five.test.ts; command-support-five-choice.test.ts; R1 abilities, damage, sustain, leadership, sponsorship and assistants; R2:p3:e10.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -37616,7 +37620,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "As an action, rotate to give a target Crusade character +2 to an ability of your choice while John Matheson remains rotated, or to remove up to 3 points of damage from the target. John Matheson applies double opposition at resolution while opposing a Psi Conflict that targets you."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.john-matheson"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "john_matheson_(blue-black).webp"
@@ -37633,9 +37639,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.john-matheson; docs/command-support-five.md; phase4-command-support-five.test.ts; command-support-five-choice.test.ts; R1 abilities, damage, sustain, leadership, sponsorship and assistants; R2:p3:e10.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -38724,7 +38730,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Kirrin acts as a Non-Aligned Ambassador's Assistant for Hyach Ambassadors only. During the Resolution Round, add +1 automatic opposition to any conflict that targets you.  (This does not, by itself, cause that conflict to become contested.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.kirrin"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "kirrin.webp"
@@ -38741,9 +38749,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.kirrin; docs/command-support-five.md; phase4-command-support-five.test.ts; command-support-five-choice.test.ts; R1 abilities, damage, sustain, leadership, sponsorship and assistants; R2:p3:e10.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -41419,7 +41427,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate and discard Lindstrom to search your deck and take into your hand the first event you find that gives a bonus to Psi.  Reshuffle your deck afterwards."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.lindstrom"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "lindstrom.webp"
@@ -41436,9 +41446,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[search-shuffle, activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.lindstrom; docs/faction-services-five.md; phase4-faction-services-five.test.ts; R1 sponsorship, healing, conflict strength and searches.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -41518,7 +41528,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Lise Hampton may not attack. Cards that require Conspiracy Marks require 1 additional Conspiracy Mark to play when they target you or a card in your faction."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.lise-hampton"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "lise_hampton.webp"
@@ -41535,9 +41547,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.lise-hampton; docs/faction-services-five.md; phase4-faction-services-five.test.ts; R1 sponsorship, healing, conflict strength and searches.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -45217,7 +45229,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If you control a Human Fleet and no Psi Corps Fleets, you may sponsor Matthew Gideon at -9 cost. If Matthew Gideon is targeted by the Apocalypse Box, you may promote him at -9 cost. If a fleet led by Matthew Gideon would be neutralized if he readies, he cannot ready."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.matthew-gideon"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "matthew_gideon_(blue-black_uniform).webp"
@@ -45234,9 +45248,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, psi-corps] wave=politics",
+    "coverageNote": "Enabled published-original-v1: character.matthew-gideon; docs/command-support-five.md; phase4-command-support-five.test.ts; command-support-five-choice.test.ts; R1 abilities, damage, sustain, leadership, sponsorship and assistants; R2:p3:e10.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -45273,7 +45287,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If you control a Human Fleet and no Psi Corps Fleets, you may sponsor Matthew Gideon at -9 cost. If Matthew Gideon is targeted by the Apocalypse Box, you may promote him at -9 cost. If a fleet led by Matthew Gideon would be neutralized if he readies, he cannot ready."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.matthew-gideon"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "matthew_gideon_(grey-red_uniform).webp"
@@ -45290,9 +45306,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, psi-corps] wave=politics",
+    "coverageNote": "Enabled published-original-v1: character.matthew-gideon; docs/command-support-five.md; phase4-command-support-five.test.ts; command-support-five-choice.test.ts; R1 abilities, damage, sustain, leadership, sponsorship and assistants; R2:p3:e10.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -48442,7 +48458,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate Mr. Adams to give one character you control +2  in any ability, if that character is participating in a conflict that can increase one player's influence while reducing another player's influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.mr-adams"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "mr._adams.webp"
@@ -48459,9 +48477,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.mr-adams; docs/faction-services-five.md; phase4-faction-services-five.test.ts; R1 sponsorship, healing, conflict strength and searches.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -48492,7 +48510,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Characters in the same faction as Mr. Chase may sponsor Weapon and Armor enhancements at 2 less influence cost.  If Mr. Chase's faction is not at war, his faction may apply 1 additional influence for each turn for each pair of races at war."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.mr-chase"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "mr._chase.webp"
@@ -48509,9 +48529,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.mr-chase; docs/faction-services-five.md; phase4-faction-services-five.test.ts; R1 sponsorship, healing, conflict strength and searches.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

@@ -2,10 +2,102 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 759,
-  "assessedBlockedCount": 42,
-  "unreviewedCount": 717,
+  "blockedCount": 749,
+  "assessedBlockedCount": 41,
+  "unreviewedCount": 708,
   "tasks": [
+    {
+      "id": "faction-services-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:389",
+          "name": "Doctor Franklin",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Any player may rotate Doctor Franklin as an action to heal any target character as if that character had rotated to heal.  Doctor Franklin is discarded if Stephen Franklin is in play."
+        },
+        {
+          "id": "owner:808",
+          "name": "Lindstrom",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Rotate and discard Lindstrom to search your deck and take into your hand the first event you find that gives a bonus to Psi.  Reshuffle your deck afterwards."
+        },
+        {
+          "id": "owner:812",
+          "name": "Lise Hampton",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Lise Hampton may not attack. Cards that require Conspiracy Marks require 1 additional Conspiracy Mark to play when they target you or a card in your faction."
+        },
+        {
+          "id": "owner:944",
+          "name": "Mr. Adams",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Rotate Mr. Adams to give one character you control +2  in any ability, if that character is participating in a conflict that can increase one player's influence while reducing another player's influence."
+        },
+        {
+          "id": "owner:945",
+          "name": "Mr. Chase",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Characters in the same faction as Mr. Chase may sponsor Weapon and Armor enhancements at 2 less influence cost.  If Mr. Chase's faction is not at war, his faction may apply 1 additional influence for each turn for each pair of races at war."
+        }
+      ],
+      "capability": "Any-player ordinary healing, typed first Psi-bonus search, conditional chosen-ability boosts, targeted marks and spending allowance",
+      "evidence": "docs/faction-services-five.md; R1 healing, search, effects and costs; existing conflict capability and spending ledgers",
+      "gap": "Complete: 39 native + 2 MatchSession + 80 owned five-layer cases pass. Full suite: 24,755 tests / 280 files, including 17,095 matrix cases. Compiler signatures unchanged at 249; exact-five immutable-data audit passes. Pool: 967 enabled / 749 blocked / 13 overlay-linked. Emperor Mollari II 448/449 remain blocked on reviewed immediate Free entry; 447 remains blocked on optional transfer provenance. Stop after this batch.",
+      "acceptance": "Whole printed text, native targets/costs/choices, first matching private search and shuffle, potential gain and distinct-player loss versus actual outcome, target/source generations, blanking/lifecycle, snapshots, scoped reversal, all matrix layers and full regression.",
+      "blockedCount": 0
+    },
+    {
+      "id": "command-support-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:733",
+          "name": "John Matheson",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "As an action, rotate to give a target Crusade character +2 to an ability of your choice while John Matheson remains rotated, or to remove up to 3 points of damage from the target. John Matheson applies double opposition at resolution while opposing a Psi Conflict that targets you."
+        },
+        {
+          "id": "owner:734",
+          "name": "John Matheson",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "As an action, rotate to give a target Crusade character +2 to an ability of your choice while John Matheson remains rotated, or to remove up to 3 points of damage from the target. John Matheson applies double opposition at resolution while opposing a Psi Conflict that targets you."
+        },
+        {
+          "id": "owner:755",
+          "name": "Kirrin",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Kirrin acts as a Non-Aligned Ambassador's Assistant for Hyach Ambassadors only. During the Resolution Round, add +1 automatic opposition to any conflict that targets you.  (This does not, by itself, cause that conflict to become contested.)"
+        },
+        {
+          "id": "owner:882",
+          "name": "Matthew Gideon",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "If you control a Human Fleet and no Psi Corps Fleets, you may sponsor Matthew Gideon at -9 cost. If Matthew Gideon is targeted by the Apocalypse Box, you may promote him at -9 cost. If a fleet led by Matthew Gideon would be neutralized if he readies, he cannot ready."
+        },
+        {
+          "id": "owner:883",
+          "name": "Matthew Gideon",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "If you control a Human Fleet and no Psi Corps Fleets, you may sponsor Matthew Gideon at -9 cost. If Matthew Gideon is targeted by the Apocalypse Box, you may promote him at -9 cost. If a fleet led by Matthew Gideon would be neutralized if he readies, he cannot ready."
+        }
+      ],
+      "capability": "Crusade assistance, bounded healing, fleet-qualified discounts, safe leader readying and Hyach assistant opposition",
+      "evidence": "docs/command-support-five.md; R1 leadership, abilities and normal damage; R2:p3:e10",
+      "gap": "Complete: all five exact printings enabled. 50 native + 2 client + 80 owned matrix checks pass. Full suite: 24,634 tests / 278 files, including 17,015 matrix cases. Ready projection accounts for declined Human Support Fleet aid. Compiler diagnostics unchanged at 249; exact-five immutable-data audit passes. Pool 962 enabled / 754 blocked / 13 overlay-linked. Stop after this batch.",
+      "acceptance": "Real ability/target/amount choices, neutralized fleet control, native foreign prices and promotion surcharges, preserved leadership versus normal readying, automatic versus contested opposition, generation and source lifecycle, snapshots, scoped reversal and all matrix layers.",
+      "blockedCount": 0
+    },
     {
       "id": "rotation-reactions-five",
       "category": "extension-needed",
@@ -2697,20 +2789,12 @@
     {
       "id": "target-mark-and-corps-host-policies",
       "category": "extension-needed",
-      "cards": [
-        {
-          "id": "owner:812",
-          "name": "Lise Hampton",
-          "type": "character",
-          "coverage": "blocked",
-          "effectiveText": "Lise Hampton may not attack. Cards that require Conspiracy Marks require 1 additional Conspiracy Mark to play when they target you or a card in your faction."
-        }
-      ],
+      "cards": [],
       "capability": "Faction target mark requirements and conditional Corps-host restrictions",
       "evidence": "Lise Hampton and Rogue owner printings; active attachment Corps oracle; participation-control and Corps-combat worksheets",
-      "gap": "Lise remains blocked pending the complete targeted-card Conspiracy requirement across play routes and her attack prohibition. Rogue moved to target-and-agenda-qualification-five, including fully-healed Neutral-teep admission, Corps-faction opposition, Corps designation prohibition and host-faction Psi Cop sponsorship restrictions.",
+      "gap": "Lise moved to faction-services-five for the complete targeted-card Conspiracy requirement and attack prohibition. Rogue moved to target-and-agenda-qualification-five, including fully-healed Neutral-teep admission, Corps-faction opposition, Corps designation prohibition and host-faction Psi Cop sponsorship restrictions.",
       "acceptance": "Entry versus continuous requirements, source blanking/departure/control changes, targeting cards versus factions, mark shortages and rechecks, all conversion routes and exact named Psi Cops admission. Planning only, with no claimed unlock count.",
-      "blockedCount": 1
+      "blockedCount": 0
     },
     {
       "id": "participation-control-batch",
@@ -4976,12 +5060,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:389",
-      "name": "Doctor Franklin",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:393",
       "name": "Dogfight",
       "type": "conflict",
@@ -5840,18 +5918,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:733",
-      "name": "John Matheson",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:734",
-      "name": "John Matheson",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:735",
       "name": "John Sheridan",
       "type": "character",
@@ -5903,12 +5969,6 @@
       "id": "owner:753",
       "name": "Kill Them All",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:755",
-      "name": "Kirrin",
-      "type": "character",
       "category": "unreviewed"
     },
     {
@@ -6053,12 +6113,6 @@
       "id": "owner:807",
       "name": "Limited Strike",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:808",
-      "name": "Lindstrom",
-      "type": "character",
       "category": "unreviewed"
     },
     {
@@ -6248,18 +6302,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:882",
-      "name": "Matthew Gideon",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:883",
-      "name": "Matthew Gideon",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:888",
       "name": "Meddling With the Unknown",
       "type": "contingency",
@@ -6352,18 +6394,6 @@
     {
       "id": "owner:940",
       "name": "Morden",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:944",
-      "name": "Mr. Adams",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:945",
-      "name": "Mr. Chase",
       "type": "character",
       "category": "unreviewed"
     },
