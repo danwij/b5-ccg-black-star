@@ -2,10 +2,56 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 724,
-  "assessedBlockedCount": 41,
-  "unreviewedCount": 683,
+  "blockedCount": 719,
+  "assessedBlockedCount": 42,
+  "unreviewedCount": 677,
   "tasks": [
+    {
+      "id": "racial-event-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:171",
+          "name": "Brevari!",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Target a character.  The effects of this event depend on the character's race.  Centauri: Gain +1 to each ability until end of turn.  Human: Gain +1 damage resistance until end of turn. Narn: Take 1 point of damage. Minbari: Gain a Strife Mark until end of turn. Non-Aligned (except Pak'ma'ra): target's controller must apply 1 influence (if possible)."
+        },
+        {
+          "id": "owner:522",
+          "name": "Flarn",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Target a character. The effects of this event depend on the character's race.: Minbari: Gain +1 to each ability until the end of turn, Human: Rotate for no effect, Narn or Centauri: Take 1 point of damage, Non-Aligned (except Pak'ma'ra): target's controller must apply 1 influence (if possible)."
+        },
+        {
+          "id": "owner:1117",
+          "name": "Power Play",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Target a character you control. Increase your unrest by any amount (up to your maximum unrest). The target character gains a number of Shadow Marks equal to the change in your unrest."
+        },
+        {
+          "id": "owner:1696",
+          "name": "Wisdom of G'Quan",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "You may not play Wisdom of G'Quan if you have any Shadow Marks. All Narn characters you control gain +3 damage resistance when attacked this turn. If you have 5 or more Destiny Marks when you play this event, you may return this card to your hand or to the top of your deck at the end of the turn."
+        },
+        {
+          "id": "owner:1718",
+          "name": "You Know My Reputation",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "For the rest of the turn, your ambassador gains Diplomacy equal to his Destiny Marks, Shadow Marks and Vorlon Marks, plus 1 per fleet you rotate when playing this card."
+        }
+      ],
+      "capability": "Typed racial event treatments, actual unrest-to-mark costs, fleet rotation selection and fixed ambassador boosts, attack resistance and end-turn event recovery",
+      "evidence": "docs/racial-event-five.md; R1 costs, marks, species and event duration; R2:p14:e6,p50:e8,p67:e2,p90:e5-e8,p93:e11",
+      "gap": "Complete: all five full printings enabled. 55 native, three MatchSession and 56 owned matrix checks pass. Full suite: 25,668 tests across 292 files, including all 17,739 matrix cases; zero failures. Compiler diagnostic multiset unchanged at 249; exact-five immutable-data and prior-work preservation audits pass. Fixed the older Popular Tariffs backlog ID so reports regenerate successfully. Pool 997 enabled / 719 blocked / 13 overlay-linked. No incomplete work remains; stop after this batch.",
+      "acceptance": "Every racial branch and Pak'ma'ra exception, neutral no-effect use, nonzero ability and existing-Psi distinction, actual bounded unrest and independent restoration, legitimate fleet costs/triggers, optional zero/multiple selections, snapshot/generation checks, fixed eligibility and quantity, three end-turn destinations, source/target lifecycle, event reversal, all matrix layers and full regression.",
+      "blockedCount": 0
+    },
     {
       "id": "conflict-boundaries-five",
       "category": "extension-needed",
@@ -48,7 +94,7 @@
       ],
       "capability": "Conditional faction admission, next-turn elder-fleet-only Military participation, tied maximum/minimum side rewards, uniquely lowest initiation gates and war-fleet-only attacks",
       "evidence": "docs/conflict-boundaries-five.md; R1 conflicts and You/Your; R2:p76:e8-e9,p85:e5,p91:e11,p92:e1-e2,p109:e12-e13",
-      "gap": "Implementation and 111 focused checks pass; full regression and compiler checks are in progress. Resume these exact five until the worksheet records completion. Pool 992 enabled / 724 blocked / 13 overlay-linked.",
+      "gap": "Complete: all five full printings enabled. 38 native, two MatchSession and 74 owned matrix checks pass. Full suite: 25,554 tests across 290 files, including all 17,683 matrix cases; zero failures. Compiler diagnostic multiset unchanged at 249. Exact-five immutable-data and prior-work preservation audits pass. Pool 992 enabled / 724 blocked / 13 overlay-linked. No incomplete work remains; stop after this batch.",
       "acceptance": "Whole printed text, actual declaration and paid event targets, snapshot-supported side choice including conversion, current influence/power and race gates, all zero-support/tied sides, next-turn effects and expiry, war and non-fleet attack boundaries, prior-source preservation, scoped event reversal, all five matrix layers and full regression.",
       "blockedCount": 0
     },
@@ -1447,7 +1493,7 @@
       ],
       "capability": "Completed five: council cancellation windows, vote-pass triggers and conflict-to-vote continuation",
       "evidence": "docs/council-timing-five.md; R1 Votes/Contingency/Resolution/Enhancement; R2:p36:e3,p56:e9,p85:e7; existing VOT01-03 and native council outcome ledger",
-      "gap": "All five complete texts implemented through native placement/sponsorship/aftermath/declaration. Reusable council-only private response windows, current-ambassador rotation costs, own-ballot cancellation, successful-vote directed tensions, source-owned counters tied to actual ambassador Yes entries, and saved conflict continuations preserve paid costs and independent effects. Exact selection passes 111 checks (55 native/client and 56 matrix); full regression passes 21,673 tests across 233 files, including all 15,181 matrix cases. Typecheck retains 249 existing diagnostics with zero in new files or changed lines. Exact-five immutable-data and whitespace audits pass. Pool 852 enabled / 864 blocked / 13 overlay-linked. Ostracized remains blocked for separate next-vote abstention work. Stop between batches; leave changes uncommitted and automation paused.",
+      "gap": "All five complete texts implemented through native placement/sponsorship/aftermath/declaration. Reusable council-only private response windows, current-ambassador rotation costs, own-ballot cancellation, successful-vote directed tensions, source-owned counters tied to actual ambassador Yes entries, and saved conflict continuations preserve paid costs and independent effects. Exact selection passes 113 checks (55 native/client and 56 matrix); full regression passes 21,673 tests across 233 files, including all 15,181 matrix cases. Typecheck retains 249 existing diagnostics with zero in new files or changed lines. Exact-five immutable-data and whitespace audits pass. Pool 852 enabled / 864 blocked / 13 overlay-linked. Ostracized remains blocked for separate next-vote abstention work. Stop between batches; leave changes uncommitted and automation paused.",
       "acceptance": "Exactly five printings; race-specific host and ambassador identities, ready/neutralized costs, council versus ISA/player/League distinctions, chair ordering and optional windows, once-only pass triggers, no vote rewards on cancellation, before-vote effects retained, success/failure, live source counters, saved continuations, applicable reversal and stratified matrix.",
       "blockedCount": 0
     },
@@ -2396,7 +2442,7 @@
       ],
       "capability": "Optional sponsor/promote discounts, ambassador-paid entry, chaos-token banks, supporting-character sponsor permission and foreign loyalty substitution",
       "evidence": "docs/sponsor-action-batch.md; sponsorCost; promotionCost; markRotated; event reversal; R1 Drakh events and Double, etc.; R2:p30:e7,p105:e2-e4",
-      "gap": "Completed all five printings: 17,941 full-suite tests, 12,517 matrix cases, 111 selected-printing matrix cases, and 17 dedicated engine/client tests pass. Optional Minbari discard-and-rotate discounts, ambassador-paid entry with rounded-up half Diplomacy, Drakh Chaos banks for the next sponsor or promote, supporting-character sponsor authority, and foreign loyalty substitution without other reductions. Evidence is in docs/sponsor-action-batch.md.",
+      "gap": "Completed all five printings: 17,941 full-suite tests, 12,517 matrix cases, 113 selected-printing matrix cases, and 17 dedicated engine/client tests pass. Optional Minbari discard-and-rotate discounts, ambassador-paid entry with rounded-up half Diplomacy, Drakh Chaos banks for the next sponsor or promote, supporting-character sponsor authority, and foreign loyalty substitution without other reductions. Evidence is in docs/sponsor-action-batch.md.",
       "acceptance": "Full printed text; Minbari-only optional payment; half current Diplomacy rounded up; no other reductions versus live surcharges; Drakh-only chaos discard; next action only; Inner Circle sponsor/promote rotations versus other rotations; legal and illegal choices, snapshots, reversal and five matrix layers.",
       "blockedCount": 0
     },
@@ -2504,11 +2550,11 @@
           "effectiveText": "Rotate to look at the bottom 10 cards on any deck. (Return in same order.) You may apply influence equal to half Abbut's Intrigue to use his Intrigue as Psi for the rest of the turn."
         },
         {
-          "id": "owner:1113",
-          "name": "Portents",
-          "type": "event",
-          "coverage": "enabled",
-          "effectiveText": "For each seeress you rotate while playing this event, you may examine one player's hand."
+          "id": "owner:1133",
+          "name": "Prime Minister Mollari",
+          "type": "character",
+          "coverage": "blocked",
+          "effectiveText": "Apply 14 influence to replace your Londo or Lord Mollari.  Transfer all marks, aftermaths and enhancements.   Purge all your Shadow Marks.  The Shadows lose 1 Influence and Mollari gains +1 Diplomacy for each mark purged.  Remove from play all cards you control which provide or require Shadow marks, Including any Major Agenda.  Your faction cannot gain any Shadow Marks."
         },
         {
           "id": "owner:1151",
@@ -2536,7 +2582,7 @@
       "evidence": "docs/deck-hand-inspection-batch.md; inspectCards/beginCardInspection; R2:p17:e3,p94:e4-e7,p96:e12-e13,p97:e1-e2",
       "gap": "Completed all five printings; 17,304 full-suite tests, 12,047 matrix cases and 60 dedicated whole-card/client tests pass. Reuse ordered private deck inspection, optional single bottom placement, paid Seeress subset costs, repeated optional hand inspection, group-origin additional conflicts and native sponsorship eligibility separate from costs. The two PCI printings retain distinct behavior and share Limited identity. Final validation is recorded in docs/deck-hand-inspection-batch.md.",
       "acceptance": "All five complete printed texts, private projection/order and snapshot checks, real optional choices, cardless additional Psi conflicts, Corps designation versus entry exemptions, sponsorship state/marks versus affordability, Drakh and replacement-only exceptions, reversal provenance, matrix and regressions.",
-      "blockedCount": 0
+      "blockedCount": 1
     },
     {
       "id": "group-activation-five",
@@ -2809,7 +2855,7 @@
         }
       ],
       "capability": "Completed five-printing batch: ordered owner discard piles, discard-origin events and temporary returned characters",
-      "evidence": "docs/ordered-discard-batch.md; engine-kernel/src/discard-order.ts; phase4-discard-order-foundation.test.ts; phase4-discard-integration.test.ts; phase4-ordered-discard-cards.test.ts; discard-order-choice.test.ts; ordered-discard-card-choice.test.ts; R1 p26/Drakh; R2:p64:e3-e4,p101:e10-e12,p111:e6-e13",
+      "evidence": "docs/ordered-discard-batch.md; engine-kernel/src/discard-order.ts; phase4-discard-order-foundation.test.ts; phase4-discard-integration.test.ts; phase4-ordered-discard-cards.test.ts; discard-order-choice.test.ts; ordered-discard-card-choice.test.ts; R1 p26/Drakh; R2:p64:e3-e4,p101:e10-e12,p113:e6-e13",
       "gap": "Completed all five full texts. Reuse owner-authorized simultaneous order and replay, top/bottom/first-character edges, paid end-Ready opportunities, exact discard-origin event permission after the source discard payment, and generation-safe temporary character return. Source payment remains spent when the borrowed event is reversed. Legacy missing chronology stays explicit and blocks ordered queries.",
       "acceptance": "Exact five mappings; top card versus top matching character, owner deck bottom, normal event costs/requirements after source payment, Limited/must-replace/Drakh admission, clean printed values and real supporting-card actions, end-turn return, source/target generations, stale and public choices, save/replay, five-layer matrix and relevant regressions.",
       "blockedCount": 0
@@ -3639,18 +3685,18 @@
           "effectiveText": "The target character gains a bonus to his Intrigue equal to half his Diplomacy (excluding any bonus from Power Posturing), rounded up.  This bonus is recalculated each determine initiative step.."
         },
         {
-          "id": "owner:1119",
-          "name": "Power Posturing",
-          "type": "enhancement",
-          "coverage": "enabled",
-          "effectiveText": "The target character gains a bonus to his Diplomacy equal to half his Intrigue (excluding any bonus from Covert Allies), rounded up. This bonus is recalculated every determine initiative step."
+          "id": "owner:1139",
+          "name": "Proof of Genocide",
+          "type": "conflict",
+          "coverage": "blocked",
+          "effectiveText": "Unique. Intrigue may be used in this conflict. Target a race. If successful, all races' tensions toward the target race increase by 2.  If this would increase a race's tension above 5, then the target race declares war on that race. If successful, cancel all non-war states with the target race, and all neutralized characters loyal to the target race take 3 extra severe damage."
         }
       ],
       "capability": "Frozen cross-ability enhancement bonuses refreshed at determine initiative with explicit reciprocal exclusion",
       "evidence": "docs/ability-state-batch.md; initiativeAbilitySnapshot; R2:p26:e13 and p90:e10",
       "gap": "Completed Covert Allies and Power Posturing. Compute a rounded-up half-current-ability amount at attachment and each initiative step, excluding every bonus from the named counterpart. Keep source/host generation, blanking, restoration and replacement transfer semantics explicit.",
       "acceptance": "Both entry orders, no feedback across repeated refresh, odd rounding, damage/healing between steps, source removal/blanking, host generation and saved views.",
-      "blockedCount": 0
+      "blockedCount": 1
     },
     {
       "id": "ability-learning-and-current-psi",
@@ -4313,18 +4359,18 @@
       "category": "extension-needed",
       "cards": [
         {
-          "id": "owner:111",
-          "name": "Automated Fleet",
-          "type": "fleet",
-          "coverage": "blocked",
-          "effectiveText": "Unique. If you have at least 10 influence, you may play this fleet directly from your hand immediately after winning a Crusade conflict (as if it was an aftermath). While this fleet is supporting a Crusade conflict you may cause it to add an additional 15 support at resolution, but you must then discard it at the end of the turn and all races' tensions toward you increase by 2."
+          "id": "owner:113",
+          "name": "Babylon 4",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "Unique. If successful, each player who did not provide opposition to this conflict may place his hand back in his deck, remove up to 10 cards from his deck, add up to 10 cards to his deck from outside the game, and select a new hand of 5 cards of his choice. (He must shuffle his deck afterwards.)"
         }
       ],
       "capability": "Fleet entry in aftermath window with optional resolution boost",
       "evidence": "aftermath timing; fleet participation; delayed end-of-turn effects",
       "gap": "Hand fleet entry after own Crusade win, optional +15 at resolution and associated delayed discard/tensions.",
       "acceptance": "Ten-influence gate, correct winner/type, boost choice, no double contribution, delayed teardown and replay.",
-      "blockedCount": 1
+      "blockedCount": 0
     },
     {
       "id": "discard-replacement-offer",
@@ -4636,6 +4682,12 @@
       "category": "unreviewed"
     },
     {
+      "id": "owner:111",
+      "name": "Automated Fleet",
+      "type": "fleet",
+      "category": "unreviewed"
+    },
+    {
       "id": "owner:115",
       "name": "Babylon 5 Unrest",
       "type": "enhancement",
@@ -4741,12 +4793,6 @@
       "id": "owner:166",
       "name": "Brakiri Priest",
       "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:171",
-      "name": "Brevari!",
-      "type": "event",
       "category": "unreviewed"
     },
     {
@@ -5563,12 +5609,6 @@
       "id": "owner:521",
       "name": "Fixed in Their Ways",
       "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:522",
-      "name": "Flarn",
-      "type": "event",
       "category": "unreviewed"
     },
     {
@@ -6994,12 +7034,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1117",
-      "name": "Power Play",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1118",
       "name": "Power Politics",
       "type": "agenda",
@@ -7042,12 +7076,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1133",
-      "name": "Prime Minister Mollari",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1135",
       "name": "Pro Zeta Corporation",
       "type": "group",
@@ -7063,12 +7091,6 @@
       "id": "owner:1138",
       "name": "Prolonged Talks",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1139",
-      "name": "Proof of Genocide",
-      "type": "conflict",
       "category": "unreviewed"
     },
     {
@@ -8446,12 +8468,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1696",
-      "name": "Wisdom of G'Quan",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1698",
       "name": "With Us or Against Us",
       "type": "event",
@@ -8497,12 +8513,6 @@
       "id": "owner:1717",
       "name": "You Have a Destiny",
       "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1718",
-      "name": "You Know My Reputation",
-      "type": "event",
       "category": "unreviewed"
     },
     {

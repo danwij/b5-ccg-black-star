@@ -48,6 +48,7 @@ export interface CouncilVoteSpec { pass:CouncilVoteAction[]; fail:CouncilVoteAct
 export type ParticipationPolicyKind = "leadership-risk"|"racial-fleet-bonus"|"highest"|"full-ability"|"own-conflicts";
 
 export type EffectOp =
+  | {op:"racialEvent";kind:"power-play"|"reputation"|"wisdom"}
   | {op:"participationPolicy";kind:ParticipationPolicyKind;requireInitiated?:boolean}
   | {op:"scheduleDrawObligation";kind:"unique-conflict-winner"|"initiate-conflict";amount:number}
   | {op:"demoteReversibly"}
@@ -117,7 +118,7 @@ export type EffectOp =
   | { op: "promoteReversibly" }
   | { op: "conflictPolicy"; kind: ConflictPolicyKind; throughNextTurn?: boolean }
   | { op: "convertMark"; from: MarkName; to: MarkName; amount: number }
-  | { op: "raceDrink"; boostRace: "Centauri" | "Narn"; damageRace: "Centauri" | "Narn" }
+  | { op: "raceDrink"; boostRace: "Centauri" | "Narn" | "Minbari"; damageRace: "Centauri" | "Narn"; additionalDamageRace?:"Centauri"; humanRotate?:boolean; nonzeroOnly?:boolean }
   | { op: "boostCharactersPerDestiny" }
   | { op: "grantChaosPerTargetMarks"; mark: MarkName; base: number }
   | { op: "turnRule"; kind: TurnRuleKind; nextTurn?: boolean; race?: string; fromRace?: string }
@@ -526,6 +527,8 @@ export interface AbilityActionSpec {
 }
 
 export interface EventBehavior {
+  racialChoice?:"power-play"|"reputation";
+  forbidActorMarks?:MarkName[];
   psiSpecificModifier?: boolean;
   stateTreatment?:"burnt"|"regroup"|"scapegoats"|"shadow-strike"|"vorlon-rescue";
   targetCurrentAbilityPayment?:AbilityName;
@@ -2227,6 +2230,11 @@ function behavior(entry: Behavior): Behavior {
 }
 
 const BASE_BEHAVIORS: readonly Behavior[] = [
+  behavior({id:"event.brevari",event:{influenceCost:5,target:"character",recordEffects:true,ops:[{op:"raceDrink",boostRace:"Centauri",damageRace:"Narn",nonzeroOnly:true}]}}),
+  behavior({id:"event.flarn",event:{influenceCost:5,target:"character",recordEffects:true,ops:[{op:"raceDrink",boostRace:"Minbari",damageRace:"Narn",additionalDamageRace:"Centauri",humanRotate:true}]}}),
+  behavior({id:"event.power-play",event:{influenceCost:0,target:"controlled-character",racialChoice:"power-play",recordEffects:true,ops:[{op:"racialEvent",kind:"power-play"}]}}),
+  behavior({id:"event.you-know-my-reputation",event:{influenceCost:1,target:"none",racialChoice:"reputation",recordEffects:true,ops:[{op:"racialEvent",kind:"reputation"}]}}),
+  behavior({id:"event.wisdom-of-gquan",event:{influenceCost:4,target:"none",forbidActorMarks:["shadow"],recordEffects:true,ops:[{op:"racialEvent",kind:"wisdom"}]}}),
   behavior({id:"event.my-hands-are-tied",event:{influenceCost:5,target:"faction",allowSelfFactionTarget:true,recordEffects:true,ops:[{op:"participationPolicy",kind:"own-conflicts",requireInitiated:true}]}}),
   behavior({id:"conflict.order-maintained",conflict:{conflictType:"military",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,requireFactionMarks:{mark:"vorlon",amount:3},gainVorlonInfluencePerWinMargin:10,onWin:[{op:"turnRule",kind:"military-elder-fleets-only",nextTurn:true}]}}),
   behavior({id:"conflict.prey-on-the-weak",conflict:{conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:true,war:false,automaticOpposition:0,chooseSupportedSide:true,rewardSupportExtremes:{gain:1,loss:1}}}),

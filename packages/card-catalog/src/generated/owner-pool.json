@@ -8800,7 +8800,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a character.  The effects of this event depend on the character's race.  Centauri: Gain +1 to each ability until end of turn.  Human: Gain +1 damage resistance until end of turn. Narn: Take 1 point of damage. Minbari: Gain a Strife Mark until end of turn. Non-Aligned (except Pak'ma'ra): target's controller must apply 1 influence (if possible)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.brevari"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "brevari.webp"
@@ -8817,9 +8819,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, damage-attack, marks] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.brevari; docs/racial-event-five.md; phase4-racial-event-five.test.ts; R1 costs, marks and event duration; R2:p14:e6,p90:e5-e8,p93:e11.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -26739,7 +26741,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a character. The effects of this event depend on the character's race.: Minbari: Gain +1 to each ability until the end of turn, Human: Rotate for no effect, Narn or Centauri: Take 1 point of damage, Non-Aligned (except Pak'ma'ra): target's controller must apply 1 influence (if possible)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.flarn"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "flarn.webp"
@@ -26756,9 +26760,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, damage-attack, activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.flarn; docs/racial-event-five.md; phase4-racial-event-five.test.ts; R1 costs, marks and event duration; R2:p14:e6,p90:e5-e8,p93:e11.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -57268,7 +57272,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a character you control. Increase your unrest by any amount (up to your maximum unrest). The target character gains a number of Shadow Marks equal to the change in your unrest."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.power-play"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "power_play.webp"
@@ -57285,9 +57291,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.power-play; docs/racial-event-five.md; phase4-racial-event-five.test.ts; R1 costs, marks and event duration; R2:p14:e6,p90:e5-e8,p93:e11.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -86874,7 +86880,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You may not play Wisdom of G'Quan if you have any Shadow Marks. All Narn characters you control gain +3 damage resistance when attacked this turn. If you have 5 or more Destiny Marks when you play this event, you may return this card to your hand or to the top of your deck at the end of the turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.wisdom-of-gquan"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "wisdom_of_g'quan.webp"
@@ -86891,9 +86899,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.wisdom-of-gquan; docs/racial-event-five.md; phase4-racial-event-five.test.ts; R1 costs, marks and event duration; R2:p14:e6,p90:e5-e8,p93:e11.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -87991,7 +87999,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "For the rest of the turn, your ambassador gains Diplomacy equal to his Destiny Marks, Shadow Marks and Vorlon Marks, plus 1 per fleet you rotate when playing this card."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.you-know-my-reputation"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "you_know_my_reputation.webp"
@@ -88008,9 +88018,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.you-know-my-reputation; docs/racial-event-five.md; phase4-racial-event-five.test.ts; R1 costs, marks and event duration; R2:p14:e6,p90:e5-e8,p93:e11.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

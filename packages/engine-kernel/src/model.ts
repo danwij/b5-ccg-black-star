@@ -263,6 +263,7 @@ export interface CardInstance {
   /** Optional ability filter for half-damage (e.g. only Diplomacy attacks). */
   halfDamageAbilityFilterUntilEot?: AbilityName | null;
   /** End-of-turn: flat reduction to attack damage received. */
+  racialEventChoice?:{turn:number;sourceGeneration:number;targetId?:string;targetGeneration?:number;unrest?:number;fleets?:Array<{id:string;generation:number}>};
   attackDamageResistUntilEot?: number;
   /** End-of-turn: bonus to outgoing attack damage. */
   attackOutgoingBonusUntilEot?: number;
@@ -445,6 +446,7 @@ export interface DirectedChangeRecord {
 }
 
 export type OperationKind =
+  | "eventRecovery"
   | "councilSuccessPenalty"
   | "neutralizationState" | "rowTransition" | "influenceRestoration"
   | "conflictGeneration"
@@ -697,6 +699,8 @@ export interface CharacterSearchRequest {
  actor:string;sourceId:string;filter:"any"|"group"|"non-ambassador"|"different-ambassador"|"aftermath-copies";excludeName?:string;names?:string[];
 }
 export interface MatchState {
+  endTurnEventReturns?:Array<{id:string;actor:string;sourceId:string;generation:number;turn:number;resolved:boolean;canceled?:boolean;destination?:"hand"|"deck";returnSecretKey?:string}>;
+
   characterSearches?: CharacterSearchRequest[];
   characterSearchResume?: {pending:PendingChoice|null;afterDraw?:boolean};
   retainedAftermathHistory?: Array<{actor:string;turn:number;definitionId:string;name:string}>;

@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 724 blocked printings; 41 assessed; 683 unreviewed. 121 work packages cover the assessed sample. These are not 121 missing engine primitives.
+Current generated pool: 719 blocked printings; 42 assessed; 677 unreviewed. 122 work packages cover the assessed sample. These are not 122 missing engine primitives.
 
 ## How to use
 
@@ -27,6 +27,26 @@ This order uses reuse and bounded scope within the sample, not a claim about the
 
 ## Work packages
 
+### racial-event-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Typed racial event treatments, actual unrest-to-mark costs, fleet rotation selection and fixed ambassador boosts, attack resistance and end-turn event recovery.
+
+Cards:
+
+- Brevari! (owner:171; event; enabled)
+- Flarn (owner:522; event; enabled)
+- Power Play (owner:1117; event; enabled)
+- Wisdom of G'Quan (owner:1696; event; enabled)
+- You Know My Reputation (owner:1718; event; enabled)
+
+Existing code to inspect: docs/racial-event-five.md; R1 costs, marks, species and event duration; R2:p14:e6,p50:e8,p67:e2,p90:e5-e8,p93:e11.
+
+Remaining assessment/work: Complete: all five full printings enabled. 55 native, three MatchSession and 56 owned matrix checks pass. Full suite: 25,668 tests across 292 files, including all 17,739 matrix cases; zero failures. Compiler diagnostic multiset unchanged at 249; exact-five immutable-data and prior-work preservation audits pass. Fixed the older Popular Tariffs backlog ID so reports regenerate successfully. Pool 997 enabled / 719 blocked / 13 overlay-linked. No incomplete work remains; stop after this batch.
+
+Acceptance focus: Every racial branch and Pak'ma'ra exception, neutral no-effect use, nonzero ability and existing-Psi distinction, actual bounded unrest and independent restoration, legitimate fleet costs/triggers, optional zero/multiple selections, snapshot/generation checks, fixed eligibility and quantity, three end-turn destinations, source/target lifecycle, event reversal, all matrix layers and full regression.
+
 ### conflict-boundaries-five
 
 Classification: extension-needed. Currently blocked: 0.
@@ -43,7 +63,7 @@ Cards:
 
 Existing code to inspect: docs/conflict-boundaries-five.md; R1 conflicts and You/Your; R2:p76:e8-e9,p85:e5,p91:e11,p92:e1-e2,p109:e12-e13.
 
-Remaining assessment/work: Implementation and 111 focused checks pass; full regression and compiler checks are in progress. Resume these exact five until the worksheet records completion. Pool 992 enabled / 724 blocked / 13 overlay-linked.
+Remaining assessment/work: Complete: all five full printings enabled. 38 native, two MatchSession and 74 owned matrix checks pass. Full suite: 25,554 tests across 290 files, including all 17,683 matrix cases; zero failures. Compiler diagnostic multiset unchanged at 249. Exact-five immutable-data and prior-work preservation audits pass. Pool 992 enabled / 724 blocked / 13 overlay-linked. No incomplete work remains; stop after this batch.
 
 Acceptance focus: Whole printed text, actual declaration and paid event targets, snapshot-supported side choice including conversion, current influence/power and race gates, all zero-support/tied sides, next-turn effects and expiry, war and non-fleet attack boundaries, prior-source preservation, scoped event reversal, all five matrix layers and full regression.
 
@@ -686,7 +706,7 @@ Cards:
 
 Existing code to inspect: docs/council-timing-five.md; R1 Votes/Contingency/Resolution/Enhancement; R2:p36:e3,p56:e9,p85:e7; existing VOT01-03 and native council outcome ledger.
 
-Remaining assessment/work: All five complete texts implemented through native placement/sponsorship/aftermath/declaration. Reusable council-only private response windows, current-ambassador rotation costs, own-ballot cancellation, successful-vote directed tensions, source-owned counters tied to actual ambassador Yes entries, and saved conflict continuations preserve paid costs and independent effects. Exact selection passes 111 checks (55 native/client and 56 matrix); full regression passes 21,673 tests across 233 files, including all 15,181 matrix cases. Typecheck retains 249 existing diagnostics with zero in new files or changed lines. Exact-five immutable-data and whitespace audits pass. Pool 852 enabled / 864 blocked / 13 overlay-linked. Ostracized remains blocked for separate next-vote abstention work. Stop between batches; leave changes uncommitted and automation paused.
+Remaining assessment/work: All five complete texts implemented through native placement/sponsorship/aftermath/declaration. Reusable council-only private response windows, current-ambassador rotation costs, own-ballot cancellation, successful-vote directed tensions, source-owned counters tied to actual ambassador Yes entries, and saved conflict continuations preserve paid costs and independent effects. Exact selection passes 113 checks (55 native/client and 56 matrix); full regression passes 21,673 tests across 233 files, including all 15,181 matrix cases. Typecheck retains 249 existing diagnostics with zero in new files or changed lines. Exact-five immutable-data and whitespace audits pass. Pool 852 enabled / 864 blocked / 13 overlay-linked. Ostracized remains blocked for separate next-vote abstention work. Stop between batches; leave changes uncommitted and automation paused.
 
 Acceptance focus: Exactly five printings; race-specific host and ambassador identities, ready/neutralized costs, council versus ISA/player/League distinctions, chair ordering and optional windows, once-only pass triggers, no vote rewards on cancellation, before-vote effects retained, success/failure, live source counters, saved continuations, applicable reversal and stratified matrix.
 
@@ -1117,7 +1137,7 @@ Cards:
 
 Existing code to inspect: docs/sponsor-action-batch.md; sponsorCost; promotionCost; markRotated; event reversal; R1 Drakh events and Double, etc.; R2:p30:e7,p105:e2-e4.
 
-Remaining assessment/work: Completed all five printings: 17,941 full-suite tests, 12,517 matrix cases, 111 selected-printing matrix cases, and 17 dedicated engine/client tests pass. Optional Minbari discard-and-rotate discounts, ambassador-paid entry with rounded-up half Diplomacy, Drakh Chaos banks for the next sponsor or promote, supporting-character sponsor authority, and foreign loyalty substitution without other reductions. Evidence is in docs/sponsor-action-batch.md.
+Remaining assessment/work: Completed all five printings: 17,941 full-suite tests, 12,517 matrix cases, 113 selected-printing matrix cases, and 17 dedicated engine/client tests pass. Optional Minbari discard-and-rotate discounts, ambassador-paid entry with rounded-up half Diplomacy, Drakh Chaos banks for the next sponsor or promote, supporting-character sponsor authority, and foreign loyalty substitution without other reductions. Evidence is in docs/sponsor-action-batch.md.
 
 Acceptance focus: Full printed text; Minbari-only optional payment; half current Diplomacy rounded up; no other reductions versus live surcharges; Drakh-only chaos discard; next action only; Inner Circle sponsor/promote rotations versus other rotations; legal and illegal choices, snapshots, reversal and five matrix layers.
 
@@ -1163,14 +1183,14 @@ Acceptance focus: Full printed text; current versus printed Psi/Intrigue/Militar
 
 ### deck-hand-inspection-five
 
-Classification: extension-needed. Currently blocked: 0.
+Classification: extension-needed. Currently blocked: 1.
 
 Capability: Private deck-end inspection, paid hand inspections, optional bottom placement and revealed sponsor entry.
 
 Cards:
 
 - Abbut (owner:24; character; enabled)
-- Portents (owner:1113; event; enabled)
+- Prime Minister Mollari (owner:1133; character; blocked)
 - Psi Corps Intelligence (owner:1151; group; enabled)
 - Psi Corps Intelligence (owner:1152; group; enabled)
 - Ranger Operations (owner:1199; group; enabled)
@@ -1295,7 +1315,7 @@ Cards:
 - Rogue Soul Hunter (owner:1259; character; enabled)
 - Soul Hunter (owner:1379; character; enabled)
 
-Existing code to inspect: docs/ordered-discard-batch.md; engine-kernel/src/discard-order.ts; phase4-discard-order-foundation.test.ts; phase4-discard-integration.test.ts; phase4-ordered-discard-cards.test.ts; discard-order-choice.test.ts; ordered-discard-card-choice.test.ts; R1 p26/Drakh; R2:p64:e3-e4,p101:e10-e12,p111:e6-e13.
+Existing code to inspect: docs/ordered-discard-batch.md; engine-kernel/src/discard-order.ts; phase4-discard-order-foundation.test.ts; phase4-discard-integration.test.ts; phase4-ordered-discard-cards.test.ts; discard-order-choice.test.ts; ordered-discard-card-choice.test.ts; R1 p26/Drakh; R2:p64:e3-e4,p101:e10-e12,p113:e6-e13.
 
 Remaining assessment/work: Completed all five full texts. Reuse owner-authorized simultaneous order and replay, top/bottom/first-character edges, paid end-Ready opportunities, exact discard-origin event permission after the source discard payment, and generation-safe temporary character return. Source payment remains spent when the borrowed event is reversed. Legacy missing chronology stays explicit and blocks ordered queries.
 
@@ -1755,14 +1775,14 @@ Acceptance focus: Later modifiers, damage applied once, printed versus current v
 
 ### initiative-ability-snapshots
 
-Classification: extension-needed. Currently blocked: 0.
+Classification: extension-needed. Currently blocked: 1.
 
 Capability: Frozen cross-ability enhancement bonuses refreshed at determine initiative with explicit reciprocal exclusion.
 
 Cards:
 
 - Covert Allies (owner:293; enhancement; enabled)
-- Power Posturing (owner:1119; enhancement; enabled)
+- Proof of Genocide (owner:1139; conflict; blocked)
 
 Existing code to inspect: docs/ability-state-batch.md; initiativeAbilitySnapshot; R2:p26:e13 and p90:e10.
 
@@ -2188,13 +2208,13 @@ Acceptance focus: Tie rejects target; rotate selected character, choose support/
 
 ### aftermath-fleet-entry
 
-Classification: extension-needed. Currently blocked: 1.
+Classification: extension-needed. Currently blocked: 0.
 
 Capability: Fleet entry in aftermath window with optional resolution boost.
 
 Cards:
 
-- Automated Fleet (owner:111; fleet; blocked)
+- Babylon 4 (owner:113; conflict; enabled)
 
 Existing code to inspect: aftermath timing; fleet participation; delayed end-of-turn effects.
 
