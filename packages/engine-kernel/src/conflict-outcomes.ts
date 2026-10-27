@@ -11,7 +11,7 @@ export function conflictCanRewardFaction(state:MatchState,conflict:ConflictState
  if(conflict.declarationBlankedAtReveal)return false;
  const behavior=getBehavior(conflict.behaviorId)?.conflict;
  if(behavior?.elderTargetReward && behavior.elderTargetReward.gain>0 && seatId===conflict.initiatorSeat)return true;
- if(behavior?.rewardUniqueLeadingSideInfluence && behavior.rewardUniqueLeadingSideInfluence>0)return true;
+ if(behavior?.rewardUniqueLeadingSideInfluence && behavior.rewardUniqueLeadingSideInfluence>0 || behavior?.rewardSupportExtremes && behavior.rewardSupportExtremes.gain>0)return true;
  const targetCard=state.instances[conflict.targetCardId??conflict.targetLocationId??""],target=conflict.targetFactionSeat??(!targetCard?.uncontrolledGlobal?targetCard?.controllerSeat:undefined),actor=conflict.initiatorSeat;
  if(conflict.war && !conflict.targetLocationId && target && seatId===actor)return true;
  return conflictResultOps(conflict).some(op=>{

@@ -106,6 +106,8 @@ function toDefinition(face: OwnerCardFace, entry: TriageEntry): CardDefinition {
   const behaviorId = coverage === "enabled" ? mappedBehavior : undefined;
   const text = face.rulesText.trim() || face.boldText.trim() || face.name;
   const note =
+    [956,1045,1131,1167,1358].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/conflict-boundaries-five.md; phase4-conflict-boundaries-five.test.ts; R1 conflicts and C49; R2:p76:e8-e9,p85:e5,p91:e11,p92:e1-e2,p109:e12-e13.` :
+    [60,756,797,1017,1020].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/participation-policy-five.md; phase4-participation-policy-five.test.ts; R1 participation, damage and leadership; R2:p58:e12,p63:e8-e11,p64:e1-e2.` :
     [388,1329,1373,1393,1454].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/mark-pressure-five.md; phase4-mark-pressure-five.test.ts; R1 marks, Ready, Free and promotion; R2:p113:e11.` :
     [15,20,369,954,1106].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/council-five.md; phase4-council-five.test.ts; R1 votes, influence and conquest; R2:p76:e6-e7.` :
     [286,1252,1324,1348,1355].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/drakh-search-five.md; phase4-drakh-search-five.test.ts; R1 search, Drakh sponsorship and leadership; R2:p15:e9,p109:e9,p110:e1-e2.` :

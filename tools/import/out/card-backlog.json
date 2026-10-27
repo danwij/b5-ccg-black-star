@@ -2,10 +2,102 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 734,
+  "blockedCount": 724,
   "assessedBlockedCount": 41,
-  "unreviewedCount": 693,
+  "unreviewedCount": 683,
   "tasks": [
+    {
+      "id": "conflict-boundaries-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:956",
+          "name": "My Hands Are Tied",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "If the target player initiated any conflicts this turn, then his characters and fleets may only participate further in: those conflicts, conflicts that target his faction, and conflicts that target a card in his faction. (This restriction lasts until the end of the turn.)"
+        },
+        {
+          "id": "owner:1045",
+          "name": "Order Maintained",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "Requires 3 Vorlon Marks to initiate. If successful, only Vorlon and Shadow fleets can participate in Military conflicts next turn.  The Vorlons gain +1 influence for each 10 by which this conflict succeeds."
+        },
+        {
+          "id": "owner:1131",
+          "name": "Prey on the Weak",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "Any player may be supported in this conflict.  Whichever player (or players, if tied) generates the most support gains +1 Influence.  The player (or players, if tied) who generates the least support loses 1 influence."
+        },
+        {
+          "id": "owner:1167",
+          "name": "Pull From Behind",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "You may only initiate this conflict if you have 10 or more influence and have the single lowest influence and single lowest power in the game.  Only members of your race may participate in this conflict.  If you win, gain +1 power."
+        },
+        {
+          "id": "owner:1358",
+          "name": "Show the Colors",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "Any faction may be supported.  Participants in this conflict can only be attacked by fleets with whom they are in a state of war.  The faction with the single most support gains +2 influence."
+        }
+      ],
+      "capability": "Conditional faction admission, next-turn elder-fleet-only Military participation, tied maximum/minimum side rewards, uniquely lowest initiation gates and war-fleet-only attacks",
+      "evidence": "docs/conflict-boundaries-five.md; R1 conflicts and You/Your; R2:p76:e8-e9,p85:e5,p91:e11,p92:e1-e2,p109:e12-e13",
+      "gap": "Implementation and 111 focused checks pass; full regression and compiler checks are in progress. Resume these exact five until the worksheet records completion. Pool 992 enabled / 724 blocked / 13 overlay-linked.",
+      "acceptance": "Whole printed text, actual declaration and paid event targets, snapshot-supported side choice including conversion, current influence/power and race gates, all zero-support/tied sides, next-turn effects and expiry, war and non-fleet attack boundaries, prior-source preservation, scoped event reversal, all five matrix layers and full regression.",
+      "blockedCount": 0
+    },
+    {
+      "id": "participation-policy-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:60",
+          "name": "All or Nothing",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Target a Military Conflict you initiated. All of your characters gain +2 Leadership while participating in the conflict. If you lose the conflict, neutralize all of your participant fleets."
+        },
+        {
+          "id": "owner:756",
+          "name": "Know Your Enemy",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Target a Military conflict. All of your fleets participating in the conflict gain +2 Military while fleets of fewer than three races are participating in the conflict."
+        },
+        {
+          "id": "owner:797",
+          "name": "Level the Playing Field",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Target character or fleet may apply its highest ability to support or oppose one conflict of your choice (no matter which ability would normally be appropriate)."
+        },
+        {
+          "id": "owner:1017",
+          "name": "Not Our Concern",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Target a faction with unrest of 3 or more. For the rest of the turn, that faction's characters and fleets may only participate in conflicts initiated by that faction and conflicts that target that faction (or cards in that faction)."
+        },
+        {
+          "id": "owner:1020",
+          "name": "Not in Vain",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Target a character who was neutralized after supporting or opposing a conflict this turn.  Apply the character's full ability during resolution, as if he had not been damaged or neutralized."
+        }
+      ],
+      "capability": "Conflict-scoped participant bonuses, unique-highest non-conversion permission, turn-long faction admission and full resolution contribution after neutralization",
+      "evidence": "docs/participation-policy-five.md; R1 pp14,19,21; C16/C17/C22/C25/C49; R2:p58:e12,p63:e8-e11,p64:e1-e2,p62:e6",
+      "gap": "Complete: all five full printings enabled. 38 native, two MatchSession and 80 owned matrix checks pass. Full suite: 25,440 tests across 288 files, including all 17,609 matrix cases; zero failures. Compiler diagnostic multiset unchanged at 249. Exact-five immutable-data and previous-fixture preservation audits pass. Pool 987 enabled / 729 blocked / 13 overlay-linked. No incomplete work remains; stop after this batch.",
+      "acceptance": "Actual target/conflict choices and paid costs including self-target discounts; unique highest at participation with fixed commitment; explicit restrictions retained; race types versus species, live membership and neutralized participants; delayed fleet loss with independent event receipts; source/target entries, snapshots, meaningful client choices, event reversal and all matrix layers.",
+      "blockedCount": 0
+    },
     {
       "id": "mark-pressure-five",
       "category": "extension-needed",
@@ -4424,12 +4516,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:60",
-      "name": "All or Nothing",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:64",
       "name": "Alliance",
       "type": "conflict",
@@ -6080,12 +6166,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:756",
-      "name": "Know Your Enemy",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:758",
       "name": "Knowledge is Power",
       "type": "agenda",
@@ -6191,12 +6271,6 @@
       "id": "owner:795",
       "name": "Let the Galaxy Burn",
       "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:797",
-      "name": "Level the Playing Field",
-      "type": "event",
       "category": "unreviewed"
     },
     {
@@ -6524,12 +6598,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:956",
-      "name": "My Hands Are Tied",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:958",
       "name": "N'Grath",
       "type": "character",
@@ -6644,12 +6712,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1017",
-      "name": "Not Our Concern",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1018",
       "name": "Not The One",
       "type": "event",
@@ -6659,12 +6721,6 @@
       "id": "owner:1019",
       "name": "Not Without a Fight",
       "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1020",
-      "name": "Not in Vain",
-      "type": "event",
       "category": "unreviewed"
     },
     {
@@ -6761,12 +6817,6 @@
       "id": "owner:1044",
       "name": "Order Above All",
       "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1045",
-      "name": "Order Maintained",
-      "type": "conflict",
       "category": "unreviewed"
     },
     {
@@ -6992,12 +7042,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1131",
-      "name": "Prey on the Weak",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1133",
       "name": "Prime Minister Mollari",
       "type": "character",
@@ -7091,12 +7135,6 @@
       "id": "owner:1166",
       "name": "Public Resentment",
       "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1167",
-      "name": "Pull From Behind",
-      "type": "conflict",
       "category": "unreviewed"
     },
     {
@@ -7565,12 +7603,6 @@
       "id": "owner:1352",
       "name": "Sheridan Starkiller",
       "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1358",
-      "name": "Show the Colors",
-      "type": "conflict",
       "category": "unreviewed"
     },
     {

@@ -875,6 +875,16 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
   if(!blocksIncrease && total>0)for(const {source,effect} of tableEnhancements(state,catalog))if(source.attachedTo===card.id && source.convertedCardType==="enhancement" && effect.nonzeroAbilityBonus)total+=effect.nonzeroAbilityBonus;
   const allBonus=behavior?.character?.allAbilitiesWhileConflictTrait;
   if(allBonus && !blocksIncrease && ability!=="military" && (ability!=="psi" || total>0) && !cardTextBlanked(state,card,catalog) && whileBonusApplies(state,card,{conflictBoldTrait:allBonus.trait,anyParticipationRole:true},catalog))total+=allBonus.amount;
+  if(!blocksIncrease)for(const policy of state.participationPolicies??[]){
+    if(policy.turn!==state.turn || policy.actorSeat!==card.controllerSeat)continue;
+    const conflict=state.conflicts.find(c=>c.id===policy.conflictId && c.status!=="canceled");
+    const members=conflict?.commitments.filter(e=>{const target=state.instances[e.instanceId];return target && ["support","innerCircle"].includes(target.zone) && (e.entryGeneration===undefined || e.entryGeneration===target.entryGeneration) && actionActive(state,e.cardActionId) && (e.role!=="leader" || !e.leadingFleetId || ledFleetIds(state,target).includes(e.leadingFleetId));})??[];
+    if(!members.some(e=>e.instanceId===card.id))continue;
+    if(policy.kind==="leadership-risk" && definition.primaryType==="character" && ability==="leadership")total+=2;
+    if(policy.kind==="racial-fleet-bonus" && definition.primaryType==="fleet" && ability==="military"){
+      const races=new Set(members.map(e=>state.instances[e.instanceId]).filter(c=>catalog.get(c.definitionId)?.primaryType==="fleet").map(c=>effectiveRace(c,catalog.get(c.definitionId)!,state,catalog)).filter(race=>race && race!=="Neutral" && race!=="None"));if(races.size<3)total+=2;
+    }
+  }
   if(!blocksIncrease)total += markedSupporterOppositionBonus(state,card,ability,catalog);
   total-=Math.min(councilReduction,Math.max(0,total-councilMinimum));
   total += card.continuous.filter(mod => mod.afterModifiers && mod.ability === ability && continuousActive(state, mod)).reduce((sum, mod) => sum + mod.amount, 0);

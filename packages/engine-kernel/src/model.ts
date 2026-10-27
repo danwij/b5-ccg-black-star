@@ -746,6 +746,7 @@ export interface MatchState {
   /** Unordered historical membership; never invent chronology for legacy/manual states. */
   discardUnknown?: Record<string, string[]>;
   discardCommandContinuation?: DiscardCommandContinuation;
+  participationPolicies?:Array<{id:string;kind:import("@b5/card-behaviors").ParticipationPolicyKind;actorSeat:string;turn:number;sourceId:string;targetId?:string;generation?:number;conflictId?:string;settled?:boolean;allowedInitiatedConflictIds?:string[]}>;
   participationEffects?:ParticipationEffect[];
   hostBoostUses?:Array<{id:string;generation:number;turn:number}>;
   delayedCharacterDamage?:Array<{id:string;generation:number;turn:number;amount:number;sourceId:string}>;

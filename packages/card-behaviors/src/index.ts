@@ -10,7 +10,7 @@ export type CombatRestriction = "no-attacks-on-actor-characters" | "no-psi-attac
 
 export type ConflictPolicyKind = "stakes-marks" | "no-conflict-gains" | "dangerous-game" | "protect-aftermath" | "exclude-neutral" | "insufficient-support" | "intrigue-opposition" | "neutral-sponsor-cost";
 
-export type TurnRuleKind = "open-conflict-declarations" | "no-victory-checks" | "event-cost-surcharge" | "no-free-draws" | "relaxation" | "doom-rotation-damage" | "same-race-attack-damage" | "fleet-severe-to-leader" | "unrest-play-surcharge" | "halve-sponsored-abilities" | "location-sponsorship" | "extra-card-conflict" | "catchup-draw" | "ignore-player-power" | "avert-tension" | "block-transfers" | "bogged-down" | "ignore-aftermath-outcome" | "no-conflicts" | "open-season";
+export type TurnRuleKind = "open-conflict-declarations" | "no-victory-checks" | "event-cost-surcharge" | "no-free-draws" | "relaxation" | "doom-rotation-damage" | "same-race-attack-damage" | "fleet-severe-to-leader" | "unrest-play-surcharge" | "halve-sponsored-abilities" | "location-sponsorship" | "extra-card-conflict" | "catchup-draw" | "ignore-player-power" | "avert-tension" | "block-transfers" | "bogged-down" | "ignore-aftermath-outcome" | "no-conflicts" | "open-season" | "military-elder-fleets-only";
 
 
 export interface AbilityConversion { source: AbilityName; as: AbilityName; }
@@ -45,7 +45,10 @@ export type CouncilVoteAction =
   | { kind:"actorInfluence"|"targetInfluence"; amount:number };
 export interface CouncilVoteSpec { pass:CouncilVoteAction[]; fail:CouncilVoteAction[]; always?:CouncilVoteAction[] }
 
+export type ParticipationPolicyKind = "leadership-risk"|"racial-fleet-bonus"|"highest"|"full-ability"|"own-conflicts";
+
 export type EffectOp =
+  | {op:"participationPolicy";kind:ParticipationPolicyKind;requireInitiated?:boolean}
   | {op:"scheduleDrawObligation";kind:"unique-conflict-winner"|"initiate-conflict";amount:number}
   | {op:"demoteReversibly"}
   | {op:"neutralizeReversibly"}
@@ -1690,6 +1693,12 @@ export interface ConflictBehavior {
    * (initiator onWin is skipped).
    */
   rewardUniqueLeadingSideInfluence?: number;
+  /** Prey on the Weak: all maxima gain, then all minima lose, including zero-support sides. */
+  rewardSupportExtremes?:{gain:number;loss:number};
+  requireUniqueLowestInfluenceAndPower?:number;
+  participationRequireInitiatorRace?:boolean;
+  attacksOnlyByWarFleets?:boolean;
+  gainVorlonInfluencePerWinMargin?:number;
   /**
    * Seeds of Anarchy: after multi-side scoring, every seat except the unique leader
    * loses this much influence (initiator onWin is skipped).
@@ -2218,6 +2227,16 @@ function behavior(entry: Behavior): Behavior {
 }
 
 const BASE_BEHAVIORS: readonly Behavior[] = [
+  behavior({id:"event.my-hands-are-tied",event:{influenceCost:5,target:"faction",allowSelfFactionTarget:true,recordEffects:true,ops:[{op:"participationPolicy",kind:"own-conflicts",requireInitiated:true}]}}),
+  behavior({id:"conflict.order-maintained",conflict:{conflictType:"military",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,requireFactionMarks:{mark:"vorlon",amount:3},gainVorlonInfluencePerWinMargin:10,onWin:[{op:"turnRule",kind:"military-elder-fleets-only",nextTurn:true}]}}),
+  behavior({id:"conflict.prey-on-the-weak",conflict:{conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:true,war:false,automaticOpposition:0,chooseSupportedSide:true,rewardSupportExtremes:{gain:1,loss:1}}}),
+  behavior({id:"conflict.pull-from-behind",conflict:{conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,requireUniqueLowestInfluenceAndPower:10,participationRequireInitiatorRace:true,onWin:[{op:"powerBonus",amount:1}]}}),
+  behavior({id:"conflict.show-the-colors",conflict:{conflictType:"military",resolveFirst:false,rewardMargin:null,multiSide:true,war:false,automaticOpposition:0,chooseSupportedSide:true,attacksOnlyByWarFleets:true,rewardUniqueLeadingSideInfluence:2}}),
+  behavior({id:"event.all-or-nothing",event:{influenceCost:1,target:"conflict",conflictType:"military",recordEffects:true,ops:[{op:"participationPolicy",kind:"leadership-risk"}]}}),
+  behavior({id:"event.know-your-enemy",event:{influenceCost:1,target:"conflict",conflictType:"military",recordEffects:true,ops:[{op:"participationPolicy",kind:"racial-fleet-bonus"}]}}),
+  behavior({id:"event.level-the-playing-field",event:{influenceCost:1,target:"character-or-fleet",recordEffects:true,ops:[{op:"participationPolicy",kind:"highest"}]}}),
+  behavior({id:"event.not-our-concern",event:{influenceCost:5,target:"faction",allowSelfFactionTarget:true,minTargetUnrest:3,recordEffects:true,ops:[{op:"participationPolicy",kind:"own-conflicts"}]}}),
+  behavior({id:"event.not-in-vain",event:{influenceCost:4,target:"character",recordEffects:true,ops:[{op:"participationPolicy",kind:"full-ability"}]}}),
   behavior({id:"enhancement.do-as-you-are-told",enhancement:{global:true,beginTurnUnrestPerCombinedElderMarks:3}}),
   behavior({id:"character.shadow-contact",character:{sponsorMarksRequired:{mark:"shadow",amount:1},readyVorlonRequirementIncrease:1}}),
   behavior({id:"character.sogayu",character:{freePromotionOnCorporateNeutralization:true}}),

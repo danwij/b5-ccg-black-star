@@ -3066,7 +3066,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a Military Conflict you initiated. All of your characters gain +2 Leadership while participating in the conflict. If you lose the conflict, neutralize all of your participant fleets."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.all-or-nothing"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "all_or_nothing.webp"
@@ -3083,9 +3085,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.all-or-nothing; docs/participation-policy-five.md; phase4-participation-policy-five.test.ts; R1 participation, damage and leadership; R2:p58:e12,p63:e8-e11,p64:e1-e2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -38790,7 +38792,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a Military conflict. All of your fleets participating in the conflict gain +2 Military while fleets of fewer than three races are participating in the conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.know-your-enemy"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "know_your_enemy.webp"
@@ -38807,9 +38811,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.know-your-enemy; docs/participation-policy-five.md; phase4-participation-policy-five.test.ts; R1 participation, damage and leadership; R2:p58:e12,p63:e8-e11,p64:e1-e2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -40926,7 +40930,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target character or fleet may apply its highest ability to support or oppose one conflict of your choice (no matter which ability would normally be appropriate)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.level-the-playing-field"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "level_the_playing_field_(sheridan).webp"
@@ -40943,9 +40949,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.level-the-playing-field; docs/participation-policy-five.md; phase4-participation-policy-five.test.ts; R1 participation, damage and leadership; R2:p58:e12,p63:e8-e11,p64:e1-e2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -49029,7 +49035,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If the target player initiated any conflicts this turn, then his characters and fleets may only participate further in: those conflicts, conflicts that target his faction, and conflicts that target a card in his faction. (This restriction lasts until the end of the turn.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.my-hands-are-tied"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "my_hands_are_tied.webp"
@@ -49046,9 +49054,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.my-hands-are-tied; docs/conflict-boundaries-five.md; phase4-conflict-boundaries-five.test.ts; R1 conflicts and C49; R2:p76:e8-e9,p85:e5,p91:e11,p92:e1-e2,p109:e12-e13.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -52182,7 +52190,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a faction with unrest of 3 or more. For the rest of the turn, that faction's characters and fleets may only participate in conflicts initiated by that faction and conflicts that target that faction (or cards in that faction)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.not-our-concern"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "not_our_concern.webp"
@@ -52199,9 +52209,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.not-our-concern; docs/participation-policy-five.md; phase4-participation-policy-five.test.ts; R1 participation, damage and leadership; R2:p58:e12,p63:e8-e11,p64:e1-e2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -52326,7 +52336,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a character who was neutralized after supporting or opposing a conflict this turn.  Apply the character's full ability during resolution, as if he had not been damaged or neutralized."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.not-in-vain"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "not_in_vain.webp"
@@ -52343,9 +52355,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.not-in-vain; docs/participation-policy-five.md; phase4-participation-policy-five.test.ts; R1 participation, damage and leadership; R2:p58:e12,p63:e8-e11,p64:e1-e2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -53594,7 +53606,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires 3 Vorlon Marks to initiate. If successful, only Vorlon and Shadow fleets can participate in Military conflicts next turn.  The Vorlons gain +1 influence for each 10 by which this conflict succeeds."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.order-maintained"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "order_maintained.webp"
@@ -53611,9 +53625,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.order-maintained; docs/conflict-boundaries-five.md; phase4-conflict-boundaries-five.test.ts; R1 conflicts and C49; R2:p76:e8-e9,p85:e5,p91:e11,p92:e1-e2,p109:e12-e13.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -57958,7 +57972,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Any player may be supported in this conflict.  Whichever player (or players, if tied) generates the most support gains +1 Influence.  The player (or players, if tied) who generates the least support loses 1 influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.prey-on-the-weak"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "prey_on_the_weak.webp"
@@ -57975,9 +57991,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.prey-on-the-weak; docs/conflict-boundaries-five.md; phase4-conflict-boundaries-five.test.ts; R1 conflicts and C49; R2:p76:e8-e9,p85:e5,p91:e11,p92:e1-e2,p109:e12-e13.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -59790,7 +59806,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You may only initiate this conflict if you have 10 or more influence and have the single lowest influence and single lowest power in the game.  Only members of your race may participate in this conflict.  If you win, gain +1 power."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.pull-from-behind"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "pull_from_behind.webp"
@@ -59807,9 +59825,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.pull-from-behind; docs/conflict-boundaries-five.md; phase4-conflict-boundaries-five.test.ts; R1 conflicts and C49; R2:p76:e8-e9,p85:e5,p91:e11,p92:e1-e2,p109:e12-e13.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -69558,7 +69576,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Any faction may be supported.  Participants in this conflict can only be attacked by fleets with whom they are in a state of war.  The faction with the single most support gains +2 influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.show-the-colors"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "show_the_colors.webp"
@@ -69575,9 +69595,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.show-the-colors; docs/conflict-boundaries-five.md; phase4-conflict-boundaries-five.test.ts; R1 conflicts and C49; R2:p76:e8-e9,p85:e5,p91:e11,p92:e1-e2,p109:e12-e13.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

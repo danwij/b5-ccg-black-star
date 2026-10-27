@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 734 blocked printings; 41 assessed; 693 unreviewed. 119 work packages cover the assessed sample. These are not 119 missing engine primitives.
+Current generated pool: 724 blocked printings; 41 assessed; 683 unreviewed. 121 work packages cover the assessed sample. These are not 121 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,46 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### conflict-boundaries-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Conditional faction admission, next-turn elder-fleet-only Military participation, tied maximum/minimum side rewards, uniquely lowest initiation gates and war-fleet-only attacks.
+
+Cards:
+
+- My Hands Are Tied (owner:956; event; enabled)
+- Order Maintained (owner:1045; conflict; enabled)
+- Prey on the Weak (owner:1131; conflict; enabled)
+- Pull From Behind (owner:1167; conflict; enabled)
+- Show the Colors (owner:1358; conflict; enabled)
+
+Existing code to inspect: docs/conflict-boundaries-five.md; R1 conflicts and You/Your; R2:p76:e8-e9,p85:e5,p91:e11,p92:e1-e2,p109:e12-e13.
+
+Remaining assessment/work: Implementation and 111 focused checks pass; full regression and compiler checks are in progress. Resume these exact five until the worksheet records completion. Pool 992 enabled / 724 blocked / 13 overlay-linked.
+
+Acceptance focus: Whole printed text, actual declaration and paid event targets, snapshot-supported side choice including conversion, current influence/power and race gates, all zero-support/tied sides, next-turn effects and expiry, war and non-fleet attack boundaries, prior-source preservation, scoped event reversal, all five matrix layers and full regression.
+
+### participation-policy-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Conflict-scoped participant bonuses, unique-highest non-conversion permission, turn-long faction admission and full resolution contribution after neutralization.
+
+Cards:
+
+- All or Nothing (owner:60; event; enabled)
+- Know Your Enemy (owner:756; event; enabled)
+- Level the Playing Field (owner:797; event; enabled)
+- Not Our Concern (owner:1017; event; enabled)
+- Not in Vain (owner:1020; event; enabled)
+
+Existing code to inspect: docs/participation-policy-five.md; R1 pp14,19,21; C16/C17/C22/C25/C49; R2:p58:e12,p63:e8-e11,p64:e1-e2,p62:e6.
+
+Remaining assessment/work: Complete: all five full printings enabled. 38 native, two MatchSession and 80 owned matrix checks pass. Full suite: 25,440 tests across 288 files, including all 17,609 matrix cases; zero failures. Compiler diagnostic multiset unchanged at 249. Exact-five immutable-data and previous-fixture preservation audits pass. Pool 987 enabled / 729 blocked / 13 overlay-linked. No incomplete work remains; stop after this batch.
+
+Acceptance focus: Actual target/conflict choices and paid costs including self-target discounts; unique highest at participation with fixed commitment; explicit restrictions retained; race types versus species, live membership and neutralized participants; delayed fleet loss with independent event receipts; source/target entries, snapshots, meaningful client choices, event reversal and all matrix layers.
 
 ### mark-pressure-five
 
