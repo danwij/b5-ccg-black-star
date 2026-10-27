@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 719 blocked printings; 42 assessed; 677 unreviewed. 122 work packages cover the assessed sample. These are not 122 missing engine primitives.
+Current generated pool: 714 blocked printings; 42 assessed; 672 unreviewed. 123 work packages cover the assessed sample. These are not 123 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,26 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### aftermath-control-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Retained participation permissions, scoped ready/withdraw receipts, fleet attack history and contextual Strife, unrest upkeep and bounded ready/sustain restrictions.
+
+Cards:
+
+- Master of Deception (owner:881; aftermath; enabled)
+- No Mercy (owner:1004; aftermath; enabled)
+- Public Resentment (owner:1166; aftermath; enabled)
+- There Is Danger, Remember (owner:1520; aftermath; enabled)
+- Walkabout (owner:1650; aftermath; enabled)
+
+Existing code to inspect: docs/aftermath-control-five.md; R1 pp13-14,21-22; R2:p71:e6,p80:e7.
+
+Remaining assessment/work: Complete: five full printings enabled. 52 native, three MatchSession and 86 owned matrix checks pass. Full suite: 25,809 tests across 294 files, including all 17,825 matrix cases; zero failures. Compiler multiset unchanged at 249; exact-five immutable-data and 328 prior-fixture preservation audits pass. Pool 1002 enabled / 714 blocked / 13 overlay-linked. No incomplete work remains; stop after this batch.
+
+Acceptance focus: Complete printed text, Hunted decline, Quality Leadership stacking, actual combat without victim neutralization, source/effective abilities, all five conflict types, current payment choice, timed sustain distinction, generation/depletion/source teardown, snapshots, scoped reversal, all five matrix layers and full suite.
 
 ### racial-event-five
 

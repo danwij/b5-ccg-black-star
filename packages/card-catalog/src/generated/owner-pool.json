@@ -45193,7 +45193,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a participant character you control. Rotate this aftermath to ready the target character and remove him from participation in an Intrigue conflict. (His support or opposition no longer applies.)  He may not participate in the same conflict this turn. Discard this aftermath if the target attacks."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.master-of-deception"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "master_of_deception.webp"
@@ -45210,9 +45212,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: aftermath.master-of-deception; docs/aftermath-control-five.md; phase4-aftermath-control-five.test.ts; R1 aftermaths, participation, marks and Ready; R2:p71:e6,p80:e7.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -51540,7 +51542,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target your ambassador, and designate one player who attacked one of your fleets during the conflict. All of your fleets gain a Strife Mark while attacking fleets controlled by the designated player."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.no-mercy"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "no_mercy.webp"
@@ -51557,9 +51561,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, aftermath-targeting] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: aftermath.no-mercy; docs/aftermath-control-five.md; phase4-aftermath-control-five.test.ts; R1 aftermaths, participation, marks and Ready; R2:p71:e6,p80:e7.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -59762,7 +59766,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "The target ambassador's controller must apply influence equal to his unrest (for no effect) at the beginning of each Action round or his unrest grows by 1. Discard this aftermath if the target's faction wins a Military conflict by 10 or more."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.public-resentment"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "public_resentment.webp"
@@ -59779,9 +59785,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, aftermath-targeting] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: aftermath.public-resentment; docs/aftermath-control-five.md; phase4-aftermath-control-five.test.ts; R1 aftermaths, participation, marks and Ready; R2:p71:e6,p80:e7.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -77826,7 +77832,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target one of your characters who supported or opposed the conflict and note the conflict type (Diplomacy, Intrigue, Psi, Leadership, or Military only) and the ability the target used. The target may continue to participate in conflicts of that type using this ability."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.there-is-danger-remember"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "there_is_danger,_remember.webp"
@@ -77843,9 +77851,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: aftermath.there-is-danger-remember; docs/aftermath-control-five.md; phase4-aftermath-control-five.test.ts; R1 aftermaths, participation, marks and Ready; R2:p71:e6,p80:e7.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -84509,7 +84517,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a non-Ambassador participant character.  If the initiator lost the conflict by 5 or more, the target cannot sustain or ready next turn. For each additional 5 by which the conflict was lost and for each Doom Mark on the target character, the target cannot ready for an additional turn.  Discard this aftermath when its effect expires."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.walkabout"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "walkabout.webp"
@@ -84526,9 +84536,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, aftermath-targeting] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: aftermath.walkabout; docs/aftermath-control-five.md; phase4-aftermath-control-five.test.ts; R1 aftermaths, participation, marks and Ready; R2:p71:e6,p80:e7.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

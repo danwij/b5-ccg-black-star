@@ -21,6 +21,8 @@ export interface ReadyActionSpec {
   own?: boolean;
   innerCircle?: boolean;
   otherController?: boolean;
+  withdrawOnlyConflict?: string;
+  noRepeatOnlyConflict?: string;
   noRepeatConflict?: boolean;
   banPreviousAction?: boolean;
   cost?: "highestAbility" | "halfPrintedCost";
@@ -81,6 +83,7 @@ export type EffectOp =
   | {op:"findFocusAgenda"}
   | {op:"grantChaosPerRaceInfluence";race:string;per:number}
   | {op:"oppositionPerInitiatorMarks";mark:MarkName}
+  | {op:"readyWithdrawHost"}
   | {op:"withdrawParticipation";anyController?:boolean}
   | {op:"blockTargetConflictParticipation"}
   | {op:"suppressOppositionAtResolution"}
@@ -755,6 +758,7 @@ export interface ActivatedBehavior {
   oncePerTargetPerTurn?: boolean;
   requireOpposingOwnConflict?: string;
   conflictMustTargetController?: boolean;
+  withdrawHostConflictType?: string;
   targetAttachedHost?: boolean;
   requireHostAttackThisTurn?: boolean;
   targetSharesHostConflict?: boolean;
@@ -1817,7 +1821,7 @@ export interface AftermathBehavior {
   shadowMarkConflictOpposition?:boolean;
   conflictConversionOnly?:boolean;
   resolutionEndDamage?:number;
-  attackMark?: "opposing-player" | "neutralizing-attacker";
+  attackMark?: "opposing-player" | "neutralizing-attacker" | "fleet-attacker-player";
   failedMarginAtLeast?: number;
   suppressHostAgendaPower?: boolean;
   transferOnAgendaReplacement?: boolean;
@@ -1828,6 +1832,12 @@ export interface AftermathBehavior {
   requireTargetTraitsAny?: string[];
   requireConflictTraitsAny?: string[];
   requireOpposingCharacterNeutralized?: boolean;
+  learnedParticipation?: boolean;
+  requireSupportOrOppose?: boolean;
+  walkabout?: boolean;
+  unrestUpkeep?: boolean;
+  discardOnHostAttack?: boolean;
+  discardOnWinMargin?: number;
   hostParticipation?: { conflictType: string; ability: AbilityName };
   discardWhenHostFactionLosesConflictType?: string;
   /** Historical leader/fleet commitments, not the character's own support. */
@@ -2260,6 +2270,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"enhancement.shunned",enhancement:{attachTo:"character",hostControl:"any",allowNeutralizedHost:true,uniquePerHost:true,ambassadorOnlySponsor:true,councilHostPenalty:{ability:"diplomacy",per:2,minimum:1}}}),
   behavior({id:"event.machiavellian-politics",event:{influenceCost:1,target:"none",recordEffects:true,ops:[{op:"councilVote",spec:{pass:[{kind:"babylon",amount:2},{kind:"abstainNoAmbassadors"}],fail:[]}}]}}),
   behavior({id:"aftermath.ostracized",aftermath:{needsWon:null,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,target:"any-faction",factionAftermath:true,validateTargetEntries:true,remainsInPlay:true,nextCouncilRaceAbstention:true,outcomesByType:[{type:"military",won:null},{type:"intrigue",won:false}],ops:[]}}),
+  behavior({id:"aftermath.master-of-deception",aftermath:{needsWon:true,needsParticipant:false,needsSupported:false,conflictTypes:["intrigue"],immediate:false,useSelectedFilter:false,validateTargetEntries:true,remainsInPlay:true,uniquePerHost:true,target:"any-participant",requireTargetOwnController:true,discardOnHostAttack:true,activated:{rotate:true,target:"conflict",conflictType:"intrigue",withdrawHostConflictType:"intrigue",validateTargets:true,ops:[{op:"readyWithdrawHost"}]},ops:[]}}),
+  behavior({id:"aftermath.no-mercy",symbolicMarks:true,aftermath:{needsWon:null,needsParticipant:true,needsSupported:false,conflictTypes:["military"],immediate:false,useSelectedFilter:false,validateTargetEntries:true,remainsInPlay:true,uniquePerHost:true,target:"own-ambassador",simpleAmbassadorTarget:true,requireTargetOwnController:true,attackMark:"fleet-attacker-player",ops:[]}}),
+  behavior({id:"aftermath.public-resentment",aftermath:{needsWon:false,needsParticipant:false,needsSupported:false,conflictTypes:["military"],immediate:false,useSelectedFilter:false,validateTargetEntries:true,remainsInPlay:true,uniquePerHost:true,target:"any-ambassador",requireTargetInitiatorFaction:true,simpleAmbassadorTarget:true,unrestUpkeep:true,discardWhenHostFactionWinsConflictType:"military",discardOnWinMargin:10,ops:[]}}),
+  behavior({id:"aftermath.there-is-danger-remember",aftermath:{needsWon:null,needsParticipant:true,needsSupported:false,conflictTypes:["diplomacy","intrigue","psi","leadership","military"],immediate:false,useSelectedFilter:false,validateTargetEntries:true,remainsInPlay:true,uniquePerHost:true,target:"any-participant",requireTargetOwnController:true,requireSupportOrOppose:true,learnedParticipation:true,ops:[]}}),
+  behavior({id:"aftermath.walkabout",aftermath:{needsWon:false,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,validateTargetEntries:true,remainsInPlay:true,uniquePerHost:true,target:"any-participant",requireNotAmbassador:true,allowParticipantLeaders:true,walkabout:true,ops:[]}}),
   behavior({id:"aftermath.defeated",aftermath:{needsWon:false,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,target:"any-ambassador",simpleAmbassadorTarget:true,validateTargetEntries:true,remainsInPlay:true,requireTargetConflictInfluenceLoss:true,hostFactionDiscardsFreeDraws:true,discardWhenHostFactionWinsConflictType:"any",ops:[]}}),
   behavior({id:"fleet.drazi-sunhawk",fleet:{sponsorAnyRaceAtDoubleCost:true,discardAtDrawWhenDamaged:true}}),
   behavior({id:"enhancement.efficiency",enhancement:{targetFaction:true,drawRotationCycle:true}}),

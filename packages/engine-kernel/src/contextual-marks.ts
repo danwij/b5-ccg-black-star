@@ -12,9 +12,10 @@ export interface ContextualMarkGrant {
   amount: number;
   purged: number;
   source?: MarkEntryRef;
+  sharedController?: boolean;
   untilTurn?: number;
   participatingIn?: string;
-  attacking?: ({ kind: "seat"; seatId: string } | { kind: "card"; entry: MarkEntryRef }) & {characterOnly?:boolean};
+  attacking?: ({ kind: "seat"; seatId: string } | { kind: "card"; entry: MarkEntryRef }) & {characterOnly?:boolean;fleetOnly?:boolean};
 }
 
 const inPlay = (card: CardInstance) => ["support", "innerCircle", "agenda"].includes(card.zone);
@@ -27,6 +28,10 @@ export function contextualMarkActive(
   if (grant.untilTurn !== undefined && state.turn > grant.untilTurn) return false;
   if (grant.source) {
     const source = state.instances[grant.source.id];
+    if (grant.sharedController) {
+      const host = source?.attachedTo ? state.instances[source.attachedTo] : undefined;
+      if (!source || source.controllerSeat !== recipient.controllerSeat || !host || !inPlay(host) || source.aftermathControl?.hostGeneration !== host.entryGeneration) return false;
+    }
     if (!source || source.entryGeneration !== grant.source.generation || !inPlay(source) || !sourceActive(source)) return false;
   }
   if (grant.participatingIn) {
@@ -40,6 +45,7 @@ export function contextualMarkActive(
     if (!attack || attack.attackerId !== recipient.id || !target || !inPlay(target)) return false;
     if (attack.attackerGeneration !== undefined && attack.attackerGeneration !== recipient.entryGeneration) return false;
     if (attack.targetGeneration !== undefined && attack.targetGeneration !== target.entryGeneration) return false;
+    if (grant.attacking.fleetOnly && catalog?.get(target.definitionId)?.primaryType !== "fleet") return false;
     if (grant.attacking.characterOnly && catalog?.get(target.definitionId)?.primaryType !== "character") return false;
     if (grant.attacking.kind === "seat") {
       if (target.controllerSeat !== grant.attacking.seatId) return false;

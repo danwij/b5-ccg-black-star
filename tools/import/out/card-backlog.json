@@ -2,10 +2,56 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 719,
+  "blockedCount": 714,
   "assessedBlockedCount": 42,
-  "unreviewedCount": 677,
+  "unreviewedCount": 672,
   "tasks": [
+    {
+      "id": "aftermath-control-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:881",
+          "name": "Master of Deception",
+          "type": "aftermath",
+          "coverage": "enabled",
+          "effectiveText": "Target a participant character you control. Rotate this aftermath to ready the target character and remove him from participation in an Intrigue conflict. (His support or opposition no longer applies.)  He may not participate in the same conflict this turn. Discard this aftermath if the target attacks."
+        },
+        {
+          "id": "owner:1004",
+          "name": "No Mercy",
+          "type": "aftermath",
+          "coverage": "enabled",
+          "effectiveText": "Target your ambassador, and designate one player who attacked one of your fleets during the conflict. All of your fleets gain a Strife Mark while attacking fleets controlled by the designated player."
+        },
+        {
+          "id": "owner:1166",
+          "name": "Public Resentment",
+          "type": "aftermath",
+          "coverage": "enabled",
+          "effectiveText": "The target ambassador's controller must apply influence equal to his unrest (for no effect) at the beginning of each Action round or his unrest grows by 1. Discard this aftermath if the target's faction wins a Military conflict by 10 or more."
+        },
+        {
+          "id": "owner:1520",
+          "name": "There Is Danger, Remember",
+          "type": "aftermath",
+          "coverage": "enabled",
+          "effectiveText": "Target one of your characters who supported or opposed the conflict and note the conflict type (Diplomacy, Intrigue, Psi, Leadership, or Military only) and the ability the target used. The target may continue to participate in conflicts of that type using this ability."
+        },
+        {
+          "id": "owner:1650",
+          "name": "Walkabout",
+          "type": "aftermath",
+          "coverage": "enabled",
+          "effectiveText": "Target a non-Ambassador participant character.  If the initiator lost the conflict by 5 or more, the target cannot sustain or ready next turn. For each additional 5 by which the conflict was lost and for each Doom Mark on the target character, the target cannot ready for an additional turn.  Discard this aftermath when its effect expires."
+        }
+      ],
+      "capability": "Retained participation permissions, scoped ready/withdraw receipts, fleet attack history and contextual Strife, unrest upkeep and bounded ready/sustain restrictions",
+      "evidence": "docs/aftermath-control-five.md; R1 pp13-14,21-22; R2:p71:e6,p80:e7",
+      "gap": "Complete: five full printings enabled. 52 native, three MatchSession and 86 owned matrix checks pass. Full suite: 25,809 tests across 294 files, including all 17,825 matrix cases; zero failures. Compiler multiset unchanged at 249; exact-five immutable-data and 328 prior-fixture preservation audits pass. Pool 1002 enabled / 714 blocked / 13 overlay-linked. No incomplete work remains; stop after this batch.",
+      "acceptance": "Complete printed text, Hunted decline, Quality Leadership stacking, actual combat without victim neutralization, source/effective abilities, all five conflict types, current payment choice, timed sustain distinction, generation/depletion/source teardown, snapshots, scoped reversal, all five matrix layers and full suite.",
+      "blockedCount": 0
+    },
     {
       "id": "racial-event-five",
       "category": "extension-needed",
@@ -6518,12 +6564,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:881",
-      "name": "Master of Deception",
-      "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:888",
       "name": "Meddling With the Unknown",
       "type": "contingency",
@@ -6701,12 +6741,6 @@
       "id": "owner:1002",
       "name": "No Compromises",
       "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1004",
-      "name": "No Mercy",
-      "type": "aftermath",
       "category": "unreviewed"
     },
     {
@@ -7150,12 +7184,6 @@
     {
       "id": "owner:1164",
       "name": "Public Apology",
-      "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1166",
-      "name": "Public Resentment",
       "type": "aftermath",
       "category": "unreviewed"
     },
@@ -8054,12 +8082,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1520",
-      "name": "There Is Danger, Remember",
-      "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1521",
       "name": "They Are Not For You",
       "type": "event",
@@ -8369,12 +8391,6 @@
       "id": "owner:1641",
       "name": "Vorlon Space",
       "type": "location",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1650",
-      "name": "Walkabout",
-      "type": "aftermath",
       "category": "unreviewed"
     },
     {

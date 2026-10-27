@@ -155,7 +155,7 @@ export interface CardInstance {
   chosenEffectRace?: string;
   inspectionRotationCosts?: Array<{id:string;generation:number}>;
   additionalLeaderOf?: string[];
-  participationGuards?: Array<{id:string;turn:number;generation:number}>;
+  participationGuards?: Array<{id:string;turn:number;generation:number;conflictId?:string}>;
   /** Current racial loyalty; raw printing remains immutable. Cleared on departure. */
   loyaltyRace?: string;
   abilityConversions?: Array<{ cardActionId?: string; source: AbilityName; as: AbilityName; untilTurn: number }>;
@@ -163,6 +163,7 @@ export interface CardInstance {
   neutralizedAtSequence?: number;
   temporaryMarkGrants?: Array<{ id: string; mark: MarkName; amount: number; turn: number }>;
   hostAbilitySelection?: { ability: AbilityName; hostGeneration: number };
+  aftermathControl?: {hostGeneration:number; conflictType?:string; ability?:AbilityName; designatedSeat?:string; startTurn?:number; readyUntil?:number};
   aftermathDevelopment?: { hostGeneration: number; ability?: AbilityName; amount?: number; thresholdReduction?: number };
   sponsorshipFactionDestination?: {kind:"faction";seatId:string}|{kind:"isa-relay";hostId:string;generation:number};
   sponsorshipHostId?: string;
@@ -361,6 +362,7 @@ export interface ConflictState {
   inspectionRewardDone?: boolean;
   inspectionSourceId?: string;
   firstRotatedSupporter?: {id:string;generation:number;basePsi:number};
+  attacks?: Array<{attackerSeat:string;targetSeat:string;targetType:string}>;
   attackNeutralizations?: Array<{victimId:string;victimGeneration:number;seatId:string;attackerId:string;attackerGeneration:number;attackerSeat:string}>;
   participationMarkGrants?: Array<{id:string;mark:MarkName;amount:number}>;
   deckInspectionReward?: {sourceId:string;deckSeat:string;amount:number;applied?:boolean};
