@@ -10,7 +10,7 @@ export type CombatRestriction = "no-attacks-on-actor-characters" | "no-psi-attac
 
 export type ConflictPolicyKind = "stakes-marks" | "no-conflict-gains" | "dangerous-game" | "protect-aftermath" | "exclude-neutral" | "insufficient-support" | "intrigue-opposition" | "neutral-sponsor-cost";
 
-export type TurnRuleKind = "open-conflict-declarations" | "no-victory-checks" | "event-cost-surcharge" | "no-free-draws" | "relaxation" | "doom-rotation-damage" | "same-race-attack-damage" | "fleet-severe-to-leader" | "unrest-play-surcharge" | "halve-sponsored-abilities" | "location-sponsorship" | "extra-card-conflict" | "catchup-draw" | "ignore-player-power" | "avert-tension" | "block-transfers" | "bogged-down" | "ignore-aftermath-outcome" | "no-conflicts" | "open-season" | "military-elder-fleets-only";
+export type TurnRuleKind = "no-conflict-income" | "open-conflict-declarations" | "no-victory-checks" | "event-cost-surcharge" | "no-free-draws" | "relaxation" | "doom-rotation-damage" | "same-race-attack-damage" | "fleet-severe-to-leader" | "unrest-play-surcharge" | "halve-sponsored-abilities" | "location-sponsorship" | "extra-card-conflict" | "catchup-draw" | "ignore-player-power" | "avert-tension" | "block-transfers" | "bogged-down" | "ignore-aftermath-outcome" | "no-conflicts" | "open-season" | "military-elder-fleets-only";
 
 
 export interface AbilityConversion { source: AbilityName; as: AbilityName; }
@@ -372,6 +372,9 @@ export type EffectOp =
    * Location capture (R1 p. 25): set history, discard enhancements, suppress foreign inherent text.
    * `until: "endOfTurn"` restores the prior controller at discard-round expiry.
    */
+  | { op: "takeSupportingControl" }
+  | { op: "playerIntervention"; kind:"discard-enhancement"|"rotate-character"|"discard-or-no-income" }
+  | { op: "loseTurnGains" }
   | { op: "takeControl"; until?: "permanent" | "endOfTurn"; asLocationCapture?: boolean }
   /** Add severe damage to `targets[0]` (Vicious Blow). Does not by itself neutralize. */
   | { op: "dealSevereDamage"; amount: number }
@@ -530,6 +533,10 @@ export interface AbilityActionSpec {
 }
 
 export interface EventBehavior {
+  forbidActorPsiCorps?:boolean;
+  targetNeutralTeepWithFactionTrait?:string;
+  targetTurnGainCost?:number;
+  requireFactionEnhancement?:boolean;
   racialChoice?:"power-play"|"reputation";
   forbidActorMarks?:MarkName[];
   psiSpecificModifier?: boolean;
@@ -2272,6 +2279,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"event.level-the-playing-field",event:{influenceCost:1,target:"character-or-fleet",recordEffects:true,ops:[{op:"participationPolicy",kind:"highest"}]}}),
   behavior({id:"event.not-our-concern",event:{influenceCost:5,target:"faction",allowSelfFactionTarget:true,minTargetUnrest:3,recordEffects:true,ops:[{op:"participationPolicy",kind:"own-conflicts"}]}}),
   behavior({id:"event.not-in-vain",event:{influenceCost:4,target:"character",recordEffects:true,ops:[{op:"participationPolicy",kind:"full-ability"}]}}),
+  behavior({id:"event.id-die-first",event:{influenceCost:2,target:"none",forbidActorPsiCorps:true,ops:[],modes:[{id:"draw",label:"Draw one card",event:{influenceCost:2,target:"none",forbidActorPsiCorps:true,recordEffects:true,ops:[{op:"drawCards",amount:1}]}},{id:"recruit",label:"Take a Neutral teep from a faction with a Psi Cop",event:{influenceCost:2,target:"character",forbidActorPsiCorps:true,targetNeutralTeepWithFactionTrait:"Psi Cop",recordEffects:true,ops:[{op:"takeSupportingControl"}]}}]}}),
+  behavior({id:"event.internal-opposition",event:{influenceCost:3,target:"faction",allowSelfFactionTarget:true,requireFactionEnhancement:true,recordEffects:true,ops:[{op:"playerIntervention",kind:"discard-enhancement"}]}}),
+  behavior({id:"event.moral-quandary",event:{influenceCost:1,target:"character",recordEffects:true,ops:[{op:"playerIntervention",kind:"rotate-character"}]}}),
+  behavior({id:"event.the-price-of-power",event:{influenceCost:7,target:"faction",allowSelfFactionTarget:true,recordEffects:true,ops:[{op:"playerIntervention",kind:"discard-or-no-income"}]}}),
+  behavior({id:"event.trivial-gains",event:{influenceCost:0,target:"faction",allowSelfFactionTarget:true,targetTurnGainCost:3,recordEffects:true,ops:[{op:"loseTurnGains"}]}}),
   behavior({id:"group.guilds",group:{onSponsored:[{op:"drawCards",amount:1}],sponsorPromotionUnionDiscount:{trait:"Merchant",species:["Vree","Brakiri"],amount:1},additionalInfluencePerCharacterTrait:"Merchant"}}),
   behavior({id:"group.pro-zeta-corporation",group:{requireSponsorTrait:"Corporate",activated:{rotate:true,target:"none",readyCharacterSelection:{trait:"Corporate",costEach:3},validateTargets:true,ops:[]}}}),
   behavior({id:"group.resupply-network",group:{activatedChoices:[{choiceId:"remove-damage",label:"Rotate to remove 2 normal damage from a fleet of your race",rotate:true,target:"any-in-play",targetFleetOfActorRace:true,validateTargets:true,ops:[{op:"removeDamage",kind:"normal",amount:2}]},{choiceId:"recover-support",label:"Rotate and apply 3 influence to recover a Support Fleet",rotate:true,influenceCost:3,target:"none",recoverNamedDiscard:{name:"Support Fleet",forbidWonWarTargetLastTurn:true},validateTargets:true,ops:[]}]}}),

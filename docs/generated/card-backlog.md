@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 704 blocked printings; 43 assessed; 661 unreviewed. 126 work packages cover the assessed sample. These are not 126 missing engine primitives.
+Current generated pool: 699 blocked printings; 43 assessed; 656 unreviewed. 127 work packages cover the assessed sample. These are not 127 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,26 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### event-interventions-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Mode-selected permanent supporting control, player versus card targeting, paid event prevention, chosen discard-or-conflict-income restriction and actual current-turn influence-gain application/loss.
+
+Cards:
+
+- I'd Die First (owner:674; event; enabled)
+- Internal Opposition (owner:703; event; enabled)
+- Moral Quandary (owner:939; event; enabled)
+- The Price of Power (owner:1504; event; enabled)
+- Trivial Gains (owner:1564; event; enabled)
+
+Existing code to inspect: docs/event-interventions-five.md; R1 costs, targeting, protected ambassadors and influence; R2:p52:e7,p54:e12-e13.
+
+Remaining assessment/work: Complete: all five full printings enabled. 33 native, five MatchSession and 45 exact-printing matrix checks pass (83 batch checks); 86 prior council-outcome checks also pass. Full regression: 26,165 tests across 300 files, including 18,042 matrix cases, zero failures. Compiler unchanged at 249 diagnostics, none added. Exact-five immutable-data audit and all 433 prior fixture/client source preservation checks pass. Pool 1017 enabled /699 blocked /13 overlay-linked. No unfinished work; stop after this batch. See the worksheet for printed prevention versus reversal and event-restoration versus aftermath-undo distinctions.
+
+Acceptance focus: Both event modes and actor-only Psi Corps restriction, Neutral teep plus same-faction Psi Cop, permanent control and supporting row with guarded reversal, owner-only versus any-player payments, exact unrest/defined-cost predicates, global/target-protected enhancement distinctions, target-owned discard choices excluding protected ambassadors, conflict-only gain prohibition and expiry/reversal, timestamped real gains versus temporary/direct rating, transparent prices, snapshot/restart, all five matrix layers and full suite.
 
 ### corporate-services-five
 

@@ -106,6 +106,7 @@ function toDefinition(face: OwnerCardFace, entry: TriageEntry): CardDefinition {
   const behaviorId = coverage === "enabled" ? mappedBehavior : undefined;
   const text = face.rulesText.trim() || face.boldText.trim() || face.name;
   const note =
+    [674,703,939,1504,1564].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/event-interventions-five.md; phase4-event-interventions-five.test.ts; event-interventions-five-choice.test.ts; R1 targeting/costs/protected ambassadors/influence; R2:p52:e7,p54:e12-e13.` :
     [611,1135,1243,1302,1524].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/corporate-services-five.md; phase4-corporate-services-five.test.ts; corporate-services-five-choice.test.ts; R1 sponsor/ready/costs/Pass/marks; R2:p35:e9 (damage removal is not repair).` :
     [95,1002,1482,1631,1653].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/conflict-allegiance-five.md; phase4-conflict-allegiance-five.test.ts; R1 influence, enhancements, marks and conflicts; R2:p121:e7.` :
     [881,1004,1166,1520,1650].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/aftermath-control-five.md; phase4-aftermath-control-five.test.ts; R1 aftermaths, participation, marks and Ready; R2:p71:e6,p80:e7.` :

@@ -2,10 +2,56 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 704,
+  "blockedCount": 699,
   "assessedBlockedCount": 43,
-  "unreviewedCount": 661,
+  "unreviewedCount": 656,
   "tasks": [
+    {
+      "id": "event-interventions-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:674",
+          "name": "I'd Die First",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "May not be played by the Psi Corps faction. Draw a card, or target a Neutral teep who is in the same faction as a Psi Cop. The target becomes a supporting character for you."
+        },
+        {
+          "id": "owner:703",
+          "name": "Internal Opposition",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Target a player.  Discard one of his enhancements.  Any player may prevent this card from taking effect by applying 3 times the target player's race's unrest."
+        },
+        {
+          "id": "owner:939",
+          "name": "Moral Quandary",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Target a character.  The target character is rotated for no effect.  The owner of the character may negate this event by applying influence equal to the character's cost."
+        },
+        {
+          "id": "owner:1504",
+          "name": "The Price of Power",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Target a player.  He must discard a character he controls or he does not gain any influence from conflicts this turn."
+        },
+        {
+          "id": "owner:1564",
+          "name": "Trivial Gains",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Target a player who gained influence this turn.  Apply 3 times the amount of influence gained.  The target loses the gained influence."
+        }
+      ],
+      "capability": "Mode-selected permanent supporting control, player versus card targeting, paid event prevention, chosen discard-or-conflict-income restriction and actual current-turn influence-gain application/loss",
+      "evidence": "docs/event-interventions-five.md; R1 costs, targeting, protected ambassadors and influence; R2:p52:e7,p54:e12-e13",
+      "gap": "Complete: all five full printings enabled. 33 native, five MatchSession and 45 exact-printing matrix checks pass (83 batch checks); 86 prior council-outcome checks also pass. Full regression: 26,165 tests across 300 files, including 18,042 matrix cases, zero failures. Compiler unchanged at 249 diagnostics, none added. Exact-five immutable-data audit and all 433 prior fixture/client source preservation checks pass. Pool 1017 enabled /699 blocked /13 overlay-linked. No unfinished work; stop after this batch. See the worksheet for printed prevention versus reversal and event-restoration versus aftermath-undo distinctions.",
+      "acceptance": "Both event modes and actor-only Psi Corps restriction, Neutral teep plus same-faction Psi Cop, permanent control and supporting row with guarded reversal, owner-only versus any-player payments, exact unrest/defined-cost predicates, global/target-protected enhancement distinctions, target-owned discard choices excluding protected ambassadors, conflict-only gain prohibition and expiry/reversal, timestamped real gains versus temporary/direct rating, transparent prices, snapshot/restart, all five matrix layers and full suite.",
+      "blockedCount": 0
+    },
     {
       "id": "corporate-services-five",
       "category": "extension-needed",
@@ -6146,12 +6192,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:674",
-      "name": "I'd Die First",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:671",
       "name": "ISA President",
       "type": "enhancement",
@@ -6221,12 +6261,6 @@
       "id": "owner:700",
       "name": "Intelligence Gathering",
       "type": "contingency",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:703",
-      "name": "Internal Opposition",
-      "type": "event",
       "category": "unreviewed"
     },
     {
@@ -6737,12 +6771,6 @@
       "id": "owner:938",
       "name": "Monopoly",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:939",
-      "name": "Moral Quandary",
-      "type": "event",
       "category": "unreviewed"
     },
     {
@@ -8096,12 +8124,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1504",
-      "name": "The Price of Power",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1506",
       "name": "The Regent",
       "type": "character",
@@ -8248,12 +8270,6 @@
     {
       "id": "owner:1563",
       "name": "Triple-cross",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1564",
-      "name": "Trivial Gains",
       "type": "event",
       "category": "unreviewed"
     },

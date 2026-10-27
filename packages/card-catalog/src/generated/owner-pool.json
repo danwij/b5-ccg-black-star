@@ -34349,7 +34349,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "May not be played by the Psi Corps faction. Draw a card, or target a Neutral teep who is in the same faction as a Psi Cop. The target becomes a supporting character for you."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.id-die-first"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "i'd_die_first.webp"
@@ -34366,9 +34368,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[psi-corps] wave=politics",
+    "coverageNote": "Enabled published-original-v1: event.id-die-first; docs/event-interventions-five.md; phase4-event-interventions-five.test.ts; event-interventions-five-choice.test.ts; R1 targeting/costs/protected ambassadors/influence; R2:p52:e7,p54:e12-e13.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -36024,7 +36026,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a player.  Discard one of his enhancements.  Any player may prevent this card from taking effect by applying 3 times the target player's race's unrest."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.internal-opposition"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "internal_opposition.webp"
@@ -36041,9 +36045,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.internal-opposition; docs/event-interventions-five.md; phase4-event-interventions-five.test.ts; event-interventions-five-choice.test.ts; R1 targeting/costs/protected ambassadors/influence; R2:p52:e7,p54:e12-e13.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -48221,7 +48225,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a character.  The target character is rotated for no effect.  The owner of the character may negate this event by applying influence equal to the character's cost."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.moral-quandary"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "moral_quandary.webp"
@@ -48238,9 +48244,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.moral-quandary; docs/event-interventions-five.md; phase4-event-interventions-five.test.ts; event-interventions-five-choice.test.ts; R1 targeting/costs/protected ambassadors/influence; R2:p52:e7,p54:e12-e13.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -77028,7 +77034,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a player.  He must discard a character he controls or he does not gain any influence from conflicts this turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.the-price-of-power"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "the_price_of_power.webp"
@@ -77045,9 +77053,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.the-price-of-power; docs/event-interventions-five.md; phase4-event-interventions-five.test.ts; event-interventions-five-choice.test.ts; R1 targeting/costs/protected ambassadors/influence; R2:p52:e7,p54:e12-e13.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -80096,7 +80104,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a player who gained influence this turn.  Apply 3 times the amount of influence gained.  The target loses the gained influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.trivial-gains"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "trivial_gains.webp"
@@ -80113,9 +80123,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.trivial-gains; docs/event-interventions-five.md; phase4-event-interventions-five.test.ts; event-interventions-five-choice.test.ts; R1 targeting/costs/protected ambassadors/influence; R2:p52:e7,p54:e12-e13.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

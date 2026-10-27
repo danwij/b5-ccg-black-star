@@ -387,10 +387,12 @@ export function gainInfluence(
   const conflict = opts?.conflictId ? state.conflicts.find(entry => entry.id === opts.conflictId) : undefined;
   if (conflict && conflict.initiatorSeat === entry.seatId && (conflict.supportingParticipantCount ?? conflictSupporterCount(state, conflict)) <= 3 && state.conflictPolicies?.some(effect => effect.kind === "insufficient-support" && effect.conflictId === conflict.id && effect.startTurn <= state.turn && effect.endTurn >= state.turn)) return;
   if(conflict && state.conflictPolicies?.some(effect=>effect.kind==="no-conflict-gains" && effect.conflictId===conflict.id && effect.startTurn<=state.turn && effect.endTurn>=state.turn))return;
+  if(conflict && state.turnRules?.some(effect=>effect.kind==="no-conflict-income" && effect.targetSeat===entry.seatId && effect.startTurn<=state.turn && effect.endTurn>=state.turn))return;
   entry.influenceRating += amount;
   state.operations.push({
     id: `op-${state.nextSerial++}`,
     kind: "gainInfluence",
+    effectTurn:state.turn,
     seatId: entry.seatId,
     amount,
     reversible: true,

@@ -452,7 +452,7 @@ export interface DirectedChangeRecord {
 export type OperationKind =
   | "eventRecovery"
   | "councilSuccessPenalty"
-  | "neutralizationState" | "rowTransition" | "influenceRestoration"
+  | "supportingControl" | "neutralizationState" | "rowTransition" | "influenceRestoration"
   | "conflictGeneration"
   | "conflictControl"
   | "conflictOrder"
@@ -507,6 +507,7 @@ export type OperationKind =
   | "sponsorAction";
 
 export interface OperationRecord {
+  controlReceipt?:{before:string;after:string;zone:CardInstance["zone"];rowRevision:number};
   neutralizationBefore?:boolean;
   neutralizationAfter?:boolean;
   neutralizationSequence?:number;
@@ -520,7 +521,7 @@ export interface OperationRecord {
   readyReceipt?: ReadyActionReceipt;
   afterModifiers?: boolean;
   zoneBefore?: CardInstance["zone"];
-  discardedEnhancement?: Pick<CardInstance, "sponsorshipInvestment" | "zone" | "attachedTo" | "hostAbilitySelection" | "hostAbilitySnapshot" | "chosenSponsorshipRace" | "linkedInstanceId" | "continuous" | "printedDelta" | "enhancedFactionSeat" | "combatRestrictions" | "sustainedAbility" | "neutralizedAtGeneration" | "readySkips" | "entryGeneration" | "convertedCardType" | "convertedSubtypes" | "conversionMargin" | "readyCounterRound" | "readyHealingRound" | "effectCounters" | "resolutionDamageTurn" | "agendaQualificationReadyRound" | "actionStartPaymentTurn" | "actionDutyPaid" | "actionDutyOffered" | "discardOnDrawTurn" | "drawPenaltyTurn" | "councilPenaltyActive"> & {chaos?:number};
+  discardedEnhancement?: Pick<CardInstance, "sponsorshipInvestment" | "zone" | "attachedTo" | "hostAbilitySelection" | "hostAbilitySnapshot" | "chosenSponsorshipRace" | "linkedInstanceId" | "continuous" | "printedDelta" | "enhancedFactionSeat" | "combatRestrictions" | "sustainedAbility" | "neutralizedAtGeneration" | "readySkips" | "entryGeneration" | "convertedCardType" | "convertedSubtypes" | "conversionMargin" | "readyCounterRound" | "readyHealingRound" | "effectCounters" | "resolutionDamageTurn" | "agendaQualificationReadyRound" | "actionStartPaymentTurn" | "actionDutyPaid" | "actionDutyOffered" | "discardOnDrawTurn" | "drawPenaltyTurn" | "councilPenaltyActive"> & {chaos?:number;controllerSeat?:string};
   discardedChildren?: Array<{ id: string; zone: CardInstance["zone"]; generation: number }>;
   priorController?: string;
   zoneChange?: "promote" | "discard";
@@ -604,6 +605,8 @@ export interface AftermathPlayRecord {
 
 /** Ledger entry for an event play (Not Meant to Be / REV). */
 export interface EventPlayRecord {
+  /** Printed prevention negates the effect without erasing the fact that this event was played. */
+  prevented?:boolean;
   conflictIds?:string[];
   handReductionSeat?: string;
   irrevocableWhileTargetDrakhSeat?: string;
