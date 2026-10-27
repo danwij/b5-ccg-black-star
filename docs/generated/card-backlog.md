@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 774 blocked printings; 40 assessed; 734 unreviewed. 109 work packages cover the assessed sample. These are not 109 missing engine primitives.
+Current generated pool: 759 blocked printings; 42 assessed; 717 unreviewed. 114 work packages cover the assessed sample. These are not 114 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,98 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### rotation-reactions-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Character action consequences, serializable damage reactions, source-independent delayed power and elder-fleet opposition gates.
+
+Cards:
+
+- Calenn (owner:186; character; enabled)
+- Du'Rog (owner:417; character; enabled)
+- Lemm Uh'Ekim (owner:790; character; enabled)
+- Vizak (owner:1628; character; enabled)
+- Vorlon War Fleet (owner:1644; fleet; enabled)
+
+Existing code to inspect: docs/rotation-reactions-five.md; R2:p15:e10,p35:e2-e3,p62:e4,p133:e9; elder-fleets-five.
+
+Remaining assessment/work: Completed all five; docs/rotation-reactions-five.md records typed native costs, permanent versus printed modifiers, actual sponsorship triggers, source-independent delayed power, serializable optional/mandatory damage targets and elder-fleet opposition. All 24,502 tests across 276 files pass, including 16,935 matrix cases (63 owned). Focused validation: 43 native + two client + 63 matrix = 108. Dirty-start compiler signatures unchanged at 249 before/after. Exact-five immutable-data audit passes. Pool: 957 enabled / 759 blocked / 13 overlay-linked. Uncommitted; stop after this batch.
+
+Acceptance focus: Native sponsorship, actual support versus leadership, in-play discard versus removal, optional and mandatory damage choices, Ready-only enforcement, delayed loss after departure, snapshots, reversal and all five matrix layers.
+
+### elder-fleets-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Elder fleet sponsorship, racial leader/enhancement admission, ready fleet aura, sustained resistance aid and marked Military priority.
+
+Cards:
+
+- Shadow Scouts (owner:1333; fleet; enabled)
+- Shadow Ship (owner:1334; fleet; enabled)
+- Shadow Strike Fleet (owner:1335; fleet; enabled)
+- Vorlon Cruiser (owner:1632; fleet; enabled)
+- Vorlon Strike Fleet (owner:1642; fleet; enabled)
+
+Existing code to inspect: docs/elder-fleets-five.md; R1; R2:p107:e9-e11,p133:e12,p134:e1,p135:e1-e3.
+
+Remaining assessment/work: Completed all five; docs/elder-fleets-five.md records full typed fleet behavior, racial attachment and enhancement-ability target checks, forced-versus-cost rotations, meaningful foreign aid choices, independent sustained resistance, marked Military priority, generation and scoped reversal. All 24,394 tests across 274 files pass, including all 16,872 matrix cases (134 owned by this batch). Focused fixtures: 72 native and two client cases. Dirty-start compiler signatures unchanged: 249 before/after. Exact-five immutable-data audit passes. Pool: 952 enabled / 764 blocked / 13 overlay-linked. Location prerequisites remain blocked separately. Uncommitted; stop after this batch.
+
+Acceptance focus: Native sponsorship and choices, exact marks/locations/current war, racial versus mark identity, target versus global effects, attack versus support, sustain and resistance cancellation/reversal, generation and snapshot tests.
+
+### shadow-war-fleet-printing-audit
+
+Classification: extension-needed. Currently blocked: 1.
+
+Capability: Reconcile Shadow War Fleet support prohibition with supplied support permission.
+
+Cards:
+
+- Shadow War Fleet (owner:1339; fleet; blocked)
+
+Existing code to inspect: Supplied owner:1339 text; R2:p108:e4-e6; docs/elder-fleets-five.md.
+
+Remaining assessment/work: Keep blocked pending printing-specific evidence: supplied text permits marked Military support; older R2 e6 says it cannot support a conflict.
+
+Acceptance focus: Dated exact-printing adjudication followed by attack/support and restriction regression tests.
+
+### personal-quest-nonparticipant-attacks
+
+Classification: extension-needed. Currently blocked: 1.
+
+Capability: Next-turn Intrigue attack permission without creating a conflict participant.
+
+Cards:
+
+- Personal Quest (owner:1089; enhancement; blocked)
+
+Existing code to inspect: R2:p88:e1 (2000-05-17); R1 participation versus attack damage; docs/conditional-locks-five.md.
+
+Remaining assessment/work: Keep blocked. Personal Quest needs a chosen positive ability bonus and an explicit next-turn attack route distinct from ordinary conflict attacks. R2 permits an attacker to opt into the enhancement permission without becoming a participant even when the target is in an Intrigue conflict. Do not implement this as a normal attack commitment or infer an exemption from ordinary damage exchange merely from nonparticipation.
+
+Acceptance focus: Own-character/nonzero ability choice, sponsorship-turn and next-turn boundaries, source/host generation and blanking, ordinary versus permission attack declaration, no participant commitment or subsequent targetability from the permission, native damage exchange, snapshots and reversal.
+
+### conditional-locks-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Conditional character/faction attachment restrictions, granted Mercenary, promotion permission, Ready-round charges and invested anytime removal.
+
+Cards:
+
+- Greed (owner:601; enhancement; enabled)
+- No Alternatives (owner:1001; enhancement; enabled)
+- Overworked (owner:1058; enhancement; enabled)
+- Ties to the Mighty (owner:1536; enhancement; enabled)
+- Unrelenting Pressure (owner:1603; enhancement; enabled)
+
+Existing code to inspect: docs/conditional-locks-five.md; R1 sponsor, traits, agendas and Ready; R2:p48:e1,p86:e8,p125:e7,p130:e8-e9.
+
+Remaining assessment/work: Completed all five; docs/conditional-locks-five.md records typed admission, active permissions and restrictions, assistant-entry triggers, real host/amount and Ready pay/decline choices, invested anytime removal, replacement/reversal persistence and the sourced one-action mercenary completion fix. All 24,186 tests across 272 files pass, including all 16,738 matrix cases. Focused validation: 38 native plus three client cases; expanded matrix selection: 50 owned cases plus 199 counterpart cases, 290 passing together. Compiler signatures unchanged at 249 before/after. Exact-five immutable-data audit passes. Pool: 947 enabled / 769 blocked / 13 overlay-linked. Changes remain uncommitted; stop after this batch.
+
+Acceptance focus: Every printed clause, target and payer entry/cost checks, actual variable application, public amount/host choice, effects versus sponsorship and replacement entry, continuous versus admission restrictions, no-action payments in all phases, physical source lifecycle, snapshot and native reversal.
 
 ### paralyzing-mark-restoration
 

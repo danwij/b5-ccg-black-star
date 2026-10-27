@@ -106,6 +106,9 @@ function toDefinition(face: OwnerCardFace, entry: TriageEntry): CardDefinition {
   const behaviorId = coverage === "enabled" ? mappedBehavior : undefined;
   const text = face.rulesText.trim() || face.boldText.trim() || face.name;
   const note =
+    [186,417,790,1628,1644].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/rotation-reactions-five.md; phase4-rotation-reactions-five.test.ts; R1 actions, readying, participation and discard; R2:p15:e10,p35:e2-e3,p62:e4,p133:e9.` :
+    [1333,1334,1335,1632,1642].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/elder-fleets-five.md; phase4-elder-fleets-five.test.ts; R1 race, sponsorship, sustain and damage; R2 Shadow Ship p107, Vorlon Cruiser p133-p134, Vorlon Strike Fleet p135.` :
+    [601,1001,1058,1536,1603].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/conditional-locks-five.md; phase4-conditional-locks-five.test.ts; conditional-locks-five-choice.test.ts; R1 sponsorship, readying, agenda and traits; R2:p48:e1,p86:e8,p125:e7,p130:e8-e9.` :
     [74,97,145,181,272].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/elder-aftermath-five.md; phase4-elder-aftermath-five.test.ts; elder-aftermath-five-choice.test.ts; R1 Aftermath/Marks; R2:p24:e7.` :
     [793,824,842,919,920].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/search-services-five.md; phase4-search-services-five.test.ts; search-services-five-choice.test.ts; R1 searches, costs, entry; R2:p67:e1-e2,p74:e3,p90:e7.` :
     [132,239,911,950,1599].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/combat-auras-five.md; phase4-combat-auras-five.test.ts; combat-auras-five-choice.test.ts; R1 participation, damage, modifiers; R2:p22:e10,p38:e2,p73:e12,p130:e5-e6.` :

@@ -9565,7 +9565,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate and Neutralize this character to cause him to gain +1 Diplomacy.  This character loses 1 Diplomacy whenever any player sponsors a Minbari character."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.calenn"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "calenn.webp"
@@ -9582,9 +9584,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.calenn; docs/rotation-reactions-five.md; phase4-rotation-reactions-five.test.ts; R1 actions, readying, participation and discard; R2:p15:e10,p35:e2-e3,p62:e4,p133:e9.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -21371,7 +21373,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If Du'Rog is discarded from play, you may cause 4 points of damage to any Narn character."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.du-rog"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "du'rog.webp"
@@ -21388,9 +21392,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.du-rog; docs/rotation-reactions-five.md; phase4-rotation-reactions-five.test.ts; R1 actions, readying, participation and discard; R2:p15:e10,p35:e2-e3,p62:e4,p133:e9.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -30801,7 +30805,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a Neutral Character with no Destiny Marks. The target gains the text \"Mercenary.\" The target cannot attack. Discard this enhancement if the target is an Inner Circle character."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.greed"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "greed.webp"
@@ -30818,9 +30824,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: enhancement.greed; docs/conditional-locks-five.md; phase4-conditional-locks-five.test.ts; conditional-locks-five-choice.test.ts; R1 sponsorship, readying, agenda and traits; R2:p48:e1,p86:e8,p125:e7,p130:e8-e9.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -40532,7 +40538,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Unique. Cannot be blanked. This character may only ready or be readied during the ready round. As an action, rotate Lemm Uh'Ekim to gain +1 power, but you lose 2 power at the end of the turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.lemm-uh-ekim"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "lemm_uh'ekim.webp"
@@ -40549,9 +40557,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.lemm-uh-ekim; docs/rotation-reactions-five.md; phase4-rotation-reactions-five.test.ts; R1 actions, readying, participation and discard; R2:p15:e10,p35:e2-e3,p62:e4,p133:e9.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -51332,7 +51340,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a faction with an unrest of 4 or 5.  The target faction cannot discard its agenda, and can only replace the agenda with a Major Agenda.  Discard this enhancement if the target's unrest drops to 2 or lower."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.no-alternatives"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "no_alternatives.webp"
@@ -51349,9 +51359,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, enhancement-attach, agenda] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: enhancement.no-alternatives; docs/conditional-locks-five.md; phase4-conditional-locks-five.test.ts; conditional-locks-five-choice.test.ts; R1 sponsorship, readying, agenda and traits; R2:p48:e1,p86:e8,p125:e7,p130:e8-e9.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -54204,7 +54214,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target an ambassador whose Ambassador's assistant is not in play.  The controller must apply 1 influence to ready his ambassador each ready round, or he does not ready.  Discard this enhancement when the Ambassador's assistant enters play."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.overworked"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "overworked.webp"
@@ -54221,9 +54233,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: enhancement.overworked; docs/conditional-locks-five.md; phase4-conditional-locks-five.test.ts; conditional-locks-five-choice.test.ts; R1 sponsorship, readying, agenda and traits; R2:p48:e1,p86:e8,p125:e7,p130:e8-e9.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -68188,7 +68200,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Any player may sponsor this fleet if they have at least 3 Shadow Marks for normal cost.  This fleet has 1 damage resistance.  May only be targeted by Shadow enhancements.  May only be led by Shadow characters.  All Shadow Fleets gain +1 Military while Shadow Scouts is ready."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.shadow-scouts"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "shadow_scouts.webp"
@@ -68205,9 +68219,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: fleet.shadow-scouts; docs/elder-fleets-five.md; phase4-elder-fleets-five.test.ts; R1 race, sponsorship, sustain and damage; R2 Shadow Ship p107, Vorlon Cruiser p133-p134, Vorlon Strike Fleet p135.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -68238,7 +68252,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple. Any player with 3 Shadow Marks may sponsor this fleet at normal cost if a Z'ha'dum location is in play. This fleet cannot be led or targeted by a non-Shadow enhancement.  This fleet ignores the first 2 points of damage suffered in any attack. Rotate to add this fleet's Military to any other Shadow Fleet in play. This fleet is neutralized if the fleet it is aiding is neutralized."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.shadow-ship"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "shadow_ship.webp"
@@ -68255,9 +68271,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, sponsorship-replace, activated-rotate, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: fleet.shadow-ship; docs/elder-fleets-five.md; phase4-elder-fleets-five.test.ts; R1 race, sponsorship, sustain and damage; R2 Shadow Ship p107, Vorlon Cruiser p133-p134, Vorlon Strike Fleet p135.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -68340,7 +68356,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Any player with 4 or more Shadow Marks may sponsor this fleet at normal cost if the Shadow War is in effect.  This fleet has 3 damage resistance.  May only be targeted by Shadow enhancements.  May only be led by Shadow characters.  You may only rotate this fleet to support a Military conflict requiring Shadow Marks, to attack, or to repair."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.shadow-strike-fleet"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "shadow_strike_fleet.webp"
@@ -68357,9 +68375,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, sponsorship-replace, vote-isa-war-civil, activated-rotate] wave=politics",
+    "coverageNote": "Enabled published-original-v1: fleet.shadow-strike-fleet; docs/elder-fleets-five.md; phase4-elder-fleets-five.test.ts; R1 race, sponsorship, sustain and damage; R2 Shadow Ship p107, Vorlon Cruiser p133-p134, Vorlon Strike Fleet p135.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -78547,7 +78565,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a character who cannot become an Inner Circle character.  This enhancement's coat is equal to that character's influence cost.  The target character is no longer restricted against becoming an Inner Circle Character."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.ties-to-the-mighty"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "ties_to_the_mighty.webp"
@@ -78564,9 +78584,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[enhancement-attach] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: enhancement.ties-to-the-mighty; docs/conditional-locks-five.md; phase4-conditional-locks-five.test.ts; conditional-locks-five-choice.test.ts; R1 sponsorship, readying, agenda and traits; R2:p48:e1,p86:e8,p125:e7,p130:e8-e9.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -81967,7 +81987,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a rotated non-ambassador character and apply any amount of influence.  The target character cannot ready.  Any player may apply 1 more influence than you applied when sponsoring this card to remove it."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.unrelenting-pressure"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "unrelenting_pressure.webp"
@@ -81984,9 +82006,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: enhancement.unrelenting-pressure; docs/conditional-locks-five.md; phase4-conditional-locks-five.test.ts; conditional-locks-five-choice.test.ts; R1 sponsorship, readying, agenda and traits; R2:p48:e1,p86:e8,p125:e7,p130:e8-e9.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -83266,7 +83288,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Every time Vizak rotates to support or oppose a conflict, you must apply 1 point of damage to a non-neutralized character you control."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.vizak"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "vizak.webp"
@@ -83283,9 +83307,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.vizak; docs/rotation-reactions-five.md; phase4-rotation-reactions-five.test.ts; R1 actions, readying, participation and discard; R2:p15:e10,p35:e2-e3,p62:e4,p133:e9.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -83528,7 +83552,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple. Any player with 3 Vorlon Marks may sponsor this fleet at normal cost if a Vorlon location is in play. This fleet cannot be led or targeted by a non-Vorlon enhancement. This fleet ignores the first 3 points of damage suffered in any attack. Rotate to add this fleet's Military and 1 point of damage resistance to any other Vorlon Fleet in play. This fleet is neutralized if the fleet it is aiding is neutralized."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.vorlon-cruiser"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "vorlon_cruiser.webp"
@@ -83545,9 +83571,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, sponsorship-replace, activated-rotate, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: fleet.vorlon-cruiser; docs/elder-fleets-five.md; phase4-elder-fleets-five.test.ts; R1 race, sponsorship, sustain and damage; R2 Shadow Ship p107, Vorlon Cruiser p133-p134, Vorlon Strike Fleet p135.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -84038,7 +84064,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Any player with 4 or more Vorlon Marks may sponsor this fleet at normal cost if the Shadow War is in effect.  This fleet has 4 damage resistance.  May only be targeted by Vorlon enhancements.  May only be led by Vorlon characters.  This fleet must support a Military conflict requiring Vorlon Marks to initiate if any are in play.  May not support any other conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.vorlon-strike-fleet"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "vorlon_strike_fleet.webp"
@@ -84055,9 +84083,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, sponsorship-replace, vote-isa-war-civil] wave=politics",
+    "coverageNote": "Enabled published-original-v1: fleet.vorlon-strike-fleet; docs/elder-fleets-five.md; phase4-elder-fleets-five.test.ts; R1 race, sponsorship, sustain and damage; R2 Shadow Ship p107, Vorlon Cruiser p133-p134, Vorlon Strike Fleet p135.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -84140,7 +84168,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Any player with 6 or more Vorlon Marks may sponsor this fleet at normal cost if the Shadow War is in effect.  This fleet has 5 damage resistance.  May only be targeted by Vorlon enhancements.  May only be led by Vorlon characters.  This fleet must support a Military conflict requiring Vorlon marks to initiate if any are in play.  May not support any other conflict.  May only oppose conflicts which require Shadow Marks."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.vorlon-war-fleet"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "vorlon_war_fleet.webp"
@@ -84157,9 +84187,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, sponsorship-replace, vote-isa-war-civil] wave=politics",
+    "coverageNote": "Enabled published-original-v1: fleet.vorlon-war-fleet; docs/rotation-reactions-five.md; phase4-rotation-reactions-five.test.ts; R1 actions, readying, participation and discard; R2:p15:e10,p35:e2-e3,p62:e4,p133:e9.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,

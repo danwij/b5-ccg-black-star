@@ -105,6 +105,8 @@ export interface ReadyActionReceipt {
   dispositions: Array<{actionId:string;revision:number;before:{canceled:boolean;preserved:boolean};after:{canceled:boolean;preserved:boolean};sourceId:string;generation:number}>;
 }
 export interface CardInstance {
+  sponsorshipInvestment?:number;
+  quotedInvestment?:number;
   councilPenaltyActive?:boolean;
   discardOnDrawTurn?:number;
   drawPenaltyTurn?:number;
@@ -511,7 +513,7 @@ export interface OperationRecord {
   readyReceipt?: ReadyActionReceipt;
   afterModifiers?: boolean;
   zoneBefore?: CardInstance["zone"];
-  discardedEnhancement?: Pick<CardInstance, "zone" | "attachedTo" | "hostAbilitySelection" | "hostAbilitySnapshot" | "chosenSponsorshipRace" | "linkedInstanceId" | "continuous" | "printedDelta" | "enhancedFactionSeat" | "combatRestrictions" | "sustainedAbility" | "neutralizedAtGeneration" | "readySkips" | "entryGeneration" | "convertedCardType" | "convertedSubtypes" | "conversionMargin" | "readyCounterRound" | "readyHealingRound" | "effectCounters" | "resolutionDamageTurn" | "agendaQualificationReadyRound" | "actionStartPaymentTurn" | "actionDutyPaid" | "actionDutyOffered" | "discardOnDrawTurn" | "drawPenaltyTurn" | "councilPenaltyActive"> & {chaos?:number};
+  discardedEnhancement?: Pick<CardInstance, "sponsorshipInvestment" | "zone" | "attachedTo" | "hostAbilitySelection" | "hostAbilitySnapshot" | "chosenSponsorshipRace" | "linkedInstanceId" | "continuous" | "printedDelta" | "enhancedFactionSeat" | "combatRestrictions" | "sustainedAbility" | "neutralizedAtGeneration" | "readySkips" | "entryGeneration" | "convertedCardType" | "convertedSubtypes" | "conversionMargin" | "readyCounterRound" | "readyHealingRound" | "effectCounters" | "resolutionDamageTurn" | "agendaQualificationReadyRound" | "actionStartPaymentTurn" | "actionDutyPaid" | "actionDutyOffered" | "discardOnDrawTurn" | "drawPenaltyTurn" | "councilPenaltyActive"> & {chaos?:number};
   discardedChildren?: Array<{ id: string; zone: CardInstance["zone"]; generation: number }>;
   priorController?: string;
   zoneChange?: "promote" | "discard";
@@ -691,6 +693,7 @@ export interface DrawRecord extends DrawContext {
 }
 
 export interface MatchState {
+  readyResourcesOpen?:boolean;
   sponsoredCardHistory?:Array<{definitionId:string;playerSeat:string;turn:number}>;
   councilAbstentions?:Array<{id:string;ambassadorId:string;generation:number;seatId:string;sourceVoteId:string}>;
   drawServiceUses?:Record<string,number>;
@@ -787,6 +790,9 @@ export interface MatchState {
   onlyInitiatorMayDeclareSeat: string | null;
   onlyInitiatorMayDeclareUntilTurn: number | null;
   isa: { exists: boolean; founderSeat: string | null; members: string[] };
+  characterReactions?: Array<{sourceId:string;generation:number;actor:string;amount:number;race?:string;own:boolean;optional:boolean}>;
+  characterReactionResume?: {pending:PendingChoice|null};
+  delayedPowerBonuses?: Array<{actor:string;turn:number;amount:number;sourceId:string}>;
   pending: PendingChoice | null;
   events: PublicEvent[];
   randomState: number;

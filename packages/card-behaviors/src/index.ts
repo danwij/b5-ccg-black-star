@@ -203,6 +203,7 @@ export type EffectOp =
   | { op: "reverseEventPlay" }
   /** Power change; `who` defaults to actor (Collaboration can target). */
   | { op: "powerBonus"; amount: number; who?: "actor" | "target" }
+  | { op: "schedulePowerBonus"; amount: number }
   /** Collaboration: every active seat except actor and target gains this power delta. */
   | { op: "powerBonusExceptActorAndTarget"; amount: number }
   /** On All Fronts: every active seat except the actor loses this much influence. */
@@ -652,6 +653,7 @@ export interface EventBehavior {
 
 /** Activated character or enhancement ability (rotate + optional payments). */
 export interface SustainedBoostSpec {
+  damageResist?: number;
   /** Standard R1 ambassador assistance, independent of printed activated text. */
   assistant?: boolean;
   assistantPrintedBonus?: boolean;
@@ -872,6 +874,10 @@ export type DamageProtectionSpec =
   | { kind: "reduce"; amount: number; targetRace: string; scope: "all-damage" | "attacked" };
 
 export interface CharacterBehavior {
+  readyOnlyDuringReady?: boolean;
+  lossPerSponsoredRace?: {race:string;ability:AbilityName;amount:number};
+  participationDamage?: number;
+  discardDamage?: {race:string;amount:number};
   retrievalAction?: {from:"deck"|"discard";filter:"babylon-fleet"|"named"|"home-defense-fleet"|"contingency";name?:string;selection:"first"|"choose";discardSource?:boolean;discardHandType?:CardType;influence?:number;loseInfluence?:number;attachAmbassador?:boolean};
   restoreRaceTurnStats?: string;
   normalSponsorWithBabylonFleet?: boolean;
@@ -1172,6 +1178,22 @@ export interface GroupBehavior {
 /** Enhancement continuous / activated effects. */
 export interface HostBoostSpec { abilities: AbilityName[]; amount:number; influenceCost?:number; rotateSource?:boolean; hostActs?:boolean; oncePerTurn?:boolean; endDamage?:number; }
 export interface EnhancementBehavior {
+  forbidHostMark?:MarkName;
+  requireHostRotated?:boolean;
+  requireHostPromotionRestriction?:boolean;
+  requireHostAssistantAbsent?:boolean;
+  hostCannotAttack?:boolean;
+  hostCannotReady?:boolean;
+  hostReadyRoundCost?:number;
+  hostMayPromote?:boolean;
+  discardWhenHostInnerCircle?:boolean;
+  discardOnAssistantEntry?:boolean;
+  factionUnrestEntry?:{min:number;max:number};
+  discardAtUnrestAtMost?:number;
+  agendaMajorReplacementOnly?:boolean;
+  sponsorCostFromHost?:boolean;
+  variableSponsorApplication?:boolean;
+  removeForInvestment?:boolean;
   entryHostAnyOf?: {races:string[];traits:string[];names:string[]};
   entryHostLoyalToController?: boolean;
   hostMarkWhileConflictType?: {type:string;mark:MarkName;amount:number};
@@ -1417,6 +1439,16 @@ export interface MilitaryWhileBonus {
 
 /** Fleet continuous effects. */
 export interface FleetBehavior {
+  opposeMilitaryMark?: MarkName;
+  sponsorDuringShadowWar?: boolean;
+  sponsorLocation?: { race?: string; names?: string[] };
+  cannotBeLed?: boolean;
+  leaderRace?: string;
+  enhancementRace?: string;
+  readyFleetAura?: { race: string; amount: number };
+  supportMilitaryMark?: MarkName;
+  rotationOnlyAttackRepairOrMarkedSupport?: boolean;
+  markedSupportPriority?: boolean;
   sameSideFleetAura?: {race:string;conflictType:string;amount:number;protectSource:boolean};
   sponsorMinRaceFactions?: {race:string;count:number};
   outsideAttackRaceReciprocal?: string;
@@ -2267,6 +2299,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"character.coplann",character:{personalityNames:["Hedronn"],canReplaceNamed:["Hedronn"],removeNamedOnEntry:["Hedronn"],onReplaceBanTarget:true,transferAllReplacementAttachments:true,transferReplacementMarks:true,purgeMarkOnEntry:"vorlon",attackedResistancePerInnerCircleTrait:"Warrior Caste"}}),
   behavior({id:"character.dodger",character:{canReplaceNamed:["Private Durman"],removeNamedOnEntry:["Private Durman"],onReplaceBanTarget:true,activated:{rotate:true,discardSelf:true,target:"any-in-play",targetLostAftermathOnControlledCharacter:true,validateTargets:true,ops:[{op:"discardTarget"}]}}}),
   behavior({id:"character.prime-minister-refa",character:{canReplaceNamed:["Lord Refa"],mustReplaceNamed:["Lord Refa"],replacementTerms:{cost:15,ambassadorOnly:true,discountTraits:["Lord","Lady","Minister"]},transferAllReplacementAttachments:true,transferReplacementMarks:true,bonusTransferredMarkTypes:true,traitCostDiscountPerMark:{traits:["Lord","Lady","Minister"],mark:"destiny"}}}),
+  behavior({id:"enhancement.greed",enhancement:{attachTo:"character",hostControl:"any",allowNeutralizedHost:true,requireHostRace:"Neutral",forbidHostMark:"destiny",hostBoldTraits:["Mercenary"],hostCannotAttack:true,discardWhenHostInnerCircle:true}}),
+  behavior({id:"enhancement.no-alternatives",enhancement:{targetFaction:true,factionUnrestEntry:{min:4,max:5},discardAtUnrestAtMost:2,agendaMajorReplacementOnly:true}}),
+  behavior({id:"enhancement.overworked",enhancement:{attachTo:"character",hostControl:"any",allowNeutralizedHost:true,requireHostAmbassador:true,requireHostAssistantAbsent:true,discardOnAssistantEntry:true,hostReadyRoundCost:1}}),
+  behavior({id:"enhancement.ties-to-the-mighty",enhancement:{attachTo:"character",hostControl:"any",allowNeutralizedHost:true,requireHostPromotionRestriction:true,hostMayPromote:true,sponsorCostFromHost:true}}),
+  behavior({id:"enhancement.unrelenting-pressure",enhancement:{attachTo:"character",hostControl:"any",allowNeutralizedHost:true,forbidAmbassador:true,requireHostRotated:true,hostCannotReady:true,variableSponsorApplication:true,removeForInvestment:true}}),
   behavior({id:"aftermath.ancient-rivals",aftermath:{needsWon:null,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,target:"none",requireBothElderMarkPlays:true,oncePerTurnGlobal:true,ops:[{op:"loseBabylonInfluence",amount:2}]}}),
   behavior({id:"aftermath.associates-revealed",aftermath:{needsWon:false,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,target:"any-ambassador",simpleAmbassadorTarget:true,validateTargetEntries:true,requireTargetMark:"shadow",requireTargetFactionPlayedMark:"shadow",remainsInPlay:true,ops:[{op:"continuousAbility",ability:"diplomacy",amount:-2,until:"whileSourceInPlay"},{op:"loseInfluence",amount:1},{op:"loseShadowInfluence",amount:1}]}}),
   behavior({id:"aftermath.blessings",aftermath:{needsWon:null,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,target:"none",requireEventDuringConflict:"event.vorlon-rescue",ops:[{op:"gainBabylonInfluence",amount:3}]}}),
@@ -2547,6 +2584,7 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"fixture.fleet.isa-custody",fleet:{requireIsaControllerOrTransferDiscard:true}}),
   behavior({id:"fixture.fleet.unenhanceable",fleet:{cannotBeEnhanced:true}}),
   behavior({id:"fixture.conflict.drakh-only",conflict:{requireDrakhFaction:true,conflictType:"military",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,onWin:[]}}),
+  behavior({id:"fixture.conflict.vorlon-mark",conflict:{requireFactionMarks:{mark:"vorlon",amount:1},conflictType:"military",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,onWin:[]}}),
   behavior({id:"fixture.conflict.elder-mark",conflict:{requireFactionMarks:{mark:"shadow",amount:1},conflictType:"military",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,onWin:[]}}),
   behavior({id:"fleet.babylon-five-fighters",fleet:{sponsorAnyFaction:true,militaryForBabylonOutcome:3,anyPlayerSupportLowerTension:true}}),
   behavior({id:"fleet.alliance-superfleet",fleet:{sponsorAnyFaction:true,sponsorRequireIsaMember:true,sponsorOtherBabylonFleets:3,militaryPerIsaMember:3,discardUnlessIsaMember:true,discardBelowBabylonInfluence:6,overrideIsaMilitaryDeclarations:true}}),
@@ -2557,6 +2595,16 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"fixture.agenda.ready-diplomacy",agenda:{hidden:false,major:false,blocksStandardVictory:false,powerPerReadyCharacterAbilityTotal:{ability:"diplomacy",per:10}}}),
   behavior({id:"fleet.alliance-fleet",fleet:{sponsorAnyFaction:true,sponsorRequireIsaMember:true,requireIsaControllerOrTransferDiscard:true,attackDamageResist:3,militaryWhileLedByMark:{mark:"destiny",amount:3}}}),
   behavior({id:"fleet.intervention-force",fleet:{sponsorAnyFaction:true,sponsorAfterShadowWarAndNamedEntry:"The White Star",attackDamageResist:1,mustOpposeMilitaryLocation:true,cannotSupportOrAttackInfluenceLoss:true}}),
+  behavior({id:"character.calenn",character:{lossPerSponsoredRace:{race:"Minbari",ability:"diplomacy",amount:1},activated:{rotate:true,target:"none",validateTargets:true,opsTargetSelf:true,ops:[{op:"neutralizeTarget"},{op:"continuousAbility",ability:"diplomacy",amount:1,until:"permanent"}]}}}),
+  behavior({id:"character.du-rog",character:{discardDamage:{race:"Narn",amount:4}}}),
+  behavior({id:"character.lemm-uh-ekim",character:{cannotBeBlanked:true,readyOnlyDuringReady:true,activated:{rotate:true,target:"none",validateTargets:true,ops:[{op:"powerBonus",amount:1},{op:"schedulePowerBonus",amount:-2}]}}}),
+  behavior({id:"character.vizak",character:{participationDamage:1}}),
+  behavior({id:"fleet.vorlon-war-fleet",fleet:{sponsorAnyFaction:true,sponsorMarksRequired:{mark:"vorlon",amount:6},sponsorDuringShadowWar:true,attackDamageResist:5,enhancementRace:"Vorlon",leaderRace:"Vorlon",supportMilitaryMark:"vorlon",markedSupportPriority:true,opposeMilitaryMark:"shadow"}}),
+  behavior({id:"fleet.shadow-scouts",fleet:{sponsorAnyFaction:true,sponsorMarksRequired:{mark:"shadow",amount:3},attackDamageResist:1,enhancementRace:"Shadow",leaderRace:"Shadow",readyFleetAura:{race:"Shadow",amount:1}}}),
+  behavior({id:"fleet.shadow-ship",fleet:{sponsorAnyFaction:true,sponsorMarksRequired:{mark:"shadow",amount:3},sponsorLocation:{names:["Sleeping Z'ha'dum","Z'ha'dum Awakened"]},cannotBeLed:true,enhancementRace:"Shadow",ignoreAttackDamagePoints:2,activated:{rotate:true,target:"fleet",fleetTargetAnyFaction:true,excludeSelf:true,targetPrintedRace:"Shadow",validateTargets:true,sustainedBoost:{kind:"sourceMilitary",whileRotated:true,neutralizeSourceWithTarget:true},ops:[]}}}),
+  behavior({id:"fleet.shadow-strike-fleet",fleet:{sponsorAnyFaction:true,sponsorMarksRequired:{mark:"shadow",amount:4},sponsorDuringShadowWar:true,attackDamageResist:3,enhancementRace:"Shadow",leaderRace:"Shadow",supportMilitaryMark:"shadow",rotationOnlyAttackRepairOrMarkedSupport:true}}),
+  behavior({id:"fleet.vorlon-cruiser",fleet:{sponsorAnyFaction:true,sponsorMarksRequired:{mark:"vorlon",amount:3},sponsorLocation:{race:"Vorlon"},cannotBeLed:true,enhancementRace:"Vorlon",ignoreAttackDamagePoints:3,activated:{rotate:true,target:"fleet",fleetTargetAnyFaction:true,excludeSelf:true,targetPrintedRace:"Vorlon",validateTargets:true,sustainedBoost:{kind:"sourceMilitary",damageResist:1,whileRotated:true,neutralizeSourceWithTarget:true},ops:[]}}}),
+  behavior({id:"fleet.vorlon-strike-fleet",fleet:{sponsorAnyFaction:true,sponsorMarksRequired:{mark:"vorlon",amount:4},sponsorDuringShadowWar:true,attackDamageResist:4,enhancementRace:"Vorlon",leaderRace:"Vorlon",supportMilitaryMark:"vorlon",markedSupportPriority:true}}),
   behavior({id:"fleet.the-white-star",fleet:{sponsorAnyFaction:true,sponsorMarksRequired:{mark:"vorlon",amount:2},cannotBeEnhanced:true,ignoreAttackDamagePoints:1,activated:{rotate:true,target:"fleet",excludeSelf:true,validateTargets:true,sustainedBoost:{kind:"sourceMilitary",whileRotated:true,neutralizeSourceWithTarget:true},ops:[]}}}),
   behavior({id:"fleet.victory",fleet:{sponsorAnyFaction:true,sponsorRequireIsaMember:true,attackResistanceAgainstFleetRaces:{races:["Drakh","Shadow","Vorlon"],amount:3},isaAmbassadorRepair:5,elderConflictOpposition:7}}),
   behavior({id:"fleet.white-star-fleet",fleet:{sponsorAnyFaction:true,sponsorAfterShadowWarAndNamedEntry:"The White Star",attackDamageResist:2,elderFleetAssault:true,cannotSupportDuringShadowWar:true}}),

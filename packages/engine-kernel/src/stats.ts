@@ -857,6 +857,11 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
       total+=best;
     }
   }
+  if(!blocksIncrease && ability==="military" && definition.primaryType==="fleet")for(const source of Object.values(state.instances)){
+    if(source.rotated || source.neutralized || (source.zone!=="support" && source.zone!=="innerCircle") || cardTextBlanked(state,source,catalog))continue;
+    const aura=getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.fleet?.readyFleetAura;
+    if(aura && effectiveRace(card,definition,state,catalog)===aura.race)total+=aura.amount;
+  }
   if(!blocksIncrease && ability==="military" && definition.primaryType==="fleet")for(const source of Object.values(state.instances))if(sameSideFleetPeers(state,source,catalog).some(peer=>peer.id===card.id))total+=getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])!.fleet!.sameSideFleetAura!.amount;
   if(!blocksIncrease && total>0 && definition.primaryType==="character" && state.phase==="resolution"){
     const conflict=state.conflicts.find(c=>c.id===state.resolvingConflictId && ["initiated","resolved"].includes(c.status));
