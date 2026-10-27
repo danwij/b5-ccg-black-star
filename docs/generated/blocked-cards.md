@@ -1,13 +1,13 @@
 # Generated blocked-card inventory
 
-Generated: 2026-10-27T12:29:58.087Z
+Generated: 2026-10-27T14:09:44.789Z
 
 ## Totals
 
 | State | Count |
 | --- | ---: |
-| Enabled | 977 |
-| Blocked | 739 |
+| Enabled | 982 |
+| Blocked | 734 |
 | Overlay-linked (normalized) | 13 |
 | Owner printings | 1729 |
 
@@ -15,8 +15,8 @@ Generated: 2026-10-27T12:29:58.087Z
 
 - **conflict**: 163
 - **event**: 149
-- **enhancement**: 110
-- **character**: 101
+- **enhancement**: 108
+- **character**: 98
 - **agenda**: 67
 - **aftermath**: 60
 - **contingency**: 40
@@ -26,15 +26,15 @@ Generated: 2026-10-27T12:29:58.087Z
 
 ## Blocked by triage bucket (multi-label)
 
-- **influence-economy**: 241
-- **activated-rotate**: 204
-- **marks**: 190
+- **influence-economy**: 240
+- **activated-rotate**: 203
+- **marks**: 186
 - **conflict-declare**: 163
-- **sponsorship-replace**: 159
-- **damage-attack**: 131
+- **sponsorship-replace**: 157
+- **damage-attack**: 130
 - **aftermath-targeting**: 103
 - **agenda**: 95
-- **enhancement-attach**: 93
+- **enhancement-attach**: 92
 - **vote-isa-war-civil**: 61
 - **contingency**: 52
 - **complex-unclassified**: 46
@@ -43,7 +43,7 @@ Generated: 2026-10-27T12:29:58.087Z
 
 ## Blocked by reason class
 
-- **needs-manual-worksheet**: 739
+- **needs-manual-worksheet**: 734
 
 ## Sample blocked rows (first 80 by type then name)
 
@@ -130,4 +130,4 @@ Generated: 2026-10-27T12:29:58.087Z
 | agenda | Gather Rebels | — | Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, agenda] wave=replace-attach |
 | agenda | Growth in Chaos | — | Blocked: Needs manual behavior worksheet. buckets=[marks, activated-rotate, agenda] wave=blocked |
 
-_Full blocked set: 739 definitions in owner-pool.json with coverage blocked._
+_Full blocked set: 734 definitions in owner-pool.json with coverage blocked._

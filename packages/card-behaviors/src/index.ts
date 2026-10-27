@@ -884,6 +884,10 @@ export type DamageProtectionSpec =
   | { kind: "reduce"; amount: number; targetRace: string; scope: "all-damage" | "attacked" };
 
 export interface CharacterBehavior {
+  readyVorlonRequirementIncrease?:number;
+  discardWithFactionMarks?:MarkName[];
+  damageOnElderMarkedPlay?:number;
+  freePromotionOnCorporateNeutralization?:boolean;
   drakhAmbassador?: boolean;
   onSponsorDrakhSearch?: "any"|"group"|"non-ambassador";
   duplicateDrakhHandSearch?: boolean;
@@ -1233,6 +1237,9 @@ export interface EnhancementBehavior {
   requireHostAmbassador?:boolean;
   hostDiplomacyPerCouncilNo?:boolean;
   ambassadorOnlySponsor?:boolean;
+  beginTurnUnrestPerCombinedElderMarks?:number;
+  endReadyApplyPerFactionMark?:MarkName;
+  sponsorMinimumVorlonInfluence?:number;
   councilAction?: "new-era"|"recognition"|"point-of-no-return";
   allPlayersMinimumInfluence?:number;
   globalBuildBan?:boolean;
@@ -2211,6 +2218,11 @@ function behavior(entry: Behavior): Behavior {
 }
 
 const BASE_BEHAVIORS: readonly Behavior[] = [
+  behavior({id:"enhancement.do-as-you-are-told",enhancement:{global:true,beginTurnUnrestPerCombinedElderMarks:3}}),
+  behavior({id:"character.shadow-contact",character:{sponsorMarksRequired:{mark:"shadow",amount:1},readyVorlonRequirementIncrease:1}}),
+  behavior({id:"character.sogayu",character:{freePromotionOnCorporateNeutralization:true}}),
+  behavior({id:"enhancement.stasis",enhancement:{global:true,sponsorMinimumVorlonInfluence:10,endReadyApplyPerFactionMark:"vorlon"}}),
+  behavior({id:"character.techno-mage",character:{inherentTraits:["Techno-mage"],discardWithFactionMarks:["shadow","vorlon"],damageOnElderMarkedPlay:1}}),
   behavior({id:"enhancement.a-new-era",enhancement:{global:true,councilAction:"new-era"}}),
   behavior({id:"event.a-time-for-peace",event:{influenceCost:3,target:"none",recordEffects:true,ops:[{op:"councilVote",spec:{pass:[{kind:"militaryOpposition",amount:"babylon",stationLossOnSuccess:true}],fail:[]}}]}}),
   behavior({id:"enhancement.diplomatic-recognition",enhancement:{global:true,councilAction:"recognition"}}),

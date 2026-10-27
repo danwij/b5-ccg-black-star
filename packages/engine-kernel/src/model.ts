@@ -798,6 +798,9 @@ export interface MatchState {
   onlyInitiatorMayDeclareSeat: string | null;
   onlyInitiatorMayDeclareUntilTurn: number | null;
   isa: { exists: boolean; founderSeat: string | null; members: string[] };
+  observedMarkedPlays?:string[];
+  promotionReactions?:Array<{sourceId:string;generation:number;actor:string;triggerId:string;triggerGeneration:number}>;
+  promotionReactionResume?:{pending:PendingChoice|null};
   characterReactions?: Array<{sourceId:string;generation:number;actor:string;amount:number;race?:string;own:boolean;optional:boolean}>;
   characterReactionResume?: {pending:PendingChoice|null};
   delayedPowerBonuses?: Array<{actor:string;turn:number;amount:number;sourceId:string}>;

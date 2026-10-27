@@ -19873,7 +19873,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "At the beginning of each turn, raise each player's unrest to one third of their combined Shadow and Vorlon Marks, if less than that amount, to a maximum unrest of 5. (Round fractions up.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.do-as-you-are-told"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "do_as_you_are_told.webp"
@@ -19890,9 +19892,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: enhancement.do-as-you-are-told; docs/mark-pressure-five.md; phase4-mark-pressure-five.test.ts; R1 marks, Ready, Free and promotion; R2:p113:e11.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -68032,7 +68034,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires 1 Shadow Mark to play.  Any card requiring Vorlon Marks requires 1 additional mark to play while Shadow Contact is ready.  If a card requiring Vorlon Marks is played, rotate Shadow Contact."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.shadow-contact"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "shadow_contact.webp"
@@ -68049,9 +68053,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.shadow-contact; docs/mark-pressure-five.md; phase4-mark-pressure-five.test.ts; R1 marks, Ready, Free and promotion; R2:p113:e11.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -70322,7 +70326,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If another Corporate character you control becomes neutralized, you may immediately promote Sogayu for free."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.sogayu"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "sogayu.webp"
@@ -70339,9 +70345,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.sogayu; docs/mark-pressure-five.md; phase4-mark-pressure-five.test.ts; R1 marks, Ready, Free and promotion; R2:p113:e11.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -71350,7 +71356,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "The Vorlons must have at least 10 influence for you to sponsor this enhancement.  At the end of the Ready round, all players must apply 1 influence for each Vorlon Mark in their faction (for no effect)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.stasis"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "stasis.webp"
@@ -71367,9 +71375,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, sponsorship-replace, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: enhancement.stasis; docs/mark-pressure-five.md; phase4-mark-pressure-five.test.ts; R1 marks, Ready, Free and promotion; R2:p113:e11.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -74444,7 +74452,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Techno-mage.  Discard Techno-mage if you have any Shadow Marks or Vorlon Marks.  Techno-mage suffers 1 point of damage each time a card is played or sponsored that requires Shadow or Vorlon Marks."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.techno-mage"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "techno-mage.webp"
@@ -74461,9 +74471,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.techno-mage; docs/mark-pressure-five.md; phase4-mark-pressure-five.test.ts; R1 marks, Ready, Free and promotion; R2:p113:e11.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

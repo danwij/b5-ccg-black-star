@@ -106,6 +106,7 @@ function toDefinition(face: OwnerCardFace, entry: TriageEntry): CardDefinition {
   const behaviorId = coverage === "enabled" ? mappedBehavior : undefined;
   const text = face.rulesText.trim() || face.boldText.trim() || face.name;
   const note =
+    [388,1329,1373,1393,1454].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/mark-pressure-five.md; phase4-mark-pressure-five.test.ts; R1 marks, Ready, Free and promotion; R2:p113:e11.` :
     [15,20,369,954,1106].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/council-five.md; phase4-council-five.test.ts; R1 votes, influence and conquest; R2:p76:e6-e7.` :
     [286,1252,1324,1348,1355].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/drakh-search-five.md; phase4-drakh-search-five.test.ts; R1 search, Drakh sponsorship and leadership; R2:p15:e9,p109:e9,p110:e1-e2.` :
     [389,808,812,944,945].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/faction-services-five.md; phase4-faction-services-five.test.ts; R1 sponsorship, healing, conflict strength and searches.` :

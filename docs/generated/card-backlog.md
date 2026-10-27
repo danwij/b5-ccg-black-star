@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 739 blocked printings; 41 assessed; 698 unreviewed. 118 work packages cover the assessed sample. These are not 118 missing engine primitives.
+Current generated pool: 734 blocked printings; 41 assessed; 693 unreviewed. 119 work packages cover the assessed sample. These are not 119 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,26 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### mark-pressure-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Beginning-turn mark-based unrest, end-Ready spending, live Vorlon play requirements, actual marked-card-play reactions and optional free Corporate promotion.
+
+Cards:
+
+- Do as You Are Told (owner:388; enhancement; enabled)
+- Shadow Contact (owner:1329; character; enabled)
+- Sogayu (owner:1373; character; enabled)
+- Stasis (owner:1393; enhancement; enabled)
+- Techno-mage (owner:1454; character; enabled)
+
+Existing code to inspect: docs/mark-pressure-five.md; R1 Ready, marks, Free and promotion; R2:p113:e11.
+
+Remaining assessment/work: Complete: all five printings enabled. 42 native + two MatchSession + 148 owned matrix checks pass. Full regression: 25,320 tests across 286 files, including all 17,529 matrix cases. Canonical play-history ordering restores deterministic replay; the older Ties fixture now asserts undefined-cost Delenn is ineligible, without weakening game legality or sampling. Compiler signatures unchanged at 249; exact-five immutable-data and prior-batch preservation audits pass. Pool 982 enabled / 734 blocked / 13 overlay-linked. No unfinished work; stop after this batch.
+
+Acceptance focus: Actual ready-round boundaries and current mark totals; additional typed requirements versus pictured marks, Shadow versus Vorlon and target-local requirements; one damage per accepted card play, independent reaction reversal, own-mark departure; real optional Free promotion with readiness/prohibitions and occurrence provenance; source/target entries, nested choices, snapshots, all five matrix layers and full regression.
 
 ### council-five
 

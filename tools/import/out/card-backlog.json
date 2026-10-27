@@ -2,10 +2,56 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 739,
+  "blockedCount": 734,
   "assessedBlockedCount": 41,
-  "unreviewedCount": 698,
+  "unreviewedCount": 693,
   "tasks": [
+    {
+      "id": "mark-pressure-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:388",
+          "name": "Do as You Are Told",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "At the beginning of each turn, raise each player's unrest to one third of their combined Shadow and Vorlon Marks, if less than that amount, to a maximum unrest of 5. (Round fractions up.)"
+        },
+        {
+          "id": "owner:1329",
+          "name": "Shadow Contact",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Requires 1 Shadow Mark to play.  Any card requiring Vorlon Marks requires 1 additional mark to play while Shadow Contact is ready.  If a card requiring Vorlon Marks is played, rotate Shadow Contact."
+        },
+        {
+          "id": "owner:1373",
+          "name": "Sogayu",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "If another Corporate character you control becomes neutralized, you may immediately promote Sogayu for free."
+        },
+        {
+          "id": "owner:1393",
+          "name": "Stasis",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "The Vorlons must have at least 10 influence for you to sponsor this enhancement.  At the end of the Ready round, all players must apply 1 influence for each Vorlon Mark in their faction (for no effect)."
+        },
+        {
+          "id": "owner:1454",
+          "name": "Techno-mage",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Techno-mage.  Discard Techno-mage if you have any Shadow Marks or Vorlon Marks.  Techno-mage suffers 1 point of damage each time a card is played or sponsored that requires Shadow or Vorlon Marks."
+        }
+      ],
+      "capability": "Beginning-turn mark-based unrest, end-Ready spending, live Vorlon play requirements, actual marked-card-play reactions and optional free Corporate promotion",
+      "evidence": "docs/mark-pressure-five.md; R1 Ready, marks, Free and promotion; R2:p113:e11",
+      "gap": "Complete: all five printings enabled. 42 native + two MatchSession + 148 owned matrix checks pass. Full regression: 25,320 tests across 286 files, including all 17,529 matrix cases. Canonical play-history ordering restores deterministic replay; the older Ties fixture now asserts undefined-cost Delenn is ineligible, without weakening game legality or sampling. Compiler signatures unchanged at 249; exact-five immutable-data and prior-batch preservation audits pass. Pool 982 enabled / 734 blocked / 13 overlay-linked. No unfinished work; stop after this batch.",
+      "acceptance": "Actual ready-round boundaries and current mark totals; additional typed requirements versus pictured marks, Shadow versus Vorlon and target-local requirements; one damage per accepted card play, independent reaction reversal, own-mark departure; real optional Free promotion with readiness/prohibitions and occurrence provenance; source/target entries, nested choices, snapshots, all five matrix layers and full regression.",
+      "blockedCount": 0
+    },
     {
       "id": "council-five",
       "category": "extension-needed",
@@ -5122,12 +5168,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:388",
-      "name": "Do as You Are Told",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:393",
       "name": "Dogfight",
       "type": "conflict",
@@ -7468,12 +7508,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1329",
-      "name": "Shadow Contact",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1330",
       "name": "Shadow Implants",
       "type": "enhancement",
@@ -7570,12 +7604,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1373",
-      "name": "Sogayu",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1374",
       "name": "Soldier of Darkness",
       "type": "character",
@@ -7615,12 +7643,6 @@
       "id": "owner:1392",
       "name": "Starfire Wheel",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1393",
-      "name": "Stasis",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {
@@ -7783,12 +7805,6 @@
       "id": "owner:1452",
       "name": "Team Player",
       "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1454",
-      "name": "Techno-mage",
-      "type": "character",
       "category": "unreviewed"
     },
     {
