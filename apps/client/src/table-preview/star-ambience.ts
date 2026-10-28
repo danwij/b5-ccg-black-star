@@ -27,10 +27,16 @@ float stars(vec2 uv, float density, float seed) {
   vec2 cell = floor(grid);
   vec2 random = hash(cell + seed);
   vec2 offset = fract(grid) - (0.15 + random * 0.7);
-  // Compact, bright pinpoints with a narrow soft edge instead of a broad halo.
-  float point = 1.0 - smoothstep(0.018, 0.038, length(offset));
-  // Gentle, unsynchronised 10–16 second fades, retaining the same peak opacity.
-  float twinkle = 0.65 + 0.35 * sin(time * (0.4 + random.y * 0.2) + random.x * 6.283);
+  // Four tapered diffraction rays around a tiny bright center.
+  vec2 rayOffset = abs(offset);
+  float rayLength = 0.055 + random.y * 0.02;
+  float horizontal = 1.0 - rayOffset.x / rayLength - rayOffset.y / 0.012;
+  float vertical = 1.0 - rayOffset.y / (rayLength * 1.2) - rayOffset.x / 0.012;
+  float rays = pow(max(0.0, max(horizontal, vertical)), 1.5);
+  float core = 1.0 - smoothstep(0.006, 0.018, length(offset));
+  float point = max(core, rays * 0.9);
+  // Deep, unsynchronised 10–16 second fades, retaining the same peak opacity.
+  float twinkle = 0.52 + 0.48 * sin(time * (0.4 + random.y * 0.2) + random.x * 6.283);
   return point * step(0.68, random.x) * (0.45 + random.y * 0.55) * twinkle;
 }
 
