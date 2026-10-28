@@ -29,15 +29,16 @@ float stars(vec2 uv, float density, float seed) {
   vec2 offset = fract(grid) - (0.15 + random * 0.7);
   // Sparse, soft pinpoints; no large flares or sudden flashes.
   float point = 1.0 - smoothstep(0.015, 0.065, length(offset));
-  float twinkle = 0.82 + 0.18 * sin(time * (0.22 + random.x * 0.2) + random.y * 6.283);
+  // Gentle, unsynchronised 10–16 second fades, retaining the same peak opacity.
+  float twinkle = 0.65 + 0.35 * sin(time * (0.4 + random.y * 0.2) + random.x * 6.283);
   return point * step(0.68, random.x) * (0.45 + random.y * 0.55) * twinkle;
 }
 
 void main() {
   vec2 uv = vUV * vec2(1.2, 1.0);
   vec2 drift = vec2(time * 0.00035, time * 0.00012);
-  float light = stars(uv + drift, 24.0, 2.0) * 0.19
-              + stars(uv + drift * 0.55, 39.0, 17.0) * 0.10;
+  float light = stars(uv + drift, 24.0, 2.0) * 0.1425
+              + stars(uv + drift * 0.55, 39.0, 17.0) * 0.075;
 
   // One quiet, short trail per 78-second cycle, with a long empty interval.
   float cycle = floor(time / 78.0);
@@ -54,7 +55,7 @@ void main() {
              * exp(-across * across / 0.000002);
   float core = exp(-dot(relative, relative) / 0.000004);
   float envelope = smoothstep(0.0, 1.2, age) * (1.0 - smoothstep(3.5, 5.5, age));
-  light += (tail * 0.09 + core * 0.16) * envelope * moving;
+  light += (tail * 0.0675 + core * 0.12) * envelope * moving;
   // Fade near the rim so the play area's border stays clear.
   vec2 edge = smoothstep(vec2(0.02), vec2(0.09), vUV)
             * (1.0 - smoothstep(vec2(0.91), vec2(0.98), vUV));
