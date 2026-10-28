@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 699 blocked printings; 43 assessed; 656 unreviewed. 127 work packages cover the assessed sample. These are not 127 missing engine primitives.
+Current generated pool: 664 blocked printings; 41 assessed; 623 unreviewed. 133 work packages cover the assessed sample. These are not 133 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,126 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### selective-conflicts-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Targetless military declarations, per-participating-faction tension offers, shared Ranger/war/non-Major asset filters, alternate-source ability choices, excess mark-purge substitution, optional per-type neutralization rewards and bottom-of-discard conflict placement.
+
+Cards:
+
+- Annex Neutral World (owner:79; conflict; enabled)
+- Blind the Watchers (owner:146; conflict; enabled)
+- Corrupted Destiny (owner:284; conflict; enabled)
+- Ghost Ship (owner:588; conflict; enabled)
+- Surgical Strike (owner:1433; conflict; enabled)
+
+Existing code to inspect: docs/selective-conflicts-five.md; R1 conflict resolution, marks, directed tensions and ordered discards; C16,C17,C19,C49.
+
+Remaining assessment/work: Complete: 50 native, five MatchSession and 80 exact-printing matrix cases (135 batch checks); full regression 26,939 tests across 314 files including all 18,501 matrix cases, zero failures. Compiler 249 baseline diagnostics, no additions. Exact-five/immutable-data audit passes; all 483 previous fixture/client sources and six completed uncommitted batches are preserved. Source ability permissions initialize before target branches; targetless Military and face-down agenda labels/logs are covered. Pool 1052 enabled /664 blocked /13 overlay-linked. No unfinished work; stop after this batch.
+
+Acceptance focus: Both outcome tension options; no invented target; Shadow gate and Ranger types; Military on both sides versus opposition-only Psi with explicit ability choice; mandatory Destiny purge and excess Doom; optional zero/one/two recipients with one of each type; exact entry generations; actual war and non-Major agenda legality; fixed margin rewards, permanent power, bottom discard history, scoped reversal, snapshots, semantic clients and all five matrix layers.
+
+### conflict-benefit-choices-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Prior-war race eligibility, optional grouped neutralization rewards, original-owner asset or private-hand payments, unique-opposition transfers and retained aftermath influence with explicit mark payments.
+
+Cards:
+
+- Humanitarian Aid (owner:663; conflict; enabled)
+- Night of the Long Knives (owner:996; conflict; enabled)
+- Put on the Squeeze (owner:1176; conflict; enabled)
+- Opportunity Knocks (owner:1041; aftermath; enabled)
+- Rise to Power (owner:1254; aftermath; enabled)
+
+Existing code to inspect: docs/conflict-benefit-choices-five.md; R1 aftermath, transfers and neutralization; R2:p95:e6-e9,p101:e3-e4.
+
+Remaining assessment/work: Complete: 44 native, five MatchSession and 68 exact-printing matrix cases (117 batch checks); full regression 26,804 tests across 312 files including all 18,421 matrix cases, zero failures. Compiler 249 baseline diagnostics, no additions. Exact-five/immutable-data audit passes and all 480 prior fixture/client sources plus five previous uncommitted batches are preserved. R2:p128:e5 Ulkesh supporting-row cleanup exception and resolved opposition history are covered. Pool 1047 enabled /669 blocked /13 overlay-linked. No unfinished work; stop after this batch.
+
+Acceptance focus: Full printed text; exact original entries, optional zero recipients and purge quantity, original owner choices, effective card types and uncontrolled globals, Corporate and distinct Intrigue payer rotation, floor-three transfers, source-dependent influence teardown, snapshots, scoped reversal receipts, semantic clients and all five matrix layers.
+
+### participation-controls-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Attack-to-support/opposition transitions, next support-rotation resolution multipliers, live strength without participant identity, selected fleet protection, guarded all-conflict withdrawal and explicit contested-state restoration.
+
+Cards:
+
+- Additional Force (owner:32; event; enabled)
+- Eyes on the Border (owner:489; event; enabled)
+- From the Sidelines (owner:554; event; enabled)
+- Null Field (owner:1027; event; enabled)
+- Withdrawal (owner:1700; event; enabled)
+
+Existing code to inspect: docs/participation-controls-five.md; R1 participants, attack roles, uncontested and current abilities; C16,C17,C18,C48; R2:p45:e3,p76:e6,p82:e8.
+
+Remaining assessment/work: Complete: five full printings enabled; 40 native, five MatchSession and 62 exact-printing matrix checks pass (107 batch checks). Full regression: 26,687 tests across 310 files, including all 18,353 matrix cases, zero failures. Compiler remains at 249 baseline diagnostics, no additions after canonical literal-union display ordering. Exact-five immutable-data audit passes; all 477 prior fixture/client sources and four complete uncommitted batches are preserved. Automated Fleet support now shares the resolution halving pipeline and prior regressions pass. Pool 1042 enabled /674 blocked /13 overlay-linked. No unfinished work; stop after this batch.
+
+Acceptance focus: Actual attack ability/history and explicit role choice without another rotation; neutralized automatic recipients remain zero strength; preserve attack provenance for contest; first true fleet support rotation only, rounded half at resolution; nonparticipant strength bypasses Mutual Understanding and composes with Hour of the Wolf without attack or aftermath identity; zero-to-four selected protection, opposing leaderless mode; fleet and leader withdrawal, old/new contest status, source/target generations, real reversal, snapshots, semantic clients and all five matrix layers.
+
+### combat-consequences-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Completed fleet attack provenance, neutralization receipts, since-last-action political responses, current base-Military retaliation, explicit aftermath combat qualifiers and capped ordered casualty milling.
+
+Cards:
+
+- Act of War (owner:31; event; enabled)
+- Intolerable Interference (owner:710; aftermath; enabled)
+- Public Apology (owner:1164; aftermath; enabled)
+- Ramming (owner:1195; event; enabled)
+- Survivor's Guilt (owner:1436; aftermath; enabled)
+
+Existing code to inspect: docs/combat-consequences-five.md; R1 base ability, aftermath targets, attacks and politics; C12,C30,C50; R2:p28:e10,p30:e10,p82:e1-e8,p136:e6.
+
+Remaining assessment/work: Complete: five full printings enabled; 34 native, five MatchSession and 56 exact-printing matrix checks pass (95 batch checks). Full regression: 26,580 tests across 308 files, including all 18,291 matrix cases, zero failures. Compiler unchanged at 249 diagnostics, none added. Exact-five immutable-data audit passes; all 474 prior fixture/client sources and three completed uncommitted batches are preserved. Pool 1037 enabled /679 blocked /13 overlay-linked. No unfinished work; stop after this batch.
+
+Acceptance focus: Real attacks, damage/neutralization and source generations; initiator versus victim; printed Lost/Military requirements and non-Participant initiating faction scope; additional criteria survive outcome overrides; race/faction tensions and actual war declaration; current fully-healed base Military rather than zero current ability; chosen mark holder and historical attacker; printed-text purge reversal; capped public ordered deck discards; aftermath protection, departure, snapshots, semantic clients and all matrix layers.
+
+### fleet-opportunities-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Winning-trait fleet entry, optional resolution support, attack occurrence history and source-local Chaos, turn-scoped Free Trade negation, optional promotion rotation discounts and damage-removal prohibition.
+
+Cards:
+
+- Automated Fleet (owner:111; fleet; enabled)
+- Conquest Fleet (owner:266; fleet; enabled)
+- Excalibur (owner:466; fleet; enabled)
+- Marata Fleet (owner:865; fleet; enabled)
+- Stirring Rebuke (owner:1403; event; enabled)
+
+Existing code to inspect: docs/fleet-opportunities-five.md; R1 aftermath, attacks, promotion and damage; C12,C50,C48; R2:p15:e9,p68:e11-e12,p101:e13.
+
+Remaining assessment/work: Complete: five full printings enabled; 30 native, five MatchSession and 68 exact-printing matrix checks pass (103 batch checks). Full regression: 26,485 tests across 306 files, including all 18,235 matrix cases, zero failures. Compiler unchanged at 249 diagnostics, none added. Exact-five immutable-data audit passes; all 471 prior fixture/client sources and two previous completed uncommitted batches are preserved. Pool 1032 enabled /684 blocked /13 overlay-linked. No unfinished work; stop after this batch.
+
+Acceptance focus: Threshold and winning-trait gates; multiple Marata copies without aftermath slots; real card-play history; optional support and immediate directed tensions with delayed discard; actual attack-only printed Military Chaos awards; legal state choices, token payment and expiry; Excalibur live character count, attack resistance, resolution support and optional promotion price; historical actual ambassador damage and meaningful occurrence choice; snapshot/restart, reversal, semantic client actions and all five matrix layers.
+
+### persistent-fleet-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Chosen conflict influence rewards, reversible legal enhancement relocation, agenda-attached ongoing power, first Fleet Enhancement search and selected two-mark fleet aid.
+
+Cards:
+
+- Aggressive Action (owner:47; conflict; enabled)
+- Covering Weaknesses (owner:292; event; enabled)
+- Detailed Data Analysis (owner:358; conflict; enabled)
+- High-Tech Weapons (owner:641; conflict; enabled)
+- Shadow Aid (owner:1325; conflict; enabled)
+
+Existing code to inspect: docs/persistent-fleet-five.md; R1 conflict result, attachment, marks and search; C48; R2:p15:e9,p26:e12,p101:e13,p136:e12.
+
+Remaining assessment/work: Complete: five full printings enabled; 43 native, five MatchSession and 57 exact-printing matrix checks pass (105 batch checks). Full regression: 26,382 tests across 304 files, including 18,167 matrix cases, zero failures. Compiler unchanged at 249 diagnostics, none added. Exact-five immutable-data audit passes; 438 prior fixture/client sources unchanged and one shared A Warning probe corrected for foreign-initiated multisided conflicts (86 matrix and 51 native response regressions pass). Previous uncommitted homeworld batch preserved. Pool 1027 enabled /689 blocked /13 overlay-linked. No unfinished work; stop after this batch.
+
+Acceptance focus: Actual declaration and resolution continuation, gain/loss/decline, printed event cost and Vorlon requirement, all legal new-host restrictions with original-entry-safe event reversal, converted identity/attachment teardown, actual sampled agenda/fleet/enhancement behavior, first-match search and shuffle, explicit same/different-holder mark costs, foreign supporting war-location fleet eligibility, rounded-up half current elder influence, turn expiry, snapshots, meaningful client choices and all matrix layers.
 
 ### event-interventions-five
 
@@ -2366,22 +2486,25 @@ Remaining assessment/work: Completed owner:428: optional sponsor rotation waiver
 
 Acceptance focus: No Inner Circle rotation on group entry; group rotation for enhancement; wrong card type and duplicate action rejection.
 
-### homeworld-replacement
+### homeworld-services-five
 
-Classification: extension-needed. Currently blocked: 2.
+Classification: extension-needed. Currently blocked: 0.
 
-Capability: Replace homeworld with loyalty and attachment transfer.
+Capability: Racial Homeworld replacement/loyalty, bounded self-damage restoration, ordered private draw retention, banked highest participation, live caste conversions and printed-Military fleet shielding.
 
 Cards:
 
-- Barren Worlds (owner:121; location; blocked)
-- Cosmopolis (owner:285; location; blocked)
+- Barren Worlds (owner:121; location; enabled)
+- Bio-Adaptive Shielding (owner:134; enhancement; enabled)
+- Cosmopolis (owner:285; location; enabled)
+- Megalopolis (owner:895; location; enabled)
+- Taralenn II (owner:1449; location; enabled)
 
-Existing code to inspect: replacement; location loyalty; effectiveTraits; readyHeal.
+Existing code to inspect: docs/homeworld-services-five.md; R1 replacement, Homeworlds, Used As and damage; R2:p12:e1,p25:e12,p51:e3-e6,p63:e8-e10,p76:e1,p98:e11,p99:e1,p118:e8-e10.
 
-Remaining assessment/work: Shared homeworld entry first. Barren Worlds adds bounded damage-for-restoration; Cosmopolis adds ordered return from five drawn cards.
+Remaining assessment/work: Complete: five full printings enabled; 39 native, five MatchSession and 68 exact-printing matrix checks pass (112 batch checks). Full regression: 26,277 tests across 302 files, including 18,110 matrix cases, zero failures. Compiler unchanged at 249 diagnostics, none added. Exact-five immutable-data audit passes; 434 prior fixture/client sources unchanged and two shared sponsorship probes now respect printed ambassador-only restrictions revealed by the unchanged stratified sampler (48 matrix and 134 native sponsor regressions pass). Pool 1022 enabled /694 blocked /13 overlay-linked. No unfinished work; stop after this batch.
 
-Acceptance focus: Limited current-race homeworld only, attachment transfer without entry retriggers, dynamic loyalty, damage floor and original draw-order preservation.
+Acceptance focus: Foreign-supplied free Limited replacement with attachment transfer, persistent racial identity across capture/blanking and vacancy gates; paid influence/Military floor; five-card draw/private ordered return; deferred one-conflict binding and unique highest; real converted attacks without creating actual Psi; attack-only resistance, Ready healing and discard service; snapshots, reversal, meaningful client choices and all matrix layers.
 
 ### temporary-influence-duration
 

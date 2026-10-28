@@ -1,3 +1,10 @@
+import {selectiveIds,probeSelective} from "../selective-conflicts-five-fixtures";
+import {benefitIds,probeBenefit} from "../conflict-benefit-choices-five-fixtures";
+import {participationControlIds,probeParticipationControl as probeParticipationControlsBatch} from "../participation-controls-five-fixtures";
+import {combatConsequenceIds,probeCombatConsequence} from "../combat-consequences-five-fixtures";
+import {fleetOpportunityIds,probeFleetOpportunity} from "../fleet-opportunities-five-fixtures";
+import {persistentFleetIds,probePersistentFleet} from "../persistent-fleet-five-fixtures";
+import {homeworldServiceIds,probeHomeworldService} from "../homeworld-services-five-fixtures";
 import {interventionIds,probeIntervention} from "../event-interventions-five-fixtures";
 import {corporateIds,probeCorporate} from "../corporate-services-five-fixtures";
 import {allegianceIds,probeAllegiance} from "../conflict-allegiance-five-fixtures";
@@ -348,6 +355,13 @@ export function probeSpot(plan: CardTestPlan): void {
  * attack exchange / participation / influence floors.
  */
 export function probeCore(plan: CardTestPlan): void {
+  if(selectiveIds.includes(plan.card.id)){probeSelective(plan.card);return;}
+  if(benefitIds.includes(plan.card.id)){probeBenefit(plan.card);return;}
+  if(participationControlIds.includes(plan.card.id)){probeParticipationControlsBatch(plan.card);return;}
+  if(combatConsequenceIds.includes(plan.card.id)){probeCombatConsequence(plan.card);return;}
+  if(fleetOpportunityIds.includes(plan.card.id)){probeFleetOpportunity(plan.card);return;}
+  if(persistentFleetIds.includes(plan.card.id)){probePersistentFleet(plan.card);return;}
+  if(homeworldServiceIds.includes(plan.card.id)){probeHomeworldService(plan.card);return;}
   if(interventionIds.includes(plan.card.id)){probeIntervention(plan.card);return;}
   if(corporateIds.includes(plan.card.id)){probeCorporate(plan.card);return;}
   if(allegianceIds.includes(plan.card.id)){probeAllegiance(plan.card);return;}
@@ -457,6 +471,13 @@ export function probeCore(plan: CardTestPlan): void {
  * Also asserts the nearest illegal neighbor when a target kind exists.
  */
 export function probeMechanism(plan: CardTestPlan): void {
+  if(selectiveIds.includes(plan.card.id)){probeSelective(plan.card);return;}
+  if(benefitIds.includes(plan.card.id)){probeBenefit(plan.card);return;}
+  if(participationControlIds.includes(plan.card.id)){probeParticipationControlsBatch(plan.card);return;}
+  if(combatConsequenceIds.includes(plan.card.id)){probeCombatConsequence(plan.card);return;}
+  if(fleetOpportunityIds.includes(plan.card.id)){probeFleetOpportunity(plan.card);return;}
+  if(persistentFleetIds.includes(plan.card.id)){probePersistentFleet(plan.card);return;}
+  if(homeworldServiceIds.includes(plan.card.id)){probeHomeworldService(plan.card);return;}
   if(interventionIds.includes(plan.card.id)){probeIntervention(plan.card);return;}
   if(corporateIds.includes(plan.card.id)){probeCorporate(plan.card);return;}
   if(allegianceIds.includes(plan.card.id)){probeAllegiance(plan.card);return;}
@@ -2538,6 +2559,13 @@ export function probeMechanism(plan: CardTestPlan): void {
  * Asserts type eligibility and, for fleet-AOE aftermaths, that each fleet is a participant target.
  */
 export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefinition, interactType: CardType): void {
+  if(selectiveIds.includes(plan.card.id)){probeSelective(plan.card,counterpart);return;}
+  if(benefitIds.includes(plan.card.id)){probeBenefit(plan.card,counterpart);return;}
+  if(participationControlIds.includes(plan.card.id)){probeParticipationControlsBatch(plan.card,counterpart);return;}
+  if(combatConsequenceIds.includes(plan.card.id)){probeCombatConsequence(plan.card,counterpart);return;}
+  if(fleetOpportunityIds.includes(plan.card.id)){probeFleetOpportunity(plan.card,counterpart);return;}
+  if(persistentFleetIds.includes(plan.card.id)){probePersistentFleet(plan.card,counterpart);return;}
+  if(homeworldServiceIds.includes(plan.card.id)){probeHomeworldService(plan.card,counterpart);return;}
   if(interventionIds.includes(plan.card.id)){probeIntervention(plan.card,counterpart);return;}
   if(corporateIds.includes(plan.card.id)){probeCorporate(plan.card,counterpart);return;}
   if(allegianceIds.includes(plan.card.id)){probeAllegiance(plan.card,counterpart);return;}
@@ -2927,6 +2955,13 @@ export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefini
  * Layer: property — short sequence keeps invariants after the card is in the match.
  */
 export function probeProperty(plan: CardTestPlan): void {
+  if(selectiveIds.includes(plan.card.id)){probeSelective(plan.card);return;}
+  if(benefitIds.includes(plan.card.id)){probeBenefit(plan.card);return;}
+  if(participationControlIds.includes(plan.card.id)){probeParticipationControlsBatch(plan.card);return;}
+  if(combatConsequenceIds.includes(plan.card.id)){probeCombatConsequence(plan.card);return;}
+  if(fleetOpportunityIds.includes(plan.card.id)){probeFleetOpportunity(plan.card);return;}
+  if(persistentFleetIds.includes(plan.card.id)){probePersistentFleet(plan.card);return;}
+  if(homeworldServiceIds.includes(plan.card.id)){probeHomeworldService(plan.card);return;}
   if(interventionIds.includes(plan.card.id)){probeIntervention(plan.card);return;}
   if(corporateIds.includes(plan.card.id)){probeCorporate(plan.card);return;}
   if(allegianceIds.includes(plan.card.id)){probeAllegiance(plan.card);return;}

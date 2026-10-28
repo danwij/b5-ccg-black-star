@@ -6,6 +6,7 @@ const RULESET = "published-original-v1";
 
 /** Target-ish strings from event / aftermath / activated behaviors. */
 type BehaviorTarget =
+  | "state"
   | "initiator-agenda"
   | "initiator-faction"
   | "none"
@@ -364,6 +365,32 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
  * Type-interaction tests expand against every enabled owner card of each type.
  */
 export function interactionTypesFor(card: CardDefinition, behavior: Behavior | undefined): CardType[] {
+  if(card.id==="owner:79")return ["fleet"];
+  if(card.id==="owner:284")return ["character"];
+  if(behavior?.conflict?.benefitChoice==="ghost")return ["character","fleet"];
+  if(behavior?.conflict?.targetAssetTypes)return behavior.conflict.targetAssetTypes;
+  if(behavior?.conflict?.benefitChoice==="night" || behavior?.aftermath?.benefitSettlement)return ["character"];
+
+  if(card.id==="owner:32")return ["character","fleet"];
+  if(card.id==="owner:489")return ["conflict","fleet"];
+  if(card.id==="owner:554")return ["character"];
+  if(["owner:1027","owner:1700"].includes(card.id))return ["fleet"];
+  if(["owner:31","owner:1164","owner:1195"].includes(card.id))return ["fleet"];
+  if(card.id==="owner:710")return ["character"];
+  if(card.id==="owner:1436")return ["character","fleet"];
+  if(card.id==="owner:111" || card.id==="owner:865")return ["conflict"];
+  if(card.id==="owner:266")return ["fleet"];
+  if(card.id==="owner:466")return ["character","fleet","conflict"];
+  if(card.id==="owner:1403")return ["character","fleet"];
+  if(card.id==="owner:47")return [];
+  if(card.id==="owner:292")return ["enhancement"];
+  if(card.id==="owner:358")return ["fleet","agenda"];
+  if(card.id==="owner:641")return ["fleet","enhancement"];
+  if(card.id==="owner:1325")return ["fleet"];
+  if(card.id==="owner:134")return ["fleet"];
+  if(card.id==="owner:1449")return ["character"];
+  if(card.id==="owner:895")return ["character","fleet"];
+  if(card.id==="owner:121" || card.id==="owner:285")return ["location","enhancement"];
   if(["owner:674","owner:939","owner:1504"].includes(card.id))return ["character"];
   if(card.id==="owner:703")return ["enhancement"];
   if(card.id==="owner:1564")return [];
@@ -1025,6 +1052,13 @@ function mechanismKeysFor(behavior: Behavior | undefined, vanilla: boolean): str
   if(behavior.discardRecoveryActions)keys.add("flag:discardRecoveryActions");
   if (behavior.character?.sponsorAsNeutral) keys.add("flag:sponsorAsNeutral");
   if (behavior.character?.forbidSponsorRaces) keys.add("flag:forbidSponsorRaces");
+  if(behavior.conflict?.targetlessMilitary)keys.add("flag:targetlessMilitary");
+  if(behavior.conflict?.participantTensionOffer)keys.add("flag:participantTensionOffer");
+  if(behavior.conflict?.targetAssetTrait)keys.add("flag:assetTrait");
+  if(behavior.conflict?.targetAssetWarFaction)keys.add("flag:assetWarFaction");
+  if(behavior.conflict?.targetAssetTypes)for(const type of behavior.conflict.targetAssetTypes)keys.add(`flag:assetTarget:${type}`);
+  if(behavior.conflict?.benefitChoice)keys.add(`flag:conflictBenefit:${behavior.conflict.benefitChoice}`);
+  if(behavior.aftermath?.benefitSettlement)keys.add(`flag:aftermathBenefit:${behavior.aftermath.benefitSettlement}`);
   if (behavior.character?.activated?.orderedDiscard || behavior.enhancement?.activated?.orderedDiscard) keys.add("flag:orderedDiscard");
   if (behavior.character?.sponsorAnyFaction) keys.add("flag:characterSponsorAnyFaction");
   if (behavior.character?.sponsorIntoFactionWithMarks) keys.add("flag:sponsorIntoFactionWithMarks");

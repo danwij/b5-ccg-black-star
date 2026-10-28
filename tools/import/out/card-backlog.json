@@ -2,10 +2,286 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 699,
-  "assessedBlockedCount": 43,
-  "unreviewedCount": 656,
+  "blockedCount": 664,
+  "assessedBlockedCount": 41,
+  "unreviewedCount": 623,
   "tasks": [
+    {
+      "id": "selective-conflicts-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:79",
+          "name": "Annex Neutral World",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "All participants may increase their tension toward the initiator of this conflict by +1.  If successful, gain +1 Influence.  Gain an additional +1 Influence if you win the conflict by 10 or more."
+        },
+        {
+          "id": "owner:146",
+          "name": "Blind the Watchers",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "Requires 1 Shadow Mark to initiate.  Military may be used in this conflict.  Target a Ranger character, group or fleet.  If successful, discard the target if it is a group or neutralize the target card if it is not a group."
+        },
+        {
+          "id": "owner:284",
+          "name": "Corrupted Destiny",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "Target one character.  If successful, and for every additional 10 by which this conflict succeeds, the target must purge one Destiny Mark.  If he has no Destiny Marks remaining, he must gain Doom Marks instead."
+        },
+        {
+          "id": "owner:588",
+          "name": "Ghost Ship",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "Target another player. Psi may be used to oppose this conflict. If successful, you may neutralize a character and/or a fleet of your choice controlled by the target. If you succeed by 10 or more, gain +1 power."
+        },
+        {
+          "id": "owner:1433",
+          "name": "Surgical Strike",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "Target a location, non-major agenda, or group controlled by a faction with whom you are at war. If successful, discard the target, gain +1 influence, and place this conflict on the bottom of your discard pile."
+        }
+      ],
+      "capability": "Targetless military declarations, per-participating-faction tension offers, shared Ranger/war/non-Major asset filters, alternate-source ability choices, excess mark-purge substitution, optional per-type neutralization rewards and bottom-of-discard conflict placement",
+      "evidence": "docs/selective-conflicts-five.md; R1 conflict resolution, marks, directed tensions and ordered discards; C16,C17,C19,C49",
+      "gap": "Complete: 50 native, five MatchSession and 80 exact-printing matrix cases (135 batch checks); full regression 26,939 tests across 314 files including all 18,501 matrix cases, zero failures. Compiler 249 baseline diagnostics, no additions. Exact-five/immutable-data audit passes; all 483 previous fixture/client sources and six completed uncommitted batches are preserved. Source ability permissions initialize before target branches; targetless Military and face-down agenda labels/logs are covered. Pool 1052 enabled /664 blocked /13 overlay-linked. No unfinished work; stop after this batch.",
+      "acceptance": "Both outcome tension options; no invented target; Shadow gate and Ranger types; Military on both sides versus opposition-only Psi with explicit ability choice; mandatory Destiny purge and excess Doom; optional zero/one/two recipients with one of each type; exact entry generations; actual war and non-Major agenda legality; fixed margin rewards, permanent power, bottom discard history, scoped reversal, snapshots, semantic clients and all five matrix layers.",
+      "blockedCount": 0
+    },
+    {
+      "id": "conflict-benefit-choices-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:663",
+          "name": "Humanitarian Aid",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "Target a race that was the target of a won war conflict last turn.   If successful, Babylon 5 gains +2 influence, and each faction of the target race gains +1 influence."
+        },
+        {
+          "id": "owner:996",
+          "name": "Night of the Long Knives",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "Target a player with an unrest of 4 or 5. For every 5 points by which this conflict succeeds, you may neutralize one character of your choice controlled by the target."
+        },
+        {
+          "id": "owner:1176",
+          "name": "Put on the Squeeze",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "Target an aftermath, group, or enhancement in another faction  If successful, the owner must either discard the target or discard any 4 cards from his hand."
+        },
+        {
+          "id": "owner:1041",
+          "name": "Opportunity Knocks",
+          "type": "aftermath",
+          "coverage": "enabled",
+          "effectiveText": "Rotate a Corporate character you control to play this aftermath. The conflict's initiator must transfer 1 influence to the faction that provided the single most opposition. (Discard this aftermath after play.)"
+        },
+        {
+          "id": "owner:1254",
+          "name": "Rise to Power",
+          "type": "aftermath",
+          "coverage": "enabled",
+          "effectiveText": "Rotate your ambassador and one other character you control with at least 3 Intrigue.  Purge up to two Destiny marks from your ambassador. Gain 1 influence for each mark purged. Ambassador gains a Doom mark."
+        }
+      ],
+      "capability": "Prior-war race eligibility, optional grouped neutralization rewards, original-owner asset or private-hand payments, unique-opposition transfers and retained aftermath influence with explicit mark payments",
+      "evidence": "docs/conflict-benefit-choices-five.md; R1 aftermath, transfers and neutralization; R2:p95:e6-e9,p101:e3-e4",
+      "gap": "Complete: 44 native, five MatchSession and 68 exact-printing matrix cases (117 batch checks); full regression 26,804 tests across 312 files including all 18,421 matrix cases, zero failures. Compiler 249 baseline diagnostics, no additions. Exact-five/immutable-data audit passes and all 480 prior fixture/client sources plus five previous uncommitted batches are preserved. R2:p128:e5 Ulkesh supporting-row cleanup exception and resolved opposition history are covered. Pool 1047 enabled /669 blocked /13 overlay-linked. No unfinished work; stop after this batch.",
+      "acceptance": "Full printed text; exact original entries, optional zero recipients and purge quantity, original owner choices, effective card types and uncontrolled globals, Corporate and distinct Intrigue payer rotation, floor-three transfers, source-dependent influence teardown, snapshots, scoped reversal receipts, semantic clients and all five matrix layers.",
+      "blockedCount": 0
+    },
+    {
+      "id": "participation-controls-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:32",
+          "name": "Additional Force",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Target one of your characters or fleets that attacked this turn.  The target is now supporting or opposing (your choice) the same conflict with the same ability."
+        },
+        {
+          "id": "owner:489",
+          "name": "Eyes on the Border",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Rotate a Ranger character you control and target either a war conflict or a Military conflict which requires Shadow Marks to initiate.  The next fleet which rotates to support the conflict applies only half its support during resolution."
+        },
+        {
+          "id": "owner:554",
+          "name": "From the Sidelines",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Target any character. This turn, when that character rotates to support or oppose a conflict, he does not become a conflict participant, though his ability is still applied during resolution."
+        },
+        {
+          "id": "owner:1027",
+          "name": "Null Field",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Target up to 4 fleets you control; those fleets cannot attack or be attacked this turn.  Or target a fleet with no leader that is opposing a conflict you initiated. It applies no opposition at resolution."
+        },
+        {
+          "id": "owner:1700",
+          "name": "Withdrawal",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Target a participating fleet you control.  The fleet is no longer participating in any conflicts.  If this was the only fleet that attacked or opposed its conflict, that conflict is now uncontested."
+        }
+      ],
+      "capability": "Attack-to-support/opposition transitions, next support-rotation resolution multipliers, live strength without participant identity, selected fleet protection, guarded all-conflict withdrawal and explicit contested-state restoration",
+      "evidence": "docs/participation-controls-five.md; R1 participants, attack roles, uncontested and current abilities; C16,C17,C18,C48; R2:p45:e3,p76:e6,p82:e8",
+      "gap": "Complete: five full printings enabled; 40 native, five MatchSession and 62 exact-printing matrix checks pass (107 batch checks). Full regression: 26,687 tests across 310 files, including all 18,353 matrix cases, zero failures. Compiler remains at 249 baseline diagnostics, no additions after canonical literal-union display ordering. Exact-five immutable-data audit passes; all 477 prior fixture/client sources and four complete uncommitted batches are preserved. Automated Fleet support now shares the resolution halving pipeline and prior regressions pass. Pool 1042 enabled /674 blocked /13 overlay-linked. No unfinished work; stop after this batch.",
+      "acceptance": "Actual attack ability/history and explicit role choice without another rotation; neutralized automatic recipients remain zero strength; preserve attack provenance for contest; first true fleet support rotation only, rounded half at resolution; nonparticipant strength bypasses Mutual Understanding and composes with Hour of the Wolf without attack or aftermath identity; zero-to-four selected protection, opposing leaderless mode; fleet and leader withdrawal, old/new contest status, source/target generations, real reversal, snapshots, semantic clients and all five matrix layers.",
+      "blockedCount": 0
+    },
+    {
+      "id": "combat-consequences-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:31",
+          "name": "Act of War",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Play when an attack has been made against one of your fleets since your last action. Increase your tension toward the race whose fleet attacked your fleet by 1.  If your tension toward that race is now at 5, your two races are now at War."
+        },
+        {
+          "id": "owner:710",
+          "name": "Intolerable Interference",
+          "type": "aftermath",
+          "coverage": "enabled",
+          "effectiveText": "Play after a conflict you initiated.  Target one player who opposed your conflict, or attacked one of your characters, but who was not a target of the conflict.  Increase your tension toward that player by 2.  (Discard this aftermath after play.)"
+        },
+        {
+          "id": "owner:1164",
+          "name": "Public Apology",
+          "type": "aftermath",
+          "coverage": "enabled",
+          "effectiveText": "If the initiator of the conflict neutralized another player's fleet in an attack, his ambassador loses 2 Diplomacy, he loses 1 influence and his unrest grows by 1.  The player whose fleet was attacked gains 1 influence.  (Discard this aftermath after play.)"
+        },
+        {
+          "id": "owner:1195",
+          "name": "Ramming",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Target one of your fleets that was attacked and neutralized.  Purge a Destiny Mark.  The fleet that attacked your fleet takes damage equal to your neutralized fleet's base Military."
+        },
+        {
+          "id": "owner:1436",
+          "name": "Survivor's Guilt",
+          "type": "aftermath",
+          "coverage": "enabled",
+          "effectiveText": "The target player must immediately discard two cards from the top of his deck for each of his characters and fleets that was neutralized in the conflict. The number of cards discarded through this aftermath cannot be greater than the target's current influence rating.  (Discard this aftermath after play.)"
+        }
+      ],
+      "capability": "Completed fleet attack provenance, neutralization receipts, since-last-action political responses, current base-Military retaliation, explicit aftermath combat qualifiers and capped ordered casualty milling",
+      "evidence": "docs/combat-consequences-five.md; R1 base ability, aftermath targets, attacks and politics; C12,C30,C50; R2:p28:e10,p30:e10,p82:e1-e8,p136:e6",
+      "gap": "Complete: five full printings enabled; 34 native, five MatchSession and 56 exact-printing matrix checks pass (95 batch checks). Full regression: 26,580 tests across 308 files, including all 18,291 matrix cases, zero failures. Compiler unchanged at 249 diagnostics, none added. Exact-five immutable-data audit passes; all 474 prior fixture/client sources and three completed uncommitted batches are preserved. Pool 1037 enabled /679 blocked /13 overlay-linked. No unfinished work; stop after this batch.",
+      "acceptance": "Real attacks, damage/neutralization and source generations; initiator versus victim; printed Lost/Military requirements and non-Participant initiating faction scope; additional criteria survive outcome overrides; race/faction tensions and actual war declaration; current fully-healed base Military rather than zero current ability; chosen mark holder and historical attacker; printed-text purge reversal; capped public ordered deck discards; aftermath protection, departure, snapshots, semantic clients and all matrix layers.",
+      "blockedCount": 0
+    },
+    {
+      "id": "fleet-opportunities-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:111",
+          "name": "Automated Fleet",
+          "type": "fleet",
+          "coverage": "enabled",
+          "effectiveText": "Unique. If you have at least 10 influence, you may play this fleet directly from your hand immediately after winning a Crusade conflict (as if it was an aftermath). While this fleet is supporting a Crusade conflict you may cause it to add an additional 15 support at resolution, but you must then discard it at the end of the turn and all races' tensions toward you increase by 2."
+        },
+        {
+          "id": "owner:266",
+          "name": "Conquest Fleet",
+          "type": "fleet",
+          "coverage": "enabled",
+          "effectiveText": "Each time this fleet attacks and neutralizes another fleet, place a number of Chaos tokens on this fleet equal to half the other fleet's printed Military. Remove a Chaos Token from this fleet to negate one State of Free Trade for the rest of this turn."
+        },
+        {
+          "id": "owner:466",
+          "name": "Excalibur",
+          "type": "fleet",
+          "coverage": "enabled",
+          "effectiveText": "Rotate when you promote a Crusade or Explorer character to reduce the cost by 4. Excalibur has +3 damage resistance during attacks involving a Drakh Fleet. Excalibur has +1 Military for each Crusade character you control. Excalibur applies +7 support at resolution if supporting a Crusade or Explorer conflict."
+        },
+        {
+          "id": "owner:865",
+          "name": "Marata Fleet",
+          "type": "fleet",
+          "coverage": "enabled",
+          "effectiveText": "Multiple. If you have at least 10 influence, you may play this fleet directly from your hand immediately after winning an Explorer conflict (as if it was an aftermath). Damage to this fleet may not be removed or repaired."
+        },
+        {
+          "id": "owner:1403",
+          "name": "Stirring Rebuke",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Play if your ambassador was attacked since your last action. The attacker suffers damage equal to half the amount of damage that your ambassador took during the attack."
+        }
+      ],
+      "capability": "Winning-trait fleet entry, optional resolution support, attack occurrence history and source-local Chaos, turn-scoped Free Trade negation, optional promotion rotation discounts and damage-removal prohibition",
+      "evidence": "docs/fleet-opportunities-five.md; R1 aftermath, attacks, promotion and damage; C12,C50,C48; R2:p15:e9,p68:e11-e12,p101:e13",
+      "gap": "Complete: five full printings enabled; 30 native, five MatchSession and 68 exact-printing matrix checks pass (103 batch checks). Full regression: 26,485 tests across 306 files, including all 18,235 matrix cases, zero failures. Compiler unchanged at 249 diagnostics, none added. Exact-five immutable-data audit passes; all 471 prior fixture/client sources and two previous completed uncommitted batches are preserved. Pool 1032 enabled /684 blocked /13 overlay-linked. No unfinished work; stop after this batch.",
+      "acceptance": "Threshold and winning-trait gates; multiple Marata copies without aftermath slots; real card-play history; optional support and immediate directed tensions with delayed discard; actual attack-only printed Military Chaos awards; legal state choices, token payment and expiry; Excalibur live character count, attack resistance, resolution support and optional promotion price; historical actual ambassador damage and meaningful occurrence choice; snapshot/restart, reversal, semantic client actions and all five matrix layers.",
+      "blockedCount": 0
+    },
+    {
+      "id": "persistent-fleet-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:47",
+          "name": "Aggressive Action",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "Target another faction.  Diplomacy may be used in this conflict.  If successful, return this conflict to your hand.  In addition, you may choose during resolution either to gain +1 influence or to cause your target to lose 1 influence."
+        },
+        {
+          "id": "owner:292",
+          "name": "Covering Weaknesses",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Requires 1 Vorlon Mark to play.  Move an enhancement on a card you control to any other card you control that is a valid target for the enhancement."
+        },
+        {
+          "id": "owner:358",
+          "name": "Detailed Data Analysis",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "Intrigue may be used to oppose this conflict. Babylon 5 fleets and Excalibur may support this conflict using Military. If successful, this conflict becomes an enhancement on your agenda. This enhancement grants you +1 power."
+        },
+        {
+          "id": "owner:641",
+          "name": "High-Tech Weapons",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "Target a fleet you control. If successful, search your deck for the first Fleet Enhancement you find and take it into your hand, and this card becomes a Fleet Enhancement on the target which gives the target +3 Military."
+        },
+        {
+          "id": "owner:1325",
+          "name": "Shadow Aid",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "If successful, this conflict becomes a faction enhancement.  The enhancement allows you to purge 2 Shadow Marks to add Military equal to half the Shadow's Influence to one fleet that is supporting a war conflict targeting a location."
+        }
+      ],
+      "capability": "Chosen conflict influence rewards, reversible legal enhancement relocation, agenda-attached ongoing power, first Fleet Enhancement search and selected two-mark fleet aid",
+      "evidence": "docs/persistent-fleet-five.md; R1 conflict result, attachment, marks and search; C48; R2:p15:e9,p26:e12,p101:e13,p136:e12",
+      "gap": "Complete: five full printings enabled; 43 native, five MatchSession and 57 exact-printing matrix checks pass (105 batch checks). Full regression: 26,382 tests across 304 files, including 18,167 matrix cases, zero failures. Compiler unchanged at 249 diagnostics, none added. Exact-five immutable-data audit passes; 438 prior fixture/client sources unchanged and one shared A Warning probe corrected for foreign-initiated multisided conflicts (86 matrix and 51 native response regressions pass). Previous uncommitted homeworld batch preserved. Pool 1027 enabled /689 blocked /13 overlay-linked. No unfinished work; stop after this batch.",
+      "acceptance": "Actual declaration and resolution continuation, gain/loss/decline, printed event cost and Vorlon requirement, all legal new-host restrictions with original-entry-safe event reversal, converted identity/attachment teardown, actual sampled agenda/fleet/enhancement behavior, first-match search and shuffle, explicit same/different-holder mark costs, foreign supporting war-location fleet eligibility, rounded-up half current elder influence, turn expiry, snapshots, meaningful client choices and all matrix layers.",
+      "blockedCount": 0
+    },
     {
       "id": "event-interventions-five",
       "category": "extension-needed",
@@ -4629,29 +4905,50 @@
       "blockedCount": 0
     },
     {
-      "id": "homeworld-replacement",
+      "id": "homeworld-services-five",
       "category": "extension-needed",
       "cards": [
         {
           "id": "owner:121",
           "name": "Barren Worlds",
           "type": "location",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Multiple. May replace a Limited location that is the Homeworld of the race controlling it, transferring all attached cards. When played, this Location becomes loyal to the race that controls it, and becomes the \"Homeworld\" (boldface) of that race. Rotate this location and apply any amount of damage to it, that would not lower its Military below 5, to restore an equal amount of influence. Remove 1 point of damage from this Location during each Ready Round."
+        },
+        {
+          "id": "owner:134",
+          "name": "Bio-Adaptive Shielding",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "Target a fleet you control. You may target Excalibur or Victory for -12 cost. Cannot become a faction enhancement. The target gains +2 damage resistance for every 5 points of its printed Military.  Remove 2 points of damage from the target at the start of each ready round. As an action, discard this enhancement to remove all damage from the target."
         },
         {
           "id": "owner:285",
           "name": "Cosmopolis",
           "type": "location",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Multiple. May replace a Limited location that is the Homeworld of the race controlling it, transferring all attached cards. When played, this Location becomes loyal to the race that controls it, and becomes the \"Homeworld\" (boldface) of that race. Rotate to draw 5 cards from your deck, then place 4 of those cards back on top of your deck without changing their order."
+        },
+        {
+          "id": "owner:895",
+          "name": "Megalopolis",
+          "type": "location",
+          "coverage": "enabled",
+          "effectiveText": "Multiple. May replace a Limited location that is the Homeworld of the race controlling it, transferring all attached cards. When played, this Location becomes loyal to the race that controls it, and becomes the \"Homeworld\" (boldface) of that race. Rotate and target a non-ambassador character of your race or a fleet of your race. For the rest of this turn, the target may support or oppose one conflict using its highest ability, no matter which ability would normally be appropriate."
+        },
+        {
+          "id": "owner:1449",
+          "name": "Taralenn II",
+          "type": "location",
+          "coverage": "enabled",
+          "effectiveText": "Location's Military may only be used to oppose conflicts targeting this location.  Rotate and target a Minbari character.  For the rest of the turn, if that character's Caste is Warrior, he may use his Leadership as Intrigue; if Religious, he may use his Diplomacy as Psi; if Worker, he may use his Intrigue as Diplomacy."
         }
       ],
-      "capability": "Replace homeworld with loyalty and attachment transfer",
-      "evidence": "replacement; location loyalty; effectiveTraits; readyHeal",
-      "gap": "Shared homeworld entry first. Barren Worlds adds bounded damage-for-restoration; Cosmopolis adds ordered return from five drawn cards.",
-      "acceptance": "Limited current-race homeworld only, attachment transfer without entry retriggers, dynamic loyalty, damage floor and original draw-order preservation.",
-      "blockedCount": 2
+      "capability": "Racial Homeworld replacement/loyalty, bounded self-damage restoration, ordered private draw retention, banked highest participation, live caste conversions and printed-Military fleet shielding",
+      "evidence": "docs/homeworld-services-five.md; R1 replacement, Homeworlds, Used As and damage; R2:p12:e1,p25:e12,p51:e3-e6,p63:e8-e10,p76:e1,p98:e11,p99:e1,p118:e8-e10",
+      "gap": "Complete: five full printings enabled; 39 native, five MatchSession and 68 exact-printing matrix checks pass (112 batch checks). Full regression: 26,277 tests across 302 files, including 18,110 matrix cases, zero failures. Compiler unchanged at 249 diagnostics, none added. Exact-five immutable-data audit passes; 434 prior fixture/client sources unchanged and two shared sponsorship probes now respect printed ambassador-only restrictions revealed by the unchanged stratified sampler (48 matrix and 134 native sponsor regressions pass). Pool 1022 enabled /694 blocked /13 overlay-linked. No unfinished work; stop after this batch.",
+      "acceptance": "Foreign-supplied free Limited replacement with attachment transfer, persistent racial identity across capture/blanking and vacancy gates; paid influence/Military floor; five-card draw/private ordered return; deferred one-conflict binding and unique highest; real converted attacks without creating actual Psi; attack-only resistance, Ready healing and discard service; snapshots, reversal, meaningful client choices and all matrix layers.",
+      "blockedCount": 0
     },
     {
       "id": "temporary-influence-duration",
@@ -4701,24 +4998,6 @@
       "id": "owner:28",
       "name": "Accommodations",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:31",
-      "name": "Act of War",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:32",
-      "name": "Additional Force",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:47",
-      "name": "Aggressive Action",
-      "type": "conflict",
       "category": "unreviewed"
     },
     {
@@ -4812,12 +5091,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:79",
-      "name": "Annex Neutral World",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:80",
       "name": "Anti-Psi Training",
       "type": "event",
@@ -4878,12 +5151,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:111",
-      "name": "Automated Fleet",
-      "type": "fleet",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:115",
       "name": "Babylon 5 Unrest",
       "type": "enhancement",
@@ -4920,12 +5187,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:134",
-      "name": "Bio-Adaptive Shielding",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:136",
       "name": "Black Market",
       "type": "conflict",
@@ -4947,12 +5208,6 @@
       "id": "owner:144",
       "name": "Blaylock",
       "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:146",
-      "name": "Blind the Watchers",
-      "type": "conflict",
       "category": "unreviewed"
     },
     {
@@ -5196,12 +5451,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:266",
-      "name": "Conquest Fleet",
-      "type": "fleet",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:267",
       "name": "Conscription",
       "type": "event",
@@ -5250,12 +5499,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:284",
-      "name": "Corrupted Destiny",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:287",
       "name": "Councilor Na'Far",
       "type": "character",
@@ -5277,12 +5520,6 @@
       "id": "owner:291",
       "name": "Courtly Intrigue",
       "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:292",
-      "name": "Covering Weaknesses",
-      "type": "event",
       "category": "unreviewed"
     },
     {
@@ -5444,12 +5681,6 @@
     {
       "id": "owner:357",
       "name": "Destroy the Opposition",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:358",
-      "name": "Detailed Data Analysis",
       "type": "conflict",
       "category": "unreviewed"
     },
@@ -5628,12 +5859,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:466",
-      "name": "Excalibur",
-      "type": "fleet",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:470",
       "name": "Exodus",
       "type": "fleet",
@@ -5691,12 +5916,6 @@
       "id": "owner:488",
       "name": "Eyes and Ears",
       "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:489",
-      "name": "Eyes on the Border",
-      "type": "event",
       "category": "unreviewed"
     },
     {
@@ -5874,12 +6093,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:554",
-      "name": "From the Sidelines",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:557",
       "name": "Fulcrum of Power",
       "type": "agenda",
@@ -5967,12 +6180,6 @@
       "id": "owner:587",
       "name": "Gestalt",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:588",
-      "name": "Ghost Ship",
-      "type": "conflict",
       "category": "unreviewed"
     },
     {
@@ -6108,12 +6315,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:641",
-      "name": "High-Tech Weapons",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:642",
       "name": "Higher Calling",
       "type": "agenda",
@@ -6165,12 +6366,6 @@
       "id": "owner:658",
       "name": "How to Succeed in Business",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:663",
-      "name": "Humanitarian Aid",
-      "type": "conflict",
       "category": "unreviewed"
     },
     {
@@ -6279,12 +6474,6 @@
       "id": "owner:707",
       "name": "Interstellar Corporation",
       "type": "group",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:710",
-      "name": "Intolerable Interference",
-      "type": "aftermath",
       "category": "unreviewed"
     },
     {
@@ -6624,12 +6813,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:865",
-      "name": "Marata Fleet",
-      "type": "fleet",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:868",
       "name": "Marked Out",
       "type": "event",
@@ -6717,12 +6900,6 @@
       "id": "owner:893",
       "name": "Medical Database",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:895",
-      "name": "Megalopolis",
-      "type": "location",
       "category": "unreviewed"
     },
     {
@@ -6852,12 +7029,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:996",
-      "name": "Night of the Long Knives",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1005",
       "name": "No One Returns",
       "type": "contingency",
@@ -6936,12 +7107,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1027",
-      "name": "Null Field",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1028",
       "name": "Number One",
       "type": "character",
@@ -6987,12 +7152,6 @@
       "id": "owner:1040",
       "name": "Opportunism",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1041",
-      "name": "Opportunity Knocks",
-      "type": "aftermath",
       "category": "unreviewed"
     },
     {
@@ -7290,12 +7449,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1164",
-      "name": "Public Apology",
-      "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1170",
       "name": "Punitive Sanctions",
       "type": "conflict",
@@ -7317,12 +7470,6 @@
       "id": "owner:1174",
       "name": "Pushed to War",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1176",
-      "name": "Put on the Squeeze",
-      "type": "conflict",
       "category": "unreviewed"
     },
     {
@@ -7389,12 +7536,6 @@
       "id": "owner:1193",
       "name": "Rally the People",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1195",
-      "name": "Ramming",
-      "type": "event",
       "category": "unreviewed"
     },
     {
@@ -7515,12 +7656,6 @@
       "id": "owner:1253",
       "name": "Rise of the Republic",
       "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1254",
-      "name": "Rise to Power",
-      "type": "aftermath",
       "category": "unreviewed"
     },
     {
@@ -7676,12 +7811,6 @@
     {
       "id": "owner:1323",
       "name": "Severed Ties",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1325",
-      "name": "Shadow Aid",
       "type": "conflict",
       "category": "unreviewed"
     },
@@ -7842,12 +7971,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1403",
-      "name": "Stirring Rebuke",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1405",
       "name": "Stop Hostilities",
       "type": "conflict",
@@ -7908,21 +8031,9 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1433",
-      "name": "Surgical Strike",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1434",
       "name": "Surprising Allies",
       "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1436",
-      "name": "Survivor's Guilt",
-      "type": "aftermath",
       "category": "unreviewed"
     },
     {
@@ -7965,12 +8076,6 @@
       "id": "owner:1448",
       "name": "Talia Winters",
       "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1449",
-      "name": "Taralenn II",
-      "type": "location",
       "category": "unreviewed"
     },
     {
@@ -8546,12 +8651,6 @@
     {
       "id": "owner:1698",
       "name": "With Us or Against Us",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1700",
-      "name": "Withdrawal",
       "type": "event",
       "category": "unreviewed"
     },

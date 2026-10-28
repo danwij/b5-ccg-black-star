@@ -4,7 +4,7 @@ import type { AbilityName, MarkName, CardType } from "@b5/rules-api";
 export const ORIGINAL_HOST_DAMAGE_PRINTINGS:ReadonlySet<string>=new Set(["owner:1081"]);
 
 /** Reviewed predicates for a filtered main-deck search. */
-export type DeckSearchFilter = "location" | "contingency" | "conspiracy-requirement" | "brakiri-ambassador" | "brakiri-character-or-fleet" | "character" | "character-enhancement";
+export type DeckSearchFilter = "location" | "contingency" | "conspiracy-requirement" | "brakiri-ambassador" | "brakiri-character-or-fleet" | "character" | "character-enhancement" | "fleet-enhancement";
 
 export type CombatRestriction = "no-attacks-on-actor-characters" | "no-psi-attacks" | "no-attack" | "no-being-attacked" | "no-attack-damage" | "no-damage-when-attacked" | "no-large-fleet-attackers" | "ignore-leader-military";
 
@@ -13,7 +13,7 @@ export type ConflictPolicyKind = "stakes-marks" | "no-conflict-gains" | "dangero
 export type TurnRuleKind = "no-conflict-income" | "open-conflict-declarations" | "no-victory-checks" | "event-cost-surcharge" | "no-free-draws" | "relaxation" | "doom-rotation-damage" | "same-race-attack-damage" | "fleet-severe-to-leader" | "unrest-play-surcharge" | "halve-sponsored-abilities" | "location-sponsorship" | "extra-card-conflict" | "catchup-draw" | "ignore-player-power" | "avert-tension" | "block-transfers" | "bogged-down" | "ignore-aftermath-outcome" | "no-conflicts" | "open-season" | "military-elder-fleets-only";
 
 
-export interface AbilityConversion { source: AbilityName; as: AbilityName; }
+export interface AbilityConversion { source: AbilityName; as: AbilityName; whenTrait?:string; }
 
 export interface ReadyActionSpec {
   preserve: boolean;
@@ -50,8 +50,19 @@ export interface CouncilVoteSpec { pass:CouncilVoteAction[]; fail:CouncilVoteAct
 export type ParticipationPolicyKind = "leadership-risk"|"racial-fleet-bonus"|"highest"|"full-ability"|"own-conflicts";
 
 export type EffectOp =
+  | {op:"selectiveConflictBenefit";kind:"blind"|"corrupt"|"strike"}
+  | {op:"conflictBenefit";kind:"aid"|"night"|"squeeze"|"ghost"}
+  | {op:"aftermathBenefit";kind:"opportunity"|"rise";conflictId:string;payerId:string;amount:number}
+  | {op:"supplyWithoutParticipation"}
+  | {op:"halfNextFleetSupport"}
+  | {op:"afterAttackParticipation"}
+  | {op:"combatHistoryEvent";kind:"act-war"|"ramming"}
+  | {op:"combatAftermath";kind:"interference"|"apology"|"guilt";conflictId:string}
+  | {op:"ambassadorAttackDamage"}
+  | {op:"conflictInfluenceChoice"}
+  | {op:"moveEnhancement"}
   | {op:"racialEvent";kind:"power-play"|"reputation"|"wisdom"}
-  | {op:"participationPolicy";kind:ParticipationPolicyKind;requireInitiated?:boolean}
+  | {op:"participationPolicy";kind:ParticipationPolicyKind;requireInitiated?:boolean;oneConflict?:boolean}
   | {op:"scheduleDrawObligation";kind:"unique-conflict-winner"|"initiate-conflict";amount:number}
   | {op:"demoteReversibly"}
   | {op:"neutralizeReversibly"}
@@ -84,7 +95,7 @@ export type EffectOp =
   | {op:"grantChaosPerRaceInfluence";race:string;per:number}
   | {op:"oppositionPerInitiatorMarks";mark:MarkName}
   | {op:"readyWithdrawHost"}
-  | {op:"withdrawParticipation";anyController?:boolean}
+  | {op:"withdrawParticipation";anyController?:boolean;fleet?:boolean;clearContest?:boolean;rotate?:boolean}
   | {op:"blockTargetConflictParticipation"}
   | {op:"suppressOppositionAtResolution"}
   | {op:"banParticipationAbilityNextAction";ability:AbilityName}
@@ -226,7 +237,7 @@ export type EffectOp =
    * Focus Your Efforts: reduce one ability (≥2) by 2 and raise another by 2 (choice prompt).
    */
   | { op: "swapAbilitiesFocusEfforts" }
-  | { op: "grantCombatRestriction"; restriction: CombatRestriction; recipients?: "controlled-destiny-characters" | "target-faction-diplomats" }
+  | { op: "grantCombatRestriction"; restriction: CombatRestriction; recipients?: "selected" | "controlled-destiny-characters" | "target-faction-diplomats" }
   | { op: "searchDeck"; count: number }
   | { op: "filteredDeckSearch"; filter: DeckSearchFilter; selection: "first" | "choose"; count: number }
   | { op: "callVote" }
@@ -456,7 +467,7 @@ export type EffectOp =
   | { op: "attachSelfAsEnhancementOnConflictTarget" }
   /** Supplement Security: leave this conflict card in support as an unattached faction enhancement. */
   | { op: "attachSelfAsFactionEnhancement" }
-  | { op: "convertConflict"; cardType:"enhancement"|"aftermath"; target:"faction"|"conflict-target"|"ambassador"|"global"; subtypes:string[]; minimumMargin?:number; marginTokens?:string }
+  | { op: "convertConflict"; cardType:"enhancement"|"aftermath"; target:"faction"|"conflict-target"|"ambassador"|"agenda"|"global"; subtypes:string[]; minimumMargin?:number; marginTokens?:string }
   | { op: "fullyHealCharacter" }
   | { op: "protectFactionParticipantsWhenAttacked"; amount:number }
   | { op:"damageAttackingParticipantCharactersBeforeExchange";amount:number }
@@ -533,6 +544,14 @@ export interface AbilityActionSpec {
 }
 
 export interface EventBehavior {
+  afterAttackParticipation?:boolean;
+  targetOwnParticipantFleet?:boolean;
+  targetLeaderlessOpposingFleet?:boolean;
+  selectOwnFleetsUpTo?:number;
+  requireWarOrShadowMilitary?:boolean;
+  combatHistory?:"act-war"|"ramming";
+  ambassadorAttackRebuke?:boolean;
+  moveAttachedEnhancement?:boolean;
   forbidActorPsiCorps?:boolean;
   targetNeutralTeepWithFactionTrait?:string;
   targetTurnGainCost?:number;
@@ -717,6 +736,15 @@ export interface DiscardRecoveryAction {
 }
 
 export interface ActivatedBehavior {
+  negateFreeTradeChaos?:number;
+  purgeFactionMarkCost?:{mark:MarkName;amount:number};
+  targetSupportingWarLocation?:boolean;
+  halfElderFleetBoost?:"shadow"|"vorlon";
+  selfDamageRestoreFloor?:number;
+  drawKeepOrder?:{draw:number;keep:number};
+  targetActorRace?:boolean;
+  targetNonAmbassadorCharacter?:boolean;
+  casteConversions?:AbilityConversion[];
   readyCharacterSelection?: {trait:string;costEach:number};
   recoverNamedDiscard?: {name:string;forbidWonWarTargetLastTurn?:boolean};
   blankParticipantWeapons?: boolean;
@@ -815,8 +843,10 @@ export interface ActivatedBehavior {
   /** Payment: reduce printed ability by amount (D03 Non-Aligned payments). */
   printedPayment?: { ability: AbilityName; amount: number };
   target:
+    | "state"
     | "none"
     | "any-in-play"
+    | "character-or-fleet"
     | "character"
     | "controlled-character"
     | "fleet"
@@ -1237,6 +1267,7 @@ export interface GroupBehavior {
 /** Enhancement continuous / activated effects. */
 export interface HostBoostSpec { abilities: AbilityName[]; amount:number; influenceCost?:number; rotateSource?:boolean; hostActs?:boolean; oncePerTurn?:boolean; endDamage?:number; }
 export interface EnhancementBehavior {
+  powerWhileInPlay?:number;
   conflictWinCounter?: string;
   forbidOpposedElderSupport?: boolean;
   factionCharacterAbility?: {ability:AbilityName;amount:number};
@@ -1332,6 +1363,8 @@ export interface EnhancementBehavior {
   halfPsiOppositionForCharacterTarget?: string;
   psiCorpsCard?: boolean;
   hostAbilityRequiresReadySource?: boolean;
+  hostResistancePerPrintedMilitary?:{per:number;amount:number};
+  hostReadyHeal?:number;
   namedHostSponsorDiscount?: {names:string[];amount:number};
   cannotBecomeFactionEnhancement?: boolean;
   /** Transfer an existing attachment without sponsorship or a new entry. */
@@ -1508,6 +1541,12 @@ export interface MilitaryWhileBonus {
 
 /** Fleet continuous effects. */
 export interface FleetBehavior {
+  aftermathEntry?:{trait:string;minimumInfluence:number};
+  resolutionSupport?:{traits:string[];amount:number;optional?:boolean;discardAtEnd?:boolean;tensionTowardController?:number};
+  chaosPerNeutralizedPrintedMilitary?:number;
+  damageRemovalBlocked?:boolean;
+  militaryPerControlledCharacterTrait?:string;
+  promotionRotationDiscount?:{traits:string[];amount:number};
   opposeMilitaryMark?: MarkName;
   sponsorDuringShadowWar?: boolean;
   sponsorLocation?: { race?: string; names?: string[] };
@@ -1623,6 +1662,15 @@ export interface CrusadeBehavior {
 }
 
 export interface ConflictBehavior {
+  targetlessMilitary?:boolean;
+  participantTensionOffer?:boolean;
+  benefitChoice?:"aid"|"night"|"squeeze"|"ghost";
+  targetAssetTrait?:string;
+  targetAssetWarFaction?:boolean;
+  targetAssetNonMajor?:boolean;
+  targetAssetTypes?:CardType[];
+  targetAssetOtherFaction?:boolean;
+  babylonExcaliburMilitarySupport?:boolean;
   firstActionOnly?:boolean;
   resolveLast?:boolean;
   /** Offer the allowed native, alternate and converted abilities before rotating. */
@@ -1708,6 +1756,8 @@ export interface ConflictBehavior {
   };
   /** Target another faction (Divert Blame / Loss of Support). */
   targetFaction?: {
+    priorWonWarRace?:boolean;
+    raceWide?:boolean;
     otherFaction: boolean;
     requireMajorAgenda?: boolean;
     sameRace?: boolean;
@@ -1814,6 +1864,8 @@ export interface EnhancementOpenControlByPurge {
 }
 
 export interface AftermathBehavior {
+  benefitSettlement?:"opportunity"|"rise";
+  combatConsequence?:"interference"|"apology"|"guilt";
   anyCharacterTarget?:boolean;
   oncePerTurnGlobal?:boolean;
   requireBothElderMarkPlays?:boolean;
@@ -2199,6 +2251,9 @@ export interface AgendaBehavior {
 
 /** Location continuous effects. */
 export interface LocationBehavior {
+  multipleHomeworld?:boolean;
+  loyaltyToControllerOnEntry?:boolean;
+  readyHeal?:number;
   optionalSponsorDiscountPerNamedCard?: string;
   usableTextWhileCaptured?: boolean;
   removeWhenNeutralized?: boolean;
@@ -2279,6 +2334,41 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"event.level-the-playing-field",event:{influenceCost:1,target:"character-or-fleet",recordEffects:true,ops:[{op:"participationPolicy",kind:"highest"}]}}),
   behavior({id:"event.not-our-concern",event:{influenceCost:5,target:"faction",allowSelfFactionTarget:true,minTargetUnrest:3,recordEffects:true,ops:[{op:"participationPolicy",kind:"own-conflicts"}]}}),
   behavior({id:"event.not-in-vain",event:{influenceCost:4,target:"character",recordEffects:true,ops:[{op:"participationPolicy",kind:"full-ability"}]}}),
+  behavior({id:"conflict.annex-neutral-world",conflict:{conflictType:"military",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,targetlessMilitary:true,participantTensionOffer:true,onWin:[{op:"gainInfluence",amount:1}],winMarginOps:{atLeast:10,ops:[{op:"gainInfluence",amount:1}]}}}),
+  behavior({id:"conflict.blind-the-watchers",conflict:{conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,requireFactionMarks:{mark:"shadow",amount:1},chooseAlternateParticipation:true,allowAlternateParticipation:["military"],targetAnyInPlay:true,targetAssetTypes:["character","group","fleet"],targetAssetTrait:"Ranger",validateTargetEntries:true,onWin:[{op:"selectiveConflictBenefit",kind:"blind"}]}}),
+  behavior({id:"conflict.corrupted-destiny",conflict:{conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,targetCharacter:{supporting:false},validateTargetEntries:true,onWin:[{op:"selectiveConflictBenefit",kind:"corrupt"}]}}),
+  behavior({id:"conflict.ghost-ship",conflict:{conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,chooseAlternateParticipation:true,allowAlternateOpposition:["psi"],targetFaction:{otherFaction:true},benefitChoice:"ghost",onWin:[{op:"conflictBenefit",kind:"ghost"}],winMarginOps:{atLeast:10,ops:[{op:"powerBonus",amount:1}]}}}),
+  behavior({id:"conflict.surgical-strike",conflict:{conflictType:"military",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,targetAnyInPlay:true,targetAssetTypes:["location","agenda","group"],targetAssetWarFaction:true,targetAssetNonMajor:true,validateTargetEntries:true,onWin:[{op:"selectiveConflictBenefit",kind:"strike"}]}}),
+  behavior({id:"conflict.humanitarian-aid",conflict:{conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,targetFaction:{otherFaction:false,priorWonWarRace:true,raceWide:true},benefitChoice:"aid",onWin:[{op:"conflictBenefit",kind:"aid"}]}}),
+  behavior({id:"conflict.night-of-the-long-knives",conflict:{conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,targetFaction:{otherFaction:false,minUnrest:4},benefitChoice:"night",onWin:[{op:"conflictBenefit",kind:"night"}]}}),
+  behavior({id:"conflict.put-on-the-squeeze",conflict:{conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,targetAnyInPlay:true,targetAssetTypes:["aftermath","group","enhancement"],targetAssetOtherFaction:true,validateTargetEntries:true,benefitChoice:"squeeze",onWin:[{op:"conflictBenefit",kind:"squeeze"}]}}),
+  behavior({id:"aftermath.opportunity-knocks",aftermath:{benefitSettlement:"opportunity",needsWon:false,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:true,useSelectedFilter:false,target:"initiator-faction",anyPlayerMayPlay:true,validateTargetEntries:true,ops:[]}}),
+  behavior({id:"aftermath.rise-to-power",aftermath:{benefitSettlement:"rise",needsWon:true,needsParticipant:false,needsSupported:false,conflictTypes:["military"],immediate:false,useSelectedFilter:false,target:"initiator-faction",factionAftermath:true,remainsInPlay:true,validateTargetEntries:true,ops:[]}}),
+  behavior({id:"event.additional-force",event:{influenceCost:3,target:"character-or-fleet",afterAttackParticipation:true,recordEffects:true,ops:[{op:"afterAttackParticipation"}]}}),
+  behavior({id:"event.eyes-on-the-border",event:{influenceCost:1,target:"conflict",requireWarOrShadowMilitary:true,rotateControlledTrait:"Ranger",recordEffects:true,ops:[{op:"halfNextFleetSupport"}]}}),
+  behavior({id:"event.from-the-sidelines",event:{influenceCost:2,target:"character",recordEffects:true,ops:[{op:"supplyWithoutParticipation"}]}}),
+  behavior({id:"event.null-field",event:{influenceCost:4,target:"none",ops:[],modes:[{id:"protect",label:"Protect up to four controlled fleets",event:{influenceCost:4,target:"none",selectOwnFleetsUpTo:4,recordEffects:true,ops:[{op:"grantCombatRestriction",restriction:"no-attack",recipients:"selected"},{op:"grantCombatRestriction",restriction:"no-being-attacked",recipients:"selected"}]}},{id:"opposition",label:"Suppress a leaderless fleet opposing your conflict",event:{influenceCost:4,target:"fleet",targetLeaderlessOpposingFleet:true,recordEffects:true,ops:[{op:"suppressOppositionAtResolution"}]}}]}}),
+  behavior({id:"event.withdrawal",event:{influenceCost:4,target:"fleet",targetOwnParticipantFleet:true,recordEffects:true,ops:[{op:"withdrawParticipation",fleet:true,clearContest:true,rotate:false}]}}),
+  behavior({id:"event.act-of-war",event:{influenceCost:0,target:"faction",combatHistory:"act-war",recordEffects:true,ops:[{op:"combatHistoryEvent",kind:"act-war"}]}}),
+  behavior({id:"event.ramming",event:{influenceCost:0,target:"fleet",combatHistory:"ramming",recordEffects:true,purgeMarkCost:"destiny",ops:[{op:"combatHistoryEvent",kind:"ramming"}]}}),
+  behavior({id:"aftermath.intolerable-interference",aftermath:{combatConsequence:"interference",needsWon:false,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:true,useSelectedFilter:false,target:"any-faction",anyPlayerMayPlay:true,validateTargetEntries:true,ops:[]}}),
+  behavior({id:"aftermath.public-apology",aftermath:{combatConsequence:"apology",needsWon:false,needsParticipant:false,needsSupported:false,conflictTypes:["military"],immediate:true,useSelectedFilter:false,target:"any-faction",anyPlayerMayPlay:true,validateTargetEntries:true,ops:[]}}),
+  behavior({id:"aftermath.survivors-guilt",aftermath:{combatConsequence:"guilt",needsWon:false,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:true,useSelectedFilter:false,target:"any-faction",anyPlayerMayPlay:true,validateTargetEntries:true,ops:[]}}),
+  behavior({id:"fleet.automated-fleet",fleet:{aftermathEntry:{trait:"Crusade",minimumInfluence:10},resolutionSupport:{traits:["Crusade"],amount:15,optional:true,discardAtEnd:true,tensionTowardController:2}}}),
+  behavior({id:"fleet.marata-fleet",fleet:{aftermathEntry:{trait:"Explorer",minimumInfluence:10},damageRemovalBlocked:true}}),
+  behavior({id:"fleet.conquest-fleet",fleet:{chaosPerNeutralizedPrintedMilitary:2,activated:{rotate:false,allowRotated:true,target:"state",negateFreeTradeChaos:1,validateTargets:true,ops:[]}}}),
+  behavior({id:"fleet.excalibur",fleet:{promotionRotationDiscount:{traits:["Crusade","Explorer"],amount:4},attackResistanceAgainstFleetRaces:{races:["Drakh"],amount:3},militaryPerControlledCharacterTrait:"Crusade",resolutionSupport:{traits:["Crusade","Explorer"],amount:7}}}),
+  behavior({id:"event.stirring-rebuke",event:{influenceCost:3,target:"character-or-fleet",ambassadorAttackRebuke:true,recordEffects:true,ops:[{op:"ambassadorAttackDamage"}]}}),
+  behavior({id:"conflict.aggressive-action",conflict:{conflictType:"military",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,targetFaction:{otherFaction:true},chooseAlternateParticipation:true,allowAlternateParticipation:["diplomacy"],onWin:[{op:"returnConflictToHand"},{op:"conflictInfluenceChoice"}]}}),
+  behavior({id:"event.covering-weaknesses",playedMarkRequirements:["vorlon"],event:{influenceCost:3,target:"enhancement",marksRequired:1,requireFactionMarks:{mark:"vorlon",amount:1},moveAttachedEnhancement:true,recordEffects:true,ops:[{op:"moveEnhancement"}]}}),
+  behavior({id:"conflict.detailed-data-analysis",conflict:{conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,allowAlternateOpposition:["intrigue"],babylonExcaliburMilitarySupport:true,onWin:[{op:"convertConflict",cardType:"enhancement",target:"agenda",subtypes:["Agenda"]}]},enhancement:{attachTo:"any-in-play",requireHostType:"agenda",powerWhileInPlay:1}}),
+  behavior({id:"conflict.high-tech-weapons",conflict:{conflictType:"leadership",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,validateTargetEntries:true,targetFleet:{ownRaceOtherController:false,ownController:true},onWin:[{op:"filteredDeckSearch",filter:"fleet-enhancement",selection:"first",count:1},{op:"convertConflict",cardType:"enhancement",target:"conflict-target",subtypes:["Fleet"]}]},enhancement:{attachTo:"fleet",hostAbility:{ability:"military",amount:3},uniquePerHost:true}}),
+  behavior({id:"conflict.shadow-aid",conflict:{conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,onWin:[{op:"convertConflict",cardType:"enhancement",target:"faction",subtypes:["Faction"]}]},enhancement:{activated:{requireConvertedType:"enhancement",requireFactionEnhancement:true,rotate:false,allowRotated:true,target:"fleet",fleetTargetAnyFaction:true,targetSupportingWarLocation:true,purgeFactionMarkCost:{mark:"shadow",amount:2},halfElderFleetBoost:"shadow",validateTargets:true,ops:[]}}}),
+  behavior({id:"location.barren-worlds",location:{multipleHomeworld:true,loyaltyToControllerOnEntry:true,readyHeal:1,activated:{rotate:true,target:"none",selfDamageRestoreFloor:5,validateTargets:true,ops:[]}}}),
+  behavior({id:"location.cosmopolis",location:{multipleHomeworld:true,loyaltyToControllerOnEntry:true,activated:{rotate:true,target:"none",drawKeepOrder:{draw:5,keep:1},validateTargets:true,ops:[]}}}),
+  behavior({id:"location.megalopolis",location:{multipleHomeworld:true,loyaltyToControllerOnEntry:true,activated:{rotate:true,target:"character-or-fleet",targetActorRace:true,targetNonAmbassadorCharacter:true,validateTargets:true,ops:[{op:"participationPolicy",kind:"highest",oneConflict:true}]}}}),
+  behavior({id:"location.taralenn-ii",location:{activated:{rotate:true,target:"character",targetTypes:["character"],targetPrintedRace:"Minbari",casteConversions:[{source:"leadership",as:"intrigue",whenTrait:"Warrior Caste"},{source:"diplomacy",as:"psi",whenTrait:"Religious Caste"},{source:"intrigue",as:"diplomacy",whenTrait:"Worker Caste"}],validateTargets:true,ops:[]}}}),
+  behavior({id:"enhancement.bio-adaptive-shielding",enhancement:{attachTo:"fleet",uniquePerHost:true,cannotBecomeFactionEnhancement:true,namedHostSponsorDiscount:{names:["Excalibur","Victory"],amount:12},hostResistancePerPrintedMilitary:{per:5,amount:2},hostReadyHeal:2,activated:{rotate:false,allowRotated:true,target:"fleet",targetAttachedHost:true,fleetTargetAnyFaction:true,discardSelf:true,validateTargets:true,ops:[{op:"removeDamage",kind:"normal",amount:Number.MAX_SAFE_INTEGER}]}}}),
   behavior({id:"event.id-die-first",event:{influenceCost:2,target:"none",forbidActorPsiCorps:true,ops:[],modes:[{id:"draw",label:"Draw one card",event:{influenceCost:2,target:"none",forbidActorPsiCorps:true,recordEffects:true,ops:[{op:"drawCards",amount:1}]}},{id:"recruit",label:"Take a Neutral teep from a faction with a Psi Cop",event:{influenceCost:2,target:"character",forbidActorPsiCorps:true,targetNeutralTeepWithFactionTrait:"Psi Cop",recordEffects:true,ops:[{op:"takeSupportingControl"}]}}]}}),
   behavior({id:"event.internal-opposition",event:{influenceCost:3,target:"faction",allowSelfFactionTarget:true,requireFactionEnhancement:true,recordEffects:true,ops:[{op:"playerIntervention",kind:"discard-enhancement"}]}}),
   behavior({id:"event.moral-quandary",event:{influenceCost:1,target:"character",recordEffects:true,ops:[{op:"playerIntervention",kind:"rotate-character"}]}}),

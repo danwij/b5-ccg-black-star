@@ -30,7 +30,10 @@ export function probeSponsorResource(id:string,counterpart?:CardDefinition) {
  const target=resourceTarget(s,counterpart),d=s.engine["deps"].catalog.get(target.definitionId)!;
  if(id==="owner:428") {
   const sources=s.engine["sponsorshipSponsors"](s.seat,target),legal=d.primaryType==="enhancement"&&s.engine["enhancementSponsorLegal"](target,s.subject);
-  expect(sources.some(c=>c.id===s.subject.id)).toBe(d.primaryType==="enhancement");
+  // R1 card-specific sponsor restrictions survive the group substitution permission.
+  const ambassadorOnly=getBehavior(d.behaviorRefsByRuleset["published-original-v1"])?.enhancement?.ambassadorOnlySponsor===true;
+  expect(sources.some(c=>c.id===s.subject.id)).toBe(d.primaryType==="enhancement" && !ambassadorOnly);
+  if(ambassadorOnly){expect(legal).toBe(false);expect(s.subject.rotated).toBe(false);}
   if(!counterpart){s.sponsor.rotated=true;must(sponsorResource(s,target.id,s.subject.id));expect(target.zone).toBe("support");expect(s.subject.rotated).toBe(true);}
   else {if(d.primaryType==="enhancement")expect(s.engine["enhancementSponsorLegal"](target,s.subject)).toBe(legal);if(!legal)expect(s.engine["sponsorshipSponsors"](s.seat,target).filter(source=>s.engine["enhancementSponsorLegal"](target,source)).some(source=>source.id===s.subject.id)).toBe(false);}
  } else {

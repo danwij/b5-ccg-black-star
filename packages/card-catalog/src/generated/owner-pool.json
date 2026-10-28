@@ -1580,7 +1580,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Play when an attack has been made against one of your fleets since your last action. Increase your tension toward the race whose fleet attacked your fleet by 1.  If your tension toward that race is now at 5, your two races are now at War."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.act-of-war"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "act_of_war.webp"
@@ -1597,9 +1599,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.act-of-war; docs/combat-consequences-five.md; phase4-combat-consequences-five.test.ts; combat-consequences-five-choice.test.ts; R1 base ability, attacks, Lost/Participant aftermaths and politics; C12,C30,C50; R2:p28:e10,p30:e10,p82:e1-e8,p136:e6.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -1628,7 +1630,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target one of your characters or fleets that attacked this turn.  The target is now supporting or opposing (your choice) the same conflict with the same ability."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.additional-force"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "additional_force.webp"
@@ -1645,9 +1649,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.additional-force; docs/participation-controls-five.md; phase4-participation-controls-five.test.ts; participation-controls-five-choice.test.ts; R1 participants, current ability, attack roles and uncontested conflicts; C16,C17,C18,C48; R2:p45:e3,p76:e6,p82:e8.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -2408,7 +2412,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target another faction.  Diplomacy may be used in this conflict.  If successful, return this conflict to your hand.  In addition, you may choose during resolution either to gain +1 influence or to cause your target to lose 1 influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.aggressive-action"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "aggressive_action.webp"
@@ -2425,9 +2431,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.aggressive-action; docs/persistent-fleet-five.md; phase4-persistent-fleet-five.test.ts; persistent-fleet-five-choice.test.ts; R1 conflict rewards, attachments, search, marks and action duration; C48; R2:p15:e9,p26:e12,p101:e13,p136:e12.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -4057,7 +4063,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "All participants may increase their tension toward the initiator of this conflict by +1.  If successful, gain +1 Influence.  Gain an additional +1 Influence if you win the conflict by 10 or more."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.annex-neutral-world"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "annex_neutral_world.webp"
@@ -4074,9 +4082,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.annex-neutral-world; docs/selective-conflicts-five.md; phase4-selective-conflicts-five.test.ts; selective-conflicts-five-choice.test.ts; R1 conflict targets, current participation abilities, marks, directed tensions and ordered discard; reviewed C16,C17,C19,C49.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -5710,7 +5718,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Unique. If you have at least 10 influence, you may play this fleet directly from your hand immediately after winning a Crusade conflict (as if it was an aftermath). While this fleet is supporting a Crusade conflict you may cause it to add an additional 15 support at resolution, but you must then discard it at the end of the turn and all races' tensions toward you increase by 2."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.automated-fleet"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "automated_fleet.webp"
@@ -5727,9 +5737,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: fleet.automated-fleet; docs/fleet-opportunities-five.md; phase4-fleet-opportunities-five.test.ts; fleet-opportunities-five-choice.test.ts; R1 attack, aftermath, promotion, damage and action windows; C12,C50,C48; R2:p15:e9,p68:e11-e12,p101:e13.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -6220,7 +6230,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple. May replace a Limited location that is the Homeworld of the race controlling it, transferring all attached cards. When played, this Location becomes loyal to the race that controls it, and becomes the \"Homeworld\" (boldface) of that race. Rotate this location and apply any amount of damage to it, that would not lower its Military below 5, to restore an equal amount of influence. Remove 1 point of damage from this Location during each Ready Round."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "location.barren-worlds"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "barren_worlds.webp"
@@ -6237,9 +6249,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, damage-attack, sponsorship-replace, activated-rotate] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: location.barren-worlds; docs/homeworld-services-five.md; phase4-homeworld-services-five.test.ts; homeworld-services-five-choice.test.ts; R1 replacement/Homeworlds/Used As/damage; R2:p12:e1,p25:e12,p51:e3-e6,p63:e8-e10,p76:e1,p98:e11,p99:e1,p118:e8-e10.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -6898,7 +6910,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a fleet you control. You may target Excalibur or Victory for -12 cost. Cannot become a faction enhancement. The target gains +2 damage resistance for every 5 points of its printed Military.  Remove 2 points of damage from the target at the start of each ready round. As an action, discard this enhancement to remove all damage from the target."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.bio-adaptive-shielding"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "bio-adaptive_shielding.webp"
@@ -6915,9 +6929,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: enhancement.bio-adaptive-shielding; docs/homeworld-services-five.md; phase4-homeworld-services-five.test.ts; homeworld-services-five-choice.test.ts; R1 replacement/Homeworlds/Used As/damage; R2:p12:e1,p25:e12,p51:e3-e6,p63:e8-e10,p76:e1,p98:e11,p99:e1,p118:e8-e10.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -7517,7 +7531,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires 1 Shadow Mark to initiate.  Military may be used in this conflict.  Target a Ranger character, group or fleet.  If successful, discard the target if it is a group or neutralize the target card if it is not a group."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.blind-the-watchers"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "blind_the_watchers.webp"
@@ -7534,9 +7550,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.blind-the-watchers; docs/selective-conflicts-five.md; phase4-selective-conflicts-five.test.ts; selective-conflicts-five-choice.test.ts; R1 conflict targets, current participation abilities, marks, directed tensions and ordered discard; reviewed C16,C17,C19,C49.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -13681,7 +13697,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Each time this fleet attacks and neutralizes another fleet, place a number of Chaos tokens on this fleet equal to half the other fleet's printed Military. Remove a Chaos Token from this fleet to negate one State of Free Trade for the rest of this turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.conquest-fleet"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "conquest_fleet.webp"
@@ -13698,9 +13716,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil] wave=politics",
+    "coverageNote": "Enabled published-original-v1: fleet.conquest-fleet; docs/fleet-opportunities-five.md; phase4-fleet-opportunities-five.test.ts; fleet-opportunities-five-choice.test.ts; R1 attack, aftermath, promotion, damage and action windows; C12,C50,C48; R2:p15:e9,p68:e11-e12,p101:e13.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -14595,7 +14613,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target one character.  If successful, and for every additional 10 by which this conflict succeeds, the target must purge one Destiny Mark.  If he has no Destiny Marks remaining, he must gain Doom Marks instead."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.corrupted-destiny"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "corrupted_destiny.webp"
@@ -14612,9 +14632,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.corrupted-destiny; docs/selective-conflicts-five.md; phase4-selective-conflicts-five.test.ts; selective-conflicts-five-choice.test.ts; R1 conflict targets, current participation abilities, marks, directed tensions and ordered discard; reviewed C16,C17,C19,C49.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -14645,7 +14665,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple. May replace a Limited location that is the Homeworld of the race controlling it, transferring all attached cards. When played, this Location becomes loyal to the race that controls it, and becomes the \"Homeworld\" (boldface) of that race. Rotate to draw 5 cards from your deck, then place 4 of those cards back on top of your deck without changing their order."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "location.cosmopolis"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "cosmopolis.webp"
@@ -14662,9 +14684,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, activated-rotate] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: location.cosmopolis; docs/homeworld-services-five.md; phase4-homeworld-services-five.test.ts; homeworld-services-five-choice.test.ts; R1 replacement/Homeworlds/Used As/damage; R2:p12:e1,p25:e12,p51:e3-e6,p63:e8-e10,p76:e1,p98:e11,p99:e1,p118:e8-e10.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -15000,7 +15022,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires 1 Vorlon Mark to play.  Move an enhancement on a card you control to any other card you control that is a valid target for the enhancement."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.covering-weaknesses"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "covering_weaknesses.webp"
@@ -15017,9 +15041,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: event.covering-weaknesses; docs/persistent-fleet-five.md; phase4-persistent-fleet-five.test.ts; persistent-fleet-five-choice.test.ts; R1 conflict rewards, attachments, search, marks and action duration; C48; R2:p15:e9,p26:e12,p101:e13,p136:e12.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -18333,7 +18357,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Intrigue may be used to oppose this conflict. Babylon 5 fleets and Excalibur may support this conflict using Military. If successful, this conflict becomes an enhancement on your agenda. This enhancement grants you +1 power."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.detailed-data-analysis"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "detailed_data_analysis.webp"
@@ -18350,9 +18376,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[enhancement-attach, agenda, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.detailed-data-analysis; docs/persistent-fleet-five.md; phase4-persistent-fleet-five.test.ts; persistent-fleet-five-choice.test.ts; R1 conflict rewards, attachments, search, marks and action duration; C48; R2:p15:e9,p26:e12,p101:e13,p136:e12.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -23917,7 +23943,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate when you promote a Crusade or Explorer character to reduce the cost by 4. Excalibur has +3 damage resistance during attacks involving a Drakh Fleet. Excalibur has +1 Military for each Crusade character you control. Excalibur applies +7 support at resolution if supporting a Crusade or Explorer conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.excalibur"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "excalibur.webp"
@@ -23934,9 +23962,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, sponsorship-replace, activated-rotate] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: fleet.excalibur; docs/fleet-opportunities-five.md; phase4-fleet-opportunities-five.test.ts; fleet-opportunities-five-choice.test.ts; R1 attack, aftermath, promotion, damage and action windows; C12,C50,C48; R2:p15:e9,p68:e11-e12,p101:e13.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -25079,7 +25107,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate a Ranger character you control and target either a war conflict or a Military conflict which requires Shadow Marks to initiate.  The next fleet which rotates to support the conflict applies only half its support during resolution."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.eyes-on-the-border"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "eyes_on_the_border.webp"
@@ -25096,9 +25126,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.eyes-on-the-border; docs/participation-controls-five.md; phase4-participation-controls-five.test.ts; participation-controls-five-choice.test.ts; R1 participants, current ability, attack roles and uncontested conflicts; C16,C17,C18,C48; R2:p45:e3,p76:e6,p82:e8.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -28367,7 +28397,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target any character. This turn, when that character rotates to support or oppose a conflict, he does not become a conflict participant, though his ability is still applied during resolution."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.from-the-sidelines"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "from_the_sidelines.webp"
@@ -28384,9 +28416,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.from-the-sidelines; docs/participation-controls-five.md; phase4-participation-controls-five.test.ts; participation-controls-five-choice.test.ts; R1 participants, current ability, attack roles and uncontested conflicts; C16,C17,C18,C48; R2:p45:e3,p76:e6,p82:e8.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -30168,7 +30200,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target another player. Psi may be used to oppose this conflict. If successful, you may neutralize a character and/or a fleet of your choice controlled by the target. If you succeed by 10 or more, gain +1 power."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.ghost-ship"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "ghost_ship.webp"
@@ -30185,9 +30219,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.ghost-ship; docs/selective-conflicts-five.md; phase4-selective-conflicts-five.test.ts; selective-conflicts-five-choice.test.ts; R1 conflict targets, current participation abilities, marks, directed tensions and ordered discard; reviewed C16,C17,C19,C49.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -32880,7 +32914,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a fleet you control. If successful, search your deck for the first Fleet Enhancement you find and take it into your hand, and this card becomes a Fleet Enhancement on the target which gives the target +3 Military."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.high-tech-weapons"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "high-tech_weapons.webp"
@@ -32897,9 +32933,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[search-shuffle, enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.high-tech-weapons; docs/persistent-fleet-five.md; phase4-persistent-fleet-five.test.ts; persistent-fleet-five-choice.test.ts; R1 conflict rewards, attachments, search, marks and action duration; C48; R2:p15:e9,p26:e12,p101:e13,p136:e12.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -33990,7 +34026,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a race that was the target of a won war conflict last turn.   If successful, Babylon 5 gains +2 influence, and each faction of the target race gains +1 influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.humanitarian-aid"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "humanitarian_aid.webp"
@@ -34007,9 +34045,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.humanitarian-aid; docs/conflict-benefit-choices-five.md; phase4-conflict-benefit-choices-five.test.ts; conflict-benefit-choices-five-choice.test.ts; R1 aftermath, influence transfers, won war and neutralization; R2:p95:e6-e9,p101:e3-e4.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -36381,7 +36419,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Play after a conflict you initiated.  Target one player who opposed your conflict, or attacked one of your characters, but who was not a target of the conflict.  Increase your tension toward that player by 2.  (Discard this aftermath after play.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.intolerable-interference"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "intolerable_interference.webp"
@@ -36398,9 +36438,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: aftermath.intolerable-interference; docs/combat-consequences-five.md; phase4-combat-consequences-five.test.ts; combat-consequences-five-choice.test.ts; R1 base ability, attacks, Lost/Participant aftermaths and politics; C12,C30,C50; R2:p28:e10,p30:e10,p82:e1-e8,p136:e6.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -44383,7 +44423,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple. If you have at least 10 influence, you may play this fleet directly from your hand immediately after winning an Explorer conflict (as if it was an aftermath). Damage to this fleet may not be removed or repaired."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.marata-fleet"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "marata_fleet.webp"
@@ -44400,9 +44442,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, aftermath-targeting] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: fleet.marata-fleet; docs/fleet-opportunities-five.md; phase4-fleet-opportunities-five.test.ts; fleet-opportunities-five-choice.test.ts; R1 attack, aftermath, promotion, damage and action windows; C12,C50,C48; R2:p15:e9,p68:e11-e12,p101:e13.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -45938,7 +45980,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple. May replace a Limited location that is the Homeworld of the race controlling it, transferring all attached cards. When played, this Location becomes loyal to the race that controls it, and becomes the \"Homeworld\" (boldface) of that race. Rotate and target a non-ambassador character of your race or a fleet of your race. For the rest of this turn, the target may support or oppose one conflict using its highest ability, no matter which ability would normally be appropriate."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "location.megalopolis"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "megalopolis.webp"
@@ -45955,9 +45999,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, activated-rotate] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: location.megalopolis; docs/homeworld-services-five.md; phase4-homeworld-services-five.test.ts; homeworld-services-five-choice.test.ts; R1 replacement/Homeworlds/Used As/damage; R2:p12:e1,p25:e12,p51:e3-e6,p63:e8-e10,p76:e1,p98:e11,p99:e1,p118:e8-e10.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -51135,7 +51179,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a player with an unrest of 4 or 5. For every 5 points by which this conflict succeeds, you may neutralize one character of your choice controlled by the target."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.night-of-the-long-knives"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "night_of_the_long_knives.webp"
@@ -51152,9 +51198,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.night-of-the-long-knives; docs/conflict-benefit-choices-five.md; phase4-conflict-benefit-choices-five.test.ts; conflict-benefit-choices-five-choice.test.ts; R1 aftermath, influence transfers, won war and neutralization; R2:p95:e6-e9,p101:e3-e4.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -52718,7 +52764,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target up to 4 fleets you control; those fleets cannot attack or be attacked this turn.  Or target a fleet with no leader that is opposing a conflict you initiated. It applies no opposition at resolution."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.null-field"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "null_field.webp"
@@ -52735,9 +52783,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.null-field; docs/participation-controls-five.md; phase4-participation-controls-five.test.ts; participation-controls-five-choice.test.ts; R1 participants, current ability, attack roles and uncontested conflicts; C16,C17,C18,C48; R2:p45:e3,p76:e6,p82:e8.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -53424,7 +53472,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate a Corporate character you control to play this aftermath. The conflict's initiator must transfer 1 influence to the faction that provided the single most opposition. (Discard this aftermath after play.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.opportunity-knocks"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "opportunity_knocks.webp"
@@ -53441,9 +53491,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, aftermath-targeting, activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: aftermath.opportunity-knocks; docs/conflict-benefit-choices-five.md; phase4-conflict-benefit-choices-five.test.ts; conflict-benefit-choices-five-choice.test.ts; R1 aftermath, influence transfers, won war and neutralization; R2:p95:e6-e9,p101:e3-e4.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -59680,7 +59730,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If the initiator of the conflict neutralized another player's fleet in an attack, his ambassador loses 2 Diplomacy, he loses 1 influence and his unrest grows by 1.  The player whose fleet was attacked gains 1 influence.  (Discard this aftermath after play.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.public-apology"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "public_apology.webp"
@@ -59697,9 +59749,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, aftermath-targeting] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: aftermath.public-apology; docs/combat-consequences-five.md; phase4-combat-consequences-five.test.ts; combat-consequences-five-choice.test.ts; R1 base ability, attacks, Lost/Participant aftermaths and politics; C12,C30,C50; R2:p28:e10,p30:e10,p82:e1-e8,p136:e6.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -60288,7 +60340,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target an aftermath, group, or enhancement in another faction  If successful, the owner must either discard the target or discard any 4 cards from his hand."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.put-on-the-squeeze"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "put_on_the_squeeze.webp"
@@ -60305,9 +60359,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.put-on-the-squeeze; docs/conflict-benefit-choices-five.md; phase4-conflict-benefit-choices-five.test.ts; conflict-benefit-choices-five-choice.test.ts; R1 aftermath, influence transfers, won war and neutralization; R2:p95:e6-e9,p101:e3-e4.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -61245,7 +61299,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target one of your fleets that was attacked and neutralized.  Purge a Destiny Mark.  The fleet that attacked your fleet takes damage equal to your neutralized fleet's base Military."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.ramming"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "ramming.webp"
@@ -61262,9 +61318,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.ramming; docs/combat-consequences-five.md; phase4-combat-consequences-five.test.ts; combat-consequences-five-choice.test.ts; R1 base ability, attacks, Lost/Participant aftermaths and politics; C12,C30,C50; R2:p28:e10,p30:e10,p82:e1-e8,p136:e6.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -64266,7 +64322,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate your ambassador and one other character you control with at least 3 Intrigue.  Purge up to two Destiny marks from your ambassador. Gain 1 influence for each mark purged. Ambassador gains a Doom mark."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.rise-to-power"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "rise_to_power.webp"
@@ -64283,9 +64341,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, activated-rotate, aftermath-targeting] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: aftermath.rise-to-power; docs/conflict-benefit-choices-five.md; phase4-conflict-benefit-choices-five.test.ts; conflict-benefit-choices-five-choice.test.ts; R1 aftermath, influence transfers, won war and neutralization; R2:p95:e6-e9,p101:e3-e4.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -67873,7 +67931,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If successful, this conflict becomes a faction enhancement.  The enhancement allows you to purge 2 Shadow Marks to add Military equal to half the Shadow's Influence to one fleet that is supporting a war conflict targeting a location."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.shadow-aid"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "shadow_aid.webp"
@@ -67890,9 +67950,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.shadow-aid; docs/persistent-fleet-five.md; phase4-persistent-fleet-five.test.ts; persistent-fleet-five-choice.test.ts; R1 conflict rewards, attachments, search, marks and action duration; C48; R2:p15:e9,p26:e12,p101:e13,p136:e12.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -71915,7 +71975,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Play if your ambassador was attacked since your last action. The attacker suffers damage equal to half the amount of damage that your ambassador took during the attack."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.stirring-rebuke"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "stirring_rebuke.webp"
@@ -71932,9 +71994,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.stirring-rebuke; docs/fleet-opportunities-five.md; phase4-fleet-opportunities-five.test.ts; fleet-opportunities-five-choice.test.ts; R1 attack, aftermath, promotion, damage and action windows; C12,C50,C48; R2:p15:e9,p68:e11-e12,p101:e13.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -73434,7 +73496,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a location, non-major agenda, or group controlled by a faction with whom you are at war. If successful, discard the target, gain +1 influence, and place this conflict on the bottom of your discard pile."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.surgical-strike"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "surgical_strike.webp"
@@ -73451,9 +73515,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, agenda, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.surgical-strike; docs/selective-conflicts-five.md; phase4-selective-conflicts-five.test.ts; selective-conflicts-five-choice.test.ts; R1 conflict targets, current participation abilities, marks, directed tensions and ordered discard; reviewed C16,C17,C19,C49.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -73586,7 +73650,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "The target player must immediately discard two cards from the top of his deck for each of his characters and fleets that was neutralized in the conflict. The number of cards discarded through this aftermath cannot be greater than the target's current influence rating.  (Discard this aftermath after play.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.survivors-guilt"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "survivor's_guilt.webp"
@@ -73603,9 +73669,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: aftermath.survivors-guilt; docs/combat-consequences-five.md; phase4-combat-consequences-five.test.ts; combat-consequences-five-choice.test.ts; R1 base ability, attacks, Lost/Participant aftermaths and politics; C12,C30,C50; R2:p28:e10,p30:e10,p82:e1-e8,p136:e6.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -74251,7 +74317,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Location's Military may only be used to oppose conflicts targeting this location.  Rotate and target a Minbari character.  For the rest of the turn, if that character's Caste is Warrior, he may use his Leadership as Intrigue; if Religious, he may use his Diplomacy as Psi; if Worker, he may use his Intrigue as Diplomacy."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "location.taralenn-ii"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "taralenn_ii.webp"
@@ -74268,9 +74336,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: location.taralenn-ii; docs/homeworld-services-five.md; phase4-homeworld-services-five.test.ts; homeworld-services-five-choice.test.ts; R1 replacement/Homeworlds/Used As/damage; R2:p12:e1,p25:e12,p51:e3-e6,p63:e8-e10,p76:e1,p98:e11,p99:e1,p118:e8-e10.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -87122,7 +87190,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a participating fleet you control.  The fleet is no longer participating in any conflicts.  If this was the only fleet that attacked or opposed its conflict, that conflict is now uncontested."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.withdrawal"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "withdrawal.webp"
@@ -87139,9 +87209,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.withdrawal; docs/participation-controls-five.md; phase4-participation-controls-five.test.ts; participation-controls-five-choice.test.ts; R1 participants, current ability, attack roles and uncontested conflicts; C16,C17,C18,C48; R2:p45:e3,p76:e6,p82:e8.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

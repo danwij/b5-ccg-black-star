@@ -33,7 +33,8 @@ export function probeResponse(definition:CardDefinition,peer?:CardDefinition){
  if(peer?.primaryType==="conflict"){
   const physical=injectCard(s.engine,NARN,peer,"support"),b=getBehavior(peer.behaviorRefsByRuleset["published-original-v1"])?.conflict;
   Object.assign(s.conflict,{cardInstanceId:physical.id,behaviorId:peer.behaviorRefsByRuleset["published-original-v1"],type:b?.conflictType??"diplomacy",automaticOpposition:b?.automaticOpposition??0,multiSide:b?.multiSide??false,initiatingCardTraits:peer.boldTraits});
-  const expected=definition.id==="owner:9"?s.conflict.type==="military" && !peer.printedText.includes("Irrevocable"):definition.id==="owner:915"?s.conflict.type==="psi" && !s.conflict.multiSide:definition.id==="owner:1714"?!peer.printedText.includes("Irrevocable") && s.conflict.automaticOpposition===0:true;
+  // A multisided conflict has no opposition side for this foreign-initiated A Warning scenario.
+  const expected=definition.id==="owner:9"?s.conflict.type==="military" && !peer.printedText.includes("Irrevocable"):definition.id==="owner:21"?!s.conflict.multiSide:definition.id==="owner:915"?s.conflict.type==="psi" && !s.conflict.multiSide:definition.id==="owner:1714"?!peer.printedText.includes("Irrevocable") && s.conflict.automaticOpposition===0:true;
   if(!expected){expect(chooseAction(s.engine,HUMAN,`play:${s.subject.id}`).ok).toBe(false);s=responseSetup(definition.id);}
  }
  if(peer && ["character","fleet"].includes(peer.primaryType)){

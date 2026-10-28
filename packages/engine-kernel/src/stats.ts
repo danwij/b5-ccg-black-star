@@ -37,7 +37,7 @@ export function effectiveTraits(state: MatchState, card: CardInstance, definitio
   });
   const isa=activeRangers(state,catalog) && (babylon5Fleet(definition) || [...definition.boldTraits,...aliases,...granted,...acquired].some(trait=>/\bRanger\b/i.test(trait))) ? ["ISA"] : [];
   const forbidCorps=Object.values(state.instances).some(source=>source.attachedTo===card.id && !source.neutralized && ["support","innerCircle"].includes(source.zone) && !cardTextBlanked(state,source,catalog) && getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.enhancement?.hostCannotBePsiCorps);
-  return [...new Set([...definition.boldTraits, ...aliases, ...granted,...acquired,...isa])].filter(trait => !(forbidCorps && /psi corps/i.test(trait)) && !card.suppressedBoldTraits.some(suppressed => suppressed.toLowerCase() === trait.toLowerCase()));
+  return [...new Set([...definition.boldTraits, ...aliases, ...granted,...acquired,...isa,...(card.racialHomeworldRace && ["support","innerCircle"].includes(card.zone)?[`${card.racialHomeworldRace} Homeworld`]:[])])].filter(trait => !(forbidCorps && /psi corps/i.test(trait)) && !card.suppressedBoldTraits.some(suppressed => suppressed.toLowerCase() === trait.toLowerCase()));
 }
 
 /** Attack-local White Star Fleet permission; never a placed or permanent mark. */
@@ -415,6 +415,7 @@ export function activeIsaAftermaths(state:MatchState,catalog:Map<string,CardDefi
   return Object.values(state.instances).filter(source=>source.activeIsaAftermathPolicy && source.zone==="support" && !source.faceDown && !cardTextBlanked(state,source,catalog) && getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.isaAftermathPolicy===kind);
 }
 export function activeFreeTrade(state:MatchState,relation:MatchState["relations"][number],catalog:Map<string,CardDefinition>):boolean {
+  if(state.stateNegations?.some(n=>n.relationId===relation.id && n.turn===state.turn))return false;
   if(relation.kind!=="free-trade" || relation.parties.length!==2)return false;
   if(state.isa.exists && relation.parties.some(seat=>state.isa.members.includes(seat)) && activeIsaAftermaths(state,catalog,"free-trade").length)return false;
   const policies=tableEnhancements(state,catalog).filter(({effect})=>effect.suspendFreeTradeAtTension!==undefined);
@@ -782,6 +783,9 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
     }
   }
   if (ability === "military" && definition.primaryType === "fleet") {
+    const countedTrait=!cardTextBlanked(state,card,catalog)?behavior?.fleet?.militaryPerControlledCharacterTrait:undefined;
+    if(countedTrait && !blocksIncrease)total+=Object.values(state.instances).filter(c=>c.controllerSeat===card.controllerSeat && ["support","innerCircle"].includes(c.zone) && catalog.get(c.definitionId)?.primaryType==="character" && hasCharacterTrait(c,catalog.get(c.definitionId)!,countedTrait,state,catalog)).length;
+
     for (const source of Object.values(state.instances)) {
       if ((source.zone !== "support" && source.zone !== "innerCircle") || source.controllerSeat !== card.controllerSeat || cardTextBlanked(state, source, catalog)) continue;
       const sourceDef = catalog.get(source.definitionId), aura = sourceDef && getBehavior(sourceDef.behaviorRefsByRuleset[state.manifest.rulesetId])?.location?.controlledFleetMilitaryOnDefense;
@@ -1056,7 +1060,8 @@ export function powerOf(
       agendaPower+=Math.ceil(sourcePower/(2**halves));
     }
   }
-  return composePower({ influenceRating: rating, bankedPower: entry.powerBonus, agendaPower, powerPenalty: penalty });
+  const enhancementPower=state && catalog?tableEnhancements(state,catalog).reduce((sum,{source,effect})=>sum+(source.controllerSeat===entry.seatId && (catalog.get(source.definitionId)?.primaryType!=="conflict" || source.convertedCardType==="enhancement") ? effect.powerWhileInPlay??0:0),0):0;
+  return composePower({ influenceRating: rating, bankedPower: entry.powerBonus+enhancementPower, agendaPower, powerPenalty: penalty });
 }
 
 export function roundUpFraction(numerator: number, denominator: number): number {
