@@ -2,10 +2,56 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 659,
+  "blockedCount": 654,
   "assessedBlockedCount": 41,
-  "unreviewedCount": 618,
+  "unreviewedCount": 613,
   "tasks": [
+    {
+      "id": "political-interventions-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:87",
+          "name": "Armistice",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Rotate your ambassador.  If the mutual tensions of two races at war are each below 4, the war ends during the draw round."
+        },
+        {
+          "id": "owner:188",
+          "name": "Call In A Marker",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "Target another faction. If this conflict succeeds, you cast all votes controlled by the target in the next Babylon 5 vote. If this conflict succeeds by 10 or more, gain +1 influence."
+        },
+        {
+          "id": "owner:548",
+          "name": "Fray at the Edges",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Requires 4 Shadow Marks to play. All players skip the Ready round next turn. (Cards which can sustain must sustain.)"
+        },
+        {
+          "id": "owner:1566",
+          "name": "Truce",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Target two players in a state of war. Neither may initiate a war conflict against the other for one turn for each 5 influence you apply when playing this event"
+        },
+        {
+          "id": "owner:1657",
+          "name": "War by Popular Decree",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Target a player who has 3 or more unrest and choose a race toward whom the player's race has a tension of 5.  The player's race declares war against the chosen race."
+        }
+      ],
+      "capability": "Deferred conditional war settlement, paid fixed-duration war-only truces, race-wide forced declarations, transitive Council ballot control with recency precedence and skipped Ready rounds with mandatory sustain",
+      "evidence": "docs/political-interventions-five.md; R1 War, States, Ready, Sustain and Votes; R2:p4:e5,p15:e11,p32:e5,p35:e1,p45:e1,p56:e6,p56:e9,p82:e8,p135:e9",
+      "gap": "Complete: 59 native, five MatchSession and 77 exact matrix cases (141 checks); final full regression 27,194 tests across 318 files, all 18,624 matrix cases pass. Typecheck clean, zero diagnostics. Fray skips all three Ready steps and ignores Disruption during the skipped round; inherited council control uses sourced recency precedence. Exact-five immutable-data audit passes; all 490 previous non-matrix fixture/client sources unchanged. Pool 1062 enabled /654 blocked /13 overlay-linked. No unfinished work; stop this invocation after these five.",
+      "acceptance": "All qualifying wars and current Draw tensions; paid complete-five duration and race-versus-location scope; atomic pair/payment choices; proper printed costs and Shadow requirement; ISA consequences remain after reversal; inherited ballot control, original voter identity, council-only consumption; no Ready healing/growth while all eligible actions sustain; snapshot, reversal and all five matrix layers.",
+      "blockedCount": 0
+    },
     {
       "id": "war-diplomacy-five",
       "category": "extension-needed",
@@ -5161,12 +5207,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:87",
-      "name": "Armistice",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:89",
       "name": "Arrest Dissidents",
       "type": "conflict",
@@ -5326,12 +5366,6 @@
       "id": "owner:185",
       "name": "Byron",
       "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:188",
-      "name": "Call In A Marker",
-      "type": "conflict",
       "category": "unreviewed"
     },
     {
@@ -6112,12 +6146,6 @@
       "id": "owner:547",
       "name": "Forging Alliances",
       "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:548",
-      "name": "Fray at the Edges",
-      "type": "event",
       "category": "unreviewed"
     },
     {
@@ -8401,12 +8429,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1566",
-      "name": "Truce",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1567",
       "name": "Trulann",
       "type": "character",
@@ -8596,12 +8618,6 @@
       "id": "owner:1654",
       "name": "War Footing",
       "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1657",
-      "name": "War by Popular Decree",
-      "type": "event",
       "category": "unreviewed"
     },
     {

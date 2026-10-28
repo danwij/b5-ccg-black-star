@@ -105,6 +105,8 @@ export interface ReadyActionReceipt {
   dispositions: Array<{actionId:string;revision:number;before:{canceled:boolean;preserved:boolean};after:{canceled:boolean;preserved:boolean};sourceId:string;generation:number}>;
 }
 export interface CardInstance {
+  politicalEventChoice?:{pair:[string,string];amount?:number};
+
   sponsorshipInvestment?:number;
   quotedInvestment?:number;
   councilPenaltyActive?:boolean;
@@ -484,7 +486,7 @@ export type OperationKind =
   | "attachmentMove"
   | "eventZoneChange"
   | "conflictStrength"
-  | "pairRule" | "relationRemoval" | "civilWarEnd"
+  | "pairRule" | "relationRemoval" | "civilWarEnd" | "politicalSchedule" | "councilVoteControl" | "relationCreation"
   | "conflictPolicy"
   | "readySkip"
   | "turnRule"
@@ -728,6 +730,9 @@ export interface CharacterSearchRequest {
  actor:string;sourceId:string;filter:"any"|"group"|"non-ambassador"|"different-ambassador"|"aftermath-copies";excludeName?:string;names?:string[];
 }
 export interface MatchState {
+  deferredPoliticalRules?:Array<{id:string;kind:"armistice"|"skip-ready";sourceId:string;actor:string;turn:number;settled?:boolean;eventPlayId?:string}>;
+  councilVoteControls?:Array<{id:string;actor:string;target:string;roundId?:string}>;
+
   endTurnEventReturns?:Array<{id:string;actor:string;sourceId:string;generation:number;turn:number;resolved:boolean;canceled?:boolean;destination?:"hand"|"deck";returnSecretKey?:string}>;
 
   characterSearches?: CharacterSearchRequest[];
@@ -764,6 +769,7 @@ export interface MatchState {
   resolvingConflictId?: string;
   voteRound?: {
     id:string;kind:"council"|"isa"|"player";phase:"before"|"ballot"|"passed"|"done";
+    voteControllers?:Record<string,string>;
     passed?:boolean;passivesApplied?:boolean;yesAmbassadors:Array<{id:string;generation:number;seatId:string}>;
     noRaces?:string[];noPassivesApplied?:boolean;
     noAmbassadors?:Array<{id:string;generation:number;seatId:string}>;
@@ -908,7 +914,7 @@ export interface MatchState {
     rotations: Array<{id: string; generation: number; seatId: string; cost: number}>;
   };
   attackHistory?:Array<{sourceAbility?:AbilityName;asAbility?:AbilityName;neutralizedTargets?:Array<{id:string;generation:number;seatId:string;type:string}>;conflictId?:string;attackerSeat?:string;attackerRace?:string|null;targetType?:string;targetBaseMilitary?:number;neutralized?:boolean;id:string;turn:number;sequence:number;attackerId:string;attackerGeneration:number;targetId:string;targetGeneration:number;targetSeat:string;targetAmbassador:boolean;damage:number;completed:boolean}>;
-  pairConflictRules?:Array<{id:string;kind:"cease-fire"|"war-cost";pair:[string,string];startTurn:number;untilTurn?:number;warIds?:string[]}>;
+  pairConflictRules?:Array<{id:string;kind:"cease-fire"|"war-cost";warOnly?:boolean;pair:[string,string];startTurn:number;untilTurn?:number;warIds?:string[]}>;
   stateNegations?:Array<{relationId:string;turn:number;sourceId:string}>;
   attackContext: {
     historyId?:string;

@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 659 blocked printings; 41 assessed; 618 unreviewed. 134 work packages cover the assessed sample. These are not 134 missing engine primitives.
+Current generated pool: 654 blocked printings; 41 assessed; 613 unreviewed. 135 work packages cover the assessed sample. These are not 135 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,26 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### political-interventions-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Deferred conditional war settlement, paid fixed-duration war-only truces, race-wide forced declarations, transitive Council ballot control with recency precedence and skipped Ready rounds with mandatory sustain.
+
+Cards:
+
+- Armistice (owner:87; event; enabled)
+- Call In A Marker (owner:188; conflict; enabled)
+- Fray at the Edges (owner:548; event; enabled)
+- Truce (owner:1566; event; enabled)
+- War by Popular Decree (owner:1657; event; enabled)
+
+Existing code to inspect: docs/political-interventions-five.md; R1 War, States, Ready, Sustain and Votes; R2:p4:e5,p15:e11,p32:e5,p35:e1,p45:e1,p56:e6,p56:e9,p82:e8,p135:e9.
+
+Remaining assessment/work: Complete: 59 native, five MatchSession and 77 exact matrix cases (141 checks); final full regression 27,194 tests across 318 files, all 18,624 matrix cases pass. Typecheck clean, zero diagnostics. Fray skips all three Ready steps and ignores Disruption during the skipped round; inherited council control uses sourced recency precedence. Exact-five immutable-data audit passes; all 490 previous non-matrix fixture/client sources unchanged. Pool 1062 enabled /654 blocked /13 overlay-linked. No unfinished work; stop this invocation after these five.
+
+Acceptance focus: All qualifying wars and current Draw tensions; paid complete-five duration and race-versus-location scope; atomic pair/payment choices; proper printed costs and Shadow requirement; ISA consequences remain after reversal; inherited ballot control, original voter identity, council-only consumption; no Ready healing/growth while all eligible actions sustain; snapshot, reversal and all five matrix layers.
 
 ### war-diplomacy-five
 

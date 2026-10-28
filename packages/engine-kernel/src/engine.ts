@@ -758,6 +758,7 @@ export class Engine {
       if(optionIds[0]!=="decline" && (!source || source.entryGeneration!==entries[source.id] || !this.promotionFleetCandidates(actor,card).some(f=>f.id===source.id)))throw new Error("Choose a ready promotion discount fleet.");
       card.promotionFleetChoice={turn:this.state.turn,subjectGeneration:card.entryGeneration,...(source?{id:source.id,generation:source.entryGeneration}:{})};this.finishPromote(actor,card.id,String(data.sponsorId),data.acolytePhase as "ask"|"apply");return;
     }
+    if(pending.resume.flow==="political-event-pair" || pending.resume.flow==="political-event-amount"){const data=pending.resume,source=this.mustControlHand(actor,String(data.sourceId));if(source.entryGeneration!==data.generation)throw new Error("That political event entry changed.");if(data.flow==="political-event-pair"){const pair=(data.pairs as Record<string,[string,string]>)[optionIds[0]];if(!pair)throw new Error("Choose an offered pair.");source.politicalEventChoice={pair};}else{const amount=Number(optionIds[0].replace(/^apply:/,""));if(!source.politicalEventChoice || !Number.isInteger(amount) || amount<0 || amount>Number(data.maximum))throw new Error("Choose an offered influence amount.");source.politicalEventChoice.amount=amount;}this.finishPlay(actor,source.id,null);return;}
     if(pending.resume.flow==="sever-states"){const data=pending.resume,conflict=this.state.conflicts.find(c=>c.id===data.conflictId),source=this.state.instances[String(data.sourceId)];if(!conflict?.pairTargets || !source || source.entryGeneration!==data.generation || optionIds.length>Number(data.maximum) || optionIds.some(id=>!(data.ids as string[]).includes(id) || !this.nonWarPairStates(conflict.pairTargets!).some(r=>r.id===id)))throw new Error("Choose current states from this faction pair.");this.withConflictBenefit(conflict,()=>{for(const id of optionIds){const relation=this.state.relations.find(r=>r.id===id)!;this.removeDiplomaticRelations(this.state.relations.filter(r=>r.kind===relation.kind && this.relationMatchesPair(r,conflict.pairTargets!) && diplomaticStateActive(this.state,r) && !this.state.stateNegations?.some(n=>n.relationId===r.id && n.turn===this.state.turn) && (r.kind!=="free-trade" || activeFreeTrade(this.state,r,this.deps.catalog))));}});this.continueResolvedConflict(conflict);return;}
     if(pending.resume.flow==="surrender-negation"){const data=pending.resume,source=this.state.instances[String(data.sourceId)],conflict=this.state.conflicts.find(c=>c.id===data.conflictId);if(!source || source.entryGeneration!==data.generation || !conflict || !this.surrenderPair(conflict))throw new Error("That surrender changed.");if(optionIds[0]==="negate"){if(effectiveInfluenceRating(this.state,faction(this.state,actor),this.deps.catalog)<=this.effectiveBabylonInfluence())throw new Error("Only a party above Babylon 5 may negate.");this.log("public",`${this.name(actor)} negates Negotiated Surrender.`);this.finishAftermathPlay(String(data.actor),source,conflict,[],undefined,undefined,undefined,undefined,undefined,undefined,{chosen:"negated"});}else if(optionIds[0]==="decline")this.promptSurrenderNegation(String(data.actor),source,conflict,data.queue as string[]);else throw new Error("Choose a surrender response.");return;}
     if(pending.resume.flow==="participant-tension-benefit"){const conflict=this.state.conflicts.find(c=>c.id===pending.resume.conflictId);if(!conflict || conflict.won===null || !this.resolutionParticipantEntries(conflict).some(e=>e.seatId===actor))throw new Error("That participant tension opportunity changed.");if(optionIds[0]==="raise"){const key=tensionKey(this.politicalRace(faction(this.state,actor)),this.politicalRace(faction(this.state,conflict.initiatorSeat))),before=this.tensionTowardSeat(actor,conflict.initiatorSeat);this.withConflictBenefit(conflict,()=>{const start=this.state.changeLog.length,after=this.setTension(key,before+1);this.recordTensionChange(key,after-before);for(const change of this.state.changeLog.slice(start))this.recordBenefit({kind:"directedChange",seatId:actor,amount:change.amount,ruleEffectId:change.id});});}else if(optionIds[0]!=="decline")throw new Error("Choose an offered tension option.");if(!this.promptParticipantTensions(conflict,pending.resume.queue as string[]))this.continueResolvedConflict(conflict);return;}
@@ -4532,6 +4533,7 @@ export class Engine {
       }
       if(this.state.characterSearches?.length){this.state.characterSearchResume={pending:null,afterDraw:true};this.promptCharacterSearch(true);return;}
     }
+    this.settleArmistices();
     this.state.drawRoundStart={turn:this.state.turn,handSizes:Object.fromEntries(activeFactions(this.state).map(seat=>[seat.seatId,this.hand(seat.seatId).length]))};
     this.state.phase = "draw";
     this.collectDrawObligations();
@@ -4985,41 +4987,24 @@ export class Engine {
   private beginReady(): void {
     this.state.phase = "ready";
     this.applyBeginningTurnMarkFloors();
-    for(const seat of this.state.factions)seat.appliedInfluence=0;
-    this.state.readyResourcesOpen=true;
     if(this.state.characterPenalties?.some(p=>p.turn===this.state.turn))for(const card of Object.values(this.state.instances))if(this.inPlay(card) && this.def(card).primaryType==="character")this.checkNeutralization(card);
     for (const seat of this.state.factions) for (const grant of seat.scheduledInfluence ?? []) if (grant.turn === this.state.turn && !grant.activated) { if(grant.markAtActivation)grant.amount=this.factionMarkTotal(seat,grant.markAtActivation); if(!grant.purpose)seat.temporaryInfluence += grant.amount; grant.remaining = grant.amount; grant.activated = true; }
+    const skipped=(this.state.deferredPoliticalRules??[]).filter(r=>r.kind==="skip-ready" && !r.settled && r.turn===this.state.turn);
+    if(skipped.length){for(const rule of skipped)rule.settled=true;this.skipPoliticalReadyRound();return;}
+    for(const seat of this.state.factions)seat.appliedInfluence=0;
+    this.state.readyResourcesOpen=true;
     this.state.substep = "sustain";
     this.promptFlagshipTransfers("readyStart",this.state.factions.map(seat=>seat.seatId));
   }
 
-  private applyReadyEffects(): void {
-    const seats=activeFactions(this.state),maximum=Math.max(...seats.map(seat=>effectiveInfluenceRating(this.state,seat,this.deps.catalog))),leaders=seats.filter(seat=>effectiveInfluenceRating(this.state,seat,this.deps.catalog)===maximum);
-    for(const source of Object.values(this.state.instances)){
-      if(!this.inPlay(source) || !this.behavior(source)?.character?.readyControlToHighestInfluence || source.effectCounters?.readyControl===this.state.readyRounds)continue;
-      (source.effectCounters??={}).readyControl=this.state.readyRounds;
-      if(this.hostTextBlanked(source) || leaders.length!==1 || this.state.factions.some(seat=>seat.ambassadorInstanceId===source.id))continue;
-      this.transferControl(source,leaders[0].seatId,{});this.moveZone(source,"support");
-    }
-    for(const source of Object.values(this.state.instances)){const growth=this.behavior(source)?.character?.readyPsiGrowth;if(!growth || !this.inPlay(source) || source.readyCounterRound===this.state.readyRounds)continue;source.readyCounterRound=this.state.readyRounds;if(!this.hostTextBlanked(source) && !this.hostBlocksAbilityIncreases(source))(source.effectCounters??={}).readyPsi=(source.effectCounters?.readyPsi??0)+growth;}
-
-    for(const source of Object.values(this.state.instances)){
-      const spec=this.behavior(source)?.enhancement?.readyHostCounter,host=this.state.instances[source.attachedTo??""];
-      if(!spec || source.convertedCardType!=="enhancement" || !this.inPlay(source) || this.hostTextBlanked(source) || !host || !this.inPlay(host) || source.readyCounterRound===this.state.readyRounds)continue;
-      (host.effectCounters??={})[spec.name]=(host.effectCounters?.[spec.name]??0)+1;source.readyCounterRound=this.state.readyRounds;
-    }
-    for (const card of Object.values(this.state.instances)) {
-      if ((card.zone !== "support" && card.zone !== "innerCircle") || card.neutralized || card.normalDamage <= 0 || this.hostTextBlanked(card)) continue;
-      const damage = this.behavior(card)?.fleet?.readyDamageIfDamaged ?? 0;
-      if (damage > 0) { this.addNormalDamage(card, damage,card.id); this.checkNeutralization(card); }
-    }
-    const readyDamage=Object.values(this.state.instances).filter(source=>this.inPlay(source) && !this.hostTextBlanked(source)).flatMap(source=>{
-      const effect=this.behavior(source)?.group?.readyDamageOtherRaceWithBasePsi;
-      if(!effect)return [];
-      return controlled(this.state,source.controllerSeat).filter(target=>this.inPlay(target) && this.def(target).primaryType==="character" && this.race(target)!==effect.exceptRace && this.restingAbility(target,"psi")>0).map(target=>({id:target.id,sourceId:source.id,amount:effect.amount}));
-    });
-    for(const effect of readyDamage) this.damage(this.state.instances[effect.id],effect.amount,false,effect.sourceId);
-    this.state.readyRounds += 1;
+  private skipPoliticalReadyRound():void{
+    const kept=new Set<string>();
+    for(const source of Object.values(this.state.instances))if(source.rotated)for(const action of this.sustainRecordOptions(source))kept.add(action.id);
+    for(const action of this.state.sourceActions??[])if((action.boost || action.leadingFleetId) && !kept.has(action.id))action.stopped=true;
+    for(const source of Object.values(this.state.instances)){if(source.sustainedAbility && !this.canSustainAbility(source))this.stopSustainedAbility(source);if(source.sustainLeadership && !this.canSustainLeadership(source))source.sustainLeadership=false;}
+    this.resetReadyTurnState();this.log("public","Fray at the Edges skips this Ready round; eligible actions remain sustained.");this.state.phase="conflict";delete this.state.readyResourcesOpen;this.state.substep="declare";this.state.cursor=0;this.state.passMarks=[];this.promptConflict();
+  }
+  private resetReadyTurnState():void {
     for (const seat of this.state.factions) {
       seat.conflictDeclared = false;
       seat.extraCardConflictUsed = false;
@@ -5053,6 +5038,36 @@ export class Engine {
       this.state.onlyInitiatorMayDeclareUntilTurn = null;
       this.state.onlyInitiatorMayDeclareSeat = null;
     }
+  }
+
+  private applyReadyEffects(): void {
+    const seats=activeFactions(this.state),maximum=Math.max(...seats.map(seat=>effectiveInfluenceRating(this.state,seat,this.deps.catalog))),leaders=seats.filter(seat=>effectiveInfluenceRating(this.state,seat,this.deps.catalog)===maximum);
+    for(const source of Object.values(this.state.instances)){
+      if(!this.inPlay(source) || !this.behavior(source)?.character?.readyControlToHighestInfluence || source.effectCounters?.readyControl===this.state.readyRounds)continue;
+      (source.effectCounters??={}).readyControl=this.state.readyRounds;
+      if(this.hostTextBlanked(source) || leaders.length!==1 || this.state.factions.some(seat=>seat.ambassadorInstanceId===source.id))continue;
+      this.transferControl(source,leaders[0].seatId,{});this.moveZone(source,"support");
+    }
+    for(const source of Object.values(this.state.instances)){const growth=this.behavior(source)?.character?.readyPsiGrowth;if(!growth || !this.inPlay(source) || source.readyCounterRound===this.state.readyRounds)continue;source.readyCounterRound=this.state.readyRounds;if(!this.hostTextBlanked(source) && !this.hostBlocksAbilityIncreases(source))(source.effectCounters??={}).readyPsi=(source.effectCounters?.readyPsi??0)+growth;}
+
+    for(const source of Object.values(this.state.instances)){
+      const spec=this.behavior(source)?.enhancement?.readyHostCounter,host=this.state.instances[source.attachedTo??""];
+      if(!spec || source.convertedCardType!=="enhancement" || !this.inPlay(source) || this.hostTextBlanked(source) || !host || !this.inPlay(host) || source.readyCounterRound===this.state.readyRounds)continue;
+      (host.effectCounters??={})[spec.name]=(host.effectCounters?.[spec.name]??0)+1;source.readyCounterRound=this.state.readyRounds;
+    }
+    for (const card of Object.values(this.state.instances)) {
+      if ((card.zone !== "support" && card.zone !== "innerCircle") || card.neutralized || card.normalDamage <= 0 || this.hostTextBlanked(card)) continue;
+      const damage = this.behavior(card)?.fleet?.readyDamageIfDamaged ?? 0;
+      if (damage > 0) { this.addNormalDamage(card, damage,card.id); this.checkNeutralization(card); }
+    }
+    const readyDamage=Object.values(this.state.instances).filter(source=>this.inPlay(source) && !this.hostTextBlanked(source)).flatMap(source=>{
+      const effect=this.behavior(source)?.group?.readyDamageOtherRaceWithBasePsi;
+      if(!effect)return [];
+      return controlled(this.state,source.controllerSeat).filter(target=>this.inPlay(target) && this.def(target).primaryType==="character" && this.race(target)!==effect.exceptRace && this.restingAbility(target,"psi")>0).map(target=>({id:target.id,sourceId:source.id,amount:effect.amount}));
+    });
+    for(const effect of readyDamage) this.damage(this.state.instances[effect.id],effect.amount,false,effect.sourceId);
+    this.state.readyRounds += 1;
+    this.resetReadyTurnState();
     this.promptFlagshipTransfers("ready", this.state.factions.map(seat=>seat.seatId));
   }
 
@@ -6361,6 +6376,7 @@ export class Engine {
   private eventPlayLegal(actor: string, card: CardInstance): boolean {
     const behavior = this.behavior(card)?.event;
     if (!behavior || !this.identityAllows(this.def(card))) return false;
+    if((behavior.politicalIntervention==="truce" || behavior.politicalIntervention==="popular-war") && !this.politicalEventPairs(behavior.politicalIntervention).length)return false;
     if(behavior.forbidActorMarks?.some(mark=>this.factionMarkTotal(faction(this.state,actor),mark)>0))return false;
     if(behavior.racialChoice==="reputation" && !this.ambassadorCard(faction(this.state,actor)))return false;
     const policy=behavior.ops.find(op=>op.op==="participationPolicy");
@@ -7120,6 +7136,7 @@ export class Engine {
   }
 
   private eventEffectTextCost(source: CardInstance, targetId?: string | null, actor = source.controllerSeat): number {
+    if(this.behavior(source)?.event?.politicalIntervention==="truce")return source.politicalEventChoice?.amount??0;
     const gainMultiple=this.behavior(source)?.event?.targetTurnGainCost;if(gainMultiple && targetId)return gainMultiple*this.turnInfluenceGains(this.targetSeat([targetId],actor));
     const payment = this.behavior(source)?.event?.targetPrintedCostPayment, target = targetId ? this.state.instances[targetId] : undefined;
     const currentPayment=this.behavior(source)?.event?.targetCurrentAbilityPayment;
@@ -7248,7 +7265,22 @@ export class Engine {
   private eyesConflictLegal(conflict:ConflictState):boolean{return conflict.status==="initiated" && (conflict.war || conflict.type==="military" && getBehavior(conflict.behaviorId)?.conflict?.requireFactionMarks?.mark==="shadow" && (getBehavior(conflict.behaviorId)?.conflict?.requireFactionMarks?.amount??0)>0);}
   private afterAttackChoices(actor:string,targetId?:string){return (this.state.attackHistory??[]).flatMap(h=>{const target=this.state.instances[h.attackerId],conflict=this.state.conflicts.find(c=>c.id===h.conflictId);if(!h.completed || h.turn!==this.state.turn || h.attackerSeat!==actor || targetId && targetId!==h.attackerId || !target || !this.inPlay(target) || target.controllerSeat!==actor || target.entryGeneration!==h.attackerGeneration || !conflict || conflict.status!=="initiated" || !h.sourceAbility || !h.asAbility || conflict.commitments.some(e=>e.instanceId===target.id && ["support","oppose"].includes(e.role)))return [];return (["support","oppose"] as const).filter(role=>(role!=="oppose" || !conflict.multiSide) && this.canParticipate({...target,rotated:false},conflict,role,actor,{source:h.sourceAbility!,as:h.asAbility!})).map(role=>({id:`${h.id}-${role}`,historyId:h.id,role,sideSeat:role==="support"?conflict.initiatorSeat:actor}));});}
   private combatEventAttacks(actor:string,kind:"act-war"|"ramming",targetId?:string){const since=Math.max(faction(this.state,actor).lastSubstantiveSequence,faction(this.state,actor).lastPassSequence??-1);return (this.state.attackHistory??[]).filter(h=>{if(!h.completed || h.targetSeat!==actor || h.targetType!=="fleet")return false;if(kind==="act-war")return h.sequence>since && h.attackerSeat!==actor && (!targetId || h.attackerSeat===this.targetSeat([targetId],actor));const victim=this.state.instances[h.targetId],attacker=this.state.instances[h.attackerId];return h.neutralized && victim?.entryGeneration===h.targetGeneration && victim.neutralized && this.inPlay(victim) && attacker?.entryGeneration===h.attackerGeneration && this.inPlay(attacker) && (!targetId || victim.id===targetId);});}
-  private ceaseFireBlocks(actor:string,target:string,raceWide=false):boolean{return (this.state.pairConflictRules??[]).some(r=>r.kind==="cease-fire" && this.state.turn>r.startTurn && this.state.turn<=r.untilTurn! && r.pair.includes(actor) && (r.pair.includes(target) && target!==actor || raceWide && this.politicalRace(faction(this.state,r.pair.find(id=>id!==actor)!))===this.politicalRace(faction(this.state,target))));}
+  private politicalEventPairs(kind:"truce"|"popular-war"):Array<[string,string]>{
+    const seats=activeFactions(this.state),seen=new Set<string>();return seats.flatMap((a,i)=>seats.filter((_,j)=>kind==="popular-war"?j!==i:j>i).flatMap(b=>{const pair:[string,string]=[a.seatId,b.seatId],war=this.state.relations.some(r=>r.kind==="war" && this.relationMatchesPair(r,pair)),key=`${a.seatId}|${this.politicalRace(b)}`;if(kind==="truce")return war?[pair]:[];if(a.unrest<3 || this.politicalRace(a)===this.politicalRace(b) || this.tensionTowardSeat(a.seatId,b.seatId)!==5 || war || seen.has(key))return [];seen.add(key);return [pair];}));
+  }
+  private preparePoliticalEvent(actor:string,source:CardInstance):boolean{
+    const kind=this.behavior(source)?.event?.politicalIntervention;if(kind!=="truce" && kind!=="popular-war")return false;
+    const pairs=this.politicalEventPairs(kind),choice=source.politicalEventChoice;
+    if(!choice){if(!pairs.length)throw new Error("No legal political pair.");const entries=Object.fromEntries(pairs.map(pair=>[`pair:${pair.join("|")}`,pair]));this.prompt(this.choice({chooserSeat:actor,kind:"list",optional:false,visibility:"public",prompt:kind==="truce"?"Choose the two factions at war.":"Choose the declaring player and the race to declare war against.",publicPrompt:`${this.name(actor)} is choosing war parties.`,options:Object.entries(entries).map(([id,pair])=>({id,label:pair.map(id=>this.name(id)).join(kind==="truce"?" and ":" declares war on ")})),min:1,max:1,resume:{flow:"political-event-pair",sourceId:source.id,generation:source.entryGeneration,pairs:entries}}));return true;}
+    if(!pairs.some(p=>p[0]===choice.pair[0] && p[1]===choice.pair[1]))throw new Error("That political pair is no longer legal.");
+    if(kind==="truce" && choice.amount===undefined){const maximum=Math.floor(spendable(faction(this.state,actor))-this.eventInfluenceCost(actor,source,null));if(maximum<0)throw new Error("The event is unaffordable.");this.prompt(this.choice({chooserSeat:actor,kind:"list",optional:false,visibility:"public",prompt:"Choose influence to apply: one turn per complete five influence.",publicPrompt:`${this.name(actor)} is choosing a Truce payment.`,options:Array.from({length:maximum+1},(_,n)=>({id:`apply:${n}`,label:`Apply ${n} influence (${Math.floor(n/5)} turns)`})),min:1,max:1,resume:{flow:"political-event-amount",sourceId:source.id,generation:source.entryGeneration,maximum}}));return true;}
+    if(kind==="truce" && (!Number.isInteger(choice.amount) || choice.amount!<0))throw new Error("Choose a nonnegative whole influence amount.");return false;
+  }
+  private warTruceBlocks(actor:string,target:string,raceWide=false):boolean{return (this.state.pairConflictRules??[]).some(r=>r.kind==="cease-fire" && r.warOnly && this.state.turn>r.startTurn && this.state.turn<=r.untilTurn! && r.pair.includes(actor) && (r.pair.includes(target) && actor!==target || raceWide && this.politicalRace(faction(this.state,r.pair.find(id=>id!==actor)!))===this.politicalRace(faction(this.state,target))));}
+  private settleArmistices():void{
+    for(const effect of this.state.deferredPoliticalRules??[]){if(effect.kind!=="armistice" || effect.settled || effect.turn>this.state.turn)continue;const play=this.state.eventPlays.find(p=>p.id===effect.eventPlayId);effect.settled=true;if(play?.reversed)continue;const start=this.state.operations.length,prior=this.recordingEventEffects;this.recordingEventEffects=true;try{for(const relation of [...this.state.relations]){if(relation.kind!=="war" || !this.state.relations.some(r=>r.id===relation.id) || relation.parties.length!==2)continue;const pair=relation.parties as [string,string];if(this.warEndTargetAllowed(effect.actor,pair) && this.tensionTowardSeat(pair[0],pair[1])<4 && this.tensionTowardSeat(pair[1],pair[0])<4)this.endDiplomaticWar(effect.actor,pair);}}finally{this.recordingEventEffects=prior;}if(play)play.operationIds.push(...this.state.operations.slice(start).map(op=>op.id));}
+  }
+  private ceaseFireBlocks(actor:string,target:string,raceWide=false):boolean{return (this.state.pairConflictRules??[]).some(r=>r.kind==="cease-fire" && !r.warOnly && this.state.turn>r.startTurn && this.state.turn<=r.untilTurn! && r.pair.includes(actor) && (r.pair.includes(target) && target!==actor || raceWide && this.politicalRace(faction(this.state,r.pair.find(id=>id!==actor)!))===this.politicalRace(faction(this.state,target))));}
   private relationMatchesPair(relation:MatchState["relations"][number],pair:[string,string]):boolean{const [a,b]=pair.map(id=>this.politicalRace(faction(this.state,id)));return relation.parties.some(left=>this.politicalRace(faction(this.state,left))===a && relation.parties.some(right=>right!==left && this.politicalRace(faction(this.state,right))===b));}
   private nonWarPairStates(pair:[string,string]){const seen=new Set<string>();return this.state.relations.filter(r=>r.kind!=="war" && diplomaticStateActive(this.state,r) && this.relationMatchesPair(r,pair) && !this.state.stateNegations?.some(n=>n.relationId===r.id && n.turn===this.state.turn) && (r.kind!=="free-trade" || activeFreeTrade(this.state,r,this.deps.catalog)) && !seen.has(r.kind) && Boolean(seen.add(r.kind)));}
   private warEndTargetAllowed(actor:string,pair:[string,string]):boolean{const race=faction(this.state,pair[0]).race;if(race!==faction(this.state,pair[1]).race || !this.state.civilWarRaces.includes(race))return true;const members=activeFactions(this.state).filter(f=>f.race===race).map(f=>f.seatId);if(members.length<=2)return true;if(members.includes(actor)){if(!pair.includes(actor))return false;const other=pair.find(id=>id!==actor)!;return this.tensionTowardSeat(other,actor)===Math.max(...members.filter(id=>id!==actor).map(id=>this.tensionTowardSeat(id,actor)));}const total=(a:string,b:string)=>this.tensionTowardSeat(a,b)+this.tensionTowardSeat(b,a);return total(...pair)===Math.max(...members.flatMap((a,i)=>members.slice(i+1).map(b=>total(a,b))));}
@@ -7258,7 +7290,7 @@ export class Engine {
   private endDiplomaticWar(actor:string,pair:[string,string]):void{const race=faction(this.state,pair[0]).race;if(race===faction(this.state,pair[1]).race && this.state.civilWarRaces.includes(race)){const relations=structuredClone(this.state.relations),unrest=new Map(this.state.factions.map(f=>[f.seatId,f.unrest])),tensions={...this.state.tensions};this.endCivilWar(race);for(const relation of relations.filter(r=>!this.state.relations.some(current=>current.id===r.id)))this.recordBenefit({kind:"relationRemoval",seatId:relation.parties[0],amount:1,removedRelation:relation});for(const seat of this.state.factions){const delta=seat.unrest-unrest.get(seat.seatId)!;if(delta){const start=this.state.changeLog.length;this.recordUnrestChange(seat.seatId,delta);for(const change of this.state.changeLog.slice(start))this.recordBenefit({kind:"directedChange",seatId:seat.seatId,amount:change.amount,ruleEffectId:change.id});}}for(const [key,value] of Object.entries(this.state.tensions)){const delta=value-(tensions[key]??2);if(delta){const start=this.state.changeLog.length;this.recordTensionChange(key,delta);for(const change of this.state.changeLog.slice(start))this.recordBenefit({kind:"directedChange",seatId:actor,amount:change.amount,ruleEffectId:change.id});}}this.recordBenefit({kind:"civilWarEnd",seatId:actor,amount:1,ruleEffectId:race});}else this.removeDiplomaticRelations(this.state.relations.filter(r=>r.kind==="war" && this.relationMatchesPair(r,pair)));}
   private surrenderPair(conflict:ConflictState):[string,string]|undefined{const location=this.state.instances[conflict.targetLocationId??""],defender=conflict.warDefenderSeat??conflict.targetFactionSeat??location?.capturedFromSeat??location?.controllerSeat;return conflict.war && defender && defender!==conflict.initiatorSeat?[conflict.initiatorSeat,defender]:undefined;}
   private promptSurrenderNegation(actor:string,source:CardInstance,conflict:ConflictState,queue:string[]):void{const eligible=queue.filter(id=>effectiveInfluenceRating(this.state,faction(this.state,id),this.deps.catalog)>this.effectiveBabylonInfluence()),[chooser,...rest]=eligible;if(!chooser){this.finishAftermathPlay(actor,source,conflict,[],undefined,undefined,undefined,undefined,undefined,undefined,{chosen:"allow"});return;}this.prompt(this.choice({chooserSeat:chooser,kind:"list",optional:true,visibility:"public",prompt:"Negate Negotiated Surrender, or allow it?",publicPrompt:`${this.name(chooser)} may negate Negotiated Surrender.`,options:[{id:"decline",label:"Allow surrender"},{id:"negate",label:"Negate surrender"}],min:1,max:1,resume:{flow:"surrender-negation",actor,sourceId:source.id,generation:source.entryGeneration,conflictId:conflict.id,queue:rest}}));}
-  private warTargetCosts(actor:string):number[]{const costs:number[]=[];for(const enemy of this.warEnemySeats(actor)){if(this.blockedMilitary(actor,enemy) || !this.isaDeclarationAllowed(actor,"military","",enemy))continue;if(!this.ceaseFireBlocks(actor,enemy,true))costs.push(this.warInitiationPayment(actor,enemy,true));if(Object.values(this.state.instances).some(card=>card.controllerSeat===enemy && this.inPlay(card) && this.def(card).primaryType==="location"))costs.push(this.warInitiationPayment(actor,enemy));}return costs;}
+  private warTargetCosts(actor:string):number[]{const costs:number[]=[];for(const enemy of this.warEnemySeats(actor)){if(this.blockedMilitary(actor,enemy) || !this.isaDeclarationAllowed(actor,"military","",enemy))continue;if(!this.ceaseFireBlocks(actor,enemy,true) && !this.warTruceBlocks(actor,enemy,true))costs.push(this.warInitiationPayment(actor,enemy,true));if(!this.warTruceBlocks(actor,enemy) && Object.values(this.state.instances).some(card=>card.controllerSeat===enemy && this.inPlay(card) && this.def(card).primaryType==="location"))costs.push(this.warInitiationPayment(actor,enemy));}return costs;}
   private warTargetsAffordable(actor:string):boolean{return this.warTargetCosts(actor).some(cost=>cost<=spendable(faction(this.state,actor)));}
 
   private promptParticipantTensions(conflict:ConflictState,remaining?:string[]):boolean{
@@ -7394,6 +7426,7 @@ export class Engine {
     const card = this.mustControlHand(actor, instanceId);
     const behavior = this.behavior(card);
     if (!behavior?.event) throw new Error("That card is not an event.");
+    if(this.preparePoliticalEvent(actor,card))return;
     const effectiveRequiredMarks=behavior.event.requireFactionMarks?this.requiredPlayMarks(behavior.event.requireFactionMarks):(behavior.event.marksRequired??0)+(this.definitionPlayedMark(card.definitionId,"vorlon")?this.readyVorlonRequirementIncrease():0);
     if(behavior.event.reorderConflicts){
       if(card.eventConflictOrder===undefined){this.promptConflictOrder(actor,card);return;}
@@ -7693,7 +7726,7 @@ export class Engine {
     const reductionReversal=Boolean(reversalTarget && (reversalTarget.handReductionSeat || reversalTarget.operationIds.some(id=>this.state.operations.some(op=>op.id===id && op.kind==="handReductionReversal"))));
     this.recordingEventEffects = Boolean(markCost || behavior.event.recordEffects || reductionReversal);
     try {
-      if (behavior.event.selection || behavior.event.chooseInfluence || behavior.event.targetPrintedCostPayment || behavior.event.targetCurrentAbilityPayment || behavior.event.variableInfluence || behavior.event.effectTextCost || behavior.event.targetTurnGainCost || behavior.event.conflictControl==="agenda-no-gain" || behavior.event.conflictControl==="generated-cancel" || behavior.event.abilityTrade || behavior.event.readyAction?.cost) this.recordBenefit({ kind: "effectTextApplication", seatId: actor, amount: effectTextPaid, ordinaryApplied: ordinaryForEffect, temporaryApplied: effectTextPaid - ordinaryForEffect, effectTurn: this.state.turn });
+      if (behavior.event.politicalIntervention==="truce" || behavior.event.selection || behavior.event.chooseInfluence || behavior.event.targetPrintedCostPayment || behavior.event.targetCurrentAbilityPayment || behavior.event.variableInfluence || behavior.event.effectTextCost || behavior.event.targetTurnGainCost || behavior.event.conflictControl==="agenda-no-gain" || behavior.event.conflictControl==="generated-cancel" || behavior.event.abilityTrade || behavior.event.readyAction?.cost) this.recordBenefit({ kind: "effectTextApplication", seatId: actor, amount: effectTextPaid, ordinaryApplied: ordinaryForEffect, temporaryApplied: effectTextPaid - ordinaryForEffect, effectTurn: this.state.turn });
       if (selection) this.applyEventSelection(actor, card, selection);
       if (behavior.event.abilityTrade) {
         const spec = behavior.event.abilityTrade;
@@ -7741,6 +7774,8 @@ export class Engine {
         reversed: false,
       });
     }
+    for(const effect of this.state.deferredPoliticalRules??[])if(effect.sourceId===card.id && !effect.eventPlayId)effect.eventPlayId=this.state.eventPlays.at(-1)?.id;
+    delete card.politicalEventChoice;
     if(this.state.pending?.resume.flow==="neutralization-restore" && this.state.pending.resume.sourceId===card.id)this.state.pending.resume.eventPlayId=this.state.eventPlays.at(-1)!.id;
     if (this.state.councilVoteEffect?.sourceId===card.id && !this.state.councilVoteEffect.aftermathPlayId) this.state.councilVoteEffect.eventPlayId=this.state.eventPlays[this.state.eventPlays.length-1]?.id;
     if (this.state.discardEventPlay?.eventId === card.id) this.state.discardEventPlay = undefined;
@@ -8011,7 +8046,12 @@ export class Engine {
       if(op.op==="neutralizeReversibly"){for(const id of targets){const target=this.state.instances[id];if(target && this.inPlay(target))this.setDirectNeutralization(actor,source,target,true);}continue;}
       if(op.op==="demoteReversibly"){const target=this.state.instances[targets[0]],before=target.zone;this.applyOps(actor,source,[{op:"demoteTargetToSupport"}],[target.id]);this.recordBenefit({kind:"rowTransition",seatId:target.controllerSeat,amount:1,targetInstanceId:target.id,targetEntryGeneration:target.entryGeneration,rowReceipt:{before,after:target.zone,revision:target.rowRevision??0,controller:target.controllerSeat}});continue;}
       if(op.op==="eventStateTreatment"){this.applyStateTreatment(actor,source,op.kind,targets);continue;}
-      if(op.op==="warDiplomacy"){const conflict=this.state.conflicts.find(c=>c.id===(this.conflictRewardContextId??this.state.resolvingConflictId));if(!conflict)throw new Error("Diplomacy requires its resolved conflict.");const pair=op.kind==="cease-fire"?[actor,conflict.targetFactionSeat!] as [string,string]:op.kind==="surrender"?this.surrenderPair(conflict):conflict.pairTargets;if(!pair)throw new Error("That conflict has no faction pair.");
+      if(op.op==="politicalEvent"){
+        if(op.kind==="armistice" || op.kind==="skip-ready"){if(op.kind==="armistice"){const ambassador=this.ambassadorCard(faction(this.state,actor));if(ambassador)this.recordBenefit({kind:"forcedRotation",seatId:actor,amount:1,targetInstanceId:ambassador.id,targetEntryGeneration:ambassador.entryGeneration,effectSequence:ambassador.rotationSequence,effectTurn:this.state.turn});}const id=`politics-${this.state.nextSerial++}`;(this.state.deferredPoliticalRules??=[]).push({id,kind:op.kind,sourceId:source.id,actor,turn:this.state.turn+(op.kind==="skip-ready"?1:0)});this.recordBenefit({kind:"politicalSchedule",seatId:actor,amount:1,ruleEffectId:id});}
+        else{const choice=source.politicalEventChoice;if(!choice)throw new Error("Choose political targets first.");const pair=choice.pair;if(op.kind==="truce"){const duration=Math.floor((choice.amount??0)/5);if(duration>0){const id=`truce-${this.state.nextSerial++}`;(this.state.pairConflictRules??=[]).push({id,kind:"cease-fire",warOnly:true,pair,startTurn:this.state.turn-1,untilTurn:this.state.turn+duration-1});this.recordBenefit({kind:"pairRule",seatId:actor,amount:duration,ruleEffectId:id});}}
+        else{const before=structuredClone(this.state.relations),bothIsa=this.state.isa.exists && pair.every(id=>this.state.isa.members.includes(id));this.state.relations=this.state.relations.filter(r=>!(r.kind==="free-trade" && diplomaticStateActive(this.state,r) && this.relationMatchesPair(r,pair)));this.declareWar(pair[0],pair[1],"self");const from=this.politicalRace(faction(this.state,pair[0])),to=this.politicalRace(faction(this.state,pair[1]));for(const a of activeFactions(this.state).filter(f=>this.politicalRace(f)===from))for(const b of activeFactions(this.state).filter(f=>this.politicalRace(f)===to))if(!this.state.relations.some(r=>r.kind==="war" && r.parties.includes(a.seatId) && r.parties.includes(b.seatId)))this.addRelation("war",[a.seatId,b.seatId]);if(bothIsa && this.politicalRace(faction(this.state,actor))===to){const race=faction(this.state,actor).race;this.state.isa.members=this.state.isa.members.filter(id=>faction(this.state,id).race!==race);}for(const relation of this.state.relations.filter(r=>!before.some(old=>old.id===r.id)))this.recordBenefit({kind:"relationCreation",seatId:actor,amount:1,ruleEffectId:relation.id});}}
+      }else if(op.op==="controlNextCouncilVotes"){const conflict=this.state.conflicts.find(c=>c.id===this.conflictRewardContextId);if(!conflict?.targetFactionSeat)throw new Error("Choose a faction for vote control.");const id=`vote-control-${this.state.nextSerial++}`;(this.state.councilVoteControls??=[]).push({id,actor,target:conflict.targetFactionSeat});this.recordBenefit({kind:"councilVoteControl",seatId:actor,amount:1,ruleEffectId:id});}
+      else       if(op.op==="warDiplomacy"){const conflict=this.state.conflicts.find(c=>c.id===(this.conflictRewardContextId??this.state.resolvingConflictId));if(!conflict)throw new Error("Diplomacy requires its resolved conflict.");const pair=op.kind==="cease-fire"?[actor,conflict.targetFactionSeat!] as [string,string]:op.kind==="surrender"?this.surrenderPair(conflict):conflict.pairTargets;if(!pair)throw new Error("That conflict has no faction pair.");
         if(op.kind==="cease-fire" || op.kind==="war-cost"){const wars=this.state.relations.filter(r=>r.kind==="war" && this.relationMatchesPair(r,pair));if(op.kind==="war-cost" && !wars.length)continue;const rule={id:`pair-rule-${this.state.nextSerial++}`,kind:op.kind,pair,startTurn:this.state.turn,...(op.kind==="cease-fire"?{untilTurn:this.state.turn+1+Math.floor(Math.max(0,conflict.support-conflict.opposition)/10)}:{warIds:wars.map(r=>r.id)})};(this.state.pairConflictRules??=[]).push(rule);this.recordBenefit({kind:"pairRule",seatId:actor,amount:1,ruleEffectId:rule.id});}
         else if(op.kind==="sever"){const maximum=Math.floor(Math.max(0,conflict.support-conflict.opposition)/5),relations=this.nonWarPairStates(pair);if(maximum && relations.length)this.prompt(this.choice({chooserSeat:actor,kind:"list",optional:false,visibility:"public",prompt:"Choose states to end, or choose none.",publicPrompt:`${this.name(actor)} may end non-war states.`,options:relations.map(r=>({id:r.id,label:r.kind})),min:0,max:Math.min(maximum,relations.length),resume:{flow:"sever-states",conflictId:conflict.id,sourceId:source.id,generation:source.entryGeneration,maximum,ids:relations.map(r=>r.id)}}));}
         else{if(op.kind==="surrender"){for(const [a,b] of [pair,[pair[1],pair[0]]]){const key=tensionKey(this.politicalRace(faction(this.state,a)),this.politicalRace(faction(this.state,b))),before=this.tensionTowardSeat(a,b),start=this.state.changeLog.length,after=this.setTension(key,Math.min(4,before));this.recordTensionChange(key,after-before);for(const change of this.state.changeLog.slice(start))this.recordBenefit({kind:"directedChange",seatId:a,amount:change.amount,ruleEffectId:change.id});}}this.endDiplomaticWar(actor,pair);if(op.kind==="peace-win")for(const id of pair)this.applyOps(id,source,[{op:"loseInfluence",amount:2}],[]);else{const winner=conflict.won?pair[0]:pair[1],loser=conflict.won?pair[1]:pair[0];this.applyOps(loser,source,[{op:"loseInfluence",amount:2}],[]);this.applyOps(winner,source,[{op:"gainInfluence",amount:2}],[]);}}
@@ -9754,6 +9794,9 @@ export class Engine {
     if(entry.reversed || !entry.reversible)return;
     if(entry.kind==="attachmentMove" && entry.attachmentMove){const move=entry.attachmentMove,target=this.state.instances[entry.targetInstanceId!],old=this.state.instances[move.from],host=this.state.instances[move.to];if(target && target.entryGeneration===entry.targetEntryGeneration && this.inPlay(target) && target.attachedTo===move.to && old && this.inPlay(old) && old.entryGeneration===move.fromGeneration && host?.entryGeneration===move.toGeneration){target.attachedTo=old.id;this.reconcileAttachedMarkPurges();this.checkNeutralization(old);this.checkNeutralization(host);}entry.reversed=true;return;}
 
+    if(entry.kind==="politicalSchedule"){this.state.deferredPoliticalRules=this.state.deferredPoliticalRules?.filter(r=>r.id!==entry.ruleEffectId);entry.reversed=true;return;}
+    if(entry.kind==="councilVoteControl"){this.state.councilVoteControls=this.state.councilVoteControls?.filter(r=>r.id!==entry.ruleEffectId);entry.reversed=true;return;}
+    if(entry.kind==="relationCreation"){this.state.relations=this.state.relations.filter(r=>r.id!==entry.ruleEffectId);entry.reversed=true;return;}
     if(entry.kind==="pairRule"){this.state.pairConflictRules=this.state.pairConflictRules?.filter(r=>r.id!==entry.ruleEffectId);entry.reversed=true;return;}
     if(entry.kind==="relationRemoval"){const relation=entry.removedRelation;if(relation && !this.state.relations.some(r=>r.id===relation.id || r.kind===relation.kind && r.parties.length===relation.parties.length && r.parties.every(id=>relation.parties.includes(id))))this.state.relations.push(structuredClone(relation));entry.reversed=true;return;}
     if(entry.kind==="civilWarEnd"){if(entry.ruleEffectId && !this.state.civilWarRaces.includes(entry.ruleEffectId))this.state.civilWarRaces.push(entry.ruleEffectId);entry.reversed=true;return;}
@@ -13107,6 +13150,16 @@ export class Engine {
     this.finishVoteRound(after);
   }
 
+  private councilVoteController(seatId:string):string{
+    const round=this.state.voteRound;if(round?.kind!=="council")return seatId;
+    if(!round.voteControllers){
+      const bindings=new Map<string,{actor:string;order:number}>();
+      (this.state.councilVoteControls??[]).forEach((rule,order)=>{if(rule.roundId || faction(this.state,rule.actor).eliminated)return;rule.roundId=round.id;bindings.set(rule.target,{actor:rule.actor,order});});
+      const controller=(seat:string):string=>{const path:string[]=[],seen=new Map<string,number>();let current=seat;while(bindings.has(current)){if(seen.has(current)){const cycle=path.slice(seen.get(current)!);const latest=cycle.reduce((winner,id)=>bindings.get(id)!.order>bindings.get(winner)!.order?id:winner,cycle[0]);return bindings.get(latest)!.actor;}seen.set(current,path.length);path.push(current);current=bindings.get(current)!.actor;}return current;};
+      round.voteControllers=Object.fromEntries(activeFactions(this.state).map(f=>[f.seatId,controller(f.seatId)]));
+    }
+    return round.voteControllers[seatId]??seatId;
+  }
   private openVote(actor: string): void {
     const isa = this.state.isa.exists;
     this.state.voteRound={id:`vote-${this.state.nextSerial++}`,kind:isa?"isa":"council",phase:"before",yesAmbassadors:[]};
@@ -13142,6 +13195,7 @@ export class Engine {
     ordered = false,
     responded = false,
   ): void {
+    if(!isa && !playerVote && this.state.voteRound?.kind==="council")this.councilVoteController(order[index]??this.state.factions[0].seatId);
     if (index >= order.length) {
       this.finishVoteTally(votes, isa, order, league, playerVote);
       return;
@@ -13154,10 +13208,11 @@ export class Engine {
       this.prompt(this.choice({chooserSeat:effect.chair,kind:"list",optional:false,visibility:"public",prompt:"Choose who votes next.",publicPrompt:`${this.name(effect.chair)} is ordering the vote.`,options:order.slice(index).map(id=>({id,label:effect.ballotSeats?.[id] ? `${this.name(effect.ballotSeats[id])}: ${this.def(this.state.instances[id]).name}` : this.name(id)})),min:1,max:1,resume:{flow:"council-vote-order",order,index,votes,isa,league}}));return;
     }
     const seatId = effect?.ballotSeats?.[order[index]] ?? order[index];
+    const chooser=this.councilVoteController(seatId);
     const ambassador=effect?.ballotSeats?.[order[index]]?this.state.instances[order[index]]:this.ambassadorCard(faction(this.state,seatId));
     const forced=round.kind==="council" && (Boolean(ambassador && (this.state.councilAbstentions??[]).some(requirement=>round.abstentionIds?.includes(requirement.id) && requirement.ambassadorId===ambassador.id && requirement.generation===ambassador.entryGeneration)) || Boolean(round.raceAbstentions?.some(requirement=>requirement.race===(league&&ambassador?this.race(ambassador):faction(this.state,seatId).race))));
     this.prompt(this.choice({
-      chooserSeat: seatId,
+      chooserSeat: chooser,
       kind: "vote",
       optional: false,
       visibility: "public",
@@ -13168,15 +13223,15 @@ export class Engine {
           : isa
             ? "ISA vote: yes, no, or abstain."
             : "Council vote: yes, no, or abstain.",
-      publicPrompt: `${this.name(seatId)} is voting.`,
+      publicPrompt: `${this.name(chooser)} is casting the vote of ${this.name(seatId)}.`,
       options: [
         ...(!forced?[{ id: "yes", label: "Yes" },{ id: "no", label: "No" }]:[]),
         { id: "abstain", label: "Abstain" },
-        ...(round.kind==="council"?this.politicalPullSources(seatId).map(source=>({id:`cancel-vote:${source.id}`,label:`Discard ${this.def(source).name} to cancel the vote`})) : []),
+        ...(round.kind==="council"?this.politicalPullSources(chooser).map(source=>({id:`cancel-vote:${source.id}`,label:`Discard ${this.def(source).name} to cancel the vote`})) : []),
       ],
       min: 1,
       max: 1,
-      resume: { flow: "vote", order, index, votes, isa, league, playerVote,voteRoundId:round.id,cancelEntries:Object.fromEntries(this.politicalPullSources(seatId).map(source=>[source.id,source.entryGeneration])) },
+      resume: { flow: "vote", order, index, votes, isa, league, playerVote,voteRoundId:round.id,ballotSeat:seatId,cancelEntries:Object.fromEntries(this.politicalPullSources(chooser).map(source=>[source.id,source.entryGeneration])) },
     }));
   }
 
@@ -13187,11 +13242,11 @@ export class Engine {
       this.removeInstance(source,"discard");this.cancelCouncilVote(actor);return;
     }
     if(option==="no" && this.state.voteRound?.kind==="council"){
-      const order=pending.resume.order as string[],ballotId=order[Number(pending.resume.index)],card=this.state.councilVoteEffect?.ballotSeats?.[ballotId]?this.state.instances[ballotId]:this.ambassadorCard(faction(this.state,actor));if(card)(this.state.voteRound.noAmbassadors??=[]).push({id:card.id,generation:card.entryGeneration,seatId:actor});
+      const order=pending.resume.order as string[],ballotId=order[Number(pending.resume.index)],card=this.state.councilVoteEffect?.ballotSeats?.[ballotId]?this.state.instances[ballotId]:this.ambassadorCard(faction(this.state,String(pending.resume.ballotSeat??actor)));if(card)(this.state.voteRound.noAmbassadors??=[]).push({id:card.id,generation:card.entryGeneration,seatId:String(pending.resume.ballotSeat??actor)});
     }
     if(option==="yes" && this.state.voteRound?.kind==="council"){
-      const order=pending.resume.order as string[],ballotId=order[Number(pending.resume.index)],card=this.state.councilVoteEffect?.ballotSeats?.[ballotId]?this.state.instances[ballotId]:this.ambassadorCard(faction(this.state,actor));
-      if(card)this.state.voteRound.yesAmbassadors.push({id:card.id,generation:card.entryGeneration,seatId:actor});
+      const order=pending.resume.order as string[],ballotId=order[Number(pending.resume.index)],card=this.state.councilVoteEffect?.ballotSeats?.[ballotId]?this.state.instances[ballotId]:this.ambassadorCard(faction(this.state,String(pending.resume.ballotSeat??actor)));
+      if(card)this.state.voteRound.yesAmbassadors.push({id:card.id,generation:card.entryGeneration,seatId:String(pending.resume.ballotSeat??actor)});
     }
     const votes = { ...(pending.resume.votes as Record<string, string>) };
     const order = pending.resume.order as string[];
@@ -17706,14 +17761,14 @@ export class Engine {
     for (const enemy of enemies) {
       if (this.blockedMilitary(actor, enemy)) continue;
       if(!this.isaDeclarationAllowed(actor,partial.type,partial.behaviorId,enemy))continue;
-      if((!partial.war || !this.ceaseFireBlocks(actor,enemy,true)) && spendable(faction(this.state,actor))>=(partial.war?this.warInitiationPayment(actor,enemy,true):0))options.push({ id: `war-seat:${enemy}`, label: `Attack ${this.name(enemy)}${partial.war && this.warInitiationPayment(actor,enemy,true)>0?` (apply ${this.warInitiationPayment(actor,enemy,true)} influence)`:""}${this.isaDeclarationRestriction(actor,partial.type,partial.behaviorId,enemy)?" (Babylon 5 loses 1 influence)":""}` });
+      if((!partial.war || !this.ceaseFireBlocks(actor,enemy,true) && !this.warTruceBlocks(actor,enemy,true)) && spendable(faction(this.state,actor))>=(partial.war?this.warInitiationPayment(actor,enemy,true):0))options.push({ id: `war-seat:${enemy}`, label: `Attack ${this.name(enemy)}${partial.war && this.warInitiationPayment(actor,enemy,true)>0?` (apply ${this.warInitiationPayment(actor,enemy,true)} influence)`:""}${this.isaDeclarationRestriction(actor,partial.type,partial.behaviorId,enemy)?" (Babylon 5 loses 1 influence)":""}` });
       for (const location of Object.values(this.state.instances).filter(
         (card) =>
           card.controllerSeat === enemy &&
           this.def(card).primaryType === "location" &&
           (card.zone === "support" || card.zone === "innerCircle"),
       )) {
-        if(spendable(faction(this.state,actor))>=(partial.war?this.warInitiationPayment(actor,enemy):0))options.push({ id: `war-loc:${location.id}`, label: `Attack ${this.def(location).name}${partial.war && this.warInitiationPayment(actor,enemy)>0?` (apply ${this.warInitiationPayment(actor,enemy)} influence)`:""}${this.isaDeclarationRestriction(actor,partial.type,partial.behaviorId,enemy)?" (Babylon 5 loses 1 influence)":""}` });
+        if((!partial.war || !this.warTruceBlocks(actor,enemy)) && spendable(faction(this.state,actor))>=(partial.war?this.warInitiationPayment(actor,enemy):0))options.push({ id: `war-loc:${location.id}`, label: `Attack ${this.def(location).name}${partial.war && this.warInitiationPayment(actor,enemy)>0?` (apply ${this.warInitiationPayment(actor,enemy)} influence)`:""}${this.isaDeclarationRestriction(actor,partial.type,partial.behaviorId,enemy)?" (Babylon 5 loses 1 influence)":""}` });
       }
     }
     if (options.length === 0) {
@@ -17763,6 +17818,7 @@ export class Engine {
       throw new Error("Non-aggression prevents that Military conflict.");
     }
     if(partial.war && !targetLocationId && targetFactionSeat && this.ceaseFireBlocks(actor,targetFactionSeat,true))throw new Error("Cease-Fire prevents that race-targeting war conflict.");
+    if(partial.war && targetFactionSeat && this.warTruceBlocks(actor,targetFactionSeat,!targetLocationId))throw new Error("Truce prevents that war conflict.");
     partial.warDefenderSeat=targetFactionSeat??undefined;partial.warTargetsRace=!!partial.war && !targetLocationId;
     const conflict = this.addConflict(partial);
     conflict.targetLocationId = targetLocationId;
@@ -18427,7 +18483,8 @@ export class Engine {
         return [seat.seatId,{topToBottom:[...pile],complete:actual.length===pile.length && actual.every(card=>pile.includes(card.id)) && !(this.state.discardUnknown?.[seat.seatId]?.length)}];
       })),
       discardCounts: Object.fromEntries(this.state.factions.map((seat) => [seat.seatId, instancesCount(this.state, seat.seatId)])),
-      diplomaticRules:(this.state.pairConflictRules??[]).filter(r=>r.kind==="cease-fire"?this.state.turn<=r.untilTurn!:r.warIds?.some(id=>this.state.relations.some(w=>w.id===id))).map(r=>({id:r.id,kind:r.kind,pair:[...r.pair] as [string,string],startsOnTurn:r.startTurn+(r.kind==="cease-fire"?1:0),untilTurn:r.untilTurn,warIds:r.warIds?[...r.warIds]:undefined})),
+      politicalEffects:[...(this.state.deferredPoliticalRules??[]).filter(r=>!r.settled).map(r=>({id:r.id,kind:r.kind,actorSeat:r.actor,turn:r.turn})),...(this.state.councilVoteControls??[]).filter(r=>!r.roundId || r.roundId===this.state.voteRound?.id).map(r=>({id:r.id,kind:"council-vote" as const,actorSeat:r.actor,targetSeat:r.target,voteId:r.roundId}))],
+      diplomaticRules:(this.state.pairConflictRules??[]).filter(r=>r.kind==="cease-fire"?this.state.turn<=r.untilTurn!:r.warIds?.some(id=>this.state.relations.some(w=>w.id===id))).map(r=>({id:r.id,kind:r.kind,warOnly:r.warOnly,pair:[...r.pair] as [string,string],startsOnTurn:r.startTurn+(r.kind==="cease-fire"?1:0),untilTurn:r.untilTurn,warIds:r.warIds?[...r.warIds]:undefined})),
       conflicts: this.state.conflicts.map((conflict) => ({
         pairTargets:conflict.faceDown && conflict.initiatorSeat!==you?undefined:conflict.pairTargets?[...conflict.pairTargets] as [string,string]:undefined,
         id: conflict.id,

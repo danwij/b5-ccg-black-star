@@ -1,20 +1,20 @@
 # Generated blocked-card inventory
 
-Generated: 2026-10-28T16:59:32.740Z
+Generated: 2026-10-28T18:09:50.999Z
 
 ## Totals
 
 | State | Count |
 | --- | ---: |
-| Enabled | 1057 |
-| Blocked | 659 |
+| Enabled | 1062 |
+| Blocked | 654 |
 | Overlay-linked (normalized) | 13 |
 | Owner printings | 1729 |
 
 ## Blocked by primary type
 
-- **conflict**: 143
-- **event**: 124
+- **conflict**: 142
+- **event**: 120
 - **enhancement**: 102
 - **character**: 98
 - **agenda**: 67
@@ -26,24 +26,24 @@ Generated: 2026-10-28T16:59:32.740Z
 
 ## Blocked by triage bucket (multi-label)
 
-- **influence-economy**: 219
-- **activated-rotate**: 188
-- **marks**: 168
+- **influence-economy**: 217
+- **activated-rotate**: 187
+- **marks**: 167
 - **sponsorship-replace**: 151
-- **conflict-declare**: 143
+- **conflict-declare**: 142
 - **damage-attack**: 117
 - **agenda**: 93
 - **aftermath-targeting**: 89
 - **enhancement-attach**: 86
-- **vote-isa-war-civil**: 60
+- **vote-isa-war-civil**: 59
 - **contingency**: 52
 - **search-shuffle**: 42
-- **complex-unclassified**: 34
+- **complex-unclassified**: 33
 - **psi-corps**: 13
 
 ## Blocked by reason class
 
-- **needs-manual-worksheet**: 659
+- **needs-manual-worksheet**: 654
 
 ## Sample blocked rows (first 80 by type then name)
 
@@ -130,4 +130,4 @@ Generated: 2026-10-28T16:59:32.740Z
 | agenda | Master of All | — | Blocked: Needs manual behavior worksheet. buckets=[agenda] wave=blocked |
 | agenda | Meddling with Others | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, sponsorship-replace, agenda] wave=replace-a |
 
-_Full blocked set: 659 definitions in owner-pool.json with coverage blocked._
+_Full blocked set: 654 definitions in owner-pool.json with coverage blocked._

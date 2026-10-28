@@ -27,6 +27,7 @@ import {
   TextBlock,
 } from "@babylonjs/gui";
 import { pickCardMesh } from "./card-picking";
+import { StarAmbience } from "./star-ambience";
 import { CARD_BACK_URL, renderFaceCanvases } from "./card-textures";
 import { demoDeckForPreview, opponentDeckForPreview } from "./demo-deck";
 import {
@@ -143,6 +144,8 @@ export class TablePreviewScreen {
   private readonly faceCanvases = new Map<string, HTMLCanvasElement>();
   private readonly faceUrls = new Map<string, string>();
   private previewStyle: PreviewStyle = "place";
+  private starAmbience: StarAmbience | null = null;
+  private starAmbienceEnabled = true;
   private sidePreview: Rectangle | null = null;
   private sideImage: GuiImage | null = null;
   private borderPulse = 0;
@@ -290,6 +293,7 @@ export class TablePreviewScreen {
     this.engine?.onContextLostObservable.removeCallback(this.handleLost);
     this.ui?.dispose();
     this.scene?.dispose();
+    this.starAmbience = null;
     this.engine?.dispose();
     this.engine = null;
     this.scene = null;
@@ -341,6 +345,7 @@ export class TablePreviewScreen {
       { id: "reset", label: "Reset", disabled: false },
       { id: "camera", label: `Camera: ${CAMERA_LABEL[state.camera]}`, disabled: !gate.camera },
       { id: "motion", label: `Reduced motion: ${state.reducedMotion ? "On" : "Off"}`, disabled: false },
+      { id: "stars", label: `Star ambience: ${this.starAmbienceEnabled ? "On" : "Off"}`, disabled: false },
       { id: "style", label: `Preview: ${this.previewStyle === "place" ? "In place" : "Side"}`, disabled: false },
       { id: "back", label: "Back", disabled: false },
     );
@@ -376,6 +381,12 @@ export class TablePreviewScreen {
     else if (id === "reset") this.commit(resetDemo(this.state));
     else if (id === "camera") this.commit(cycleCamera(this.state));
     else if (id === "motion") this.commit(toggleReducedMotion(this.state));
+    else if (id === "stars") {
+      this.starAmbienceEnabled = !this.starAmbienceEnabled;
+      this.starAmbience?.update(0, this.starAmbienceEnabled, this.state.reducedMotion);
+      this.syncView();
+      this.handlers.onAccessibility();
+    }
     else if (id === "style") {
       this.releaseHover();
       this.previewStyle = this.previewStyle === "place" ? "side" : "place";
@@ -439,6 +450,7 @@ export class TablePreviewScreen {
     shadows.bias = 0.002;
 
     this.buildTable(scene);
+    this.starAmbience = new StarAmbience(scene);
     this.buildCards(scene, canvases, shadows);
     this.buildDivider(scene);
     this.buildGui(scene);
@@ -705,7 +717,7 @@ export class TablePreviewScreen {
     const help = bodyText("hand-help", 14, 76);
     help.text = "Hover to read • Click to select\nDrag onto table to play\nEscape cancels a drag";
     stack.addControl(help);
-    for (const id of ["draw", "play", "inspect", "reset", "camera", "motion", "style", "back"]) {
+    for (const id of ["draw", "play", "inspect", "reset", "camera", "motion", "stars", "style", "back"]) {
       const button = this.makeButton(id, id);
       this.buttons.set(id, button);
       stack.addControl(button);
@@ -868,6 +880,7 @@ export class TablePreviewScreen {
     }
     this.advanceHover(this.state.reducedMotion ? 1000 : Math.min(dt, 64));
     this.pulsePreviewBorder(dt);
+    this.starAmbience?.update(dt, this.starAmbienceEnabled, this.state.reducedMotion);
     this.scene.render();
   }
 

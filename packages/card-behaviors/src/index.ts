@@ -50,6 +50,8 @@ export interface CouncilVoteSpec { pass:CouncilVoteAction[]; fail:CouncilVoteAct
 export type ParticipationPolicyKind = "leadership-risk"|"racial-fleet-bonus"|"highest"|"full-ability"|"own-conflicts";
 
 export type EffectOp =
+  | {op:"controlNextCouncilVotes"}
+  | {op:"politicalEvent";kind:"armistice"|"truce"|"popular-war"|"skip-ready"}
   | {op:"warDiplomacy";kind:"cease-fire"|"sever"|"war-cost"|"peace-win"|"surrender"}
   | {op:"selectiveConflictBenefit";kind:"blind"|"corrupt"|"strike"}
   | {op:"conflictBenefit";kind:"aid"|"night"|"squeeze"|"ghost"}
@@ -545,6 +547,7 @@ export interface AbilityActionSpec {
 }
 
 export interface EventBehavior {
+  politicalIntervention?:"armistice"|"truce"|"popular-war"|"skip-ready";
   afterAttackParticipation?:boolean;
   targetOwnParticipantFleet?:boolean;
   targetLeaderlessOpposingFleet?:boolean;
@@ -2338,6 +2341,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"event.level-the-playing-field",event:{influenceCost:1,target:"character-or-fleet",recordEffects:true,ops:[{op:"participationPolicy",kind:"highest"}]}}),
   behavior({id:"event.not-our-concern",event:{influenceCost:5,target:"faction",allowSelfFactionTarget:true,minTargetUnrest:3,recordEffects:true,ops:[{op:"participationPolicy",kind:"own-conflicts"}]}}),
   behavior({id:"event.not-in-vain",event:{influenceCost:4,target:"character",recordEffects:true,ops:[{op:"participationPolicy",kind:"full-ability"}]}}),
+  behavior({id:"conflict.call-in-a-marker",conflict:{conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,targetFaction:{otherFaction:true},onWin:[{op:"controlNextCouncilVotes"}],winMarginOps:{atLeast:10,ops:[{op:"gainInfluence",amount:1}]}}}),
+  behavior({id:"event.armistice",event:{influenceCost:0,target:"none",rotateAmbassadorCost:true,recordEffects:true,politicalIntervention:"armistice",ops:[{op:"politicalEvent",kind:"armistice"}]}}),
+  behavior({id:"event.truce",event:{influenceCost:0,target:"none",recordEffects:true,politicalIntervention:"truce",ops:[{op:"politicalEvent",kind:"truce"}]}}),
+  behavior({id:"event.war-by-popular-decree",event:{influenceCost:5,target:"none",recordEffects:true,politicalIntervention:"popular-war",ops:[{op:"politicalEvent",kind:"popular-war"}]}}),
+  behavior({id:"event.fray-at-the-edges",event:{influenceCost:8,target:"none",requireFactionMarks:{mark:"shadow",amount:4},recordEffects:true,politicalIntervention:"skip-ready",ops:[{op:"politicalEvent",kind:"skip-ready"}]}}),
   behavior({id:"conflict.cease-fire",conflict:{conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,targetFaction:{otherFaction:true},onWin:[{op:"warDiplomacy",kind:"cease-fire"}]}}),
   behavior({id:"conflict.severed-ties",conflict:{conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,requireFactionMarks:{mark:"shadow",amount:3},pairTarget:"any",onWin:[{op:"warDiplomacy",kind:"sever"}]}}),
   behavior({id:"conflict.war-protesters",conflict:{conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,pairTarget:"war",onWin:[{op:"warDiplomacy",kind:"war-cost"}]}}),

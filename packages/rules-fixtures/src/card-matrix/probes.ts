@@ -1,3 +1,4 @@
+import {politicalIds,probePolitical} from "../political-interventions-five-fixtures";
 import type { ConflictState } from "../../../engine-kernel/src/model";
 import {warDiplomacyIds,probeDiplomacy} from "../war-diplomacy-five-fixtures";
 import {selectiveIds,probeSelective} from "../selective-conflicts-five-fixtures";
@@ -359,6 +360,7 @@ export function probeSpot(plan: CardTestPlan): void {
  * attack exchange / participation / influence floors.
  */
 export function probeCore(plan: CardTestPlan): void {
+  if(politicalIds.includes(plan.card.id)){probePolitical(plan.card);return;}
   if(warDiplomacyIds.includes(plan.card.id)){probeDiplomacy(plan.card);return;}
   if(selectiveIds.includes(plan.card.id)){probeSelective(plan.card);return;}
   if(benefitIds.includes(plan.card.id)){probeBenefit(plan.card);return;}
@@ -476,6 +478,7 @@ export function probeCore(plan: CardTestPlan): void {
  * Also asserts the nearest illegal neighbor when a target kind exists.
  */
 export function probeMechanism(plan: CardTestPlan): void {
+  if(politicalIds.includes(plan.card.id)){probePolitical(plan.card);return;}
   if(warDiplomacyIds.includes(plan.card.id)){probeDiplomacy(plan.card);return;}
   if(selectiveIds.includes(plan.card.id)){probeSelective(plan.card);return;}
   if(benefitIds.includes(plan.card.id)){probeBenefit(plan.card);return;}
@@ -2565,6 +2568,7 @@ export function probeMechanism(plan: CardTestPlan): void {
  * Asserts type eligibility and, for fleet-AOE aftermaths, that each fleet is a participant target.
  */
 export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefinition, interactType: CardType): void {
+  if(politicalIds.includes(plan.card.id)){probePolitical(plan.card,counterpart);return;}
   if(warDiplomacyIds.includes(plan.card.id)){probeDiplomacy(plan.card,counterpart);return;}
   if(selectiveIds.includes(plan.card.id)){probeSelective(plan.card,counterpart);return;}
   if(benefitIds.includes(plan.card.id)){probeBenefit(plan.card,counterpart);return;}
@@ -2962,6 +2966,7 @@ export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefini
  * Layer: property — short sequence keeps invariants after the card is in the match.
  */
 export function probeProperty(plan: CardTestPlan): void {
+  if(politicalIds.includes(plan.card.id)){probePolitical(plan.card);return;}
   if(warDiplomacyIds.includes(plan.card.id)){probeDiplomacy(plan.card);return;}
   if(selectiveIds.includes(plan.card.id)){probeSelective(plan.card);return;}
   if(benefitIds.includes(plan.card.id)){probeBenefit(plan.card);return;}

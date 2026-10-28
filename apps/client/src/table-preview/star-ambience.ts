@@ -1,0 +1,92 @@
+import { MeshBuilder, ShaderMaterial, type Scene } from "@babylonjs/core";
+
+const vertexSource = `
+precision highp float;
+attribute vec3 position;
+attribute vec2 uv;
+uniform mat4 worldViewProjection;
+varying vec2 vUV;
+void main() {
+  vUV = uv;
+  gl_Position = worldViewProjection * vec4(position, 1.0);
+}`;
+
+const fragmentSource = `
+precision highp float;
+varying vec2 vUV;
+uniform float time;
+uniform float moving;
+
+vec2 hash(vec2 p) {
+  return fract(sin(vec2(dot(p, vec2(127.1, 311.7)),
+                        dot(p, vec2(269.5, 183.3)))) * 43758.5453);
+}
+
+float stars(vec2 uv, float density, float seed) {
+  vec2 grid = uv * density;
+  vec2 cell = floor(grid);
+  vec2 random = hash(cell + seed);
+  vec2 offset = fract(grid) - (0.15 + random * 0.7);
+  // Sparse, soft pinpoints; no large flares or sudden flashes.
+  float point = 1.0 - smoothstep(0.015, 0.065, length(offset));
+  float twinkle = 0.82 + 0.18 * sin(time * (0.22 + random.x * 0.2) + random.y * 6.283);
+  return point * step(0.68, random.x) * (0.45 + random.y * 0.55) * twinkle;
+}
+
+void main() {
+  vec2 uv = vUV * vec2(1.2, 1.0);
+  vec2 drift = vec2(time * 0.00035, time * 0.00012);
+  float light = stars(uv + drift, 24.0, 2.0) * 0.19
+              + stars(uv + drift * 0.55, 39.0, 17.0) * 0.10;
+
+  // One quiet, short trail per 78-second cycle, with a long empty interval.
+  float cycle = floor(time / 78.0);
+  vec2 random = hash(vec2(cycle, 43.0));
+  float age = mod(time, 78.0) - (24.0 + random.x * 24.0);
+  float progress = clamp(age / 5.5, 0.0, 1.0);
+  vec2 direction = normalize(vec2(1.0, -0.32));
+  vec2 head = vec2(0.18 + progress * 0.8, 0.35 + random.y * 0.45 - progress * 0.256);
+  vec2 relative = uv - head;
+  float along = dot(relative, direction);
+  float across = abs(dot(relative, vec2(-direction.y, direction.x)));
+  float tail = (1.0 - smoothstep(0.0, 0.11, -along))
+             * smoothstep(-0.002, 0.0, -along)
+             * exp(-across * across / 0.000002);
+  float core = exp(-dot(relative, relative) / 0.000004);
+  float envelope = smoothstep(0.0, 1.2, age) * (1.0 - smoothstep(3.5, 5.5, age));
+  light += (tail * 0.09 + core * 0.16) * envelope * moving;
+  // Fade near the rim so the play area's border stays clear.
+  vec2 edge = smoothstep(vec2(0.02), vec2(0.09), vUV)
+            * (1.0 - smoothstep(vec2(0.91), vec2(0.98), vUV));
+  gl_FragColor = vec4(0.62, 0.72, 0.86, light * edge.x * edge.y);
+}`;
+
+/** One translucent draw on the table, below every card and divider. */
+export class StarAmbience {
+  private readonly mesh;
+  private readonly material;
+  private elapsed = 0;
+
+  constructor(scene: Scene) {
+    this.mesh = MeshBuilder.CreateGround("star-ambience", { width: 24, height: 20 }, scene);
+    this.mesh.position.y = -0.008;
+    this.mesh.isPickable = false;
+    this.material = new ShaderMaterial("star-ambience", scene, { vertexSource, fragmentSource }, {
+      attributes: ["position", "uv"],
+      uniforms: ["worldViewProjection", "time", "moving"],
+      needAlphaBlending: true,
+    });
+    this.material.disableDepthWrite = true;
+    this.mesh.material = this.material;
+    this.update(0, true, false);
+  }
+
+  update(deltaMs: number, enabled: boolean, reducedMotion: boolean): void {
+    this.mesh.setEnabled(enabled);
+    if (!enabled) return;
+    // Pause while hidden/disabled; never catch up with a burst on returning.
+    if (!reducedMotion) this.elapsed += Math.max(0, Math.min(deltaMs, 64)) / 1000;
+    this.material.setFloat("time", reducedMotion ? 0 : this.elapsed);
+    this.material.setFloat("moving", reducedMotion ? 0 : 1);
+  }
+}

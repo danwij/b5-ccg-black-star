@@ -4478,7 +4478,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate your ambassador.  If the mutual tensions of two races at war are each below 4, the war ends during the draw round."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.armistice"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "armistice.webp"
@@ -4495,9 +4497,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.armistice; docs/political-interventions-five.md; phase4-political-interventions-five.test.ts; political-interventions-five-choice.test.ts; R1 war, states, Ready, sustain and Babylon 5 votes; R2:p4:e5,p15:e11,p32:e5,p35:e1,p45:e1,p56:e6,p56:e9,p82:e8,p135:e9.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -9695,7 +9697,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target another faction. If this conflict succeeds, you cast all votes controlled by the target in the next Babylon 5 vote. If this conflict succeeds by 10 or more, gain +1 influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.call-in-a-marker"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "call_in_a_marker.webp"
@@ -9712,9 +9716,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, vote-isa-war-civil, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.call-in-a-marker; docs/political-interventions-five.md; phase4-political-interventions-five.test.ts; political-interventions-five-choice.test.ts; R1 war, states, Ready, sustain and Babylon 5 votes; R2:p4:e5,p15:e11,p32:e5,p35:e1,p45:e1,p56:e6,p56:e9,p82:e8,p135:e9.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -28091,7 +28095,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires 4 Shadow Marks to play. All players skip the Ready round next turn. (Cards which can sustain must sustain.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.fray-at-the-edges"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "fray_at_the_edges.webp"
@@ -28108,9 +28114,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.fray-at-the-edges; docs/political-interventions-five.md; phase4-political-interventions-five.test.ts; political-interventions-five-choice.test.ts; R1 war, states, Ready, sustain and Babylon 5 votes; R2:p4:e5,p15:e11,p32:e5,p35:e1,p45:e1,p56:e6,p56:e9,p82:e8,p135:e9.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -80280,7 +80286,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target two players in a state of war. Neither may initiate a war conflict against the other for one turn for each 5 influence you apply when playing this event"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.truce"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "truce.webp"
@@ -80297,9 +80305,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.truce; docs/political-interventions-five.md; phase4-political-interventions-five.test.ts; political-interventions-five-choice.test.ts; R1 war, states, Ready, sustain and Babylon 5 votes; R2:p4:e5,p15:e11,p32:e5,p35:e1,p45:e1,p56:e6,p56:e9,p82:e8,p135:e9.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -84975,7 +84983,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a player who has 3 or more unrest and choose a race toward whom the player's race has a tension of 5.  The player's race declares war against the chosen race."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.war-by-popular-decree"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "war_by_popular_decree.webp"
@@ -84992,9 +85002,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.war-by-popular-decree; docs/political-interventions-five.md; phase4-political-interventions-five.test.ts; political-interventions-five-choice.test.ts; R1 war, states, Ready, sustain and Babylon 5 votes; R2:p4:e5,p15:e11,p32:e5,p35:e1,p45:e1,p56:e6,p56:e9,p82:e8,p135:e9.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
