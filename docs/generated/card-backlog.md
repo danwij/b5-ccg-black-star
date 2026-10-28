@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 654 blocked printings; 41 assessed; 613 unreviewed. 135 work packages cover the assessed sample. These are not 135 missing engine primitives.
+Current generated pool: 649 blocked printings; 40 assessed; 609 unreviewed. 135 work packages cover the assessed sample. These are not 135 missing engine primitives.
 
 ## How to use
 
@@ -21,11 +21,31 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 1. Crusade variants require a bounded setup/identity/target-protection extension; pileTrait-only mapping failed the full-text audit.
 2. Typed next-sponsor discounts, construction banks and group sponsorship authority are implemented; reuse them for matching printings. Kha'Mak's direct rating accounting is also implemented.
 3. Review homeworld-replacement and persistent-conflict-results: shared entry/lifecycle work across two printings each, with distinct follow-up effects.
-4. Perform design/rules review for scoped-effect-immunity and discard-replacement-offer before scheduling implementation.
+4. Review scoped-effect-immunity before scheduling implementation. The former discard-replacement-offer assessment is consolidated into discard-destinations-five with immediate paid response and lifecycle evidence.
 
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### discard-destinations-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Immediate from-play discard responses, last-known loyalty/type snapshots, original-owner hand returns with pristine printed values, optional paid prevention and attack-neutralization removal bans.
+
+Cards:
+
+- Civil Servants (owner:236; group; enabled)
+- In the Line of Duty (owner:685; aftermath; enabled)
+- Pak'ma'ra Lurkers (owner:1061; group; enabled)
+- Salvage Yard (owner:1270; enhancement; enabled)
+- Venlesh (owner:1619; character; enabled)
+
+Existing code to inspect: docs/discard-destinations-five.md; R1 triggered effects, Owner, Limited/Multiple and Aftermath; R2:p2:e3,p19:e5/e6,p86:e9/e11,p102:e9,p121:e12,p122:e2/e3.
+
+Remaining assessment/work: Complete: 72 native, five MatchSession and 51 exact-printing matrix cases (128 batch checks). Final full regression 27,322 tests in 320 files, including all 18,675 matrix cases, zero failures. Typecheck has zero diagnostics; two default-deck tests pass. New sampled Lyta/Railroad discount and half-Psi multi-side participation regressions are fixed and retain discriminating tests. Original-owner recovery, pristine values, last-known type/loyalty, optional payments/prevention, immediate timing, refreshed parent choices and all-version removal bans are implemented. Exact-five immutable-data audit passes; pool 1067 enabled /649 blocked /13 overlay-linked. No unfinished work; stop this invocation after these five.
+
+Acceptance focus: Actual Draw and action boundaries; source and recipient entry rechecks; source removal/blanking, protected ambassadors, printed versus current limits, original owner, simultaneous ordering, cost and prevention choices, snapshots, scoped reversal and every matrix layer.
 
 ### political-interventions-five
 
@@ -2477,22 +2497,6 @@ Existing code to inspect: aftermath timing; fleet participation; delayed end-of-
 Remaining assessment/work: Hand fleet entry after own Crusade win, optional +15 at resolution and associated delayed discard/tensions.
 
 Acceptance focus: Ten-influence gate, correct winner/type, boost choice, no double contribution, delayed teardown and replay.
-
-### discard-replacement-offer
-
-Classification: new-mechanism-candidate. Currently blocked: 1.
-
-Capability: Optional paid replacement of character discard destination.
-
-Cards:
-
-- Civil Servants (owner:236; group; blocked)
-
-Existing code to inspect: discard/zone transitions; pending choices; printed ability/cost definitions.
-
-Remaining assessment/work: Audit every discard route and suspend before destination commit; do not confuse discard replacement with revival.
-
-Acceptance focus: Own race/Multiple/printed maximum gates, optional payment, competing replacements, source removal and snapshot during choice.
 
 ### drakh-role-exchange
 

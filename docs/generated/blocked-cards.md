@@ -1,13 +1,13 @@
 # Generated blocked-card inventory
 
-Generated: 2026-10-28T18:09:50.999Z
+Generated: 2026-10-28T20:55:03.319Z
 
 ## Totals
 
 | State | Count |
 | --- | ---: |
-| Enabled | 1062 |
-| Blocked | 654 |
+| Enabled | 1067 |
+| Blocked | 649 |
 | Overlay-linked (normalized) | 13 |
 | Owner printings | 1729 |
 
@@ -15,25 +15,25 @@ Generated: 2026-10-28T18:09:50.999Z
 
 - **conflict**: 142
 - **event**: 120
-- **enhancement**: 102
-- **character**: 98
+- **enhancement**: 101
+- **character**: 97
 - **agenda**: 67
-- **aftermath**: 49
+- **aftermath**: 48
 - **contingency**: 40
-- **group**: 16
+- **group**: 14
 - **location**: 11
 - **fleet**: 9
 
 ## Blocked by triage bucket (multi-label)
 
-- **influence-economy**: 217
-- **activated-rotate**: 187
+- **influence-economy**: 213
+- **activated-rotate**: 186
 - **marks**: 167
 - **sponsorship-replace**: 151
 - **conflict-declare**: 142
-- **damage-attack**: 117
+- **damage-attack**: 116
 - **agenda**: 93
-- **aftermath-targeting**: 89
+- **aftermath-targeting**: 88
 - **enhancement-attach**: 86
 - **vote-isa-war-civil**: 59
 - **contingency**: 52
@@ -43,7 +43,7 @@ Generated: 2026-10-28T18:09:50.999Z
 
 ## Blocked by reason class
 
-- **needs-manual-worksheet**: 654
+- **needs-manual-worksheet**: 649
 
 ## Sample blocked rows (first 80 by type then name)
 
@@ -66,7 +66,6 @@ Generated: 2026-10-28T18:09:50.999Z
 | aftermath | Galen's Magic Rock | — | Blocked: Needs manual behavior worksheet. buckets=[search-shuffle, aftermath-targeting] wave=blocked |
 | aftermath | Harvest Souls | — | Blocked: Needs manual behavior worksheet. buckets=[marks, aftermath-targeting, activated-rotate] wave=blocked |
 | aftermath | Hidden Agent | — | Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked |
-| aftermath | In the Line of Duty | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, aftermath-targeting] wave=blocked |
 | aftermath | Inevitable Destiny | — | Blocked: Needs manual behavior worksheet. buckets=[search-shuffle, aftermath-targeting] wave=blocked |
 | aftermath | Isabelle's Quest | — | Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, activated-rotate] wave=blocked |
 | aftermath | It Stops Here | — | Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, enhancement-attach] wave=replace-attach |
@@ -129,5 +128,6 @@ Generated: 2026-10-28T18:09:50.999Z
 | agenda | Manifest Destiny | — | Blocked: Needs manual behavior worksheet. buckets=[agenda] wave=blocked |
 | agenda | Master of All | — | Blocked: Needs manual behavior worksheet. buckets=[agenda] wave=blocked |
 | agenda | Meddling with Others | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, sponsorship-replace, agenda] wave=replace-a |
+| agenda | Media Mogul | — | Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, agenda] wave=replace-attach |
 
-_Full blocked set: 654 definitions in owner-pool.json with coverage blocked._
+_Full blocked set: 649 definitions in owner-pool.json with coverage blocked._

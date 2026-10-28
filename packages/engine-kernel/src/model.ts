@@ -729,7 +729,23 @@ export interface DrawRecord extends DrawContext {
 export interface CharacterSearchRequest {
  actor:string;sourceId:string;filter:"any"|"group"|"non-ambassador"|"different-ambassador"|"aftermath-copies";excludeName?:string;names?:string[];
 }
+export interface DiscardOrigin {
+ id:string;generation:number;type:string;race:string|null;owner:string;controller:string;fromPlay:boolean;
+ identity:"limited"|"multiple"|"unique";cost:number|null;printedMaximum:number;printedMilitary:number;
+ races:Record<string,string>;venlesh:boolean;
+ sources:Array<{id:string;generation:number;actor:string;kind:DiscardResponseOffer["kind"]}>;
+}
+export interface DiscardResponseOffer {
+ id:string;kind:"civil-servants"|"lurkers"|"salvage"|"venlesh";sourceId:string;sourceGeneration:number;
+ targetId:string;targetGeneration:number;actor:string;cost:number;rotationCost:number;
+}
+export interface DiscardResponseBatch {
+ id:string;origins:DiscardOrigin[];declined:string[];used:string[];
+ prevention?:{offer:DiscardResponseOffer;remaining:string[]};
+}
 export interface MatchState {
+  discardResponses?:DiscardResponseBatch[];
+  discardResponseResume?:{pending:PendingChoice|null;activeSeat:string|null};
   deferredPoliticalRules?:Array<{id:string;kind:"armistice"|"skip-ready";sourceId:string;actor:string;turn:number;settled?:boolean;eventPlayId?:string}>;
   councilVoteControls?:Array<{id:string;actor:string;target:string;roundId?:string}>;
 

@@ -12176,7 +12176,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "When a Multiple character of your race you control whose highest printed ability is 3 or less is discarded you may apply the character's influence cost to place him in your hand instead of the discard pile."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.civil-servants"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "civil_servants.webp"
@@ -12193,9 +12195,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: group.civil-servants; docs/discard-destinations-five.md; phase4-discard-destinations-five.test.ts; discard-destinations-five-choice.test.ts; R1 triggered effects, owner and Limited/Multiple; R2:p2:e3,p19:e5/e6,p86:e9/e11,p102:e9,p121:e12,p122:e2/e3.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -35165,7 +35167,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Play when a limited supporting character was neutralized during an attack. Remove the character from play.  (No copy of the character can reenter play.)  (Discard this aftermath after play.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.in-the-line-of-duty"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "in_the_line_of_duty.webp"
@@ -35182,9 +35186,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, aftermath-targeting] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: aftermath.in-the-line-of-duty; docs/discard-destinations-five.md; phase4-discard-destinations-five.test.ts; discard-destinations-five-choice.test.ts; R1 triggered effects, owner and Limited/Multiple; R2:p2:e3,p19:e5/e6,p86:e9/e11,p102:e9,p121:e12,p122:e2/e3.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -54496,7 +54500,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "When a limited character is discarded, rotate Pak'ma'ra Lurkers and apply half the character's influence cost to remove that character from the game."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.pakmara-lurkers"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "pak'ma'ra_lurkers.webp"
@@ -54513,9 +54519,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: group.pakmara-lurkers; docs/discard-destinations-five.md; phase4-discard-destinations-five.test.ts; discard-destinations-five-choice.test.ts; R1 triggered effects, owner and Limited/Multiple; R2:p2:e3,p19:e5/e6,p86:e9/e11,p102:e9,p121:e12,p122:e2/e3.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -65148,7 +65154,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target one of your locations.  Whenever a fleet of your race is discarded, you may apply influence equal to its cost to place it in its owner's hand instead of the discard pile, provided the Military rating printed on the card is less than 7."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.salvage-yard"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "salvage_yard.webp"
@@ -65165,9 +65173,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: enhancement.salvage-yard; docs/discard-destinations-five.md; phase4-discard-destinations-five.test.ts; discard-destinations-five-choice.test.ts; R1 triggered effects, owner and Limited/Multiple; R2:p2:e3,p19:e5/e6,p86:e9/e11,p102:e9,p121:e12,p122:e2/e3.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -83009,7 +83017,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "When Venlesh is discarded, you may apply 3 influence to place this card in its owner's hand instead.  Any other player may apply 5 influence to prevent this effect."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.venlesh"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "venlesh.webp"
@@ -83026,9 +83036,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.venlesh; docs/discard-destinations-five.md; phase4-discard-destinations-five.test.ts; discard-destinations-five-choice.test.ts; R1 triggered effects, owner and Limited/Multiple; R2:p2:e3,p19:e5/e6,p86:e9/e11,p102:e9,p121:e12,p122:e2/e3.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,

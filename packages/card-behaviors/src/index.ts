@@ -50,6 +50,7 @@ export interface CouncilVoteSpec { pass:CouncilVoteAction[]; fail:CouncilVoteAct
 export type ParticipationPolicyKind = "leadership-risk"|"racial-fleet-bonus"|"highest"|"full-ability"|"own-conflicts";
 
 export type EffectOp =
+  | {op:"lineOfDutyRemoval"}
   | {op:"controlNextCouncilVotes"}
   | {op:"politicalEvent";kind:"armistice"|"truce"|"popular-war"|"skip-ready"}
   | {op:"warDiplomacy";kind:"cease-fire"|"sever"|"war-cost"|"peace-win"|"surrender"}
@@ -1870,6 +1871,7 @@ export interface EnhancementOpenControlByPurge {
 }
 
 export interface AftermathBehavior {
+  lineOfDuty?:boolean;
   warSurrender?:boolean;
   benefitSettlement?:"opportunity"|"rise";
   combatConsequence?:"interference"|"apology"|"guilt";
@@ -2285,6 +2287,7 @@ export interface LocationBehavior {
 }
 
 export interface Behavior {
+  discardResponse?:{kind:"civil-servants"|"lurkers"|"salvage"|"venlesh"};
   playedMarkRequirements?:MarkName[];
   maxControlledCopies?: number;
   symbolicMarks?: boolean;
@@ -2341,6 +2344,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"event.level-the-playing-field",event:{influenceCost:1,target:"character-or-fleet",recordEffects:true,ops:[{op:"participationPolicy",kind:"highest"}]}}),
   behavior({id:"event.not-our-concern",event:{influenceCost:5,target:"faction",allowSelfFactionTarget:true,minTargetUnrest:3,recordEffects:true,ops:[{op:"participationPolicy",kind:"own-conflicts"}]}}),
   behavior({id:"event.not-in-vain",event:{influenceCost:4,target:"character",recordEffects:true,ops:[{op:"participationPolicy",kind:"full-ability"}]}}),
+  behavior({id:"group.civil-servants",group:{},discardResponse:{kind:"civil-servants"}}),
+  behavior({id:"group.pakmara-lurkers",group:{},discardResponse:{kind:"lurkers"}}),
+  behavior({id:"enhancement.salvage-yard",enhancement:{attachTo:"location"},discardResponse:{kind:"salvage"}}),
+  behavior({id:"character.venlesh",character:{},discardResponse:{kind:"venlesh"}}),
+  behavior({id:"aftermath.in-the-line-of-duty",aftermath:{lineOfDuty:true,needsWon:null,needsParticipant:true,anyPlayerMayPlay:true,needsSupported:false,conflictTypes:[],immediate:true,useSelectedFilter:false,target:"any-participant",validateTargetEntries:true,ops:[{op:"lineOfDutyRemoval"}]}}),
   behavior({id:"conflict.call-in-a-marker",conflict:{conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,targetFaction:{otherFaction:true},onWin:[{op:"controlNextCouncilVotes"}],winMarginOps:{atLeast:10,ops:[{op:"gainInfluence",amount:1}]}}}),
   behavior({id:"event.armistice",event:{influenceCost:0,target:"none",rotateAmbassadorCost:true,recordEffects:true,politicalIntervention:"armistice",ops:[{op:"politicalEvent",kind:"armistice"}]}}),
   behavior({id:"event.truce",event:{influenceCost:0,target:"none",recordEffects:true,politicalIntervention:"truce",ops:[{op:"politicalEvent",kind:"truce"}]}}),

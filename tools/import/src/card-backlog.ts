@@ -52,7 +52,7 @@ const lines = [
   "1. Crusade variants require a bounded setup/identity/target-protection extension; pileTrait-only mapping failed the full-text audit.",
   "2. Typed next-sponsor discounts, construction banks and group sponsorship authority are implemented; reuse them for matching printings. Kha'Mak's direct rating accounting is also implemented.",
   "3. Review homeworld-replacement and persistent-conflict-results: shared entry/lifecycle work across two printings each, with distinct follow-up effects.",
-  "4. Perform design/rules review for scoped-effect-immunity and discard-replacement-offer before scheduling implementation.", "",
+  "4. Review scoped-effect-immunity before scheduling implementation. The former discard-replacement-offer assessment is consolidated into discard-destinations-five with immediate paid response and lifecycle evidence.", "",
   "This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.", "",
   "## Work packages", "",
 ];

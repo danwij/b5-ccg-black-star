@@ -2,10 +2,56 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 654,
-  "assessedBlockedCount": 41,
-  "unreviewedCount": 613,
+  "blockedCount": 649,
+  "assessedBlockedCount": 40,
+  "unreviewedCount": 609,
   "tasks": [
+    {
+      "id": "discard-destinations-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:236",
+          "name": "Civil Servants",
+          "type": "group",
+          "coverage": "enabled",
+          "effectiveText": "When a Multiple character of your race you control whose highest printed ability is 3 or less is discarded you may apply the character's influence cost to place him in your hand instead of the discard pile."
+        },
+        {
+          "id": "owner:685",
+          "name": "In the Line of Duty",
+          "type": "aftermath",
+          "coverage": "enabled",
+          "effectiveText": "Play when a limited supporting character was neutralized during an attack. Remove the character from play.  (No copy of the character can reenter play.)  (Discard this aftermath after play.)"
+        },
+        {
+          "id": "owner:1061",
+          "name": "Pak'ma'ra Lurkers",
+          "type": "group",
+          "coverage": "enabled",
+          "effectiveText": "When a limited character is discarded, rotate Pak'ma'ra Lurkers and apply half the character's influence cost to remove that character from the game."
+        },
+        {
+          "id": "owner:1270",
+          "name": "Salvage Yard",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "Target one of your locations.  Whenever a fleet of your race is discarded, you may apply influence equal to its cost to place it in its owner's hand instead of the discard pile, provided the Military rating printed on the card is less than 7."
+        },
+        {
+          "id": "owner:1619",
+          "name": "Venlesh",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "When Venlesh is discarded, you may apply 3 influence to place this card in its owner's hand instead.  Any other player may apply 5 influence to prevent this effect."
+        }
+      ],
+      "capability": "Immediate from-play discard responses, last-known loyalty/type snapshots, original-owner hand returns with pristine printed values, optional paid prevention and attack-neutralization removal bans",
+      "evidence": "docs/discard-destinations-five.md; R1 triggered effects, Owner, Limited/Multiple and Aftermath; R2:p2:e3,p19:e5/e6,p86:e9/e11,p102:e9,p121:e12,p122:e2/e3",
+      "gap": "Complete: 72 native, five MatchSession and 51 exact-printing matrix cases (128 batch checks). Final full regression 27,322 tests in 320 files, including all 18,675 matrix cases, zero failures. Typecheck has zero diagnostics; two default-deck tests pass. New sampled Lyta/Railroad discount and half-Psi multi-side participation regressions are fixed and retain discriminating tests. Original-owner recovery, pristine values, last-known type/loyalty, optional payments/prevention, immediate timing, refreshed parent choices and all-version removal bans are implemented. Exact-five immutable-data audit passes; pool 1067 enabled /649 blocked /13 overlay-linked. No unfinished work; stop this invocation after these five.",
+      "acceptance": "Actual Draw and action boundaries; source and recipient entry rechecks; source removal/blanking, protected ambassadors, printed versus current limits, original owner, simultaneous ordering, cost and prevention choices, snapshots, scoped reversal and every matrix layer.",
+      "blockedCount": 0
+    },
     {
       "id": "political-interventions-five",
       "category": "extension-needed",
@@ -4943,24 +4989,6 @@
       "blockedCount": 0
     },
     {
-      "id": "discard-replacement-offer",
-      "category": "new-mechanism-candidate",
-      "cards": [
-        {
-          "id": "owner:236",
-          "name": "Civil Servants",
-          "type": "group",
-          "coverage": "blocked",
-          "effectiveText": "When a Multiple character of your race you control whose highest printed ability is 3 or less is discarded you may apply the character's influence cost to place him in your hand instead of the discard pile."
-        }
-      ],
-      "capability": "Optional paid replacement of character discard destination",
-      "evidence": "discard/zone transitions; pending choices; printed ability/cost definitions",
-      "gap": "Audit every discard route and suspend before destination commit; do not confuse discard replacement with revival.",
-      "acceptance": "Own race/Multiple/printed maximum gates, optional payment, competing replacements, source removal and snapshot during choice.",
-      "blockedCount": 1
-    },
-    {
       "id": "drakh-role-exchange",
       "category": "extension-needed",
       "cards": [
@@ -6479,12 +6507,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:685",
-      "name": "In the Line of Duty",
-      "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:687",
       "name": "Incentives",
       "type": "enhancement",
@@ -7277,12 +7299,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1061",
-      "name": "Pak'ma'ra Lurkers",
-      "type": "group",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1063",
       "name": "Pak'ma'ra's Hump",
       "type": "enhancement",
@@ -7754,12 +7770,6 @@
       "id": "owner:1269",
       "name": "Safety in Numbers",
       "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1270",
-      "name": "Salvage Yard",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {
@@ -8552,12 +8562,6 @@
       "id": "owner:1616",
       "name": "Valen's War",
       "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1619",
-      "name": "Venlesh",
-      "type": "character",
       "category": "unreviewed"
     },
     {
