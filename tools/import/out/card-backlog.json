@@ -2,10 +2,56 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 664,
+  "blockedCount": 659,
   "assessedBlockedCount": 41,
-  "unreviewedCount": 623,
+  "unreviewedCount": 618,
   "tasks": [
+    {
+      "id": "war-diplomacy-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:210",
+          "name": "Cease-Fire",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "Target another player. If successful, neither of you may initiate a Military conflict that targets the other next turn. For each 10 by which this conflict succeeds, extend the duration of this effect by one turn."
+        },
+        {
+          "id": "owner:979",
+          "name": "Negotiated Surrender",
+          "type": "aftermath",
+          "coverage": "enabled",
+          "effectiveText": "Target both parties in a war conflict.  Reduce both parties' tension towards each other to 4 and end the war.  The loser of the conflict loses 2 influence, and the winner gains 2 influence.  If either participant has more influence than Babylon 5, he may negate this card.  (Discard this aftermath after play.)"
+        },
+        {
+          "id": "owner:1078",
+          "name": "Peacekeeping",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "Target two players at war. Add half of Babylon 5's influence as support to this conflict (round up).  If you succeed, the war ends and both participants lose 2 influence.  If you fail, you and Babylon 5 each lose 2 influence."
+        },
+        {
+          "id": "owner:1323",
+          "name": "Severed Ties",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "Requires 3 Shadow Marks to initiate.  Target any two factions.  For each 5 by which this conflict succeeds, you may end one non-war state in effect between the two factions."
+        },
+        {
+          "id": "owner:1656",
+          "name": "War Protesters",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "Target two factions in a state of War.  If successful, each of those two factions must apply additional influence equal to their unrest to initiate war conflicts against the other.  This effect expires when the war ends."
+        }
+      ],
+      "capability": "Typed faction-pair declarations, active state choices and relation removal receipts, delayed bilateral Military restrictions, target-specific war initiation costs, current station support, Civil War settlement and pre-effect surrender negation",
+      "evidence": "docs/war-diplomacy-five.md; R1 politics, war, Civil War and aftermath; C49; R2:p77:e11",
+      "gap": "Complete: 63 native, five MatchSession and 46 exact-printing matrix cases (114 batch checks); final full regression 27,053 tests across 316 files, including all 18,547 matrix cases, zero failures. Active split-era treaty removal preserves dormant pre-war treaties; the earlier Non-aggression admission oracle now asserts unavailable declarations and atomic rejection. Integrated typecheck is clean; concurrent compiler and default-deck work preserved. Exact-five immutable-data audit passes; pool 1057 enabled /659 blocked /13 overlay-linked. No unfinished work; stop this invocation after these five.",
+      "acceptance": "Both targeted factions participate in C49 queries and public observations; optional zero-to-N non-war state choices with exact identities; future-turn bounds and race-versus-card scope; current unrest costs, previews, affordability and Peaceful Solutions stacking; real war declarations; current half-station support and Universal Policeman; highest-tension Civil War targets and complete teardown; both war outcomes, pre-effect negation, scoped reversals, snapshots and all five matrix layers.",
+      "blockedCount": 0
+    },
     {
       "id": "selective-conflicts-five",
       "category": "extension-needed",
@@ -5325,12 +5371,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:210",
-      "name": "Cease-Fire",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:222",
       "name": "Challenge Psi Corps",
       "type": "agenda",
@@ -7005,12 +7045,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:979",
-      "name": "Negotiated Surrender",
-      "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:986",
       "name": "Neutrality Treaty",
       "type": "conflict",
@@ -7248,12 +7282,6 @@
       "id": "owner:1077",
       "name": "Peaceful Unification",
       "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1078",
-      "name": "Peacekeeping",
-      "type": "conflict",
       "category": "unreviewed"
     },
     {
@@ -7806,12 +7834,6 @@
       "id": "owner:1322",
       "name": "Servants of Order",
       "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1323",
-      "name": "Severed Ties",
-      "type": "conflict",
       "category": "unreviewed"
     },
     {
@@ -8574,12 +8596,6 @@
       "id": "owner:1654",
       "name": "War Footing",
       "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1656",
-      "name": "War Protesters",
-      "type": "conflict",
       "category": "unreviewed"
     },
     {

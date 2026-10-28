@@ -347,6 +347,8 @@ export interface Commitment {
 }
 
 export interface ConflictState {
+  pairTargets?:[string,string];
+  warTargetsRace?:boolean;
   participantTensionOffered?:boolean;
   /** Faction-provided opposition at resolution, retained for later aftermaths. */
   resolvedOppositionBySeat?:Record<string,number>;
@@ -482,6 +484,7 @@ export type OperationKind =
   | "attachmentMove"
   | "eventZoneChange"
   | "conflictStrength"
+  | "pairRule" | "relationRemoval" | "civilWarEnd"
   | "conflictPolicy"
   | "readySkip"
   | "turnRule"
@@ -544,6 +547,7 @@ export interface OperationRecord {
   zoneChange?: "promote" | "discard";
   restoredHostGeneration?: number;
   retrievalHandKey?: string;
+  removedRelation?:MatchState["relations"][number];
   ruleEffectId?: string;
   repairRemoval?: boolean;
   severeRemoval?: boolean;
@@ -803,7 +807,7 @@ export interface MatchState {
   conflicts: ConflictState[];
   tensions: Record<string, number>;
   civilWarRaces: string[];
-  relations: Array<{ id: string; kind: string; parties: string[]; duringCivilWar: boolean }>;
+  relations: Array<{ id: string; kind: string; parties: string[]; duringCivilWar?: boolean; civilWarRacesAtCreation?:string[] }>;
   babylon5Influence: number;
   shadowInfluence: number;
   vorlonInfluence: number;
@@ -904,6 +908,7 @@ export interface MatchState {
     rotations: Array<{id: string; generation: number; seatId: string; cost: number}>;
   };
   attackHistory?:Array<{sourceAbility?:AbilityName;asAbility?:AbilityName;neutralizedTargets?:Array<{id:string;generation:number;seatId:string;type:string}>;conflictId?:string;attackerSeat?:string;attackerRace?:string|null;targetType?:string;targetBaseMilitary?:number;neutralized?:boolean;id:string;turn:number;sequence:number;attackerId:string;attackerGeneration:number;targetId:string;targetGeneration:number;targetSeat:string;targetAmbassador:boolean;damage:number;completed:boolean}>;
+  pairConflictRules?:Array<{id:string;kind:"cease-fire"|"war-cost";pair:[string,string];startTurn:number;untilTurn?:number;warIds?:string[]}>;
   stateNegations?:Array<{relationId:string;turn:number;sourceId:string}>;
   attackContext: {
     historyId?:string;

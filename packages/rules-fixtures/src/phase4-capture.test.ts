@@ -1,3 +1,4 @@
+import type { ConflictState } from "../../engine-kernel/src/model";
 import { describe, expect, it } from "vitest";
 import { OWNER_POOL, catalogMap } from "@b5/card-catalog";
 import { getBehavior } from "@b5/card-behaviors";
@@ -28,7 +29,8 @@ describe("Capture / control (CAP)", () => {
     prey.faceDown = false;
     prey.printedDelta.military = 1 - (humanFleetDef.printedAbilities.military ?? 3);
 
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "cap01-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -121,7 +123,8 @@ describe("Capture / control (CAP)", () => {
     prey.faceDown = false;
     prey.printedDelta.military = 1 - (humanFleetDef.printedAbilities.military ?? 3);
 
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "cap02-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,

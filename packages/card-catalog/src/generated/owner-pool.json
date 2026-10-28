@@ -10850,7 +10850,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target another player. If successful, neither of you may initiate a Military conflict that targets the other next turn. For each 10 by which this conflict succeeds, extend the duration of this effect by one turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.cease-fire"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "cease-fire.webp"
@@ -10867,9 +10869,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.cease-fire; docs/war-diplomacy-five.md; phase4-war-diplomacy-five.test.ts; war-diplomacy-five-choice.test.ts; R1 states, war, Civil War, aftermath and C49; R2:p77:e11.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -50302,7 +50304,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target both parties in a war conflict.  Reduce both parties' tension towards each other to 4 and end the war.  The loser of the conflict loses 2 influence, and the winner gains 2 influence.  If either participant has more influence than Babylon 5, he may negate this card.  (Discard this aftermath after play.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.negotiated-surrender"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "negotiated_surrender.webp"
@@ -50319,9 +50323,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: aftermath.negotiated-surrender; docs/war-diplomacy-five.md; phase4-war-diplomacy-five.test.ts; war-diplomacy-five-choice.test.ts; R1 states, war, Civil War, aftermath and C49; R2:p77:e11.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -55354,7 +55358,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target two players at war. Add half of Babylon 5's influence as support to this conflict (round up).  If you succeed, the war ends and both participants lose 2 influence.  If you fail, you and Babylon 5 each lose 2 influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.peacekeeping"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "peacekeeping.webp"
@@ -55371,9 +55377,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.peacekeeping; docs/war-diplomacy-five.md; phase4-war-diplomacy-five.test.ts; war-diplomacy-five-choice.test.ts; R1 states, war, Civil War, aftermath and C49; R2:p77:e11.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -67827,7 +67833,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires 3 Shadow Marks to initiate.  Target any two factions.  For each 5 by which this conflict succeeds, you may end one non-war state in effect between the two factions."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.severed-ties"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "severed_ties.webp"
@@ -67844,9 +67852,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.severed-ties; docs/war-diplomacy-five.md; phase4-war-diplomacy-five.test.ts; war-diplomacy-five-choice.test.ts; R1 states, war, Civil War, aftermath and C49; R2:p77:e11.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -84917,7 +84925,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target two factions in a state of War.  If successful, each of those two factions must apply additional influence equal to their unrest to initiate war conflicts against the other.  This effect expires when the war ends."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.war-protesters"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "war_protesters.webp"
@@ -84934,9 +84944,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.war-protesters; docs/war-diplomacy-five.md; phase4-war-diplomacy-five.test.ts; war-diplomacy-five-choice.test.ts; R1 states, war, Civil War, aftermath and C49; R2:p77:e11.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

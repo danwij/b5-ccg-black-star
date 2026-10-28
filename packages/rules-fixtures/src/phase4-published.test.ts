@@ -1,3 +1,4 @@
+import type { ConflictState } from "../../engine-kernel/src/model";
 import { describe, expect, it } from "vitest";
 import {
   PUBLISHED_BLOCKED,
@@ -165,7 +166,8 @@ describe("Phase 4 entry methods and errata cards", () => {
     const engine = startAction({ humanThird: "fixture.event.gain-one" });
     const event = makePublished(engine, HUMAN, "published.destined-to-be");
     readyOption(engine, HUMAN, `play:${event.id}`);
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "conflict-destined",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -242,7 +244,8 @@ describe("Phase 4 mechanism audits", () => {
     cancel.zone = "hand";
     cancel.faceDown = true;
     readyOption(engine, HUMAN, `play:${cancel.id}`);
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "conflict-cancel",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -321,7 +324,8 @@ describe("Phase 4 newly enabled published seeds", () => {
     const narnAmb = cards(engine.state, NARN, "fixture.narn.ambassador")[0];
     narnAmb.zone = "support";
     narnAmb.faceDown = false;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "conflict-wastelands",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -389,7 +393,8 @@ describe("Phase 4 newly enabled published seeds", () => {
     const narnFleet = cards(engine.state, NARN, "fixture.narn.cruiser")[0];
     narnFleet.zone = "support";
     narnFleet.faceDown = false;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "conflict-carrier",
       origin: "card" as const,
       initiatorSeat: HUMAN,

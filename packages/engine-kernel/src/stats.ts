@@ -119,7 +119,7 @@ export function characterMarkCount(state: MatchState,card:CardInstance,mark:Mark
 }
 
 function conflictTargetsController(state: MatchState, conflict: MatchState["conflicts"][number], seatId: string): boolean {
-  if (conflict.targetFactionSeat === seatId) return true;
+  if (conflict.targetFactionSeat === seatId || conflict.pairTargets?.includes(seatId)) return true;
   if (conflict.targetLocationId) {
     const location = state.instances[conflict.targetLocationId];
     if (location?.controllerSeat === seatId) return true;
@@ -220,7 +220,7 @@ function whileBonusApplies(
 
     for (const conflict of active) {
       if (bonus.conflictType && conflict.type !== bonus.conflictType) continue;
-    if (bonus.targetsFactionOnly && conflict.targetFactionSeat !== card.controllerSeat) continue;
+    if (bonus.targetsFactionOnly && conflict.targetFactionSeat !== card.controllerSeat && !conflict.pairTargets?.includes(card.controllerSeat)) continue;
       if (bonus.targetsController && !conflictTargetsController(state, conflict, card.controllerSeat)) continue;
       if (bonus.targetsLocation && !conflict.targetLocationId) continue;
       if (bonus.whileInitiatorIsController && conflict.initiatorSeat !== card.controllerSeat) continue;
@@ -253,7 +253,7 @@ function whileBonusApplies(
 
   for (const conflict of active) {
     if (bonus.conflictType && conflict.type !== bonus.conflictType) continue;
-    if (bonus.targetsFactionOnly && conflict.targetFactionSeat !== card.controllerSeat) continue;
+    if (bonus.targetsFactionOnly && conflict.targetFactionSeat !== card.controllerSeat && !conflict.pairTargets?.includes(card.controllerSeat)) continue;
     if (bonus.conflictBoldTrait && !conflictHasBoldTrait(state, conflict, bonus.conflictBoldTrait, catalog)) continue;
     if (bonus.targetsController && !conflictTargetsController(state, conflict, card.controllerSeat)) continue;
     if (bonus.targetsLocation && !conflict.targetLocationId) continue;
@@ -414,7 +414,15 @@ export function tableEnhancements(state:MatchState,catalog:Map<string,CardDefini
 export function activeIsaAftermaths(state:MatchState,catalog:Map<string,CardDefinition>,kind:"free-trade"|"universal-policeman"):CardInstance[]{
   return Object.values(state.instances).filter(source=>source.activeIsaAftermathPolicy && source.zone==="support" && !source.faceDown && !cardTextBlanked(state,source,catalog) && getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.isaAftermathPolicy===kind);
 }
-export function activeFreeTrade(state:MatchState,relation:MatchState["relations"][number],catalog:Map<string,CardDefinition>):boolean {
+/** R1 Civil War: agreements survive reunification and are suppressed outside their signing phase. */
+export function diplomaticStateActive(state:MatchState,relation:Pick<MatchState["relations"][number],"id"|"kind"|"parties"> & {duringCivilWar?:boolean;civilWarRacesAtCreation?:string[]}):boolean{
+  if(relation.kind==="war")return true;
+  const races=[...new Set(relation.parties.map(id=>state.factions.find(f=>f.seatId===id)?.race).filter((race):race is string=>Boolean(race)))];
+  if(relation.civilWarRacesAtCreation)return races.every(race=>state.civilWarRaces.includes(race)===relation.civilWarRacesAtCreation!.includes(race));
+  return (relation.duringCivilWar??false)===races.some(race=>state.civilWarRaces.includes(race));
+}
+export function activeFreeTrade(state:MatchState,relation:Pick<MatchState["relations"][number],"id"|"kind"|"parties"> & {duringCivilWar?:boolean;civilWarRacesAtCreation?:string[]},catalog:Map<string,CardDefinition>):boolean {
+  if(!diplomaticStateActive(state,relation))return false;
   if(state.stateNegations?.some(n=>n.relationId===relation.id && n.turn===state.turn))return false;
   if(relation.kind!=="free-trade" || relation.parties.length!==2)return false;
   if(state.isa.exists && relation.parties.some(seat=>state.isa.members.includes(seat)) && activeIsaAftermaths(state,catalog,"free-trade").length)return false;

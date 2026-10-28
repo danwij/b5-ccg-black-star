@@ -1,3 +1,5 @@
+import type { ConflictState } from "../../../engine-kernel/src/model";
+import {warDiplomacyIds,probeDiplomacy} from "../war-diplomacy-five-fixtures";
 import {selectiveIds,probeSelective} from "../selective-conflicts-five-fixtures";
 import {benefitIds,probeBenefit} from "../conflict-benefit-choices-five-fixtures";
 import {participationControlIds,probeParticipationControl as probeParticipationControlsBatch} from "../participation-controls-five-fixtures";
@@ -171,7 +173,8 @@ function safeId(prefix: string, cardId: string, suffix = ""): string {
 }
 
 function diplomacyConflict(engine: Engine, humanAttackerId: string, narnTargetId: string, conflictId: string) {
-  const conflict = {
+  const conflict: ConflictState = {
+    revealedCardId: null,
     id: conflictId,
     origin: "card" as const,
     initiatorSeat: HUMAN,
@@ -225,7 +228,8 @@ function militaryConflictWithFleets(
   conflictId: string,
   status: "initiated" | "resolved" = "initiated",
 ) {
-  const conflict = {
+  const conflict: ConflictState = {
+    revealedCardId: null,
     id: conflictId,
     origin: "card" as const,
     initiatorSeat: HUMAN,
@@ -355,6 +359,7 @@ export function probeSpot(plan: CardTestPlan): void {
  * attack exchange / participation / influence floors.
  */
 export function probeCore(plan: CardTestPlan): void {
+  if(warDiplomacyIds.includes(plan.card.id)){probeDiplomacy(plan.card);return;}
   if(selectiveIds.includes(plan.card.id)){probeSelective(plan.card);return;}
   if(benefitIds.includes(plan.card.id)){probeBenefit(plan.card);return;}
   if(participationControlIds.includes(plan.card.id)){probeParticipationControlsBatch(plan.card);return;}
@@ -471,6 +476,7 @@ export function probeCore(plan: CardTestPlan): void {
  * Also asserts the nearest illegal neighbor when a target kind exists.
  */
 export function probeMechanism(plan: CardTestPlan): void {
+  if(warDiplomacyIds.includes(plan.card.id)){probeDiplomacy(plan.card);return;}
   if(selectiveIds.includes(plan.card.id)){probeSelective(plan.card);return;}
   if(benefitIds.includes(plan.card.id)){probeBenefit(plan.card);return;}
   if(participationControlIds.includes(plan.card.id)){probeParticipationControlsBatch(plan.card);return;}
@@ -909,7 +915,8 @@ export function probeMechanism(plan: CardTestPlan): void {
     const opposition = behavior.event.ops.find((entry) => entry.op === "grantAlternateOpposition");
     expect(Boolean(participation || opposition)).toBe(true);
     const conflictType = behavior.event.conflictType ?? "intrigue";
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: safeId("mech-as", plan.card.id),
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -926,9 +933,9 @@ export function probeMechanism(plan: CardTestPlan): void {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
-      alternateOppositionAbilities: [] as string[],
-      halfAlternateOppositionAbilities: [] as string[],
+      alternateParticipationAbilities: [],
+      alternateOppositionAbilities: [],
+      halfAlternateOppositionAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [],
       won: null,
@@ -1012,7 +1019,8 @@ export function probeMechanism(plan: CardTestPlan): void {
     const subject = injectCard(engine, HUMAN, plan.card, "support");
     subject.printedDelta.intrigue = -(plan.card.printedAbilities.intrigue ?? 0);
     subject.rotated = false;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: safeId("half-as", plan.card.id),
       origin: "card" as const,
       initiatorSeat: NARN,
@@ -1029,7 +1037,7 @@ export function probeMechanism(plan: CardTestPlan): void {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [],
       won: null,
@@ -1087,7 +1095,6 @@ export function probeMechanism(plan: CardTestPlan): void {
   ) {
     const eventCard = injectCard(engine, HUMAN, plan.card, "hand");
     const humanSeat = factionOf(engine, HUMAN);
-    humanSeat.availableInfluence = 20;
     humanSeat.influenceRating = 20;
     humanSeat.appliedInfluence = 0;
     let preparedTarget: ReturnType<typeof cards>[0] | null = null;
@@ -1226,7 +1233,7 @@ export function probeMechanism(plan: CardTestPlan): void {
       if (whileBonus.leadingFleetName) (fleetDef as { name: string }).name = whileBonus.leadingFleetName;
       if (whileBonus.leadingFleetRace) (fleetDef as { printedRace: string | null }).printedRace = whileBonus.leadingFleetRace;
       if (whileBonus.leadingFleetTrait) {
-        (fleetDef as { boldTraits: string[] }).boldTraits = [whileBonus.leadingFleetTrait];
+        (fleetDef as { boldTraits: readonly string[] }).boldTraits = [whileBonus.leadingFleetTrait];
       }
       subject.leaderOf = fleet.id;
       if (
@@ -1293,7 +1300,7 @@ export function probeMechanism(plan: CardTestPlan): void {
       proxy.zone = "support";
       const proxyDef = catalog.get(proxy.definitionId)!;
       if (!proxyDef.boldTraits.some((trait) => trait.toLowerCase().includes(needle))) {
-        (proxyDef as { boldTraits: string[] }).boldTraits = [behavior.character.abilityWhile.conflictBoldTrait];
+        (proxyDef as { boldTraits: readonly string[] }).boldTraits = [behavior.character.abilityWhile.conflictBoldTrait];
       }
       conflict.cardInstanceId = proxy.id;
     }
@@ -1629,7 +1636,6 @@ export function probeMechanism(plan: CardTestPlan): void {
     const bid = behavior.fleet.openControlBid;
     if (bid) {
       const seat = factionOf(engine, NARN);
-      seat.availableInfluence = 10;
       seat.appliedInfluence = 0;
       engine.state.pending = {
         decisionId: safeId("mech-bid", plan.card.id),
@@ -1681,7 +1687,6 @@ export function probeMechanism(plan: CardTestPlan): void {
   if (behavior.event?.ops.some((op) => op.op === "endShadowWar")) {
     const eventCard = injectCard(engine, HUMAN, plan.card, "hand");
     const seat = factionOf(engine, HUMAN);
-    seat.availableInfluence = 20;
     seat.appliedInfluence = 0;
     seat.influenceRating = 20;
     engine.state.shadowInfluence = 3;
@@ -2147,13 +2152,14 @@ export function probeMechanism(plan: CardTestPlan): void {
     conflictCard.faceDown = false;
     const humanAmb = cards(engine.state, HUMAN, "fixture.human.ambassador")[0];
     humanAmb.printedDelta.intrigue = 5;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: safeId("mech-b4", plan.card.id),
       origin: "card" as const,
       initiatorSeat: HUMAN,
       type: "intrigue" as const,
       cardInstanceId: conflictCard.id,
-      behaviorId: plan.behaviorId,
+      behaviorId: behavior.id,
       faceDown: false,
       status: "initiated" as const,
       resolveFirst: false,
@@ -2164,7 +2170,7 @@ export function probeMechanism(plan: CardTestPlan): void {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -2559,6 +2565,7 @@ export function probeMechanism(plan: CardTestPlan): void {
  * Asserts type eligibility and, for fleet-AOE aftermaths, that each fleet is a participant target.
  */
 export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefinition, interactType: CardType): void {
+  if(warDiplomacyIds.includes(plan.card.id)){probeDiplomacy(plan.card,counterpart);return;}
   if(selectiveIds.includes(plan.card.id)){probeSelective(plan.card,counterpart);return;}
   if(benefitIds.includes(plan.card.id)){probeBenefit(plan.card,counterpart);return;}
   if(participationControlIds.includes(plan.card.id)){probeParticipationControlsBatch(plan.card,counterpart);return;}
@@ -2955,6 +2962,7 @@ export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefini
  * Layer: property — short sequence keeps invariants after the card is in the match.
  */
 export function probeProperty(plan: CardTestPlan): void {
+  if(warDiplomacyIds.includes(plan.card.id)){probeDiplomacy(plan.card);return;}
   if(selectiveIds.includes(plan.card.id)){probeSelective(plan.card);return;}
   if(benefitIds.includes(plan.card.id)){probeBenefit(plan.card);return;}
   if(participationControlIds.includes(plan.card.id)){probeParticipationControlsBatch(plan.card);return;}

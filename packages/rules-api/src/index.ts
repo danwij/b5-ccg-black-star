@@ -313,7 +313,9 @@ export interface SeatObservation {
   discardCounts: Record<string, number>;
   /** Public order; incomplete legacy/pending piles must not be treated as a known top or bottom. */
   discardPiles?: Record<string, {topToBottom: string[]; complete: boolean}>;
+  diplomaticRules?:Array<{id:string;kind:"cease-fire"|"war-cost";pair:[string,string];startsOnTurn:number;untilTurn?:number;warIds?:string[]}>;
   conflicts: Array<{
+    pairTargets?:[string,string];
     elderTarget?: "shadow"|"vorlon";
     appliedStrength?: Array<{ role: "support" | "oppose"; amount: number; sideSeat: string | null; sourceViewRef: string }>;
     id: string;
@@ -331,7 +333,7 @@ export interface SeatObservation {
     contested: boolean | null;
   }>;
   tensions: Array<{ from: string; to: string; value: number }>;
-  states: Array<{ id: string; kind: string; parties: string[] }>;
+  states: Array<{ id: string; kind: string; parties: string[]; active?:boolean }>;
   globals: {
     babylon5Influence: number;
     shadowInfluence: number;

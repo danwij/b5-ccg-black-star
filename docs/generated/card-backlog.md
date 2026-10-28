@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 664 blocked printings; 41 assessed; 623 unreviewed. 133 work packages cover the assessed sample. These are not 133 missing engine primitives.
+Current generated pool: 659 blocked printings; 41 assessed; 618 unreviewed. 134 work packages cover the assessed sample. These are not 134 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,26 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### war-diplomacy-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Typed faction-pair declarations, active state choices and relation removal receipts, delayed bilateral Military restrictions, target-specific war initiation costs, current station support, Civil War settlement and pre-effect surrender negation.
+
+Cards:
+
+- Cease-Fire (owner:210; conflict; enabled)
+- Negotiated Surrender (owner:979; aftermath; enabled)
+- Peacekeeping (owner:1078; conflict; enabled)
+- Severed Ties (owner:1323; conflict; enabled)
+- War Protesters (owner:1656; conflict; enabled)
+
+Existing code to inspect: docs/war-diplomacy-five.md; R1 politics, war, Civil War and aftermath; C49; R2:p77:e11.
+
+Remaining assessment/work: Complete: 63 native, five MatchSession and 46 exact-printing matrix cases (114 batch checks); final full regression 27,053 tests across 316 files, including all 18,547 matrix cases, zero failures. Active split-era treaty removal preserves dormant pre-war treaties; the earlier Non-aggression admission oracle now asserts unavailable declarations and atomic rejection. Integrated typecheck is clean; concurrent compiler and default-deck work preserved. Exact-five immutable-data audit passes; pool 1057 enabled /659 blocked /13 overlay-linked. No unfinished work; stop this invocation after these five.
+
+Acceptance focus: Both targeted factions participate in C49 queries and public observations; optional zero-to-N non-war state choices with exact identities; future-turn bounds and race-versus-card scope; current unrest costs, previews, affordability and Peaceful Solutions stacking; real war declarations; current half-station support and Universal Policeman; highest-tension Civil War targets and complete teardown; both war outcomes, pre-effect negation, scoped reversals, snapshots and all five matrix layers.
 
 ### selective-conflicts-five
 

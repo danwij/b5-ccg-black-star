@@ -1,3 +1,4 @@
+import type { ConflictState } from "../../engine-kernel/src/model";
 import {chooseAction} from "./passive-wave-fixtures";
 import {finishDiscardChoices} from "./discard-integration-fixtures";
 import { describe, expect, it } from "vitest";
@@ -45,7 +46,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     conflictCard.zone = "submitted";
     conflictCard.faceDown = false;
 
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "ltp-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -148,7 +150,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const face = owner("War Hero");
     expect(face.coverageByRuleset[RULESET]).toBe("enabled");
     const engine = startAction({ humanThird: "fixture.event.gain-one" });
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "wh-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -215,7 +218,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const beforeDip = currentAbility(engine.state, ambassador, catalogMap().get(ambassador.definitionId)!, "diplomacy", catalogMap());
     const beforeLead = currentAbility(engine.state, ambassador, catalogMap().get(ambassador.definitionId)!, "leadership", catalogMap());
 
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "wh2-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -433,7 +437,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     peer.zone = "support";
     peer.faceDown = false;
     peer.rotated = false;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "gl-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -496,7 +501,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const beforeHuman = human.influenceRating;
     const beforeNarn = narn.influenceRating;
 
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "ss-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -602,7 +608,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     narn.unrest = 4;
     const conflictCard = injectCard(engine, HUMAN, face, "support");
     conflictCard.faceDown = false;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "mutiny-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -647,7 +654,6 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const engine = startAction({ humanThird: "fixture.event.gain-one" });
     const human = engine.state.factions.find((entry) => entry.seatId === HUMAN)!;
     human.influenceRating = 12;
-    human.availableInfluence = 20;
     human.appliedInfluence = 0;
     engine.state.shadowInfluence = 3;
     engine.state.vorlonInfluence = 2;
@@ -687,7 +693,6 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     engine.state.shadowInfluence = 20;
     engine.state.vorlonInfluence = 0;
     human.influenceRating = 10;
-    human.availableInfluence = 20;
     expect(engine["eventPlayLegal"](HUMAN, again)).toBe(false);
   });
 
@@ -705,7 +710,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     fleet.rotated = false;
     const conflictCard = injectCard(engine, HUMAN, face, "support");
     conflictCard.faceDown = false;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "sa-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -761,7 +767,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     location.controllerSeat = NARN;
     const conflictCard = injectCard(engine, HUMAN, face, "support");
     conflictCard.faceDown = false;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "doap-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -826,7 +833,6 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     fleet.faceDown = false;
     fleet.rotated = false;
     const narn = engine.state.factions.find((entry) => entry.seatId === NARN)!;
-    narn.availableInfluence = 10;
     narn.appliedInfluence = 0;
     engine.state.pending = {
       decisionId: "ipsha-bid",
@@ -849,7 +855,6 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     expect(engine.state.controlBidUsedTurn[fleet.id]).toBe(engine.state.turn);
 
     // Illegal: second bid same turn.
-    narn.availableInfluence = 10;
     expect(() => engine["finishControlBid"](NARN, fleet.id)).toThrow(/already used/i);
 
     fleet.rotated = false;
@@ -885,7 +890,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
 
     const conflictCard = injectCard(engine, HUMAN, face, "support");
     conflictCard.faceDown = false;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "wsio-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -902,7 +908,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: ["military"] as string[],
+      alternateParticipationAbilities: ["military"],
       participantHalfDamageSeats: [],
       commitments: [],
       won: true,
@@ -1047,11 +1053,9 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     doctor.faceDown = false;
     const loc = injectCard(engine, NARN, catalogMap().get("fixture.human.outpost")!, "discard");
     const human = engine.state.factions.find((entry) => entry.seatId === HUMAN)!;
-    human.availableInfluence = 20;
     human.appliedInfluence = 0;
     const cost = catalogMap().get("fixture.human.outpost")!.printedCost ?? 2;
     human.influenceRating = 20;
-    human.availableInfluence = 20;
     human.appliedInfluence = 0;
     engine["finishActivate"](
       HUMAN,
@@ -1092,7 +1096,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     prey.marks.vorlon = 0;
     const conflictCard = injectCard(engine, HUMAN, face, "support");
     conflictCard.faceDown = false;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "ssymb-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -1199,7 +1204,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     expect(enhancement.attachedTo).toBe(host.id);
     expect(enhancement.linkedInstanceId).toBe(location.id);
     expect(engine["hostCannotLeadFleets"](host)).toBe(true);
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "seat-conflict",
       origin: "card" as const,
       initiatorSeat: NARN,
@@ -1382,7 +1388,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const revealed = injectCard(engine, HUMAN, revealFace, "hand");
     const conflictCard = injectCard(engine, HUMAN, face, "support");
     conflictCard.faceDown = false;
-    const conflict = {
+    const conflict: ConflictState = {
       id: "densha-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -1399,7 +1405,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [],
       won: true,
@@ -1466,7 +1472,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const narnAmb = cards(engine.state, NARN, "fixture.narn.ambassador")[0];
     narnAmb.printedDelta.intrigue = 1;
 
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "b4-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -1483,7 +1490,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -1558,7 +1565,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     human.powerBonus += 2;
     const beforeNarnPower = narn.powerBonus;
 
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "ttv-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -1575,7 +1583,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -1671,7 +1679,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     narnAmb.marks.vorlon = 3;
     humanAmb.printedDelta.diplomacy = (humanAmb.printedDelta.diplomacy ?? 0) + 2;
 
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "its-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -1688,7 +1697,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -1792,7 +1801,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const conflictCard = injectCard(engine, HUMAN, face, "hand");
     conflictCard.zone = "submitted";
     conflictCard.faceDown = false;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "db-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -1809,7 +1819,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: NARN,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -1852,7 +1862,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const narn = engine.state.factions.find((entry) => entry.seatId === NARN)!;
     const before = narn.influenceRating;
     const beforeB5 = engine.state.babylon5Influence;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "ref-conflict",
       origin: "war" as const,
       initiatorSeat: HUMAN,
@@ -1869,7 +1880,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: NARN,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [],
       won: true,
@@ -1924,7 +1935,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const amb = cards(engine.state, HUMAN, "fixture.human.ambassador")[0];
     amb.marks.shadow = 1;
     const before = engine.state.shadowInfluence;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "tln-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -1941,7 +1953,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -2000,7 +2012,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const narnAmb = cards(engine.state, NARN, "fixture.narn.ambassador")[0];
     narnAmb.marks.vorlon = 1;
     engine.state.vorlonInfluence = 4;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "sr-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -2017,7 +2030,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -2073,7 +2086,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const engine = startAction({ humanThird: "fixture.event.gain-one" });
     const human = engine.state.factions.find((entry) => entry.seatId === HUMAN)!;
     const before = human.influenceRating;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "lof-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -2090,7 +2104,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [],
       won: false,
@@ -2160,7 +2174,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const engine = startAction({ humanThird: "fixture.event.gain-one" });
     const human = engine.state.factions.find((entry) => entry.seatId === HUMAN)!;
     const before = human.influenceRating;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "wwyt-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -2177,7 +2192,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [],
       won: false,
@@ -2238,7 +2253,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const human = engine.state.factions.find((entry) => entry.seatId === HUMAN)!;
     const before = human.influenceRating;
     const amb = cards(engine.state, HUMAN, "fixture.human.ambassador")[0];
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "ttk-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -2255,7 +2271,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: NARN,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -2331,7 +2347,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       operationIds: [],
       reversed: false,
     });
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "foc-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -2348,7 +2365,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [],
       won: false,
@@ -2402,7 +2419,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const handBefore = Object.values(engine.state.instances).filter(
       (card) => card.ownerSeat === HUMAN && card.zone === "hand",
     ).length;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "fol-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -2419,7 +2437,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -2492,7 +2510,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const amb = cards(engine.state, HUMAN, "fixture.human.ambassador")[0];
     amb.printedDelta.diplomacy = 5;
     amb.printedDelta.intrigue = 1;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "se-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -2509,7 +2528,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -2581,7 +2600,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     conflictCard.faceDown = false;
     const amb = cards(engine.state, HUMAN, "fixture.human.ambassador")[0];
     amb.printedDelta.military = 5;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "crusade-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -2598,7 +2618,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -2642,7 +2662,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     conflictCard.faceDown = false;
     const amb = cards(engine.state, HUMAN, "fixture.human.ambassador")[0];
     amb.printedDelta.intrigue = 5;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "undermine-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -2659,7 +2680,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -2700,7 +2721,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const victim = injectCard(engine, NARN, catalogMap().get("fixture.narn.diplomat")!, "innerCircle");
     victim.neutralized = true;
     victim.faceDown = false;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "pi-conflict",
       origin: "card" as const,
       initiatorSeat: NARN,
@@ -2717,7 +2739,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -2791,7 +2813,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const victim = injectCard(engine, NARN, catalogMap().get("fixture.narn.diplomat")!, "support");
     victim.marks.doom = 2;
     victim.faceDown = false;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "wounded-conflict",
       origin: "card" as const,
       initiatorSeat: NARN,
@@ -2808,7 +2831,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -2879,7 +2902,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     narnAide.printedDelta.intrigue = 5;
     narnAide.printedDelta.leadership = 5;
     narnAide.faceDown = false;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "backlash-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -2896,7 +2920,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -2969,7 +2993,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     amb.marks.destiny = 1;
     const teep = injectCard(engine, HUMAN, catalogMap().get("fixture.psi.character")!, "support");
     teep.faceDown = false;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "jg-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -2986,7 +3011,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -3053,7 +3078,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const narnSeat = engine.state.factions.find((f) => f.seatId === NARN)!;
     narnSeat.influenceRating = 8;
     const before = narnSeat.influenceRating;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "undoing-conflict",
       origin: "card" as const,
       initiatorSeat: NARN,
@@ -3070,7 +3096,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [],
       won: false,
@@ -3127,7 +3153,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     victim.printedDelta.diplomacy = 8;
     victim.printedDelta.intrigue = 8;
     victim.faceDown = false;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "retrib-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -3144,7 +3171,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -3204,7 +3231,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     victim.faceDown = false;
     const narnAmb = cards(engine.state, NARN, "fixture.narn.ambassador")[0];
     narnAmb.marks.doom = 2;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "cas-conflict",
       origin: "card" as const,
       initiatorSeat: NARN,
@@ -3221,7 +3249,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -3294,7 +3322,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const victim = injectCard(engine, NARN, catalogMap().get("fixture.narn.diplomat")!, "support");
     victim.neutralized = true;
     victim.faceDown = false;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "ra-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -3311,7 +3340,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -3374,7 +3403,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const engine = startAction({ humanThird: "fixture.event.gain-one" });
     const aide = injectCard(engine, HUMAN, catalogMap().get("fixture.human.aide")!, "support");
     aide.faceDown = false;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "dog-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -3391,7 +3421,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -3455,7 +3485,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const engine = startAction({ humanThird: "fixture.event.gain-one" });
     const media = injectCard(engine, HUMAN, owner("Jane"), "support");
     media.faceDown = false;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "ji-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -3472,7 +3503,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -3545,7 +3576,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const victim = injectCard(engine, NARN, catalogMap().get("fixture.narn.diplomat")!, "support");
     victim.normalDamage = 1;
     victim.faceDown = false;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "lod-conflict",
       origin: "card" as const,
       initiatorSeat: NARN,
@@ -3562,7 +3594,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -3635,7 +3667,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     conflictCard.faceDown = false;
     const amb = cards(engine.state, HUMAN, "fixture.human.ambassador")[0];
     amb.printedDelta.diplomacy = 5;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "stm-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -3652,7 +3685,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -3695,7 +3728,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     victim.marks.doom = 1;
     victim.marks.strife = 1;
     victim.faceDown = false;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "pl-conflict",
       origin: "card" as const,
       initiatorSeat: NARN,
@@ -3712,7 +3746,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -3799,7 +3833,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     conflictCard.faceDown = false;
     const amb = cards(engine.state, HUMAN, "fixture.human.ambassador")[0];
     amb.printedDelta.intrigue = 5;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "inf-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -3816,7 +3851,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: NARN,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -3857,7 +3892,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const victim = injectCard(engine, NARN, catalogMap().get("fixture.narn.diplomat")!, "support");
     victim.printedDelta.diplomacy = 5;
     victim.faceDown = false;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "stim-conflict",
       origin: "card" as const,
       initiatorSeat: NARN,
@@ -3874,7 +3910,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -3933,7 +3969,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const engine = startAction({ humanThird: "fixture.event.gain-one" });
     const victim = injectCard(engine, NARN, catalogMap().get("fixture.narn.diplomat")!, "support");
     victim.faceDown = false;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "pariah-setup",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -3950,7 +3987,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -4018,7 +4055,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const victim = injectCard(engine, NARN, catalogMap().get("fixture.narn.diplomat")!, "support");
     victim.printedDelta.intrigue = 4;
     victim.faceDown = false;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "up-conflict",
       origin: "card" as const,
       initiatorSeat: NARN,
@@ -4035,7 +4073,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -4120,7 +4158,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const engine = startAction({ humanThird: "fixture.event.gain-one" });
     const grey = injectCard(engine, HUMAN, owner("Durlan"), "support");
     grey.faceDown = false;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "aotg-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -4137,7 +4176,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -4200,7 +4239,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const conflictCard = injectCard(engine, HUMAN, face, "hand");
     conflictCard.zone = "submitted";
     conflictCard.faceDown = false;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "ifr-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -4217,7 +4257,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: NARN,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [],
       won: null as boolean | null,
@@ -4281,7 +4321,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const conflictCard = injectCard(engine, HUMAN, face, "hand");
     conflictCard.zone = "submitted";
     conflictCard.faceDown = false;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "sow-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -4298,7 +4339,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: NARN,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -4343,7 +4384,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     victim.marks.doom = 2;
     const dipBefore = currentAbility(engine.state, victim, engine["def"](victim), "diplomacy", catalogMap());
     const intBefore = currentAbility(engine.state, victim, engine["def"](victim), "intrigue", catalogMap());
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "skel-conflict",
       origin: "card" as const,
       initiatorSeat: NARN,
@@ -4360,7 +4402,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -4450,7 +4492,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const host = injectCard(engine, NARN, catalogMap().get("fixture.narn.diplomat")!, "support");
     host.faceDown = false;
     host.printedDelta.diplomacy = 5;
-    const winConflict = {
+    const winConflict: ConflictState = {
+      revealedCardId: null,
       id: "acclaim-setup",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -4467,7 +4510,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -4523,7 +4566,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     // Targeted conflict against the host picks up +5 automatic opposition.
     const amb = cards(engine.state, HUMAN, "fixture.human.ambassador")[0];
     amb.printedDelta.diplomacy = 3;
-    const targeted = {
+    const targeted: ConflictState = {
+      revealedCardId: null,
       id: "acclaim-target",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -4540,7 +4584,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: host.id,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -4594,7 +4638,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const attached = injectCard(engine, NARN, owner("Acclaim"), "support");
     attached.attachedTo = host.id;
     attached.faceDown = false;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "rtp-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -4611,7 +4656,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [],
       won: true,
@@ -4670,7 +4715,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const engine = startAction({ humanThird: "fixture.event.gain-one" });
     const amb = cards(engine.state, NARN, "fixture.narn.ambassador")[0];
     amb.printedDelta.diplomacy = 5;
-    const lost = {
+    const lost: ConflictState = {
+      revealedCardId: null,
       id: "pe-conflict",
       origin: "card" as const,
       initiatorSeat: NARN,
@@ -4687,7 +4733,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -4742,7 +4788,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const narnSeat = engine.state.factions.find((f) => f.seatId === NARN)!;
     narnSeat.appliedInfluence = 0;
     const before = narnSeat.influenceRating - narnSeat.appliedInfluence;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "pe-part",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -4759,7 +4806,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [],
       won: null as boolean | null,
@@ -4796,7 +4843,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const victim = injectCard(engine, NARN, catalogMap().get("fixture.narn.diplomat")!, "support");
     victim.faceDown = false;
     victim.printedDelta.diplomacy = 3;
-    const lost = {
+    const lost: ConflictState = {
+      revealedCardId: null,
       id: "nbd-conflict",
       origin: "card" as const,
       initiatorSeat: NARN,
@@ -4813,7 +4861,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -4879,7 +4927,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const victim = injectCard(engine, NARN, catalogMap().get("fixture.narn.diplomat")!, "support");
     victim.faceDown = false;
     victim.normalDamage = 2;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "sr-conflict",
       origin: "card" as const,
       initiatorSeat: NARN,
@@ -4896,7 +4945,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -4995,7 +5044,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const conflictCard = injectCard(engine, HUMAN, face, "hand");
     conflictCard.zone = "submitted";
     conflictCard.faceDown = false;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "sb-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -5012,7 +5062,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: NARN,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -5059,7 +5109,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const conflictCard = injectCard(engine, HUMAN, face, "hand");
     conflictCard.zone = "submitted";
     conflictCard.faceDown = false;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "ptd-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -5076,7 +5127,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -5124,7 +5175,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const conflictCard = injectCard(engine, HUMAN, face, "hand");
     conflictCard.zone = "submitted";
     conflictCard.faceDown = false;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "collab-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -5141,7 +5193,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: NARN,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -5189,7 +5241,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const conflictCard = injectCard(engine, HUMAN, face, "hand");
     conflictCard.zone = "submitted";
     conflictCard.faceDown = false;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "los-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -5206,7 +5259,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: NARN,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -5272,7 +5325,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const conflictCard = injectCard(engine, HUMAN, face, "hand");
     conflictCard.zone = "submitted";
     conflictCard.faceDown = false;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "wg-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -5289,7 +5343,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -5336,7 +5390,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const engine = startAction({ humanThird: "fixture.event.gain-one" });
     const amb = cards(engine.state, NARN, "fixture.narn.ambassador")[0];
     amb.printedDelta.diplomacy = 5;
-    const lost = {
+    const lost: ConflictState = {
+      revealedCardId: null,
       id: "lam-setup",
       origin: "card" as const,
       initiatorSeat: NARN,
@@ -5353,7 +5408,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -5426,7 +5481,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const attached = injectCard(engine, HUMAN, owner("Acclaim"), "support");
     attached.attachedTo = host.id;
     attached.faceDown = false;
-    const lost = {
+    const lost: ConflictState = {
+      revealedCardId: null,
       id: "ra-conflict",
       origin: "card" as const,
       initiatorSeat: NARN,
@@ -5443,7 +5499,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [],
       won: false,
@@ -5503,7 +5559,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     victim.zone = "innerCircle";
     victim.faceDown = false;
     victim.marks.doom = 1;
-    const lost = {
+    const lost: ConflictState = {
+      revealedCardId: null,
       id: "pfs-conflict",
       origin: "card" as const,
       initiatorSeat: NARN,
@@ -5520,7 +5577,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -5607,7 +5664,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     host.faceDown = false;
     host.printedDelta.diplomacy = 3;
     host.printedDelta.intrigue = 1;
-    const won = {
+    const won: ConflictState = {
+      revealedCardId: null,
       id: "fye-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -5624,7 +5682,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -5701,7 +5759,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     fleet.zone = "support";
     fleet.faceDown = false;
     leader.leaderOf = fleet.id;
-    const won = {
+    const won: ConflictState = {
+      revealedCardId: null,
       id: "guilt-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -5718,7 +5777,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -5805,7 +5864,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const engine = startAction({ humanThird: "fixture.event.gain-one" });
     const host = cards(engine.state, NARN, "fixture.narn.ambassador")[0];
     const humanAmb = cards(engine.state, HUMAN, "fixture.human.ambassador")[0];
-    const lost = {
+    const lost: ConflictState = {
+      revealedCardId: null,
       id: "hunted-conflict",
       origin: "card" as const,
       initiatorSeat: NARN,
@@ -5822,7 +5882,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -5908,7 +5968,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const conflictCard = injectCard(engine, HUMAN, face, "hand");
     conflictCard.zone = "submitted";
     conflictCard.faceDown = false;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "impasse-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -5925,7 +5986,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -5979,7 +6040,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const conflictCard = injectCard(engine, HUMAN, face, "hand");
     conflictCard.zone = "submitted";
     conflictCard.faceDown = false;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "disruption-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -5996,7 +6058,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -6049,7 +6111,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     victim.neutralized = true;
     victim.marks.doom = 2;
     victim.marks.shadow = 1;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "hoap-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -6066,7 +6129,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -6135,7 +6198,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     // Narn-loyal character controlled by Human.
     const victim = injectCard(engine, HUMAN, catalogMap().get("fixture.narn.diplomat")!, "innerCircle");
     victim.faceDown = false;
-    const lost = {
+    const lost: ConflictState = {
+      revealedCardId: null,
       id: "way-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -6152,7 +6216,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [],
       won: false,
@@ -6209,7 +6273,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     fleet.faceDown = false;
     leader.printedDelta.leadership = 2; // The fixture diplomat needs Leadership to lead legally.
     leader.leaderOf = fleet.id;
-    const lost = {
+    const lost: ConflictState = {
+      revealedCardId: null,
       id: "disgrace-conflict",
       origin: "card" as const,
       initiatorSeat: NARN,
@@ -6226,7 +6291,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -6299,7 +6364,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     mundane.zone = "innerCircle";
     mundane.faceDown = false;
     const before = human.influenceRating;
-    const won = {
+    const won: ConflictState = {
+      revealedCardId: null,
       id: "tjm-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -6316,7 +6382,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -6394,7 +6460,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     leader.normalDamage = 3;
     leader.neutralized = true;
     leader.rotated = true;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "rescue-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -6411,7 +6478,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -6486,7 +6553,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     fleet.faceDown = false;
     const base = catalogMap().get(fleet.definitionId)!.printedAbilities.military ?? 4;
     fleet.normalDamage = Math.ceil(base / 2);
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "noesc-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -6503,7 +6571,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -6574,7 +6642,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     fleet.faceDown = false;
     // Keep the host alive through cleanup; set the three-point repair below.
     fleet.normalDamage = 2;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "catdmg-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -6591,7 +6660,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -6675,7 +6744,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     conflictCard.faceDown = false;
     const amb = cards(engine.state, HUMAN, "fixture.human.ambassador")[0];
     amb.printedDelta.intrigue = 5;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "rfp-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -6692,7 +6762,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: NARN,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -6749,7 +6819,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const conflictCard = injectCard(engine, HUMAN, face, "hand");
     conflictCard.zone = "submitted";
     conflictCard.faceDown = false;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "soa-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -6766,7 +6837,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -6819,7 +6890,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     // Keep highest ability above the damage so neutralization does not clear normalDamage.
     supporter.printedDelta.diplomacy = 8;
     const narnAmb = cards(engine.state, NARN, "fixture.narn.ambassador")[0];
-    const lost = {
+    const lost: ConflictState = {
+      revealedCardId: null,
       id: "pf-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -6836,7 +6908,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -6906,7 +6978,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     amb.printedDelta.intrigue = 3;
     const catalog = catalogMap();
     const ambDef = catalog.get(amb.definitionId)!;
-    const lost = {
+    const lost: ConflictState = {
+      revealedCardId: null,
       id: "protests-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -6923,7 +6996,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [],
       won: false,
@@ -6990,7 +7063,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     loc.zone = "support";
     loc.faceDown = false;
     loc.controllerSeat = HUMAN;
-    const won = {
+    const won: ConflictState = {
+      revealedCardId: null,
       id: "bac-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -7007,7 +7081,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [],
       won: true,
@@ -7066,7 +7140,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const conflictCard = injectCard(engine, HUMAN, face, "hand");
     conflictCard.zone = "submitted";
     conflictCard.faceDown = false;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "mg-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -7083,8 +7158,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
-      alternateOppositionAbilities: ["intrigue"] as string[],
+      alternateParticipationAbilities: [],
+      alternateOppositionAbilities: ["intrigue"],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -7130,7 +7205,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const conflictCard = injectCard(engine, HUMAN, face, "hand");
     conflictCard.zone = "submitted";
     conflictCard.faceDown = false;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "mc-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -7147,7 +7223,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -7199,7 +7275,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const conflictCard = injectCard(engine, HUMAN, face, "hand");
     conflictCard.zone = "submitted";
     conflictCard.faceDown = false;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "pod-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -7216,7 +7293,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -7266,7 +7343,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const conflictCard = injectCard(engine, HUMAN, face, "hand");
     conflictCard.zone = "submitted";
     conflictCard.faceDown = false;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "shine-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -7283,7 +7361,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: NARN,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -7333,7 +7411,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     fleet.faceDown = false;
     leader.leaderOf = fleet.id;
     const humanAmb = cards(engine.state, HUMAN, "fixture.human.ambassador")[0];
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "cr-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -7350,7 +7429,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -7414,7 +7493,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     expect(face.coverageByRuleset[RULESET]).toBe("enabled");
     const engine = startAction({ humanThird: "fixture.event.gain-one" });
     const amb = cards(engine.state, HUMAN, "fixture.human.ambassador")[0];
-    const lost = {
+    const lost: ConflictState = {
+      revealedCardId: null,
       id: "standstill-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -7431,7 +7511,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [],
       won: false,
@@ -7493,7 +7573,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     media.faceDown = false;
     media.rotated = false;
     const amb = cards(engine.state, HUMAN, "fixture.human.ambassador")[0];
-    const won = {
+    const won: ConflictState = {
+      revealedCardId: null,
       id: "wp-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -7510,7 +7591,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -7590,7 +7671,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const conflictCard = injectCard(engine, HUMAN, face, "hand");
     conflictCard.zone = "submitted";
     conflictCard.faceDown = false;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "atu-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -7607,7 +7689,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: NARN,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -7689,7 +7771,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const conflictCard = injectCard(engine, HUMAN, face, "hand");
     conflictCard.zone = "submitted";
     conflictCard.faceDown = false;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "rc-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -7706,7 +7789,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: NARN,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -7752,7 +7835,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const conflictCard = injectCard(engine, HUMAN, face, "hand");
     conflictCard.zone = "submitted";
     conflictCard.faceDown = false;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "kid-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -7769,7 +7853,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: target.id,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -7845,7 +7929,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const agenda = injectCard(engine, NARN, owner("Imperialism"), "agenda");
     agenda.faceDown = false;
     const beforeUnrest = narn.unrest;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "fg-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -7862,7 +7947,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [],
       won: false,
@@ -7931,7 +8016,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const conflictCard = injectCard(engine, HUMAN, face, "hand");
     conflictCard.zone = "submitted";
     conflictCard.faceDown = false;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "ap-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -7948,7 +8034,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: target.id,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -8021,7 +8107,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const conflictCard = injectCard(engine, HUMAN, face, "hand");
     conflictCard.zone = "submitted";
     conflictCard.faceDown = false;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "hc-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -8038,7 +8125,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: target.id,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -8092,7 +8179,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const conflictCard = injectCard(engine, HUMAN, face, "hand");
     conflictCard.zone = "submitted";
     conflictCard.faceDown = false;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "oaf-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -8109,7 +8197,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -8166,7 +8254,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const conflictCard = injectCard(engine, HUMAN, face, "hand");
     conflictCard.zone = "submitted";
     conflictCard.faceDown = false;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "dc-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -8183,7 +8272,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: NARN,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -8254,7 +8343,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const conflictCard = injectCard(engine, HUMAN, face, "hand");
     conflictCard.zone = "submitted";
     conflictCard.faceDown = false;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "ts-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -8271,7 +8361,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: location.id,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -8350,6 +8440,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     // Skip war-target prompt if present and force resolution setup.
     engine.state.pending = null;
     const conflict = engine.state.conflicts[0] ?? {
+      revealedCardId: null,
       id: "wif-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -8366,7 +8457,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: NARN,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [] as any[],
       won: null as boolean | null,
@@ -8409,7 +8500,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const narnFleet = cards(engine2.state, NARN, "fixture.narn.cruiser")[0];
     narnFleet.zone = "support";
     narnFleet.faceDown = false;
-    const fake = {
+    const fake: ConflictState = {
+      revealedCardId: null,
       id: "wif-part",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -8426,7 +8518,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: NARN,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [],
       won: null,
@@ -8456,7 +8548,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const conflictCard = injectCard(engine, HUMAN, face, "hand");
     conflictCard.zone = "submitted";
     conflictCard.faceDown = false;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "fs-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -8473,7 +8566,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: agenda.id,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -8589,7 +8682,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     conflictCard.faceDown = false;
     const support = cards(engine.state, HUMAN, "fixture.human.ambassador")[0];
     support.printedDelta.diplomacy = 6;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "di-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -8606,7 +8700,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: agenda.id,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -8701,7 +8795,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const conflictCard = injectCard(engine, HUMAN, face, "hand");
     conflictCard.zone = "submitted";
     conflictCard.faceDown = false;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "psi-int",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -8718,7 +8813,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: ["psi"] as string[],
+      alternateParticipationAbilities: ["psi"],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -8795,7 +8890,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const conflictCard = injectCard(engine, HUMAN, face, "hand");
     conflictCard.zone = "submitted";
     conflictCard.faceDown = false;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "wp-protect",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -8812,7 +8908,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: prey.id,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -8894,7 +8990,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     conflictCard.faceDown = false;
     const support = cards(engine.state, HUMAN, "fixture.human.ambassador")[0];
     support.printedDelta.intrigue = 3;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "fi-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -8911,7 +9008,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: agenda.id,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -9002,7 +9099,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     conflictCard.faceDown = false;
     const amb = cards(engine.state, HUMAN, "fixture.human.ambassador")[0];
     amb.printedDelta.diplomacy = 3;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "ss-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -9019,7 +9117,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {
@@ -9083,7 +9181,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const humanFleet = cards(engine.state, HUMAN, "fixture.human.cruiser")[0];
     humanFleet.zone = "support";
     humanFleet.faceDown = false;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "nod-conflict",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -9100,7 +9199,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       targetLocationId: null,
       targetFactionSeat: null,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
         {

@@ -1,3 +1,4 @@
+import type { CardInstance } from "../../engine-kernel/src/model";
 import { describe, expect, it } from "vitest";
 import {
   OWNER_POOL,
@@ -70,6 +71,11 @@ describe("Phase 4 owner-pool mapping", () => {
     expect(blocked).toBeTruthy();
     const serial = engine.state.nextSerial++;
     engine.state.instances[`blocked-${serial}`] = {
+      linkedInstanceId: null,
+      freeReplaceWithName: null,
+      suppressedBoldTraits: [],
+      suppressionClearedUntilEot: false,
+      suppressedUntilTurn: null,
       id: `blocked-${serial}`,
       definitionId: blocked!.id,
       ownerSeat: HUMAN,
@@ -210,7 +216,12 @@ describe("Phase 4 wave spot checks", () => {
     expect(vanilla).toBeTruthy();
     const engine = startAction({ humanThird: "fixture.event.gain-one" });
     const serial = engine.state.nextSerial++;
-    const instance = {
+    const instance: CardInstance = {
+      linkedInstanceId: null,
+      freeReplaceWithName: null,
+      suppressedBoldTraits: [],
+      suppressionClearedUntilEot: false,
+      suppressedUntilTurn: null,
       id: `van-${serial}`,
       definitionId: vanilla!.id,
       ownerSeat: HUMAN,
@@ -256,7 +267,12 @@ describe("Phase 4 wave spot checks", () => {
     expect(talia).toBeTruthy();
     const engine = startAction({ humanThird: "fixture.event.gain-one", declareHuman: true });
     const serial = engine.state.nextSerial++;
-    const instance = {
+    const instance: CardInstance = {
+      linkedInstanceId: null,
+      freeReplaceWithName: null,
+      suppressedBoldTraits: [],
+      suppressionClearedUntilEot: false,
+      suppressedUntilTurn: null,
       id: `talia-${serial}`,
       definitionId: talia!.id,
       ownerSeat: HUMAN,

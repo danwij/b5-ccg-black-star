@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { Container, Text } from "pixi.js";
+import { Container, EventBoundary, FederatedPointerEvent, Text } from "pixi.js";
 import type { OwnerCardFace } from "@b5/card-catalog/face";
 import { buildCardInspector } from "./card-inspector";
 
@@ -43,7 +43,7 @@ it("redraws ruling navigation and scrolling with the app ticker stopped", async 
     const control = parent.children.find((child) => child instanceof Container &&
       child.children.some((caption) => caption instanceof Text && caption.text === label))!;
     render.mockClear();
-    control.emit("pointertap", { stopPropagation: vi.fn() });
+    control.emit("pointertap", new FederatedPointerEvent(new EventBoundary()));
     expect(render).toHaveBeenCalledOnce();
   };
   const content = () => (overlay.children.find((child) => child instanceof Container &&

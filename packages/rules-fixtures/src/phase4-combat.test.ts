@@ -1,3 +1,4 @@
+import type { ConflictState, CardInstance } from "../../engine-kernel/src/model";
 import { describe, expect, it } from "vitest";
 import { OWNER_POOL, catalogMap } from "@b5/card-catalog";
 import { getBehavior } from "@b5/card-behaviors";
@@ -23,7 +24,8 @@ function readyOption(engine: Engine, seat: string, optionId: string): void {
 }
 
 function diplomacyConflict(engine: Engine, humanAttackerId: string, narnTargetId: string, conflictId: string) {
-  const conflict = {
+  const conflict: ConflictState = {
+    revealedCardId: null,
     id: conflictId,
     origin: "card" as const,
     initiatorSeat: HUMAN,
@@ -128,7 +130,12 @@ describe("Phase 4 combat rules interactions", () => {
     expect(getBehavior(talia!.behaviorRefsByRuleset["published-original-v1"])?.character?.cannotAttack).toBe(true);
     const engine = startAction({ humanThird: "fixture.event.gain-one" });
     const serial = engine.state.nextSerial++;
-    const attacker = {
+    const attacker: CardInstance = {
+      linkedInstanceId: null,
+      freeReplaceWithName: null,
+      suppressedBoldTraits: [],
+      suppressionClearedUntilEot: false,
+      suppressedUntilTurn: null,
       id: `talia-${serial}`,
       definitionId: talia!.id,
       ownerSeat: HUMAN,
@@ -201,7 +208,8 @@ describe("Phase 4 combat rules interactions", () => {
     humanFleet.faceDown = false;
     narnFleet.zone = "support";
     narnFleet.faceDown = false;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "conflict-wear",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -257,7 +265,12 @@ describe("Phase 4 combat rules interactions", () => {
     engine.state.cursor = 0;
     engine.state.aftermathMarks = [];
     const serial = engine.state.nextSerial++;
-    const aftermath = {
+    const aftermath: CardInstance = {
+      linkedInstanceId: null,
+      freeReplaceWithName: null,
+      suppressedBoldTraits: [],
+      suppressionClearedUntilEot: false,
+      suppressedUntilTurn: null,
       id: `wear-${serial}`,
       definitionId: wear!.id,
       ownerSeat: HUMAN,
@@ -327,7 +340,8 @@ describe("Phase 4 combat rules interactions", () => {
     narnLeader.zone = "innerCircle";
     narnLeader.faceDown = false;
     narnLeader.leaderOf = narnFleet.id;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "conflict-leader",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -400,6 +414,7 @@ describe("Phase 4 combat rules interactions", () => {
 
     engine.state.conflicts = [
       {
+        revealedCardId: null,
         id: "conflict-patrol",
         origin: "card",
         initiatorSeat: HUMAN,
@@ -456,7 +471,8 @@ describe("Phase 4 combat rules interactions", () => {
     target.zone = "support";
     target.faceDown = false;
     target.printedDelta.military = 8;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "conflict-brakiri",
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -551,7 +567,12 @@ describe("Phase 4 combat rules interactions", () => {
     target.zone = "support";
     target.faceDown = false;
     target.marks.destiny = 2;
-    const event = {
+    const event: CardInstance = {
+      linkedInstanceId: null,
+      freeReplaceWithName: null,
+      suppressedBoldTraits: [],
+      suppressionClearedUntilEot: false,
+      suppressedUntilTurn: null,
       id: "evt-popular",
       definitionId: popular!.id,
       ownerSeat: HUMAN,
@@ -617,7 +638,9 @@ describe("Phase 4 combat rules interactions", () => {
     expect(garrison?.behaviorRefsByRuleset["published-original-v1"]).toBe("fleet.home-defense");
     expect(getBehavior("fleet.home-defense")?.fleet?.homeDefenseOnly).toBe(true);
 
-    const makeConflict = (id: string, targetFactionSeat: string | null) => ({
+    const makeConflict = (id: string, targetFactionSeat: string | null): ConflictState => ({
+      targetCardId: null,
+      revealedCardId: null,
       id,
       origin: "card" as const,
       initiatorSeat: HUMAN,
@@ -633,7 +656,7 @@ describe("Phase 4 combat rules interactions", () => {
       automaticOpposition: 0,
       targetLocationId: null,
       targetFactionSeat,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [] as Array<{
         instanceId: string;
@@ -701,7 +724,8 @@ describe("Phase 4 combat rules interactions", () => {
     const seat = engine.state.factions.find((entry) => entry.seatId === HUMAN)!;
     seat.influenceRating = 20;
     seat.appliedInfluence = 0;
-    const conflict = {
+    const conflict: ConflictState = {
+      revealedCardId: null,
       id: "conflict-as-int",
       origin: "card" as const,
       initiatorSeat: NARN,
@@ -718,7 +742,7 @@ describe("Phase 4 combat rules interactions", () => {
       targetLocationId: null,
       targetFactionSeat: HUMAN,
       targetCardId: null,
-      alternateParticipationAbilities: [] as string[],
+      alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [],
       won: null,
@@ -734,7 +758,17 @@ describe("Phase 4 combat rules interactions", () => {
     locationsNeutralizedIds: [],
     };
     engine.state.conflicts = [conflict];
-    const event = {
+    const event: CardInstance = {
+      linkedInstanceId: null,
+      freeReplaceWithName: null,
+      suppressedBoldTraits: [],
+      suppressionClearedUntilEot: false,
+      suppressedUntilTurn: null,
+      secretKey: "secret-evt-bluff",
+      capturedFromSeat: null,
+      captureMethod: null,
+      controlUntilEotPriorSeat: null,
+      dustNeutralizeAtEot: false,
       id: "evt-bluff",
       definitionId: bluff!.id,
       ownerSeat: HUMAN,
@@ -752,7 +786,7 @@ describe("Phase 4 combat rules interactions", () => {
       zeroed: false,
       attachedTo: null,
       leaderOf: null,
-      blanked: false,
+      sustainLeadership: false,
       suppressed: false,
       temporaryUntilEndOfTurn: false,
       cannotBeAttackedUntilEot: false,
@@ -814,7 +848,17 @@ describe("Phase 4 combat rules interactions", () => {
     const illegalSeat = illegal.state.factions.find((entry) => entry.seatId === HUMAN)!;
     illegalSeat.influenceRating = 20;
     illegalSeat.appliedInfluence = 0;
-    const illegalEvent = {
+    const illegalEvent: CardInstance = {
+      linkedInstanceId: null,
+      freeReplaceWithName: null,
+      suppressedBoldTraits: [],
+      suppressionClearedUntilEot: false,
+      suppressedUntilTurn: null,
+      secretKey: "secret-evt-windfall-bad",
+      capturedFromSeat: null,
+      captureMethod: null,
+      controlUntilEotPriorSeat: null,
+      dustNeutralizeAtEot: false,
       id: "evt-windfall-bad",
       definitionId: windfall!.id,
       ownerSeat: HUMAN,
@@ -832,7 +876,7 @@ describe("Phase 4 combat rules interactions", () => {
       zeroed: false,
       attachedTo: null,
       leaderOf: null,
-      blanked: false,
+      sustainLeadership: false,
       suppressed: false,
       temporaryUntilEndOfTurn: false,
       cannotBeAttackedUntilEot: false,
@@ -1194,7 +1238,6 @@ describe("Phase 4 combat rules interactions", () => {
     target.printedDelta.diplomacy = 2;
     target.printedDelta.leadership = 0;
     const seat = factionOf(engine, HUMAN);
-    seat.availableInfluence = 20;
     engine.state.pending = {
       decisionId: "spirit-play",
       chooserSeat: HUMAN,

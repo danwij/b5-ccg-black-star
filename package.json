@@ -9,6 +9,8 @@
     "tools/*"
   ],
   "scripts": {
+    "seed:decks": "node tools/default-decks/library.mjs",
+    "test:decks": "node --test tools/default-decks/library.test.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:matrix": "vitest run packages/rules-fixtures/src/card-matrix",

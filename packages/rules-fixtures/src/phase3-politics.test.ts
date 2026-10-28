@@ -82,10 +82,13 @@ describe("Phase 3 alternate race and special factions", () => {
     engine.state.tensions["human-faction->narn-faction"] = 2;
     engine.state.tensions["narn-faction->human-faction"] = 2;
 
-    answerUntil(engine, () => engine.state.phase === "conflict" && Boolean(engine.state.pending?.options.some((option) => option.id === "declare-war")));
+    // Target-aware declaration admission now omits a war with no legal Military target.
+    answerUntil(engine, () => engine.state.phase === "conflict");
+    expect(engine.state.pending!.options.some((option) => option.id === "declare-war")).toBe(false);
+    const before = engine.state.conflicts.length;
     const result = play(engine, engine.state.pending!.chooserSeat, "declare-war");
     expect(result.ok).toBe(false);
-    expect(result.error?.message ?? "").toMatch(/non-aggression|No legal Military/i);
+    expect(engine.state.conflicts).toHaveLength(before);
   });
 
   it("PSI01 Psi Corps designation is tracked on the faction", () => {

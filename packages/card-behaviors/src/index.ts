@@ -50,6 +50,7 @@ export interface CouncilVoteSpec { pass:CouncilVoteAction[]; fail:CouncilVoteAct
 export type ParticipationPolicyKind = "leadership-risk"|"racial-fleet-bonus"|"highest"|"full-ability"|"own-conflicts";
 
 export type EffectOp =
+  | {op:"warDiplomacy";kind:"cease-fire"|"sever"|"war-cost"|"peace-win"|"surrender"}
   | {op:"selectiveConflictBenefit";kind:"blind"|"corrupt"|"strike"}
   | {op:"conflictBenefit";kind:"aid"|"night"|"squeeze"|"ghost"}
   | {op:"aftermathBenefit";kind:"opportunity"|"rise";conflictId:string;payerId:string;amount:number}
@@ -1662,6 +1663,8 @@ export interface CrusadeBehavior {
 }
 
 export interface ConflictBehavior {
+  pairTarget?:"any"|"war"|"end-war";
+  supportBabylonHalf?:boolean;
   targetlessMilitary?:boolean;
   participantTensionOffer?:boolean;
   benefitChoice?:"aid"|"night"|"squeeze"|"ghost";
@@ -1864,6 +1867,7 @@ export interface EnhancementOpenControlByPurge {
 }
 
 export interface AftermathBehavior {
+  warSurrender?:boolean;
   benefitSettlement?:"opportunity"|"rise";
   combatConsequence?:"interference"|"apology"|"guilt";
   anyCharacterTarget?:boolean;
@@ -2334,6 +2338,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"event.level-the-playing-field",event:{influenceCost:1,target:"character-or-fleet",recordEffects:true,ops:[{op:"participationPolicy",kind:"highest"}]}}),
   behavior({id:"event.not-our-concern",event:{influenceCost:5,target:"faction",allowSelfFactionTarget:true,minTargetUnrest:3,recordEffects:true,ops:[{op:"participationPolicy",kind:"own-conflicts"}]}}),
   behavior({id:"event.not-in-vain",event:{influenceCost:4,target:"character",recordEffects:true,ops:[{op:"participationPolicy",kind:"full-ability"}]}}),
+  behavior({id:"conflict.cease-fire",conflict:{conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,targetFaction:{otherFaction:true},onWin:[{op:"warDiplomacy",kind:"cease-fire"}]}}),
+  behavior({id:"conflict.severed-ties",conflict:{conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,requireFactionMarks:{mark:"shadow",amount:3},pairTarget:"any",onWin:[{op:"warDiplomacy",kind:"sever"}]}}),
+  behavior({id:"conflict.war-protesters",conflict:{conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,pairTarget:"war",onWin:[{op:"warDiplomacy",kind:"war-cost"}]}}),
+  behavior({id:"conflict.peacekeeping",conflict:{conflictType:"military",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,pairTarget:"end-war",supportBabylonHalf:true,onWin:[{op:"warDiplomacy",kind:"peace-win"}],onLose:[{op:"loseInfluence",amount:2},{op:"loseBabylonInfluence",amount:2}]}}),
+  behavior({id:"aftermath.negotiated-surrender",aftermath:{warSurrender:true,needsWon:null,needsParticipant:false,needsSupported:false,conflictTypes:["military"],immediate:true,useSelectedFilter:false,target:"none",anyPlayerMayPlay:true,validateTargetEntries:true,ops:[{op:"warDiplomacy",kind:"surrender"}]}}),
   behavior({id:"conflict.annex-neutral-world",conflict:{conflictType:"military",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,targetlessMilitary:true,participantTensionOffer:true,onWin:[{op:"gainInfluence",amount:1}],winMarginOps:{atLeast:10,ops:[{op:"gainInfluence",amount:1}]}}}),
   behavior({id:"conflict.blind-the-watchers",conflict:{conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,requireFactionMarks:{mark:"shadow",amount:1},chooseAlternateParticipation:true,allowAlternateParticipation:["military"],targetAnyInPlay:true,targetAssetTypes:["character","group","fleet"],targetAssetTrait:"Ranger",validateTargetEntries:true,onWin:[{op:"selectiveConflictBenefit",kind:"blind"}]}}),
   behavior({id:"conflict.corrupted-destiny",conflict:{conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,targetCharacter:{supporting:false},validateTargetEntries:true,onWin:[{op:"selectiveConflictBenefit",kind:"corrupt"}]}}),

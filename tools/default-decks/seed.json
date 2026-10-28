@@ -1,0 +1,2108 @@
+{
+  "version": 1,
+  "retrievedOn": "2026-10-28",
+  "sources": [
+    {
+      "id": "r1",
+      "title": "Babylon 5 CCG, Psi Corps rulebook v1.3b",
+      "url": "https://b5quest.pbworks.com/f/bRules-1_3.PDF",
+      "publishedDate": "2000-03-10",
+      "note": "Original constructed deck limits, opening selection, Non-Aligned, Home Faction, Psi Corps and Drakh rules. Local transcription: rule_books/1. B5r13.md."
+    },
+    {
+      "id": "war",
+      "title": "Crush, Kill & Destroy: The Fast Minbari War Deck",
+      "url": "https://www.geocities.ws/ariann.geo/Babylon5/B5Decks.html",
+      "publishedDate": null,
+      "note": "Historical fleet concentration, Conscription acceleration, military influence conflicts and homeworld strategy; adapted rather than copied."
+    },
+    {
+      "id": "archive",
+      "title": "Patrick Lacz: Babylon 5 Deck of the Week",
+      "url": "https://www.oocities.org/timessquare/stadium/2662/",
+      "publishedDate": "1998-07-20",
+      "note": "Contemporary military deck construction, Narn war openings, event reversal defense and Centauri/Vorlon/Shadow archetype discussion. Only the accessible index was used."
+    },
+    {
+      "id": "building",
+      "title": "Lobukia: Babylon 5 CCG, Leveling the Playing Field",
+      "url": "https://babylon5ccg.blogspot.com/",
+      "publishedDate": "2014-11-10",
+      "note": "Choose an opening that enables the deck engine; include repeatable mark sources for an affiliation; account for interaction and counters."
+    },
+    {
+      "id": "rulings",
+      "title": "Babylon 5 Rulings Update",
+      "url": "https://obj.vassalengine.org/images/b/b1/Rulings.pdf",
+      "publishedDate": "2001-07-17",
+      "note": "Dated Chosen of God rulings and Drakh Search for a Home errata. Compilation date is not the date of each ruling."
+    }
+  ],
+  "decks": [
+    {
+      "id": "human-diplomacy",
+      "faction": "Human",
+      "race": "Human",
+      "title": "Earth Alliance — A Rising Power",
+      "description": "Open with Sinclair, Susan Ivanova, A Rising Power and Not Meant to Be. Build influence toward ten, use Ivanova to make ambassador actions cheaper, and recruit inexpensive diplomats before the expensive Santiago. Win Affirmation of Power and cooperative Trade Pacts; Earth adds influence to a qualifying conflict win. A Rising Power supplies support without rotating another diplomat, while ready Diplomacy supplies its power bonus. Add John Sheridan when his replacement is affordable, and use Build Infrastructure only when extra development actions justify replacing the power agenda. Keep a fleet available for defense and hold event reversal for a dangerous opposing play. Aim for a standard victory before an elder-race war. Military pressure and mass character damage are the main weaknesses.",
+      "ruleset": "published-original-v1",
+      "format": "original-constructed",
+      "designations": [],
+      "ambassador": 731,
+      "opening": [
+        1437,
+        16,
+        1016
+      ],
+      "sourceIds": [
+        "r1",
+        "building",
+        "archive"
+      ],
+      "construction": "Original curated list informed by the linked sources and the local published card text; not a claimed historical tournament list. Intended for multiplayer constructed play; not playtested as a balanced set.",
+      "cards": [
+        {
+          "printingId": 16,
+          "count": 2,
+          "name": "A Rising Power"
+        },
+        {
+          "printingId": 38,
+          "count": 2,
+          "name": "Affirmation of Peace"
+        },
+        {
+          "printingId": 39,
+          "count": 3,
+          "name": "Affirmation of Power"
+        },
+        {
+          "printingId": 64,
+          "count": 2,
+          "name": "Alliance"
+        },
+        {
+          "printingId": 176,
+          "count": 1,
+          "name": "Build Infrastructure"
+        },
+        {
+          "printingId": 203,
+          "count": 1,
+          "name": "Carpe Diem"
+        },
+        {
+          "printingId": 319,
+          "count": 2,
+          "name": "Debt of Gratitude"
+        },
+        {
+          "printingId": 362,
+          "count": 2,
+          "name": "Diplomatic Advantage"
+        },
+        {
+          "printingId": 365,
+          "count": 3,
+          "name": "Diplomatic Corps"
+        },
+        {
+          "printingId": 427,
+          "count": 2,
+          "name": "Earth"
+        },
+        {
+          "printingId": 443,
+          "count": 2,
+          "name": "Emergency Repairs"
+        },
+        {
+          "printingId": 512,
+          "count": 1,
+          "name": "First Battle Fleet"
+        },
+        {
+          "printingId": 549,
+          "count": 1,
+          "name": "Frederick Lantz"
+        },
+        {
+          "printingId": 650,
+          "count": 2,
+          "name": "Homeworld Fleet"
+        },
+        {
+          "printingId": 660,
+          "count": 3,
+          "name": "Human Aide"
+        },
+        {
+          "printingId": 731,
+          "count": 1,
+          "name": "Jeffrey Sinclair"
+        },
+        {
+          "printingId": 735,
+          "count": 1,
+          "name": "John Sheridan"
+        },
+        {
+          "printingId": 741,
+          "count": 2,
+          "name": "Julie Musante"
+        },
+        {
+          "printingId": 840,
+          "count": 3,
+          "name": "Lt. David Corwin"
+        },
+        {
+          "printingId": 842,
+          "count": 1,
+          "name": "Luis Santiago"
+        },
+        {
+          "printingId": 869,
+          "count": 1,
+          "name": "Mars Colony"
+        },
+        {
+          "printingId": 894,
+          "count": 3,
+          "name": "Meditation"
+        },
+        {
+          "printingId": 899,
+          "count": 1,
+          "name": "Miagi Hidoshi"
+        },
+        {
+          "printingId": 900,
+          "count": 1,
+          "name": "Michael Garibaldi"
+        },
+        {
+          "printingId": 1016,
+          "count": 3,
+          "name": "Not Meant to Be"
+        },
+        {
+          "printingId": 1088,
+          "count": 1,
+          "name": "Personal Protection"
+        },
+        {
+          "printingId": 1111,
+          "count": 3,
+          "name": "Popular Support"
+        },
+        {
+          "printingId": 1363,
+          "count": 2,
+          "name": "Silver Tongue"
+        },
+        {
+          "printingId": 1401,
+          "count": 1,
+          "name": "Stephen Franklin"
+        },
+        {
+          "printingId": 1437,
+          "count": 2,
+          "name": "Susan Ivanova"
+        },
+        {
+          "printingId": 1473,
+          "count": 2,
+          "name": "Test Their Mettle"
+        },
+        {
+          "printingId": 1553,
+          "count": 3,
+          "name": "Trade Pact"
+        }
+      ],
+      "requiredPackages": [
+        "published-original-v1",
+        "original-constructed"
+      ]
+    },
+    {
+      "id": "minbari-fleets",
+      "faction": "Minbari",
+      "race": "Minbari",
+      "title": "Minbari Federation — War Footing",
+      "description": "Open with Delenn, Lennan, War Footing and Conscription. Build influence and sponsor or promote a cheap leader; Conscription accelerates a racial card, but its target is not guaranteed, and repeated use costs power and raises unrest. Concentrate on battle fleets and exploit War Footing to retain two copies of your Limited fleets. Use Border Raid when one strong led fleet can win; use Annex Neutral World or Show the Colors for broader fleet support. Minbar increases qualifying influence gains, while Approval of the Grey and Debt of Gratitude help develop leaders. Declare war only after assembling a military advantage; Total War is an alternate agenda for contested war gains. Save repairs and event reversal for decisive turns. Intrigue attacks, power penalties and a coalition opposing your conflicts can stop the deck.",
+      "ruleset": "published-original-v1",
+      "format": "original-constructed",
+      "designations": [],
+      "ambassador": 348,
+      "opening": [
+        791,
+        1654,
+        267
+      ],
+      "sourceIds": [
+        "r1",
+        "war",
+        "archive"
+      ],
+      "construction": "Original curated list informed by the linked sources and the local published card text; not a claimed historical tournament list. Intended for multiplayer constructed play; not playtested as a balanced set.",
+      "cards": [
+        {
+          "printingId": 79,
+          "count": 3,
+          "name": "Annex Neutral World"
+        },
+        {
+          "printingId": 83,
+          "count": 2,
+          "name": "Approval of the Grey"
+        },
+        {
+          "printingId": 161,
+          "count": 3,
+          "name": "Border Raid"
+        },
+        {
+          "printingId": 203,
+          "count": 1,
+          "name": "Carpe Diem"
+        },
+        {
+          "printingId": 267,
+          "count": 3,
+          "name": "Conscription"
+        },
+        {
+          "printingId": 319,
+          "count": 2,
+          "name": "Debt of Gratitude"
+        },
+        {
+          "printingId": 320,
+          "count": 2,
+          "name": "Decisive Tactics"
+        },
+        {
+          "printingId": 323,
+          "count": 2,
+          "name": "Declaration of War"
+        },
+        {
+          "printingId": 348,
+          "count": 1,
+          "name": "Delenn"
+        },
+        {
+          "printingId": 442,
+          "count": 1,
+          "name": "Emergency Military Aid"
+        },
+        {
+          "printingId": 443,
+          "count": 2,
+          "name": "Emergency Repairs"
+        },
+        {
+          "printingId": 474,
+          "count": 2,
+          "name": "Expeditionary Fleet"
+        },
+        {
+          "printingId": 513,
+          "count": 3,
+          "name": "First Battle Fleet"
+        },
+        {
+          "printingId": 791,
+          "count": 2,
+          "name": "Lennan"
+        },
+        {
+          "printingId": 894,
+          "count": 3,
+          "name": "Meditation"
+        },
+        {
+          "printingId": 906,
+          "count": 2,
+          "name": "Minbar"
+        },
+        {
+          "printingId": 908,
+          "count": 2,
+          "name": "Minbari Aide"
+        },
+        {
+          "printingId": 909,
+          "count": 3,
+          "name": "Minbari Captain"
+        },
+        {
+          "printingId": 1016,
+          "count": 3,
+          "name": "Not Meant to Be"
+        },
+        {
+          "printingId": 1265,
+          "count": 2,
+          "name": "Saber Rattling"
+        },
+        {
+          "printingId": 1288,
+          "count": 3,
+          "name": "Second Battle Fleet"
+        },
+        {
+          "printingId": 1345,
+          "count": 1,
+          "name": "Shakat"
+        },
+        {
+          "printingId": 1358,
+          "count": 3,
+          "name": "Show the Colors"
+        },
+        {
+          "printingId": 1527,
+          "count": 3,
+          "name": "Third Battle Fleet"
+        },
+        {
+          "printingId": 1550,
+          "count": 1,
+          "name": "Total War"
+        },
+        {
+          "printingId": 1654,
+          "count": 2,
+          "name": "War Footing"
+        },
+        {
+          "printingId": 1660,
+          "count": 1,
+          "name": "Warleader Shakiri"
+        },
+        {
+          "printingId": 1661,
+          "count": 2,
+          "name": "Warleader's Fleet"
+        }
+      ],
+      "requiredPackages": [
+        "published-original-v1",
+        "original-constructed"
+      ]
+    },
+    {
+      "id": "narn-war",
+      "faction": "Narn",
+      "race": "Narn",
+      "title": "Narn Regime — Total War",
+      "description": "Open with G'Kar, Ko'Dath, Total War and Narn Homeworld. Build the economy and develop captains before committing to war. Border Raid and Saber Rattling generate influence while increasing useful tensions; Declaration of War then opens repeatable war conflicts. Total War makes successful contested war conflicts productive, so use your battle fleets and leadership to keep winning rather than relying on uncontested attacks. Establish the homeworld for another influence on qualifying wins. Concentrated Effort permits a second card conflict on the following turn. Never Again is a defensive finish when several strong fleets can remain ready and count as power. Keep repairs and Not Meant to Be for the turn that decides the war. Early fleet losses, hostile diplomacy and Total War's enemy-fleet bonus make premature aggression costly.",
+      "ruleset": "published-original-v1",
+      "format": "original-constructed",
+      "designations": [],
+      "ambassador": 566,
+      "opening": [
+        761,
+        1550,
+        973
+      ],
+      "sourceIds": [
+        "r1",
+        "archive",
+        "war"
+      ],
+      "construction": "Original curated list informed by the linked sources and the local published card text; not a claimed historical tournament list. Intended for multiplayer constructed play; not playtested as a balanced set.",
+      "cards": [
+        {
+          "printingId": 79,
+          "count": 3,
+          "name": "Annex Neutral World"
+        },
+        {
+          "printingId": 161,
+          "count": 3,
+          "name": "Border Raid"
+        },
+        {
+          "printingId": 247,
+          "count": 2,
+          "name": "Combat Experience"
+        },
+        {
+          "printingId": 259,
+          "count": 2,
+          "name": "Concentrated Effort"
+        },
+        {
+          "printingId": 280,
+          "count": 2,
+          "name": "Coordinated Fire"
+        },
+        {
+          "printingId": 319,
+          "count": 2,
+          "name": "Debt of Gratitude"
+        },
+        {
+          "printingId": 323,
+          "count": 3,
+          "name": "Declaration of War"
+        },
+        {
+          "printingId": 442,
+          "count": 1,
+          "name": "Emergency Military Aid"
+        },
+        {
+          "printingId": 443,
+          "count": 2,
+          "name": "Emergency Repairs"
+        },
+        {
+          "printingId": 475,
+          "count": 1,
+          "name": "Expeditionary Fleet"
+        },
+        {
+          "printingId": 514,
+          "count": 3,
+          "name": "First Battle Fleet"
+        },
+        {
+          "printingId": 566,
+          "count": 1,
+          "name": "G'Kar"
+        },
+        {
+          "printingId": 569,
+          "count": 1,
+          "name": "G'Sten"
+        },
+        {
+          "printingId": 584,
+          "count": 1,
+          "name": "General Na'Tok"
+        },
+        {
+          "printingId": 625,
+          "count": 2,
+          "name": "Heavy Fleet"
+        },
+        {
+          "printingId": 725,
+          "count": 2,
+          "name": "Ja'Doc"
+        },
+        {
+          "printingId": 761,
+          "count": 2,
+          "name": "Ko'Dath"
+        },
+        {
+          "printingId": 894,
+          "count": 3,
+          "name": "Meditation"
+        },
+        {
+          "printingId": 962,
+          "count": 1,
+          "name": "Na'Kal"
+        },
+        {
+          "printingId": 964,
+          "count": 1,
+          "name": "Na'Toth"
+        },
+        {
+          "printingId": 971,
+          "count": 3,
+          "name": "Narn Captain"
+        },
+        {
+          "printingId": 973,
+          "count": 2,
+          "name": "Narn Homeworld"
+        },
+        {
+          "printingId": 987,
+          "count": 1,
+          "name": "Never Again"
+        },
+        {
+          "printingId": 1016,
+          "count": 3,
+          "name": "Not Meant to Be"
+        },
+        {
+          "printingId": 1177,
+          "count": 1,
+          "name": "Quadrant 14"
+        },
+        {
+          "printingId": 1265,
+          "count": 3,
+          "name": "Saber Rattling"
+        },
+        {
+          "printingId": 1289,
+          "count": 3,
+          "name": "Second Battle Fleet"
+        },
+        {
+          "printingId": 1358,
+          "count": 2,
+          "name": "Show the Colors"
+        },
+        {
+          "printingId": 1413,
+          "count": 2,
+          "name": "Strike Fleet"
+        },
+        {
+          "printingId": 1550,
+          "count": 2,
+          "name": "Total War"
+        }
+      ],
+      "requiredPackages": [
+        "published-original-v1",
+        "original-constructed"
+      ]
+    },
+    {
+      "id": "centauri-shadows",
+      "faction": "Centauri",
+      "race": "Centauri",
+      "title": "Centauri Republic — Growth in Chaos",
+      "description": "Open with the weapon-era Londo, Vir Cotto, Growth in Chaos and Contact with Shadows. This printing of Londo can gain Shadow Marks. Develop inexpensive agents and Vir, attach marks, and let Growth in Chaos turn those marks into cheaper Shadow cards, leadership boosts and power. Use Intrigue conflicts to disrupt opposing characters and locations; Successful Manipulation and Exploit Opportunities strengthen Londo. Lord Kiro can fetch The Eye, providing another influence and a Destiny Mark. Battle fleets allow selective military gains, with a late switch to Rise of the Republic when tension and fleet bonuses outperform the Shadow agenda. Hold Not Meant to Be for key opposing events. Avoid uncontrolled escalation into the Shadow War unless a major victory is attainable: the deck normally wants a standard victory. Mark removal and attacks on key characters are its main vulnerabilities.",
+      "ruleset": "published-original-v1",
+      "format": "original-constructed",
+      "designations": [],
+      "ambassador": 820,
+      "opening": [
+        1625,
+        608,
+        273
+      ],
+      "sourceIds": [
+        "r1",
+        "building",
+        "archive"
+      ],
+      "construction": "Original curated list informed by the linked sources and the local published card text; not a claimed historical tournament list. Intended for multiplayer constructed play; not playtested as a balanced set.",
+      "cards": [
+        {
+          "printingId": 33,
+          "count": 1,
+          "name": "Adira Tyree"
+        },
+        {
+          "printingId": 79,
+          "count": 2,
+          "name": "Annex Neutral World"
+        },
+        {
+          "printingId": 110,
+          "count": 3,
+          "name": "Attacking Pawns"
+        },
+        {
+          "printingId": 161,
+          "count": 2,
+          "name": "Border Raid"
+        },
+        {
+          "printingId": 202,
+          "count": 1,
+          "name": "Carn Mollari"
+        },
+        {
+          "printingId": 212,
+          "count": 3,
+          "name": "Centauri Agent"
+        },
+        {
+          "printingId": 215,
+          "count": 2,
+          "name": "Centauri Captain"
+        },
+        {
+          "printingId": 219,
+          "count": 2,
+          "name": "Centauri Prime"
+        },
+        {
+          "printingId": 273,
+          "count": 3,
+          "name": "Contact with Shadows"
+        },
+        {
+          "printingId": 443,
+          "count": 2,
+          "name": "Emergency Repairs"
+        },
+        {
+          "printingId": 472,
+          "count": 2,
+          "name": "Expeditionary Fleet"
+        },
+        {
+          "printingId": 478,
+          "count": 2,
+          "name": "Exploit Opportunities"
+        },
+        {
+          "printingId": 511,
+          "count": 2,
+          "name": "First Battle Fleet"
+        },
+        {
+          "printingId": 608,
+          "count": 2,
+          "name": "Growth in Chaos"
+        },
+        {
+          "printingId": 609,
+          "count": 1,
+          "name": "Guarded Resource"
+        },
+        {
+          "printingId": 694,
+          "count": 1,
+          "name": "Influential Lords"
+        },
+        {
+          "printingId": 820,
+          "count": 1,
+          "name": "Londo Mollari"
+        },
+        {
+          "printingId": 824,
+          "count": 1,
+          "name": "Lord Kiro"
+        },
+        {
+          "printingId": 825,
+          "count": 1,
+          "name": "Lord Mollari"
+        },
+        {
+          "printingId": 827,
+          "count": 1,
+          "name": "Lord Refa"
+        },
+        {
+          "printingId": 894,
+          "count": 3,
+          "name": "Meditation"
+        },
+        {
+          "printingId": 920,
+          "count": 1,
+          "name": "Minister Durano"
+        },
+        {
+          "printingId": 1016,
+          "count": 3,
+          "name": "Not Meant to Be"
+        },
+        {
+          "printingId": 1131,
+          "count": 2,
+          "name": "Prey on the Weak"
+        },
+        {
+          "printingId": 1253,
+          "count": 1,
+          "name": "Rise of the Republic"
+        },
+        {
+          "printingId": 1286,
+          "count": 2,
+          "name": "Second Battle Fleet"
+        },
+        {
+          "printingId": 1294,
+          "count": 2,
+          "name": "Secret Police"
+        },
+        {
+          "printingId": 1336,
+          "count": 2,
+          "name": "Shadow Strike"
+        },
+        {
+          "printingId": 1386,
+          "count": 2,
+          "name": "Sponsor Rebels"
+        },
+        {
+          "printingId": 1421,
+          "count": 2,
+          "name": "Successful Manipulation"
+        },
+        {
+          "printingId": 1483,
+          "count": 1,
+          "name": "The Eye"
+        },
+        {
+          "printingId": 1526,
+          "count": 2,
+          "name": "Third Battle Fleet"
+        },
+        {
+          "printingId": 1625,
+          "count": 2,
+          "name": "Vir Cotto"
+        }
+      ],
+      "requiredPackages": [
+        "published-original-v1",
+        "original-constructed"
+      ]
+    },
+    {
+      "id": "non-aligned-coalition",
+      "faction": "Non-Aligned",
+      "race": "Non-Aligned",
+      "title": "League of Non-Aligned Worlds — Fulcrum Coalition",
+      "description": "Begin with Kalika Qwal'mizra in play and Lethke Zum Bartrado as the additional species ambassador in hand; the three normal opening cards are Fashar, Fulcrum of Power and Not Meant to Be. Fulcrum discounts recruitment and rewards a diverse Inner Circle with temporary spending capacity. Promote different species when affordable, use Fashar to assist the ambassador, and turn a wide diplomatic board into Affirmation of Power, Trade Pact and negotiated Alliance wins. Your tie-breaking vote can earn permanent power through Fulcrum. The fleet mix covers several species and supports defense or a later Combined Fleet. Peaceful Unification is an alternate finishing agenda when tensions and alliances favor it. Temporary influence is spending capacity, not power. Wide military pressure and a table unwilling to cooperate on trade are the main weaknesses.",
+      "ruleset": "published-original-v1",
+      "format": "original-constructed",
+      "designations": [],
+      "ambassador": 746,
+      "opening": [
+        496,
+        557,
+        1016
+      ],
+      "sourceIds": [
+        "r1",
+        "building",
+        "rulings"
+      ],
+      "construction": "Original curated list informed by the linked sources and the local published card text; not a claimed historical tournament list. Intended for multiplayer constructed play; not playtested as a balanced set.",
+      "cards": [
+        {
+          "printingId": 38,
+          "count": 2,
+          "name": "Affirmation of Peace"
+        },
+        {
+          "printingId": 39,
+          "count": 3,
+          "name": "Affirmation of Power"
+        },
+        {
+          "printingId": 64,
+          "count": 2,
+          "name": "Alliance"
+        },
+        {
+          "printingId": 164,
+          "count": 2,
+          "name": "Brakiri Cruisers"
+        },
+        {
+          "printingId": 165,
+          "count": 3,
+          "name": "Brakiri Merchant"
+        },
+        {
+          "printingId": 248,
+          "count": 1,
+          "name": "Combined Fleet"
+        },
+        {
+          "printingId": 319,
+          "count": 2,
+          "name": "Debt of Gratitude"
+        },
+        {
+          "printingId": 362,
+          "count": 2,
+          "name": "Diplomatic Advantage"
+        },
+        {
+          "printingId": 365,
+          "count": 2,
+          "name": "Diplomatic Corps"
+        },
+        {
+          "printingId": 409,
+          "count": 2,
+          "name": "Drazi Merchant"
+        },
+        {
+          "printingId": 411,
+          "count": 2,
+          "name": "Drazi Sunhawk"
+        },
+        {
+          "printingId": 443,
+          "count": 1,
+          "name": "Emergency Repairs"
+        },
+        {
+          "printingId": 496,
+          "count": 2,
+          "name": "Fashar"
+        },
+        {
+          "printingId": 557,
+          "count": 2,
+          "name": "Fulcrum of Power"
+        },
+        {
+          "printingId": 570,
+          "count": 1,
+          "name": "Gaim Merchant"
+        },
+        {
+          "printingId": 746,
+          "count": 1,
+          "name": "Kalika Qwal'mizra"
+        },
+        {
+          "printingId": 755,
+          "count": 1,
+          "name": "Kirrin"
+        },
+        {
+          "printingId": 796,
+          "count": 1,
+          "name": "Lethke Zum Bartrado"
+        },
+        {
+          "printingId": 894,
+          "count": 3,
+          "name": "Meditation"
+        },
+        {
+          "printingId": 896,
+          "count": 1,
+          "name": "Melat"
+        },
+        {
+          "printingId": 1009,
+          "count": 2,
+          "name": "Non-Aligned Agent"
+        },
+        {
+          "printingId": 1010,
+          "count": 2,
+          "name": "Non-Aligned Aide"
+        },
+        {
+          "printingId": 1011,
+          "count": 2,
+          "name": "Non-Aligned Captain"
+        },
+        {
+          "printingId": 1016,
+          "count": 3,
+          "name": "Not Meant to Be"
+        },
+        {
+          "printingId": 1077,
+          "count": 1,
+          "name": "Peaceful Unification"
+        },
+        {
+          "printingId": 1111,
+          "count": 3,
+          "name": "Popular Support"
+        },
+        {
+          "printingId": 1302,
+          "count": 1,
+          "name": "Security Detail"
+        },
+        {
+          "printingId": 1473,
+          "count": 2,
+          "name": "Test Their Mettle"
+        },
+        {
+          "printingId": 1553,
+          "count": 3,
+          "name": "Trade Pact"
+        },
+        {
+          "printingId": 1569,
+          "count": 1,
+          "name": "Tualakh Vit'lokh"
+        },
+        {
+          "printingId": 1619,
+          "count": 1,
+          "name": "Venlesh"
+        },
+        {
+          "printingId": 1647,
+          "count": 2,
+          "name": "Vree Saucers"
+        },
+        {
+          "printingId": 1731,
+          "count": 1,
+          "name": "Zhabar"
+        }
+      ],
+      "secondaryAmbassador": 796,
+      "requiredPackages": [
+        "published-original-v1",
+        "original-constructed"
+      ]
+    },
+    {
+      "id": "psi-corps-control",
+      "faction": "Psi Corps",
+      "race": "Human",
+      "title": "Psi Corps — Thought Police",
+      "description": "Open with Bester, Kelsey, The Corps Is Mother and Not Meant to Be. Recruit Psi Corps telepaths and use the opening agenda to grow influence below ten. Bester cannot support your own conflict first, so commit another participant before him. Develop Psi Cops, then replace the economy agenda with Thought Police: its promotion discount builds the Inner Circle and well-chosen opposition earns permanent power when another player's opposable conflict fails. Secret Police converts Psi into Intrigue, Commercial Telepaths offers diplomatic flexibility, and the Black Omega fleets cover additional conflict types. Psi conflicts and Exercises of the Mind grow your telepathic advantage; Nobody Can Stop Us is an alternative when repeated Psi wins are easier than defensive control. Conspiracy marks enable restricted recruitment. Overcommitting telepaths leaves you exposed to military attacks and neutralization.",
+      "ruleset": "published-original-v1",
+      "format": "original-constructed",
+      "designations": [
+        "psi-corps"
+      ],
+      "ambassador": 128,
+      "opening": [
+        748,
+        1480,
+        1016
+      ],
+      "sourceIds": [
+        "r1",
+        "building"
+      ],
+      "construction": "Original curated list informed by the linked sources and the local published card text; not a claimed historical tournament list. Intended for multiplayer constructed play; not playtested as a balanced set.",
+      "cards": [
+        {
+          "printingId": 34,
+          "count": 1,
+          "name": "Administrator Drake"
+        },
+        {
+          "printingId": 54,
+          "count": 1,
+          "name": "Alfred Bester"
+        },
+        {
+          "printingId": 125,
+          "count": 3,
+          "name": "Be Seeing You"
+        },
+        {
+          "printingId": 128,
+          "count": 1,
+          "name": "Bester"
+        },
+        {
+          "printingId": 137,
+          "count": 1,
+          "name": "Black Omega Auxiliary"
+        },
+        {
+          "printingId": 138,
+          "count": 2,
+          "name": "Black Omega Fighters"
+        },
+        {
+          "printingId": 139,
+          "count": 2,
+          "name": "Black Omega Pilot"
+        },
+        {
+          "printingId": 143,
+          "count": 3,
+          "name": "Blackmail"
+        },
+        {
+          "printingId": 151,
+          "count": 1,
+          "name": "Bloodhound"
+        },
+        {
+          "printingId": 174,
+          "count": 2,
+          "name": "Bruder"
+        },
+        {
+          "printingId": 231,
+          "count": 3,
+          "name": "Chen Hikaru"
+        },
+        {
+          "printingId": 253,
+          "count": 1,
+          "name": "Commercial Telepaths"
+        },
+        {
+          "printingId": 312,
+          "count": 1,
+          "name": "Dark Talia"
+        },
+        {
+          "printingId": 437,
+          "count": 2,
+          "name": "Elite Black Omega"
+        },
+        {
+          "printingId": 445,
+          "count": 1,
+          "name": "Empathy"
+        },
+        {
+          "printingId": 468,
+          "count": 3,
+          "name": "Exercises of the Mind"
+        },
+        {
+          "printingId": 587,
+          "count": 2,
+          "name": "Gestalt"
+        },
+        {
+          "printingId": 595,
+          "count": 1,
+          "name": "Gordon"
+        },
+        {
+          "printingId": 620,
+          "count": 1,
+          "name": "Harriman Gray"
+        },
+        {
+          "printingId": 748,
+          "count": 2,
+          "name": "Kelsey"
+        },
+        {
+          "printingId": 894,
+          "count": 3,
+          "name": "Meditation"
+        },
+        {
+          "printingId": 914,
+          "count": 1,
+          "name": "Mind Games"
+        },
+        {
+          "printingId": 1007,
+          "count": 1,
+          "name": "Nobody Can Stop Us"
+        },
+        {
+          "printingId": 1016,
+          "count": 3,
+          "name": "Not Meant to Be"
+        },
+        {
+          "printingId": 1029,
+          "count": 2,
+          "name": "Obey"
+        },
+        {
+          "printingId": 1060,
+          "count": 2,
+          "name": "Pain"
+        },
+        {
+          "printingId": 1149,
+          "count": 3,
+          "name": "Psi Attack"
+        },
+        {
+          "printingId": 1151,
+          "count": 1,
+          "name": "Psi Corps Intelligence"
+        },
+        {
+          "printingId": 1234,
+          "count": 1,
+          "name": "Reprogrammer"
+        },
+        {
+          "printingId": 1294,
+          "count": 2,
+          "name": "Secret Police"
+        },
+        {
+          "printingId": 1464,
+          "count": 2,
+          "name": "Telepathic Scan"
+        },
+        {
+          "printingId": 1476,
+          "count": 1,
+          "name": "The Badge & The Gloves"
+        },
+        {
+          "printingId": 1480,
+          "count": 2,
+          "name": "The Corps Is Mother"
+        },
+        {
+          "printingId": 1534,
+          "count": 2,
+          "name": "Thought Police"
+        }
+      ],
+      "requiredPackages": [
+        "published-original-v1",
+        "original-constructed",
+        "module-psi-corps"
+      ]
+    },
+    {
+      "id": "drakh-pawns",
+      "faction": "Drakh",
+      "race": "Centauri",
+      "title": "Drakh — The Secret Masters",
+      "description": "Begin as Centauri with Londo; the opening hand is Councilor La'shan, Build Infrastructure and Not Meant to Be. Build toward seven influence, then sponsor La'shan at printed cost to become a Drakh faction; he becomes the ambassador and can fetch a Drakh card. Only after conversion and development should a Drakh character sponsor The Secret Masters. Recruit other Drakh ambassadors, use Espers and Secret Police to concentrate Psi and Intrigue, and place Pawn tokens on non-ambassador characters across every rival faction. Drakh Entire improves a key character, while Work of the Wicked builds Chaos Tokens and returns on success. Win by reaching fifteen power and the agenda's required Pawn coverage, not ordinary standard victory. Protect the Drakh ambassador: losing him eliminates you. Early rushes and opponents with many cheap characters make this a demanding control deck.",
+      "ruleset": "published-original-v1",
+      "format": "original-constructed",
+      "designations": [],
+      "ambassador": 820,
+      "opening": [
+        286,
+        176,
+        1016
+      ],
+      "sourceIds": [
+        "r1",
+        "building",
+        "rulings"
+      ],
+      "construction": "Original curated list informed by the linked sources and the local published card text; not a claimed historical tournament list. Intended for multiplayer constructed play; not playtested as a balanced set.",
+      "cards": [
+        {
+          "printingId": 110,
+          "count": 2,
+          "name": "Attacking Pawns"
+        },
+        {
+          "printingId": 147,
+          "count": 2,
+          "name": "Block Progress"
+        },
+        {
+          "printingId": 176,
+          "count": 1,
+          "name": "Build Infrastructure"
+        },
+        {
+          "printingId": 266,
+          "count": 2,
+          "name": "Conquest Fleet"
+        },
+        {
+          "printingId": 286,
+          "count": 2,
+          "name": "Councilor La'shan"
+        },
+        {
+          "printingId": 319,
+          "count": 2,
+          "name": "Debt of Gratitude"
+        },
+        {
+          "printingId": 406,
+          "count": 3,
+          "name": "Drakh Entire"
+        },
+        {
+          "printingId": 408,
+          "count": 3,
+          "name": "Drakh Raiders"
+        },
+        {
+          "printingId": 443,
+          "count": 2,
+          "name": "Emergency Repairs"
+        },
+        {
+          "printingId": 459,
+          "count": 2,
+          "name": "Espers"
+        },
+        {
+          "printingId": 478,
+          "count": 2,
+          "name": "Exploit Opportunities"
+        },
+        {
+          "printingId": 820,
+          "count": 1,
+          "name": "Londo Mollari"
+        },
+        {
+          "printingId": 852,
+          "count": 1,
+          "name": "Main Battlefleet"
+        },
+        {
+          "printingId": 864,
+          "count": 1,
+          "name": "Manish'tushu"
+        },
+        {
+          "printingId": 894,
+          "count": 3,
+          "name": "Meditation"
+        },
+        {
+          "printingId": 967,
+          "count": 2,
+          "name": "Napar'ishu"
+        },
+        {
+          "printingId": 1016,
+          "count": 3,
+          "name": "Not Meant to Be"
+        },
+        {
+          "printingId": 1060,
+          "count": 2,
+          "name": "Pain"
+        },
+        {
+          "printingId": 1088,
+          "count": 2,
+          "name": "Personal Protection"
+        },
+        {
+          "printingId": 1131,
+          "count": 2,
+          "name": "Prey on the Weak"
+        },
+        {
+          "printingId": 1252,
+          "count": 1,
+          "name": "Rimush"
+        },
+        {
+          "printingId": 1294,
+          "count": 2,
+          "name": "Secret Police"
+        },
+        {
+          "printingId": 1348,
+          "count": 1,
+          "name": "Shar'kali"
+        },
+        {
+          "printingId": 1355,
+          "count": 2,
+          "name": "Shiv'kala"
+        },
+        {
+          "printingId": 1386,
+          "count": 2,
+          "name": "Sponsor Rebels"
+        },
+        {
+          "printingId": 1432,
+          "count": 2,
+          "name": "Surgeon of Darkness"
+        },
+        {
+          "printingId": 1445,
+          "count": 2,
+          "name": "Taking Credit"
+        },
+        {
+          "printingId": 1508,
+          "count": 2,
+          "name": "The Secret Masters"
+        },
+        {
+          "printingId": 1607,
+          "count": 1,
+          "name": "Ur'nammu"
+        },
+        {
+          "printingId": 1694,
+          "count": 2,
+          "name": "Win-Win Schemes"
+        },
+        {
+          "printingId": 1702,
+          "count": 3,
+          "name": "Work of the Wicked"
+        }
+      ],
+      "conversion": "Sponsor Councilor La'shan during play; do not begin the game with a Drakh ambassador or Drakh designation.",
+      "requiredPackages": [
+        "published-original-v1",
+        "original-constructed",
+        "module-drakh"
+      ]
+    },
+    {
+      "id": "human-home-politics",
+      "faction": "Human Home Faction",
+      "race": "Human",
+      "title": "Earth Home Faction — Clark's Political Machine",
+      "description": "Open with William Morgan Clark, Julie Musante, The Conspiracy Deepens and Not Meant to Be. The home agenda restores a missing Human council vote and improves your Senators' Intrigue. Build a political Inner Circle with inexpensive Human aides and Senators; combine diplomatic influence conflicts with Intrigue pressure from Clark, agents and Sarah. Earth amplifies qualifying influence wins. Once development is secure, A Rising Power is the main finishing agenda, rewarding a large ready diplomatic board. The normal Human ambassador's assistant does not assist a Home Faction ambassador, so this list uses Musante and aides instead. You do not need Presidential Coup to win. Aim for a standard victory while negotiating trade and keeping a fleet for defense. Starting unrest and military aggression are the principal costs of this political plan.",
+      "ruleset": "published-original-v1",
+      "format": "original-constructed",
+      "designations": [
+        "home-faction"
+      ],
+      "ambassador": 1692,
+      "opening": [
+        741,
+        1479,
+        1016
+      ],
+      "sourceIds": [
+        "r1",
+        "building",
+        "archive"
+      ],
+      "construction": "Original curated list informed by the linked sources and the local published card text; not a claimed historical tournament list. Intended for multiplayer constructed play; not playtested as a balanced set.",
+      "cards": [
+        {
+          "printingId": 16,
+          "count": 2,
+          "name": "A Rising Power"
+        },
+        {
+          "printingId": 38,
+          "count": 2,
+          "name": "Affirmation of Peace"
+        },
+        {
+          "printingId": 39,
+          "count": 3,
+          "name": "Affirmation of Power"
+        },
+        {
+          "printingId": 64,
+          "count": 2,
+          "name": "Alliance"
+        },
+        {
+          "printingId": 110,
+          "count": 2,
+          "name": "Attacking Pawns"
+        },
+        {
+          "printingId": 203,
+          "count": 1,
+          "name": "Carpe Diem"
+        },
+        {
+          "printingId": 319,
+          "count": 2,
+          "name": "Debt of Gratitude"
+        },
+        {
+          "printingId": 362,
+          "count": 2,
+          "name": "Diplomatic Advantage"
+        },
+        {
+          "printingId": 365,
+          "count": 2,
+          "name": "Diplomatic Corps"
+        },
+        {
+          "printingId": 427,
+          "count": 2,
+          "name": "Earth"
+        },
+        {
+          "printingId": 443,
+          "count": 2,
+          "name": "Emergency Repairs"
+        },
+        {
+          "printingId": 512,
+          "count": 1,
+          "name": "First Battle Fleet"
+        },
+        {
+          "printingId": 549,
+          "count": 1,
+          "name": "Frederick Lantz"
+        },
+        {
+          "printingId": 650,
+          "count": 2,
+          "name": "Homeworld Fleet"
+        },
+        {
+          "printingId": 659,
+          "count": 2,
+          "name": "Human Agent"
+        },
+        {
+          "printingId": 660,
+          "count": 3,
+          "name": "Human Aide"
+        },
+        {
+          "printingId": 735,
+          "count": 1,
+          "name": "John Sheridan"
+        },
+        {
+          "printingId": 741,
+          "count": 2,
+          "name": "Julie Musante"
+        },
+        {
+          "printingId": 842,
+          "count": 1,
+          "name": "Luis Santiago"
+        },
+        {
+          "printingId": 869,
+          "count": 1,
+          "name": "Mars Colony"
+        },
+        {
+          "printingId": 894,
+          "count": 3,
+          "name": "Meditation"
+        },
+        {
+          "printingId": 899,
+          "count": 1,
+          "name": "Miagi Hidoshi"
+        },
+        {
+          "printingId": 1016,
+          "count": 3,
+          "name": "Not Meant to Be"
+        },
+        {
+          "printingId": 1088,
+          "count": 1,
+          "name": "Personal Protection"
+        },
+        {
+          "printingId": 1111,
+          "count": 3,
+          "name": "Popular Support"
+        },
+        {
+          "printingId": 1277,
+          "count": 1,
+          "name": "Sarah"
+        },
+        {
+          "printingId": 1318,
+          "count": 1,
+          "name": "Senator King"
+        },
+        {
+          "printingId": 1319,
+          "count": 2,
+          "name": "Senator Voudreau"
+        },
+        {
+          "printingId": 1401,
+          "count": 1,
+          "name": "Stephen Franklin"
+        },
+        {
+          "printingId": 1473,
+          "count": 2,
+          "name": "Test Their Mettle"
+        },
+        {
+          "printingId": 1479,
+          "count": 2,
+          "name": "The Conspiracy Deepens"
+        },
+        {
+          "printingId": 1553,
+          "count": 3,
+          "name": "Trade Pact"
+        },
+        {
+          "printingId": 1692,
+          "count": 1,
+          "name": "William Morgan Clark"
+        }
+      ],
+      "requiredPackages": [
+        "published-original-v1",
+        "original-constructed",
+        "module-home-factions"
+      ]
+    },
+    {
+      "id": "minbari-home-warriors",
+      "faction": "Minbari Home Faction",
+      "race": "Minbari",
+      "title": "Minbari Home Faction — Warrior Council",
+      "description": "Open with Neroon, a Minbari Captain, Warriors Council and Conscription. Develop Warrior Caste leaders and fleets while the home agenda supplies political access and better Warrior Caste Diplomacy. Alyt Neroon and Shai Alyt Neroon are replacement upgrades; play them only when their printed requirements are met. War Footing is the military development agenda and Total War the alternative for sustained contested wars. Border Raid uses a single powerful led fleet; Annex Neutral World and Show the Colors reward fleet breadth. Minbar increases qualifying conflict gains. Event reversal and repairs protect the decisive offensive. Win through military influence and a standard victory; do not assume the home agenda grants power by itself. Expensive replacements can slow development, and a hostile coalition can overwhelm even the stronger fleets.",
+      "ruleset": "published-original-v1",
+      "format": "original-constructed",
+      "designations": [
+        "home-faction"
+      ],
+      "ambassador": 982,
+      "opening": [
+        909,
+        1665,
+        267
+      ],
+      "sourceIds": [
+        "r1",
+        "building",
+        "archive"
+      ],
+      "construction": "Original curated list informed by the linked sources and the local published card text; not a claimed historical tournament list. Intended for multiplayer constructed play; not playtested as a balanced set.",
+      "cards": [
+        {
+          "printingId": 67,
+          "count": 1,
+          "name": "Alyt Neroon"
+        },
+        {
+          "printingId": 79,
+          "count": 3,
+          "name": "Annex Neutral World"
+        },
+        {
+          "printingId": 161,
+          "count": 3,
+          "name": "Border Raid"
+        },
+        {
+          "printingId": 203,
+          "count": 1,
+          "name": "Carpe Diem"
+        },
+        {
+          "printingId": 267,
+          "count": 3,
+          "name": "Conscription"
+        },
+        {
+          "printingId": 319,
+          "count": 2,
+          "name": "Debt of Gratitude"
+        },
+        {
+          "printingId": 320,
+          "count": 2,
+          "name": "Decisive Tactics"
+        },
+        {
+          "printingId": 323,
+          "count": 2,
+          "name": "Declaration of War"
+        },
+        {
+          "printingId": 443,
+          "count": 2,
+          "name": "Emergency Repairs"
+        },
+        {
+          "printingId": 474,
+          "count": 2,
+          "name": "Expeditionary Fleet"
+        },
+        {
+          "printingId": 513,
+          "count": 3,
+          "name": "First Battle Fleet"
+        },
+        {
+          "printingId": 745,
+          "count": 1,
+          "name": "Kalain"
+        },
+        {
+          "printingId": 894,
+          "count": 3,
+          "name": "Meditation"
+        },
+        {
+          "printingId": 906,
+          "count": 2,
+          "name": "Minbar"
+        },
+        {
+          "printingId": 907,
+          "count": 1,
+          "name": "Minbari Agent"
+        },
+        {
+          "printingId": 909,
+          "count": 3,
+          "name": "Minbari Captain"
+        },
+        {
+          "printingId": 982,
+          "count": 1,
+          "name": "Neroon"
+        },
+        {
+          "printingId": 1016,
+          "count": 3,
+          "name": "Not Meant to Be"
+        },
+        {
+          "printingId": 1265,
+          "count": 2,
+          "name": "Saber Rattling"
+        },
+        {
+          "printingId": 1288,
+          "count": 3,
+          "name": "Second Battle Fleet"
+        },
+        {
+          "printingId": 1344,
+          "count": 1,
+          "name": "Shai Alyt Neroon"
+        },
+        {
+          "printingId": 1345,
+          "count": 1,
+          "name": "Shakat"
+        },
+        {
+          "printingId": 1358,
+          "count": 3,
+          "name": "Show the Colors"
+        },
+        {
+          "printingId": 1527,
+          "count": 3,
+          "name": "Third Battle Fleet"
+        },
+        {
+          "printingId": 1550,
+          "count": 1,
+          "name": "Total War"
+        },
+        {
+          "printingId": 1654,
+          "count": 2,
+          "name": "War Footing"
+        },
+        {
+          "printingId": 1660,
+          "count": 1,
+          "name": "Warleader Shakiri"
+        },
+        {
+          "printingId": 1661,
+          "count": 2,
+          "name": "Warleader's Fleet"
+        },
+        {
+          "printingId": 1664,
+          "count": 1,
+          "name": "Warrior Caste"
+        },
+        {
+          "printingId": 1665,
+          "count": 2,
+          "name": "Warriors Council"
+        }
+      ],
+      "requiredPackages": [
+        "published-original-v1",
+        "original-constructed",
+        "module-home-factions"
+      ]
+    },
+    {
+      "id": "centauri-home-intrigue",
+      "faction": "Centauri Home Faction",
+      "race": "Centauri",
+      "title": "Centauri Home Faction — Refa's Court",
+      "description": "Open with Lord Refa, Carn Mollari, Courtly Intrigue and Not Meant to Be. Develop cheap agents and Lords or Ladies; Courtly Intrigue improves their Intrigue and restores political access when the race has no vote. Use Attacking Pawns, Prey on the Weak and Sponsor Rebels to break opposing development, then attach Successful Manipulation and Exploit Opportunities to grow the ambassador. Prime Minister Refa is a later replacement, with an additional benefit from the home agenda. A Rising Power converts the court's ready Diplomacy into finishing power; Rise of the Republic is an alternative if tension and fleets are stronger. This version omits Shadow dependence and does not use Vir as a Home Faction assistant. The Eye and Centauri Prime support influence growth. Protect Refa against concentrated damage and avoid paying for replacement upgrades before the economy is established.",
+      "ruleset": "published-original-v1",
+      "format": "original-constructed",
+      "designations": [
+        "home-faction"
+      ],
+      "ambassador": 826,
+      "opening": [
+        202,
+        291,
+        1016
+      ],
+      "sourceIds": [
+        "r1",
+        "building",
+        "archive"
+      ],
+      "construction": "Original curated list informed by the linked sources and the local published card text; not a claimed historical tournament list. Intended for multiplayer constructed play; not playtested as a balanced set.",
+      "cards": [
+        {
+          "printingId": 16,
+          "count": 2,
+          "name": "A Rising Power"
+        },
+        {
+          "printingId": 33,
+          "count": 2,
+          "name": "Adira Tyree"
+        },
+        {
+          "printingId": 79,
+          "count": 2,
+          "name": "Annex Neutral World"
+        },
+        {
+          "printingId": 110,
+          "count": 3,
+          "name": "Attacking Pawns"
+        },
+        {
+          "printingId": 161,
+          "count": 2,
+          "name": "Border Raid"
+        },
+        {
+          "printingId": 202,
+          "count": 1,
+          "name": "Carn Mollari"
+        },
+        {
+          "printingId": 212,
+          "count": 3,
+          "name": "Centauri Agent"
+        },
+        {
+          "printingId": 213,
+          "count": 3,
+          "name": "Centauri Aide"
+        },
+        {
+          "printingId": 215,
+          "count": 2,
+          "name": "Centauri Captain"
+        },
+        {
+          "printingId": 219,
+          "count": 2,
+          "name": "Centauri Prime"
+        },
+        {
+          "printingId": 291,
+          "count": 2,
+          "name": "Courtly Intrigue"
+        },
+        {
+          "printingId": 365,
+          "count": 1,
+          "name": "Diplomatic Corps"
+        },
+        {
+          "printingId": 443,
+          "count": 1,
+          "name": "Emergency Repairs"
+        },
+        {
+          "printingId": 472,
+          "count": 1,
+          "name": "Expeditionary Fleet"
+        },
+        {
+          "printingId": 478,
+          "count": 2,
+          "name": "Exploit Opportunities"
+        },
+        {
+          "printingId": 511,
+          "count": 2,
+          "name": "First Battle Fleet"
+        },
+        {
+          "printingId": 609,
+          "count": 1,
+          "name": "Guarded Resource"
+        },
+        {
+          "printingId": 770,
+          "count": 1,
+          "name": "Lady Ladira"
+        },
+        {
+          "printingId": 772,
+          "count": 1,
+          "name": "Lady Morella"
+        },
+        {
+          "printingId": 824,
+          "count": 1,
+          "name": "Lord Kiro"
+        },
+        {
+          "printingId": 826,
+          "count": 1,
+          "name": "Lord Refa"
+        },
+        {
+          "printingId": 828,
+          "count": 1,
+          "name": "Lord Valo"
+        },
+        {
+          "printingId": 894,
+          "count": 3,
+          "name": "Meditation"
+        },
+        {
+          "printingId": 920,
+          "count": 1,
+          "name": "Minister Durano"
+        },
+        {
+          "printingId": 1016,
+          "count": 3,
+          "name": "Not Meant to Be"
+        },
+        {
+          "printingId": 1111,
+          "count": 2,
+          "name": "Popular Support"
+        },
+        {
+          "printingId": 1131,
+          "count": 2,
+          "name": "Prey on the Weak"
+        },
+        {
+          "printingId": 1134,
+          "count": 1,
+          "name": "Prime Minister Refa"
+        },
+        {
+          "printingId": 1253,
+          "count": 1,
+          "name": "Rise of the Republic"
+        },
+        {
+          "printingId": 1286,
+          "count": 2,
+          "name": "Second Battle Fleet"
+        },
+        {
+          "printingId": 1294,
+          "count": 1,
+          "name": "Secret Police"
+        },
+        {
+          "printingId": 1386,
+          "count": 2,
+          "name": "Sponsor Rebels"
+        },
+        {
+          "printingId": 1421,
+          "count": 2,
+          "name": "Successful Manipulation"
+        },
+        {
+          "printingId": 1483,
+          "count": 1,
+          "name": "The Eye"
+        },
+        {
+          "printingId": 1526,
+          "count": 2,
+          "name": "Third Battle Fleet"
+        }
+      ],
+      "requiredPackages": [
+        "published-original-v1",
+        "original-constructed",
+        "module-home-factions"
+      ]
+    },
+    {
+      "id": "narn-home-peace",
+      "faction": "Narn Home Faction",
+      "race": "Narn",
+      "title": "Narn Home Faction — Na'Far's Diplomacy",
+      "description": "Open with Na'Far, Ko'Dath, A Rising Power and Not Meant to Be. Recruit inexpensive diplomats and negotiate Trade Pacts and Affirmation of Peace to lower tensions. Replace Na'Far with Councilor Na'Far only after every played race has tension toward you of three or less; the Councilor rewards mutual tensions of one and turns your recruited characters into Narn. Keep the neutral A Rising Power as the finishing agenda, because the Councilor cannot count power from race-specific agendas. The Path to Peace helps early political access and protection, but its power is not the win plan. Use Narn Homeworld for additional influence and a compact defensive fleet to discourage attacks. Ordinary Narn assistants do not assist this home ambassador. A player deliberately keeping tensions high delays the upgrade, so diplomacy must still generate influence without it.",
+      "ruleset": "published-original-v1",
+      "format": "original-constructed",
+      "designations": [
+        "home-faction"
+      ],
+      "ambassador": 959,
+      "opening": [
+        761,
+        16,
+        1016
+      ],
+      "sourceIds": [
+        "r1",
+        "building",
+        "archive"
+      ],
+      "construction": "Original curated list informed by the linked sources and the local published card text; not a claimed historical tournament list. Intended for multiplayer constructed play; not playtested as a balanced set.",
+      "cards": [
+        {
+          "printingId": 16,
+          "count": 2,
+          "name": "A Rising Power"
+        },
+        {
+          "printingId": 38,
+          "count": 3,
+          "name": "Affirmation of Peace"
+        },
+        {
+          "printingId": 39,
+          "count": 3,
+          "name": "Affirmation of Power"
+        },
+        {
+          "printingId": 64,
+          "count": 2,
+          "name": "Alliance"
+        },
+        {
+          "printingId": 287,
+          "count": 2,
+          "name": "Councilor Na'Far"
+        },
+        {
+          "printingId": 319,
+          "count": 2,
+          "name": "Debt of Gratitude"
+        },
+        {
+          "printingId": 362,
+          "count": 2,
+          "name": "Diplomatic Advantage"
+        },
+        {
+          "printingId": 365,
+          "count": 3,
+          "name": "Diplomatic Corps"
+        },
+        {
+          "printingId": 417,
+          "count": 2,
+          "name": "Du'Rog"
+        },
+        {
+          "printingId": 443,
+          "count": 1,
+          "name": "Emergency Repairs"
+        },
+        {
+          "printingId": 514,
+          "count": 2,
+          "name": "First Battle Fleet"
+        },
+        {
+          "printingId": 625,
+          "count": 1,
+          "name": "Heavy Fleet"
+        },
+        {
+          "printingId": 652,
+          "count": 2,
+          "name": "Homeworld Fleet"
+        },
+        {
+          "printingId": 750,
+          "count": 1,
+          "name": "Kha'Mak"
+        },
+        {
+          "printingId": 761,
+          "count": 2,
+          "name": "Ko'Dath"
+        },
+        {
+          "printingId": 894,
+          "count": 3,
+          "name": "Meditation"
+        },
+        {
+          "printingId": 959,
+          "count": 1,
+          "name": "Na'Far"
+        },
+        {
+          "printingId": 964,
+          "count": 2,
+          "name": "Na'Toth"
+        },
+        {
+          "printingId": 969,
+          "count": 3,
+          "name": "Narn Agitator"
+        },
+        {
+          "printingId": 970,
+          "count": 3,
+          "name": "Narn Aide"
+        },
+        {
+          "printingId": 973,
+          "count": 2,
+          "name": "Narn Homeworld"
+        },
+        {
+          "printingId": 1016,
+          "count": 3,
+          "name": "Not Meant to Be"
+        },
+        {
+          "printingId": 1111,
+          "count": 3,
+          "name": "Popular Support"
+        },
+        {
+          "printingId": 1177,
+          "count": 1,
+          "name": "Quadrant 14"
+        },
+        {
+          "printingId": 1302,
+          "count": 2,
+          "name": "Security Detail"
+        },
+        {
+          "printingId": 1473,
+          "count": 2,
+          "name": "Test Their Mettle"
+        },
+        {
+          "printingId": 1502,
+          "count": 1,
+          "name": "The Path to Peace"
+        },
+        {
+          "printingId": 1553,
+          "count": 3,
+          "name": "Trade Pact"
+        },
+        {
+          "printingId": 1613,
+          "count": 1,
+          "name": "Va'Kal"
+        }
+      ],
+      "requiredPackages": [
+        "published-original-v1",
+        "original-constructed",
+        "module-home-factions"
+      ]
+    }
+  ]
+}

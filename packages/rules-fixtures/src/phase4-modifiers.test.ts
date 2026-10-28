@@ -1,3 +1,4 @@
+import type { ConflictState } from "../../engine-kernel/src/model";
 import { describe, expect, it } from "vitest";
 import { catalogMap } from "@b5/card-catalog";
 import { DECISIONS } from "@b5/rules-original";
@@ -120,7 +121,8 @@ describe("D01 ability modifier layers", () => {
 });
 
 function seedDiplomacyConflict(engine: Engine, attackerId: string, targetId: string, conflictId: string) {
-  const conflict = {
+  const conflict: ConflictState = {
+    revealedCardId: null,
     id: conflictId,
     origin: "card" as const,
     initiatorSeat: HUMAN,

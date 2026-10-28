@@ -6,6 +6,8 @@ const RULESET = "published-original-v1";
 
 /** Target-ish strings from event / aftermath / activated behaviors. */
 type BehaviorTarget =
+  | NonNullable<Behavior["event"]>["target"]
+  | NonNullable<Behavior["aftermath"]>["target"]
   | "state"
   | "initiator-agenda"
   | "initiator-faction"
@@ -68,6 +70,7 @@ function typesFromTarget(target: BehaviorTarget | undefined, into: Set<CardType>
     case "controlled-character":
     case "discard-character":
     case "own-ambassador":
+    case "any-inner-circle":
     case "participant":
       addType(into, "character");
       break;
@@ -365,6 +368,9 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
  * Type-interaction tests expand against every enabled owner card of each type.
  */
 export function interactionTypesFor(card: CardDefinition, behavior: Behavior | undefined): CardType[] {
+  if(card.id==="owner:1323" || card.id==="owner:1078")return [];
+  if(card.id==="owner:210")return ["conflict","location"];
+  if(card.id==="owner:1656" || behavior?.aftermath?.warSurrender)return ["conflict"];
   if(card.id==="owner:79")return ["fleet"];
   if(card.id==="owner:284")return ["character"];
   if(behavior?.conflict?.benefitChoice==="ghost")return ["character","fleet"];
@@ -1052,6 +1058,9 @@ function mechanismKeysFor(behavior: Behavior | undefined, vanilla: boolean): str
   if(behavior.discardRecoveryActions)keys.add("flag:discardRecoveryActions");
   if (behavior.character?.sponsorAsNeutral) keys.add("flag:sponsorAsNeutral");
   if (behavior.character?.forbidSponsorRaces) keys.add("flag:forbidSponsorRaces");
+  if(behavior.conflict?.pairTarget)keys.add(`flag:factionPair:${behavior.conflict.pairTarget}`);
+  if(behavior.conflict?.supportBabylonHalf)keys.add("flag:halfBabylonSupport");
+  if(behavior.aftermath?.warSurrender)keys.add("flag:warSurrender");
   if(behavior.conflict?.targetlessMilitary)keys.add("flag:targetlessMilitary");
   if(behavior.conflict?.participantTensionOffer)keys.add("flag:participantTensionOffer");
   if(behavior.conflict?.targetAssetTrait)keys.add("flag:assetTrait");

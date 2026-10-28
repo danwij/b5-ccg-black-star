@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ERRATA_OVERLAYS, buildTriageReport, buildOwnerPool } from "@b5/card-catalog";
 import { loadOwnerCards } from "@b5/card-catalog/owner";
-import { writeBlockedInventory } from "./blocked-inventory.ts";
+import { writeBlockedInventory } from "./blocked-inventory";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 const owner = loadOwnerCards(join(root, "data.sqlite"), join(root, "card_images"));
