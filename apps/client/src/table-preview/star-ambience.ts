@@ -35,9 +35,9 @@ float stars(vec2 uv, float density, float seed) {
   float rays = pow(max(0.0, max(horizontal, vertical)), 1.5);
   float core = 1.0 - smoothstep(0.006, 0.018, length(offset));
   float point = max(core, rays * 0.9);
-  // Deep, unsynchronised 10–16 second fades, retaining the same peak opacity.
-  float twinkle = 0.52 + 0.48 * sin(time * (0.4 + random.y * 0.2) + random.x * 6.283);
-  return point * step(0.68, random.x) * (0.45 + random.y * 0.55) * twinkle;
+  // Deep, unsynchronised 8–12 second fades, retaining the same peak opacity.
+  float twinkle = 0.52 + 0.48 * sin(time * (0.54 + random.y * 0.27) + random.x * 6.283);
+  return point * step(0.52, random.x) * (0.45 + random.y * 0.55) * twinkle;
 }
 
 void main() {
