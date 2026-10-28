@@ -27,8 +27,8 @@ float stars(vec2 uv, float density, float seed) {
   vec2 cell = floor(grid);
   vec2 random = hash(cell + seed);
   vec2 offset = fract(grid) - (0.15 + random * 0.7);
-  // Sparse, soft pinpoints; no large flares or sudden flashes.
-  float point = 1.0 - smoothstep(0.015, 0.065, length(offset));
+  // Compact, bright pinpoints with a narrow soft edge instead of a broad halo.
+  float point = 1.0 - smoothstep(0.018, 0.038, length(offset));
   // Gentle, unsynchronised 10–16 second fades, retaining the same peak opacity.
   float twinkle = 0.65 + 0.35 * sin(time * (0.4 + random.y * 0.2) + random.x * 6.283);
   return point * step(0.68, random.x) * (0.45 + random.y * 0.55) * twinkle;
@@ -37,8 +37,8 @@ float stars(vec2 uv, float density, float seed) {
 void main() {
   vec2 uv = vUV * vec2(1.2, 1.0);
   vec2 drift = vec2(time * 0.00035, time * 0.00012);
-  float light = stars(uv + drift, 24.0, 2.0) * 0.1425
-              + stars(uv + drift * 0.55, 39.0, 17.0) * 0.075;
+  float starLight = stars(uv + drift, 24.0, 2.0) * 0.55
+                  + stars(uv + drift * 0.55, 39.0, 17.0) * 0.30;
 
   // One quiet, short trail per 78-second cycle, with a long empty interval.
   float cycle = floor(time / 78.0);
@@ -55,11 +55,14 @@ void main() {
              * exp(-across * across / 0.000002);
   float core = exp(-dot(relative, relative) / 0.000004);
   float envelope = smoothstep(0.0, 1.2, age) * (1.0 - smoothstep(3.5, 5.5, age));
-  light += (tail * 0.0675 + core * 0.12) * envelope * moving;
+  float cometLight = (tail * 0.0675 + core * 0.12) * envelope * moving;
+  float light = starLight + cometLight;
+  vec3 color = (vec3(0.92, 0.96, 1.0) * starLight
+              + vec3(0.62, 0.72, 0.86) * cometLight) / max(light, 0.00001);
   // Fade near the rim so the play area's border stays clear.
   vec2 edge = smoothstep(vec2(0.02), vec2(0.09), vUV)
             * (1.0 - smoothstep(vec2(0.91), vec2(0.98), vUV));
-  gl_FragColor = vec4(0.62, 0.72, 0.86, light * edge.x * edge.y);
+  gl_FragColor = vec4(color, light * edge.x * edge.y);
 }`;
 
 /** One translucent draw on the table, below every card and divider. */
