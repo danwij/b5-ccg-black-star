@@ -29,6 +29,7 @@ import {
 import { pickCardMesh } from "./card-picking";
 import { StarAmbience } from "./star-ambience";
 import { buildBabylonStation } from "./babylon-station";
+import { buildElderShipMarkers } from "./elder-ships";
 import { CARD_BACK_URL, renderFaceCanvases } from "./card-textures";
 import { cardTextOutlineLabel, cycleCardTextOutline, getCardTextOutline } from "../card-text-outline";
 import { cycleCardTextTexture, getCardTextTexture } from "../card-text-texture";
@@ -110,6 +111,7 @@ const CAMERA_LABEL: Record<DemoState["camera"], string> = {
 };
 
 type PreviewStyle = "place" | "side";
+type InfluenceKey = "babylon5Influence" | "vorlonInfluence" | "shadowInfluence";
 
 /**
  * Isolated Babylon view of the demo table. Demo commands live in `demo-state`;
@@ -138,9 +140,9 @@ export class TablePreviewScreen {
   private inspectText: TextBlock | null = null;
   private nameText: TextBlock | null = null;
   private countText: TextBlock | null = null;
-  private stationAnchor: AbstractMesh | null = null;
-  private stationInfluenceText: TextBlock | null = null;
-  private stationLabel: Rectangle | null = null;
+  private readonly influenceAnchors = new Map<InfluenceKey, AbstractMesh>();
+  private readonly influenceTexts = new Map<InfluenceKey, TextBlock>();
+  private readonly influenceLabels: Rectangle[] = [];
   private reasonText: TextBlock | null = null;
   private hoverId: string | null = null;
   private hoverCopy: TransformNode | null = null;
@@ -302,9 +304,9 @@ export class TablePreviewScreen {
     this.engine?.onContextLostObservable.removeCallback(this.handleLost);
     this.ui?.dispose();
     this.scene?.dispose();
-    this.stationAnchor = null;
-    this.stationInfluenceText = null;
-    this.stationLabel = null;
+    this.influenceAnchors.clear();
+    this.influenceTexts.clear();
+    this.influenceLabels.length = 0;
     this.starAmbience = null;
     this.engine?.dispose();
     this.engine = null;
@@ -379,6 +381,8 @@ export class TablePreviewScreen {
       `Deck ${counts.deck}, hand ${counts.hand}, table ${counts.table}`,
       `Opponent hand ${opponent.hand}, table ${opponent.table}`,
       `Babylon 5 influence ${state.babylon5Influence} (preview)`,
+      `Vorlon influence ${state.vorlonInfluence} (preview)`,
+      `Shadow influence ${state.shadowInfluence} (preview)`,
     ];
     const reason = standingReason(state);
     if (reason) lines.push(reason);
@@ -508,7 +512,12 @@ export class TablePreviewScreen {
     this.starAmbience = new StarAmbience(scene);
     this.buildCards(scene, canvases, shadows);
     this.buildDivider(scene);
-    this.stationAnchor = buildBabylonStation(scene).anchor;
+    const station = buildBabylonStation(scene);
+    station.root.position.x = -1.4;
+    const ships = buildElderShipMarkers(scene);
+    this.influenceAnchors.set("babylon5Influence", station.anchor);
+    this.influenceAnchors.set("vorlonInfluence", ships.vorlon.anchor);
+    this.influenceAnchors.set("shadowInfluence", ships.shadow.anchor);
     this.buildGui(scene);
     this.snapAll();
     this.syncView();
@@ -746,23 +755,28 @@ export class TablePreviewScreen {
     const ui = AdvancedDynamicTexture.CreateFullscreenUI("preview-ui", true, scene);
     this.ui = ui;
 
-    const stationLabel = new Rectangle("babylon-5-influence");
-    this.stationLabel = stationLabel;
-    stationLabel.width = "38px";
-    stationLabel.height = "30px";
-    stationLabel.thickness = 0;
-    stationLabel.isHitTestVisible = false;
-    ui.addControl(stationLabel);
-    stationLabel.linkWithMesh(this.stationAnchor);
-    this.stationInfluenceText = bodyText("station-influence", 22, 28);
-    this.stationInfluenceText.color = "#e8c66a";
-    this.stationInfluenceText.fontWeight = "bold";
-    this.stationInfluenceText.width = "36px";
-    this.stationInfluenceText.paddingLeft = "0px";
-    this.stationInfluenceText.paddingRight = "0px";
-    this.stationInfluenceText.textHorizontalAlignment = Control.HORIZONTAL_ALIGNMENT_CENTER;
-    this.stationInfluenceText.isHitTestVisible = false;
-    stationLabel.addControl(this.stationInfluenceText);
+    for (const [key, anchor] of this.influenceAnchors) {
+      const label = new Rectangle(`${key}-label`);
+      label.width = "46px";
+      label.height = "34px";
+      label.thickness = 0;
+      label.isHitTestVisible = false;
+      ui.addControl(label);
+      label.linkWithMesh(anchor);
+      const text = bodyText(key, 22, 32);
+      text.color = key === "shadowInfluence" ? "#ef6767" : key === "vorlonInfluence" ? "#76dc8e" : "#e8c66a";
+      text.outlineColor = "#000000";
+      text.outlineWidth = 3;
+      text.fontWeight = "bold";
+      text.width = "44px";
+      text.paddingLeft = "0px";
+      text.paddingRight = "0px";
+      text.textHorizontalAlignment = Control.HORIZONTAL_ALIGNMENT_CENTER;
+      text.isHitTestVisible = false;
+      label.addControl(text);
+      this.influenceTexts.set(key, text);
+      this.influenceLabels.push(label);
+    }
 
     const panel = new Rectangle("controls");
     panel.width = "280px";
@@ -959,8 +973,6 @@ export class TablePreviewScreen {
     }
     this.advanceHover(this.state.reducedMotion ? 1000 : Math.min(dt, 64));
     this.pulsePreviewBorder(dt);
-    if (this.stationLabel) this.stationLabel.isVisible = !this.state.inspectingId && !this.hoverCopy
-      && this.state.motion?.kind !== "inspect-open" && this.state.motion?.kind !== "inspect-close";
     this.starAmbience?.update(dt, this.starAmbienceEnabled, this.state.reducedMotion);
     this.scene.render();
   }
@@ -1097,7 +1109,7 @@ export class TablePreviewScreen {
     const counts = zoneCounts(state);
     const opponent = zoneCounts(state, "opponent");
     this.nameText.text = selected ? selected.name : "No card selected";
-    if (this.stationInfluenceText) this.stationInfluenceText.text = String(state.babylon5Influence);
+    for (const [key, text] of this.influenceTexts) text.text = String(state[key]);
     this.countText.text = `Deck ${counts.deck}   Hand ${counts.hand}   Table ${counts.table}\nOpponent hand ${opponent.hand}   table ${opponent.table}`;
     this.reasonText.text = this.textOutlineError || standingReason(state);
     for (const action of this.getActions()) {
