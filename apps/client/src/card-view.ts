@@ -15,6 +15,7 @@ import {
 import { abilityValueFontSize, abilityValuePosition } from "./ability-value";
 import { fitCardTextSizes } from "./card-text-fit";
 import { cardTextOutlineStroke, type CardTextOutline } from "./card-text-outline";
+import { readableFrameTexture, type CardTextTexture } from "./card-text-texture";
 
 const ABILITY_ICONS = [
   ["diplomacy", "diplomacy.png"],
@@ -51,6 +52,7 @@ export type ComposeCardOptions = {
   /** Wait until artwork succeeds or fails before returning. Existing callers keep progressive loading. */
   awaitArtwork?: boolean;
   textOutline?: CardTextOutline;
+  textTexture?: CardTextTexture;
 };
 
 /**
@@ -90,6 +92,7 @@ export async function composeCard(
   ]);
 
   if (frame) {
+    frame.texture = readableFrameTexture(frame.texture, options?.textTexture ?? "Original");
     frame.width = width;
     frame.height = height;
     root.addChild(frame);

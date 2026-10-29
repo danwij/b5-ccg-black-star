@@ -5928,7 +5928,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Babylon 5 loses 1 influence each turn during the draw round.  Any player may initiate a Diplomacy conflict with 5 automatic opposition; if this conflict is successful, discard this enhancement."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.babylon-5-unrest"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "babylon_5_unrest.webp"
@@ -5945,9 +5947,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[enhancement-attach] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: enhancement.babylon-5-unrest; docs/table-politics-five.md; phase4-table-politics-five.test.ts; table-politics-five-choice.test.ts; R1 conflicts, global cards, directed tensions and Draw; R2:p20:e2,p47:e5/e6,p50:e6,p90:e9.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -7842,7 +7844,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a neutralized fleet.  Apply influence equal to the fleet's base military plus 1 per point of severe damage.  The fleet becomes face-up and unneutralized  with damage equal to its military minus 1."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.bloodied-but-unbowed"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "bloodied_but_unbowed.webp"
@@ -7859,9 +7863,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, damage-attack] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.bloodied-but-unbowed; docs/medical-services-five.md; phase4-medical-services-five.test.ts; medical-services-five-choice.test.ts; R1 healing, repair, damage and base abilities; R2:p79:e7/e8,p13:e10,p80:e6,p82:e8.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -13005,7 +13009,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "All Free Trade states are suspended (they are not in effect), and your faction has +1 influence rating while Commerce Raiding is in play.  Any player may initiate a Military conflict with 10 automatic opposition.  If this conflict is successful, discard this enhancement."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.commerce-raiding"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "commerce_raiding.webp"
@@ -13022,9 +13028,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil, enhancement-attach] wave=politics",
+    "coverageNote": "Enabled published-original-v1: enhancement.commerce-raiding; docs/table-politics-five.md; phase4-table-politics-five.test.ts; table-politics-five-choice.test.ts; R1 conflicts, global cards, directed tensions and Draw; R2:p20:e2,p47:e5/e6,p50:e6,p90:e9.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -22304,7 +22310,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Limited. Rotate a Techno-mage to play this aftermath. Target a participant with a printed cost in a conflict which gave the participant's controller influence. The target cannot ready or be readied. As an action, the target's controller may return this aftermath to its owner's hand by applying influence equal to half the target's printed cost (round up), or discard this aftermath by applying influence equal to 3 greater than the target's printed cost."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.electron-incantation"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "electron_incantation.webp"
@@ -22321,9 +22329,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: aftermath.electron-incantation; docs/recovery-constraints-five.md; phase4-recovery-constraints-five.test.ts; recovery-constraints-five-choice.test.ts; R1 costs, healing, Ready and participation; R2:p71:e12/e13,p123:e4.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -26887,7 +26895,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target one of your locations.  Rotate this enhancement to repair up to 4 total points of damage from any combination of fleets you control."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.fleet-support-base"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "fleet_support_base.webp"
@@ -26904,9 +26914,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: enhancement.fleet-support-base; docs/medical-services-five.md; phase4-medical-services-five.test.ts; medical-services-five-choice.test.ts; R1 healing, repair, damage and base abilities; R2:p79:e7/e8,p13:e10,p80:e6,p82:e8.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -28715,7 +28725,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "The initiator must have lost the conflict by 10 or more.  Target a participant non-ambassador character.  The target character cannot participate in any conflict unless the controller applies an amount of influence equal to the ability the character is using to participate in the conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.futility"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "futility.webp"
@@ -28732,9 +28744,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: aftermath.futility; docs/recovery-constraints-five.md; phase4-recovery-constraints-five.test.ts; recovery-constraints-five-choice.test.ts; R1 costs, healing, Ready and participation; R2:p71:e12/e13,p123:e4.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -31918,7 +31930,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate a Soul Hunter you control.  Your ambassador gains all the Destiny Marks from all supporting characters neutralized in the conflict.  (Discard this aftermath after play.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.harvest-souls"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "harvest_souls.webp"
@@ -31935,9 +31949,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, aftermath-targeting, activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: aftermath.harvest-souls; docs/casualty-aftermaths-five.md; phase4-casualty-aftermaths-five.test.ts; casualty-aftermaths-five-choice.test.ts; R1 aftermaths, marks, damage and ambassadors; R2:p70:e1,p7:e11,p96:e1/e2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -32072,7 +32086,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Unique.  Rotate this enhancement and neutralize one of your Ready non-Ambassador Inner Circle characters.  Transfer any number of severe damage tokens to the character you just neutralized."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.healing-artifact"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "healing_artifact.webp"
@@ -32089,9 +32105,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: enhancement.healing-artifact; docs/medical-services-five.md; phase4-medical-services-five.test.ts; medical-services-five-choice.test.ts; R1 healing, repair, damage and base abilities; R2:p79:e7/e8,p13:e10,p80:e6,p82:e8.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -40168,7 +40184,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate to remove all normal damage from a character, or one severe damage from a character, or up to two severe damage from a Non-Aligned Character. Any player may apply 5 influence as an action to immediately use Lazarenn's effect text as if he controlled Lazarenn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.lazarenn"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "lazarenn.webp"
@@ -40185,9 +40203,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, damage-attack, activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.lazarenn; docs/medical-services-five.md; phase4-medical-services-five.test.ts; medical-services-five-choice.test.ts; R1 healing, repair, damage and base abilities; R2:p79:e7/e8,p13:e10,p80:e6,p82:e8.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -44798,7 +44816,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Play on yourself. Discard any number of Inner Circle characters. For each character thus discarded, you may convert one of your Doom Marks into a Destiny Mark. (Discard this aftermath after play.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.martyr"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "martyr.webp"
@@ -44815,9 +44835,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, aftermath-targeting] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: aftermath.martyr; docs/casualty-aftermaths-five.md; phase4-casualty-aftermaths-five.test.ts; casualty-aftermaths-five-choice.test.ts; R1 aftermaths, marks, damage and ambassadors; R2:p70:e1,p7:e11,p96:e1/e2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -45842,7 +45862,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a neutralized supporting character.  Treat him as an Inner Circle character until he is unneutralized."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.medical-assistance"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "medical_assistance.webp"
@@ -45859,9 +45881,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.medical-assistance; docs/recovery-constraints-five.md; phase4-recovery-constraints-five.test.ts; recovery-constraints-five-choice.test.ts; R1 costs, healing, Ready and participation; R2:p71:e12/e13,p123:e4.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -51145,7 +51167,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You may select a character in your discard pile who was once in play but is not currently in play and remove him from the game to fully heal any Pak'ma'ra character, even if the character is neutralized."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.nhuk-vrek"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "nhuk-vrek.webp"
@@ -51162,9 +51186,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.nhuk-vrek; docs/medical-services-five.md; phase4-medical-services-five.test.ts; medical-services-five-choice.test.ts; R1 healing, repair, damage and base abilities; R2:p79:e7/e8,p13:e10,p80:e6,p82:e8.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -54296,7 +54320,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a participant teep. The target takes damage equal to the printed rating (in the ability used to participate) of all characters neutralized in the conflict, minus his current Psi ability. (Discard this aftermath after play.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.overwhelming-emotions"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "overwhelming_emotions.webp"
@@ -54313,9 +54339,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, aftermath-targeting] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: aftermath.overwhelming-emotions; docs/casualty-aftermaths-five.md; phase4-casualty-aftermaths-five.test.ts; casualty-aftermaths-five-choice.test.ts; R1 aftermaths, marks, damage and ambassadors; R2:p70:e1,p7:e11,p96:e1/e2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -55222,7 +55248,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Count every 3 points of Babylon 5 influence as 1 power.  Target a race.  You may apply 10 influence plus 1 per fleet of that race in play to lower that race's tension toward one other race by 1."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.peace-in-our-time"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "peace_in_our_time.webp"
@@ -55239,9 +55267,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, agenda] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: agenda.peace-in-our-time; docs/table-politics-five.md; phase4-table-politics-five.test.ts; table-politics-five-choice.test.ts; R1 conflicts, global cards, directed tensions and Draw; R2:p20:e2,p47:e5/e6,p50:e6,p90:e9.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -57410,7 +57438,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Your ambassador gains +1 Diplomacy.  Apply 9 influence to initiate a Diplomacy Conflict. Any player may be supported in this conflict. Whichever player generates the most support gains +2 influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.power-politics"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "power_politics.webp"
@@ -57427,9 +57457,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, agenda] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: agenda.power-politics; docs/table-politics-five.md; phase4-table-politics-five.test.ts; table-politics-five-choice.test.ts; R1 conflicts, global cards, directed tensions and Draw; R2:p20:e2,p47:e5/e6,p50:e6,p90:e9.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -60916,7 +60946,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target player must have an unrest of 4 or more.  Player must discard all characters he has in play who are not loyal to his ambassador's race, and may not sponsor any more."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.racial-hatred"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "racial_hatred.webp"
@@ -60933,9 +60965,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, aftermath-targeting] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: aftermath.racial-hatred; docs/casualty-aftermaths-five.md; phase4-casualty-aftermaths-five.test.ts; casualty-aftermaths-five-choice.test.ts; R1 aftermaths, marks, damage and ambassadors; R2:p70:e1,p7:e11,p96:e1/e2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -63068,7 +63100,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "The initiator must have won the conflict by at least 5 strength and must have neutralized at least 5 Military strength of fleets with attacks.  Target ambassador gains +1 Diplomacy, +2 Leadership and a Destiny Mark."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.renowned-victory"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "renowned_victory.webp"
@@ -63085,9 +63119,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, aftermath-targeting] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: aftermath.renowned-victory; docs/casualty-aftermaths-five.md; phase4-casualty-aftermaths-five.test.ts; casualty-aftermaths-five-choice.test.ts; R1 aftermaths, marks, damage and ambassadors; R2:p70:e1,p7:e11,p96:e1/e2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -67438,7 +67472,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate this card to initiate an additional Diplomacy conflict if you are not in a State of War. If successful, draw 1 card for each 10 points by which the conflict succeeds, then discard an equal number of cards."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.seeking-knowledge"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "seeking_knowledge.webp"
@@ -67455,9 +67491,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: enhancement.seeking-knowledge; docs/table-politics-five.md; phase4-table-politics-five.test.ts; table-politics-five-choice.test.ts; R1 conflicts, global cards, directed tensions and Draw; R2:p20:e2,p47:e5/e6,p50:e6,p90:e9.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -69001,7 +69037,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "For each point of damage Shakat heals you must apply 1 influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.shakat"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "shakat.webp"
@@ -69018,9 +69056,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, damage-attack] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.shakat; docs/recovery-constraints-five.md; phase4-recovery-constraints-five.test.ts; recovery-constraints-five-choice.test.ts; R1 costs, healing, Ready and participation; R2:p71:e12/e13,p123:e4.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -77084,7 +77122,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target participant character must apply influence equal to his Destiny Marks to ready.  The character may purge half his Destiny Marks as an action to discard this aftermath."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.the-price-of-fame"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "the_price_of_fame.webp"
@@ -77101,9 +77141,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, aftermath-targeting] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: aftermath.the-price-of-fame; docs/recovery-constraints-five.md; phase4-recovery-constraints-five.test.ts; recovery-constraints-five-choice.test.ts; R1 costs, healing, Ready and participation; R2:p71:e12/e13,p123:e4.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

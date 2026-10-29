@@ -2,10 +2,194 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 644,
+  "blockedCount": 624,
   "assessedBlockedCount": 40,
-  "unreviewedCount": 604,
+  "unreviewedCount": 584,
   "tasks": [
+    {
+      "id": "recovery-constraints-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:435",
+          "name": "Electron Incantation",
+          "type": "aftermath",
+          "coverage": "enabled",
+          "effectiveText": "Limited. Rotate a Techno-mage to play this aftermath. Target a participant with a printed cost in a conflict which gave the participant's controller influence. The target cannot ready or be readied. As an action, the target's controller may return this aftermath to its owner's hand by applying influence equal to half the target's printed cost (round up), or discard this aftermath by applying influence equal to 3 greater than the target's printed cost."
+        },
+        {
+          "id": "owner:560",
+          "name": "Futility",
+          "type": "aftermath",
+          "coverage": "enabled",
+          "effectiveText": "The initiator must have lost the conflict by 10 or more.  Target a participant non-ambassador character.  The target character cannot participate in any conflict unless the controller applies an amount of influence equal to the ability the character is using to participate in the conflict."
+        },
+        {
+          "id": "owner:892",
+          "name": "Medical Assistance",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Target a neutralized supporting character.  Treat him as an Inner Circle character until he is unneutralized."
+        },
+        {
+          "id": "owner:1345",
+          "name": "Shakat",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "For each point of damage Shakat heals you must apply 1 influence."
+        },
+        {
+          "id": "owner:1503",
+          "name": "The Price of Fame",
+          "type": "aftermath",
+          "coverage": "enabled",
+          "effectiveText": "Target participant character must apply influence equal to his Destiny Marks to ready.  The character may purge half his Destiny Marks as an action to discard this aftermath."
+        }
+      ],
+      "capability": "Paid recovery constraints, source-ability participation fees, temporary Inner Circle treatment and recipient-side healing prices",
+      "evidence": "docs/recovery-constraints-five.md; R1 Ready p10, aftermath pp13/18, Heal p22, Limited p37; R2:p71:e12/e13,p123:e4,p134:e10",
+      "gap": "Complete: exactly owner:435,560,892,1345,1503 enabled. Full suite 27869/331 files and matrix 18932 pass with zero failures/skips; compiler and two deck tests pass. Pool 1092 enabled /624 blocked /13 overlay-linked; immutable exact-five audit passes. R2:p128:e5 scopes Ulkesh cleanup protection; restoration choices respect Shakat payment. No unfinished batch.",
+      "acceptance": "Actual aftermath target/payer choices; undefined printed costs and printed-versus-current prices; non-ambassador participants and source ability selection; exact recipient/entry/amount quotes; paid or declined Ready choices; treatment recovery, control/departure/reversal and snapshots; healing payer, point counts and compound budgets; all five matrix layers and full regression.",
+      "blockedCount": 0
+    },
+    {
+      "id": "table-politics-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:115",
+          "name": "Babylon 5 Unrest",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "Babylon 5 loses 1 influence each turn during the draw round.  Any player may initiate a Diplomacy conflict with 5 automatic opposition; if this conflict is successful, discard this enhancement."
+        },
+        {
+          "id": "owner:252",
+          "name": "Commerce Raiding",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "All Free Trade states are suspended (they are not in effect), and your faction has +1 influence rating while Commerce Raiding is in play.  Any player may initiate a Military conflict with 10 automatic opposition.  If this conflict is successful, discard this enhancement."
+        },
+        {
+          "id": "owner:1075",
+          "name": "Peace In Our Time",
+          "type": "agenda",
+          "coverage": "enabled",
+          "effectiveText": "Count every 3 points of Babylon 5 influence as 1 power.  Target a race.  You may apply 10 influence plus 1 per fleet of that race in play to lower that race's tension toward one other race by 1."
+        },
+        {
+          "id": "owner:1118",
+          "name": "Power Politics",
+          "type": "agenda",
+          "coverage": "enabled",
+          "effectiveText": "Your ambassador gains +1 Diplomacy.  Apply 9 influence to initiate a Diplomacy Conflict. Any player may be supported in this conflict. Whichever player generates the most support gains +2 influence."
+        },
+        {
+          "id": "owner:1315",
+          "name": "Seeking Knowledge",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "Rotate this card to initiate an additional Diplomacy conflict if you are not in a State of War. If successful, draw 1 card for each 10 points by which the conflict succeeds, then discard an equal number of cards."
+        }
+      ],
+      "capability": "Uncontrolled fixed-opposition global challenges, suspended trade and sponsor rating, paid directed race tensions, ordinary multiside agenda declaration and additional draw/discard conflicts",
+      "evidence": "docs/table-politics-five.md; R1 Conflict pp11–12, Agendas p17, Global pp16/36; R2:p20:e2,p47:e5/e6,p50:e6,p90:e9",
+      "gap": "Complete: 43 native, five MatchSession and 50 exact-printing matrix checks pass. Final full regression: 27,750 tests across 329 files, all 18,875 matrix cases, zero failures/skips. Typecheck clean; two default-deck tests pass. Actual Draw-boundary and Civil War single-faction targeting regressions retained. Exact-five immutable audit passes. Pool 1087 enabled /629 blocked /13 overlay-linked. No unfinished work remains; stop this invocation after these five.",
+      "acceptance": "Ordinary versus additional declaration capacity, uncontrolled targets, original entry discard, directed race pairs/current fleet prices, supported-player choices/tied leaders, complete-ten reward margins, arbitrary private hand discards, snapshots, source teardown, all five matrix layers and full regression.",
+      "blockedCount": 0
+    },
+    {
+      "id": "medical-services-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:152",
+          "name": "Bloodied but Unbowed",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Target a neutralized fleet.  Apply influence equal to the fleet's base military plus 1 per point of severe damage.  The fleet becomes face-up and unneutralized  with damage equal to its military minus 1."
+        },
+        {
+          "id": "owner:524",
+          "name": "Fleet Support Base",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "Target one of your locations.  Rotate this enhancement to repair up to 4 total points of damage from any combination of fleets you control."
+        },
+        {
+          "id": "owner:624",
+          "name": "Healing Artifact",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "Unique.  Rotate this enhancement and neutralize one of your Ready non-Ambassador Inner Circle characters.  Transfer any number of severe damage tokens to the character you just neutralized."
+        },
+        {
+          "id": "owner:781",
+          "name": "Lazarenn",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Rotate to remove all normal damage from a character, or one severe damage from a character, or up to two severe damage from a Non-Aligned Character. Any player may apply 5 influence as an action to immediately use Lazarenn's effect text as if he controlled Lazarenn."
+        },
+        {
+          "id": "owner:995",
+          "name": "Nhuk/Vrek",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "You may select a character in your discard pile who was once in play but is not currently in play and remove him from the game to fully heal any Pak'ma'ra character, even if the character is neutralized."
+        }
+      ],
+      "capability": "Finite shared repair and severe-token allocation, generation-bound restorative payments, native base-Military fleet recovery, public paid proxy healing and independent from-play discard provenance",
+      "evidence": "docs/medical-services-five.md; R1 repair, healing, damage and base abilities; R2:p79:e7/e8,p13:e10,p80:e6,p82:e8,p140:e7",
+      "gap": "Completed exactly five. 60 native, five MatchSession, all 50 exact-printing matrix checks and the named No Escape regression pass. Full suite 27652 tests /327 files including all 18825 matrix cases passes, with zero failures or skips. Typecheck, two deck tests, regenerated coverage/triage/inventory/backlog and the exact-five immutable 1729-printing audit pass. Pool 1082 enabled /634 blocked /13 overlay-linked. No unfinished work. Reuse finite damage-token allocation, public proxy pricing, original-entry discard provenance, base-Military recovery and this-turn damage receipt history across repair.",
+      "acceptance": "Base versus neutralized current and printed Military; text-cost reversal and entry guards; per-action total repair budget and unchanged damage history; zero quantities and healthy recipients; original-owner costs, precise severe-token conservation and neutralization; paid foreign actor versus controller, proper race/species and repeated non-rotation actions; real client confirmation, snapshots and all matrix layers.",
+      "blockedCount": 0
+    },
+    {
+      "id": "casualty-aftermaths-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:621",
+          "name": "Harvest Souls",
+          "type": "aftermath",
+          "coverage": "enabled",
+          "effectiveText": "Rotate a Soul Hunter you control.  Your ambassador gains all the Destiny Marks from all supporting characters neutralized in the conflict.  (Discard this aftermath after play.)"
+        },
+        {
+          "id": "owner:872",
+          "name": "Martyr",
+          "type": "aftermath",
+          "coverage": "enabled",
+          "effectiveText": "Play on yourself. Discard any number of Inner Circle characters. For each character thus discarded, you may convert one of your Doom Marks into a Destiny Mark. (Discard this aftermath after play.)"
+        },
+        {
+          "id": "owner:1057",
+          "name": "Overwhelming Emotions",
+          "type": "aftermath",
+          "coverage": "enabled",
+          "effectiveText": "Target a participant teep. The target takes damage equal to the printed rating (in the ability used to participate) of all characters neutralized in the conflict, minus his current Psi ability. (Discard this aftermath after play.)"
+        },
+        {
+          "id": "owner:1187",
+          "name": "Racial Hatred",
+          "type": "aftermath",
+          "coverage": "enabled",
+          "effectiveText": "Target player must have an unrest of 4 or more.  Player must discard all characters he has in play who are not loyal to his ambassador's race, and may not sponsor any more."
+        },
+        {
+          "id": "owner:1229",
+          "name": "Renowned Victory",
+          "type": "aftermath",
+          "coverage": "enabled",
+          "effectiveText": "The initiator must have won the conflict by at least 5 strength and must have neutralized at least 5 Military strength of fleets with attacks.  Target ambassador gains +1 Diplomacy, +2 Leadership and a Destiny Mark."
+        }
+      ],
+      "capability": "Generation-bound casualty aftermath settlements, current Soul Hunter costs, optional Inner Circle sacrifices and Doom-holder conversions, original printed participation history, current attack-strength qualification and continuing foreign-character sponsorship restrictions",
+      "evidence": "docs/casualty-aftermaths-five.md; R1 p5,p13 and glossary; R2:p70:e1,p7:e11,p96:e1/e2; D02 explicit-target precedence",
+      "gap": "Completed exactly five. 49 native, five client and all 50 exact-printing matrix cases pass. Full regression 27537 tests /325 files including all 18775 matrix cases passes, zero failures or skips; typecheck and two deck tests pass. Coverage, triage, inventory, backlog and the exact-five immutable 1729-printing audit pass. Pool 1077 enabled /639 blocked /13 overlay-linked. No unfinished work in this batch. Reuse generation-bound aftermath choices, original printed source-ability casualty snapshots, current pre-attack Military history, per-target copy limits and source-dependent sponsorship policy.",
+      "acceptance": "Actual supporting row versus support role; native Soul Hunter classification and rotation; zero-to-N protected sacrifices and exact surviving Doom holders; printed versus continuous/current quantities; current pre-attack fleet strength, repeated and aftermath-induced neutralizations; initiator versus arbitrary faction, original ownership and Kosh exception; source blanking/departure; per-target copy limits; saved choices, scoped receipts and all five matrix layers.",
+      "blockedCount": 0
+    },
     {
       "id": "casualty-interventions-five",
       "category": "extension-needed",
@@ -1224,7 +1408,7 @@
       ],
       "capability": "Purged-state mark suppression with one-time compatible restoration on aftermath departure",
       "evidence": "R2:p86:e12 (1999-03-25); R1 incompatible marks; docs/elder-aftermath-five.md",
-      "gap": "Keep blocked. A simple temporary mark-hiding aura is insufficient: restoration is attempted exactly once when Paralyzing Injury leaves, and an incompatible Shadow mark is permanently lost even if the opposing Vorlon mark later disappears. Healing itself must still succeed.",
+      "gap": "Keep blocked. A simple temporary mark-hiding aura is insufficient: restoration is attempted exactly once when Paralyzing Injury leaves, and an incompatible Shadow mark is permanently lost even if the opposing Vorlon mark later disappears. Healing itself must still succeed. Recovery-constraints-five reviewed but did not enable this printing: simultaneous restoration/new-grant handling still needs a source-backed ordering/choice review; Shakat replaced it in that batch. See docs/recovery-constraints-five.md.",
       "acceptance": "Direct/printed/attached marks; source/host generations; healing and neutralization; source departure and blanking; one-shot restoration under faction compatibility; no delayed mark resurrection; native choices, snapshots and reversal.",
       "blockedCount": 1
     },
@@ -5311,12 +5495,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:115",
-      "name": "Babylon 5 Unrest",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:118",
       "name": "Backroom Dealing",
       "type": "enhancement",
@@ -5374,12 +5552,6 @@
       "id": "owner:149",
       "name": "Blockade",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:152",
-      "name": "Bloodied but Unbowed",
-      "type": "event",
       "category": "unreviewed"
     },
     {
@@ -5542,12 +5714,6 @@
       "id": "owner:249",
       "name": "Come Join Us",
       "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:252",
-      "name": "Commerce Raiding",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {
@@ -5941,12 +6107,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:435",
-      "name": "Electron Incantation",
-      "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:438",
       "name": "Elizabeth Lochley",
       "type": "character",
@@ -6169,12 +6329,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:524",
-      "name": "Fleet Support Base",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:531",
       "name": "Foment Discord",
       "type": "agenda",
@@ -6238,12 +6392,6 @@
       "id": "owner:558",
       "name": "Full Mobilization",
       "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:560",
-      "name": "Futility",
-      "type": "aftermath",
       "category": "unreviewed"
     },
     {
@@ -6394,18 +6542,6 @@
       "id": "owner:617",
       "name": "Handy Dandy Micro Helper",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:621",
-      "name": "Harvest Souls",
-      "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:624",
-      "name": "Healing Artifact",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {
@@ -6763,12 +6899,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:781",
-      "name": "Lazarenn",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:783",
       "name": "League Spokesbeing",
       "type": "enhancement",
@@ -6961,12 +7091,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:872",
-      "name": "Martyr",
-      "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:874",
       "name": "Mass Carnage",
       "type": "aftermath",
@@ -7018,12 +7142,6 @@
       "id": "owner:891",
       "name": "Media Mogul",
       "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:892",
-      "name": "Medical Assistance",
-      "type": "event",
       "category": "unreviewed"
     },
     {
@@ -7144,12 +7262,6 @@
       "id": "owner:989",
       "name": "New Priorities",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:995",
-      "name": "Nhuk/Vrek",
-      "type": "character",
       "category": "unreviewed"
     },
     {
@@ -7333,12 +7445,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1057",
-      "name": "Overwhelming Emotions",
-      "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1063",
       "name": "Pak'ma'ra's Hump",
       "type": "enhancement",
@@ -7354,12 +7460,6 @@
       "id": "owner:1070",
       "name": "Past Victories",
       "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1075",
-      "name": "Peace In Our Time",
-      "type": "agenda",
       "category": "unreviewed"
     },
     {
@@ -7444,12 +7544,6 @@
       "id": "owner:1116",
       "name": "Power Brokers",
       "type": "group",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1118",
-      "name": "Power Politics",
-      "type": "agenda",
       "category": "unreviewed"
     },
     {
@@ -7621,12 +7715,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1187",
-      "name": "Racial Hatred",
-      "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1188",
       "name": "Racial Ties",
       "type": "enhancement",
@@ -7696,12 +7784,6 @@
       "id": "owner:1222",
       "name": "Reign of Terror",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1229",
-      "name": "Renowned Victory",
-      "type": "aftermath",
       "category": "unreviewed"
     },
     {
@@ -7879,12 +7961,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1315",
-      "name": "Seeking Knowledge",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1316",
       "name": "Seizing Advantage",
       "type": "agenda",
@@ -7948,12 +8024,6 @@
       "id": "owner:1343",
       "name": "Shady Dealings",
       "type": "contingency",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1345",
-      "name": "Shakat",
-      "type": "character",
       "category": "unreviewed"
     },
     {
@@ -8302,12 +8372,6 @@
       "id": "owner:1502",
       "name": "The Path to Peace",
       "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1503",
-      "name": "The Price of Fame",
-      "type": "aftermath",
       "category": "unreviewed"
     },
     {

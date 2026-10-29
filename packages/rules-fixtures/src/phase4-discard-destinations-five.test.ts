@@ -74,3 +74,11 @@ describe("New stratified counterparts: sourced regression fixes",()=>{
  it("half-Psi as Intrigue survives Prey on the Weak's subsequent supported-side choice",()=>{const s=boundarySetup("owner:1131"),card=boundaryPeer(s,"character",HUMAN,"Neutral",s.catalog.get("owner:1585")!),c=boundaryDeclare(s);boundarySupport(s,c,card,NARN);const entry=c.commitments.find(e=>e.instanceId===card.id)!;expect(entry).toMatchObject({sourceAbility:"psi",asAbility:"intrigue",halfContribution:true,sideSeat:NARN});expect(s.engine["contribution"](entry,c)).toBe(3);});
  it("the same saved half-Psi permission still rejects a source reduced to zero before choosing its side",()=>{const s=boundarySetup("owner:1131"),card=boundaryPeer(s,"character",HUMAN,"Neutral",s.catalog.get("owner:1585")!),c=boundaryDeclare(s);must(chooseAction(s.engine,HUMAN,`support:${card.id}:${c.id}`));expect(s.engine.state.pending?.resume.flow).toBe("participation-side");s.engine.state.instances[card.id].printedDelta.psi=-6;expect(play(s.engine,HUMAN,NARN).ok).toBe(false);expect(s.engine.state.instances[card.id].rotated).toBe(false);expect(c.commitments.some(e=>e.instanceId===card.id)).toBe(false);});
 });
+
+describe("R2:p128:e5 Ulkesh discard scope",()=>{
+ for(const timed of [false,true])it(`neutralized Ulkesh ${timed?"obeys explicit timed discard and permits Lurkers":"survives ordinary supporting cleanup"}`,()=>{
+ const s=setup("owner:1061");s.target.definitionId="owner:1573";if(timed)s.target.discardOnDrawTurn=s.engine.state.turn;cleanup(s);
+ if(timed){expect(s.engine.state.pending?.resume.flow).toBe("discard-response");accept(s);expect(s.engine.state.instances[s.target.id].zone).toBe("removed");expect(s.seat.appliedInfluence).toBe(Math.ceil(s.catalog.get("owner:1573")!.printedCost!/2));}
+ else{expect(s.engine.state.instances[s.target.id].zone).toBe("support");expect(s.engine.state.instances[s.target.id].neutralized).toBe(true);expect(s.engine.state.pending?.resume.flow).not.toBe("discard-response");}
+ });
+});

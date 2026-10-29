@@ -368,6 +368,14 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
  * Type-interaction tests expand against every enabled owner card of each type.
  */
 export function interactionTypesFor(card: CardDefinition, behavior: Behavior | undefined): CardType[] {
+  if(card.id==="owner:1345")return [];
+  if(card.id==="owner:435")return ["character","fleet","location"];
+  if(["owner:560","owner:892","owner:1503"].includes(card.id))return ["character"];
+  if(["owner:252","owner:1075"].includes(card.id))return ["fleet"];
+  if(["owner:115","owner:1118","owner:1315"].includes(card.id))return ["character"];
+  if(["owner:152","owner:524"].includes(card.id))return ["fleet"];
+  if(["owner:624","owner:781","owner:995"].includes(card.id))return ["character"];
+  if(["owner:621","owner:872","owner:1057","owner:1187","owner:1229"].includes(card.id))return ["character"];
   if(["owner:477","owner:1081","owner:1419","owner:1422","owner:1521"].includes(card.id))return ["character"];
   if(["owner:236","owner:685","owner:1061"].includes(card.id))return ["character"];
   if(card.id==="owner:1270")return ["fleet","location"];
@@ -1065,6 +1073,11 @@ function mechanismKeysFor(behavior: Behavior | undefined, vanilla: boolean): str
   if(behavior.discardRecoveryActions)keys.add("flag:discardRecoveryActions");
   if (behavior.character?.sponsorAsNeutral) keys.add("flag:sponsorAsNeutral");
   if (behavior.character?.forbidSponsorRaces) keys.add("flag:forbidSponsorRaces");
+  if(behavior.character?.healingInfluencePerDamage)keys.add("flag:healingInfluencePerDamage");
+  if(behavior.aftermath?.recoveryConstraint)keys.add(`flag:recoveryConstraint:${behavior.aftermath.recoveryConstraint}`);
+  if(behavior.event?.medicalAssistance)keys.add("flag:medicalAssistance");
+  if(behavior.character?.activated?.medicalService || behavior.enhancement?.activated?.medicalService)keys.add(`flag:medicalService:${behavior.character?.activated?.medicalService??behavior.enhancement?.activated?.medicalService}`);
+  if(behavior.aftermath?.casualtySettlement)keys.add(`flag:casualtySettlement:${behavior.aftermath.casualtySettlement}`);
   if(behavior.event?.casualtyTreatment)keys.add(`flag:casualtyTreatment:${behavior.event.casualtyTreatment}`);
   if(behavior.aftermath?.hostNormalDamageFloor)keys.add("flag:hostNormalDamageFloor");
   if(behavior.discardResponse)keys.add(`flag:discardResponse:${behavior.discardResponse.kind}`);

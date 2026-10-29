@@ -120,9 +120,15 @@ export interface CardInstance {
   drawUpkeepTurn?:number;
   replacementTreatmentPending?:boolean;
   rowRevision?:number;
+  discardedFromPlay?:boolean;
+  peaceTensionChoice?:{generation:number;from:string;to:string};
+  tableDrawLossTurn?:number;
+  medicalTreatment?:{generation:number;operationId?:string};
+  medicalSelection?:{generation:number;target?:{id:string;generation:number};donor?:{id:string;generation:number};mode?:"normal"|"severe0"|"severe1"|"severe2";tokens?:Array<{id:string;generation:number;count:number}>};
   casualtySelection?:{sourceGeneration:number;targetId:string|null;targetGeneration?:number;entries:Array<{id:string;generation:number;key?:string}>;declined?:boolean};
   neutralizationBlanking?:Array<{id:string;generation:number;sequence:number|undefined}>;
   lastDamageTurn?:number;
+  normalDamageTaken?:{turn:number;amount:number};
   eventTreatmentTargets?:Array<{id:string;generation:number}>;
   conflictContingencyId?:string;
   eventConflictDestination?:string;
@@ -367,7 +373,7 @@ export interface ConflictState {
   contingencyResponsesDone?:boolean;
   attackOccurred?:boolean;
   initiatedTurn?:number;
-  printedSource?:{id:string;generation:number;kind:"arthur"|"sebastian"|"media-circus";rewardApplied?:boolean;snapshot?:CardInstance};
+  printedSource?:{id:string;generation:number;kind:"arthur"|"sebastian"|"media-circus"|"knowledge";rewardApplied?:boolean;snapshot?:CardInstance};
   /** Influence required by the source to initiate this conflict, never its sponsorship price. */
   initiationInfluenceCost?:number;
   generatedByEvent?:boolean;
@@ -405,6 +411,7 @@ export interface ConflictState {
   supportingParticipantCount?: number;
   fleetSupportEntries?: Array<{ id: string; generation: number }>;
   neutralizedCharacterEntries?: Array<{ id: string; generation: number; seatId: string; multiple: boolean }>;
+  casualtyNeutralizations?:Array<{id:string;generation:number;zone:CardInstance["zone"];printed:Partial<Record<AbilityName,number>>;ability?:AbilityName}>;
   recoveryNeutralizations?:Array<{id:string;generation:number;seatId:string;type:"character"|"fleet"}>;
   recoveryParticipants?:Array<{id:string;generation:number;seatId:string;actionId?:string}>;
   id: string;
@@ -472,6 +479,7 @@ export interface DirectedChangeRecord {
 export type OperationKind =
   | "eventRecovery"
   | "councilSuccessPenalty"
+  | "medicalFaceUp"
   | "casualtyDiscard" | "casualtyReady"
   | "neutralizationBlanking"
   | "supportingControl" | "neutralizationState" | "rowTransition" | "influenceRestoration"
@@ -779,7 +787,7 @@ export interface MatchState {
   inspectionQueue?: {actor:string;sourceId:string;allocations:Array<{seatId:string;amount:number}>};
   traitBenefits?: Array<{id:string;sourceId:string;sourceGeneration:number;targetId:string;generation:number;seatId:string}>;
   traitBenefitResume?: {pending:PendingChoice|null};
-  drawAwards?: {queue:Array<{seatId:string;count:number;sourceId:string;generation:number}>;returnSeat:string;after:"buy"|"action"|"event"};
+  drawAwards?: {queue:Array<{seatId:string;count:number;sourceId:string;generation:number}>;returnSeat:string;after:"buy"|"action"|"event"|"knowledge";conflictId?:string;discardCount?:number};
   drawHistory?: DrawRecord[];
   drawRoundStart?: {turn:number;handSizes:Record<string,number>};
   grantedAbilityActions?: Array<{id:string;seatId:string;turn:number;spec:import("@b5/card-behaviors").AbilityActionSpec;target?:{id:string;generation:number}} >;
@@ -935,7 +943,7 @@ export interface MatchState {
     proposals: DamageProposal[]; index: number;
     rotations: Array<{id: string; generation: number; seatId: string; cost: number}>;
   };
-  attackHistory?:Array<{sourceAbility?:AbilityName;asAbility?:AbilityName;neutralizedTargets?:Array<{id:string;generation:number;seatId:string;type:string}>;conflictId?:string;attackerSeat?:string;attackerRace?:string|null;targetType?:string;targetBaseMilitary?:number;neutralized?:boolean;id:string;turn:number;sequence:number;attackerId:string;attackerGeneration:number;targetId:string;targetGeneration:number;targetSeat:string;targetAmbassador:boolean;damage:number;completed:boolean}>;
+  attackHistory?:Array<{sourceAbility?:AbilityName;asAbility?:AbilityName;neutralizedTargets?:Array<{id:string;generation:number;seatId:string;type:string}>;conflictId?:string;attackerSeat?:string;attackerRace?:string|null;targetType?:string;targetBaseMilitary?:number;targetMilitary?:number;neutralized?:boolean;id:string;turn:number;sequence:number;attackerId:string;attackerGeneration:number;targetId:string;targetGeneration:number;targetSeat:string;targetAmbassador:boolean;damage:number;completed:boolean}>;
   pairConflictRules?:Array<{id:string;kind:"cease-fire"|"war-cost";warOnly?:boolean;pair:[string,string];startTurn:number;untilTurn?:number;warIds?:string[]}>;
   stateNegations?:Array<{relationId:string;turn:number;sourceId:string}>;
   attackContext: {

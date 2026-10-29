@@ -426,6 +426,7 @@ export function activeFreeTrade(state:MatchState,relation:Pick<MatchState["relat
   if(state.stateNegations?.some(n=>n.relationId===relation.id && n.turn===state.turn))return false;
   if(relation.kind!=="free-trade" || relation.parties.length!==2)return false;
   if(state.isa.exists && relation.parties.some(seat=>state.isa.members.includes(seat)) && activeIsaAftermaths(state,catalog,"free-trade").length)return false;
+  if(tableEnhancements(state,catalog).some(({effect})=>effect.suspendAllFreeTrade))return false;
   const policies=tableEnhancements(state,catalog).filter(({effect})=>effect.suspendFreeTradeAtTension!==undefined);
   if(!policies.length)return true;
   const seats=relation.parties.map(id=>state.factions.find(seat=>seat.seatId===id));

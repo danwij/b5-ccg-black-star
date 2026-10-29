@@ -2686,3 +2686,25 @@ Typed `discardResponse` descriptors capture last-known in-play type, loyalty, co
 ## Casualty payments, persistent wounds and neutralization blanking
 
 Typed `casualtyTreatment` choices bind exact source, target and payer entries, with chooser-private hand references and explicit optional decline/multi-selection. Printed discard payments use scoped reversal receipts; orange costs remain paid. Exact-copy discard/demotion preserves identity and protected ambassadors, and indirect discard reactions remain consequences. `lastDamageTurn` qualifies damaged participant leaders and severe damage. Active attached `hostNormalDamageFloor` values impose a fixed normal-damage minimum through healing and boundary reconciliation; typed non-healing removal supports the Vorlon Rescue ruling. Aftermath floor neutralization is excluded from resolved-conflict recovery attribution. `neutralizationBlanking` binds the recipient generation and current neutralization sequence until unneutralized. See [the worksheet](casualty-interventions-five.md) for the exact five printings, sources, lifecycle, reversal and validation.
+
+
+## Casualty aftermath settlement and conflict history
+
+Typed `casualtySettlement` effects add public generation-bound Soul Hunter, optional Inner Circle sacrifice and exact Doom-holder conversion choices to the native aftermath continuation. Distinct neutralization snapshots preserve row and printed participation ratings; current pre-attack Military is stored separately from base values for attack-qualified rewards. Aftermath-caused damage does not become an original-conflict casualty. Source-dependent foreign-character sponsorship restrictions use the current ambassador race. Named permanent aftermaths remain unique per recipient, and immediate effects use per-target/per-conflict limits rather than a global once-only shortcut. See [the worksheet](casualty-aftermaths-five.md) for the exact five printings, source decisions, scopes and validation.
+
+
+## Medical allocation, discard provenance and paid proxy healing
+
+Typed `medicalService` actions serialize exact recipient, donor and damage-token selections, including explicit zero allocations, with source/recipient entry checks and native client confirmation. Source departure/new entry clears transient plans. Public proxy healing shares `otherPlayerInfluenceCost` between admission, cost previews and payment. From-play discard provenance is recorded independently of optional response sources, reset on later zone changes, and used for removal-funded restoration. Bloodied uses native base Military, reversible text payments and scoped state/damage receipts. `normalDamageTaken` preserves actual this-turn normal damage across repair for No Escape's named interaction, and the threshold uses base rather than printed Military. See [the medical worksheet](medical-services-five.md) for the exact five printings, sources, token movement, costs and validation.
+
+
+### Table politics five
+
+The table-politics batch adds typed fixed-type global discard challenges, ordinary paid agenda declarations and an additional enhancement conflict source. Global challenges target no faction and discard only the original live entry. Sponsor direct-rating contributions are reconciled independently of faction control and gain/loss operations; global Free Trade suspension retains the underlying relations. Draw-round station losses carry per-entry/per-turn receipts. Paid directed race-pair choices recheck current fleets and political edges. Seeking Knowledge uses native draw exhaustion followed by private exact hand-entry discard selection and conflict continuation, permitting older hand cards. See `docs/table-politics-five.md` for exact printings, dated evidence, lifetime and validation details.
+
+
+### Recovery constraints and paid healing
+
+Typed aftermath recovery constraints now attach an optional host-controller release action, block readying, charge the source ability selected for participation, or price readying by current Destiny marks. Release IDs bind the source entry, exact host entry and quoted amount; Ready choices reuse the existing pay/decline continuation. Temporary Inner Circle treatment uses a generation-bound native row receipt and ends at the recovery boundary, including control changes, departure and Event reversal. Per-damage character healing fees charge the actual recipient's controller, respect damage floors/non-healing exceptions, and participate in natural-heal and optional healer-budget validation. Exact enabled printings and the reviewed evidence/validation worksheet are in `docs/recovery-constraints-five.md`. Paralyzing Injury was not enabled; its restoration issue is recorded separately in the backlog.
+
+Ulkesh Kosh's neutralized discard protection is scoped to ordinary supporting cleanup (R2:p128:e5, 2 February 1999). Explicit card discards, timed discards and discard costs remain authoritative and can open ordinary discard responses. Full-restoration choices also reserve recipient-side healing prices before offering heal/both, while preserving affordable attachment-only choices.

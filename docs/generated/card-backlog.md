@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 644 blocked printings; 40 assessed; 604 unreviewed. 136 work packages cover the assessed sample. These are not 136 missing engine primitives.
+Current generated pool: 624 blocked printings; 40 assessed; 584 unreviewed. 140 work packages cover the assessed sample. These are not 140 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,86 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### recovery-constraints-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Paid recovery constraints, source-ability participation fees, temporary Inner Circle treatment and recipient-side healing prices.
+
+Cards:
+
+- Electron Incantation (owner:435; aftermath; enabled)
+- Futility (owner:560; aftermath; enabled)
+- Medical Assistance (owner:892; event; enabled)
+- Shakat (owner:1345; character; enabled)
+- The Price of Fame (owner:1503; aftermath; enabled)
+
+Existing code to inspect: docs/recovery-constraints-five.md; R1 Ready p10, aftermath pp13/18, Heal p22, Limited p37; R2:p71:e12/e13,p123:e4,p134:e10.
+
+Remaining assessment/work: Complete: exactly owner:435,560,892,1345,1503 enabled. Full suite 27869/331 files and matrix 18932 pass with zero failures/skips; compiler and two deck tests pass. Pool 1092 enabled /624 blocked /13 overlay-linked; immutable exact-five audit passes. R2:p128:e5 scopes Ulkesh cleanup protection; restoration choices respect Shakat payment. No unfinished batch.
+
+Acceptance focus: Actual aftermath target/payer choices; undefined printed costs and printed-versus-current prices; non-ambassador participants and source ability selection; exact recipient/entry/amount quotes; paid or declined Ready choices; treatment recovery, control/departure/reversal and snapshots; healing payer, point counts and compound budgets; all five matrix layers and full regression.
+
+### table-politics-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Uncontrolled fixed-opposition global challenges, suspended trade and sponsor rating, paid directed race tensions, ordinary multiside agenda declaration and additional draw/discard conflicts.
+
+Cards:
+
+- Babylon 5 Unrest (owner:115; enhancement; enabled)
+- Commerce Raiding (owner:252; enhancement; enabled)
+- Peace In Our Time (owner:1075; agenda; enabled)
+- Power Politics (owner:1118; agenda; enabled)
+- Seeking Knowledge (owner:1315; enhancement; enabled)
+
+Existing code to inspect: docs/table-politics-five.md; R1 Conflict pp11–12, Agendas p17, Global pp16/36; R2:p20:e2,p47:e5/e6,p50:e6,p90:e9.
+
+Remaining assessment/work: Complete: 43 native, five MatchSession and 50 exact-printing matrix checks pass. Final full regression: 27,750 tests across 329 files, all 18,875 matrix cases, zero failures/skips. Typecheck clean; two default-deck tests pass. Actual Draw-boundary and Civil War single-faction targeting regressions retained. Exact-five immutable audit passes. Pool 1087 enabled /629 blocked /13 overlay-linked. No unfinished work remains; stop this invocation after these five.
+
+Acceptance focus: Ordinary versus additional declaration capacity, uncontrolled targets, original entry discard, directed race pairs/current fleet prices, supported-player choices/tied leaders, complete-ten reward margins, arbitrary private hand discards, snapshots, source teardown, all five matrix layers and full regression.
+
+### medical-services-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Finite shared repair and severe-token allocation, generation-bound restorative payments, native base-Military fleet recovery, public paid proxy healing and independent from-play discard provenance.
+
+Cards:
+
+- Bloodied but Unbowed (owner:152; event; enabled)
+- Fleet Support Base (owner:524; enhancement; enabled)
+- Healing Artifact (owner:624; enhancement; enabled)
+- Lazarenn (owner:781; character; enabled)
+- Nhuk/Vrek (owner:995; character; enabled)
+
+Existing code to inspect: docs/medical-services-five.md; R1 repair, healing, damage and base abilities; R2:p79:e7/e8,p13:e10,p80:e6,p82:e8,p140:e7.
+
+Remaining assessment/work: Completed exactly five. 60 native, five MatchSession, all 50 exact-printing matrix checks and the named No Escape regression pass. Full suite 27652 tests /327 files including all 18825 matrix cases passes, with zero failures or skips. Typecheck, two deck tests, regenerated coverage/triage/inventory/backlog and the exact-five immutable 1729-printing audit pass. Pool 1082 enabled /634 blocked /13 overlay-linked. No unfinished work. Reuse finite damage-token allocation, public proxy pricing, original-entry discard provenance, base-Military recovery and this-turn damage receipt history across repair.
+
+Acceptance focus: Base versus neutralized current and printed Military; text-cost reversal and entry guards; per-action total repair budget and unchanged damage history; zero quantities and healthy recipients; original-owner costs, precise severe-token conservation and neutralization; paid foreign actor versus controller, proper race/species and repeated non-rotation actions; real client confirmation, snapshots and all matrix layers.
+
+### casualty-aftermaths-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Generation-bound casualty aftermath settlements, current Soul Hunter costs, optional Inner Circle sacrifices and Doom-holder conversions, original printed participation history, current attack-strength qualification and continuing foreign-character sponsorship restrictions.
+
+Cards:
+
+- Harvest Souls (owner:621; aftermath; enabled)
+- Martyr (owner:872; aftermath; enabled)
+- Overwhelming Emotions (owner:1057; aftermath; enabled)
+- Racial Hatred (owner:1187; aftermath; enabled)
+- Renowned Victory (owner:1229; aftermath; enabled)
+
+Existing code to inspect: docs/casualty-aftermaths-five.md; R1 p5,p13 and glossary; R2:p70:e1,p7:e11,p96:e1/e2; D02 explicit-target precedence.
+
+Remaining assessment/work: Completed exactly five. 49 native, five client and all 50 exact-printing matrix cases pass. Full regression 27537 tests /325 files including all 18775 matrix cases passes, zero failures or skips; typecheck and two deck tests pass. Coverage, triage, inventory, backlog and the exact-five immutable 1729-printing audit pass. Pool 1077 enabled /639 blocked /13 overlay-linked. No unfinished work in this batch. Reuse generation-bound aftermath choices, original printed source-ability casualty snapshots, current pre-attack Military history, per-target copy limits and source-dependent sponsorship policy.
+
+Acceptance focus: Actual supporting row versus support role; native Soul Hunter classification and rotation; zero-to-N protected sacrifices and exact surviving Doom holders; printed versus continuous/current quantities; current pre-attack fleet strength, repeated and aftermath-induced neutralizations; initiator versus arbitrary faction, original ownership and Kosh exception; source blanking/departure; per-target copy limits; saved choices, scoped receipts and all five matrix layers.
 
 ### casualty-interventions-five
 
@@ -587,7 +667,7 @@ Cards:
 
 Existing code to inspect: R2:p86:e12 (1999-03-25); R1 incompatible marks; docs/elder-aftermath-five.md.
 
-Remaining assessment/work: Keep blocked. A simple temporary mark-hiding aura is insufficient: restoration is attempted exactly once when Paralyzing Injury leaves, and an incompatible Shadow mark is permanently lost even if the opposing Vorlon mark later disappears. Healing itself must still succeed.
+Remaining assessment/work: Keep blocked. A simple temporary mark-hiding aura is insufficient: restoration is attempted exactly once when Paralyzing Injury leaves, and an incompatible Shadow mark is permanently lost even if the opposing Vorlon mark later disappears. Healing itself must still succeed. Recovery-constraints-five reviewed but did not enable this printing: simultaneous restoration/new-grant handling still needs a source-backed ordering/choice review; Shakat replaced it in that batch. See docs/recovery-constraints-five.md.
 
 Acceptance focus: Direct/printed/attached marks; source/host generations; healing and neutralization; source departure and blanking; one-shot restoration under faction compatibility; no delayed mark resurrection; native choices, snapshots and reversal.
 

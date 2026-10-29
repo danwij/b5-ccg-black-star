@@ -30,6 +30,7 @@ import { pickCardMesh } from "./card-picking";
 import { StarAmbience } from "./star-ambience";
 import { CARD_BACK_URL, renderFaceCanvases } from "./card-textures";
 import { cardTextOutlineLabel, cycleCardTextOutline, getCardTextOutline } from "../card-text-outline";
+import { cycleCardTextTexture, getCardTextTexture } from "../card-text-texture";
 import { demoDeckForPreview, opponentDeckForPreview } from "./demo-deck";
 import {
   actionAvailability,
@@ -355,6 +356,7 @@ export class TablePreviewScreen {
       { id: "stars", label: `Star ambience: ${this.starAmbienceEnabled ? "On" : "Off"}`, disabled: false },
       { id: "style", label: `Preview: ${this.previewStyle === "place" ? "In place" : "Side"}`, disabled: false },
       { id: "text-outline", label: this.updatingTextOutline ? "Text outline: Updating…" : `Text outline: ${cardTextOutlineLabel()}`, disabled: this.updatingTextOutline },
+      { id: "text-texture", label: this.updatingTextOutline ? "Text texture: Updating…" : `Text texture: ${getCardTextTexture()}`, disabled: this.updatingTextOutline },
       { id: "back", label: "Back", disabled: false },
     );
     return actions;
@@ -389,7 +391,7 @@ export class TablePreviewScreen {
     else if (id === "reset") this.commit(resetDemo(this.state));
     else if (id === "camera") this.commit(cycleCamera(this.state));
     else if (id === "motion") this.commit(toggleReducedMotion(this.state));
-    else if (id === "text-outline") void this.changeTextOutline();
+    else if (id === "text-outline" || id === "text-texture") void this.changeTextAppearance(id);
     else if (id === "stars") {
       this.starAmbienceEnabled = !this.starAmbienceEnabled;
       this.starAmbience?.update(0, this.starAmbienceEnabled, this.state.reducedMotion);
@@ -404,15 +406,16 @@ export class TablePreviewScreen {
     }
   }
 
-  private async changeTextOutline(): Promise<void> {
+  private async changeTextAppearance(id: "text-outline" | "text-texture"): Promise<void> {
     if (this.updatingTextOutline) return;
-    cycleCardTextOutline();
+    if (id === "text-outline") cycleCardTextOutline();
+    else cycleCardTextTexture();
     this.updatingTextOutline = true;
     this.textOutlineError = "";
     this.syncView();
     this.handlers.onAccessibility();
     try {
-      const canvases = await renderFaceCanvases([...this.faces.values()], getCardTextOutline());
+      const canvases = await renderFaceCanvases([...this.faces.values()], getCardTextOutline(), getCardTextTexture());
       if (this.closing) return;
       for (const [id, canvas] of canvases) {
         this.faceCanvases.set(id, canvas);
@@ -428,7 +431,7 @@ export class TablePreviewScreen {
       const hovered = this.state?.cards.find((card) => card.instanceId === this.hoverId);
       if (hovered && this.sidePreview?.isVisible) this.showSidePreview(hovered);
     } catch {
-      this.textOutlineError = "Could not update text outlines. Try again.";
+      this.textOutlineError = "Could not update card text appearance. Try again.";
     } finally {
       this.updatingTextOutline = false;
       if (!this.closing) {
@@ -457,7 +460,7 @@ export class TablePreviewScreen {
     });
     this.aspect = Math.max(this.canvas.clientWidth, 1) / Math.max(this.canvas.clientHeight || 1, 1);
     this.cameraFrame = this.framedCamera(this.state.camera);
-    const canvases = await renderFaceCanvases([...deck, ...opponentDeck], getCardTextOutline());
+    const canvases = await renderFaceCanvases([...deck, ...opponentDeck], getCardTextOutline(), getCardTextTexture());
     for (const [id, canvas] of canvases) this.faceCanvases.set(id, canvas);
     if (this.closing) throw new Error("The 3D preview closed before it finished loading.");
 
@@ -761,7 +764,7 @@ export class TablePreviewScreen {
     const help = bodyText("hand-help", 14, 76);
     help.text = "Hover to read • Click to select\nDrag onto table to play\nEscape cancels a drag";
     stack.addControl(help);
-    for (const id of ["draw", "play", "inspect", "reset", "camera", "motion", "stars", "style", "text-outline", "back"]) {
+    for (const id of ["draw", "play", "inspect", "reset", "camera", "motion", "stars", "style", "text-outline", "text-texture", "back"]) {
       const button = this.makeButton(id, id);
       this.buttons.set(id, button);
       stack.addControl(button);

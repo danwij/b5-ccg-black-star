@@ -6552,7 +6552,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     fleet.zone = "support";
     fleet.faceDown = false;
     const base = catalogMap().get(fleet.definitionId)!.printedAbilities.military ?? 4;
-    fleet.normalDamage = Math.ceil(base / 2);
+    engine["addNormalDamage"](fleet,Math.ceil(base / 2));
     const conflict: ConflictState = {
       revealedCardId: null,
       id: "noesc-conflict",

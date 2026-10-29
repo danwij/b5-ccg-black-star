@@ -37,14 +37,14 @@ float stars(vec2 uv, float density, float seed) {
   float point = max(core, rays * 0.9);
   // Deep, unsynchronised 6–10 second fades, retaining the same peak opacity.
   float twinkle = 0.52 + 0.48 * sin(time * (0.65 + random.y * 0.325) + random.x * 6.283);
-  return point * step(0.188, random.x) * (0.45 + random.y * 0.55) * twinkle;
+  return point * step(0.0662, random.x) * (0.45 + random.y * 0.55) * twinkle;
 }
 
 void main() {
   vec2 uv = vUV * vec2(1.2, 1.0);
   vec2 drift = vec2(time * 0.00035, time * 0.00012);
-  float starLight = stars(uv + drift, 24.0, 2.0) * 0.55
-                  + stars(uv + drift * 0.55, 39.0, 17.0) * 0.30;
+  float starLight = stars(uv + drift, 24.0, 2.0) * 0.6325
+                  + stars(uv + drift * 0.55, 39.0, 17.0) * 0.345;
 
   // One quiet, short trail per 78-second cycle, with a long empty interval.
   float cycle = floor(time / 78.0);

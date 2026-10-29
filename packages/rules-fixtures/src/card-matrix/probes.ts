@@ -1,3 +1,7 @@
+import {refs as recoveryConstraintRefs,probeRecoveryConstraint} from "../recovery-constraints-five-fixtures";
+import {refs as tablePoliticsRefs,probeTablePolitics} from "../table-politics-five-fixtures";
+import {medicalRefs,probeMedical} from "../medical-services-five-fixtures";
+import {casualtyAftermathRefs,probeCasualtyAftermath} from "../casualty-aftermaths-five-fixtures";
 import {casualtyRefs,probeCasualty} from "../casualty-interventions-five-fixtures";
 import {destinationRefs,probeDestination} from "../discard-destinations-five-fixtures";
 import {politicalIds,probePolitical} from "../political-interventions-five-fixtures";
@@ -362,6 +366,10 @@ export function probeSpot(plan: CardTestPlan): void {
  * attack exchange / participation / influence floors.
  */
 export function probeCore(plan: CardTestPlan): void {
+  if(recoveryConstraintRefs[plan.card.id]){probeRecoveryConstraint(plan.card);return;}
+  if(tablePoliticsRefs[plan.card.id]){probeTablePolitics(plan.card);return;}
+  if(medicalRefs[plan.card.id]){probeMedical(plan.card);return;}
+  if(casualtyAftermathRefs[plan.card.id]){probeCasualtyAftermath(plan.card);return;}
   if(casualtyRefs[plan.card.id]){probeCasualty(plan.card);return;}
   if(destinationRefs[plan.card.id]){probeDestination(plan.card);return;}
   if(politicalIds.includes(plan.card.id)){probePolitical(plan.card);return;}
@@ -482,6 +490,10 @@ export function probeCore(plan: CardTestPlan): void {
  * Also asserts the nearest illegal neighbor when a target kind exists.
  */
 export function probeMechanism(plan: CardTestPlan): void {
+  if(recoveryConstraintRefs[plan.card.id]){probeRecoveryConstraint(plan.card);return;}
+  if(tablePoliticsRefs[plan.card.id]){probeTablePolitics(plan.card);return;}
+  if(medicalRefs[plan.card.id]){probeMedical(plan.card);return;}
+  if(casualtyAftermathRefs[plan.card.id]){probeCasualtyAftermath(plan.card);return;}
   if(casualtyRefs[plan.card.id]){probeCasualty(plan.card);return;}
   if(destinationRefs[plan.card.id]){probeDestination(plan.card);return;}
   if(politicalIds.includes(plan.card.id)){probePolitical(plan.card);return;}
@@ -2574,6 +2586,10 @@ export function probeMechanism(plan: CardTestPlan): void {
  * Asserts type eligibility and, for fleet-AOE aftermaths, that each fleet is a participant target.
  */
 export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefinition, interactType: CardType): void {
+  if(recoveryConstraintRefs[plan.card.id]){probeRecoveryConstraint(plan.card,counterpart);return;}
+  if(tablePoliticsRefs[plan.card.id]){probeTablePolitics(plan.card,counterpart);return;}
+  if(medicalRefs[plan.card.id]){probeMedical(plan.card,counterpart);return;}
+  if(casualtyAftermathRefs[plan.card.id]){probeCasualtyAftermath(plan.card,counterpart);return;}
   if(casualtyRefs[plan.card.id]){probeCasualty(plan.card,counterpart);return;}
   if(destinationRefs[plan.card.id]){probeDestination(plan.card,counterpart);return;}
   if(politicalIds.includes(plan.card.id)){probePolitical(plan.card,counterpart);return;}
@@ -2974,6 +2990,10 @@ export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefini
  * Layer: property — short sequence keeps invariants after the card is in the match.
  */
 export function probeProperty(plan: CardTestPlan): void {
+  if(recoveryConstraintRefs[plan.card.id]){probeRecoveryConstraint(plan.card);return;}
+  if(tablePoliticsRefs[plan.card.id]){probeTablePolitics(plan.card);return;}
+  if(medicalRefs[plan.card.id]){probeMedical(plan.card);return;}
+  if(casualtyAftermathRefs[plan.card.id]){probeCasualtyAftermath(plan.card);return;}
   if(casualtyRefs[plan.card.id]){probeCasualty(plan.card);return;}
   if(destinationRefs[plan.card.id]){probeDestination(plan.card);return;}
   if(politicalIds.includes(plan.card.id)){probePolitical(plan.card);return;}

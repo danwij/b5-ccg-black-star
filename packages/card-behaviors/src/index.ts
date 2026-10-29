@@ -119,6 +119,7 @@ export type EffectOp =
   | { op:"bankSponsorshipDiscount"; amount:number; trait?:string; race?:string }
   | { op:"addConstructionToken" }
   | { op: "loseBabylonInfluence"; amount: number }
+  | { op:"medicalAssistance" }
   | { op: "addMarksPerOutcomeMargin"; mark: MarkName; base: number; per: number }
   | { op: "neutralizeWithSevereFromMarks"; actorMark: MarkName; targetMark: MarkName }
   | { op: "gainInfluenceOtherFactionsOfTargetRace"; amount: number }
@@ -146,6 +147,10 @@ export type EffectOp =
   | { op: "drawThenBottomHand"; draw: number; bottom: number }
   | { op: "discardHandTypeOrShow"; cardType: "character" | "fleet" | "group" | "event" | "enhancement" | "aftermath"; amount: number }
   | { op: "repairLedFleet"; leadershipMultiplier: number }
+  | { op:"casualtyAftermath";kind:CasualtyAftermathKind;conflictId:string;payerId?:string;victims?:Array<{id:string;generation:number}>;marks?:Array<{id:string;generation:number;count:number}> }
+  | { op:"peaceTension" }
+  | { op:"medicalService";kind:MedicalServiceKind }
+  | { op:"fleetRecovery" }
   | { op: "removeDamage"; amount: number; kind: "normal" | "severe"; repair?: boolean; withoutHealing?:boolean }
   | { op: "halveTargetAbilities" }
   | { op: "damagePerTargetDoomAndLostAftermath" }
@@ -551,6 +556,7 @@ export interface AbilityActionSpec {
 export type CasualtyTreatmentKind="expendable"|"subversion"|"suicide"|"not-for-you";
 
 export interface EventBehavior {
+  medicalAssistance?:boolean;
   casualtyTreatment?:CasualtyTreatmentKind;
   politicalIntervention?:"armistice"|"truce"|"popular-war"|"skip-ready";
   afterAttackParticipation?:boolean;
@@ -613,7 +619,7 @@ export interface EventBehavior {
   targetPrintedCostPayment?: { multiplier: number; minimum?: number; vorlonRequirement?: boolean };
   promoteOwnLoyalConspiracy?: boolean;
   chooseInfluence?: "military-strength" | "next-turn-investment" | "draw-return" | "return-half" | "reveal-agendas" | "per-player-inspection";
-  effectTextCost?: "ready-neutral-characters" | "intrigue-conflicts";
+  effectTextCost?: "ready-neutral-characters" | "intrigue-conflicts" | "fleet-recovery";
   variableInfluence?: VariableInfluenceSpec;
   requireTargetAmbassador?: boolean;
   requireUnmarkedTargetInMarkedFaction?: MarkName[];
@@ -744,7 +750,11 @@ export interface DiscardRecoveryAction {
   purge?: {from:"faction" | "source";mark:"destiny" | "non-doom"};
 }
 
+export type MedicalServiceKind="repair"|"artifact"|"lazarenn"|"nhuk";
 export interface ActivatedBehavior {
+  peaceTension?:boolean;
+  medicalService?:MedicalServiceKind;
+  otherPlayerInfluenceCost?:number;
   negateFreeTradeChaos?:number;
   purgeFactionMarkCost?:{mark:MarkName;amount:number};
   targetSupportingWarLocation?:boolean;
@@ -949,6 +959,8 @@ export type DamageProtectionSpec =
   | { kind: "reduce"; amount: number; targetRace: string; scope: "all-damage" | "attacked" };
 
 export interface CharacterBehavior {
+  healingInfluencePerDamage?:number;
+  soulHunter?:boolean;
   readyVorlonRequirementIncrease?:number;
   discardWithFactionMarks?:MarkName[];
   damageOnElderMarkedPlay?:number;
@@ -1148,6 +1160,7 @@ export interface CharacterBehavior {
   /** While this character is in play, these marks cannot be purged (Ulkesh → Vorlon). */
   blockPurgeMarksWhileInPlay?: MarkName[];
   /** Discard effects fail while this character is neutralized (Ulkesh). */
+  /** Ordinary neutralized supporting cleanup only; explicit discards still apply (R2:p128:e5). */
   cannotDiscardWhileNeutralized?: boolean;
   /**
    * Any seat may spend an even amount of influence to give this character ±half that
@@ -1363,7 +1376,11 @@ export interface EnhancementBehavior {
   influenceOnlyPower?: "target" | "global";
   discardForUnrestMultiple?: number;
   untargetableByEvents?: boolean;
-  generatedDiscardConflict?: boolean;
+  generatedDiscardConflict?: boolean|{type:string;automaticOpposition:number};
+  additionalConflictSource?:"knowledge";
+  suspendAllFreeTrade?:boolean;
+  directSponsorRatingBonus?:number;
+  babylonDrawLoss?:number;
   participantCapAtUnrest?: {unrest:number;cap:number};
   hostRace?: string;
   requireHostRaces?: string[];
@@ -1874,7 +1891,10 @@ export interface EnhancementOpenControlByPurge {
   until: "endOfTurn";
 }
 
+export type CasualtyAftermathKind = "harvest"|"martyr"|"emotions"|"hatred"|"renowned";
 export interface AftermathBehavior {
+  recoveryConstraint?:"incantation"|"futility"|"fame";
+  casualtySettlement?:CasualtyAftermathKind;
   lineOfDuty?:boolean;
   warSurrender?:boolean;
   benefitSettlement?:"opportunity"|"rise";
@@ -1897,7 +1917,7 @@ export interface AftermathBehavior {
   nextTurnCharacterPenaltyOnLoss?:number;
   hostActionStartPayment?:{cost:number;otherwiseZero:AbilityName};
   simpleAmbassadorTarget?:boolean;
-  settlement?:"front-page"|"rivalry"|"techno-virus"|"rumors"|"damned";
+  settlement?:"front-page"|"rivalry"|"techno-virus"|"rumors"|"damned"|"incantation";
   recovery?:"enhancements"|"conflict-casualties"|"loyal-character"|"replacement-character";
   cancelCouncilVoteOnBallot?:boolean;
   readyHealing?:{normal:number;severe:number};
@@ -2099,7 +2119,7 @@ export interface AftermathBehavior {
   /** Well Publicized: initiator must have gained influence from this conflict. */
   requireInitiatorGainedInfluenceFromConflict?: boolean;
   /**
-   * No Escape: participant-fleet target must have damage ≥ half printed Military.
+   * No Escape: participant-fleet target received normal damage this turn >= half base Military (R2:p80:e6).
    */
   requireTargetDamageAtLeastHalfMilitary?: boolean;
   /**
@@ -2218,6 +2238,7 @@ export interface ContingencyBehavior {
 }
 
 export interface AgendaBehavior {
+  declarationConflict?:{type:string;cost:number;behaviorId:string};
   fleetMilitaryWhenAttackingRace?:{race:string;amount:number};
   powerFromTensionToward?:string;
   onCaptureRaceGain?:{race:string;amount:number};
@@ -2350,6 +2371,28 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"event.level-the-playing-field",event:{influenceCost:1,target:"character-or-fleet",recordEffects:true,ops:[{op:"participationPolicy",kind:"highest"}]}}),
   behavior({id:"event.not-our-concern",event:{influenceCost:5,target:"faction",allowSelfFactionTarget:true,minTargetUnrest:3,recordEffects:true,ops:[{op:"participationPolicy",kind:"own-conflicts"}]}}),
   behavior({id:"event.not-in-vain",event:{influenceCost:4,target:"character",recordEffects:true,ops:[{op:"participationPolicy",kind:"full-ability"}]}}),
+  behavior({id:"character.shakat",character:{healingInfluencePerDamage:1}}),
+  behavior({id:"event.medical-assistance",event:{influenceCost:1,target:"character",medicalAssistance:true,recordEffects:true,ops:[{op:"medicalAssistance"}]}}),
+  behavior({id:"aftermath.futility",aftermath:{recoveryConstraint:"futility",uniquePerHost:true,requireTargetInitiatorFaction:true,needsWon:false,failedMarginAtLeast:10,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,target:"any-participant",participantTypes:["character"],requireNotAmbassador:true,allowParticipantLeaders:true,validateTargetEntries:true,remainsInPlay:true,ops:[]}}),
+  behavior({id:"aftermath.the-price-of-fame",aftermath:{recoveryConstraint:"fame",uniquePerHost:true,requireTargetInitiatorFaction:true,needsWon:false,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,target:"any-participant",participantTypes:["character"],allowParticipantLeaders:true,validateTargetEntries:true,remainsInPlay:true,ops:[]}}),
+  behavior({id:"aftermath.electron-incantation",aftermath:{recoveryConstraint:"incantation",uniquePerHost:true,settlement:"incantation",participantTypes:["character","fleet","location"],needsWon:null,needsParticipant:true,anyPlayerMayPlay:true,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,target:"any-participant",allowParticipantLeaders:true,validateTargetEntries:true,remainsInPlay:true,ops:[]}}),
+  behavior({id:"enhancement.babylon-5-unrest",enhancement:{global:true,babylonDrawLoss:1,generatedDiscardConflict:{type:"diplomacy",automaticOpposition:5}}}),
+  behavior({id:"enhancement.commerce-raiding",enhancement:{global:true,suspendAllFreeTrade:true,directSponsorRatingBonus:1,generatedDiscardConflict:{type:"military",automaticOpposition:10}}}),
+  behavior({id:"agenda.peace-in-our-time",agenda:{hidden:false,major:false,blocksStandardVictory:false,powerPerBabylonInfluence:3,activated:{rotate:false,allowRotated:true,target:"none",influenceCost:10,validateTargets:true,peaceTension:true,ops:[{op:"peaceTension"}]}}}),
+  behavior({id:"agenda.power-politics",agenda:{hidden:false,major:false,blocksStandardVictory:false,ambassadorAbilityBonus:{ability:"diplomacy",amount:1},declarationConflict:{type:"diplomacy",cost:9,behaviorId:"conflict.power-politics-generated"}}}),
+  behavior({id:"conflict.power-politics-generated",conflict:{conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:true,war:false,automaticOpposition:0,chooseSupportedSide:true,rewardUniqueLeadingSideInfluence:2,onWin:[]}}),
+  behavior({id:"enhancement.seeking-knowledge",enhancement:{targetFaction:true,additionalConflictSource:"knowledge"}}),
+  behavior({id:"conflict.printed-knowledge",conflict:{conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,onWin:[]}}),
+  behavior({id:"event.bloodied-but-unbowed",event:{influenceCost:0,target:"fleet",effectTextCost:"fleet-recovery",recordEffects:true,ops:[{op:"fleetRecovery"}]}}),
+  behavior({id:"enhancement.fleet-support-base",enhancement:{attachTo:"location",activated:{rotate:true,target:"none",validateTargets:true,medicalService:"repair",ops:[{op:"medicalService",kind:"repair"}]}}}),
+  behavior({id:"enhancement.healing-artifact",enhancement:{global:true,activated:{rotate:true,target:"none",validateTargets:true,medicalService:"artifact",ops:[{op:"medicalService",kind:"artifact"}]}}}),
+  behavior({id:"character.lazarenn",character:{activated:{rotate:true,anyPlayer:true,otherPlayerInfluenceCost:5,target:"none",validateTargets:true,medicalService:"lazarenn",ops:[{op:"medicalService",kind:"lazarenn"}]}}}),
+  behavior({id:"character.nhuk-vrek",character:{activated:{rotate:false,allowRotated:true,target:"none",validateTargets:true,medicalService:"nhuk",ops:[{op:"medicalService",kind:"nhuk"}]}}}),
+  behavior({id:"aftermath.harvest-souls",aftermath:{...{needsWon:null,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:true,useSelectedFilter:false,anyPlayerMayPlay:true,validateTargetEntries:true,ops:[]},immediatePerTarget:true,casualtySettlement:"harvest",target:"own-ambassador",needsParticipant:true,anyPlayerMayPlay:false}}),
+  behavior({id:"aftermath.martyr",aftermath:{...{needsWon:null,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:true,useSelectedFilter:false,anyPlayerMayPlay:true,validateTargetEntries:true,ops:[]},immediatePerTarget:true,casualtySettlement:"martyr",target:"none"}}),
+  behavior({id:"aftermath.overwhelming-emotions",aftermath:{...{needsWon:null,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:true,useSelectedFilter:false,anyPlayerMayPlay:true,validateTargetEntries:true,ops:[]},immediatePerTarget:true,casualtySettlement:"emotions",target:"any-participant",allowParticipantLeaders:true,participantTypes:["character"]}}),
+  behavior({id:"aftermath.racial-hatred",aftermath:{...{needsWon:null,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:true,useSelectedFilter:false,anyPlayerMayPlay:true,validateTargetEntries:true,ops:[]},casualtySettlement:"hatred",target:"any-faction",immediate:false,remainsInPlay:true,factionAftermath:true}}),
+  behavior({id:"aftermath.renowned-victory",aftermath:{...{needsWon:null,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:true,useSelectedFilter:false,anyPlayerMayPlay:true,validateTargetEntries:true,ops:[]},uniquePerHost:true,casualtySettlement:"renowned",target:"any-ambassador",hostGrantsPrintedMarks:true,needsWon:true,conflictTypes:["military"],immediate:false,remainsInPlay:true,anyPlayerMayPlay:true}}),
   behavior({id:"event.expendable",event:{influenceCost:1,target:"character",casualtyTreatment:"expendable",recordEffects:true,ops:[{op:"casualtyTreatment",kind:"expendable"}]}}),
   behavior({id:"event.subversion",event:{influenceCost:7,target:"none",casualtyTreatment:"subversion",recordEffects:true,ops:[{op:"casualtyTreatment",kind:"subversion"}]}}),
   behavior({id:"event.suicide-run",event:{influenceCost:0,target:"character",casualtyTreatment:"suicide",recordEffects:true,ops:[{op:"casualtyTreatment",kind:"suicide"}]}}),
@@ -2889,8 +2932,8 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "character.blue-narn", character: { sponsorAsNeutral: true, activated: { target: "none", rotate: true, validateTargets: true, orderedDiscard: "top-to-deck", endReadyInfluenceCost: 7, ops: [] } } }),
   behavior({ id: "enhancement.galens-crystal-ball", enhancement: { attachTo: "character", hostControl: "any", allowNeutralizedHost: true, uniquePerHost: true, requireHostTrait: "Techno-mage", activated: { target: "none", rotate: true, validateTargets: true, orderedDiscard: "bottom-to-deck", ops: [] } } }),
   behavior({ id: "character.lhim-dram", character: { activated: { target: "none", rotate: false, allowRotated: true, allowNeutralized: true, validateTargets: true, orderedDiscard: "play-event", ops: [] } } }),
-  behavior({ id: "character.rogue-soul-hunter", character: { forbidSponsorRaces: ["Minbari"], activated: { target: "none", rotate: true, validateTargets: true, orderedDiscard: "borrow-character", ops: [] } } }),
-  behavior({ id: "character.soul-hunter", character: { forbidSponsorRaces: ["Minbari"], activated: { target: "none", rotate: true, validateTargets: true, orderedDiscard: "borrow-character", ops: [] } } }),
+  behavior({ id: "character.rogue-soul-hunter", character: { soulHunter:true, forbidSponsorRaces: ["Minbari"], activated: { target: "none", rotate: true, validateTargets: true, orderedDiscard: "borrow-character", ops: [] } } }),
+  behavior({ id: "character.soul-hunter", character: { soulHunter:true, forbidSponsorRaces: ["Minbari"], activated: { target: "none", rotate: true, validateTargets: true, orderedDiscard: "borrow-character", ops: [] } } }),
   behavior({ id: "enhancement.badge-gloves", enhancement: { attachTo: "character", allowNeutralizedHost: true, uniquePerHost: true, requireHostTrait: "Psi Corps", hostGrantsPrintedMarks: true, hostAttackResistPerInnerCircleTrait: "Psi Cop" } }),
   behavior({ id: "enhancement.triluminary", enhancement: { attachTo: "character", hostControl: "any", allowNeutralizedHost: true, uniquePerHost: true, requireHostAmbassadorRace: "Minbari", hostGrantsPrintedMarks: true, hostAbility: { ability: "diplomacy", amount: 2 }, tensionCap: { from: "Minbari", toward: "Human", max: 4 } } }),
   behavior({ id: "enhancement.dwindling-resources", enhancement: { blockFleetRepair: { sponsorBelowLocations: 3, discardAtLoyalLocations: 3 } } }),

@@ -3,6 +3,7 @@ import type { OwnerCardFace } from "@b5/card-catalog/face";
 import { CARD_FRAME_HEIGHT, CARD_FRAME_WIDTH } from "@b5/card-catalog/face";
 import { composeCard } from "../card-view";
 import type { CardTextOutline } from "../card-text-outline";
+import type { CardTextTexture } from "../card-text-texture";
 
 /** Fixed face size. Height keeps the printed frame aspect. */
 export const FACE_TEXTURE_WIDTH = 768;
@@ -15,7 +16,7 @@ export const CARD_BACK_URL = "/assets/graphics/cardback.webp";
  * The offscreen Pixi renderer is destroyed before Babylon starts so the page does not keep a third WebGL context.
  * Texture sources in the shared asset cache are left alone.
  */
-export async function renderFaceCanvases(faces: readonly OwnerCardFace[], textOutline: CardTextOutline = "off"): Promise<Map<string, HTMLCanvasElement>> {
+export async function renderFaceCanvases(faces: readonly OwnerCardFace[], textOutline: CardTextOutline = "off", textTexture: CardTextTexture = "Original"): Promise<Map<string, HTMLCanvasElement>> {
   const unique: OwnerCardFace[] = [];
   const seen = new Set<string>();
   for (const face of faces) {
@@ -50,7 +51,7 @@ export async function renderFaceCanvases(faces: readonly OwnerCardFace[], textOu
 
   try {
     for (const face of unique) {
-      painted.set(face.id, await renderOne(app, face, textOutline));
+      painted.set(face.id, await renderOne(app, face, textOutline, textTexture));
     }
   } finally {
     app?.destroy(true, { children: true });
@@ -81,11 +82,11 @@ export function fallbackFaceCanvas(
   return canvas;
 }
 
-async function renderOne(app: Application | null, face: OwnerCardFace, textOutline: CardTextOutline): Promise<HTMLCanvasElement> {
+async function renderOne(app: Application | null, face: OwnerCardFace, textOutline: CardTextOutline, textTexture: CardTextTexture): Promise<HTMLCanvasElement> {
   if (!app) return fallbackFaceCanvas(face.name);
   let root: Awaited<ReturnType<typeof composeCard>> | null = null;
   try {
-    root = await composeCard(face, FACE_TEXTURE_WIDTH, undefined, { awaitArtwork: true, textOutline });
+    root = await composeCard(face, FACE_TEXTURE_WIDTH, undefined, { awaitArtwork: true, textOutline, textTexture });
     const extracted = app.renderer.extract.canvas(root);
     const copy = document.createElement("canvas");
     copy.width = FACE_TEXTURE_WIDTH;
