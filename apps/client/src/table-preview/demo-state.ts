@@ -38,6 +38,8 @@ export interface DemoMotion {
 }
 
 export interface DemoState {
+  /** Shared station value for the isolated preview, separate from either seat. */
+  babylon5Influence: number;
   faces: DemoFace[];
   opponentFaces: DemoFace[];
   cards: DemoCard[];
@@ -73,6 +75,7 @@ export function createDemoState(faces: readonly DemoFace[], options?: DemoOption
     ? [...presentSeat(list, "player", "demo"), ...presentSeat(opponentList, "opponent", "opp")]
     : [...dealSeat(list, "player", "demo"), ...dealSeat(opponentList, "opponent", "opp")];
   return {
+    babylon5Influence: 4,
     faces: list,
     opponentFaces: opponentList,
     cards,

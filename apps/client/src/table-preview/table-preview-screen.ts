@@ -28,6 +28,7 @@ import {
 } from "@babylonjs/gui";
 import { pickCardMesh } from "./card-picking";
 import { StarAmbience } from "./star-ambience";
+import { buildBabylonStation } from "./babylon-station";
 import { CARD_BACK_URL, renderFaceCanvases } from "./card-textures";
 import { cardTextOutlineLabel, cycleCardTextOutline, getCardTextOutline } from "../card-text-outline";
 import { cycleCardTextTexture, getCardTextTexture } from "../card-text-texture";
@@ -137,6 +138,9 @@ export class TablePreviewScreen {
   private inspectText: TextBlock | null = null;
   private nameText: TextBlock | null = null;
   private countText: TextBlock | null = null;
+  private stationAnchor: AbstractMesh | null = null;
+  private stationInfluenceText: TextBlock | null = null;
+  private stationLabel: Rectangle | null = null;
   private reasonText: TextBlock | null = null;
   private hoverId: string | null = null;
   private hoverCopy: TransformNode | null = null;
@@ -298,6 +302,9 @@ export class TablePreviewScreen {
     this.engine?.onContextLostObservable.removeCallback(this.handleLost);
     this.ui?.dispose();
     this.scene?.dispose();
+    this.stationAnchor = null;
+    this.stationInfluenceText = null;
+    this.stationLabel = null;
     this.starAmbience = null;
     this.engine?.dispose();
     this.engine = null;
@@ -371,6 +378,7 @@ export class TablePreviewScreen {
       selected ? selected.name : "No card selected",
       `Deck ${counts.deck}, hand ${counts.hand}, table ${counts.table}`,
       `Opponent hand ${opponent.hand}, table ${opponent.table}`,
+      `Babylon 5 influence ${state.babylon5Influence} (preview)`,
     ];
     const reason = standingReason(state);
     if (reason) lines.push(reason);
@@ -500,6 +508,7 @@ export class TablePreviewScreen {
     this.starAmbience = new StarAmbience(scene);
     this.buildCards(scene, canvases, shadows);
     this.buildDivider(scene);
+    this.stationAnchor = buildBabylonStation(scene).anchor;
     this.buildGui(scene);
     this.snapAll();
     this.syncView();
@@ -737,6 +746,22 @@ export class TablePreviewScreen {
     const ui = AdvancedDynamicTexture.CreateFullscreenUI("preview-ui", true, scene);
     this.ui = ui;
 
+    const stationLabel = new Rectangle("babylon-5-influence");
+    this.stationLabel = stationLabel;
+    stationLabel.width = "182px";
+    stationLabel.height = "54px";
+    stationLabel.cornerRadius = 6;
+    stationLabel.thickness = 1;
+    stationLabel.color = "#63839c";
+    stationLabel.background = "#10202d";
+    stationLabel.isHitTestVisible = false;
+    ui.addControl(stationLabel);
+    stationLabel.linkWithMesh(this.stationAnchor);
+    stationLabel.linkOffsetY = 42;
+    this.stationInfluenceText = bodyText("station-influence", 16, 50);
+    this.stationInfluenceText.isHitTestVisible = false;
+    stationLabel.addControl(this.stationInfluenceText);
+
     const panel = new Rectangle("controls");
     panel.width = "280px";
     panel.height = "100%";
@@ -932,6 +957,8 @@ export class TablePreviewScreen {
     }
     this.advanceHover(this.state.reducedMotion ? 1000 : Math.min(dt, 64));
     this.pulsePreviewBorder(dt);
+    if (this.stationLabel) this.stationLabel.isVisible = !this.state.inspectingId && !this.hoverCopy
+      && this.state.motion?.kind !== "inspect-open" && this.state.motion?.kind !== "inspect-close";
     this.starAmbience?.update(dt, this.starAmbienceEnabled, this.state.reducedMotion);
     this.scene.render();
   }
@@ -1068,6 +1095,7 @@ export class TablePreviewScreen {
     const counts = zoneCounts(state);
     const opponent = zoneCounts(state, "opponent");
     this.nameText.text = selected ? selected.name : "No card selected";
+    if (this.stationInfluenceText) this.stationInfluenceText.text = `BABYLON 5\nInfluence ${state.babylon5Influence} · Preview`;
     this.countText.text = `Deck ${counts.deck}   Hand ${counts.hand}   Table ${counts.table}\nOpponent hand ${opponent.hand}   table ${opponent.table}`;
     this.reasonText.text = this.textOutlineError || standingReason(state);
     for (const action of this.getActions()) {
