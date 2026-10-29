@@ -1,13 +1,13 @@
 # Generated blocked-card inventory
 
-Generated: 2026-10-29T16:22:51.341Z
+Generated: 2026-10-29T17:58:55.347Z
 
 ## Totals
 
 | State | Count |
 | --- | ---: |
-| Enabled | 1097 |
-| Blocked | 619 |
+| Enabled | 1102 |
+| Blocked | 614 |
 | Overlay-linked (normalized) | 13 |
 | Owner printings | 1729 |
 
@@ -15,9 +15,9 @@ Generated: 2026-10-29T16:22:51.341Z
 
 - **conflict**: 142
 - **event**: 114
-- **enhancement**: 96
+- **enhancement**: 95
 - **character**: 94
-- **agenda**: 60
+- **agenda**: 56
 - **contingency**: 40
 - **aftermath**: 39
 - **group**: 14
@@ -26,24 +26,24 @@ Generated: 2026-10-29T16:22:51.341Z
 
 ## Blocked by triage bucket (multi-label)
 
-- **influence-economy**: 206
-- **activated-rotate**: 180
-- **marks**: 158
+- **influence-economy**: 205
+- **activated-rotate**: 177
+- **marks**: 155
 - **sponsorship-replace**: 146
 - **conflict-declare**: 142
 - **damage-attack**: 107
-- **agenda**: 86
-- **enhancement-attach**: 82
+- **agenda**: 82
+- **enhancement-attach**: 81
 - **aftermath-targeting**: 79
 - **vote-isa-war-civil**: 54
 - **contingency**: 52
-- **search-shuffle**: 42
-- **complex-unclassified**: 29
+- **search-shuffle**: 41
+- **complex-unclassified**: 28
 - **psi-corps**: 13
 
 ## Blocked by reason class
 
-- **needs-manual-worksheet**: 619
+- **needs-manual-worksheet**: 614
 
 ## Sample blocked rows (first 80 by type then name)
 
@@ -119,7 +119,6 @@ Generated: 2026-10-29T16:22:51.341Z
 | agenda | Meddling with Others | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, sponsorship-replace, agenda] wave=replace-a |
 | agenda | Media Mogul | — | Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, agenda] wave=replace-attach |
 | agenda | Nobody Can Stop Us | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, psi-corps, agenda] wave=politics |
-| agenda | Not Without a Fight | — | Blocked: Needs manual behavior worksheet. buckets=[activated-rotate, agenda] wave=blocked |
 | agenda | Onslaught | — | Blocked: Needs manual behavior worksheet. buckets=[search-shuffle, activated-rotate, agenda] wave=blocked |
 | agenda | Order Above All | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, activated-rotate, agenda] wave=blocked |
 | agenda | Our Own People First | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, agenda] wave=replace-attach |
@@ -129,5 +128,6 @@ Generated: 2026-10-29T16:22:51.341Z
 | agenda | Rise of the Republic | — | Blocked: Needs manual behavior worksheet. buckets=[agenda] wave=blocked |
 | agenda | Rule By the Masses | — | Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, activated-rotate, agenda] wave=replace-attach |
 | agenda | Safety in Numbers | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, agenda] wave=blocked |
+| agenda | Search for a Home | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, search-shuffle, activated-rotate, agenda] wave=blo |
 
-_Full blocked set: 619 definitions in owner-pool.json with coverage blocked._
+_Full blocked set: 614 definitions in owner-pool.json with coverage blocked._

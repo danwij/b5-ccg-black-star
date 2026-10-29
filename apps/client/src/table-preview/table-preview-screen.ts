@@ -1,4 +1,6 @@
 import type { OwnerCardFace } from "@b5/card-catalog/face";
+import type { CardPlacementPreview, VisualPlacementRequest } from "@b5/rules-api";
+import { placementPose, visualCardPose } from "./placement-geometry";
 import {
   ArcRotateCamera,
   Color3,
@@ -62,7 +64,6 @@ import {
   handFocusPose,
   handDragPose,
   inspectPose,
-  layoutPose,
   tableDivider,
   motionDuration,
   sampleCardMotion,
@@ -119,6 +120,11 @@ type InfluenceKey = "babylon5Influence" | "vorlonInfluence" | "shadowInfluence";
  * this class only poses meshes and screen-space controls.
  */
 export class TablePreviewScreen {
+  private placementContext = "";
+  private placementToken = 0;
+  private placementRequest: AbortController | null = null;
+  private readonly destinations = new Map<string, { mesh: AbstractMesh; label: Rectangle }>();
+  private hoveredDestination: string | null = null;
   private readonly stats: PreviewStats = {
     frameTimesMs: [],
     textureCount: 0,
@@ -174,10 +180,14 @@ export class TablePreviewScreen {
     if (!this.state || !this.scene || event.button !== 0 || this.state.motion || this.state.inspectingId) return;
     const p = this.pointerPoint(event);
     if (p.x < 292 || this.pointerOverSidePreview(p.x, p.y, p.width, p.height)) return;
+    const destination = this.pickDestination(p.x, p.y);
+    if (destination) { this.commit(playSelected(this.state, destination)); return; }
     const id = cardIdOf(pickCardMesh(this.scene, p.x, p.y));
     const card = this.state.cards.find((entry) => entry.instanceId === id);
     if (!card || this.hidesFace(card)) return;
+    if (this.state.placement?.preview.targets.length && card.zone === "table") return;
     const previous = this.state.selectedId;
+    if (card.zone === "hand" && previous === card.instanceId && !this.state.placement?.preview.targets.length) this.placementContext = "";
     this.commit(selectCard(this.state, card.instanceId));
     if (card.zone === "hand" && card.seat === "player") {
       this.drag = { id: card.instanceId, pointerId: event.pointerId, x: p.x, y: p.y, active: false, previous };
@@ -196,8 +206,9 @@ export class TablePreviewScreen {
       this.hoverFromPointer(this.nodes.get(drag.id)?.front ?? null);
       return;
     }
-    if (p.x > 292 && p.x < p.width - 24 && p.y > p.height * 0.18 && p.y < p.height * 0.7 && actionAvailability(this.state).play) {
-      this.commit(playSelected(this.state));
+    const destination = p.x > 292 && !this.pointerOverSidePreview(p.x, p.y, p.width, p.height) ? this.pickDestination(p.x, p.y) : null;
+    if (destination && actionAvailability(this.state).play) {
+      this.commit(playSelected(this.state, destination));
     } else this.restoreDrag(drag);
   };
   private restoreDrag(drag: { id: string; previous: string | null }): void {
@@ -228,11 +239,22 @@ export class TablePreviewScreen {
       if (event.pointerId !== this.drag.pointerId) return;
       this.drag.active ||= Math.hypot(x - this.drag.x, y - this.drag.y) > 8;
       if (this.drag.active) {
+        this.dismissHover();
         this.hoverTweens.delete(this.drag.id);
-        this.canvas.style.cursor = "grabbing";
+        this.hoveredDestination = x > 292 && !this.pointerOverSidePreview(x, y, bounds.width, bounds.height) ? this.pickDestination(x, y) : null;
+        this.canvas.style.cursor = this.hoveredDestination ? "copy" : "no-drop";
+        this.paintDestinations();
         this.applyPose(this.drag.id, handDragPose(x / bounds.width * 2 - 1, 1 - y / bounds.height * 2, this.poseOf(this.drag.id), this.cameraFrame));
       }
       return;
+    }
+    if (this.state.placement?.preview.targets.length && x > 292 && !this.state.inspectingId && !this.state.motion) {
+      this.hoveredDestination = this.pickDestination(x, y);
+      this.paintDestinations();
+      // Keep targets in their table poses while the player is choosing a destination.
+      const mesh = pickCardMesh(this.scene, x, y);
+      const card = this.state.cards.find(entry => entry.instanceId === cardIdOf(mesh));
+      if (card?.zone === "table" || this.hoveredDestination) { this.clearHover(); return; }
     }
     if (x < 292 || this.pointerOverSidePreview(x, y, bounds.width, bounds.height) || this.state.inspectingId || this.state.motion) {
       if (!this.pointerOverSidePreview(x, y, bounds.width, bounds.height)) this.clearHover();
@@ -242,6 +264,8 @@ export class TablePreviewScreen {
   };
   private readonly onCanvasLeave = () => {
     if (this.drag) return;
+    this.hoveredDestination = null;
+    this.paintDestinations();
     this.clearHover();
   };
 
@@ -291,6 +315,9 @@ export class TablePreviewScreen {
     if (this.closing) return;
     this.cancelDrag();
     this.closing = true;
+    this.placementToken++;
+    this.placementRequest?.abort();
+    this.clearDestinations();
     this.stats.running = false;
     if (window.__b5TablePreview === this.stats) delete window.__b5TablePreview;
     this.canvas.removeEventListener("webglcontextlost", this.onCanvasLost);
@@ -357,6 +384,8 @@ export class TablePreviewScreen {
       { id: "play", label: "Play selected", disabled: !gate.play },
       { id: "inspect", label: "Inspect", disabled: !gate.inspect },
     ];
+    if (!state.motion && !state.inspectingId && state.placement?.sourceId === state.selectedId)
+      actions.push(...state.placement.preview.targets.map(target => ({ id: `target:${target.id}`, label: `Play on ${target.label}`, disabled: !gate.play })));
     if (state.inspectingId) actions.push({ id: "close", label: "Close inspection", disabled: false });
     actions.push(
       { id: "reset", label: "Reset", disabled: false },
@@ -397,7 +426,11 @@ export class TablePreviewScreen {
       return;
     }
     if (id === "draw") this.commit(draw(this.state));
-    else if (id === "play") this.commit(playSelected(this.state));
+    else if (id === "play") {
+      const targets = this.state.placement?.preview.targets ?? [];
+      this.commit(playSelected(this.state, targets.length === 1 ? targets[0]!.id : undefined));
+    }
+    else if (id.startsWith("target:")) this.commit(playSelected(this.state, id.slice(7)));
     else if (id === "inspect") this.commit(inspectSelected(this.state));
     else if (id === "close") this.commit(closeInspect(this.state));
     else if (id === "reset") this.commit(resetDemo(this.state));
@@ -789,7 +822,8 @@ export class TablePreviewScreen {
     stack.addControl(this.nameText);
     stack.addControl(this.countText);
     const help = bodyText("hand-help", 14, 76);
-    help.text = "Hover to read • Click to select\nDrag onto table to play\nEscape cancels a drag";
+    help.height = "112px";
+    help.text = "Select to show destinations\nDrop or tap a highlighted target\nEscape cancels a drag\nPlacement demo: no turn timing, payments or card effects";
     stack.addControl(help);
     for (const id of ["draw", "play", "inspect", "reset", "camera", "motion", "stars", "style", "text-outline", "text-texture", "back"]) {
       const button = this.makeButton(id, id);
@@ -1025,25 +1059,7 @@ export class TablePreviewScreen {
     const card = state.cards.find((entry) => entry.instanceId === instanceId);
     if (!card) return { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0 } };
     if (state.inspectingId === instanceId) return inspectPose(this.cameraFrame);
-    const counts = zoneCounts(state, card.seat);
-    const tableCards = state.cards
-      .filter((entry) => entry.seat === card.seat && entry.zone === "table")
-      .map((entry) => ({
-        instanceId: entry.instanceId,
-        name: entry.name,
-        primaryType: entry.primaryType,
-        ambassador: entry.ambassador,
-      }));
-    return layoutPose({
-      zone: card.zone,
-      order: card.order,
-      handCount: counts.hand,
-      deckCount: counts.deck,
-      seat: card.seat,
-      instanceId: card.instanceId,
-      tableCards,
-      camera: this.cameraFrame,
-    });
+    return visualCardPose(state, instanceId, this.cameraFrame);
   }
 
   private applyPose(instanceId: string, pose: CardPose): void {
@@ -1086,6 +1102,7 @@ export class TablePreviewScreen {
   }
 
   private syncView(): void {
+    this.refreshPlacement();
     const state = this.state;
     if (!state || !this.nameText || !this.countText || !this.reasonText || !this.inspectPanel || !this.inspectText) return;
     const selected = state.cards.find((card) => card.instanceId === state.selectedId);
@@ -1116,6 +1133,109 @@ export class TablePreviewScreen {
       const focused = id === this.focused && button.isEnabled;
       button.thickness = focused ? 3 : 1;
       button.color = focused ? "#f4e7c5" : "#8aa0b4";
+    }
+    this.paintDestinations();
+  }
+
+  private refreshPlacement(): void {
+    const state = this.state;
+    const source = state?.cards.find(card => card.instanceId === state.selectedId && card.seat === "player" && card.zone === "hand");
+    if (!state || !source || state.motion || state.inspectingId) {
+      if (this.placementContext) { this.placementToken++; this.placementRequest?.abort(); }
+      this.placementContext = "";
+      this.clearDestinations();
+      if (state) this.state = { ...state, placement: undefined };
+      return;
+    }
+    const request: VisualPlacementRequest = { sourceId: source.instanceId,
+      cards: state.cards.filter(card => card.zone === "table" || (card.seat === "player" && card.zone === "hand"))
+        .map(card => ({ id: card.instanceId, definitionId: card.definitionId, seat: card.seat,
+          zone: card.zone as "hand" | "table", ambassador: card.ambassador, attachedTo: card.attachedTo })) };
+    const context = JSON.stringify(request);
+    if (context === this.placementContext) { this.drawDestinations(); return; }
+    this.placementContext = context;
+    this.placementRequest?.abort();
+    const controller = new AbortController();
+    this.placementRequest = controller;
+    const token = ++this.placementToken;
+    this.state = { ...state, placement: { sourceId: source.instanceId, preview: { targets: [], reason: "Checking destinations…" } } };
+    this.clearDestinations();
+    void (async () => {
+      let preview: CardPlacementPreview;
+      try {
+        const response = await fetch("/lab/placement", { method: "POST", headers: { "content-type": "application/json" }, body: context, signal: controller.signal });
+        if (!response.ok) throw new Error("Placement query failed.");
+        preview = await response.json() as CardPlacementPreview;
+      } catch {
+        preview = { targets: [], reason: "Destinations are unavailable. Select the card again to retry." };
+      }
+      if (this.closing || token !== this.placementToken || !this.state || this.state.selectedId !== source.instanceId) return;
+      this.state = { ...this.state, placement: { sourceId: source.instanceId, preview } };
+      this.syncView();
+      this.handlers.onAccessibility();
+    })();
+  }
+
+  private clearDestinations(): void {
+    for (const { mesh, label } of this.destinations.values()) { label.dispose(); mesh.dispose(false, true); }
+    this.destinations.clear();
+    this.hoveredDestination = null;
+  }
+
+  private drawDestinations(): void {
+    this.clearDestinations();
+    const state = this.state;
+    if (!state || !this.scene || !this.ui || !actionAvailability(state).play) return;
+    const source = state.cards.find(card => card.instanceId === state.selectedId);
+    if (!source || state.placement?.sourceId !== source.instanceId) return;
+    for (const target of state.placement.preview.targets) {
+      const pose = target.kind === "card" ? this.poseOf(target.id) : placementPose(state, source, target, this.cameraFrame);
+      const mesh = MeshBuilder.CreatePlane(`destination:${target.id}`, { width: CARD_WIDTH * 1.2, height: CARD_HEIGHT * 1.15 }, this.scene);
+      mesh.position.set(pose.position.x, pose.position.y - CARD_THICKNESS / 2 + 0.003, pose.position.z);
+      mesh.rotation.set(Math.PI / 2, 0, pose.rotation.z);
+      const material = unlitColor(`destination:${target.id}`, this.scene, new Color3(0.25, 0.92, 0.68));
+      material.alpha = 0.3;
+      material.backFaceCulling = false;
+      mesh.material = material;
+      mesh.isPickable = target.kind === "area";
+      mesh.metadata = { destinationId: target.id };
+      const label = new Rectangle(`destination-label:${target.id}`);
+      label.width = "180px";
+      label.height = "44px";
+      label.thickness = 2;
+      label.cornerRadius = 5;
+      label.color = "#57ebbc";
+      label.background = "#102b25";
+      label.isPointerBlocker = false;
+      const text = new TextBlock(`destination-text:${target.id}`, `✓ ${target.label}`);
+      text.color = "#dcfff0";
+      text.fontSize = 14;
+      text.textWrapping = true;
+      text.isPointerBlocker = false;
+      label.addControl(text);
+      this.ui.addControl(label);
+      label.linkWithMesh(mesh);
+      label.linkOffsetY = -62;
+      this.destinations.set(target.id, { mesh, label });
+    }
+    this.paintDestinations();
+  }
+
+  private pickDestination(x: number, y: number): string | null {
+    if (!this.scene || !this.state || !actionAvailability(this.state).play) return null;
+    const sourceId = this.state.selectedId;
+    const pick = this.scene.pick(x, y, mesh => mesh.isPickable &&
+      ((Boolean(mesh.metadata?.cardId) && mesh.metadata.cardId !== sourceId) || Boolean(mesh.metadata?.destinationId)), false);
+    const id = pick?.pickedMesh?.metadata?.destinationId ?? pick?.pickedMesh?.metadata?.cardId;
+    return id && this.destinations.has(id) ? id : null;
+  }
+
+  private paintDestinations(): void {
+    for (const [id, { mesh, label }] of this.destinations) {
+      const active = id === this.hoveredDestination || this.focused === `target:${id}`;
+      label.color = active ? "#ffffff" : "#57ebbc";
+      label.thickness = active ? 4 : 2;
+      if (mesh.material) mesh.material.alpha = active ? 0.65 : 0.3;
     }
   }
 

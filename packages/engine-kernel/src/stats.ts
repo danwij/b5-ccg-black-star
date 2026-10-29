@@ -68,7 +68,8 @@ export function conditionalAttachedMarkTotal(state: MatchState, host: CardInstan
     const effect = getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.character?.ledFleetMark;
     return sum + (effect?.mark === mark ? effect.amount : 0);
   }, 0);
-  return councilAmbassadorPolicies(state,host,catalog).reduce((n,rule)=>n+(rule.marks?.[mark]??0),0) + ownAmount + (mark === "strife" && elderFleetAssaultActive(state, host, catalog) ? 1 : 0) + leading + Object.values(state.instances).reduce((sum, source) => {
+  const ambassadorAgendaMarks=state.factions.some(seat=>seat.seatId===host.controllerSeat && seat.ambassadorInstanceId===host.id)?activeAgendaPolicies(state,host.controllerSeat,catalog).reduce((n,e)=>n+(e.ambassadorMarks?.[mark]??0),0):0;
+  return ambassadorAgendaMarks + councilAmbassadorPolicies(state,host,catalog).reduce((n,rule)=>n+(rule.marks?.[mark]??0),0) + ownAmount + (mark === "strife" && elderFleetAssaultActive(state, host, catalog) ? 1 : 0) + leading + Object.values(state.instances).reduce((sum, source) => {
     if (source.attachedTo !== host.id || source.neutralized || (source.zone !== "support" && source.zone !== "innerCircle") || cardTextBlanked(state, source, catalog)) return sum;
     const enhancement=getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.enhancement;
     const typeMark=enhancement?.hostMarkWhileConflictType;
@@ -1046,7 +1047,7 @@ export function powerOf(
   if (state && catalog) {
     const bound = state.influenceOnlyAgendaBindings?.some(binding => binding.seatId === entry.seatId && state.instances[binding.agendaId]?.zone === "agenda" && state.instances[binding.agendaId].entryGeneration === binding.generation);
     const restricted = tableEnhancements(state,catalog).some(({source,effect}) => effect.influenceOnlyPower === "global" || (effect.influenceOnlyPower === "target" && factionEnhancementSeats(state,source,{textActive:card=>!cardTextBlanked(state,card,catalog),identity:card=>catalog.get(card.definitionId)?.identityKey??card.definitionId}).includes(entry.seatId)));
-    if (bound || restricted) return composePower({influenceRating:rating,bankedPower:0,agendaPower:0,powerPenalty:0},"influence-only");
+    if ((bound || restricted) && !activeAgendaPolicies(state,entry.seatId,catalog).some(agenda=>agenda.ignoreInfluenceOnlyPower)) return composePower({influenceRating:rating,bankedPower:0,agendaPower:0,powerPenalty:0},"influence-only");
   }
   let penalty = 0;
   if (state && catalog) {
@@ -1068,6 +1069,15 @@ export function powerOf(
     let sourcePower=0;
     if (per) sourcePower += Math.floor(effectiveBabylonInfluence(state, catalog) / per);
     const agenda = definition && getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId])?.agenda;
+    if(agenda?.powerFromFactionMarks)sourcePower+=agenda.powerFromFactionMarks.reduce((n,mark)=>n+factionMarkCount(state,entry,mark,catalog),0);
+    if(agenda?.powerPerFactionMark)sourcePower+=Math.floor(factionMarkCount(state,entry,agenda.powerPerFactionMark.mark,catalog)/agenda.powerPerFactionMark.per);
+    if(agenda?.powerPerForeignLostAftermath){
+      const count=Object.values(state.instances).filter(card=>{
+        const def=catalog.get(card.definitionId)!;if(!["support","innerCircle","agenda"].includes(card.zone) || (card.convertedCardType??def.primaryType)!=="aftermath" || !(card.convertedSubtypes??def.subtypes).some(t=>t.toLowerCase()==="lost"))return false;
+        const host=card.attachedTo?state.instances[card.attachedTo]:undefined,target=host && ["support","innerCircle","agenda"].includes(host.zone)?host.controllerSeat:card.enhancedFactionSeat;
+        return !!target && target!==entry.seatId && state.factions.some(f=>f.seatId===target&&!f.eliminated);
+      }).length;sourcePower+=Math.floor(count/agenda.powerPerForeignLostAftermath);
+    }
     if(agenda?.powerFromTensionToward)sourcePower+=state.tensions[tensionKey(entry.race,agenda.powerFromTensionToward)]??2;
     if(agenda?.babylonPowerAfterPrewarTwenty && (state.babylonReachedTwentyBeforeShadowWar || (!state.shadowWar && !state.shadowWarHasBegun && !state.shadowVorlonInfluenceLocked && effectiveBabylonInfluence(state,catalog)>=20)))sourcePower+=effectiveBabylonInfluence(state,catalog);
     const readyTotal=agenda?.powerPerReadyCharacterAbilityTotal;

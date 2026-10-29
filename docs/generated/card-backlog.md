@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 619 blocked printings; 40 assessed; 579 unreviewed. 141 work packages cover the assessed sample. These are not 141 missing engine primitives.
+Current generated pool: 614 blocked printings; 41 assessed; 573 unreviewed. 143 work packages cover the assessed sample. These are not 143 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,42 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### safety-ambassador-interpretation
+
+Classification: rules-clarification-needed. Currently blocked: 1.
+
+Capability: Distinguish the printed Non-Aligned ambassador power condition from biological species resistance.
+
+Cards:
+
+- Safety in Numbers (owner:1269; agenda; blocked)
+
+Existing code to inspect: R1 Non-Aligned: Species Ambassador versus Faction Ambassador; docs/peace-and-order-five.md.
+
+Remaining assessment/work: Keep blocked. R1 explicitly says card references to an ambassador mean a faction ambassador, while this card power clause is often informally read as Species Ambassadors. No dated card-specific R2/RE clarification was found. Do not enable a species-power interpretation by assumption; the attempted branch was withdrawn and replaced by Transcendence in peace-and-order-five.
+
+Acceptance focus: Resolve the exact role intended by the power clause before implementation; retain independent unique-species resistance, loyalty, Inner Circle membership, attacked participant and rounding tests.
+
+### peace-and-order-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Agenda resource power, complete opposition actions, faction-mark searches, mark-count power overrides and alternative major victory.
+
+Cards:
+
+- Elder Races Triumph (owner:432; enhancement; enabled)
+- Not Without a Fight (owner:1019; agenda; enabled)
+- Transcendence (owner:1558; agenda; enabled)
+- Servants of Order (owner:1322; agenda; enabled)
+- To Make a Stand (owner:1542; agenda; enabled)
+
+Existing code to inspect: docs/peace-and-order-five.md; R1 agendas/marks/victory/rounding; R2:p28:e13,p69:e9,p83:e10,p106:e4.
+
+Remaining assessment/work: Completed exactly five. 53 native and five MatchSession cases, all 140 owned matrix cases and 340 expanded cost/power matrix cases pass. Full suite 28225 tests /342 files including all 19152 matrix cases passes, zero failures or skips. Typecheck and two deck tests pass. Exact-five immutable 1729-printing audit passes; pool 1102 enabled /614 blocked /13 overlay-linked. No unfinished work. Safety in Numbers remains blocked under its separate ambassador interpretation group.
+
+Acceptance focus: Exact current mark and elder amounts; no double-counted bestowals; empty first-match searches and native purge choices; source/target/row/role lifetime; ordinary versus supplied opposition; unique power/mark leaders; source-independent alternative victory; Major restrictions, snapshots, reversals and full matrix/regression.
 
 ### home-council-five
 

@@ -232,6 +232,17 @@ export interface ChoiceOption {
   label: string;
 }
 
+/** Spatial guidance for the isolated visual table, without turn timing or payment. */
+export interface CardPlacementPreview {
+  targets: Array<{ id: string; kind: "card" | "area"; label: string; seat?: "player" | "opponent" }>;
+  reason: string;
+}
+
+export interface VisualPlacementRequest {
+  sourceId: string;
+  cards: Array<{ id: string; definitionId: string; seat: "player" | "opponent"; zone: "hand" | "table"; ambassador?: boolean; attachedTo?: string }>;
+}
+
 export interface LegalDecisionDescription {
   decisionId: string;
   kind: string;

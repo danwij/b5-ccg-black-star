@@ -7,6 +7,7 @@ import { WebSocketServer } from "ws";
 import type { ClientMessage } from "@b5/protocol";
 import { GameGateway } from "./gateway";
 import { SqliteMatchStore } from "./sqlite-match-store";
+import { visualPlacement } from "./visual-placement";
 
 const root = process.cwd();
 const ownerCatalog = loadOwnerCatalog(join(root, "data.sqlite"), join(root, "card_images"));
@@ -86,6 +87,26 @@ const gateway = new GameGateway(store);
 const sockets = new Map<string, Set<import("ws").WebSocket>>();
 
 const server = createServer((request, response) => {
+  if (request.method === "POST" && request.url === "/lab/placement") {
+    const chunks: Buffer[] = [];
+    let size = 0;
+    request.on("data", (chunk: Buffer) => {
+      size += chunk.length;
+      if (size <= 32768) chunks.push(chunk);
+    });
+    request.on("end", () => {
+      try {
+        if (size > 32768) throw new Error("Visual table is too large.");
+        const result = visualPlacement(JSON.parse(Buffer.concat(chunks).toString()));
+        response.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
+        response.end(JSON.stringify(result));
+      } catch {
+        response.writeHead(400, { "content-type": "application/json" });
+        response.end(JSON.stringify({ targets: [], reason: "Unable to read this visual table." }));
+      }
+    });
+    return;
+  }
   if (request.url === "/sources/published-card-errata.pdf") {
     response.writeHead(200, { "content-type": "application/pdf" });
     createReadStream(join(root, "rule_books", "2. Enginechanges.pdf")).pipe(response);

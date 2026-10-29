@@ -1,3 +1,4 @@
+import {peaceOrderRefs,probePeaceOrder} from "../peace-and-order-five-fixtures";
 import {homeCouncilRefs,probeHomeCouncil} from "../home-council-five-fixtures";
 import {refs as recoveryConstraintRefs,probeRecoveryConstraint} from "../recovery-constraints-five-fixtures";
 import {refs as tablePoliticsRefs,probeTablePolitics} from "../table-politics-five-fixtures";
@@ -367,6 +368,7 @@ export function probeSpot(plan: CardTestPlan): void {
  * attack exchange / participation / influence floors.
  */
 export function probeCore(plan: CardTestPlan): void {
+  if(peaceOrderRefs[plan.card.id]){probePeaceOrder(plan.card);return;}
   if(homeCouncilRefs[plan.card.id]){probeHomeCouncil(plan.card);return;}
   if(recoveryConstraintRefs[plan.card.id]){probeRecoveryConstraint(plan.card);return;}
   if(tablePoliticsRefs[plan.card.id]){probeTablePolitics(plan.card);return;}
@@ -492,6 +494,7 @@ export function probeCore(plan: CardTestPlan): void {
  * Also asserts the nearest illegal neighbor when a target kind exists.
  */
 export function probeMechanism(plan: CardTestPlan): void {
+  if(peaceOrderRefs[plan.card.id]){probePeaceOrder(plan.card);return;}
   if(homeCouncilRefs[plan.card.id]){probeHomeCouncil(plan.card);return;}
   if(recoveryConstraintRefs[plan.card.id]){probeRecoveryConstraint(plan.card);return;}
   if(tablePoliticsRefs[plan.card.id]){probeTablePolitics(plan.card);return;}
@@ -2589,6 +2592,7 @@ export function probeMechanism(plan: CardTestPlan): void {
  * Asserts type eligibility and, for fleet-AOE aftermaths, that each fleet is a participant target.
  */
 export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefinition, interactType: CardType): void {
+  if(peaceOrderRefs[plan.card.id]){probePeaceOrder(plan.card,counterpart);return;}
   if(homeCouncilRefs[plan.card.id]){probeHomeCouncil(plan.card,counterpart);return;}
   if(recoveryConstraintRefs[plan.card.id]){probeRecoveryConstraint(plan.card,counterpart);return;}
   if(tablePoliticsRefs[plan.card.id]){probeTablePolitics(plan.card,counterpart);return;}
@@ -2994,6 +2998,7 @@ export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefini
  * Layer: property — short sequence keeps invariants after the card is in the match.
  */
 export function probeProperty(plan: CardTestPlan): void {
+  if(peaceOrderRefs[plan.card.id]){probePeaceOrder(plan.card);return;}
   if(homeCouncilRefs[plan.card.id]){probeHomeCouncil(plan.card);return;}
   if(recoveryConstraintRefs[plan.card.id]){probeRecoveryConstraint(plan.card);return;}
   if(tablePoliticsRefs[plan.card.id]){probeTablePolitics(plan.card);return;}

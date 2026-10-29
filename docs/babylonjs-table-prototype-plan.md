@@ -4,6 +4,10 @@ Source brief: [3d Engine plan.md](3d%20Engine%20plan.md).
 
 This does not change the rules profile, card enablement, or match protocol. The player-visible result is a home entry labeled as a visual demo: compare three viewing angles, draw into a hand, play onto the table, and read a card. A later decision about driving Babylon from match observations is out of scope.
 
+The preview now queries `POST /lab/placement` when a hand card is selected. An isolated engine probe resolves reviewed printing overlays and reuses enhancement/contingency host predicates and the event target flow. Supported card targets and landing areas receive green markers with text labels. Tap a marker, drag onto its destination, or use the accessible target action to place the card. Other drops restore the previous selection. Late responses are ignored after selection changes, reset, inspection or disposal. Restart the server after updating to add this endpoint.
+
+This is spatial guidance, not a live match: payment, turn timing and card effects are not applied. Unsupported printings and choices requiring absent conflict/history context show a reason and cannot be dropped onto arbitrary areas. Newly placed characters use the supporting area; targeted cards remain visually stacked at their chosen host.
+
 ## Acceptance flow
 
 From Home, open **3D Table Preview**. The demo starts with 5 hand cards, 3 face-up table cards, and a face-down deck, built from a fixed 24-card slice of the already fetched catalog (repeat definitions if fewer than 24 faces have artwork). Default camera is 50° above the table. Then: draw, select, play into the next free slot, inspect, close, reset, and Back to Home. Hand stops at 10 and the table at 12, with a visible reason. Reset and Back stay available during motion and leave no extra listeners or render loops.

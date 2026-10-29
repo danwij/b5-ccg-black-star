@@ -76,6 +76,7 @@ const BOARD_NEAR_Y = -0.52;
 const BOARD_FAR_Y = 0.78;
 
 export interface FieldCard {
+  placementArea?: string;
   instanceId: string;
   name: string;
   primaryType: string;
@@ -260,6 +261,7 @@ function playerPose(
 export type FieldRegion = "agenda" | "ambassador" | "inner-circle" | "aftermath" | "supporting";
 
 export function fieldRegion(card: FieldCard): FieldRegion {
+  if (card.placementArea === "support") return "supporting";
   if (card.ambassador) return "ambassador";
   if (card.primaryType === "Agenda") return "agenda";
   if (card.primaryType === "Aftermath") return "aftermath";

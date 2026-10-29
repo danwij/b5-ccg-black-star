@@ -4,7 +4,7 @@ import type { AbilityName, MarkName, CardType } from "@b5/rules-api";
 export const ORIGINAL_HOST_DAMAGE_PRINTINGS:ReadonlySet<string>=new Set(["owner:1081"]);
 
 /** Reviewed predicates for a filtered main-deck search. */
-export type DeckSearchFilter = "location" | "contingency" | "conspiracy-requirement" | "brakiri-ambassador" | "brakiri-character-or-fleet" | "character" | "character-enhancement" | "fleet-enhancement";
+export type DeckSearchFilter = "location" | "contingency" | "vorlon-requirement-or-picture" | "conspiracy-requirement" | "brakiri-ambassador" | "brakiri-character-or-fleet" | "character" | "character-enhancement" | "fleet-enhancement";
 
 export type CombatRestriction = "no-attacks-on-actor-characters" | "no-psi-attacks" | "no-attack" | "no-being-attacked" | "no-attack-damage" | "no-damage-when-attacked" | "no-large-fleet-attackers" | "ignore-leader-military";
 
@@ -752,6 +752,11 @@ export interface DiscardRecoveryAction {
 
 export type MedicalServiceKind="repair"|"artifact"|"lazarenn"|"nhuk";
 export interface ActivatedBehavior {
+  targetNonIrrevocableEnhancement?:boolean;
+
+  requireElderAboveBabylon?:boolean;
+  requireForeignConflictTargetingActor?:boolean;
+
   peaceTension?:boolean;
   medicalService?:MedicalServiceKind;
   otherPlayerInfluenceCost?:number;
@@ -1289,6 +1294,8 @@ export interface GroupBehavior {
 /** Enhancement continuous / activated effects. */
 export interface HostBoostSpec { abilities: AbilityName[]; amount:number; influenceCost?:number; rotateSource?:boolean; hostActs?:boolean; oncePerTurn?:boolean; endDamage?:number; }
 export interface EnhancementBehavior {
+  elderMarkVictoryThreshold?:number;
+
   powerWhileInPlay?:number;
   conflictWinCounter?: string;
   forbidOpposedElderSupport?: boolean;
@@ -2238,6 +2245,16 @@ export interface ContingencyBehavior {
 }
 
 export interface AgendaBehavior {
+  sponsorMinimumInfluence?:number;
+  powerFromFactionMarks?:MarkName[];
+  ignoreInfluenceOnlyPower?:boolean;
+  victoryUniqueHighestPower?:boolean;
+
+  activatedChoices?:ActivatedBehavior[];
+  ambassadorMarks?:Partial<Record<MarkName,number>>;
+  powerPerFactionMark?:{mark:MarkName;per:number};
+  powerPerForeignLostAftermath?:number;
+
   homeAmbassadorSponsorOnly?:boolean;
   vacantCouncilVote?:boolean;
   sponsorOwnRaceFactionCount?:number;
@@ -2352,6 +2369,7 @@ export function activatedOf(behavior: Behavior | undefined): ActivatedBehavior |
 
 /** Activated options on characters, groups and aftermaths. */
 export function characterActivatedChoices(behavior: Behavior | undefined): ActivatedBehavior[] {
+  if (behavior?.agenda?.activatedChoices?.length) return [...behavior.agenda.activatedChoices];
   if (behavior?.aftermath?.activatedChoices?.length) return [...behavior.aftermath.activatedChoices];
   if (behavior?.enhancement?.activatedChoices?.length) return [...behavior.enhancement.activatedChoices];
   if (behavior?.group?.activatedChoices?.length) return [...behavior.group.activatedChoices];
@@ -2366,6 +2384,13 @@ function behavior(entry: Behavior): Behavior {
 }
 
 const BASE_BEHAVIORS: readonly Behavior[] = [
+  behavior({id:"agenda.transcendence",agenda:{hidden:false,major:true,blocksStandardVictory:true,sponsorMinimumInfluence:20,powerFromFactionMarks:["destiny","shadow","vorlon"],ignoreInfluenceOnlyPower:true,victoryUniqueHighestPower:true,activated:{rotate:true,target:"any-in-play",targetNonIrrevocableEnhancement:true,validateTargets:true,ops:[{op:"discardEnhancementReversibly"}]}}}),
+
+  behavior({id:"enhancement.elder-races-triumph",enhancement:{global:true,elderMarkVictoryThreshold:50}}),
+  behavior({id:"agenda.not-without-a-fight",agenda:{hidden:false,major:false,blocksStandardVictory:false,powerPerForeignLostAftermath:2,activated:{rotate:true,target:"conflict",requireForeignConflictTargetingActor:true,validateTargets:true,ops:[{op:"conflictStrength",role:"oppose",amount:5}]}}}),
+  behavior({id:"agenda.servants-of-order",symbolicMarks:true,agenda:{hidden:false,major:false,blocksStandardVictory:false,ambassadorMarks:{vorlon:1},powerPerFactionMark:{mark:"vorlon",per:2},activated:{rotate:false,allowRotated:true,target:"none",purgeFactionMarkCost:{mark:"vorlon",amount:1},validateTargets:true,ops:[{op:"filteredDeckSearch",filter:"vorlon-requirement-or-picture",selection:"first",count:1}]}}}),
+  behavior({id:"agenda.to-make-a-stand",agenda:{hidden:false,major:true,blocksStandardVictory:true,powerPerBabylonInfluence:3,activatedChoices:[{choiceId:"babylon",label:"Rotate to give Babylon 5 one influence",rotate:true,target:"none",requireElderAboveBabylon:true,validateTargets:true,ops:[{op:"gainBabylonInfluence",amount:1}]},{choiceId:"leadership",label:"Rotate to give a character Leadership equal to Destiny",rotate:true,target:"character",sustainedBoost:{kind:"ability",ability:"leadership",targetMarkAmount:"destiny"},validateTargets:true,ops:[]}]}}),
+
   behavior({id:"agenda.courtly-intrigue",agenda:{hidden:false,major:false,blocksStandardVictory:false,homeAmbassadorSponsorOnly:true,vacantCouncilVote:true,sponsorOwnRaceFactionCount:2,homeCouncil:{member:{ability:"intrigue",amount:1,traits:["Lord","Lady"]},ambassador:{traits:["Prime Minister","Emperor"],ability:"diplomacy",amount:3,marks:{destiny:1}}}}}),
   behavior({id:"agenda.the-conspiracy-deepens",agenda:{hidden:false,major:false,blocksStandardVictory:false,homeAmbassadorSponsorOnly:true,vacantCouncilVote:true,sponsorOwnRaceFactionCount:2,homeCouncil:{member:{ability:"intrigue",amount:1,traits:["Senator"]},ambassador:{traits:["Earth Alliance President"],ability:"intrigue",amount:3,marks:{strife:1}}}}}),
   behavior({id:"agenda.the-path-to-peace",agenda:{hidden:false,major:false,blocksStandardVictory:false,homeAmbassadorSponsorOnly:true,vacantCouncilVote:true,sponsorOwnRaceFactionCount:2,homeCouncil:{member:{ability:"diplomacy",amount:1,race:"Narn",innerCircleOnly:true},ambassador:{names:["Councilor Na'Far"],ability:"diplomacy",amount:2,resistance:3}}}}),

@@ -22160,7 +22160,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "When checking for victory, if the Shadows or the Vorlons have 50 or more influence, and one is higher than the other, the player with the single most marks of the higher race scores a Major Victory."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.elder-races-triumph"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "elder_races_triumph.webp"
@@ -22177,9 +22179,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: enhancement.elder-races-triumph; docs/peace-and-order-five.md; phase4-peace-and-order-five.test.ts; peace-and-order-five-choice.test.ts; R1 agendas, marks, participation and victory; R2:p28:e13,p69:e9,p83:e10,p106:e4.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -52398,7 +52400,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate this agenda to add +5 opposition to a conflict initiated by another player that targets your faction or a card in your faction. (This does not cause the conflict to become contested.) Count +1 power for each 2 Lost Aftermaths in play that target another faction or a card in another faction."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.not-without-a-fight"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "not_without_a_fight.webp"
@@ -52415,9 +52419,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate, agenda] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: agenda.not-without-a-fight; docs/peace-and-order-five.md; phase4-peace-and-order-five.test.ts; peace-and-order-five-choice.test.ts; R1 agendas, marks, participation and victory; R2:p28:e13,p69:e9,p83:e10,p106:e4.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -67841,7 +67845,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Your ambassador gains a Vorlon Mark.  Purge a Vorlon Mark to go through your deck until you find the first card requiring or picturing Vorlon Marks.  Place that card in your hand, then shuffle your deck.  Count each 2 Vorlon Marks you have as 1 power."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.servants-of-order"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "servants_of_order.webp"
@@ -67858,9 +67864,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, search-shuffle, agenda] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: agenda.servants-of-order; docs/peace-and-order-five.md; phase4-peace-and-order-five.test.ts; peace-and-order-five-choice.test.ts; R1 agendas, marks, participation and victory; R2:p28:e13,p69:e9,p83:e10,p106:e4.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -79123,7 +79129,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If the Shadows or Vorlons influence is higher than Babylon 5's influence, rotate this agenda to cause Babylon 5 to gain +1 influence.  Rotate this agenda to cause a character to gain Leadership equal to his number of Destiny Marks for the rest of the turn.  Count each 3 influence Babylon 5 has as 1 power."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.to-make-a-stand"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "to_make_a_stand.webp"
@@ -79140,9 +79148,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, activated-rotate, agenda] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: agenda.to-make-a-stand; docs/peace-and-order-five.md; phase4-peace-and-order-five.test.ts; peace-and-order-five-choice.test.ts; R1 agendas, marks, participation and victory; R2:p28:e13,p69:e9,p83:e10,p106:e4.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -79949,7 +79957,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You must have at least 20 influence to play this agenda. Count your Destiny Marks, Shadow Marks, and Vorlon Marks as power. Ignore any effect that would require you to only count your influence as power. If you have more power than any other player, you score a Major Victory. Rotate to discard a target (non-irrevocable) enhancement."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.transcendence"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "transcendence.webp"
@@ -79966,9 +79976,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, activated-rotate, enhancement-attach, agenda] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: agenda.transcendence; docs/peace-and-order-five.md; phase4-peace-and-order-five.test.ts; peace-and-order-five-choice.test.ts; R1 agendas, marks, participation and victory; R2:p28:e13,p69:e9,p83:e10,p106:e4.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

@@ -4,6 +4,7 @@
  */
 
 import { nextCameraPreset, type CameraPreset, type MotionKind } from "./poses";
+import type { CardPlacementPreview } from "@b5/rules-api";
 
 export const HAND_CAP = 10;
 export const TABLE_CAP = 12;
@@ -22,6 +23,9 @@ export interface DemoFace {
 export type DemoSeat = "player" | "opponent";
 
 export interface DemoCard {
+  attachedTo?: string;
+  placementArea?: string;
+  placementSeat?: DemoSeat;
   instanceId: string;
   definitionId: string;
   name: string;
@@ -38,6 +42,7 @@ export interface DemoMotion {
 }
 
 export interface DemoState {
+  placement?: { sourceId: string; preview: CardPlacementPreview };
   /** Shared external influence values for the isolated preview, separate from either seat. */
   babylon5Influence: number;
   vorlonInfluence: number;
@@ -126,7 +131,8 @@ export function actionAvailability(state: DemoState): ActionAvailability {
   const selected = state.cards.find((card) => card.instanceId === state.selectedId);
   return {
     draw: !locked && counts.hand < HAND_CAP && counts.deck > 0,
-    play: !locked && selected?.zone === "hand" && counts.table < TABLE_CAP,
+    play: !locked && selected?.zone === "hand" && counts.table < TABLE_CAP &&
+      (!state.placement || (state.placement.sourceId === selected.instanceId && state.placement.preview.targets.length > 0)),
     inspect: !locked && (selected?.zone === "hand" || selected?.zone === "table"),
     camera: !locked,
   };
@@ -141,6 +147,7 @@ export function standingReason(state: DemoState): string {
   if (counts.deck === 0) return "Deck is empty.";
   const selected = state.cards.find((card) => card.instanceId === state.selectedId);
   if (selected?.zone === "hand" && counts.table >= TABLE_CAP) return "Table is full (12).";
+  if (selected?.zone === "hand" && state.placement?.sourceId === selected.instanceId) return state.placement.preview.reason;
   return "";
 }
 
@@ -161,18 +168,24 @@ export function draw(state: DemoState): CommandResult {
   return accept(state, cards, motionPatch(state, "draw", top.instanceId));
 }
 
-export function playSelected(state: DemoState): CommandResult {
+export function playSelected(state: DemoState, targetId?: string): CommandResult {
   const block = movementBlock(state);
   if (block) return refuse(state, block);
   const selected = state.cards.find((card) => card.instanceId === state.selectedId);
   if (!selected || selected.seat !== "player" || selected.zone !== "hand") return refuse(state, "Select a card in hand.");
+  const placement = state.placement;
+  const target = placement?.sourceId === selected.instanceId ? placement.preview.targets.find(entry => entry.id === targetId) : undefined;
+  if (placement && !target) return refuse(state, placement.preview.targets.length ? "Choose a highlighted destination." : placement.preview.reason);
   const slot = nextTableSlot(state.cards);
   if (slot === null) return refuse(state, "Table is full (12).");
   const cards = compactHand(state.cards.map((card) => {
     if (card.instanceId !== selected.instanceId) return card;
-    return { ...card, zone: "table" as const, order: slot };
+    return { ...card, zone: "table" as const, order: slot,
+      attachedTo: target?.kind === "card" ? target.id : undefined,
+      placementArea: target?.kind === "area" ? target.id : undefined,
+      placementSeat: target?.seat };
   }));
-  return accept(state, cards, motionPatch(state, "play", selected.instanceId));
+  return accept(state, cards, { ...motionPatch(state, "play", selected.instanceId), placement: undefined });
 }
 
 export function inspectSelected(state: DemoState): CommandResult {

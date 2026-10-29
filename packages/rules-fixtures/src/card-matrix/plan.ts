@@ -368,6 +368,11 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
  * Type-interaction tests expand against every enabled owner card of each type.
  */
 export function interactionTypesFor(card: CardDefinition, behavior: Behavior | undefined): CardType[] {
+  if(card.id==="owner:1322")return ["character","fleet","location","group","enhancement","agenda","aftermath","contingency","conflict","event"];
+  if(card.id==="owner:432")return ["character","fleet","location"];
+  if(card.id==="owner:1019")return ["conflict","aftermath","character","fleet","location"];
+  if(card.id==="owner:1542")return ["character"];
+  if(card.id==="owner:1558")return ["enhancement"];
   if(["owner:291","owner:1479","owner:1502","owner:1665"].includes(card.id))return ["character","fleet"];
   if(card.id==="owner:338")return ["fleet","location"];
   if(card.id==="owner:1345")return [];
@@ -1076,6 +1081,15 @@ function mechanismKeysFor(behavior: Behavior | undefined, vanilla: boolean): str
   if (behavior.character?.sponsorAsNeutral) keys.add("flag:sponsorAsNeutral");
   if (behavior.character?.forbidSponsorRaces) keys.add("flag:forbidSponsorRaces");
   if(behavior.character?.healingInfluencePerDamage)keys.add("flag:healingInfluencePerDamage");
+  if(behavior.enhancement?.elderMarkVictoryThreshold)keys.add("flag:elderMarkVictory");
+  if(behavior.agenda?.ambassadorMarks)keys.add("flag:agendaBestowedMarks");
+  if(behavior.agenda?.powerFromFactionMarks)keys.add("flag:transcendentMarkPower");
+  if(behavior.agenda?.ignoreInfluenceOnlyPower)keys.add("flag:ignoreInfluenceOnlyPower");
+  if(behavior.agenda?.victoryUniqueHighestPower)keys.add("flag:uniqueHighestMajorVictory");
+  if(behavior.agenda?.sponsorMinimumInfluence)keys.add("flag:agendaInfluenceAdmission");
+  if(behavior.agenda?.powerPerFactionMark)keys.add("flag:factionMarkPower");
+  if(behavior.agenda?.powerPerForeignLostAftermath)keys.add("flag:foreignLostPower");
+  if(behavior.agenda?.activatedChoices)keys.add("flag:agendaActivatedChoices");
   if(behavior.agenda?.homeCouncil)keys.add("flag:homeCouncil");
   if(behavior.agenda?.vacantCouncilVote)keys.add("flag:vacantCouncilVote");
   if(behavior.agenda?.sponsorOwnRaceFactionCount)keys.add("flag:virtualRacialFactionCount");

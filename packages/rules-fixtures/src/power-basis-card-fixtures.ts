@@ -1,3 +1,4 @@
+import {getBehavior} from "@b5/card-behaviors";
 import {expect} from "vitest";
 import type {CardDefinition} from "@b5/rules-api";
 import {startAction,HUMAN,NARN,factionOf,must,play,command} from "./helpers";
@@ -20,15 +21,16 @@ export function powerSetup(id="owner:1543",zone?:"hand"|"support"|"agenda"){
 }
 export function probePower(id:string,peer?:CardDefinition){
  const s=powerSetup(id);s.seat.powerBonus=9;
+ const ignoresInfluenceOnly=peer?.primaryType==="agenda" && getBehavior(peer.behaviorRefsByRuleset["published-original-v1"])?.agenda?.ignoreInfluenceOnlyPower;
 
  if(id==="owner:1543"||id==="owner:1669"){
   if(peer){const target=injectCard(s.engine,HUMAN,peer,peer.primaryType==="agenda"?"agenda":"support");if(peer.primaryType==="character")target.marks.destiny=1;if(id==="owner:1669" && peer.primaryType==="event")expect(s.engine["eventHostProtected"](NARN,s.subject.id,"enhancement")).toBe(true);}
   s.subject.suppressed=true;const unrestricted=powerOf(s.seat,s.engine.state,s.catalog);s.subject.suppressed=false;
-  expect(powerOf(s.seat,s.engine.state,s.catalog)).toBe(effectiveInfluenceRating(s.engine.state,s.seat,s.catalog));s.engine["removeInstance"](s.subject,"discard");expect(powerOf(s.seat,s.engine.state,s.catalog)).toBe(unrestricted);
+  expect(powerOf(s.seat,s.engine.state,s.catalog)).toBe(ignoresInfluenceOnly?unrestricted:effectiveInfluenceRating(s.engine.state,s.seat,s.catalog));s.engine["removeInstance"](s.subject,"discard");expect(powerOf(s.seat,s.engine.state,s.catalog)).toBe(unrestricted);
  }else if(id==="owner:508"){
   const candidate=peer?.primaryType==="agenda"?injectCard(s.engine,HUMAN,peer,"deck"):undefined;
   const legal=candidate && s.engine["canSponsor"](s.seat,candidate,true);
-  const agenda=legal?candidate:injectCard(s.engine,HUMAN,s.catalog.get("owner:1643")!,"deck");injectCard(s.engine,HUMAN,s.catalog.get("owner:91")!,"deck");must(chooseAction(s.engine,HUMAN,`play:${s.subject.id}`));expect(s.engine.state.pending?.resume.flow).toBe("find-focus-agenda");must(play(s.engine,HUMAN,agenda.id));expect(agenda.zone).toBe("agenda");expect(s.seat.appliedInfluence).toBe(8);expect(powerOf(s.seat,s.engine.state,s.catalog)).toBe(30);
+  const agenda=legal?candidate:injectCard(s.engine,HUMAN,s.catalog.get("owner:1643")!,"deck");injectCard(s.engine,HUMAN,s.catalog.get("owner:91")!,"deck");must(chooseAction(s.engine,HUMAN,`play:${s.subject.id}`));expect(s.engine.state.pending?.resume.flow).toBe("find-focus-agenda");must(play(s.engine,HUMAN,agenda.id));expect(agenda.zone).toBe("agenda");expect(s.seat.appliedInfluence).toBe(8);expect(powerOf(s.seat,s.engine.state,s.catalog)).toBe(ignoresInfluenceOnly?39:30);
  }else if(id==="owner:529"){
   s.other.influenceRating=39;
   const agenda=injectCard(s.engine,HUMAN,peer?.primaryType==="agenda"?peer:s.catalog.get("owner:91")!,"agenda");s.host.marks.destiny=1;
