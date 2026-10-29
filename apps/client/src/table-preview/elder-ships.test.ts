@@ -5,9 +5,10 @@ import { buildElderShipMarkers } from "./elder-ships";
 import { createDemoState, resetDemo } from "./demo-state";
 import { frameCamera } from "./poses";
 import { TablePreviewScreen } from "./table-preview-screen";
+import { createInfluenceSurface, positionInfluenceSurface } from "./influence-counter";
 
 describe("elder influence markers", () => {
-  it("keeps the cruiser left and Shadow ship right of B5 in every camera view", () => {
+  it("keeps ships ordered and their influence numbers level in every camera view", () => {
     const engine = new NullEngine({ renderWidth: 1280, renderHeight: 720, textureSize: 512,
       deterministicLockstep: false, lockstepMaxSteps: 4 });
     const scene = new Scene(engine);
@@ -15,6 +16,9 @@ describe("elder influence markers", () => {
       const station = buildBabylonStation(scene);
       station.root.position.x = -1.4;
       const { vorlon, shadow } = buildElderShipMarkers(scene);
+      const counters = [vorlon.anchor, station.anchor, shadow.anchor].map((anchor, index) => ({
+        anchor, surface: createInfluenceSurface(`counter-${index}`, scene),
+      }));
       for (const model of [station, vorlon, shadow]) for (const mesh of model.root.getChildMeshes()) {
         expect(mesh.isPickable).toBe(false);
         mesh.computeWorldMatrix(true);
@@ -37,6 +41,12 @@ describe("elder influence markers", () => {
         // Counter centers remain clear of the control panel and viewport edge.
         expect(x(vorlon.anchor)).toBeGreaterThan(310);
         expect(x(shadow.anchor)).toBeLessThan(1250);
+        for (const counter of counters) positionInfluenceSurface(counter.surface, counter.anchor, camera, 720);
+        scene.render();
+        const heights = counters.map(counter => Vector3.Project(counter.surface.position, Matrix.Identity(),
+          scene.getTransformMatrix(), camera.viewport.toGlobal(1280, 720)).y);
+        expect(heights[0]).toBeCloseTo(heights[1]!, 3);
+        expect(heights[2]).toBeCloseTo(heights[1]!, 3);
         camera.dispose();
       }
     } finally { scene.dispose(); engine.dispose(); }

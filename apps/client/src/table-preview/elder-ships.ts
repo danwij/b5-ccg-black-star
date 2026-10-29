@@ -1,4 +1,5 @@
 import { Color3, Curve3, Mesh, MeshBuilder, StandardMaterial, TransformNode, Vector3, type Scene } from "@babylonjs/core";
+import { EXTERNAL_MARKER_ROW } from "./poses";
 
 /** Neutral table markers based on the project's Vorlon Cruiser / Shadow Ship art. */
 export function buildElderShipMarkers(scene: Scene) {
@@ -39,7 +40,7 @@ export function buildElderShipMarkers(scene: Scene) {
 
   // Camera views +Z: positive world X is the viewer's left.
   const vorlonRoot = new TransformNode("vorlon-cruiser", scene);
-  vorlonRoot.position.set(1.65, 0.44, 0.2);
+  vorlonRoot.position.set(1.65, EXTERNAL_MARKER_ROW.y, EXTERNAL_MARKER_ROW.z);
   const vorlonAnchor = pod("vorlon-hull", vorlonRoot, gold, -0.15, 0, 0, 1.10, 0.34, 0.40);
   pod("vorlon-prow", vorlonRoot, gold, -0.61, -0.015, 0, 0.38, 0.25, 0.29);
   pod("vorlon-aft", vorlonRoot, olive, 0.36, -0.01, 0, 0.62, 0.25, 0.29);
@@ -57,7 +58,7 @@ export function buildElderShipMarkers(scene: Scene) {
   }
 
   const shadowRoot = new TransformNode("shadow-ship", scene);
-  shadowRoot.position.set(-4.55, 0.34, 0.2);
+  shadowRoot.position.set(-4.55, EXTERNAL_MARKER_ROW.y, EXTERNAL_MARKER_ROW.z);
   const shadowAnchor = pod("shadow-hull", shadowRoot, black, 0, 0, 0, 0.83, 0.27, 0.64);
   pod("shadow-central-ridge", shadowRoot, ridge, -0.12, 0.1, 0, 0.55, 0.12, 0.18);
   for (const side of [-1, 1]) {

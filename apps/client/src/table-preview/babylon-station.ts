@@ -1,11 +1,12 @@
 import { Color3, Mesh, MeshBuilder, StandardMaterial, TransformNode, Vector3, VertexData, type Scene } from "@babylonjs/core";
+import { EXTERNAL_MARKER_ROW } from "./poses";
 
 /** Static station marker: ribbed docking spine, blue/silver habitat and tapered fin banks.
  * Exterior reference: https://www.meshweaver.com/atmosphere-vfx--babylon-5-lost-tales.html
  */
 export function buildBabylonStation(scene: Scene) {
   const root = new TransformNode("babylon-5-station", scene);
-  root.position.set(0, 0.58, 0.2);
+  root.position.set(0, EXTERNAL_MARKER_ROW.y, EXTERNAL_MARKER_ROW.z);
   root.rotation.y = Math.PI;
 
   const material = (name: string, color: Color3, glow = 0.12) => {

@@ -53,6 +53,9 @@ export const CARD_WIDTH = 1.15;
 export const CARD_HEIGHT = CARD_WIDTH * (510 / 356);
 export const CARD_THICKNESS = CARD_WIDTH * 0.02;
 
+/** Equal height and depth keep external influence counters level at every camera angle. */
+export const EXTERNAL_MARKER_ROW = { y: 0.58, z: 0.2 } as const;
+
 const TABLE_COLS = 4;
 const FOV_Y = 0.8;
 
