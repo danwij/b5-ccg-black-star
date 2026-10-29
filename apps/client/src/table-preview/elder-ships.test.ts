@@ -14,7 +14,6 @@ describe("elder influence markers", () => {
     const scene = new Scene(engine);
     try {
       const station = buildBabylonStation(scene);
-      station.root.position.x = -1.4;
       const { vorlon, shadow } = buildElderShipMarkers(scene);
       const counters = [vorlon.anchor, station.anchor, shadow.anchor].map((anchor, index) => ({
         anchor, surface: createInfluenceSurface(`counter-${index}`, scene),
@@ -27,6 +26,12 @@ describe("elder influence markers", () => {
         expect(bounds.minimumWorld.z).toBeGreaterThan(-1.2);
         expect(bounds.maximumWorld.z).toBeLessThan(1.2);
       }
+      // Center the visible silhouettes on the board divider, including the
+      // asymmetric tendrils and station docking structure.
+      const bounds = [vorlon, station, shadow].map(model => model.root.getHierarchyBoundingVectors());
+      const left = Math.min(...bounds.map(bound => bound.min.x));
+      const right = Math.max(...bounds.map(bound => bound.max.x));
+      expect(Math.abs((left + right) / 2)).toBeLessThan(0.1);
       for (const preset of ["low", "medium", "high"] as const) {
         const frame = frameCamera(preset, 1280 / 720, 292 / 1280);
         const camera = new ArcRotateCamera(preset, frame.alpha, frame.beta, frame.radius,

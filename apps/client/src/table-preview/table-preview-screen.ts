@@ -546,7 +546,6 @@ export class TablePreviewScreen {
     this.buildCards(scene, canvases, shadows);
     this.buildDivider(scene);
     const station = buildBabylonStation(scene);
-    station.root.position.x = -1.4;
     const ships = buildElderShipMarkers(scene);
     this.influenceAnchors.set("babylon5Influence", station.anchor);
     this.influenceAnchors.set("vorlonInfluence", ships.vorlon.anchor);
