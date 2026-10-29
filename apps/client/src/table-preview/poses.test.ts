@@ -30,6 +30,31 @@ import {
 } from "./poses";
 
 describe("table preview poses", () => {
+  it("projects dragged cards under the pointer using Babylon's left-handed camera", () => {
+    for (const preset of ["low", "medium", "high"] as const) {
+      for (const aspect of [16 / 9, 4 / 3, 9 / 16]) {
+        const camera = frameCamera(preset, aspect, 0.18);
+        const view = Matrix.LookAtLH(
+          new Vector3(camera.position.x, camera.position.y, camera.position.z),
+          new Vector3(camera.target.x, camera.target.y, camera.target.z),
+          Vector3.Up(),
+        );
+        const projection = Matrix.PerspectiveFovLH(0.8, aspect, 0.05, 200);
+        const transform = view.multiply(projection);
+        const base = layoutPose({ zone: "hand", order: 2, handCount: 5, deckCount: 16, camera });
+        for (const [x, y] of [[-0.7, -0.6], [0, 0], [0.7, 0.5]] as const) {
+          const pose = handDragPose(x, y, base, camera);
+          const actual = Vector3.TransformCoordinates(new Vector3(pose.position.x, pose.position.y, pose.position.z), transform);
+          expect(actual.x).toBeCloseTo(x);
+          expect(actual.y).toBeCloseTo(y);
+          const projected = projectNdc(pose.position, camera);
+          expect(projected.x).toBeCloseTo(actual.x);
+          expect(projected.y).toBeCloseTo(actual.y);
+        }
+      }
+    }
+  });
+
   it("spaces the hand on X and keeps table slots in a stable grid", () => {
     const camera = frameCamera("medium", 16 / 9);
     const left = projectNdc(handPosition(0, 5), camera);

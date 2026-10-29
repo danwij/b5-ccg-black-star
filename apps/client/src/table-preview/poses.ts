@@ -411,7 +411,9 @@ function cameraAxes(elevationDeg: number): { dir: Vec3; forward: Vec3; right: Ve
   return {
     dir,
     forward,
-    right: { x: 1, y: 0, z: 0 },
+    // Babylon's left-handed camera looks from +Z toward the table: screen
+    // right is up cross forward, which points along world -X.
+    right: { x: -1, y: 0, z: 0 },
     up: { x: 0, y: Math.cos(elev), z: -Math.sin(elev) },
   };
 }
