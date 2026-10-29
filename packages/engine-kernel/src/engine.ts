@@ -1,3 +1,4 @@
+import {activeAgendaPolicies} from "./stats";
 import {DiscardResponses} from "./discard-responses";
 import type {DiscardOrigin} from "./model";
 import {diplomaticStateActive} from "./stats";
@@ -8128,7 +8129,7 @@ export class Engine {
       }
       if (op.op === "councilVote") {
         if(this.state.councilVoteEffect)throw new Error("A council vote is already pending.");
-        const human=activeFactions(this.state).find(seat=>seat.race==="Human" && !seat.homeFaction && Boolean(this.ambassadorCard(seat)))?.seatId;
+        const human=activeFactions(this.state).find(seat=>seat.race==="Human" && this.councilVoter(seat))?.seatId;
         this.state.councilVoteEffect={actionId:this.ongoingActionId(source),sourceSnapshot:structuredClone(source),afterConflictId:this.def(source).primaryType==="conflict" && this.state.resolvingConflictId?this.state.resolvingConflictId:undefined,sourceId:source.id,actorSeat:actor,chair:this.state.isa.exists ? this.state.isa.founderSeat ?? actor : human ?? actor,targetId:targets[0],targetGeneration:this.state.instances[targets[0]]?.entryGeneration,targetSeat:this.targetSeat(targets,actor),spec:op.spec,sequence:this.state.sequence,turn:this.state.turn,aftermathPlayId:this.aftermathPlayContextId ?? undefined,yesSeats:[]};
         this.openVote(actor);continue;
       }
@@ -13471,6 +13472,11 @@ export class Engine {
     }
     return round.voteControllers[seatId]??seatId;
   }
+  private councilVoter(seat:FactionState):boolean{
+    if(!COUNCIL.has(seat.race) || !this.ambassadorCard(seat))return false;
+    if(!seat.homeFaction && !seat.psiCorps)return true;
+    return activeAgendaPolicies(this.state,seat.seatId,this.deps.catalog).some(effect=>effect.vacantCouncilVote) && !activeFactions(this.state).some(other=>other.race===seat.race && !other.homeFaction && !other.psiCorps && Boolean(this.ambassadorCard(other)));
+  }
   private openVote(actor: string): void {
     const isa = this.state.isa.exists;
     this.state.voteRound={id:`vote-${this.state.nextSerial++}`,kind:isa?"isa":"council",phase:"before",yesAmbassadors:[]};
@@ -13480,7 +13486,7 @@ export class Engine {
     }
     const voters = isa
       ? this.state.isa.members.filter((seatId) => activeFactions(this.state).some((seat) => seat.seatId === seatId))
-      : activeFactions(this.state).filter((seat) => COUNCIL.has(seat.race) && (!this.state.councilVoteEffect || (!seat.homeFaction && Boolean(this.ambassadorCard(seat))))).map((seat) => seat.seatId);
+      : activeFactions(this.state).filter((seat) => this.councilVoter(seat)).map((seat) => seat.seatId);
     const human = activeFactions(this.state).find((seat) => seat.race === "Human")?.seatId;
     const chair = this.state.councilVoteEffect?.chair ?? (isa ? this.state.isa.founderSeat ?? actor : human ?? actor);
     const order = voters.includes(chair) ? [chair, ...voters.filter((seatId) => seatId !== chair)] : [...voters];
@@ -14032,9 +14038,10 @@ export class Engine {
       const desired=controlled(this.state,seat.seatId).filter(source=>this.inPlay(source) && !this.hostTextBlanked(source)).reduce((sum,source)=>sum+(this.behavior(source)?.character?.directInfluenceRatingBonus??0),0)+Object.values(this.state.instances).filter(source=>this.inPlay(source) && !source.neutralized && !this.hostTextBlanked(source) && source.attachedTo && this.state.instances[source.attachedTo]?.controllerSeat===seat.seatId && this.inPlay(this.state.instances[source.attachedTo])).reduce((sum,source)=>sum+(this.behavior(source)?.enhancement?.hostControllerInfluence??0),0);
       const retained=Object.values(this.state.instances).filter(source=>this.inPlay(source) && !this.hostTextBlanked(source) && this.behavior(source)?.aftermath?.benefitSettlement==="rise" && this.factionEnhancementTargets(source).includes(seat.seatId)).reduce((sum,source)=>sum+(source.aftermathInfluenceAmount??0),0);
       const sponsorBonus=Object.values(this.state.instances).filter(c=>this.inPlay(c) && c.controllerSeat===seat.seatId && !this.hostTextBlanked(c)).reduce((n,c)=>n+(this.behavior(c)?.enhancement?.directSponsorRatingBonus??0),0);
-      const delta=desired+retained+sponsorBonus-(seat.directRatingBonusApplied??0);
+      const locations=activeAgendaPolicies(this.state,seat.seatId,this.deps.catalog).reduce((n,e)=>n+(e.directRatingPerOwnRaceLocation??0),0)*controlled(this.state,seat.seatId).filter(c=>this.inPlay(c) && this.def(c).primaryType==="location" && this.race(c)===seat.race).length;
+      const delta=desired+retained+sponsorBonus+locations-(seat.directRatingBonusApplied??0);
       if(delta){seat.influenceRating=Math.max(3,seat.influenceRating+delta);seat.appliedInfluence=Math.min(seat.appliedInfluence,seat.influenceRating);}
-      seat.directRatingBonusApplied=desired+retained+sponsorBonus;
+      seat.directRatingBonusApplied=desired+retained+sponsorBonus+locations;
     }
   }
 
@@ -14068,6 +14075,7 @@ export class Engine {
       return false;
     }
     if (definition.startingAmbassador) return false;
+    if(this.behavior(card)?.agenda?.homeAmbassadorSponsorOnly && !seat.homeFaction)return false;
     if (definition.primaryType === "agenda") {
       const old = controlled(this.state, seat.seatId, "agenda")[0];
       if(old && this.agendaChangeLocked(seat.seatId) && !this.behavior(card)?.agenda?.major)return false;
@@ -14352,6 +14360,7 @@ export class Engine {
       const override = this.behavior(source)?.character?.sponsorAsRaceFactionCount;
       if (override?.race === race) count = Math.max(count, override.count);
     }
+    if(race===faction(this.state,actor).race)for(const policy of activeAgendaPolicies(this.state,actor,this.deps.catalog))count=Math.max(count,policy.sponsorOwnRaceFactionCount??0);
     return count;
   }
 
@@ -16047,7 +16056,7 @@ export class Engine {
       (source.zone==="support" && !this.hostTextBlanked(source) && this.behavior(source)?.enhancement?.characterEnhancementSponsor && this.behavior(card)?.enhancement?.attachTo==="character" && (!card.sponsorshipHostId || this.state.instances[card.sponsorshipHostId]?.controllerSeat===seat.seatId)) ||
       this.hindsightSponsor(source, "sponsor")) &&
       (!this.behavior(card)?.character?.drakhAmbassador || this.race(source)==="Drakh") &&
-      !this.actionBanned(source,"sponsor") && (!this.behavior(card)?.enhancement?.ambassadorOnlySponsor || source.id===seat.ambassadorInstanceId) && !source.neutralized && source.neutralizedAtTurn !== this.state.turn && (!source.rotated || this.namedSponsorDiscount(source, this.def(card)) > 0));
+      (!this.behavior(card)?.agenda?.homeAmbassadorSponsorOnly || seat.homeFaction && source.id===seat.ambassadorInstanceId) && !this.actionBanned(source,"sponsor") && (!this.behavior(card)?.enhancement?.ambassadorOnlySponsor || source.id===seat.ambassadorInstanceId) && !source.neutralized && source.neutralizedAtTurn !== this.state.turn && (!source.rotated || this.namedSponsorDiscount(source, this.def(card)) > 0));
   }
 
   private sponsorAffordable(seat: FactionState, card: CardInstance, source: CardInstance): boolean {

@@ -106,6 +106,7 @@ function toDefinition(face: OwnerCardFace, entry: TriageEntry): CardDefinition {
   const behaviorId = coverage === "enabled" ? mappedBehavior : undefined;
   const text = face.rulesText.trim() || face.boldText.trim() || face.name;
   const note =
+    [291,338,1479,1502,1665].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/home-council-five.md; phase4-home-council-five.test.ts; home-council-five-choice.test.ts; R1 Home Factions/Voting pp28-29; R2:p26:e11,p29:e6-e9,p121:e3,p123:e3,p136:e9.` :
     [435,560,892,1345,1503].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/recovery-constraints-five.md; phase4-recovery-constraints-five.test.ts; recovery-constraints-five-choice.test.ts; R1 costs, healing, Ready and participation; R2:p71:e12/e13,p123:e4.` :
     [115,252,1075,1118,1315].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/table-politics-five.md; phase4-table-politics-five.test.ts; table-politics-five-choice.test.ts; R1 conflicts, global cards, directed tensions and Draw; R2:p20:e2,p47:e5/e6,p50:e6,p90:e9.` :
     [152,524,624,781,995].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/medical-services-five.md; phase4-medical-services-five.test.ts; medical-services-five-choice.test.ts; R1 healing, repair, damage and base abilities; R2:p79:e7/e8,p13:e10,p80:e6,p82:e8.` :

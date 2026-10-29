@@ -2,10 +2,56 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 624,
+  "blockedCount": 619,
   "assessedBlockedCount": 40,
-  "unreviewedCount": 584,
+  "unreviewedCount": 579,
   "tasks": [
+    {
+      "id": "home-council-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:291",
+          "name": "Courtly Intrigue",
+          "type": "agenda",
+          "coverage": "enabled",
+          "effectiveText": "May only be sponsored by a Home Faction Ambassador. If your race has no vote in Babylon 5 votes, you may cast the vote for your race. You may sponsor cards as if 2 factions of your race were in play. All Lords and Ladies you control gain +1 Intrigue. While your ambassador is a Prime Minister or Emperor, he gains +3 Diplomacy and a Destiny Mark."
+        },
+        {
+          "id": "owner:338",
+          "name": "Defense in Depth",
+          "type": "agenda",
+          "coverage": "enabled",
+          "effectiveText": "All of your fleets gain +2 Military while you are the target of a Military conflict.  All of your locations gain +5 Military.  Your influence rating is increased by 1 for each location of your race you control."
+        },
+        {
+          "id": "owner:1479",
+          "name": "The Conspiracy Deepens",
+          "type": "agenda",
+          "coverage": "enabled",
+          "effectiveText": "May only be sponsored by a Home Faction Ambassador. If your race has no vote in Babylon 5 votes, you may cast the vote for your race. You may sponsor cards as if 2 factions of your race were in play. All of your Senators gain +1 Intrigue. While your ambassador is Earth Alliance President, he gains +3 Intrigue and a Strife Mark."
+        },
+        {
+          "id": "owner:1502",
+          "name": "The Path to Peace",
+          "type": "agenda",
+          "coverage": "enabled",
+          "effectiveText": "May only be sponsored by a Home Faction Ambassador. If your race has no vote in Babylon 5 votes, you may cast the vote for your race. You may sponsor cards as if 2 factions of your race were in play. Every Narn character in your Inner Circle gains +1 Diplomacy. While your ambassador is Councilor Na'Far, he gains +2 Diplomacy and +3 points of damage resistance."
+        },
+        {
+          "id": "owner:1665",
+          "name": "Warriors Council",
+          "type": "agenda",
+          "coverage": "enabled",
+          "effectiveText": "May only be sponsored by a Home Faction Ambassador. If your race has no vote in Babylon 5 votes, you may cast the vote for your race. You may sponsor cards as if 2 factions of your race were in play. All of your Warrior Caste characters gain +1 Diplomacy. While your ambassador is Alyt Neroon or Shai Alyt Neroon, he gains a Destiny Mark and a Strife Mark."
+        }
+      ],
+      "capability": "Home-ambassador agenda sponsorship, vacant racial council seats, virtual own-race faction count, conditional ambassador marks and controlled-card stat/rating auras",
+      "evidence": "docs/home-council-five.md; R1 Home Factions/Voting pp28-29; R2:p26:e11,p29:e6-e9,p121:e3,p123:e3,p136:e9",
+      "gap": "Complete: exactly owner:291,338,1479,1502,1665 enabled. Full suite 28014 tests /337 files and matrix 19012 pass, zero failures/skips. 48 native and five client cases, 80 exact-printing matrix cases, compiler, two deck tests and immutable exact-five audit pass. Pool 1097 enabled /619 blocked /13 overlay-linked. Source-backed Home Faction voting corrects the Phase-3 match setup with its actual agenda permission. No unfinished batch.",
+      "acceptance": "Native sponsor/payer and ballot choices; live traits, loyalty, rows and ambassador role; non-stacking virtual faction count; source-bestowed mark purge; direct rating versus gains, all location types; source blanking/departure, snapshots, five-layer matrix and full regression.",
+      "blockedCount": 0
+    },
     {
       "id": "recovery-constraints-five",
       "category": "extension-needed",
@@ -5831,12 +5877,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:291",
-      "name": "Courtly Intrigue",
-      "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:299",
       "name": "Cult of Personality",
       "type": "aftermath",
@@ -5906,12 +5946,6 @@
       "id": "owner:337",
       "name": "Defense Treaty",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:338",
-      "name": "Defense in Depth",
-      "type": "agenda",
       "category": "unreviewed"
     },
     {
@@ -8303,12 +8337,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1479",
-      "name": "The Conspiracy Deepens",
-      "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1480",
       "name": "The Corps Is Mother",
       "type": "agenda",
@@ -8365,12 +8393,6 @@
     {
       "id": "owner:1501",
       "name": "The Path of Conquest",
-      "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1502",
-      "name": "The Path to Peace",
       "type": "agenda",
       "category": "unreviewed"
     },
@@ -8701,12 +8723,6 @@
     {
       "id": "owner:1654",
       "name": "War Footing",
-      "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1665",
-      "name": "Warriors Council",
       "type": "agenda",
       "category": "unreviewed"
     },

@@ -2238,6 +2238,16 @@ export interface ContingencyBehavior {
 }
 
 export interface AgendaBehavior {
+  homeAmbassadorSponsorOnly?:boolean;
+  vacantCouncilVote?:boolean;
+  sponsorOwnRaceFactionCount?:number;
+  homeCouncil?:{
+    member:{ability:AbilityName;amount:number;traits?:string[];race?:string;innerCircleOnly?:boolean};
+    ambassador:{traits?:string[];names?:string[];ability?:AbilityName;amount?:number;marks?:Partial<Record<MarkName,number>>;resistance?:number};
+  };
+  controlledLocationMilitary?:number;
+  directRatingPerOwnRaceLocation?:number;
+
   declarationConflict?:{type:string;cost:number;behaviorId:string};
   fleetMilitaryWhenAttackingRace?:{race:string;amount:number};
   powerFromTensionToward?:string;
@@ -2356,6 +2366,12 @@ function behavior(entry: Behavior): Behavior {
 }
 
 const BASE_BEHAVIORS: readonly Behavior[] = [
+  behavior({id:"agenda.courtly-intrigue",agenda:{hidden:false,major:false,blocksStandardVictory:false,homeAmbassadorSponsorOnly:true,vacantCouncilVote:true,sponsorOwnRaceFactionCount:2,homeCouncil:{member:{ability:"intrigue",amount:1,traits:["Lord","Lady"]},ambassador:{traits:["Prime Minister","Emperor"],ability:"diplomacy",amount:3,marks:{destiny:1}}}}}),
+  behavior({id:"agenda.the-conspiracy-deepens",agenda:{hidden:false,major:false,blocksStandardVictory:false,homeAmbassadorSponsorOnly:true,vacantCouncilVote:true,sponsorOwnRaceFactionCount:2,homeCouncil:{member:{ability:"intrigue",amount:1,traits:["Senator"]},ambassador:{traits:["Earth Alliance President"],ability:"intrigue",amount:3,marks:{strife:1}}}}}),
+  behavior({id:"agenda.the-path-to-peace",agenda:{hidden:false,major:false,blocksStandardVictory:false,homeAmbassadorSponsorOnly:true,vacantCouncilVote:true,sponsorOwnRaceFactionCount:2,homeCouncil:{member:{ability:"diplomacy",amount:1,race:"Narn",innerCircleOnly:true},ambassador:{names:["Councilor Na'Far"],ability:"diplomacy",amount:2,resistance:3}}}}),
+  behavior({id:"agenda.warriors-council",agenda:{hidden:false,major:false,blocksStandardVictory:false,homeAmbassadorSponsorOnly:true,vacantCouncilVote:true,sponsorOwnRaceFactionCount:2,homeCouncil:{member:{ability:"diplomacy",amount:1,traits:["Warrior Caste"]},ambassador:{names:["Alyt Neroon","Shai Alyt Neroon"],marks:{destiny:1,strife:1}}}}}),
+  behavior({id:"agenda.defense-in-depth",agenda:{hidden:false,major:false,blocksStandardVictory:false,fleetMilitaryWhenControllerTargeted:{conflictType:"military",amount:2},controlledLocationMilitary:5,directRatingPerOwnRaceLocation:1}}),
+
   behavior({id:"event.brevari",event:{influenceCost:5,target:"character",recordEffects:true,ops:[{op:"raceDrink",boostRace:"Centauri",damageRace:"Narn",nonzeroOnly:true}]}}),
   behavior({id:"event.flarn",event:{influenceCost:5,target:"character",recordEffects:true,ops:[{op:"raceDrink",boostRace:"Minbari",damageRace:"Narn",additionalDamageRace:"Centauri",humanRotate:true}]}}),
   behavior({id:"event.power-play",event:{influenceCost:0,target:"controlled-character",racialChoice:"power-play",recordEffects:true,ops:[{op:"racialEvent",kind:"power-play"}]}}),

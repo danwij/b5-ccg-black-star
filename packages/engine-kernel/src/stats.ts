@@ -27,6 +27,16 @@ export function hasCharacterTrait(card: CardInstance | undefined, definition: Ca
   return (state && catalog && card ? effectiveTraits(state, card, definition, catalog) : definition.boldTraits).some(text => !(card?.suppressedBoldTraits??[]).some(suppressed => suppressed.toLowerCase() === text.toLowerCase()) && text.toLowerCase().includes(trait.toLowerCase()));
 }
 
+/** Visible, unblanked agenda policies only; a hidden agenda grants no public continuous effect. */
+export function activeAgendaPolicies(state:MatchState,seatId:string,catalog:Map<string,CardDefinition>){
+  return Object.values(state.instances).filter(source=>source.zone==="agenda" && source.controllerSeat===seatId && !source.faceDown && !cardTextBlanked(state,source,catalog)).flatMap(source=>{const effect=getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.agenda;return effect?[effect]:[];});
+}
+function councilAmbassadorPolicies(state:MatchState,card:CardInstance,catalog:Map<string,CardDefinition>){
+  if(!state.factions.some(seat=>seat.seatId===card.controllerSeat && seat.ambassadorInstanceId===card.id))return [];
+  const def=catalog.get(card.definitionId)!;
+  return activeAgendaPolicies(state,card.controllerSeat,catalog).flatMap(effect=>{const rule=effect.homeCouncil?.ambassador;return rule && (rule.names?.includes(def.name) || rule.traits?.some(trait=>hasCharacterTrait(card,def,trait,state,catalog)))?[rule]:[];});
+}
+
 /** Printed traits plus reviewed "treat as" effects, without modifying catalog provenance. */
 export function effectiveTraits(state: MatchState, card: CardInstance, definition: CardDefinition, catalog: Map<string, CardDefinition>): string[] {
   const acquired=["support","innerCircle","agenda"].includes(card.zone) ? (card.acquiredTraits??[]).filter(grant=>grant.generation===card.entryGeneration).map(grant=>grant.trait) : [];
@@ -58,7 +68,7 @@ export function conditionalAttachedMarkTotal(state: MatchState, host: CardInstan
     const effect = getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.character?.ledFleetMark;
     return sum + (effect?.mark === mark ? effect.amount : 0);
   }, 0);
-  return ownAmount + (mark === "strife" && elderFleetAssaultActive(state, host, catalog) ? 1 : 0) + leading + Object.values(state.instances).reduce((sum, source) => {
+  return councilAmbassadorPolicies(state,host,catalog).reduce((n,rule)=>n+(rule.marks?.[mark]??0),0) + ownAmount + (mark === "strife" && elderFleetAssaultActive(state, host, catalog) ? 1 : 0) + leading + Object.values(state.instances).reduce((sum, source) => {
     if (source.attachedTo !== host.id || source.neutralized || (source.zone !== "support" && source.zone !== "innerCircle") || cardTextBlanked(state, source, catalog)) return sum;
     const enhancement=getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.enhancement;
     const typeMark=enhancement?.hostMarkWhileConflictType;
@@ -445,7 +455,7 @@ export function shadowWarThreshold(state:MatchState,catalog:Map<string,CardDefin
 export function tableCharacterResistance(state:MatchState,card:CardInstance,catalog:Map<string,CardDefinition>):number {
   const def=catalog.get(card.definitionId)!;
   if(!["support","innerCircle"].includes(card.zone) || def.primaryType!=="character")return 0;
-  return tableEnhancements(state,catalog).reduce((total,{effect})=>{
+  return councilAmbassadorPolicies(state,card,catalog).reduce((n,rule)=>n+(rule.resistance??0),0)+tableEnhancements(state,catalog).reduce((total,{effect})=>{
     const members=effect.characterTraitAura?.resistMembers;
     if(!members || !hasCharacterTrait(card,def,members.trait,state,catalog))return total;
     return total+Math.floor(Object.values(state.instances).filter(member=>["support","innerCircle"].includes(member.zone) && hasCharacterTrait(member,catalog.get(member.definitionId)!,members.trait,state,catalog)).length/members.per);
@@ -653,6 +663,14 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
     for(const spec of behavior?.character?.selfCountedBonuses??[]){if(spec.ability!==ability || (blocksIncrease && spec.amount>0))continue;total+=Object.values(state.instances).filter(member=>{const def=catalog.get(member.definitionId);return !!def && (spec.allFactions || member.controllerSeat===card.controllerSeat) && (spec.neutralized===undefined || !!member.neutralized===spec.neutralized) && ["support","innerCircle"].includes(member.zone) && def.primaryType==="character" && (!spec.innerCircle || member.zone==="innerCircle") && (!spec.race || effectiveRace(member,def,state,catalog)===spec.race) && (!spec.notRace || effectiveRace(member,def,state,catalog)!==spec.notRace) && (!spec.trait || hasCharacterTrait(member,def,spec.trait,state,catalog));}).length*spec.amount;}
   }
   const ownTraitBonuses=[...(behavior?.character?.selfTraitAbilityBonuses??[]),...(behavior?.character?.selfTraitAbilityBonus?[behavior.character.selfTraitAbilityBonus]:[])];
+  if(!blocksIncrease && definition.primaryType==="character"){
+    for(const effect of activeAgendaPolicies(state,card.controllerSeat,catalog)){
+      const member=effect.homeCouncil?.member;
+      if(member && member.ability===ability && (!member.innerCircleOnly || card.zone==="innerCircle") && (!member.race || effectiveRace(card,definition,state,catalog)===member.race) && (!member.traits || member.traits.some(trait=>hasCharacterTrait(card,definition,trait,state,catalog))))total+=member.amount;
+    }
+    total+=councilAmbassadorPolicies(state,card,catalog).reduce((n,rule)=>n+(rule.ability===ability?rule.amount??0:0),0);
+  }
+  if(!blocksIncrease && definition.primaryType==="location" && ability==="military")total+=activeAgendaPolicies(state,card.controllerSeat,catalog).reduce((n,e)=>n+(e.controlledLocationMilitary??0),0);
   for(const ownTraitBonus of ownTraitBonuses)if(ownTraitBonus && ownTraitBonus.ability===ability && !cardTextBlanked(state,card,catalog) && hasCharacterTrait(card,definition,ownTraitBonus.trait,state,catalog) && !(blocksIncrease && ownTraitBonus.amount>0))total+=ownTraitBonus.amount;
   if (behavior?.character?.abilityWhile && !cardTextBlanked(state, card, catalog) && !(blocksIncrease && behavior.character.abilityWhile.amount > 0)) {
     total += abilityWhileBonus(state, card, behavior.character.abilityWhile, ability, catalog);

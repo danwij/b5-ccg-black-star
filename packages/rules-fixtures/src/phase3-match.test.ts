@@ -1,3 +1,4 @@
+import {injectCard} from "./card-matrix/inject";
 import { describe, expect, it } from "vitest";
 import { starterDeck } from "@b5/card-catalog";
 import type { FactionSetup } from "@b5/rules-api";
@@ -44,6 +45,9 @@ describe("Phase 3 multiplayer politics exit", () => {
       must(play(engine, engine.state.pending.chooserSeat, "decline"));
     }
 
+    // R1 p29: a Home Faction has no council vote without its explicit agenda exception.
+    // The original fixture omitted this permission while expecting a Human ballot.
+    injectCard(engine,HUMAN,engine["deps"].catalog.get("owner:1479")!,"agenda");
     must(play(engine, HUMAN, `play:${cards(engine.state, HUMAN, "fixture.event.vote", "hand")[0].id}`));
     must(play(engine, HUMAN, "yes"));
     must(play(engine, NARN, "no"));

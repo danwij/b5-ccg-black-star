@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 624 blocked printings; 40 assessed; 584 unreviewed. 140 work packages cover the assessed sample. These are not 140 missing engine primitives.
+Current generated pool: 619 blocked printings; 40 assessed; 579 unreviewed. 141 work packages cover the assessed sample. These are not 141 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,26 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### home-council-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Home-ambassador agenda sponsorship, vacant racial council seats, virtual own-race faction count, conditional ambassador marks and controlled-card stat/rating auras.
+
+Cards:
+
+- Courtly Intrigue (owner:291; agenda; enabled)
+- Defense in Depth (owner:338; agenda; enabled)
+- The Conspiracy Deepens (owner:1479; agenda; enabled)
+- The Path to Peace (owner:1502; agenda; enabled)
+- Warriors Council (owner:1665; agenda; enabled)
+
+Existing code to inspect: docs/home-council-five.md; R1 Home Factions/Voting pp28-29; R2:p26:e11,p29:e6-e9,p121:e3,p123:e3,p136:e9.
+
+Remaining assessment/work: Complete: exactly owner:291,338,1479,1502,1665 enabled. Full suite 28014 tests /337 files and matrix 19012 pass, zero failures/skips. 48 native and five client cases, 80 exact-printing matrix cases, compiler, two deck tests and immutable exact-five audit pass. Pool 1097 enabled /619 blocked /13 overlay-linked. Source-backed Home Faction voting corrects the Phase-3 match setup with its actual agenda permission. No unfinished batch.
+
+Acceptance focus: Native sponsor/payer and ballot choices; live traits, loyalty, rows and ambassador role; non-stacking virtual faction count; source-bestowed mark purge; direct rating versus gains, all location types; source blanking/departure, snapshots, five-layer matrix and full regression.
 
 ### recovery-constraints-five
 

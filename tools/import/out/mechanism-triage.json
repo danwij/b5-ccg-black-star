@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-29T13:16:16.149Z",
+  "generatedAt": "2026-10-29T16:22:36.838Z",
   "ownerCards": 1729,
   "bucketCounts": {
     "damage-attack": 327,
@@ -32,8 +32,8 @@
     "reversal-uncommon": 2
   },
   "primitiveCounts": {
-    "covered": 1092,
-    "needs-review": 636,
+    "covered": 1097,
+    "needs-review": 631,
     "needs-new-primitive": 1
   },
   "decisionGateCounts": {},
@@ -42,8 +42,8 @@
     "reversal"
   ],
   "pool": {
-    "enabledCount": 1092,
-    "blockedCount": 624,
+    "enabledCount": 1097,
+    "blockedCount": 619,
     "overlayLinkedCount": 13,
     "fullyMapped": true
   },
@@ -5564,12 +5564,12 @@
         "vote-isa-war-civil",
         "agenda"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
       "suggestedWave": "politics",
-      "proposedBehaviorId": null,
+      "proposedBehaviorId": "agenda.courtly-intrigue",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 292,
@@ -6432,12 +6432,12 @@
         "influence-economy",
         "agenda"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
       "suggestedWave": "blocked",
-      "proposedBehaviorId": null,
+      "proposedBehaviorId": "agenda.defense-in-depth",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 339,
@@ -27873,12 +27873,12 @@
         "vote-isa-war-civil",
         "agenda"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
       "suggestedWave": "politics",
-      "proposedBehaviorId": null,
+      "proposedBehaviorId": "agenda.the-conspiracy-deepens",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 1480,
@@ -28314,12 +28314,12 @@
         "vote-isa-war-civil",
         "agenda"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
       "suggestedWave": "politics",
-      "proposedBehaviorId": null,
+      "proposedBehaviorId": "agenda.the-path-to-peace",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 1503,
@@ -31417,12 +31417,12 @@
         "vote-isa-war-civil",
         "agenda"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
       "suggestedWave": "politics",
-      "proposedBehaviorId": null,
+      "proposedBehaviorId": "agenda.warriors-council",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 1666,

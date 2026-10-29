@@ -14987,7 +14987,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "May only be sponsored by a Home Faction Ambassador. If your race has no vote in Babylon 5 votes, you may cast the vote for your race. You may sponsor cards as if 2 factions of your race were in play. All Lords and Ladies you control gain +1 Intrigue. While your ambassador is a Prime Minister or Emperor, he gains +3 Diplomacy and a Destiny Mark."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.courtly-intrigue"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "courtly_intrigue.webp"
@@ -15004,9 +15006,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, vote-isa-war-civil, agenda] wave=politics",
+    "coverageNote": "Enabled published-original-v1: agenda.courtly-intrigue; docs/home-council-five.md; phase4-home-council-five.test.ts; home-council-five-choice.test.ts; R1 Home Factions/Voting pp28-29; R2:p26:e11,p29:e6-e9,p121:e3,p123:e3,p136:e9.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -17344,7 +17346,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "All of your fleets gain +2 Military while you are the target of a Military conflict.  All of your locations gain +5 Military.  Your influence rating is increased by 1 for each location of your race you control."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.defense-in-depth"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "defense_in_depth.webp"
@@ -17361,9 +17365,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, agenda] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: agenda.defense-in-depth; docs/home-council-five.md; phase4-home-council-five.test.ts; home-council-five-choice.test.ts; R1 Home Factions/Voting pp28-29; R2:p26:e11,p29:e6-e9,p121:e3,p123:e3,p136:e9.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -75911,7 +75915,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "May only be sponsored by a Home Faction Ambassador. If your race has no vote in Babylon 5 votes, you may cast the vote for your race. You may sponsor cards as if 2 factions of your race were in play. All of your Senators gain +1 Intrigue. While your ambassador is Earth Alliance President, he gains +3 Intrigue and a Strife Mark."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.the-conspiracy-deepens"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "the_conspiracy_deepens.webp"
@@ -75928,9 +75934,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, vote-isa-war-civil, agenda] wave=politics",
+    "coverageNote": "Enabled published-original-v1: agenda.the-conspiracy-deepens; docs/home-council-five.md; phase4-home-council-five.test.ts; home-council-five-choice.test.ts; R1 Home Factions/Voting pp28-29; R2:p26:e11,p29:e6-e9,p121:e3,p123:e3,p136:e9.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -77072,7 +77078,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "May only be sponsored by a Home Faction Ambassador. If your race has no vote in Babylon 5 votes, you may cast the vote for your race. You may sponsor cards as if 2 factions of your race were in play. Every Narn character in your Inner Circle gains +1 Diplomacy. While your ambassador is Councilor Na'Far, he gains +2 Diplomacy and +3 points of damage resistance."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.the-path-to-peace"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "the_path_to_peace.webp"
@@ -77089,9 +77097,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, sponsorship-replace, vote-isa-war-civil, agenda] wave=politics",
+    "coverageNote": "Enabled published-original-v1: agenda.the-path-to-peace; docs/home-council-five.md; phase4-home-council-five.test.ts; home-council-five-choice.test.ts; R1 Home Factions/Voting pp28-29; R2:p26:e11,p29:e6-e9,p121:e3,p123:e3,p136:e9.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -85457,7 +85465,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "May only be sponsored by a Home Faction Ambassador. If your race has no vote in Babylon 5 votes, you may cast the vote for your race. You may sponsor cards as if 2 factions of your race were in play. All of your Warrior Caste characters gain +1 Diplomacy. While your ambassador is Alyt Neroon or Shai Alyt Neroon, he gains a Destiny Mark and a Strife Mark."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.warriors-council"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "warriors_council.webp"
@@ -85474,9 +85484,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, vote-isa-war-civil, agenda] wave=politics",
+    "coverageNote": "Enabled published-original-v1: agenda.warriors-council; docs/home-council-five.md; phase4-home-council-five.test.ts; home-council-five-choice.test.ts; R1 Home Factions/Voting pp28-29; R2:p26:e11,p29:e6-e9,p121:e3,p123:e3,p136:e9.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

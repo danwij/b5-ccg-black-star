@@ -368,6 +368,8 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
  * Type-interaction tests expand against every enabled owner card of each type.
  */
 export function interactionTypesFor(card: CardDefinition, behavior: Behavior | undefined): CardType[] {
+  if(["owner:291","owner:1479","owner:1502","owner:1665"].includes(card.id))return ["character","fleet"];
+  if(card.id==="owner:338")return ["fleet","location"];
   if(card.id==="owner:1345")return [];
   if(card.id==="owner:435")return ["character","fleet","location"];
   if(["owner:560","owner:892","owner:1503"].includes(card.id))return ["character"];
@@ -1074,6 +1076,10 @@ function mechanismKeysFor(behavior: Behavior | undefined, vanilla: boolean): str
   if (behavior.character?.sponsorAsNeutral) keys.add("flag:sponsorAsNeutral");
   if (behavior.character?.forbidSponsorRaces) keys.add("flag:forbidSponsorRaces");
   if(behavior.character?.healingInfluencePerDamage)keys.add("flag:healingInfluencePerDamage");
+  if(behavior.agenda?.homeCouncil)keys.add("flag:homeCouncil");
+  if(behavior.agenda?.vacantCouncilVote)keys.add("flag:vacantCouncilVote");
+  if(behavior.agenda?.sponsorOwnRaceFactionCount)keys.add("flag:virtualRacialFactionCount");
+  if(behavior.agenda?.directRatingPerOwnRaceLocation)keys.add("flag:directLocationRating");
   if(behavior.aftermath?.recoveryConstraint)keys.add(`flag:recoveryConstraint:${behavior.aftermath.recoveryConstraint}`);
   if(behavior.event?.medicalAssistance)keys.add("flag:medicalAssistance");
   if(behavior.character?.activated?.medicalService || behavior.enhancement?.activated?.medicalService)keys.add(`flag:medicalService:${behavior.character?.activated?.medicalService??behavior.enhancement?.activated?.medicalService}`);
