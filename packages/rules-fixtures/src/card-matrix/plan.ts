@@ -368,6 +368,10 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
  * Type-interaction tests expand against every enabled owner card of each type.
  */
 export function interactionTypesFor(card: CardDefinition, behavior: Behavior | undefined): CardType[] {
+  if(["owner:378","owner:1496"].includes(card.id))return ["character","conflict"];
+  if(card.id==="owner:608")return ["character","fleet","location","group","enhancement","agenda","event","conflict","aftermath","contingency"];
+  if(card.id==="owner:1300")return ["character","fleet","location","conflict"];
+  if(card.id==="owner:509")return ["conflict"];
   if(card.id==="owner:1322")return ["character","fleet","location","group","enhancement","agenda","aftermath","contingency","conflict","event"];
   if(card.id==="owner:432")return ["character","fleet","location"];
   if(card.id==="owner:1019")return ["conflict","aftermath","character","fleet","location"];
@@ -1090,6 +1094,10 @@ function mechanismKeysFor(behavior: Behavior | undefined, vanilla: boolean): str
   if(behavior.agenda?.powerPerFactionMark)keys.add("flag:factionMarkPower");
   if(behavior.agenda?.powerPerForeignLostAftermath)keys.add("flag:foreignLostPower");
   if(behavior.agenda?.activatedChoices)keys.add("flag:agendaActivatedChoices");
+  if(behavior.agenda?.shadowRequiredPlayDiscount)keys.add("flag:markRequiredPlayDiscount");
+  if(behavior.agenda?.powerFromSameRaceInfluenceGap)keys.add("flag:racialInfluenceGapPower");
+  if(behavior.agenda?.sameRaceForeignConflictOpposition)keys.add("flag:racialOpposition");
+  if(behavior.agenda?.warConflictRaceAtFive)keys.add("flag:reciprocalWarConflictPermission");
   if(behavior.agenda?.homeCouncil)keys.add("flag:homeCouncil");
   if(behavior.agenda?.vacantCouncilVote)keys.add("flag:vacantCouncilVote");
   if(behavior.agenda?.sponsorOwnRaceFactionCount)keys.add("flag:virtualRacialFactionCount");

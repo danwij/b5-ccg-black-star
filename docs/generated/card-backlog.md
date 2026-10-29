@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 614 blocked printings; 41 assessed; 573 unreviewed. 143 work packages cover the assessed sample. These are not 143 missing engine primitives.
+Current generated pool: 609 blocked printings; 41 assessed; 568 unreviewed. 144 work packages cover the assessed sample. These are not 144 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,26 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### mark-and-rival-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Paid agenda marks and supplied strength, participant used-ability reductions, faction-mark-priced play and Leadership, same-race rivalry and reciprocal war-conflict permissions.
+
+Cards:
+
+- Disciple of Light (owner:378; agenda; enabled)
+- The Lure of Shadow (owner:1496; agenda; enabled)
+- Growth in Chaos (owner:608; agenda; enabled)
+- Secure the Home Front (owner:1300; agenda; enabled)
+- Finish the War (owner:509; agenda; enabled)
+
+Existing code to inspect: docs/mark-and-rival-five.md; R1 agendas, marks, influence, participation, civil war and war; R2:p48:e4-e8,p75:e4,p104:e12,p107:e12.
+
+Remaining assessment/work: Completed exactly five. 54 native cases, five MatchSession cases and all 134 owned matrix cases pass. Full suite 28418 tests /344 files including all 19286 matrix cases passes, zero failures or skips. Typecheck, two deck tests and the exact-five immutable 1729-printing audit pass. Pool 1107 enabled /609 blocked /13 overlay-linked. No unfinished work. Reuse paid agenda marks/strength, used-ability reductions, faction-mark play discounts and sustained Leadership, signed racial influence-gap power and civil-war-aware reciprocal war-conflict permissions.
+
+Acceptance focus: Permanent losses versus applications; actual used ability and source/target entries; repeated nonrotating actions; snapshot faction marks and sustain; defined cost and mandatory Shadow requirements; civil-war race separation; reciprocal conflict permissions without declaring war; reversal and snapshots.
 
 ### safety-ambassador-interpretation
 
@@ -117,7 +137,7 @@ Cards:
 - Power Politics (owner:1118; agenda; enabled)
 - Seeking Knowledge (owner:1315; enhancement; enabled)
 
-Existing code to inspect: docs/table-politics-five.md; R1 Conflict pp11–12, Agendas p17, Global pp16/36; R2:p20:e2,p47:e5/e6,p50:e6,p90:e9.
+Existing code to inspect: docs/table-politics-five.md; R1 Conflict pp11â€“12, Agendas p17, Global pp16/36; R2:p20:e2,p47:e5/e6,p50:e6,p90:e9.
 
 Remaining assessment/work: Complete: 43 native, five MatchSession and 50 exact-printing matrix checks pass. Final full regression: 27,750 tests across 329 files, all 18,875 matrix cases, zero failures/skips. Typecheck clean; two default-deck tests pass. Actual Draw-boundary and Civil War single-faction targeting regressions retained. Exact-five immutable audit passes. Pool 1087 enabled /629 blocked /13 overlay-linked. No unfinished work remains; stop this invocation after these five.
 

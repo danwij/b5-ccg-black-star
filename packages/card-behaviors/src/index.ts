@@ -720,6 +720,7 @@ export interface SustainedBoostSpec {
   ability?: AbilityName;
   targetHalfPsi?: boolean;
   targetMarkAmount?: MarkName;
+  sourceFactionMarkAmount?: MarkName;
   /** Only one active source of this family may target a character. */
   exclusiveTargetKey?: string;
   amount?: number;
@@ -801,6 +802,9 @@ export interface ActivatedBehavior {
   contingencyInspectionTeeps?: boolean;
   requireFactionEnhancement?: boolean;
   oncePerTurn?: boolean;
+  loseInfluenceCost?:number;
+  raiseTensionRace?:string;
+  targetParticipantUsing?:AbilityName;
   requireSourceTrait?: string;
   targetForeignFactionRace?: boolean;
   requireTargetControlled?: boolean;
@@ -2245,6 +2249,10 @@ export interface ContingencyBehavior {
 }
 
 export interface AgendaBehavior {
+  shadowRequiredPlayDiscount?:boolean;
+  powerFromSameRaceInfluenceGap?:boolean;
+  sameRaceForeignConflictOpposition?:number;
+  warConflictRaceAtFive?:string;
   sponsorMinimumInfluence?:number;
   powerFromFactionMarks?:MarkName[];
   ignoreInfluenceOnlyPower?:boolean;
@@ -2387,6 +2395,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"agenda.transcendence",agenda:{hidden:false,major:true,blocksStandardVictory:true,sponsorMinimumInfluence:20,powerFromFactionMarks:["destiny","shadow","vorlon"],ignoreInfluenceOnlyPower:true,victoryUniqueHighestPower:true,activated:{rotate:true,target:"any-in-play",targetNonIrrevocableEnhancement:true,validateTargets:true,ops:[{op:"discardEnhancementReversibly"}]}}}),
 
   behavior({id:"enhancement.elder-races-triumph",enhancement:{global:true,elderMarkVictoryThreshold:50}}),
+  behavior({id:"agenda.disciple-of-light",symbolicMarks:true,agenda:{hidden:false,major:false,blocksStandardVictory:false,ambassadorMarks:{vorlon:1},activatedChoices:[{choiceId:"mark",label:"Apply 7 influence to give a character a Vorlon Mark",rotate:false,allowRotated:true,influenceCost:7,target:"controlled-character",validateTargets:true,ops:[{op:"addMark",mark:"vorlon",amount:1}]},{choiceId:"strength",label:"Apply 4 influence for one support or opposition",rotate:false,allowRotated:true,influenceCost:4,target:"conflict",validateTargets:true,chosenConflictStrength:{amount:1},ops:[]}]}}),
+  behavior({id:"agenda.the-lure-of-shadow",symbolicMarks:true,agenda:{hidden:false,major:false,blocksStandardVictory:false,ambassadorMarks:{shadow:1},activatedChoices:[{choiceId:"mark",label:"Apply 7 influence to give a character a Shadow Mark",rotate:false,allowRotated:true,influenceCost:7,target:"controlled-character",validateTargets:true,ops:[{op:"addMark",mark:"shadow",amount:1}]},...(["diplomacy","intrigue","psi","leadership","military"] as const).map(ability=>({choiceId:ability,label:`Apply 5 influence to reduce participant ${ability}`,rotate:false as const,allowRotated:true,influenceCost:5,target:"character" as const,targetParticipantUsing:ability,validateTargets:true,ops:[{op:"continuousAbility" as const,ability,amount:-1,until:"endOfTurn" as const}]}))]}}),
+  behavior({id:"agenda.growth-in-chaos",symbolicMarks:true,agenda:{hidden:false,major:false,blocksStandardVictory:false,ambassadorMarks:{shadow:1},shadowRequiredPlayDiscount:true,powerPerFactionMark:{mark:"shadow",per:2},activated:{rotate:true,target:"character",validateTargets:true,sustainedBoost:{kind:"ability",ability:"leadership",sourceFactionMarkAmount:"shadow"},ops:[]}}}),
+  behavior({id:"agenda.secure-the-home-front",agenda:{hidden:false,major:false,blocksStandardVictory:false,powerFromSameRaceInfluenceGap:true,sameRaceForeignConflictOpposition:2}}),
+  behavior({id:"agenda.finish-the-war",agenda:{hidden:false,major:false,blocksStandardVictory:false,warConflictRaceAtFive:"Human",activated:{rotate:false,allowRotated:true,oncePerTurn:true,loseInfluenceCost:1,raiseTensionRace:"Human",target:"none",validateTargets:true,ops:[]}}}),
   behavior({id:"agenda.not-without-a-fight",agenda:{hidden:false,major:false,blocksStandardVictory:false,powerPerForeignLostAftermath:2,activated:{rotate:true,target:"conflict",requireForeignConflictTargetingActor:true,validateTargets:true,ops:[{op:"conflictStrength",role:"oppose",amount:5}]}}}),
   behavior({id:"agenda.servants-of-order",symbolicMarks:true,agenda:{hidden:false,major:false,blocksStandardVictory:false,ambassadorMarks:{vorlon:1},powerPerFactionMark:{mark:"vorlon",per:2},activated:{rotate:false,allowRotated:true,target:"none",purgeFactionMarkCost:{mark:"vorlon",amount:1},validateTargets:true,ops:[{op:"filteredDeckSearch",filter:"vorlon-requirement-or-picture",selection:"first",count:1}]}}}),
   behavior({id:"agenda.to-make-a-stand",agenda:{hidden:false,major:true,blocksStandardVictory:true,powerPerBabylonInfluence:3,activatedChoices:[{choiceId:"babylon",label:"Rotate to give Babylon 5 one influence",rotate:true,target:"none",requireElderAboveBabylon:true,validateTargets:true,ops:[{op:"gainBabylonInfluence",amount:1}]},{choiceId:"leadership",label:"Rotate to give a character Leadership equal to Destiny",rotate:true,target:"character",sustainedBoost:{kind:"ability",ability:"leadership",targetMarkAmount:"destiny"},validateTargets:true,ops:[]}]}}),

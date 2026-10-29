@@ -19401,7 +19401,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Your Ambassador gains a Vorlon Mark.  You may apply 7 Influence as an action add a Vorlon Mark to any character you control.  You may apply 4 Influence as an action to add +1 support or opposition to any conflict. This does not cause a conflict to become contested."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.disciple-of-light"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "disciple_of_light.webp"
@@ -19418,9 +19420,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, agenda] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: agenda.disciple-of-light; docs/mark-and-rival-five.md; phase4-mark-and-rival-five.test.ts; mark-and-rival-five-choice.test.ts; R1 agendas, marks, influence, participation and war; R2:p48:e4-e8,p75:e4,p104:e12,p107:e12.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -26140,7 +26142,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Once per turn you may lose 1 influence to raise your tension toward the Humans by 1.  If your tension toward the Humans is at 5, you may declare war conflicts against human factions and they may declare war conflicts against you."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.finish-the-war"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "finish_the_war.webp"
@@ -26157,9 +26161,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, vote-isa-war-civil, agenda] wave=politics",
+    "coverageNote": "Enabled published-original-v1: agenda.finish-the-war; docs/mark-and-rival-five.md; phase4-mark-and-rival-five.test.ts; mark-and-rival-five-choice.test.ts; R1 agendas, marks, influence, participation and war; R2:p48:e4-e8,p75:e4,p104:e12,p107:e12.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -31250,7 +31254,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Your ambassador gains a Shadow Mark. The cost for you to play cards requiring Shadow Marks is reduced by 1 for each Shadow Mark you have.  You may rotate this agenda to give a character +1 Leadership per Shadow Mark you have for the rest of the turn.  Count each 2 Shadow Marks you have as 1 power."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.growth-in-chaos"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "growth_in_chaos.webp"
@@ -31267,9 +31273,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, activated-rotate, agenda] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: agenda.growth-in-chaos; docs/mark-and-rival-five.md; phase4-mark-and-rival-five.test.ts; mark-and-rival-five-choice.test.ts; R1 agendas, marks, influence, participation and war; R2:p48:e4-e8,p75:e4,p104:e12,p107:e12.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -66720,7 +66726,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "While there is another faction of your race, your influence minus the highest influence of any other faction of your race counts as power. Unneutralized participants of your race apply +2 opposition while opposing conflicts initiated by another faction of your race."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.secure-the-home-front"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "secure_the_home_front.webp"
@@ -66737,9 +66745,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, agenda] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: agenda.secure-the-home-front; docs/mark-and-rival-five.md; phase4-mark-and-rival-five.test.ts; mark-and-rival-five-choice.test.ts; R1 agendas, marks, influence, participation and war; R2:p48:e4-e8,p75:e4,p104:e12,p107:e12.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -76783,7 +76791,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Your Ambassador gains a Shadow Mark.  You may apply 7 Influence as an action add a Shadow Mark to any character you control.  Target a character participating in a conflict and apply 5 influence as an action.  For the rest of the turn, the target character loses 1 point from the ability he used in the conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.the-lure-of-shadow"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "the_lure_of_shadow.webp"
@@ -76800,9 +76810,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, agenda] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: agenda.the-lure-of-shadow; docs/mark-and-rival-five.md; phase4-mark-and-rival-five.test.ts; mark-and-rival-five-choice.test.ts; R1 agendas, marks, influence, participation and war; R2:p48:e4-e8,p75:e4,p104:e12,p107:e12.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
