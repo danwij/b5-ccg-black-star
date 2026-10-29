@@ -748,19 +748,19 @@ export class TablePreviewScreen {
 
     const stationLabel = new Rectangle("babylon-5-influence");
     this.stationLabel = stationLabel;
-    stationLabel.width = "182px";
-    stationLabel.height = "54px";
-    stationLabel.cornerRadius = 6;
+    stationLabel.width = "38px";
+    stationLabel.height = "30px";
+    stationLabel.cornerRadius = 4;
     stationLabel.thickness = 1;
     stationLabel.color = "#63839c";
     stationLabel.background = "#10202d";
     stationLabel.isHitTestVisible = false;
     ui.addControl(stationLabel);
     stationLabel.linkWithMesh(this.stationAnchor);
-    stationLabel.linkOffsetX = 220;
-    stationLabel.linkOffsetY = 20;
-    this.stationInfluenceText = bodyText("station-influence", 16, 50);
-    this.stationInfluenceText.width = "178px";
+    this.stationInfluenceText = bodyText("station-influence", 22, 28);
+    this.stationInfluenceText.width = "36px";
+    this.stationInfluenceText.paddingLeft = "0px";
+    this.stationInfluenceText.paddingRight = "0px";
     this.stationInfluenceText.textHorizontalAlignment = Control.HORIZONTAL_ALIGNMENT_CENTER;
     this.stationInfluenceText.isHitTestVisible = false;
     stationLabel.addControl(this.stationInfluenceText);
@@ -1098,7 +1098,7 @@ export class TablePreviewScreen {
     const counts = zoneCounts(state);
     const opponent = zoneCounts(state, "opponent");
     this.nameText.text = selected ? selected.name : "No card selected";
-    if (this.stationInfluenceText) this.stationInfluenceText.text = `BABYLON 5\nInfluence ${state.babylon5Influence} · Preview`;
+    if (this.stationInfluenceText) this.stationInfluenceText.text = String(state.babylon5Influence);
     this.countText.text = `Deck ${counts.deck}   Hand ${counts.hand}   Table ${counts.table}\nOpponent hand ${opponent.hand}   table ${opponent.table}`;
     this.reasonText.text = this.textOutlineError || standingReason(state);
     for (const action of this.getActions()) {

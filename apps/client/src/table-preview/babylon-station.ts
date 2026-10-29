@@ -1,4 +1,4 @@
-import { Color3, Mesh, MeshBuilder, StandardMaterial, TransformNode, VertexData, type Scene } from "@babylonjs/core";
+import { Color3, Mesh, MeshBuilder, StandardMaterial, TransformNode, Vector3, VertexData, type Scene } from "@babylonjs/core";
 
 /** Static station marker: ribbed docking spine, blue/silver habitat and tapered fin banks.
  * Exterior reference: https://www.meshweaver.com/atmosphere-vfx--babylon-5-lost-tales.html
@@ -67,13 +67,21 @@ export function buildBabylonStation(scene: Scene) {
   cylinder("docking-hub", -1.63, 0.13, 0.31, silver);
   rib("docking-rim", -1.71, 0.25, 0.04, metal);
   cylinder("docking-mouth", -1.715, 0.015, 0.19, dark);
-  // Stepped forward cap and service nose.
+  // Forward collar, narrow neck, then a spherical service bulb with a short flat face.
   cylinder("forward-collar", 1.00, 0.16, 0.56, silver);
   cylinder("forward-blue", 1.10, 0.10, 0.48, blue);
   cylinder("forward-neck", 1.22, 0.16, 0.34, dark);
-  cylinder("forward-shoulder", 1.35, 0.12, 0.29, metal, 0.43);
-  cylinder("forward-nose", 1.45, 0.12, 0.40, blue);
-  cylinder("forward-end", 1.53, 0.055, 0.32, silver);
+  const bulbProfile = Array.from({ length: 25 }, (_, index) => {
+    const axial = -0.22 + index / 24 * 0.43;
+    return new Vector3(Math.sqrt(0.27 * 0.27 - axial * axial), axial, 0);
+  });
+  const bulb = finish(MeshBuilder.CreateLathe("station-forward-bulb", {
+    shape: bulbProfile, tessellation: 40, cap: Mesh.CAP_ALL,
+  }, scene), blue);
+  bulb.rotation.z = -Math.PI / 2;
+  bulb.position.x = 1.39;
+  cylinder("forward-face-rim", 1.605, 0.025, 0.34, silver);
+  cylinder("forward-face", 1.621, 0.009, 0.27, metal);
 
   for (let index = 0; index < 8; index += 1) {
     const angle = index * Math.PI / 4;
