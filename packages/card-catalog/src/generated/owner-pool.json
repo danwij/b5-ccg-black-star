@@ -24515,7 +24515,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a neutralized Inner Circle character with Conspiracy Marks. You may neutralize and discard a supporting character (who you control) loyal to your race to completely heal, unneutralize, and ready the target character."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.expendable"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "expendable.webp"
@@ -24532,9 +24534,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.expendable; docs/casualty-interventions-five.md; phase4-casualty-interventions-five.test.ts; casualty-interventions-five-choice.test.ts; R1 damage, healing, Participants and printed-effect reversal; R2:p39:e8/e12,p82:e8,p115:e12/e13.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -55522,7 +55524,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a participant character who suffered damage during the turn.  The character cannot heal 1 point of the damage he suffered, and always has 1 point of normal damage."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.permanent-wound"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "permanent_wound.webp"
@@ -55539,9 +55543,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, aftermath-targeting] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: aftermath.permanent-wound; docs/casualty-interventions-five.md; phase4-casualty-interventions-five.test.ts; casualty-interventions-five-choice.test.ts; R1 damage, healing, Participants and printed-effect reversal; R2:p39:e8/e12,p82:e8,p115:e12/e13.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -72800,7 +72804,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Discard a limited character of your race from your hand. Discard any copy of that character in any faction's supporting cards row. Then, demote any Inner Circle copy of that character in play to the supporting cards row."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.subversion"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "subversion.webp"
@@ -72817,9 +72823,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.subversion; docs/casualty-interventions-five.md; phase4-casualty-interventions-five.test.ts; casualty-interventions-five-choice.test.ts; R1 damage, healing, Participants and printed-effect reversal; R2:p39:e8/e12,p82:e8,p115:e12/e13.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -72948,7 +72954,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Discard a target supporting character by discarding a number of your supporting characters equal to half the target's printed cost."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.suicide-run"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "suicide_run.webp"
@@ -72965,9 +72973,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.suicide-run; docs/casualty-interventions-five.md; phase4-casualty-interventions-five.test.ts; casualty-interventions-five-choice.test.ts; R1 damage, healing, Participants and printed-effect reversal; R2:p39:e8/e12,p82:e8,p115:e12/e13.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -77994,7 +78002,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a non-Ambassador Inner Circle character with Shadow Marks. Target character is neutralized and takes severe damage equal to his number of shadow marks. Until unneutralized, the character's effect text is blanked."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.they-are-not-for-you"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "they_are_not_for_you.webp"
@@ -78011,9 +78021,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.they-are-not-for-you; docs/casualty-interventions-five.md; phase4-casualty-interventions-five.test.ts; casualty-interventions-five-choice.test.ts; R1 damage, healing, Participants and printed-effect reversal; R2:p39:e8/e12,p82:e8,p115:e12/e13.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

@@ -368,6 +368,7 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
  * Type-interaction tests expand against every enabled owner card of each type.
  */
 export function interactionTypesFor(card: CardDefinition, behavior: Behavior | undefined): CardType[] {
+  if(["owner:477","owner:1081","owner:1419","owner:1422","owner:1521"].includes(card.id))return ["character"];
   if(["owner:236","owner:685","owner:1061"].includes(card.id))return ["character"];
   if(card.id==="owner:1270")return ["fleet","location"];
   if(card.id==="owner:1619")return [];
@@ -1064,6 +1065,8 @@ function mechanismKeysFor(behavior: Behavior | undefined, vanilla: boolean): str
   if(behavior.discardRecoveryActions)keys.add("flag:discardRecoveryActions");
   if (behavior.character?.sponsorAsNeutral) keys.add("flag:sponsorAsNeutral");
   if (behavior.character?.forbidSponsorRaces) keys.add("flag:forbidSponsorRaces");
+  if(behavior.event?.casualtyTreatment)keys.add(`flag:casualtyTreatment:${behavior.event.casualtyTreatment}`);
+  if(behavior.aftermath?.hostNormalDamageFloor)keys.add("flag:hostNormalDamageFloor");
   if(behavior.discardResponse)keys.add(`flag:discardResponse:${behavior.discardResponse.kind}`);
   if(behavior.aftermath?.lineOfDuty)keys.add("flag:lineOfDuty");
   if(behavior.event?.politicalIntervention)keys.add(`flag:politicalIntervention:${behavior.event.politicalIntervention}`);

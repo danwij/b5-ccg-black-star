@@ -936,6 +936,7 @@ export function declarationBlanks(state:MatchState,card:CardInstance,catalog:Map
 }
 export function cardTextBlanked(state: MatchState, card: CardInstance, catalog: Map<string, CardDefinition>): boolean {
   if(cardIrrevocable(state,card,catalog))return false;
+  if(card.neutralized && card.neutralizationBlanking?.some(effect=>effect.generation===card.entryGeneration && effect.sequence===card.neutralizedAtSequence))return true;
   if(declarationBlanks(state,card,catalog))return true;
   const inherentCaptureException=card.capturedFromSeat && card.suppressedUntilTurn===null && getBehavior(catalog.get(card.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.location?.usableTextWhileCaptured;
   const restoredCapture = inherentCaptureException || card.capturedFromSeat && card.suppressedUntilTurn === null && Object.values(state.instances).some(source => source.attachedTo === card.id && (source.zone === "support" || source.zone === "innerCircle") && !source.neutralized && !cardTextBlanked(state, source, catalog) && getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.enhancement?.restoreCapturedLocationText);

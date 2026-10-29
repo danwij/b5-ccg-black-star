@@ -29,6 +29,7 @@ import {
 import { pickCardMesh } from "./card-picking";
 import { StarAmbience } from "./star-ambience";
 import { CARD_BACK_URL, renderFaceCanvases } from "./card-textures";
+import { cardTextOutlineLabel, cycleCardTextOutline, getCardTextOutline } from "../card-text-outline";
 import { demoDeckForPreview, opponentDeckForPreview } from "./demo-deck";
 import {
   actionAvailability,
@@ -142,6 +143,9 @@ export class TablePreviewScreen {
   private hoverCopyTween: { from: CardPose; to: CardPose; elapsed: number } | null = null;
   private readonly hoverTweens = new Map<string, { from: CardPose; to: CardPose; elapsed: number }>();
   private readonly faceCanvases = new Map<string, HTMLCanvasElement>();
+  private readonly faceTextures = new Map<string, DynamicTexture>();
+  private updatingTextOutline = false;
+  private textOutlineError = "";
   private readonly faceUrls = new Map<string, string>();
   private previewStyle: PreviewStyle = "place";
   private starAmbience: StarAmbience | null = null;
@@ -301,6 +305,9 @@ export class TablePreviewScreen {
     this.hoverCopy?.dispose();
     this.hoverCopy = null;
     this.nodes.clear();
+    this.faceTextures.clear();
+    this.faceCanvases.clear();
+    this.faceUrls.clear();
     this.displayed.clear();
   }
 
@@ -347,6 +354,7 @@ export class TablePreviewScreen {
       { id: "motion", label: `Reduced motion: ${state.reducedMotion ? "On" : "Off"}`, disabled: false },
       { id: "stars", label: `Star ambience: ${this.starAmbienceEnabled ? "On" : "Off"}`, disabled: false },
       { id: "style", label: `Preview: ${this.previewStyle === "place" ? "In place" : "Side"}`, disabled: false },
+      { id: "text-outline", label: this.updatingTextOutline ? "Text outline: Updating…" : `Text outline: ${cardTextOutlineLabel()}`, disabled: this.updatingTextOutline },
       { id: "back", label: "Back", disabled: false },
     );
     return actions;
@@ -381,6 +389,7 @@ export class TablePreviewScreen {
     else if (id === "reset") this.commit(resetDemo(this.state));
     else if (id === "camera") this.commit(cycleCamera(this.state));
     else if (id === "motion") this.commit(toggleReducedMotion(this.state));
+    else if (id === "text-outline") void this.changeTextOutline();
     else if (id === "stars") {
       this.starAmbienceEnabled = !this.starAmbienceEnabled;
       this.starAmbience?.update(0, this.starAmbienceEnabled, this.state.reducedMotion);
@@ -392,6 +401,40 @@ export class TablePreviewScreen {
       this.previewStyle = this.previewStyle === "place" ? "side" : "place";
       this.syncView();
       this.handlers.onAccessibility();
+    }
+  }
+
+  private async changeTextOutline(): Promise<void> {
+    if (this.updatingTextOutline) return;
+    cycleCardTextOutline();
+    this.updatingTextOutline = true;
+    this.textOutlineError = "";
+    this.syncView();
+    this.handlers.onAccessibility();
+    try {
+      const canvases = await renderFaceCanvases([...this.faces.values()], getCardTextOutline());
+      if (this.closing) return;
+      for (const [id, canvas] of canvases) {
+        this.faceCanvases.set(id, canvas);
+        const texture = this.faceTextures.get(id);
+        if (texture) {
+          const ctx = texture.getContext();
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(canvas, 0, 0);
+          texture.update(true);
+        }
+      }
+      this.faceUrls.clear();
+      const hovered = this.state?.cards.find((card) => card.instanceId === this.hoverId);
+      if (hovered && this.sidePreview?.isVisible) this.showSidePreview(hovered);
+    } catch {
+      this.textOutlineError = "Could not update text outlines. Try again.";
+    } finally {
+      this.updatingTextOutline = false;
+      if (!this.closing) {
+        this.syncView();
+        this.handlers.onAccessibility();
+      }
     }
   }
 
@@ -414,7 +457,7 @@ export class TablePreviewScreen {
     });
     this.aspect = Math.max(this.canvas.clientWidth, 1) / Math.max(this.canvas.clientHeight || 1, 1);
     this.cameraFrame = this.framedCamera(this.state.camera);
-    const canvases = await renderFaceCanvases([...deck, ...opponentDeck]);
+    const canvases = await renderFaceCanvases([...deck, ...opponentDeck], getCardTextOutline());
     for (const [id, canvas] of canvases) this.faceCanvases.set(id, canvas);
     if (this.closing) throw new Error("The 3D preview closed before it finished loading.");
 
@@ -625,6 +668,7 @@ export class TablePreviewScreen {
         const size = texture.getSize();
         ctx.drawImage(canvas, 0, 0, size.width, size.height);
         texture.update(true);
+        this.faceTextures.set(card.definitionId, texture);
         // The +90° pitch maps the texture top toward the player. A half-turn around the texture center puts the printed name at the far edge.
         texture.wAng = Math.PI;
         front = new StandardMaterial(`front-${card.definitionId}`, scene);
@@ -717,7 +761,7 @@ export class TablePreviewScreen {
     const help = bodyText("hand-help", 14, 76);
     help.text = "Hover to read • Click to select\nDrag onto table to play\nEscape cancels a drag";
     stack.addControl(help);
-    for (const id of ["draw", "play", "inspect", "reset", "camera", "motion", "stars", "style", "back"]) {
+    for (const id of ["draw", "play", "inspect", "reset", "camera", "motion", "stars", "style", "text-outline", "back"]) {
       const button = this.makeButton(id, id);
       this.buttons.set(id, button);
       stack.addControl(button);
@@ -1017,7 +1061,7 @@ export class TablePreviewScreen {
     const opponent = zoneCounts(state, "opponent");
     this.nameText.text = selected ? selected.name : "No card selected";
     this.countText.text = `Deck ${counts.deck}   Hand ${counts.hand}   Table ${counts.table}\nOpponent hand ${opponent.hand}   table ${opponent.table}`;
-    this.reasonText.text = standingReason(state);
+    this.reasonText.text = this.textOutlineError || standingReason(state);
     for (const action of this.getActions()) {
       const button = this.buttons.get(action.id);
       if (!button) continue;

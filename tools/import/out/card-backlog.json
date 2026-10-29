@@ -2,10 +2,56 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 649,
+  "blockedCount": 644,
   "assessedBlockedCount": 40,
-  "unreviewedCount": 609,
+  "unreviewedCount": 604,
   "tasks": [
+    {
+      "id": "casualty-interventions-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:477",
+          "name": "Expendable",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Target a neutralized Inner Circle character with Conspiracy Marks. You may neutralize and discard a supporting character (who you control) loyal to your race to completely heal, unneutralize, and ready the target character."
+        },
+        {
+          "id": "owner:1081",
+          "name": "Permanent Wound",
+          "type": "aftermath",
+          "coverage": "enabled",
+          "effectiveText": "Target a participant character who suffered damage during the turn.  The character cannot heal 1 point of the damage he suffered, and always has 1 point of normal damage."
+        },
+        {
+          "id": "owner:1419",
+          "name": "Subversion",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Discard a limited character of your race from your hand. Discard any copy of that character in any faction's supporting cards row. Then, demote any Inner Circle copy of that character in play to the supporting cards row."
+        },
+        {
+          "id": "owner:1422",
+          "name": "Suicide Run",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Discard a target supporting character by discarding a number of your supporting characters equal to half the target's printed cost."
+        },
+        {
+          "id": "owner:1521",
+          "name": "They Are Not For You",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Target a non-Ambassador Inner Circle character with Shadow Marks. Target character is neutralized and takes severe damage equal to his number of shadow marks. Until unneutralized, the character's effect text is blanked."
+        }
+      ],
+      "capability": "Generation-bound casualty and private hand selections, printed discard costs as reversible text, exact-copy discard/demotion, healing/readying with historical action bans, damage occurrence history, persistent damage floors and neutralization-bound text blanking",
+      "evidence": "docs/casualty-interventions-five.md; R1 damage, healing, Participants and reversal; R2:p39:e8/e12,p82:e8,p115:e12/e13,p134:e10",
+      "gap": "Completed exactly five: 53 native and five semantic client tests, 49 revival regressions and all 50 direct matrix cases pass. Full suite 27430 tests /322 files, including 18725 matrix cases, passes; type checking and two deck tests pass. Exact-five immutable 1729-printing audit and regenerated coverage, triage, inventory and backlog pass; pool 1072 enabled /644 blocked /13 overlay-linked. No unfinished work in this batch. Reuse typed casualty choices, printed-cost reversal receipts, attached damage floors, damage history and neutralization-bound blanking; Vorlon Rescue uses sourced non-healing removal.",
+      "acceptance": "Supporting row versus participation role; integer victim count versus total prices; undefined costs, zero sacrifices and optional decline; matching printing versus personality; private projection and atomic stale-entry rejection; exact healing receipts and persistent one-point floor; same-turn action ban; native reversal, snapshots, shared discard responses and all five matrix layers.",
+      "blockedCount": 0
+    },
     {
       "id": "discard-destinations-five",
       "category": "extension-needed",
@@ -5973,12 +6019,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:477",
-      "name": "Expendable",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:480",
       "name": "Exploration",
       "type": "event",
@@ -7335,12 +7375,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1081",
-      "name": "Permanent Wound",
-      "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1082",
       "name": "Perpetual Conflict",
       "type": "conflict",
@@ -8073,21 +8107,9 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1419",
-      "name": "Subversion",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1420",
       "name": "Subvert the Nexus",
       "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1422",
-      "name": "Suicide Run",
-      "type": "event",
       "category": "unreviewed"
     },
     {
@@ -8327,12 +8349,6 @@
     {
       "id": "owner:1518",
       "name": "Their Own Destiny",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1521",
-      "name": "They Are Not For You",
       "type": "event",
       "category": "unreviewed"
     },

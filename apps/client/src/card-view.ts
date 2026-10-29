@@ -14,6 +14,7 @@ import {
 } from "@b5/card-catalog/face";
 import { abilityValueFontSize, abilityValuePosition } from "./ability-value";
 import { fitCardTextSizes } from "./card-text-fit";
+import { cardTextOutlineStroke, type CardTextOutline } from "./card-text-outline";
 
 const ABILITY_ICONS = [
   ["diplomacy", "diplomacy.png"],
@@ -49,6 +50,7 @@ function typeLine(card: OwnerCardFace): string {
 export type ComposeCardOptions = {
   /** Wait until artwork succeeds or fails before returning. Existing callers keep progressive loading. */
   awaitArtwork?: boolean;
+  textOutline?: CardTextOutline;
 };
 
 /**
@@ -304,6 +306,17 @@ export async function composeCard(
   if (boldNode) textLayer.addChild(boldNode);
   if (rulesNode) textLayer.addChild(rulesNode);
   if (flavorNode) textLayer.addChild(flavorNode);
+
+  // Apply after fitting so the halo never changes font sizes or line spacing.
+  const outline = cardTextOutlineStroke(scale, options?.textOutline ?? "off");
+  if (outline) {
+    for (const node of [name, boldNode, rulesNode, flavorNode]) {
+      if (node) {
+        node.style.stroke = outline;
+        node.style.padding = Math.ceil(outline.width);
+      }
+    }
+  }
 
   let markX = MARK_ANCHOR.x * scale;
   for (const icon of markIcons) {

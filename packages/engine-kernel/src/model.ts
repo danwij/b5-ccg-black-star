@@ -120,6 +120,9 @@ export interface CardInstance {
   drawUpkeepTurn?:number;
   replacementTreatmentPending?:boolean;
   rowRevision?:number;
+  casualtySelection?:{sourceGeneration:number;targetId:string|null;targetGeneration?:number;entries:Array<{id:string;generation:number;key?:string}>;declined?:boolean};
+  neutralizationBlanking?:Array<{id:string;generation:number;sequence:number|undefined}>;
+  lastDamageTurn?:number;
   eventTreatmentTargets?:Array<{id:string;generation:number}>;
   conflictContingencyId?:string;
   eventConflictDestination?:string;
@@ -469,6 +472,8 @@ export interface DirectedChangeRecord {
 export type OperationKind =
   | "eventRecovery"
   | "councilSuccessPenalty"
+  | "casualtyDiscard" | "casualtyReady"
+  | "neutralizationBlanking"
   | "supportingControl" | "neutralizationState" | "rowTransition" | "influenceRestoration"
   | "conflictGeneration"
   | "conflictControl"
@@ -526,6 +531,7 @@ export type OperationKind =
   | "sponsorAction";
 
 export interface OperationRecord {
+  casualtyDiscard?:{zone:CardInstance["zone"];controller:string;generation:number;faceDown:boolean};
   controlReceipt?:{before:string;after:string;zone:CardInstance["zone"];rowRevision:number};
   neutralizationBefore?:boolean;
   neutralizationAfter?:boolean;

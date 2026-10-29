@@ -50,6 +50,7 @@ export interface CouncilVoteSpec { pass:CouncilVoteAction[]; fail:CouncilVoteAct
 export type ParticipationPolicyKind = "leadership-risk"|"racial-fleet-bonus"|"highest"|"full-ability"|"own-conflicts";
 
 export type EffectOp =
+  | {op:"casualtyTreatment";kind:CasualtyTreatmentKind}
   | {op:"lineOfDutyRemoval"}
   | {op:"controlNextCouncilVotes"}
   | {op:"politicalEvent";kind:"armistice"|"truce"|"popular-war"|"skip-ready"}
@@ -145,7 +146,7 @@ export type EffectOp =
   | { op: "drawThenBottomHand"; draw: number; bottom: number }
   | { op: "discardHandTypeOrShow"; cardType: "character" | "fleet" | "group" | "event" | "enhancement" | "aftermath"; amount: number }
   | { op: "repairLedFleet"; leadershipMultiplier: number }
-  | { op: "removeDamage"; amount: number; kind: "normal" | "severe"; repair?: boolean }
+  | { op: "removeDamage"; amount: number; kind: "normal" | "severe"; repair?: boolean; withoutHealing?:boolean }
   | { op: "halveTargetAbilities" }
   | { op: "damagePerTargetDoomAndLostAftermath" }
   | { op: "skipNextReady" }
@@ -547,7 +548,10 @@ export interface AbilityActionSpec {
   compare?: {source:AbilityName;target:AbilityName|"highest";targetPositive?:boolean};
 }
 
+export type CasualtyTreatmentKind="expendable"|"subversion"|"suicide"|"not-for-you";
+
 export interface EventBehavior {
+  casualtyTreatment?:CasualtyTreatmentKind;
   politicalIntervention?:"armistice"|"truce"|"popular-war"|"skip-ready";
   afterAttackParticipation?:boolean;
   targetOwnParticipantFleet?:boolean;
@@ -2014,6 +2018,8 @@ export interface AftermathBehavior {
   /** any-participant must have used this ability in the conflict. */
   requireAbilityUsed?: AbilityName;
   /** any-participant must currently have normal or severe damage. */
+  requireTargetDamagedThisTurn?:boolean;
+  hostNormalDamageFloor?:number;
   requireTargetDamaged?: boolean;
   /** any-participant must be controlled by the aftermath actor. */
   requireTargetOwnController?: boolean;
@@ -2344,6 +2350,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"event.level-the-playing-field",event:{influenceCost:1,target:"character-or-fleet",recordEffects:true,ops:[{op:"participationPolicy",kind:"highest"}]}}),
   behavior({id:"event.not-our-concern",event:{influenceCost:5,target:"faction",allowSelfFactionTarget:true,minTargetUnrest:3,recordEffects:true,ops:[{op:"participationPolicy",kind:"own-conflicts"}]}}),
   behavior({id:"event.not-in-vain",event:{influenceCost:4,target:"character",recordEffects:true,ops:[{op:"participationPolicy",kind:"full-ability"}]}}),
+  behavior({id:"event.expendable",event:{influenceCost:1,target:"character",casualtyTreatment:"expendable",recordEffects:true,ops:[{op:"casualtyTreatment",kind:"expendable"}]}}),
+  behavior({id:"event.subversion",event:{influenceCost:7,target:"none",casualtyTreatment:"subversion",recordEffects:true,ops:[{op:"casualtyTreatment",kind:"subversion"}]}}),
+  behavior({id:"event.suicide-run",event:{influenceCost:0,target:"character",casualtyTreatment:"suicide",recordEffects:true,ops:[{op:"casualtyTreatment",kind:"suicide"}]}}),
+  behavior({id:"event.they-are-not-for-you",event:{influenceCost:8,target:"character",casualtyTreatment:"not-for-you",recordEffects:true,ops:[{op:"casualtyTreatment",kind:"not-for-you"}]}}),
+  behavior({id:"aftermath.permanent-wound",aftermath:{needsWon:null,needsParticipant:true,anyPlayerMayPlay:true,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,target:"any-participant",participantTypes:["character"],validateTargetEntries:true,allowParticipantLeaders:true,requireTargetDamagedThisTurn:true,remainsInPlay:true,hostNormalDamageFloor:1,ops:[]}}),
   behavior({id:"group.civil-servants",group:{},discardResponse:{kind:"civil-servants"}}),
   behavior({id:"group.pakmara-lurkers",group:{},discardResponse:{kind:"lurkers"}}),
   behavior({id:"enhancement.salvage-yard",enhancement:{attachTo:"location"},discardResponse:{kind:"salvage"}}),

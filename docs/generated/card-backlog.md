@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 649 blocked printings; 40 assessed; 609 unreviewed. 135 work packages cover the assessed sample. These are not 135 missing engine primitives.
+Current generated pool: 644 blocked printings; 40 assessed; 604 unreviewed. 136 work packages cover the assessed sample. These are not 136 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,26 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### casualty-interventions-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Generation-bound casualty and private hand selections, printed discard costs as reversible text, exact-copy discard/demotion, healing/readying with historical action bans, damage occurrence history, persistent damage floors and neutralization-bound text blanking.
+
+Cards:
+
+- Expendable (owner:477; event; enabled)
+- Permanent Wound (owner:1081; aftermath; enabled)
+- Subversion (owner:1419; event; enabled)
+- Suicide Run (owner:1422; event; enabled)
+- They Are Not For You (owner:1521; event; enabled)
+
+Existing code to inspect: docs/casualty-interventions-five.md; R1 damage, healing, Participants and reversal; R2:p39:e8/e12,p82:e8,p115:e12/e13,p134:e10.
+
+Remaining assessment/work: Completed exactly five: 53 native and five semantic client tests, 49 revival regressions and all 50 direct matrix cases pass. Full suite 27430 tests /322 files, including 18725 matrix cases, passes; type checking and two deck tests pass. Exact-five immutable 1729-printing audit and regenerated coverage, triage, inventory and backlog pass; pool 1072 enabled /644 blocked /13 overlay-linked. No unfinished work in this batch. Reuse typed casualty choices, printed-cost reversal receipts, attached damage floors, damage history and neutralization-bound blanking; Vorlon Rescue uses sourced non-healing removal.
+
+Acceptance focus: Supporting row versus participation role; integer victim count versus total prices; undefined costs, zero sacrifices and optional decline; matching printing versus personality; private projection and atomic stale-entry rejection; exact healing receipts and persistent one-point floor; same-turn action ban; native reversal, snapshots, shared discard responses and all five matrix layers.
 
 ### discard-destinations-five
 
