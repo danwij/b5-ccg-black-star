@@ -41,11 +41,11 @@ describe("elder influence markers", () => {
         scene.render();
         const x = (anchor: typeof station.anchor) => Vector3.Project(anchor.getAbsolutePosition(),
           Matrix.Identity(), scene.getTransformMatrix(), camera.viewport.toGlobal(1280, 720)).x;
-        expect(x(vorlon.anchor)).toBeLessThan(x(station.anchor));
-        expect(x(shadow.anchor)).toBeGreaterThan(x(station.anchor));
+        expect(x(vorlon.anchor)).toBeLessThan(x(shadow.anchor));
+        expect(x(shadow.anchor)).toBeLessThan(x(station.anchor));
         // Counter centers remain clear of the control panel and viewport edge.
         expect(x(vorlon.anchor)).toBeGreaterThan(310);
-        expect(x(shadow.anchor)).toBeLessThan(1250);
+        expect(x(station.anchor)).toBeLessThan(1250);
         for (const counter of counters) positionInfluenceSurface(counter.surface, counter.anchor, camera, 720);
         scene.render();
         const heights = counters.map(counter => Vector3.Project(counter.surface.position, Matrix.Identity(),

@@ -6,7 +6,7 @@ import { EXTERNAL_MARKER_ROW } from "./poses";
  */
 export function buildBabylonStation(scene: Scene) {
   const root = new TransformNode("babylon-5-station", scene);
-  root.position.set(0, EXTERNAL_MARKER_ROW.y, EXTERNAL_MARKER_ROW.z);
+  root.position.set(-2.65, EXTERNAL_MARKER_ROW.y, EXTERNAL_MARKER_ROW.z);
   root.rotation.y = Math.PI;
 
   const material = (name: string, color: Color3, glow = 0.12) => {
