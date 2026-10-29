@@ -22,6 +22,29 @@ vec2 hash(vec2 p) {
                         dot(p, vec2(269.5, 183.3)))) * 43758.5453);
 }
 
+float cloudNoise(vec2 p) {
+  vec2 cell = floor(p);
+  vec2 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(cell).x, hash(cell + vec2(1.0, 0.0)).x, f.x),
+             mix(hash(cell + vec2(0.0, 1.0)).x, hash(cell + vec2(1.0)).x, f.x), f.y);
+}
+
+vec4 nebula(vec2 uv) {
+  // A fixed cloud bank: layered wisps and dust lanes, without distracting motion.
+  vec2 p = uv * vec2(4.0, 5.0) + vec2(7.2, 13.8);
+  vec2 warp = vec2(cloudNoise(p), cloudNoise(p + vec2(8.3, 2.1)));
+  p += (warp - 0.5) * 1.8;
+  float cloud = cloudNoise(p) * 0.55
+              + cloudNoise(p * 2.1 + 3.7) * 0.30
+              + cloudNoise(p * 4.3 + 11.2) * 0.15;
+  float lane = uv.y - (0.25 + uv.x * 0.35 + (warp.x - 0.5) * 0.24);
+  float bank = exp(-lane * lane / 0.035);
+  float dust = smoothstep(0.24, 0.67, cloud);
+  vec3 color = mix(vec3(0.28, 0.18, 0.43), vec3(0.14, 0.38, 0.52), warp.y);
+  return vec4(color, bank * dust * 0.19);
+}
+
 float stars(vec2 uv, float density, float seed) {
   vec2 grid = uv * density;
   vec2 cell = floor(grid);
@@ -62,9 +85,13 @@ void main() {
   float core = exp(-dot(relative, relative) / 0.000004);
   float envelope = smoothstep(0.0, 1.2, age) * (1.0 - smoothstep(3.5, 5.5, age));
   float cometLight = (tail * 0.0675 + core * 0.12) * envelope * moving;
-  float light = starLight + cometLight;
+  // Composite stars over the cloud so their bright centers stay crisp.
+  vec4 cloud = nebula(uv);
+  float cloudLight = cloud.a * (1.0 - clamp(starLight + cometLight, 0.0, 1.0));
+  float light = starLight + cometLight + cloudLight;
   vec3 color = (vec3(0.92, 0.96, 1.0) * starLight
-              + vec3(0.62, 0.72, 0.86) * cometLight) / max(light, 0.00001);
+              + vec3(0.62, 0.72, 0.86) * cometLight
+              + cloud.rgb * cloudLight) / max(light, 0.00001);
   // Fade near the rim so the play area's border stays clear.
   vec2 edge = smoothstep(vec2(0.02), vec2(0.09), vUV)
             * (1.0 - smoothstep(vec2(0.91), vec2(0.98), vUV));
