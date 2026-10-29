@@ -18,7 +18,7 @@ describe("preview card text outline", () => {
     vi.stubGlobal("localStorage", { getItem: () => "medium" });
     const settings = await import("./card-text-outline");
     expect(settings.getCardTextOutline()).toBe("medium");
-    expect(settings.cardTextOutlineStroke(2, "medium")).toEqual({ color: "#fff4d6", width: 1.5, join: "round" });
+    expect(settings.cardTextOutlineStroke(2, "medium")).toEqual({ color: "#fff4d6", width: 0.7, alpha: 0.55, join: "round" });
     expect(settings.cardTextOutlineStroke(2, "off")).toBeUndefined();
     expect(settings.parseCardTextOutline("invalid")).toBe("off");
   });

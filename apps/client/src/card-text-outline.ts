@@ -1,8 +1,8 @@
 export const CARD_TEXT_OUTLINES = [
   { id: "off", label: "Off", width: 0 },
-  { id: "subtle", label: "Subtle", width: 0.5 },
-  { id: "medium", label: "Medium", width: 0.75 },
-  { id: "strong", label: "Strong", width: 1 },
+  { id: "subtle", label: "Subtle", width: 0.2 },
+  { id: "medium", label: "Medium", width: 0.35 },
+  { id: "strong", label: "Strong", width: 0.5 },
 ] as const;
 
 export type CardTextOutline = (typeof CARD_TEXT_OUTLINES)[number]["id"];
@@ -32,5 +32,5 @@ export function cycleCardTextOutline(): void {
 /** Width is in card-face coordinates; it scales with the card like the glyphs. */
 export function cardTextOutlineStroke(scale: number, setting: CardTextOutline) {
   const width = CARD_TEXT_OUTLINES.find((entry) => entry.id === setting)!.width * scale;
-  return width ? { color: "#fff4d6", width, join: "round" as const } : undefined;
+  return width ? { color: "#fff4d6", width, alpha: 0.55, join: "round" as const } : undefined;
 }

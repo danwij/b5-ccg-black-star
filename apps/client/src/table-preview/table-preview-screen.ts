@@ -850,7 +850,8 @@ export class TablePreviewScreen {
     if (!canvas || !this.sideImage || !this.sidePreview) return;
     let url = this.faceUrls.get(card.definitionId);
     if (!url) {
-      url = canvas.toDataURL("image/webp", 0.85);
+      // Lossless pixels keep small glyphs and pale edges free of compression artifacts.
+      url = canvas.toDataURL("image/png");
       this.faceUrls.set(card.definitionId, url);
     }
     if (this.sideImage.source !== url) this.sideImage.source = url;
