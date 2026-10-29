@@ -422,8 +422,9 @@ export class TablePreviewScreen {
         const texture = this.faceTextures.get(id);
         if (texture) {
           const ctx = texture.getContext();
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          ctx.drawImage(canvas, 0, 0);
+          const size = texture.getSize();
+          ctx.clearRect(0, 0, size.width, size.height);
+          ctx.drawImage(canvas, 0, 0, size.width, size.height);
           texture.update(true);
         }
       }
@@ -664,7 +665,10 @@ export class TablePreviewScreen {
       let front = fronts.get(card.definitionId);
       if (!front) {
         const canvas = canvases.get(card.definitionId) ?? fallbackCanvas(card.name);
-        const texture = new DynamicTexture(`face-${card.definitionId}`, { width: canvas.width, height: canvas.height }, scene, false);
+        // Mipmaps prevent thin glyph strokes from aliasing as cards shrink or tilt.
+        // Anisotropic sampling preserves detail along the angled table surface.
+        const texture = new DynamicTexture(`face-${card.definitionId}`, { width: canvas.width, height: canvas.height }, scene, true, Texture.TRILINEAR_SAMPLINGMODE);
+        texture.anisotropicFilteringLevel = Math.min(8, scene.getEngine().getCaps().maxAnisotropy || 1);
         texture.wrapU = Texture.CLAMP_ADDRESSMODE;
         texture.wrapV = Texture.CLAMP_ADDRESSMODE;
         const ctx = texture.getContext() as CanvasRenderingContext2D;
