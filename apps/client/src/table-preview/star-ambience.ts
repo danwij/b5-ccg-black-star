@@ -58,6 +58,9 @@ vec4 epsilonIII(vec2 pixel) {
   vec3 normal = vec3(disc, sqrt(max(0.0, 1.0 - dot(disc, disc))));
   vec3 sun = normalize(vec3(-0.70, 0.48, 0.55));
   vec2 map = vec2(atan(normal.x, max(normal.z, 0.001)), asin(clamp(normal.y, -1.0, 1.0))) * 3.5;
+  // Slow surface rotation; the sun and day/night boundary stay fixed in space.
+  // The shared clock freezes when reduced motion or ambience-off is selected.
+  map.x += time * 0.009;
   vec2 warp = vec2(cloudNoise(map * 1.3 + 9.2), cloudNoise(map * 1.7 - 4.6));
   vec2 terrain = map + (warp - 0.5) * 0.35;
   float rock = cloudNoise(terrain * 1.6) * 0.50
