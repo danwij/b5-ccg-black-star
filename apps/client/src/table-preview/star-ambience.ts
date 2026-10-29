@@ -1,4 +1,4 @@
-import { MeshBuilder, ShaderMaterial, type Scene } from "@babylonjs/core";
+import { MeshBuilder, ShaderMaterial, Vector2, type Scene } from "@babylonjs/core";
 
 const vertexSource = `
 precision highp float;
@@ -16,6 +16,7 @@ precision highp float;
 varying vec2 vUV;
 uniform float time;
 uniform float moving;
+uniform vec2 resolution;
 
 vec2 hash(vec2 p) {
   return fract(sin(vec2(dot(p, vec2(127.1, 311.7)),
@@ -43,6 +44,47 @@ vec4 nebula(vec2 uv) {
   float dust = smoothstep(0.24, 0.67, cloud);
   vec3 color = mix(vec3(0.28, 0.18, 0.43), vec3(0.14, 0.38, 0.52), warp.y);
   return vec4(color, bank * dust * 0.19);
+}
+
+vec4 epsilonIII(vec2 pixel) {
+  // Epsilon III's rocky tan-grey surface and shaded limb, based on the show:
+  // https://cdn.vox-cdn.com/uploads/chorus_asset/file/22882605/b5_dvd_2.png
+  // Screen coordinates keep the distant globe round at every table elevation.
+  float radius = min(resolution.y * 0.22, resolution.x * 0.18);
+  vec2 disc = (pixel - resolution * vec2(0.86, 0.52)) / max(radius, 1.0);
+  float distance = length(disc);
+  if (distance > 1.025) return vec4(0.0);
+  float coverage = 1.0 - smoothstep(0.995, 1.005, distance);
+  vec3 normal = vec3(disc, sqrt(max(0.0, 1.0 - dot(disc, disc))));
+  vec3 sun = normalize(vec3(-0.70, 0.48, 0.55));
+  vec2 map = vec2(atan(normal.x, max(normal.z, 0.001)), asin(clamp(normal.y, -1.0, 1.0))) * 3.5;
+  vec2 warp = vec2(cloudNoise(map * 1.3 + 9.2), cloudNoise(map * 1.7 - 4.6));
+  vec2 terrain = map + (warp - 0.5) * 0.35;
+  float rock = cloudNoise(terrain * 1.6) * 0.50
+             + cloudNoise(terrain * 6.0 + 3.2) * 0.25
+             + cloudNoise(terrain * 18.0) * 0.17
+             + cloudNoise(terrain * 55.0) * 0.08;
+  vec3 surface = mix(vec3(0.30, 0.28, 0.23), vec3(0.66, 0.62, 0.51), smoothstep(0.25, 0.73, rock));
+  float fissure = 1.0 - smoothstep(0.015, 0.06, abs(cloudNoise(terrain * 5.0) - 0.48));
+  surface *= (1.0 - fissure * 0.09) * (0.85 + cloudNoise(map * 90.0) * 0.25);
+
+  // Shallow impact bowls with weathered rims break up the dusty terrain.
+  vec2 grid = map * 2.1;
+  vec2 random = hash(floor(grid) + 71.0);
+  vec2 crater = fract(grid) - (0.25 + random * 0.5);
+  float craterRadius = 0.10 + random.x * 0.16;
+  float craterDistance = length(crater) / craterRadius;
+  float bowl = (1.0 - smoothstep(0.2, 0.9, craterDistance)) * 0.16;
+  float rim = exp(-pow((craterDistance - 1.0) * 8.0, 2.0)) * 0.11;
+  surface *= 1.0 - bowl + rim;
+
+  float daylight = pow(max(0.0, dot(normal, sun)), 0.85);
+  vec3 color = surface * (0.035 + daylight * 0.62);
+  float limb = pow(1.0 - normal.z, 4.0) * max(0.0, dot(normal, sun) + 0.15);
+  color += vec3(0.38, 0.32, 0.23) * limb * 0.18;
+  float atmosphere = exp(-pow((distance - 1.0) * 100.0, 2.0)) * 0.06;
+  color += vec3(0.32, 0.28, 0.20) * atmosphere;
+  return vec4(color, max(coverage, atmosphere));
 }
 
 float stars(vec2 uv, float density, float seed) {
@@ -85,13 +127,17 @@ void main() {
   float core = exp(-dot(relative, relative) / 0.000004);
   float envelope = smoothstep(0.0, 1.2, age) * (1.0 - smoothstep(3.5, 5.5, age));
   float cometLight = (tail * 0.0675 + core * 0.12) * envelope * moving;
+  // The distant planet covers the starfield, while all game meshes stay in front.
+  vec4 planet = epsilonIII(gl_FragCoord.xy);
+  starLight *= 1.0 - planet.a;
+  cometLight *= 1.0 - planet.a;
   // Composite stars over the cloud so their bright centers stay crisp.
   vec4 cloud = nebula(uv);
-  float cloudLight = cloud.a * (1.0 - clamp(starLight + cometLight, 0.0, 1.0));
-  float light = starLight + cometLight + cloudLight;
+  float cloudLight = cloud.a * (1.0 - planet.a) * (1.0 - clamp(starLight + cometLight, 0.0, 1.0));
+  float light = starLight + cometLight + cloudLight + planet.a;
   vec3 color = (vec3(0.92, 0.96, 1.0) * starLight
               + vec3(0.62, 0.72, 0.86) * cometLight
-              + cloud.rgb * cloudLight) / max(light, 0.00001);
+              + cloud.rgb * cloudLight + planet.rgb * planet.a) / max(light, 0.00001);
   // Fade near the rim so the play area's border stays clear.
   vec2 edge = smoothstep(vec2(0.02), vec2(0.09), vUV)
             * (1.0 - smoothstep(vec2(0.91), vec2(0.98), vUV));
@@ -103,14 +149,17 @@ export class StarAmbience {
   private readonly mesh;
   private readonly material;
   private elapsed = 0;
+  private readonly engine;
+  private readonly resolution = new Vector2(1, 1);
 
   constructor(scene: Scene) {
+    this.engine = scene.getEngine();
     this.mesh = MeshBuilder.CreateGround("star-ambience", { width: 24, height: 20 }, scene);
     this.mesh.position.y = -0.008;
     this.mesh.isPickable = false;
     this.material = new ShaderMaterial("star-ambience", scene, { vertexSource, fragmentSource }, {
       attributes: ["position", "uv"],
-      uniforms: ["worldViewProjection", "time", "moving"],
+      uniforms: ["worldViewProjection", "time", "moving", "resolution"],
       needAlphaBlending: true,
     });
     this.material.disableDepthWrite = true;
@@ -125,5 +174,7 @@ export class StarAmbience {
     if (!reducedMotion) this.elapsed += Math.max(0, Math.min(deltaMs, 64)) / 1000;
     this.material.setFloat("time", reducedMotion ? 0 : this.elapsed);
     this.material.setFloat("moving", reducedMotion ? 0 : 1);
+    this.resolution.set(this.engine.getRenderWidth(), this.engine.getRenderHeight());
+    this.material.setVector2("resolution", this.resolution);
   }
 }
