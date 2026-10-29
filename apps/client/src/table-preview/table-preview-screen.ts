@@ -757,8 +757,11 @@ export class TablePreviewScreen {
     stationLabel.isHitTestVisible = false;
     ui.addControl(stationLabel);
     stationLabel.linkWithMesh(this.stationAnchor);
-    stationLabel.linkOffsetY = 42;
+    stationLabel.linkOffsetX = 220;
+    stationLabel.linkOffsetY = 20;
     this.stationInfluenceText = bodyText("station-influence", 16, 50);
+    this.stationInfluenceText.width = "178px";
+    this.stationInfluenceText.textHorizontalAlignment = Control.HORIZONTAL_ALIGNMENT_CENTER;
     this.stationInfluenceText.isHitTestVisible = false;
     stationLabel.addControl(this.stationInfluenceText);
 

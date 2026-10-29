@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { NullEngine, Scene } from "@babylonjs/core";
+import { NullEngine, Scene, Vector3, type AbstractMesh } from "@babylonjs/core";
 import { buildBabylonStation } from "./babylon-station";
 import { TablePreviewScreen } from "./table-preview-screen";
 import { createDemoState, resetDemo } from "./demo-state";
@@ -11,6 +11,11 @@ describe("shared Babylon 5 marker", () => {
     try {
       const { root, anchor } = buildBabylonStation(scene);
       expect(anchor.parent).toBe(root);
+      // Custom fin faces must wind outward like Babylon's built-in hull, or
+      // their blue outer surfaces disappear behind the silver frames.
+      const panels = root.getChildMeshes().find(mesh => mesh.material?.name === "station-solar-panels")!;
+      expect(Math.abs(signedVolume(panels))).toBeGreaterThan(0);
+      expect(Math.sign(signedVolume(panels))).toBe(Math.sign(signedVolume(anchor)));
       for (const mesh of root.getChildMeshes()) {
         expect(mesh.isPickable).toBe(false);
         mesh.computeWorldMatrix(true);
@@ -34,3 +39,16 @@ describe("shared Babylon 5 marker", () => {
     expect(resetDemo(state).state.babylon5Influence).toBe(4);
   });
 });
+
+function signedVolume(mesh: AbstractMesh): number {
+  const positions = mesh.getVerticesData("position")!;
+  const indices = mesh.getIndices()!;
+  let volume = 0;
+  for (let index = 0; index < indices.length; index += 3) {
+    const a = Vector3.FromArray(positions, indices[index]! * 3);
+    const b = Vector3.FromArray(positions, indices[index + 1]! * 3);
+    const c = Vector3.FromArray(positions, indices[index + 2]! * 3);
+    volume += Vector3.Dot(a, Vector3.Cross(b, c)) / 6;
+  }
+  return volume;
+}
