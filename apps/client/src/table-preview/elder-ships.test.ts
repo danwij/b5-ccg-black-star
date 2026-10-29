@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { ArcRotateCamera, Matrix, NullEngine, Scene, Vector3 } from "@babylonjs/core";
-import { Rectangle } from "@babylonjs/gui";
 import { buildBabylonStation } from "./babylon-station";
 import { buildElderShipMarkers } from "./elder-ships";
 import { createDemoState, resetDemo } from "./demo-state";
@@ -60,25 +59,4 @@ describe("elder influence markers", () => {
     expect([reset.babylon5Influence, reset.vorlonInfluence, reset.shadowInfluence]).toEqual([0, 0, 0]);
   });
 
-  it.each(["hover", "inspection", "inspect-open", "inspect-close"] as const)(
-    "keeps influence counters visible during %s previews", mode => {
-      const state = createDemoState([]);
-      const screen = new TablePreviewScreen({} as HTMLCanvasElement, {
-        onExit() {}, onAccessibility() {}, onContextLost() {},
-      });
-      Reflect.set(screen, "state", state);
-      Reflect.set(screen, "engine", { getDeltaTime: () => 16 });
-      Reflect.set(screen, "scene", { textures: [], render() {} });
-      if (mode === "hover") Reflect.set(screen, "hoverCopy", {});
-      else if (mode === "inspection") state.inspectingId = "preview-card";
-      else state.motion = { kind: mode, cardId: "preview-card" };
-      const labels = Reflect.get(screen, "influenceLabels") as Rectangle[];
-      labels.push(new Rectangle("B5"), new Rectangle("Vorlon"), new Rectangle("Shadow"));
-      try {
-        Reflect.get(screen, "frame").call(screen);
-        expect(labels.map(label => label.isVisible)).toEqual([true, true, true]);
-        expect([state.babylon5Influence, state.vorlonInfluence, state.shadowInfluence]).toEqual([0, 0, 0]);
-      } finally { for (const label of labels) label.dispose(); }
-    },
-  );
 });

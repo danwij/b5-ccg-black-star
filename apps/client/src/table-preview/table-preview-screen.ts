@@ -30,6 +30,7 @@ import { pickCardMesh } from "./card-picking";
 import { StarAmbience } from "./star-ambience";
 import { buildBabylonStation } from "./babylon-station";
 import { buildElderShipMarkers } from "./elder-ships";
+import { InfluenceCounter } from "./influence-counter";
 import { CARD_BACK_URL, renderFaceCanvases } from "./card-textures";
 import { cardTextOutlineLabel, cycleCardTextOutline, getCardTextOutline } from "../card-text-outline";
 import { cycleCardTextTexture, getCardTextTexture } from "../card-text-texture";
@@ -141,8 +142,7 @@ export class TablePreviewScreen {
   private nameText: TextBlock | null = null;
   private countText: TextBlock | null = null;
   private readonly influenceAnchors = new Map<InfluenceKey, AbstractMesh>();
-  private readonly influenceTexts = new Map<InfluenceKey, TextBlock>();
-  private readonly influenceLabels: Rectangle[] = [];
+  private readonly influenceCounters = new Map<InfluenceKey, InfluenceCounter>();
   private reasonText: TextBlock | null = null;
   private hoverId: string | null = null;
   private hoverCopy: TransformNode | null = null;
@@ -303,10 +303,10 @@ export class TablePreviewScreen {
     this.engine?.stopRenderLoop();
     this.engine?.onContextLostObservable.removeCallback(this.handleLost);
     this.ui?.dispose();
+    for (const counter of this.influenceCounters.values()) counter.dispose();
+    this.influenceCounters.clear();
     this.scene?.dispose();
     this.influenceAnchors.clear();
-    this.influenceTexts.clear();
-    this.influenceLabels.length = 0;
     this.starAmbience = null;
     this.engine?.dispose();
     this.engine = null;
@@ -756,26 +756,8 @@ export class TablePreviewScreen {
     this.ui = ui;
 
     for (const [key, anchor] of this.influenceAnchors) {
-      const label = new Rectangle(`${key}-label`);
-      label.width = "46px";
-      label.height = "34px";
-      label.thickness = 0;
-      label.isHitTestVisible = false;
-      ui.addControl(label);
-      label.linkWithMesh(anchor);
-      const text = bodyText(key, 22, 32);
-      text.color = key === "shadowInfluence" ? "#ef6767" : key === "vorlonInfluence" ? "#76dc8e" : "#e8c66a";
-      text.outlineColor = "#000000";
-      text.outlineWidth = 3;
-      text.fontWeight = "bold";
-      text.width = "44px";
-      text.paddingLeft = "0px";
-      text.paddingRight = "0px";
-      text.textHorizontalAlignment = Control.HORIZONTAL_ALIGNMENT_CENTER;
-      text.isHitTestVisible = false;
-      label.addControl(text);
-      this.influenceTexts.set(key, text);
-      this.influenceLabels.push(label);
+      const color = key === "shadowInfluence" ? "#ef6767" : key === "vorlonInfluence" ? "#76dc8e" : "#e8c66a";
+      this.influenceCounters.set(key, new InfluenceCounter(key, scene, anchor, color));
     }
 
     const panel = new Rectangle("controls");
@@ -973,6 +955,7 @@ export class TablePreviewScreen {
     }
     this.advanceHover(this.state.reducedMotion ? 1000 : Math.min(dt, 64));
     this.pulsePreviewBorder(dt);
+    this.updateInfluenceCounters();
     this.starAmbience?.update(dt, this.starAmbienceEnabled, this.state.reducedMotion);
     this.scene.render();
   }
@@ -1109,7 +1092,7 @@ export class TablePreviewScreen {
     const counts = zoneCounts(state);
     const opponent = zoneCounts(state, "opponent");
     this.nameText.text = selected ? selected.name : "No card selected";
-    for (const [key, text] of this.influenceTexts) text.text = String(state[key]);
+    this.updateInfluenceCounters();
     this.countText.text = `Deck ${counts.deck}   Hand ${counts.hand}   Table ${counts.table}\nOpponent hand ${opponent.hand}   table ${opponent.table}`;
     this.reasonText.text = this.textOutlineError || standingReason(state);
     for (const action of this.getActions()) {
@@ -1134,6 +1117,12 @@ export class TablePreviewScreen {
       button.thickness = focused ? 3 : 1;
       button.color = focused ? "#f4e7c5" : "#8aa0b4";
     }
+  }
+
+  private updateInfluenceCounters(): void {
+    if (!this.state || !this.camera || !this.engine) return;
+    const height = this.canvas.clientHeight || this.engine.getRenderHeight();
+    for (const [key, counter] of this.influenceCounters) counter.update(this.state[key], this.camera, height);
   }
 
   private requireState(): DemoState {
