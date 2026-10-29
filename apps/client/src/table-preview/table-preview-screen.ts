@@ -750,14 +750,13 @@ export class TablePreviewScreen {
     this.stationLabel = stationLabel;
     stationLabel.width = "38px";
     stationLabel.height = "30px";
-    stationLabel.cornerRadius = 4;
-    stationLabel.thickness = 1;
-    stationLabel.color = "#63839c";
-    stationLabel.background = "#10202d";
+    stationLabel.thickness = 0;
     stationLabel.isHitTestVisible = false;
     ui.addControl(stationLabel);
     stationLabel.linkWithMesh(this.stationAnchor);
     this.stationInfluenceText = bodyText("station-influence", 22, 28);
+    this.stationInfluenceText.color = "#e8c66a";
+    this.stationInfluenceText.fontWeight = "bold";
     this.stationInfluenceText.width = "36px";
     this.stationInfluenceText.paddingLeft = "0px";
     this.stationInfluenceText.paddingRight = "0px";

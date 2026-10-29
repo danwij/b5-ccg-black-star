@@ -129,6 +129,14 @@ export function buildBabylonStation(scene: Scene) {
   // Raised gantry, including the striped service modules visible above the hull.
   box("gantry", 0.46, 0.34, 0, 2.30, 0.055, 0.11, metal);
   for (const x of [-0.64, 0.88, 1.49]) box(`gantry-support-${x}`, x, 0.29, 0, 0.055, 0.16, 0.11, silver);
+  // The overhead structure forks into two slender prongs beyond the rounded nose.
+  box("gantry-fork", 1.44, 0.34, 0, 0.22, 0.055, 0.23, metal);
+  for (const z of [-0.10, 0.10]) {
+    box(`forward-prong-${z}`, 1.70, 0.34, z, 0.52, 0.035, 0.035, silver);
+    const tip = cylinder(`forward-prong-tip-${z}`, 2.00, 0.08, 0.035, silver, 0.012);
+    tip.position.y = 0.34;
+    tip.position.z = z;
+  }
   for (let index = 0; index < 8; index += 1) {
     box(`gantry-striped-unit-${index}`, -0.35 + index * 0.10, 0.40, 0, 0.082, 0.09, 0.13, index % 2 ? silver : red);
   }
