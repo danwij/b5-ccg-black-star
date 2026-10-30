@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 559 blocked printings; 35 assessed; 524 unreviewed. 151 work packages cover the assessed sample. These are not 151 missing engine primitives.
+Current generated pool: 554 blocked printings; 37 assessed; 517 unreviewed. 154 work packages cover the assessed sample. These are not 154 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,58 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### negation-windows-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Before-effect event/aftermath negation with source and payment choices, hidden contingencies and exact-name recipient bans.
+
+Cards:
+
+- Ja'Doc (owner:725; character; enabled)
+- Manipulate the Masters (owner:863; contingency; enabled)
+- Senator Young (owner:1320; character; enabled)
+- Sharrukin (owner:1349; character; enabled)
+- Unfounded Rumors (owner:1591; contingency; enabled)
+
+Existing code to inspect: docs/negation-windows-five.md; R1 Events/Contingencies/Negate/Irrevocable; C28; R2:p55:e10,p57:e4-e7,p82:e7.
+
+Remaining assessment/work: Complete: exactly owner:725,863,1320,1349,1591 enabled. Full suite 29971 tests /367 files including all 20218 matrix cases passes with zero failures/skips. 58 native and five MatchSession checks, all 98 owned matrix cases, compiler, both shipped deck tests and immutable 1729-record exact-five audit pass. Pool 1162 enabled /554 blocked /13 linked. Reports regenerated and owned scratch cleaned. No unfinished batch work; no commit made.
+
+Acceptance focus: Actual paid influence/rotation/purge costs; optional ready/unready character choices; public printed requirements and private reveal eligibility; Irrevocable and Unique boundaries; reversal prevention; same-name recipient/turn ban; native sponsorship, specialized event paths, snapshots and client decisions.
+
+### stored-event-counterplay
+
+Classification: extension-needed. Currently blocked: 1.
+
+Capability: Store one hidden event at sponsorship and replay its original chosen application.
+
+Cards:
+
+- Premonition (owner:1128; enhancement; blocked)
+
+Existing code to inspect: R2:p91:e5; docs/negation-windows-five.md.
+
+Remaining assessment/work: Declaration negation now exists; still needs a private stored-card lifetime and complete copied event payment/target context. Keep blocked.
+
+Acceptance focus: Store/reveal privacy, host departure, exact copied variable application and restrictions, meaningful target choices, snapshots and negation composition.
+
+### before-discard-prevention
+
+Classification: extension-needed. Currently blocked: 1.
+
+Capability: Prevent an intended discard before zone and attachment teardown.
+
+Cards:
+
+- Guarded Resource (owner:609; contingency; blocked)
+
+Existing code to inspect: R2:p48:e9-e10; docs/negation-windows-five.md.
+
+Remaining assessment/work: Existing discard responses run after discard. Guarded Resource needs its own true prevention checkpoint; keep blocked.
+
+Acceptance focus: Distinguish discard from Glitch/return-to-hand/replacement, preserve host/attachment lifetimes, no restoration of a previous snapshot, actual source choices and replay.
 
 ### conflict-entry-five
 

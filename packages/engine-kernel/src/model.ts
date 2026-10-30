@@ -106,6 +106,7 @@ export interface ReadyActionReceipt {
   dispositions: Array<{actionId:string;revision:number;before:{canceled:boolean;preserved:boolean};after:{canceled:boolean;preserved:boolean};sourceId:string;generation:number}>;
 }
 export interface CardInstance {
+  publicDeclarationKey?:string;
   sortieConflictId?:string;
   contingencyHostGeneration?:number;
 
@@ -776,6 +777,8 @@ export interface DiscardResponseBatch {
  prevention?:{offer:DiscardResponseOffer;remaining:string[]};
 }
 export interface MatchState {
+  cardPlayWindow?:{actor:string;sourceId:string;generation:number;kind:"event"|"aftermath";entry:"event"|"sponsor-target"|"arms-race"|"chaos"|"hindsight"|"aftermath";args:unknown[];targets:string[];factionTargets:string[];requiresShadow:boolean;requiresElder:boolean;marks:number;influence:number;rotations:Array<{id:string;generation:number}>;declined:string[];usedNames:string[];references:Record<string,number>;confirmed?:{id:string;generation:number};markCost?:{id:string;generation:number;mark:MarkName};costsPaid?:boolean};
+  aftermathNegationBans?:Array<{name:string;seat:string;turn:number}>;
   verdictRevealPending?:boolean;
   verdictTensionResume?:{pending:PendingChoice|null;activeSeat:string|null};
   conflictGameUses?:Array<{seatId:string;behaviorId:string}>;

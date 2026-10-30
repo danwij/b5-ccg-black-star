@@ -37278,7 +37278,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "While ready, you may negate any event being played.  Discard Ja'Doc when this effect is used."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.jadoc"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "ja'doc.webp"
@@ -37295,9 +37297,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.jadoc; docs/negation-windows-five.md; phase4-negation-windows-five.test.ts; negation-windows-five-choice.test.ts; R1 events/Contingencies/Negate/Irrevocable; C28; R2:p55:e10,p57:e4-e7,p82:e7.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -44408,7 +44410,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Play on your ambassador. Reveal when an event requiring Shadow or Vorlon Marks is played. You may negate the event if you have at least two more Conspiracy Marks than the number of Marks required to play the event."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "contingency.manipulate-masters"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "manipulate_the_masters.webp"
@@ -44425,9 +44429,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, contingency] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: contingency.manipulate-masters; docs/negation-windows-five.md; phase4-negation-windows-five.test.ts; negation-windows-five-choice.test.ts; R1 events/Contingencies/Negate/Irrevocable; C28; R2:p55:e10,p57:e4-e7,p82:e7.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -67821,7 +67825,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If anyone plays an event which requires Shadow Marks that targets your faction, you may purge a Shadow Mark from Senator Young to negate the event."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.senator-young"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "senator_young.webp"
@@ -67838,9 +67844,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.senator-young; docs/negation-windows-five.md; phase4-negation-windows-five.test.ts; negation-windows-five-choice.test.ts; R1 events/Contingencies/Negate/Irrevocable; C28; R2:p55:e10,p57:e4-e7,p82:e7.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -69346,7 +69352,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Discard Sharrukin to negate an event as it is being played. If Sharrukin is not ready when you do this, you must also either lose 2 influence or apply an amount of influence equal to the influence applied by the event's player."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.sharrukin"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "sharrukin.webp"
@@ -69363,9 +69371,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.sharrukin; docs/negation-windows-five.md; phase4-negation-windows-five.test.ts; negation-windows-five-choice.test.ts; R1 events/Contingencies/Negate/Irrevocable; C28; R2:p55:e10,p57:e4-e7,p82:e7.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -81747,7 +81755,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Play on your ambassador. Reveal when a card in your faction or your faction as a whole is targeted by an aftermath. The aftermath is negated. No copy of that aftermath can target your faction for the rest of this turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "contingency.unfounded-rumors"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "unfounded_rumors.webp"
@@ -81764,9 +81774,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, contingency] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: contingency.unfounded-rumors; docs/negation-windows-five.md; phase4-negation-windows-five.test.ts; negation-windows-five-choice.test.ts; R1 events/Contingencies/Negate/Irrevocable; C28; R2:p55:e10,p57:e4-e7,p82:e7.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

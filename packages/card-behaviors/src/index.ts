@@ -981,6 +981,7 @@ export type DamageProtectionSpec =
   | { kind: "reduce"; amount: number; targetRace: string; scope: "all-damage" | "attacked" };
 
 export interface CharacterBehavior {
+  eventNegation?:"jadoc"|"senator"|"sharrukin";
   cannotBePsiCorps?:boolean;
   factionForbidSponsorTraits?:string[];
   sponsorForbidFactionTraits?:string[];
@@ -1942,6 +1943,7 @@ export interface EnhancementOpenControlByPurge {
 
 export type CasualtyAftermathKind = "harvest"|"martyr"|"emotions"|"hatred"|"renowned";
 export interface AftermathBehavior {
+  negationPrintingName?:string;
   recoveryConstraint?:"incantation"|"futility"|"fame";
   casualtySettlement?:CasualtyAftermathKind;
   lineOfDuty?:boolean;
@@ -2228,6 +2230,7 @@ export interface AftermathBehavior {
 
 /** Contingency reveal timing (R1 Contingency Cards; C28 one copy per occurrence). */
 export type ContingencyTrigger =
+  | "cardPlay"
   | "actionReveal" | "hostConflictResolving" | "buildInfluence"
   | "conquerLocation" | "hostConquestThreat"
   | "duringCouncilVote" | "councilVotePassed"
@@ -2257,6 +2260,8 @@ export type ContingencyAttachTo =
   | "any";
 
 export interface ContingencyBehavior {
+  cardPlayNegation?:"masters"|"rumors";
+  ambassadorHostOnly?:boolean;
   damageResponse?:"direct-link"|"first-one"|"purple-files"|"screened"|"ranger-one";
   requireShadowWarPlacement?:boolean;
   requireEffectiveTeep?:boolean;
@@ -2730,6 +2735,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"character.centauri-telepath",character:{activated:{rotate:true,target:"faction",allowSelfFactionTarget:true,validateTargets:true,ops:[{op:"inspectRandomHandAndTop",amount:3}]}}}),
   behavior({id:"group.the-family-zathras",group:{familyZathras:true,activated:{rotate:true,target:"none",validateTargets:true,ops:[{op:"recoverZathras"}]}}}),
   behavior({id:"character.zathras-who-was",character:{zathrasReplacement:true,entryDestinyTransfer:true,activated:{rotate:true,influenceCost:3,target:"faction",validateTargets:true,ops:[{op:"turnRule",kind:"no-free-draws"}]}}}),
+  behavior({id:"character.jadoc",character:{eventNegation:"jadoc"}}),
+  behavior({id:"character.senator-young",character:{eventNegation:"senator"}}),
+  behavior({id:"character.sharrukin",character:{eventNegation:"sharrukin"}}),
+  behavior({id:"contingency.manipulate-masters",contingency:{trigger:"cardPlay",attachTo:"character",ambassadorHostOnly:true,cardPlayNegation:"masters",requiresConflictCard:false,ops:[]}}),
+  behavior({id:"contingency.unfounded-rumors",contingency:{trigger:"cardPlay",attachTo:"character",ambassadorHostOnly:true,cardPlayNegation:"rumors",requiresConflictCard:false,ops:[]}}),
   behavior({id:"event.gravity-well",event:{influenceCost:3,target:"conflict",conflictType:"military",recordEffects:true,ops:[{op:"conflictEntryPolicy",kind:"gravity"}]}}),
   behavior({id:"event.eye-for-eye",event:{influenceCost:1,target:"none",recordEffects:true,ops:[{op:"conflictEntryPolicy",kind:"retaliation"}]}}),
   behavior({id:"event.unpopular-intervention",event:{influenceCost:1,target:"none",recordEffects:true,ops:[{op:"conflictEntryPolicy",kind:"intervention"}]}}),

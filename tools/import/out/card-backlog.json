@@ -2,10 +2,92 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 559,
-  "assessedBlockedCount": 35,
-  "unreviewedCount": 524,
+  "blockedCount": 554,
+  "assessedBlockedCount": 37,
+  "unreviewedCount": 517,
   "tasks": [
+    {
+      "id": "negation-windows-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:725",
+          "name": "Ja'Doc",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "While ready, you may negate any event being played.  Discard Ja'Doc when this effect is used."
+        },
+        {
+          "id": "owner:863",
+          "name": "Manipulate the Masters",
+          "type": "contingency",
+          "coverage": "enabled",
+          "effectiveText": "Play on your ambassador. Reveal when an event requiring Shadow or Vorlon Marks is played. You may negate the event if you have at least two more Conspiracy Marks than the number of Marks required to play the event."
+        },
+        {
+          "id": "owner:1320",
+          "name": "Senator Young",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "If anyone plays an event which requires Shadow Marks that targets your faction, you may purge a Shadow Mark from Senator Young to negate the event."
+        },
+        {
+          "id": "owner:1349",
+          "name": "Sharrukin",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Discard Sharrukin to negate an event as it is being played. If Sharrukin is not ready when you do this, you must also either lose 2 influence or apply an amount of influence equal to the influence applied by the event's player."
+        },
+        {
+          "id": "owner:1591",
+          "name": "Unfounded Rumors",
+          "type": "contingency",
+          "coverage": "enabled",
+          "effectiveText": "Play on your ambassador. Reveal when a card in your faction or your faction as a whole is targeted by an aftermath. The aftermath is negated. No copy of that aftermath can target your faction for the rest of this turn."
+        }
+      ],
+      "capability": "Before-effect event/aftermath negation with source and payment choices, hidden contingencies and exact-name recipient bans",
+      "evidence": "docs/negation-windows-five.md; R1 Events/Contingencies/Negate/Irrevocable; C28; R2:p55:e10,p57:e4-e7,p82:e7",
+      "gap": "Complete: exactly owner:725,863,1320,1349,1591 enabled. Full suite 29971 tests /367 files including all 20218 matrix cases passes with zero failures/skips. 58 native and five MatchSession checks, all 98 owned matrix cases, compiler, both shipped deck tests and immutable 1729-record exact-five audit pass. Pool 1162 enabled /554 blocked /13 linked. Reports regenerated and owned scratch cleaned. No unfinished batch work; no commit made.",
+      "acceptance": "Actual paid influence/rotation/purge costs; optional ready/unready character choices; public printed requirements and private reveal eligibility; Irrevocable and Unique boundaries; reversal prevention; same-name recipient/turn ban; native sponsorship, specialized event paths, snapshots and client decisions.",
+      "blockedCount": 0
+    },
+    {
+      "id": "stored-event-counterplay",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:1128",
+          "name": "Premonition",
+          "type": "enhancement",
+          "coverage": "blocked",
+          "effectiveText": "Must be sponsored by a Seeress or a Techno-Mage.  Play an event card face down under this enhancement as a contingency.  If another player plays a copy of the event, you may negate the event being played.  You may then play your copy (with your choice of legal target) as if you had applied the same amount of influence, though you must meet all other requirements to play the event.  Discard Premonition when you negate an event."
+        }
+      ],
+      "capability": "Store one hidden event at sponsorship and replay its original chosen application",
+      "evidence": "R2:p91:e5; docs/negation-windows-five.md",
+      "gap": "Declaration negation now exists; still needs a private stored-card lifetime and complete copied event payment/target context. Keep blocked.",
+      "acceptance": "Store/reveal privacy, host departure, exact copied variable application and restrictions, meaningful target choices, snapshots and negation composition.",
+      "blockedCount": 1
+    },
+    {
+      "id": "before-discard-prevention",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:609",
+          "name": "Guarded Resource",
+          "type": "contingency",
+          "coverage": "blocked",
+          "effectiveText": "Reveal when an effect occurs which would discard the enhancement.  Do not discard the enhancement."
+        }
+      ],
+      "capability": "Prevent an intended discard before zone and attachment teardown",
+      "evidence": "R2:p48:e9-e10; docs/negation-windows-five.md",
+      "gap": "Existing discard responses run after discard. Guarded Resource needs its own true prevention checkpoint; keep blocked.",
+      "acceptance": "Distinguish discard from Glitch/return-to-hand/replacement, preserve host/attachment lifetimes, no restoration of a previous snapshot, actual source choices and replay.",
+      "blockedCount": 1
+    },
     {
       "id": "conflict-entry-five",
       "category": "extension-needed",
@@ -6924,12 +7006,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:609",
-      "name": "Guarded Resource",
-      "type": "contingency",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:613",
       "name": "Gunboat Diplomacy",
       "type": "conflict",
@@ -7167,12 +7243,6 @@
       "id": "owner:722",
       "name": "It Stops Here",
       "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:725",
-      "name": "Ja'Doc",
-      "type": "character",
       "category": "unreviewed"
     },
     {
@@ -7425,12 +7495,6 @@
       "id": "owner:862",
       "name": "Manifest Destiny",
       "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:863",
-      "name": "Manipulate the Masters",
-      "type": "contingency",
       "category": "unreviewed"
     },
     {
@@ -7896,12 +7960,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1128",
-      "name": "Premonition",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1129",
       "name": "President Sheridan",
       "type": "character",
@@ -8256,12 +8314,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1320",
-      "name": "Senator Young",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1321",
       "name": "Serendipity",
       "type": "conflict",
@@ -8313,12 +8365,6 @@
       "id": "owner:1347",
       "name": "Shambah III",
       "type": "location",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1349",
-      "name": "Sharrukin",
-      "type": "character",
       "category": "unreviewed"
     },
     {
@@ -8775,12 +8821,6 @@
       "id": "owner:1590",
       "name": "Unexpected Return",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1591",
-      "name": "Unfounded Rumors",
-      "type": "contingency",
       "category": "unreviewed"
     },
     {

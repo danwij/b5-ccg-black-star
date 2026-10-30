@@ -106,6 +106,7 @@ function toDefinition(face: OwnerCardFace, entry: TriageEntry): CardDefinition {
   const behaviorId = coverage === "enabled" ? mappedBehavior : undefined;
   const text = face.rulesText.trim() || face.boldText.trim() || face.name;
   const note =
+    [725,863,1320,1349,1591].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/negation-windows-five.md; phase4-negation-windows-five.test.ts; negation-windows-five-choice.test.ts; R1 events/Contingencies/Negate/Irrevocable; C28; R2:p55:e10,p57:e4-e7,p82:e7.` :
     [486,600,918,1378,1601].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/conflict-entry-five.md; phase4-conflict-entry-five.test.ts; conflict-entry-five-choice.test.ts; R1 attacks/participation/war/Resolution; C19/C24/C49; R2:p87:e1 participant-vs-applied strength.` :
     [49,50,480,644,1054].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/paid-expeditions-five.md; phase4-paid-expeditions-five.test.ts; paid-expeditions-five-choice.test.ts; R1 influence, printed abilities, marks, damage and reversal; R2:p6:e4-e5,p39:e10-e13.` :
     [1484,1721,1726,1727,1729].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/zathras-family-five.md; phase4-zathras-family-five.test.ts; zathras-family-five-choice.test.ts; R1 marks/replacement/actions/influence; R2:p140:e8-e12,p141:e1-e2.` :

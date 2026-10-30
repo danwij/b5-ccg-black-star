@@ -1,0 +1,11 @@
+# Elder sponsorship five
+
+Status: IN PROGRESS. Fixed batch: owner:73 Ancient Enemies, owner:456 Entil'zha, owner:940 Morden, owner:1331 Shadow Medallion, owner:1645 Vorlon. Starting pool 1162 enabled /554 blocked /13 linked. Preserve the completed, uncommitted negation-windows-five batch and all existing changes. Resume these same five; do not add another batch. Keep every unfinished printing blocked. No commit authorized.
+
+Shared assessment: elder-mark play requirements, native card-cost calculation and sponsorship privileges; Morden global turn discount, Shadow Medallion search, target-faction elder discounts, historical Entil'zha entry and Vorlon ability/Ready services.
+
+- owner:73 Ancient Enemies (cost 6): The cost to target any card in a faction or that faction as a whole with a card requiring Shadow Marks is reduced by 1 for each 2 Vorlon Marks in the target's faction.  The cost to target any card in a faction or that faction as a whole with a card requiring Vorlon Marks is reduced by 1 for each 2 Shadow Marks in the target's faction.
+- owner:456 Entil'zha (cost 12): Requires 3 Vorlon Marks to sponsor.  You may sponsor Entil'zha only after Sheridan has replaced Sinclair.  You may sponsor Human and Minbari characters at -2 cost, and Ranger cards at -4 cost.
+- owner:940 Morden (cost 8): Requires 3 Shadow Marks to sponsor.  Morden gains +1 Intrigue for each Shadow Mark he has.  Rotate Morden to reduce the cost of any card providing or requiring Shadow Marks by the number of Shadow Marks he has (minimum cost 0).
+- owner:1331 Shadow Medallion (cost 6): Requires 2 Shadow Marks to play.  Reduce your cost to play any card which requires Shadow Marks by 1. You may discard this enhancement to go through your deck and select a card which requires Shadow Marks.  Place that card in your hand then shuffle your deck.
+- owner:1645 Vorlon (cost 15): Multiple. Requires 5 Vorlon Marks to sponsor. Any player with 8 Vorlon Marks may sponsor this character at normal cost. May use half his Psi as Diplomacy, Intrigue, or Military. Cannot be blanked. Each Ready Round, remove 2 points of damage or severe damage from this character. Cannot participate in a conflict unless it requires Shadow or Vorlon Marks.

@@ -39,7 +39,7 @@ export function enterTiming(s:TimingSetup){
  for(let n=0;n<10 && s.engine.state.phase==="conflict";n++){const pending=s.engine.state.pending!;must(play(s.engine,pending.chooserSeat,"decline"));}
  expect(s.engine.state.phase).toBe("action");expect(s.engine.state.conflicts.find(c=>c.cardInstanceId===s.subject.id)).toBeDefined();
 }
-export function startTimingVote(s:TimingSetup){const def=[...s.catalog.values()].find(c=>c.behaviorRefsByRuleset["published-original-v1"]==="event.call-vote")!,event=injectCard(s.engine,HUMAN,def,"hand");must(chooseAction(s.engine,HUMAN,`play:${event.id}`));return event;}
+export function startTimingVote(s:TimingSetup){const def=[...s.catalog.values()].find(c=>c.behaviorRefsByRuleset["published-original-v1"]==="event.call-vote")!,event=injectCard(s.engine,HUMAN,def,"hand");must(chooseAction(s.engine,HUMAN,`play:${event.id}`));while(s.engine.state.pending?.resume.flow==="card-play-negation")must(play(s.engine,s.engine.state.pending.chooserSeat,"decline"));return event;}
 export function settleTimingVote(s:TimingSetup,ballots:Record<string,string>={[HUMAN]:"yes",[NARN]:"yes"},revealFestival=false){
  for(let n=0;n<60;n++){
   const pending=s.engine.state.pending;if(!pending)break;const flow=String(pending.resume.flow);
