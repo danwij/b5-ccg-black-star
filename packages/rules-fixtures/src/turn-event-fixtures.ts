@@ -38,7 +38,7 @@ export function probeTurnEvent(def:CardDefinition,peer?:CardDefinition){
   if(def.id==="owner:126"){
    p.engine["enterPlay"](card,"support",NARN,"putIntoPlay");const before=currentAbility(p.engine.state,card,peer,"intrigue",p.catalog);p.engine["applySponsoredAbilityRules"](card);const after=currentAbility(p.engine.state,card,peer,"intrigue",p.catalog);expect(after).toBe(["character","fleet"].includes(peer.primaryType)?Math.ceil(before/2):before);
   }else if(def.id==="owner:238"){
-   p.engine["enterPlay"](card,"support",NARN,"putIntoPlay");card.marks.doom=1;const high=Math.max(0,...Object.values(peer.printedAbilities));p.engine["markRotated"](card);expect(card.normalDamage).toBe(peer.primaryType==="character" && high>1?1:0);if(peer.primaryType==="character" && high<=1)expect(card.neutralized).toBe(true);
+   p.engine["enterPlay"](card,"support",NARN,"putIntoPlay");card.marks.doom=1;const doom=p.engine["markTotal"](card,"doom"),threshold=p.engine["neutralizationThreshold"](card),neutralizes=peer.primaryType==="character" && doom>0 && doom>=threshold;p.engine["markRotated"](card);expect(card.normalDamage).toBe(peer.primaryType!=="character" || neutralizes?0:doom);if(peer.primaryType==="character"){expect(card.neutralized).toBe(neutralizes);expect(card.severeDamage).toBe(neutralizes?Math.max(0,doom-threshold):0);}
   }else if(def.id==="owner:931"){
    // Peer identity determines whether a same-race character attack receives the bonus.
    p.attacker.definitionId=peer.id;const expected=peer.primaryType==="character" && !!p.engine["race"](p.attacker) && p.engine["race"](p.attacker)!=="Neutral" && p.engine["race"](p.attacker)===p.engine["race"](p.target)?3:0;

@@ -368,6 +368,12 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
  * Type-interaction tests expand against every enabled owner card of each type.
  */
 export function interactionTypesFor(card: CardDefinition, behavior: Behavior | undefined): CardType[] {
+  if(card.id==="owner:1484")return ["character","group"];
+  if(card.id==="owner:1721")return ["character"];
+  if(card.id==="owner:1726")return ["character","fleet","location","group","agenda","enhancement","aftermath","conflict","contingency","event"];
+  if(card.id==="owner:1727")return ["enhancement","conflict","contingency"];
+  if(card.id==="owner:1729")return [];
+
   if(["owner:505","owner:1089","owner:1490"].includes(card.id))return ["character"];
   if(card.id==="owner:1070")return ["character","enhancement","aftermath"];
   if(card.id==="owner:1101")return ["location","fleet","conflict"];
@@ -1004,6 +1010,9 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
 function mechanismKeysFor(behavior: Behavior | undefined, vanilla: boolean): string[] {
   if (vanilla || !behavior) return ["vanilla-body"];
   const keys = new Set<string>([`behavior:${behavior.id}`]);
+  if(behavior.group?.familyZathras)keys.add("flag:familyZathras");
+  if(behavior.character?.entryDestinyTransfer)keys.add("flag:entryDestinyTransfer");
+
   if(behavior.enhancement?.hostTool)keys.add(`host-tool:${behavior.enhancement.hostTool}`);
   if(behavior.enhancement?.hostChosenNonzeroAbilityBonus)keys.add("flag:hostChosenNonzeroAbilityBonus");
   if(behavior.enhancement?.hostIntrigueAttackNextTurn)keys.add("flag:hostIntrigueAttackNextTurn");

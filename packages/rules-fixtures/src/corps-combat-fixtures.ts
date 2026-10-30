@@ -1,3 +1,4 @@
+import {getBehavior} from "@b5/card-behaviors";
 import {expect} from "vitest";
 import type {CardDefinition} from "@b5/rules-api";
 import {factionStatSetup,statPeer,enterFactionStat} from "./faction-stat-fixtures";
@@ -35,7 +36,7 @@ export function probeCorpsCombat(id:string,counterpart?:CardDefinition){
  if(id==="owner:94"){const c=attackConflict(s,s.enemy,"intrigue");must(chooseAction(s.engine,HUMAN,`attack:${s.host.id}:${s.enemy.id}:${c.id}`));expect(s.enemy.normalDamage).toBe(9);expect(s.host.normalDamage).toBe(9);}
  if(counterpart){
   const peer=injectCard(s.engine,NARN,counterpart,"support");
-  if(id==="owner:736" && counterpart.primaryType==="character")expect(s.engine["enhancementAttachmentLegal"](s.subject,peer)).toBe(["Neutral","Human"].includes(s.engine["race"](peer)??"Neutral") && currentAbility(s.engine.state,peer,counterpart,"psi",s.catalog)>0);
+  if(id==="owner:736" && counterpart.primaryType==="character"){const actual=s.engine["def"](peer),psi=currentAbility(s.engine.state,peer,actual,"psi",s.catalog),race=s.engine["race"](peer),prohibited=!s.engine["hostTextBlanked"](peer) && Boolean(getBehavior(actual.behaviorRefsByRuleset["published-original-v1"])?.character?.cannotBePsiCorps);expect(s.engine["enhancementAttachmentLegal"](s.subject,peer),JSON.stringify({id:counterpart.id,race,psi,inputPsi:counterpart.printedAbilities.psi,actualPsi:actual.printedAbilities.psi})).toBe(["Neutral","Human"].includes(race??"Neutral") && psi>0 && !prohibited);}
   if(id==="owner:926"){s.subject.rotated=false;const c=conflictFor(s.engine,peer.id,"psi");c.targetCardId=peer.id;c.targetCardGeneration=peer.entryGeneration;expect(s.engine["canParticipate"](s.subject,c,"support")).toBe(!s.engine["instancePsiCorps"](peer));}
   if(id==="owner:1459")expect(Boolean(s.engine["combatConversion"](s.subject,peer))).toBe(counterpart.primaryType==="character" && preDamageAbility(s.engine.state,peer,counterpart,"psi",s.catalog)>0);
   if(id==="owner:1483")expect(s.engine["enhancementAttachmentLegal"](s.subject,peer)).toBe(counterpart.primaryType==="character" && s.engine["race"](peer)==="Centauri");

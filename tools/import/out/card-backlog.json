@@ -2,10 +2,56 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 574,
-  "assessedBlockedCount": 39,
-  "unreviewedCount": 535,
+  "blockedCount": 569,
+  "assessedBlockedCount": 35,
+  "unreviewedCount": 534,
   "tasks": [
+    {
+      "id": "zathras-family-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:1484",
+          "name": "The Family Zathras",
+          "type": "group",
+          "coverage": "enabled",
+          "effectiveText": "Must be sponsored by a Zathras character. Each Zathras Character in play has +1 to each of his non-zero abilities for each Zathras Character in play, not including himself. Rotate to take all Zathras cards in your discard pile and place them in your hand.  When you replace a Zathras character you control and do not return him to your hand, place him in your discard pile instead."
+        },
+        {
+          "id": "owner:1721",
+          "name": "Zathras Who Was",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Up to 12 Zathras cards may be in play at a time. May replace any Zathras you control. A replaced Zathras may return to play. If you replace a Zathras, you may apply 3 influence to put the Zathras being replaced back in your hand. When Zathras Who Was enters play, you may transfer a Destiny Mark to him from another character you control. Rotate Zathras Who Was, apply 3 influence, and target another player. That player draws no free cards this turn."
+        },
+        {
+          "id": "owner:1726",
+          "name": "Za'thras",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Up to 12 Zathras cards may be in play at a time.  May replace any Zathras you control.  A Replaced Zathras may return to play.  If you Replace a Zathras, you may apply 3 Influence to put the Zathras being replaced back in your hand.  Rotate this character and target a player.  That player's next card played this turn costs 1 more Influence than usual."
+        },
+        {
+          "id": "owner:1727",
+          "name": "Zathras",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Up to 12 Zathras cards may be in play at a time. May replace any Zathras you control. A replaced Zathras may return to play. If you replace a Zathras, you may apply 3 influence to put the Zathras being replaced back in your hand. Rotate Zathras to target an enhancement that has had its text blanked. While Zathras remains rotated, the enhancement's text is restored."
+        },
+        {
+          "id": "owner:1729",
+          "name": "Zathras'",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Up to 12 Zathras cards may be in play at a time.  May replace any Zathras you control.  A Replaced Zathras may return to play.  If you Replace a Zathras, you may apply 3 Influence to put the Zathras being replaced back in your hand.  Rotate this character and target one player.  If that player gains any Influence during the rest of the Action round, you gain the Influence instead."
+        }
+      ],
+      "capability": "Shared Zathras replacement lifecycle, source-bound family abilities, targeted turn modifiers and initiative-ordered influence interception",
+      "evidence": "docs/zathras-family-five.md; R2:p140:e8-e12,p141:e1-e2",
+      "gap": "Complete: exactly owner:1484,1721,1726,1727,1729 enabled. Full suite 29594 tests /361 files including all 19993 matrix cases passes with zero failures or skips. 60 native, six MatchSession and seven sampling-oracle regression cases, all 117 owned matrix cases and 34 Join the Corps interaction cases pass. Compiler, two deck tests and immutable 1729-record exact-five audit pass. Pool 1147 enabled /569 blocked /13 linked. Reports regenerated and owned scratch cleaned. No unfinished batch work; no commit made.",
+      "acceptance": "Twelve global non-Multiple identity, optional paid return versus Family discard, source-bound nonzero bonuses, entry Destiny transfer, no free draws versus ISA search, next play surcharge, restored enhancement text while rotated, protected build influence and reversed losses, initiative-order redirection, snapshots/reversal.",
+      "blockedCount": 0
+    },
     {
       "id": "host-tools-five",
       "category": "extension-needed",
@@ -3078,45 +3124,6 @@
       "gap": "Completed all five: 20,769 full-suite tests across 213 files, including 14,641 matrix cases and 74 exact-printing cases. Dedicated coverage has 54 engine and four semantic client tests. Reuse typed conversion, fixed or counter-paid side choices, all-player victory prevention, end-of-resolution damage and optional character healing/attachment discard. Three supporting-row cleanup regressions were demonstrated failing before correction. Exact-five immutable-data audit passes; coverage is 822 enabled / 894 blocked / 13 overlay-linked. Future conversions must define effective type/subtypes, target/entry, duplicate policy and cleanup; counter costs and simultaneous-round choices must use native authoritative continuations.",
       "acceptance": "Exactly five guarded printings; legal declarations and success gate; no direct aftermath play; source/target generations; amounts and side choices before costs; native damage/discard continuations; semantic UI choices, snapshots and reversal.",
       "blockedCount": 0
-    },
-    {
-      "id": "zathras-remaining-effects",
-      "category": "new-mechanism-candidate",
-      "cards": [
-        {
-          "id": "owner:1721",
-          "name": "Zathras Who Was",
-          "type": "character",
-          "coverage": "blocked",
-          "effectiveText": "Up to 12 Zathras cards may be in play at a time. May replace any Zathras you control. A replaced Zathras may return to play. If you replace a Zathras, you may apply 3 influence to put the Zathras being replaced back in your hand. When Zathras Who Was enters play, you may transfer a Destiny Mark to him from another character you control. Rotate Zathras Who Was, apply 3 influence, and target another player. That player draws no free cards this turn."
-        },
-        {
-          "id": "owner:1726",
-          "name": "Za'thras",
-          "type": "character",
-          "coverage": "blocked",
-          "effectiveText": "Up to 12 Zathras cards may be in play at a time.  May replace any Zathras you control.  A Replaced Zathras may return to play.  If you Replace a Zathras, you may apply 3 Influence to put the Zathras being replaced back in your hand.  Rotate this character and target a player.  That player's next card played this turn costs 1 more Influence than usual."
-        },
-        {
-          "id": "owner:1727",
-          "name": "Zathras",
-          "type": "character",
-          "coverage": "blocked",
-          "effectiveText": "Up to 12 Zathras cards may be in play at a time. May replace any Zathras you control. A replaced Zathras may return to play. If you replace a Zathras, you may apply 3 influence to put the Zathras being replaced back in your hand. Rotate Zathras to target an enhancement that has had its text blanked. While Zathras remains rotated, the enhancement's text is restored."
-        },
-        {
-          "id": "owner:1729",
-          "name": "Zathras'",
-          "type": "character",
-          "coverage": "blocked",
-          "effectiveText": "Up to 12 Zathras cards may be in play at a time.  May replace any Zathras you control.  A Replaced Zathras may return to play.  If you Replace a Zathras, you may apply 3 Influence to put the Zathras being replaced back in your hand.  Rotate this character and target one player.  If that player gains any Influence during the rest of the Action round, you gain the Influence instead."
-        }
-      ],
-      "capability": "Remaining Zathras turn effects",
-      "evidence": "Owner complete printing text; docs/zathras-five.md; native shared family cap, replacement return, mark transfers, draws, text blanking, influence receipts and action authority",
-      "gap": "Planning-only follow-up, not selected or certified. Zathras Who Was needs an optional entry Destiny transfer and a paid target-specific free-draw prohibition. Za'thras needs a next-card surcharge consumed by the actual next card play across card types and entry methods. Zathras needs sustained restoration of a selected blanked enhancement. Zathras' needs initiative-ordered interception of influence gains with protected-building and reversal distinctions. Related Draal the Caretaker stays in the separate replacement-triggered group. Review dated rulings and complete worksheets, and select a compatible fifth printing before scheduling another exact-five batch.",
-      "acceptance": "Four remaining family printings to assess; distinct identities, global cap, normal versus protected gains, meaningful transfers/actions, exact turn/entry boundaries, snapshots and applicable reversals.",
-      "blockedCount": 4
     },
     {
       "id": "zathras-replacement-and-turn-effects",
@@ -8526,12 +8533,6 @@
       "id": "owner:1481",
       "name": "The Corps is Father",
       "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1484",
-      "name": "The Family Zathras",
-      "type": "group",
       "category": "unreviewed"
     },
     {

@@ -82,6 +82,8 @@ export type EffectOp =
   | {op:"grantTrait";trait:string}
   | {op:"massRioting"; loss:"influence"|"power"}
   | {op:"spreadUnrestFromShadowInfluence"}
+  | {op:"zathrasEffect";kind:"next-card-cost"|"restore-text"|"intercept-influence"}
+  | {op:"recoverZathras"}
   | {op:"inspectDeckAndBottom";amount:number;who:"actor"|"target"}
   | {op:"inspectDeckAndReorder";amount:number;who:"actor"|"target"}
   | {op:"inspectRandomHandAndTop";amount:number}
@@ -197,6 +199,7 @@ export type EffectOp =
   | { op: "revealHiddenAgendasExceptActor" }
   /** Witness Protection: if margin ≥ printed cost, put conflict discard target into your support. */
   | { op: "takeConflictTargetFromDiscardToSupportIfMarginGeCost" }
+  | { op: "removeMark"; mark: MarkName; amount: number }
   | { op: "purgeMark"; mark: MarkName; amount: number }
   | {
       op: "continuousAbility";
@@ -880,7 +883,7 @@ export interface ActivatedBehavior {
     | "none"
     | "any-in-play"
     | "character-or-fleet"
-    | "character"
+    | "enhancement" | "character"
     | "controlled-character"
     | "fleet"
     | "fleet-or-location"
@@ -1036,6 +1039,7 @@ export interface CharacterBehavior {
   /** Effective personality shared by equivalent printings; imported keys remain immutable. */
   personalityGroup?:string;
   zathrasReplacement?:boolean;
+  entryDestinyTransfer?:boolean;
   personalityNames?:string[];
   requiredControllerRace?:string;
   promoteOnEntry?:boolean;
@@ -1269,6 +1273,7 @@ export interface GroupBehavior {
   sponsorWithoutRotation?: boolean;
   sponsorEnhancements?: boolean;
   sponsorByTraitDiscount?: {trait:string;amount:number};
+  familyZathras?:boolean;
   countedCharacterAuras?: Array<{countTrait:string;recipientTrait?:string;recipientNames?:string[];amount:number;nonzeroOnly?:boolean}>;
   psiPerMarkAura?: {race:string;mark:MarkName;ambassadorTrait:string;ambassadorBonus:number};
   readyDamageOtherRaceWithBasePsi?: {exceptRace:string;amount:number};
@@ -2717,6 +2722,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"event.inflexible-plans",event:{influenceCost:1,target:"faction",allowSelfFactionTarget:true,targetFactionMark:"doom",recordEffects:true,ops:[{op:"reduceDuplicateEvents"}]}}),
   behavior({id:"event.hidden-knowledge",event:{target:"none",influenceCost:0,marksRequired:2,requireFactionMarks:{mark:"vorlon",amount:2},chooseInfluence:"per-player-inspection",recordEffects:true,ops:[{op:"inspectPaidDecks"}]}}),
   behavior({id:"character.centauri-telepath",character:{activated:{rotate:true,target:"faction",allowSelfFactionTarget:true,validateTargets:true,ops:[{op:"inspectRandomHandAndTop",amount:3}]}}}),
+  behavior({id:"group.the-family-zathras",group:{familyZathras:true,activated:{rotate:true,target:"none",validateTargets:true,ops:[{op:"recoverZathras"}]}}}),
+  behavior({id:"character.zathras-who-was",character:{zathrasReplacement:true,entryDestinyTransfer:true,activated:{rotate:true,influenceCost:3,target:"faction",validateTargets:true,ops:[{op:"turnRule",kind:"no-free-draws"}]}}}),
+  behavior({id:"character.za-thras",character:{zathrasReplacement:true,activated:{rotate:true,target:"faction",allowSelfFactionTarget:true,validateTargets:true,ops:[{op:"zathrasEffect",kind:"next-card-cost"}]}}}),
+  behavior({id:"character.zathras-restorer",character:{zathrasReplacement:true,activated:{rotate:true,target:"enhancement",validateTargets:true,ops:[{op:"zathrasEffect",kind:"restore-text"}]}}}),
+  behavior({id:"character.zathras-interceptor",character:{zathrasReplacement:true,activated:{rotate:true,target:"faction",allowSelfFactionTarget:true,validateTargets:true,ops:[{op:"zathrasEffect",kind:"intercept-influence"}]}}}),
   behavior({id:"character.z-prime-athras",character:{zathrasReplacement:true,activated:{rotate:true,target:"character",excludeSelf:true,targetOtherZathras:true,validateTargets:true,ops:[{op:"rotateTarget"}]}}}),
   behavior({id:"character.zat-hras",character:{zathrasReplacement:true,activated:{rotate:true,target:"conflict",validateTargets:true,ops:[{op:"reduceConflictCharacterContribution",amount:1}]}}}),
   behavior({id:"character.zath-ras",character:{zathrasReplacement:true,activated:{rotate:true,influenceCost:3,target:"faction",allowSelfFactionTarget:true,validateTargets:true,ops:[{op:"shuffleDeck",who:"target"}]}}}),

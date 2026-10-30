@@ -106,6 +106,7 @@ function toDefinition(face: OwnerCardFace, entry: TriageEntry): CardDefinition {
   const behaviorId = coverage === "enabled" ? mappedBehavior : undefined;
   const text = face.rulesText.trim() || face.boldText.trim() || face.name;
   const note =
+    [1484,1721,1726,1727,1729].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/zathras-family-five.md; phase4-zathras-family-five.test.ts; zathras-family-five-choice.test.ts; R1 marks/replacement/actions/influence; R2:p140:e8-e12,p141:e1-e2.` :
     [505,1070,1089,1101,1490].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/host-tools-five.md; phase4-host-tools-five.test.ts; host-tools-five-choice.test.ts; C13/C15/C49; R2:p41:e13,p42:e1,p87:e7,p88:e1,p124:e2.` :
     [371,518,1173,1281,1672].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/damage-contingencies-five.md; phase4-damage-contingencies-five.test.ts; damage-contingencies-five-choice.test.ts; R1 damage/Contingencies; D01/C13/C28; R2:p95:e5.` :
     [143,383,1182,1193,1265].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/conflict-verdicts-five.md; phase4-conflict-verdicts-five.test.ts; conflict-verdicts-five-choice.test.ts; R1 conflicts/base abilities; D01/C13/C15; R2:p2:e10,p8:e1,p96:e5,p101:e8,p102:e7,p137:e9.` :

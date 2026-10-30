@@ -1781,6 +1781,7 @@ export class Engine {
     if (kind === "chaos") return this.finishChaos(actor, option);
     if(pending.resume.flow==="resolution-character-opposition"){this.finishResolutionCharacterOpposition(actor,pending,option);return;}
     if(pending.resume.flow==="entry-mark-purge"){this.finishEntryMarkPurge(actor,pending,option);return;}
+    if(pending.resume.flow==="zathras-entry-transfer"){this.finishZathrasEntryTransfer(actor,pending,option);return;}
     if(pending.resume.flow==="zathras-replacement-return"){this.finishZathrasReturn(actor,pending,option);return;}
     if (kind === "order") return this.finishOrder();
     if (kind === "filter") {
@@ -3451,6 +3452,7 @@ export class Engine {
   }
   private completeCharacterEntry(card:CardInstance,actor:string):void {
     const character=this.behavior(card)?.character;if(!character || this.hostTextBlanked(card))return;
+    if(character.entryDestinyTransfer)(this.state.zathrasEntryTransfers??=[]).push({actor,sourceId:card.id,generation:card.entryGeneration});
     if(character.promoteOnEntry && card.zone==="support" && !character.cannotPromote && !this.hostHasAftermathFlag(card,"hostCannotPromote"))this.moveZone(card,"innerCircle");
     if(character.purgeMarkOnEntry)(this.state.entryMarkPurges??=[]).push({actor,sourceId:card.id,generation:card.entryGeneration,mark:character.purgeMarkOnEntry});
   }
@@ -4703,6 +4705,7 @@ export class Engine {
         (op) => op.op === "spotlightReplayAftermaths" || op.op === "stealInitiatorNonInfluenceBenefits",
       );
     if (recordPlay) this.aftermathPlayContextId = playId;
+    else (this.state.specialCardPlayHistory??=[]).push({definitionId:card.definitionId,instanceId:card.id,generation:card.entryGeneration,playerSeat:actor,turn:this.state.turn});
     if (aftermath?.boostAbilityUsedInConflict && effectTargets[0] && conflict) {
       const host = this.state.instances[effectTargets[0]];
       const commitment = conflict.commitments.find(
@@ -8237,6 +8240,7 @@ export class Engine {
     }
     if(behavior.event.rotationInspectionTrait)for(const entry of card.inspectionRotationCosts??[])this.rotateCard(this.state.instances[entry.id],actor);
     if(behavior.event.rotateAmbassadorCost)this.rotateCard(this.ambassadorCard(seat)!,actor);
+    if(isReversal)(this.state.specialCardPlayHistory??=[]).push({definitionId:card.definitionId,instanceId:card.id,generation:card.entryGeneration,playerSeat:actor,turn:this.state.turn});
     if (this.def(card).identityClass === "unique") this.consumeUnique(card);
     const targets = card.eventTreatmentTargets?.map(e=>e.id)??(targetId ? [targetId] : []);
     delete card.eventTreatmentTargets;
@@ -8495,6 +8499,11 @@ export class Engine {
           this.moveZone(target, "innerCircle"); target.faceDown = false;
         } else this.removeInstance(target, "discard");
         this.recordBenefit({kind: "eventZoneChange", seatId: actor, amount: 1, targetInstanceId: target.id, targetEntryGeneration: target.entryGeneration, zoneChange: op.op === "promoteReversibly" ? "promote" : "discard", zoneBefore: zone, priorController: target.controllerSeat, discardedEnhancement: op.op === "discardEnhancementReversibly" ? discardedEnhancement : undefined, discardedChildren, restoredHostGeneration: host?.entryGeneration}); continue;
+      }
+      if(op.op==="recoverZathras") {for(const card of Object.values(this.state.instances).filter(card=>card.ownerSeat===actor && card.zone==="discard" && (this.isZathras(this.def(card)) || this.behavior(card)?.group?.familyZathras))){this.moveZone(card,"hand");card.controllerSeat=card.ownerSeat;card.faceDown=true;}continue;}
+      if(op.op==="zathrasEffect"){
+        const target=op.kind==="restore-text"?targets[0]:this.targetSeat(targets,actor);
+        (this.state.zathrasEffects??=[]).push({kind:op.kind,sourceId:source.id,sourceGeneration:source.entryGeneration,actor,target,targetGeneration:op.kind==="restore-text"?this.state.instances[target]?.entryGeneration:undefined,turn:this.state.turn,cardActionId:this.ongoingActionId(source),observedPlays:op.kind==="next-card-cost"?this.zathrasPlayCount(target):undefined});continue;
       }
       if(op.op==="shuffleDeck"){this.shuffleOwnedDeck(op.who==="target"?this.targetSeat(targets,actor):actor,"zathras-shuffle");continue;}
       if(op.op==="reduceConflictCharacterContribution"){const conflict=this.state.conflicts.find(c=>c.id===targets[0]);if(!conflict || conflict.status!=="initiated")throw new Error("Choose an initiated conflict.");(conflict.characterContributionReductions??=[]).push({id:`character-reduction-${this.state.nextSerial++}`,amount:op.amount,turn:this.state.turn,cardActionId:this.ongoingActionId(source)});continue;}
@@ -8991,8 +9000,8 @@ export class Engine {
         }
         this.removeInstance(agenda, "discard");
         this.log("public", `${this.name(targetSeatId)}'s agenda is discarded.`);
-      } else if (op.op === "purgeMark") {
-        if (this.purgeMarkBlocked(op.mark)) {
+      } else if (op.op === "purgeMark" || op.op === "removeMark") {
+        if (op.op==="purgeMark" && this.purgeMarkBlocked(op.mark)) {
           throw new Error(`${op.mark} marks cannot be purged while Ulkesh Kosh is in play.`);
         }
         const host = this.state.instances[targets[0] ?? ""];
@@ -10364,7 +10373,7 @@ export class Engine {
       if(entry.reversed || !entry.reversible)return;
       const recipient=faction(this.state,entry.seatId);
       if(entry.kind==="gainInfluence")this.loseRating(recipient,entry.amount,3,entry.aftermathPlayId?null:entry.conflictId??null);
-      else {if(eventRestorationGain)gainInfluence(this.state,recipient,entry.amount);else recipient.influenceRating+=entry.amount;recipient.appliedInfluence+=entry.ordinaryApplied ?? 0;}
+      else {if(eventRestorationGain || this.state.phase==="action" && this.state.zathrasEffects?.some(effect=>effect.kind==="intercept-influence" && effect.turn===this.state.turn && actionActive(this.state,effect.cardActionId)))gainInfluence(this.state,recipient,entry.amount);else recipient.influenceRating+=entry.amount;recipient.appliedInfluence+=entry.ordinaryApplied ?? 0;}
       entry.reversed=true;return;
     }
 
@@ -13096,9 +13105,11 @@ export class Engine {
     return lost;
   }
   private transferRating(...args: Parameters<typeof transferInfluence>): ReturnType<typeof transferInfluence> {
+    if(!args[3] && this.state.phase==="action" && this.state.zathrasEffects?.some(effect=>effect.kind==="intercept-influence" && effect.turn===this.state.turn && actionActive(this.state,effect.cardActionId)))args[3]={state:this.state};
     const before=args[0].influenceRating,error=transferInfluence(...args);
-    if(!error && args[0].influenceRating<before)this.queueInfluenceLossResponse(args[0].seatId);
-    if(!error && args[0].influenceRating<before && this.conflictRewardContextId && !this.aftermathPlayContextId)this.noteConflictLoss(args[0],this.conflictRewardContextId);
+    const actualLoss=error?0:Math.max(0,Math.min(args[2],before-3));
+    if(actualLoss>0)this.queueInfluenceLossResponse(args[0].seatId);
+    if(actualLoss>0 && this.conflictRewardContextId && !this.aftermathPlayContextId)this.noteConflictLoss(args[0],this.conflictRewardContextId);
     return error;
   }
   private refundTemporaryInfluence(seat: FactionState, amount: number): void {
@@ -13216,6 +13227,7 @@ export class Engine {
       if(!this.state.attackDamageBatch && !this.state.damageCommandContinuation && !this.state.discardCommandContinuation && this.promptPromotionReaction())return;
       if(!this.state.attackDamageBatch && !this.state.damageCommandContinuation && !this.state.discardCommandContinuation && this.promptCharacterReaction())return;
       if(this.promptZathrasReturn())return;
+      if(this.promptZathrasEntryTransfer())return;
       if(this.promptEntryMarkPurge())return;
       this.recordBabylonMilestone();
       this.reconcileDrakhEnhancementCustody();
@@ -13225,6 +13237,7 @@ export class Engine {
       this.reconcileFleetLeaderEligibility();
       this.reconcileDirectRating();
       this.reconcileParticipantBonuses();
+      if(this.state.zathrasEffects?.some(effect=>effect.kind==="restore-text") || Object.values(this.state.instances).some(source=>this.behavior(source)?.group?.familyZathras))this.reconcileParticipantBonuses(true);
       for(const source of Object.values(this.state.instances)){
         const marks=this.behavior(source)?.enhancement?.discardIfFactionMarks;
         const seat=source.attachedTo?this.state.instances[source.attachedTo]?.controllerSeat:source.controllerSeat;
@@ -14907,12 +14920,15 @@ export class Engine {
     return this.definitionPlayedMark(definition.id,"shadow") || presence?this.factionMarkTotal(seat,"shadow"):0;
   }
 
+  private zathrasPlayCount(actor:string):number{return this.state.eventPlays.filter(p=>p.playerSeat===actor).length+this.state.aftermathPlays.filter(p=>p.playerSeat===actor).length+(this.state.sponsoredCardHistory??[]).filter(p=>p.playerSeat===actor).length+(this.state.specialCardPlayHistory??[]).filter(p=>p.playerSeat===actor).length+this.state.conflicts.filter(c=>c.initiatorSeat===actor && c.cardInstanceId).length;}
+  private zathrasNextCardCost(actor:string,definition?:CardDefinition):number{if(definition && (definition.printedCost===null || definition.undefinedInfluenceCost))return 0;return (this.state.zathrasEffects??[]).filter(e=>e.kind==="next-card-cost" && e.target===actor && e.turn===this.state.turn && actionActive(this.state,e.cardActionId) && e.observedPlays===this.zathrasPlayCount(actor)).length;}
+  private familyZathrasActive(actor:string):boolean{return controlled(this.state,actor).some(source=>this.inPlay(source) && !source.neutralized && !this.hostTextBlanked(source) && this.behavior(source)?.group?.familyZathras);}
   private shadowCardSurcharge(seat: FactionState, definition: CardDefinition): number {
     const resolved = getBehavior(definition.behaviorRefsByRuleset[this.state.manifest.rulesetId]);
     const gate = resolved?.event?.requireFactionMarks ?? resolved?.conflict?.requireFactionMarks ?? resolved?.character?.sponsorMarksRequired ?? resolved?.fleet?.sponsorMarksRequired ?? resolved?.group?.sponsorMarksRequired ?? resolved?.enhancement?.sponsorMarksRequired ?? resolved?.aftermath?.requireFactionMarks;
     const requiresShadow = (gate?.mark === "shadow" && gate.amount > 0) || resolved?.event?.purgeMarkCost === "shadow";
-    if (!requiresShadow) return 0;
-    return 2 * seat.unrest * Object.values(this.state.instances).filter(source => this.inPlay(source) && !this.hostTextBlanked(source) && this.behavior(source)?.enhancement?.shadowRequirementUnrestSurcharge).length;
+    if (!requiresShadow) return this.zathrasNextCardCost(seat.seatId,definition);
+    return this.zathrasNextCardCost(seat.seatId,definition)+2 * seat.unrest * Object.values(this.state.instances).filter(source => this.inPlay(source) && !this.hostTextBlanked(source) && this.behavior(source)?.enhancement?.shadowRequirementUnrestSurcharge).length;
   }
 
   private canBankSourceChaos(actor:string,source:CardInstance):boolean {
@@ -16594,6 +16610,7 @@ export class Engine {
     if(this.behavior(source)?.enhancement?.ambassadorOnlySponsor && faction(this.state,sponsor.controllerSeat).ambassadorInstanceId!==sponsor.id)return false;
     if(getBehavior(this.def(source).behaviorRefsByRuleset[this.state.manifest.rulesetId])?.enhancement?.drakhSponsorshipOnly && (this.def(sponsor).primaryType!=="character" || this.race(sponsor)!=="Drakh"))return false;
     const race = this.behavior(source)?.enhancement?.requireSponsorRace ?? (this.def(source).primaryType === "enhancement" && this.def(source).raceRestricted ? this.race(source) : null);
+    if(this.behavior(source)?.group?.familyZathras && !this.isZathras(this.def(sponsor)))return false;
     const groupTrait=this.behavior(source)?.group?.requireSponsorTrait;
     if(groupTrait && (this.def(sponsor).primaryType!=="character" || !hasCharacterTrait(sponsor,this.def(sponsor),groupTrait,this.state,this.deps.catalog)))return false;
     const trait = this.behavior(source)?.enhancement?.requireSponsorTrait;
@@ -17158,6 +17175,7 @@ export class Engine {
       if(activated.healingReadyTarget && (target.rotated || target.neutralized))return false;
       if(activated.healing==="unneutralize" && (!target.neutralized || target.severeDamage!==0))return false;
     }
+    if(activated.ops.some(op=>op.op==="zathrasEffect" && op.kind==="restore-text") && (!target || (target.convertedCardType??this.def(target).primaryType)!=="enhancement" || !this.inPlay(target) || !this.hostTextBlanked(target)))return false;
     if(activated.targetOtherZathras && (!target || target.id===source.id || !this.isZathras(this.def(target)) || !this.inPlay(target) || target.rotated || target.neutralized || !this.canRotateCard(target,actor) || spendable(faction(this.state,actor))<this.hostRotateInfluenceCost(source)+this.hostRotateInfluenceCost(target)))return false;
     if(activated.requireConflictTrait){const conflict=this.state.conflicts.find(c=>c.id===targetId);const traits=conflict?.initiatingCardTraits??(conflict?.cardInstanceId && this.state.instances[conflict.cardInstanceId]?this.effectiveBoldTraits(this.state.instances[conflict.cardInstanceId]):[]);if(!conflict || conflict.status!=="initiated" || !traits.some(t=>t.toLowerCase().includes(activated.requireConflictTrait!.toLowerCase())))return false;}
     if(activated.targetLostAftermathOnControlledCharacter){const host=target?.attachedTo?this.state.instances[target.attachedTo]:undefined;if(!target || !this.inPlay(target) || this.def(target).primaryType!=="aftermath" || !this.isLostAftermath(target) || !host || !this.inPlay(host) || this.def(host).primaryType!=="character" || host.controllerSeat!==actor)return false;}
@@ -17264,6 +17282,7 @@ export class Engine {
     if (activated.rotateTargetAndPurgeMark && (target.rotated || target.neutralized || target.neutralizedAtTurn === this.state.turn || this.removableMarks(target).length === 0)) return false;
     const type = this.def(target).primaryType;
     if (activated.target === "character-or-fleet") return type === "character" || type === "fleet";
+    if (activated.target === "enhancement") return (target.convertedCardType??type)==="enhancement";
     if (activated.target === "group") return type === "group";
     if (activated.target === "fleet-or-location") return (type === "fleet" || type === "location") && target.controllerSeat === actor;
     if (activated.target === "fleet") return type === "fleet" && (activated.fleetTargetAnyFaction || target.controllerSeat === actor) &&
@@ -17627,6 +17646,8 @@ export class Engine {
     }
     let options: Array<{ id: string; label: string }> = [];
     if(activated.target==="state"){options=this.state.relations.filter(r=>this.activatedTargetLegal(actor,card,activated,undefined,r.id)).map(r=>({id:r.id,label:`Negate Free Trade: ${r.parties.map(p=>this.name(p)).join(" / ")}`}));
+    } else if (activated.target === "enhancement") {
+      options=Object.values(this.state.instances).filter(target=>this.activatedTargetLegal(actor,card,activated,target)).map(target=>({id:target.id,label:this.def(target).name}));
     } else if (activated.target === "any-in-play") {
       options = Object.values(this.state.instances).filter(target => this.activatedTargetLegal(actor, card, activated, target)).map(target => ({ id: target.id, label: activated.contingencyInspectionTeeps || activated.hiddenCardAction ? this.contingencyPublicLabel(target) : this.def(target).name }));
     } else if (activated.target === "character-or-fleet") {
@@ -18420,14 +18441,14 @@ export class Engine {
   }
 
   private replacementInfluenceCost(target:CardInstance,replacement:CardInstance):number{
-    const spec=this.behavior(replacement)?.character?.replacementTerms;if(!spec)return 0;
+    const spec=this.behavior(replacement)?.character?.replacementTerms;if(!spec)return this.zathrasNextCardCost(target.controllerSeat,this.def(replacement));
     const discount=spec.discountTraits?controlled(this.state,target.controllerSeat).filter(card=>this.inPlay(card) && this.def(card).primaryType==="character" && spec.discountTraits!.some(trait=>hasCharacterTrait(card,this.def(card),trait,this.state,this.deps.catalog))).length:0;
-    return Math.max(0,spec.cost-discount);
+    return Math.max(0,spec.cost-discount)+this.zathrasNextCardCost(target.controllerSeat,this.def(replacement));
   }
   private replacementTermsLegal(target:CardInstance,replacement:CardInstance,free=false):boolean{
     const race=this.behavior(replacement)?.character?.requiredControllerRace;if(race && faction(this.state,target.controllerSeat).race!==race)return false;
     if(this.behavior(target)?.character?.forbidReplacementNames?.includes(this.def(replacement).name))return false;
-    const spec=this.behavior(replacement)?.character?.replacementTerms;if(!spec)return true;
+    const spec=this.behavior(replacement)?.character?.replacementTerms;if(!spec)return free || spendable(faction(this.state,target.controllerSeat))>=this.zathrasNextCardCost(target.controllerSeat,this.def(replacement));
     if(spec.targetAbility && currentAbility(this.state,target,this.def(target),spec.targetAbility.ability,this.deps.catalog)<=spec.targetAbility.above)return false;
     if(spec.ambassadorOnly && faction(this.state,target.controllerSeat).ambassadorInstanceId!==target.id)return false;
     const need=spec.targetMarks?.find(need=>need.name===this.def(target).name);if(need && this.markTotal(target,need.mark)<need.minimum)return false;
@@ -18445,9 +18466,21 @@ export class Engine {
     return false;
   }
 
+  private zathrasEntryDonors(actor:string,source:CardInstance):CardInstance[]{return controlled(this.state,actor).filter(card=>this.def(card).primaryType==="character" && card.id!==source.id && this.inPlay(card) && this.markTotal(card,"destiny")>0);}
+  private promptZathrasEntryTransfer():boolean{
+    if(this.state.pending?.resume.flow==="zathras-entry-transfer")return false;
+    while(this.state.zathrasEntryTransfers?.length){const entry=this.state.zathrasEntryTransfers[0],source=this.state.instances[entry.sourceId],donors=source && this.inPlay(source) && source.entryGeneration===entry.generation && this.markGainAllowed(source,"destiny")?this.zathrasEntryDonors(entry.actor,source):[];
+      if(!donors.length){this.state.zathrasEntryTransfers.shift();continue;}
+      const previous=this.state.pending;this.prompt(this.choice({chooserSeat:entry.actor,kind:"list",optional:true,visibility:"public",prompt:"Transfer a Destiny Mark to Zathras Who Was?",publicPrompt:`${this.name(entry.actor)} may transfer a Destiny Mark.`,options:[{id:"decline",label:"Transfer no mark"},...donors.map(card=>({id:card.id,label:this.def(card).name}))],min:1,max:1,resume:{flow:"zathras-entry-transfer",...entry,previous,donors:Object.fromEntries(donors.map(card=>[card.id,card.entryGeneration]))}}));return true;
+    }return false;
+  }
+  private finishZathrasEntryTransfer(actor:string,pending:PendingChoice,option:string):void{
+    if(option!=="decline"){const source=this.state.instances[String(pending.resume.sourceId)],donor=this.state.instances[option];if(!source || source.entryGeneration!==pending.resume.generation || !this.inPlay(source) || source.controllerSeat!==actor || !this.markGainAllowed(source,"destiny") || !donor || donor.entryGeneration!==(pending.resume.donors as Record<string,number>)[option] || !this.zathrasEntryDonors(actor,source).some(card=>card.id===option))throw new Error("That Destiny transfer changed.");this.applyOps(actor,source,[{op:"removeMark",mark:"destiny",amount:1}],[donor.id]);this.applyOps(actor,source,[{op:"addMark",mark:"destiny",amount:1}],[source.id]);}
+    this.state.zathrasEntryTransfers!.shift();this.state.pending=(pending.resume.previous as PendingChoice|null)??null;if(this.state.pending?.resume.flow==="action")this.promptAction(false);else if(this.state.pending)this.prompt(this.state.pending);
+  }
   private promptZathrasReturn():boolean {
     if(this.state.pending?.resume.flow==="zathras-replacement-return")return false;
-    while(this.state.zathrasReplacementReturns?.length){const entry=this.state.zathrasReplacementReturns[0];if(spendable(faction(this.state,entry.actor))<3){this.state.zathrasReplacementReturns.shift();continue;}const previous=this.state.pending;
+    while(this.state.zathrasReplacementReturns?.length){const entry=this.state.zathrasReplacementReturns[0];if(spendable(faction(this.state,entry.actor))<3){if(entry.familyDiscard??this.familyZathrasActive(entry.actor)){const target=this.state.instances[entry.targetId];if(target && target.zone==="removed" && target.entryGeneration===entry.generation)this.moveZone(target,"discard");}this.state.zathrasReplacementReturns.shift();continue;}const previous=this.state.pending;
       this.prompt(this.choice({chooserSeat:entry.actor,kind:"list",optional:true,visibility:"public",prompt:"Apply 3 influence to return the replaced Zathras to its owner's hand?",publicPrompt:`${this.name(entry.actor)} may return the replaced Zathras.`,options:[{id:"pay",label:"Apply 3 influence and return Zathras"},{id:"decline",label:"Leave Zathras removed"}],min:1,max:1,resume:{flow:"zathras-replacement-return",...entry,previous}}));return true;
     }return false;
   }
@@ -18460,6 +18493,7 @@ export class Engine {
       delete this.state.instances[fresh.id];fresh.id=id;fresh.entryGeneration=generation;fresh.faceDown=false;fresh.revealedHandKey=fresh.secretKey;this.state.instances[id]=fresh;
       this.log("public",`${this.def(target).name} returns to ${this.name(target.ownerSeat)}'s hand.`);
     }else if(option!=="decline")throw new Error("Choose whether to pay for the returned Zathras.");
+    else if(pending.resume.familyDiscard??this.familyZathrasActive(actor)){const target=this.state.instances[String(pending.resume.targetId)];if(target && target.zone==="removed" && target.entryGeneration===pending.resume.generation)this.moveZone(target,"discard");}
     this.state.zathrasReplacementReturns!.shift();
     this.state.pending=(pending.resume.previous as PendingChoice|null)??null;
     if(this.state.pending?.resume.flow==="action")this.promptAction(false);
@@ -18483,6 +18517,7 @@ export class Engine {
       throw new Error("That replace is not legal.");
     }
     if (!this.inPlay(target) || this.def(target).primaryType !== "character" || this.def(replacement).primaryType !== "character" || !this.replacementIdentityAllows(target, replacement)) throw new Error("That replacement cannot enter play.");
+    const familyDiscard=this.isZathras(this.def(target)) && this.familyZathrasActive(actor);
     const replacementCost=opts.free?0:this.replacementInfluenceCost(target,replacement);const paymentError=applyInfluence(faction(this.state,actor),replacementCost);if(paymentError)throw new Error(paymentError);
     const priorZone = target.zone, wasAmbassador = faction(this.state, actor).ambassadorInstanceId === target.id;
     const transferAttachments = this.behavior(replacement)?.character?.transferReplacementAttachments;
@@ -18514,6 +18549,7 @@ export class Engine {
       }
     });
     this.enterPlay(replacement, priorZone, actor, "replace");
+    (this.state.specialCardPlayHistory??=[]).push({definitionId:replacement.definitionId,instanceId:replacement.id,generation:replacement.entryGeneration,playerSeat:actor,turn:this.state.turn});
     if (wasAmbassador) this.assignAmbassador(actor, replacement);
     (replacement.contextualMarkGrants??=[]).push(...transferredContextual.filter(g=>!excluded.includes(g.mark)).map(g=>({...g,originId:g.originId??g.id,id:`transferred:${replacement.id}:${replacement.entryGeneration}:${g.id}`,recipientGeneration:replacement.entryGeneration})));
     if(nativeMarks) {
@@ -18542,7 +18578,8 @@ export class Engine {
     }
     this.completeCharacterEntry(replacement,actor);
     if(this.behavior(replacement)?.character?.rotateNeutralizeOnReplace){replacement.replacementTreatmentPending=true;this.reconcileReplacementTreatments();}
-    if(this.behavior(replacement)?.character?.zathrasReplacement && this.isZathras(this.def(target)))(this.state.zathrasReplacementReturns??=[]).push({actor,targetId:target.id,generation:target.entryGeneration,owner:target.ownerSeat});
+    if(this.behavior(replacement)?.character?.zathrasReplacement && this.isZathras(this.def(target)))(this.state.zathrasReplacementReturns??=[]).push({actor,targetId:target.id,generation:target.entryGeneration,owner:target.ownerSeat,familyDiscard});
+    else if(familyDiscard && target.zone==="removed")this.moveZone(target,"discard");
     this.log("public", `${this.name(actor)} replaces ${this.def(target).name} with ${this.def(replacement).name}.`);
   }
 

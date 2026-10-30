@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 574 blocked printings; 39 assessed; 535 unreviewed. 149 work packages cover the assessed sample. These are not 149 missing engine primitives.
+Current generated pool: 569 blocked printings; 35 assessed; 534 unreviewed. 149 work packages cover the assessed sample. These are not 149 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,26 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### zathras-family-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Shared Zathras replacement lifecycle, source-bound family abilities, targeted turn modifiers and initiative-ordered influence interception.
+
+Cards:
+
+- The Family Zathras (owner:1484; group; enabled)
+- Zathras Who Was (owner:1721; character; enabled)
+- Za'thras (owner:1726; character; enabled)
+- Zathras (owner:1727; character; enabled)
+- Zathras' (owner:1729; character; enabled)
+
+Existing code to inspect: docs/zathras-family-five.md; R2:p140:e8-e12,p141:e1-e2.
+
+Remaining assessment/work: Complete: exactly owner:1484,1721,1726,1727,1729 enabled. Full suite 29594 tests /361 files including all 19993 matrix cases passes with zero failures or skips. 60 native, six MatchSession and seven sampling-oracle regression cases, all 117 owned matrix cases and 34 Join the Corps interaction cases pass. Compiler, two deck tests and immutable 1729-record exact-five audit pass. Pool 1147 enabled /569 blocked /13 linked. Reports regenerated and owned scratch cleaned. No unfinished batch work; no commit made.
+
+Acceptance focus: Twelve global non-Multiple identity, optional paid return versus Family discard, source-bound nonzero bonuses, entry Destiny transfer, no free draws versus ISA search, next play surcharge, restored enhancement text while rotated, protected build influence and reversed losses, initiative-order redirection, snapshots/reversal.
 
 ### host-tools-five
 
@@ -1405,25 +1425,6 @@ Existing code to inspect: docs/persistent-conversion-five.md; R1 resolution and 
 Remaining assessment/work: Completed all five: 20,769 full-suite tests across 213 files, including 14,641 matrix cases and 74 exact-printing cases. Dedicated coverage has 54 engine and four semantic client tests. Reuse typed conversion, fixed or counter-paid side choices, all-player victory prevention, end-of-resolution damage and optional character healing/attachment discard. Three supporting-row cleanup regressions were demonstrated failing before correction. Exact-five immutable-data audit passes; coverage is 822 enabled / 894 blocked / 13 overlay-linked. Future conversions must define effective type/subtypes, target/entry, duplicate policy and cleanup; counter costs and simultaneous-round choices must use native authoritative continuations.
 
 Acceptance focus: Exactly five guarded printings; legal declarations and success gate; no direct aftermath play; source/target generations; amounts and side choices before costs; native damage/discard continuations; semantic UI choices, snapshots and reversal.
-
-### zathras-remaining-effects
-
-Classification: new-mechanism-candidate. Currently blocked: 4.
-
-Capability: Remaining Zathras turn effects.
-
-Cards:
-
-- Zathras Who Was (owner:1721; character; blocked)
-- Za'thras (owner:1726; character; blocked)
-- Zathras (owner:1727; character; blocked)
-- Zathras' (owner:1729; character; blocked)
-
-Existing code to inspect: Owner complete printing text; docs/zathras-five.md; native shared family cap, replacement return, mark transfers, draws, text blanking, influence receipts and action authority.
-
-Remaining assessment/work: Planning-only follow-up, not selected or certified. Zathras Who Was needs an optional entry Destiny transfer and a paid target-specific free-draw prohibition. Za'thras needs a next-card surcharge consumed by the actual next card play across card types and entry methods. Zathras needs sustained restoration of a selected blanked enhancement. Zathras' needs initiative-ordered interception of influence gains with protected-building and reversal distinctions. Related Draal the Caretaker stays in the separate replacement-triggered group. Review dated rulings and complete worksheets, and select a compatible fifth printing before scheduling another exact-five batch.
-
-Acceptance focus: Four remaining family printings to assess; distinct identities, global cap, normal versus protected gains, meaningful transfers/actions, exact turn/entry boundaries, snapshots and applicable reversals.
 
 ### zathras-replacement-and-turn-effects
 

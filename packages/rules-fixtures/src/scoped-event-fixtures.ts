@@ -45,15 +45,14 @@ export function probeScopedEvent(definition: CardDefinition, counterpart?: CardD
   }
   const before = factionOf(s.engine, NARN).appliedInfluence;
   const hand = Object.values(s.engine.state.instances).filter(card => card.ownerSeat === NARN && card.zone === "hand").length;
-  const marks = { ...s.target.marks };
+  const marks = Object.fromEntries((["destiny","doom","conspiracy","strife","shadow","vorlon"] as const).map(mark=>[mark,s.engine["markTotal"](s.target,mark)]));
   useScoped(s); expect(s.subject.zone).toBe("discard");
   if (definition.id === "owner:52") expect(s.target.normalDamage).toBe(s.targetDef.boldTraits.some(trait => trait.includes("Ambassador's Assistant")) ? 2 : 0);
   if (definition.id === "owner:590") expect(s.target.textSuppressions).toHaveLength(1);
   if (definition.id === "owner:766") expect(factionOf(s.engine, NARN).appliedInfluence - before).toBe(6);
   if (definition.id === "owner:1389") expect(factionOf(s.engine, NARN).appliedInfluence - before).toBe(Math.floor(hand / 3));
   if (definition.id === "owner:924") {
-    for (const mark of ["destiny", "conspiracy", "strife"] as const) expect(s.target.marks[mark]).toBe((marks[mark] ?? 0) - 1);
-    expect(s.target.marks.doom).toBe(1);
+    for (const mark of ["destiny","doom","conspiracy","strife","shadow","vorlon"] as const) expect(s.engine["markTotal"](s.target,mark)).toBe(marks[mark]-(marks[mark]>=2?1:0));
   }
   return s;
 }

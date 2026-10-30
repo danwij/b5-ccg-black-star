@@ -792,6 +792,8 @@ export interface MatchState {
   retainedAftermathHistory?: Array<{actor:string;turn:number;definitionId:string;name:string}>;
   resolutionSearchTurn?: number;
   readyResourcesOpen?:boolean;
+  zathrasEntryTransfers?:Array<{actor:string;sourceId:string;generation:number}>;
+  zathrasEffects?:Array<{kind:"next-card-cost"|"restore-text"|"intercept-influence";sourceId:string;sourceGeneration:number;actor:string;target:string;targetGeneration?:number;turn:number;cardActionId?:string;observedPlays?:number}>;
   specialCardPlayHistory?:Array<{definitionId:string;instanceId:string;generation:number;playerSeat:string;turn:number}>;
   sponsoredCardHistory?:Array<{definitionId:string;playerSeat:string;turn:number}>;
   councilAbstentions?:Array<{id:string;ambassadorId:string;generation:number;seatId:string;sourceVoteId:string}>;
@@ -804,7 +806,7 @@ export interface MatchState {
   pendingDeclarationSource?:{actor:string;key:string};
   repeatConflictSeat?:string;
   conflictOrderEffects?:import("./conflict-order").ConflictOrderEffect[];
-  zathrasReplacementReturns?:Array<{actor:string;targetId:string;generation:number;owner:string}>;
+  zathrasReplacementReturns?:Array<{actor:string;targetId:string;generation:number;owner:string;familyDiscard?:boolean}>;
   entryMarkPurges?:Array<{actor:string;sourceId:string;generation:number;mark:MarkName}>;
   inspectionQueue?: {actor:string;sourceId:string;allocations:Array<{seatId:string;amount:number}>};
   traitBenefits?: Array<{id:string;sourceId:string;sourceGeneration:number;targetId:string;generation:number;seatId:string}>;

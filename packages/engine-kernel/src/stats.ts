@@ -403,6 +403,14 @@ export function gainInfluence(
   if (conflict && conflict.initiatorSeat === entry.seatId && (conflict.supportingParticipantCount ?? conflictSupporterCount(state, conflict)) <= 3 && state.conflictPolicies?.some(effect => effect.kind === "insufficient-support" && effect.conflictId === conflict.id && effect.startTurn <= state.turn && effect.endTurn >= state.turn)) return;
   if(conflict && state.conflictPolicies?.some(effect=>effect.kind==="no-conflict-gains" && effect.conflictId===conflict.id && effect.startTurn<=state.turn && effect.endTurn>=state.turn))return;
   if(conflict && state.turnRules?.some(effect=>effect.kind==="no-conflict-income" && effect.targetSeat===entry.seatId && effect.startTurn<=state.turn && effect.endTurn>=state.turn))return;
+  if(amount>0 && state.phase==="action"){
+    let recipient=entry;
+    for(const actor of state.initiative.length?state.initiative:state.factions.map(f=>f.seatId))for(const effect of state.zathrasEffects??[]){
+      if(effect.kind!=="intercept-influence" || effect.actor!==actor || effect.target!==recipient.seatId || effect.turn!==state.turn || !actionActive(state,effect.cardActionId))continue;
+      const next=state.factions.find(f=>f.seatId===actor);if(next && !next.eliminated)recipient=next;
+    }
+    entry=recipient;
+  }
   entry.influenceRating += amount;
   state.operations.push({
     id: `op-${state.nextSerial++}`,
@@ -504,7 +512,7 @@ export function loseNonPlayer(current: number, amount: number): number {
   return Math.max(0, current - amount);
 }
 
-export function transferInfluence(from: FactionState, to: FactionState, amount: number, conflictGain?: { state: MatchState; conflictId: string }): string | null {
+export function transferInfluence(from: FactionState, to: FactionState, amount: number, conflictGain?: { state: MatchState; conflictId?: string }): string | null {
   if (from.influenceRating - amount < 3) return "That transfer would drop the donor below 3 influence.";
   loseInfluence(from, amount, 3);
   if (conflictGain) gainInfluence(conflictGain.state, to, amount, { conflictId: conflictGain.conflictId });
@@ -759,6 +767,10 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
         }
       }
       if (definition.primaryType==="character" && ["support","innerCircle"].includes(card.zone)) {
+        if(otherBehavior?.group?.familyZathras && !other.neutralized && !blocksIncrease && ["zathras","zathraswhowas"].includes(definition.name.replace(/['’\s]/g,"").toLowerCase())){
+          const instances=Object.fromEntries(Object.values(state.instances).map(member=>[member.id,getBehavior(catalog.get(member.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.group?.familyZathras?{...member,suppressed:true}:member]));
+          if(preDamageAbility({...state,instances},instances[card.id],definition,ability,catalog)>0)total+=Object.values(state.instances).filter(member=>member.id!==card.id && ["support","innerCircle"].includes(member.zone) && ["zathras","zathraswhowas"].includes(catalog.get(member.definitionId)!.name.replace(/['’\s]/g,"").toLowerCase())).length;
+        }
         const psiAura=otherBehavior?.group?.psiPerMarkAura;
         if(psiAura && ability==="psi" && !blocksIncrease) total += (effectiveRace(card,definition,state,catalog)===psiAura.race ? characterMarkCount(state,card,psiAura.mark,catalog) : 0) + (hasCharacterTrait(card,definition,psiAura.ambassadorTrait,state,catalog)?psiAura.ambassadorBonus:0);
         for(const aura of otherBehavior?.group?.countedCharacterAuras ?? []) {
@@ -961,7 +973,9 @@ export function declarationBlanks(state:MatchState,card:CardInstance,catalog:Map
   if(!selected)return false;
   return Object.values(state.instances).some(source=>["support","innerCircle"].includes(source.zone) && !source.faceDown && getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.enhancement?.declarationOfPrinciples && !cardTextBlanked(state,source,catalog));
 }
+function zathrasTextRestored(state:MatchState,card:CardInstance):boolean{return Boolean(state.zathrasEffects?.some(effect=>{const source=state.instances[effect.sourceId];return effect.kind==="restore-text" && effect.target===card.id && effect.targetGeneration===card.entryGeneration && actionActive(state,effect.cardActionId) && source && source.entryGeneration===effect.sourceGeneration && ["support","innerCircle"].includes(source.zone) && !source.neutralized && (()=>{const action=state.sourceActions?.find(a=>a.id===effect.cardActionId);return action?.preserved || source.rotated && (!action || action.rotationSequence===source.rotationSequence);})();}));}
 export function cardTextBlanked(state: MatchState, card: CardInstance, catalog: Map<string, CardDefinition>): boolean {
+  if(zathrasTextRestored(state,card))return false;
   if(cardIrrevocable(state,card,catalog))return false;
   if(card.neutralized && card.neutralizationBlanking?.some(effect=>effect.generation===card.entryGeneration && effect.sequence===card.neutralizedAtSequence))return true;
   if(declarationBlanks(state,card,catalog))return true;
@@ -969,7 +983,7 @@ export function cardTextBlanked(state: MatchState, card: CardInstance, catalog: 
   const restoredCapture = inherentCaptureException || card.capturedFromSeat && card.suppressedUntilTurn === null && Object.values(state.instances).some(source => source.attachedTo === card.id && (source.zone === "support" || source.zone === "innerCircle") && !source.neutralized && !cardTextBlanked(state, source, catalog) && getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.enhancement?.restoreCapturedLocationText);
   if ((card.suppressed && !restoredCapture && actionGrantAmount(state,card,"clearSuppression")===0) || card.textSuppressions?.some(effect => effect.generation === card.entryGeneration && actionActive(state, effect.cardActionId) && effect.turn >= state.turn)) return true;
   return Object.values(state.instances).some((source) => {
-    if (source.attachedTo !== card.id || source.neutralized || source.suppressed || source.textSuppressions?.some(effect => effect.generation === source.entryGeneration && actionActive(state,effect.cardActionId) && effect.turn >= state.turn) || (source.zone !== "support" && source.zone !== "innerCircle")) return false;
+    if (source.attachedTo !== card.id || source.neutralized || ((source.suppressed || source.textSuppressions?.some(effect => effect.generation === source.entryGeneration && actionActive(state,effect.cardActionId) && effect.turn >= state.turn)) && !zathrasTextRestored(state,source)) || (source.zone !== "support" && source.zone !== "innerCircle")) return false;
     const definition = catalog.get(source.definitionId);
     return Boolean(definition && getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId])?.enhancement?.blankHostWhileAttached);
   });

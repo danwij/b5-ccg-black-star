@@ -40,7 +40,7 @@ export function probeControl(definition:CardDefinition,counterpart?:CardDefiniti
  }else if(definition.id==="owner:1520"){
   expect(s.engine["attachedParticipationAbilities"](s.host,s.conflict)).toEqual(["diplomacy"]);s.subject.suppressed=true;expect(s.engine["attachedParticipationAbilities"](s.host,s.conflict)).toEqual([]);
  }else{
-  const turn=s.engine.state.turn;s.engine.state.turn=turn+1;expect(s.engine["walkaboutRestriction"](s.host)).toBe(true);expect(s.engine["walkaboutRestriction"](s.host,true)).toBe(true);s.engine.state.turn=turn+2;expect(s.engine["walkaboutRestriction"](s.host)).toBe(true);expect(s.engine["walkaboutRestriction"](s.host,true)).toBe(false);s.engine.state.turn=turn+3;expect(s.engine["walkaboutRestriction"](s.host)).toBe(false);
+  const turn=s.engine.state.turn,doom=s.engine["markTotal"](s.host,"doom");s.engine.state.turn=turn+1;expect(s.engine["walkaboutRestriction"](s.host)).toBe(true);expect(s.engine["walkaboutRestriction"](s.host,true)).toBe(true);s.engine.state.turn=turn+2;expect(s.engine["walkaboutRestriction"](s.host)).toBe(true);expect(s.engine["walkaboutRestriction"](s.host,true)).toBe(false);s.engine.state.turn=turn+2+doom;expect(s.engine["walkaboutRestriction"](s.host)).toBe(true);s.engine.state.turn=turn+3+doom;expect(s.engine["walkaboutRestriction"](s.host)).toBe(false);
  }
  return s;
 }

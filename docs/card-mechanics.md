@@ -2775,3 +2775,12 @@ Contingency placement binds host entry and optionally authorizes foreign hosts. 
 `EnhancementBehavior.hostTool` dispatches paired mark purges, host-authorized negative-attachment removal and location-paid fleet boosts through one authoritative list-choice continuation. Choices bind source, host, recipient generations and turn; payment occurs only after revalidation. `fleetRoleEntries` records actual support/opposition independently of current commitments and respects canceled participation actions. C49 faction targeting includes controlled-card targets, including Dire Consequences reveal eligibility.
 
 `hostChosenNonzeroAbilityBonus` stores the selected ability on the host entry; `hostIntrigueAttackNextTurn` composes an outside-attack permission with existing attack abilities without creating participation. `sponsoredElderLossChoice` uses real elder/Babylon influence operations once per sponsored source entry; `shadowWarThresholdAdjustment` contributes only from active enhancement sources. The Growing Conspiracy uses `hostGrantsPrintedMarks`, preserving native purge tombstones and avoiding double-counted pictured marks. Full decisions and exact owner printings: `docs/host-tools-five.md`.
+
+
+### Zathras family actions and actual gain recipients
+
+`GroupBehavior.familyZathras` adds a source-bound global count of other Zathras characters to nonzero abilities, gates sponsorship to an actual Zathras sponsor and captures the replacement-to-discard consequence separately from the replacement's optional paid hand return. `entryDestinyTransfer` queues an entry-bound optional source/recipient transfer; `removeMark` uses native possessed-mark accounting without a purge gate.
+
+`zathrasEffect` records typed next-card cost, while-rotated text restoration or Action-Round income interception. Actual committed play history consumes next-card surcharges, including replacement and reversal plays. Restoration composes with native action preservation, cancellation and generation guards. Influence interception makes a single ascending-initiative pass at `gainInfluence`; state-aware transfers and actual-loss reversals share that authority. Protected building remains outside ordinary gains. Source decisions, exact printings and acceptance evidence: `docs/zathras-family-five.md`.
+
+Family membership and enhancement-text restoration also invoke the native ability/neutralization reconciliation. This preserves immediate injury thresholds when a count decreases or a restored penalty becomes active.
