@@ -390,6 +390,7 @@ export interface ConflictState {
   contingencyResponsesDone?:boolean;
   attackOccurred?:boolean;
   initiatedTurn?:number;
+  initiatedType?:string;
   printedSource?:{id:string;generation:number;kind:"arthur"|"sebastian"|"media-circus"|"knowledge";rewardApplied?:boolean;snapshot?:CardInstance};
   /** Influence required by the source to initiate this conflict, never its sponsorship price. */
   initiationInfluenceCost?:number;
@@ -868,6 +869,8 @@ export interface MatchState {
   conflictPolicies?: ConflictPolicyEffect[];
   readyHealingQueue?:Array<{sourceId:string;generation:number;targetId:string;targetGeneration:number;actor:string;round:number}>;
   turnRules?: TurnRuleEffect[];
+  warObservedTurn?:number;
+  sponsorshipIdentityBans?:Array<{seatId:string;identityKey:string;turn:number;sourceId:string}>;
   matchId: string;
   version: number;
   manifest: ResolvedRules;

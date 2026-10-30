@@ -10,7 +10,7 @@ export type CombatRestriction = "no-attacks-on-actor-characters" | "no-psi-attac
 
 export type ConflictPolicyKind = "forbid-lost-aftermaths" | "stakes-marks" | "no-conflict-gains" | "dangerous-game" | "protect-aftermath" | "exclude-neutral" | "insufficient-support" | "intrigue-opposition" | "neutral-sponsor-cost";
 
-export type TurnRuleKind = "protect-babylon-loss" | "next-card-saving" | "ban-shadow-plays" | "ban-vorlon-plays" | "discard-enhancement-eot" | "ignore-character-strife" | "no-conflict-income" | "open-conflict-declarations" | "no-victory-checks" | "event-cost-surcharge" | "no-free-draws" | "relaxation" | "doom-rotation-damage" | "same-race-attack-damage" | "fleet-severe-to-leader" | "unrest-play-surcharge" | "halve-sponsored-abilities" | "location-sponsorship" | "extra-card-conflict" | "catchup-draw" | "ignore-player-power" | "avert-tension" | "block-transfers" | "bogged-down" | "ignore-aftermath-outcome" | "no-conflicts" | "open-season" | "military-elder-fleets-only";
+export type TurnRuleKind = "automatic-conflict-support" | "protect-babylon-loss" | "next-card-saving" | "ban-shadow-plays" | "ban-vorlon-plays" | "discard-enhancement-eot" | "ignore-character-strife" | "no-conflict-income" | "open-conflict-declarations" | "no-victory-checks" | "event-cost-surcharge" | "no-free-draws" | "relaxation" | "doom-rotation-damage" | "same-race-attack-damage" | "fleet-severe-to-leader" | "unrest-play-surcharge" | "halve-sponsored-abilities" | "location-sponsorship" | "extra-card-conflict" | "catchup-draw" | "ignore-player-power" | "avert-tension" | "block-transfers" | "bogged-down" | "ignore-aftermath-outcome" | "no-conflicts" | "open-season" | "military-elder-fleets-only";
 
 
 export interface AbilityConversion { source: AbilityName; as: AbilityName; whenTrait?:string; }
@@ -138,6 +138,10 @@ export type EffectOp =
   | { op: "repairPerBaseMilitary"; per: number; amount: number }
   | { op: "boostAllFleetsPerAmbassadorDestiny" }
   | { op: "scheduleTemporaryInfluence"; amount: number; countsForInitiative?:boolean }
+  | {op:"scheduleMarginInfluence";per:number;readyPayment?:boolean}
+  | {op:"discardAllSoulHunters"}
+  | {op:"returnConflictFleet";banNextTurn:boolean}
+  | {op:"atLeastOutcomeMargin";minimum:number;ops:EffectOp[]}
   | { op: "discardEnhancementReversibly" }
   | { op: "promoteReversibly" }
   | { op: "conflictPolicy"; kind: ConflictPolicyKind; throughNextTurn?: boolean }
@@ -1335,6 +1339,7 @@ export interface GroupBehavior {
 /** Enhancement continuous / activated effects. */
 export interface HostBoostSpec { abilities: AbilityName[]; amount:number; influenceCost?:number; rotateSource?:boolean; hostActs?:boolean; oncePerTurn?:boolean; endDamage?:number; }
 export interface EnhancementBehavior {
+  peaceBabylonIncome?:boolean;
   nameNonShadowEventOnSponsor?:boolean;
   shadowRequiredPlayDiscount?:number;
 
@@ -1745,6 +1750,7 @@ export interface CrusadeBehavior {
 }
 
 export interface ConflictBehavior {
+  discardUnlessConverted?:boolean;
   verdict?:"blackmail"|"disinformation"|"saber-rattling"|"rally";
   oncePerPlayerGame?:boolean;
   originalRaceCharactersOnly?:boolean;
@@ -1957,6 +1963,7 @@ export interface EnhancementOpenControlByPurge {
 
 export type CasualtyAftermathKind = "harvest"|"martyr"|"emotions"|"hatred"|"renowned";
 export interface AftermathBehavior {
+  globalSoulHunterSponsorBan?:boolean;
   negationPrintingName?:string;
   recoveryConstraint?:"incantation"|"futility"|"fame";
   casualtySettlement?:CasualtyAftermathKind;
@@ -2467,6 +2474,11 @@ function behavior(entry: Behavior): Behavior {
 }
 
 const BASE_BEHAVIORS: readonly Behavior[] = [
+  behavior({id:"conflict.a-brighter-future",conflict:{discardUnlessConverted:true,conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,onWin:[{op:"convertConflict",cardType:"enhancement",target:"global",subtypes:["Babylon 5"],minimumMargin:10}]},enhancement:{global:true,peaceBabylonIncome:true}}),
+  behavior({id:"conflict.free-the-souls",conflict:{discardUnlessConverted:true,conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,onWin:[{op:"discardAllSoulHunters"},{op:"atLeastOutcomeMargin",minimum:5,ops:[{op:"addMark",mark:"destiny",amount:1,toActorAmbassador:true},{op:"convertConflict",cardType:"aftermath",target:"global",subtypes:[]}]}]},aftermath:{conflictConversionOnly:true,needsWon:null,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,ops:[],globalSoulHunterSponsorBan:true}}),
+  behavior({id:"conflict.divide-and-conquer",conflict:{discardUnlessConverted:true,conflictType:"psi",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,validateTargetEntries:true,targetFaction:{otherFaction:true},allowAlternateOpposition:["diplomacy"],onWin:[{op:"scheduleMarginInfluence",per:5,readyPayment:true}]}}),
+  behavior({id:"conflict.first-contact-protocols",conflict:{discardUnlessConverted:true,conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,validateTargetEntries:true,targetFaction:{otherFaction:true},oncePerPlayerGame:true,onWin:[{op:"transferInfluenceFromTarget",amount:1},{op:"turnRule",kind:"automatic-conflict-support",nextTurn:true}]}}),
+  behavior({id:"conflict.evacuation",conflict:{discardUnlessConverted:true,conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,validateTargetEntries:true,targetFleet:{ownRaceOtherController:false},onWin:[{op:"returnConflictFleet",banNextTurn:true},{op:"convertConflict",cardType:"aftermath",target:"faction",subtypes:["Won"]}]},aftermath:{conflictConversionOnly:true,needsWon:null,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,ops:[]}}),
   behavior({id:"event.merchandising-b5",event:{influenceCost:1,target:"none",recordEffects:true,ops:[{op:"turnRule",kind:"protect-babylon-loss"},{op:"turnRule",kind:"next-card-saving"}]}}),
   behavior({id:"event.their-own-destiny",event:{influenceCost:2,target:"none",recordEffects:true,ops:[{op:"conditionalElderPlayBans"}]}}),
   behavior({id:"event.tenuous-control",event:{influenceCost:3,target:"any-in-play",targetForeignEnhancement:true,recordEffects:true,ops:[{op:"enhancementUltimatum"}]}}),

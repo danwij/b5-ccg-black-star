@@ -178,7 +178,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If this conflict succeeds by 10 or more, this card becomes a Babylon 5 enhancement. While it is in play, Babylon 5 gains +1 influence each turn there is no war. If the conflict succeeds by 20 or more, Babylon 5 gains an additional +1 influence each turn no one initiates a Military conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.a-brighter-future"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "a_brighter_future(prem).webp"
@@ -195,9 +197,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.a-brighter-future; docs/lasting-outcomes-five.md; phase4-lasting-outcomes-five.test.ts; lasting-outcomes-five-choice.test.ts; R1 conflict resolution/conversion/economy; R2:p3:e4.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -19901,7 +19903,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target another player. Diplomacy may be used to oppose this conflict. If successful, for every 5 you win by, you may apply 1 extra influence next turn, and the target must apply 1 influence for no effect during next turn's Ready Round."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.divide-and-conquer"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "divide_and_conquer.webp"
@@ -19918,9 +19922,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.divide-and-conquer; docs/lasting-outcomes-five.md; phase4-lasting-outcomes-five.test.ts; lasting-outcomes-five-choice.test.ts; R1 conflict resolution/conversion/economy; R2:p3:e4.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -23845,7 +23849,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Babylon 4 Conflict. Target a fleet. If successful, return the fleet to its owner's hand. The owner may not sponsor a copy of that fleet next turn. Also, if successful, this card becomes a Won Aftermath targeting your faction."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.evacuation"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "evacuation.webp"
@@ -23862,9 +23868,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, aftermath-targeting, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.evacuation; docs/lasting-outcomes-five.md; phase4-lasting-outcomes-five.test.ts; lasting-outcomes-five-choice.test.ts; R1 conflict resolution/conversion/economy; R2:p3:e4.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -26484,7 +26490,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Each player may only initiate this conflict once per game. Target another player.  If successful, the target must transfer one influence to you, and all conflicts initiated by the target player next turn gain +10 automatic support."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.first-contact-protocols"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "first_contact_protocols.webp"
@@ -26501,9 +26509,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.first-contact-protocols; docs/lasting-outcomes-five.md; phase4-lasting-outcomes-five.test.ts; lasting-outcomes-five-choice.test.ts; R1 conflict resolution/conversion/economy; R2:p3:e4.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -28319,7 +28327,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If this conflict is successful, discard every Soul Hunter in play.  If you win by 5 or more, your ambassador gains a Destiny Mark and this card becomes aftermath. While it is in play no player may sponsor a Soul Hunter."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.free-the-souls"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "free_the_souls.webp"
@@ -28336,9 +28346,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, aftermath-targeting, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.free-the-souls; docs/lasting-outcomes-five.md; phase4-lasting-outcomes-five.test.ts; lasting-outcomes-five-choice.test.ts; R1 conflict resolution/conversion/economy; R2:p3:e4.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

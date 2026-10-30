@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 544 blocked printings; 39 assessed; 505 unreviewed. 158 work packages cover the assessed sample. These are not 158 missing engine primitives.
+Current generated pool: 539 blocked printings; 38 assessed; 501 unreviewed. 159 work packages cover the assessed sample. These are not 159 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,26 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### lasting-outcomes-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Thresholded persistent conflict results and captured next-turn influence, automatic support and sponsorship bans.
+
+Cards:
+
+- A Brighter Future (owner:3; conflict; enabled)
+- Free the Souls (owner:551; conflict; enabled)
+- Divide and Conquer (owner:387; conflict; enabled)
+- First Contact Protocols (owner:515; conflict; enabled)
+- Evacuation (owner:463; conflict; enabled)
+
+Existing code to inspect: docs/lasting-outcomes-five.md; R1 Resolution/States of War/ambassador protections; R2:p3:e4.
+
+Remaining assessment/work: COMPLETE: 35 native plus five MatchSession checks; full regression 30,580 tests /373 files, all 20,710 five-layer matrix cases including 74 owned cases, zero failures/skips; compiler and both shipped-deck tests passed. Final pool 1177 enabled /539 blocked /13 linked. Exact-five raw-printing audit passed; preserve user commit 536e609 and earlier tracked artifacts. No unfinished work; stop after this batch.
+
+Acceptance focus: 10/20 peace income thresholds with turn history; all Soul Hunters with ambassador immunity and conditional mark/global ban; floor margin/5 future grant/Ready payment; player-specific once-game initiation and all-type next-turn automatic support; returned fleet ownership, fresh generation, attachments/leaders and owner-only next-turn sponsorship ban.
 
 ### play-controls-five
 
@@ -2884,20 +2904,19 @@ Acceptance focus: Four-mark gate, faction-targeted Diplomacy opposition, nonmatc
 
 ### persistent-conflict-results
 
-Classification: extension-needed. Currently blocked: 2.
+Classification: extension-needed. Currently blocked: 1.
 
 Capability: Conflict card becomes a persistent enhancement or aftermath.
 
 Cards:
 
-- A Brighter Future (owner:3; conflict; blocked)
 - Acknowledge Legitimacy (owner:29; conflict; blocked)
 
 Existing code to inspect: conflict result handling; attached aftermath and ongoing source lifecycle.
 
-Remaining assessment/work: Add result transformation with per-card policies: peace-history Babylon income versus racial voting franchise and once-per-game race tracking.
+Remaining assessment/work: A Brighter Future moved to lasting-outcomes-five. Remaining Acknowledge Legitimacy needs a separate racial voting franchise and once-per-game race history, including independently cast ballots when one player controls several racial votes.
 
-Acceptance focus: Thresholds 10/20, turn history, transformed source departure, race vote eligibility, duplicate race rejection and save/replay.
+Acceptance focus: Race vote eligibility, independent ballot choices, duplicate race rejection, source/host departure and save/replay.
 
 ### identity-search-trigger
 

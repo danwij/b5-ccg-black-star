@@ -369,6 +369,11 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
  */
 export function interactionTypesFor(card: CardDefinition, behavior: Behavior | undefined): CardType[] {
   if(["owner:940","owner:1331"].includes(card.id))return ["event","character","fleet","group","location","enhancement","agenda","aftermath","contingency","conflict"];
+  if(card.id==="owner:3")return ["conflict"];
+  if(card.id==="owner:551")return ["character"];
+  if(card.id==="owner:387")return ["character","fleet"];
+  if(card.id==="owner:515")return ["conflict"];
+  if(card.id==="owner:463")return ["fleet","enhancement","aftermath","character"];
   if(["owner:897","owner:1518"].includes(card.id))return ["character","fleet","group","location","enhancement","agenda","event","conflict","aftermath","contingency"];
   if(card.id==="owner:1635")return ["event"];
   if(card.id==="owner:377")return ["character","agenda"];

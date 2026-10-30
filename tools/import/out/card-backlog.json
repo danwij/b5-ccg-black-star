@@ -2,10 +2,56 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 544,
-  "assessedBlockedCount": 39,
-  "unreviewedCount": 505,
+  "blockedCount": 539,
+  "assessedBlockedCount": 38,
+  "unreviewedCount": 501,
   "tasks": [
+    {
+      "id": "lasting-outcomes-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:3",
+          "name": "A Brighter Future",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "If this conflict succeeds by 10 or more, this card becomes a Babylon 5 enhancement. While it is in play, Babylon 5 gains +1 influence each turn there is no war. If the conflict succeeds by 20 or more, Babylon 5 gains an additional +1 influence each turn no one initiates a Military conflict."
+        },
+        {
+          "id": "owner:551",
+          "name": "Free the Souls",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "If this conflict is successful, discard every Soul Hunter in play.  If you win by 5 or more, your ambassador gains a Destiny Mark and this card becomes aftermath. While it is in play no player may sponsor a Soul Hunter."
+        },
+        {
+          "id": "owner:387",
+          "name": "Divide and Conquer",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "Target another player. Diplomacy may be used to oppose this conflict. If successful, for every 5 you win by, you may apply 1 extra influence next turn, and the target must apply 1 influence for no effect during next turn's Ready Round."
+        },
+        {
+          "id": "owner:515",
+          "name": "First Contact Protocols",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "Each player may only initiate this conflict once per game. Target another player.  If successful, the target must transfer one influence to you, and all conflicts initiated by the target player next turn gain +10 automatic support."
+        },
+        {
+          "id": "owner:463",
+          "name": "Evacuation",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "Babylon 4 Conflict. Target a fleet. If successful, return the fleet to its owner's hand. The owner may not sponsor a copy of that fleet next turn. Also, if successful, this card becomes a Won Aftermath targeting your faction."
+        }
+      ],
+      "capability": "Thresholded persistent conflict results and captured next-turn influence, automatic support and sponsorship bans",
+      "evidence": "docs/lasting-outcomes-five.md; R1 Resolution/States of War/ambassador protections; R2:p3:e4",
+      "gap": "COMPLETE: 35 native plus five MatchSession checks; full regression 30,580 tests /373 files, all 20,710 five-layer matrix cases including 74 owned cases, zero failures/skips; compiler and both shipped-deck tests passed. Final pool 1177 enabled /539 blocked /13 linked. Exact-five raw-printing audit passed; preserve user commit 536e609 and earlier tracked artifacts. No unfinished work; stop after this batch.",
+      "acceptance": "10/20 peace income thresholds with turn history; all Soul Hunters with ambassador immunity and conditional mark/global ban; floor margin/5 future grant/Ready payment; player-specific once-game initiation and all-type next-turn automatic support; returned fleet ownership, fresh generation, attachments/leaders and owner-only next-turn sponsorship ban.",
+      "blockedCount": 0
+    },
     {
       "id": "play-controls-five",
       "category": "extension-needed",
@@ -5895,13 +5941,6 @@
       "category": "extension-needed",
       "cards": [
         {
-          "id": "owner:3",
-          "name": "A Brighter Future",
-          "type": "conflict",
-          "coverage": "blocked",
-          "effectiveText": "If this conflict succeeds by 10 or more, this card becomes a Babylon 5 enhancement. While it is in play, Babylon 5 gains +1 influence each turn there is no war. If the conflict succeeds by 20 or more, Babylon 5 gains an additional +1 influence each turn no one initiates a Military conflict."
-        },
-        {
           "id": "owner:29",
           "name": "Acknowledge Legitimacy",
           "type": "conflict",
@@ -5911,9 +5950,9 @@
       ],
       "capability": "Conflict card becomes a persistent enhancement or aftermath",
       "evidence": "conflict result handling; attached aftermath and ongoing source lifecycle",
-      "gap": "Add result transformation with per-card policies: peace-history Babylon income versus racial voting franchise and once-per-game race tracking.",
-      "acceptance": "Thresholds 10/20, turn history, transformed source departure, race vote eligibility, duplicate race rejection and save/replay.",
-      "blockedCount": 2
+      "gap": "A Brighter Future moved to lasting-outcomes-five. Remaining Acknowledge Legitimacy needs a separate racial voting franchise and once-per-game race history, including independently cast ballots when one player controls several racial votes.",
+      "acceptance": "Race vote eligibility, independent ballot choices, duplicate race rejection, source/host departure and save/replay.",
+      "blockedCount": 1
     },
     {
       "id": "identity-search-trigger",
@@ -6690,12 +6729,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:387",
-      "name": "Divide and Conquer",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:393",
       "name": "Dogfight",
       "type": "conflict",
@@ -6788,12 +6821,6 @@
     {
       "id": "owner:462",
       "name": "Euphrates Treaty",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:463",
-      "name": "Evacuation",
       "type": "conflict",
       "category": "unreviewed"
     },
@@ -6906,12 +6933,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:515",
-      "name": "First Contact Protocols",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:517",
       "name": "First One Involvement",
       "type": "event",
@@ -6969,12 +6990,6 @@
       "id": "owner:547",
       "name": "Forging Alliances",
       "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:551",
-      "name": "Free the Souls",
-      "type": "conflict",
       "category": "unreviewed"
     },
     {
