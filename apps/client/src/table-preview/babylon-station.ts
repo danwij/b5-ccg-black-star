@@ -190,10 +190,27 @@ export function buildBabylonStation(scene: Scene) {
   wedge("container-aft-frame", [[-0.85,0.43],[-0.55,0.47],[-0.55,0.60],[-0.73,0.60]], 0, 0.24, metal);
   wedge("container-forward-frame", [[0.42,0.47],[0.98,0.47],[0.74,0.60],[0.42,0.60]], 0, 0.24, metal);
   for (const x of [-0.62, 0.78]) box(`gantry-support-${x}`, x, 0.43, 0, 0.07, 0.16, 0.16, silver);
-  wedge("gantry-forward", [[0.83,0.47],[1.68,0.33],[1.73,0.41],[0.98,0.59]], 0, 0.32, metal);
-  for (const z of [-0.14, 0.14]) {
-    wedge(`forward-prong-${z}`, [[1.65,0.33],[2.12,0.25],[2.17,0.27],[1.72,0.41]], z, 0.055, metal);
-    box(`prong-tip-${z}`, 2.13, 0.266, z, 0.075, 0.012, 0.025, silver);
+  wedge("gantry-forward", [[0.83,0.47],[1.42,0.40],[1.46,0.46],[0.98,0.59]], 0, 0.32, metal);
+  // A broad, flat arrowhead forks around an open-ended rectangular slot.
+  // Taper in plan as well as elevation, rather than using two thin side bars.
+  const forkHeight = (x: number) => 0.46 - (x - 1.40) * 0.22;
+  const forkPlate = (name: string, outline: readonly (readonly [number, number])[]) => {
+    const positions: number[] = [];
+    for (const side of [-1, 1]) for (const [x, z] of outline) {
+      positions.push(x, forkHeight(x) + side * 0.025, -z);
+    }
+    prism(name, positions, metal).convertToFlatShadedMesh();
+  };
+  forkPlate("fork-shoulder", [[1.36,-0.16],[1.68,-0.27],[1.68,0.27],[1.36,0.16]]);
+  for (const side of [-1, 1]) {
+    const outline: [number, number][] = [[1.65,0.065],[2.16,0.065],[2.12,0.105],[1.65,0.27]];
+    const mirrored = outline.map(([x, z]) => [x, z * side] as const);
+    forkPlate(`forward-prong-${side}`, side < 0 ? mirrored.reverse() : mirrored);
+    finish(MeshBuilder.CreateTube(`station-fork-inner-edge-${side}`, {
+      path: [new Vector3(1.69, forkHeight(1.69)+0.026, side*0.065),
+        new Vector3(2.14, forkHeight(2.14)+0.026, side*0.065)],
+      radius: 0.005, tessellation: 4, cap: Mesh.CAP_ALL,
+    }, scene), silver);
   }
   // Red cargo modules sit inside a continuous frame, below its top edge.
   for (const z of [-0.12, 0.12]) {
