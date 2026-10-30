@@ -68,37 +68,38 @@ export function buildBabylonStation(scene: Scene) {
 
   // The habitat widens into the broad forward shoulder seen in the supplied reference.
   section = carousel;
-  shell("habitat", [[-0.86,0.20],[-0.75,0.28],[-0.62,0.31],[-0.35,0.34],
+  shell("habitat", [[-0.86,0.29],[-0.75,0.30],[-0.62,0.31],[-0.35,0.34],
     [-0.18,0.35],[0.26,0.35],[0.36,0.37],[0.44,0.42],[0.72,0.42],[0.84,0.39]], hull);
   for (const [x, diameter] of [[-0.66,0.62],[-0.20,0.70],[0.40,0.81],[0.77,0.82]]) {
     rib(`sector-joint-${x}`, x!, diameter!, 0.012, metal);
   }
-  // Fixed rear power/reactor structure with exposed rails and a separate end hub.
+  // The fixed aft cone meets the habitat at the same radius. A narrow bearing
+  // seam preserves the rotating joint without an oversized, overlapping drum.
   section = root;
-  shell("reactor-housing", [[-1.08,0.12],[-1.02,0.19],[-0.92,0.30],[-0.80,0.35],
-    [-0.68,0.37],[-0.52,0.37],[-0.43,0.33]], metal);
-  for (const [x, diameter] of [[-0.92,0.61],[-0.72,0.74],[-0.48,0.70]]) {
-    rib(`reactor-collar-${x}`, x!, diameter!, 0.025, silver);
-  }
-  cylinder("docking-spine", -1.24, 0.68, 0.14, dark);
+  shell("reactor-housing", [[-1.12,0.075],[-1.06,0.10],[-0.98,0.17],
+    [-0.91,0.24],[-0.86,0.29],[-0.83,0.293]], hull);
+  rib("rear-bearing-seam", -0.845, 0.586, 0.008, metal);
+  rib("rear-shaft-collar", -1.08, 0.17, 0.012, metal);
+  cylinder("docking-spine", -1.35, 0.60, 0.14, metal);
   for (let index = 0; index < 8; index += 1) {
     const angle = index * Math.PI / 4;
-    box(`spine-rail-${index}`, -1.24, Math.cos(angle) * 0.087, Math.sin(angle) * 0.087,
-      0.68, 0.025, 0.025, metal);
-    const path = [new Vector3(-1.10, Math.cos(angle)*0.10, Math.sin(angle)*0.10),
-      new Vector3(-0.79, Math.cos(angle)*0.30, Math.sin(angle)*0.30)];
+    box(`spine-rail-${index}`, -1.35, Math.cos(angle) * 0.077, Math.sin(angle) * 0.077,
+      0.60, 0.014, 0.014, silver);
+    const path = [new Vector3(-1.16, Math.cos(angle)*0.077, Math.sin(angle)*0.077),
+      new Vector3(-1.02, Math.cos(angle)*0.15, Math.sin(angle)*0.15),
+      new Vector3(-0.86, Math.cos(angle)*0.295, Math.sin(angle)*0.295)];
     finish(MeshBuilder.CreateTube(`station-reactor-brace-${index}`, {
-      path, radius: 0.014, tessellation: 6, cap: Mesh.CAP_ALL,
-    }, scene), silver);
+      path, radius: 0.009, tessellation: 6, cap: Mesh.CAP_ALL,
+    }, scene), metal);
   }
-  cylinder("reactor-end-hub", -1.63, 0.13, 0.44, metal);
-  rib("reactor-end-rim", -1.71, 0.40, 0.035, silver);
-  cylinder("reactor-end-face", -1.715, 0.015, 0.34, metal);
-  cylinder("reactor-end-cap", -1.73, 0.025, 0.12, silver);
+  cylinder("reactor-end-hub", -1.63, 0.13, 0.30, metal);
+  rib("reactor-end-rim", -1.71, 0.27, 0.018, silver);
+  cylinder("reactor-end-face", -1.715, 0.015, 0.24, metal);
+  cylinder("reactor-end-cap", -1.73, 0.025, 0.09, silver);
   for (let index = 0; index < 6; index += 1) {
     const angle = index*Math.PI/3;
-    const spoke = box(`reactor-end-groove-${index}`, -1.732, Math.cos(angle)*0.12,
-      Math.sin(angle)*0.12, 0.018, 0.10, 0.014, dark);
+    const spoke = box(`reactor-end-groove-${index}`, -1.732, Math.cos(angle)*0.085,
+      Math.sin(angle)*0.085, 0.018, 0.06, 0.010, dark);
     spoke.rotation.x = angle;
   }
   // Rounded cowl, exposed service cage and a separate spherical docking head.
