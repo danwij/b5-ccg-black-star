@@ -99,10 +99,21 @@ vec4 epsilonEridani(vec2 pixel) {
   if (distance > 2.2) return vec4(0.0);
   float angle = atan(disc.y, disc.x);
   float stream = cloudNoise(vec2(angle * 5.0, time * 0.035));
-  float corona = exp(-max(0.0, distance - 1.0) * 7.0)
+  float beyondLimb = max(0.0, distance - 1.0);
+  float corona = exp(-beyondLimb * 7.0)
                * (0.065 + stream * 0.035)
                * (1.0 - smoothstep(1.5, 2.2, distance));
-  if (distance > 1.01) return vec4(vec3(0.90, 0.34, 0.07), corona);
+  // Two overlapping ray patterns: no extra geometry, textures or blur passes.
+  // Increasing the exponent towards the tips makes each ray taper naturally.
+  float phase = angle + 0.018 * sin(time * 0.12);
+  float broadRays = pow(max(0.0, cos(phase * 7.0 + 0.4)), 8.0 + beyondLimb * 14.0);
+  float fineRays = pow(max(0.0, cos(phase * 13.0 - 0.7)), 18.0 + beyondLimb * 20.0);
+  float shimmer = 0.87 + 0.13 * sin(time * 0.38 + angle * 3.0);
+  float rays = (broadRays * 0.25 + fineRays * 0.12) * shimmer
+             * exp(-beyondLimb * 2.8)
+             * (1.0 - smoothstep(1.7, 2.2, distance));
+  float halo = max(corona, rays);
+  if (distance > 1.01) return vec4(vec3(1.0, 0.49, 0.13), halo);
 
   vec3 normal = vec3(disc, sqrt(max(0.0, 1.0 - dot(disc, disc))));
   vec2 surface = vec2(atan(normal.x, max(normal.z, 0.001)),
@@ -116,7 +127,7 @@ vec4 epsilonEridani(vec2 pixel) {
   vec3 color = mix(vec3(0.72, 0.24, 0.045), vec3(1.0, 0.67, 0.28), warmth);
   color *= 0.68 + 0.32 * pow(normal.z, 0.45);
   float coverage = 1.0 - smoothstep(0.992, 1.008, distance);
-  return vec4(color, max(coverage, corona));
+  return vec4(color, max(coverage, halo));
 }
 
 float stars(vec2 uv, float density, float seed) {
