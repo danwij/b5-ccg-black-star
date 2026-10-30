@@ -26,12 +26,12 @@ describe("elder influence markers", () => {
         expect(bounds.minimumWorld.z).toBeGreaterThan(-1.2);
         expect(bounds.maximumWorld.z).toBeLessThan(1.2);
       }
-      // Center the visible silhouettes on the board divider, including the
-      // asymmetric tendrils and station docking structure.
-      const bounds = [vorlon, station, shadow].map(model => model.root.getHierarchyBoundingVectors());
-      const left = Math.min(...bounds.map(bound => bound.min.x));
-      const right = Math.max(...bounds.map(bound => bound.max.x));
-      expect(Math.abs((left + right) / 2)).toBeLessThan(0.1);
+      // Keep the cruiser close to the Shadow ship without their silhouettes touching.
+      const vorlonBounds = vorlon.root.getHierarchyBoundingVectors();
+      const shadowBounds = shadow.root.getHierarchyBoundingVectors();
+      const gap = vorlonBounds.min.x - shadowBounds.max.x;
+      expect(gap).toBeGreaterThan(0);
+      expect(gap).toBeLessThan(1);
       for (const preset of ["low", "medium", "high"] as const) {
         const frame = frameCamera(preset, 1280 / 720, 292 / 1280);
         const camera = new ArcRotateCamera(preset, frame.alpha, frame.beta, frame.radius,

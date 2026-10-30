@@ -40,7 +40,7 @@ export function buildElderShipMarkers(scene: Scene) {
 
   // Camera views +Z: positive world X is the viewer's left.
   const vorlonRoot = new TransformNode("vorlon-cruiser", scene);
-  vorlonRoot.position.set(3.55, EXTERNAL_MARKER_ROW.y, EXTERNAL_MARKER_ROW.z);
+  vorlonRoot.position.set(3.00, EXTERNAL_MARKER_ROW.y, EXTERNAL_MARKER_ROW.z);
   const vorlonAnchor = pod("vorlon-hull", vorlonRoot, gold, -0.15, 0, 0, 1.10, 0.34, 0.40);
   pod("vorlon-prow", vorlonRoot, gold, -0.61, -0.015, 0, 0.38, 0.25, 0.29);
   pod("vorlon-aft", vorlonRoot, olive, 0.36, -0.01, 0, 0.62, 0.25, 0.29);
