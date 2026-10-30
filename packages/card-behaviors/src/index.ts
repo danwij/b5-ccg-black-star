@@ -82,6 +82,8 @@ export type EffectOp =
   | {op:"grantTrait";trait:string}
   | {op:"massRioting"; loss:"influence"|"power"}
   | {op:"spreadUnrestFromShadowInfluence"}
+  | {op:"conflictEntryPolicy";kind:"gravity"|"retaliation"|"intervention"}
+  | {op:"sortieGrant"}
   | {op:"zathrasEffect";kind:"next-card-cost"|"restore-text"|"intercept-influence"}
   | {op:"recoverZathras"}
   | {op:"inspectDeckAndBottom";amount:number;who:"actor"|"target"}
@@ -578,6 +580,7 @@ export interface EventBehavior {
   forbidActorMarks?:MarkName[];
   psiSpecificModifier?: boolean;
   stateTreatment?:"burnt"|"regroup"|"scapegoats"|"shadow-strike"|"vorlon-rescue";
+  sortie?:boolean;
   targetPrintedMilitaryPayment?:boolean;
   requireReadyOwnFleet?:boolean;
   targetCurrentAbilityPayment?:AbilityName;
@@ -1320,6 +1323,7 @@ export interface GroupBehavior {
 /** Enhancement continuous / activated effects. */
 export interface HostBoostSpec { abilities: AbilityName[]; amount:number; influenceCost?:number; rotateSource?:boolean; hostActs?:boolean; oncePerTurn?:boolean; endDamage?:number; }
 export interface EnhancementBehavior {
+  mines?:boolean;
   hostTool?:"paired-purge"|"past-victories"|"planetary-defenses";
   hostChosenNonzeroAbilityBonus?:number;
   hostIntrigueAttackNextTurn?:boolean;
@@ -2726,6 +2730,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"character.centauri-telepath",character:{activated:{rotate:true,target:"faction",allowSelfFactionTarget:true,validateTargets:true,ops:[{op:"inspectRandomHandAndTop",amount:3}]}}}),
   behavior({id:"group.the-family-zathras",group:{familyZathras:true,activated:{rotate:true,target:"none",validateTargets:true,ops:[{op:"recoverZathras"}]}}}),
   behavior({id:"character.zathras-who-was",character:{zathrasReplacement:true,entryDestinyTransfer:true,activated:{rotate:true,influenceCost:3,target:"faction",validateTargets:true,ops:[{op:"turnRule",kind:"no-free-draws"}]}}}),
+  behavior({id:"event.gravity-well",event:{influenceCost:3,target:"conflict",conflictType:"military",recordEffects:true,ops:[{op:"conflictEntryPolicy",kind:"gravity"}]}}),
+  behavior({id:"event.eye-for-eye",event:{influenceCost:1,target:"none",recordEffects:true,ops:[{op:"conflictEntryPolicy",kind:"retaliation"}]}}),
+  behavior({id:"event.unpopular-intervention",event:{influenceCost:1,target:"none",recordEffects:true,ops:[{op:"conflictEntryPolicy",kind:"intervention"}]}}),
+  behavior({id:"event.sortie",event:{influenceCost:0,target:"location",sortie:true,recordEffects:true,ops:[{op:"sortieGrant"}]}}),
+  behavior({id:"enhancement.mines",enhancement:{targetFaction:true,targetSelfFaction:true,mines:true}}),
   behavior({id:"event.aiding-shadows",event:{influenceCost:0,target:"none",requireFactionMarks:{mark:"shadow",amount:1},marksRequired:1,chooseInfluence:"aid-shadow",recordEffects:true,ops:[]}}),
   behavior({id:"event.aiding-vorlons",event:{influenceCost:0,target:"none",requireFactionMarks:{mark:"vorlon",amount:1},marksRequired:1,chooseInfluence:"aid-vorlon",recordEffects:true,ops:[]}}),
   behavior({id:"event.over-brink",event:{influenceCost:0,target:"none",chooseInfluence:"over-brink",recordEffects:true,ops:[]}}),

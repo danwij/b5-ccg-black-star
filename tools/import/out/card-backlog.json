@@ -2,10 +2,56 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 564,
+  "blockedCount": 559,
   "assessedBlockedCount": 35,
-  "unreviewedCount": 529,
+  "unreviewedCount": 524,
   "tasks": [
+    {
+      "id": "conflict-entry-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:486",
+          "name": "Eye for an Eye",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "For the rest of the turn, each time a character or fleet you control is attacked and neutralized, apply 2 damage to an Inner Circle character of your choice who is loyal to the same race as the attacker."
+        },
+        {
+          "id": "owner:600",
+          "name": "Gravity Well",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Target a Military Conflict. For the rest of the turn, whenever any player rotates a fleet to participate in the target conflict, each fleet already participating first suffers 1 damage."
+        },
+        {
+          "id": "owner:918",
+          "name": "Mines",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "If a war conflict is initiated against you, every fleet from any other race that participates in the conflict suffers 1 damage.  Damage is inflicted when the fleet rotates, before it attacks, supports or opposes the conflict."
+        },
+        {
+          "id": "owner:1378",
+          "name": "Sortie",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Target any location.  The target location may rotate to apply opposition equal to 1/5th of its Military rating to one Military conflict of your choice which targets a card in the location's faction, or its faction as a whole."
+        },
+        {
+          "id": "owner:1601",
+          "name": "Unpopular Intervention",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "At the beginning of the Resolution round, increase by 1 the unrest of each player who participated in a war conflict not initiated by or targeting that player."
+        }
+      ],
+      "capability": "Before-entry fleet damage, serialized race-qualified retaliation, nonparticipant location opposition and historical war-participation unrest",
+      "evidence": "docs/conflict-entry-five.md; R1 participation/attacks/war/Resolution; C19/C24/C49; R2 participant versus applied strength",
+      "gap": "Complete: exactly owner:486,600,918,1378,1601 enabled. Full suite 29810 tests /365 files including all 20120 matrix cases passes with zero failures/skips. 42 native and five MatchSession tests, all 86 owned matrix cases, compiler, two deck checks and immutable 1729-record exact-five audit pass. Pool 1157 enabled /559 blocked /13 linked. Reports regenerated and owned scratch cleaned. No unfinished batch work; no commit made.",
+      "acceptance": "Damage precedes incoming participation and attack; source/target entries and departure; loyal race versus controller; public serialized target/conflict choices; actual costs and future permissions; historical withdrawn participants versus suppliers; reversal, expiry and snapshots.",
+      "blockedCount": 0
+    },
     {
       "id": "paid-expeditions-five",
       "category": "extension-needed",
@@ -6602,12 +6648,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:486",
-      "name": "Eye for an Eye",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:487",
       "name": "Eye of the Storm",
       "type": "agenda",
@@ -6869,12 +6909,6 @@
       "id": "owner:599",
       "name": "Grassroots Support",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:600",
-      "name": "Gravity Well",
-      "type": "event",
       "category": "unreviewed"
     },
     {
@@ -7499,12 +7533,6 @@
       "id": "owner:917",
       "name": "Mindwipe",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:918",
-      "name": "Mines",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {
@@ -8348,12 +8376,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1378",
-      "name": "Sortie",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1386",
       "name": "Sponsor Rebels",
       "type": "conflict",
@@ -8777,12 +8799,6 @@
       "id": "owner:1596",
       "name": "Universal Enemy",
       "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1601",
-      "name": "Unpopular Intervention",
-      "type": "event",
       "category": "unreviewed"
     },
     {

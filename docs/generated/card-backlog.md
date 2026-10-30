@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 564 blocked printings; 35 assessed; 529 unreviewed. 150 work packages cover the assessed sample. These are not 150 missing engine primitives.
+Current generated pool: 559 blocked printings; 35 assessed; 524 unreviewed. 151 work packages cover the assessed sample. These are not 151 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,26 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### conflict-entry-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Before-entry fleet damage, serialized race-qualified retaliation, nonparticipant location opposition and historical war-participation unrest.
+
+Cards:
+
+- Eye for an Eye (owner:486; event; enabled)
+- Gravity Well (owner:600; event; enabled)
+- Mines (owner:918; enhancement; enabled)
+- Sortie (owner:1378; event; enabled)
+- Unpopular Intervention (owner:1601; event; enabled)
+
+Existing code to inspect: docs/conflict-entry-five.md; R1 participation/attacks/war/Resolution; C19/C24/C49; R2 participant versus applied strength.
+
+Remaining assessment/work: Complete: exactly owner:486,600,918,1378,1601 enabled. Full suite 29810 tests /365 files including all 20120 matrix cases passes with zero failures/skips. 42 native and five MatchSession tests, all 86 owned matrix cases, compiler, two deck checks and immutable 1729-record exact-five audit pass. Pool 1157 enabled /559 blocked /13 linked. Reports regenerated and owned scratch cleaned. No unfinished batch work; no commit made.
+
+Acceptance focus: Damage precedes incoming participation and attack; source/target entries and departure; loyal race versus controller; public serialized target/conflict choices; actual costs and future permissions; historical withdrawn participants versus suppliers; reversal, expiry and snapshots.
 
 ### paid-expeditions-five
 

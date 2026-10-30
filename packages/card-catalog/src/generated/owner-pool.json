@@ -25015,7 +25015,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "For the rest of the turn, each time a character or fleet you control is attacked and neutralized, apply 2 damage to an Inner Circle character of your choice who is loyal to the same race as the attacker."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.eye-for-eye"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "eye_for_an_eye.webp"
@@ -25032,9 +25034,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.eye-for-eye; docs/conflict-entry-five.md; phase4-conflict-entry-five.test.ts; conflict-entry-five-choice.test.ts; R1 attacks/participation/war/Resolution; C19/C24/C49; R2:p87:e1 participant-vs-applied strength.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -30875,7 +30877,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a Military Conflict. For the rest of the turn, whenever any player rotates a fleet to participate in the target conflict, each fleet already participating first suffers 1 damage."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.gravity-well"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "gravity_well.webp"
@@ -30892,9 +30896,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.gravity-well; docs/conflict-entry-five.md; phase4-conflict-entry-five.test.ts; conflict-entry-five-choice.test.ts; R1 attacks/participation/war/Resolution; C19/C24/C49; R2:p87:e1 participant-vs-applied strength.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -47265,7 +47269,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If a war conflict is initiated against you, every fleet from any other race that participates in the conflict suffers 1 damage.  Damage is inflicted when the fleet rotates, before it attacks, supports or opposes the conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.mines"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "mines.webp"
@@ -47282,9 +47288,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: enhancement.mines; docs/conflict-entry-five.md; phase4-conflict-entry-five.test.ts; conflict-entry-five-choice.test.ts; R1 attacks/participation/war/Resolution; C19/C24/C49; R2:p87:e1 participant-vs-applied strength.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -70840,7 +70846,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target any location.  The target location may rotate to apply opposition equal to 1/5th of its Military rating to one Military conflict of your choice which targets a card in the location's faction, or its faction as a whole."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.sortie"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "sortie.webp"
@@ -70857,9 +70865,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.sortie; docs/conflict-entry-five.md; phase4-conflict-entry-five.test.ts; conflict-entry-five-choice.test.ts; R1 attacks/participation/war/Resolution; C19/C24/C49; R2:p87:e1 participant-vs-applied strength.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -82247,7 +82255,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "At the beginning of the Resolution round, increase by 1 the unrest of each player who participated in a war conflict not initiated by or targeting that player."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.unpopular-intervention"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "unpopular_intervention.webp"
@@ -82264,9 +82274,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.unpopular-intervention; docs/conflict-entry-five.md; phase4-conflict-entry-five.test.ts; conflict-entry-five-choice.test.ts; R1 attacks/participation/war/Resolution; C19/C24/C49; R2:p87:e1 participant-vs-applied strength.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

@@ -106,6 +106,7 @@ export interface ReadyActionReceipt {
   dispositions: Array<{actionId:string;revision:number;before:{canceled:boolean;preserved:boolean};after:{canceled:boolean;preserved:boolean};sourceId:string;generation:number}>;
 }
 export interface CardInstance {
+  sortieConflictId?:string;
   contingencyHostGeneration?:number;
 
   politicalEventChoice?:{pair:[string,string];amount?:number};
@@ -361,6 +362,7 @@ export interface Commitment {
 }
 
 export interface ConflictState {
+  historicalParticipantSeats?:string[];
   fleetRoleEntries?:Array<{id:string;generation:number;role:"support"|"oppose";cardActionId?:string}>;
   verdictDone?:boolean;
   verdictTensionOffered?:boolean;
@@ -542,6 +544,7 @@ export type OperationKind =
   | "markGrant"
   | "discardRetrieval"
   | "babylonInfluence"
+  | "entryPolicy"
   | "shadowInfluence"
   | "vorlonInfluence"
   | "printedAbility"
@@ -552,6 +555,7 @@ export type OperationKind =
   | "sponsorAction";
 
 export interface OperationRecord {
+  entryPolicyId?:string;
   temporaryElder?:boolean;
   casualtyDiscard?:{zone:CardInstance["zone"];controller:string;generation:number;faceDown:boolean};
   controlReceipt?:{before:string;after:string;zone:CardInstance["zone"];rowRevision:number};
@@ -870,6 +874,8 @@ export interface MatchState {
   civilWarRaces: string[];
   relations: Array<{ id: string; kind: string; parties: string[]; duringCivilWar?: boolean; civilWarRacesAtCreation?:string[] }>;
   babylon5Influence: number;
+  conflictEntryPolicies?:Array<{id:string;kind:"gravity"|"retaliation"|"intervention"|"sortie";actor:string;turn:number;startSequence:number;source:CardInstance;conflictId?:string;targetId?:string;targetGeneration?:number;seen:string[];done?:boolean;canceled?:boolean}>;
+  entryRetaliations?:Array<{policyId:string;key:string;race:string|null;actor:string}>;
   temporaryElderInfluence?:Array<{elder:"shadow"|"vorlon";amount:number;turn:number;operationId?:string}>;
   shadowInfluence: number;
   vorlonInfluence: number;
