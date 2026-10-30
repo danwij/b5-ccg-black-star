@@ -170,10 +170,10 @@ export function buildBabylonStation(scene: Scene) {
       merged.isPickable = false;
     }
   }
-  // A fixed, invisible anchor keeps the influence number centered and upright.
+  // A fixed anchor keeps the number upright, slightly forward on the habitat hull.
   const anchor = MeshBuilder.CreateBox("station-influence-anchor", { width: 1.65, height: 0.5, depth: 0.5 }, scene);
   anchor.parent = root;
-  anchor.position.x = 0.13;
+  anchor.position.x = 0.38;
   anchor.isVisible = false;
   anchor.isPickable = false;
   let elapsedMs = 0;
