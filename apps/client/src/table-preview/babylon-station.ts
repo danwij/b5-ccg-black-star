@@ -212,10 +212,9 @@ export function buildBabylonStation(scene: Scene) {
       radius: 0.005, tessellation: 4, cap: Mesh.CAP_ALL,
     }, scene), silver);
   }
-  // Red cargo modules sit inside a continuous frame, below its top edge.
+  // Red cargo modules rest on lower rails, with their top edges exposed.
   for (const z of [-0.12, 0.12]) {
     box(`container-lower-rail-${z}`, -0.065, 0.472, z, 0.99, 0.018, 0.016, metal);
-    box(`container-upper-rail-${z}`, -0.065, 0.594, z, 0.99, 0.012, 0.016, metal);
   }
   for (let index = 0; index < 6; index += 1) {
     const x = -0.48 + index * 0.16;
