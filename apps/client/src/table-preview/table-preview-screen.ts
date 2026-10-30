@@ -148,6 +148,7 @@ export class TablePreviewScreen {
   private nameText: TextBlock | null = null;
   private countText: TextBlock | null = null;
   private readonly influenceAnchors = new Map<InfluenceKey, AbstractMesh>();
+  private station: ReturnType<typeof buildBabylonStation> | null = null;
   private readonly influenceCounters = new Map<InfluenceKey, InfluenceCounter>();
   private reasonText: TextBlock | null = null;
   private hoverId: string | null = null;
@@ -334,6 +335,7 @@ export class TablePreviewScreen {
     this.influenceCounters.clear();
     this.scene?.dispose();
     this.influenceAnchors.clear();
+    this.station = null;
     this.starAmbience = null;
     this.engine?.dispose();
     this.engine = null;
@@ -546,6 +548,7 @@ export class TablePreviewScreen {
     this.buildCards(scene, canvases, shadows);
     this.buildDivider(scene);
     const station = buildBabylonStation(scene);
+    this.station = station;
     const ships = buildElderShipMarkers(scene);
     this.influenceAnchors.set("babylon5Influence", station.anchor);
     this.influenceAnchors.set("vorlonInfluence", ships.vorlon.anchor);
@@ -987,6 +990,7 @@ export class TablePreviewScreen {
       }
     }
     this.advanceHover(this.state.reducedMotion ? 1000 : Math.min(dt, 64));
+    this.station?.update(dt, this.state.reducedMotion);
     this.pulsePreviewBorder(dt);
     this.updateInfluenceCounters();
     this.starAmbience?.update(dt, this.starAmbienceEnabled, this.state.reducedMotion);

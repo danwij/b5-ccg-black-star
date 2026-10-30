@@ -1,10 +1,50 @@
 import { describe, expect, it } from "vitest";
 import { NullEngine, Scene, Vector3, type AbstractMesh } from "@babylonjs/core";
-import { buildBabylonStation } from "./babylon-station";
+import { buildBabylonStation, STATION_ROTATION_PERIOD_MS } from "./babylon-station";
 import { TablePreviewScreen } from "./table-preview-screen";
 import { createDemoState, resetDemo } from "./demo-state";
 
 describe("shared Babylon 5 marker", () => {
+  it("turns only the centrifuge once per minute, leaving the frame and influence anchor fixed", () => {
+    const engine = new NullEngine();
+    const scene = new Scene(engine);
+    try {
+      const station = buildBabylonStation(scene);
+      expect(STATION_ROTATION_PERIOD_MS).toBe(60_000);
+      const fixed = station.root.getChildMeshes().filter(mesh => mesh.parent === station.root);
+      const matrices = fixed.map(mesh => Array.from(mesh.computeWorldMatrix(true).asArray()));
+      station.anchor.computeWorldMatrix(true);
+      const anchorPosition = station.anchor.getAbsolutePosition().clone();
+      const moving = station.carousel.getChildMeshes()[0]!;
+      const vertex = Vector3.FromArray(moving.getVerticesData("position")!, 0);
+      const before = Vector3.TransformCoordinates(vertex, moving.computeWorldMatrix(true));
+      for (let elapsed = 0; elapsed < 15_000; elapsed += 250) station.update(250, false);
+      expect(station.carousel.rotation.x).toBeCloseTo(Math.PI / 2);
+      expect(Vector3.Distance(before, Vector3.TransformCoordinates(vertex, moving.computeWorldMatrix(true)))).toBeGreaterThan(0.01);
+      expect(fixed.map(mesh => Array.from(mesh.computeWorldMatrix(true).asArray()))).toEqual(matrices);
+      station.anchor.computeWorldMatrix(true);
+      expect(station.anchor.getAbsolutePosition().asArray()).toEqual(anchorPosition.asArray());
+      for (let elapsed = 15_000; elapsed < 60_000; elapsed += 250) station.update(250, false);
+      expect(station.carousel.rotation.x).toBeCloseTo(0);
+    } finally { scene.dispose(); engine.dispose(); }
+  });
+
+  it("pauses for reduced motion and avoids fast-forwarding after a suspended tab", () => {
+    const engine = new NullEngine();
+    const scene = new Scene(engine);
+    try {
+      const station = buildBabylonStation(scene);
+      station.update(100, false);
+      const angle = station.carousel.rotation.x;
+      station.update(250, true);
+      station.update(-1, false);
+      station.update(Number.NaN, false);
+      expect(station.carousel.rotation.x).toBe(angle);
+      station.update(60_000, false);
+      expect(station.carousel.rotation.x).toBeCloseTo(350 / 60_000 * Math.PI * 2);
+    } finally { scene.dispose(); engine.dispose(); }
+  });
+
   it("occupies the neutral gap without intercepting card picking", () => {
     const engine = new NullEngine();
     const scene = new Scene(engine);
@@ -13,7 +53,7 @@ describe("shared Babylon 5 marker", () => {
       expect(anchor.parent).toBe(root);
       // Custom fin faces must wind outward like Babylon's built-in hull, or
       // their blue outer surfaces disappear behind the silver frames.
-      const panels = root.getChildMeshes().find(mesh => mesh.material?.name === "station-solar-panels")!;
+      const panels = root.getChildMeshes().find(mesh => mesh.material?.name === "station-radiator-panels")!;
       expect(Math.abs(signedVolume(panels))).toBeGreaterThan(0);
       expect(Math.sign(signedVolume(panels))).toBe(Math.sign(signedVolume(anchor)));
       for (const mesh of root.getChildMeshes()) {

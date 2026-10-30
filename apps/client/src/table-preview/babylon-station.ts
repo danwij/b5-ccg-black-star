@@ -1,13 +1,21 @@
 import { Color3, Mesh, MeshBuilder, StandardMaterial, TransformNode, Vector3, VertexData, type Scene } from "@babylonjs/core";
 import { EXTERNAL_MARKER_ROW } from "./poses";
 
-/** Static station marker: ribbed docking spine, blue/silver habitat and tapered fin banks.
+/** Foundation Imaging animator Mojo, 5 February 1994: one turn per minute.
+ * https://groups.google.com/g/alt.tv.babylon-5/c/1xoQ4e-yxPY/m/jawvJmEmYvUJ
+ */
+export const STATION_ROTATION_PERIOD_MS = 60_000;
+
+/** Station marker: fixed spine and fin banks surrounding a rotating habitat.
  * Exterior reference: https://www.meshweaver.com/atmosphere-vfx--babylon-5-lost-tales.html
  */
 export function buildBabylonStation(scene: Scene) {
   const root = new TransformNode("babylon-5-station", scene);
   root.position.set(-2.65, EXTERNAL_MARKER_ROW.y, EXTERNAL_MARKER_ROW.z);
   root.rotation.y = Math.PI;
+  const carousel = new TransformNode("station-carousel", scene);
+  carousel.parent = root;
+  let section = root;
 
   const material = (name: string, color: Color3, glow = 0.12) => {
     const result = new StandardMaterial(`station-${name}`, scene);
@@ -20,12 +28,12 @@ export function buildBabylonStation(scene: Scene) {
   const silver = material("silver-panels", new Color3(0.62, 0.65, 0.68));
   const metal = material("structure", new Color3(0.40, 0.39, 0.36));
   const dark = material("docking", new Color3(0.10, 0.13, 0.18));
-  const solar = material("solar-panels", new Color3(0.12, 0.25, 0.48));
+  const radiator = material("radiator-panels", new Color3(0.12, 0.25, 0.48));
   const red = material("gantry-stripes", new Color3(0.57, 0.13, 0.12));
   const window = material("windows", new Color3(0.56, 0.75, 0.86), 0.6);
   const parts: Mesh[] = [];
   const finish = (mesh: Mesh, mat: StandardMaterial) => {
-    mesh.parent = root;
+    mesh.parent = section;
     mesh.material = mat;
     mesh.isPickable = false;
     parts.push(mesh);
@@ -52,12 +60,14 @@ export function buildBabylonStation(scene: Scene) {
   };
 
   // Broad blue sector bands interrupt the silver habitat plating.
-  const anchor = cylinder("habitat", 0.13, 1.65, 0.50, silver);
+  section = carousel;
+  cylinder("habitat", 0.13, 1.65, 0.50, silver);
   for (const [index, x] of [-0.58, -0.07, 0.50, 0.87].entries()) {
     cylinder(`blue-sector-${index}`, x, index === 3 ? 0.22 : 0.15, 0.515, blue);
     rib(`sector-seam-${index}`, x - 0.085, 0.52, 0.012, metal);
   }
-  // Long axial docking structure with exposed rails and a separate end hub.
+  // Fixed rear power/reactor structure with exposed rails and a separate end hub.
+  section = root;
   cylinder("aft-shoulder", -0.79, 0.24, 0.25, metal, 0.48);
   cylinder("docking-spine", -1.24, 0.68, 0.14, dark);
   for (let index = 0; index < 8; index += 1) {
@@ -69,6 +79,7 @@ export function buildBabylonStation(scene: Scene) {
   rib("docking-rim", -1.71, 0.25, 0.04, metal);
   cylinder("docking-mouth", -1.715, 0.015, 0.19, dark);
   // Forward collar, narrow neck, then a spherical service bulb with a short flat face.
+  section = carousel;
   cylinder("forward-collar", 1.00, 0.16, 0.56, silver);
   cylinder("forward-blue", 1.10, 0.10, 0.48, blue);
   cylinder("forward-neck", 1.22, 0.16, 0.34, dark);
@@ -91,8 +102,13 @@ export function buildBabylonStation(scene: Scene) {
     box(`hull-rail-${index}`, 0.12, y, z, 1.50, 0.013, 0.013, metal);
     box(`window-strip-${index}`, 0.22, y * 1.012, z * 1.012, 0.31, 0.008, 0.008, window);
   }
+  // Asymmetric hull panels make the slow rotation readable at table scale.
+  for (const [index, x] of [-0.38, 0.16, 0.63].entries()) {
+    box(`hull-panel-${index}`, x, 0.257, 0, 0.14, 0.012, 0.11, index === 1 ? metal : blue);
+  }
 
-  // Three successive fin banks: closed tapered prisms, with inset blue panels.
+  // Three fixed radiator fin banks: closed tapered prisms, with inset blue panels.
+  section = root;
   const fin = (name: string, x: number, angle: number, inset: number, mat: StandardMaterial) => {
     const outline = [
       [x - 0.09 + inset, 0.24 + inset], [x + 0.09 - inset, 0.24 + inset],
@@ -124,7 +140,7 @@ export function buildBabylonStation(scene: Scene) {
       const angle = Math.PI / 4 + arm * Math.PI / 2;
       const x = -0.62 + bank * 0.24;
       fin(`fin-frame-${bank}-${arm}`, x, angle, 0, silver);
-      fin(`fin-panel-${bank}-${arm}`, x, angle, 0.012, solar);
+      fin(`fin-panel-${bank}-${arm}`, x, angle, 0.012, radiator);
     }
   }
   // Raised gantry, including the striped service modules visible above the hull.
@@ -142,17 +158,30 @@ export function buildBabylonStation(scene: Scene) {
     box(`gantry-striped-unit-${index}`, -0.35 + index * 0.10, 0.40, 0, 0.082, 0.09, 0.13, index % 2 ? silver : red);
   }
 
-  // Batch static detail by material, retaining the habitat as the label anchor.
-  for (const mat of [blue, silver, metal, dark, solar, red, window]) {
-    const group = parts.filter(mesh => mesh !== anchor && mesh.material === mat);
+  // Batch by both material and section, keeping moving and fixed parts separate.
+  for (const parent of [root, carousel]) for (const mat of [blue, silver, metal, dark, radiator, red, window]) {
+    const group = parts.filter(mesh => mesh.parent === parent && mesh.material === mat);
     if (!group.length) continue;
     for (const mesh of group) { mesh.parent = null; mesh.computeWorldMatrix(true); }
     const merged = Mesh.MergeMeshes(group, true, true);
     if (merged) {
-      merged.name = `station-detail-${mat.name}`;
-      merged.parent = root;
+      merged.name = `${parent === carousel ? "carousel" : "station"}-detail-${mat.name}`;
+      merged.parent = parent;
       merged.isPickable = false;
     }
   }
-  return { root, anchor };
+  // A fixed, invisible anchor keeps the influence number centered and upright.
+  const anchor = MeshBuilder.CreateBox("station-influence-anchor", { width: 1.65, height: 0.5, depth: 0.5 }, scene);
+  anchor.parent = root;
+  anchor.position.x = 0.13;
+  anchor.isVisible = false;
+  anchor.isPickable = false;
+  let elapsedMs = 0;
+  const update = (deltaMs: number, reducedMotion: boolean): void => {
+    if (reducedMotion || !Number.isFinite(deltaMs) || deltaMs <= 0) return;
+    // Ignore long background-tab gaps rather than fast-forwarding on return.
+    elapsedMs = (elapsedMs + Math.min(deltaMs, 250)) % STATION_ROTATION_PERIOD_MS;
+    carousel.rotation.x = elapsedMs * Math.PI * 2 / STATION_ROTATION_PERIOD_MS;
+  };
+  return { root, anchor, carousel, update };
 }
