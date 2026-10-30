@@ -106,9 +106,15 @@ vec4 epsilonEridani(vec2 pixel) {
   float stream = cloudNoise(orbit * 4.2 + vec2(time * 0.018, 7.3));
   float filaments = cloudNoise(orbit * 15.0 + beyondLimb * 2.0 - time * 0.025);
   float wisps = pow(smoothstep(0.35, 0.78, stream), 2.0) * (0.55 + filaments * 0.45);
-  float corona = 0.30 * exp(-beyondLimb * 13.0)
-               + 0.13 * exp(-beyondLimb * 5.5)
-               + wisps * 0.20 * exp(-beyondLimb * 5.0);
+  // Offset 35- and 52-second swells vary brightness and reach independently
+  // around the limb. The shared clock also honours reduced motion and pause.
+  float swell = 0.5 + 0.3 * sin(time * 0.18 + angle * 3.0)
+                    + 0.2 * sin(time * 0.12 - angle * 5.0 + 0.8);
+  float reach = beyondLimb / (0.82 + swell * 0.36);
+  float strength = 0.78 + swell * 0.44;
+  float corona = 0.30 * exp(-beyondLimb * 13.0) * (0.92 + swell * 0.16)
+               + 0.13 * exp(-reach * 5.5) * strength
+               + wisps * 0.20 * exp(-reach * 5.0) * strength;
   float halo = corona * (1.0 - smoothstep(1.5, 2.0, distance));
   vec3 haloColor = vec3(1.0, 0.61, 0.22);
   if (distance > 1.02) return vec4(haloColor, halo);
