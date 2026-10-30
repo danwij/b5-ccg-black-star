@@ -90,6 +90,35 @@ vec4 epsilonIII(vec2 pixel) {
   return vec4(color, max(coverage, atmosphere));
 }
 
+vec4 epsilonEridani(vec2 pixel) {
+  // Warm K-type star, kept smaller and quieter than the foreground planet.
+  // Pixel coordinates preserve a round disc at every camera elevation.
+  float radius = min(resolution.y * 0.085, resolution.x * 0.065);
+  vec2 disc = (pixel - resolution * vec2(0.24, 0.56)) / max(radius, 1.0);
+  float distance = length(disc);
+  if (distance > 2.2) return vec4(0.0);
+  float angle = atan(disc.y, disc.x);
+  float stream = cloudNoise(vec2(angle * 5.0, time * 0.035));
+  float corona = exp(-max(0.0, distance - 1.0) * 7.0)
+               * (0.065 + stream * 0.035)
+               * (1.0 - smoothstep(1.5, 2.2, distance));
+  if (distance > 1.01) return vec4(vec3(0.90, 0.34, 0.07), corona);
+
+  vec3 normal = vec3(disc, sqrt(max(0.0, 1.0 - dot(disc, disc))));
+  vec2 surface = vec2(atan(normal.x, max(normal.z, 0.001)),
+                      asin(clamp(normal.y, -1.0, 1.0)));
+  surface.x += time * 0.018;
+  vec2 flow = vec2(cloudNoise(surface * 5.0 + time * 0.012),
+                   cloudNoise(surface * 5.0 + vec2(9.0, -time * 0.015)));
+  float cells = cloudNoise(surface * 42.0 + flow * 1.8);
+  float patches = cloudNoise(surface * 9.0 + flow * 0.5);
+  float warmth = 0.62 + cells * 0.28 + patches * 0.10;
+  vec3 color = mix(vec3(0.72, 0.24, 0.045), vec3(1.0, 0.67, 0.28), warmth);
+  color *= 0.68 + 0.32 * pow(normal.z, 0.45);
+  float coverage = 1.0 - smoothstep(0.992, 1.008, distance);
+  return vec4(color, max(coverage, corona));
+}
+
 float stars(vec2 uv, float density, float seed) {
   vec2 grid = uv * density;
   vec2 cell = floor(grid);
@@ -130,17 +159,19 @@ void main() {
   float core = exp(-dot(relative, relative) / 0.000004);
   float envelope = smoothstep(0.0, 1.2, age) * (1.0 - smoothstep(3.5, 5.5, age));
   float cometLight = (tail * 0.0675 + core * 0.12) * envelope * moving;
-  // The distant planet covers the starfield, while all game meshes stay in front.
+  // Distant system bodies cover the starfield; game meshes stay in front.
   vec4 planet = epsilonIII(gl_FragCoord.xy);
-  starLight *= 1.0 - planet.a;
-  cometLight *= 1.0 - planet.a;
+  vec4 sun = epsilonEridani(gl_FragCoord.xy);
+  float background = (1.0 - planet.a) * (1.0 - sun.a);
+  starLight *= background;
+  cometLight *= background;
   // Composite stars over the cloud so their bright centers stay crisp.
   vec4 cloud = nebula(uv);
-  float cloudLight = cloud.a * (1.0 - planet.a) * (1.0 - clamp(starLight + cometLight, 0.0, 1.0));
-  float light = starLight + cometLight + cloudLight + planet.a;
+  float cloudLight = cloud.a * background * (1.0 - clamp(starLight + cometLight, 0.0, 1.0));
+  float light = starLight + cometLight + cloudLight + planet.a + sun.a;
   vec3 color = (vec3(0.92, 0.96, 1.0) * starLight
               + vec3(0.62, 0.72, 0.86) * cometLight
-              + cloud.rgb * cloudLight + planet.rgb * planet.a) / max(light, 0.00001);
+              + cloud.rgb * cloudLight + planet.rgb * planet.a + sun.rgb * sun.a) / max(light, 0.00001);
   // Fade near the rim so the play area's border stays clear.
   vec2 edge = smoothstep(vec2(0.02), vec2(0.09), vUV)
             * (1.0 - smoothstep(vec2(0.91), vec2(0.98), vUV));
