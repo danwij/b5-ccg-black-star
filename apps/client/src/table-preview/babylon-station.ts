@@ -170,15 +170,13 @@ export function buildBabylonStation(scene: Scene) {
     }
     prism(name, positions, mat, [0,0, 1,0, 1,1, 0,1, 0,0, 1,0, 1,1, 0,1]);
   };
-  // Mount the banks around the fixed aft cone and shaft, behind the habitat.
-  // Cross-members tie both rails into that structure rather than the carousel.
-  for (const x of [-1.30, -0.86]) {
-    box(`radiator-cross-member-${x}`, x, 0, 0, 0.055, 0.07, 0.65, metal);
-  }
-  for (const bankZ of [-0.30, 0.30]) {
-    box(`radiator-side-rail-${bankZ}`, -1.08, 0, bankZ, 0.65, 0.07, 0.07, metal);
+  // Fixed side rails flank the aft rotating habitat with clearance from its
+  // skin. Their aft cross-member anchors to the stationary bearing housing.
+  box("radiator-bearing-cross-member", -0.86, 0, 0, 0.055, 0.07, 0.77, metal);
+  for (const bankZ of [-0.36, 0.36]) {
+    box(`radiator-side-rail-${bankZ}`, -0.64, 0, bankZ, 0.65, 0.07, 0.07, metal);
     for (let bank = 0; bank < 3; bank += 1) {
-      const x = -1.30 + bank * 0.22;
+      const x = -0.86 + bank * 0.22;
       for (const direction of [-1, 1]) {
         box(`fin-mount-${bankZ}-${bank}-${direction}`, x, direction*0.12, bankZ, 0.04, 0.24, 0.045, silver);
         fin(`fin-frame-${bankZ}-${bank}-${direction}`, x, direction, bankZ, 0, silver);
