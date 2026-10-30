@@ -1,6 +1,9 @@
 export { Engine, checkInvariants } from "./engine";
 export type { EngineDeps, LabInstallRequest, LabPlacement } from "./engine";
-export { LegalPassAgent, ScriptedController, decisionCommand, runSeatAgents } from "./agents";
+export { LegalPassAgent, LegalRandomAgent, ScriptedController, decisionCommand, runSeatAgents } from "./agents";
+export type { AgentRunReport } from "./agents";
+export { HeuristicAgent } from "./heuristic-agent";
+export type { ScoredAgentOption } from "./heuristic-agent";
 export { invariantProblems } from "./invariants";
 export { currentAbility, effectiveRace, loseNonPlayer } from "./stats";
 export { createMatchState } from "./model";

@@ -1,14 +1,35 @@
 import type { AgentDecision, DecisionAgent, DecisionBudget, LegalDecisionDescription, MatchCommand, PublicEvent, SeatObservation } from "@b5/rules-api";
 
+type AgentInput = Parameters<DecisionAgent["decide"]>[0];
+
+function currentDecision(input: AgentInput): LegalDecisionDescription {
+  const decision = input.observation.pending?.decision;
+  if (!decision || decision.chooserSeat !== input.observation.recipient || decision.decisionId !== input.decision?.decisionId) {
+    throw new Error("No current authorized decision for this controller.");
+  }
+  if (decision.min < 0 || decision.max < decision.min || decision.min > decision.options.length) {
+    throw new Error("Unsupported decision cardinality.");
+  }
+  return decision;
+}
+
+/** Deterministic safe selection; empty selections are valid only when min permits them. */
+function fallbackOptions(decision: LegalDecisionDescription): string[] {
+  const decline = decision.options.find(option => ["pass", "decline", "none", "abstain", "sustain:none"].includes(option.id));
+  if (decline && decision.min <= 1 && decision.max >= 1) return [decline.id];
+  return decision.options.slice(0, decision.min).map(option => option.id);
+}
+
 export class ScriptedController implements DecisionAgent {
   agentType = "scripted";
-  agentVersion = "1.0.0";
+  agentVersion = "1.1.0";
   private index = 0;
 
-  constructor(private readonly steps: readonly string[]) {}
+  constructor(private readonly steps: readonly (string | readonly string[])[]) {}
 
   async decide(input: { observation: SeatObservation; decision: LegalDecisionDescription | null; rememberedEvents: readonly PublicEvent[]; budget: DecisionBudget }): Promise<AgentDecision> {
-    const option = this.steps[this.index] ?? input.decision?.options[0]?.id ?? "pass";
+    const decision = currentDecision(input);
+    const option = this.steps[this.index] ?? fallbackOptions(decision);
     this.index += 1;
     return decisionCommand(input.observation, option);
   }
@@ -17,29 +38,60 @@ export class ScriptedController implements DecisionAgent {
 /** Declines optional windows and passes ordinary actions. Mandatory choices take the first legal option. */
 export class LegalPassAgent implements DecisionAgent {
   agentType = "legal-pass";
-  agentVersion = "1.0.0";
+  agentVersion = "1.1.0";
 
   async decide(input: { observation: SeatObservation; decision: LegalDecisionDescription | null; rememberedEvents: readonly PublicEvent[]; budget: DecisionBudget }): Promise<AgentDecision> {
-    const decision = input.decision;
-    const decline = decision?.options.find((option) => ["pass", "decline", "none", "abstain", "sustain:none"].includes(option.id));
-    const option = decision?.optional && decline ? decline.id : decision?.options[0]?.id ?? "pass";
-    return decisionCommand(input.observation, option);
+    return decisionCommand(input.observation, fallbackOptions(currentDecision(input)));
   }
 }
 
-export function decisionCommand(observation: SeatObservation, optionId: string): AgentDecision {
+/** Smoke-test policy, not a strategic opponent. Its RNG is independent of match randomness. */
+export class LegalRandomAgent implements DecisionAgent {
+  agentType = "legal-random";
+  agentVersion = "1.0.0";
+  private seed: number;
+
+  constructor(seed = 1) { this.seed = seed >>> 0; }
+
+  private random(): number {
+    this.seed = (Math.imul(this.seed, 1664525) + 1013904223) >>> 0;
+    return this.seed / 4294967296;
+  }
+
+  async decide(input: AgentInput): Promise<AgentDecision> {
+    const decision = currentDecision(input);
+    const options = decision.options.map(option => option.id);
+    for (let i = options.length - 1; i > 0; i--) {
+      const j = Math.floor(this.random() * (i + 1));
+      [options[i], options[j]] = [options[j], options[i]];
+    }
+    const max = Math.min(decision.max, options.length);
+    const count = decision.min + Math.floor(this.random() * (max - decision.min + 1));
+    return decisionCommand(input.observation, options.slice(0, count));
+  }
+}
+
+export function decisionCommand(observation: SeatObservation, optionId: string | readonly string[]): AgentDecision {
   const command: MatchCommand = {
     matchId: observation.manifest.manifestHash,
     commandId: `agent-${observation.version}-${optionId}`,
     expectedVersion: observation.version,
     kind: "submitChoice",
-    args: { decisionId: observation.pending?.decisionId, optionIds: [optionId] },
+    args: { decisionId: observation.pending?.decisionId, optionIds: typeof optionId === "string" ? [optionId] : [...optionId] },
   };
   return { command };
 }
 
-export async function runSeatAgents(engine: { state: { status: string; pending: { chooserSeat: string } | null }; apply: (seat: string, command: MatchCommand) => { ok: boolean; error?: { message: string } }; project: (seat: string) => SeatObservation }, agents: Record<string, DecisionAgent>, budget: DecisionBudget, limit = 400): Promise<void> {
+export interface AgentRunReport {
+  reason: "finished" | "decision-limit" | "no-pending-decision";
+  decisions: number;
+  decisionKinds: Record<string, number>;
+}
+
+export async function runSeatAgents(engine: { state: { matchId: string; status: string; pending: { chooserSeat: string } | null }; apply: (seat: string, command: MatchCommand) => { ok: boolean; error?: { message: string } }; project: (seat: string) => SeatObservation }, agents: Record<string, DecisionAgent>, budget: DecisionBudget, limit = 400): Promise<AgentRunReport> {
+  if (!Number.isInteger(limit) || limit < 0 || !Number.isFinite(budget.deadlineMs) || budget.deadlineMs <= 0) throw new Error("Invalid controller run budget.");
   const memory: Record<string, PublicEvent[]> = {};
+  const report: AgentRunReport = { reason: "decision-limit", decisions: 0, decisionKinds: {} };
   for (let step = 0; step < limit && engine.state.status !== "finished"; step += 1) {
     const pending = engine.state.pending;
     if (!pending) break;
@@ -47,14 +99,31 @@ export async function runSeatAgents(engine: { state: { status: string; pending: 
     const agent = agents[seat];
     if (!agent) throw new Error(`No controller for ${seat}.`);
     const observation = engine.project(seat);
-    const decision = await agent.decide({
-      observation,
-      decision: observation.pending?.decision ?? null,
-      rememberedEvents: memory[seat] ?? [],
-      budget,
-    });
-    const result = engine.apply(seat, { ...decision.command, commandId: `${decision.command.commandId}-${step}` });
-    if (!result.ok) throw new Error(result.error?.message ?? "Agent command failed.");
-    memory[seat] = observation.log;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    // Clone the authorized projection so even a faulty policy cannot mutate engine-owned values.
+    const input = structuredClone({ observation, decision: observation.pending?.decision ?? null, rememberedEvents: memory[seat] ?? [], budget });
+    let decision: AgentDecision;
+    const started = performance.now();
+    try {
+      decision = await Promise.race([
+        Promise.resolve().then(() => agent.decide(input)),
+        new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error(`Controller deadline exceeded for ${seat}.`)), budget.deadlineMs); }),
+      ]);
+    } finally { clearTimeout(timer); }
+    if (performance.now() - started > budget.deadlineMs) throw new Error(`Controller deadline exceeded for ${seat}.`);
+    const current = engine.project(seat);
+    if (current.version !== observation.version || current.pending?.decisionId !== observation.pending?.decisionId) throw new Error("Stale controller decision discarded.");
+    if (decision.command.kind !== "submitChoice" || decision.command.expectedVersion !== observation.version || decision.command.args.decisionId !== observation.pending?.decisionId) throw new Error("Controller returned a command for a different decision.");
+    const schema = observation.pending?.decision;
+    const ids = decision.command.args.optionIds;
+    if (!schema || !Array.isArray(ids) || ids.length < schema.min || ids.length > schema.max || new Set(ids).size !== ids.length || ids.some(id => !schema.options.some(option => option.id === id))) throw new Error("Controller returned an invalid selection.");
+    const result = engine.apply(seat, { ...decision.command, matchId: engine.state.matchId, commandId: `agent-${seat}-${observation.version}-${step}` });
+    if (!result.ok) throw new Error(`Controller rejected at step ${step}, seat ${seat}, ${schema.kind}, options ${JSON.stringify(ids)}: ${result.error?.message ?? "Agent command failed."}`);
+    report.decisions++;
+    const kind = observation.pending!.decision!.kind;
+    report.decisionKinds[kind] = (report.decisionKinds[kind] ?? 0) + 1;
+    memory[seat] = structuredClone(engine.project(seat).log);
   }
+  report.reason = engine.state.status === "finished" ? "finished" : !engine.state.pending ? "no-pending-decision" : "decision-limit";
+  return report;
 }

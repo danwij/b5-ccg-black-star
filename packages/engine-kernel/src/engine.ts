@@ -2116,7 +2116,7 @@ export class Engine {
       if(behavior?.conflict?.pairTarget && !this.factionPairChoices(seatId,behavior.conflict).length)continue;
       if (behavior?.conflict?.requireFreeTradeBetweenIsaMembers && !this.isaTradeAdmission())continue;
       if(behavior?.conflict && !this.isaDeclarationAllowed(seatId,behavior.conflict.conflictType,behavior.id))continue;
-      if(behavior?.conflict && ((behavior.conflict.benefitChoice && behavior.conflict.targetFaction && !activeFactions(this.state).some(f=>this.factionConflictTargetLegal(seatId,f,behavior.conflict!.targetFaction!,{type:behavior.conflict!.conflictType,behaviorId:behavior.id}))) || (behavior.conflict.targetAssetTypes && !Object.values(this.state.instances).some(c=>this.conflictAssetLegal(seatId,c,behavior.conflict)))))continue;
+      if(behavior?.conflict && ((behavior.conflict.targetFaction && !activeFactions(this.state).some(f=>this.factionConflictTargetLegal(seatId,f,behavior.conflict!.targetFaction!,{type:behavior.conflict!.conflictType,behaviorId:behavior.id}))) || (behavior.conflict.targetAssetTypes && !Object.values(this.state.instances).some(c=>this.conflictAssetLegal(seatId,c,behavior.conflict)))))continue;
       if (behavior?.conflict && this.identityAllows(this.def(card)) && !this.activeTurnRules("no-conflicts").length) options.push({ id: `declare:${card.id}`, label: `Declare ${this.def(card).name}` });
     }
     if((!faction(this.state,seatId).conflictDeclared || open) && (!extra || open) && !this.activeTurnRules("no-conflicts").length)for(const source of Object.values(this.state.instances))if(this.generatedDiscardTypes(seatId,source).length)options.push({id:`declare-discard:${source.id}:${source.entryGeneration}`,label:`Declare a conflict to discard ${this.def(source).name}`});
@@ -3045,6 +3045,8 @@ export class Engine {
         options.push({ id: `sponsor:${card.id}`, label: `Sponsor ${definition.name} for ${cost} influence.${this.factionMaySponsor(seat, card) ? " No character rotates." : " Sponsor rotates."}` });
       }
       if (behavior?.event && this.eventPlayLegal(seatId, card)) {
+        // Match the execution target gate; an empty reversal menu is not a legal action.
+        if (behavior.event.target === "reversible-event" && !this.reversalChoices(seatId, card).length) continue;
         const quoted = behavior.event.targetTurnGainCost ? activeFactions(this.state).filter(f=>f.ambassadorInstanceId && this.eventAdditionalTargetLegal(seatId,behavior.event!,this.state.instances[f.ambassadorInstanceId]) && this.eventInfluenceCost(seatId,card,`seat:${f.seatId}`)<=spendable(seat)).map(f=>this.eventInfluenceCost(seatId,card,`seat:${f.seatId}`)) : behavior.event.conflictControl ? this.state.conflicts.filter(c=>this.conflictControlTargetLegal(seatId,behavior.event!,c) && !this.eventHostProtected(seatId,c.id,"conflict") && this.eventInfluenceCost(seatId,card,c.id)<=spendable(seat)).map(c=>this.eventInfluenceCost(seatId,card,c.id)) : behavior.event.target === "reversible-event" ? this.eligibleReversiblePlays(seatId).map(play => this.eventInfluenceCost(seatId, card, play.id)) : this.targetsFor(seatId, behavior.event.target).filter(target => this.eventCharacterTargetLegal(behavior.event!, target)).map(target => this.eventInfluenceCost(seatId, card, target.id));
         const high = (behavior.event.target === "reversible-event" || behavior.event.conflictControl || behavior.event.targetTurnGainCost) && quoted.length ? Math.max(...quoted) : this.eventInfluenceCost(seatId, card, null);
         const low = Math.min(high, ...quoted);
@@ -7146,7 +7148,7 @@ export class Engine {
       return;
     }
     if (targetKind === "reversible-event") {
-      const eligible = this.eligibleReversiblePlays(actor).filter((play) => play.definitionId !== card.definitionId || play.operationIds.some(id=>this.state.operations.some(op=>op.id===id && op.kind==="handReductionReversal")));
+      const eligible = this.reversalChoices(actor, card);
       if (eligible.length === 0) throw new Error("There is no reversible event since your last act.");
       if (eligible.length === 1) {
         this.finishPlay(actor, card.id, eligible[0].id);
@@ -8584,6 +8586,11 @@ export class Engine {
   private eventIrreversibleReason(play:EventPlayRecord):string|undefined {
     const protectedMark=play.operationIds.some(id=>{const op=this.state.operations.find(op=>op.id===id);return op?.kind==="markGrant"&&op.amount>0&&op.mark&&this.purgeMarkBlocked(op.mark);});
     return play.irreversibleReason ?? (protectedMark?"A granted mark cannot be purged (R2:p82:e6).":undefined) ?? (play.irrevocableWhileTargetDrakhSeat && play.turn===this.state.turn && faction(this.state,play.irrevocableWhileTargetDrakhSeat).drakh ? "Irrevocable while targeting a Drakh player." : undefined);
+  }
+
+  private reversalChoices(actor: string, card: CardInstance): EventPlayRecord[] {
+    return this.eligibleReversiblePlays(actor).filter(play => play.definitionId !== card.definitionId ||
+      play.operationIds.some(id => this.state.operations.some(op => op.id === id && op.kind === "handReductionReversal")));
   }
 
   private eligibleReversiblePlays(actor: string): EventPlayRecord[] {

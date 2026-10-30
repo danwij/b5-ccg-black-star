@@ -1,0 +1,43 @@
+import { describe, expect, it } from "vitest";
+import { createComputerSmokeMatch, playablePrinting, runComputerSmoke } from "./computer-player-smoke";
+
+describe("curated computer-player smoke setup", () => {
+  it("loads all 60 Human cards and their prescribed opening through normal commands", () => {
+    const engine = createComputerSmokeMatch();
+    const view = engine.project("human");
+    expect(engine.state.configFrozen).toBe(true);
+    expect(Object.values(engine.state.instances).filter(card => card.ownerSeat === "human")).toHaveLength(60);
+    expect(view.hand.map(card => card.definitionId)).toEqual(expect.arrayContaining(["owner:1437", "owner:16", "published.not-meant-to-be"]));
+    expect(playablePrinting("owner:1016")).toBe("published.not-meant-to-be");
+    expect(() => playablePrinting("missing-printing")).toThrow("Unsupported");
+  });
+
+  it("does not offer reversal when no event can be reversed", () => {
+    const engine = createComputerSmokeMatch();
+    const reversal = engine.project("human").hand.find(card => card.definitionId === "published.not-meant-to-be")!;
+    expect(engine["actionOptions"]("human").map(option => option.id)).not.toContain(`play:${reversal.viewRef}`);
+  });
+
+  it("reports bounded progress instead of claiming a completed match", async () => {
+    const result = await runComputerSmoke(7, 30);
+    expect(result.reason).toBe("decision-limit");
+    expect(result.decisions).toBe(30);
+    expect(result.turn).toBeGreaterThan(1);
+    expect(result.decisionKinds).toHaveProperty("discard");
+  });
+
+  it("offers Alliance only when its faction-target requirements can be met", () => {
+    const engine = createComputerSmokeMatch();
+    const alliance = Object.values(engine.state.instances).find(card => card.ownerSeat === "human" && card.definitionId === "owner:64")!;
+    alliance.zone = "hand";
+    engine.state.phase = "conflict";
+    engine.state.factions.find(faction => faction.seatId === "human")!.conflictDeclared = false;
+    engine.state.cursor = engine["turnOrder"]().indexOf("human");
+    for (const key of Object.keys(engine.state.tensions)) engine.state.tensions[key] = 2;
+    engine["promptConflict"]();
+    expect(engine.project("human").pending?.decision?.options.map(option => option.id)).not.toContain(`declare:${alliance.id}`);
+    for (const key of Object.keys(engine.state.tensions)) engine.state.tensions[key] = 1;
+    engine["promptConflict"]();
+    expect(engine.project("human").pending?.decision?.options.map(option => option.id)).toContain(`declare:${alliance.id}`);
+  });
+});

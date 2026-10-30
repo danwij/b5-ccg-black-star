@@ -1,0 +1,124 @@
+import { getBehavior, type EffectOp } from "@b5/card-behaviors";
+import type { AbilityName, CardDefinition, DecisionAgent, PublicCard } from "@b5/rules-api";
+import { decisionCommand, LegalPassAgent } from "./agents";
+
+type Input = Parameters<DecisionAgent["decide"]>[0];
+export interface ScoredAgentOption { id: string; score: number; reason: string }
+
+/** First deterministic baseline. Scores are preferences, not forecasts or simulated rules. */
+export class HeuristicAgent implements DecisionAgent {
+  agentType = "heuristic";
+  agentVersion = "0.1.0";
+  private readonly definitions: Map<string, CardDefinition>;
+  private readonly fallback = new LegalPassAgent();
+
+  constructor(definitions: Iterable<CardDefinition>) {
+    // Only public card definitions; never accept an engine or match state here.
+    this.definitions = new Map([...definitions].map(card => [card.id, structuredClone(card)]));
+  }
+
+  private behavior(card: PublicCard | undefined) {
+    const ref = card?.definitionId && this.definitions.get(card.definitionId)?.behaviorRefsByRuleset["published-original-v1"];
+    return ref ? getBehavior(ref) : undefined;
+  }
+
+  private ability(card: PublicCard, ability: string): number {
+    return card.abilities?.[ability as AbilityName] ?? 0;
+  }
+
+  private value(card: PublicCard): number {
+    const definition = card.definitionId ? this.definitions.get(card.definitionId) : undefined;
+    const abilities = card.abilities ?? definition?.printedAbilities ?? {};
+    return Object.values(abilities).reduce((sum, amount) => sum + (amount ?? 0), 0);
+  }
+
+  private reward(ops: readonly EffectOp[] = []): number {
+    return ops.reduce((score, op) => score + (op.op === "gainInfluence" ? 12 * op.amount : op.op === "powerBonus" && op.who !== "target" ? 8 * op.amount : op.op === "councilVote" ? op.spec.pass.reduce((value, effect) => value + (effect.kind === "actorInfluence" ? 6 * effect.amount : 0), 0) : 0), 0);
+  }
+
+  rank(input: Input): ScoredAgentOption[] {
+    const view = input.observation, decision = view.pending?.decision;
+    if (view.manifest.rulesetId !== "published-original-v1") throw new Error("Heuristic player supports published-original-v1 only.");
+    if (!decision || decision.chooserSeat !== view.recipient || decision.decisionId !== input.decision?.decisionId) throw new Error("No current authorized heuristic decision.");
+    const own = view.factions.find(faction => faction.seatId === view.recipient);
+    if (!own) throw new Error("Heuristic player requires a seated observation.");
+    const visible = [...view.cards, ...view.hand];
+    const cardByRef = new Map(visible.map(card => [card.viewRef, card]));
+    const mine = view.cards.filter(card => card.controllerSeat === view.recipient && ["support", "innerCircle", "agenda"].includes(card.zone));
+    const ready = mine.filter(card => !card.rotated && !card.neutralized);
+    const agendas = mine.filter(card => card.zone === "agenda");
+    const leader = Math.max(...view.factions.filter(faction => faction.seatId !== view.recipient && !faction.eliminated).map(faction => faction.power), -Infinity);
+    // A conservative preference to preserve a visible lead, not an authoritative victory predicate.
+    const standardEligible = !view.globals.shadowWar && !agendas.some(card => this.behavior(card)?.agenda?.blocksStandardVictory);
+    const preserveLead = own.power >= view.manifest.victoryPower && (standardEligible ? own.power > leader : own.power >= leader + view.manifest.majorMargin);
+    const cost = (card: PublicCard) => card.printedCost ?? (card.definitionId ? this.definitions.get(card.definitionId)?.printedCost : 0) ?? 0;
+    const ranked = decision.options.map((option): ScoredAgentOption => {
+      const [action, ref, conflictId] = option.id.split(":");
+      const card = cardByRef.get(ref), behavior = this.behavior(card);
+      const result = (score: number, reason: string) => ({ id: option.id, score, reason });
+      if (["pass", "decline", "none", "abstain", "sustain:none"].includes(option.id)) return result(preserveLead && decision.kind === "action" ? 200 : 0, "Preserve resources and readiness");
+      if (decision.kind === "action" || decision.kind === "mercenary-action") {
+        if (option.id === "build") return result(85, "Grow permanent influence before the build ceiling");
+        if (action === "sponsor" && card) {
+          if (card.primaryType === "character") return result(65 + this.value(card) * 2 - cost(card) * 3, "Recruit useful abilities at an estimated printed cost");
+          if (card.primaryType === "agenda") return result(agendas.length || behavior?.agenda?.major ? -50 : 95, "Establish an ordinary agenda; avoid speculative replacement");
+          if (card.primaryType === "location") return result(35 - cost(card), "Develop a permanent location");
+          if (card.primaryType === "fleet") return result(mine.some(entry => entry.primaryType === "fleet") ? -5 : 25 - cost(card), "Keep one fleet for defense");
+        }
+        if (action === "promote" && card) return result(own.innerCircle < 3 ? 40 - cost(card) : -5, "Expand the Inner Circle conservatively");
+        if (action === "heal" && card) return result(card.neutralized ? 70 : 20, "Restore a damaged character");
+        if ((action === "support" || action === "oppose") && card) {
+          const conflict = view.conflicts.find(entry => entry.id === conflictId);
+          if (!conflict || conflict.faceDown) return result(-20, "Unknown conflict outcome");
+          const strength = this.ability(card, conflict.type);
+          if (action === "support" && conflict.initiatorSeat === view.recipient && conflict.support <= conflict.opposition) return result(110 + Math.min(strength, conflict.opposition - conflict.support + 1), "Secure a lead in our conflict");
+          const rival = view.factions.find(faction => faction.seatId === conflict.initiatorSeat);
+          if (action === "oppose" && conflict.initiatorSeat !== view.recipient && rival && rival.power >= view.manifest.victoryPower - 2 && conflict.opposition < conflict.support) return result(115 + strength, "Deny a near-victory rival's conflict");
+          return result(-10, "Keep unused participants ready");
+        }
+        if (action === "activate" && behavior?.agenda?.activated?.fixedRewardSupport) {
+          const useful = view.conflicts.some(conflict => !conflict.faceDown && conflict.initiatorSeat === view.recipient && conflict.status === "initiated" && conflict.support <= conflict.opposition && conflict.type === behavior.agenda!.activated!.conflictType);
+          return result(useful ? 130 : -10, "Use agenda support before rotating a character");
+        }
+        if (action === "play" && behavior?.event?.target === "none") {
+          const benefit = this.reward(behavior.event.ops);
+          const powerOnly = behavior.event.ops.some(op => op.op === "powerBonus") && !behavior.event.ops.some(op => op.op === "gainInfluence");
+          const powerGain = behavior.event.ops.reduce((sum, op) => sum + (op.op === "powerBonus" && op.who !== "target" ? op.amount : 0), 0);
+          const enoughMargin = standardEligible ? own.power + powerGain > leader : own.power + powerGain >= leader + view.manifest.majorMargin;
+          if (powerOnly && (own.power + powerGain < view.manifest.victoryPower || !enoughMargin)) return result(-10, "Save temporary power for a plausible finish");
+          return result(benefit > 0 && (behavior.event.influenceCost ?? 0) <= own.availableInfluence ? 45 + benefit : -10, "Prefer understood influence or power events");
+        }
+        return result(-20, "Unmodeled action: prefer passing");
+      }
+      if (decision.kind === "declare" && action === "declare" && behavior?.conflict) {
+        const capacity = ready.reduce((sum, entry) => sum + this.ability(entry, behavior.conflict!.conflictType), 0);
+        const benefit = this.reward(behavior.conflict.onWin) + (behavior.conflict.racialTreaty ? 18 : 0) + (behavior.conflict.exchangeOutcomeInfluence ? 12 : 0);
+        return result(capacity > behavior.conflict.automaticOpposition && benefit > 0 ? 30 + benefit + capacity : -10, "Declare an understood rewarding conflict with available strength");
+      }
+      if (decision.kind === "buy" && option.id === "buy") return result(view.hand.length < 8 && (view.deckCounts[view.recipient] ?? 0) > 5 ? 20 : -5, "Buy cards while hand and deck reserves permit");
+      if (decision.kind === "discard" && action === "discard" && card) {
+        const duplicate = view.hand.filter(entry => entry.definitionId === card.definitionId).length > 1;
+        return result(duplicate && card.primaryType !== "event" ? 10 - this.value(card) : -10, "Cycle redundant cards, retaining unique options");
+      }
+      if (decision.kind === "sponsor-destination") return result(option.id === view.recipient ? 100 : -10, "Keep recruitment in our faction");
+      if (decision.kind === "vote" && option.id === "yes" && view.conflicts.some(conflict => conflict.initiatorSeat === view.recipient && conflict.won)) return result(15, "Support a vote following our successful conflict");
+      if (decision.kind === "sponsor-pick" && option.id === "faction") return result(100, "Preserve character readiness with faction sponsorship");
+      const selected = cardByRef.get(option.id);
+      if (selected && decision.kind === "sponsor-pick") return result(30 - this.value(selected), "Rotate the least versatile available sponsor");
+      if (selected && decision.kind === "list") return result(-this.value(selected), "Conservative mandatory card selection");
+      // Target decisions can identify public conflicts directly (for agenda support).
+      const targetConflict = view.conflicts.find(conflict => conflict.id === option.id);
+      if (targetConflict) return result(targetConflict.initiatorSeat === view.recipient ? 50 : -10, "Prefer our own conflict for unresolved targeting");
+      return result(-20, "Unmodeled choice: deterministic legal fallback");
+    });
+    return ranked.sort((a, b) => b.score - a.score || decision.options.findIndex(option => option.id === a.id) - decision.options.findIndex(option => option.id === b.id));
+  }
+
+  async decide(input: Input) {
+    const ranked = this.rank(input), decision = input.observation.pending!.decision!;
+    const positive = ranked.filter(option => option.score > 0);
+    if (!positive.length) return this.fallback.decide(input);
+    const count = Math.max(decision.min, Math.min(decision.max, positive.length));
+    return decisionCommand(input.observation, ranked.slice(0, count).map(option => option.id));
+  }
+}
