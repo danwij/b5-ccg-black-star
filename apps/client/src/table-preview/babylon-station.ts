@@ -170,10 +170,15 @@ export function buildBabylonStation(scene: Scene) {
     }
     prism(name, positions, mat, [0,0, 1,0, 1,1, 0,1, 0,0, 1,0, 1,1, 0,1]);
   };
+  // Mount the banks around the fixed aft cone and shaft, behind the habitat.
+  // Cross-members tie both rails into that structure rather than the carousel.
+  for (const x of [-1.30, -0.86]) {
+    box(`radiator-cross-member-${x}`, x, 0, 0, 0.055, 0.07, 0.65, metal);
+  }
   for (const bankZ of [-0.30, 0.30]) {
-    box(`radiator-side-rail-${bankZ}`, -0.61, 0, bankZ, 0.75, 0.07, 0.07, metal);
+    box(`radiator-side-rail-${bankZ}`, -1.08, 0, bankZ, 0.65, 0.07, 0.07, metal);
     for (let bank = 0; bank < 3; bank += 1) {
-      const x = -0.83 + bank * 0.22;
+      const x = -1.30 + bank * 0.22;
       for (const direction of [-1, 1]) {
         box(`fin-mount-${bankZ}-${bank}-${direction}`, x, direction*0.12, bankZ, 0.04, 0.24, 0.045, silver);
         fin(`fin-frame-${bankZ}-${bank}-${direction}`, x, direction, bankZ, 0, silver);
@@ -181,19 +186,29 @@ export function buildBabylonStation(scene: Scene) {
       }
     }
   }
-  // A tapered, structural overhead gantry and two descending cargo stabilizers.
-  wedge("gantry-aft", [[-0.85,0.43],[0.83,0.47],[0.98,0.59],[-0.48,0.59]], 0, 0.18, metal);
+  // The dorsal structure stays solid over the hull and service cage; only its
+  // forward end splits into the two short points above the docking head.
+  wedge("gantry-aft", [[-0.85,0.40],[0.83,0.43],[0.98,0.47],[-0.48,0.47]], 0, 0.18, metal);
+  wedge("container-aft-frame", [[-0.85,0.43],[-0.55,0.47],[-0.55,0.60],[-0.73,0.60]], 0, 0.24, metal);
+  wedge("container-forward-frame", [[0.42,0.47],[0.98,0.47],[0.74,0.60],[0.42,0.60]], 0, 0.24, metal);
   for (const x of [-0.62, 0.78]) box(`gantry-support-${x}`, x, 0.43, 0, 0.07, 0.16, 0.16, silver);
-  box("gantry-fork-root", 1.02, 0.50, 0, 0.24, 0.09, 0.32, metal);
+  wedge("gantry-forward", [[0.83,0.47],[1.68,0.33],[1.73,0.41],[0.98,0.59]], 0, 0.32, metal);
   for (const z of [-0.14, 0.14]) {
-    wedge(`forward-prong-${z}`, [[0.94,0.46],[2.20,0.25],[2.27,0.28],[1.10,0.55]], z, 0.055, metal);
-    box(`prong-tip-${z}`, 2.22, 0.27, z, 0.11, 0.018, 0.035, silver);
+    wedge(`forward-prong-${z}`, [[1.65,0.33],[2.12,0.25],[2.17,0.27],[1.72,0.41]], z, 0.055, metal);
+    box(`prong-tip-${z}`, 2.13, 0.266, z, 0.075, 0.012, 0.025, silver);
+  }
+  // Red cargo modules sit inside a continuous frame, below its top edge.
+  for (const z of [-0.12, 0.12]) {
+    box(`container-lower-rail-${z}`, -0.065, 0.472, z, 0.99, 0.018, 0.016, metal);
+    box(`container-upper-rail-${z}`, -0.065, 0.594, z, 0.99, 0.012, 0.016, metal);
   }
   for (let index = 0; index < 6; index += 1) {
     const x = -0.48 + index * 0.16;
-    wedge(`gantry-striped-unit-${index}`, [[x-0.075,0.58],[x+0.055,0.58],[x+0.095,0.70],[x-0.035,0.70]],
-      0, 0.22, index % 2 ? red : dark);
-    box(`gantry-unit-edge-${index}`, x-0.055, 0.64, 0.115, 0.014, 0.11, 0.012, silver);
+    wedge(`gantry-container-${index}`, [[x-0.070,0.48],[x+0.065,0.48],[x+0.065,0.586],[x-0.048,0.586]],
+      0, 0.22, red);
+    for (const z of [-0.12, 0.12]) {
+      box(`gantry-unit-edge-${index}-${z}`, x-0.075, 0.534, z, 0.010, 0.12, 0.014, silver);
+    }
   }
 
   // Batch by both material and section, keeping moving and fixed parts separate.
