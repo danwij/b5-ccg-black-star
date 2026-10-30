@@ -2926,7 +2926,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "The Psi Corps faction may sponsor Alisa Beldon as if she were a Human Psi Corps character. While controlled by the Psi Corps faction, Alisa Beldon is considered to be a Human Psi Corps character. Alisa Beldon's abilities are doubled while she is participating in a conflict which targets her."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.alisa-beldon"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "alisa_beldon.webp"
@@ -2943,9 +2945,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, psi-corps] wave=politics",
+    "coverageNote": "Enabled published-original-v1: character.alisa-beldon; docs/character-affinities-five.md; phase4-character-affinities-five.test.ts; character-affinities-five-choice.test.ts; R1 loyalty, sponsorship, marks, damage and participation; D01/C15; R2:p6:e12.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -3334,7 +3336,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If you provide more support to a Won conflict than the initiator, you may rotate your homeworld to gain +1 influence.  All of your unneutralized characters provide +2 additional support when supporting a conflict initiated by another player."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.altruism"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "altruism.webp"
@@ -3351,9 +3355,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, activated-rotate, agenda] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: agenda.altruism; docs/applied-strength-five.md; phase4-applied-strength-five.test.ts; applied-strength-five-choice.test.ts; R1 participation/resolution/triggered effects; D01/C13/C15; R2:p114:e10-e11.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -7381,7 +7385,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Intrigue may be used to oppose this conflict. Target a non-ambassador character. If you win by 5 or more, the target's controller must do one of the following: transfer 1 influence to you, discard the target, or demote the target."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.blackmail"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "blackmail.webp"
@@ -7398,9 +7404,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.blackmail; docs/conflict-verdicts-five.md; phase4-conflict-verdicts-five.test.ts; conflict-verdicts-five-choice.test.ts; R1 conflicts/base abilities; D01/C13/C15; R2:p2:e10,p8:e1,p96:e5,p101:e8,p102:e7,p137:e9.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -7999,7 +8005,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Play on any card.  Reveal as an action if you have not revealed a Bluff this turn.  Return this card to your hand."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "contingency.bluff"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "bluff.webp"
@@ -8016,9 +8024,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[contingency] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: contingency.bluff; docs/contingency-windows-five.md; phase4-contingency-windows-five.test.ts; contingency-windows-five-choice.test.ts; R1 Contingencies/Resolution; C13/C28; R2:p13:e9,p41:e9,p50:e6-e7,p95:e3,p114:e6.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -8151,7 +8159,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Reveal as an action when the location is the target of a conflict.  Apply 5 damage to a participant fleet of your choice."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "contingency.bolstered-defenses"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "bolstered_defenses.webp"
@@ -8168,9 +8178,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, contingency] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: contingency.bolstered-defenses; docs/contingency-windows-five.md; phase4-contingency-windows-five.test.ts; contingency-windows-five-choice.test.ts; R1 Contingencies/Resolution; C13/C28; R2:p13:e9,p41:e9,p50:e6-e7,p95:e3,p114:e6.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -14523,7 +14533,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Reveal when you have 8 or less influence and you rotate to build influence. Gain +1 influence. If this card is in your starting hand, it does not count as a Contingency for starting hand selection purposes."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "contingency.corporate-connections"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "corporate_connections.webp"
@@ -14540,9 +14552,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, contingency, activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: contingency.corporate-connections; docs/resolution-reactions-five.md; phase4-resolution-reactions-five.test.ts; resolution-reactions-five-choice.test.ts; R1 Contingencies/starting hand/Resolution; C13/C28; R2:p60:e5,p127:e1.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -15654,7 +15666,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate Cynthia Torqueman to support or oppose any number of conflicts at the same time. You decide whether she supports or opposes each conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.cynthia-torqueman"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "cynthia_torqueman.webp"
@@ -15671,9 +15685,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.cynthia-torqueman; docs/applied-strength-five.md; phase4-applied-strength-five.test.ts; applied-strength-five-choice.test.ts; R1 participation/resolution/triggered effects; D01/C13/C15; R2:p114:e10-e11.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -18994,7 +19008,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a Techno-mage you control. Reveal at the resolution of a lost conflict which was initiated by another player and targeted you. You must have provided more opposition to the conflict than any other player. You gain +1 Influence and the conflict's initiator loses 1 influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "contingency.dire-consequences"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "dire_consequences.webp"
@@ -19011,9 +19027,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, contingency] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: contingency.dire-consequences; docs/resolution-reactions-five.md; phase4-resolution-reactions-five.test.ts; resolution-reactions-five-choice.test.ts; R1 Contingencies/starting hand/Resolution; C13/C28; R2:p60:e5,p127:e1.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -19044,7 +19060,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Play on a teep.  Reveal when this teep takes damage. You may have another unneutralized teep who you control take the damage instead."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "contingency.direct-link"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "direct_link.webp"
@@ -19061,9 +19079,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, contingency] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: contingency.direct-link; docs/damage-contingencies-five.md; phase4-damage-contingencies-five.test.ts; damage-contingencies-five-choice.test.ts; R1 damage/Contingencies; D01/C13/C28; R2:p95:e5.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -19669,7 +19687,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires 2 Conspiracy Marks. Target a player. The target may increase his race's tension towards you by 1. If successful, gain +1 influence and the target's unrest is raised by 1. If unsuccessful, lose 1 influence and your unrest is raised by 1."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.disinformation"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "disinformation.webp"
@@ -19686,9 +19706,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.disinformation; docs/conflict-verdicts-five.md; phase4-conflict-verdicts-five.test.ts; conflict-verdicts-five-choice.test.ts; R1 conflicts/base abilities; D01/C13/C15; R2:p2:e10,p8:e1,p96:e5,p101:e8,p102:e7,p137:e9.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -25748,7 +25768,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Reveal when the conflict resolves.  If the conflict was supported by a character with a Destiny Mark or opposed by another faction's character with a Doom Mark, Lost aftermaths cannot be played on this conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "contingency.fate-favors"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "fate_favors.webp"
@@ -25765,9 +25787,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, contingency] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: contingency.fate-favors; docs/contingency-windows-five.md; phase4-contingency-windows-five.test.ts; contingency-windows-five-choice.test.ts; R1 Contingencies/Resolution; C13/C28; R2:p13:e9,p41:e9,p50:e6-e7,p95:e3,p114:e6.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -25946,7 +25968,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You may purge any mark from the target, except a Doom Mark, to purge an identical mark from any character of your choice."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.fifth-column"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "fifth_column.webp"
@@ -25963,9 +25987,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: enhancement.fifth-column; docs/host-tools-five.md; phase4-host-tools-five.test.ts; host-tools-five-choice.test.ts; C13/C15/C49; R2:p41:e13,p42:e1,p87:e7,p88:e1,p124:e2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -26596,7 +26620,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Play on your ambassador while the Shadow War is in effect. You cannot reveal this card if you have any Shadow or Vorlon Marks.  Reveal this card when a card you control is attacked.  If the attacker is a Shadow or Vorlon fleet or has any Shadow or Vorlon Marks, the target of the attack suffers no damage from the attack."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "contingency.first-one-protection"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "first_one_protection.webp"
@@ -26613,9 +26639,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, vote-isa-war-civil, contingency] wave=politics",
+    "coverageNote": "Enabled published-original-v1: contingency.first-one-protection; docs/damage-contingencies-five.md; phase4-damage-contingencies-five.test.ts; damage-contingencies-five-choice.test.ts; R1 damage/Contingencies; D01/C13/C28; R2:p95:e5.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -32856,7 +32882,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Reveal when it is not your action and you lose influence. Gain +1 influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "contingency.hidden-treasury"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "hidden_treasury.webp"
@@ -32873,9 +32901,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, contingency] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: contingency.hidden-treasury; docs/contingency-windows-five.md; phase4-contingency-windows-five.test.ts; contingency-windows-five-choice.test.ts; R1 Contingencies/Resolution; C13/C28; R2:p13:e9,p41:e9,p50:e6-e7,p95:e3,p114:e6.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -39188,7 +39216,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Any Centauri Emperor may sponsor Korrinine at -3 cost. Korrinine gains +1 Diplomacy for every Centauri Seeress character in play, including herself. Korrinine gains +2 Psi for every Imperial Telepath character in play, including herself. Korrinine gains +4 Psi while any Centauri Emperor is targeted by a conflict that you did not initiate."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.korrinine"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "korrinine.webp"
@@ -39205,9 +39235,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.korrinine; docs/character-affinities-five.md; phase4-character-affinities-five.test.ts; character-affinities-five-choice.test.ts; R1 loyalty, sponsorship, marks, damage and participation; D01/C15; R2:p6:e12.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -39662,7 +39692,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Any ambassador may sponsor Lady Mariel at normal cost. For each Wife of Londo in her faction (including herself), Lady Mariel gains +1 Intrigue. If at least two other Wives of Londo are in her faction, Lady Mariel gains an additional Strife Mark. For each Wife of Londo in another faction, Lady Mariel loses 1 Intrigue."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.lady-mariel"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "lady_mariel.webp"
@@ -39679,9 +39711,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.lady-mariel; docs/character-affinities-five.md; phase4-character-affinities-five.test.ts; character-affinities-five-choice.test.ts; R1 loyalty, sponsorship, marks, damage and participation; D01/C15; R2:p6:e12.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -39976,7 +40008,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Reveal at resolution if you are losing. Designate one of your unneutralized non-ambassador participant Inner Circle characters (you must have one). Add five support to the conflict (or a side of your choice). At the end of the Resolution Round, discard the designated character."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "contingency.last-ditch-effort"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "last_ditch_effort.webp"
@@ -39993,9 +40027,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[contingency] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: contingency.last-ditch-effort; docs/resolution-reactions-five.md; phase4-resolution-reactions-five.test.ts; resolution-reactions-five-choice.test.ts; R1 Contingencies/starting hand/Resolution; C13/C28; R2:p60:e5,p127:e1.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -41181,7 +41215,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "As an action, rotate Lieutenant Carr: your characters ignore Strife Mark damage this turn (your Strife Marks do not cause additional damage and your characters do not take additional damage due to Strife Marks). If you control Mars Colony you may rotate it to promote your Lieutenant Carr for free."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.lieutenant-carr"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "lieutenant_carr.webp"
@@ -41198,9 +41234,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, sponsorship-replace, activated-rotate] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.lieutenant-carr; docs/character-affinities-five.md; phase4-character-affinities-five.test.ts; character-affinities-five-choice.test.ts; R1 loyalty, sponsorship, marks, damage and participation; D01/C15; R2:p6:e12.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -52874,7 +52910,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You may rotate Number One and apply 5 influence to apply support or opposition to a conflict in which Number One could participate as if she had actually participated. (This does not cause Number One to become a participant.) Number One does not ready during the next Ready Round when this effect is used."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.number-one"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "number_one.webp"
@@ -52891,9 +52929,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.number-one; docs/applied-strength-five.md; phase4-applied-strength-five.test.ts; applied-strength-five-choice.test.ts; R1 participation/resolution/triggered effects; D01/C13/C15; R2:p114:e10-e11.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -55008,7 +55046,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target character may discard this card to discard one enhancement or aftermath which lowers any of his abilities."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.past-victories"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "past_victories.webp"
@@ -55025,9 +55065,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: enhancement.past-victories; docs/host-tools-five.md; phase4-host-tools-five.test.ts; host-tools-five-choice.test.ts; C13/C15/C49; R2:p41:e13,p42:e1,p87:e7,p88:e1,p124:e2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -55974,7 +56014,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a character who you control. Target gains +2 to a non-zero ability of your choice. Target may be attacked using Intrigue by any characters on the turn after this card is sponsored."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.personal-quest"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "personal_quest.webp"
@@ -55991,9 +56033,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: enhancement.personal-quest; docs/host-tools-five.md; phase4-host-tools-five.test.ts; host-tools-five-choice.test.ts; C13/C15/C49; R2:p41:e13,p42:e1,p87:e7,p88:e1,p124:e2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -56645,7 +56687,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target one of your locations.  If you are the target of a Military conflict, you may rotate the target location to add half its Military to a fleet that has already supported or opposed the conflict for the rest of the turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.planetary-defenses"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "planetary_defenses.webp"
@@ -56662,9 +56706,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: enhancement.planetary-defenses; docs/host-tools-five.md; phase4-host-tools-five.test.ts; host-tools-five-choice.test.ts; C13/C15/C49; R2:p41:e13,p42:e1,p87:e7,p88:e1,p124:e2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -60256,7 +60300,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Play on a character with 4 or more Intrigue.  Reveal when the character receives enough damage to neutralize the character.  The damage is not applied."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "contingency.purple-files"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "purple_files.webp"
@@ -60273,9 +60319,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, contingency] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: contingency.purple-files; docs/damage-contingencies-five.md; phase4-damage-contingencies-five.test.ts; damage-contingencies-five-choice.test.ts; R1 damage/Contingencies; D01/C13/C28; R2:p95:e5.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -60712,7 +60758,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a non-ambassador Inner Circle character. Only the target's highest base ability type can be used in this conflict (target's controller chooses an ability if there is a tie). If successful, demote the target."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.question-authority"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "question_authority.webp"
@@ -60729,9 +60777,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: conflict.question-authority; docs/conflict-verdicts-five.md; phase4-conflict-verdicts-five.test.ts; conflict-verdicts-five-choice.test.ts; R1 conflicts/base abilities; D01/C13/C15; R2:p2:e10,p8:e1,p96:e5,p101:e8,p102:e7,p137:e9.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -61269,7 +61317,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires a Destiny Mark for you to initiate this conflict.  Each player may only play this conflict once per game.  Only characters of your race may participate in this conflict.  For each 15 points by which this conflict succeeds, gain +1 influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.rally-the-people"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "rally_the_people.webp"
@@ -61286,9 +61336,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.rally-the-people; docs/conflict-verdicts-five.md; phase4-conflict-verdicts-five.test.ts; conflict-verdicts-five-choice.test.ts; R1 conflicts/base abilities; D01/C13/C15; R2:p2:e10,p8:e1,p96:e5,p101:e8,p102:e7,p137:e9.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -64958,7 +65008,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Military may be used to support or oppose this conflict. Target a player. If successful, you gain +1 influence and the target increases his tension toward all players who supported the conflict by 1.  If unsuccessful, the target gains +1 influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.saber-rattling"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "saber_rattling.webp"
@@ -64975,9 +65027,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.saber-rattling; docs/conflict-verdicts-five.md; phase4-conflict-verdicts-five.test.ts; conflict-verdicts-five-choice.test.ts; R1 conflicts/base abilities; D01/C13/C15; R2:p2:e10,p8:e1,p96:e5,p101:e8,p102:e7,p137:e9.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -65762,7 +65814,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Reveal when the fleet is attacked.  Any damage the fleet suffers is instead applied to another ready fleet you control.  The fleet damages its attacker normally."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "contingency.screened"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "screened.webp"
@@ -65779,9 +65833,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, contingency] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: contingency.screened; docs/damage-contingencies-five.md; phase4-damage-contingencies-five.test.ts; damage-contingencies-five-choice.test.ts; R1 damage/Contingencies; D01/C13/C28; R2:p95:e5.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -70676,7 +70730,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a Techno-mage. Reveal at resolution of a conflict and rotate the target to have him support or oppose that conflict. (The target must be able to participate in the conflict. This contingency may only be revealed once for each conflict.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "contingency.something-always-happens"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "something_always_happens.webp"
@@ -70693,9 +70749,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[contingency, activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: contingency.something-always-happens; docs/resolution-reactions-five.md; phase4-resolution-reactions-five.test.ts; resolution-reactions-five-choice.test.ts; R1 Contingencies/starting hand/Resolution; C13/C28; R2:p60:e5,p127:e1.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -71801,7 +71857,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Play on a teep. Reveal during the resolution of a conflict that this teep is supporting or opposing. This teep applies his Psi ability in the conflict, instead of the appropriate ability."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "contingency.steal-skills"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "steal_skills.webp"
@@ -71818,9 +71876,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[contingency] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: contingency.steal-skills; docs/contingency-windows-five.md; phase4-contingency-windows-five.test.ts; contingency-windows-five-choice.test.ts; R1 Contingencies/Resolution; C13/C28; R2:p13:e9,p41:e9,p50:e6-e7,p95:e3,p114:e6.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -72459,7 +72517,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate this agenda to apply support or opposition to any target.  The amount applied is equal to the difference between the highest player influence rating minus your influence rating.  If the player with the most power has 1 to 4 more power than you do, count the difference as power."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.strength-in-adversity"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "strength_in_adversity.webp"
@@ -72476,9 +72536,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, activated-rotate, agenda] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: agenda.strength-in-adversity; docs/applied-strength-five.md; phase4-applied-strength-five.test.ts; applied-strength-five-choice.test.ts; R1 participation/resolution/triggered effects; D01/C13/C15; R2:p114:e10-e11.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -76487,7 +76547,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target character you control gains a Conspiracy Mark. When sponsored, either Babylon 5, the Shadows, or the Vorlons (your choice) lose 1 influence. The Shadows and Vorlons both require 1 less influence to start the Shadow War."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.the-growing-conspiracy"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "the_growing_conspiracy.webp"
@@ -76504,9 +76566,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, vote-isa-war-civil] wave=politics",
+    "coverageNote": "Enabled published-original-v1: enhancement.the-growing-conspiracy; docs/host-tools-five.md; phase4-host-tools-five.test.ts; host-tools-five-choice.test.ts; C13/C15/C49; R2:p41:e13,p42:e1,p87:e7,p88:e1,p124:e2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -80071,7 +80133,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Reveal at the beginning of the resolution of a Won Conflict initiated by another player which this character, or a fleet led by this character, supported. Reduce the total support from your participants to zero. The initiator of the conflict may increase his tension towards your race by 1. If the Conflict is now a Lost Conflict, gain +1 influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "contingency.treachery"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "treachery.webp"
@@ -80088,9 +80152,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, contingency] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: contingency.treachery; docs/resolution-reactions-five.md; phase4-resolution-reactions-five.test.ts; resolution-reactions-five-choice.test.ts; R1 Contingencies/starting hand/Resolution; C13/C28; R2:p60:e5,p127:e1.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -80428,7 +80492,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Crusade characters may sponsor Trulann at normal cost. Trulann, and any fleet he leads, have +1 damage resistance and provide +3 additional support while supporting a Crusade conflict or a conflict initiated by an ISA member."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.trulann"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "trulann.webp"
@@ -80445,9 +80511,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, sponsorship-replace, vote-isa-war-civil] wave=politics",
+    "coverageNote": "Enabled published-original-v1: character.trulann; docs/character-affinities-five.md; phase4-character-affinities-five.test.ts; character-affinities-five-choice.test.ts; R1 loyalty, sponsorship, marks, damage and participation; D01/C15; R2:p6:e12.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -81206,7 +81272,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "This character cannot become a Psi Corps character. No faction with a Psi Cop can sponsor this character, and this character's faction cannot sponsor Psi Cops. Rotate Underground Leader to apply 7 opposition to any conflict that targets a non-Psi Corps teep. (This does not cause Underground Leader to become a participant.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.underground-leader"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "underground_leader.webp"
@@ -81223,9 +81291,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, psi-corps, activated-rotate] wave=politics",
+    "coverageNote": "Enabled published-original-v1: character.underground-leader; docs/applied-strength-five.md; phase4-applied-strength-five.test.ts; applied-strength-five-choice.test.ts; R1 participation/resolution/triggered effects; D01/C13/C15; R2:p114:e10-e11.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -85849,7 +85917,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Play on a Ranger Character. Reveal when Ranger One takes damage, if the target is ready. The target takes the damage in Ranger One's place."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "contingency.we-die-for-the-one"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "we_die_for_the_one.webp"
@@ -85866,9 +85936,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, contingency] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: contingency.we-die-for-the-one; docs/damage-contingencies-five.md; phase4-damage-contingencies-five.test.ts; damage-contingencies-five-choice.test.ts; R1 damage/Contingencies; D01/C13/C28; R2:p95:e5.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

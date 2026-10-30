@@ -1,3 +1,10 @@
+import {toolRefs,probeHostTool} from "../host-tools-five-fixtures";
+import {damageRefs,probeDamageContingency} from "../damage-contingencies-five-fixtures";
+import {verdictRefs,probeVerdict} from "../conflict-verdicts-five-fixtures";
+import {reactionRefs,probeReaction as probeResolutionReaction} from "../resolution-reactions-five-fixtures";
+import {windowRefs,probeWindow} from "../contingency-windows-five-fixtures";
+import {strengthRefs,probeStrength} from "../applied-strength-five-fixtures";
+import {affinityRefs,probeAffinity} from "../character-affinities-five-fixtures";
 import {markRivalRefs,probeMarkRival} from "../mark-and-rival-five-fixtures";
 import {peaceOrderRefs,probePeaceOrder} from "../peace-and-order-five-fixtures";
 import {homeCouncilRefs,probeHomeCouncil} from "../home-council-five-fixtures";
@@ -369,6 +376,13 @@ export function probeSpot(plan: CardTestPlan): void {
  * attack exchange / participation / influence floors.
  */
 export function probeCore(plan: CardTestPlan): void {
+  if(toolRefs[plan.card.id]){probeHostTool(plan.card);return;}
+  if(damageRefs[plan.card.id]){probeDamageContingency(plan.card);return;}
+  if(verdictRefs[plan.card.id]){probeVerdict(plan.card);return;}
+  if(reactionRefs[plan.card.id]){probeResolutionReaction(plan.card);return;}
+  if(windowRefs[plan.card.id]){probeWindow(plan.card);return;}
+  if(strengthRefs[plan.card.id]){probeStrength(plan.card);return;}
+  if(affinityRefs[plan.card.id]){probeAffinity(plan.card);return;}
   if(markRivalRefs[plan.card.id]){probeMarkRival(plan.card);return;}
   if(peaceOrderRefs[plan.card.id]){probePeaceOrder(plan.card);return;}
   if(homeCouncilRefs[plan.card.id]){probeHomeCouncil(plan.card);return;}
@@ -496,6 +510,13 @@ export function probeCore(plan: CardTestPlan): void {
  * Also asserts the nearest illegal neighbor when a target kind exists.
  */
 export function probeMechanism(plan: CardTestPlan): void {
+  if(toolRefs[plan.card.id]){probeHostTool(plan.card);return;}
+  if(damageRefs[plan.card.id]){probeDamageContingency(plan.card);return;}
+  if(verdictRefs[plan.card.id]){probeVerdict(plan.card);return;}
+  if(reactionRefs[plan.card.id]){probeResolutionReaction(plan.card);return;}
+  if(windowRefs[plan.card.id]){probeWindow(plan.card);return;}
+  if(strengthRefs[plan.card.id]){probeStrength(plan.card);return;}
+  if(affinityRefs[plan.card.id]){probeAffinity(plan.card);return;}
   if(markRivalRefs[plan.card.id]){probeMarkRival(plan.card);return;}
   if(peaceOrderRefs[plan.card.id]){probePeaceOrder(plan.card);return;}
   if(homeCouncilRefs[plan.card.id]){probeHomeCouncil(plan.card);return;}
@@ -2595,6 +2616,13 @@ export function probeMechanism(plan: CardTestPlan): void {
  * Asserts type eligibility and, for fleet-AOE aftermaths, that each fleet is a participant target.
  */
 export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefinition, interactType: CardType): void {
+  if(toolRefs[plan.card.id]){probeHostTool(plan.card,counterpart);return;}
+  if(damageRefs[plan.card.id]){probeDamageContingency(plan.card,counterpart);return;}
+  if(verdictRefs[plan.card.id]){probeVerdict(plan.card,counterpart);return;}
+  if(reactionRefs[plan.card.id]){probeResolutionReaction(plan.card,counterpart);return;}
+  if(windowRefs[plan.card.id]){probeWindow(plan.card,counterpart);return;}
+  if(strengthRefs[plan.card.id]){probeStrength(plan.card,counterpart);return;}
+  if(affinityRefs[plan.card.id]){probeAffinity(plan.card,counterpart);return;}
   if(markRivalRefs[plan.card.id]){probeMarkRival(plan.card,counterpart);return;}
   if(peaceOrderRefs[plan.card.id]){probePeaceOrder(plan.card,counterpart);return;}
   if(homeCouncilRefs[plan.card.id]){probeHomeCouncil(plan.card,counterpart);return;}
@@ -3002,6 +3030,13 @@ export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefini
  * Layer: property — short sequence keeps invariants after the card is in the match.
  */
 export function probeProperty(plan: CardTestPlan): void {
+  if(toolRefs[plan.card.id]){probeHostTool(plan.card);return;}
+  if(damageRefs[plan.card.id]){probeDamageContingency(plan.card);return;}
+  if(verdictRefs[plan.card.id]){probeVerdict(plan.card);return;}
+  if(reactionRefs[plan.card.id]){probeResolutionReaction(plan.card);return;}
+  if(windowRefs[plan.card.id]){probeWindow(plan.card);return;}
+  if(strengthRefs[plan.card.id]){probeStrength(plan.card);return;}
+  if(affinityRefs[plan.card.id]){probeAffinity(plan.card);return;}
   if(markRivalRefs[plan.card.id]){probeMarkRival(plan.card);return;}
   if(peaceOrderRefs[plan.card.id]){probePeaceOrder(plan.card);return;}
   if(homeCouncilRefs[plan.card.id]){probeHomeCouncil(plan.card);return;}

@@ -1,49 +1,49 @@
 # Generated blocked-card inventory
 
-Generated: 2026-10-29T18:56:22.227Z
+Generated: 2026-10-30T02:23:47.216Z
 
 ## Totals
 
 | State | Count |
 | --- | ---: |
-| Enabled | 1107 |
-| Blocked | 609 |
+| Enabled | 1142 |
+| Blocked | 574 |
 | Overlay-linked (normalized) | 13 |
 | Owner printings | 1729 |
 
 ## Blocked by primary type
 
-- **conflict**: 142
+- **conflict**: 137
 - **event**: 114
-- **enhancement**: 95
-- **character**: 94
-- **agenda**: 51
-- **contingency**: 40
+- **enhancement**: 90
+- **character**: 86
+- **agenda**: 49
 - **aftermath**: 39
+- **contingency**: 25
 - **group**: 14
 - **location**: 11
 - **fleet**: 9
 
 ## Blocked by triage bucket (multi-label)
 
-- **influence-economy**: 201
-- **activated-rotate**: 176
-- **marks**: 152
-- **sponsorship-replace**: 146
-- **conflict-declare**: 142
-- **damage-attack**: 107
-- **enhancement-attach**: 81
-- **aftermath-targeting**: 79
-- **agenda**: 77
-- **vote-isa-war-civil**: 53
-- **contingency**: 52
+- **influence-economy**: 189
+- **activated-rotate**: 167
+- **marks**: 144
+- **sponsorship-replace**: 140
+- **conflict-declare**: 137
+- **damage-attack**: 99
+- **enhancement-attach**: 80
+- **aftermath-targeting**: 78
+- **agenda**: 75
+- **vote-isa-war-civil**: 50
 - **search-shuffle**: 41
-- **complex-unclassified**: 28
-- **psi-corps**: 13
+- **contingency**: 37
+- **complex-unclassified**: 27
+- **psi-corps**: 11
 
 ## Blocked by reason class
 
-- **needs-manual-worksheet**: 609
+- **needs-manual-worksheet**: 574
 
 ## Sample blocked rows (first 80 by type then name)
 
@@ -88,7 +88,6 @@ Generated: 2026-10-29T18:56:22.227Z
 | aftermath | Unstuck in Time | — | Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, search-shuffle, aftermath-targeting] wave=replac |
 | aftermath | Valen | — | Blocked: Needs manual behavior worksheet. buckets=[search-shuffle, aftermath-targeting] wave=blocked |
 | aftermath | Valen's War | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, aftermath-targeting] wave=blocked |
-| agenda | Altruism | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, activated-rotate, agenda] wave=blocked |
 | agenda | Challenge Psi Corps | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, sponsorship-replace, psi-corps, agenda] wave=politics |
 | agenda | Chosen of God | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, agenda] wave=blocked |
 | agenda | Come Join Us | — | Blocked: Needs manual behavior worksheet. buckets=[marks, activated-rotate, agenda] wave=blocked |
@@ -129,5 +128,6 @@ Generated: 2026-10-29T18:56:22.227Z
 | agenda | Seeds of Destruction | — | Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, activated-rotate, agenda] wave=replace-at |
 | agenda | Seizing Advantage | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, agenda] wave=blocked |
 | agenda | Steal Babylon 4 | — | Blocked: Needs manual behavior worksheet. buckets=[search-shuffle, aftermath-targeting, activated-rotate, agenda] wave=b |
+| agenda | Subvert the Nexus | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, activated-rotate, agenda] wave=blocked |
 
-_Full blocked set: 609 definitions in owner-pool.json with coverage blocked._
+_Full blocked set: 574 definitions in owner-pool.json with coverage blocked._

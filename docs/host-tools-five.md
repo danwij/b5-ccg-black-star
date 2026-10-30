@@ -1,0 +1,34 @@
+# Host tools five
+
+Status: COMPLETE. Enabled exactly owner:505 Fifth Column, owner:1070 Past Victories, owner:1089 Personal Quest, owner:1101 Planetary Defenses, owner:1490 The Growing Conspiracy. Starting pool 1137 enabled /579 blocked /13 linked; final pool 1142 enabled /574 blocked /13 linked. Previous batches and staged/unstaged user work preserved. No commit.
+
+## Behavior worksheet
+
+- **Fifth Column (owner:505; ['Character']):** You may purge any mark from the target, except a Doom Mark, to purge an identical mark from any character of your choice.
+- **Past Victories (owner:1070; ['Character']):** Target character may discard this card to discard one enhancement or aftermath which lowers any of his abilities.
+- **Personal Quest (owner:1089; ['Character']):** Target a character who you control. Target gains +2 to a non-zero ability of your choice. Target may be attacked using Intrigue by any characters on the turn after this card is sponsored.
+- **Planetary Defenses (owner:1101; ['Location']):** Target one of your locations.  If you are the target of a Military conflict, you may rotate the target location to add half its Military to a fleet that has already supported or opposed the conflict for the rest of the turn.
+- **The Growing Conspiracy (owner:1490; ['Character']):** Target character you control gains a Conspiracy Mark. When sponsored, either Babylon 5, the Shadows, or the Vorlons (your choice) lose 1 influence. The Shadows and Vorlons both require 1 less influence to start the Shadow War.
+
+Shared work: source- and host-controller action authority, paired mark costs and targets, negative-ability attachment removal, selected nonzero stat grants and next-turn outside attacks, location-paid nonparticipant fleet boosts, sponsor-time elder-loss choice and shared Shadow War threshold modifier. R1 enhancements, You/Your, costs and attacks; D01/C13/C15. R2:p41:e13,p42:e1,p87:e7,p88:e1,p124:e2. All printed clauses, native/client choices, snapshots/reversal, all matrix layers, full suite, compiler/decks, regeneration and immutable audit are complete.
+
+## Reviewed source decisions and execution
+
+R2 corpus PDF SHA-256 `3e054f5b18a8594b2ecdfb97b94ef3f1752d1bc541fa8ccddbfd107c82197779`; normalized JSON SHA-256 `7d1b156075d8fe8b5ec0fc177eab8e1850ec559e5bcac35fea2869a0c0476ec4`. Local errata has no named overlay for these printings. R2:p41:e13 (2000-08-28) permits both Fifth Column marks on the same character only when two marks exist; p42:e1 (1999-11-07) makes this an action and denies purging an opponent's host. R2:p87:e7/p44:e3 (1999-12-12) distinguishes numerical abilities from effect text: Past Victories cannot remove Forced Impairment. R2:p88:e1 (2000-05-17) allows Personal Quest's outside attack even against an Intrigue participant without making the attacker a participant. Ordinary simultaneous attack exchange remains in force; immunity from later conflict attacks is not prevention of return damage. R2:p124:e2 (2000-05-26) confirms Fifth Column does not recreate purged bestowed marks.
+
+- Fifth Column offers mark/recipient pairs, excludes Doom, and requires two native purgeable marks. Enhancement controller must also control the host. Neither rotation nor a ready-host cost is invented. Generation and target eligibility are rechecked before either purge; native bestowed-mark tombstones survive snapshots.
+- Past Victories is an action of the host controller even when the enhancement has another controller. A rotated host may act; a neutralized or just-recovered host may not. The enhancement is discarded as payment and the selected numerical penalty attachment is discarded as the effect. Irrevocable attachments and text-only blankers are excluded.
+- Personal Quest requires an owned host and chooses a current nonzero ability, including a non-highest ability. Its +2 follows the chosen host entry. Its live source supplies an additional outside Intrigue attack permission only on the following turn, composing with existing native attack permissions; moving an attachment does not responsor it or replay entry choices.
+- Planetary Defenses uses C49 targeting, including a card in the controller's faction. Native actual fleet support/opposition history retains generation and action disposition across withdrawal. A supplied-strength-only fleet does not qualify. Any qualifying fleet may receive the effect. Native location rotation and fees precede sampling current Military; half is rounded up. The completed EOT boost is an action-linked effect, not participation, and survives the enhancement leaving. Cancellation/reversal never refunds rotation.
+- The Growing Conspiracy bestows its pictured Conspiracy Mark through the native attachment grant ledger, rather than both picturing and adding a second mark. Sponsorship offers an authoritative mandatory choice of three actual influence-loss operations once per source entry. Its live field reduces the common elder Shadow War threshold from 20 to 19, with ordinary stacking and blanking/removal teardown.
+
+C49 also corrects the previously too-narrow Dire Consequences gate: conflicts targeting a controlled card qualify. The prior unrelated-card negative fixture now actually targets an opponent's card; a new positive fixture checks the controlled-card target. This correction enables no additional printing.
+
+Validation: 46 native host-tool tests and five MatchSession sponsorship tests pass; pending-choice save/resume, stale source/host/recipient rejection, source suppression, outside attack damage/participation, source-granted mark purge, EOT expiry and cancellation/reversal. Focused run including older resolution reactions and outside attacks: 186 passing tests. Five-layer exact-printing matrix: 74 passing cases. Full suite: **29,402 tests across 358 files**, including **19,876 matrix cases**, with zero failures or skips. Compiler and both default-deck tests pass.
+
+
+## Completion audit
+
+All 1,729 owner records retain identical printed data, identity, provenance and noncoverage metadata. Exactly owner:505, owner:1070, owner:1089, owner:1101 and owner:1490 changed only behavior reference, coverage status and coverage note in `published-original-v1`. Every previously enabled printing remains enabled; Safety (owner:1269) remains blocked. Triage, coverage, blocked inventory and backlog regenerate successfully. The prior one-card Personal Quest planning group is consolidated into this completed five-card package, retaining its R2 nonparticipant-attack decision here.
+
+Owned validation scratch is removed after the successful audit; the older user-staged `tools/import/out/character-affinities-five-validation/baseline.json` remains intact. No root `.task*` files, unfinished batch, commit, push, deployment or additional batch. Stop here for this invocation.

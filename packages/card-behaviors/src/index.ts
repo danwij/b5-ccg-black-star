@@ -8,9 +8,9 @@ export type DeckSearchFilter = "location" | "contingency" | "vorlon-requirement-
 
 export type CombatRestriction = "no-attacks-on-actor-characters" | "no-psi-attacks" | "no-attack" | "no-being-attacked" | "no-attack-damage" | "no-damage-when-attacked" | "no-large-fleet-attackers" | "ignore-leader-military";
 
-export type ConflictPolicyKind = "stakes-marks" | "no-conflict-gains" | "dangerous-game" | "protect-aftermath" | "exclude-neutral" | "insufficient-support" | "intrigue-opposition" | "neutral-sponsor-cost";
+export type ConflictPolicyKind = "forbid-lost-aftermaths" | "stakes-marks" | "no-conflict-gains" | "dangerous-game" | "protect-aftermath" | "exclude-neutral" | "insufficient-support" | "intrigue-opposition" | "neutral-sponsor-cost";
 
-export type TurnRuleKind = "no-conflict-income" | "open-conflict-declarations" | "no-victory-checks" | "event-cost-surcharge" | "no-free-draws" | "relaxation" | "doom-rotation-damage" | "same-race-attack-damage" | "fleet-severe-to-leader" | "unrest-play-surcharge" | "halve-sponsored-abilities" | "location-sponsorship" | "extra-card-conflict" | "catchup-draw" | "ignore-player-power" | "avert-tension" | "block-transfers" | "bogged-down" | "ignore-aftermath-outcome" | "no-conflicts" | "open-season" | "military-elder-fleets-only";
+export type TurnRuleKind = "ignore-character-strife" | "no-conflict-income" | "open-conflict-declarations" | "no-victory-checks" | "event-cost-surcharge" | "no-free-draws" | "relaxation" | "doom-rotation-damage" | "same-race-attack-damage" | "fleet-severe-to-leader" | "unrest-play-surcharge" | "halve-sponsored-abilities" | "location-sponsorship" | "extra-card-conflict" | "catchup-draw" | "ignore-player-power" | "avert-tension" | "block-transfers" | "bogged-down" | "ignore-aftermath-outcome" | "no-conflicts" | "open-season" | "military-elder-fleets-only";
 
 
 export interface AbilityConversion { source: AbilityName; as: AbilityName; whenTrait?:string; }
@@ -753,6 +753,11 @@ export interface DiscardRecoveryAction {
 
 export type MedicalServiceKind="repair"|"artifact"|"lazarenn"|"nhuk";
 export interface ActivatedBehavior {
+  multiConflictParticipation?:boolean;
+  suppliedParticipation?:boolean;
+  oppositionOnly?:boolean;
+  conflictTargetsNonCorpsTeep?:boolean;
+
   targetNonIrrevocableEnhancement?:boolean;
 
   requireElderAboveBabylon?:boolean;
@@ -787,7 +792,7 @@ export interface ActivatedBehavior {
   healingNoElderMarks?:boolean;
   requireConvertedType?: "enhancement"|"aftermath";
   /** Fixed strength or a chosen quantity of counters, with an explicit conflict side. */
-  chosenConflictStrength?: {amount:number}|{token:string;spendAll?:boolean;discardWhenEmpty?:boolean};
+  chosenConflictStrength?: {amount:number|"influence-gap"}|{token:string;spendAll?:boolean;discardWhenEmpty?:boolean};
   restoreCharacter?:boolean;
   targetOtherZathras?:boolean;
   babylonSupport?:boolean;
@@ -968,6 +973,10 @@ export type DamageProtectionSpec =
   | { kind: "reduce"; amount: number; targetRace: string; scope: "all-damage" | "attacked" };
 
 export interface CharacterBehavior {
+  cannotBePsiCorps?:boolean;
+  factionForbidSponsorTraits?:string[];
+  sponsorForbidFactionTraits?:string[];
+
   healingInfluencePerDamage?:number;
   soulHunter?:boolean;
   readyVorlonRequirementIncrease?:number;
@@ -1001,6 +1010,12 @@ export interface CharacterBehavior {
   fixedPromotionWithPsiCopAmbassador?:number;
   promoteCorpsDiscountPerInnerCirclePsiCop?:boolean;
   discardNamedAndBanOnEntry?:string[];
+  psiCorpsFactionIdentity?:boolean;
+  doubleAbilitiesWhenTargetParticipant?:boolean;
+  normalSponsorBy?:"ambassador"|{trait:string};
+  markPerOtherControlledTrait?:{trait:string;minimum:number;mark:MarkName;amount:number};
+  supportAffinity?:{trait:string;isaInitiator:boolean;support:number;resistance:number};
+  freePromotionByLocation?:string;
   sponsorByRaceTraitDiscount?:{race:string;trait:string;amount:number};
   psiWhileForeignEmperorTargeted?:number;
   ambassadorTraitBonuses?:Array<{trait:string;ability:AbilityName;amount:number}>;
@@ -1298,6 +1313,11 @@ export interface GroupBehavior {
 /** Enhancement continuous / activated effects. */
 export interface HostBoostSpec { abilities: AbilityName[]; amount:number; influenceCost?:number; rotateSource?:boolean; hostActs?:boolean; oncePerTurn?:boolean; endDamage?:number; }
 export interface EnhancementBehavior {
+  hostTool?:"paired-purge"|"past-victories"|"planetary-defenses";
+  hostChosenNonzeroAbilityBonus?:number;
+  hostIntrigueAttackNextTurn?:boolean;
+  sponsoredElderLossChoice?:boolean;
+  shadowWarThresholdAdjustment?:number;
   elderMarkVictoryThreshold?:number;
 
   powerWhileInPlay?:number;
@@ -1699,6 +1719,11 @@ export interface CrusadeBehavior {
 }
 
 export interface ConflictBehavior {
+  verdict?:"blackmail"|"disinformation"|"saber-rattling"|"rally";
+  oncePerPlayerGame?:boolean;
+  originalRaceCharactersOnly?:boolean;
+  targetHighestBaseAbility?:boolean;
+  offerTargetTension?:boolean;
   pairTarget?:"any"|"war"|"end-war";
   supportBabylonHalf?:boolean;
   targetlessMilitary?:boolean;
@@ -1786,6 +1811,8 @@ export interface ConflictBehavior {
   targetAnyInPlay?: boolean;
   /** Target a supporting character (Shadow Symbiont). */
   targetCharacter?: {
+    notAmbassador?:boolean;
+    innerCircle?:boolean;
     ambassador?:boolean;
     supporting: boolean;
     ownController?: boolean;
@@ -2190,6 +2217,7 @@ export interface AftermathBehavior {
 
 /** Contingency reveal timing (R1 Contingency Cards; C28 one copy per occurrence). */
 export type ContingencyTrigger =
+  | "actionReveal" | "hostConflictResolving" | "buildInfluence"
   | "conquerLocation" | "hostConquestThreat"
   | "duringCouncilVote" | "councilVotePassed"
   | "hostConflictResolved"
@@ -2218,6 +2246,18 @@ export type ContingencyAttachTo =
   | "any";
 
 export interface ContingencyBehavior {
+  damageResponse?:"direct-link"|"first-one"|"purple-files"|"screened"|"ranger-one";
+  requireShadowWarPlacement?:boolean;
+  requireEffectiveTeep?:boolean;
+  requireHostExactTrait?:string;
+  requireHostAbility?:{ability:AbilityName;minimum:number};
+  openingTypeExempt?:boolean;
+  resolutionReaction?:"dire-consequences"|"last-ditch"|"join-conflict"|"treachery";
+  actionReveal?:"return-self"|"location-fleet-damage";
+  resolutionEffect?:"forbid-lost"|"use-psi";
+  allowForeignConflictHost?:boolean;
+  allowForeignHost?:boolean;
+
   forbiddenHostBehavior?:string;
   conquestReward?:{influence:number;draw:number};
   convertToHostMilitary?:number;
@@ -2249,6 +2289,10 @@ export interface ContingencyBehavior {
 }
 
 export interface AgendaBehavior {
+  powerMatchLeaderWithin?:number;
+  foreignCharacterSupport?:number;
+  homeworldRewardWhenMoreSupport?:boolean;
+
   shadowRequiredPlayDiscount?:boolean;
   powerFromSameRaceInfluenceGap?:boolean;
   sameRaceForeignConflictOpposition?:number;
@@ -2416,6 +2460,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"event.you-know-my-reputation",event:{influenceCost:1,target:"none",racialChoice:"reputation",recordEffects:true,ops:[{op:"racialEvent",kind:"reputation"}]}}),
   behavior({id:"event.wisdom-of-gquan",event:{influenceCost:4,target:"none",forbidActorMarks:["shadow"],recordEffects:true,ops:[{op:"racialEvent",kind:"wisdom"}]}}),
   behavior({id:"event.my-hands-are-tied",event:{influenceCost:5,target:"faction",allowSelfFactionTarget:true,recordEffects:true,ops:[{op:"participationPolicy",kind:"own-conflicts",requireInitiated:true}]}}),
+  behavior({id:"conflict.blackmail",conflict:{conflictType:"psi",resolveFirst:false,rewardMargin:5,multiSide:false,war:false,automaticOpposition:0,validateTargetEntries:true,targetCharacter:{supporting:false,notAmbassador:true},allowAlternateOpposition:["intrigue"],chooseAlternateParticipation:true,verdict:"blackmail"}}),
+  behavior({id:"conflict.disinformation",conflict:{conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,requireFactionMarks:{mark:"conspiracy",amount:2},validateTargetEntries:true,targetFaction:{otherFaction:false},offerTargetTension:true,verdict:"disinformation"}}),
+  behavior({id:"conflict.question-authority",conflict:{conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,validateTargetEntries:true,targetCharacter:{supporting:false,notAmbassador:true,innerCircle:true},targetHighestBaseAbility:true,onWin:[{op:"demoteReversibly"}]}}),
+  behavior({id:"conflict.rally-the-people",conflict:{conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,requireFactionMarks:{mark:"destiny",amount:1},oncePerPlayerGame:true,originalRaceCharactersOnly:true,verdict:"rally"}}),
+  behavior({id:"conflict.saber-rattling",conflict:{conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,validateTargetEntries:true,targetFaction:{otherFaction:false},allowAlternateParticipation:["military"],chooseAlternateParticipation:true,verdict:"saber-rattling"}}),
   behavior({id:"conflict.order-maintained",conflict:{conflictType:"military",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,requireFactionMarks:{mark:"vorlon",amount:3},gainVorlonInfluencePerWinMargin:10,onWin:[{op:"turnRule",kind:"military-elder-fleets-only",nextTurn:true}]}}),
   behavior({id:"conflict.prey-on-the-weak",conflict:{conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:true,war:false,automaticOpposition:0,chooseSupportedSide:true,rewardSupportExtremes:{gain:1,loss:1}}}),
   behavior({id:"conflict.pull-from-behind",conflict:{conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,requireUniqueLowestInfluenceAndPower:10,participationRequireInitiatorRace:true,onWin:[{op:"powerBonus",amount:1}]}}),
@@ -2616,6 +2665,31 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"character.disaffected-narn",maxControlledCopies:1,character:{disaffectedSponsorRace:"Narn"}}),
   behavior({id:"character.reprogrammer",character:{fixedPromotionWithPsiCopAmbassador:10,promoteCorpsDiscountPerInnerCirclePsiCop:true}}),
   behavior({id:"character.emperor-cartagia",character:{discardNamedAndBanOnEntry:["Emperor Turhan"],onSponsored:[{op:"adjustUnrest",amount:1,race:"Centauri"}],selfCountedBonuses:[{ability:"diplomacy",amount:2,race:"Centauri",innerCircle:true,neutralized:true}]}}),
+  behavior({id:"contingency.bluff",contingency:{trigger:"actionReveal",attachTo:"any",allowForeignHost:true,requiresConflictCard:false,actionReveal:"return-self",ops:[]}}),
+  behavior({id:"contingency.bolstered-defenses",contingency:{trigger:"actionReveal",attachTo:"location",requiresConflictCard:false,actionReveal:"location-fleet-damage",ops:[{op:"dealDamage",amount:5,attack:false}]}}),
+  behavior({id:"contingency.fate-favors",contingency:{trigger:"hostConflictResolved",attachTo:"conflict",requiresConflictCard:true,allowForeignConflictHost:true,resolutionEffect:"forbid-lost",ops:[]}}),
+  behavior({id:"contingency.direct-link",contingency:{trigger:"hostAttacked",attachTo:"character",requiresConflictCard:false,requireEffectiveTeep:true,damageResponse:"direct-link",ops:[]}}),
+  behavior({id:"contingency.first-one-protection",contingency:{trigger:"hostAttacked",attachTo:"character",requiresConflictCard:false,requireHostAmbassador:true,requireShadowWarPlacement:true,damageResponse:"first-one",ops:[]}}),
+  behavior({id:"contingency.purple-files",contingency:{trigger:"hostAttacked",attachTo:"character",requiresConflictCard:false,requireHostAbility:{ability:"intrigue",minimum:4},damageResponse:"purple-files",ops:[]}}),
+  behavior({id:"contingency.screened",contingency:{trigger:"hostAttacked",attachTo:"fleet",requiresConflictCard:false,damageResponse:"screened",ops:[]}}),
+  behavior({id:"contingency.we-die-for-the-one",contingency:{trigger:"hostAttacked",attachTo:"character",requiresConflictCard:false,requireHostExactTrait:"Ranger",damageResponse:"ranger-one",ops:[]}}),
+  behavior({id:"contingency.corporate-connections",contingency:{trigger:"buildInfluence",openingTypeExempt:true,attachTo:"character",requiresConflictCard:false,ops:[{op:"gainInfluence",amount:1}]}}),
+  behavior({id:"contingency.dire-consequences",contingency:{trigger:"hostConflictResolved",resolutionReaction:"dire-consequences",requireHostTrait:"Techno-mage",attachTo:"character",requiresConflictCard:false,ops:[]}}),
+  behavior({id:"contingency.last-ditch-effort",contingency:{trigger:"hostConflictResolving",resolutionReaction:"last-ditch",attachTo:"conflict",requiresConflictCard:true,ops:[]}}),
+  behavior({id:"contingency.something-always-happens",contingency:{trigger:"hostConflictResolving",resolutionReaction:"join-conflict",requireHostTrait:"Techno-mage",attachTo:"character",requiresConflictCard:false,ops:[]}}),
+  behavior({id:"contingency.treachery",contingency:{trigger:"hostConflictResolving",resolutionReaction:"treachery",attachTo:"character",requiresConflictCard:false,ops:[]}}),
+  behavior({id:"contingency.hidden-treasury",contingency:{trigger:"loseInfluenceNotYourAction",attachTo:"agenda",requiresConflictCard:false,ops:[{op:"gainInfluence",amount:1}]}}),
+  behavior({id:"contingency.steal-skills",contingency:{trigger:"hostConflictResolving",attachTo:"character",requiresConflictCard:false,resolutionEffect:"use-psi",ops:[]}}),
+  behavior({id:"character.cynthia-torqueman",character:{activated:{rotate:true,target:"none",multiConflictParticipation:true,validateTargets:true,ops:[]}}}),
+  behavior({id:"character.number-one",character:{activated:{rotate:true,influenceCost:5,target:"conflict",suppliedParticipation:true,validateTargets:true,ops:[{op:"skipNextReady"}]}}}),
+  behavior({id:"character.underground-leader",character:{cannotBePsiCorps:true,sponsorForbidFactionTraits:["Psi Cop"],factionForbidSponsorTraits:["Psi Cop"],activated:{rotate:true,target:"conflict",conflictTargetsNonCorpsTeep:true,oppositionOnly:true,chosenConflictStrength:{amount:7},validateTargets:true,ops:[]}}}),
+  behavior({id:"agenda.strength-in-adversity",agenda:{hidden:false,major:false,blocksStandardVictory:false,powerMatchLeaderWithin:4,activated:{rotate:true,target:"conflict",chosenConflictStrength:{amount:"influence-gap"},validateTargets:true,ops:[]}}}),
+  behavior({id:"agenda.altruism",agenda:{hidden:false,major:false,blocksStandardVictory:false,foreignCharacterSupport:2,homeworldRewardWhenMoreSupport:true}}),
+  behavior({id:"character.alisa-beldon",character:{psiCorpsFactionIdentity:true,doubleAbilitiesWhenTargetParticipant:true}}),
+  behavior({id:"character.korrinine",character:{sponsorByRaceTraitDiscount:{race:"Centauri",trait:"Emperor",amount:3},selfCountedBonuses:[{ability:"diplomacy",amount:1,trait:"Seeress",race:"Centauri",allFactions:true},{ability:"psi",amount:2,trait:"Imperial Telepath",allFactions:true}],psiWhileForeignEmperorTargeted:4}}),
+  behavior({id:"character.lady-mariel",character:{normalSponsorBy:"ambassador",countedAbilityModifiers:[{ability:"intrigue",amount:1,trait:"Wife of Londo"},{ability:"intrigue",amount:-1,trait:"Wife of Londo",otherFaction:true}],markPerOtherControlledTrait:{trait:"Wife of Londo",minimum:2,mark:"strife",amount:1}}}),
+  behavior({id:"character.lieutenant-carr",character:{freePromotionByLocation:"Mars Colony",activated:{rotate:true,target:"none",opsTargetSelf:true,validateTargets:true,ops:[{op:"turnRule",kind:"ignore-character-strife"}]}}}),
+  behavior({id:"character.trulann",character:{normalSponsorBy:{trait:"Crusade"},supportAffinity:{trait:"Crusade",isaInitiator:true,support:3,resistance:1}}}),
   behavior({id:"character.isdrell",character:{sponsorByRaceTraitDiscount:{race:"Centauri",trait:"Emperor",amount:3},selfCountedBonuses:[{ability:"diplomacy",amount:1,trait:"Imperial Telepath",allFactions:true},{ability:"intrigue",amount:1,trait:"Imperial Telepath",allFactions:true},{ability:"psi",amount:1,trait:"Imperial Telepath",allFactions:true}],psiWhileForeignEmperorTargeted:4}}),
   behavior({id:"character.jecinda",character:{sponsorByRaceTraitDiscount:{race:"Centauri",trait:"Emperor",amount:3},selfCountedBonuses:[{ability:"psi",amount:1,trait:"Seeress",race:"Centauri",allFactions:true}],psiWhileForeignEmperorTargeted:4}}),
   behavior({id:"character.lady-timov",character:{selfCountedBonuses:[{ability:"diplomacy",amount:1,trait:"Wife of Londo"}],ambassadorTraitBonuses:[{trait:"Lord",ability:"diplomacy",amount:2},{trait:"Prime Minister",ability:"diplomacy",amount:4},{trait:"Emperor",ability:"diplomacy",amount:8}]}}),
@@ -2632,6 +2706,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"conflict.precision-strike",conflict:{conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,requireFactionMarks:{mark:"shadow",amount:3},targetFaction:{otherFaction:false},inspectionReward:"margin-hand-discard"}}),
   behavior({id:"conflict.telepathic-scan",conflict:{conflictType:"psi",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,targetFaction:{otherFaction:true},inspectionReward:"first-psi-hand-discard"}}),
   behavior({id:"conflict.visions-in-time",conflict:{unrestrictedParticipation:true,conflictType:"psi",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,targetFaction:{otherFaction:true},highestTraitParticipation:["Seeress","Techno-mage"],inspectionReward:"supporter-deck-discard"}}),
+  behavior({id:"enhancement.fifth-column",enhancement:{attachTo:"character",hostControl:"any",allowNeutralizedHost:true,hostTool:"paired-purge"}}),
+  behavior({id:"enhancement.past-victories",enhancement:{attachTo:"character",hostControl:"any",allowNeutralizedHost:true,hostTool:"past-victories"}}),
+  behavior({id:"enhancement.personal-quest",enhancement:{attachTo:"character",hostChosenNonzeroAbilityBonus:2,hostIntrigueAttackNextTurn:true}}),
+  behavior({id:"enhancement.planetary-defenses",enhancement:{attachTo:"location",hostTool:"planetary-defenses"}}),
+  behavior({id:"enhancement.the-growing-conspiracy",enhancement:{attachTo:"character",hostGrantsPrintedMarks:true,sponsoredElderLossChoice:true,shadowWarThresholdAdjustment:-1}}),
   behavior({id:"enhancement.the-truth-is-out",enhancement:{attachTo:"character",hostControl:"any",allowNeutralizedHost:true,requireOwnAssistant:true,hostAbilityAction:{effect:"inspect-hand-event-top",influenceCost:4,sourceControllerActs:true}}}),
   behavior({id:"enhancement.underutilized-resources",enhancement:{additionalHandInspectionConflict:true}}),
   behavior({id:"conflict.underutilized-resources",conflict:{conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,targetFaction:{otherFaction:true},inspectionReward:"matching-inplay-hand-discard"}}),

@@ -368,6 +368,29 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
  * Type-interaction tests expand against every enabled owner card of each type.
  */
 export function interactionTypesFor(card: CardDefinition, behavior: Behavior | undefined): CardType[] {
+  if(["owner:505","owner:1089","owner:1490"].includes(card.id))return ["character"];
+  if(card.id==="owner:1070")return ["character","enhancement","aftermath"];
+  if(card.id==="owner:1101")return ["location","fleet","conflict"];
+  if(["owner:371","owner:1173","owner:1672"].includes(card.id))return ["character"];
+  if(card.id==="owner:518")return ["character","fleet","location"];
+  if(card.id==="owner:1281")return ["fleet"];
+  if(["owner:143","owner:1182","owner:1193","owner:1265"].includes(card.id))return ["character","fleet"];
+  if(card.id==="owner:282")return ["character"];
+  if(["owner:370","owner:777","owner:1376"].includes(card.id))return ["character","conflict"];
+  if(card.id==="owner:1560")return ["character","fleet","conflict"];
+  if(card.id==="owner:155")return ["character","fleet","location","group","agenda","enhancement","aftermath","conflict","contingency"];
+  if(card.id==="owner:158")return ["location","fleet","conflict"];
+  if(card.id==="owner:501")return ["character","conflict","aftermath"];
+  if(card.id==="owner:639")return ["agenda"];
+  if(card.id==="owner:1398")return ["character","conflict"];
+  if(card.id==="owner:65")return ["character","location","conflict"];
+  if(["owner:304","owner:1028","owner:1411"].includes(card.id))return ["conflict"];
+  if(card.id==="owner:1582")return ["character","conflict","enhancement"];
+  if(card.id==="owner:57")return ["character","conflict","enhancement"];
+  if(card.id==="owner:762")return ["character","conflict"];
+  if(card.id==="owner:771")return ["character"];
+  if(card.id==="owner:801")return ["character","fleet","location"];
+  if(card.id==="owner:1567")return ["character","fleet","conflict"];
   if(["owner:378","owner:1496"].includes(card.id))return ["character","conflict"];
   if(card.id==="owner:608")return ["character","fleet","location","group","enhancement","agenda","event","conflict","aftermath","contingency"];
   if(card.id==="owner:1300")return ["character","fleet","location","conflict"];
@@ -981,6 +1004,11 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
 function mechanismKeysFor(behavior: Behavior | undefined, vanilla: boolean): string[] {
   if (vanilla || !behavior) return ["vanilla-body"];
   const keys = new Set<string>([`behavior:${behavior.id}`]);
+  if(behavior.enhancement?.hostTool)keys.add(`host-tool:${behavior.enhancement.hostTool}`);
+  if(behavior.enhancement?.hostChosenNonzeroAbilityBonus)keys.add("flag:hostChosenNonzeroAbilityBonus");
+  if(behavior.enhancement?.hostIntrigueAttackNextTurn)keys.add("flag:hostIntrigueAttackNextTurn");
+  if(behavior.enhancement?.sponsoredElderLossChoice)keys.add("flag:sponsoredElderLossChoice");
+  if(behavior.enhancement?.shadowWarThresholdAdjustment)keys.add("flag:shadowWarThresholdAdjustment");
   if(behavior.character?.damageProtection)keys.add("flag:damageProtection");
   if(behavior.character?.abilityUseOnlyToOppose)keys.add("flag:abilityUseOnlyToOppose");
   if (behavior?.event?.variableInfluence || behavior?.character?.activated?.variableInfluence) keys.add("flag:variableInfluence");
@@ -1098,6 +1126,26 @@ function mechanismKeysFor(behavior: Behavior | undefined, vanilla: boolean): str
   if(behavior.agenda?.powerFromSameRaceInfluenceGap)keys.add("flag:racialInfluenceGapPower");
   if(behavior.agenda?.sameRaceForeignConflictOpposition)keys.add("flag:racialOpposition");
   if(behavior.agenda?.warConflictRaceAtFive)keys.add("flag:reciprocalWarConflictPermission");
+  if(behavior.character?.psiCorpsFactionIdentity)keys.add("flag:contextualCorpsIdentity");
+  if(behavior.character?.doubleAbilitiesWhenTargetParticipant)keys.add("flag:targetParticipantDoubling");
+  if(behavior.character?.normalSponsorBy)keys.add("flag:normalSponsorBy");
+  if(behavior.character?.markPerOtherControlledTrait)keys.add("flag:countedTraitMark");
+  if(behavior.character?.freePromotionByLocation)keys.add("flag:locationPaidPromotion");
+  if(behavior.contingency?.actionReveal)keys.add("flag:contingencyAction:"+behavior.contingency.actionReveal);
+  if(behavior.contingency?.damageResponse)keys.add("flag:damageContingency:"+behavior.contingency.damageResponse);
+  if(behavior.conflict?.verdict)keys.add("flag:conflictVerdict:"+behavior.conflict.verdict);
+  if(behavior.conflict?.targetHighestBaseAbility)keys.add("flag:targetHighestBaseAbility");
+  if(behavior.conflict?.oncePerPlayerGame)keys.add("flag:conflictOncePerPlayerGame");
+  if(behavior.contingency?.resolutionReaction)keys.add("flag:contingencyReaction:"+behavior.contingency.resolutionReaction);
+  if(behavior.contingency?.openingTypeExempt)keys.add("flag:openingTypeExempt");
+  if(behavior.contingency?.resolutionEffect)keys.add("flag:contingencyResolution:"+behavior.contingency.resolutionEffect);
+  if(behavior.character?.cannotBePsiCorps)keys.add("flag:cannotBePsiCorps");
+  if(behavior.character?.activated?.multiConflictParticipation)keys.add("flag:multiConflictParticipation");
+  if(behavior.character?.activated?.suppliedParticipation)keys.add("flag:suppliedParticipation");
+  if(behavior.agenda?.foreignCharacterSupport)keys.add("flag:foreignCharacterSupport");
+  if(behavior.agenda?.homeworldRewardWhenMoreSupport)keys.add("flag:homeworldSupportReward");
+  if(behavior.agenda?.powerMatchLeaderWithin)keys.add("flag:powerMatchLeaderWithin");
+  if(behavior.character?.supportAffinity)keys.add("flag:supportAffinity");
   if(behavior.agenda?.homeCouncil)keys.add("flag:homeCouncil");
   if(behavior.agenda?.vacantCouncilVote)keys.add("flag:vacantCouncilVote");
   if(behavior.agenda?.sponsorOwnRaceFactionCount)keys.add("flag:virtualRacialFactionCount");

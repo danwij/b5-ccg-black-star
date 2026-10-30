@@ -30,6 +30,7 @@ export interface DamageProposal {
   reduction: number;
   declinedSeats: string[];
   usedProtections: string[];
+  revealedContingencies?:string[];
 }
 
 export type AttackDamageStage = "initial" | "exchange" | "return-from-target" | "return-from-attacker" | "finish";
@@ -105,6 +106,8 @@ export interface ReadyActionReceipt {
   dispositions: Array<{actionId:string;revision:number;before:{canceled:boolean;preserved:boolean};after:{canceled:boolean;preserved:boolean};sourceId:string;generation:number}>;
 }
 export interface CardInstance {
+  contingencyHostGeneration?:number;
+
   politicalEventChoice?:{pair:[string,string];amount?:number};
 
   sponsorshipInvestment?:number;
@@ -358,6 +361,16 @@ export interface Commitment {
 }
 
 export interface ConflictState {
+  fleetRoleEntries?:Array<{id:string;generation:number;role:"support"|"oppose";cardActionId?:string}>;
+  verdictDone?:boolean;
+  verdictTensionOffered?:boolean;
+  declaredAbility?:import("@b5/rules-api").AbilityName;
+  preScoreContingenciesDone?:boolean;
+  markedParticipantsAtResolution?:Array<{seatId:string;role:"support"|"oppose";destiny:number;doom:number}>;
+
+  resolvedSupportBySeat?:Record<string,number>;
+  supportRewardOffers?:string[];
+
   pairTargets?:[string,string];
   warTargetsRace?:boolean;
   participantTensionOffered?:boolean;
@@ -719,7 +732,7 @@ export interface ConflictPolicyEffect {
 
 export interface ParticipationEffect {
  triggerActionId?:string;consumed?:boolean;
- id:string;kind:"supply-only"|"next-fleet-half"|"block-entry"|"suppress-opposition"|"ban-ability"|"global-entry-ban";turn:number;sourceSeat:string;
+ id:string;kind:"suppress-support"|"resolution-psi"|"supply-only"|"next-fleet-half"|"block-entry"|"suppress-opposition"|"ban-ability"|"global-entry-ban";turn:number;sourceSeat:string;
  targetId?:string;generation?:number;conflictId?:string;ability?:AbilityName;actionId?:string;active?:boolean;
 }
 
@@ -758,6 +771,15 @@ export interface DiscardResponseBatch {
  prevention?:{offer:DiscardResponseOffer;remaining:string[]};
 }
 export interface MatchState {
+  verdictRevealPending?:boolean;
+  verdictTensionResume?:{pending:PendingChoice|null;activeSeat:string|null};
+  conflictGameUses?:Array<{seatId:string;behaviorId:string}>;
+  buildingInfluence?:{actor:string;ratingBefore:number;builderId:string;generation:number};
+  resolutionDiscards?:Array<{id:string;targetId:string;generation:number;turn:number;sourceId:string;seatId:string;done?:boolean}>;
+  contingencyActionUses?:Array<{seatId:string;turn:number;kind:string}>;
+  influenceLossResponses?:Array<{id:string;seatId:string;turn:number;revealed:string[];entries:Array<{id:string;generation:number;hostId:string;hostGeneration:number}>}>;
+  influenceLossResume?:{pending:PendingChoice|null;activeSeat:string|null;refreshAction?:boolean};
+
   discardResponses?:DiscardResponseBatch[];
   discardResponseResume?:{pending:PendingChoice|null;activeSeat:string|null};
   deferredPoliticalRules?:Array<{id:string;kind:"armistice"|"skip-ready";sourceId:string;actor:string;turn:number;settled?:boolean;eventPlayId?:string}>;

@@ -2731,3 +2731,47 @@ Agenda power can count complete groups of possessed faction marks, retained fore
 `shadowRequiredPlayDiscount` applies current possessed Shadow marks at ordinary play/sponsorship cost composition, requires a defined printed cost and a real possession/presence requirement, excludes purge-only text costs, and leaves promotion prices unchanged. The reviewed Z'ha'dum Awakened presence gate counts; Conflicting Desires, undefined-cost Confusion in Chaos and Shadow Tech Upgrade do not. Existing surcharges compose before the zero floor.
 
 Signed same-race effective-influence-gap power and a same-race opposing-participant bonus use active agenda policies; Civil War removes the shared-faction power relationship (R2:p104:e12). `warConflictRaceAtFive` supplies reciprocal war-conflict targets through a separate `warConflictEnemySeats` query. It creates no state of war, attack permission, or general at-war discount. The once-per-turn tension action pays permanent influence through the native loss path, not an influence application.
+
+
+## Character affinities and alternate location promotion
+
+The exact printings owner:57,762,771,801,1567 are recorded in `docs/character-affinities-five.md`. Contextual Psi Corps identity supplies effective race/traits in hand and in play while preserving immutable printed provenance. Targeted-participant doubling is an ongoing pre-damage multiplier, with entry-aware targeting and native neutralization reconciliation; it is separate from resolution-only contribution doubling.
+
+Chosen-sponsor normal pricing complements the existing court discount and counted character aura hooks. A conditional mark from other controlled title holders uses the shared possessed/purged mark ledger. Supporting character/fleet affinities derive current supporting role, Crusade traits or ISA initiator, and the actual leader relationship; they add contribution and attack resistance without manufacturing a second supporter.
+
+Carr's serialized turn policy suppresses owned outgoing Strife damage and incoming Strife damage to controlled characters, preserving normal damage and opposing Strife against controlled fleets. Future entrants share the faction policy; accepted turn effects and receipt reversal retain their native lifetimes. `promote-location` is a generation-bound public semantic action that rotates the named controlled location for an otherwise legal free promotion, with readiness, entry, cost and prohibition rechecks.
+
+
+### Applied strength and multi-conflict actions
+
+`multiConflictParticipation` and `suppliedParticipation` share a serialized native role/ability/side selector. One rotation commits independently legal conflicts atomically; fixed participation costs and rotation taxes are rechecked. Actual participants receive normal entry/history hooks; Number One and From the Sidelines use separate live `suppliedStrength` bindings and never create participants or contested status. All bindings use the native `activate:default` action receipt; readiness effects retain separate source-entry-bound receipts. Support-only conflicts expose faction sides and never opposition.
+
+`chosenConflictStrength.amount = "influence-gap"` snapshots effective influence rather than power. `powerMatchLeaderWithin` compares nonrecursive baseline power and applies the printed positive-gap limit through normal agenda-power suppression. `foreignCharacterSupport` adds live support without changing abilities. Altruism captures each provider's support at scoring, including supported sides (R2:p1:e1), and offers an optional legal racial-homeworld rotation before aftermaths; its gain and paid rotation remain distinct.
+
+Character `cannotBePsiCorps`, `sponsorForbidFactionTraits` and `factionForbidSponsorTraits` extend contextual traits, Corps classification, grant/enhancement admission and actual sponsorship checks. Underground Leader's opposition additionally checks a live same-entry non-Corps teep target. See docs/applied-strength-five.md for exact printings, source decisions and validation.
+
+
+### Contingency reveal windows
+
+Typed `actionReveal` exposes generation-bound contingency actions without rotating the host. Bluff records revealing-faction usage across returned copies; Bolstered Defenses rechecks actual participant fleet targets before applying native direct damage. `resolutionEffect` separates a pre-score Psi-source substitution from post-score, conflict-specific Lost-aftermath prohibitions. Accepted effects use existing serialized participation/conflict-policy lifetimes and receipt reversal; they do not create new participation or rerun earlier action triggers.
+
+Contingency placement binds host entry and optionally authorizes foreign hosts. Effective teep qualification and actual active conflict hosts are checked for the selected new modes. Resolution participant marks are captured at scoring. Genuine influence-loss response queues preserve eligible source/host entries, occurrence limits, the suspended parent decision and active seat; ordinary losses and direct rating changes remain distinct. Revealing Hidden Treasury refreshes an affected ordinary action's available choices. See docs/contingency-windows-five.md for exact five printings, source decisions, tests and boundaries.
+
+## Resolution reactions and build responses
+
+`ContingencyBehavior.openingTypeExempt` exempts a printing from opening primary-type uniqueness while preserving physical-card uniqueness. `buildInfluence` responses retain pre-build rating and builder entry until the ordinary action completes. `resolutionReaction` composes native pre-score participation, cloned current-outcome previews, direct post-score opposition attribution, participant-only support suppression and optional initiator tension. `resolutionDiscards` binds mandatory end-of-Resolution discards to designated entries, independently of support reversal. Reactions retain printing occurrence limits when reopening earlier seats in the same window. See `docs/resolution-reactions-five.md` for exact printings, source decisions and discriminating fixtures.
+
+## Conflict verdicts and declared abilities
+
+`ConflictBehavior.verdict` describes authoritative post-score reward choices and their result capabilities. Native target filters can require a non-ambassador Inner Circle character. A highest-base declaration choice belongs to the target controller; the chosen conflict ability is serialized through reveal. Per-player game uses are independent of physical copies. Reveal-time optional tension suspends and restores the ordinary decision, including skipped Action Rounds and immediate declarations. Original-race character admission retains Drakh home identity and distinguishes supplied strength. Conflict transfer receipts retain both native gain and loss for scoped reversal. Exact printings, source locators and fixtures: `docs/conflict-verdicts-five.md`.
+
+## Damage contingency responses
+
+`ContingencyBehavior.damageResponse` composes with the authoritative proposed-damage pipeline for prevention and recipient substitution. Attack batches and authenticated direct-command replay share legal response options, current entry guards, private unrevealed choices and per-occurrence reveal limits. A shared neutralization threshold supplies both prediction and actual application. Direct redirects resolve normal/severe damage and native effect receipts on the actual recipient; original attack return values stay frozen. Separate placement predicates cover effective Teep, current ability minima, exact boldface traits and Shadow War timing. Exact printings, sources and fixtures: `docs/damage-contingencies-five.md`.
+
+
+### Host tools, selected abilities and elder thresholds
+
+`EnhancementBehavior.hostTool` dispatches paired mark purges, host-authorized negative-attachment removal and location-paid fleet boosts through one authoritative list-choice continuation. Choices bind source, host, recipient generations and turn; payment occurs only after revalidation. `fleetRoleEntries` records actual support/opposition independently of current commitments and respects canceled participation actions. C49 faction targeting includes controlled-card targets, including Dire Consequences reveal eligibility.
+
+`hostChosenNonzeroAbilityBonus` stores the selected ability on the host entry; `hostIntrigueAttackNextTurn` composes an outside-attack permission with existing attack abilities without creating participation. `sponsoredElderLossChoice` uses real elder/Babylon influence operations once per sponsored source entry; `shadowWarThresholdAdjustment` contributes only from active enhancement sources. The Growing Conspiracy uses `hostGrantsPrintedMarks`, preserving native purge tombstones and avoiding double-counted pictured marks. Full decisions and exact owner printings: `docs/host-tools-five.md`.

@@ -2,10 +2,332 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 609,
-  "assessedBlockedCount": 41,
-  "unreviewedCount": 568,
+  "blockedCount": 574,
+  "assessedBlockedCount": 39,
+  "unreviewedCount": 535,
   "tasks": [
+    {
+      "id": "host-tools-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:505",
+          "name": "Fifth Column",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "You may purge any mark from the target, except a Doom Mark, to purge an identical mark from any character of your choice."
+        },
+        {
+          "id": "owner:1070",
+          "name": "Past Victories",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "Target character may discard this card to discard one enhancement or aftermath which lowers any of his abilities."
+        },
+        {
+          "id": "owner:1089",
+          "name": "Personal Quest",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "Target a character who you control. Target gains +2 to a non-zero ability of your choice. Target may be attacked using Intrigue by any characters on the turn after this card is sponsored."
+        },
+        {
+          "id": "owner:1101",
+          "name": "Planetary Defenses",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "Target one of your locations.  If you are the target of a Military conflict, you may rotate the target location to add half its Military to a fleet that has already supported or opposed the conflict for the rest of the turn."
+        },
+        {
+          "id": "owner:1490",
+          "name": "The Growing Conspiracy",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "Target character you control gains a Conspiracy Mark. When sponsored, either Babylon 5, the Shadows, or the Vorlons (your choice) lose 1 influence. The Shadows and Vorlons both require 1 less influence to start the Shadow War."
+        }
+      ],
+      "capability": "Host-authorized attachment tools, paired mark purge, chosen nonzero abilities, next-turn outside attacks, location-paid fleet boosts and elder threshold choices",
+      "evidence": "docs/host-tools-five.md; R1 enhancements/costs/attacks; R2:p41:e13,p42:e1,p87:e7,p88:e1,p124:e2",
+      "gap": "COMPLETE. Five printings enabled with full host-authorized actions, selected nonzero abilities, outside attacks and elder choices. Full suite 29,402 tests /358 files, including 19,876 matrix cases and 74 exact-printing cases; 46 native and five MatchSession tests. C49 controlled-card targeting also corrected for Dire Consequences. Compiler, both deck tests, all reports and immutable exact-five audit pass. Pool 1142 enabled /574 blocked /13 linked. No unfinished work; preserve prior work and stop this invocation.",
+      "acceptance": "Host versus enhancement controller, two actual purgeable marks and identical types, nonzero abilities versus effect text, source/host entries and selected ability, next-turn outside attack nonparticipation, actual Military faction targets and prior fleet participation, native rotation, current half-Military, bounded elder loss choice and ongoing threshold teardown.",
+      "blockedCount": 0
+    },
+    {
+      "id": "damage-contingencies-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:371",
+          "name": "Direct Link",
+          "type": "contingency",
+          "coverage": "enabled",
+          "effectiveText": "Play on a teep.  Reveal when this teep takes damage. You may have another unneutralized teep who you control take the damage instead."
+        },
+        {
+          "id": "owner:518",
+          "name": "First One Protection",
+          "type": "contingency",
+          "coverage": "enabled",
+          "effectiveText": "Play on your ambassador while the Shadow War is in effect. You cannot reveal this card if you have any Shadow or Vorlon Marks.  Reveal this card when a card you control is attacked.  If the attacker is a Shadow or Vorlon fleet or has any Shadow or Vorlon Marks, the target of the attack suffers no damage from the attack."
+        },
+        {
+          "id": "owner:1173",
+          "name": "Purple Files",
+          "type": "contingency",
+          "coverage": "enabled",
+          "effectiveText": "Play on a character with 4 or more Intrigue.  Reveal when the character receives enough damage to neutralize the character.  The damage is not applied."
+        },
+        {
+          "id": "owner:1281",
+          "name": "Screened",
+          "type": "contingency",
+          "coverage": "enabled",
+          "effectiveText": "Reveal when the fleet is attacked.  Any damage the fleet suffers is instead applied to another ready fleet you control.  The fleet damages its attacker normally."
+        },
+        {
+          "id": "owner:1672",
+          "name": "We Die for The One",
+          "type": "contingency",
+          "coverage": "enabled",
+          "effectiveText": "Play on a Ranger Character. Reveal when Ranger One takes damage, if the target is ready. The target takes the damage in Ranger One's place."
+        }
+      ],
+      "capability": "Entry-bound proposed-damage contingency prevention and redirection across attacks and direct damage",
+      "evidence": "docs/damage-contingencies-five.md; R1 Contingencies/damage; C13/C28; R2:p95:e5",
+      "gap": "COMPLETE. Five full printings enabled. Full suite 29,276 tests /356 files, including 19,802 matrix cases and 62 exact-printing cases; 62 native and six MatchSession scenarios plus 82 prior damage-protection regressions. Compiler, both deck tests, reports and immutable exact-five audit pass. Pool 1137 enabled /579 blocked /13 linked. No unfinished work; preserve previous batches and stop this invocation.",
+      "acceptance": "Placement versus reveal gates, effective teeps and Intrigue, incoming attack versus direct damage, ready versus unneutralized recipients, named Ranger One, faction elder marks, original and redirected recipient defenses, return damage, simultaneous batches, source/recipient departure, snapshots and reversal where applicable.",
+      "blockedCount": 0
+    },
+    {
+      "id": "conflict-verdicts-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:143",
+          "name": "Blackmail",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "Intrigue may be used to oppose this conflict. Target a non-ambassador character. If you win by 5 or more, the target's controller must do one of the following: transfer 1 influence to you, discard the target, or demote the target."
+        },
+        {
+          "id": "owner:383",
+          "name": "Disinformation",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "Requires 2 Conspiracy Marks. Target a player. The target may increase his race's tension towards you by 1. If successful, gain +1 influence and the target's unrest is raised by 1. If unsuccessful, lose 1 influence and your unrest is raised by 1."
+        },
+        {
+          "id": "owner:1182",
+          "name": "Question Authority",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "Target a non-ambassador Inner Circle character. Only the target's highest base ability type can be used in this conflict (target's controller chooses an ability if there is a tie). If successful, demote the target."
+        },
+        {
+          "id": "owner:1193",
+          "name": "Rally the People",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "Requires a Destiny Mark for you to initiate this conflict.  Each player may only play this conflict once per game.  Only characters of your race may participate in this conflict.  For each 15 points by which this conflict succeeds, gain +1 influence."
+        },
+        {
+          "id": "owner:1265",
+          "name": "Saber Rattling",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "Military may be used to support or oppose this conflict. Target a player. If successful, you gain +1 influence and the target increases his tension toward all players who supported the conflict by 1.  If unsuccessful, the target gains +1 influence."
+        }
+      ],
+      "capability": "Declared ability and opponent verdict choices, native transfer/demotion rewards, original-race participation and once-per-game initiation, supporter tension",
+      "evidence": "docs/conflict-verdicts-five.md; R1 conflicts/base abilities; R2:p2:e10,p8:e1,p96:e5,p101:e8,p102:e7,p137:e9",
+      "gap": "COMPLETE. Five full printings enabled. Full suite 29,146 tests /354 files, including all 19,740 matrix cases and 80 exact-printing cases; 43 native and five MatchSession tests. Compiler, both deck tests, generated reports and immutable exact-five audit pass. Pool 1132 enabled /584 blocked /13 linked. No unfinished work; stop this invocation and preserve previous batches.",
+      "acceptance": "Actual declaration, target-controller ties and verdicts, legal unavailable choices, losing outcomes and margin boundaries, original race versus current loyalty, genuine nonparticipant strength, entry-safe snapshots, native effect reversal and opponent directed tension.",
+      "blockedCount": 0
+    },
+    {
+      "id": "resolution-reactions-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:282",
+          "name": "Corporate Connections",
+          "type": "contingency",
+          "coverage": "enabled",
+          "effectiveText": "Reveal when you have 8 or less influence and you rotate to build influence. Gain +1 influence. If this card is in your starting hand, it does not count as a Contingency for starting hand selection purposes."
+        },
+        {
+          "id": "owner:370",
+          "name": "Dire Consequences",
+          "type": "contingency",
+          "coverage": "enabled",
+          "effectiveText": "Target a Techno-mage you control. Reveal at the resolution of a lost conflict which was initiated by another player and targeted you. You must have provided more opposition to the conflict than any other player. You gain +1 Influence and the conflict's initiator loses 1 influence."
+        },
+        {
+          "id": "owner:777",
+          "name": "Last Ditch Effort",
+          "type": "contingency",
+          "coverage": "enabled",
+          "effectiveText": "Reveal at resolution if you are losing. Designate one of your unneutralized non-ambassador participant Inner Circle characters (you must have one). Add five support to the conflict (or a side of your choice). At the end of the Resolution Round, discard the designated character."
+        },
+        {
+          "id": "owner:1376",
+          "name": "Something Always Happens",
+          "type": "contingency",
+          "coverage": "enabled",
+          "effectiveText": "Target a Techno-mage. Reveal at resolution of a conflict and rotate the target to have him support or oppose that conflict. (The target must be able to participate in the conflict. This contingency may only be revealed once for each conflict.)"
+        },
+        {
+          "id": "owner:1560",
+          "name": "Treachery",
+          "type": "contingency",
+          "coverage": "enabled",
+          "effectiveText": "Reveal at the beginning of the resolution of a Won Conflict initiated by another player which this character, or a fleet led by this character, supported. Reduce the total support from your participants to zero. The initiator of the conflict may increase his tension towards your race by 1. If the Conflict is now a Lost Conflict, gain +1 influence."
+        }
+      ],
+      "capability": "Build-trigger and opening exemptions, real Resolution participation, previewed outcomes, participant support suppression, optional tension and deferred Resolution discard",
+      "evidence": "docs/resolution-reactions-five.md; R1 Contingencies/Resolution/starting hands; C13/C28; R2:p25:e10-e11,p60:e5,p127:e1",
+      "gap": "COMPLETE. Exactly five full printings enabled. Full suite: 29,018 tests /352 files, including 19,660 matrix cases and 80 exact-printing cases; 48 native and five MatchSession tests. Compiler and both deck tests pass. Reports and immutable exact-five audit pass; pool 1127 enabled /589 blocked /13 overlay-linked. No unfinished work; preserve prior batches and stop this invocation.",
+      "acceptance": "Pre-build rating versus after build, physical starting-card identity, actual support/leadership versus supplied nonparticipation, live outcomes without premature rewards, strict original opposition attribution, all controller participants versus only host, opponent optional tension, deferred discard with entry binding and mandatory native costs.",
+      "blockedCount": 0
+    },
+    {
+      "id": "contingency-windows-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:155",
+          "name": "Bluff",
+          "type": "contingency",
+          "coverage": "enabled",
+          "effectiveText": "Play on any card.  Reveal as an action if you have not revealed a Bluff this turn.  Return this card to your hand."
+        },
+        {
+          "id": "owner:158",
+          "name": "Bolstered Defenses",
+          "type": "contingency",
+          "coverage": "enabled",
+          "effectiveText": "Reveal as an action when the location is the target of a conflict.  Apply 5 damage to a participant fleet of your choice."
+        },
+        {
+          "id": "owner:501",
+          "name": "Fate Favors",
+          "type": "contingency",
+          "coverage": "enabled",
+          "effectiveText": "Reveal when the conflict resolves.  If the conflict was supported by a character with a Destiny Mark or opposed by another faction's character with a Doom Mark, Lost aftermaths cannot be played on this conflict."
+        },
+        {
+          "id": "owner:639",
+          "name": "Hidden Treasury",
+          "type": "contingency",
+          "coverage": "enabled",
+          "effectiveText": "Reveal when it is not your action and you lose influence. Gain +1 influence."
+        },
+        {
+          "id": "owner:1398",
+          "name": "Steal Skills",
+          "type": "contingency",
+          "coverage": "enabled",
+          "effectiveText": "Play on a teep. Reveal during the resolution of a conflict that this teep is supporting or opposing. This teep applies his Psi ability in the conflict, instead of the appropriate ability."
+        }
+      ],
+      "capability": "Action and resolution contingency reveals, source return, participant damage, Lost aftermath prohibition, genuine influence-loss triggers and resolution ability substitution",
+      "evidence": "docs/contingency-windows-five.md; R1 Contingencies/Resolution; C13/C28; R2:p13:e9,p41:e9,p50:e6-e7,p95:e3,p114:e6",
+      "gap": "COMPLETE. All 28,885 tests in 350 files pass, including 19,580 matrix cases and 128 exact-printing cases; 46 native and five client tests. Typecheck and both deck tests pass. Reports and immutable exact-five audit pass; pool 1122 enabled /594 blocked /13 overlay-linked. Consolidates the former Bluff-only action-return assessment. No unfinished work; preserve earlier batches.",
+      "acceptance": "Hidden and authorized hosts, no artificial participation or rotation, Bluff once per player per turn across reentries, legal fleet targets, actual loss versus direct rating, pre-score Psi substitution versus original action ability, post-score marked-support/opposition conditions, Lost-only aftermath prohibition and entry-safe continuations.",
+      "blockedCount": 0
+    },
+    {
+      "id": "applied-strength-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:65",
+          "name": "Altruism",
+          "type": "agenda",
+          "coverage": "enabled",
+          "effectiveText": "If you provide more support to a Won conflict than the initiator, you may rotate your homeworld to gain +1 influence.  All of your unneutralized characters provide +2 additional support when supporting a conflict initiated by another player."
+        },
+        {
+          "id": "owner:304",
+          "name": "Cynthia Torqueman",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Rotate Cynthia Torqueman to support or oppose any number of conflicts at the same time. You decide whether she supports or opposes each conflict."
+        },
+        {
+          "id": "owner:1028",
+          "name": "Number One",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "You may rotate Number One and apply 5 influence to apply support or opposition to a conflict in which Number One could participate as if she had actually participated. (This does not cause Number One to become a participant.) Number One does not ready during the next Ready Round when this effect is used."
+        },
+        {
+          "id": "owner:1411",
+          "name": "Strength in Adversity",
+          "type": "agenda",
+          "coverage": "enabled",
+          "effectiveText": "Rotate this agenda to apply support or opposition to any target.  The amount applied is equal to the difference between the highest player influence rating minus your influence rating.  If the player with the most power has 1 to 4 more power than you do, count the difference as power."
+        },
+        {
+          "id": "owner:1582",
+          "name": "Underground Leader",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "This character cannot become a Psi Corps character. No faction with a Psi Cop can sponsor this character, and this character's faction cannot sponsor Psi Cops. Rotate Underground Leader to apply 7 opposition to any conflict that targets a non-Psi Corps teep. (This does not cause Underground Leader to become a participant.)"
+        }
+      ],
+      "capability": "Multi-conflict character participation, legal nonparticipant strength choices, current influence-gap power and supporting homeworld rewards",
+      "evidence": "docs/applied-strength-five.md; R1 participation/resolution; D01/C13/C15; R2:p114:e10-e11",
+      "gap": "COMPLETE. All 28,706 tests in 348 files pass, including all 19,452 matrix cases and 74 exact-printing cases; 67 native and five client cases. Typecheck and both deck tests pass. Immutable exact-five audit passes; reports regenerated. Pool 1117 enabled /599 blocked /13 overlay-linked. No unfinished work.",
+      "acceptance": "Participation versus strength, support-only and multisided sides, current source abilities and influence gap, independent conflict roles, Psi Cop exclusion, next-ready skip, other-player support and actual Won-conflict homeworld reward.",
+      "blockedCount": 0
+    },
+    {
+      "id": "character-affinities-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:57",
+          "name": "Alisa Beldon",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "The Psi Corps faction may sponsor Alisa Beldon as if she were a Human Psi Corps character. While controlled by the Psi Corps faction, Alisa Beldon is considered to be a Human Psi Corps character. Alisa Beldon's abilities are doubled while she is participating in a conflict which targets her."
+        },
+        {
+          "id": "owner:762",
+          "name": "Korrinine",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Any Centauri Emperor may sponsor Korrinine at -3 cost. Korrinine gains +1 Diplomacy for every Centauri Seeress character in play, including herself. Korrinine gains +2 Psi for every Imperial Telepath character in play, including herself. Korrinine gains +4 Psi while any Centauri Emperor is targeted by a conflict that you did not initiate."
+        },
+        {
+          "id": "owner:771",
+          "name": "Lady Mariel",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Any ambassador may sponsor Lady Mariel at normal cost. For each Wife of Londo in her faction (including herself), Lady Mariel gains +1 Intrigue. If at least two other Wives of Londo are in her faction, Lady Mariel gains an additional Strife Mark. For each Wife of Londo in another faction, Lady Mariel loses 1 Intrigue."
+        },
+        {
+          "id": "owner:801",
+          "name": "Lieutenant Carr",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "As an action, rotate Lieutenant Carr: your characters ignore Strife Mark damage this turn (your Strife Marks do not cause additional damage and your characters do not take additional damage due to Strife Marks). If you control Mars Colony you may rotate it to promote your Lieutenant Carr for free."
+        },
+        {
+          "id": "owner:1567",
+          "name": "Trulann",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Crusade characters may sponsor Trulann at normal cost. Trulann, and any fleet he leads, have +1 damage resistance and provide +3 additional support while supporting a Crusade conflict or a conflict initiated by an ISA member."
+        }
+      ],
+      "capability": "Contextual faction identity, targeted-participant doubling, title-counted abilities/marks, chosen-sponsor normal pricing, faction Strife policy and location-paid promotion, supported-conflict character/fleet affinities",
+      "evidence": "docs/character-affinities-five.md; R1 loyalty/sponsorship/Strife/leadership/participation; D01/C15; R2:p6:e12",
+      "gap": "COMPLETE. All 28,560 tests in 346 files pass, including 19,378 matrix cases across five layers and 92 exact-printing cases; 45 native plus five client cases. Typecheck and both deck tests pass. Immutable exact-five audit passes; pool 1112 enabled /604 blocked /13 overlay-linked. Reports regenerated; no unfinished work. Preserve all earlier batches.",
+      "acceptance": "Hand/entry/live Psi Corps identity, original printing unchanged, participant versus target and leader versus supporter, own/foreign counted titles, selected sponsor versus merely controlled sponsor, owned outgoing versus character-only incoming Strife, future entrants and turn expiry, Mars Colony readiness/control/entry and promotion prohibitions, Crusade versus ISA-initiated supporting contexts and source teardown.",
+      "blockedCount": 0
+    },
     {
       "id": "mark-and-rival-five",
       "category": "extension-needed",
@@ -1484,24 +1806,6 @@
       "evidence": "Supplied owner:1339 text; R2:p108:e4-e6; docs/elder-fleets-five.md",
       "gap": "Keep blocked pending printing-specific evidence: supplied text permits marked Military support; older R2 e6 says it cannot support a conflict.",
       "acceptance": "Dated exact-printing adjudication followed by attack/support and restriction regression tests.",
-      "blockedCount": 1
-    },
-    {
-      "id": "personal-quest-nonparticipant-attacks",
-      "category": "extension-needed",
-      "cards": [
-        {
-          "id": "owner:1089",
-          "name": "Personal Quest",
-          "type": "enhancement",
-          "coverage": "blocked",
-          "effectiveText": "Target a character who you control. Target gains +2 to a non-zero ability of your choice. Target may be attacked using Intrigue by any characters on the turn after this card is sponsored."
-        }
-      ],
-      "capability": "Next-turn Intrigue attack permission without creating a conflict participant",
-      "evidence": "R2:p88:e1 (2000-05-17); R1 participation versus attack damage; docs/conditional-locks-five.md",
-      "gap": "Keep blocked. Personal Quest needs a chosen positive ability bonus and an explicit next-turn attack route distinct from ordinary conflict attacks. R2 permits an attacker to opt into the enhancement permission without becoming a participant even when the target is in an Intrigue conflict. Do not implement this as a normal attack commitment or infer an exemption from ordinary damage exchange merely from nonparticipation.",
-      "acceptance": "Own-character/nonzero ability choice, sponsorship-turn and next-turn boundaries, source/host generation and blanking, ordinary versus permission attack declaration, no participant commitment or subsequent targetability from the permission, native damage exchange, snapshots and reversal.",
       "blockedCount": 1
     },
     {
@@ -5321,24 +5625,6 @@
       "blockedCount": 1
     },
     {
-      "id": "contingency-action-return",
-      "category": "extension-needed",
-      "cards": [
-        {
-          "id": "owner:155",
-          "name": "Bluff",
-          "type": "contingency",
-          "coverage": "blocked",
-          "effectiveText": "Play on any card.  Reveal as an action if you have not revealed a Bluff this turn.  Return this card to your hand."
-        }
-      ],
-      "capability": "Reveal contingency as action and return it to hand",
-      "evidence": "ContingencyBehavior; action choices; zone transitions",
-      "gap": "Any-card host and per-turn reveal limit tracked across returning/replayed entries.",
-      "acceptance": "Legal hosts, action reveal, same-turn second Bluff rejection, next-turn reset and hidden projection.",
-      "blockedCount": 1
-    },
-    {
       "id": "forced-participation",
       "category": "extension-needed",
       "cards": [
@@ -5537,12 +5823,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:57",
-      "name": "Alisa Beldon",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:59",
       "name": "All In the Cards",
       "type": "event",
@@ -5552,12 +5832,6 @@
       "id": "owner:64",
       "name": "Alliance",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:65",
-      "name": "Altruism",
-      "type": "agenda",
       "category": "unreviewed"
     },
     {
@@ -5693,12 +5967,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:143",
-      "name": "Blackmail",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:144",
       "name": "Blaylock",
       "type": "character",
@@ -5714,12 +5982,6 @@
       "id": "owner:153",
       "name": "Blow the Jump Gate",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:158",
-      "name": "Bolstered Defenses",
-      "type": "contingency",
       "category": "unreviewed"
     },
     {
@@ -5957,12 +6219,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:282",
-      "name": "Corporate Connections",
-      "type": "contingency",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:283",
       "name": "Corporations Go On",
       "type": "enhancement",
@@ -6002,12 +6258,6 @@
       "id": "owner:302",
       "name": "Cyborg Reconstruction",
       "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:304",
-      "name": "Cynthia Torqueman",
-      "type": "character",
       "category": "unreviewed"
     },
     {
@@ -6149,27 +6399,9 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:370",
-      "name": "Dire Consequences",
-      "type": "contingency",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:371",
-      "name": "Direct Link",
-      "type": "contingency",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:377",
       "name": "Disarray",
       "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:383",
-      "name": "Disinformation",
-      "type": "conflict",
       "category": "unreviewed"
     },
     {
@@ -6383,12 +6615,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:501",
-      "name": "Fate Favors",
-      "type": "contingency",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:503",
       "name": "Feast of Strife",
       "type": "agenda",
@@ -6398,12 +6624,6 @@
       "id": "owner:504",
       "name": "Feint",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:505",
-      "name": "Fifth Column",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {
@@ -6434,12 +6654,6 @@
       "id": "owner:517",
       "name": "First One Involvement",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:518",
-      "name": "First One Protection",
-      "type": "contingency",
       "category": "unreviewed"
     },
     {
@@ -6692,12 +6906,6 @@
       "id": "owner:637",
       "name": "Hidden Pressures",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:639",
-      "name": "Hidden Treasury",
-      "type": "contingency",
       "category": "unreviewed"
     },
     {
@@ -6983,12 +7191,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:762",
-      "name": "Korrinine",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:763",
       "name": "Kosh Naranek",
       "type": "group",
@@ -7001,21 +7203,9 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:771",
-      "name": "Lady Mariel",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:776",
       "name": "Lashing Out",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:777",
-      "name": "Last Ditch Effort",
-      "type": "contingency",
       "category": "unreviewed"
     },
     {
@@ -7064,12 +7254,6 @@
       "id": "owner:800",
       "name": "Liberating Resources",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:801",
-      "name": "Lieutenant Carr",
-      "type": "character",
       "category": "unreviewed"
     },
     {
@@ -7457,12 +7641,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1028",
-      "name": "Number One",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1030",
       "name": "Observation Post",
       "type": "location",
@@ -7571,12 +7749,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1070",
-      "name": "Past Victories",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1077",
       "name": "Peaceful Unification",
       "type": "agenda",
@@ -7622,12 +7794,6 @@
       "id": "owner:1102",
       "name": "Planet-wide Unrest",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1101",
-      "name": "Planetary Defenses",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {
@@ -7775,12 +7941,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1173",
-      "name": "Purple Files",
-      "type": "contingency",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1174",
       "name": "Pushed to War",
       "type": "event",
@@ -7796,12 +7956,6 @@
       "id": "owner:1180",
       "name": "Quarantine",
       "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1182",
-      "name": "Question Authority",
-      "type": "conflict",
       "category": "unreviewed"
     },
     {
@@ -7837,12 +7991,6 @@
     {
       "id": "owner:1191",
       "name": "Raid Shipping",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1193",
-      "name": "Rally the People",
       "type": "conflict",
       "category": "unreviewed"
     },
@@ -7985,12 +8133,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1265",
-      "name": "Saber Rattling",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1268",
       "name": "Sacrifice Play",
       "type": "event",
@@ -8018,12 +8160,6 @@
       "id": "owner:1280",
       "name": "Schism",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1281",
-      "name": "Screened",
-      "type": "contingency",
       "category": "unreviewed"
     },
     {
@@ -8183,12 +8319,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1376",
-      "name": "Something Always Happens",
-      "type": "contingency",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1377",
       "name": "Something in the Air",
       "type": "enhancement",
@@ -8225,12 +8355,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1398",
-      "name": "Steal Skills",
-      "type": "contingency",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1405",
       "name": "Stop Hostilities",
       "type": "conflict",
@@ -8240,12 +8364,6 @@
       "id": "owner:1409",
       "name": "Strange Happenings",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1411",
-      "name": "Strength in Adversity",
-      "type": "agenda",
       "category": "unreviewed"
     },
     {
@@ -8429,12 +8547,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1490",
-      "name": "The Growing Conspiracy",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1491",
       "name": "The Hive",
       "type": "group",
@@ -8567,12 +8679,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1560",
-      "name": "Treachery",
-      "type": "contingency",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1561",
       "name": "Trial By Fire",
       "type": "conflict",
@@ -8582,12 +8688,6 @@
       "id": "owner:1563",
       "name": "Triple-cross",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1567",
-      "name": "Trulann",
-      "type": "character",
       "category": "unreviewed"
     },
     {
@@ -8618,12 +8718,6 @@
       "id": "owner:1579",
       "name": "Under Our Protection",
       "type": "contingency",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1582",
-      "name": "Underground Leader",
-      "type": "character",
       "category": "unreviewed"
     },
     {
@@ -8774,12 +8868,6 @@
       "id": "owner:1671",
       "name": "We Can't Allow That",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1672",
-      "name": "We Die for The One",
-      "type": "contingency",
       "category": "unreviewed"
     },
     {

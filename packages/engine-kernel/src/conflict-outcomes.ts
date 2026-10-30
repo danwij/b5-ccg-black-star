@@ -14,6 +14,8 @@ export function conflictCanRewardFaction(state:MatchState,conflict:ConflictState
  if(behavior?.rewardUniqueLeadingSideInfluence && behavior.rewardUniqueLeadingSideInfluence>0 || behavior?.rewardSupportExtremes && behavior.rewardSupportExtremes.gain>0)return true;
  const targetCard=state.instances[conflict.targetCardId??conflict.targetLocationId??""],target=conflict.targetFactionSeat??(!targetCard?.uncontrolledGlobal?targetCard?.controllerSeat:undefined),actor=conflict.initiatorSeat;
  if(conflict.war && !conflict.targetLocationId && target && seatId===actor)return true;
+ if(behavior?.verdict && seatId===actor)return true;
+ if(behavior?.verdict==="saber-rattling" && seatId===target)return true;
  return conflictResultOps(conflict).some(op=>{
   if((op.op==="gainInfluence" || op.op==="gainInfluenceIfRatingBelow" || op.op==="transferInfluenceFromTarget") && op.amount>0)return seatId===actor;
   if(op.op==="transferInfluence" && op.amount>0)return seatId===(target??state.factions.find(f=>f.seatId!==actor&&!f.eliminated)?.seatId);
@@ -43,6 +45,8 @@ export function conflictCanLowerTensions(conflict:ResultConflict):boolean{
 export function conflictCanRaiseTensions(conflict:ResultConflict&{war?:boolean}):boolean{
  if(conflict.declarationBlankedAtReveal)return false;
  if(conflict.war)return true;
+ const behavior=getBehavior(conflict.behaviorId)?.conflict;
+ if(behavior?.verdict==="saber-rattling" || behavior?.offerTargetTension)return true;
  return conflictResultOps(conflict).some(op=>{
   if(op.op==="adjustTension"||op.op==="adjustTensionFromTargetRace"||op.op==="adjustTensionBetweenFactions"||op.op==="adjustMutualTensionWithRace")return op.amount>0;
   if(op.op==="councilVote")return [...op.spec.pass,...op.spec.fail,...(op.spec.always??[])].some(outcome=>outcome.kind==="tensions"&&outcome.amount>0);

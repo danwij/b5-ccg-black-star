@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 609 blocked printings; 41 assessed; 568 unreviewed. 144 work packages cover the assessed sample. These are not 144 missing engine primitives.
+Current generated pool: 574 blocked printings; 39 assessed; 535 unreviewed. 149 work packages cover the assessed sample. These are not 149 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,146 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### host-tools-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Host-authorized attachment tools, paired mark purge, chosen nonzero abilities, next-turn outside attacks, location-paid fleet boosts and elder threshold choices.
+
+Cards:
+
+- Fifth Column (owner:505; enhancement; enabled)
+- Past Victories (owner:1070; enhancement; enabled)
+- Personal Quest (owner:1089; enhancement; enabled)
+- Planetary Defenses (owner:1101; enhancement; enabled)
+- The Growing Conspiracy (owner:1490; enhancement; enabled)
+
+Existing code to inspect: docs/host-tools-five.md; R1 enhancements/costs/attacks; R2:p41:e13,p42:e1,p87:e7,p88:e1,p124:e2.
+
+Remaining assessment/work: COMPLETE. Five printings enabled with full host-authorized actions, selected nonzero abilities, outside attacks and elder choices. Full suite 29,402 tests /358 files, including 19,876 matrix cases and 74 exact-printing cases; 46 native and five MatchSession tests. C49 controlled-card targeting also corrected for Dire Consequences. Compiler, both deck tests, all reports and immutable exact-five audit pass. Pool 1142 enabled /574 blocked /13 linked. No unfinished work; preserve prior work and stop this invocation.
+
+Acceptance focus: Host versus enhancement controller, two actual purgeable marks and identical types, nonzero abilities versus effect text, source/host entries and selected ability, next-turn outside attack nonparticipation, actual Military faction targets and prior fleet participation, native rotation, current half-Military, bounded elder loss choice and ongoing threshold teardown.
+
+### damage-contingencies-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Entry-bound proposed-damage contingency prevention and redirection across attacks and direct damage.
+
+Cards:
+
+- Direct Link (owner:371; contingency; enabled)
+- First One Protection (owner:518; contingency; enabled)
+- Purple Files (owner:1173; contingency; enabled)
+- Screened (owner:1281; contingency; enabled)
+- We Die for The One (owner:1672; contingency; enabled)
+
+Existing code to inspect: docs/damage-contingencies-five.md; R1 Contingencies/damage; C13/C28; R2:p95:e5.
+
+Remaining assessment/work: COMPLETE. Five full printings enabled. Full suite 29,276 tests /356 files, including 19,802 matrix cases and 62 exact-printing cases; 62 native and six MatchSession scenarios plus 82 prior damage-protection regressions. Compiler, both deck tests, reports and immutable exact-five audit pass. Pool 1137 enabled /579 blocked /13 linked. No unfinished work; preserve previous batches and stop this invocation.
+
+Acceptance focus: Placement versus reveal gates, effective teeps and Intrigue, incoming attack versus direct damage, ready versus unneutralized recipients, named Ranger One, faction elder marks, original and redirected recipient defenses, return damage, simultaneous batches, source/recipient departure, snapshots and reversal where applicable.
+
+### conflict-verdicts-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Declared ability and opponent verdict choices, native transfer/demotion rewards, original-race participation and once-per-game initiation, supporter tension.
+
+Cards:
+
+- Blackmail (owner:143; conflict; enabled)
+- Disinformation (owner:383; conflict; enabled)
+- Question Authority (owner:1182; conflict; enabled)
+- Rally the People (owner:1193; conflict; enabled)
+- Saber Rattling (owner:1265; conflict; enabled)
+
+Existing code to inspect: docs/conflict-verdicts-five.md; R1 conflicts/base abilities; R2:p2:e10,p8:e1,p96:e5,p101:e8,p102:e7,p137:e9.
+
+Remaining assessment/work: COMPLETE. Five full printings enabled. Full suite 29,146 tests /354 files, including all 19,740 matrix cases and 80 exact-printing cases; 43 native and five MatchSession tests. Compiler, both deck tests, generated reports and immutable exact-five audit pass. Pool 1132 enabled /584 blocked /13 linked. No unfinished work; stop this invocation and preserve previous batches.
+
+Acceptance focus: Actual declaration, target-controller ties and verdicts, legal unavailable choices, losing outcomes and margin boundaries, original race versus current loyalty, genuine nonparticipant strength, entry-safe snapshots, native effect reversal and opponent directed tension.
+
+### resolution-reactions-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Build-trigger and opening exemptions, real Resolution participation, previewed outcomes, participant support suppression, optional tension and deferred Resolution discard.
+
+Cards:
+
+- Corporate Connections (owner:282; contingency; enabled)
+- Dire Consequences (owner:370; contingency; enabled)
+- Last Ditch Effort (owner:777; contingency; enabled)
+- Something Always Happens (owner:1376; contingency; enabled)
+- Treachery (owner:1560; contingency; enabled)
+
+Existing code to inspect: docs/resolution-reactions-five.md; R1 Contingencies/Resolution/starting hands; C13/C28; R2:p25:e10-e11,p60:e5,p127:e1.
+
+Remaining assessment/work: COMPLETE. Exactly five full printings enabled. Full suite: 29,018 tests /352 files, including 19,660 matrix cases and 80 exact-printing cases; 48 native and five MatchSession tests. Compiler and both deck tests pass. Reports and immutable exact-five audit pass; pool 1127 enabled /589 blocked /13 overlay-linked. No unfinished work; preserve prior batches and stop this invocation.
+
+Acceptance focus: Pre-build rating versus after build, physical starting-card identity, actual support/leadership versus supplied nonparticipation, live outcomes without premature rewards, strict original opposition attribution, all controller participants versus only host, opponent optional tension, deferred discard with entry binding and mandatory native costs.
+
+### contingency-windows-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Action and resolution contingency reveals, source return, participant damage, Lost aftermath prohibition, genuine influence-loss triggers and resolution ability substitution.
+
+Cards:
+
+- Bluff (owner:155; contingency; enabled)
+- Bolstered Defenses (owner:158; contingency; enabled)
+- Fate Favors (owner:501; contingency; enabled)
+- Hidden Treasury (owner:639; contingency; enabled)
+- Steal Skills (owner:1398; contingency; enabled)
+
+Existing code to inspect: docs/contingency-windows-five.md; R1 Contingencies/Resolution; C13/C28; R2:p13:e9,p41:e9,p50:e6-e7,p95:e3,p114:e6.
+
+Remaining assessment/work: COMPLETE. All 28,885 tests in 350 files pass, including 19,580 matrix cases and 128 exact-printing cases; 46 native and five client tests. Typecheck and both deck tests pass. Reports and immutable exact-five audit pass; pool 1122 enabled /594 blocked /13 overlay-linked. Consolidates the former Bluff-only action-return assessment. No unfinished work; preserve earlier batches.
+
+Acceptance focus: Hidden and authorized hosts, no artificial participation or rotation, Bluff once per player per turn across reentries, legal fleet targets, actual loss versus direct rating, pre-score Psi substitution versus original action ability, post-score marked-support/opposition conditions, Lost-only aftermath prohibition and entry-safe continuations.
+
+### applied-strength-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Multi-conflict character participation, legal nonparticipant strength choices, current influence-gap power and supporting homeworld rewards.
+
+Cards:
+
+- Altruism (owner:65; agenda; enabled)
+- Cynthia Torqueman (owner:304; character; enabled)
+- Number One (owner:1028; character; enabled)
+- Strength in Adversity (owner:1411; agenda; enabled)
+- Underground Leader (owner:1582; character; enabled)
+
+Existing code to inspect: docs/applied-strength-five.md; R1 participation/resolution; D01/C13/C15; R2:p114:e10-e11.
+
+Remaining assessment/work: COMPLETE. All 28,706 tests in 348 files pass, including all 19,452 matrix cases and 74 exact-printing cases; 67 native and five client cases. Typecheck and both deck tests pass. Immutable exact-five audit passes; reports regenerated. Pool 1117 enabled /599 blocked /13 overlay-linked. No unfinished work.
+
+Acceptance focus: Participation versus strength, support-only and multisided sides, current source abilities and influence gap, independent conflict roles, Psi Cop exclusion, next-ready skip, other-player support and actual Won-conflict homeworld reward.
+
+### character-affinities-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Contextual faction identity, targeted-participant doubling, title-counted abilities/marks, chosen-sponsor normal pricing, faction Strife policy and location-paid promotion, supported-conflict character/fleet affinities.
+
+Cards:
+
+- Alisa Beldon (owner:57; character; enabled)
+- Korrinine (owner:762; character; enabled)
+- Lady Mariel (owner:771; character; enabled)
+- Lieutenant Carr (owner:801; character; enabled)
+- Trulann (owner:1567; character; enabled)
+
+Existing code to inspect: docs/character-affinities-five.md; R1 loyalty/sponsorship/Strife/leadership/participation; D01/C15; R2:p6:e12.
+
+Remaining assessment/work: COMPLETE. All 28,560 tests in 346 files pass, including 19,378 matrix cases across five layers and 92 exact-printing cases; 45 native plus five client cases. Typecheck and both deck tests pass. Immutable exact-five audit passes; pool 1112 enabled /604 blocked /13 overlay-linked. Reports regenerated; no unfinished work. Preserve all earlier batches.
+
+Acceptance focus: Hand/entry/live Psi Corps identity, original printing unchanged, participant versus target and leader versus supporter, own/foreign counted titles, selected sponsor versus merely controlled sponsor, owned outgoing versus character-only incoming Strife, future entrants and turn expiry, Mars Colony readiness/control/entry and promotion prohibitions, Crusade versus ISA-initiated supporting contexts and source teardown.
 
 ### mark-and-rival-five
 
@@ -694,22 +834,6 @@ Existing code to inspect: Supplied owner:1339 text; R2:p108:e4-e6; docs/elder-fl
 Remaining assessment/work: Keep blocked pending printing-specific evidence: supplied text permits marked Military support; older R2 e6 says it cannot support a conflict.
 
 Acceptance focus: Dated exact-printing adjudication followed by attack/support and restriction regression tests.
-
-### personal-quest-nonparticipant-attacks
-
-Classification: extension-needed. Currently blocked: 1.
-
-Capability: Next-turn Intrigue attack permission without creating a conflict participant.
-
-Cards:
-
-- Personal Quest (owner:1089; enhancement; blocked)
-
-Existing code to inspect: R2:p88:e1 (2000-05-17); R1 participation versus attack damage; docs/conditional-locks-five.md.
-
-Remaining assessment/work: Keep blocked. Personal Quest needs a chosen positive ability bonus and an explicit next-turn attack route distinct from ordinary conflict attacks. R2 permits an attacker to opt into the enhancement permission without becoming a participant even when the target is in an Intrigue conflict. Do not implement this as a normal attack commitment or infer an exemption from ordinary damage exchange merely from nonparticipation.
-
-Acceptance focus: Own-character/nonzero ability choice, sponsorship-turn and next-turn boundaries, source/host generation and blanking, ordinary versus permission attack declaration, no participant commitment or subsequent targetability from the permission, native damage exchange, snapshots and reversal.
 
 ### conditional-locks-five
 
@@ -2625,22 +2749,6 @@ Existing code to inspect: contingency triggers; DeckSearchFilter; personalityKey
 Remaining assessment/work: Threshold check at trigger boundary, ambassador/assistant identity search and marks on two recipients.
 
 Acceptance focus: Other-player gain, all faction thresholds, version identities, missing assistant, private search and shuffle.
-
-### contingency-action-return
-
-Classification: extension-needed. Currently blocked: 1.
-
-Capability: Reveal contingency as action and return it to hand.
-
-Cards:
-
-- Bluff (owner:155; contingency; blocked)
-
-Existing code to inspect: ContingencyBehavior; action choices; zone transitions.
-
-Remaining assessment/work: Any-card host and per-turn reveal limit tracked across returning/replayed entries.
-
-Acceptance focus: Legal hosts, action reveal, same-turn second Bluff rejection, next-turn reset and hidden projection.
 
 ### forced-participation
 
