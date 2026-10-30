@@ -48,7 +48,7 @@
       ],
       "capability": "Scoped play prohibitions, next-card savings, agenda disruption and owner-selected blanking/discard continuations",
       "evidence": "docs/play-controls-five.md; R1 Costs/Contingencies/blanking; R2:p89:e5,p108:e1",
-      "gap": "IN PROGRESS: fixed five from starting pool 1167 enabled /549 blocked /13 linked. Preserve completed elder-sponsorship-five; finish this batch's full validation, reports and audit before selecting another.",
+      "gap": "COMPLETE: five exact unlocks; 30 native plus five MatchSession checks, all 20,636 five-layer matrix cases including 182 owned cases, full regression 30,466 tests /371 files with zero failures/skips, compiler and both shipped-deck tests passed. Final pool 1172 enabled /544 blocked /13 linked. Preserve external commit 0ee9ec4 and its tracked baseline/matrix artifacts. No unfinished work; stop after this batch.",
       "acceptance": "Native all-type play legality and prices; exact next-card consumption; fixed independent elder comparisons; live named event ban and source generations; agenda marks/entry locks/next-turn expiry; owner versus controller choices; reversible delayed discard and snapshots.",
       "blockedCount": 0
     },
