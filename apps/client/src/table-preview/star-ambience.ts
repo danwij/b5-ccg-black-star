@@ -115,7 +115,7 @@ vec4 epsilonEridani(vec2 pixel) {
   float corona = 0.30 * exp(-beyondLimb * 13.0) * (0.92 + swell * 0.16)
                + 0.13 * exp(-reach * 5.5) * strength
                + wisps * 0.20 * exp(-reach * 5.0) * strength;
-  float halo = corona * (1.0 - smoothstep(1.5, 2.0, distance));
+  float halo = corona * 1.25 * (1.0 - smoothstep(1.5, 2.0, distance));
   vec3 haloColor = vec3(1.0, 0.61, 0.22);
   if (distance > 1.02) return vec4(haloColor, halo);
 
