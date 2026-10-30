@@ -1,24 +1,24 @@
 # Generated blocked-card inventory
 
-Generated: 2026-10-30T15:17:25.283Z
+Generated: 2026-10-30T17:46:35.299Z
 
 ## Totals
 
 | State | Count |
 | --- | ---: |
-| Enabled | 1162 |
-| Blocked | 554 |
+| Enabled | 1172 |
+| Blocked | 544 |
 | Overlay-linked (normalized) | 13 |
 | Owner printings | 1729 |
 
 ## Blocked by primary type
 
 - **conflict**: 137
-- **event**: 105
-- **enhancement**: 89
-- **character**: 79
+- **event**: 102
+- **enhancement**: 87
+- **character**: 75
 - **agenda**: 49
-- **aftermath**: 39
+- **aftermath**: 38
 - **contingency**: 23
 - **group**: 13
 - **location**: 11
@@ -26,24 +26,24 @@ Generated: 2026-10-30T15:17:25.283Z
 
 ## Blocked by triage bucket (multi-label)
 
-- **influence-economy**: 179
-- **activated-rotate**: 160
-- **marks**: 138
+- **influence-economy**: 178
+- **activated-rotate**: 158
 - **conflict-declare**: 137
-- **sponsorship-replace**: 135
+- **marks**: 133
+- **sponsorship-replace**: 129
 - **damage-attack**: 95
-- **enhancement-attach**: 79
-- **aftermath-targeting**: 77
-- **agenda**: 75
-- **vote-isa-war-civil**: 47
-- **search-shuffle**: 41
-- **contingency**: 35
+- **enhancement-attach**: 76
+- **aftermath-targeting**: 76
+- **agenda**: 74
+- **vote-isa-war-civil**: 46
+- **search-shuffle**: 39
+- **contingency**: 34
 - **complex-unclassified**: 25
 - **psi-corps**: 11
 
 ## Blocked by reason class
 
-- **needs-manual-worksheet**: 554
+- **needs-manual-worksheet**: 544
 
 ## Sample blocked rows (first 80 by type then name)
 
@@ -59,7 +59,6 @@ Generated: 2026-10-30T15:17:25.283Z
 | aftermath | Death of Culture | — | Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, aftermath-targeting] wave=replace-attach |
 | aftermath | Destroy Them From Within | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, search-shuffle, aftermath-targeting, activated-rot |
 | aftermath | Develop Relationship | — | Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked |
-| aftermath | Disarray | — | Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, aftermath-targeting, agenda] wave=replace-attach |
 | aftermath | Friendless & Forgotten | — | Blocked: Needs manual behavior worksheet. buckets=[agenda, aftermath-targeting] wave=blocked |
 | aftermath | Galen's Magic Rock | — | Blocked: Needs manual behavior worksheet. buckets=[search-shuffle, aftermath-targeting] wave=blocked |
 | aftermath | Hidden Agent | — | Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked |
@@ -129,5 +128,6 @@ Generated: 2026-10-30T15:17:25.283Z
 | agenda | Seizing Advantage | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, agenda] wave=blocked |
 | agenda | Steal Babylon 4 | — | Blocked: Needs manual behavior worksheet. buckets=[search-shuffle, aftermath-targeting, activated-rotate, agenda] wave=b |
 | agenda | Subvert the Nexus | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, activated-rotate, agenda] wave=blocked |
+| agenda | Telepath Colony | — | Blocked: Needs manual behavior worksheet. buckets=[activated-rotate, agenda] wave=blocked |
 
-_Full blocked set: 554 definitions in owner-pool.json with coverage blocked._
+_Full blocked set: 544 definitions in owner-pool.json with coverage blocked._

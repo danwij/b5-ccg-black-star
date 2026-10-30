@@ -106,6 +106,8 @@ function toDefinition(face: OwnerCardFace, entry: TriageEntry): CardDefinition {
   const behaviorId = coverage === "enabled" ? mappedBehavior : undefined;
   const text = face.rulesText.trim() || face.boldText.trim() || face.name;
   const note =
+    [897,1518,1635,377,1468].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/play-controls-five.md; phase4-play-controls-five.test.ts; play-controls-five-choice.test.ts; R1 costs/blanking/aftermaths; R2:p89:e5,p108:e1.` :
+    [455,456,940,1271,1331].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/elder-sponsorship-five.md; phase4-elder-sponsorship-five.test.ts; elder-sponsorship-five-choice.test.ts; R1 costs/replacement/Ranger One; R2:p38:e3-e7,p75:e1-e3,p96:e7/e10-e11,p107:e6-e7,p108:e1.` :
     [725,863,1320,1349,1591].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/negation-windows-five.md; phase4-negation-windows-five.test.ts; negation-windows-five-choice.test.ts; R1 events/Contingencies/Negate/Irrevocable; C28; R2:p55:e10,p57:e4-e7,p82:e7.` :
     [486,600,918,1378,1601].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/conflict-entry-five.md; phase4-conflict-entry-five.test.ts; conflict-entry-five-choice.test.ts; R1 attacks/participation/war/Resolution; C19/C24/C49; R2:p87:e1 participant-vs-applied strength.` :
     [49,50,480,644,1054].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/paid-expeditions-five.md; phase4-paid-expeditions-five.test.ts; paid-expeditions-five-choice.test.ts; R1 influence, printed abilities, marks, damage and reversal; R2:p6:e4-e5,p39:e10-e13.` :

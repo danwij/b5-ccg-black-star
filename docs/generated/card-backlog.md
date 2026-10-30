@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 554 blocked printings; 37 assessed; 517 unreviewed. 154 work packages cover the assessed sample. These are not 154 missing engine primitives.
+Current generated pool: 544 blocked printings; 39 assessed; 505 unreviewed. 158 work packages cover the assessed sample. These are not 158 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,78 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### play-controls-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Scoped play prohibitions, next-card savings, agenda disruption and owner-selected blanking/discard continuations.
+
+Cards:
+
+- Merchandising B5 (owner:897; event; enabled)
+- Their Own Destiny (owner:1518; event; enabled)
+- Vorlon Order (owner:1635; enhancement; enabled)
+- Disarray (owner:377; aftermath; enabled)
+- Tenuous Control (owner:1468; event; enabled)
+
+Existing code to inspect: docs/play-controls-five.md; R1 Costs/Contingencies/blanking; R2:p89:e5,p108:e1.
+
+Remaining assessment/work: IN PROGRESS: fixed five from starting pool 1167 enabled /549 blocked /13 linked. Preserve completed elder-sponsorship-five; finish this batch's full validation, reports and audit before selecting another.
+
+Acceptance focus: Native all-type play legality and prices; exact next-card consumption; fixed independent elder comparisons; live named event ban and source generations; agenda marks/entry locks/next-turn expiry; owner versus controller choices; reversible delayed discard and snapshots.
+
+### elder-sponsorship-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Marked-play pricing, source-specific sponsorship permissions, Ranger discounts/search, historical admissions and optional replacement attachments.
+
+Cards:
+
+- Entil'zha Delenn (owner:455; character; enabled)
+- Entil'zha (owner:456; character; enabled)
+- Morden (owner:940; character; enabled)
+- Samuel Drake (owner:1271; character; enabled)
+- Shadow Medallion (owner:1331; enhancement; enabled)
+
+Existing code to inspect: docs/elder-sponsorship-five.md; R1 costs/replacement/Ranger One; R2:p38:e3-e7,p75:e1-e3,p96:e7/e10-e11,p107:e6-e7,p108:e1.
+
+Remaining assessment/work: COMPLETE: 37 native plus five MatchSession checks; full regression 30,249 tests /369 files, all 20,454 matrix cases including 236 owned cases, zero failures/skips; compiler and both shipped-deck tests passed. Pool 1167 enabled /549 blocked /13 linked. Exact-five audit preserves external owner:440 provenance and tracked baseline from commit 8663848. No unfinished work; stop after this batch.
+
+Acceptance focus: Separate global Morden action and fixed-turn amount; requirements versus providing marks, purge requirements and presence gates; foreign enhancement beneficiary; private searches, mandatory and optional attachment transfers with generation checks and discard-order continuation; independent Ranger discounts, global Ranger One identity, Honored Position exception, persistent Sheridan history, Drakh source selection and ISA fleet sponsor tokens.
+
+### ancient-enemies-multitarget-pricing
+
+Classification: rules-clarification-needed. Currently blocked: 1.
+
+Capability: Target-faction elder-mark discounts for all card-entry pipelines.
+
+Cards:
+
+- Ancient Enemies (owner:73; enhancement; blocked)
+
+Existing code to inspect: docs/elder-sponsorship-five.md; printed text; C49 target identities.
+
+Remaining assessment/work: Keep blocked: resolve how one card's price combines discounts from multiple independently targeted factions. Do not silently assume a sum or maximum.
+
+Acceptance focus: Reviewed multi-faction rule, one-card versus several applications, all play entry methods and target-specific cost previews.
+
+### vorlon-eight-mark-normal-cost
+
+Classification: rules-clarification-needed. Currently blocked: 1.
+
+Capability: Five-mark admission versus eight-mark normal-cost sponsorship permission.
+
+Cards:
+
+- Vorlon (owner:1645; character; blocked)
+
+Existing code to inspect: docs/elder-sponsorship-five.md; R2:p18:e5,p108:e7,p133:e11.
+
+Remaining assessment/work: Keep blocked: the specific eight-mark permission/racial-multiplier interaction needs a narrower ruling than the general Vorlon double-cost entries. Half-Psi conversion and Ready healing remain implementation work, not an unlock.
+
+Acceptance focus: Source-backed racial pricing and marks, meaningful half-Psi use, choice of normal/severe healing, cannot-blank and participation requirement gates.
 
 ### negation-windows-five
 

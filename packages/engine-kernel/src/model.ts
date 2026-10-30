@@ -191,6 +191,7 @@ export interface CardInstance {
   sponsorshipHostGeneration?: number;
   /** Aggregate depleted attachment grants: marks have no source identity. */
   purgedAttachedMarks?: Partial<Record<MarkName, number>>;
+  namedEvent?:string;
   textSuppressions?: Array<{ cardActionId?: string; id: string; sourceId: string; turn: number; generation: number }>;
   sustainedAbility?: { id: string; generation: number; spec: SustainedBoostSpec; targets: Array<{ id: string; generation: number }> };
   combatRestrictions?: Array<{ protectedSeat?:string;id: string; kind: CombatRestriction; generation: number; untilTurn: number; cardActionId?: string }>;
@@ -575,7 +576,7 @@ export interface OperationRecord {
   readyReceipt?: ReadyActionReceipt;
   afterModifiers?: boolean;
   zoneBefore?: CardInstance["zone"];
-  discardedEnhancement?: Pick<CardInstance, "sponsorshipInvestment" | "zone" | "attachedTo" | "hostAbilitySelection" | "hostAbilitySnapshot" | "chosenSponsorshipRace" | "linkedInstanceId" | "continuous" | "printedDelta" | "enhancedFactionSeat" | "combatRestrictions" | "sustainedAbility" | "neutralizedAtGeneration" | "readySkips" | "entryGeneration" | "convertedCardType" | "convertedSubtypes" | "conversionMargin" | "readyCounterRound" | "readyHealingRound" | "effectCounters" | "resolutionDamageTurn" | "agendaQualificationReadyRound" | "actionStartPaymentTurn" | "actionDutyPaid" | "actionDutyOffered" | "discardOnDrawTurn" | "drawPenaltyTurn" | "councilPenaltyActive" | "racialHomeworldRace" | "loyaltyRace"> & {chaos?:number;controllerSeat?:string};
+  discardedEnhancement?: Pick<CardInstance, "namedEvent" | "sponsorshipInvestment" | "zone" | "attachedTo" | "hostAbilitySelection" | "hostAbilitySnapshot" | "chosenSponsorshipRace" | "linkedInstanceId" | "continuous" | "printedDelta" | "enhancedFactionSeat" | "combatRestrictions" | "sustainedAbility" | "neutralizedAtGeneration" | "readySkips" | "entryGeneration" | "convertedCardType" | "convertedSubtypes" | "conversionMargin" | "readyCounterRound" | "readyHealingRound" | "effectCounters" | "resolutionDamageTurn" | "agendaQualificationReadyRound" | "actionStartPaymentTurn" | "actionDutyPaid" | "actionDutyOffered" | "discardOnDrawTurn" | "drawPenaltyTurn" | "councilPenaltyActive" | "racialHomeworldRace" | "loyaltyRace"> & {chaos?:number;controllerSeat?:string};
   attachmentMove?:{from:string;fromGeneration:number;to:string;toGeneration:number};
   discardedChildren?: Array<{ id: string; zone: CardInstance["zone"]; generation: number }>;
   priorController?: string;
@@ -709,6 +710,9 @@ export interface GrantLink {
 }
 
 export interface TurnRuleEffect {
+  observedPlays?:number;
+  targetId?:string;
+  targetGeneration?:number;
   /** Fixed-at-sponsorship reductions, bound to the recipient entry rather than its controller. */
   sponsoredAbilityReductions?: Array<{id: string; generation: number; amounts: Partial<Record<AbilityName, number>>}>;
   actorSeat?: string;
@@ -777,6 +781,8 @@ export interface DiscardResponseBatch {
  prevention?:{offer:DiscardResponseOffer;remaining:string[]};
 }
 export interface MatchState {
+  globalShadowDiscounts?:Array<{amount:number;turn:number;sourceId:string;generation:number;cardActionId?:string}>;
+  sheridanSucceededSinclair?:boolean;
   cardPlayWindow?:{actor:string;sourceId:string;generation:number;kind:"event"|"aftermath";entry:"event"|"sponsor-target"|"arms-race"|"chaos"|"hindsight"|"aftermath";args:unknown[];targets:string[];factionTargets:string[];requiresShadow:boolean;requiresElder:boolean;marks:number;influence:number;rotations:Array<{id:string;generation:number}>;declined:string[];usedNames:string[];references:Record<string,number>;confirmed?:{id:string;generation:number};markCost?:{id:string;generation:number;mark:MarkName};costsPaid?:boolean};
   aftermathNegationBans?:Array<{name:string;seat:string;turn:number}>;
   verdictRevealPending?:boolean;

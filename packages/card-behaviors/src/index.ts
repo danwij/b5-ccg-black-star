@@ -4,13 +4,13 @@ import type { AbilityName, MarkName, CardType } from "@b5/rules-api";
 export const ORIGINAL_HOST_DAMAGE_PRINTINGS:ReadonlySet<string>=new Set(["owner:1081"]);
 
 /** Reviewed predicates for a filtered main-deck search. */
-export type DeckSearchFilter = "location" | "contingency" | "vorlon-requirement-or-picture" | "conspiracy-requirement" | "brakiri-ambassador" | "brakiri-character-or-fleet" | "character" | "character-enhancement" | "fleet-enhancement";
+export type DeckSearchFilter = "ranger-text" | "shadow-requirement" | "location" | "contingency" | "vorlon-requirement-or-picture" | "conspiracy-requirement" | "brakiri-ambassador" | "brakiri-character-or-fleet" | "character" | "character-enhancement" | "fleet-enhancement";
 
 export type CombatRestriction = "no-attacks-on-actor-characters" | "no-psi-attacks" | "no-attack" | "no-being-attacked" | "no-attack-damage" | "no-damage-when-attacked" | "no-large-fleet-attackers" | "ignore-leader-military";
 
 export type ConflictPolicyKind = "forbid-lost-aftermaths" | "stakes-marks" | "no-conflict-gains" | "dangerous-game" | "protect-aftermath" | "exclude-neutral" | "insufficient-support" | "intrigue-opposition" | "neutral-sponsor-cost";
 
-export type TurnRuleKind = "ignore-character-strife" | "no-conflict-income" | "open-conflict-declarations" | "no-victory-checks" | "event-cost-surcharge" | "no-free-draws" | "relaxation" | "doom-rotation-damage" | "same-race-attack-damage" | "fleet-severe-to-leader" | "unrest-play-surcharge" | "halve-sponsored-abilities" | "location-sponsorship" | "extra-card-conflict" | "catchup-draw" | "ignore-player-power" | "avert-tension" | "block-transfers" | "bogged-down" | "ignore-aftermath-outcome" | "no-conflicts" | "open-season" | "military-elder-fleets-only";
+export type TurnRuleKind = "protect-babylon-loss" | "next-card-saving" | "ban-shadow-plays" | "ban-vorlon-plays" | "discard-enhancement-eot" | "ignore-character-strife" | "no-conflict-income" | "open-conflict-declarations" | "no-victory-checks" | "event-cost-surcharge" | "no-free-draws" | "relaxation" | "doom-rotation-damage" | "same-race-attack-damage" | "fleet-severe-to-leader" | "unrest-play-surcharge" | "halve-sponsored-abilities" | "location-sponsorship" | "extra-card-conflict" | "catchup-draw" | "ignore-player-power" | "avert-tension" | "block-transfers" | "bogged-down" | "ignore-aftermath-outcome" | "no-conflicts" | "open-season" | "military-elder-fleets-only";
 
 
 export interface AbilityConversion { source: AbilityName; as: AbilityName; whenTrait?:string; }
@@ -174,6 +174,8 @@ export type EffectOp =
   | { op: "forceApplyInfluence"; basis: "fixed"; amount: number }
   | { op: "damageCharactersWithTrait"; trait: string; amount: number }
   | { op: "suppressTextUntilEot"; anyCard?: boolean }
+  | {op:"conditionalElderPlayBans"}
+  | {op:"enhancementUltimatum"}
   | { op: "purgeOneOfEachRepeatedMark" }
   | { op: "reduceAllAbilities"; amount: number; perTargetFactionMark?: MarkName; until: "endOfTurn" }
   | { op: "removeNormalDamage"; amount: number }
@@ -269,6 +271,7 @@ export type EffectOp =
   | { op: "startShadowWar" }
   | { op: "setBabylonInfluence"; amount: number }
   | { op: "sponsorDiscount"; amount: number }
+  | { op: "globalShadowPlayDiscount" }
   | { op: "replaceLimited" }
   | { op: "costProbe" }
   | { op: "fractionProbe" }
@@ -653,6 +656,7 @@ export interface EventBehavior {
   rotateAmbassadorAndTrait?: string;
   requireSupportingLocationConflict?: boolean;
   recordEffects?: boolean;
+  targetForeignEnhancement?:boolean;
   /** Mandatory printed-text purge; player chooses a controlled in-play source. */
   purgeMarkCost?: MarkName;
   influenceCost: number;
@@ -981,6 +985,12 @@ export type DamageProtectionSpec =
   | { kind: "reduce"; amount: number; targetRace: string; scope: "all-damage" | "attacked" };
 
 export interface CharacterBehavior {
+  entilzhaEntryGate?:boolean;
+  chooseReplacementAftermaths?:boolean;
+  sponsorUnionDiscount?:{characterRaces:string[];characterAmount:number;trait:string;traitAmount:number};
+  drakhSponsorPermission?:boolean;
+  isaFleetSponsorChaos?:boolean;
+  babylonSponsorSavingPerRemainingChaos?:number;
   eventNegation?:"jadoc"|"senator"|"sharrukin";
   cannotBePsiCorps?:boolean;
   factionForbidSponsorTraits?:string[];
@@ -1219,6 +1229,7 @@ export interface CharacterBehavior {
   extraApplyPerTurn?: number;
   /** Faction must possess at least this many marks among controlled characters to sponsor. */
   sponsorMarksRequired?: { mark: MarkName; amount: number };
+
   /** Optional discard-and-rotate discount while sponsoring or promoting a matching character (Acolyte). */
   optionalSponsorDiscount?: { amount: number; race: string; actions: Array<"sponsor" | "promote"> };
   /** Character Enhancements this character actually sponsors acquire Irrevocable for that entry. */
@@ -1324,6 +1335,9 @@ export interface GroupBehavior {
 /** Enhancement continuous / activated effects. */
 export interface HostBoostSpec { abilities: AbilityName[]; amount:number; influenceCost?:number; rotateSource?:boolean; hostActs?:boolean; oncePerTurn?:boolean; endDamage?:number; }
 export interface EnhancementBehavior {
+  nameNonShadowEventOnSponsor?:boolean;
+  shadowRequiredPlayDiscount?:number;
+
   mines?:boolean;
   hostTool?:"paired-purge"|"past-victories"|"planetary-defenses";
   hostChosenNonzeroAbilityBonus?:number;
@@ -2123,6 +2137,7 @@ export interface AftermathBehavior {
    * discard this aftermath at the end of that turn.
    */
   hostCannotHealNextTurn?: boolean;
+  disruptHostFactionAgenda?:boolean;
   /** Lamentations: host cannot participate in any conflict while attached. */
   hostCannotParticipate?: boolean;
   /** Lamentations: discard this aftermath when the next aftermath round opens. */
@@ -2452,6 +2467,11 @@ function behavior(entry: Behavior): Behavior {
 }
 
 const BASE_BEHAVIORS: readonly Behavior[] = [
+  behavior({id:"event.merchandising-b5",event:{influenceCost:1,target:"none",recordEffects:true,ops:[{op:"turnRule",kind:"protect-babylon-loss"},{op:"turnRule",kind:"next-card-saving"}]}}),
+  behavior({id:"event.their-own-destiny",event:{influenceCost:2,target:"none",recordEffects:true,ops:[{op:"conditionalElderPlayBans"}]}}),
+  behavior({id:"event.tenuous-control",event:{influenceCost:3,target:"any-in-play",targetForeignEnhancement:true,recordEffects:true,ops:[{op:"enhancementUltimatum"}]}}),
+  behavior({id:"enhancement.vorlon-order",enhancement:{global:true,sponsorMarksRequired:{mark:"vorlon",amount:7},nameNonShadowEventOnSponsor:true}}),
+  behavior({id:"aftermath.disarray",aftermath:{needsWon:null,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,target:"any-ambassador",simpleAmbassadorTarget:true,validateTargetEntries:true,remainsInPlay:true,disruptHostFactionAgenda:true,ops:[]}}),
   behavior({id:"agenda.transcendence",agenda:{hidden:false,major:true,blocksStandardVictory:true,sponsorMinimumInfluence:20,powerFromFactionMarks:["destiny","shadow","vorlon"],ignoreInfluenceOnlyPower:true,victoryUniqueHighestPower:true,activated:{rotate:true,target:"any-in-play",targetNonIrrevocableEnhancement:true,validateTargets:true,ops:[{op:"discardEnhancementReversibly"}]}}}),
 
   behavior({id:"enhancement.elder-races-triumph",enhancement:{global:true,elderMarkVictoryThreshold:50}}),
@@ -2735,6 +2755,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"character.centauri-telepath",character:{activated:{rotate:true,target:"faction",allowSelfFactionTarget:true,validateTargets:true,ops:[{op:"inspectRandomHandAndTop",amount:3}]}}}),
   behavior({id:"group.the-family-zathras",group:{familyZathras:true,activated:{rotate:true,target:"none",validateTargets:true,ops:[{op:"recoverZathras"}]}}}),
   behavior({id:"character.zathras-who-was",character:{zathrasReplacement:true,entryDestinyTransfer:true,activated:{rotate:true,influenceCost:3,target:"faction",validateTargets:true,ops:[{op:"turnRule",kind:"no-free-draws"}]}}}),
+  behavior({id:"character.morden",character:{sponsorMarksRequired:{mark:"shadow",amount:3},abilityPerOwnMark:{ability:"intrigue",mark:"shadow",amount:1},activated:{rotate:true,target:"none",validateTargets:true,ops:[{op:"globalShadowPlayDiscount"}]}}}),
+  behavior({id:"enhancement.shadow-medallion",enhancement:{targetFaction:true,sponsorMarksRequired:{mark:"shadow",amount:2},shadowRequiredPlayDiscount:1,activated:{anyPlayer:true,beneficiaryOnly:true,rotate:false,allowRotated:true,discardSelf:true,target:"none",validateTargets:true,ops:[{op:"filteredDeckSearch",filter:"shadow-requirement",selection:"choose",count:1}]}}}),
+  behavior({id:"character.entilzha-delenn",character:{canReplaceNamed:["Delenn Transformed"],mustReplaceNamed:["Delenn Transformed"],transferReplacementAttachments:true,transferReplacementMarks:true,replacementAttachmentTypes:["enhancement","contingency","aftermath"],chooseReplacementAftermaths:true,sponsorUnionDiscount:{characterRaces:[],characterAmount:0,trait:"Ranger",traitAmount:4},activated:{rotate:true,target:"none",validateTargets:true,ops:[{op:"filteredDeckSearch",filter:"ranger-text",selection:"first",count:1}]}}}),
+  behavior({id:"character.entilzha",character:{sponsorMarksRequired:{mark:"vorlon",amount:3},entilzhaEntryGate:true,inherentTraits:["Ranger One"],sponsorUnionDiscount:{characterRaces:["Human","Minbari"],characterAmount:2,trait:"Ranger",traitAmount:4}}}),
+  behavior({id:"character.samuel-drake",character:{drakhSponsorPermission:true,isaFleetSponsorChaos:true,babylonSponsorSavingPerRemainingChaos:4}}),
   behavior({id:"character.jadoc",character:{eventNegation:"jadoc"}}),
   behavior({id:"character.senator-young",character:{eventNegation:"senator"}}),
   behavior({id:"character.sharrukin",character:{eventNegation:"sharrukin"}}),

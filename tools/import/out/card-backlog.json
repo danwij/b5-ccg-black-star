@@ -2,10 +2,138 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 554,
-  "assessedBlockedCount": 37,
-  "unreviewedCount": 517,
+  "blockedCount": 544,
+  "assessedBlockedCount": 39,
+  "unreviewedCount": 505,
   "tasks": [
+    {
+      "id": "play-controls-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:897",
+          "name": "Merchandising B5",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Babylon 5 cannot lose any more influence this turn.  The next card you play is reduced in cost by 2 influence (to a minimum of 0)."
+        },
+        {
+          "id": "owner:1518",
+          "name": "Their Own Destiny",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "If Babylon 5's influence is greater than Shadow Influence, no cards requiring Shadow Marks may be played for the rest of the turn.  If Babylon 5's influence is greater than Vorlon Influence, no cards requiring Vorlon Marks may be played for the rest of the turn."
+        },
+        {
+          "id": "owner:1635",
+          "name": "Vorlon Order",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "Requires 7 Vorlon Marks to sponsor.  When sponsored, name an event that does not require Shadow Marks to play.  That event cannot be played while this enhancement remains in play."
+        },
+        {
+          "id": "owner:377",
+          "name": "Disarray",
+          "type": "aftermath",
+          "coverage": "enabled",
+          "effectiveText": "Any agenda in the target ambassador's faction is blanked and any marks provided by that agenda are ignored.  The faction cannot sponsor, discard or replace their agenda.  Discard this aftermath at the end of the next turn."
+        },
+        {
+          "id": "owner:1468",
+          "name": "Tenuous Control",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Target an enhancement that targets a card in another player's faction or that targets that faction as a whole. The enhancement's owner must either blank the enhancement for the rest of the turn, or discard it at the end of the turn."
+        }
+      ],
+      "capability": "Scoped play prohibitions, next-card savings, agenda disruption and owner-selected blanking/discard continuations",
+      "evidence": "docs/play-controls-five.md; R1 Costs/Contingencies/blanking; R2:p89:e5,p108:e1",
+      "gap": "IN PROGRESS: fixed five from starting pool 1167 enabled /549 blocked /13 linked. Preserve completed elder-sponsorship-five; finish this batch's full validation, reports and audit before selecting another.",
+      "acceptance": "Native all-type play legality and prices; exact next-card consumption; fixed independent elder comparisons; live named event ban and source generations; agenda marks/entry locks/next-turn expiry; owner versus controller choices; reversible delayed discard and snapshots.",
+      "blockedCount": 0
+    },
+    {
+      "id": "elder-sponsorship-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:455",
+          "name": "Entil'zha Delenn",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Must replace Delenn Transformed, transferring all enhancements, contingencies, marks, and any aftermaths that you choose. Rotate to search your deck and take into your hand the first card you find with \"Ranger\" (boldface) in its effect text. Shuffle your deck afterwards. You may sponsor Ranger cards at -4 cost."
+        },
+        {
+          "id": "owner:456",
+          "name": "Entil'zha",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Requires 3 Vorlon Marks to sponsor.  You may sponsor Entil'zha only after Sheridan has replaced Sinclair.  You may sponsor Human and Minbari characters at -2 cost, and Ranger cards at -4 cost."
+        },
+        {
+          "id": "owner:940",
+          "name": "Morden",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Requires 3 Shadow Marks to sponsor.  Morden gains +1 Intrigue for each Shadow Mark he has.  Rotate Morden to reduce the cost of any card providing or requiring Shadow Marks by the number of Shadow Marks he has (minimum cost 0)."
+        },
+        {
+          "id": "owner:1271",
+          "name": "Samuel Drake",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Any Drakh character may sponsor Samuel Drake at normal cost. Whenever an ISA member sponsors a fleet, place a Chaos Token on Samuel Drake, or 2 Chaos Tokens if it is a Babylon 5 Fleet. Samuel Drake may sponsor Babylon 5 fleets at -4 cost; reduce this discount by one (to a minimum of zero) for each Chaos Token on Samuel Drake."
+        },
+        {
+          "id": "owner:1331",
+          "name": "Shadow Medallion",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "Requires 2 Shadow Marks to play.  Reduce your cost to play any card which requires Shadow Marks by 1. You may discard this enhancement to go through your deck and select a card which requires Shadow Marks.  Place that card in your hand then shuffle your deck."
+        }
+      ],
+      "capability": "Marked-play pricing, source-specific sponsorship permissions, Ranger discounts/search, historical admissions and optional replacement attachments",
+      "evidence": "docs/elder-sponsorship-five.md; R1 costs/replacement/Ranger One; R2:p38:e3-e7,p75:e1-e3,p96:e7/e10-e11,p107:e6-e7,p108:e1",
+      "gap": "COMPLETE: 37 native plus five MatchSession checks; full regression 30,249 tests /369 files, all 20,454 matrix cases including 236 owned cases, zero failures/skips; compiler and both shipped-deck tests passed. Pool 1167 enabled /549 blocked /13 linked. Exact-five audit preserves external owner:440 provenance and tracked baseline from commit 8663848. No unfinished work; stop after this batch.",
+      "acceptance": "Separate global Morden action and fixed-turn amount; requirements versus providing marks, purge requirements and presence gates; foreign enhancement beneficiary; private searches, mandatory and optional attachment transfers with generation checks and discard-order continuation; independent Ranger discounts, global Ranger One identity, Honored Position exception, persistent Sheridan history, Drakh source selection and ISA fleet sponsor tokens.",
+      "blockedCount": 0
+    },
+    {
+      "id": "ancient-enemies-multitarget-pricing",
+      "category": "rules-clarification-needed",
+      "cards": [
+        {
+          "id": "owner:73",
+          "name": "Ancient Enemies",
+          "type": "enhancement",
+          "coverage": "blocked",
+          "effectiveText": "The cost to target any card in a faction or that faction as a whole with a card requiring Shadow Marks is reduced by 1 for each 2 Vorlon Marks in the target's faction.  The cost to target any card in a faction or that faction as a whole with a card requiring Vorlon Marks is reduced by 1 for each 2 Shadow Marks in the target's faction."
+        }
+      ],
+      "capability": "Target-faction elder-mark discounts for all card-entry pipelines",
+      "evidence": "docs/elder-sponsorship-five.md; printed text; C49 target identities",
+      "gap": "Keep blocked: resolve how one card's price combines discounts from multiple independently targeted factions. Do not silently assume a sum or maximum.",
+      "acceptance": "Reviewed multi-faction rule, one-card versus several applications, all play entry methods and target-specific cost previews.",
+      "blockedCount": 1
+    },
+    {
+      "id": "vorlon-eight-mark-normal-cost",
+      "category": "rules-clarification-needed",
+      "cards": [
+        {
+          "id": "owner:1645",
+          "name": "Vorlon",
+          "type": "character",
+          "coverage": "blocked",
+          "effectiveText": "Multiple. Requires 5 Vorlon Marks to sponsor. Any player with 8 Vorlon Marks may sponsor this character at normal cost. May use half his Psi as Diplomacy, Intrigue, or Military. Cannot be blanked. Each Ready Round, remove 2 points of damage or severe damage from this character. Cannot participate in a conflict unless it requires Shadow or Vorlon Marks."
+        }
+      ],
+      "capability": "Five-mark admission versus eight-mark normal-cost sponsorship permission",
+      "evidence": "docs/elder-sponsorship-five.md; R2:p18:e5,p108:e7,p133:e11",
+      "gap": "Keep blocked: the specific eight-mark permission/racial-multiplier interaction needs a narrower ruling than the general Vorlon double-cost entries. Half-Psi conversion and Ready healing remain implementation work, not an unlock.",
+      "acceptance": "Source-backed racial pricing and marks, meaningful half-Psi use, choice of normal/severe healing, cannot-blank and participation requirement gates.",
+      "blockedCount": 1
+    },
     {
       "id": "negation-windows-five",
       "category": "extension-needed",
@@ -6028,12 +6156,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:73",
-      "name": "Ancient Enemies",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:78",
       "name": "Anna Sheridan",
       "type": "character",
@@ -6568,12 +6690,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:377",
-      "name": "Disarray",
-      "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:387",
       "name": "Divide and Conquer",
       "type": "conflict",
@@ -6655,18 +6771,6 @@
       "id": "owner:445",
       "name": "Empathy",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:456",
-      "name": "Entil'zha",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:455",
-      "name": "Entil'zha Delenn",
-      "type": "character",
       "category": "unreviewed"
     },
     {
@@ -7582,12 +7686,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:897",
-      "name": "Merchandising B5",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:916",
       "name": "Mindwalkers",
       "type": "enhancement",
@@ -7621,12 +7719,6 @@
       "id": "owner:938",
       "name": "Monopoly",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:940",
-      "name": "Morden",
-      "type": "character",
       "category": "unreviewed"
     },
     {
@@ -8248,12 +8340,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1271",
-      "name": "Samuel Drake",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1273",
       "name": "Sanctity of The Mind",
       "type": "event",
@@ -8328,12 +8414,6 @@
     {
       "id": "owner:1330",
       "name": "Shadow Implants",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1331",
-      "name": "Shadow Medallion",
       "type": "enhancement",
       "category": "unreviewed"
     },
@@ -8572,12 +8652,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1468",
-      "name": "Tenuous Control",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1470",
       "name": "Terror Tactics",
       "type": "agenda",
@@ -8683,12 +8757,6 @@
       "id": "owner:1514",
       "name": "The Upper Hand",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1518",
-      "name": "Their Own Destiny",
-      "type": "event",
       "category": "unreviewed"
     },
     {
@@ -8878,21 +8946,9 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1645",
-      "name": "Vorlon",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1633",
       "name": "Vorlon Dreams",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1635",
-      "name": "Vorlon Order",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {
