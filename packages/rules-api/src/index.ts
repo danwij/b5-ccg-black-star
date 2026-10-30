@@ -255,6 +255,8 @@ export interface LegalDecisionDescription {
 }
 
 export interface PublicCard {
+  /** Publicly chosen protection link; hidden or departed target identities stay concealed. */
+  protection?:{targetRef?:string;targetLabel:string;targetPresent:boolean};
   /** Authorized, currently possessed acquired bold text; raw catalog text remains unchanged. */
   acquiredTraits?: string[];
   /** Current racial loyalty, independently of the catalog printing. */

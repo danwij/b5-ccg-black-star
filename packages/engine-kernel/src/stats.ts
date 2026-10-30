@@ -476,12 +476,24 @@ export function tableCharacterResistance(state:MatchState,card:CardInstance,cata
 }
 
 /** Effective influence rating including continuous location Free Trade bonuses. */
+/** Distinct active diplomatic states, independent of the reconciled application ledger. */
+export function diplomaticRatingBonusFor(state:MatchState,entry:FactionState,catalog:Map<string,CardDefinition>):number {
+  if(entry.eliminated || !state.relations.some(r=>r.ratingBonus && r.parties.includes(entry.seatId)))return 0;
+  const groups=new Map<string,number>();
+  for(const relation of state.relations){
+    if(!relation.ratingBonus || !relation.parties.includes(entry.seatId) || !(relation.kind==="free-trade"?activeFreeTrade(state,relation,catalog):diplomaticStateActive(state,relation)))continue;
+    const key=relation.treaty?.id??relation.id;groups.set(key,Math.max(groups.get(key)??0,relation.ratingBonus));
+  }
+  return [...groups.values()].reduce((n,value)=>n+value,0);
+}
+
 export function effectiveInfluenceRating(
   state: MatchState,
   entry: FactionState,
   catalog: Map<string, CardDefinition>,
 ): number {
   let bonus = state.isa.exists && state.isa.members.includes(entry.seatId) ? 2*activeIsaAftermaths(state,catalog,"free-trade").length : 0;
+  bonus+=diplomaticRatingBonusFor(state,entry,catalog)-(entry.diplomaticRatingBonus??0);
   const hasFreeTrade = state.relations.some(
     (relation) => activeFreeTrade(state,relation,catalog) && relation.parties.includes(entry.seatId),
   );

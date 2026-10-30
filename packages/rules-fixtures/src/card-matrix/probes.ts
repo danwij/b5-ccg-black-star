@@ -1,3 +1,4 @@
+import {humanRefs,probeHuman} from "../human-completion-five-fixtures";
 import {outcomeRefs,probeOutcome} from "../lasting-outcomes-five-fixtures";
 import {playControlRefs,probePlayControls} from "../play-controls-five-fixtures";
 import {elderRefs,probeElderSponsorship} from "../elder-sponsorship-five-fixtures";
@@ -383,6 +384,7 @@ export function probeSpot(plan: CardTestPlan): void {
  * attack exchange / participation / influence floors.
  */
 export function probeCore(plan: CardTestPlan): void {
+  if(humanRefs[plan.card.id]){probeHuman(plan.card);return;}
   if(outcomeRefs[plan.card.id]){probeOutcome(plan.card);return;}
   if(playControlRefs[plan.card.id]){probePlayControls(plan.card);return;}
   if(elderRefs[plan.card.id]){probeElderSponsorship(plan.card);return;}
@@ -524,6 +526,7 @@ export function probeCore(plan: CardTestPlan): void {
  * Also asserts the nearest illegal neighbor when a target kind exists.
  */
 export function probeMechanism(plan: CardTestPlan): void {
+  if(humanRefs[plan.card.id]){probeHuman(plan.card);return;}
   if(outcomeRefs[plan.card.id]){probeOutcome(plan.card);return;}
   if(playControlRefs[plan.card.id]){probePlayControls(plan.card);return;}
   if(elderRefs[plan.card.id]){probeElderSponsorship(plan.card);return;}
@@ -2637,6 +2640,7 @@ export function probeMechanism(plan: CardTestPlan): void {
  * Asserts type eligibility and, for fleet-AOE aftermaths, that each fleet is a participant target.
  */
 export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefinition, interactType: CardType): void {
+  if(humanRefs[plan.card.id]){probeHuman(plan.card,counterpart);return;}
   if(outcomeRefs[plan.card.id]){probeOutcome(plan.card,counterpart);return;}
   if(playControlRefs[plan.card.id]){probePlayControls(plan.card,counterpart);return;}
   if(elderRefs[plan.card.id]){probeElderSponsorship(plan.card,counterpart);return;}
@@ -3058,6 +3062,7 @@ export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefini
  * Layer: property — short sequence keeps invariants after the card is in the match.
  */
 export function probeProperty(plan: CardTestPlan): void {
+  if(humanRefs[plan.card.id]){probeHuman(plan.card);return;}
   if(outcomeRefs[plan.card.id]){probeOutcome(plan.card);return;}
   if(playControlRefs[plan.card.id]){probePlayControls(plan.card);return;}
   if(elderRefs[plan.card.id]){probeElderSponsorship(plan.card);return;}

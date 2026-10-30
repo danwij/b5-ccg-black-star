@@ -1,22 +1,22 @@
 # Generated blocked-card inventory
 
-Generated: 2026-10-30T19:17:24.841Z
+Generated: 2026-10-30T21:37:01.306Z
 
 ## Totals
 
 | State | Count |
 | --- | ---: |
-| Enabled | 1177 |
-| Blocked | 539 |
+| Enabled | 1182 |
+| Blocked | 534 |
 | Overlay-linked (normalized) | 13 |
 | Owner printings | 1729 |
 
 ## Blocked by primary type
 
-- **conflict**: 132
+- **conflict**: 129
 - **event**: 102
-- **enhancement**: 87
-- **character**: 75
+- **enhancement**: 86
+- **character**: 74
 - **agenda**: 49
 - **aftermath**: 38
 - **contingency**: 23
@@ -26,16 +26,16 @@ Generated: 2026-10-30T19:17:24.841Z
 
 ## Blocked by triage bucket (multi-label)
 
-- **influence-economy**: 176
-- **activated-rotate**: 158
+- **influence-economy**: 172
+- **activated-rotate**: 157
 - **marks**: 132
-- **conflict-declare**: 132
-- **sponsorship-replace**: 127
-- **damage-attack**: 95
+- **conflict-declare**: 129
+- **sponsorship-replace**: 126
+- **damage-attack**: 94
 - **enhancement-attach**: 75
 - **aftermath-targeting**: 74
 - **agenda**: 74
-- **vote-isa-war-civil**: 46
+- **vote-isa-war-civil**: 45
 - **search-shuffle**: 39
 - **contingency**: 34
 - **complex-unclassified**: 25
@@ -43,7 +43,7 @@ Generated: 2026-10-30T19:17:24.841Z
 
 ## Blocked by reason class
 
-- **needs-manual-worksheet**: 539
+- **needs-manual-worksheet**: 534
 
 ## Sample blocked rows (first 80 by type then name)
 
@@ -130,4 +130,4 @@ Generated: 2026-10-30T19:17:24.841Z
 | agenda | Subvert the Nexus | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, activated-rotate, agenda] wave=blocked |
 | agenda | Telepath Colony | — | Blocked: Needs manual behavior worksheet. buckets=[activated-rotate, agenda] wave=blocked |
 
-_Full blocked set: 539 definitions in owner-pool.json with coverage blocked._
+_Full blocked set: 534 definitions in owner-pool.json with coverage blocked._

@@ -13,6 +13,7 @@ export function conflictCanRewardFaction(state:MatchState,conflict:ConflictState
  if(behavior?.elderTargetReward && behavior.elderTargetReward.gain>0 && seatId===conflict.initiatorSeat)return true;
  if(behavior?.rewardUniqueLeadingSideInfluence && behavior.rewardUniqueLeadingSideInfluence>0 || behavior?.rewardSupportExtremes && behavior.rewardSupportExtremes.gain>0)return true;
  const targetCard=state.instances[conflict.targetCardId??conflict.targetLocationId??""],target=conflict.targetFactionSeat??(!targetCard?.uncontrolledGlobal?targetCard?.controllerSeat:undefined),actor=conflict.initiatorSeat;
+ if((behavior?.exchangeOutcomeInfluence || behavior?.racialTreaty==="alliance") && (seatId===actor || seatId===target))return true;
  if(conflict.war && !conflict.targetLocationId && target && seatId===actor)return true;
  if(behavior?.verdict && seatId===actor)return true;
  if(behavior?.verdict==="saber-rattling" && seatId===target)return true;

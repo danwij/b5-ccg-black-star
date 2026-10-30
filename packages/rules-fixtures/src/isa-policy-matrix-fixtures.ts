@@ -19,7 +19,7 @@ export function probeIsaPolicy(id:string,peer?:CardDefinition){
    if(peer?.primaryType==="conflict"){
     c.behaviorId=peer.behaviorRefsByRuleset["published-original-v1"];const effect=getBehavior(c.behaviorId)?.conflict;c.type=effect?.conflictType??"diplomacy";c.alternateParticipationAbilities=["military"];c.targetFactionSeat=NARN;c.war=effect?.war??false;
     const losses=[...(effect?.onWin??[]),...(effect?.onLose??[]),...(effect?.winMarginOps?.ops??[])].some(op=>["loseInfluence","transferInfluenceFromTarget","transferInfluence","loseInfluenceExceptActor","initiatorLoseInfluence","initiatorLoseInfluenceIfSupportZero","loseInfluencePerFactionMarks","loseInfluencePerFactionDoomMarks"].includes(op.op));
-    expect(s.engine["universalPolicemanOpposition"](c)).toBe(losses||c.war||effect?.rewardNonLeadingSidesLoseInfluence?before:0);
+    expect(s.engine["universalPolicemanOpposition"](c)).toBe(losses||c.war||effect?.rewardNonLeadingSidesLoseInfluence||effect?.exchangeOutcomeInfluence?before:0);
    }
    s.subject.suppressed=true;expect(s.engine["universalPolicemanOpposition"](c)).toBe(0);
   }

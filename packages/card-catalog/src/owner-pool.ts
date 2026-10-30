@@ -106,6 +106,7 @@ function toDefinition(face: OwnerCardFace, entry: TriageEntry): CardDefinition {
   const behaviorId = coverage === "enabled" ? mappedBehavior : undefined;
   const text = face.rulesText.trim() || face.boldText.trim() || face.name;
   const note =
+    [64,735,1088,1473,1553].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/human-completion-five.md; phase4-human-completion-five.test.ts; human-completion-five-choice.test.ts; R1 States, marks, attacks and resolution; R2:p7:e2-e5,p57:e11-e12,p58:e1-e4,p126:e10.` :
     [3,551,387,515,463].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/lasting-outcomes-five.md; phase4-lasting-outcomes-five.test.ts; lasting-outcomes-five-choice.test.ts; R1 conflict resolution/conversion/economy; R2:p3:e4.` :
     [897,1518,1635,377,1468].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/play-controls-five.md; phase4-play-controls-five.test.ts; play-controls-five-choice.test.ts; R1 costs/blanking/aftermaths; R2:p89:e5,p108:e1.` :
     [455,456,940,1271,1331].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/elder-sponsorship-five.md; phase4-elder-sponsorship-five.test.ts; elder-sponsorship-five-choice.test.ts; R1 costs/replacement/Ranger One; R2:p38:e3-e7,p75:e1-e3,p96:e7/e10-e11,p107:e6-e7,p108:e1.` :

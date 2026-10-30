@@ -3132,7 +3132,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target another race with whom you have a mutual tension of 1 and no Alliance.   If successful, there is a state of Alliance between your two races.  You each gain +1 influence for each 5 influence your ally has. If your two races ever go to war, the state of Alliance ends and you each lose 1 influence for each 5 influence your ally has."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.alliance"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "alliance.webp"
@@ -3149,9 +3151,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.alliance; docs/human-completion-five.md; phase4-human-completion-five.test.ts; human-completion-five-choice.test.ts; R1 States, marks, attacks and resolution; R2:p7:e2-e5,p57:e11-e12,p58:e1-e4,p126:e10.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -37840,7 +37842,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "John Sheridan may replace Jeffrey Sinclair.  Whenever John Sheridan gains a mark of a type he does not have, he gains an additional mark of that type.  Rotate John Sheridan as an action and play a conflict card.  You must apply 3 influence (in addition to any other requirements) for each prior action you have had this turn to initiate this additional conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.john-sheridan"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "john_sheridan.webp"
@@ -37857,9 +37861,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, activated-rotate] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.john-sheridan; docs/human-completion-five.md; phase4-human-completion-five.test.ts; human-completion-five-choice.test.ts; R1 States, marks, attacks and resolution; R2:p7:e2-e5,p57:e11-e12,p58:e1-e4,p126:e10.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -56004,7 +56008,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a character you control and choose a character for him to protect.  If ready and not neutralized, target character takes damage in place of the protected character when the protected character is attacked during a Diplomacy conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.personal-protection"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "personal_protection.webp"
@@ -56021,9 +56027,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: enhancement.personal-protection; docs/human-completion-five.md; phase4-human-completion-five.test.ts; human-completion-five-choice.test.ts; R1 States, marks, attacks and resolution; R2:p7:e2-e5,p57:e11-e12,p58:e1-e4,p126:e10.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -75739,7 +75745,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a faction of another race.  Characters of your two races apply double Diplomacy during resolution.  Your target may choose (at initiation) to allow Military to support or oppose this conflict. If successful, gain +1 influence, and if you win by 5 or more your target loses 1 influence.  If it fails, exchange recipients of these effects."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.test-their-mettle"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "test_their_mettle.webp"
@@ -75756,9 +75764,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.test-their-mettle; docs/human-completion-five.md; phase4-human-completion-five.test.ts; human-completion-five-choice.test.ts; R1 States, marks, attacks and resolution; R2:p7:e2-e5,p57:e11-e12,p58:e1-e4,p126:e10.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -79831,7 +79839,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target another race with whom you have a mutual tension of 3 or less and no Free Trade state.  Characters of your two races apply double Diplomacy during resolution.  If successful, there exists a state of Free Trade between your two races.  While this state is in effect, factions of your two races each have +1 influence rating."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.trade-pact"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "trade_pact.webp"
@@ -79848,9 +79858,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, vote-isa-war-civil, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.trade-pact; docs/human-completion-five.md; phase4-human-completion-five.test.ts; human-completion-five-choice.test.ts; R1 States, marks, attacks and resolution; R2:p7:e2-e5,p57:e11-e12,p58:e1-e4,p126:e10.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

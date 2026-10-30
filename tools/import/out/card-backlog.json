@@ -2,10 +2,102 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 539,
-  "assessedBlockedCount": 38,
-  "unreviewedCount": 501,
+  "blockedCount": 534,
+  "assessedBlockedCount": 43,
+  "unreviewedCount": 491,
   "tasks": [
+    {
+      "id": "near-ready-decks-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:1692",
+          "name": "William Morgan Clark",
+          "type": "character",
+          "coverage": "blocked",
+          "effectiveText": "Your faction's unrest begins at 2. You cannot play Presidential Coup unless you have at least 4 Inner Circle characters."
+        },
+        {
+          "id": "owner:287",
+          "name": "Councilor Na'Far",
+          "type": "character",
+          "coverage": "blocked",
+          "effectiveText": "Replace Na'Far if he is your ambassador and each race being played has a tension toward you of 3 or less. Transfer all attached cards and marks. Councilor Na'Far gains +1 damage resistance for every player whose race has a tension toward you of 2 or less. Count +1 power for each race being played with whom you have mutual tensions of 1. All characters you control are loyal to the Narn race (ignore their other racial loyalties). You may not count power from race-specific agendas."
+        },
+        {
+          "id": "owner:1613",
+          "name": "Va'Kal",
+          "type": "character",
+          "coverage": "blocked",
+          "effectiveText": "Whenever Kha'Ri Officer's Diplomacy increases as a result of an Aftermath, he gains an equal permanent increase to his Intrigue."
+        },
+        {
+          "id": "owner:557",
+          "name": "Fulcrum of Power",
+          "type": "agenda",
+          "coverage": "blocked",
+          "effectiveText": "Your cost to sponsor Neutral and Non-Aligned characters is reduced by 1.  You may apply additional influence each turn equal to the number of different Non-Aligned species in your Inner Circle.  Each time there is a Babylon 5 vote and the Non-Aligned vote breaks a tie, gain +1 power."
+        },
+        {
+          "id": "owner:1077",
+          "name": "Peaceful Unification",
+          "type": "agenda",
+          "coverage": "blocked",
+          "effectiveText": "Your ambassador gains +3 Diplomacy while opposing conflicts targeting your faction. Neutral characters you control gain +1 to their highest ability. Count each race that has a tension toward you of 1 as 1 power, and count each state of alliance you are in as 1 power."
+        }
+      ],
+      "capability": "Next deck-priority candidates: finish Human home politics, Narn home peace and Non-Aligned coalition",
+      "evidence": "Read-only default-decks.sqlite deck_card/deck and tools/default-decks/seed.json; docs/human-completion-five.md",
+      "gap": "Not started. After human-completion-five these are exactly the remaining 1+2+2 blockers in three existing decks. Verify source decisions before selecting the next scheduled batch; do not pad with out-of-deck cards or alter deck lists.",
+      "acceptance": "Complete every printed clause and choice for William Morgan Clark, Councilor Na'Far, Va'Kal, Fulcrum of Power and Peaceful Unification; source-led legal/illegal/interactions/snapshot/reversal, all five matrix layers, full regressions and exact-five audit.",
+      "blockedCount": 5
+    },
+    {
+      "id": "human-completion-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:64",
+          "name": "Alliance",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "Target another race with whom you have a mutual tension of 1 and no Alliance.   If successful, there is a state of Alliance between your two races.  You each gain +1 influence for each 5 influence your ally has. If your two races ever go to war, the state of Alliance ends and you each lose 1 influence for each 5 influence your ally has."
+        },
+        {
+          "id": "owner:735",
+          "name": "John Sheridan",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "John Sheridan may replace Jeffrey Sinclair.  Whenever John Sheridan gains a mark of a type he does not have, he gains an additional mark of that type.  Rotate John Sheridan as an action and play a conflict card.  You must apply 3 influence (in addition to any other requirements) for each prior action you have had this turn to initiate this additional conflict."
+        },
+        {
+          "id": "owner:1088",
+          "name": "Personal Protection",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "Target a character you control and choose a character for him to protect.  If ready and not neutralized, target character takes damage in place of the protected character when the protected character is attacked during a Diplomacy conflict."
+        },
+        {
+          "id": "owner:1473",
+          "name": "Test Their Mettle",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "Target a faction of another race.  Characters of your two races apply double Diplomacy during resolution.  Your target may choose (at initiation) to allow Military to support or oppose this conflict. If successful, gain +1 influence, and if you win by 5 or more your target loses 1 influence.  If it fails, exchange recipients of these effects."
+        },
+        {
+          "id": "owner:1553",
+          "name": "Trade Pact",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "Target another race with whom you have a mutual tension of 3 or less and no Free Trade state.  Characters of your two races apply double Diplomacy during resolution.  If successful, there exists a state of Free Trade between your two races.  While this state is in effect, factions of your two races each have +1 influence rating."
+        }
+      ],
+      "capability": "Complete existing human-diplomacy deck: racial diplomatic states, first-new-mark replacement, ordinary extra-conflict initiation and mandatory personal protection",
+      "evidence": "docs/human-completion-five.md; R1 States/marks/damage; R2:p7:e2-e5,p57:e11-e12,p58:e1-e4,p126:e10",
+      "gap": "COMPLETE: all 30,720 tests /375 files and 20,796 matrix cases passed, including 86 new-printing cases; targeted 130 matrix cases and 110 focused regressions passed, with compiler, both deck tests and exact-five 1729-definition audit. Pool 1182 enabled /534 blocked /13 linked. Human-diplomacy now has zero blocked printings. No unfinished work; next scheduled invocation may select the near-ready-decks-five candidates.",
+      "acceptance": "Mutual directed tensions, fixed pre-reward snapshots, state termination and all-faction Free Trade; actual legal hand conflict choices/costs; first-new-mark conversion/symbolic exceptions; target-at-initiation Military choice; resolution-only racial Diplomacy; generation-bound mandatory damage redirection without rotation and discard reversal.",
+      "blockedCount": 0
+    },
     {
       "id": "lasting-outcomes-five",
       "category": "extension-needed",
@@ -6165,12 +6257,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:64",
-      "name": "Alliance",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:66",
       "name": "Alwyn",
       "type": "character",
@@ -6552,12 +6638,6 @@
       "id": "owner:283",
       "name": "Corporations Go On",
       "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:287",
-      "name": "Councilor Na'Far",
-      "type": "character",
       "category": "unreviewed"
     },
     {
@@ -6999,12 +7079,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:557",
-      "name": "Fulcrum of Power",
-      "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:558",
       "name": "Full Mobilization",
       "type": "agenda",
@@ -7362,12 +7436,6 @@
       "id": "owner:722",
       "name": "It Stops Here",
       "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:735",
-      "name": "John Sheridan",
-      "type": "character",
       "category": "unreviewed"
     },
     {
@@ -7971,12 +8039,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1077",
-      "name": "Peaceful Unification",
-      "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1079",
       "name": "Penultimate Revenge",
       "type": "conflict",
@@ -7991,12 +8053,6 @@
     {
       "id": "owner:1083",
       "name": "Personal Crusade",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1088",
-      "name": "Personal Protection",
       "type": "enhancement",
       "category": "unreviewed"
     },
@@ -8679,12 +8735,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1473",
-      "name": "Test Their Mettle",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1477",
       "name": "The Chosen Ones",
       "type": "event",
@@ -8841,12 +8891,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1553",
-      "name": "Trade Pact",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1561",
       "name": "Trial By Fire",
       "type": "conflict",
@@ -8940,12 +8984,6 @@
       "id": "owner:1612",
       "name": "VIP Involvement",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1613",
-      "name": "Va'Kal",
-      "type": "character",
       "category": "unreviewed"
     },
     {
@@ -9047,12 +9085,6 @@
     {
       "id": "owner:1691",
       "name": "William Edgars",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1692",
-      "name": "William Morgan Clark",
       "type": "character",
       "category": "unreviewed"
     },

@@ -1223,6 +1223,9 @@ export interface CharacterBehavior {
   destinyToDiplomacyLeadership?: boolean;
   /** Rotate to initiate an additional conflict this Action Round. */
   initiateConflictExtra?: boolean;
+  firstNewMarkExtra?: number;
+  initiateHandConflictExtra?: boolean;
+  replaceForeignNamed?:boolean;
   /** Lorien: replace John Sheridan ambassador with Sheridan Reborn from hand. */
   replaceSheridanReborn?: boolean;
   /** Character may not declare ordinary conflict-participant attacks. */
@@ -1549,6 +1552,7 @@ export interface EnhancementBehavior {
   squadron?: boolean;
   /** Host type required when sponsored (prompts attach). */
   attachTo?: "fleet" | "character" | "location" | "any-in-play";
+  personalProtection?: boolean;
   /** Forced Impairment: host effect text is blank while this enhancement remains attached. */
   blankHostWhileAttached?: boolean;
   /**
@@ -1750,12 +1754,18 @@ export interface CrusadeBehavior {
 }
 
 export interface ConflictBehavior {
+  inspectionVerdict?:"deep-scan"|"no-surprises"|"plans"|"statement";
+  exposedDeadline?:boolean;
   discardUnlessConverted?:boolean;
   verdict?:"blackmail"|"disinformation"|"saber-rattling"|"rally";
   oncePerPlayerGame?:boolean;
   originalRaceCharactersOnly?:boolean;
   targetHighestBaseAbility?:boolean;
   offerTargetTension?:boolean;
+  targetChoosesMilitary?:boolean;
+  doubleRacialDiplomacyAtResolution?:boolean;
+  exchangeOutcomeInfluence?:boolean;
+  racialTreaty?:"alliance"|"free-trade";
   pairTarget?:"any"|"war"|"end-war";
   supportBabylonHalf?:boolean;
   targetlessMilitary?:boolean;
@@ -1836,7 +1846,7 @@ export interface ConflictBehavior {
     sameRaceController?: boolean;
   };
   /** Forget Something? / Diplomatic Intrusion: target an agenda. */
-  targetAgenda?: { otherController?: boolean; requireNonMajor?: boolean };
+  targetAgenda?: { otherController?: boolean; requireNonMajor?: boolean; requireHidden?:boolean };
   /** Witness Protection: target a character in another seat's discard. */
   targetDiscardCharacter?: { otherOwner: boolean };
   /** Forced Impairment: target any in-play card (not in hand/deck/discard). */
@@ -1854,6 +1864,7 @@ export interface ConflictBehavior {
   };
   /** Target another faction (Divert Blame / Loss of Support). */
   targetFaction?: {
+    requireContingency?:boolean;
     priorWonWarRace?:boolean;
     raceWide?:boolean;
     otherFaction: boolean;
@@ -1963,6 +1974,7 @@ export interface EnhancementOpenControlByPurge {
 
 export type CasualtyAftermathKind = "harvest"|"martyr"|"emotions"|"hatred"|"renowned";
 export interface AftermathBehavior {
+  hostAgendaMajorOnlyReplacement?:boolean;
   globalSoulHunterSponsorBan?:boolean;
   negationPrintingName?:string;
   recoveryConstraint?:"incantation"|"futility"|"fame";
@@ -2474,6 +2486,11 @@ function behavior(entry: Behavior): Behavior {
 }
 
 const BASE_BEHAVIORS: readonly Behavior[] = [
+  behavior({id:"conflict.deep-scan",conflict:{conflictType:"psi",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,discardUnlessConverted:true,targetFaction:{otherFaction:true},inspectionVerdict:"deep-scan"}}),
+  behavior({id:"conflict.no-surprises",conflict:{conflictType:"psi",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,discardUnlessConverted:true,targetFaction:{otherFaction:false,requireContingency:true},allowAlternateOpposition:["intrigue"],inspectionVerdict:"no-surprises"}}),
+  behavior({id:"conflict.plans-revealed",conflict:{conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,discardUnlessConverted:true,validateTargetEntries:true,targetAgenda:{requireHidden:true},inspectionVerdict:"plans"}}),
+  behavior({id:"conflict.exposed",conflict:{conflictType:"psi",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,discardUnlessConverted:true,targetFaction:{otherFaction:true},allowAlternateOpposition:["diplomacy","intrigue"],exposedDeadline:true}}),
+  behavior({id:"conflict.statement-of-position",conflict:{conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,discardUnlessConverted:true,validateTargetEntries:true,targetAgenda:{},inspectionVerdict:"statement"},aftermath:{conflictConversionOnly:true,needsWon:null,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,ops:[],hostAgendaMajorOnlyReplacement:true}}),
   behavior({id:"conflict.a-brighter-future",conflict:{discardUnlessConverted:true,conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,onWin:[{op:"convertConflict",cardType:"enhancement",target:"global",subtypes:["Babylon 5"],minimumMargin:10}]},enhancement:{global:true,peaceBabylonIncome:true}}),
   behavior({id:"conflict.free-the-souls",conflict:{discardUnlessConverted:true,conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,onWin:[{op:"discardAllSoulHunters"},{op:"atLeastOutcomeMargin",minimum:5,ops:[{op:"addMark",mark:"destiny",amount:1,toActorAmbassador:true},{op:"convertConflict",cardType:"aftermath",target:"global",subtypes:[]}]}]},aftermath:{conflictConversionOnly:true,needsWon:null,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,ops:[],globalSoulHunterSponsorBan:true}}),
   behavior({id:"conflict.divide-and-conquer",conflict:{discardUnlessConverted:true,conflictType:"psi",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,validateTargetEntries:true,targetFaction:{otherFaction:true},allowAlternateOpposition:["diplomacy"],onWin:[{op:"scheduleMarginInfluence",per:5,readyPayment:true}]}}),
@@ -3737,12 +3754,32 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
     },
   }),
   behavior({
+    id: "enhancement.personal-protection",
+    enhancement: { attachTo: "character", personalProtection: true },
+  }),
+  behavior({
+    id: "conflict.test-their-mettle",
+    conflict:{discardUnlessConverted:true,conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,targetFaction:{otherFaction:true,otherRace:true},targetChoosesMilitary:true,doubleRacialDiplomacyAtResolution:true,exchangeOutcomeInfluence:true},
+  }),
+  behavior({
+    id: "conflict.alliance",
+    conflict:{discardUnlessConverted:true,conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,targetFaction:{otherFaction:true,otherRace:true,raceWide:true},racialTreaty:"alliance"},
+  }),
+  behavior({
+    id: "conflict.trade-pact",
+    conflict:{discardUnlessConverted:true,conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,targetFaction:{otherFaction:true,otherRace:true,raceWide:true},racialTreaty:"free-trade",doubleRacialDiplomacyAtResolution:true},
+  }),
+  behavior({
     id: "enhancement.squadron",
     enhancement: { squadron: true },
   }),
   behavior({
     id: "fleet.carrier-group",
     fleet: { carrierGroup: true },
+  }),
+  behavior({
+    id: "character.john-sheridan",
+    character: { canReplaceNamed: ["Jeffrey Sinclair"], replaceForeignNamed:true, firstNewMarkExtra: 1, initiateHandConflictExtra: true, activated: { rotate: true, target: "none", validateTargets:true, ops: [] } },
   }),
   behavior({
     id: "character.sheridan-reborn",

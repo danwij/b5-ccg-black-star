@@ -52,7 +52,7 @@ function probeBabylonFleetPeer(id:string,peer:CardDefinition){
   if(id==="owner:1624")expect(s.engine["elderRestrictedConflict"](c)).toBe(Boolean(behavior?.requireDrakhFaction || behavior?.requireFactionMarks && ["shadow","vorlon"].includes(behavior.requireFactionMarks.mark) && behavior.requireFactionMarks.amount>0 || (peer.printedVorlonRequirement??0)>0 || peer.raceRestricted&&peer.printedRace==="Drakh"));
   else if(id==="owner:708"){
    const losses=[...(behavior?.onWin??[]),...(behavior?.onLose??[]),...(behavior?.winMarginOps?.ops??[])].some(op=>["loseInfluence","transferInfluence","transferInfluenceFromTarget","loseInfluenceExceptActor","initiatorLoseInfluence","initiatorLoseInfluenceIfSupportZero","loseInfluencePerFactionMarks","loseInfluencePerFactionDoomMarks"].includes(op.op));
-   expect(s.engine["cannotDeclareAttack"](s.fleet,c)).toBe(Boolean(losses||c.war||behavior?.rewardNonLeadingSidesLoseInfluence));
+   expect(s.engine["cannotDeclareAttack"](s.fleet,c)).toBe(Boolean(losses||c.war||behavior?.rewardNonLeadingSidesLoseInfluence||behavior?.exchangeOutcomeInfluence));
   }
  }
 }

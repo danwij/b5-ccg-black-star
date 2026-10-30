@@ -192,6 +192,7 @@ export interface CardInstance {
   /** Aggregate depleted attachment grants: marks have no source identity. */
   purgedAttachedMarks?: Partial<Record<MarkName, number>>;
   namedEvent?:string;
+  protectedCharacter?:{id:string;generation:number;hostGeneration:number};
   textSuppressions?: Array<{ cardActionId?: string; id: string; sourceId: string; turn: number; generation: number }>;
   sustainedAbility?: { id: string; generation: number; spec: SustainedBoostSpec; targets: Array<{ id: string; generation: number }> };
   combatRestrictions?: Array<{ protectedSeat?:string;id: string; kind: CombatRestriction; generation: number; untilTurn: number; cardActionId?: string }>;
@@ -320,6 +321,8 @@ export interface FactionState {
   appliedInfluence: number;
   temporaryInfluence: number;
   buildInfluenceBans?:Array<{turn:number;sourceId:string;sourceGeneration:number;conflictId:string}>;
+  /** Currently reconciled diplomatic-state rating modifier, never an influence gain. */
+  diplomaticRatingBonus?:number;
   scheduledInfluence?: Array<{ id: string; turn: number; amount: number; remaining?: number; allowanceSpent?:number; activated?: boolean; countsForInitiative?: boolean; purpose?:"character-sponsor"; markAtActivation?:MarkName; sourceId?: string; sourceGeneration?: number; suspended?: boolean }>;
   unrest: number;
   eliminated: boolean;
@@ -577,7 +580,7 @@ export interface OperationRecord {
   readyReceipt?: ReadyActionReceipt;
   afterModifiers?: boolean;
   zoneBefore?: CardInstance["zone"];
-  discardedEnhancement?: Pick<CardInstance, "namedEvent" | "sponsorshipInvestment" | "zone" | "attachedTo" | "hostAbilitySelection" | "hostAbilitySnapshot" | "chosenSponsorshipRace" | "linkedInstanceId" | "continuous" | "printedDelta" | "enhancedFactionSeat" | "combatRestrictions" | "sustainedAbility" | "neutralizedAtGeneration" | "readySkips" | "entryGeneration" | "convertedCardType" | "convertedSubtypes" | "conversionMargin" | "readyCounterRound" | "readyHealingRound" | "effectCounters" | "resolutionDamageTurn" | "agendaQualificationReadyRound" | "actionStartPaymentTurn" | "actionDutyPaid" | "actionDutyOffered" | "discardOnDrawTurn" | "drawPenaltyTurn" | "councilPenaltyActive" | "racialHomeworldRace" | "loyaltyRace"> & {chaos?:number;controllerSeat?:string};
+  discardedEnhancement?: Pick<CardInstance, "protectedCharacter" | "namedEvent" | "sponsorshipInvestment" | "zone" | "attachedTo" | "hostAbilitySelection" | "hostAbilitySnapshot" | "chosenSponsorshipRace" | "linkedInstanceId" | "continuous" | "printedDelta" | "enhancedFactionSeat" | "combatRestrictions" | "sustainedAbility" | "neutralizedAtGeneration" | "readySkips" | "entryGeneration" | "convertedCardType" | "convertedSubtypes" | "conversionMargin" | "readyCounterRound" | "readyHealingRound" | "effectCounters" | "resolutionDamageTurn" | "agendaQualificationReadyRound" | "actionStartPaymentTurn" | "actionDutyPaid" | "actionDutyOffered" | "discardOnDrawTurn" | "drawPenaltyTurn" | "councilPenaltyActive" | "racialHomeworldRace" | "loyaltyRace"> & {chaos?:number;controllerSeat?:string};
   attachmentMove?:{from:string;fromGeneration:number;to:string;toGeneration:number};
   discardedChildren?: Array<{ id: string; zone: CardInstance["zone"]; generation: number }>;
   priorController?: string;
@@ -816,7 +819,7 @@ export interface MatchState {
   drawServiceUses?:Record<string,number>;
   drawRotationOffers?:Array<{id:string;sourceId:string;sourceGeneration:number;hostId:string;hostGeneration:number;rotation:number;actor:string;turn:number}>;
   drawRotationResume?:{pending:PendingChoice|null};
-  immediateDeclaration?:{actor:string;eventId:string;generation:number;beforeIds:string[];cursor:number;ordinal:number;choosing:boolean};
+  immediateDeclaration?:{actor:string;eventId:string;generation:number;beforeIds:string[];cursor:number;ordinal:number;choosing:boolean;cardOnly?:boolean};
   declarationSourceUses?:Array<{actor:string;turn:number;key:string}>;
   pendingDeclarationSource?:{actor:string;key:string};
   repeatConflictSeat?:string;
@@ -869,6 +872,8 @@ export interface MatchState {
   conflictPolicies?: ConflictPolicyEffect[];
   readyHealingQueue?:Array<{sourceId:string;generation:number;targetId:string;targetGeneration:number;actor:string;round:number}>;
   turnRules?: TurnRuleEffect[];
+  conflictVictories?:Array<{conflictId:string;seatId:string;turn:number}>;
+  exposedDeadlines?:Array<{sourceId:string;seatId:string;startTurn:number;dueTurn:number;done?:boolean}>;
   warObservedTurn?:number;
   sponsorshipIdentityBans?:Array<{seatId:string;identityKey:string;turn:number;sourceId:string}>;
   matchId: string;
@@ -884,7 +889,7 @@ export interface MatchState {
   conflicts: ConflictState[];
   tensions: Record<string, number>;
   civilWarRaces: string[];
-  relations: Array<{ id: string; kind: string; parties: string[]; duringCivilWar?: boolean; civilWarRacesAtCreation?:string[] }>;
+  relations: Array<{ id: string; kind: string; parties: string[]; duringCivilWar?: boolean; civilWarRacesAtCreation?:string[]; treaty?:{id:string;races:string[];partners:string[];sourceId:string}; ratingBonus?:number }>;
   babylon5Influence: number;
   conflictEntryPolicies?:Array<{id:string;kind:"gravity"|"retaliation"|"intervention"|"sortie";actor:string;turn:number;startSequence:number;source:CardInstance;conflictId?:string;targetId?:string;targetGeneration?:number;seen:string[];done?:boolean;canceled?:boolean}>;
   entryRetaliations?:Array<{policyId:string;key:string;race:string|null;actor:string}>;

@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 539 blocked printings; 38 assessed; 501 unreviewed. 159 work packages cover the assessed sample. These are not 159 missing engine primitives.
+Current generated pool: 534 blocked printings; 43 assessed; 491 unreviewed. 161 work packages cover the assessed sample. These are not 161 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,46 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### near-ready-decks-five
+
+Classification: extension-needed. Currently blocked: 5.
+
+Capability: Next deck-priority candidates: finish Human home politics, Narn home peace and Non-Aligned coalition.
+
+Cards:
+
+- William Morgan Clark (owner:1692; character; blocked)
+- Councilor Na'Far (owner:287; character; blocked)
+- Va'Kal (owner:1613; character; blocked)
+- Fulcrum of Power (owner:557; agenda; blocked)
+- Peaceful Unification (owner:1077; agenda; blocked)
+
+Existing code to inspect: Read-only default-decks.sqlite deck_card/deck and tools/default-decks/seed.json; docs/human-completion-five.md.
+
+Remaining assessment/work: Not started. After human-completion-five these are exactly the remaining 1+2+2 blockers in three existing decks. Verify source decisions before selecting the next scheduled batch; do not pad with out-of-deck cards or alter deck lists.
+
+Acceptance focus: Complete every printed clause and choice for William Morgan Clark, Councilor Na'Far, Va'Kal, Fulcrum of Power and Peaceful Unification; source-led legal/illegal/interactions/snapshot/reversal, all five matrix layers, full regressions and exact-five audit.
+
+### human-completion-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Complete existing human-diplomacy deck: racial diplomatic states, first-new-mark replacement, ordinary extra-conflict initiation and mandatory personal protection.
+
+Cards:
+
+- Alliance (owner:64; conflict; enabled)
+- John Sheridan (owner:735; character; enabled)
+- Personal Protection (owner:1088; enhancement; enabled)
+- Test Their Mettle (owner:1473; conflict; enabled)
+- Trade Pact (owner:1553; conflict; enabled)
+
+Existing code to inspect: docs/human-completion-five.md; R1 States/marks/damage; R2:p7:e2-e5,p57:e11-e12,p58:e1-e4,p126:e10.
+
+Remaining assessment/work: COMPLETE: all 30,720 tests /375 files and 20,796 matrix cases passed, including 86 new-printing cases; targeted 130 matrix cases and 110 focused regressions passed, with compiler, both deck tests and exact-five 1729-definition audit. Pool 1182 enabled /534 blocked /13 linked. Human-diplomacy now has zero blocked printings. No unfinished work; next scheduled invocation may select the near-ready-decks-five candidates.
+
+Acceptance focus: Mutual directed tensions, fixed pre-reward snapshots, state termination and all-faction Free Trade; actual legal hand conflict choices/costs; first-new-mark conversion/symbolic exceptions; target-at-initiation Military choice; resolution-only racial Diplomacy; generation-bound mandatory damage redirection without rotation and discard reversal.
 
 ### lasting-outcomes-five
 
