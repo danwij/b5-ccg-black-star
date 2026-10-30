@@ -6,6 +6,36 @@ import { pickCardMesh } from "./card-picking";
 import { CARD_HEIGHT, CARD_WIDTH, frameCamera, handFocusPose, layoutPose, type CardPose } from "./poses";
 
 describe("rendered hand picking", () => {
+  it("restores opponent cards to scene depth after inspecting them above the station", () => {
+    const engine = new NullEngine();
+    const scene = new Scene(engine);
+    const screen = new TablePreviewScreen({} as HTMLCanvasElement, { onExit() {}, onAccessibility() {}, onContextLost() {} });
+    try {
+      const faces = Array.from({ length: 8 }, (_, index) => ({ id: `face-${index}`, name: `Card ${index}` }));
+      const state = createDemoState(faces, { opponentFaces: faces });
+      Reflect.set(screen, "state", state);
+      const card = state.cards.find(entry => entry.seat === "opponent" && entry.zone === "table")!;
+      const root = new TransformNode("opponent-card", scene);
+      const front = MeshBuilder.CreatePlane("opponent-front", {}, scene);
+      const outline = MeshBuilder.CreatePlane("opponent-outline", {}, scene);
+      front.parent = outline.parent = root;
+      Reflect.get(screen, "nodes").set(card.instanceId, { root, front, back: front, edge: front, outline, pickable: [front] });
+      const applyPose = () => Reflect.get(screen, "applyPose").call(screen, card.instanceId,
+        { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0 } });
+      applyPose();
+      expect([front.renderingGroupId, outline.renderingGroupId]).toEqual([0, 0]);
+      state.inspectingId = card.instanceId;
+      applyPose();
+      expect([front.renderingGroupId, outline.renderingGroupId]).toEqual([2, 2]);
+      state.inspectingId = null;
+      applyPose();
+      expect([front.renderingGroupId, outline.renderingGroupId]).toEqual([0, 0]);
+      card.seat = "player";
+      applyPose();
+      expect([front.renderingGroupId, outline.renderingGroupId]).toEqual([1, 1]);
+    } finally { scene.dispose(); engine.dispose(); }
+  });
+
   it.each(["hand", "table"] as const)("hides the %s source during enlargement while keeping its stationary hit region", (zone) => {
     const engine = new NullEngine();
     const scene = new Scene(engine);

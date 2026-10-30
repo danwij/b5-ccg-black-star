@@ -1073,9 +1073,11 @@ export class TablePreviewScreen {
     nodes.root.rotation.set(pose.rotation.x, pose.rotation.y, pose.rotation.z);
     const size = pose.scale ?? 1;
     nodes.root.scaling.set(size, size, size);
-    // Full inspection also belongs in front of the camera-anchored hands.
-    // Decorative station/ship markers stay behind every playable card.
-    for (const mesh of [...nodes.pickable, nodes.outline]) mesh.renderingGroupId = this.state.inspectingId === instanceId ? 2 : 1;
+    // Opponent cards share scene depth with the elevated station and ships.
+    // Inspection and hover copies render above those models; own cards keep
+    // their foreground layer in front of the background scene.
+    const renderingGroup = this.state.inspectingId === instanceId ? 2 : card.seat === "opponent" ? 0 : 1;
+    for (const mesh of [...nodes.pickable, nodes.outline]) mesh.renderingGroupId = renderingGroup;
     const hidden = card.zone === "deck";
     const selected = this.state.selectedId === instanceId && !hidden;
     const previewed = this.previewStyle === "side" && this.hoverId === instanceId;
