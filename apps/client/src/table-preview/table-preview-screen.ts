@@ -32,6 +32,7 @@ import { pickCardMesh } from "./card-picking";
 import { StarAmbience } from "./star-ambience";
 import { buildBabylonStation } from "./babylon-station";
 import { buildElderShipMarkers } from "./elder-ships";
+import { InfluencePlaque } from "./influence-plaque";
 import { InfluenceCounter } from "./influence-counter";
 import { CARD_BACK_URL, renderFaceCanvases } from "./card-textures";
 import { cardTextOutlineLabel, cycleCardTextOutline, getCardTextOutline } from "../card-text-outline";
@@ -148,6 +149,8 @@ export class TablePreviewScreen {
   private nameText: TextBlock | null = null;
   private countText: TextBlock | null = null;
   private readonly influenceAnchors = new Map<InfluenceKey, AbstractMesh>();
+  private influenceStyle: "models" | "plaques" = "models";
+  private readonly influencePlaques = new Map<InfluenceKey, InfluencePlaque>();
   private station: ReturnType<typeof buildBabylonStation> | null = null;
   private readonly influenceCounters = new Map<InfluenceKey, InfluenceCounter>();
   private reasonText: TextBlock | null = null;
@@ -333,6 +336,8 @@ export class TablePreviewScreen {
     this.ui?.dispose();
     for (const counter of this.influenceCounters.values()) counter.dispose();
     this.influenceCounters.clear();
+    for (const plaque of this.influencePlaques.values()) plaque.dispose();
+    this.influencePlaques.clear();
     this.scene?.dispose();
     this.influenceAnchors.clear();
     this.station = null;
@@ -393,6 +398,7 @@ export class TablePreviewScreen {
       { id: "reset", label: "Reset", disabled: false },
       { id: "camera", label: `Camera: ${CAMERA_LABEL[state.camera]}`, disabled: !gate.camera },
       { id: "motion", label: `Reduced motion: ${state.reducedMotion ? "On" : "Off"}`, disabled: false },
+      { id: "influence", label: `Influence: ${this.influenceStyle === "models" ? "Models" : "Plaques"}`, disabled: false },
       { id: "stars", label: `Star ambience: ${this.starAmbienceEnabled ? "On" : "Off"}`, disabled: false },
       { id: "style", label: `Preview: ${this.previewStyle === "place" ? "In place" : "Side"}`, disabled: false },
       { id: "text-outline", label: this.updatingTextOutline ? "Text outline: Updating…" : `Text outline: ${cardTextOutlineLabel()}`, disabled: this.updatingTextOutline },
@@ -439,6 +445,11 @@ export class TablePreviewScreen {
     else if (id === "camera") this.commit(cycleCamera(this.state));
     else if (id === "motion") this.commit(toggleReducedMotion(this.state));
     else if (id === "text-outline" || id === "text-texture") void this.changeTextAppearance(id);
+    else if (id === "influence") {
+      this.influenceStyle = this.influenceStyle === "models" ? "plaques" : "models";
+      this.syncView();
+      this.handlers.onAccessibility();
+    }
     else if (id === "stars") {
       this.starAmbienceEnabled = !this.starAmbienceEnabled;
       this.starAmbience?.update(0, this.starAmbienceEnabled, this.state.reducedMotion);
@@ -793,6 +804,8 @@ export class TablePreviewScreen {
     for (const [key, anchor] of this.influenceAnchors) {
       const color = key === "shadowInfluence" ? "#ef6767" : key === "vorlonInfluence" ? "#76dc8e" : "#e8c66a";
       this.influenceCounters.set(key, new InfluenceCounter(key, scene, anchor, color));
+      const position = (anchor.parent as TransformNode).position;
+      this.influencePlaques.set(key, new InfluencePlaque(key, scene, position.x, position.z));
     }
 
     const panel = new Rectangle("controls");
@@ -827,7 +840,7 @@ export class TablePreviewScreen {
     help.height = "112px";
     help.text = "Select to show destinations\nDrop or tap a highlighted target\nEscape cancels a drag\nPlacement demo: no turn timing, payments or card effects";
     stack.addControl(help);
-    for (const id of ["draw", "play", "inspect", "reset", "camera", "motion", "stars", "style", "text-outline", "text-texture", "back"]) {
+    for (const id of ["draw", "play", "inspect", "reset", "camera", "motion", "stars", "influence", "style", "text-outline", "text-texture", "back"]) {
       const button = this.makeButton(id, id);
       this.buttons.set(id, button);
       stack.addControl(button);
@@ -1248,7 +1261,15 @@ export class TablePreviewScreen {
   private updateInfluenceCounters(): void {
     if (!this.state || !this.camera || !this.engine) return;
     const height = this.canvas.clientHeight || this.engine.getRenderHeight();
-    for (const [key, counter] of this.influenceCounters) counter.update(this.state[key], this.camera, height);
+    for (const [key, counter] of this.influenceCounters) {
+      const plaques = this.influenceStyle === "plaques";
+      this.influenceAnchors.get(key)?.parent?.setEnabled(!plaques);
+      counter.mesh.setEnabled(!plaques);
+      const plaque = this.influencePlaques.get(key);
+      plaque?.mesh.setEnabled(plaques);
+      if (plaques) plaque?.update(this.state[key]);
+      else counter.update(this.state[key], this.camera, height);
+    }
   }
 
   private requireState(): DemoState {
