@@ -1,20 +1,20 @@
 # Generated blocked-card inventory
 
-Generated: 2026-10-30T10:19:47.748Z
+Generated: 2026-10-30T11:03:23.905Z
 
 ## Totals
 
 | State | Count |
 | --- | ---: |
-| Enabled | 1147 |
-| Blocked | 569 |
+| Enabled | 1152 |
+| Blocked | 564 |
 | Overlay-linked (normalized) | 13 |
 | Owner printings | 1729 |
 
 ## Blocked by primary type
 
 - **conflict**: 137
-- **event**: 114
+- **event**: 109
 - **enhancement**: 90
 - **character**: 82
 - **agenda**: 49
@@ -26,16 +26,16 @@ Generated: 2026-10-30T10:19:47.748Z
 
 ## Blocked by triage bucket (multi-label)
 
-- **influence-economy**: 185
-- **activated-rotate**: 162
-- **marks**: 143
+- **influence-economy**: 180
+- **activated-rotate**: 161
+- **marks**: 140
 - **conflict-declare**: 137
 - **sponsorship-replace**: 135
-- **damage-attack**: 99
+- **damage-attack**: 98
 - **enhancement-attach**: 79
 - **aftermath-targeting**: 78
 - **agenda**: 75
-- **vote-isa-war-civil**: 50
+- **vote-isa-war-civil**: 47
 - **search-shuffle**: 41
 - **contingency**: 37
 - **complex-unclassified**: 27
@@ -43,7 +43,7 @@ Generated: 2026-10-30T10:19:47.748Z
 
 ## Blocked by reason class
 
-- **needs-manual-worksheet**: 569
+- **needs-manual-worksheet**: 564
 
 ## Sample blocked rows (first 80 by type then name)
 
@@ -130,4 +130,4 @@ Generated: 2026-10-30T10:19:47.748Z
 | agenda | Steal Babylon 4 | — | Blocked: Needs manual behavior worksheet. buckets=[search-shuffle, aftermath-targeting, activated-rotate, agenda] wave=b |
 | agenda | Subvert the Nexus | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, activated-rotate, agenda] wave=blocked |
 
-_Full blocked set: 569 definitions in owner-pool.json with coverage blocked._
+_Full blocked set: 564 definitions in owner-pool.json with coverage blocked._

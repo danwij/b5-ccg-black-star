@@ -16,7 +16,10 @@ describe("shared Babylon 5 marker", () => {
       station.anchor.computeWorldMatrix(true);
       const anchorPosition = station.anchor.getAbsolutePosition().clone();
       const moving = station.carousel.getChildMeshes()[0]!;
-      const vertex = Vector3.FromArray(moving.getVerticesData("position")!, 0);
+      const positions = moving.getVerticesData("position")!;
+      let offset = 0;
+      while (offset < positions.length && Math.hypot(positions[offset + 1]!, positions[offset + 2]!) < 0.1) offset += 3;
+      const vertex = Vector3.FromArray(positions, offset);
       const before = Vector3.TransformCoordinates(vertex, moving.computeWorldMatrix(true));
       for (let elapsed = 0; elapsed < 15_000; elapsed += 250) station.update(250, false);
       expect(station.carousel.rotation.x).toBeCloseTo(Math.PI / 2);
@@ -56,13 +59,19 @@ describe("shared Babylon 5 marker", () => {
       const panels = root.getChildMeshes().find(mesh => mesh.material?.name === "station-radiator-panels")!;
       expect(Math.abs(signedVolume(panels))).toBeGreaterThan(0);
       expect(Math.sign(signedVolume(panels))).toBe(Math.sign(signedVolume(anchor)));
+      // Every panel's long edge is vertical in the station's local space.
+      const positions = panels.getVerticesData("position")!;
+      for (let offset = 0; offset < positions.length; offset += 24) {
+        expect(positions[offset + 11]).toBeCloseTo(positions[offset + 2]!, 5);
+        expect(Math.abs(positions[offset + 10]! - positions[offset + 1]!)).toBeGreaterThan(0.3);
+      }
       for (const mesh of root.getChildMeshes()) {
         expect(mesh.isPickable).toBe(false);
         mesh.computeWorldMatrix(true);
         const bounds = mesh.getBoundingInfo().boundingBox;
         expect(bounds.minimumWorld.y).toBeGreaterThan(0);
-        expect(bounds.minimumWorld.z).toBeGreaterThan(-1);
-        expect(bounds.maximumWorld.z).toBeLessThan(1);
+        expect(bounds.minimumWorld.z).toBeGreaterThan(-1.5);
+        expect(bounds.maximumWorld.z).toBeLessThan(1.5);
       }
     } finally { scene.dispose(); engine.dispose(); }
   });

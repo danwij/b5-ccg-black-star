@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 569 blocked printings; 35 assessed; 534 unreviewed. 149 work packages cover the assessed sample. These are not 149 missing engine primitives.
+Current generated pool: 564 blocked printings; 35 assessed; 529 unreviewed. 150 work packages cover the assessed sample. These are not 150 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,26 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### paid-expeditions-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Chosen influence applications, temporary elder gains excluded from war/victory, printed-Military fleet sacrifice and Intrigue-capped fleet damage.
+
+Cards:
+
+- Aiding the Shadows (owner:49; event; enabled)
+- Aiding the Vorlons (owner:50; event; enabled)
+- Exploration (owner:480; event; enabled)
+- Hire Raiders (owner:644; event; enabled)
+- Over the Brink (owner:1054; event; enabled)
+
+Existing code to inspect: docs/paid-expeditions-five.md; R1 influence/marks/damage/reversal; R2:p6:e4-e5,p39:e10-e13.
+
+Remaining assessment/work: Complete: exactly owner:49,50,480,644,1054 enabled. Full suite 29676 tests /363 files including all 20034 matrix cases passes, zero failures/skips. 36 native and five MatchSession cases plus 42 mark-pressure regressions pass; all 41 owned matrix cases pass. Compiler, two deck tests and immutable 1729-record exact-five audit pass. Pool 1152 enabled /564 blocked /13 linked. Reports regenerated and owned scratch cleaned. No unfinished batch work; no commit made.
+
+Acceptance focus: Actual influence choices and budgets; printed versus current Military; zero and rounded payments; current Intrigue cap; no transient Shadow War from temporary influence; stacking, expiry, locked elders, native reversal and snapshot continuation; five-layer matrix and full regression.
 
 ### zathras-family-five
 

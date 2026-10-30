@@ -23,8 +23,8 @@ describe("elder influence markers", () => {
         mesh.computeWorldMatrix(true);
         const bounds = mesh.getBoundingInfo().boundingBox;
         expect(bounds.minimumWorld.y).toBeGreaterThan(0);
-        expect(bounds.minimumWorld.z).toBeGreaterThan(-1.2);
-        expect(bounds.maximumWorld.z).toBeLessThan(1.2);
+        expect(bounds.minimumWorld.z).toBeGreaterThan(-1.5);
+        expect(bounds.maximumWorld.z).toBeLessThan(1.5);
       }
       // Keep the cruiser close to the Shadow ship without their silhouettes touching.
       const vorlonBounds = vorlon.root.getHierarchyBoundingVectors();

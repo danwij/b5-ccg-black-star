@@ -1,5 +1,6 @@
-import { Color3, Mesh, MeshBuilder, StandardMaterial, TransformNode, Vector3, VertexData, type Scene } from "@babylonjs/core";
+import { Color3, Mesh, MeshBuilder, StandardMaterial, TransformNode, Vector3, VertexData, type Material, type Scene } from "@babylonjs/core";
 import { EXTERNAL_MARKER_ROW } from "./poses";
+import { createStationHullMaterial, createStationRadiatorMaterial } from "./station-materials";
 
 /** Foundation Imaging animator Mojo, 5 February 1994: one turn per minute.
  * https://groups.google.com/g/alt.tv.babylon-5/c/1xoQ4e-yxPY/m/jawvJmEmYvUJ
@@ -24,15 +25,14 @@ export function buildBabylonStation(scene: Scene) {
     result.specularColor = new Color3(0.16, 0.19, 0.23);
     return result;
   };
-  const blue = material("blue-hull", new Color3(0.25, 0.32, 0.63));
-  const silver = material("silver-panels", new Color3(0.62, 0.65, 0.68));
-  const metal = material("structure", new Color3(0.40, 0.39, 0.36));
+  const silver = material("silver-panels", new Color3(0.43, 0.46, 0.48));
+  const metal = material("structure", new Color3(0.29, 0.31, 0.33));
   const dark = material("docking", new Color3(0.10, 0.13, 0.18));
-  const radiator = material("radiator-panels", new Color3(0.12, 0.25, 0.48));
-  const red = material("gantry-stripes", new Color3(0.57, 0.13, 0.12));
-  const window = material("windows", new Color3(0.56, 0.75, 0.86), 0.6);
+  const radiator = createStationRadiatorMaterial(scene);
+  const hull = createStationHullMaterial(scene);
+  const red = material("gantry-stripes", new Color3(0.36, 0.055, 0.06));
   const parts: Mesh[] = [];
-  const finish = (mesh: Mesh, mat: StandardMaterial) => {
+  const finish = (mesh: Mesh, mat: Material) => {
     mesh.parent = section;
     mesh.material = mat;
     mesh.isPickable = false;
@@ -40,7 +40,7 @@ export function buildBabylonStation(scene: Scene) {
     return mesh;
   };
 
-  const cylinder = (name: string, x: number, length: number, diameter: number, mat: StandardMaterial, endDiameter = diameter) => {
+  const cylinder = (name: string, x: number, length: number, diameter: number, mat: Material, endDiameter = diameter) => {
     const mesh = finish(MeshBuilder.CreateCylinder(`station-${name}`, {
       height: length, diameterTop: diameter, diameterBottom: endDiameter, tessellation: 32,
     }, scene), mat);
@@ -48,81 +48,95 @@ export function buildBabylonStation(scene: Scene) {
     mesh.position.x = x;
     return mesh;
   };
-  const box = (name: string, x: number, y: number, z: number, width: number, height: number, depth: number, mat: StandardMaterial) => {
+  const box = (name: string, x: number, y: number, z: number, width: number, height: number, depth: number, mat: Material) => {
     const mesh = finish(MeshBuilder.CreateBox(`station-${name}`, { width, height, depth }, scene), mat);
     mesh.position.set(x, y, z);
     return mesh;
   };
-  const rib = (name: string, x: number, diameter: number, thickness: number, mat: StandardMaterial) => {
+  const rib = (name: string, x: number, diameter: number, thickness: number, mat: Material) => {
     const mesh = finish(MeshBuilder.CreateTorus(`station-${name}`, { diameter, thickness, tessellation: 32 }, scene), mat);
     mesh.rotation.z = Math.PI / 2;
     mesh.position.x = x;
   };
+  const shell = (name: string, profile: readonly (readonly [number, number])[], mat: Material) => {
+    const mesh = finish(MeshBuilder.CreateLathe(`station-${name}`, {
+      shape: profile.map(([x, radius]) => new Vector3(radius, x, 0)), tessellation: 48, cap: Mesh.CAP_ALL,
+    }, scene), mat);
+    mesh.rotation.z = -Math.PI / 2;
+    return mesh;
+  };
 
-  // Broad blue sector bands interrupt the silver habitat plating.
+  // The habitat widens into the broad forward shoulder seen in the supplied reference.
   section = carousel;
-  cylinder("habitat", 0.13, 1.65, 0.50, silver);
-  for (const [index, x] of [-0.58, -0.07, 0.50, 0.87].entries()) {
-    cylinder(`blue-sector-${index}`, x, index === 3 ? 0.22 : 0.15, 0.515, blue);
-    rib(`sector-seam-${index}`, x - 0.085, 0.52, 0.012, metal);
+  shell("habitat", [[-0.86,0.20],[-0.75,0.28],[-0.62,0.31],[-0.35,0.34],
+    [-0.18,0.35],[0.26,0.35],[0.36,0.37],[0.44,0.42],[0.72,0.42],[0.84,0.39]], hull);
+  for (const [x, diameter] of [[-0.66,0.62],[-0.20,0.70],[0.40,0.81],[0.77,0.82]]) {
+    rib(`sector-joint-${x}`, x!, diameter!, 0.012, metal);
   }
   // Fixed rear power/reactor structure with exposed rails and a separate end hub.
   section = root;
-  cylinder("aft-shoulder", -0.79, 0.24, 0.25, metal, 0.48);
+  shell("reactor-housing", [[-1.08,0.12],[-1.02,0.19],[-0.92,0.30],[-0.80,0.35],
+    [-0.68,0.37],[-0.52,0.37],[-0.43,0.33]], metal);
+  for (const [x, diameter] of [[-0.92,0.61],[-0.72,0.74],[-0.48,0.70]]) {
+    rib(`reactor-collar-${x}`, x!, diameter!, 0.025, silver);
+  }
   cylinder("docking-spine", -1.24, 0.68, 0.14, dark);
   for (let index = 0; index < 8; index += 1) {
     const angle = index * Math.PI / 4;
     box(`spine-rail-${index}`, -1.24, Math.cos(angle) * 0.087, Math.sin(angle) * 0.087,
       0.68, 0.025, 0.025, metal);
+    const path = [new Vector3(-1.10, Math.cos(angle)*0.10, Math.sin(angle)*0.10),
+      new Vector3(-0.79, Math.cos(angle)*0.30, Math.sin(angle)*0.30)];
+    finish(MeshBuilder.CreateTube(`station-reactor-brace-${index}`, {
+      path, radius: 0.014, tessellation: 6, cap: Mesh.CAP_ALL,
+    }, scene), silver);
   }
-  cylinder("docking-hub", -1.63, 0.13, 0.31, silver);
-  rib("docking-rim", -1.71, 0.25, 0.04, metal);
-  cylinder("docking-mouth", -1.715, 0.015, 0.19, dark);
-  // Forward collar, narrow neck, then a spherical service bulb with a short flat face.
+  cylinder("reactor-end-hub", -1.63, 0.13, 0.44, metal);
+  rib("reactor-end-rim", -1.71, 0.40, 0.035, silver);
+  cylinder("reactor-end-face", -1.715, 0.015, 0.34, metal);
+  cylinder("reactor-end-cap", -1.73, 0.025, 0.12, silver);
+  for (let index = 0; index < 6; index += 1) {
+    const angle = index*Math.PI/3;
+    const spoke = box(`reactor-end-groove-${index}`, -1.732, Math.cos(angle)*0.12,
+      Math.sin(angle)*0.12, 0.018, 0.10, 0.014, dark);
+    spoke.rotation.x = angle;
+  }
+  // Rounded cowl, exposed service cage and a separate spherical docking head.
   section = carousel;
-  cylinder("forward-collar", 1.00, 0.16, 0.56, silver);
-  cylinder("forward-blue", 1.10, 0.10, 0.48, blue);
-  cylinder("forward-neck", 1.22, 0.16, 0.34, dark);
+  shell("forward-cowl", [[0.78,0.39],[0.87,0.38],[0.96,0.34],[1.05,0.28],[1.10,0.22]], hull);
+  cylinder("forward-neck-core", 1.28, 0.38, 0.19, dark);
+  for (let index = 0; index < 8; index += 1) {
+    const angle = index * Math.PI / 4;
+    const path = [new Vector3(1.03, Math.cos(angle)*0.25, Math.sin(angle)*0.25),
+      new Vector3(1.20, Math.cos(angle)*0.20, Math.sin(angle)*0.20),
+      new Vector3(1.48, Math.cos(angle)*0.24, Math.sin(angle)*0.24)];
+    finish(MeshBuilder.CreateTube(`station-neck-brace-${index}`, { path, radius: 0.024, tessellation: 6, cap: Mesh.CAP_ALL }, scene), metal);
+    box(`neck-red-slot-${index}`, 1.29, Math.cos(angle)*0.22, Math.sin(angle)*0.22, 0.14, 0.022, 0.022, red);
+  }
+  rib("neck-aft-ring", 1.12, 0.40, 0.025, metal);
+  rib("neck-forward-ring", 1.46, 0.46, 0.025, metal);
   const bulbProfile = Array.from({ length: 25 }, (_, index) => {
-    const axial = -0.22 + index / 24 * 0.43;
-    return new Vector3(Math.sqrt(0.27 * 0.27 - axial * axial), axial, 0);
+    const axial = -0.23 + index / 24 * 0.45;
+    return new Vector3(Math.sqrt(0.31 * 0.31 - axial * axial), axial, 0);
   });
   const bulb = finish(MeshBuilder.CreateLathe("station-forward-bulb", {
     shape: bulbProfile, tessellation: 40, cap: Mesh.CAP_ALL,
-  }, scene), blue);
+  }, scene), hull);
   bulb.rotation.z = -Math.PI / 2;
-  bulb.position.x = 1.39;
-  cylinder("forward-face-rim", 1.605, 0.025, 0.34, silver);
-  cylinder("forward-face", 1.621, 0.009, 0.27, metal);
-
-  for (let index = 0; index < 8; index += 1) {
-    const angle = index * Math.PI / 4;
-    const y = Math.cos(angle) * 0.258;
-    const z = Math.sin(angle) * 0.258;
-    box(`hull-rail-${index}`, 0.12, y, z, 1.50, 0.013, 0.013, metal);
-    box(`window-strip-${index}`, 0.22, y * 1.012, z * 1.012, 0.31, 0.008, 0.008, window);
-  }
-  // Asymmetric hull panels make the slow rotation readable at table scale.
-  for (const [index, x] of [-0.38, 0.16, 0.63].entries()) {
-    box(`hull-panel-${index}`, x, 0.257, 0, 0.14, 0.012, 0.11, index === 1 ? metal : blue);
+  bulb.position.x = 1.65;
+  cylinder("forward-face-rim", 1.885, 0.035, 0.43, metal);
+  rib("forward-docking-rim", 1.91, 0.37, 0.025, silver);
+  cylinder("forward-face", 1.918, 0.01, 0.33, dark);
+  for (let index = 0; index < 12; index += 1) {
+    const angle = index*Math.PI/6;
+    box(`docking-segment-${index}`, 1.925, Math.cos(angle)*0.16, Math.sin(angle)*0.16, 0.02, 0.018, 0.018, silver);
   }
 
   // Three fixed radiator fin banks: closed tapered prisms, with inset blue panels.
   section = root;
-  const fin = (name: string, x: number, angle: number, inset: number, mat: StandardMaterial) => {
-    const outline = [
-      [x - 0.09 + inset, 0.24 + inset], [x + 0.09 - inset, 0.24 + inset],
-      [x + 0.035 - inset, 0.76 - inset], [x - 0.035 + inset, 0.76 - inset],
-    ] as const;
-    const positions: number[] = [];
-    const thickness = inset === 0 ? 0.018 : 0.022;
-    for (const side of [-1, 1]) for (const [axial, radial] of outline) {
-      positions.push(axial, Math.cos(angle) * radial - Math.sin(angle) * thickness * side,
-        Math.sin(angle) * radial + Math.cos(angle) * thickness * side);
-    }
+  const prism = (name: string, positions: number[], mat: Material, uvs = new Array(16).fill(0)) => {
     const indices = [0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7,
       0, 1, 5, 0, 5, 4, 1, 2, 6, 1, 6, 5, 2, 3, 7, 2, 7, 6, 3, 0, 4, 3, 4, 7];
-    // Babylon's left-handed builder geometry uses this outward winding.
     for (let index = 0; index < indices.length; index += 3) {
       [indices[index + 1], indices[index + 2]] = [indices[index + 2]!, indices[index + 1]!];
     }
@@ -132,34 +146,57 @@ export function buildBabylonStation(scene: Scene) {
     data.positions = positions;
     data.indices = indices;
     data.normals = normals;
-    data.uvs = new Array(16).fill(0);
-    data.applyToMesh(finish(new Mesh(`station-${name}`, scene), mat));
+    data.uvs = uvs;
+    const mesh = finish(new Mesh(`station-${name}`, scene), mat);
+    data.applyToMesh(mesh);
+    return mesh;
   };
-  for (let bank = 0; bank < 3; bank += 1) {
-    for (let arm = 0; arm < 4; arm += 1) {
-      const angle = Math.PI / 4 + arm * Math.PI / 2;
-      const x = -0.62 + bank * 0.24;
-      fin(`fin-frame-${bank}-${arm}`, x, angle, 0, silver);
-      fin(`fin-panel-${bank}-${arm}`, x, angle, 0.012, radiator);
+  const wedge = (name: string, outline: readonly (readonly [number, number])[], z: number, depth: number, mat: Material) => {
+    const positions: number[] = [];
+    for (const side of [-1, 1]) for (const [x, y] of outline) positions.push(x, y, z + side*depth/2);
+    prism(name, positions, mat).convertToFlatShadedMesh();
+  };
+  // Both side banks stand vertically, rather than forming radial X-shaped wings.
+  const fin = (name: string, x: number, direction: number, bankZ: number, inset: number, mat: Material) => {
+    const outline = [
+      [x - 0.060 + inset, 0.20 + inset], [x + 0.060 - inset, 0.20 + inset],
+      [x + 0.035 - inset, 0.92 - inset], [x - 0.035 + inset, 0.92 - inset],
+    ] as const;
+    const positions: number[] = [];
+    const thickness = inset === 0 ? 0.018 : 0.022;
+    for (const side of [-1, 1]) for (const [axial, radial] of outline) {
+      positions.push(axial, direction * radial, bankZ + direction * thickness * side);
+    }
+    prism(name, positions, mat, [0,0, 1,0, 1,1, 0,1, 0,0, 1,0, 1,1, 0,1]);
+  };
+  for (const bankZ of [-0.30, 0.30]) {
+    box(`radiator-side-rail-${bankZ}`, -0.61, 0, bankZ, 0.75, 0.07, 0.07, metal);
+    for (let bank = 0; bank < 3; bank += 1) {
+      const x = -0.83 + bank * 0.22;
+      for (const direction of [-1, 1]) {
+        box(`fin-mount-${bankZ}-${bank}-${direction}`, x, direction*0.12, bankZ, 0.04, 0.24, 0.045, silver);
+        fin(`fin-frame-${bankZ}-${bank}-${direction}`, x, direction, bankZ, 0, silver);
+        fin(`fin-panel-${bankZ}-${bank}-${direction}`, x, direction, bankZ, 0.009, radiator);
+      }
     }
   }
-  // Raised gantry, including the striped service modules visible above the hull.
-  box("gantry", 0.46, 0.34, 0, 2.30, 0.055, 0.11, metal);
-  for (const x of [-0.64, 0.88, 1.49]) box(`gantry-support-${x}`, x, 0.29, 0, 0.055, 0.16, 0.11, silver);
-  // The overhead structure forks into two slender prongs beyond the rounded nose.
-  box("gantry-fork", 1.44, 0.34, 0, 0.22, 0.055, 0.23, metal);
-  for (const z of [-0.10, 0.10]) {
-    box(`forward-prong-${z}`, 1.70, 0.34, z, 0.52, 0.035, 0.035, silver);
-    const tip = cylinder(`forward-prong-tip-${z}`, 2.00, 0.08, 0.035, silver, 0.012);
-    tip.position.y = 0.34;
-    tip.position.z = z;
+  // A tapered, structural overhead gantry and two descending cargo stabilizers.
+  wedge("gantry-aft", [[-0.85,0.43],[0.83,0.47],[0.98,0.59],[-0.48,0.59]], 0, 0.18, metal);
+  for (const x of [-0.62, 0.78]) box(`gantry-support-${x}`, x, 0.43, 0, 0.07, 0.16, 0.16, silver);
+  box("gantry-fork-root", 1.02, 0.50, 0, 0.24, 0.09, 0.32, metal);
+  for (const z of [-0.14, 0.14]) {
+    wedge(`forward-prong-${z}`, [[0.94,0.46],[2.20,0.25],[2.27,0.28],[1.10,0.55]], z, 0.055, metal);
+    box(`prong-tip-${z}`, 2.22, 0.27, z, 0.11, 0.018, 0.035, silver);
   }
-  for (let index = 0; index < 8; index += 1) {
-    box(`gantry-striped-unit-${index}`, -0.35 + index * 0.10, 0.40, 0, 0.082, 0.09, 0.13, index % 2 ? silver : red);
+  for (let index = 0; index < 6; index += 1) {
+    const x = -0.48 + index * 0.16;
+    wedge(`gantry-striped-unit-${index}`, [[x-0.075,0.58],[x+0.055,0.58],[x+0.095,0.70],[x-0.035,0.70]],
+      0, 0.22, index % 2 ? red : dark);
+    box(`gantry-unit-edge-${index}`, x-0.055, 0.64, 0.115, 0.014, 0.11, 0.012, silver);
   }
 
   // Batch by both material and section, keeping moving and fixed parts separate.
-  for (const parent of [root, carousel]) for (const mat of [blue, silver, metal, dark, radiator, red, window]) {
+  for (const parent of [root, carousel]) for (const mat of [hull, silver, metal, dark, radiator, red]) {
     const group = parts.filter(mesh => mesh.parent === parent && mesh.material === mat);
     if (!group.length) continue;
     for (const mesh of group) { mesh.parent = null; mesh.computeWorldMatrix(true); }

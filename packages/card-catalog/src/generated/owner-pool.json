@@ -2512,7 +2512,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires 1 Shadow Mark to play.  Apply any amount of influence. For each 2 Influence you apply, the Shadows gain +1 Influence until the end of the turn.  This bonus does not count toward starting the Shadow War or any victory condition."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.aiding-shadows"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "aiding_the_shadows.webp"
@@ -2529,9 +2531,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, vote-isa-war-civil] wave=politics",
+    "coverageNote": "Enabled published-original-v1: event.aiding-shadows; docs/paid-expeditions-five.md; phase4-paid-expeditions-five.test.ts; paid-expeditions-five-choice.test.ts; R1 influence, printed abilities, marks, damage and reversal; R2:p6:e4-e5,p39:e10-e13.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -2561,7 +2563,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires 1 Vorlon Mark to play.  Apply any amount of influence. For each 2 Influence you apply, the Vorlons gain +1 Influence until the end of the turn.  This bonus does not count toward starting the Shadow War or any victory condition."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.aiding-vorlons"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "aiding_the_vorlons.webp"
@@ -2578,9 +2582,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, vote-isa-war-civil] wave=politics",
+    "coverageNote": "Enabled published-original-v1: event.aiding-vorlons; docs/paid-expeditions-five.md; phase4-paid-expeditions-five.test.ts; paid-expeditions-five-choice.test.ts; R1 influence, printed abilities, marks, damage and reversal; R2:p6:e4-e5,p39:e10-e13.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -24705,7 +24709,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Unique.  Discard one of your ready fleets.  Apply influence equal to the fleet's printed Military.  You gain +1 influence for every 5 printed Military ability of the fleet you discarded."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.exploration"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "exploration.webp"
@@ -24722,9 +24728,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.exploration; docs/paid-expeditions-five.md; phase4-paid-expeditions-five.test.ts; paid-expeditions-five-choice.test.ts; R1 influence, printed abilities, marks, damage and reversal; R2:p6:e4-e5,p39:e10-e13.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -33132,7 +33138,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate one of your characters with Intrigue.  For each influence you apply, up to a maximum of the character's Intrigue, do 1 point of damage to a target fleet.  Your character gains a Doom Mark."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.hire-raiders"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "hire_raiders.webp"
@@ -33149,9 +33157,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, damage-attack, marks, activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.hire-raiders; docs/paid-expeditions-five.md; phase4-paid-expeditions-five.test.ts; paid-expeditions-five-choice.test.ts; R1 influence, printed abilities, marks, damage and reversal; R2:p6:e4-e5,p39:e10-e13.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -54224,7 +54232,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Apply any amount of influence.  For each 4 Influence you apply, the Shadows and Vorlons gain +1 Influence, if the total influence gained will start the Shadow War."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.over-brink"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "over_the_brink.webp"
@@ -54241,9 +54251,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, vote-isa-war-civil] wave=politics",
+    "coverageNote": "Enabled published-original-v1: event.over-brink; docs/paid-expeditions-five.md; phase4-paid-expeditions-five.test.ts; paid-expeditions-five-choice.test.ts; R1 influence, printed abilities, marks, damage and reversal; R2:p6:e4-e5,p39:e10-e13.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

@@ -552,6 +552,7 @@ export type OperationKind =
   | "sponsorAction";
 
 export interface OperationRecord {
+  temporaryElder?:boolean;
   casualtyDiscard?:{zone:CardInstance["zone"];controller:string;generation:number;faceDown:boolean};
   controlReceipt?:{before:string;after:string;zone:CardInstance["zone"];rowRevision:number};
   neutralizationBefore?:boolean;
@@ -869,6 +870,7 @@ export interface MatchState {
   civilWarRaces: string[];
   relations: Array<{ id: string; kind: string; parties: string[]; duringCivilWar?: boolean; civilWarRacesAtCreation?:string[] }>;
   babylon5Influence: number;
+  temporaryElderInfluence?:Array<{elder:"shadow"|"vorlon";amount:number;turn:number;operationId?:string}>;
   shadowInfluence: number;
   vorlonInfluence: number;
   shadowWar: boolean;

@@ -1859,7 +1859,8 @@ export class Engine {
     if (kind === "event-chosen-influence") {
       const source = this.state.instances[String(pending.resume.instanceId)], targetId = String(pending.resume.targetId ?? "") || null;
       if (source?.entryGeneration !== pending.resume.sourceGeneration || (pending.resume.targetGeneration !== undefined && this.state.instances[targetId!]?.entryGeneration !== pending.resume.targetGeneration)) throw new Error("That payment choice refers to an earlier entry.");
-      return this.finishPlay(actor, source.id, targetId, undefined, undefined, undefined, undefined, undefined, Number(option));
+      if(pending.resume.rotationCostId && this.state.instances[String(pending.resume.rotationCostId)]?.entryGeneration!==pending.resume.rotationGeneration)throw new Error("That payment character changed entry.");
+      return this.finishPlay(actor, source.id, targetId, undefined, undefined, undefined, pending.resume.rotationCostId as string|undefined, undefined, Number(option));
     }
     if (kind === "optional-half-fleet") return this.finishOptionalHalfFleet(actor, option, pending);
     if (kind === "attach-enhancement") return this.finishAttachEnhancement(actor, String(pending.resume.instanceId), option, pending);
@@ -5142,15 +5143,17 @@ export class Engine {
     this.promptDiscard();
   }
 
+  private brinkPaymentLegal(amount:number):boolean{return !this.state.shadowVorlonInfluenceLocked && !this.state.shadowWar && Number.isInteger(amount) && amount>=0 && Math.max(this.permanentElder("shadow"),this.permanentElder("vorlon"))+Math.floor(amount/4)>=shadowWarThreshold(this.state,this.deps.catalog);}
+  private permanentElder(king:"shadow"|"vorlon"):number{return Math.max(0,this.state[king==="shadow"?"shadowInfluence":"vorlonInfluence"]-(this.state.temporaryElderInfluence??[]).filter(x=>x.elder===king).reduce((n,x)=>n+x.amount,0));}
   private recordBabylonMilestone():void{
     const threshold=shadowWarThreshold(this.state,this.deps.catalog);
-    if(!this.state.shadowWar && !this.state.shadowWarHasBegun && !this.state.shadowVorlonInfluenceLocked && this.state.shadowInfluence<threshold && this.state.vorlonInfluence<threshold && this.effectiveBabylonInfluence()>=20)this.state.babylonReachedTwentyBeforeShadowWar=true;
+    if(!this.state.shadowWar && !this.state.shadowWarHasBegun && !this.state.shadowVorlonInfluenceLocked && this.permanentElder("shadow")<threshold && this.permanentElder("vorlon")<threshold && this.effectiveBabylonInfluence()>=20)this.state.babylonReachedTwentyBeforeShadowWar=true;
   }
   private checkShadowWarThreshold():void {
     this.recordBabylonMilestone();
     if(this.state.shadowWar)return;
     const threshold=shadowWarThreshold(this.state,this.deps.catalog);
-    if(this.state.shadowInfluence>=threshold || this.state.vorlonInfluence>=threshold){
+    if(this.permanentElder("shadow")>=threshold || this.permanentElder("vorlon")>=threshold){
       this.state.shadowWar=true;
       this.state.shadowWarHasBegun=true;
       this.log("public","The Shadow War begins.");
@@ -5209,8 +5212,8 @@ export class Engine {
       }
     }
     const elderThreshold=Object.values(this.state.instances).filter(source=>this.inPlay(source) && !source.faceDown && !this.hostTextBlanked(source)).reduce((value,source)=>{const threshold=this.behavior(source)?.enhancement?.elderMarkVictoryThreshold;return threshold===undefined?value:Math.min(value,threshold);},Infinity);
-    if(Math.max(this.state.shadowInfluence,this.state.vorlonInfluence)>=elderThreshold && this.state.shadowInfluence!==this.state.vorlonInfluence){
-      const mark=this.state.shadowInfluence>this.state.vorlonInfluence?"shadow":"vorlon",maximum=Math.max(...active.map(seat=>this.factionMarkTotal(seat,mark))),leaders=active.filter(seat=>this.factionMarkTotal(seat,mark)===maximum);
+    if(Math.max(this.permanentElder("shadow"),this.permanentElder("vorlon"))>=elderThreshold && this.permanentElder("shadow")!==this.permanentElder("vorlon")){
+      const mark=this.permanentElder("shadow")>this.permanentElder("vorlon")?"shadow":"vorlon",maximum=Math.max(...active.map(seat=>this.factionMarkTotal(seat,mark))),leaders=active.filter(seat=>this.factionMarkTotal(seat,mark)===maximum);
       if(leaders.length===1 && !this.victoryCheckBlocked(leaders[0])){const existing=winners.find(w=>w.seatId===leaders[0].seatId);if(existing)existing.method="major-elder-races";else winners.push({seatId:leaders[0].seatId,method:"major-elder-races"});}
     }
     this.expireEndOfTurn();
@@ -5227,6 +5230,8 @@ export class Engine {
   }
 
   private expireEndOfTurn(): void {
+    for(const entry of this.state.temporaryElderInfluence??[]){if(entry.turn>this.state.turn)continue;const key=entry.elder==="shadow"?"shadowInfluence":"vorlonInfluence";this.state[key]=Math.max(0,this.state[key]-entry.amount);}
+    this.state.temporaryElderInfluence=this.state.temporaryElderInfluence?.filter(x=>x.turn>this.state.turn);
     const powerDue=(this.state.delayedPowerBonuses??[]).filter(entry=>entry.turn<=this.state.turn);
     this.state.delayedPowerBonuses=(this.state.delayedPowerBonuses??[]).filter(entry=>entry.turn>this.state.turn);
     for(const entry of powerDue)faction(this.state,entry.actor).powerBonus+=entry.amount;
@@ -6790,6 +6795,8 @@ export class Engine {
     if((behavior.targetTurnGainCost || behavior.requireFactionEnhancement) && !this.state.factions.some(f=>!f.eliminated && f.ambassadorInstanceId && this.eventAdditionalTargetLegal(actor,behavior,this.state.instances[f.ambassadorInstanceId]) && (!behavior.targetTurnGainCost || spendable(faction(this.state,actor))>=this.eventInfluenceCost(actor,card,f.ambassadorInstanceId))))return false;
     if (behavior.readyAction && !this.targetsFor(actor,behavior.target).some(target=>this.eventAdditionalTargetLegal(actor,behavior,target) && spendable(faction(this.state,actor))>=this.eventInfluenceCost(actor,card,target.id))) return false;
     if(behavior.effectTextCost==="fleet-recovery" && !this.targetsFor(actor,"fleet").some(c=>this.eventAdditionalTargetLegal(actor,behavior,c)))return false;
+    if(behavior.chooseInfluence==="over-brink" && !this.brinkPaymentLegal(Math.max(0,Math.floor(spendable(faction(this.state,actor))-this.eventInfluenceCost(actor,card,null)))))return false;
+    if (behavior.requireReadyOwnFleet && !this.targetsFor(actor,"fleet").some(t=>this.eventAdditionalTargetLegal(actor,behavior,t) && spendable(faction(this.state,actor))>=this.eventInfluenceCost(actor,card,t.id)))return false;
     if (behavior.targetCurrentAbilityPayment && !this.targetsFor(actor,behavior.target).some(target=>this.eventAdditionalTargetLegal(actor,behavior,target) && spendable(faction(this.state,actor))>=this.eventInfluenceCost(actor,card,target.id)))return false;
     if (behavior.targetPrintedCostPayment && !this.targetsFor(actor, behavior.target).some(target => this.eventAdditionalTargetLegal(actor, behavior, target) && spendable(faction(this.state, actor)) >= this.eventInfluenceCost(actor, card, target.id))) return false;
     if (behavior.conflictStrength && !this.state.conflicts.some(conflict => this.eventStrengthConflictLegal(behavior, conflict))) return false;
@@ -7062,7 +7069,7 @@ export class Engine {
       return;
     }
     let targets = this.targetsFor(actor, targetKind);
-    targets = targets.filter(target => this.eventAdditionalTargetLegal(actor, behavior.event!, target) && ((!behavior.event!.targetPrintedCostPayment && !behavior.event!.targetCurrentAbilityPayment && !behavior.event!.readyAction?.cost) || spendable(faction(this.state, actor)) >= this.eventInfluenceCost(actor, card, target.id)));
+    targets = targets.filter(target => this.eventAdditionalTargetLegal(actor, behavior.event!, target) && ((!behavior.event!.targetPrintedMilitaryPayment && !behavior.event!.targetPrintedCostPayment && !behavior.event!.targetCurrentAbilityPayment && !behavior.event!.readyAction?.cost) || spendable(faction(this.state, actor)) >= this.eventInfluenceCost(actor, card, target.id)));
     if (behavior.event.maxTargetPrintedMilitary !== undefined) targets = targets.filter(target => this.def(target).primaryType === "fleet" && (this.def(target).printedAbilities.military ?? 0) <= behavior.event!.maxTargetPrintedMilitary!);
     if (behavior.event.requireSupportingLocationConflict) targets = targets.filter((target) => this.supportsLocationConflict(target));
     if (targetKind === "character" || targetKind === "controlled-character") {
@@ -7501,6 +7508,7 @@ export class Engine {
   }
 
   private eventEffectTextCost(source: CardInstance, targetId?: string | null, actor = source.controllerSeat): number {
+    if(this.behavior(source)?.event?.targetPrintedMilitaryPayment && targetId)return Math.max(0,(this.def(this.state.instances[targetId]).printedAbilities.military??0)+(this.state.instances[targetId].printedDelta.military??0));
     if(this.behavior(source)?.event?.politicalIntervention==="truce")return source.politicalEventChoice?.amount??0;
     const gainMultiple=this.behavior(source)?.event?.targetTurnGainCost;if(gainMultiple && targetId)return gainMultiple*this.turnInfluenceGains(this.targetSeat([targetId],actor));
     if(this.behavior(source)?.event?.effectTextCost==="fleet-recovery" && targetId){const fleet=this.state.instances[targetId];return this.repairBaseMilitary(fleet)+fleet.severeDamage;}
@@ -7854,6 +7862,7 @@ export class Engine {
     this.prompt(this.choice({chooserSeat:actor,kind:"list",optional:false,visibility:"public",prompt:"Choose one of the target player's enhancements to discard.",publicPrompt:`${this.name(actor)} is choosing an enhancement.`,options:candidates.map(c=>({id:c.id,label:this.def(c).name})),min:1,max:1,resume:{...data,flow:"player-intervention-discard",entries:Object.fromEntries(candidates.map(c=>[c.id,c.entryGeneration]))}}));
   }
   private eventAdditionalTargetLegal(actor: string, event: NonNullable<Behavior["event"]>, target: CardInstance): boolean {
+    if(event.requireReadyOwnFleet && (target.controllerSeat!==actor || target.rotated || target.neutralized || this.def(target).primaryType!=="fleet"))return false;
     if(this.healingInfluenceCost(target,1) && this.healingPointsInOps(target,event.ops)>this.healingPointBudget(target,actor,event.influenceCost??0))return false;
     if(event.medicalAssistance && (this.def(target).primaryType!=="character" || target.zone!=="support" || !target.neutralized))return false;
     if(event.effectTextCost==="fleet-recovery" && (this.def(target).primaryType!=="fleet" || !target.neutralized || spendable(faction(this.state,actor))<this.repairBaseMilitary(target)+target.severeDamage))return false;
@@ -8057,7 +8066,7 @@ export class Engine {
     }
     if (behavior.event.chooseSpecies && !this.nonAlignedSpecies().some(name=>targetId===`species:${name}`)) throw new Error("Choose a Non-Aligned species.");
     if (behavior.event.requireOpposableConflict && !this.state.conflicts.some(c=>c.id===targetId && c.status==="initiated" && !c.multiSide)) throw new Error("Choose an opposable conflict.");
-    if (behavior.event.targetOwnParticipantFleet || behavior.event.targetLeaderlessOpposingFleet || behavior.event.afterAttackParticipation || behavior.event.targetNeutralTeepWithFactionTrait || (behavior.event.stateTreatment && behavior.event.stateTreatment!=="scapegoats") || behavior.event.requireOpposingOwnConflict || behavior.event.targetOwnLoyalCharacter || behavior.event.targetOwnInnerCircle || behavior.event.requireMundaneTarget || behavior.event.requireSourcePsiParticipation || behavior.event.rotationTargetComparison || behavior.event.requireConflictTargetCharacter || behavior.event.requireTargetPositivePsi || behavior.event.readyAction || behavior.event.readyTarget || behavior.event.requireReadyPositivePsiTarget || behavior.event.targetPrintedCostPayment || behavior.event.targetForeignRace || behavior.event.variableInfluence || behavior.event.requireTargetAmbassador || behavior.event.requireUnmarkedTargetInMarkedFaction || behavior.event.targetMarkRequired || behavior.event.controlledFleetMilitaryPerUnrest !== undefined || behavior.event.requireTargetMarksAll || behavior.event.targetPrintedRace || behavior.event.ops.some(op => op.op === "raceDrink")) {
+    if (behavior.event.requireReadyOwnFleet || behavior.event.targetOwnParticipantFleet || behavior.event.targetLeaderlessOpposingFleet || behavior.event.afterAttackParticipation || behavior.event.targetNeutralTeepWithFactionTrait || (behavior.event.stateTreatment && behavior.event.stateTreatment!=="scapegoats") || behavior.event.requireOpposingOwnConflict || behavior.event.targetOwnLoyalCharacter || behavior.event.targetOwnInnerCircle || behavior.event.requireMundaneTarget || behavior.event.requireSourcePsiParticipation || behavior.event.rotationTargetComparison || behavior.event.requireConflictTargetCharacter || behavior.event.requireTargetPositivePsi || behavior.event.readyAction || behavior.event.readyTarget || behavior.event.requireReadyPositivePsiTarget || behavior.event.targetPrintedCostPayment || behavior.event.targetForeignRace || behavior.event.variableInfluence || behavior.event.requireTargetAmbassador || behavior.event.requireUnmarkedTargetInMarkedFaction || behavior.event.targetMarkRequired || behavior.event.controlledFleetMilitaryPerUnrest !== undefined || behavior.event.requireTargetMarksAll || behavior.event.targetPrintedRace || behavior.event.ops.some(op => op.op === "raceDrink")) {
       const target = this.state.instances[targetId ?? ""];
       if (!target || !this.inPlay(target) || (behavior.event.target === "character" && this.def(target).primaryType !== "character") || !this.eventAdditionalTargetLegal(actor, behavior.event, target)) throw new Error("Choose a legal target.");
     }
@@ -8163,12 +8172,17 @@ export class Engine {
     if (behavior.event.chooseInfluence && variableAmount === undefined) {
       const mode = behavior.event.chooseInfluence;
       const availableHand = this.hand(actor).filter(entry => entry.id !== card.id).length;
-      const maximum = Math.max(0, Math.min(Math.floor(spendable(seat) - influencePaid), mode === "return-half" ? 2 * availableHand : mode === "draw-return" || mode === "reveal-agendas" ? this.deck(actor).length : Infinity));
+      const maximum = Math.max(0, Math.min(Math.floor(spendable(seat) - influencePaid), mode === "hire-raiders" ? currentAbility(this.state,this.state.instances[rotationCostId!],this.def(this.state.instances[rotationCostId!]),"intrigue",this.deps.catalog) : mode === "return-half" ? 2 * availableHand : mode === "draw-return" || mode === "reveal-agendas" ? this.deck(actor).length : Infinity));
       const options = Array.from({length: maximum + 1}, (_, amount) => ({id: String(amount), label: `Apply ${amount} influence: ${Math.floor(amount / (behavior.event!.chooseInfluence === "military-strength" ? 2 : 3))} ${behavior.event!.chooseInfluence === "military-strength" ? "Military strength" : "influence next turn"}`}));
+      if(["aid-shadow","aid-vorlon","over-brink","hire-raiders"].includes(mode))for(const option of options)option.label=`Apply ${option.id} influence: ${mode==="hire-raiders"?`${option.id} fleet damage`:Math.floor(Number(option.id)/(mode==="over-brink"?4:2))+" elder influence"}`;
+      if(mode==="over-brink")for(let i=options.length-1;i>=0;i--)if(!this.brinkPaymentLegal(Number(options[i].id)))options.splice(i,1);
+      if(!options.length)throw new Error("No affordable payment can begin the Shadow War.");
       if (mode === "return-half") for (let index = options.length - 1; index >= 0; index--) if (Number(options[index].id) % 2) options.splice(index, 1);
       if (mode === "draw-return" || mode === "return-half" || mode === "reveal-agendas") for (const option of options) option.label = `Apply ${option.id} influence: ${mode === "return-half" ? Number(option.id)/2 : option.id} card(s)`;
-      this.prompt(this.choice({chooserSeat: actor, kind: "list", optional: false, visibility: "public", prompt: "Choose influence to apply.", publicPrompt: `${this.name(actor)} is choosing an influence payment.`, options, min: 1, max: 1, resume: {flow: "event-chosen-influence", instanceId, sourceGeneration: card.entryGeneration, targetId: targetId ?? "", targetGeneration: targetId ? this.state.instances[targetId]?.entryGeneration : undefined}})); return;
+      this.prompt(this.choice({chooserSeat: actor, kind: "list", optional: false, visibility: "public", prompt: "Choose influence to apply.", publicPrompt: `${this.name(actor)} is choosing an influence payment.`, options, min: 1, max: 1, resume: {flow: "event-chosen-influence", rotationCostId, rotationGeneration:rotationCostId?this.state.instances[rotationCostId]?.entryGeneration:undefined, instanceId, sourceGeneration: card.entryGeneration, targetId: targetId ?? "", targetGeneration: targetId ? this.state.instances[targetId]?.entryGeneration : undefined}})); return;
     }
+    if(behavior.event.chooseInfluence==="over-brink" && !this.brinkPaymentLegal(variableAmount!))throw new Error("That payment cannot start the Shadow War.");
+    if(behavior.event.chooseInfluence==="hire-raiders" && variableAmount!>currentAbility(this.state,this.state.instances[rotationCostId!],this.def(this.state.instances[rotationCostId!]),"intrigue",this.deps.catalog))throw new Error("The payment exceeds the character's Intrigue.");
     if(behavior.event.chooseInfluence==="per-player-inspection" && (!card.inspectionAllocations || card.inspectionAllocations.reduce((sum,a)=>sum+a.amount,0)!==variableAmount || card.inspectionAllocations.some(a=>a.amount<0 || a.amount>5 || !Number.isInteger(a.amount))))throw new Error("That inspection allocation changed.");
     if (behavior.event.chooseInfluence === "return-half" && (variableAmount! % 2 !== 0 || variableAmount! > 2 * this.hand(actor).filter(entry => entry.id !== card.id).length)) throw new Error("Choose an even payment with enough hand cards.");
     if ((behavior.event.chooseInfluence === "draw-return" || behavior.event.chooseInfluence === "reveal-agendas") && variableAmount! > this.deck(actor).length) throw new Error("Choose no more cards than the current deck contains.");
@@ -8260,7 +8274,7 @@ export class Engine {
     const reductionReversal=Boolean(reversalTarget && (reversalTarget.handReductionSeat || reversalTarget.operationIds.some(id=>this.state.operations.some(op=>op.id===id && op.kind==="handReductionReversal"))));
     this.recordingEventEffects = Boolean(markCost || behavior.event.recordEffects || reductionReversal);
     try {
-      if (behavior.event.politicalIntervention==="truce" || behavior.event.selection || behavior.event.chooseInfluence || behavior.event.targetPrintedCostPayment || behavior.event.targetCurrentAbilityPayment || behavior.event.variableInfluence || behavior.event.effectTextCost || behavior.event.targetTurnGainCost || behavior.event.conflictControl==="agenda-no-gain" || behavior.event.conflictControl==="generated-cancel" || behavior.event.abilityTrade || behavior.event.readyAction?.cost) this.recordBenefit({ kind: "effectTextApplication", seatId: actor, amount: effectTextPaid, ordinaryApplied: ordinaryForEffect, temporaryApplied: effectTextPaid - ordinaryForEffect, effectTurn: this.state.turn });
+      if (behavior.event.targetPrintedMilitaryPayment || behavior.event.politicalIntervention==="truce" || behavior.event.selection || behavior.event.chooseInfluence || behavior.event.targetPrintedCostPayment || behavior.event.targetCurrentAbilityPayment || behavior.event.variableInfluence || behavior.event.effectTextCost || behavior.event.targetTurnGainCost || behavior.event.conflictControl==="agenda-no-gain" || behavior.event.conflictControl==="generated-cancel" || behavior.event.abilityTrade || behavior.event.readyAction?.cost) this.recordBenefit({ kind: "effectTextApplication", seatId: actor, amount: effectTextPaid, ordinaryApplied: ordinaryForEffect, temporaryApplied: effectTextPaid - ordinaryForEffect, effectTurn: this.state.turn });
       if (selection) this.applyEventSelection(actor, card, selection);
       if (behavior.event.abilityTrade) {
         const spec = behavior.event.abilityTrade;
@@ -8273,6 +8287,19 @@ export class Engine {
 
       if (markCost) this.applyOps(actor, card, [{ op: "purgeMark", mark: markCost, amount: 1 }], [markSourceId!]);
       if (behavior.event.conflictStrength && strengthChoice) this.applyOps(actor, card, [{ op: "conflictStrength", role: strengthChoice.role, sideSeat: strengthChoice.sideSeat, amount: behavior.event.conflictStrength.amount === "vorlon-influence" ? this.state.vorlonInfluence : behavior.event.conflictStrength.amount === "paid-half" ? Math.floor(variableAmount! / 2) : behavior.event.conflictStrength.amount === "techno-mages" ? 3*controlled(this.state,actor).filter(c=>this.inPlay(c) && ["character","fleet"].includes(this.def(c).primaryType) && this.effectiveBoldTraits(c).some(t=>/\bTechno-mage\b/i.test(t))).length : behavior.event.conflictStrength.amount }], targets);
+      if(behavior.event.targetPrintedMilitaryPayment){const amount=Math.floor(Math.max(0,(this.def(this.state.instances[targetId!]).printedAbilities.military??0)+(this.state.instances[targetId!].printedDelta.military??0))/5);this.applyOps(actor,card,[{op:"gainInfluence",amount}],[]);}
+      if(behavior.event.chooseInfluence==="hire-raiders"){this.applyOps(actor,card,[{op:"dealDamage",amount:variableAmount!,attack:false}],[targetId!]);this.applyOps(actor,card,[{op:"addMark",mark:"doom",amount:1}],[rotationCostId!]);}
+      if(behavior.event.chooseInfluence==="over-brink")this.applyOps(actor,card,[{op:"gainShadowInfluence",amount:Math.floor(variableAmount!/4)},{op:"gainVorlonInfluence",amount:Math.floor(variableAmount!/4)}],[]);
+      if(behavior.event.chooseInfluence==="aid-shadow" || behavior.event.chooseInfluence==="aid-vorlon"){
+        const elder=behavior.event.chooseInfluence==="aid-shadow"?"shadow":"vorlon",amount=Math.floor(variableAmount!/2),before=this.state.operations.length;
+        if(!this.state.shadowVorlonInfluenceLocked){
+          const entry:{elder:"shadow"|"vorlon";amount:number;turn:number;operationId?:string}={elder,amount,turn:this.state.turn};
+          (this.state.temporaryElderInfluence??=[]).push(entry);
+          this.applyOps(actor,card,[{op:elder==="shadow"?"gainShadowInfluence":"gainVorlonInfluence",amount}],[]);
+          const operation=this.state.operations.slice(before).find(o=>o.kind===(elder==="shadow"?"shadowInfluence":"vorlonInfluence"));
+          if(operation){operation.temporaryElder=true;entry.operationId=operation.id;}
+        }
+      }
       if (behavior.event.chooseInfluence === "next-turn-investment") this.applyOps(actor, card, [{op: "scheduleTemporaryInfluence", amount: Math.floor(variableAmount! / 3)}], []);
       if (behavior.event.chooseInfluence === "draw-return" || behavior.event.chooseInfluence === "return-half" || behavior.event.chooseInfluence === "reveal-agendas") this.applyOps(actor, card, [{op:"paidDeckCycle",kind:behavior.event.chooseInfluence,amount:variableAmount!}], []);
       this.applyOps(actor, card, [...ops, ...(conversionTo ? [{ op: "convertMark" as const, from: behavior.event.ambassadorDestinyConversion ? "destiny" as const : conversionTo === "doom" ? "destiny" as const : "doom" as const, to: conversionTo, amount: conversionAmount ?? 1 }] : []), ...(behavior.event.variableInfluence ? this.variableInfluenceOps(behavior.event.variableInfluence, this.state.instances[targetId!], variableAmount!) : [])].map(op => op.op === "boostConflictParticipantCharacters" && participantRole ? { ...op, role: participantRole } : op), targets);
@@ -10664,9 +10691,13 @@ export class Engine {
     } else if (entry.kind === "babylonInfluence") {
       this.state.babylon5Influence = Math.max(0, this.state.babylon5Influence - entry.amount);
     } else if (entry.kind === "shadowInfluence") {
-      this.state.shadowInfluence = Math.max(0, this.state.shadowInfluence - entry.amount);
+      const temp=this.state.temporaryElderInfluence?.find(x=>x.operationId===entry.id);
+      if(!entry.temporaryElder || temp)this.state.shadowInfluence = Math.max(0, this.state.shadowInfluence - entry.amount);
+      this.state.temporaryElderInfluence=this.state.temporaryElderInfluence?.filter(x=>x.operationId!==entry.id);
     } else if (entry.kind === "vorlonInfluence") {
-      this.state.vorlonInfluence = Math.max(0, this.state.vorlonInfluence - entry.amount);
+      const temp=this.state.temporaryElderInfluence?.find(x=>x.operationId===entry.id);
+      if(!entry.temporaryElder || temp)this.state.vorlonInfluence = Math.max(0, this.state.vorlonInfluence - entry.amount);
+      this.state.temporaryElderInfluence=this.state.temporaryElderInfluence?.filter(x=>x.operationId!==entry.id);
     } else if (entry.kind === "printedAbility" && entry.ability && entry.targetInstanceId) {
       const host = this.state.instances[entry.targetInstanceId];
       if (host && (entry.targetEntryGeneration===undefined || host.entryGeneration===entry.targetEntryGeneration)) host.printedDelta[entry.ability] = (host.printedDelta[entry.ability] ?? 0) - entry.amount;

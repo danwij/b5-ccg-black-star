@@ -2,10 +2,56 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 569,
+  "blockedCount": 564,
   "assessedBlockedCount": 35,
-  "unreviewedCount": 534,
+  "unreviewedCount": 529,
   "tasks": [
+    {
+      "id": "paid-expeditions-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:49",
+          "name": "Aiding the Shadows",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Requires 1 Shadow Mark to play.  Apply any amount of influence. For each 2 Influence you apply, the Shadows gain +1 Influence until the end of the turn.  This bonus does not count toward starting the Shadow War or any victory condition."
+        },
+        {
+          "id": "owner:50",
+          "name": "Aiding the Vorlons",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Requires 1 Vorlon Mark to play.  Apply any amount of influence. For each 2 Influence you apply, the Vorlons gain +1 Influence until the end of the turn.  This bonus does not count toward starting the Shadow War or any victory condition."
+        },
+        {
+          "id": "owner:480",
+          "name": "Exploration",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Unique.  Discard one of your ready fleets.  Apply influence equal to the fleet's printed Military.  You gain +1 influence for every 5 printed Military ability of the fleet you discarded."
+        },
+        {
+          "id": "owner:644",
+          "name": "Hire Raiders",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Rotate one of your characters with Intrigue.  For each influence you apply, up to a maximum of the character's Intrigue, do 1 point of damage to a target fleet.  Your character gains a Doom Mark."
+        },
+        {
+          "id": "owner:1054",
+          "name": "Over the Brink",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Apply any amount of influence.  For each 4 Influence you apply, the Shadows and Vorlons gain +1 Influence, if the total influence gained will start the Shadow War."
+        }
+      ],
+      "capability": "Chosen influence applications, temporary elder gains excluded from war/victory, printed-Military fleet sacrifice and Intrigue-capped fleet damage",
+      "evidence": "docs/paid-expeditions-five.md; R1 influence/marks/damage/reversal; R2:p6:e4-e5,p39:e10-e13",
+      "gap": "Complete: exactly owner:49,50,480,644,1054 enabled. Full suite 29676 tests /363 files including all 20034 matrix cases passes, zero failures/skips. 36 native and five MatchSession cases plus 42 mark-pressure regressions pass; all 41 owned matrix cases pass. Compiler, two deck tests and immutable 1729-record exact-five audit pass. Pool 1152 enabled /564 blocked /13 linked. Reports regenerated and owned scratch cleaned. No unfinished batch work; no commit made.",
+      "acceptance": "Actual influence choices and budgets; printed versus current Military; zero and rounded payments; current Intrigue cap; no transient Shadow War from temporary influence; stacking, expiry, locked elders, native reversal and snapshot continuation; five-layer matrix and full regression.",
+      "blockedCount": 0
+    },
     {
       "id": "zathras-family-five",
       "category": "extension-needed",
@@ -5806,18 +5852,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:49",
-      "name": "Aiding the Shadows",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:50",
-      "name": "Aiding the Vorlons",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:51",
       "name": "Ain't I a Stinker?",
       "type": "event",
@@ -6550,12 +6584,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:480",
-      "name": "Exploration",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:481",
       "name": "Explore Vorlon Space",
       "type": "conflict",
@@ -6925,12 +6953,6 @@
       "id": "owner:642",
       "name": "Higher Calling",
       "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:644",
-      "name": "Hire Raiders",
-      "type": "event",
       "category": "unreviewed"
     },
     {
@@ -7729,12 +7751,6 @@
       "id": "owner:1053",
       "name": "Outfoxed",
       "type": "contingency",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1054",
-      "name": "Over the Brink",
-      "type": "event",
       "category": "unreviewed"
     },
     {

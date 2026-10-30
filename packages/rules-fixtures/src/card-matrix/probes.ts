@@ -1,3 +1,4 @@
+import {expeditionRefs,probeExpedition} from "../paid-expeditions-five-fixtures";
 import {familyRefs,probeFamily} from "../zathras-family-five-fixtures";
 import {toolRefs,probeHostTool} from "../host-tools-five-fixtures";
 import {damageRefs,probeDamageContingency} from "../damage-contingencies-five-fixtures";
@@ -377,6 +378,7 @@ export function probeSpot(plan: CardTestPlan): void {
  * attack exchange / participation / influence floors.
  */
 export function probeCore(plan: CardTestPlan): void {
+  if(expeditionRefs[plan.card.id]){probeExpedition(plan.card);return;}
   if(familyRefs[plan.card.id]){probeFamily(plan.card);return;}
   if(toolRefs[plan.card.id]){probeHostTool(plan.card);return;}
   if(damageRefs[plan.card.id]){probeDamageContingency(plan.card);return;}
@@ -512,6 +514,7 @@ export function probeCore(plan: CardTestPlan): void {
  * Also asserts the nearest illegal neighbor when a target kind exists.
  */
 export function probeMechanism(plan: CardTestPlan): void {
+  if(expeditionRefs[plan.card.id]){probeExpedition(plan.card);return;}
   if(familyRefs[plan.card.id]){probeFamily(plan.card);return;}
   if(toolRefs[plan.card.id]){probeHostTool(plan.card);return;}
   if(damageRefs[plan.card.id]){probeDamageContingency(plan.card);return;}
@@ -2619,6 +2622,7 @@ export function probeMechanism(plan: CardTestPlan): void {
  * Asserts type eligibility and, for fleet-AOE aftermaths, that each fleet is a participant target.
  */
 export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefinition, interactType: CardType): void {
+  if(expeditionRefs[plan.card.id]){probeExpedition(plan.card,counterpart);return;}
   if(familyRefs[plan.card.id]){probeFamily(plan.card,counterpart);return;}
   if(toolRefs[plan.card.id]){probeHostTool(plan.card,counterpart);return;}
   if(damageRefs[plan.card.id]){probeDamageContingency(plan.card,counterpart);return;}
@@ -3034,6 +3038,7 @@ export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefini
  * Layer: property — short sequence keeps invariants after the card is in the match.
  */
 export function probeProperty(plan: CardTestPlan): void {
+  if(expeditionRefs[plan.card.id]){probeExpedition(plan.card);return;}
   if(familyRefs[plan.card.id]){probeFamily(plan.card);return;}
   if(toolRefs[plan.card.id]){probeHostTool(plan.card);return;}
   if(damageRefs[plan.card.id]){probeDamageContingency(plan.card);return;}

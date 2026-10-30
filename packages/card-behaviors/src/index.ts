@@ -578,6 +578,8 @@ export interface EventBehavior {
   forbidActorMarks?:MarkName[];
   psiSpecificModifier?: boolean;
   stateTreatment?:"burnt"|"regroup"|"scapegoats"|"shadow-strike"|"vorlon-rescue";
+  targetPrintedMilitaryPayment?:boolean;
+  requireReadyOwnFleet?:boolean;
   targetCurrentAbilityPayment?:AbilityName;
   purgeSourceType?:CardType;
   firstActionCount?:number;
@@ -621,7 +623,7 @@ export interface EventBehavior {
   requireDiscardCount?: number;
   targetPrintedCostPayment?: { multiplier: number; minimum?: number; vorlonRequirement?: boolean };
   promoteOwnLoyalConspiracy?: boolean;
-  chooseInfluence?: "military-strength" | "next-turn-investment" | "draw-return" | "return-half" | "reveal-agendas" | "per-player-inspection";
+  chooseInfluence?: "military-strength" | "next-turn-investment" | "draw-return" | "return-half" | "reveal-agendas" | "per-player-inspection" | "aid-shadow" | "aid-vorlon" | "over-brink" | "hire-raiders";
   effectTextCost?: "ready-neutral-characters" | "intrigue-conflicts" | "fleet-recovery";
   variableInfluence?: VariableInfluenceSpec;
   requireTargetAmbassador?: boolean;
@@ -2724,6 +2726,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"character.centauri-telepath",character:{activated:{rotate:true,target:"faction",allowSelfFactionTarget:true,validateTargets:true,ops:[{op:"inspectRandomHandAndTop",amount:3}]}}}),
   behavior({id:"group.the-family-zathras",group:{familyZathras:true,activated:{rotate:true,target:"none",validateTargets:true,ops:[{op:"recoverZathras"}]}}}),
   behavior({id:"character.zathras-who-was",character:{zathrasReplacement:true,entryDestinyTransfer:true,activated:{rotate:true,influenceCost:3,target:"faction",validateTargets:true,ops:[{op:"turnRule",kind:"no-free-draws"}]}}}),
+  behavior({id:"event.aiding-shadows",event:{influenceCost:0,target:"none",requireFactionMarks:{mark:"shadow",amount:1},marksRequired:1,chooseInfluence:"aid-shadow",recordEffects:true,ops:[]}}),
+  behavior({id:"event.aiding-vorlons",event:{influenceCost:0,target:"none",requireFactionMarks:{mark:"vorlon",amount:1},marksRequired:1,chooseInfluence:"aid-vorlon",recordEffects:true,ops:[]}}),
+  behavior({id:"event.over-brink",event:{influenceCost:0,target:"none",chooseInfluence:"over-brink",recordEffects:true,ops:[]}}),
+  behavior({id:"event.exploration",event:{influenceCost:0,target:"fleet",requireReadyOwnFleet:true,targetPrintedMilitaryPayment:true,recordEffects:true,ops:[{op:"discardEnhancementReversibly"}]}}),
+  behavior({id:"event.hire-raiders",event:{influenceCost:0,target:"fleet",rotateControlledCharacter:{abilityAbove:{ability:"intrigue",value:0}},chooseInfluence:"hire-raiders",recordEffects:true,ops:[]}}),
   behavior({id:"character.za-thras",character:{zathrasReplacement:true,activated:{rotate:true,target:"faction",allowSelfFactionTarget:true,validateTargets:true,ops:[{op:"zathrasEffect",kind:"next-card-cost"}]}}}),
   behavior({id:"character.zathras-restorer",character:{zathrasReplacement:true,activated:{rotate:true,target:"enhancement",validateTargets:true,ops:[{op:"zathrasEffect",kind:"restore-text"}]}}}),
   behavior({id:"character.zathras-interceptor",character:{zathrasReplacement:true,activated:{rotate:true,target:"faction",allowSelfFactionTarget:true,validateTargets:true,ops:[{op:"zathrasEffect",kind:"intercept-influence"}]}}}),
