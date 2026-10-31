@@ -8,3 +8,13 @@ export { invariantProblems } from "./invariants";
 export { currentAbility, effectiveRace, loseNonPlayer } from "./stats";
 export { createMatchState } from "./model";
 export type { MatchState, CardInstance, EventPlayRecord, FactionState } from "./model";
+
+export { createPlanningContext } from "./planning-context";
+
+export { captureReconstructionContract, assessReconstruction, RECONSTRUCTION_SCHEMA, REQUIRED_RECONSTRUCTION_EVIDENCE } from "./reconstruction-contract";
+export type { ReconstructionContract, ReconstructionGap } from "./reconstruction-contract";
+
+export { exportPublicHealing, simulatePublicHealing } from "./public-action-sandbox";
+export type { PublicHealingExport } from "./public-action-sandbox";
+
+export { NativePlanningAgent } from "./native-planning-agent";

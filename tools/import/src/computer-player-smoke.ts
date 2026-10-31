@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
 import { catalogMap, phase2DuelDeck } from "@b5/card-catalog";
-import { Engine, HeuristicAgent, LegalPassAgent, LegalRandomAgent, runSeatAgents } from "@b5/engine-kernel";
+import { Engine, HeuristicAgent, NativePlanningAgent, LegalPassAgent, LegalRandomAgent, runSeatAgents } from "@b5/engine-kernel";
 import type { DeckList, MatchCommand } from "@b5/rules-api";
 import { DEFAULT_SELECTION, PRODUCT_REGISTRY, resolvePackages } from "@b5/rules-original";
 
@@ -72,10 +72,10 @@ export function createComputerSmokeMatch(seed = 7, options: ComputerMatchOptions
 }
 
 export async function runComputerSmoke(seed = 7, limit = 300, policy = "pass", opponentPolicy = "pass", options: ComputerMatchOptions = {}) {
-  if (![policy, opponentPolicy].every(value => ["pass", "random", "heuristic"].includes(value))) throw new Error("Policy must be pass, random or heuristic.");
+  if (![policy, opponentPolicy].every(value => ["pass", "random", "heuristic", "native"].includes(value))) throw new Error("Policy must be pass, random, heuristic or native.");
   const engine = createComputerSmokeMatch(seed, options);
-  const agent = (policy: string, offset: number) => policy === "heuristic" ? new HeuristicAgent(catalog.values()) : policy === "random" ? new LegalRandomAgent(seed + offset) : new LegalPassAgent();
-  const report = await runSeatAgents(engine, { human: agent(policy, 101), narn: agent(opponentPolicy, 202) }, { maxSteps: 1, deadlineMs: 1000 }, limit);
+  const agent = (policy: string, offset: number) => policy === "native" ? new NativePlanningAgent(catalog.values()) : policy === "heuristic" ? new HeuristicAgent(catalog.values()) : policy === "random" ? new LegalRandomAgent(seed + offset) : new LegalPassAgent();
+  const report = await runSeatAgents(engine, { human: agent(policy, 101), narn: agent(opponentPolicy, 202) }, { maxSteps: policy === "native" || opponentPolicy === "native" ? 8 : 1, deadlineMs: 1000 }, limit);
   const view = engine.project("human");
   return { ...report, seed, policy, opponentPolicy, turn: engine.state.turn, status: engine.state.status, winners: view.winners, factions: view.factions.map(faction => ({ seat: faction.seatId, influence: faction.influenceRating, power: faction.power })), decks: ["human-diplomacy", options.opponentDeckId ?? "synthetic-narn-starter"], seatOrder: engine.state.factions.map(faction => faction.seatId) };
 }

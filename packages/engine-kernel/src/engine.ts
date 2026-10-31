@@ -1,3 +1,4 @@
+import { exportPublicHealing } from "./public-action-sandbox";
 import { withProjectionStatCache } from "./stats";
 import {factionTension} from "./stats";
 import {diplomaticRatingBonusFor} from "./stats";
@@ -301,6 +302,8 @@ export class Engine {
         (this.state.discardUnknown[card.ownerSeat] ??= []).push(card.id);
     }
   }
+
+  exportPlanningState(recipient: string) { return exportPublicHealing(this, recipient, this.deps.catalog); }
 
   snapshot(): MatchState {
     return structuredClone(this.state);
@@ -16033,11 +16036,14 @@ export class Engine {
       const entry = conflict.commitments.find(c => c.instanceId === target.id && ["support", "oppose"].includes(c.role) &&
         c.asAbility === conflict.type && c.sourceAbility === conflict.type && !c.halfContribution &&
         (c.entryGeneration === undefined || c.entryGeneration === target.entryGeneration) && actionActive(this.state, c.cardActionId));
-      if (!entry) return [];
       if (!["diplomacy", "intrigue", "psi", "leadership", "military"].includes(conflict.type)) return [];
       const ability = conflict.type as AbilityName;
       const amount = currentAbility(position, healed, this.def(target), ability, this.deps.catalog) - currentAbility(this.state, target, this.def(target), ability, this.deps.catalog);
-      return amount > 0 ? [{ conflictId: conflict.id, role: entry.role as "support" | "oppose", amount }] : [];
+      if (amount <= 0) return [];
+      const roles = (["support", "oppose"] as const).filter(role => entry ? entry.role === role : this.canParticipate(target, conflict, role));
+      return roles.map(role => ({ conflictId: conflict.id, role, amount, committed: !!entry,
+        currentAbility: currentAbility(this.state, target, this.def(target), ability, this.deps.catalog),
+        sourceContribution: rotatesSource && source.id !== target.id && this.canParticipate(source, conflict, role) ? currentAbility(this.state, source, this.def(source), ability, this.deps.catalog) : 0 }));
     });
   }
 

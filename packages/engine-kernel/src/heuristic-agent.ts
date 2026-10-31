@@ -9,7 +9,7 @@ export interface ScoredAgentOption { id: string; score: number; reason: string; 
 /** First deterministic baseline. Scores are preferences, not forecasts or simulated rules. */
 export class HeuristicAgent implements DecisionAgent {
   agentType = "heuristic";
-  agentVersion = "0.21.0";
+  agentVersion = "0.22.0";
   private readonly definitions: Map<string, CardDefinition>;
   private readonly fallback = new LegalPassAgent();
 
@@ -284,8 +284,9 @@ export class HeuristicAgent implements DecisionAgent {
         const margin = strength.support - strength.opposition;
         return [strength.requiredMargin, ...(strength.bonusMargin !== undefined ? [strength.bonusMargin] : [])].some(threshold => {
           const needed = support ? threshold - margin : margin - threshold + 1;
-          return needed > 0 && needed <= gain.amount;
-        }) ? 170 : 0;
+          const base = gain.committed === false ? gain.currentAbility ?? 0 : 0;
+          return needed > base + (gain.sourceContribution ?? 0) && needed <= base + gain.amount;
+        }) ? 170 - (gain.committed === false ? 8 : 0) : 0;
       }));
       const factors = {
         reachableRecoveryReward: conflictReward,

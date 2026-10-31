@@ -88,7 +88,7 @@ export interface AgentRunReport {
   decisionKinds: Record<string, number>;
 }
 
-export async function runSeatAgents(engine: { state: { matchId: string; status: string; pending: { chooserSeat: string } | null }; apply: (seat: string, command: MatchCommand) => { ok: boolean; error?: { message: string } }; project: (seat: string) => SeatObservation; decisionStamp?: () => { version: number; decisionId: string | undefined }; projectEvents?: (seat: string) => PublicEvent[] }, agents: Record<string, DecisionAgent>, budget: DecisionBudget, limit = 400): Promise<AgentRunReport> {
+export async function runSeatAgents(engine: { state: { matchId: string; status: string; pending: { chooserSeat: string } | null }; apply: (seat: string, command: MatchCommand) => { ok: boolean; error?: { message: string } }; project: (seat: string) => SeatObservation; decisionStamp?: () => { version: number; decisionId: string | undefined }; projectEvents?: (seat: string) => PublicEvent[]; exportPlanningState?: (seat: string) => import("@b5/rules-api").PublicHealingExport | undefined }, agents: Record<string, DecisionAgent>, budget: DecisionBudget, limit = 400): Promise<AgentRunReport> {
   if (!Number.isInteger(limit) || limit < 0 || !Number.isFinite(budget.deadlineMs) || budget.deadlineMs <= 0) throw new Error("Invalid controller run budget.");
   const memory: Record<string, PublicEvent[]> = {};
   const report: AgentRunReport = { reason: "decision-limit", decisions: 0, decisionKinds: {} };
@@ -101,7 +101,7 @@ export async function runSeatAgents(engine: { state: { matchId: string; status: 
     const observation = engine.project(seat);
     let timer: ReturnType<typeof setTimeout> | undefined;
     // Clone the authorized projection so even a faulty policy cannot mutate engine-owned values.
-    const input = structuredClone({ observation, decision: observation.pending?.decision ?? null, rememberedEvents: memory[seat] ?? [], budget });
+    const input = structuredClone({ observation, simulation: agent.agentType === "native-planning" ? engine.exportPlanningState?.(seat) : undefined, decision: observation.pending?.decision ?? null, rememberedEvents: memory[seat] ?? [], budget });
     let decision: AgentDecision;
     const started = performance.now();
     try {

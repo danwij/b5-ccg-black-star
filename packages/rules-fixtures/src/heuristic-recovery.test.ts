@@ -276,6 +276,21 @@ describe("weighted ordinary recovery", () => {
       expect(engine.state.instances[leader.id].rotated).toBe(endangered);
     }
   });
+  it("plans healing then native participation and re-evaluates the second action", async () => {
+    const s = setup(), target = s.target, event = injectCard(s.engine, HUMAN, s.catalog.get("owner:1205")!, "hand");
+    target.printedDelta.diplomacy = 4; target.normalDamage = 2;
+    const conflict = conflictFor(s.engine, target.id); conflict.commitments = []; conflict.rewardMargin = 4;
+    const input = s.input([`play:${event.id}`, "pass"]);
+    expect(s.agent.rank(input)[0].factors!.reachableRecoveryReward).toBe(162);
+    must(s.engine.apply(HUMAN, (await s.agent.decide(input)).command));
+    if (s.engine.state.pending!.resume.flow === "target") must(s.engine.apply(HUMAN, (await s.agent.decide(s.request())).command));
+    must(s.engine.apply(HUMAN, (await s.agent.decide(s.request())).command));
+    const support = `support:${target.id}:${conflict.id}`;
+    const next = await s.agent.decide(s.input([support, "pass"])); expect(next.command.args.optionIds).toEqual([support]);
+    must(s.engine.apply(HUMAN, next.command));
+    expect(s.engine.project(HUMAN).conflicts[0].currentStrength!.support).toBeGreaterThanOrEqual(4);
+    expect((await s.agent.decide(s.input([support, "pass"]))).command.args.optionIds).toEqual(["pass"]);
+  });
   it("does not begin doctor healing without recoverable damage", async () => {
     const s = setup(), doctor = injectCard(s.engine, HUMAN, s.catalog.get("owner:1401")!, "support");
     expect((await s.agent.decide(s.input([`activate:${doctor.id}`, "pass"]))).command.args.optionIds).toEqual(["pass"]);

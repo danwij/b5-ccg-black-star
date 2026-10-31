@@ -255,7 +255,7 @@ export interface AbilityDevelopmentPreview {
 /** Native recovery outcome and total influence cost for an offered action. */
 export interface RecoveryPreview {
   survivalThreatsAvoided?: number;
-  conflictGains?: Array<{ conflictId: string; role: "support" | "oppose"; amount: number }>;
+  conflictGains?: Array<{ conflictId: string; role: "support" | "oppose"; amount: number; committed?: boolean; currentAbility?: number; sourceContribution?: number }>;
   rotatesSource?: boolean;
   consumesSource?: boolean;
   paymentAmount?: number;
@@ -447,6 +447,7 @@ export interface DecisionAgent {
   decide(input: {
     observation: SeatObservation;
     decision: LegalDecisionDescription | null;
+    simulation?: PublicHealingExport;
     rememberedEvents: readonly PublicEvent[];
     budget: DecisionBudget;
   }): Promise<AgentDecision>;
@@ -479,4 +480,17 @@ export interface ReplayExport {
   events: PublicEvent[];
   finalVersion: number;
   winners: Array<{ seatId: string; method: string }>;
+}
+
+export interface PublicHealingExport {
+  schema: "b5.public-actions.v2";
+  binding: { recipient: string; version: number; decisionId: string; manifestHash: string };
+  manifest: SeatObservation["manifest"];
+  turn: number;
+  factions: Array<{ seatId: string; factionId: string; race: string; displayName: string; influenceRating: number; appliedInfluence: number; ambassadorInstanceId: string | null; temporaryInfluence: number }>;
+  cards: Array<{ ref: string; definitionId: string; owner: string; controller: string; zone: "support" | "innerCircle" | "hand"; rotated: boolean; normalDamage: number; severeDamage: number }>;
+  conflicts?: Array<{ id: string; type: AbilityName; initiator: string; behaviorId: string; requiredMargin: number | null;
+    commitments: Array<{ ref: string; seat: string; role: "support" | "oppose"; ability: AbilityName }> }>;
+  options: string[];
+  unknown: { hands: Record<string, number>; decks: Record<string, number> };
 }

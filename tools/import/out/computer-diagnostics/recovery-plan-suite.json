@@ -1,0 +1,859 @@
+{
+  "sourceHashes": {
+    "packages/engine-kernel/src/engine.ts": "e56013a4a2404fff28b70a72f041a70988eb712df4bd55ffcd61b41a29f30e77",
+    "packages/engine-kernel/src/heuristic-agent.ts": "7749b72e7ab1f6be99c4d6f424f67a3eb6d9ff32caab93ebf04828f08fd9ee12",
+    "packages/rules-api/src/index.ts": "45555e58e64bb4b118e666a95e759229d540f61a9c6ffc922e8d5413dd338721",
+    "tools/default-decks/seed.json": "d3e7631477712f34f02fb5a8aa350ebb04d92b0e604cd29fdf1ebe74fdf83b0f"
+  },
+  "plannedGames": 16,
+  "results": [
+    {
+      "deck": "human-diplomacy",
+      "reverseSeats": false,
+      "result": {
+        "reason": "finished",
+        "decisions": 358,
+        "decisionKinds": {
+          "action": 141,
+          "discard": 76,
+          "buy": 69,
+          "declare": 5,
+          "aftermath": 5,
+          "response": 34,
+          "sponsor-pick": 10,
+          "list": 4,
+          "target": 5,
+          "sustain": 2,
+          "vote": 6,
+          "homeworld-bonus": 1
+        },
+        "seed": 173,
+        "policy": "heuristic",
+        "opponentPolicy": "heuristic",
+        "turn": 38,
+        "status": "finished",
+        "winners": [
+          {
+            "seatId": "human",
+            "method": "standard"
+          }
+        ],
+        "factions": [
+          {
+            "seat": "human",
+            "influence": 16,
+            "power": 20
+          },
+          {
+            "seat": "narn",
+            "influence": 12,
+            "power": 13
+          }
+        ],
+        "decks": [
+          "human-diplomacy",
+          "human-diplomacy"
+        ],
+        "seatOrder": [
+          "human",
+          "narn"
+        ]
+      }
+    },
+    {
+      "deck": "human-diplomacy",
+      "reverseSeats": true,
+      "result": {
+        "reason": "finished",
+        "decisions": 498,
+        "decisionKinds": {
+          "action": 194,
+          "discard": 104,
+          "buy": 98,
+          "declare": 10,
+          "aftermath": 9,
+          "response": 38,
+          "sponsor-pick": 11,
+          "list": 7,
+          "target": 9,
+          "vote": 8,
+          "homeworld-bonus": 6,
+          "sustain": 4
+        },
+        "seed": 173,
+        "policy": "heuristic",
+        "opponentPolicy": "heuristic",
+        "turn": 52,
+        "status": "finished",
+        "winners": [
+          {
+            "seatId": "human",
+            "method": "babylon-5"
+          }
+        ],
+        "factions": [
+          {
+            "seat": "narn",
+            "influence": 17,
+            "power": 18
+          },
+          {
+            "seat": "human",
+            "influence": 18,
+            "power": 19
+          }
+        ],
+        "decks": [
+          "human-diplomacy",
+          "human-diplomacy"
+        ],
+        "seatOrder": [
+          "narn",
+          "human"
+        ]
+      }
+    },
+    {
+      "deck": "minbari-fleets",
+      "reverseSeats": false,
+      "result": {
+        "reason": "finished",
+        "decisions": 448,
+        "decisionKinds": {
+          "action": 175,
+          "discard": 76,
+          "buy": 69,
+          "declare": 23,
+          "faction-conflict-target": 2,
+          "response": 46,
+          "aftermath": 8,
+          "sustain": 4,
+          "sponsor-pick": 17,
+          "list": 6,
+          "homeworld-bonus": 10,
+          "vote": 4,
+          "war-target": 2,
+          "target": 6
+        },
+        "seed": 175,
+        "policy": "heuristic",
+        "opponentPolicy": "heuristic",
+        "turn": 38,
+        "status": "finished",
+        "winners": [
+          {
+            "seatId": "human",
+            "method": "standard"
+          }
+        ],
+        "factions": [
+          {
+            "seat": "human",
+            "influence": 18,
+            "power": 21
+          },
+          {
+            "seat": "narn",
+            "influence": 18,
+            "power": 18
+          }
+        ],
+        "decks": [
+          "human-diplomacy",
+          "minbari-fleets"
+        ],
+        "seatOrder": [
+          "human",
+          "narn"
+        ]
+      }
+    },
+    {
+      "deck": "minbari-fleets",
+      "reverseSeats": true,
+      "result": {
+        "reason": "finished",
+        "decisions": 448,
+        "decisionKinds": {
+          "action": 175,
+          "discard": 76,
+          "buy": 69,
+          "declare": 23,
+          "faction-conflict-target": 2,
+          "response": 46,
+          "aftermath": 8,
+          "sustain": 4,
+          "sponsor-pick": 17,
+          "list": 6,
+          "homeworld-bonus": 10,
+          "vote": 4,
+          "war-target": 2,
+          "target": 6
+        },
+        "seed": 175,
+        "policy": "heuristic",
+        "opponentPolicy": "heuristic",
+        "turn": 38,
+        "status": "finished",
+        "winners": [
+          {
+            "seatId": "human",
+            "method": "standard"
+          }
+        ],
+        "factions": [
+          {
+            "seat": "narn",
+            "influence": 18,
+            "power": 18
+          },
+          {
+            "seat": "human",
+            "influence": 18,
+            "power": 21
+          }
+        ],
+        "decks": [
+          "human-diplomacy",
+          "minbari-fleets"
+        ],
+        "seatOrder": [
+          "narn",
+          "human"
+        ]
+      }
+    },
+    {
+      "deck": "centauri-shadows",
+      "reverseSeats": false,
+      "result": {
+        "reason": "finished",
+        "decisions": 446,
+        "decisionKinds": {
+          "action": 172,
+          "discard": 78,
+          "declare": 39,
+          "list": 4,
+          "buy": 72,
+          "vote": 4,
+          "aftermath": 9,
+          "response": 46,
+          "sponsor-pick": 14,
+          "target": 3,
+          "homeworld-bonus": 4,
+          "sustain": 1
+        },
+        "seed": 177,
+        "policy": "heuristic",
+        "opponentPolicy": "heuristic",
+        "turn": 39,
+        "status": "finished",
+        "winners": [
+          {
+            "seatId": "human",
+            "method": "standard"
+          }
+        ],
+        "factions": [
+          {
+            "seat": "human",
+            "influence": 17,
+            "power": 20
+          },
+          {
+            "seat": "narn",
+            "influence": 16,
+            "power": 16
+          }
+        ],
+        "decks": [
+          "human-diplomacy",
+          "centauri-shadows"
+        ],
+        "seatOrder": [
+          "human",
+          "narn"
+        ]
+      }
+    },
+    {
+      "deck": "centauri-shadows",
+      "reverseSeats": true,
+      "result": {
+        "reason": "finished",
+        "decisions": 446,
+        "decisionKinds": {
+          "action": 172,
+          "discard": 78,
+          "declare": 39,
+          "list": 4,
+          "buy": 72,
+          "vote": 4,
+          "aftermath": 9,
+          "response": 46,
+          "sponsor-pick": 14,
+          "target": 3,
+          "homeworld-bonus": 4,
+          "sustain": 1
+        },
+        "seed": 177,
+        "policy": "heuristic",
+        "opponentPolicy": "heuristic",
+        "turn": 39,
+        "status": "finished",
+        "winners": [
+          {
+            "seatId": "human",
+            "method": "standard"
+          }
+        ],
+        "factions": [
+          {
+            "seat": "narn",
+            "influence": 16,
+            "power": 16
+          },
+          {
+            "seat": "human",
+            "influence": 17,
+            "power": 20
+          }
+        ],
+        "decks": [
+          "human-diplomacy",
+          "centauri-shadows"
+        ],
+        "seatOrder": [
+          "narn",
+          "human"
+        ]
+      }
+    },
+    {
+      "deck": "non-aligned-coalition",
+      "reverseSeats": false,
+      "result": {
+        "reason": "finished",
+        "decisions": 366,
+        "decisionKinds": {
+          "action": 149,
+          "discard": 62,
+          "declare": 11,
+          "vote": 4,
+          "buy": 61,
+          "list": 5,
+          "aftermath": 4,
+          "response": 48,
+          "sponsor-pick": 15,
+          "target": 4,
+          "homeworld-bonus": 3
+        },
+        "seed": 179,
+        "policy": "heuristic",
+        "opponentPolicy": "heuristic",
+        "turn": 31,
+        "status": "finished",
+        "winners": [
+          {
+            "seatId": "human",
+            "method": "standard"
+          }
+        ],
+        "factions": [
+          {
+            "seat": "human",
+            "influence": 16,
+            "power": 20
+          },
+          {
+            "seat": "narn",
+            "influence": 14,
+            "power": 14
+          }
+        ],
+        "decks": [
+          "human-diplomacy",
+          "non-aligned-coalition"
+        ],
+        "seatOrder": [
+          "human",
+          "narn"
+        ]
+      }
+    },
+    {
+      "deck": "non-aligned-coalition",
+      "reverseSeats": true,
+      "result": {
+        "reason": "finished",
+        "decisions": 366,
+        "decisionKinds": {
+          "action": 149,
+          "discard": 62,
+          "declare": 11,
+          "vote": 4,
+          "buy": 61,
+          "list": 5,
+          "aftermath": 4,
+          "response": 48,
+          "sponsor-pick": 15,
+          "target": 4,
+          "homeworld-bonus": 3
+        },
+        "seed": 179,
+        "policy": "heuristic",
+        "opponentPolicy": "heuristic",
+        "turn": 31,
+        "status": "finished",
+        "winners": [
+          {
+            "seatId": "human",
+            "method": "standard"
+          }
+        ],
+        "factions": [
+          {
+            "seat": "narn",
+            "influence": 14,
+            "power": 14
+          },
+          {
+            "seat": "human",
+            "influence": 16,
+            "power": 20
+          }
+        ],
+        "decks": [
+          "human-diplomacy",
+          "non-aligned-coalition"
+        ],
+        "seatOrder": [
+          "narn",
+          "human"
+        ]
+      }
+    },
+    {
+      "deck": "human-home-politics",
+      "reverseSeats": false,
+      "result": {
+        "reason": "finished",
+        "decisions": 355,
+        "decisionKinds": {
+          "action": 142,
+          "discard": 74,
+          "buy": 65,
+          "response": 40,
+          "declare": 6,
+          "aftermath": 6,
+          "sponsor-pick": 11,
+          "target": 4,
+          "vote": 2,
+          "homeworld-bonus": 3,
+          "list": 2
+        },
+        "seed": 181,
+        "policy": "heuristic",
+        "opponentPolicy": "heuristic",
+        "turn": 37,
+        "status": "finished",
+        "winners": [
+          {
+            "seatId": "human",
+            "method": "standard"
+          }
+        ],
+        "factions": [
+          {
+            "seat": "human",
+            "influence": 18,
+            "power": 20
+          },
+          {
+            "seat": "narn",
+            "influence": 14,
+            "power": 14
+          }
+        ],
+        "decks": [
+          "human-diplomacy",
+          "human-home-politics"
+        ],
+        "seatOrder": [
+          "human",
+          "narn"
+        ]
+      }
+    },
+    {
+      "deck": "human-home-politics",
+      "reverseSeats": true,
+      "result": {
+        "reason": "finished",
+        "decisions": 355,
+        "decisionKinds": {
+          "action": 142,
+          "discard": 74,
+          "buy": 65,
+          "response": 40,
+          "declare": 6,
+          "aftermath": 6,
+          "sponsor-pick": 11,
+          "target": 4,
+          "vote": 2,
+          "homeworld-bonus": 3,
+          "list": 2
+        },
+        "seed": 181,
+        "policy": "heuristic",
+        "opponentPolicy": "heuristic",
+        "turn": 37,
+        "status": "finished",
+        "winners": [
+          {
+            "seatId": "human",
+            "method": "standard"
+          }
+        ],
+        "factions": [
+          {
+            "seat": "narn",
+            "influence": 14,
+            "power": 14
+          },
+          {
+            "seat": "human",
+            "influence": 18,
+            "power": 20
+          }
+        ],
+        "decks": [
+          "human-diplomacy",
+          "human-home-politics"
+        ],
+        "seatOrder": [
+          "narn",
+          "human"
+        ]
+      }
+    },
+    {
+      "deck": "minbari-home-warriors",
+      "reverseSeats": false,
+      "result": {
+        "reason": "finished",
+        "decisions": 441,
+        "decisionKinds": {
+          "action": 179,
+          "discard": 80,
+          "buy": 74,
+          "declare": 20,
+          "faction-conflict-target": 2,
+          "response": 46,
+          "sustain": 4,
+          "sponsor-pick": 11,
+          "list": 7,
+          "target": 6,
+          "vote": 4,
+          "aftermath": 6,
+          "homeworld-bonus": 2
+        },
+        "seed": 183,
+        "policy": "heuristic",
+        "opponentPolicy": "heuristic",
+        "turn": 40,
+        "status": "finished",
+        "winners": [
+          {
+            "seatId": "human",
+            "method": "standard"
+          }
+        ],
+        "factions": [
+          {
+            "seat": "human",
+            "influence": 16,
+            "power": 20
+          },
+          {
+            "seat": "narn",
+            "influence": 14,
+            "power": 14
+          }
+        ],
+        "decks": [
+          "human-diplomacy",
+          "minbari-home-warriors"
+        ],
+        "seatOrder": [
+          "human",
+          "narn"
+        ]
+      }
+    },
+    {
+      "deck": "minbari-home-warriors",
+      "reverseSeats": true,
+      "result": {
+        "reason": "finished",
+        "decisions": 587,
+        "decisionKinds": {
+          "action": 238,
+          "discard": 108,
+          "buy": 95,
+          "declare": 27,
+          "faction-conflict-target": 2,
+          "response": 56,
+          "sponsor-pick": 15,
+          "target": 7,
+          "list": 8,
+          "vote": 4,
+          "aftermath": 8,
+          "homeworld-bonus": 7,
+          "sustain": 5,
+          "war-target": 2,
+          "forfeit-pick": 5
+        },
+        "seed": 183,
+        "policy": "heuristic",
+        "opponentPolicy": "heuristic",
+        "turn": 54,
+        "status": "finished",
+        "winners": [
+          {
+            "seatId": "narn",
+            "method": "standard"
+          }
+        ],
+        "factions": [
+          {
+            "seat": "narn",
+            "influence": 20,
+            "power": 20
+          },
+          {
+            "seat": "human",
+            "influence": 18,
+            "power": 18
+          }
+        ],
+        "decks": [
+          "human-diplomacy",
+          "minbari-home-warriors"
+        ],
+        "seatOrder": [
+          "narn",
+          "human"
+        ]
+      }
+    },
+    {
+      "deck": "centauri-home-intrigue",
+      "reverseSeats": false,
+      "result": {
+        "reason": "finished",
+        "decisions": 511,
+        "decisionKinds": {
+          "action": 183,
+          "discard": 90,
+          "declare": 51,
+          "vote": 2,
+          "buy": 83,
+          "response": 60,
+          "list": 5,
+          "sponsor-pick": 19,
+          "target": 5,
+          "homeworld-bonus": 9,
+          "aftermath": 4
+        },
+        "seed": 185,
+        "policy": "heuristic",
+        "opponentPolicy": "heuristic",
+        "turn": 45,
+        "status": "finished",
+        "winners": [
+          {
+            "seatId": "human",
+            "method": "standard"
+          }
+        ],
+        "factions": [
+          {
+            "seat": "human",
+            "influence": 21,
+            "power": 21
+          },
+          {
+            "seat": "narn",
+            "influence": 13,
+            "power": 13
+          }
+        ],
+        "decks": [
+          "human-diplomacy",
+          "centauri-home-intrigue"
+        ],
+        "seatOrder": [
+          "human",
+          "narn"
+        ]
+      }
+    },
+    {
+      "deck": "centauri-home-intrigue",
+      "reverseSeats": true,
+      "result": {
+        "reason": "finished",
+        "decisions": 511,
+        "decisionKinds": {
+          "action": 183,
+          "discard": 90,
+          "declare": 51,
+          "vote": 2,
+          "buy": 83,
+          "response": 60,
+          "list": 5,
+          "sponsor-pick": 19,
+          "target": 5,
+          "homeworld-bonus": 9,
+          "aftermath": 4
+        },
+        "seed": 185,
+        "policy": "heuristic",
+        "opponentPolicy": "heuristic",
+        "turn": 45,
+        "status": "finished",
+        "winners": [
+          {
+            "seatId": "human",
+            "method": "standard"
+          }
+        ],
+        "factions": [
+          {
+            "seat": "narn",
+            "influence": 13,
+            "power": 13
+          },
+          {
+            "seat": "human",
+            "influence": 21,
+            "power": 21
+          }
+        ],
+        "decks": [
+          "human-diplomacy",
+          "centauri-home-intrigue"
+        ],
+        "seatOrder": [
+          "narn",
+          "human"
+        ]
+      }
+    },
+    {
+      "deck": "narn-home-peace",
+      "reverseSeats": false,
+      "result": {
+        "reason": "finished",
+        "decisions": 308,
+        "decisionKinds": {
+          "action": 132,
+          "discard": 56,
+          "declare": 11,
+          "vote": 2,
+          "buy": 53,
+          "list": 4,
+          "response": 32,
+          "sponsor-pick": 6,
+          "homeworld-bonus": 6,
+          "aftermath": 4,
+          "target": 2
+        },
+        "seed": 187,
+        "policy": "heuristic",
+        "opponentPolicy": "heuristic",
+        "turn": 28,
+        "status": "finished",
+        "winners": [
+          {
+            "seatId": "human",
+            "method": "standard"
+          }
+        ],
+        "factions": [
+          {
+            "seat": "human",
+            "influence": 19,
+            "power": 21
+          },
+          {
+            "seat": "narn",
+            "influence": 15,
+            "power": 17
+          }
+        ],
+        "decks": [
+          "human-diplomacy",
+          "narn-home-peace"
+        ],
+        "seatOrder": [
+          "human",
+          "narn"
+        ]
+      }
+    },
+    {
+      "deck": "narn-home-peace",
+      "reverseSeats": true,
+      "result": {
+        "reason": "finished",
+        "decisions": 308,
+        "decisionKinds": {
+          "action": 132,
+          "discard": 56,
+          "declare": 11,
+          "vote": 2,
+          "buy": 53,
+          "list": 4,
+          "response": 32,
+          "sponsor-pick": 6,
+          "homeworld-bonus": 6,
+          "aftermath": 4,
+          "target": 2
+        },
+        "seed": 187,
+        "policy": "heuristic",
+        "opponentPolicy": "heuristic",
+        "turn": 28,
+        "status": "finished",
+        "winners": [
+          {
+            "seatId": "human",
+            "method": "standard"
+          }
+        ],
+        "factions": [
+          {
+            "seat": "narn",
+            "influence": 15,
+            "power": 17
+          },
+          {
+            "seat": "human",
+            "influence": 19,
+            "power": 21
+          }
+        ],
+        "decks": [
+          "human-diplomacy",
+          "narn-home-peace"
+        ],
+        "seatOrder": [
+          "narn",
+          "human"
+        ]
+      }
+    }
+  ]
+}

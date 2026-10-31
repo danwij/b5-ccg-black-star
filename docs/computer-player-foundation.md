@@ -374,3 +374,86 @@ Validation: 57 distinct tests pass across recovery policy and general heuristics
 Sustain choices now quote publicly visible led fleets, Leadership value and whether removal of leadership would cross the fleet's native neutralization threshold. The policy weighs fleet preservation and retained leadership against readying the character. Quotes use a copied position with leading records stopped and legacy leader references removed; live state is unchanged. Multiple leaders are conservatively retained when their combined removal threatens the fleet; finding the minimum sufficient subset remains future work. Hidden in-play effects suppress the estimate, and nonstandard leadership contributions need further strategic coverage.
 
 Validation: 117 tests pass across recovery policy, general heuristics and Flagship rules, with typecheck and whitespace checks passing. Two native Ready-round scenarios distinguish healthy and endangered fleets and continue correctly after JSON snapshot restoration. The endangered scenario additionally executes a counterfactual sustain-nothing decision and confirms native neutralization/discard, while the chosen sustain keeps the fleet in play and the leader rotated. No fresh full-match evaluation was run.
+
+
+## Initial heal-then-participate planning (policy 0.22.0)
+
+Recovery quotes now cover a ready target's currently legal native support/opposition opportunities as well as existing commitments. They include its current contribution, healed ability gain and the healing source's alternative direct contribution. The policy can value healing followed by participation when the combined contribution reaches a visible reward/denial threshold, subtracting an additional follow-up-action penalty. Each later choice is re-evaluated against the current observation; no stale second command is queued. A source that rotates itself cannot claim a subsequent participation opportunity.
+
+This is a bounded two-action semantic plan using native eligibility and stats, not general engine rollout search. A safe simulation state reconstructed from authorized observations is still needed for arbitrary sequences, recruit-then-conflict planning and opponent responses. No full match state or opponent secrets are supplied to the agent.
+
+Validation: 60 distinct recovery and heuristic tests pass; typecheck passes. The new native scenario executes healing and subsequent participation to reach the reward threshold and rejects repeated participation. Full paired completed-deck evaluations are recorded in `tools/import/out/computer-diagnostics/recovery-plan-suite.json`; these assess termination/legality, not a controlled strength gain.
+
+Full evaluation completed: all 16 games across eight completed decks (Human Diplomacy fixed as one seat, both faction-array orders, seeds 173 through 187, 850-decision bound) finished normally. Total accepted decisions: 6752. No reported execution failures or decision-limit stops. Source hashes match the final implementation. Terminal turns range from 28 to 54. These compact smoke reports establish successful execution/termination, not a controlled improvement in strength or direct usage of the new plan in each game; targeted native tests establish the plan behavior.
+
+
+## Observation-only planning boundary
+
+Added `createPlanningContext` as infrastructure for future bounded search. It accepts only a seated authorized observation and a validated budget, copies visible card facts, visible live conflict strengths and legal first-action IDs, and represents unavailable hand/deck identities as counts. Expansion capacity is capped at 256. The result explicitly reports engine rollout unsupported: current observations do not expose enough public action-lifetime and continuation state for faithful reconstruction. This helper is not wired into the heuristic policy yet and does not add new strategic behavior.
+
+Two tests pass for hidden-state invariance, copy isolation, concealed identity exclusion, budget bounding and chooser authorization. Next work is a versioned public simulation-state contract and reconstruction tests before enabling actual engine rollouts. Arbitrary two-action search and recruitment combinations remain incomplete.
+
+
+## Public reconstruction contract v1
+
+`captureReconstructionContract` produces `b5.seat-reconstruction.v1`, a detached description of authorized knowledge. `assessReconstruction` binds it to recipient, manifest hash, observation version and decision ID. A mismatch invalidates it. Public cards and the recipient's private hand are separate; unknown hand/deck identities are represented by counts. Derived current abilities are observations, not substitutes for printed/base abilities or continuous modifiers. JSON round trips preserve the contract. Captures are private to their recipient and must not be pooled across seats.
+
+The executable-state exporter must eventually certify every semantic section below. Absent evidence is never equivalent to an empty collection. Current v1 captures mark all seven sections unavailable and the assessment always denies engine execution. A later schema must define validated payloads and a tested reconstruction adapter before changing that decision. The current API is a contract/capability gate, not a simulator.
+
+Required exporter evidence:
+
+- **Instance generations:** public opaque card references, entry generation, owner/controller, zone, visibility, attachments, leading links and generation-qualified targets. Preserve known historical identity only when publicly revealed and still trackable; never export secret keys or concealment linkage.
+- **Base stats and modifiers:** catalog definition/semantics reference, printed deltas, damage, marks, explicit ability overrides, acquired text, modifiers with their source references, stacking semantics, expiry and active lifetime. Current derived abilities alone cannot recreate these.
+- **Action lifetimes:** public source action IDs, generation, action kind, active/canceled/stopped status, rotation and sustain dependencies. Remove all checkpoint and private continuation payloads. References must resolve or be explicitly represented as concealed/unsupported.
+- **Conflict commitments:** generation-qualified participant references, role/side, source and effective ability, half contributions, associated action IDs, public targets and reward thresholds. Concealed conflicts remain opaque and cannot be simulated as empty conflicts.
+- **Turn rules and relations:** public phase, substep, initiative, passes, active seat, turn, temporary rule durations, globals, tensions, memberships, treaties/war, faction influence and payment resources. Export every applicable public restriction, not just visible labels.
+- **Usage and history:** public per-turn usage, once-per-target limits, participation/attack history and publicly known future obligations needed by enabled effects. Legitimately remembered private knowledge needs its own provenance and must not be inferred from authoritative hidden history.
+- **Pending continuation:** a versioned semantic decision descriptor with an allowlisted reconstruction handler. Raw `pending.resume`, command checkpoints, private answers, shuffle RNG and engine closure state are forbidden. An unsupported choice ends that branch.
+
+Reconstruction procedure: validate schema/binding and completeness; resolve generation-qualified public references; build fresh engine instances and independent simulation randomness; install only certified semantic fields; re-project the reconstructed state to the recipient and compare all known observables and the legal root decision. Reject a mismatch rather than repairing it with defaults. The adapter must not accept a live Engine or MatchState. Speculative commands run through ordinary engine validation and cannot alter the authoritative match.
+
+Uncertainty policy: stop before a draw, concealed reveal, unknown opponent response or other transition requiring unavailable facts. A future belief sampler may supply explicitly hypothetical identities/orders from authorized evidence using its own RNG; it must never use the real hidden state. Simulated future decisions must see only that simulated seat's information. Root legality and decision binding must be revalidated when submitting the chosen first action.
+
+Acceptance gate for the future adapter: identical authorized observations under different hidden deals produce identical captures/plans; nested state and RNG are isolated; JSON restart preserves known semantics; missing fields and unknown schema versions fail closed; each enabled reconstruction handler matches native legal choices and outcomes in deterministic fixtures. General rollouts remain disabled until these checks exist.
+
+Validation for this contract increment: eight planning-boundary/contract tests pass, covering information isolation, known/private separation, JSON continuation, stale/wrong-seat/manifest binding and unavailable/forged evidence. This increment does not change playing strength.
+
+
+## Executable public healing sandbox
+
+`exportPublicHealing` is a trusted authority-side exporter for the first executable subset. It enumerates public fields into `b5.public-healing.v1`; it does not serialize MatchState. Hand/deck contents, shuffle state, command checkpoints and private histories are omitted. Unknown hands/decks remain counts. Unsupported top-level state is rejected against fresh-engine defaults, with explicitly unused bookkeeping excluded. Active card effects, unknown nonempty card fields, hidden in-play cards, conflicts, relations and private continuations reject export.
+
+`simulatePublicHealing` accepts the detached export plus expected seat/version/decision/manifest binding and public catalog definitions. It constructs a fresh engine with independent randomness and synthetic entry keys, executes one ordinary healing command through native validation, and returns public card outcomes at an after-own-action boundary. It offers no method to draw or resume another player's decision. The reconstructed engine is not an exact whole-match snapshot: omitted bookkeeping is safe only for this restricted command/outcome contract. It must not be reused for other commands without expanding the exporter certification. The older broad v1 reconstruction gate remains closed.
+
+Ten boundary/contract/sandbox tests pass, including native-result comparison, live-state immutability, hidden hand/order invariance, stale binding rejection, unsupported commands, active effects and private continuation rejection. This API is not yet connected to heuristic search; general two-action engine rollouts and recruitment remain unfinished.
+
+
+## Native recovery controller integration
+
+The seat-agent runner can now obtain an optional public simulation export from the authoritative engine and clone it into a native-planning controller's input. Other controller types do not request the export. `NativePlanningAgent` owns only public catalog definitions, uses the existing heuristic ordering and validates supported positive recovery candidates in isolated native engines, capped by the supplied expansion budget and eight candidates. Unsupported/stale simulations retain the ordinary heuristic. The runner still checks decision/version and submits the selected command through authoritative validation.
+
+The executable subset now accepts plain full repair actions as well as ordinary healing; repairs requiring a partial-amount prompt remain excluded. Simulation stops after one own action. This is native first-action validation, not general two-action optimization. It does not yet improve the heuristic ranking using future sequences. The optional `native` policy is available in the smoke harness for integration work; default production seating is unchanged.
+
+Validation: 25 boundary, contract, controller and smoke setup tests pass, including an end-to-end native controller command through the standard runner. General two-action engine search, opponent assumptions, recruitment and broader effect reconstruction remain incomplete.
+
+
+## Two-action native recovery sequences
+
+The optional native-planning controller now evaluates supported one- and two-action recovery sequences, with at most eight candidate sequences and the caller's smaller expansion budget taking precedence. The second action assumes intervening opponents pass; each pass is executed through native legality and recorded in the simulation result. Search stops if a pass is unavailable, the phase/turn changes, the second action disappears, or an unsupported continuation is required. Only the first action is submitted, and subsequent real decisions replan from fresh state. Future value is discounted because the opponent need not pass.
+
+The sandbox executes both actions in the same isolated engine, so shared influence and rotation restrictions apply. Native automatic partial repair cannot be mistaken for a completed full-repair sequence. Each candidate starts from a fresh reconstruction, keeping branches independent. The smoke harness supplies an eight-expansion budget for the optional native policy. The default heuristic and broader unsupported action families are unchanged. This is bounded recovery-sequence search, not general recruitment/conflict search or opponent-response modeling.
+
+Validation: 27 boundary, reconstruction, controller and smoke tests pass. New native cases execute two heals with an explicit intervening pass, verify branch/live-state isolation, reject repeated use of a rotated healer and reject two full repairs whose combined price exceeds available influence.
+
+
+## Native recruitment and conflict sequences
+
+The optional native planner is now version 0.3.0. The detached simulation schema is `b5.public-actions.v2`; the existing `PublicHealingExport`, `exportPublicHealing` and `simulatePublicHealing` API names are retained. The certified subset includes ordinary recruitment of plain characters/fleets from the requesting seat's own hand and ordinary support/opposition in visible, two-sided conflicts without a card-source instance. Card-backed conflicts still require a source reconstruction handler. Opponent hand identities and actual deck order remain unavailable. Non-default faction effects, stale or modified commitments, concealed conflicts, and unsupported continuations reject export or stop a branch.
+
+Recruitment executes the native sponsor/payment selection, including sponsor rotation. Response declines and intervening opponent passes are explicit hypothetical assumptions. Each two-action branch uses one fresh native engine, enforcing shared influence and readiness. The simulator can evaluate recruitment followed by participation even when that participation option does not exist in the initial action menu. It also combines two existing participants. The controller replans on every real decision; it submits only the selected first action.
+
+Search checks initial candidates before distributing the remaining budget across their continuations. Immediate heuristic weights remain in use; discounted native follow-up value includes crossing an own conflict reward threshold or denying one to a rival close to the standard victory threshold. Only incremental crossings beyond the first action count. The eight-expansion cap remains; unsupported positions use the normal heuristic. This is neither complete card-effect reconstruction nor a model of optimal opponent responses, and it does not establish improved match win rate.
+
+Validation: 77 tests across public simulation, reconstruction, planning boundaries, controller integration, recovery, and smoke setup pass. Tests compare recruited-fleet participation with native live commands, combine two contributors, reject reuse of a rotated sponsor and unaffordable combined repairs, verify hidden-state invariance, and demonstrate that lookahead changes a controlled immediate ranking in favor of the recruit that reaches the conflict threshold.
+
+TypeScript checking passes. A native-versus-heuristic smoke run (seed 197) accepted 40 decisions and reached turn 5 before its deliberate decision limit; this was not a completed-game strength benchmark.
