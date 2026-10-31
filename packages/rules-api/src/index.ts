@@ -483,12 +483,16 @@ export interface ReplayExport {
 }
 
 export interface PublicHealingExport {
-  schema: "b5.public-actions.v3";
+  schema: "b5.public-actions.v4";
   binding: { recipient: string; version: number; decisionId: string; manifestHash: string };
   manifest: SeatObservation["manifest"];
   turn: number;
   factions: Array<{ seatId: string; factionId: string; race: string; displayName: string; influenceRating: number; appliedInfluence: number; ambassadorInstanceId: string | null; temporaryInfluence: number }>;
-  cards: Array<{ ref: string; definitionId: string; owner: string; controller: string; zone: "support" | "innerCircle" | "hand"; rotated: boolean; normalDamage: number; generation: number; severeDamage: number }>;
+  cards: Array<{ ref: string; definitionId: string; owner: string; controller: string; zone: "support" | "innerCircle" | "hand"; rotated: boolean; normalDamage: number; generation: number; severeDamage: number;
+    printedDelta: Partial<Record<AbilityName, number>>;
+    modifiers: Array<{ sourceRef: string; sourceGeneration?: number; ability: AbilityName; amount: number;
+      until: "endOfTurn" | "permanent" | "whileSourceInPlay" | "whileSourceRotated";
+      createsPsi: boolean; afterModifiers?: boolean; requiresExistingPsi?: boolean }> }>;
   conflicts?: Array<{ id: string; type: AbilityName; initiator: string; behaviorId: string; requiredMargin: number | null; source?: { ref: string; generation: number }; declaredTurn?: number; initiatedTurn?: number; initiatedType?: string; isaDeclarationChecked?: boolean; warDefenderSeat?: string; targetFactionSeat: string | null; initiatingCardTraits?: string[];
     commitments: Array<{ ref: string; seat: string; role: "support" | "oppose"; ability: AbilityName }> }>;
   options: string[];

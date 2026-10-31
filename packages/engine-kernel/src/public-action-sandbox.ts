@@ -29,14 +29,19 @@ export function exportPublicHealing(engine: Engine, recipient: string, catalog: 
     if (!["support", "innerCircle", "agenda"].includes(card.zone) && !ownRecruit) continue;
     const definition = catalog.get(card.definitionId);
     if (!definition || card.faceDown && !ownRecruit || card.zone === "agenda" || getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId]) && !plainConflictSource(definition, state.manifest.rulesetId, card.id, state.conflicts) ||
-        card.neutralized || card.attachedTo || card.leaderOf || card.continuous.length || Object.values(card.printedDelta).some(Boolean) ||
+        card.neutralized || card.attachedTo || card.leaderOf || !plainModifiers(card, state.instances) ||
         Object.values(card.marks).some(Boolean) || card.suppressed || card.zeroed || card.medicalTreatment || card.combatRestrictions?.length ||
         card.cannotHealUntilTurn === state.turn || card.neutralizedAtTurn === state.turn) return;
-    const allowedCardFields = new Set(["id", "definitionId", "ownerSeat", "controllerSeat", "zone", "rotated", "normalDamage", "severeDamage", "entryGeneration", "secretKey", "lastEntryMethod", "faceDown"]);
+    const allowedCardFields = new Set(["id", "definitionId", "ownerSeat", "controllerSeat", "zone", "rotated", "normalDamage", "severeDamage", "entryGeneration", "secretKey", "lastEntryMethod", "faceDown", "printedDelta", "continuous"]);
     if (Object.entries(card).some(([key, value]) => !allowedCardFields.has(key) && value !== null && value !== undefined && value !== false && value !== 0 && value !== "" && !(typeof value === "object" && Object.keys(value).length === 0))) return;
     cards.push({ ref: card.id, definitionId: card.definitionId, owner: card.ownerSeat, controller: card.controllerSeat,
-      zone: card.zone as "support" | "innerCircle" | "hand", rotated: card.rotated, normalDamage: card.normalDamage, severeDamage: card.severeDamage, generation:card.entryGeneration });
+      zone: card.zone as "support" | "innerCircle" | "hand", rotated: card.rotated, normalDamage: card.normalDamage, severeDamage: card.severeDamage, generation:card.entryGeneration,
+      printedDelta: Object.fromEntries(Object.entries(card.printedDelta)),
+      modifiers: card.continuous.map(mod => ({ sourceRef:mod.sourceId, sourceGeneration:mod.sourceGeneration,
+        ability:mod.ability, amount:mod.amount, until:mod.until, createsPsi:mod.createsPsi,
+        afterModifiers:mod.afterModifiers, requiresExistingPsi:mod.requiresExistingPsi })) });
   }
+  if (cards.some(card => card.modifiers.some(mod => !cards.some(source => source.ref === mod.sourceRef && source.zone !== "hand")))) return;
   const conflicts: NonNullable<PublicHealingExport["conflicts"]> = [];
   const harmless = new Set(["id", "origin", "initiatorSeat", "type", "behaviorId", "status", "rewardMargin", "commitments", "declarationOrder", "cardInstanceId", "declarationSourceGeneration", "declaredTurn", "initiatedTurn", "initiatedType", "isaDeclarationChecked", "warDefenderSeat", "targetFactionSeat", "initiatingCardTraits"]);
   for (const c of state.conflicts) {
@@ -54,7 +59,7 @@ export function exportPublicHealing(engine: Engine, recipient: string, catalog: 
   }
   const options = view.pending?.decision?.options.filter(o => (o.id.startsWith("sponsor:") && cards.some(c=>c.ref===o.id.slice(8) && c.zone==="hand") && o.sponsorshipQuotes?.length || o.id.startsWith("support:") || o.id.startsWith("oppose:") || o.id.startsWith("heal:") || o.id.startsWith("repair:") && state.instances[o.id.slice(7)].normalDamage <= view.factions.find(f => f.seatId === recipient)!.availableInfluence)).map(o => o.id) ?? [];
   if (!options.length) return;
-  return structuredClone({ schema: "b5.public-actions.v3", binding: { recipient, version: view.version, decisionId: view.pending!.decisionId, manifestHash: view.manifest.manifestHash },
+  return structuredClone({ schema: "b5.public-actions.v4", binding: { recipient, version: view.version, decisionId: view.pending!.decisionId, manifestHash: view.manifest.manifestHash },
     manifest: view.manifest, turn: view.turn, factions: view.factions.map(f => ({ seatId: f.seatId, factionId: f.factionId, race: f.race, displayName: f.displayName,
       influenceRating: f.influenceRating, appliedInfluence: f.appliedInfluence, temporaryInfluence: f.temporaryInfluence, ambassadorInstanceId: state.factions.find(s=>s.seatId===f.seatId)!.ambassadorInstanceId })), cards, conflicts, options,
     unknown: { hands: view.opponentHandCounts, decks: view.deckCounts } });
@@ -62,7 +67,7 @@ export function exportPublicHealing(engine: Engine, recipient: string, catalog: 
 
 /** Up to two native recovery, recruitment or participation actions. Intervening passes are explicit hypothetical opponent choices. */
 export function simulatePublicHealing(packet: PublicHealingExport, option: string, expected: PublicHealingExport["binding"], definitions: Iterable<CardDefinition>, secondOption?: string): { boundary: "after-own-action"; cards: PublicCard[]; conflicts: SeatObservation["conflicts"]; actions: string[]; assumptions: string[] } {
-  if (packet.schema !== "b5.public-actions.v3" || Object.keys(expected).some(key => packet.binding[key as keyof typeof expected] !== expected[key as keyof typeof expected])) throw new Error("Stale or incompatible public simulation export.");
+  if (packet.schema !== "b5.public-actions.v4" || Object.keys(expected).some(key => packet.binding[key as keyof typeof expected] !== expected[key as keyof typeof expected])) throw new Error("Stale or incompatible public simulation export.");
   if (!packet.options.includes(option) || !supportedAction(option)) throw new Error("Unsupported simulation action.");
   const catalog = new Map([...definitions].map(d => [d.id, structuredClone(d)]));
   for (const conflict of packet.conflicts ?? []) {
@@ -71,6 +76,13 @@ export function simulatePublicHealing(packet: PublicHealingExport, option: strin
     if (!source || source.zone !== "support" || source.generation !== conflict.source.generation || source.controller !== conflict.initiator ||
         !catalog.has(source.definitionId) || !plainConflictSource(catalog.get(source.definitionId)!, packet.manifest.rulesetId, source.ref, [{cardInstanceId:source.ref,behaviorId:conflict.behaviorId}]))
       throw new Error("Invalid public conflict source.");
+  }
+  for (const card of packet.cards) {
+    if (!validAbilityDeltas(card.printedDelta) || card.modifiers.some(mod => {
+      const source=packet.cards.find(c=>c.ref===mod.sourceRef);
+      return !source || source.zone === "hand" || (mod.sourceGeneration !== undefined && source.generation !== mod.sourceGeneration) ||
+        !ABILITIES.includes(mod.ability) || !Number.isFinite(mod.amount) || !["endOfTurn","permanent","whileSourceInPlay","whileSourceRotated"].includes(mod.until);
+    })) throw new Error("Unsupported public ability modifier.");
   }
   const engine = new Engine("public-simulation", structuredClone(packet.manifest), packet.factions.map(f => ({ ...f, designations: [] })), 1, { catalog });
   engine.state.turn = packet.turn; engine.state.phase = "action"; engine.state.status = "playing";
@@ -82,7 +94,10 @@ export function simulatePublicHealing(packet: PublicHealingExport, option: strin
     const instance: CardInstance = { id: card.ref, definitionId: card.definitionId, ownerSeat: card.owner, controllerSeat: card.controller, zone: card.zone,
       rotated: card.rotated, neutralized: false, neutralizedAtTurn: null, normalDamage: card.normalDamage, severeDamage: card.severeDamage,
       marks: {}, entryGeneration: card.generation, secretKey: "simulation-only", faceDown: card.zone === "hand", attachedTo: null, linkedInstanceId: null,
-      freeReplaceWithName: null, suppressedBoldTraits: [], leaderOf: null, sustainLeadership: false, continuous: [], printedDelta: {}, zeroed: false,
+      freeReplaceWithName: null, suppressedBoldTraits: [], leaderOf: null, sustainLeadership: false,
+      continuous: card.modifiers.map(mod => ({sourceId:mod.sourceRef,sourceGeneration:mod.sourceGeneration,ability:mod.ability,
+        amount:mod.amount,until:mod.until,createsPsi:mod.createsPsi,afterModifiers:mod.afterModifiers,requiresExistingPsi:mod.requiresExistingPsi})),
+      printedDelta: {...card.printedDelta}, zeroed: false,
       resolutionDouble: false, chaos: 0, suppressed: false, capturedFromSeat: null, captureMethod: null, controlUntilEotPriorSeat: null,
       suppressionClearedUntilEot: false, suppressedUntilTurn: null, temporaryUntilEndOfTurn: false, dustNeutralizeAtEot: false,
       dustStartedZeroPsi: false, storedInstanceIds: [], storedOnInstanceId: null, lastEntryMethod: "putIntoPlay" };
@@ -147,4 +162,24 @@ function plainConflictSource(definition: CardDefinition, ruleset: string, ref: s
     Object.keys(behavior).every(key => ["id", "conflict"].includes(key)) &&
     Object.entries(behavior.conflict).every(([key,value]) => ["conflictType", "onWin", "onLose", "rewardMargin"].includes(key) || value === null || value === undefined || value === false || value === 0) &&
     conflicts.some(c => c.cardInstanceId === ref && c.behaviorId === behavior.id);
+}
+
+
+const ABILITIES = ["diplomacy", "intrigue", "military", "leadership", "psi"];
+function validAbilityDeltas(deltas: CardInstance["printedDelta"]): boolean {
+  return Object.entries(deltas).every(([ability,amount]) => ABILITIES.includes(ability) && Number.isFinite(amount));
+}
+
+/** Action-backed lifetimes and hidden sources require separate reconstruction handlers. */
+function plainModifiers(card: CardInstance, instances: Record<string, CardInstance>): boolean {
+  if (!validAbilityDeltas(card.printedDelta)) return false;
+  const fields = new Set(["sourceId", "sourceGeneration", "ability", "amount", "until", "createsPsi", "afterModifiers", "requiresExistingPsi"]);
+  return card.continuous.every(mod => {
+    const source=instances[mod.sourceId];
+    return source && !source.faceDown && ["support","innerCircle"].includes(source.zone) &&
+      (mod.sourceGeneration === undefined || mod.sourceGeneration === source.entryGeneration) &&
+      ABILITIES.includes(mod.ability) && Number.isFinite(mod.amount) &&
+      ["endOfTurn","permanent","whileSourceInPlay","whileSourceRotated"].includes(mod.until) &&
+      Object.entries(mod).every(([key,value]) => fields.has(key) || value === undefined);
+  });
 }

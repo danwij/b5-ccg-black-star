@@ -216,3 +216,51 @@ it("rejects concealed, missing, stale, and unsupported conflict sources", () => 
   conflict.behaviorId="conflict.resolve-first";
   expect(exportPublicHealing(engine,HUMAN,catalog)).toBeUndefined();
 });
+
+
+it.each(["permanent", "endOfTurn", "whileSourceInPlay", "whileSourceRotated"] as const)("reconstructs public %s modifiers through native participation", until => {
+  const engine=startAction({humanThird:"fixture.conflict.diplomacy",declareHuman:true}), catalog=engine["deps"].catalog;
+  const source=cards(engine.state,HUMAN,"fixture.human.ambassador")[0];
+  const target=injectCard(engine,HUMAN,catalog.get(source.definitionId)!,"support");
+  const conflict=engine.state.conflicts[0];
+  source.normalDamage=1; target.printedDelta.diplomacy=1;
+  target.continuous.push({sourceId:source.id,sourceGeneration:source.entryGeneration,ability:"diplomacy",amount:2,until,createsPsi:false});
+  engine["promptAction"](false);
+  const packet=exportPublicHealing(engine,HUMAN,catalog)!; expect(packet).toBeDefined();
+  const before=engine.snapshot();
+  const result=simulatePublicHealing(JSON.parse(JSON.stringify(packet)),`heal:${source.id}`,packet.binding,catalog.values(),`support:${target.id}:${conflict.id}`);
+  expect(engine.snapshot()).toEqual(before);
+  expect(result.conflicts[0].currentStrength!.support).toBe(4);
+  must(chooseAction(engine,HUMAN,`heal:${source.id}`)); must(chooseAction(engine,NARN,"pass"));
+  must(chooseAction(engine,HUMAN,`support:${target.id}:${conflict.id}`));
+  expect(result.conflicts).toEqual(engine.project(HUMAN).conflicts);
+  expect(result.cards.find(c=>c.viewRef===target.id)?.abilities).toEqual(engine.project(HUMAN).cards.find(c=>c.viewRef===target.id)?.abilities);
+  packet.cards.find(c=>c.ref===target.id)!.modifiers[0].amount=99;
+  expect(target.continuous[0].amount).toBe(2);
+});
+
+it("keeps rotation-dependent bonuses inactive until their public source rotates", () => {
+  const engine=startAction({humanThird:"fixture.conflict.diplomacy",declareHuman:true}), catalog=engine["deps"].catalog;
+  const source=cards(engine.state,HUMAN,"fixture.human.ambassador")[0];
+  const target=injectCard(engine,HUMAN,catalog.get(source.definitionId)!,"support");
+  target.continuous.push({sourceId:source.id,sourceGeneration:source.entryGeneration,ability:"diplomacy",amount:3,until:"whileSourceRotated",createsPsi:false});
+  engine["promptAction"](false); const packet=exportPublicHealing(engine,HUMAN,catalog)!;
+  const conflict=engine.state.conflicts[0];
+  const result=simulatePublicHealing(packet,`support:${target.id}:${conflict.id}`,packet.binding,catalog.values());
+  expect(result.conflicts[0].currentStrength!.support).toBe(1);
+});
+
+it("rejects hidden, stale, and action-linked modifier sources", () => {
+  const engine=startAction(), catalog=engine["deps"].catalog;
+  const target=cards(engine.state,HUMAN,"fixture.human.ambassador")[0]; target.normalDamage=1;
+  const source=injectCard(engine,HUMAN,catalog.get(target.definitionId)!,"support");
+  const modifier={sourceId:source.id,sourceGeneration:source.entryGeneration,ability:"diplomacy" as const,amount:2,until:"permanent" as const,createsPsi:false};
+  target.continuous.push(modifier); engine["promptAction"](false);
+  const packet=exportPublicHealing(engine,HUMAN,catalog)!; expect(packet).toBeDefined();
+  const forged=structuredClone(packet); forged.cards.find(c=>c.ref===target.id)!.modifiers[0].sourceGeneration!++;
+  expect(()=>simulatePublicHealing(forged,`heal:${target.id}`,packet.binding,catalog.values())).toThrow("Unsupported public ability modifier");
+  source.faceDown=true; expect(exportPublicHealing(engine,HUMAN,catalog)).toBeUndefined(); source.faceDown=false;
+  modifier.sourceGeneration++; expect(exportPublicHealing(engine,HUMAN,catalog)).toBeUndefined(); modifier.sourceGeneration--;
+  target.continuous[0].cardActionId="unexported-action";
+  expect(exportPublicHealing(engine,HUMAN,catalog)).toBeUndefined();
+});

@@ -6,7 +6,7 @@ import { decisionCommand } from "./agents";
 /** Bounded native validation of supported first actions. Unknown transitions retain the heuristic. */
 export class NativePlanningAgent implements DecisionAgent {
   agentType = "native-planning";
-  agentVersion = "0.4.0";
+  agentVersion = "0.5.0";
   private readonly catalog: CardDefinition[];
   private readonly fallback: HeuristicAgent;
   constructor(definitions: Iterable<CardDefinition>) {

@@ -466,3 +466,12 @@ Native planner 0.4.0 uses `b5.public-actions.v3`. Visible ordinary conflict card
 The exporter continues to reject concealed sources, missing sources, stale declaration generations, blanked declarations, war/multiside conflicts, and unsupported public effects. The simulator independently validates source bindings in detached packets. Marked-play observation bookkeeping can be omitted for this action-only subset: no declaration/reveal command is simulated, and active card observers are excluded.
 
 Validation includes normal native declaration/reveal of a diplomacy conflict, recruitment followed by participation in a targeted military conflict, comparison of the full projected conflict results with live native commands, JSON round-trip, hidden hand/deck invariance, and rejection of invalid source bindings. This expands executable planning coverage; it does not claim complete conflict/card support or measured win-rate improvement.
+
+
+## Public ability modifier reconstruction
+
+Native planner 0.5.0 uses `b5.public-actions.v4`. The detached card payload now includes printed ability deltas and explicitly enumerated continuous modifiers. Supported durations are permanent, end of turn, while the public source is in play, and while that source is rotated. The native engine retains responsibility for ability ordering, Psi creation/existing-Psi requirements, and rotation-dependent activation. Source references must resolve to visible reconstructed cards, with matching generations where provided. Each simulation branch receives independent modifier data.
+
+Modifiers tied to action/sustain records, mark scaling, specialized modifier families, hidden/missing sources, or stale source generations remain unsupported. Attachments, leadership and agenda reconstruction are still separate work. This increment does not simulate a new boost action or advance through turn-end expiry; it reconstructs existing public bonuses within the bounded action sequence.
+
+Validation adds native comparisons for all four supported durations, printed deltas, source rotation activating a bonus between actions, inactive rotation-dependent bonuses, JSON reconstruction, isolation, and rejection of hidden/stale/action-linked sources.
