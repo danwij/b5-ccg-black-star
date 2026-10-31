@@ -37,7 +37,11 @@ describe("computer-player diagnostics", () => {
 
   it.each(["pass", "heuristic"] as const)("traces the real policy against %s without changing the seeded match", async (opponentPolicy) => {
     const plain = await runComputerSmoke(7, 24, "heuristic", opponentPolicy);
-    const traced = await diagnoseComputerPlayer(7, 24, opponentPolicy);
+    const timingEvents: Array<Record<string, unknown>> = [];
+    const traced = await diagnoseComputerPlayer(7, 24, opponentPolicy, { onTiming: event => timingEvents.push(event) });
+    expect(timingEvents.filter(event => event.phase === "apply-start")).toHaveLength(24);
+    expect(traced.performance.timings.project.count).toBe(24);
+    expect(traced.performance.timings.apply.count).toBe(24);
     expect(traced.failure).toBeUndefined();
     expect(traced.opponentPolicy).toBe(opponentPolicy);
     expect(traced.commandCounts.human.rejected + traced.commandCounts.narn.rejected).toBe(0);

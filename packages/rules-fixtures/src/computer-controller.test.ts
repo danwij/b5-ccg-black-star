@@ -104,6 +104,39 @@ describe("computer controller foundation", () => {
     expect(await new LegalRandomAgent(9).decide(request(av))).toEqual(await new LegalRandomAgent(9).decide(request(bv)));
   });
 
+  it("keeps complete controller inputs and settled state identical with the fast transport", async () => {
+    const slow = startAction(), fast = startAction();
+    fast.restore(slow.snapshot());
+    const capture = async (engine: typeof slow, optimized: boolean) => {
+      const inputs: unknown[] = []; let projections = 0;
+      const policy = new LegalPassAgent();
+      const agent: DecisionAgent = { agentType: "capture", agentVersion: "1", async decide(input) {
+        inputs.push(structuredClone(input)); return policy.decide(input);
+      } };
+      const port = { get state() { return engine.state; }, apply: engine.apply.bind(engine),
+        project: (seat: string) => { projections++; return engine.project(seat); },
+        ...(optimized ? { decisionStamp: engine.decisionStamp.bind(engine), projectEvents: engine.projectEvents.bind(engine) } : {}),
+      };
+      const report = await runSeatAgents(port, { [HUMAN]: agent, [NARN]: agent }, budget, 24);
+      return { inputs, projections, report, snapshot: engine.snapshot() };
+    };
+    const baseline = await capture(slow, false), optimized = await capture(fast, true);
+    expect(optimized.inputs).toEqual(baseline.inputs);
+    expect(optimized.snapshot).toEqual(baseline.snapshot);
+    expect(optimized.report).toEqual(baseline.report);
+    expect(baseline.projections).toBe(72);
+    expect(optimized.projections).toBe(24);
+  });
+
+  it("filters the fast event history exactly like each recipient's full view", () => {
+    const engine = startAction();
+    for (const seatId of [HUMAN, NARN]) engine.state.events.push({ ...engine.state.events[0], seatId, data: { visibility: "chooser", message: "private" } });
+    for (const seat of [HUMAN, NARN, "spectator"]) {
+      expect(engine.projectEvents(seat)).toEqual(engine.project(seat).log);
+      expect(engine.projectEvents(seat).filter(event => event.data?.visibility === "chooser").every(event => event.seatId === seat)).toBe(true);
+    }
+  });
+
   it("drives the mandatory victory checkpoint and reports actual completion", async () => {
     const engine = startAction();
     engine.state.factions.find(faction => faction.seatId === HUMAN)!.influenceRating = 20;

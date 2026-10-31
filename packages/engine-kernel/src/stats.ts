@@ -1022,7 +1022,32 @@ export function declarationBlanks(state:MatchState,card:CardInstance,catalog:Map
   return Object.values(state.instances).some(source=>["support","innerCircle"].includes(source.zone) && !source.faceDown && getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.enhancement?.declarationOfPrinciples && !cardTextBlanked(state,source,catalog));
 }
 function zathrasTextRestored(state:MatchState,card:CardInstance):boolean{return Boolean(state.zathrasEffects?.some(effect=>{const source=state.instances[effect.sourceId];return effect.kind==="restore-text" && effect.target===card.id && effect.targetGeneration===card.entryGeneration && actionActive(state,effect.cardActionId) && source && source.entryGeneration===effect.sourceGeneration && ["support","innerCircle"].includes(source.zone) && !source.neutralized && (()=>{const action=state.sourceActions?.find(a=>a.id===effect.cardActionId);return action?.preserved || source.rotated && (!action || action.rotationSequence===source.rotationSequence);})();}));}
+// Projection is a synchronous, read-only traversal. Never retain derived results across it.
+const projectionBlanking = new WeakMap<MatchState, { catalog: Map<string, CardDefinition>; values: Map<CardInstance, boolean> }>();
+
+export function withProjectionStatCache<T>(state: MatchState, catalog: Map<string, CardDefinition>, read: () => T): T {
+  const previous = projectionBlanking.get(state);
+  projectionBlanking.set(state, { catalog, values: new Map() });
+  try {
+    return read();
+  } finally {
+    if (previous) projectionBlanking.set(state, previous);
+    else projectionBlanking.delete(state);
+  }
+}
+
 export function cardTextBlanked(state: MatchState, card: CardInstance, catalog: Map<string, CardDefinition>): boolean {
+  const scope = projectionBlanking.get(state);
+  if (!scope || scope.catalog !== catalog) return uncachedCardTextBlanked(state, card, catalog);
+  const cached = scope.values.get(card);
+  if (cached !== undefined) return cached;
+  // Cache only completed evaluations; recursive source checks retain their existing semantics.
+  const value = uncachedCardTextBlanked(state, card, catalog);
+  scope.values.set(card, value);
+  return value;
+}
+
+function uncachedCardTextBlanked(state: MatchState, card: CardInstance, catalog: Map<string, CardDefinition>): boolean {
   if(zathrasTextRestored(state,card))return false;
   if(cardIrrevocable(state,card,catalog))return false;
   if(card.zone==="agenda" && Object.values(state.instances).some(source=>["support","innerCircle"].includes(source.zone) && source.attachedTo===state.factions.find(f=>f.seatId===card.controllerSeat)?.ambassadorInstanceId && getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.aftermath?.disruptHostFactionAgenda && !cardTextBlanked(state,source,catalog)))return true;

@@ -1,0 +1,116 @@
+{
+  "seed": 23,
+  "games": [
+    {
+      "file": "profile-23-scoped.json",
+      "seatOrder": [
+        "human",
+        "narn"
+      ],
+      "agent": {
+        "type": "heuristic",
+        "version": "0.4.0"
+      },
+      "run": {
+        "reason": "finished",
+        "decisions": 479,
+        "decisionKinds": {
+          "action": 167,
+          "response": 50,
+          "discard": 96,
+          "buy": 88,
+          "declare": 47,
+          "aftermath": 5,
+          "sponsor-pick": 16,
+          "vote": 3,
+          "homeworld-bonus": 4,
+          "target": 3
+        }
+      },
+      "turn": 48,
+      "winners": [
+        {
+          "seatId": "human",
+          "method": "standard"
+        }
+      ],
+      "power": [
+        {
+          "seat": "human",
+          "power": 20
+        },
+        {
+          "seat": "narn",
+          "power": 14
+        }
+      ],
+      "commandCounts": {
+        "human": {
+          "accepted": 223,
+          "rejected": 0
+        },
+        "narn": {
+          "accepted": 256,
+          "rejected": 0
+        }
+      },
+      "elapsedMs": 142647.0526
+    },
+    {
+      "file": "profile-23-scoped-reverse.json",
+      "seatOrder": [
+        "narn",
+        "human"
+      ],
+      "agent": {
+        "type": "heuristic",
+        "version": "0.4.0"
+      },
+      "run": {
+        "reason": "finished",
+        "decisions": 479,
+        "decisionKinds": {
+          "action": 167,
+          "response": 50,
+          "discard": 96,
+          "buy": 88,
+          "declare": 47,
+          "aftermath": 5,
+          "sponsor-pick": 16,
+          "vote": 3,
+          "homeworld-bonus": 4,
+          "target": 3
+        }
+      },
+      "turn": 48,
+      "winners": [
+        {
+          "seatId": "human",
+          "method": "standard"
+        }
+      ],
+      "power": [
+        {
+          "seat": "narn",
+          "power": 14
+        },
+        {
+          "seat": "human",
+          "power": 20
+        }
+      ],
+      "commandCounts": {
+        "human": {
+          "accepted": 223,
+          "rejected": 0
+        },
+        "narn": {
+          "accepted": 256,
+          "rejected": 0
+        }
+      },
+      "elapsedMs": 130152.4467
+    }
+  ],
+  "interpretation": "One seed, both faction orders; normal initiative unchanged. Completion evidence, not a calibrated strength estimate. Separate processes with unchanged policy and runtime logic; provenance-list and line-ending edits occurred between launches."
+}

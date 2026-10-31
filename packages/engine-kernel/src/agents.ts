@@ -88,7 +88,7 @@ export interface AgentRunReport {
   decisionKinds: Record<string, number>;
 }
 
-export async function runSeatAgents(engine: { state: { matchId: string; status: string; pending: { chooserSeat: string } | null }; apply: (seat: string, command: MatchCommand) => { ok: boolean; error?: { message: string } }; project: (seat: string) => SeatObservation }, agents: Record<string, DecisionAgent>, budget: DecisionBudget, limit = 400): Promise<AgentRunReport> {
+export async function runSeatAgents(engine: { state: { matchId: string; status: string; pending: { chooserSeat: string } | null }; apply: (seat: string, command: MatchCommand) => { ok: boolean; error?: { message: string } }; project: (seat: string) => SeatObservation; decisionStamp?: () => { version: number; decisionId: string | undefined }; projectEvents?: (seat: string) => PublicEvent[] }, agents: Record<string, DecisionAgent>, budget: DecisionBudget, limit = 400): Promise<AgentRunReport> {
   if (!Number.isInteger(limit) || limit < 0 || !Number.isFinite(budget.deadlineMs) || budget.deadlineMs <= 0) throw new Error("Invalid controller run budget.");
   const memory: Record<string, PublicEvent[]> = {};
   const report: AgentRunReport = { reason: "decision-limit", decisions: 0, decisionKinds: {} };
@@ -111,8 +111,8 @@ export async function runSeatAgents(engine: { state: { matchId: string; status: 
       ]);
     } finally { clearTimeout(timer); }
     if (performance.now() - started > budget.deadlineMs) throw new Error(`Controller deadline exceeded for ${seat}.`);
-    const current = engine.project(seat);
-    if (current.version !== observation.version || current.pending?.decisionId !== observation.pending?.decisionId) throw new Error("Stale controller decision discarded.");
+    const current = engine.decisionStamp?.() ?? (() => { const view = engine.project(seat); return { version: view.version, decisionId: view.pending?.decisionId }; })();
+    if (current.version !== observation.version || current.decisionId !== observation.pending?.decisionId) throw new Error("Stale controller decision discarded.");
     if (decision.command.kind !== "submitChoice" || decision.command.expectedVersion !== observation.version || decision.command.args.decisionId !== observation.pending?.decisionId) throw new Error("Controller returned a command for a different decision.");
     const schema = observation.pending?.decision;
     const ids = decision.command.args.optionIds;
@@ -122,7 +122,7 @@ export async function runSeatAgents(engine: { state: { matchId: string; status: 
     report.decisions++;
     const kind = observation.pending!.decision!.kind;
     report.decisionKinds[kind] = (report.decisionKinds[kind] ?? 0) + 1;
-    memory[seat] = structuredClone(engine.project(seat).log);
+    memory[seat] = structuredClone(engine.projectEvents ? engine.projectEvents(seat) : engine.project(seat).log);
   }
   report.reason = engine.state.status === "finished" ? "finished" : !engine.state.pending ? "no-pending-decision" : "decision-limit";
   return report;

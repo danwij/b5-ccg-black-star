@@ -1,0 +1,281 @@
+{
+  "commands": 350,
+  "turn": 37,
+  "views": [
+    {
+      "seat": "human",
+      "faction": {
+        "seatId": "human",
+        "displayName": "Earth Alliance — A Rising Power",
+        "race": "Human",
+        "factionId": "human-faction",
+        "influenceRating": 15,
+        "appliedInfluence": 0,
+        "temporaryInfluence": 0,
+        "scheduledInfluence": [],
+        "availableInfluence": 15,
+        "power": 16,
+        "unrest": 1,
+        "ambassadorViewRef": "inst-59",
+        "innerCircle": 3,
+        "eliminated": false,
+        "forfeitCause": null,
+        "designations": []
+      },
+      "hand": [
+        {
+          "id": "owner:16",
+          "name": "A Rising Power",
+          "type": "agenda"
+        },
+        {
+          "id": "owner:64",
+          "name": "Alliance",
+          "type": "conflict"
+        },
+        {
+          "id": "owner:176",
+          "name": "Build Infrastructure",
+          "type": "agenda"
+        },
+        {
+          "id": "owner:319",
+          "name": "Debt of Gratitude",
+          "type": "aftermath"
+        },
+        {
+          "id": "owner:365",
+          "name": "Diplomatic Corps",
+          "type": "group"
+        },
+        {
+          "id": "owner:427",
+          "name": "Earth",
+          "type": "location"
+        },
+        {
+          "id": "owner:443",
+          "name": "Emergency Repairs",
+          "type": "event"
+        },
+        {
+          "id": "owner:650",
+          "name": "Homeworld Fleet",
+          "type": "fleet"
+        },
+        {
+          "id": "owner:660",
+          "name": "Human Aide",
+          "type": "character"
+        },
+        {
+          "id": "owner:735",
+          "name": "John Sheridan",
+          "type": "character"
+        },
+        {
+          "id": "owner:741",
+          "name": "Julie Musante",
+          "type": "character"
+        },
+        {
+          "id": "owner:840",
+          "name": "Lt. David Corwin",
+          "type": "character"
+        },
+        {
+          "id": "owner:894",
+          "name": "Meditation",
+          "type": "event"
+        },
+        {
+          "id": "owner:894",
+          "name": "Meditation",
+          "type": "event"
+        },
+        {
+          "id": "owner:899",
+          "name": "Miagi Hidoshi",
+          "type": "character"
+        },
+        {
+          "id": "published.not-meant-to-be",
+          "name": "Not Meant to Be",
+          "type": "event"
+        },
+        {
+          "id": "owner:1088",
+          "name": "Personal Protection",
+          "type": "enhancement"
+        },
+        {
+          "id": "owner:1111",
+          "name": "Popular Support",
+          "type": "event"
+        },
+        {
+          "id": "owner:1111",
+          "name": "Popular Support",
+          "type": "event"
+        },
+        {
+          "id": "owner:1363",
+          "name": "Silver Tongue",
+          "type": "event"
+        },
+        {
+          "id": "owner:1401",
+          "name": "Stephen Franklin",
+          "type": "character"
+        },
+        {
+          "id": "owner:1473",
+          "name": "Test Their Mettle",
+          "type": "conflict"
+        },
+        {
+          "id": "owner:1553",
+          "name": "Trade Pact",
+          "type": "conflict"
+        }
+      ],
+      "deckCount": 17
+    },
+    {
+      "seat": "narn",
+      "faction": {
+        "seatId": "narn",
+        "displayName": "Earth Home Faction — Clark's Political Machine",
+        "race": "Human",
+        "factionId": "narn-faction",
+        "influenceRating": 10,
+        "appliedInfluence": 4,
+        "temporaryInfluence": 0,
+        "scheduledInfluence": [],
+        "availableInfluence": 6,
+        "power": 10,
+        "unrest": 2,
+        "ambassadorViewRef": "inst-239",
+        "innerCircle": 3,
+        "eliminated": false,
+        "forfeitCause": null,
+        "designations": [
+          "home-faction"
+        ]
+      },
+      "hand": [
+        {
+          "id": "owner:64",
+          "name": "Alliance",
+          "type": "conflict"
+        },
+        {
+          "id": "owner:110",
+          "name": "Attacking Pawns",
+          "type": "conflict"
+        },
+        {
+          "id": "owner:203",
+          "name": "Carpe Diem",
+          "type": "event"
+        },
+        {
+          "id": "owner:319",
+          "name": "Debt of Gratitude",
+          "type": "aftermath"
+        },
+        {
+          "id": "owner:362",
+          "name": "Diplomatic Advantage",
+          "type": "aftermath"
+        },
+        {
+          "id": "owner:365",
+          "name": "Diplomatic Corps",
+          "type": "group"
+        },
+        {
+          "id": "owner:427",
+          "name": "Earth",
+          "type": "location"
+        },
+        {
+          "id": "owner:443",
+          "name": "Emergency Repairs",
+          "type": "event"
+        },
+        {
+          "id": "owner:443",
+          "name": "Emergency Repairs",
+          "type": "event"
+        },
+        {
+          "id": "owner:650",
+          "name": "Homeworld Fleet",
+          "type": "fleet"
+        },
+        {
+          "id": "owner:741",
+          "name": "Julie Musante",
+          "type": "character"
+        },
+        {
+          "id": "owner:894",
+          "name": "Meditation",
+          "type": "event"
+        },
+        {
+          "id": "owner:894",
+          "name": "Meditation",
+          "type": "event"
+        },
+        {
+          "id": "owner:894",
+          "name": "Meditation",
+          "type": "event"
+        },
+        {
+          "id": "published.not-meant-to-be",
+          "name": "Not Meant to Be",
+          "type": "event"
+        },
+        {
+          "id": "published.not-meant-to-be",
+          "name": "Not Meant to Be",
+          "type": "event"
+        },
+        {
+          "id": "published.not-meant-to-be",
+          "name": "Not Meant to Be",
+          "type": "event"
+        },
+        {
+          "id": "owner:1088",
+          "name": "Personal Protection",
+          "type": "enhancement"
+        },
+        {
+          "id": "owner:1111",
+          "name": "Popular Support",
+          "type": "event"
+        },
+        {
+          "id": "owner:1319",
+          "name": "Senator Voudreau",
+          "type": "character"
+        },
+        {
+          "id": "owner:1473",
+          "name": "Test Their Mettle",
+          "type": "conflict"
+        },
+        {
+          "id": "owner:1553",
+          "name": "Trade Pact",
+          "type": "conflict"
+        }
+      ],
+      "deckCount": 16
+    }
+  ]
+}

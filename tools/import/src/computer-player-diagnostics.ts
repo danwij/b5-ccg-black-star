@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
@@ -63,13 +63,22 @@ export function summarizeTrace(rows: DecisionTrace[]) {
   return { acceptedHumanDecisions: rows.filter(row => row.accepted === true).length, rejectedHumanDecisions: rows.filter(row => row.accepted === false).length, fallbackDecisions: fallback, actions, samples, stalls, ignoredAlternatives: [...ignored.values()].sort((a, b) => b.count - a.count), interpretation: "Samples are the last pre-decision observation per observed turn, not settled victory checkpoints. Stalls mean five or more sampled turns without a new influence or power high. Ignored alternatives are investigation candidates, not proven missed wins." };
 }
 
-export async function diagnoseComputerPlayer(seed: number, limit: number, opponentPolicy: "pass" | "heuristic" = "pass", options: ComputerMatchOptions & { onProgress?: (progress: { decisions: number; turn: number; seat: string }) => void } = {}) {
+export async function diagnoseComputerPlayer(seed: number, limit: number, opponentPolicy: "pass" | "heuristic" = "pass", options: ComputerMatchOptions & { legacyProjection?: boolean; onTiming?: (event: Record<string, unknown>) => void; onProgress?: (progress: { decisions: number; turn: number; seat: string }) => void } = {}) {
   if (!Number.isInteger(seed) || !Number.isInteger(limit) || limit < 1) throw new Error("Use an integer seed and positive decision limit.");
   if (!["pass", "heuristic"].includes(opponentPolicy)) throw new Error("Opponent policy must be pass or heuristic.");
   const root = fileURLToPath(new URL("../../../", import.meta.url));
-  const files = ["packages/engine-kernel/src/heuristic-agent.ts", "packages/engine-kernel/src/agents.ts", "packages/engine-kernel/src/engine.ts", "packages/card-behaviors/src/index.ts", "packages/card-catalog/src/generated/owner-pool.json", "tools/default-decks/seed.json", "tools/import/src/computer-player-smoke.ts", "tools/import/src/computer-player-diagnostics.ts"];
+  const files = ["packages/engine-kernel/src/heuristic-agent.ts", "packages/engine-kernel/src/agents.ts", "packages/engine-kernel/src/engine.ts", "packages/engine-kernel/src/stats.ts", "packages/card-behaviors/src/index.ts", "packages/card-catalog/src/generated/owner-pool.json", "tools/default-decks/seed.json", "tools/import/src/computer-player-smoke.ts", "tools/import/src/computer-player-diagnostics.ts"];
   const provenance = { gitHead: execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim(), sourceHashes: Object.fromEntries(files.map(file => [file, createHash("sha256").update(readFileSync(resolve(root, file))).digest("hex")])) };
+  const started = performance.now();
+  options.onTiming?.({ phase: "setup-start", seed, limit, opponentPolicy, matchOptions: { opponentDeckId: options.opponentDeckId, reverseSeats: Boolean(options.reverseSeats) }, legacyProjection: Boolean(options.legacyProjection), provenance });
   const engine = createComputerSmokeMatch(seed, options);
+  options.onTiming?.({ phase: "setup-end", durationMs: performance.now() - started, manifest: engine.state.manifest });
+  const timings: Record<string, number[]> = { project: [], apply: [], controller: [] };
+  const recordTiming = (phase: string, began: number, extra: Record<string, unknown> = {}) => {
+    const durationMs = performance.now() - began;
+    timings[phase].push(durationMs);
+    options.onTiming?.({ phase, durationMs, turn: engine.state.turn, ...extra });
+  };
   const policy = new HeuristicAgent(catalogMap().values());
   const opponent = opponentPolicy === "heuristic" ? new HeuristicAgent(catalogMap().values()) : new LegalPassAgent();
   const commandCounts: Record<string, { accepted: number; rejected: number }> = { human: { accepted: 0, rejected: 0 }, narn: { accepted: 0, rejected: 0 } };
@@ -93,22 +102,33 @@ export async function diagnoseComputerPlayer(seed: number, limit: number, oppone
   };
   const port = {
     get state() { return engine.state; },
-    project: (seat: string) => engine.project(seat),
+    ...(options.legacyProjection ? {} : { decisionStamp: () => engine.decisionStamp(), projectEvents: (seat: string) => engine.projectEvents(seat) }),
+    project: (seat: string) => { const began = performance.now(); try { return engine.project(seat); } finally { recordTiming("project", began, { seat }); } },
     apply: (seat: string, command: Parameters<typeof engine.apply>[1]) => {
+      options.onTiming?.({ phase: "apply-start", seat, turn: engine.state.turn, version: engine.state.version, command });
+      const began = performance.now();
       const result = engine.apply(seat, command);
+      recordTiming("apply", began, { seat, version: engine.state.version, ok: result.ok });
       commandCounts[seat][result.ok ? "accepted" : "rejected"]++;
       const accepted = commandCounts.human.accepted + commandCounts.narn.accepted;
-      if (result.ok && accepted % 25 === 0) options.onProgress?.({ decisions: accepted, turn: engine.state.turn, seat });
+      if (result.ok && accepted % 25 === 0) {
+        options.onProgress?.({ decisions: accepted, turn: engine.state.turn, seat });
+        options.onTiming?.({ phase: "checkpoint", decisions: accepted, turn: engine.state.turn, elapsedMs: performance.now() - started, commandCounts: structuredClone(commandCounts), instances: Object.keys(engine.state.instances).length, conflicts: engine.state.conflicts.length, memory: process.memoryUsage() });
+      }
       if (seat === "human" && pending) { pending.accepted = result.ok; pending.error = result.error?.message; pending = undefined; }
       return result;
     },
   };
   let run: Awaited<ReturnType<typeof runSeatAgents>> | undefined, failure: string | undefined;
-  try { run = await runSeatAgents(port, { human: agent, narn: opponent }, { maxSteps: 1, deadlineMs: 1000 }, limit); }
+  const timedAgent = (agent: DecisionAgent): DecisionAgent => ({
+    agentType: agent.agentType, agentVersion: agent.agentVersion,
+    async decide(input) { const began = performance.now(); try { return await agent.decide(input); } finally { recordTiming("controller", began, { seat: input.observation.recipient }); } },
+  });
+  try { run = await runSeatAgents(port, { human: timedAgent(agent), narn: timedAgent(opponent) }, { maxSteps: 1, deadlineMs: 1000 }, limit); }
   catch (error) { failure = error instanceof Error ? error.message : String(error); }
   const final = engine.project("human");
   return {
-    schemaVersion: 1, opponentPolicy, opponent: { type: opponent.agentType, version: opponent.agentVersion }, commandCounts, privacy: "Human-seat-private diagnostic artifact; contains own hand identities.", seed, limit, agent: { type: policy.agentType, version: policy.agentVersion },
+    schemaVersion: 1, performance: { elapsedMs: performance.now() - started, timings: Object.fromEntries(Object.entries(timings).map(([phase, values]) => { const sorted = [...values].sort((a, b) => a - b); return [phase, { count: values.length, totalMs: values.reduce((a, b) => a + b, 0), medianMs: sorted[Math.floor(sorted.length / 2)] ?? 0, p95Ms: sorted[Math.max(0, Math.ceil(sorted.length * 0.95) - 1)] ?? 0, maxMs: sorted.at(-1) ?? 0 }]; })) }, opponentPolicy, opponent: { type: opponent.agentType, version: opponent.agentVersion }, commandCounts, privacy: "Human-seat-private diagnostic artifact; contains own hand identities.", seed, limit, agent: { type: policy.agentType, version: policy.agentVersion },
     provenance,
     manifest: final.manifest, seatOrder: engine.state.factions.map(faction => faction.seatId), decks: ["human-diplomacy", options.opponentDeckId ?? `${opponentPolicy} synthetic Phase-2 Narn`], run, failure,
     final: { turn: final.turn, status: final.status, winners: final.winners, factions: final.factions, hand: final.hand, board: final.cards.filter(card => card.controllerSeat === "human"), log: final.log },
@@ -120,7 +140,10 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const seed = Number(process.argv[2] ?? 7), limit = Number(process.argv[3] ?? 200);
   const opponentPolicy = (process.argv[5] ?? "pass") as "pass" | "heuristic";
   const output = resolve(process.argv[4] ?? `tools/import/out/computer-diagnostics/seed-${seed}${opponentPolicy === "pass" ? "" : "-active"}.json`);
-  const result = await diagnoseComputerPlayer(seed, limit, opponentPolicy, { opponentDeckId: process.argv[6], reverseSeats: process.argv[7] === "reverse", onProgress: progress => console.error(JSON.stringify(progress)) });
+  mkdirSync(dirname(output), { recursive: true });
+  const journal = `${output}.timing.jsonl`;
+  writeFileSync(journal, "");
+  const result = await diagnoseComputerPlayer(seed, limit, opponentPolicy, { legacyProjection: process.env.B5_LEGACY_PROJECTION === "1", onTiming: event => appendFileSync(journal, JSON.stringify(event) + "\n"), opponentDeckId: process.argv[6], reverseSeats: process.argv[7] === "reverse", onProgress: progress => console.error(JSON.stringify(progress)) });
   mkdirSync(dirname(output), { recursive: true });
   writeFileSync(output, JSON.stringify(result, null, 2) + "\n");
   console.log(JSON.stringify({ output, run: result.run, failure: result.failure, finalTurn: result.final.turn, winners: result.final.winners, summary: result.summary }, null, 2));

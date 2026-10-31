@@ -1,0 +1,123 @@
+{
+  "environment": {
+    "node": "v26.11.1",
+    "platform": "win32",
+    "os": "10.0.26200",
+    "cpu": "12th Gen Intel(R) Core(TM) i7-12700KF"
+  },
+  "positionHash": "2ded0d7f27fb17b9378593299dcc29d35ca2c19ac0181ffb8f9d3bb875298331",
+  "sourceHashes": {
+    "packages/engine-kernel/src/engine.ts": "836c4fa25519c969a605cf4030098e7bcf7ac7aedf2174c2f5d5e1ea4753d195",
+    "packages/engine-kernel/src/stats.ts": "18dd1ed921222498b73ec3c6f6ca319bcd3cf3197fdd2d7712790047cb0a73b9"
+  },
+  "manifest": {
+    "rulesetId": "published-original-v1",
+    "rulesetVersion": "1.0.0",
+    "formatId": "original-constructed",
+    "packages": [
+      {
+        "id": "published-original-v1",
+        "version": "1.0.0",
+        "contentHash": "7b216e11",
+        "releaseStatus": "reviewed"
+      },
+      {
+        "id": "original-constructed",
+        "version": "1.0.0",
+        "contentHash": "a4a19aca",
+        "releaseStatus": "reviewed"
+      },
+      {
+        "id": "sample-card-pool",
+        "version": "1.0.0",
+        "contentHash": "996cc702",
+        "releaseStatus": "reviewed"
+      },
+      {
+        "id": "module-home-factions",
+        "version": "1.0.0",
+        "contentHash": "7df54713",
+        "releaseStatus": "reviewed"
+      }
+    ],
+    "decisionsHash": "cd497f53",
+    "cardSemanticsHash": "computer-smoke-local-catalog",
+    "phaseGraphHash": "085c9cda",
+    "manifestHash": "df392461",
+    "schemaVersion": 1,
+    "engineApi": "1.0.0",
+    "deckMinimum": 45,
+    "victoryPower": 20,
+    "majorMargin": 10,
+    "mechanismOwners": {
+      "deckConstruction": "published-original-v1",
+      "setup": "published-original-v1",
+      "turnSequence": "published-original-v1",
+      "initiative": "published-original-v1",
+      "economy": "published-original-v1",
+      "sponsorship": "published-original-v1",
+      "abilities": "published-original-v1",
+      "participation": "published-original-v1",
+      "attacks": "published-original-v1",
+      "damage": "published-original-v1",
+      "identity": "published-original-v1",
+      "politics": "published-original-v1",
+      "voting": "published-original-v1",
+      "aftermaths": "published-original-v1",
+      "draws": "published-original-v1",
+      "victories": "published-original-v1",
+      "elimination": "published-original-v1",
+      "effectTiming": "published-original-v1",
+      "effectLifetimes": "published-original-v1"
+    },
+    "clientCapabilities": [
+      "list-choice",
+      "target-choice",
+      "amount-choice",
+      "vote-choice"
+    ],
+    "cardPoolId": "sample-card-pool"
+  },
+  "turn": 37,
+  "instances": 120,
+  "recipient": "human",
+  "recipientsVerified": [
+    "human",
+    "narn",
+    "spectator"
+  ],
+  "stateUnchanged": true,
+  "warmupsPerPath": 2,
+  "baseline": {
+    "samples": [
+      78.25829999999996,
+      82.53999999999996,
+      78.52669999999989,
+      90.32540000000017,
+      79.8121000000001,
+      81.24189999999999,
+      81.77669999999989,
+      88.25319999999965,
+      80.16830000000027,
+      76.25689999999986
+    ],
+    "medianMs": 80.70510000000013,
+    "p95Ms": 90.32540000000017
+  },
+  "optimized": {
+    "samples": [
+      13.077800000000025,
+      12.913299999999936,
+      12.617299999999886,
+      12.966600000000199,
+      13.048199999999724,
+      12.617899999999736,
+      13.327099999999973,
+      13.374099999999999,
+      12.036000000000058,
+      11.796500000000378
+    ],
+    "medianMs": 12.939950000000067,
+    "p95Ms": 13.374099999999999
+  }
+}

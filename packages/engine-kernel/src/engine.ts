@@ -1,3 +1,4 @@
+import { withProjectionStatCache } from "./stats";
 import {factionTension} from "./stats";
 import {diplomaticRatingBonusFor} from "./stats";
 import {activeAgendaPolicies} from "./stats";
@@ -19955,7 +19956,22 @@ export class Engine {
       bonusMargin: behavior?.winMarginOps?.atLeast };
   }
 
+  /** Cheap authoritative stamp for revalidating an asynchronous controller answer. */
+  decisionStamp(): { version: number; decisionId: string | undefined } {
+    return { version: this.state.version, decisionId: this.state.pending?.decisionId };
+  }
+
+  /** Same recipient-filtered event history as the full seat projection. */
+  projectEvents(recipient: string | null): PublicEvent[] {
+    const you = this.state.factions.some(faction => faction.seatId === recipient) ? recipient : null;
+    return this.state.events.filter(event => event.data?.visibility !== "chooser" || event.seatId === you);
+  }
+
   project(recipient: string): SeatObservation {
+    return withProjectionStatCache(this.state, this.deps.catalog, () => this.projectView(recipient));
+  }
+
+  private projectView(recipient: string): SeatObservation {
     const you = recipient === "spectator" ? null : recipient;
     const inspected = (card: CardInstance): boolean => this.state.pending?.resume.flow === "hand-inspection" && this.state.pending.chooserSeat === you &&
       ((this.state.pending.resume.cards ?? []) as Array<{ id: string; key: string; generation: number }>).slice(Number(this.state.pending.resume.page ?? 0) * 3, Number(this.state.pending.resume.page ?? 0) * 3 + 3).some(entry => entry.id === card.id && entry.key === card.secretKey && entry.generation === card.entryGeneration && card.zone === (this.state.pending?.resume.zone ?? "hand"));
@@ -20109,7 +20125,7 @@ export class Engine {
         ? { decisionId: pending.decisionId, chooserSeat: pending.chooserSeat, youAreChooser: Boolean(chooser), publicPrompt: pending.publicPrompt, decision: chooser ? decision : pending.visibility === "public" ? decision : null }
         : null,
       legalActions: [...(chooser && decision ? decision.options.map((option) => ({ id: option.id, label: option.label, explanation: option.label })) : []),...(you ? this.powerRestrictionActions(you) : [])],
-      log: this.state.events.filter((event) => event.data?.visibility !== "chooser" || event.seatId === you),
+      log: this.projectEvents(you),
       winners: this.state.winners,
       status: this.state.status,
     };

@@ -1,0 +1,50 @@
+{
+  "seed": 23,
+  "checkpointDecisions": 125,
+  "baseline": {
+    "elapsedMs": 87680.71770000001,
+    "project": {
+      "count": 374,
+      "totalMs": 76103.66220000008,
+      "medianMs": 178.19685000000027,
+      "p95Ms": 397.6837999999989
+    },
+    "apply": {
+      "count": 125,
+      "totalMs": 9894.560299999985,
+      "medianMs": 49.314299999998184,
+      "p95Ms": 214.84670000000187
+    },
+    "controller": {
+      "count": 125,
+      "totalMs": 53.13750000002574,
+      "medianMs": 0.14250000000174623,
+      "p95Ms": 1.1966000000029453
+    }
+  },
+  "optimized": {
+    "elapsedMs": 32289.786399999997,
+    "project": {
+      "count": 125,
+      "totalMs": 22799.687599999997,
+      "medianMs": 166.8727999999992,
+      "p95Ms": 334.9279999999999
+    },
+    "apply": {
+      "count": 125,
+      "totalMs": 8501.807399999987,
+      "medianMs": 41.852600000001985,
+      "p95Ms": 187.03060000000187
+    },
+    "controller": {
+      "count": 125,
+      "totalMs": 30.33910000001015,
+      "medianMs": 0.14210000000093714,
+      "p95Ms": 0.504399999999805
+    }
+  },
+  "matchingCommands": 144,
+  "baselineAcceptedBeforeTimeout": 144,
+  "optimizedAcceptedBeforeTimeout": 246,
+  "note": "Single sequential local run per implementation, not a statistical benchmark. Timing includes diagnostic journal writes; some short tests/typechecking overlapped. Source hashes retained in each setup-start event."
+}
