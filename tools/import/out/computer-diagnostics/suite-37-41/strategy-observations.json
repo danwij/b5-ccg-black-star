@@ -1,0 +1,169 @@
+{
+  "games": [
+    {
+      "seed": 37,
+      "order": "forward",
+      "turn": 51,
+      "winners": [
+        {
+          "seatId": "human",
+          "method": "babylon-5"
+        }
+      ],
+      "elapsedMs": 172779.0596,
+      "commandCounts": {
+        "human": {
+          "accepted": 244,
+          "rejected": 0
+        },
+        "narn": {
+          "accepted": 238,
+          "rejected": 0
+        }
+      },
+      "humanHandAtFinish": 26,
+      "humanBuys": 2,
+      "humanPurchaseDecisions": 47,
+      "humanStalls": [
+        {
+          "fromTurn": 17,
+          "throughTurn": 28,
+          "sampledTurns": 12,
+          "influenceHigh": 12,
+          "powerHigh": 14
+        },
+        {
+          "fromTurn": 30,
+          "throughTurn": 41,
+          "sampledTurns": 12,
+          "influenceHigh": 12,
+          "powerHigh": 15
+        },
+        {
+          "fromTurn": 46,
+          "throughTurn": 50,
+          "sampledTurns": 5,
+          "influenceHigh": 16,
+          "powerHigh": 19
+        }
+      ]
+    },
+    {
+      "seed": 37,
+      "order": "reverse",
+      "turn": 51,
+      "winners": [
+        {
+          "seatId": "human",
+          "method": "babylon-5"
+        }
+      ],
+      "elapsedMs": 149903.4991,
+      "commandCounts": {
+        "human": {
+          "accepted": 244,
+          "rejected": 0
+        },
+        "narn": {
+          "accepted": 238,
+          "rejected": 0
+        }
+      },
+      "humanHandAtFinish": 26,
+      "humanBuys": 2,
+      "humanPurchaseDecisions": 47,
+      "humanStalls": [
+        {
+          "fromTurn": 17,
+          "throughTurn": 28,
+          "sampledTurns": 12,
+          "influenceHigh": 12,
+          "powerHigh": 14
+        },
+        {
+          "fromTurn": 30,
+          "throughTurn": 41,
+          "sampledTurns": 12,
+          "influenceHigh": 12,
+          "powerHigh": 15
+        },
+        {
+          "fromTurn": 46,
+          "throughTurn": 50,
+          "sampledTurns": 5,
+          "influenceHigh": 16,
+          "powerHigh": 19
+        }
+      ]
+    },
+    {
+      "seed": 41,
+      "order": "forward",
+      "turn": 27,
+      "winners": [
+        {
+          "seatId": "human",
+          "method": "standard"
+        }
+      ],
+      "elapsedMs": 57133.676400000004,
+      "commandCounts": {
+        "human": {
+          "accepted": 146,
+          "rejected": 0
+        },
+        "narn": {
+          "accepted": 162,
+          "rejected": 0
+        }
+      },
+      "humanHandAtFinish": 17,
+      "humanBuys": 3,
+      "humanPurchaseDecisions": 25,
+      "humanStalls": [
+        {
+          "fromTurn": 16,
+          "throughTurn": 20,
+          "sampledTurns": 5,
+          "influenceHigh": 14,
+          "powerHigh": 17
+        }
+      ]
+    },
+    {
+      "seed": 41,
+      "order": "reverse",
+      "turn": 27,
+      "winners": [
+        {
+          "seatId": "human",
+          "method": "standard"
+        }
+      ],
+      "elapsedMs": 55820.13250000001,
+      "commandCounts": {
+        "human": {
+          "accepted": 146,
+          "rejected": 0
+        },
+        "narn": {
+          "accepted": 162,
+          "rejected": 0
+        }
+      },
+      "humanHandAtFinish": 17,
+      "humanBuys": 3,
+      "humanPurchaseDecisions": 25,
+      "humanStalls": [
+        {
+          "fromTurn": 16,
+          "throughTurn": 20,
+          "sampledTurns": 5,
+          "influenceHigh": 14,
+          "powerHigh": 17
+        }
+      ]
+    }
+  ],
+  "interpretation": "Human-seat observations only. Fallbacks include intentional passes/declines; they are not command faults. Large hands and stalls do not establish missed wins. Controller timings include diagnostic ranking overhead."
+}

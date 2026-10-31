@@ -1,0 +1,41 @@
+{
+  "schema": "b5-bot-summary-v1",
+  "groups": [
+    {
+      "agent_id": "heuristic-0.4.0",
+      "rules_manifest": "ba30771a78b75fc81b05992b1bf839ed1ac81dc9563a1c0f1d7b12ffa107de58",
+      "content_manifest": "925d907047f2fc9c51b83ef803ae28ce38ae550c106a14d1314aa1861b5baa11",
+      "deck_id": "human-diplomacy",
+      "opponent_group": "heuristic-0.4.0-human-home-politics",
+      "games": 4,
+      "completed": 4,
+      "outcomes": {
+        "aborted": 0,
+        "draw": 0,
+        "loss": 0,
+        "timeout": 0,
+        "win": 4
+      },
+      "completion_rate": 1.0,
+      "win_rate_completed": 1.0,
+      "draw_rate_completed": 0.0,
+      "decisions": 780,
+      "illegal_decisions": 0,
+      "illegal_decision_rate": 0.0,
+      "fallbacks": 530,
+      "fallback_rate": 0.6794871794871795,
+      "latency_samples": 780,
+      "decision_ms": {
+        "p50": 0.35450000000128057,
+        "p95": 1.3926999999966938,
+        "p99": 2.529999999998836
+      },
+      "seat_counts": {
+        "0": 2,
+        "1": 2
+      },
+      "seed_groups": 2
+    }
+  ],
+  "limits": "Descriptive only. No fairness test, confidence interval, paired inference, or strength certification. Fault outcomes remain separate."
+}

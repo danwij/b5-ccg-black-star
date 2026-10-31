@@ -9,6 +9,7 @@
     "tools/*"
   ],
   "scripts": {
+    "benchmark:computer:suite": "tsx tools/import/src/computer-player-suite.ts",
     "profile:computer": "tsx tools/import/src/computer-player-profile.ts",
     "benchmark:computer": "tsx tools/import/src/computer-player-paired.ts",
     "smoke:computer": "tsx tools/import/src/computer-player-smoke.ts",
