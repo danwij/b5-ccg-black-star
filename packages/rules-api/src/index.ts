@@ -242,14 +242,34 @@ export interface AbilityPaymentPreview {
 
 /** Public estimates for a supported ability boost; not simulated combat or victory. */
 export interface AbilityDevelopmentPreview {
+  /** Defaults to true for existing leadership and rotating boosts. */
+  rotatesSource?: boolean;
+  consumesSource?: boolean;
+  paymentAmount?: number;
   sourceRef: string;
   influenceCost: number;
   targets: Array<{ targetRef: string; ability: AbilityName; amount: number;
     conflicts: Array<{ conflictId: string; role: "support" | "oppose"; committed: boolean; currentAbility: number; sourceContribution: number }> }>;
 }
 
+/** Native recovery outcome and total influence cost for an offered action. */
+export interface RecoveryPreview {
+  conflictGains?: Array<{ conflictId: string; role: "support" | "oppose"; amount: number }>;
+  rotatesSource?: boolean;
+  consumesSource?: boolean;
+  paymentAmount?: number;
+  sourceRef: string;
+  targetRef: string;
+  normalRemoved: number;
+  severeRemoved: number;
+  unneutralizes: boolean;
+  influenceCost: number;
+}
+
 export interface ChoiceOption {
+  recoveryChoices?: RecoveryPreview[];
   development?: AbilityDevelopmentPreview;
+  developmentChoices?: AbilityDevelopmentPreview[];
   abilityPayment?: AbilityPaymentPreview;
   sponsorshipQuotes?: Array<{ sponsorRef: string; cost: number }>;
   influenceCost?: number;

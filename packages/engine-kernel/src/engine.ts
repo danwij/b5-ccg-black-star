@@ -3087,7 +3087,7 @@ export class Engine {
           behavior.event.selection === "severe-damage" ? "Choose influence and allocate severe damage removal." : "";
         const targetRefs = ["character", "controlled-character"].includes(behavior.event.target) && Object.keys(behavior.event).every(key => ["target", "influenceCost", "ops"].includes(key))
           ? this.ordinaryEventTargets(seatId, card).filter(target => !target.faceDown && this.eventInfluenceCost(seatId, card, target.id) <= spendable(seat)).map(target => target.id) : undefined;
-        options.push({ id: `play:${card.id}`, targetRefs, label: behavior.event.variableInfluence ? `Play ${definition.name}. Choose influence to apply.` : `Play ${definition.name}. Influence ${price}.${selectionPrice ? ` ${selectionPrice}` : ""}` });
+        options.push({ id: `play:${card.id}`, recoveryChoices: this.eventRecoveryChoices(seatId, card), developmentChoices: this.eventDevelopmentPreviews(seatId, card), targetRefs, label: behavior.event.variableInfluence ? `Play ${definition.name}. Choose influence to apply.` : `Play ${definition.name}. Influence ${price}.${selectionPrice ? ` ${selectionPrice}` : ""}` });
       }
       if (behavior?.contingency && (!behavior.contingency.firstActionOnly || this.contingencyHosts(seatId,card,behavior.contingency).length>0)) options.push({ id: `place:${card.id}`, label: `Place ${definition.name} face down.` });
       if (!seat.drakh && (behavior?.character?.drakhAmbassador || definition.subtypes.includes("Drakh") && definition.boldTraits.includes("Ambassador"))) {
@@ -3104,9 +3104,9 @@ export class Engine {
     }
     for (const card of controlled(this.state, seatId)) {
       if (card.zone !== "innerCircle" && card.zone !== "support") continue;
-      if (this.canHeal(card)) {const cost=this.healingInfluenceCost(card,this.naturalHealingAmount(card));options.push({id:`heal:${card.id}`,label:`Heal ${this.def(card).name}${cost?` (${cost} influence)`:""}.`});}
+      if (this.canHeal(card)) {const cost=this.healingInfluenceCost(card,this.naturalHealingAmount(card));options.push({id:`heal:${card.id}`,recoveryChoices:[this.naturalRecoveryPreview(card)],label:`Heal ${this.def(card).name}${cost?` (${cost} influence)`:""}.`});}
       for (const source of this.freeRepairSources(seat.seatId, card)) options.push({id: `free-repair:${card.id}:${source.id}`, label: `Rotate ${this.def(card).name} to repair up to 2 damage for free (${this.def(source).name}).`});
-      if (this.canRepair(seat, card)) options.push({ id: `repair:${card.id}`, label: `Repair ${this.def(card).name}.` });
+      if (this.canRepair(seat, card)) options.push({ id: `repair:${card.id}`, recoveryChoices: this.repairRecoveryChoices(card), label: `Repair ${this.def(card).name}.` });
       if (
         this.def(card).primaryType === "character" &&
         !card.rotated &&
@@ -3213,7 +3213,7 @@ export class Engine {
       const behavior = this.behavior(card);
       const shared=this.activationChoices(card);
       if(shared.some(choice=>choice.healing || choice.anyPlayer)){
-        if(shared.some(choice=>this.sharedActivationAvailable(seatId,card,choice)))options.push({id:`activate:${card.id}`,label:`Use ability on ${this.def(card).name}.`});
+        if(shared.some(choice=>this.sharedActivationAvailable(seatId,card,choice)))options.push({id:`activate:${card.id}`,recoveryChoices:this.doctorRecoveryChoices(seatId,card),label:`Use ability on ${this.def(card).name}.`});
         continue;
       }
       if ((card.rotated && !(activatedOf(behavior)?.allowRotated || characterActivatedChoices(behavior).some(choice=>choice.allowRotated))) || (card.neutralized && !activatedOf(behavior)?.allowNeutralized)) continue;
@@ -3234,7 +3234,7 @@ export class Engine {
         if (characterActivatedChoices(behavior).length > 1 && characterActivatedChoices(behavior).every(choice => choice.validateTargets)) {
           if (card.neutralizedAtTurn === this.state.turn || this.hostTextBlanked(card) || !characterActivatedChoices(behavior).some(choice => (!card.rotated || choice.allowRotated) && spendable(seat) >= this.activatedInfluenceCost(seatId,card,choice) && (!choice.requireCrusadePile || Boolean(this.state.crusadeHostId[seatId])) && (!(behavior?.group?.activatedChoices || behavior?.agenda?.activatedChoices || choice.currentAbilityCost || choice.opsTargetSelf || choice.targetRaceDiscount) || this.activatedChoiceHasTarget(seatId,card,choice)))) continue;
         }
-        options.push({ id: `activate:${card.id}`, development: this.abilityDevelopmentPreview(seatId, card), abilityPayment: this.abilityPaymentPreview(seatId, card), label: behavior?.character?.initiateHandConflictExtra?`Rotate ${this.def(card).name}: apply ${3*this.actionChanceOrdinal(seatId)+this.hostRotateInfluenceCost(card)} extra influence and initiate a conflict card.`:`Use ability on ${this.def(card).name}.` });
+        options.push({ id: `activate:${card.id}`, recoveryChoices: this.doctorRecoveryChoices(seatId, card), developmentChoices: this.paidAbilityDevelopmentPreviews(seatId, card), development: this.abilityDevelopmentPreview(seatId, card), abilityPayment: this.abilityPaymentPreview(seatId, card), label: behavior?.character?.initiateHandConflictExtra?`Rotate ${this.def(card).name}: apply ${3*this.actionChanceOrdinal(seatId)+this.hostRotateInfluenceCost(card)} extra influence and initiate a conflict card.`:`Use ability on ${this.def(card).name}.` });
       }
     }
     for (const card of Object.values(this.state.instances)) {
@@ -7332,7 +7332,7 @@ export class Engine {
         visibility: "public",
         prompt: "Choose a target.",
         publicPrompt: `${this.name(actor)} is choosing a target.`,
-        options: targets.map((target) => ({ id: target.id, label: `${this.def(target).name}: ${this.eventInfluenceCost(actor, card, target.id)} influence` })),
+        options: targets.map((target) => ({ id: target.id, recoveryChoices: this.eventRecoveryChoices(actor, card, target.id), developmentChoices: this.eventDevelopmentPreviews(actor, card, target.id), label: `${this.def(target).name}: ${this.eventInfluenceCost(actor, card, target.id)} influence` })),
         min: 1,
         max: 1,
         resume: { flow: "target", instanceId: card.id, mode: "event", sourceGeneration: card.entryGeneration, targetGenerations: Object.fromEntries(targets.map(target => [target.id, target.entryGeneration])) },
@@ -7376,8 +7376,9 @@ export class Engine {
   private promptVariableInfluence(actor: string, source: CardInstance, target: CardInstance, spec: VariableInfluenceSpec, mode: "event" | "activate", targetId: string | null = target.id): void {
     const discount = mode === "event" ? this.variableEventDiscount(actor, target) : 0;
     const maximum = this.variableMax(actor, spec, target, discount), step = this.variableStep(spec);
+    const previews = new Map((mode === "activate" && source.id === target.id ? this.paidAbilityDevelopmentPreviews(actor, source) ?? [] : []).map(preview => [preview.paymentAmount, preview]));
     this.prompt(this.choice({ chooserSeat: actor, kind: "list", optional: false, visibility: "public", prompt: "Choose influence to apply.", publicPrompt: this.name(actor) + " is choosing an influence payment.",
-      options: Array.from({ length: Math.floor(maximum / step) + 1 }, (_, index) => ({ id: String(index * step), label: "Apply " + Math.max(0, index * step - discount) + " influence" + (discount ? " (effect cost " + index * step + ")" : "") })), min: 1, max: 1,
+      options: Array.from({ length: Math.floor(maximum / step) + 1 }, (_, index) => ({ id: String(index * step), development: previews.get(index * step), recoveryChoices: mode === "event" ? this.eventRecoveryChoices(actor, source, target.id)?.filter(quote => quote.paymentAmount === index * step) : undefined, label: "Apply " + Math.max(0, index * step - discount) + " influence" + (discount ? " (effect cost " + index * step + ")" : "") })), min: 1, max: 1,
       resume: { flow: "variable-influence", instanceId: source.id, targetId: targetId ?? "", sourceGeneration: source.entryGeneration, targetGeneration: target.entryGeneration, mode } }));
   }
 
@@ -12433,13 +12434,11 @@ export class Engine {
     const card = this.state.instances[instanceId];
     const seat = faction(this.state, actor);
     if (!this.canRepair(seat, card)) throw new Error("That repair is not legal.");
-    const repairCap = this.hostRepairMaxPerTurn(card);
-    const maximum = repairCap > 0 ? Math.min(Math.max(0, repairCap - (card.normalDamageRemovedThisTurn ?? 0)), card.normalDamage) : card.normalDamage;
-    const affordable=Array.from({length:maximum},(_,index)=>index+1).filter(amount=>spendable(seat)>=this.repairInfluenceCost(card,amount));
+    const { maximum, affordable } = this.repairAmountOptions(card);
     if (chosenAmount===undefined && maximum>1 && (this.repairInfluenceCost(card,maximum)===0 || this.unmarkedFleetServices(actor).length>0 || !affordable.includes(maximum))) {
       this.prompt(this.choice({chooserSeat:actor,kind:"amount",optional:false,visibility:"public",
         prompt:`How much normal damage should ${this.def(card).name} repair?`,publicPrompt:`${this.def(card).name} is choosing a repair amount.`,
-        options:affordable.map(amount=>({id:String(amount),label:`Repair ${amount} normal damage (${this.repairInfluenceCost(card,amount)} influence)`})),
+        options:affordable.map(amount=>({id:String(amount),recoveryChoices:[this.repairRecoveryPreview(card,amount)],label:`Repair ${amount} normal damage (${this.repairInfluenceCost(card,amount)} influence)`})),
         min:1,max:1,resume:{flow:"repair-amount",instanceId:card.id,generation:card.entryGeneration}}));return;
     }
     const amount=chosenAmount??maximum;
@@ -15972,6 +15971,103 @@ export class Engine {
   }
   private medicalHealingAffordable(actor:string,source:CardInstance,target:CardInstance,points:number):boolean{const ability=activatedOf(this.behavior(source));return !ability || points<=this.healingPointBudget(target,actor,this.activatedInfluenceCost(actor,source,ability)+(ability.rotate?this.hostRotateInfluenceCost(source):0));}
   private payHealingInfluence(card:CardInstance,amount:number):void{const cost=this.healingInfluenceCost(card,amount);if(cost){const error=applyInfluence(faction(this.state,card.controllerSeat),cost);if(error)throw new Error(error);}}
+  private recoveryConflictGains(source: CardInstance, target: CardInstance, normalRemoved: number, rotatesSource: boolean) {
+    if (target.neutralized || normalRemoved <= 0 || source.id === target.id && rotatesSource) return [];
+    const healed = { ...target, normalDamage: Math.max(this.normalDamageFloor(target), target.normalDamage - normalRemoved) };
+    const position = { ...this.state, instances: { ...this.state.instances, [target.id]: healed } };
+    return this.state.conflicts.flatMap(conflict => {
+      if (conflict.faceDown || conflict.status !== "initiated" || conflict.multiSide) return [];
+      const entry = conflict.commitments.find(c => c.instanceId === target.id && ["support", "oppose"].includes(c.role) &&
+        c.asAbility === conflict.type && c.sourceAbility === conflict.type && !c.halfContribution &&
+        (c.entryGeneration === undefined || c.entryGeneration === target.entryGeneration) && actionActive(this.state, c.cardActionId));
+      if (!entry) return [];
+      if (!["diplomacy", "intrigue", "psi", "leadership", "military"].includes(conflict.type)) return [];
+      const ability = conflict.type as AbilityName;
+      const amount = currentAbility(position, healed, this.def(target), ability, this.deps.catalog) - currentAbility(this.state, target, this.def(target), ability, this.deps.catalog);
+      return amount > 0 ? [{ conflictId: conflict.id, role: entry.role as "support" | "oppose", amount }] : [];
+    });
+  }
+
+  private severeRecoveryPreview(source: CardInstance, target: CardInstance, amount: number) {
+    return { sourceRef: source.id, targetRef: target.id, rotatesSource: false, normalRemoved: 0,
+      severeRemoved: this.fleetDamageRemovalBlocked(target) ? 0 : Math.min(amount, target.severeDamage),
+      unneutralizes: false, influenceCost: this.healingInfluenceCost(target, amount) };
+  }
+
+  private doctorRecoveryChoices(actor: string, source: CardInstance, selected?: ActivatedBehavior, targetId?: string): NonNullable<ChoiceOption["recoveryChoices"]> | undefined {
+    if (!this.inPlay(source) || source.faceDown || source.neutralized || this.hostTextBlanked(source)) return;
+    const quotes: NonNullable<ChoiceOption["recoveryChoices"]> = [];
+    for (const ability of selected ? [selected] : this.activationChoices(source)) {
+      if (!ability.healing || !["normal", "severe", "stephen", "unneutralize"].includes(ability.healing) || ability.ops.length ||
+          !Object.keys(ability).every(key => ["choiceId", "label", "rotate", "allowRotated", "target", "healing", "validateTargets", "anyPlayer", "influenceCost", "targetActorAmbassadorInjured", "healingReadyTarget", "healingNoElderMarks", "ops"].includes(key)) ||
+          !this.activationActorAllowed(actor, source, ability) || !this.sharedActivationAvailable(actor, source, ability)) continue;
+      for (const target of Object.values(this.state.instances)) {
+        if (target.controllerSeat !== actor || target.faceDown || targetId && target.id !== targetId ||
+            ability.healing === "unneutralize" && target.normalDamage > 0 || !this.activatedTargetLegal(actor, source, ability, target, target.id)) continue;
+        const revival = ability.healing === "unneutralize";
+        const severe = ability.healing === "severe" || ability.healing === "stephen" && target.neutralized;
+        const amount = revival || this.fleetDamageRemovalBlocked(target) ? 0 : severe ? Math.min(ability.healing === "stephen" ? 2 : 1, target.severeDamage, this.healingPointBudget(target, actor, this.activatedInfluenceCost(actor, source, ability, target) + (ability.rotate ? this.hostRotateInfluenceCost(source) : 0))) : Math.max(0, target.normalDamage - this.normalDamageFloor(target));
+        quotes.push({ sourceRef: source.id, targetRef: target.id, rotatesSource: ability.rotate,
+          conflictGains: this.recoveryConflictGains(source, target, severe ? 0 : amount, ability.rotate),
+          normalRemoved: severe ? 0 : amount, severeRemoved: severe ? amount : 0, unneutralizes: revival,
+          influenceCost: this.activatedInfluenceCost(actor, source, ability, target) + (ability.rotate ? this.hostRotateInfluenceCost(source) : 0) + this.healingInfluenceCost(target, amount) });
+      }
+    }
+    return quotes.length ? quotes : undefined;
+  }
+
+  private eventRecoveryChoices(actor: string, source: CardInstance, targetId?: string): NonNullable<ChoiceOption["recoveryChoices"]> | undefined {
+    const event = this.behavior(source)?.event, spec = event?.variableInfluence;
+    if (source.controllerSeat !== actor || source.zone !== "hand" || !event || !spec || !["repair", "healNormal"].includes(spec.kind) || event.ops.length ||
+        !Object.keys(event).every(key => ["influenceCost", "target", "recordEffects", "variableInfluence", "ops"].includes(key))) return;
+    const quotes: NonNullable<ChoiceOption["recoveryChoices"]> = [];
+    for (const target of this.ordinaryEventTargets(actor, source)) {
+      if (target.controllerSeat !== actor || target.faceDown || targetId && target.id !== targetId || !this.variableTargetLegal(actor, spec, target)) continue;
+      const discount = this.variableEventDiscount(actor, target), maximum = this.variableMax(actor, spec, target, discount), step = this.variableStep(spec);
+      for (let payment = 0; payment <= maximum; payment += step) {
+        const op = this.variableInfluenceOps(spec, target, payment)[0];
+        if (op.op !== "removeDamage") continue;
+        const cap = op.repair ? this.hostRepairMaxPerTurn(target) : 0;
+        const amount = this.fleetDamageRemovalBlocked(target) || op.repair && this.fleetRepairBlocked(target) ? 0 :
+          Math.min(op.amount, Math.max(0, target.normalDamage - this.normalDamageFloor(target)), cap > 0 ? Math.max(0, cap - (target.normalDamageRemovedThisTurn ?? 0)) : Infinity);
+        const price = Math.max(0, payment - discount) + (op.repair ? 0 : this.healingInfluenceCost(target, amount));
+        if (price > spendable(faction(this.state, actor))) continue;
+        quotes.push({ sourceRef: source.id, targetRef: target.id, rotatesSource: false, consumesSource: true, paymentAmount: payment,
+          conflictGains: this.recoveryConflictGains(source, target, amount, false),
+          normalRemoved: amount, severeRemoved: 0, unneutralizes: false, influenceCost: price });
+      }
+    }
+    return quotes.length ? quotes : undefined;
+  }
+
+  private naturalRecoveryPreview(card: CardInstance) {
+    return { sourceRef: card.id, targetRef: card.id,
+      normalRemoved: !card.neutralized || card.severeDamage === 0 ? Math.max(0, card.normalDamage - this.normalDamageFloor(card)) : 0,
+      severeRemoved: card.neutralized && card.severeDamage > 0 ? 1 : 0,
+      unneutralizes: card.neutralized && card.severeDamage === 0,
+      influenceCost: this.hostRotateInfluenceCost(card) + this.healingInfluenceCost(card, this.naturalHealingAmount(card)) };
+  }
+
+  private repairRecoveryPreview(card: CardInstance, amount: number) {
+    return { sourceRef: card.id, targetRef: card.id, normalRemoved: amount, severeRemoved: 0,
+      unneutralizes: false, influenceCost: this.repairInfluenceCost(card, amount) };
+  }
+
+  private repairAmountOptions(card: CardInstance) {
+    const cap = this.hostRepairMaxPerTurn(card);
+    const maximum = cap > 0 ? Math.min(Math.max(0, cap - (card.normalDamageRemovedThisTurn ?? 0)), card.normalDamage) : card.normalDamage;
+    const affordable = Array.from({ length: maximum }, (_, index) => index + 1)
+      .filter(amount => spendable(faction(this.state, card.controllerSeat)) >= this.repairInfluenceCost(card, amount));
+    return { maximum, affordable };
+  }
+
+  private repairRecoveryChoices(card: CardInstance) {
+    const { maximum, affordable } = this.repairAmountOptions(card);
+    // Mirror the native action's amount prompt: otherwise it executes the full repair.
+    const amounts = maximum > 1 && (this.repairInfluenceCost(card, maximum) === 0 || this.unmarkedFleetServices(card.controllerSeat).length > 0 || !affordable.includes(maximum)) ? affordable : [maximum];
+    return amounts.map(amount => this.repairRecoveryPreview(card, amount));
+  }
+
   private naturalHealingAmount(card:CardInstance):number{return card.neutralized && card.severeDamage>0?1:Math.max(0,card.normalDamage-this.normalDamageFloor(card));}
   private canHeal(card: CardInstance | undefined): boolean {
     if (!card) return false;
@@ -18322,6 +18418,7 @@ export class Engine {
         publicPrompt: `${this.name(actor)} is choosing an ability.`,
         options: choices.map((choice, index) => ({
           id: choice.choiceId ?? `choice:${index}`,
+          recoveryChoices: this.doctorRecoveryChoices(actor, card, choice),
           label: choice.label ?? `Ability ${index + 1}`,
         })).filter((_, index) => (!card.rotated || choices[index].allowRotated) && spendable(faction(this.state, actor)) >= this.activatedInfluenceCost(actor,card,choices[index]) && (!choices[index].requireCrusadePile || Boolean(this.state.crusadeHostId[actor])) && (!(behavior?.group?.activatedChoices || choices[index].currentAbilityCost || choices[index].opsTargetSelf || choices[index].targetRaceDiscount) || this.activatedChoiceHasTarget(actor,card,choices[index])) && (!this.activeTurnRules("no-conflicts").length || !choices[index].ops.some(op => op.op === "generateConflict"))),
         min: 1,
@@ -18333,6 +18430,47 @@ export class Engine {
     const activated = choices[0] ?? activatedOf(behavior);
     if (!activated) throw new Error("That ability is not available.");
     this.beginActivateWithChoice(actor, instanceId, activated.choiceId ?? "default", activated);
+  }
+
+  private developmentTarget(source: CardInstance, target: CardInstance, ability: AbilityName, amount: number, rotatesSource: boolean) {
+    return { targetRef: target.id, ability, amount, conflicts: this.state.conflicts.flatMap(conflict => {
+        if (conflict.faceDown || conflict.status !== "initiated" || conflict.multiSide || conflict.type !== ability) return [];
+        const commitment = conflict.commitments.find(entry => entry.instanceId === target.id && ["support", "oppose"].includes(entry.role) &&
+          entry.asAbility === ability && entry.sourceAbility === ability && !entry.halfContribution &&
+          (entry.entryGeneration === undefined || entry.entryGeneration === target.entryGeneration) && actionActive(this.state, entry.cardActionId));
+        return (["support", "oppose"] as const).filter(role => commitment ? commitment.role === role : this.canParticipate(target, conflict, role))
+          .map(role => ({ conflictId: conflict.id, role, committed: !!commitment, currentAbility: currentAbility(this.state, target, this.def(target), ability, this.deps.catalog), sourceContribution: rotatesSource && source.id !== target.id && this.canParticipate(source, conflict, role) ? currentAbility(this.state, source, this.def(source), ability, this.deps.catalog) : 0 }));
+    }) };
+  }
+
+  private paidAbilityDevelopmentPreviews(actor: string, source: CardInstance): NonNullable<ChoiceOption["development"]>[] | undefined {
+    const activated = activatedOf(this.behavior(source)), spec = activated?.variableInfluence;
+    if (source.controllerSeat !== actor || !this.inPlay(source) || source.faceDown || source.neutralized || this.hostTextBlanked(source) ||
+        !activated || activated.rotate || activated.target !== "none" || activated.ops.length ||
+        (source.rotated && !activated.allowRotated) || characterActivatedChoices(this.behavior(source)).length > 1 ||
+        !Object.keys(activated).every(key => ["rotate", "allowRotated", "target", "validateTargets", "variableInfluence", "ops"].includes(key)) ||
+        spec?.kind !== "ability" || spec.direction !== 1 ||
+        !Object.keys(spec).every(key => ["kind", "ability", "perPoint", "direction", "cap"].includes(key)) ||
+        !this.variableTargetLegal(actor, spec, source)) return;
+    const maximum = this.variableMax(actor, spec, source), step = this.variableStep(spec);
+    return Array.from({ length: Math.floor(maximum / step) + 1 }, (_, index) => {
+      const paid = index * step, op = this.variableInfluenceOps(spec, source, paid)[0];
+      const amount = op.op === "continuousAbility" ? op.amount : 0;
+      return { sourceRef: source.id, rotatesSource: false, paymentAmount: paid, influenceCost: paid,
+        targets: [this.developmentTarget(source, source, spec.ability, amount, false)] };
+    });
+  }
+
+  private eventDevelopmentPreviews(actor: string, source: CardInstance, selectedTarget?: string): NonNullable<ChoiceOption["development"]>[] | undefined {
+    const event = this.behavior(source)?.event;
+    if (source.controllerSeat !== actor || source.zone !== "hand" || !event || !["character", "controlled-character"].includes(event.target) ||
+        !Object.keys(event).every(key => ["target", "influenceCost", "ops"].includes(key)) || !event.ops.length ||
+        !event.ops.every(op => op.op === "continuousAbility" && op.until === "endOfTurn" && op.amount > 0 &&
+          Object.keys(op).every(key => ["op", "ability", "amount", "until", "perMark", "perMarkAmount"].includes(key)))) return;
+    return this.ordinaryEventTargets(actor, source).filter(target => target.controllerSeat === actor && !target.neutralized && (!selectedTarget || target.id === selectedTarget))
+      .map(target => ({ sourceRef: source.id, rotatesSource: false, consumesSource: true, influenceCost: this.eventInfluenceCost(actor, source, target.id),
+        targets: event.ops.flatMap(op => op.op === "continuousAbility" ? [this.developmentTarget(source, target, op.ability,
+          op.amount + (op.perMark ? this.markTotal(target, op.perMark) * (op.perMarkAmount ?? 0) : 0), false)] : []) }));
   }
 
   private abilityDevelopmentPreview(actor: string, source: CardInstance, leaderTarget?: CardInstance, selectedTarget?: string): ChoiceOption["development"] {
@@ -18361,14 +18499,7 @@ export class Engine {
       this.inPlay(target) && !target.faceDown && (!selectedTarget || target.id === selectedTarget) &&
       this.activatedTargetLegal(actor, source, activated!, target)))
       .filter(target => !target.neutralized && target.id !== source.id)
-      .map(target => ({ targetRef: target.id, ability, amount, conflicts: this.state.conflicts.flatMap(conflict => {
-        if (conflict.faceDown || conflict.status !== "initiated" || conflict.multiSide || conflict.type !== ability) return [];
-        const commitment = conflict.commitments.find(entry => entry.instanceId === target.id && ["support", "oppose"].includes(entry.role) &&
-          entry.asAbility === ability && entry.sourceAbility === ability && !entry.halfContribution &&
-          (entry.entryGeneration === undefined || entry.entryGeneration === target.entryGeneration) && actionActive(this.state, entry.cardActionId));
-        return (["support", "oppose"] as const).filter(role => commitment ? commitment.role === role : this.canParticipate(target, conflict, role))
-          .map(role => ({ conflictId: conflict.id, role, committed: !!commitment, currentAbility: currentAbility(this.state, target, this.def(target), ability, this.deps.catalog), sourceContribution: this.canParticipate(source, conflict, role) ? currentAbility(this.state, source, this.def(source), ability, this.deps.catalog) : 0 }));
-      }) }));
+      .map(target => this.developmentTarget(source, target, ability, amount, true));
     return { sourceRef: source.id, influenceCost: price, targets };
   }
 
@@ -18501,7 +18632,7 @@ export class Engine {
         })
         .map((entry) => ({ id: entry.id, label: this.def(entry).name }));
     }
-    options = options.map(option => ({ ...option, development: this.abilityDevelopmentPreview(actor, card, undefined, option.id) }));
+    options = options.map(option => ({ ...option, recoveryChoices: this.doctorRecoveryChoices(actor, card, activated, option.id), development: this.abilityDevelopmentPreview(actor, card, undefined, option.id) }));
     const choiceId = activated.choiceId ?? choiceKey;
     if (activated.requireRecentUnrestIncrease) options = options.filter((option) => this.unrestIncreasedSinceAction(actor, this.targetSeat([option.id], actor)));
     if (activated.validateTargets || behavior?.fleet?.activated) options = options.filter((option) => this.activatedTargetLegal(actor, card, activated, this.state.instances[option.id], option.id));
@@ -18598,7 +18729,7 @@ export class Engine {
     const healingTargetGeneration=activated.healing && targetId?this.state.instances[targetId]?.entryGeneration:undefined;
     if(activated.healing==="stephen" && this.state.instances[targetId??""]?.neutralized){
       const target=this.state.instances[targetId!],maximum=Math.min(2,target.severeDamage,this.healingPointBudget(target,actor,this.activatedInfluenceCost(actor,card,activated,target)+(activated.rotate?this.hostRotateInfluenceCost(card):0)));
-      if(healingAmount===undefined){this.prompt(this.choice({chooserSeat:actor,kind:"list",optional:false,visibility:"public",prompt:"Choose up to two severe damage tokens to remove.",publicPrompt:`${this.name(actor)} is choosing how much to heal.`,options:Array.from({length:maximum+1},(_,amount)=>({id:String(amount),label:`Remove ${amount} severe damage`})),min:1,max:1,resume:{flow:"activated-healing-amount",sourceId:card.id,generation:card.entryGeneration,targetId:target.id,targetGeneration:target.entryGeneration,choiceId:activated.choiceId}}));return;}
+      if(healingAmount===undefined){this.prompt(this.choice({chooserSeat:actor,kind:"list",optional:false,visibility:"public",prompt:"Choose up to two severe damage tokens to remove.",publicPrompt:`${this.name(actor)} is choosing how much to heal.`,options:Array.from({length:maximum+1},(_,amount)=>({id:String(amount),recoveryChoices:[this.severeRecoveryPreview(card,target,amount)],label:`Remove ${amount} severe damage`})),min:1,max:1,resume:{flow:"activated-healing-amount",sourceId:card.id,generation:card.entryGeneration,targetId:target.id,targetGeneration:target.entryGeneration,choiceId:activated.choiceId}}));return;}
       if(!Number.isInteger(healingAmount) || healingAmount<0 || healingAmount>maximum)throw new Error("That healing amount is no longer legal.");
     }
     if(activated.hiddenCardAction){this.beginHiddenCardAction(actor,card,activated,targetId);return;}
@@ -18800,7 +18931,7 @@ export class Engine {
           else {this.applyOps(actor,card,[{op:"removeDamage",kind:"normal",amount:Number.MAX_SAFE_INTEGER}],[target.id]);target.neutralized=false;this.checkNeutralization(target);}
         }
         else if(activated.healing==="stephen" && target.neutralized && healingAmount===undefined){
-          this.prompt(this.choice({chooserSeat:actor,kind:"list",optional:false,visibility:"public",prompt:"Choose up to two severe damage tokens to remove.",publicPrompt:`${this.name(actor)} is choosing how much to heal.`,options:Array.from({length:Math.min(2,target.severeDamage)+1},(_,amount)=>({id:String(amount),label:`Remove ${amount} severe damage`})),min:1,max:1,resume:{flow:"activated-paid-healing",sourceId:card.id,targetId:target.id,targetGeneration:target.entryGeneration,actionId:action.id}}));
+          this.prompt(this.choice({chooserSeat:actor,kind:"list",optional:false,visibility:"public",prompt:"Choose up to two severe damage tokens to remove.",publicPrompt:`${this.name(actor)} is choosing how much to heal.`,options:Array.from({length:Math.min(2,target.severeDamage)+1},(_,amount)=>({id:String(amount),recoveryChoices:[this.severeRecoveryPreview(card,target,amount)],label:`Remove ${amount} severe damage`})),min:1,max:1,resume:{flow:"activated-paid-healing",sourceId:card.id,targetId:target.id,targetGeneration:target.entryGeneration,actionId:action.id}}));
         }
         else if(activated.healing==="unneutralize"){target.neutralized=false;this.checkNeutralization(target);}
         else this.applyOps(actor,card,[{op:"removeDamage",kind:activated.healing==="severe" || (activated.healing==="stephen" && target.neutralized)?"severe":"normal",amount:activated.chooseNormalHealing?healingAmount!:activated.healing==="normal" || (activated.healing==="stephen" && !target.neutralized)?Number.MAX_SAFE_INTEGER:activated.healing==="severe"?1:healingAmount!}],[target.id]);

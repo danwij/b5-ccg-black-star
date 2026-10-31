@@ -66,19 +66,20 @@ describe("temporary boost tactics", () => {
     const option = request.decision.options.find(option => option.id === `play:${event.id}`)!;
     expect(option.targetRefs).toContain(target.id);
     option.targetRefs = [];
+    option.developmentChoices = [];
     expect(agent().rank(request).find(option => option.id === `play:${event.id}`)!.score).toBeLessThan(0);
   });
 
   it.each(["ahead", "unknown", "no-marks", "enemy", "rotated"])("does not spend the boost with %s targets or strength", (condition) => {
     const { engine, event, target } = setup();
+    if (condition === "no-marks") target.marks.destiny = 0;
+    if (condition === "enemy") target.controllerSeat = NARN;
+    if (condition === "rotated") target.rotated = true;
+    // Rebuild native previews after changing the authoritative position.
+    engine["promptAction"](false);
     const request = input(engine), view = request.observation;
-    const character = view.cards.find(card => card.viewRef === target.id)!;
-    request.decision.options.find(option => option.id === `play:${event.id}`)!.targetRefs = [target.id];
     if (condition === "ahead") view.conflicts[0].currentStrength!.support = 100;
     if (condition === "unknown") view.conflicts[0].currentStrength = undefined;
-    if (condition === "no-marks") character.marks.destiny = 0;
-    if (condition === "enemy") character.controllerSeat = NARN;
-    if (condition === "rotated") character.rotated = true;
     expect(agent().rank(request).find(option => option.id === `play:${event.id}`)!.score).toBeLessThan(0);
   });
 

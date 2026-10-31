@@ -1,5 +1,5 @@
 import { activatedOf, getBehavior, type EffectOp } from "@b5/card-behaviors";
-import type { AbilityDevelopmentPreview, AbilityPaymentPreview, AbilityName, CardDefinition, DecisionAgent, PublicCard } from "@b5/rules-api";
+import type { RecoveryPreview, AbilityDevelopmentPreview, AbilityPaymentPreview, AbilityName, CardDefinition, DecisionAgent, PublicCard } from "@b5/rules-api";
 import { planAbilityPayment } from "./ability-payment-plan";
 import { decisionCommand, LegalPassAgent } from "./agents";
 
@@ -9,7 +9,7 @@ export interface ScoredAgentOption { id: string; score: number; reason: string; 
 /** First deterministic baseline. Scores are preferences, not forecasts or simulated rules. */
 export class HeuristicAgent implements DecisionAgent {
   agentType = "heuristic";
-  agentVersion = "0.11.0";
+  agentVersion = "0.16.0";
   private readonly definitions: Map<string, CardDefinition>;
   private readonly fallback = new LegalPassAgent();
 
@@ -266,10 +266,41 @@ export class HeuristicAgent implements DecisionAgent {
         return { id: change.optionId, gain, finish: plausibleFinish ? 260 : 0 };
       });
     };
+    const recoveryScore = (preview: RecoveryPreview) => {
+      const source = cardByRef.get(preview.sourceRef), target = cardByRef.get(preview.targetRef);
+      if (!source || !target || source.hidden || target.hidden || (source.rotated && preview.rotatesSource !== false) || target.controllerSeat !== view.recipient || preview.influenceCost > own.availableInfluence)
+        return { score: -1000, factors: { recovery: 0 } };
+      // Recovery preserves a permanent asset. Severe damage needs another action
+      // before a neutralized character returns, so value progress separately.
+      const definition = target.definitionId ? this.definitions.get(target.definitionId) : undefined;
+      const asset = Math.min(20, Object.values(definition?.printedAbilities ?? {}).reduce((sum, value) => sum + (value ?? 0), 0));
+      const conflictReward = Math.max(0, ...(preview.conflictGains ?? []).map(gain => {
+        const conflict = view.conflicts.find(c => c.id === gain.conflictId), strength = conflict?.currentStrength;
+        if (!conflict || conflict.faceDown || conflict.status !== "initiated" || !strength) return 0;
+        const rival = view.factions.find(f => f.seatId === conflict.initiatorSeat);
+        const support = gain.role === "support" && conflict.initiatorSeat === view.recipient;
+        const denial = gain.role === "oppose" && rival && rival.seatId !== view.recipient && !rival.eliminated && rival.power >= view.manifest.victoryPower - 2;
+        if (!support && !denial) return 0;
+        const margin = strength.support - strength.opposition;
+        return [strength.requiredMargin, ...(strength.bonusMargin !== undefined ? [strength.bonusMargin] : [])].some(threshold => {
+          const needed = support ? threshold - margin : margin - threshold + 1;
+          return needed > 0 && needed <= gain.amount;
+        }) ? 170 : 0;
+      }));
+      const factors = {
+        reachableRecoveryReward: conflictReward,
+        recovery: preview.normalRemoved * 7 + preview.severeRemoved * 18,
+        restoredAsset: preview.unneutralizes ? 35 + asset : 0,
+        readinessOpportunity: source.neutralized || preview.rotatesSource === false ? 0 : -rotationOpportunity(preview.sourceRef),
+        cardOpportunity: preview.consumesSource ? -8 : 0,
+        influenceOpportunity: -spendingCost(preview.influenceCost), actionCost: -5,
+      };
+      return { score: Object.values(factors).reduce((sum, value) => sum + value, 0), factors };
+    };
     const developmentScore = (preview: AbilityDevelopmentPreview): { score: number; factors: Record<string, number> } => {
       const source = cardByRef.get(preview.sourceRef);
-      let reward = 0;
-      if (source && preview.influenceCost <= own.availableInfluence && !source.hidden && !source.rotated && !source.neutralized) for (const target of preview.targets) {
+      let reward = 0, participationActionCost = 0;
+      if (source && preview.influenceCost <= own.availableInfluence && !source.hidden && (preview.rotatesSource === false || !source.rotated) && !source.neutralized) for (const target of preview.targets) {
         const recipient = cardByRef.get(target.targetRef);
         if (!recipient || recipient.hidden || recipient.controllerSeat !== view.recipient || recipient.neutralized) continue;
         for (const contribution of target.conflicts) {
@@ -285,11 +316,16 @@ export class HeuristicAgent implements DecisionAgent {
           const direct = contribution.sourceContribution;
           for (const threshold of [current.requiredMargin, ...(current.bonusMargin !== undefined ? [current.bonusMargin] : [])]) {
             const needed = ownSupport ? threshold - margin : margin - threshold + 1;
-            if (needed > base + direct && needed <= base + target.amount) reward = Math.max(reward, 170 - Math.max(0, base + target.amount - needed) / 10);
+            if (needed > base + direct && needed <= base + target.amount) {
+              const benefit = 170 - Math.max(0, base + target.amount - needed) / 10;
+              const followup = contribution.committed ? 0 : 3;
+              if (benefit - followup > reward - participationActionCost) { reward = benefit; participationActionCost = followup; }
+            }
           }
         }
       }
-      const factors = { reachableReward: reward, readinessOpportunity: -rotationOpportunity(preview.sourceRef),
+      const factors = { reachableReward: reward, participationActionCost: -participationActionCost, readinessOpportunity: preview.rotatesSource === false ? 0 : -rotationOpportunity(preview.sourceRef),
+        cardOpportunity: preview.consumesSource ? -8 : 0,
         influenceOpportunity: -spendingCost(preview.influenceCost), actionCost: -5 };
       return { score: Object.values(factors).reduce((sum, value) => sum + value, 0), factors };
     };
@@ -298,8 +334,16 @@ export class HeuristicAgent implements DecisionAgent {
       const [action, ref, conflictId] = option.id.split(":");
       const card = cardByRef.get(ref), behavior = this.behavior(card);
       const result = (score: number, reason: string, factors?: Record<string, number>) => ({ id: option.id, score, reason, ...(factors ? { factors } : {}) });
-      if (option.development) {
-        const value = developmentScore(option.development);
+      if (option.recoveryChoices?.length) {
+        const value = option.recoveryChoices.map(recoveryScore).sort((a, b) => b.score - a.score)[0];
+        return result(value.score, "Weigh recovery against influence and current participation opportunities", value.factors);
+      }
+      if (option.development || option.developmentChoices?.length) {
+        const value = (option.development ? [option.development] : option.developmentChoices!).map(developmentScore).sort((a, b) => b.score - a.score)[0];
+        // A zero-payment escape is useful inside an existing payment prompt,
+        // but initiating it repeatedly must not evade a mandatory participation action.
+        if (action === "activate" && option.developmentChoices?.some(plan => plan.paymentAmount !== undefined) && value.factors.reachableReward <= 0)
+          return result(-1000, "Do not initiate a paid boost without a reachable benefit", value.factors);
         return result(value.score, "Weigh a reachable conflict reward against rotation, direct participation and influence costs", value.factors);
       }
       if (decision.abilityPayment) {
@@ -505,7 +549,7 @@ export class HeuristicAgent implements DecisionAgent {
     if (!positive.length) {
       // Mandatory development decisions still have opportunity costs. Do not
       // discard their ranking merely because every legal alternative is bad.
-      if (decision.min > 0 && decision.options.some(option => option.development) &&
+      if (decision.min > 0 && decision.options.some(option => option.development || option.developmentChoices?.length || option.recoveryChoices?.length) &&
           !decision.options.some(option => ["pass", "decline", "none", "abstain"].includes(option.id)))
         return decisionCommand(input.observation, ranked.slice(0, decision.min).map(option => option.id));
       return this.fallback.decide(input);
