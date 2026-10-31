@@ -1,0 +1,145 @@
+{
+  "status": "complete",
+  "batch": "war-deck-completion-five",
+  "ruleset": "published-original-v1",
+  "selectedOwnerPrintings": [
+    161,
+    267,
+    1654,
+    962,
+    609
+  ],
+  "newBatchAfterCompletion": false,
+  "commitAuthorized": false,
+  "fullSuiteCommand": "node node_modules/vitest/vitest.mjs run --maxWorkers=4 --minWorkers=2 --reporter=json --outputFile=tools/import/out/war-deck-completion-five-validation/full-suite-clean.json",
+  "ownerPool": {
+    "enabled": 1193,
+    "blocked": 523,
+    "normalized": 13
+  },
+  "worksheet": "docs/war-deck-completion-five.md",
+  "compiler": {
+    "passed": true,
+    "diagnostics": 0
+  },
+  "deckLibraryTests": {
+    "passed": 2,
+    "failed": 0
+  },
+  "deckAudit": {
+    "memberships": {
+      "161": [
+        "centauri-home-intrigue",
+        "centauri-shadows",
+        "minbari-fleets",
+        "minbari-home-warriors",
+        "narn-war"
+      ],
+      "267": [
+        "minbari-fleets",
+        "minbari-home-warriors"
+      ],
+      "1654": [
+        "minbari-fleets",
+        "minbari-home-warriors"
+      ],
+      "962": [
+        "narn-war"
+      ],
+      "609": [
+        "centauri-home-intrigue",
+        "centauri-shadows"
+      ]
+    },
+    "remainingBlockers": {
+      "centauri-home-intrigue": [
+        1253,
+        1386
+      ],
+      "centauri-shadows": [
+        1253,
+        1386
+      ],
+      "drakh-pawns": [
+        406,
+        864,
+        1386,
+        1445,
+        1508,
+        1702
+      ],
+      "human-diplomacy": [],
+      "human-home-politics": [],
+      "minbari-fleets": [],
+      "minbari-home-warriors": [
+        745
+      ],
+      "narn-home-peace": [],
+      "narn-war": [
+        280
+      ],
+      "non-aligned-coalition": [],
+      "psi-corps-control": [
+        54,
+        125,
+        312,
+        445,
+        587,
+        1007,
+        1149,
+        1480,
+        1534
+      ]
+    }
+  },
+  "focused": {
+    "passed": 62,
+    "failed": 0,
+    "files": 3
+  },
+  "selectedFiveLayerMatrix": {
+    "passed": 86,
+    "failed": 0,
+    "files": 1
+  },
+  "relatedRegressions": {
+    "passed": 160,
+    "failed": 0,
+    "files": 4
+  },
+  "firstFullSuite": {
+    "tests": 31062,
+    "passed": 31059,
+    "failed": 3,
+    "files": 391,
+    "failure": "Shared canonical Narn fleet definition mutated by older Harkar mechanism probe; fixed by local definition cloning and sequential regression."
+  },
+  "expandedIsolationMatrix": {
+    "passed": 118,
+    "failed": 0,
+    "files": 1
+  },
+  "completedAtUtc": "2026-10-31T09:11:35.419254+00:00",
+  "fullSuite": {
+    "total": 31065,
+    "passed": 31065,
+    "failed": 0,
+    "skipped": 0,
+    "files": 391,
+    "matrixCases": 20954
+  },
+  "exactFiveAuditPassed": true,
+  "removedDeckPrintingBlockers": 12,
+  "unfinishedWork": [],
+  "deferredSourceBlockers": [
+    {
+      "printing": "owner:745",
+      "reason": "Incomplete supplied Kalain attack permission text."
+    },
+    {
+      "printing": "owner:280",
+      "reason": "Coordinated Fire exchange ordering and first-strike timing need sourced adjudication."
+    }
+  ],
+  "stopAfterThisBatch": true
+}

@@ -1,49 +1,49 @@
 # Generated blocked-card inventory
 
-Generated: 2026-10-31T06:36:43.320Z
+Generated: 2026-10-31T09:11:13.718Z
 
 ## Totals
 
 | State | Count |
 | --- | ---: |
-| Enabled | 1188 |
-| Blocked | 528 |
+| Enabled | 1193 |
+| Blocked | 523 |
 | Overlay-linked (normalized) | 13 |
 | Owner printings | 1729 |
 
 ## Blocked by primary type
 
-- **conflict**: 129
-- **event**: 102
+- **conflict**: 128
+- **event**: 101
 - **enhancement**: 86
-- **character**: 71
-- **agenda**: 46
+- **character**: 70
+- **agenda**: 45
 - **aftermath**: 38
-- **contingency**: 23
+- **contingency**: 22
 - **group**: 13
 - **location**: 11
 - **fleet**: 9
 
 ## Blocked by triage bucket (multi-label)
 
-- **influence-economy**: 170
-- **activated-rotate**: 157
+- **influence-economy**: 168
+- **activated-rotate**: 156
 - **marks**: 131
-- **conflict-declare**: 129
-- **sponsorship-replace**: 124
-- **damage-attack**: 93
-- **enhancement-attach**: 75
+- **conflict-declare**: 128
+- **sponsorship-replace**: 123
+- **damage-attack**: 92
+- **enhancement-attach**: 74
 - **aftermath-targeting**: 73
-- **agenda**: 71
+- **agenda**: 70
 - **vote-isa-war-civil**: 44
-- **search-shuffle**: 39
-- **contingency**: 34
+- **search-shuffle**: 38
+- **contingency**: 33
 - **complex-unclassified**: 24
 - **psi-corps**: 11
 
 ## Blocked by reason class
 
-- **needs-manual-worksheet**: 528
+- **needs-manual-worksheet**: 523
 
 ## Sample blocked rows (first 80 by type then name)
 
@@ -130,4 +130,4 @@ Generated: 2026-10-31T06:36:43.320Z
 | agenda | Terror Tactics | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, activated-rotate, agenda] wav |
 | agenda | The Corps Is Mother | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, psi-corps, activated-rotate,  |
 
-_Full blocked set: 528 definitions in owner-pool.json with coverage blocked._
+_Full blocked set: 523 definitions in owner-pool.json with coverage blocked._

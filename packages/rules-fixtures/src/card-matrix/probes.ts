@@ -1,3 +1,4 @@
+import {warRefs,probeWar} from "../war-deck-completion-five-fixtures";
 import {nearRefs,probeNear} from "../near-ready-decks-five-fixtures";
 import { probeClark } from "../clark-home-fixtures";
 import {humanRefs,probeHuman} from "../human-completion-five-fixtures";
@@ -386,6 +387,7 @@ export function probeSpot(plan: CardTestPlan): void {
  * attack exchange / participation / influence floors.
  */
 export function probeCore(plan: CardTestPlan): void {
+  if(warRefs[plan.card.id]){probeWar(plan.card);return;}
   if(nearRefs[plan.card.id]){probeNear(plan.card);return;}
   if(humanRefs[plan.card.id]){probeHuman(plan.card);return;}
   if(outcomeRefs[plan.card.id]){probeOutcome(plan.card);return;}
@@ -530,6 +532,7 @@ export function probeCore(plan: CardTestPlan): void {
  */
 export function probeMechanism(plan: CardTestPlan): void {
   if(plan.card.id==="owner:1692"){probeClark();return;}
+  if(warRefs[plan.card.id]){probeWar(plan.card);return;}
   if(nearRefs[plan.card.id]){probeNear(plan.card);return;}
   if(humanRefs[plan.card.id]){probeHuman(plan.card);return;}
   if(outcomeRefs[plan.card.id]){probeOutcome(plan.card);return;}
@@ -1308,7 +1311,8 @@ export function probeMechanism(plan: CardTestPlan): void {
       fleet.zone = "support";
       fleet.faceDown = false;
       // Satisfy name/race/trait filters by temporarily aligning the fleet definition fields used by stats.
-      const fleetDef = catalog.get(fleet.definitionId)!;
+      const fleetDef = structuredClone(catalog.get(fleet.definitionId)!);
+      catalog.set(fleet.definitionId,fleetDef);
       const whileBonus = behavior.character.abilityWhile;
       if (whileBonus.leadingFleetName) (fleetDef as { name: string }).name = whileBonus.leadingFleetName;
       if (whileBonus.leadingFleetRace) (fleetDef as { printedRace: string | null }).printedRace = whileBonus.leadingFleetRace;
@@ -1378,7 +1382,8 @@ export function probeMechanism(plan: CardTestPlan): void {
         OWNER_POOL.find((entry) => entry.boldTraits.some((trait) => trait.toLowerCase().includes(needle))) ?? plan.card;
       const proxy = putInPlay(engine, HUMAN, traitCard);
       proxy.zone = "support";
-      const proxyDef = catalog.get(proxy.definitionId)!;
+      const proxyDef = structuredClone(catalog.get(proxy.definitionId)!);
+      catalog.set(proxy.definitionId,proxyDef);
       if (!proxyDef.boldTraits.some((trait) => trait.toLowerCase().includes(needle))) {
         (proxyDef as { boldTraits: readonly string[] }).boldTraits = [behavior.character.abilityWhile.conflictBoldTrait];
       }
@@ -1526,7 +1531,8 @@ export function probeMechanism(plan: CardTestPlan): void {
     character.zone = "support";
     character.faceDown = false;
     const catalog = catalogMap();
-    const def = catalog.get(character.definitionId)!;
+    const def = structuredClone(catalog.get(character.definitionId)!);
+    catalog.set(character.definitionId,def);
     if (aura.minPrintedAbility && (def.printedAbilities[aura.ability] ?? 0) < aura.minPrintedAbility) {
       (def.printedAbilities as Record<string, number>)[aura.ability] = aura.minPrintedAbility;
     }
@@ -2646,6 +2652,7 @@ export function probeMechanism(plan: CardTestPlan): void {
  */
 export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefinition, interactType: CardType): void {
   if(plan.card.id==="owner:1692"){probeClark(counterpart);return;}
+  if(warRefs[plan.card.id]){probeWar(plan.card,counterpart);return;}
   if(nearRefs[plan.card.id]){probeNear(plan.card,counterpart);return;}
   if(humanRefs[plan.card.id]){probeHuman(plan.card,counterpart);return;}
   if(outcomeRefs[plan.card.id]){probeOutcome(plan.card,counterpart);return;}
@@ -3069,6 +3076,7 @@ export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefini
  * Layer: property — short sequence keeps invariants after the card is in the match.
  */
 export function probeProperty(plan: CardTestPlan): void {
+  if(warRefs[plan.card.id]){probeWar(plan.card);return;}
   if(nearRefs[plan.card.id]){probeNear(plan.card);return;}
   if(humanRefs[plan.card.id]){probeHuman(plan.card);return;}
   if(outcomeRefs[plan.card.id]){probeOutcome(plan.card);return;}

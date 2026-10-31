@@ -1,0 +1,103 @@
+{
+  "definitionCount": 1729,
+  "exactEnabledPrintings": {
+    "owner:161": "conflict.border-raid",
+    "owner:267": "event.conscription",
+    "owner:1654": "agenda.war-footing",
+    "owner:962": "character.nakal",
+    "owner:609": "contingency.guarded-resource"
+  },
+  "changedFields": {
+    "owner:161": [
+      "behaviorRefsByRuleset",
+      "coverageByRuleset",
+      "coverageNote"
+    ],
+    "owner:267": [
+      "behaviorRefsByRuleset",
+      "coverageByRuleset",
+      "coverageNote"
+    ],
+    "owner:609": [
+      "behaviorRefsByRuleset",
+      "coverageByRuleset",
+      "coverageNote"
+    ],
+    "owner:962": [
+      "behaviorRefsByRuleset",
+      "coverageByRuleset",
+      "coverageNote"
+    ],
+    "owner:1654": [
+      "behaviorRefsByRuleset",
+      "coverageByRuleset",
+      "coverageNote"
+    ]
+  },
+  "suppliedTextIdentityArtworkMarksCostsProvenanceUnchanged": true,
+  "deckListsUnchanged": true,
+  "memberships": {
+    "161": [
+      "centauri-home-intrigue",
+      "centauri-shadows",
+      "minbari-fleets",
+      "minbari-home-warriors",
+      "narn-war"
+    ],
+    "267": [
+      "minbari-fleets",
+      "minbari-home-warriors"
+    ],
+    "1654": [
+      "minbari-fleets",
+      "minbari-home-warriors"
+    ],
+    "962": [
+      "narn-war"
+    ],
+    "609": [
+      "centauri-home-intrigue",
+      "centauri-shadows"
+    ]
+  },
+  "remainingBlockers": {
+    "centauri-home-intrigue": [
+      1253,
+      1386
+    ],
+    "centauri-shadows": [
+      1253,
+      1386
+    ],
+    "drakh-pawns": [
+      406,
+      864,
+      1386,
+      1445,
+      1508,
+      1702
+    ],
+    "human-diplomacy": [],
+    "human-home-politics": [],
+    "minbari-fleets": [],
+    "minbari-home-warriors": [
+      745
+    ],
+    "narn-home-peace": [],
+    "narn-war": [
+      280
+    ],
+    "non-aligned-coalition": [],
+    "psi-corps-control": [
+      54,
+      125,
+      312,
+      445,
+      587,
+      1007,
+      1149,
+      1480,
+      1534
+    ]
+  }
+}

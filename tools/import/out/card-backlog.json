@@ -2,10 +2,81 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 528,
-  "assessedBlockedCount": 43,
-  "unreviewedCount": 485,
+  "blockedCount": 523,
+  "assessedBlockedCount": 41,
+  "unreviewedCount": 482,
   "tasks": [
+    {
+      "id": "war-deck-completion-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:161",
+          "name": "Border Raid",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "Target another faction.  Only the following cards can participate in this conflict: One fleet from you and your target, and leaders for those fleets.  If this conflict is uncontested, the target loses 1 influence.  If you win by 5 or more, gain +1 influence.  Tensions between your races increase by 1."
+        },
+        {
+          "id": "owner:267",
+          "name": "Conscription",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Lose 1 power. Increase your unrest by 1. Go through your deck and find the first card of your race that you could sponsor. Sponsor that card for free. Shuffle your deck."
+        },
+        {
+          "id": "owner:1654",
+          "name": "War Footing",
+          "type": "agenda",
+          "coverage": "enabled",
+          "effectiveText": "You may have two copies of any of your race's Limited fleets in play at the same time. (If this agenda leaves play or is blanked, you must return any extra copies of the limited fleets to your hand). Gain +1 influence for each war conflict you win by 10 or more."
+        },
+        {
+          "id": "owner:962",
+          "name": "Na'Kal",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "While ready, you may choose to withdraw a Narn fleet that is being attacked from a conflict. If this is done, the fleet inflicts and receives no damage. The fleet is no longer participating in the conflict.  Rotate Na'Kal when this effect is used."
+        },
+        {
+          "id": "owner:609",
+          "name": "Guarded Resource",
+          "type": "contingency",
+          "coverage": "enabled",
+          "effectiveText": "Reveal when an effect occurs which would discard the enhancement.  Do not discard the enhancement."
+        }
+      ],
+      "capability": "Complete existing Minbari Fleets; advance Narn War and both Centauri decks",
+      "evidence": "docs/war-deck-completion-five.md; actual default-decks.sqlite and shipped seed; R1; R2:p14:e1-e3,p22:e6-e12,p23:e1-e4,p48:e9-e10,p77:e1-e2,p135:e11-e12,p136:e1-e5",
+      "gap": "COMPLETE: exactly five in-deck printings enabled. All 31,065 tests /391 files and 20,954 matrix cases pass without failures/skips; 62 focused, 86 owned matrix, 118 expanded isolation matrix and 160 related regressions pass. Compiler, both deck-library tests and 1729-definition exact-five immutable-data audit pass. Pool 1193 enabled /523 blocked /13 linked. Unchanged Minbari Fleets submits and opens in both seat orders. Shared canonical fixture leakage fixed with local clones and sequential Harkar/NaKal regression. Kalain 745 and Coordinated Fire 280 remain source-blocked. No unfinished work; stop after this batch, no commit authorized.",
+      "acceptance": "Native racial single-fleet participation, first eligible own-race direct deck entry and attachment choices, Limited fleet teardown choices and war margin income, instant optional withdrawal, pre-discard contingency with serialized authoritative command continuation. Five layers and full suite required.",
+      "blockedCount": 0
+    },
+    {
+      "id": "centauri-deck-finish-candidates",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:1253",
+          "name": "Rise of the Republic",
+          "type": "agenda",
+          "coverage": "blocked",
+          "effectiveText": "All your fleets gain +1 Military.  Your highest tension value counts as power.  Once per turn you may apply 15 Diplomacy to increase any of your tension values by 1."
+        },
+        {
+          "id": "owner:1386",
+          "name": "Sponsor Rebels",
+          "type": "conflict",
+          "coverage": "blocked",
+          "effectiveText": "Target one location.  Apply the location's Military divided by 5 as opposition.  If successful, the location is neutralized, and takes severe damage equal to the amount by which the conflict succeeds. The location heals as an Inner Circle character until unneutralized. If you fail, your ambassador gains 2 Doom Marks."
+        }
+      ],
+      "capability": "Finish both existing Centauri decks after Guarded Resource and Border Raid",
+      "evidence": "Actual pre-existing deck_card and tools/default-decks/seed.json",
+      "gap": "Planning only: Rise of the Republic 1253 and Sponsor Rebels 1386 remain shared deck blockers. Combine with other in-deck blockers only after source review; never pad with out-of-deck cards.",
+      "acceptance": "Complete printed text and source-backed legal/illegal, interaction, snapshot/reversal, five layers and full suite.",
+      "blockedCount": 2
+    },
     {
       "id": "near-ready-decks-five",
       "category": "extension-needed",
@@ -54,29 +125,8 @@
     },
     {
       "id": "deck-war-finish-candidates",
-      "category": "extension-needed",
+      "category": "rules-clarification-needed",
       "cards": [
-        {
-          "id": "owner:161",
-          "name": "Border Raid",
-          "type": "conflict",
-          "coverage": "blocked",
-          "effectiveText": "Target another faction.  Only the following cards can participate in this conflict: One fleet from you and your target, and leaders for those fleets.  If this conflict is uncontested, the target loses 1 influence.  If you win by 5 or more, gain +1 influence.  Tensions between your races increase by 1."
-        },
-        {
-          "id": "owner:267",
-          "name": "Conscription",
-          "type": "event",
-          "coverage": "blocked",
-          "effectiveText": "Lose 1 power. Increase your unrest by 1. Go through your deck and find the first card of your race that you could sponsor. Sponsor that card for free. Shuffle your deck."
-        },
-        {
-          "id": "owner:1654",
-          "name": "War Footing",
-          "type": "agenda",
-          "coverage": "blocked",
-          "effectiveText": "You may have two copies of any of your race's Limited fleets in play at the same time. (If this agenda leaves play or is blanked, you must return any extra copies of the limited fleets to your hand). Gain +1 influence for each war conflict you win by 10 or more."
-        },
         {
           "id": "owner:745",
           "name": "Kalain",
@@ -92,11 +142,11 @@
           "effectiveText": "Rotate two of your fleets who can participate in the same conflict.  Both fleets attack a participant fleet of your choice, but the attacked fleet only damages one of your two fleets (his choice) in return."
         }
       ],
-      "capability": "Next deck-priority candidate group: finish both Minbari fleet decks and share Border Raid with Narn and Centauri decks",
+      "capability": "Deferred source decisions for Minbari Home Warriors and Narn War",
       "evidence": "Actual default-decks.sqlite deck_card and tools/default-decks/seed.json; near-ready-decks-five exact-five audit",
-      "gap": "Planning only, not started. Review Border Raid, Conscription, War Footing, Kalain and Coordinated Fire rulings and shared war/participation mechanisms before selecting. These five occur in existing decks; no out-of-deck padding. Narn-war will still need Na'Kal 962. Centauri pairs share Guarded Resource 609, Rise of the Republic 1253 and Sponsor Rebels 1386.",
+      "gap": "Deferred: Kalain 745 supplied text is incomplete; Coordinated Fire 280 needs sourced attack-exchange and first-strike ordering. Both remain blocked. Border Raid, Conscription and War Footing moved to war-deck-completion-five, with NaKal and Guarded Resource. Do not count either deferred card toward an enabled batch.",
       "acceptance": "Complete every printed clause and native choice with source-backed legal/illegal/interaction, snapshot/reversal, five matrix layers and full suite; preserve deck lists.",
-      "blockedCount": 5
+      "blockedCount": 2
     },
     {
       "id": "human-completion-five",
@@ -380,24 +430,6 @@
       "evidence": "R2:p91:e5; docs/negation-windows-five.md",
       "gap": "Declaration negation now exists; still needs a private stored-card lifetime and complete copied event payment/target context. Keep blocked.",
       "acceptance": "Store/reveal privacy, host departure, exact copied variable application and restrictions, meaningful target choices, snapshots and negation composition.",
-      "blockedCount": 1
-    },
-    {
-      "id": "before-discard-prevention",
-      "category": "extension-needed",
-      "cards": [
-        {
-          "id": "owner:609",
-          "name": "Guarded Resource",
-          "type": "contingency",
-          "coverage": "blocked",
-          "effectiveText": "Reveal when an effect occurs which would discard the enhancement.  Do not discard the enhancement."
-        }
-      ],
-      "capability": "Prevent an intended discard before zone and attachment teardown",
-      "evidence": "R2:p48:e9-e10; docs/negation-windows-five.md",
-      "gap": "Existing discard responses run after discard. Guarded Resource needs its own true prevention checkpoint; keep blocked.",
-      "acceptance": "Distinguish discard from Glitch/return-to-hand/replacement, preserve host/attachment lifetimes, no restoration of a previous snapshot, actual source choices and replay.",
       "blockedCount": 1
     },
     {
@@ -7857,12 +7889,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:962",
-      "name": "Na'Kal",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:966",
       "name": "Nanotech Plague",
       "type": "conflict",
@@ -8397,12 +8423,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1253",
-      "name": "Rise of the Republic",
-      "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1257",
       "name": "Roam the Stars",
       "type": "location",
@@ -8592,12 +8612,6 @@
       "id": "owner:1377",
       "name": "Something in the Air",
       "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1386",
-      "name": "Sponsor Rebels",
-      "type": "conflict",
       "category": "unreviewed"
     },
     {

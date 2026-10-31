@@ -8323,7 +8323,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target another faction.  Only the following cards can participate in this conflict: One fleet from you and your target, and leaders for those fleets.  If this conflict is uncontested, the target loses 1 influence.  If you win by 5 or more, gain +1 influence.  Tensions between your races increase by 1."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.border-raid"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "border_raid.webp"
@@ -8340,9 +8342,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.border-raid; docs/war-deck-completion-five.md; phase4-war-deck-completion-five.test.ts; five-layer card matrix; R1 sponsorship, identity, participation and war; R2:p14:e1-e3,p22:e6-e12,p23:e1-e4,p48:e9-e10,p77:e1-e2,p135:e11-e12,p136:e1-e5.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -13779,7 +13781,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Lose 1 power. Increase your unrest by 1. Go through your deck and find the first card of your race that you could sponsor. Sponsor that card for free. Shuffle your deck."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.conscription"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "conscription.webp"
@@ -13796,9 +13800,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, search-shuffle] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: event.conscription; docs/war-deck-completion-five.md; phase4-war-deck-completion-five.test.ts; five-layer card matrix; R1 sponsorship, identity, participation and war; R2:p14:e1-e3,p22:e6-e12,p23:e1-e4,p48:e9-e10,p77:e1-e2,p135:e11-e12,p136:e1-e5.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -31364,7 +31368,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Reveal when an effect occurs which would discard the enhancement.  Do not discard the enhancement."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "contingency.guarded-resource"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "guarded_resource.webp"
@@ -31381,9 +31387,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[enhancement-attach, contingency] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: contingency.guarded-resource; docs/war-deck-completion-five.md; phase4-war-deck-completion-five.test.ts; five-layer card matrix; R1 sponsorship, identity, participation and war; R2:p14:e1-e3,p22:e6-e12,p23:e1-e4,p48:e9-e10,p77:e1-e2,p135:e11-e12,p136:e1-e5.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -49542,7 +49548,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "While ready, you may choose to withdraw a Narn fleet that is being attacked from a conflict. If this is done, the fleet inflicts and receives no damage. The fleet is no longer participating in the conflict.  Rotate Na'Kal when this effect is used."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.nakal"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "na'kal.webp"
@@ -49559,9 +49567,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.nakal; docs/war-deck-completion-five.md; phase4-war-deck-completion-five.test.ts; five-layer card matrix; R1 sponsorship, identity, participation and war; R2:p14:e1-e3,p22:e6-e12,p23:e1-e4,p48:e9-e10,p77:e1-e2,p135:e11-e12,p136:e1-e5.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -85073,7 +85081,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You may have two copies of any of your race's Limited fleets in play at the same time. (If this agenda leaves play or is blanked, you must return any extra copies of the limited fleets to your hand). Gain +1 influence for each war conflict you win by 10 or more."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.war-footing"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "war_footing.webp"
@@ -85090,9 +85100,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, agenda] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: agenda.war-footing; docs/war-deck-completion-five.md; phase4-war-deck-completion-five.test.ts; five-layer card matrix; R1 sponsorship, identity, participation and war; R2:p14:e1-e3,p22:e6-e12,p23:e1-e4,p48:e9-e10,p77:e1-e2,p135:e11-e12,p136:e1-e5.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

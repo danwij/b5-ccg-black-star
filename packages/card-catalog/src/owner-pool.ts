@@ -106,6 +106,7 @@ function toDefinition(face: OwnerCardFace, entry: TriageEntry): CardDefinition {
   const behaviorId = coverage === "enabled" ? mappedBehavior : undefined;
   const text = face.rulesText.trim() || face.boldText.trim() || face.name;
   const note =
+    [161,267,1654,962,609].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/war-deck-completion-five.md; phase4-war-deck-completion-five.test.ts; five-layer card matrix; R1 sponsorship, identity, participation and war; R2:p14:e1-e3,p22:e6-e12,p23:e1-e4,p48:e9-e10,p77:e1-e2,p135:e11-e12,p136:e1-e5.` :
     [287,1613,557,1077,1550].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/near-ready-decks-five.md; phase4-near-ready-decks-five.test.ts; near-ready-decks-five-choice.test.ts; five-layer card matrix; R1 species, tensions, aftermaths and war; R2:p26:e2-e8,p45:e4-e7,p87:e9-e10,p126:e7-e9,p131:e8-e9.` :
     Number(face.printingId) === 1692 ? `Enabled published-original-v1: ${mappedBehavior}; docs/clark-home-ambassador.md; clark-home.test.ts; five-layer card matrix; R1 Home Factions; R2:p139:e8.` :
     [64,735,1088,1473,1553].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/human-completion-five.md; phase4-human-completion-five.test.ts; human-completion-five-choice.test.ts; R1 States, marks, attacks and resolution; R2:p7:e2-e5,p57:e11-e12,p58:e1-e4,p126:e10.` :

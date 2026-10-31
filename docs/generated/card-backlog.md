@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 528 blocked printings; 43 assessed; 485 unreviewed. 162 work packages cover the assessed sample. These are not 162 missing engine primitives.
+Current generated pool: 523 blocked printings; 41 assessed; 482 unreviewed. 163 work packages cover the assessed sample. These are not 163 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,43 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### war-deck-completion-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Complete existing Minbari Fleets; advance Narn War and both Centauri decks.
+
+Cards:
+
+- Border Raid (owner:161; conflict; enabled)
+- Conscription (owner:267; event; enabled)
+- War Footing (owner:1654; agenda; enabled)
+- Na'Kal (owner:962; character; enabled)
+- Guarded Resource (owner:609; contingency; enabled)
+
+Existing code to inspect: docs/war-deck-completion-five.md; actual default-decks.sqlite and shipped seed; R1; R2:p14:e1-e3,p22:e6-e12,p23:e1-e4,p48:e9-e10,p77:e1-e2,p135:e11-e12,p136:e1-e5.
+
+Remaining assessment/work: COMPLETE: exactly five in-deck printings enabled. All 31,065 tests /391 files and 20,954 matrix cases pass without failures/skips; 62 focused, 86 owned matrix, 118 expanded isolation matrix and 160 related regressions pass. Compiler, both deck-library tests and 1729-definition exact-five immutable-data audit pass. Pool 1193 enabled /523 blocked /13 linked. Unchanged Minbari Fleets submits and opens in both seat orders. Shared canonical fixture leakage fixed with local clones and sequential Harkar/NaKal regression. Kalain 745 and Coordinated Fire 280 remain source-blocked. No unfinished work; stop after this batch, no commit authorized.
+
+Acceptance focus: Native racial single-fleet participation, first eligible own-race direct deck entry and attachment choices, Limited fleet teardown choices and war margin income, instant optional withdrawal, pre-discard contingency with serialized authoritative command continuation. Five layers and full suite required.
+
+### centauri-deck-finish-candidates
+
+Classification: extension-needed. Currently blocked: 2.
+
+Capability: Finish both existing Centauri decks after Guarded Resource and Border Raid.
+
+Cards:
+
+- Rise of the Republic (owner:1253; agenda; blocked)
+- Sponsor Rebels (owner:1386; conflict; blocked)
+
+Existing code to inspect: Actual pre-existing deck_card and tools/default-decks/seed.json.
+
+Remaining assessment/work: Planning only: Rise of the Republic 1253 and Sponsor Rebels 1386 remain shared deck blockers. Combine with other in-deck blockers only after source review; never pad with out-of-deck cards.
+
+Acceptance focus: Complete printed text and source-backed legal/illegal, interaction, snapshot/reversal, five layers and full suite.
 
 ### near-ready-decks-five
 
@@ -49,21 +86,18 @@ Acceptance focus: Live loyalty precedence and replacement transfers; permanent a
 
 ### deck-war-finish-candidates
 
-Classification: extension-needed. Currently blocked: 5.
+Classification: rules-clarification-needed. Currently blocked: 2.
 
-Capability: Next deck-priority candidate group: finish both Minbari fleet decks and share Border Raid with Narn and Centauri decks.
+Capability: Deferred source decisions for Minbari Home Warriors and Narn War.
 
 Cards:
 
-- Border Raid (owner:161; conflict; blocked)
-- Conscription (owner:267; event; blocked)
-- War Footing (owner:1654; agenda; blocked)
 - Kalain (owner:745; character; blocked)
 - Coordinated Fire (owner:280; event; blocked)
 
 Existing code to inspect: Actual default-decks.sqlite deck_card and tools/default-decks/seed.json; near-ready-decks-five exact-five audit.
 
-Remaining assessment/work: Planning only, not started. Review Border Raid, Conscription, War Footing, Kalain and Coordinated Fire rulings and shared war/participation mechanisms before selecting. These five occur in existing decks; no out-of-deck padding. Narn-war will still need Na'Kal 962. Centauri pairs share Guarded Resource 609, Rise of the Republic 1253 and Sponsor Rebels 1386.
+Remaining assessment/work: Deferred: Kalain 745 supplied text is incomplete; Coordinated Fire 280 needs sourced attack-exchange and first-strike ordering. Both remain blocked. Border Raid, Conscription and War Footing moved to war-deck-completion-five, with NaKal and Guarded Resource. Do not count either deferred card toward an enabled batch.
 
 Acceptance focus: Complete every printed clause and native choice with source-backed legal/illegal/interaction, snapshot/reversal, five matrix layers and full suite; preserve deck lists.
 
@@ -214,22 +248,6 @@ Existing code to inspect: R2:p91:e5; docs/negation-windows-five.md.
 Remaining assessment/work: Declaration negation now exists; still needs a private stored-card lifetime and complete copied event payment/target context. Keep blocked.
 
 Acceptance focus: Store/reveal privacy, host departure, exact copied variable application and restrictions, meaningful target choices, snapshots and negation composition.
-
-### before-discard-prevention
-
-Classification: extension-needed. Currently blocked: 1.
-
-Capability: Prevent an intended discard before zone and attachment teardown.
-
-Cards:
-
-- Guarded Resource (owner:609; contingency; blocked)
-
-Existing code to inspect: R2:p48:e9-e10; docs/negation-windows-five.md.
-
-Remaining assessment/work: Existing discard responses run after discard. Guarded Resource needs its own true prevention checkpoint; keep blocked.
-
-Acceptance focus: Distinguish discard from Glitch/return-to-hand/replacement, preserve host/attachment lifetimes, no restoration of a previous snapshot, actual source choices and replay.
 
 ### conflict-entry-five
 

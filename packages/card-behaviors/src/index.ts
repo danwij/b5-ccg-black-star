@@ -104,7 +104,7 @@ export type EffectOp =
   | {op:"grantChaosPerRaceInfluence";race:string;per:number}
   | {op:"oppositionPerInitiatorMarks";mark:MarkName}
   | {op:"readyWithdrawHost"}
-  | {op:"withdrawParticipation";anyController?:boolean;fleet?:boolean;clearContest?:boolean;rotate?:boolean}
+  | {op:"withdrawParticipation";anyController?:boolean;fleet?:boolean;clearContest?:boolean;rotate?:boolean;conflictId?:string}
   | {op:"blockTargetConflictParticipation"}
   | {op:"suppressOppositionAtResolution"}
   | {op:"banParticipationAbilityNextAction";ability:AbilityName}
@@ -260,6 +260,7 @@ export type EffectOp =
   | { op: "swapAbilitiesFocusEfforts" }
   | { op: "grantCombatRestriction"; restriction: CombatRestriction; recipients?: "selected" | "controlled-destiny-characters" | "target-faction-diplomats" }
   | { op: "searchDeck"; count: number }
+  | { op: "conscriptFirstOwnRace" }
   | { op: "filteredDeckSearch"; filter: DeckSearchFilter; selection: "first" | "choose"; count: number }
   | { op: "callVote" }
   | { op: "foundIsa" }
@@ -989,6 +990,7 @@ export type DamageProtectionSpec =
   | { kind: "reduce"; amount: number; targetRace: string; scope: "all-damage" | "attacked" };
 
 export interface CharacterBehavior {
+  withdrawAttackedFleetRace?:string;
   factionCharacterLoyalty?:string;
   incomingTensionReplacementMaximum?:number;
   resistancePerFriendlyPlayer?:number;
@@ -1763,6 +1765,7 @@ export interface CrusadeBehavior {
 }
 
 export interface ConflictBehavior {
+  racialFleetSkirmish?:boolean;
   inspectionVerdict?:"deep-scan"|"no-surprises"|"plans"|"statement";
   exposedDeadline?:boolean;
   discardUnlessConverted?:boolean;
@@ -2273,6 +2276,7 @@ export interface AftermathBehavior {
 
 /** Contingency reveal timing (R1 Contingency Cards; C28 one copy per occurrence). */
 export type ContingencyTrigger =
+  | "hostDiscarded"
   | "cardPlay"
   | "actionReveal" | "hostConflictResolving" | "buildInfluence"
   | "conquerLocation" | "hostConquestThreat"
@@ -2303,6 +2307,7 @@ export type ContingencyAttachTo =
   | "any";
 
 export interface ContingencyBehavior {
+  preventHostDiscard?:boolean;
   cardPlayNegation?:"masters"|"rumors";
   ambassadorHostOnly?:boolean;
   damageResponse?:"direct-link"|"first-one"|"purple-files"|"screened"|"ranger-one";
@@ -2348,6 +2353,8 @@ export interface ContingencyBehavior {
 }
 
 export interface AgendaBehavior {
+  limitedFleetCopies?:number;
+  warWinMarginInfluence?:{minimum:number;amount:number};
   speciesInnerCircleAllowance?:boolean;
   neutralNonAlignedSponsorDiscount?:number;
   leagueTiePower?:number;
@@ -3331,6 +3338,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "character.natoth", character: { canReplaceNamed: ["Ko'Dath"] } }),
   behavior({ id: "character.natoth-strife", character: { canReplaceNamed: ["Ko'Dath"], ledFleetMark: { mark: "strife", amount: 1 } } }),
   behavior({ id: "character.naparishu", character: { inherentTraits: ["Drakh Ambassador's Assistant"], activated: { rotate: true, target: "none", ops: [{ op: "grantChaos", amount: 1 }] } } }),
+  behavior({id:"event.conscription",event:{influenceCost:0,target:"none",recordEffects:true,irreversibleEffectReason:"Searching and shuffling cannot be reversed (REV01).",ops:[{op:"powerBonus",amount:-1},{op:"adjustUnrest",amount:1},{op:"conscriptFirstOwnRace"}]}}),
+  behavior({id:"conflict.border-raid",conflict:{discardUnlessConverted:true,conflictType:"military",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,targetFaction:{otherFaction:true},racialFleetSkirmish:true}}),
+  behavior({id:"agenda.war-footing",agenda:{hidden:false,major:false,blocksStandardVictory:false,limitedFleetCopies:2,warWinMarginInfluence:{minimum:10,amount:1}}}),
+  behavior({id:"character.nakal",character:{withdrawAttackedFleetRace:"Narn"}}),
+  behavior({id:"contingency.guarded-resource",contingency:{attachTo:"enhancement",trigger:"hostDiscarded",requiresConflictCard:false,ops:[],preventHostDiscard:true}}),
   behavior({id:"character.councilor-nafar",character:{canReplaceNamed:["Na'Far"],mustReplaceNamed:["Na'Far"],replacementTerms:{cost:0,ambassadorOnly:true},incomingTensionReplacementMaximum:3,transferAllReplacementAttachments:true,transferReplacementMarks:true,factionCharacterLoyalty:"Narn",resistancePerFriendlyPlayer:2,powerPerMutualOneRace:true,forbidRacialAgendaPower:true}}),
   behavior({id:"character.vakal",character:{aftermathPermanentDiplomacyToIntrigue:true}}),
   behavior({id:"agenda.fulcrum-of-power",agenda:{hidden:false,major:false,blocksStandardVictory:false,neutralNonAlignedSponsorDiscount:1,speciesInnerCircleAllowance:true,leagueTiePower:1}}),

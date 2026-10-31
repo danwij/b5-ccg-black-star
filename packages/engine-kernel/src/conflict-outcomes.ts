@@ -10,6 +10,7 @@ export function conflictResultOps(conflict:ResultConflict):EffectOp[]{
 export function conflictCanRewardFaction(state:MatchState,conflict:ConflictState,seatId:string):boolean{
  if(conflict.declarationBlankedAtReveal)return false;
  const behavior=getBehavior(conflict.behaviorId)?.conflict;
+ if(behavior?.racialFleetSkirmish && seatId===conflict.initiatorSeat)return true;
  if(behavior?.elderTargetReward && behavior.elderTargetReward.gain>0 && seatId===conflict.initiatorSeat)return true;
  if(behavior?.rewardUniqueLeadingSideInfluence && behavior.rewardUniqueLeadingSideInfluence>0 || behavior?.rewardSupportExtremes && behavior.rewardSupportExtremes.gain>0)return true;
  const targetCard=state.instances[conflict.targetCardId??conflict.targetLocationId??""],target=conflict.targetFactionSeat??(!targetCard?.uncontrolledGlobal?targetCard?.controllerSeat:undefined),actor=conflict.initiatorSeat;
@@ -47,7 +48,7 @@ export function conflictCanRaiseTensions(conflict:ResultConflict&{war?:boolean})
  if(conflict.declarationBlankedAtReveal)return false;
  if(conflict.war)return true;
  const behavior=getBehavior(conflict.behaviorId)?.conflict;
- if(behavior?.verdict==="saber-rattling" || behavior?.offerTargetTension)return true;
+ if(behavior?.racialFleetSkirmish || behavior?.verdict==="saber-rattling" || behavior?.offerTargetTension)return true;
  return conflictResultOps(conflict).some(op=>{
   if(op.op==="adjustTension"||op.op==="adjustTensionFromTargetRace"||op.op==="adjustTensionBetweenFactions"||op.op==="adjustMutualTensionWithRace")return op.amount>0;
   if(op.op==="councilVote")return [...op.spec.pass,...op.spec.fail,...(op.spec.always??[])].some(outcome=>outcome.kind==="tensions"&&outcome.amount>0);

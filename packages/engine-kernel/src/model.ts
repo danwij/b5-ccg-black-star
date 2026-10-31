@@ -44,6 +44,7 @@ export interface CommandDecisionFrame {
 
   unsettledDiscardIds?: string[];
   discardAnswers?: Array<{batchKey:string;chooser:string;order:string[]}>;
+  guardAnswers?:Array<{key:string;chooser:string;optionId:string}>;
 }
 export interface DamageCommandContinuation extends CommandDecisionFrame {
   packet: DamageProposal;
@@ -990,6 +991,9 @@ export interface MatchState {
   aftermathRecoveryQueue?:{actor:string;sourceId:string;playId?:string;entries:Array<{id:string;generation:number}>};
   damageCommandContinuation?: DamageCommandContinuation;
   /** Frozen exchange packets and a serializable continuation; no damage commits while choices wait. */
+  guardedDiscardContinuation?: CommandDecisionFrame & {key:string;chooser:string;targetId:string;targetGeneration:number;guards:Array<{id:string;generation:number}>};
+  fleetCopyAllowances?:Array<{actor:string;sourceId:string;sourceGeneration:number;identityKey:string}>;
+  fleetCopyReturn?:{actor:string;identityKey:string;entries:Array<{id:string;generation:number}>;pending:PendingChoice|null};
   attackDamageBatch?: {
     actor: string; option: string; forceHalfOnTarget: boolean; nextStage: AttackDamageStage;
     attackerGeneration: number; targetGeneration: number;
@@ -1001,6 +1005,7 @@ export interface MatchState {
   stateNegations?:Array<{relationId:string;turn:number;sourceId:string}>;
   attackContext: {
     historyId?:string;
+    withdrawalDeclined?:string[]; priorCommitments?:Commitment[];
     attackerRace?: string|null; targetRace?: string|null; targetType?: import("@b5/rules-api").CardType;
     returnSource?: AbilityName;
     attackerId: string; targetId: string; conflictId: string;
