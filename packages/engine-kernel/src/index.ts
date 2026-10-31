@@ -18,3 +18,6 @@ export { exportPublicHealing, simulatePublicHealing, inspectPublicReconstruction
 export type { PublicHealingExport } from "./public-action-sandbox";
 
 export { NativePlanningAgent } from "./native-planning-agent";
+
+export { capturePublicState, reconstructPublicState, publicStateFieldClassification } from "./public-state-reconstruction";
+export type { PublicStateReconstruction, PublicRuleValue } from "./public-state-reconstruction";

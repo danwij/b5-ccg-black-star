@@ -529,3 +529,20 @@ export interface PublicHealingExport {
   options: string[];
   unknown: { hands: Record<string, number>; decks: Record<string, number> };
 }
+
+export type PublicRuleValue = null | boolean | number | string | PublicRuleValue[] | { [key:string]:PublicRuleValue };
+/** Seat-authorized rule data, not a MatchState snapshot or a command checkpoint. */
+export interface PublicStateReconstruction {
+  schema:"b5.public-state.v1";
+  binding:{recipient:string;version:number;manifestHash:string;decisionId:string|null};
+  manifest:SeatObservation["manifest"];
+  world:Record<string,PublicRuleValue>;
+  factions:Record<string,PublicRuleValue>[];
+  cards:Record<string,PublicRuleValue>[];
+  conflicts:Record<string,PublicRuleValue>[];
+  history:{usedUnique:string[];everEnteredNames:string[]};
+  aftermathEffects:Record<string,PublicRuleValue[]>;
+  decision:SeatObservation["pending"];
+  continuation:"ordinary-action"|"boundary"|"none";
+  unknown:{hands:Record<string,number>;decks:Record<string,number>;stored:Record<string,number>;concealedCards:number;references:boolean};
+}

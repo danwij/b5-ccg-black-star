@@ -1,3 +1,4 @@
+import { capturePublicState } from "./public-state-reconstruction";
 import { exportPublicHealing } from "./public-action-sandbox";
 import { withProjectionStatCache } from "./stats";
 import {factionTension} from "./stats";
@@ -302,6 +303,8 @@ export class Engine {
         (this.state.discardUnknown[card.ownerSeat] ??= []).push(card.id);
     }
   }
+
+  exportPublicReconstruction(recipient:string) { return capturePublicState(this,recipient,this.deps.catalog); }
 
   exportPlanningState(recipient: string) { return exportPublicHealing(this, recipient, this.deps.catalog); }
 
