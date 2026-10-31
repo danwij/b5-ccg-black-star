@@ -770,6 +770,7 @@ export interface DiscardRecoveryAction {
 
 export type MedicalServiceKind="repair"|"artifact"|"lazarenn"|"nhuk";
 export interface ActivatedBehavior {
+  counterPayment?:{counter:string;amount:number};
   multiConflictParticipation?:boolean;
   suppliedParticipation?:boolean;
   oppositionOnly?:boolean;
@@ -990,6 +991,8 @@ export type DamageProtectionSpec =
   | { kind: "reduce"; amount: number; targetRace: string; scope: "all-damage" | "attacked" };
 
 export interface CharacterBehavior {
+  doubleStrifeAgainstFormerControllerOf?:string;
+  entryFactionMarksRequired?:{mark:MarkName;amount:number};
   withdrawAttackedFleetRace?:string;
   factionCharacterLoyalty?:string;
   incomingTensionReplacementMaximum?:number;
@@ -1765,6 +1768,7 @@ export interface CrusadeBehavior {
 }
 
 export interface ConflictBehavior {
+  rebellionLocation?:boolean;
   racialFleetSkirmish?:boolean;
   inspectionVerdict?:"deep-scan"|"no-surprises"|"plans"|"statement";
   exposedDeadline?:boolean;
@@ -2353,6 +2357,13 @@ export interface ContingencyBehavior {
 }
 
 export interface AgendaBehavior {
+  allCharactersAndFleetsStrife?:number;
+  psiCorpsCard?:boolean;
+  psiWinCounter?:string;
+  promotionIgnoreAllInnerCircleTrait?:string;
+  oppositionLossPermanentPower?:boolean;
+  sponsorCorpsIncomeBelow?:number;
+  replaceWithoutRotation?:boolean;
   limitedFleetCopies?:number;
   warWinMarginInfluence?:{minimum:number;amount:number};
   speciesInnerCircleAllowance?:boolean;
@@ -3338,6 +3349,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "character.natoth", character: { canReplaceNamed: ["Ko'Dath"] } }),
   behavior({ id: "character.natoth-strife", character: { canReplaceNamed: ["Ko'Dath"], ledFleetMark: { mark: "strife", amount: 1 } } }),
   behavior({ id: "character.naparishu", character: { inherentTraits: ["Drakh Ambassador's Assistant"], activated: { rotate: true, target: "none", ops: [{ op: "grantChaos", amount: 1 }] } } }),
+  behavior({id:"conflict.sponsor-rebels",conflict:{discardUnlessConverted:true,conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,targetLocation:{otherController:false},rebellionLocation:true}}),
+  behavior({id:"character.dark-talia",character:{sponsorMarksRequired:{mark:"conspiracy",amount:3},canReplaceNamed:["Talia Winters"],removeNamedOnEntry:["Talia Winters"],onReplaceBanTarget:true,entryFactionMarksRequired:{mark:"conspiracy",amount:3},doubleStrifeAgainstFormerControllerOf:"Talia Winters"}}),
+  behavior({id:"agenda.nobody-can-stop-us",symbolicMarks:true,agenda:{hidden:false,major:false,blocksStandardVictory:false,psiCorpsCard:true,allCharactersAndFleetsStrife:1,psiWinCounter:"psi-win",activated:{rotate:false,allowRotated:true,target:"none",validateTargets:true,counterPayment:{counter:"psi-win",amount:3},ops:[{op:"gainInfluence",amount:1}]}}}),
+  behavior({id:"agenda.the-corps-is-mother",agenda:{hidden:false,major:false,blocksStandardVictory:false,psiCorpsCard:true,sponsorWithoutRotation:true,replaceWithoutRotation:true,sponsorCorpsIncomeBelow:10}}),
+  behavior({id:"agenda.thought-police",agenda:{hidden:false,major:false,blocksStandardVictory:false,promotionIgnoreAllInnerCircleTrait:"Psi Cop",oppositionLossPermanentPower:true}}),
   behavior({id:"event.conscription",event:{influenceCost:0,target:"none",recordEffects:true,irreversibleEffectReason:"Searching and shuffling cannot be reversed (REV01).",ops:[{op:"powerBonus",amount:-1},{op:"adjustUnrest",amount:1},{op:"conscriptFirstOwnRace"}]}}),
   behavior({id:"conflict.border-raid",conflict:{discardUnlessConverted:true,conflictType:"military",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,targetFaction:{otherFaction:true},racialFleetSkirmish:true}}),
   behavior({id:"agenda.war-footing",agenda:{hidden:false,major:false,blocksStandardVictory:false,limitedFleetCopies:2,warWinMarginInfluence:{minimum:10,amount:1}}}),

@@ -2,6 +2,15 @@ import { describe, expect, it } from "vitest";
 import { createComputerSmokeMatch, playablePrinting, runComputerSmoke } from "./computer-player-smoke";
 
 describe("curated computer-player smoke setup", () => {
+  it.each([false, true])("loads the complete Minbari fleet deck with reversed seats=%s", reverseSeats => {
+    const engine = createComputerSmokeMatch(43, { opponentDeckId: "minbari-fleets", reverseSeats });
+    expect(engine.state.configFrozen).toBe(true);
+    expect(engine.state.factions.find(faction => faction.seatId === "narn")?.race).toBe("Minbari");
+    expect(Object.values(engine.state.instances).filter(card => card.ownerSeat === "narn")).toHaveLength(60);
+    expect(engine.state.factions.map(faction => faction.seatId)).toEqual(reverseSeats ? ["narn", "human"] : ["human", "narn"]);
+    expect(engine.project("narn").pending).not.toBeNull();
+  });
+
   it("rejects unknown policies before starting a match", async () => {
     await expect(runComputerSmoke(7, 24, "heuristic", "typo")).rejects.toThrow("Policy must be");
     await expect(runComputerSmoke(7, 24, "typo", "heuristic")).rejects.toThrow("Policy must be");

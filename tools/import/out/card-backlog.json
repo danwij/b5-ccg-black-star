@@ -2,10 +2,134 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 523,
-  "assessedBlockedCount": 41,
-  "unreviewedCount": 482,
+  "blockedCount": 518,
+  "assessedBlockedCount": 47,
+  "unreviewedCount": 471,
   "tasks": [
+    {
+      "id": "psi-corps-deck-remainder",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:125",
+          "name": "Be Seeing You",
+          "type": "aftermath",
+          "coverage": "blocked",
+          "effectiveText": "Target a participant character you control. The target gains a Conspiracy Mark. You may discard this aftermath at the beginning of the resolution of an opposable conflict that was won by an amount less than or equal to the highest ability currently supporting the conflict to cause the winner to gain no influence (from the conflict)."
+        },
+        {
+          "id": "owner:445",
+          "name": "Empathy",
+          "type": "conflict",
+          "coverage": "blocked",
+          "effectiveText": "Target a non-ambassador character.  If successful, this conflict becomes an aftermath on the target with 1 Empathy Counter for every 10 points by which you won.  As an action, you may remove an Empathy Counter to rotate the character for no effect. If there are no Empathy Counters on this card, discard it."
+        },
+        {
+          "id": "owner:587",
+          "name": "Gestalt",
+          "type": "event",
+          "coverage": "blocked",
+          "effectiveText": "Limited. Target a conflict. For the rest of the turn, all unneutralized non-Psi Corps teeps opposing the conflict are members of the Gestalt. Whenever a member of the Gestalt is attacked, reduce the amount of damage inflicted by the attacker by 1 for each member of the Gestalt. You may then distribute the damage however you wish among the members of the Gestalt."
+        },
+        {
+          "id": "owner:1149",
+          "name": "Psi Attack",
+          "type": "conflict",
+          "coverage": "blocked",
+          "effectiveText": "Target another player's non-ambassador character.  The first character you rotate to support this conflict must have a Psi rating of 5 or higher.  If successful, the target character is rotated if ready.  You may sustain with your initial character.  If you do so, the target cannot ready while you sustain."
+        }
+      ],
+      "capability": "Finish Psi Corps Control alongside Alfred Bester 54",
+      "evidence": "Actual pre-existing deck_card and shipped seed; centauri-corps-five deck audit",
+      "gap": "Be Seeing You denial, Empathy counters, Gestalt redistribution and Psi Attack sustain; combine with the existing Alfred Bester replacement/deck-search work package. Planning only, source review required.",
+      "acceptance": "Whole printed text and meaningful choices, historical rules, all five matrix layers and full suite; preserve lists.",
+      "blockedCount": 4
+    },
+    {
+      "id": "drakh-deck-remainder",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:864",
+          "name": "Manish'tushu",
+          "type": "character",
+          "coverage": "blocked",
+          "effectiveText": "While ready, whenever one of your characters is attacked, you may immediately rotate Manish'tushu to attack the attacking character using the same ability. After resolving Manish'tushu's attack, proceed with the original attack unless the original attacker has been neutralized."
+        },
+        {
+          "id": "owner:1445",
+          "name": "Taking Credit",
+          "type": "conflict",
+          "coverage": "blocked",
+          "effectiveText": "Initiate this conflict as your first action.  Select one other conflict as the target.  This conflict must resolve before any conflict initiated during the Conflict round.  If successful, any influence gains awarded by the target conflict are awarded to you instead of to the usual player faction."
+        },
+        {
+          "id": "owner:1508",
+          "name": "The Secret Masters",
+          "type": "agenda",
+          "coverage": "blocked",
+          "effectiveText": "Rotate to initiate a conflict targeting a non-ambassador character in another player's faction. Intrigue and Psi may be used to support this conflict. Any ability may be used to oppose this conflict if the target has a printed value higher than zero for that ability. If successful, place a Pawn token on the target, and for the rest of the game you may, as an action, rotate the target for no effect or to attack any legal target. If you have at least 15 power and have a Pawn token on at least half the non-ambassador characters in each other faction, you score a Major Victory this turn."
+        },
+        {
+          "id": "owner:1702",
+          "name": "Work of the Wicked",
+          "type": "conflict",
+          "coverage": "blocked",
+          "effectiveText": "Can only be initiated by a Drakh faction. Choose from one to five abilities which may be used in this conflict. When a Drakh Character or Drakh Fleet you control rotates to participate during the Action Round, it immediately gains a Chaos Token. If successful, return this conflict to your hand."
+        }
+      ],
+      "capability": "Finish Drakh Pawns alongside existing Drakh Entire work package 406",
+      "evidence": "Actual pre-existing deck_card and shipped seed; centauri-corps-five deck audit",
+      "gap": "Manishtushu interrupted attacks, Taking Credit income, Secret Masters Pawn actions and Work of the Wicked choices; combine with drakh-role-exchange 406. Planning only, source review required.",
+      "acceptance": "Whole printed text and meaningful choices, historical rules, all five matrix layers and full suite; preserve lists.",
+      "blockedCount": 4
+    },
+    {
+      "id": "centauri-corps-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:1386",
+          "name": "Sponsor Rebels",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "Target one location.  Apply the location's Military divided by 5 as opposition.  If successful, the location is neutralized, and takes severe damage equal to the amount by which the conflict succeeds. The location heals as an Inner Circle character until unneutralized. If you fail, your ambassador gains 2 Doom Marks."
+        },
+        {
+          "id": "owner:312",
+          "name": "Dark Talia",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Requires 3 Conspiracy Marks to bring into play. May replace Talia Winters. Remove Talia Winters from the game (she may not re-enter play). While attacking characters in any faction that ever controlled Talia Winters, Dark Talia's Strife Marks count double."
+        },
+        {
+          "id": "owner:1007",
+          "name": "Nobody Can Stop Us",
+          "type": "agenda",
+          "coverage": "enabled",
+          "effectiveText": "Psi Corps Agenda. All your Psi Corps characters and Psi Corps fleets gain a Strife Mark. Each time you win a Psi Conflict, place a token on this agenda. As an action, you may remove 3 tokens from this agenda to gain +1 influence."
+        },
+        {
+          "id": "owner:1480",
+          "name": "The Corps Is Mother",
+          "type": "agenda",
+          "coverage": "enabled",
+          "effectiveText": "Psi Corps Agenda. You may sponsor this agenda without rotating an Inner Circle character. If you have less than 10 influence, you may rotate this agenda to gain +1 influence when you sponsor a Psi Corps card."
+        },
+        {
+          "id": "owner:1534",
+          "name": "Thought Police",
+          "type": "agenda",
+          "coverage": "enabled",
+          "effectiveText": "When determining your cost to promote a character, ignore all Psi Cops already in your Inner Circle. Whenever another player loses an opposable conflict (that he initiated), and your faction supplied at least half of the total opposition during resolution, gain +1 power (permanently)."
+        }
+      ],
+      "capability": "Shared three-deck location conflict and four Psi Corps Control blockers",
+      "evidence": "docs/centauri-corps-five.md; actual deck_card and shipped seed; R1; R2:p14:e10-e11,p80:e8,p118:e5,p121:e6,p125:e2-e6",
+      "gap": "COMPLETE: exactly five in-deck printings enabled. Full unfiltered suite 31,225/31,225 tests in 393 files, including all 21,052 matrix cases, zero failures/skips; 60 final focused checks (three test-only restart/reversal additions after full-suite launch), 98 selected matrix cases and 393 related regressions pass. Compiler, both deck-library checks and 1729-definition exact-five immutable-data audit pass. Pool 1198 enabled /518 blocked /13 linked. Seven blocker occurrences removed across four existing decks; saved and shipped lists unchanged. Typed location healing/reversal, historical controller attacks, live agenda marks, counter income, optional sponsorship income and permanent opposition power complete. 1253/745/280 retain source gaps. Preserve concurrent computer-player work. No unfinished work; stop after this batch, no commit authorized.",
+      "acceptance": "Exact five in-deck printings, every clause and choice, legal/illegal/source-state/generation/snapshot/reversal cases, five-layer matrix and full suite. No deck edits or out-of-deck padding.",
+      "blockedCount": 0
+    },
     {
       "id": "war-deck-completion-five",
       "category": "extension-needed",
@@ -54,7 +178,7 @@
     },
     {
       "id": "centauri-deck-finish-candidates",
-      "category": "extension-needed",
+      "category": "rules-clarification-needed",
       "cards": [
         {
           "id": "owner:1253",
@@ -62,20 +186,13 @@
           "type": "agenda",
           "coverage": "blocked",
           "effectiveText": "All your fleets gain +1 Military.  Your highest tension value counts as power.  Once per turn you may apply 15 Diplomacy to increase any of your tension values by 1."
-        },
-        {
-          "id": "owner:1386",
-          "name": "Sponsor Rebels",
-          "type": "conflict",
-          "coverage": "blocked",
-          "effectiveText": "Target one location.  Apply the location's Military divided by 5 as opposition.  If successful, the location is neutralized, and takes severe damage equal to the amount by which the conflict succeeds. The location heals as an Inner Circle character until unneutralized. If you fail, your ambassador gains 2 Doom Marks."
         }
       ],
-      "capability": "Finish both existing Centauri decks after Guarded Resource and Border Raid",
+      "capability": "Remaining shared Centauri blocker: source the ability-application payment",
       "evidence": "Actual pre-existing deck_card and tools/default-decks/seed.json",
-      "gap": "Planning only: Rise of the Republic 1253 and Sponsor Rebels 1386 remain shared deck blockers. Combine with other in-deck blockers only after source review; never pad with out-of-deck cards.",
+      "gap": "Rise of the Republic 1253 stays blocked: docs/deck-war-five.md already records an unresolved apply-15-Diplomacy payment interpretation. Sponsor Rebels moved to centauri-corps-five. Do not invent a rotation or ability-spending rule.",
       "acceptance": "Complete printed text and source-backed legal/illegal, interaction, snapshot/reversal, five layers and full suite.",
-      "blockedCount": 2
+      "blockedCount": 1
     },
     {
       "id": "near-ready-decks-five",
@@ -3701,13 +3818,6 @@
           "effectiveText": "May not be sponsored. You may replace Bester with Alfred Bester if you have 5 Conspiracy Marks. Transfer all enhancements, contingencies, aftermaths, and marks. Rotate Alfred Bester instead of initiating any conflicts during the Conflict Round to search through your deck and initiate the first conflict you find. If that conflict cannot be viably initiated, discard it and you initiate no conflicts this turn. Shuffle your deck afterwards."
         },
         {
-          "id": "owner:312",
-          "name": "Dark Talia",
-          "type": "character",
-          "coverage": "blocked",
-          "effectiveText": "Requires 3 Conspiracy Marks to bring into play. May replace Talia Winters. Remove Talia Winters from the game (she may not re-enter play). While attacking characters in any faction that ever controlled Talia Winters, Dark Talia's Strife Marks count double."
-        },
-        {
           "id": "owner:382",
           "name": "Disillusioned Garibaldi",
           "type": "character",
@@ -3731,9 +3841,9 @@
       ],
       "capability": "Conditional replacement followed by conflict and attack choices",
       "evidence": "Owner complete printing text; docs/replacement-defense-five.md; native named replacement, attack interception, current marks, deck search and conflict continuations",
-      "gap": "Planning-only intake, not selected or a certified unlock estimate. Alfred Bester needs a five-Conspiracy-mark replacement requirement and a Conflict-Round first-conflict deck search with failed initiation and shuffle. Dark Talia needs a three-Conspiracy-mark entry requirement, a permanent predecessor ban and attack scaling against factions that ever controlled Talia. Disillusioned Garibaldi needs version/race/current Doom-plus-Lost-aftermath admission and attack modifiers. Draal the Caretaker combines transfers of all aftermaths and enhancements, attack eligibility, Babylon 4 applied strength, Zathras discounts and a chosen other-character action. Ranger Lennier combines paid optional post-resolution conflict recovery and a ready-only Delenn damage interception choice. Review complete worksheets and named dated rulings before scheduling.",
+      "gap": "Planning-only intake, not selected or a certified unlock estimate. Alfred Bester needs a five-Conspiracy-mark replacement requirement and a Conflict-Round first-conflict deck search with failed initiation and shuffle. Dark Talia 312 moved to centauri-corps-five and is no longer an outstanding member of this package. Disillusioned Garibaldi needs version/race/current Doom-plus-Lost-aftermath admission and attack modifiers. Draal the Caretaker combines transfers of all aftermaths and enhancements, attack eligibility, Babylon 4 applied strength, Zathras discounts and a chosen other-character action. Ranger Lennier combines paid optional post-resolution conflict recovery and a ready-only Delenn damage interception choice. Review complete worksheets and named dated rulings before scheduling.",
       "acceptance": "Exactly five fully reviewed owner printings; pre-cost meaningful choices, actual initiation/recovery and attack boundaries, historical controller receipts, snapshot/replay and permitted reversals.",
-      "blockedCount": 5
+      "blockedCount": 4
     },
     {
       "id": "replacement-entry-and-babylon-scaled-defense",
@@ -6437,12 +6547,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:125",
-      "name": "Be Seeing You",
-      "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:130",
       "name": "Between You & The Abyss",
       "type": "event",
@@ -6941,12 +7045,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:445",
-      "name": "Empathy",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:458",
       "name": "Errand of Mercy",
       "type": "conflict",
@@ -7208,12 +7306,6 @@
       "id": "owner:586",
       "name": "Gerontocracy",
       "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:587",
-      "name": "Gestalt",
-      "type": "event",
       "category": "unreviewed"
     },
     {
@@ -7739,12 +7831,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:864",
-      "name": "Manish'tushu",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:868",
       "name": "Marked Out",
       "type": "event",
@@ -7922,12 +8008,6 @@
       "id": "owner:1006",
       "name": "No Surprises",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1007",
-      "name": "Nobody Can Stop Us",
-      "type": "agenda",
       "category": "unreviewed"
     },
     {
@@ -8210,12 +8290,6 @@
       "id": "owner:1145",
       "name": "Prove Your Worth",
       "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1149",
-      "name": "Psi Attack",
-      "type": "conflict",
       "category": "unreviewed"
     },
     {
@@ -8705,12 +8779,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1445",
-      "name": "Taking Credit",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1446",
       "name": "Taking Sides",
       "type": "aftermath",
@@ -8783,12 +8851,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1480",
-      "name": "The Corps Is Mother",
-      "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1481",
       "name": "The Corps is Father",
       "type": "enhancement",
@@ -8828,12 +8890,6 @@
       "id": "owner:1506",
       "name": "The Regent",
       "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1508",
-      "name": "The Secret Masters",
-      "type": "agenda",
       "category": "unreviewed"
     },
     {
@@ -8882,12 +8938,6 @@
       "id": "owner:1533",
       "name": "Thomas",
       "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1534",
-      "name": "Thought Police",
-      "type": "agenda",
       "category": "unreviewed"
     },
     {
@@ -9116,12 +9166,6 @@
       "id": "owner:1698",
       "name": "With Us or Against Us",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1702",
-      "name": "Work of the Wicked",
-      "type": "conflict",
       "category": "unreviewed"
     },
     {

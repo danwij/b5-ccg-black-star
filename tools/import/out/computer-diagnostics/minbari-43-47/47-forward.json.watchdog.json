@@ -1,0 +1,102 @@
+{
+  "seed": 47,
+  "limit": 600,
+  "opponentDeckId": "minbari-fleets",
+  "legacyProjection": false,
+  "timings": {
+    "setup-end": {
+      "count": 1,
+      "totalMs": 173.11480000000006,
+      "medianMs": 173.11480000000006,
+      "p95Ms": 173.11480000000006,
+      "maxMs": 173.11480000000006
+    },
+    "project": {
+      "count": 338,
+      "totalMs": 15233.290300000031,
+      "medianMs": 44.718699999999444,
+      "p95Ms": 78.39730000000418,
+      "maxMs": 136.152700000006
+    },
+    "controller": {
+      "count": 338,
+      "totalMs": 92.31919999990328,
+      "medianMs": 0.18059999999968568,
+      "p95Ms": 0.8629000000073574,
+      "maxMs": 2.7399999999997817
+    },
+    "apply": {
+      "count": 338,
+      "totalMs": 69553.25969999995,
+      "medianMs": 40.37219999999979,
+      "p95Ms": 1226.9078000000009,
+      "maxMs": 2569.196199999991
+    }
+  },
+  "timeoutSeconds": 120,
+  "reverse": false,
+  "status": "completed-run",
+  "code": 0,
+  "signal": null,
+  "elapsedMs": 88631.95019999999,
+  "environment": {
+    "node": "v26.11.1",
+    "platform": "win32",
+    "release": "10.0.26200",
+    "cpu": "12th Gen Intel(R) Core(TM) i7-12700KF",
+    "logicalCpus": 20
+  },
+  "lastEvent": {
+    "phase": "apply",
+    "durationMs": 54.857400000008056,
+    "turn": 29,
+    "seat": "human",
+    "version": 344,
+    "ok": true
+  },
+  "lastCheckpoint": {
+    "phase": "checkpoint",
+    "decisions": 325,
+    "turn": 28,
+    "elapsedMs": 83047.001,
+    "commandCounts": {
+      "human": {
+        "accepted": 155,
+        "rejected": 0
+      },
+      "narn": {
+        "accepted": 170,
+        "rejected": 0
+      }
+    },
+    "instances": 120,
+    "conflicts": 6,
+    "memory": {
+      "rss": 359428096,
+      "heapTotal": 262504448,
+      "heapUsed": 220506152,
+      "external": 14460617,
+      "arrayBuffers": 8264072
+    }
+  },
+  "lastCommand": {
+    "phase": "apply-start",
+    "seat": "human",
+    "turn": 29,
+    "version": 343,
+    "command": {
+      "matchId": "computer-smoke",
+      "commandId": "agent-human-343-337",
+      "expectedVersion": 343,
+      "kind": "submitChoice",
+      "args": {
+        "decisionId": "dec-218-3464",
+        "optionIds": [
+          "decline"
+        ]
+      }
+    }
+  },
+  "interpretation": "completed-run means the diagnostic process exited normally; inspect its run reason for victory versus decision limit. A timeout is neither a draw nor a loss. Journals contain controller commands; keep them private.",
+  "output": "C:\\Users\\user\\repos\\b5-ccg-play\\tools\\import\\out\\computer-diagnostics\\minbari-43-47\\47-forward.json"
+}

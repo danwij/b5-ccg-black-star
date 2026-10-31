@@ -70,3 +70,25 @@ The completed suite records four finished games, zero timeouts/failures, 1,580 a
 Human-seat strategic observations are retained separately in `strategy-observations.json`: seed 37 bought twice in 47 purchase decisions and finished with 26 cards in hand, while seed 41 bought three times in 25 purchase decisions and finished with 17. The first seed had longer observed plateaus. This supports testing hand-value-sensitive purchasing as a candidate, but does not prove extra purchases would improve either result or explain the opponent's losses.
 
 `human-results.jsonl` and `human-results-summary.json` were validated with the computer-player skill's `summarize_results.py`. They cover only the Human seat, where fallback counts are available. Those fallbacks include intentional passes and declines, not command faults; controller timings include diagnostic ranking overhead. The four outcomes are two paired seed groups in one same-race deck matchup. No general win-rate, deck-balance or difficulty claim follows. Heuristic 0.4.0 remains unchanged, and seed 41 should remain an evaluation case rather than a tuning target.
+
+## Configurable opponent and Minbari baseline
+
+Both the suite and profiling supervisor now accept an optional final opponent-deck ID; omitting it preserves Human Home Politics. The Minbari baseline uses unchanged heuristic 0.4.0 with:
+
+```powershell
+npm run benchmark:computer:suite -- 43,47 600 120 tools/import/out/computer-diagnostics/minbari-43-47 minbari-fleets
+```
+
+The normal setup accepts all 60 Minbari Fleets cards in both faction orders. The legacy opponent seat ID remains `narn`, but its race and deck are Minbari. Two setup regressions verify the deck size, race, frozen setup and actual reversed faction ordering; all 15 smoke/suite tests pass.
+
+Policy inspection identifies a military limitation to investigate separately: fleet sponsorship currently prefers only the first fleet, and attacks have no dedicated strategic score. This baseline does not change those decisions or infer that a fully implemented deck is strategically mastered by the heuristic. The detailed decision trace is still Human-seat-only; both seats' submitted commands remain in the timing journal.
+
+Other card-engine work was already in progress in the shared workspace. Benchmark changes leave those files untouched. Source snapshots in each setup journal allow checking whether runs used matching recorded sources; timeout entries in the suite summary lack a final report and therefore cannot alone establish that comparison.
+
+Results: seed 47 completed in both faction orders on turn 29 after 338 accepted commands, with Human Diplomacy winning by major margin (88.6/91.6 seconds). Seed 43 hit the 120-second watchdog in both orders, after 322/329 accepted commands on turn 33. Across all four runs, 1,327 commands were accepted and zero rejected. Interrupted commands without an apply result are excluded from both counts. Seed 43 remains unresolved, not a draw/loss.
+
+The seed-47 pair has identical recorded source hashes. The engine hash changed between the seed-43 launches during concurrent work, so those runs are exploratory rather than a controlled pair. `journal-analysis.json` retains exact accepted/rejected counts and descriptive action prefixes, including for timeouts. Minbari declared only one conflict in each completed seed-47 game, and no attack command was selected in any of the four journals. This supports investigating generic military development and attack scoring; it does not establish that an attack was legal or beneficial at any particular decision.
+
+All 15 targeted smoke/suite tests passed. Workspace typecheck was attempted twice and remained blocked by unrelated TS2367 at `packages/rules-fixtures/src/phase4-centauri-corps-five.test.ts:23` (comparing OperationKind with "mark"). No full-workspace green claim is made. The next increment should add both-seat tactical observations, improve military-aware fleet recruitment/attack evaluation generically, and rerun against a stable engine with enough runtime to resolve seed 43. Keep the current policy baseline separate from those changes.
+
+Military follow-up: heuristic 0.5.0 and both-seat tactical traces are described in `computer-player-foundation.md`. Using the same-process paired runner with 600 decisions per game resolved both seeds in both orders, including previously timed-out seed 43. Seed 43 finished at turn 43, seed 47 at turn 29; all 1,616 commands were accepted. The longer run and policy/engine differences mean this does not isolate a performance or strength improvement. The current workspace typecheck and 53 focused tests passed, superseding the earlier transient Centauri-test error for this validation point.

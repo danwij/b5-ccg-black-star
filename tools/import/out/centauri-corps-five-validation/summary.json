@@ -1,0 +1,143 @@
+{
+  "status": "complete",
+  "batch": "centauri-corps-five",
+  "ruleset": "published-original-v1",
+  "selectedOwnerPrintings": [
+    1386,
+    312,
+    1007,
+    1480,
+    1534
+  ],
+  "commitAuthorized": false,
+  "newBatchAfterCompletion": false,
+  "worksheet": "docs/centauri-corps-five.md",
+  "ownerPool": {
+    "enabled": 1198,
+    "blocked": 518,
+    "normalized": 13
+  },
+  "compiler": {
+    "passed": true,
+    "diagnostics": 0
+  },
+  "deckLibraryTests": {
+    "passed": 2,
+    "failed": 0
+  },
+  "deckAudit": {
+    "memberships": {
+      "1386": [
+        "centauri-home-intrigue",
+        "centauri-shadows",
+        "drakh-pawns"
+      ],
+      "312": [
+        "psi-corps-control"
+      ],
+      "1007": [
+        "psi-corps-control"
+      ],
+      "1480": [
+        "psi-corps-control"
+      ],
+      "1534": [
+        "psi-corps-control"
+      ]
+    },
+    "remainingBlockers": {
+      "centauri-home-intrigue": [
+        1253
+      ],
+      "centauri-shadows": [
+        1253
+      ],
+      "drakh-pawns": [
+        406,
+        864,
+        1445,
+        1508,
+        1702
+      ],
+      "human-diplomacy": [],
+      "human-home-politics": [],
+      "minbari-fleets": [],
+      "minbari-home-warriors": [
+        745
+      ],
+      "narn-home-peace": [],
+      "narn-war": [
+        280
+      ],
+      "non-aligned-coalition": [],
+      "psi-corps-control": [
+        54,
+        125,
+        445,
+        587,
+        1149
+      ]
+    }
+  },
+  "validation": {
+    "focused": {
+      "passed": 60,
+      "failed": 0,
+      "files": 2
+    },
+    "initialFocused": {
+      "passed": 112,
+      "failed": 0,
+      "files": 3
+    },
+    "relatedRegressions": {
+      "passed": 393,
+      "failed": 0,
+      "files": 8
+    },
+    "selectedMatrix": {
+      "passed": 98,
+      "failed": 0,
+      "files": 1,
+      "filteredOthers": 20954,
+      "layers": {
+        "core": 5,
+        "mechanism": 5,
+        "spot": 5,
+        "property": 5,
+        "type-interaction": 78
+      }
+    },
+    "fullSuite": {
+      "passed": 31225,
+      "failed": 0,
+      "skipped": 0,
+      "files": 393,
+      "matrixPassed": 21052,
+      "newBatchNativeCasesInFullRun": 52,
+      "newBatchClientCasesInFullRun": 5,
+      "gameplayUnchangedAfterRunStarted": true,
+      "reportSha256": "b7772cc8a7349b1d2b53a1f1edad17886cdbea8b9d98cd95c0f4cdd53b969fb5"
+    },
+    "supplementalAfterFullSuiteStarted": {
+      "passed": 3,
+      "failed": 0,
+      "cases": [
+        "Identical same-command Mother pending response after JSON snapshot/restart",
+        "Identical same-command Sponsor Rebels location healing after JSON snapshot/restart",
+        "Sponsor Rebels failure Doom reverses through native mark receipt"
+      ]
+    }
+  },
+  "unfinished": null,
+  "preserveConcurrentComputerPlayerWork": true,
+  "fullSuiteCommand": "node node_modules/vitest/vitest.mjs run --maxWorkers=4 --minWorkers=2 --reporter=json --outputFile=tools/import/out/centauri-corps-five-validation/full-suite.json",
+  "exactFiveAuditPassed": true,
+  "deckListsUnchanged": true,
+  "deferredSourceGaps": [
+    1253,
+    745,
+    280
+  ],
+  "scratchReportsRemovedAfterSummarization": true
+}

@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 523 blocked printings; 41 assessed; 482 unreviewed. 163 work packages cover the assessed sample. These are not 163 missing engine primitives.
+Current generated pool: 518 blocked printings; 47 assessed; 471 unreviewed. 166 work packages cover the assessed sample. These are not 166 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,64 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### psi-corps-deck-remainder
+
+Classification: extension-needed. Currently blocked: 4.
+
+Capability: Finish Psi Corps Control alongside Alfred Bester 54.
+
+Cards:
+
+- Be Seeing You (owner:125; aftermath; blocked)
+- Empathy (owner:445; conflict; blocked)
+- Gestalt (owner:587; event; blocked)
+- Psi Attack (owner:1149; conflict; blocked)
+
+Existing code to inspect: Actual pre-existing deck_card and shipped seed; centauri-corps-five deck audit.
+
+Remaining assessment/work: Be Seeing You denial, Empathy counters, Gestalt redistribution and Psi Attack sustain; combine with the existing Alfred Bester replacement/deck-search work package. Planning only, source review required.
+
+Acceptance focus: Whole printed text and meaningful choices, historical rules, all five matrix layers and full suite; preserve lists.
+
+### drakh-deck-remainder
+
+Classification: extension-needed. Currently blocked: 4.
+
+Capability: Finish Drakh Pawns alongside existing Drakh Entire work package 406.
+
+Cards:
+
+- Manish'tushu (owner:864; character; blocked)
+- Taking Credit (owner:1445; conflict; blocked)
+- The Secret Masters (owner:1508; agenda; blocked)
+- Work of the Wicked (owner:1702; conflict; blocked)
+
+Existing code to inspect: Actual pre-existing deck_card and shipped seed; centauri-corps-five deck audit.
+
+Remaining assessment/work: Manishtushu interrupted attacks, Taking Credit income, Secret Masters Pawn actions and Work of the Wicked choices; combine with drakh-role-exchange 406. Planning only, source review required.
+
+Acceptance focus: Whole printed text and meaningful choices, historical rules, all five matrix layers and full suite; preserve lists.
+
+### centauri-corps-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Shared three-deck location conflict and four Psi Corps Control blockers.
+
+Cards:
+
+- Sponsor Rebels (owner:1386; conflict; enabled)
+- Dark Talia (owner:312; character; enabled)
+- Nobody Can Stop Us (owner:1007; agenda; enabled)
+- The Corps Is Mother (owner:1480; agenda; enabled)
+- Thought Police (owner:1534; agenda; enabled)
+
+Existing code to inspect: docs/centauri-corps-five.md; actual deck_card and shipped seed; R1; R2:p14:e10-e11,p80:e8,p118:e5,p121:e6,p125:e2-e6.
+
+Remaining assessment/work: COMPLETE: exactly five in-deck printings enabled. Full unfiltered suite 31,225/31,225 tests in 393 files, including all 21,052 matrix cases, zero failures/skips; 60 final focused checks (three test-only restart/reversal additions after full-suite launch), 98 selected matrix cases and 393 related regressions pass. Compiler, both deck-library checks and 1729-definition exact-five immutable-data audit pass. Pool 1198 enabled /518 blocked /13 linked. Seven blocker occurrences removed across four existing decks; saved and shipped lists unchanged. Typed location healing/reversal, historical controller attacks, live agenda marks, counter income, optional sponsorship income and permanent opposition power complete. 1253/745/280 retain source gaps. Preserve concurrent computer-player work. No unfinished work; stop after this batch, no commit authorized.
+
+Acceptance focus: Exact five in-deck printings, every clause and choice, legal/illegal/source-state/generation/snapshot/reversal cases, five-layer matrix and full suite. No deck edits or out-of-deck padding.
 
 ### war-deck-completion-five
 
@@ -49,18 +107,17 @@ Acceptance focus: Native racial single-fleet participation, first eligible own-r
 
 ### centauri-deck-finish-candidates
 
-Classification: extension-needed. Currently blocked: 2.
+Classification: rules-clarification-needed. Currently blocked: 1.
 
-Capability: Finish both existing Centauri decks after Guarded Resource and Border Raid.
+Capability: Remaining shared Centauri blocker: source the ability-application payment.
 
 Cards:
 
 - Rise of the Republic (owner:1253; agenda; blocked)
-- Sponsor Rebels (owner:1386; conflict; blocked)
 
 Existing code to inspect: Actual pre-existing deck_card and tools/default-decks/seed.json.
 
-Remaining assessment/work: Planning only: Rise of the Republic 1253 and Sponsor Rebels 1386 remain shared deck blockers. Combine with other in-deck blockers only after source review; never pad with out-of-deck cards.
+Remaining assessment/work: Rise of the Republic 1253 stays blocked: docs/deck-war-five.md already records an unresolved apply-15-Diplomacy payment interpretation. Sponsor Rebels moved to centauri-corps-five. Do not invent a rotation or ability-spending rule.
 
 Acceptance focus: Complete printed text and source-backed legal/illegal, interaction, snapshot/reversal, five layers and full suite.
 
@@ -1710,21 +1767,20 @@ Acceptance focus: Exactly five guarded printings; duplicate spellings and cap ac
 
 ### replacement-triggered-conflict-and-attack-choices
 
-Classification: new-mechanism-candidate. Currently blocked: 5.
+Classification: new-mechanism-candidate. Currently blocked: 4.
 
 Capability: Conditional replacement followed by conflict and attack choices.
 
 Cards:
 
 - Alfred Bester (owner:54; character; blocked)
-- Dark Talia (owner:312; character; blocked)
 - Disillusioned Garibaldi (owner:382; character; blocked)
 - Draal the Caretaker (owner:402; character; blocked)
 - Ranger Lennier (owner:1198; character; blocked)
 
 Existing code to inspect: Owner complete printing text; docs/replacement-defense-five.md; native named replacement, attack interception, current marks, deck search and conflict continuations.
 
-Remaining assessment/work: Planning-only intake, not selected or a certified unlock estimate. Alfred Bester needs a five-Conspiracy-mark replacement requirement and a Conflict-Round first-conflict deck search with failed initiation and shuffle. Dark Talia needs a three-Conspiracy-mark entry requirement, a permanent predecessor ban and attack scaling against factions that ever controlled Talia. Disillusioned Garibaldi needs version/race/current Doom-plus-Lost-aftermath admission and attack modifiers. Draal the Caretaker combines transfers of all aftermaths and enhancements, attack eligibility, Babylon 4 applied strength, Zathras discounts and a chosen other-character action. Ranger Lennier combines paid optional post-resolution conflict recovery and a ready-only Delenn damage interception choice. Review complete worksheets and named dated rulings before scheduling.
+Remaining assessment/work: Planning-only intake, not selected or a certified unlock estimate. Alfred Bester needs a five-Conspiracy-mark replacement requirement and a Conflict-Round first-conflict deck search with failed initiation and shuffle. Dark Talia 312 moved to centauri-corps-five and is no longer an outstanding member of this package. Disillusioned Garibaldi needs version/race/current Doom-plus-Lost-aftermath admission and attack modifiers. Draal the Caretaker combines transfers of all aftermaths and enhancements, attack eligibility, Babylon 4 applied strength, Zathras discounts and a chosen other-character action. Ranger Lennier combines paid optional post-resolution conflict recovery and a ready-only Delenn damage interception choice. Review complete worksheets and named dated rulings before scheduling.
 
 Acceptance focus: Exactly five fully reviewed owner printings; pre-cost meaningful choices, actual initiation/recovery and attack boundaries, historical controller receipts, snapshot/replay and permitted reversals.
 

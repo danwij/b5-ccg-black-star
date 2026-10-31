@@ -16100,7 +16100,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires 3 Conspiracy Marks to bring into play. May replace Talia Winters. Remove Talia Winters from the game (she may not re-enter play). While attacking characters in any faction that ever controlled Talia Winters, Dark Talia's Strife Marks count double."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.dark-talia"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "dark_talia.webp"
@@ -16117,9 +16119,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.dark-talia; docs/centauri-corps-five.md; phase4-centauri-corps-five.test.ts; five-layer card matrix; R1 locations, marks, sponsorship, replacement and conflict outcomes; R2:p80:e8,p118:e5,p121:e6,p125:e2-e6.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -51898,7 +51900,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Psi Corps Agenda. All your Psi Corps characters and Psi Corps fleets gain a Strife Mark. Each time you win a Psi Conflict, place a token on this agenda. As an action, you may remove 3 tokens from this agenda to gain +1 influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.nobody-can-stop-us"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "nobody_can_stop_us.webp"
@@ -51915,9 +51919,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, psi-corps, agenda] wave=politics",
+    "coverageNote": "Enabled published-original-v1: agenda.nobody-can-stop-us; docs/centauri-corps-five.md; phase4-centauri-corps-five.test.ts; five-layer card matrix; R1 locations, marks, sponsorship, replacement and conflict outcomes; R2:p80:e8,p118:e5,p121:e6,p125:e2-e6.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -71320,7 +71324,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target one location.  Apply the location's Military divided by 5 as opposition.  If successful, the location is neutralized, and takes severe damage equal to the amount by which the conflict succeeds. The location heals as an Inner Circle character until unneutralized. If you fail, your ambassador gains 2 Doom Marks."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.sponsor-rebels"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "sponsor_rebels.webp"
@@ -71337,9 +71343,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.sponsor-rebels; docs/centauri-corps-five.md; phase4-centauri-corps-five.test.ts; five-layer card matrix; R1 locations, marks, sponsorship, replacement and conflict outcomes; R2:p80:e8,p118:e5,p121:e6,p125:e2-e6.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -76117,7 +76123,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Psi Corps Agenda. You may sponsor this agenda without rotating an Inner Circle character. If you have less than 10 influence, you may rotate this agenda to gain +1 influence when you sponsor a Psi Corps card."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.the-corps-is-mother"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "the_corps_is_mother.webp"
@@ -76134,9 +76142,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, psi-corps, activated-rotate, agenda] wave=politics",
+    "coverageNote": "Enabled published-original-v1: agenda.the-corps-is-mother; docs/centauri-corps-five.md; phase4-centauri-corps-five.test.ts; five-layer card matrix; R1 locations, marks, sponsorship, replacement and conflict outcomes; R2:p80:e8,p118:e5,p121:e6,p125:e2-e6.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -78879,7 +78887,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "When determining your cost to promote a character, ignore all Psi Cops already in your Inner Circle. Whenever another player loses an opposable conflict (that he initiated), and your faction supplied at least half of the total opposition during resolution, gain +1 power (permanently)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.thought-police"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "thought_police.webp"
@@ -78896,9 +78906,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, agenda] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: agenda.thought-police; docs/centauri-corps-five.md; phase4-centauri-corps-five.test.ts; five-layer card matrix; R1 locations, marks, sponsorship, replacement and conflict outcomes; R2:p80:e8,p118:e5,p121:e6,p125:e2-e6.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

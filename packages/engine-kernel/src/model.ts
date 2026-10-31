@@ -210,6 +210,8 @@ export interface CardInstance {
   neutralized: boolean;
   neutralizedAtTurn: number | null;
   neutralizedAtGeneration?: number | null;
+  locationCharacterHealingGeneration?:number;
+  locationHealingGrants?:Array<{id:string;generation:number}>;
   normalDamage: number;
   lastNormalDamageTurn?: number;
   severeDamage: number;
@@ -453,6 +455,7 @@ export interface ConflictState {
   automaticOpposition: number;
   /** Snapshot of initiation-only card support; no participant is created. */
   initiationAutomaticSupport?: number;
+  rebellionTargetGeneration?:number;
   targetLocationId: string | null;
   targetFactionSeat: string | null;
   /** Optional card instance targeted by the conflict (characters, fleets, etc.). */
@@ -501,6 +504,7 @@ export interface DirectedChangeRecord {
 }
 
 export type OperationKind =
+  | "locationHealing"
   | "eventRecovery"
   | "councilSuccessPenalty"
   | "medicalFaceUp"
@@ -991,6 +995,9 @@ export interface MatchState {
   aftermathRecoveryQueue?:{actor:string;sourceId:string;playId?:string;entries:Array<{id:string;generation:number}>};
   damageCommandContinuation?: DamageCommandContinuation;
   /** Frozen exchange packets and a serializable continuation; no damage commits while choices wait. */
+  namedCharacterControllers?:Record<string,string[]>;
+  corpsSponsorIncome?:Array<{sourceId:string;generation:number;actor:string;cardId:string;cardGeneration:number}>;
+  corpsSponsorIncomeResume?:{pending:PendingChoice|null};
   guardedDiscardContinuation?: CommandDecisionFrame & {key:string;chooser:string;targetId:string;targetGeneration:number;guards:Array<{id:string;generation:number}>};
   fleetCopyAllowances?:Array<{actor:string;sourceId:string;sourceGeneration:number;identityKey:string}>;
   fleetCopyReturn?:{actor:string;identityKey:string;entries:Array<{id:string;generation:number}>;pending:PendingChoice|null};

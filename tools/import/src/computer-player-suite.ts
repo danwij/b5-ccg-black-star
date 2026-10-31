@@ -26,7 +26,7 @@ interface SuiteGame {
   failure?: string; lastCheckpoint?: unknown;
 }
 
-export async function runSuite(seeds: number[], limit: number, seconds: number, directory: string) {
+export async function runSuite(seeds: number[], limit: number, seconds: number, directory: string, opponentDeckId = "human-home-politics") {
   if (!seeds.length || seeds.some(seed => !Number.isInteger(seed)) || new Set(seeds).size !== seeds.length ||
       !Number.isInteger(limit) || limit < 1 || !Number.isFinite(seconds) || seconds <= 0) {
     throw new Error("Use distinct integer seeds, a positive decision limit and positive timeout seconds.");
@@ -36,7 +36,7 @@ export async function runSuite(seeds: number[], limit: number, seconds: number, 
   const persist = () => {
     const hashes = games.map(game => game.provenance?.sourceHashes).filter(Boolean);
     const summary = {
-      seeds, limit, timeoutSeconds: seconds, opponentDeckId: "human-home-politics", plannedGames: seeds.length * 2,
+      seeds, limit, timeoutSeconds: seconds, opponentDeckId, plannedGames: seeds.length * 2,
       completedEvaluations: games.length,
       sameRecordedSources: hashes.length === games.length && hashes.length > 0 && hashes.every(hash => JSON.stringify(hash) === JSON.stringify(hashes[0])),
       statuses: Object.fromEntries(["finished", "decision-limit", "wall-timeout", "failed", "incomplete"].map(status => [status, games.filter(game => game.status === status).length])),
@@ -52,7 +52,7 @@ export async function runSuite(seeds: number[], limit: number, seconds: number, 
     rmSync(`${output}.watchdog.json`, { force: true });
     console.error(`Starting seed ${seed}, ${order}`);
     const execution = await new Promise<{ code: number | null; error?: string }>(done => {
-      const child = spawn(process.execPath, ["--import", "tsx", fileURLToPath(new URL("./computer-player-profile.ts", import.meta.url)), String(seed), String(limit), String(seconds), order, output], {
+      const child = spawn(process.execPath, ["--import", "tsx", fileURLToPath(new URL("./computer-player-profile.ts", import.meta.url)), String(seed), String(limit), String(seconds), order, output, opponentDeckId], {
         windowsHide: true, stdio: ["ignore", "ignore", "inherit"],
       });
       child.once("error", error => done({ code: null, error: error.message }));
@@ -83,7 +83,7 @@ export async function runSuite(seeds: number[], limit: number, seconds: number, 
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const seeds = (process.argv[2] ?? "37,41").split(",").map(Number);
-  const result = await runSuite(seeds, Number(process.argv[3] ?? 800), Number(process.argv[4] ?? 180), resolve(process.argv[5] ?? "tools/import/out/computer-diagnostics/suite-37-41"));
+  const result = await runSuite(seeds, Number(process.argv[3] ?? 800), Number(process.argv[4] ?? 180), resolve(process.argv[5] ?? "tools/import/out/computer-diagnostics/suite-37-41"), process.argv[6]);
   console.log(JSON.stringify({ completedEvaluations: result.completedEvaluations, statuses: result.statuses, sameRecordedSources: result.sameRecordedSources }));
   if (result.statuses.failed || result.statuses.incomplete || result.statuses["wall-timeout"]) process.exitCode = 1;
 }

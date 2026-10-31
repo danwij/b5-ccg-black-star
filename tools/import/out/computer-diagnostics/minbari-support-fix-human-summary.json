@@ -1,0 +1,41 @@
+{
+  "schema": "b5-bot-summary-v1",
+  "groups": [
+    {
+      "agent_id": "heuristic-0.6.1",
+      "rules_manifest": "85f1962b0043e9a15687f0e8fa0271aebf9973ccb0b37ad9f14f6067c5244a15",
+      "content_manifest": "53f410ca3303f25df3e7689b5b9cb8b40e0f3a3a8cddbb421d9cf236ef07863d",
+      "deck_id": "human-diplomacy",
+      "opponent_group": "minbari-fleets-heuristic-0.6.1",
+      "games": 4,
+      "completed": 4,
+      "outcomes": {
+        "aborted": 0,
+        "draw": 0,
+        "loss": 0,
+        "timeout": 0,
+        "win": 4
+      },
+      "completion_rate": 1.0,
+      "win_rate_completed": 1.0,
+      "draw_rate_completed": 0.0,
+      "decisions": 862,
+      "illegal_decisions": 0,
+      "illegal_decision_rate": 0.0,
+      "fallbacks": 572,
+      "fallback_rate": 0.6635730858468677,
+      "latency_samples": 0,
+      "decision_ms": {
+        "p50": null,
+        "p95": null,
+        "p99": null
+      },
+      "seat_counts": {
+        "0": 2,
+        "1": 2
+      },
+      "seed_groups": 2
+    }
+  ],
+  "limits": "Descriptive only. No fairness test, confidence interval, paired inference, or strength certification. Fault outcomes remain separate."
+}

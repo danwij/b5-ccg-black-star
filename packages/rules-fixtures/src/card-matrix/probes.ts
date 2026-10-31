@@ -1,3 +1,4 @@
+import {corpsRefs,probeCorps} from "../centauri-corps-five-fixtures";
 import {warRefs,probeWar} from "../war-deck-completion-five-fixtures";
 import {nearRefs,probeNear} from "../near-ready-decks-five-fixtures";
 import { probeClark } from "../clark-home-fixtures";
@@ -387,6 +388,7 @@ export function probeSpot(plan: CardTestPlan): void {
  * attack exchange / participation / influence floors.
  */
 export function probeCore(plan: CardTestPlan): void {
+  if(corpsRefs[plan.card.id]){probeCorps(plan.card);return;}
   if(warRefs[plan.card.id]){probeWar(plan.card);return;}
   if(nearRefs[plan.card.id]){probeNear(plan.card);return;}
   if(humanRefs[plan.card.id]){probeHuman(plan.card);return;}
@@ -532,6 +534,7 @@ export function probeCore(plan: CardTestPlan): void {
  */
 export function probeMechanism(plan: CardTestPlan): void {
   if(plan.card.id==="owner:1692"){probeClark();return;}
+  if(corpsRefs[plan.card.id]){probeCorps(plan.card);return;}
   if(warRefs[plan.card.id]){probeWar(plan.card);return;}
   if(nearRefs[plan.card.id]){probeNear(plan.card);return;}
   if(humanRefs[plan.card.id]){probeHuman(plan.card);return;}
@@ -2652,6 +2655,7 @@ export function probeMechanism(plan: CardTestPlan): void {
  */
 export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefinition, interactType: CardType): void {
   if(plan.card.id==="owner:1692"){probeClark(counterpart);return;}
+  if(corpsRefs[plan.card.id]){probeCorps(plan.card,counterpart);return;}
   if(warRefs[plan.card.id]){probeWar(plan.card,counterpart);return;}
   if(nearRefs[plan.card.id]){probeNear(plan.card,counterpart);return;}
   if(humanRefs[plan.card.id]){probeHuman(plan.card,counterpart);return;}
@@ -3076,6 +3080,7 @@ export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefini
  * Layer: property — short sequence keeps invariants after the card is in the match.
  */
 export function probeProperty(plan: CardTestPlan): void {
+  if(corpsRefs[plan.card.id]){probeCorps(plan.card);return;}
   if(warRefs[plan.card.id]){probeWar(plan.card);return;}
   if(nearRefs[plan.card.id]){probeNear(plan.card);return;}
   if(humanRefs[plan.card.id]){probeHuman(plan.card);return;}

@@ -1,0 +1,859 @@
+{
+  "run": {
+    "reason": "decision-limit",
+    "decisions": 200,
+    "decisionKinds": {
+      "action": 79,
+      "response": 26,
+      "discard": 34,
+      "buy": 32,
+      "declare": 16,
+      "faction-conflict-target": 2,
+      "aftermath": 2,
+      "list": 2,
+      "vote": 2,
+      "sponsor-pick": 5
+    }
+  },
+  "rows": [
+    {
+      "turn": 3,
+      "kind": "declare",
+      "selected": [
+        "declare:inst-207"
+      ],
+      "own": {
+        "seatId": "narn",
+        "displayName": "Minbari Federation \u00e2\u20ac\u201d War Footing",
+        "race": "Minbari",
+        "factionId": "narn-faction",
+        "influenceRating": 6,
+        "appliedInfluence": 0,
+        "temporaryInfluence": 0,
+        "scheduledInfluence": [],
+        "availableInfluence": 6,
+        "power": 6,
+        "unrest": 1,
+        "ambassadorViewRef": "inst-157",
+        "innerCircle": 1,
+        "eliminated": false,
+        "forfeitCause": null,
+        "designations": []
+      },
+      "plans": [
+        {
+          "id": "inst-207",
+          "name": "Saber Rattling",
+          "type": "diplomacy"
+        }
+      ],
+      "ranked": [
+        {
+          "id": "declare:inst-207",
+          "score": 48,
+          "reason": "Declare an understood rewarding conflict with available strength"
+        },
+        {
+          "id": "decline",
+          "score": 0,
+          "reason": "Preserve resources and readiness"
+        }
+      ]
+    },
+    {
+      "turn": 4,
+      "kind": "declare",
+      "selected": [
+        "decline"
+      ],
+      "own": {
+        "seatId": "narn",
+        "displayName": "Minbari Federation \u00e2\u20ac\u201d War Footing",
+        "race": "Minbari",
+        "factionId": "narn-faction",
+        "influenceRating": 7,
+        "appliedInfluence": 0,
+        "temporaryInfluence": 0,
+        "scheduledInfluence": [],
+        "availableInfluence": 7,
+        "power": 7,
+        "unrest": 1,
+        "ambassadorViewRef": "inst-157",
+        "innerCircle": 1,
+        "eliminated": false,
+        "forfeitCause": null,
+        "designations": []
+      },
+      "plans": [
+        {
+          "id": "inst-125",
+          "name": "Annex Neutral World",
+          "type": "military"
+        },
+        {
+          "id": "inst-135",
+          "name": "Border Raid",
+          "type": "military"
+        }
+      ],
+      "ranked": [
+        {
+          "id": "decline",
+          "score": 0,
+          "reason": "Preserve resources and readiness"
+        },
+        {
+          "id": "declare:inst-125",
+          "score": -10,
+          "reason": "Declare an understood rewarding conflict with available strength"
+        },
+        {
+          "id": "declare:inst-135",
+          "score": -10,
+          "reason": "Declare an understood rewarding conflict with available strength"
+        }
+      ]
+    },
+    {
+      "turn": 5,
+      "kind": "declare",
+      "selected": [
+        "decline"
+      ],
+      "own": {
+        "seatId": "narn",
+        "displayName": "Minbari Federation \u00e2\u20ac\u201d War Footing",
+        "race": "Minbari",
+        "factionId": "narn-faction",
+        "influenceRating": 8,
+        "appliedInfluence": 0,
+        "temporaryInfluence": 0,
+        "scheduledInfluence": [],
+        "availableInfluence": 8,
+        "power": 8,
+        "unrest": 1,
+        "ambassadorViewRef": "inst-157",
+        "innerCircle": 1,
+        "eliminated": false,
+        "forfeitCause": null,
+        "designations": []
+      },
+      "plans": [
+        {
+          "id": "inst-125",
+          "name": "Annex Neutral World",
+          "type": "military"
+        },
+        {
+          "id": "inst-135",
+          "name": "Border Raid",
+          "type": "military"
+        }
+      ],
+      "ranked": [
+        {
+          "id": "decline",
+          "score": 0,
+          "reason": "Preserve resources and readiness"
+        },
+        {
+          "id": "declare:inst-125",
+          "score": -10,
+          "reason": "Declare an understood rewarding conflict with available strength"
+        },
+        {
+          "id": "declare:inst-135",
+          "score": -10,
+          "reason": "Declare an understood rewarding conflict with available strength"
+        }
+      ]
+    },
+    {
+      "turn": 6,
+      "kind": "declare",
+      "selected": [
+        "decline"
+      ],
+      "own": {
+        "seatId": "narn",
+        "displayName": "Minbari Federation \u00e2\u20ac\u201d War Footing",
+        "race": "Minbari",
+        "factionId": "narn-faction",
+        "influenceRating": 9,
+        "appliedInfluence": 0,
+        "temporaryInfluence": 0,
+        "scheduledInfluence": [],
+        "availableInfluence": 9,
+        "power": 9,
+        "unrest": 1,
+        "ambassadorViewRef": "inst-157",
+        "innerCircle": 1,
+        "eliminated": false,
+        "forfeitCause": null,
+        "designations": []
+      },
+      "plans": [
+        {
+          "id": "inst-125",
+          "name": "Annex Neutral World",
+          "type": "military"
+        },
+        {
+          "id": "inst-135",
+          "name": "Border Raid",
+          "type": "military"
+        }
+      ],
+      "ranked": [
+        {
+          "id": "decline",
+          "score": 0,
+          "reason": "Preserve resources and readiness"
+        },
+        {
+          "id": "declare:inst-125",
+          "score": -10,
+          "reason": "Declare an understood rewarding conflict with available strength"
+        },
+        {
+          "id": "declare:inst-135",
+          "score": -10,
+          "reason": "Declare an understood rewarding conflict with available strength"
+        }
+      ]
+    },
+    {
+      "turn": 7,
+      "kind": "declare",
+      "selected": [
+        "decline"
+      ],
+      "own": {
+        "seatId": "narn",
+        "displayName": "Minbari Federation \u00e2\u20ac\u201d War Footing",
+        "race": "Minbari",
+        "factionId": "narn-faction",
+        "influenceRating": 10,
+        "appliedInfluence": 0,
+        "temporaryInfluence": 0,
+        "scheduledInfluence": [],
+        "availableInfluence": 10,
+        "power": 10,
+        "unrest": 1,
+        "ambassadorViewRef": "inst-157",
+        "innerCircle": 1,
+        "eliminated": false,
+        "forfeitCause": null,
+        "designations": []
+      },
+      "plans": [
+        {
+          "id": "inst-125",
+          "name": "Annex Neutral World",
+          "type": "military"
+        },
+        {
+          "id": "inst-135",
+          "name": "Border Raid",
+          "type": "military"
+        }
+      ],
+      "ranked": [
+        {
+          "id": "decline",
+          "score": 0,
+          "reason": "Preserve resources and readiness"
+        },
+        {
+          "id": "declare:inst-125",
+          "score": -10,
+          "reason": "Declare an understood rewarding conflict with available strength"
+        },
+        {
+          "id": "declare:inst-135",
+          "score": -10,
+          "reason": "Declare an understood rewarding conflict with available strength"
+        }
+      ]
+    },
+    {
+      "turn": 8,
+      "kind": "declare",
+      "selected": [
+        "decline"
+      ],
+      "own": {
+        "seatId": "narn",
+        "displayName": "Minbari Federation \u00e2\u20ac\u201d War Footing",
+        "race": "Minbari",
+        "factionId": "narn-faction",
+        "influenceRating": 10,
+        "appliedInfluence": 0,
+        "temporaryInfluence": 0,
+        "scheduledInfluence": [],
+        "availableInfluence": 10,
+        "power": 10,
+        "unrest": 1,
+        "ambassadorViewRef": "inst-157",
+        "innerCircle": 1,
+        "eliminated": false,
+        "forfeitCause": null,
+        "designations": []
+      },
+      "plans": [
+        {
+          "id": "inst-123",
+          "name": "Annex Neutral World",
+          "type": "military"
+        },
+        {
+          "id": "inst-125",
+          "name": "Annex Neutral World",
+          "type": "military"
+        },
+        {
+          "id": "inst-135",
+          "name": "Border Raid",
+          "type": "military"
+        }
+      ],
+      "ranked": [
+        {
+          "id": "decline",
+          "score": 0,
+          "reason": "Preserve resources and readiness"
+        },
+        {
+          "id": "declare:inst-123",
+          "score": -10,
+          "reason": "Declare an understood rewarding conflict with available strength"
+        },
+        {
+          "id": "declare:inst-125",
+          "score": -10,
+          "reason": "Declare an understood rewarding conflict with available strength"
+        },
+        {
+          "id": "declare:inst-135",
+          "score": -10,
+          "reason": "Declare an understood rewarding conflict with available strength"
+        }
+      ]
+    },
+    {
+      "turn": 9,
+      "kind": "declare",
+      "selected": [
+        "declare:inst-205"
+      ],
+      "own": {
+        "seatId": "narn",
+        "displayName": "Minbari Federation \u00e2\u20ac\u201d War Footing",
+        "race": "Minbari",
+        "factionId": "narn-faction",
+        "influenceRating": 10,
+        "appliedInfluence": 0,
+        "temporaryInfluence": 0,
+        "scheduledInfluence": [],
+        "availableInfluence": 10,
+        "power": 10,
+        "unrest": 1,
+        "ambassadorViewRef": "inst-157",
+        "innerCircle": 1,
+        "eliminated": false,
+        "forfeitCause": null,
+        "designations": []
+      },
+      "plans": [
+        {
+          "id": "inst-125",
+          "name": "Annex Neutral World",
+          "type": "military"
+        },
+        {
+          "id": "inst-135",
+          "name": "Border Raid",
+          "type": "military"
+        },
+        {
+          "id": "inst-205",
+          "name": "Saber Rattling",
+          "type": "diplomacy"
+        }
+      ],
+      "ranked": [
+        {
+          "id": "declare:inst-205",
+          "score": 48,
+          "reason": "Declare an understood rewarding conflict with available strength"
+        },
+        {
+          "id": "decline",
+          "score": 0,
+          "reason": "Preserve resources and readiness"
+        },
+        {
+          "id": "declare:inst-125",
+          "score": -10,
+          "reason": "Declare an understood rewarding conflict with available strength"
+        },
+        {
+          "id": "declare:inst-135",
+          "score": -10,
+          "reason": "Declare an understood rewarding conflict with available strength"
+        }
+      ]
+    },
+    {
+      "turn": 10,
+      "kind": "declare",
+      "selected": [
+        "decline"
+      ],
+      "own": {
+        "seatId": "narn",
+        "displayName": "Minbari Federation \u00e2\u20ac\u201d War Footing",
+        "race": "Minbari",
+        "factionId": "narn-faction",
+        "influenceRating": 11,
+        "appliedInfluence": 0,
+        "temporaryInfluence": 0,
+        "scheduledInfluence": [],
+        "availableInfluence": 11,
+        "power": 11,
+        "unrest": 1,
+        "ambassadorViewRef": "inst-157",
+        "innerCircle": 1,
+        "eliminated": false,
+        "forfeitCause": null,
+        "designations": []
+      },
+      "plans": [
+        {
+          "id": "inst-125",
+          "name": "Annex Neutral World",
+          "type": "military"
+        },
+        {
+          "id": "inst-135",
+          "name": "Border Raid",
+          "type": "military"
+        }
+      ],
+      "ranked": [
+        {
+          "id": "decline",
+          "score": 0,
+          "reason": "Preserve resources and readiness"
+        },
+        {
+          "id": "declare:inst-125",
+          "score": -10,
+          "reason": "Declare an understood rewarding conflict with available strength"
+        },
+        {
+          "id": "declare:inst-135",
+          "score": -10,
+          "reason": "Declare an understood rewarding conflict with available strength"
+        }
+      ]
+    },
+    {
+      "turn": 11,
+      "kind": "declare",
+      "selected": [
+        "decline"
+      ],
+      "own": {
+        "seatId": "narn",
+        "displayName": "Minbari Federation \u00e2\u20ac\u201d War Footing",
+        "race": "Minbari",
+        "factionId": "narn-faction",
+        "influenceRating": 11,
+        "appliedInfluence": 0,
+        "temporaryInfluence": 0,
+        "scheduledInfluence": [],
+        "availableInfluence": 11,
+        "power": 11,
+        "unrest": 1,
+        "ambassadorViewRef": "inst-157",
+        "innerCircle": 3,
+        "eliminated": false,
+        "forfeitCause": null,
+        "designations": []
+      },
+      "plans": [
+        {
+          "id": "inst-125",
+          "name": "Annex Neutral World",
+          "type": "military"
+        },
+        {
+          "id": "inst-135",
+          "name": "Border Raid",
+          "type": "military"
+        }
+      ],
+      "ranked": [
+        {
+          "id": "decline",
+          "score": 0,
+          "reason": "Preserve resources and readiness"
+        },
+        {
+          "id": "declare:inst-125",
+          "score": -10,
+          "reason": "Declare an understood rewarding conflict with available strength"
+        },
+        {
+          "id": "declare:inst-135",
+          "score": -10,
+          "reason": "Declare an understood rewarding conflict with available strength"
+        }
+      ]
+    },
+    {
+      "turn": 12,
+      "kind": "declare",
+      "selected": [
+        "decline"
+      ],
+      "own": {
+        "seatId": "narn",
+        "displayName": "Minbari Federation \u00e2\u20ac\u201d War Footing",
+        "race": "Minbari",
+        "factionId": "narn-faction",
+        "influenceRating": 10,
+        "appliedInfluence": 0,
+        "temporaryInfluence": 0,
+        "scheduledInfluence": [],
+        "availableInfluence": 10,
+        "power": 10,
+        "unrest": 1,
+        "ambassadorViewRef": "inst-157",
+        "innerCircle": 3,
+        "eliminated": false,
+        "forfeitCause": null,
+        "designations": []
+      },
+      "plans": [
+        {
+          "id": "inst-125",
+          "name": "Annex Neutral World",
+          "type": "military"
+        },
+        {
+          "id": "inst-135",
+          "name": "Border Raid",
+          "type": "military"
+        }
+      ],
+      "ranked": [
+        {
+          "id": "decline",
+          "score": 0,
+          "reason": "Preserve resources and readiness"
+        },
+        {
+          "id": "declare:inst-125",
+          "score": -10,
+          "reason": "Declare an understood rewarding conflict with available strength"
+        },
+        {
+          "id": "declare:inst-135",
+          "score": -10,
+          "reason": "Declare an understood rewarding conflict with available strength"
+        }
+      ]
+    },
+    {
+      "turn": 13,
+      "kind": "declare",
+      "selected": [
+        "decline"
+      ],
+      "own": {
+        "seatId": "narn",
+        "displayName": "Minbari Federation \u00e2\u20ac\u201d War Footing",
+        "race": "Minbari",
+        "factionId": "narn-faction",
+        "influenceRating": 10,
+        "appliedInfluence": 0,
+        "temporaryInfluence": 0,
+        "scheduledInfluence": [],
+        "availableInfluence": 10,
+        "power": 10,
+        "unrest": 1,
+        "ambassadorViewRef": "inst-157",
+        "innerCircle": 3,
+        "eliminated": false,
+        "forfeitCause": null,
+        "designations": []
+      },
+      "plans": [
+        {
+          "id": "inst-125",
+          "name": "Annex Neutral World",
+          "type": "military"
+        },
+        {
+          "id": "inst-135",
+          "name": "Border Raid",
+          "type": "military"
+        }
+      ],
+      "ranked": [
+        {
+          "id": "decline",
+          "score": 0,
+          "reason": "Preserve resources and readiness"
+        },
+        {
+          "id": "declare:inst-125",
+          "score": -10,
+          "reason": "Declare an understood rewarding conflict with available strength"
+        },
+        {
+          "id": "declare:inst-135",
+          "score": -10,
+          "reason": "Declare an understood rewarding conflict with available strength"
+        }
+      ]
+    },
+    {
+      "turn": 14,
+      "kind": "declare",
+      "selected": [
+        "declare:inst-125"
+      ],
+      "own": {
+        "seatId": "narn",
+        "displayName": "Minbari Federation \u00e2\u20ac\u201d War Footing",
+        "race": "Minbari",
+        "factionId": "narn-faction",
+        "influenceRating": 10,
+        "appliedInfluence": 0,
+        "temporaryInfluence": 0,
+        "scheduledInfluence": [],
+        "availableInfluence": 10,
+        "power": 10,
+        "unrest": 1,
+        "ambassadorViewRef": "inst-157",
+        "innerCircle": 3,
+        "eliminated": false,
+        "forfeitCause": null,
+        "designations": []
+      },
+      "plans": [
+        {
+          "id": "inst-125",
+          "name": "Annex Neutral World",
+          "type": "military"
+        },
+        {
+          "id": "inst-135",
+          "name": "Border Raid",
+          "type": "military"
+        }
+      ],
+      "ranked": [
+        {
+          "id": "declare:inst-125",
+          "score": 67,
+          "reason": "Declare an understood rewarding conflict with available strength"
+        },
+        {
+          "id": "declare:inst-135",
+          "score": 67,
+          "reason": "Declare an understood rewarding conflict with available strength"
+        },
+        {
+          "id": "decline",
+          "score": 0,
+          "reason": "Preserve resources and readiness"
+        }
+      ]
+    },
+    {
+      "turn": 15,
+      "kind": "declare",
+      "selected": [
+        "declare:inst-135"
+      ],
+      "own": {
+        "seatId": "narn",
+        "displayName": "Minbari Federation \u00e2\u20ac\u201d War Footing",
+        "race": "Minbari",
+        "factionId": "narn-faction",
+        "influenceRating": 10,
+        "appliedInfluence": 0,
+        "temporaryInfluence": 0,
+        "scheduledInfluence": [],
+        "availableInfluence": 10,
+        "power": 10,
+        "unrest": 1,
+        "ambassadorViewRef": "inst-157",
+        "innerCircle": 3,
+        "eliminated": false,
+        "forfeitCause": null,
+        "designations": []
+      },
+      "plans": [
+        {
+          "id": "inst-135",
+          "name": "Border Raid",
+          "type": "military"
+        }
+      ],
+      "ranked": [
+        {
+          "id": "declare:inst-135",
+          "score": 67,
+          "reason": "Declare an understood rewarding conflict with available strength"
+        },
+        {
+          "id": "decline",
+          "score": 0,
+          "reason": "Preserve resources and readiness"
+        }
+      ]
+    },
+    {
+      "turn": 18,
+      "kind": "action",
+      "selected": [
+        "pass"
+      ],
+      "own": {
+        "seatId": "narn",
+        "displayName": "Minbari Federation \u00e2\u20ac\u201d War Footing",
+        "race": "Minbari",
+        "factionId": "narn-faction",
+        "influenceRating": 10,
+        "appliedInfluence": 0,
+        "temporaryInfluence": 0,
+        "scheduledInfluence": [],
+        "availableInfluence": 10,
+        "power": 10,
+        "unrest": 1,
+        "ambassadorViewRef": "inst-157",
+        "innerCircle": 3,
+        "eliminated": false,
+        "forfeitCause": null,
+        "designations": []
+      },
+      "plans": [],
+      "ranked": [
+        {
+          "id": "pass",
+          "score": 0,
+          "reason": "Preserve resources and readiness"
+        },
+        {
+          "id": "promote:inst-189",
+          "score": -5,
+          "reason": "Expand the Inner Circle conservatively"
+        },
+        {
+          "id": "promote:inst-197",
+          "score": -5,
+          "reason": "Expand the Inner Circle conservatively"
+        },
+        {
+          "id": "play:inst-139",
+          "score": -10,
+          "reason": "Save temporary power for a plausible finish"
+        },
+        {
+          "id": "play:inst-143",
+          "score": -10,
+          "reason": "Save temporary power for a plausible finish"
+        },
+        {
+          "id": "sponsor:inst-227",
+          "score": -10,
+          "reason": "Weigh marginal military strength, estimated conflict rewards, agenda power and influence opportunity cost",
+          "factors": {
+            "militaryOptions": 36,
+            "opponentPressure": 0,
+            "plannedConflictRewards": 0,
+            "currentConflictRewards": 0,
+            "agendaPower": 0,
+            "influenceCostAndOpportunity": -38,
+            "actionCost": -8
+          }
+        }
+      ]
+    },
+    {
+      "turn": 18,
+      "kind": "action",
+      "selected": [
+        "pass"
+      ],
+      "own": {
+        "seatId": "narn",
+        "displayName": "Minbari Federation \u00e2\u20ac\u201d War Footing",
+        "race": "Minbari",
+        "factionId": "narn-faction",
+        "influenceRating": 10,
+        "appliedInfluence": 0,
+        "temporaryInfluence": 0,
+        "scheduledInfluence": [],
+        "availableInfluence": 10,
+        "power": 10,
+        "unrest": 1,
+        "ambassadorViewRef": "inst-157",
+        "innerCircle": 3,
+        "eliminated": false,
+        "forfeitCause": null,
+        "designations": []
+      },
+      "plans": [],
+      "ranked": [
+        {
+          "id": "pass",
+          "score": 0,
+          "reason": "Preserve resources and readiness"
+        },
+        {
+          "id": "promote:inst-189",
+          "score": -5,
+          "reason": "Expand the Inner Circle conservatively"
+        },
+        {
+          "id": "promote:inst-197",
+          "score": -5,
+          "reason": "Expand the Inner Circle conservatively"
+        },
+        {
+          "id": "play:inst-139",
+          "score": -10,
+          "reason": "Save temporary power for a plausible finish"
+        },
+        {
+          "id": "play:inst-143",
+          "score": -10,
+          "reason": "Save temporary power for a plausible finish"
+        },
+        {
+          "id": "sponsor:inst-227",
+          "score": -10,
+          "reason": "Weigh marginal military strength, estimated conflict rewards, agenda power and influence opportunity cost",
+          "factors": {
+            "militaryOptions": 36,
+            "opponentPressure": 0,
+            "plannedConflictRewards": 0,
+            "currentConflictRewards": 0,
+            "agendaPower": 0,
+            "influenceCostAndOpportunity": -38,
+            "actionCost": -8
+          }
+        }
+      ]
+    }
+  ],
+  "agentVersion": "0.6.0",
+  "privacy": "Private diagnostic of the Minbari seat's authorized observations before the support-capacity fix; never supply it to another controller.",
+  "interpretation": "Location Military entered the old declaration-capacity estimate. The turn-14 Annex declaration scored 67 (30 base + 12 reward + 25 capacity); unsupported military conflicts then left the hand before fleet recruitment became available."
+}

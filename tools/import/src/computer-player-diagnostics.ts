@@ -120,19 +120,36 @@ export async function diagnoseComputerPlayer(seed: number, limit: number, oppone
     },
   };
   let run: Awaited<ReturnType<typeof runSeatAgents>> | undefined, failure: string | undefined;
+  const tacticalDecisions: Array<{ seat: string; version: number; turn: number; selected: string[]; options: Array<ScoredAgentOption & { sourceType?: string; targetType?: string }> }> = [];
   const timedAgent = (agent: DecisionAgent): DecisionAgent => ({
     agentType: agent.agentType, agentVersion: agent.agentVersion,
-    async decide(input) { const began = performance.now(); try { return await agent.decide(input); } finally { recordTiming("controller", began, { seat: input.observation.recipient }); } },
+    async decide(input) {
+      const began = performance.now();
+      try {
+        const result = await agent.decide(input);
+        const view = input.observation, cards = new Map([...view.cards, ...view.hand].map(card => [card.viewRef, card]));
+        const ranked = (view.recipient === "human" ? policy : opponent instanceof HeuristicAgent ? opponent : undefined)?.rank(input) ?? [];
+        const tactical = ranked.filter(option => option.id.startsWith("attack:") ||
+          option.id.startsWith("sponsor:") && cards.get(option.id.split(":")[1])?.primaryType === "fleet")
+          .map(option => ({ ...option, sourceType: cards.get(option.id.split(":")[1])?.primaryType, targetType: cards.get(option.id.split(":")[2])?.primaryType }));
+        if (tactical.length) {
+          const row = { seat: view.recipient, version: view.version, turn: view.turn, selected: [...result.command.args.optionIds as string[]], options: tactical };
+          tacticalDecisions.push(row);
+          options.onTiming?.({ phase: "tactics", ...row });
+        }
+        return result;
+      } finally { recordTiming("controller", began, { seat: input.observation.recipient }); }
+    },
   });
   try { run = await runSeatAgents(port, { human: timedAgent(agent), narn: timedAgent(opponent) }, { maxSteps: 1, deadlineMs: 1000 }, limit); }
   catch (error) { failure = error instanceof Error ? error.message : String(error); }
   const final = engine.project("human");
   return {
-    schemaVersion: 1, performance: { elapsedMs: performance.now() - started, timings: Object.fromEntries(Object.entries(timings).map(([phase, values]) => { const sorted = [...values].sort((a, b) => a - b); return [phase, { count: values.length, totalMs: values.reduce((a, b) => a + b, 0), medianMs: sorted[Math.floor(sorted.length / 2)] ?? 0, p95Ms: sorted[Math.max(0, Math.ceil(sorted.length * 0.95) - 1)] ?? 0, maxMs: sorted.at(-1) ?? 0 }]; })) }, opponentPolicy, opponent: { type: opponent.agentType, version: opponent.agentVersion }, commandCounts, privacy: "Human-seat-private diagnostic artifact; contains own hand identities.", seed, limit, agent: { type: policy.agentType, version: policy.agentVersion },
+    schemaVersion: 1, performance: { elapsedMs: performance.now() - started, timings: Object.fromEntries(Object.entries(timings).map(([phase, values]) => { const sorted = [...values].sort((a, b) => a - b); return [phase, { count: values.length, totalMs: values.reduce((a, b) => a + b, 0), medianMs: sorted[Math.floor(sorted.length / 2)] ?? 0, p95Ms: sorted[Math.max(0, Math.ceil(sorted.length * 0.95) - 1)] ?? 0, maxMs: sorted.at(-1) ?? 0 }]; })) }, opponentPolicy, opponent: { type: opponent.agentType, version: opponent.agentVersion }, commandCounts, privacy: "Private diagnostic artifact; full Human trace plus seat-authorized tactical choices from both seats. Never supply this combined artifact to a controller.", seed, limit, agent: { type: policy.agentType, version: policy.agentVersion },
     provenance,
     manifest: final.manifest, seatOrder: engine.state.factions.map(faction => faction.seatId), decks: ["human-diplomacy", options.opponentDeckId ?? `${opponentPolicy} synthetic Phase-2 Narn`], run, failure,
     final: { turn: final.turn, status: final.status, winners: final.winners, factions: final.factions, hand: final.hand, board: final.cards.filter(card => card.controllerSeat === "human"), log: final.log },
-    summary: summarizeTrace(rows), decisions: rows,
+    summary: summarizeTrace(rows), decisions: rows, tacticalDecisions,
   };
 }
 

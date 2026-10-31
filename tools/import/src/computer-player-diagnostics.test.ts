@@ -10,6 +10,17 @@ function row(turn: number, influence = 10, power = 10): DecisionTrace {
 }
 
 describe("computer-player diagnostics", () => {
+  it("captures fleet options from both authorized seats without changing Minbari play", async () => {
+    const options = { opponentDeckId: "minbari-fleets" };
+    const plain = await runComputerSmoke(43, 100, "heuristic", "heuristic", options);
+    const traced = await diagnoseComputerPlayer(43, 100, "heuristic", options);
+    expect(traced.failure).toBeUndefined();
+    expect(new Set(traced.tacticalDecisions.map(row => row.seat))).toEqual(new Set(["human", "narn"]));
+    expect(traced.tacticalDecisions.every(row => row.options.every(option => option.sourceType === "fleet" || option.id.startsWith("attack:")))).toBe(true);
+    expect(traced.run).toMatchObject({ decisions: plain.decisions, decisionKinds: plain.decisionKinds, reason: plain.reason });
+    expect(traced.final.factions.map(faction => ({ seat: faction.seatId, influence: faction.influenceRating, power: faction.power }))).toEqual(plain.factions);
+  }, 60000);
+
   it("counts stalled turns rather than repeated choices within a turn", () => {
     const rows = [row(1), ...Array.from({ length: 10 }, () => row(2)), row(3), row(4), row(5)];
     expect(summarizeTrace(rows).stalls).toEqual([]);
