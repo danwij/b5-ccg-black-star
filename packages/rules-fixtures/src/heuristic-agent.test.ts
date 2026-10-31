@@ -51,8 +51,9 @@ describe("heuristic player", () => {
     const participant = { ...view.cards[0], viewRef: "participant", controllerSeat: HUMAN, abilities: { diplomacy: 4 } };
     view.cards.push(participant);
     view.conflicts = [{ id: "conflict", initiatorSeat: HUMAN, type: "diplomacy", faceDown: false, status: "initiated", resolveFirst: false, support: 0, opposition: 3, sides: {}, won: null, rewardThresholdMet: null, contested: null }];
+    view.conflicts[0].currentStrength = { basis: "current-phase", support: 0, opposition: 3, requiredMargin: 1 };
     expect(await choice(request(view, ["pass", "support:participant:conflict"]))).toEqual(["support:participant:conflict"]);
-    view.conflicts[0].support = 4;
+    view.conflicts[0].currentStrength.support = 4;
     expect(await choice(request(view, ["support:participant:conflict", "pass"]))).toEqual(["pass"]);
   });
 
@@ -61,6 +62,7 @@ describe("heuristic player", () => {
     view.factions.find(faction => faction.seatId === NARN)!.power = 19;
     view.cards.push({ ...view.cards[0], viewRef: "participant", abilities: { diplomacy: 4 } });
     view.conflicts = [{ id: "conflict", initiatorSeat: NARN, type: "diplomacy", faceDown: false, status: "initiated", resolveFirst: false, support: 3, opposition: 0, sides: {}, won: null, rewardThresholdMet: null, contested: null }];
+    view.conflicts[0].currentStrength = { basis: "current-phase", support: 3, opposition: 0, requiredMargin: 1 };
     expect(await choice(request(view, ["support:participant:conflict", "pass", "oppose:participant:conflict"]))).toEqual(["oppose:participant:conflict"]);
   });
 

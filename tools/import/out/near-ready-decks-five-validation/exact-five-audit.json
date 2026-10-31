@@ -1,0 +1,114 @@
+{
+  "auditedDefinitions": 1729,
+  "enabled": [
+    "owner:287",
+    "owner:557",
+    "owner:1077",
+    "owner:1550",
+    "owner:1613"
+  ],
+  "rawFieldsUnchanged": true,
+  "normalizedOpeningMetadataCorrections": [
+    {
+      "printing": "owner:746",
+      "field": "species",
+      "before": [],
+      "after": [
+        "Abbai"
+      ]
+    },
+    {
+      "printing": "owner:746",
+      "field": "startingAmbassador",
+      "before": false,
+      "after": true
+    },
+    {
+      "printing": "owner:796",
+      "field": "species",
+      "before": [],
+      "after": [
+        "Brakiri"
+      ]
+    },
+    {
+      "printing": "owner:796",
+      "field": "startingAmbassador",
+      "before": false,
+      "after": true
+    }
+  ],
+  "affectedDecks": {
+    "owner:287": [
+      "narn-home-peace"
+    ],
+    "owner:1613": [
+      "narn-home-peace"
+    ],
+    "owner:557": [
+      "non-aligned-coalition"
+    ],
+    "owner:1077": [
+      "non-aligned-coalition"
+    ],
+    "owner:1550": [
+      "minbari-fleets",
+      "minbari-home-warriors",
+      "narn-war"
+    ]
+  },
+  "remainingDeckBlockers": {
+    "centauri-home-intrigue": [
+      "owner:1253",
+      "owner:1386",
+      "owner:161",
+      "owner:609"
+    ],
+    "centauri-shadows": [
+      "owner:1253",
+      "owner:1386",
+      "owner:161",
+      "owner:609"
+    ],
+    "drakh-pawns": [
+      "owner:1386",
+      "owner:1445",
+      "owner:1508",
+      "owner:1702",
+      "owner:406",
+      "owner:864"
+    ],
+    "human-diplomacy": [],
+    "human-home-politics": [],
+    "minbari-fleets": [
+      "owner:161",
+      "owner:1654",
+      "owner:267"
+    ],
+    "minbari-home-warriors": [
+      "owner:161",
+      "owner:1654",
+      "owner:267",
+      "owner:745"
+    ],
+    "narn-home-peace": [],
+    "narn-war": [
+      "owner:161",
+      "owner:280",
+      "owner:962"
+    ],
+    "non-aligned-coalition": [],
+    "psi-corps-control": [
+      "owner:1007",
+      "owner:1149",
+      "owner:125",
+      "owner:1480",
+      "owner:1534",
+      "owner:312",
+      "owner:445",
+      "owner:54",
+      "owner:587"
+    ]
+  },
+  "baselineSha256": "71016f5e8a54c54ba8c369590b071cfd23bdd2c253779ee4ed12d0d42d8f8b66"
+}

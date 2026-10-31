@@ -329,6 +329,8 @@ export interface FactionState {
   forfeitCause: string | null;
   standardVictoryEligible: boolean;
   powerBonus: number;
+  /** Permanent agenda gains keep their origin for source-specific power exclusions. */
+  permanentAgendaPower?: Array<{definitionId:string;amount:number}>;
   thresholdReduction: number;
   sponsorDiscount: number;
   assistantDiscounts?: Array<{ printedExtra?:number;ambassadorId: string; generation: number; turn: number; amount: number; actionId: string }>;
@@ -840,6 +842,8 @@ export interface MatchState {
   influenceOnlyAgendaBindings?: Array<{seatId:string;agendaId:string;generation:number}>;
   resolvingConflictId?: string;
   voteRound?: {
+    leaguePowerAwarded?:boolean;
+    leagueBallotSeats?:Record<string,string>;
     id:string;kind:"council"|"isa"|"player";phase:"before"|"ballot"|"passed"|"done";
     voteControllers?:Record<string,string>;
     passed?:boolean;passivesApplied?:boolean;yesAmbassadors:Array<{id:string;generation:number;seatId:string}>;

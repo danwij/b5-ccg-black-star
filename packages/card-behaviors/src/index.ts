@@ -989,6 +989,15 @@ export type DamageProtectionSpec =
   | { kind: "reduce"; amount: number; targetRace: string; scope: "all-damage" | "attacked" };
 
 export interface CharacterBehavior {
+  factionCharacterLoyalty?:string;
+  incomingTensionReplacementMaximum?:number;
+  resistancePerFriendlyPlayer?:number;
+  powerPerMutualOneRace?:boolean;
+  forbidRacialAgendaPower?:boolean;
+  aftermathPermanentDiplomacyToIntrigue?:boolean;
+  startingUnrest?: number;
+  startingHomeFaction?: boolean;
+  sponsorInnerCircleMinimum?: { cardName: string; minimum: number };
   entilzhaEntryGate?:boolean;
   chooseReplacementAftermaths?:boolean;
   sponsorUnionDiscount?:{characterRaces:string[];characterAmount:number;trait:string;traitAmount:number};
@@ -2339,6 +2348,14 @@ export interface ContingencyBehavior {
 }
 
 export interface AgendaBehavior {
+  speciesInnerCircleAllowance?:boolean;
+  neutralNonAlignedSponsorDiscount?:number;
+  leagueTiePower?:number;
+  ambassadorOppositionDiplomacy?:number;
+  neutralUniqueHighestAbility?:number;
+  powerPerIncomingOneRace?:boolean;
+  powerPerAlliance?:boolean;
+  totalWar?:boolean;
   powerMatchLeaderWithin?:number;
   foreignCharacterSupport?:number;
   homeworldRewardWhenMoreSupport?:boolean;
@@ -3314,6 +3331,12 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "character.natoth", character: { canReplaceNamed: ["Ko'Dath"] } }),
   behavior({ id: "character.natoth-strife", character: { canReplaceNamed: ["Ko'Dath"], ledFleetMark: { mark: "strife", amount: 1 } } }),
   behavior({ id: "character.naparishu", character: { inherentTraits: ["Drakh Ambassador's Assistant"], activated: { rotate: true, target: "none", ops: [{ op: "grantChaos", amount: 1 }] } } }),
+  behavior({id:"character.councilor-nafar",character:{canReplaceNamed:["Na'Far"],mustReplaceNamed:["Na'Far"],replacementTerms:{cost:0,ambassadorOnly:true},incomingTensionReplacementMaximum:3,transferAllReplacementAttachments:true,transferReplacementMarks:true,factionCharacterLoyalty:"Narn",resistancePerFriendlyPlayer:2,powerPerMutualOneRace:true,forbidRacialAgendaPower:true}}),
+  behavior({id:"character.vakal",character:{aftermathPermanentDiplomacyToIntrigue:true}}),
+  behavior({id:"agenda.fulcrum-of-power",agenda:{hidden:false,major:false,blocksStandardVictory:false,neutralNonAlignedSponsorDiscount:1,speciesInnerCircleAllowance:true,leagueTiePower:1}}),
+  behavior({id:"agenda.peaceful-unification",agenda:{hidden:false,major:false,blocksStandardVictory:false,ambassadorOppositionDiplomacy:3,neutralUniqueHighestAbility:1,powerPerIncomingOneRace:true,powerPerAlliance:true}}),
+  behavior({id:"agenda.total-war",symbolicMarks:true,agenda:{hidden:false,major:false,blocksStandardVictory:false,ambassadorAbilityBonus:{ability:"diplomacy",amount:-2},ambassadorMarks:{doom:1},totalWar:true}}),
+  behavior({id:"character.clark-home-ambassador",character:{startingUnrest:2,startingHomeFaction:true,sponsorInnerCircleMinimum:{cardName:"Presidential Coup",minimum:4}}}),
   behavior({ id: "character.commander-ivanova", character: { canReplaceNamed: ["Susan Ivanova"], mustReplaceNamed: ["Susan Ivanova"], transferReplacementAttachments: true, activated: { rotate: true, target: "character", targetPrintedRace: "Human", validateTargets: true, ops: [{ op: "continuousAbility", ability: "leadership", amount: 1, until: "endOfTurn" }] } } }),
   behavior({ id: "character.kelsey", character: { cannotAttackMundaneRace: "Human" } }),
   behavior({ id: "character.ambitious-captain", character: { cannotSustainLeadingDamagedFleet: true } }),

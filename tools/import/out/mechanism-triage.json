@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-30T21:37:01.218Z",
+  "generatedAt": "2026-10-31T06:36:40.168Z",
   "ownerCards": 1729,
   "bucketCounts": {
     "damage-attack": 327,
@@ -22,18 +22,18 @@
     "reversal": 6
   },
   "waveCounts": {
-    "activated": 411,
+    "activated": 414,
     "simple-events": 251,
     "conflict-aftermath": 406,
-    "blocked": 263,
-    "replace-attach": 307,
+    "blocked": 261,
+    "replace-attach": 306,
     "politics": 44,
     "vanilla": 45,
     "reversal-uncommon": 2
   },
   "primitiveCounts": {
-    "covered": 1182,
-    "needs-review": 546,
+    "covered": 1188,
+    "needs-review": 540,
     "needs-new-primitive": 1
   },
   "decisionGateCounts": {},
@@ -42,8 +42,8 @@
     "reversal"
   ],
   "pool": {
-    "enabledCount": 1182,
-    "blockedCount": 534,
+    "enabledCount": 1188,
+    "blockedCount": 528,
     "overlayLinkedCount": 13,
     "fullyMapped": true
   },
@@ -5485,12 +5485,12 @@
         "damage-attack",
         "sponsorship-replace"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
-      "suggestedWave": "replace-attach",
-      "proposedBehaviorId": null,
+      "suggestedWave": "activated",
+      "proposedBehaviorId": "character.councilor-nafar",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 288,
@@ -10565,12 +10565,12 @@
         "vote-isa-war-civil",
         "agenda"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
       "suggestedWave": "politics",
-      "proposedBehaviorId": null,
+      "proposedBehaviorId": "agenda.fulcrum-of-power",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 558,
@@ -20274,12 +20274,12 @@
       "buckets": [
         "agenda"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
       "suggestedWave": "blocked",
-      "proposedBehaviorId": null,
+      "proposedBehaviorId": "agenda.peaceful-unification",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 1078,
@@ -29225,12 +29225,12 @@
         "marks",
         "agenda"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
       "suggestedWave": "blocked",
-      "proposedBehaviorId": null,
+      "proposedBehaviorId": "agenda.total-war",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 1551,
@@ -30418,12 +30418,12 @@
       "buckets": [
         "aftermath-targeting"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
-      "suggestedWave": "blocked",
-      "proposedBehaviorId": null,
+      "suggestedWave": "activated",
+      "proposedBehaviorId": "character.vakal",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 1614,
@@ -31945,12 +31945,12 @@
       "buckets": [
         "complex-unclassified"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
-      "suggestedWave": "blocked",
-      "proposedBehaviorId": null,
+      "suggestedWave": "activated",
+      "proposedBehaviorId": "character.clark-home-ambassador",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 1693,

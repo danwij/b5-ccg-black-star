@@ -1,0 +1,34 @@
+{
+  "runs": [
+    {
+      "seed": 23,
+      "decisionLimit": 400,
+      "seatOrder": [
+        "human",
+        "narn"
+      ],
+      "status": "manually-aborted",
+      "reason": "Prolonged execution without intermediate progress output; no settled result or accepted-command count recovered. Do not count as loss, draw, rejection, or completed game."
+    },
+    {
+      "seed": 23,
+      "decisionLimit": 400,
+      "seatOrder": [
+        "narn",
+        "human"
+      ],
+      "status": "manually-aborted",
+      "reason": "Prolonged execution without intermediate progress output; no settled result or accepted-command count recovered. Do not count as loss, draw, rejection, or completed game."
+    }
+  ],
+  "excludedLaunch": {
+    "seed": 29,
+    "seatOrder": [
+      "narn",
+      "human"
+    ],
+    "decisionLimit": 200,
+    "status": "startup-error",
+    "reason": "Concurrent unrelated engine edit temporarily contained invalid syntax. No match result."
+  }
+}

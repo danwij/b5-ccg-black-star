@@ -14811,7 +14811,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Replace Na'Far if he is your ambassador and each race being played has a tension toward you of 3 or less. Transfer all attached cards and marks. Councilor Na'Far gains +1 damage resistance for every player whose race has a tension toward you of 2 or less. Count +1 power for each race being played with whom you have mutual tensions of 1. All characters you control are loyal to the Narn race (ignore their other racial loyalties). You may not count power from race-specific agendas."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.councilor-nafar"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "councilor_na'far.webp"
@@ -14828,9 +14830,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.councilor-nafar; docs/near-ready-decks-five.md; phase4-near-ready-decks-five.test.ts; near-ready-decks-five-choice.test.ts; five-layer card matrix; R1 species, tensions, aftermaths and war; R2:p26:e2-e8,p45:e4-e7,p87:e9-e10,p126:e7-e9,p131:e8-e9.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -28635,7 +28637,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Your cost to sponsor Neutral and Non-Aligned characters is reduced by 1.  You may apply additional influence each turn equal to the number of different Non-Aligned species in your Inner Circle.  Each time there is a Babylon 5 vote and the Non-Aligned vote breaks a tie, gain +1 power."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.fulcrum-of-power"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "fulcrum_of_power.webp"
@@ -28652,9 +28656,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, vote-isa-war-civil, agenda] wave=politics",
+    "coverageNote": "Enabled published-original-v1: agenda.fulcrum-of-power; docs/near-ready-decks-five.md; phase4-near-ready-decks-five.test.ts; near-ready-decks-five-choice.test.ts; five-layer card matrix; R1 species, tensions, aftermaths and war; R2:p26:e2-e8,p45:e4-e7,p87:e9-e10,p126:e7-e9,p131:e8-e9.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -38398,7 +38402,9 @@
     "primaryType": "character",
     "subtypes": [],
     "printedRace": "Non-Aligned",
-    "species": [],
+    "species": [
+      "Abbai"
+    ],
     "personalityKey": "owner-personality-746",
     "identityKey": "owner:746",
     "printedCost": 6,
@@ -38436,7 +38442,7 @@
       "published-original-v1": "enabled"
     },
     "coverageNote": "Owner printing 746 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
-    "startingAmbassador": false,
+    "startingAmbassador": true,
     "raceRestricted": true,
     "damageResistance": false,
     "marksGranted": {},
@@ -41027,7 +41033,9 @@
     "primaryType": "character",
     "subtypes": [],
     "printedRace": "Non-Aligned",
-    "species": [],
+    "species": [
+      "Brakiri"
+    ],
     "personalityKey": "owner-personality-796",
     "identityKey": "owner:796",
     "printedCost": 6,
@@ -41066,7 +41074,7 @@
       "published-original-v1": "enabled"
     },
     "coverageNote": "Enabled published-original-v1: character.lethke-zum-bartrado; docs/advanced-hidden-inspection-five.md; phase4-advanced-hidden-five.test.ts; phase4-contingency-teep-inspection-foundation.test.ts; advanced-hidden-five-choice.test.ts; R1 Base/Teep/ownership/costs/attacks; R2:p24:e5,p63:e5-e7,p123:e8,p126:e12,p128:e11; REV03.",
-    "startingAmbassador": false,
+    "startingAmbassador": true,
     "raceRestricted": true,
     "damageResistance": false,
     "marksGranted": {},
@@ -55448,7 +55456,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Your ambassador gains +3 Diplomacy while opposing conflicts targeting your faction. Neutral characters you control gain +1 to their highest ability. Count each race that has a tension toward you of 1 as 1 power, and count each state of alliance you are in as 1 power."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.peaceful-unification"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "peaceful_unification.webp"
@@ -55465,9 +55475,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[agenda] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: agenda.peaceful-unification; docs/near-ready-decks-five.md; phase4-near-ready-decks-five.test.ts; near-ready-decks-five-choice.test.ts; five-layer card matrix; R1 species, tensions, aftermaths and war; R2:p26:e2-e8,p45:e4-e7,p87:e9-e10,p126:e7-e9,p131:e8-e9.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -79680,7 +79690,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Your ambassador loses 2 Diplomacy and gains a Doom Mark, but gains +2 Leadership while you are at war.  If a war conflict you initiate is contested but successful, you gain +1 influence and your target loses 1 influence.  While opposing your conflicts or attacking your fleets, all other players' fleets gain +1 Military."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.total-war"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "total_war.webp"
@@ -79697,9 +79709,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, agenda] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: agenda.total-war; docs/near-ready-decks-five.md; phase4-near-ready-decks-five.test.ts; near-ready-decks-five-choice.test.ts; five-layer card matrix; R1 species, tensions, aftermaths and war; R2:p26:e2-e8,p45:e4-e7,p87:e9-e10,p126:e7-e9,p131:e8-e9.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -82921,7 +82933,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Whenever Kha'Ri Officer's Diplomacy increases as a result of an Aftermath, he gains an equal permanent increase to his Intrigue."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.vakal"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "va'kal.webp"
@@ -82938,9 +82952,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.vakal; docs/near-ready-decks-five.md; phase4-near-ready-decks-five.test.ts; near-ready-decks-five-choice.test.ts; five-layer card matrix; R1 species, tensions, aftermaths and war; R2:p26:e2-e8,p45:e4-e7,p87:e9-e10,p126:e7-e9,p131:e8-e9.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -87032,7 +87046,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Your faction's unrest begins at 2. You cannot play Presidential Coup unless you have at least 4 Inner Circle characters."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.clark-home-ambassador"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "william_morgan_clark_(ambassador).webp"
@@ -87049,10 +87065,10 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
-    "startingAmbassador": false,
+    "coverageNote": "Enabled published-original-v1: character.clark-home-ambassador; docs/clark-home-ambassador.md; clark-home.test.ts; five-layer card matrix; R1 Home Factions; R2:p139:e8.",
+    "startingAmbassador": true,
     "raceRestricted": true,
     "damageResistance": false,
     "marksGranted": {},

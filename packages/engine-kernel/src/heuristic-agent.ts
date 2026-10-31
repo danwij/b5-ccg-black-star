@@ -8,7 +8,7 @@ export interface ScoredAgentOption { id: string; score: number; reason: string }
 /** First deterministic baseline. Scores are preferences, not forecasts or simulated rules. */
 export class HeuristicAgent implements DecisionAgent {
   agentType = "heuristic";
-  agentVersion = "0.1.0";
+  agentVersion = "0.4.0";
   private readonly definitions: Map<string, CardDefinition>;
   private readonly fallback = new LegalPassAgent();
 
@@ -52,15 +52,79 @@ export class HeuristicAgent implements DecisionAgent {
     const standardEligible = !view.globals.shadowWar && !agendas.some(card => this.behavior(card)?.agenda?.blocksStandardVictory);
     const preserveLead = own.power >= view.manifest.victoryPower && (standardEligible ? own.power > leader : own.power >= leader + view.manifest.majorMargin);
     const cost = (card: PublicCard) => card.printedCost ?? (card.definitionId ? this.definitions.get(card.definitionId)?.printedCost : 0) ?? 0;
+    const desiredMargin = (conflict: typeof view.conflicts[number]) => {
+      const strength = conflict.currentStrength;
+      if (!strength) return undefined;
+      const available = decision.options.filter(option => option.id.startsWith("support:") && option.id.endsWith(`:${conflict.id}`))
+        .reduce((sum, option) => sum + (cardByRef.get(option.id.split(":")[1]) ? this.ability(cardByRef.get(option.id.split(":")[1])!, conflict.type) : 0), 0);
+      const bonus = strength.bonusMargin;
+      return bonus && strength.support + available - strength.opposition >= bonus ? Math.max(strength.requiredMargin, bonus) : strength.requiredMargin;
+    };
+    // Estimates only simple positive temporary boosts; the engine supplies legal targets.
+    const boostValue = (source: PublicCard | undefined, target: PublicCard, requireSupportOption: boolean): number => {
+      const event = this.behavior(source)?.event;
+      if (!event || !["character", "controlled-character"].includes(event.target) ||
+          !Object.keys(event).every(key => ["target", "influenceCost", "ops"].includes(key)) ||
+          (event.influenceCost ?? 0) > own.availableInfluence || !event.ops.length ||
+          target.controllerSeat !== view.recipient || target.rotated || target.neutralized || target.primaryType !== "character" ||
+          !event.ops.every(op => op.op === "continuousAbility" && op.until === "endOfTurn" && op.amount > 0 &&
+            Object.keys(op).every(key => ["op", "ability", "amount", "until", "perMark", "perMarkAmount"].includes(key)))) return 0;
+      let value = 0;
+      for (const conflict of view.conflicts) {
+        const current = conflict.currentStrength;
+        if (!current || conflict.faceDown || conflict.status !== "initiated" || conflict.initiatorSeat !== view.recipient ||
+            (requireSupportOption && !decision.options.some(option => option.id === `support:${target.viewRef}:${conflict.id}`))) continue;
+        const base = this.ability(target, conflict.type);
+        const gain = event.ops.reduce((sum, op) => sum + (op.op === "continuousAbility" && op.ability === conflict.type
+          ? op.amount + (op.perMark ? (target.marks[op.perMark] ?? 0) * (op.perMarkAmount ?? 0) : 0) : 0), 0);
+        const margin = current.bonusMargin && current.support - current.opposition + base + gain >= current.bonusMargin
+          ? Math.max(current.requiredMargin, current.bonusMargin) : current.requiredMargin;
+        const deficit = margin - (current.support - current.opposition);
+        if (base > 0 && deficit > base && base + gain >= deficit) value = Math.max(value, 125 - (base + gain - deficit) / 10 - (event.influenceCost ?? 0));
+      }
+      return value;
+    };
+    const recruitmentValue = (card: PublicCard, price: number) => 65 + this.value(card) * 2 - price * 3;
+    const usefulSupport = (ref: string) => view.conflicts.some(conflict => conflict.initiatorSeat === view.recipient && conflict.status === "initiated" && conflict.currentStrength &&
+      conflict.currentStrength.support - conflict.currentStrength.opposition < (desiredMargin(conflict) ?? 1) && decision.options.some(option => option.id === `support:${ref}:${conflict.id}`));
     const ranked = decision.options.map((option): ScoredAgentOption => {
       const [action, ref, conflictId] = option.id.split(":");
       const card = cardByRef.get(ref), behavior = this.behavior(card);
       const result = (score: number, reason: string) => ({ id: option.id, score, reason });
       if (["pass", "decline", "none", "abstain", "sustain:none"].includes(option.id)) return result(preserveLead && decision.kind === "action" ? 200 : 0, "Preserve resources and readiness");
       if (decision.kind === "action" || decision.kind === "mercenary-action") {
+        if (action === "assist" && card && option.assistant) {
+          const preview = option.assistant, ambassador = cardByRef.get(preview.ambassadorRef);
+          if (!ambassador || ambassador.neutralized || ambassador.rotated) return result(-10, "Preserve assistant when the ambassador is unavailable");
+          if (conflictId === "abilities") {
+            for (const conflict of view.conflicts) {
+              const current = conflict.currentStrength;
+              if (!current || conflict.faceDown || conflict.status !== "initiated" || conflict.initiatorSeat !== view.recipient ||
+                  !decision.options.some(entry => entry.id === `support:${ambassador.viewRef}:${conflict.id}`)) continue;
+              const gain = preview.abilityBonuses[conflict.type as AbilityName] ?? 0;
+              const direct = decision.options.some(entry => entry.id === `support:${card.viewRef}:${conflict.id}`) ? this.ability(card, conflict.type) : 0;
+              const base = this.ability(ambassador, conflict.type);
+              const margin = current.bonusMargin && current.support - current.opposition + base + gain >= current.bonusMargin ? Math.max(current.requiredMargin, current.bonusMargin) : current.requiredMargin;
+              const deficit = margin - (current.support - current.opposition);
+              if (gain > direct && base > 0 && deficit > base && deficit <= base + gain) return result(120, "Assist when the ambassador bonus beats direct participation and reaches a reward margin");
+            }
+          }
+          if (conflictId === "discount" && !usefulSupport(card.viewRef) && !usefulSupport(ambassador.viewRef)) {
+            let best = 0;
+            for (const recruit of preview.discountedRecruitment) {
+              const candidate = cardByRef.get(recruit.cardRef);
+              const quotes = decision.options.find(entry => entry.id === `sponsor:${recruit.cardRef}`)?.sponsorshipQuotes;
+              if (!candidate || !quotes?.length || candidate.primaryType !== "character") continue;
+              const currentCost = Math.min(...quotes.map(quote => quote.cost));
+              if (recruit.cost < currentCost && recruitmentValue(candidate, currentCost) > 0) best = Math.max(best, Math.min(100, recruitmentValue(candidate, recruit.cost) + 5));
+            }
+            if (best > 0) return result(best, "Discount an offered useful recruit while preserving needed conflict participants");
+          }
+          return result(-10, "Keep assistant ready when assistance offers no demonstrated benefit");
+        }
         if (option.id === "build") return result(85, "Grow permanent influence before the build ceiling");
         if (action === "sponsor" && card) {
-          if (card.primaryType === "character") return result(65 + this.value(card) * 2 - cost(card) * 3, "Recruit useful abilities at an estimated printed cost");
+          if (card.primaryType === "character") return result(recruitmentValue(card, option.sponsorshipQuotes?.length ? Math.min(...option.sponsorshipQuotes.map(quote => quote.cost)) : cost(card)), "Recruit useful abilities using offered sponsorship costs");
           if (card.primaryType === "agenda") return result(agendas.length || behavior?.agenda?.major ? -50 : 95, "Establish an ordinary agenda; avoid speculative replacement");
           if (card.primaryType === "location") return result(35 - cost(card), "Develop a permanent location");
           if (card.primaryType === "fleet") return result(mine.some(entry => entry.primaryType === "fleet") ? -5 : 25 - cost(card), "Keep one fleet for defense");
@@ -70,15 +134,22 @@ export class HeuristicAgent implements DecisionAgent {
         if ((action === "support" || action === "oppose") && card) {
           const conflict = view.conflicts.find(entry => entry.id === conflictId);
           if (!conflict || conflict.faceDown) return result(-20, "Unknown conflict outcome");
+          const current = conflict.currentStrength;
+          if (!current) return result(-20, "No public current-strength estimate; do not use resolved totals");
           const strength = this.ability(card, conflict.type);
-          if (action === "support" && conflict.initiatorSeat === view.recipient && conflict.support <= conflict.opposition) return result(110 + Math.min(strength, conflict.opposition - conflict.support + 1), "Secure a lead in our conflict");
+          const deficit = (desiredMargin(conflict) ?? 1) - (current.support - current.opposition);
+          if (action === "support" && conflict.initiatorSeat === view.recipient && deficit > 0) return result(110 - Math.abs(strength - deficit) / 10, "Commit toward the current reward margin, limiting excess strength");
           const rival = view.factions.find(faction => faction.seatId === conflict.initiatorSeat);
-          if (action === "oppose" && conflict.initiatorSeat !== view.recipient && rival && rival.power >= view.manifest.victoryPower - 2 && conflict.opposition < conflict.support) return result(115 + strength, "Deny a near-victory rival's conflict");
+          if (action === "oppose" && conflict.initiatorSeat !== view.recipient && rival && rival.power >= view.manifest.victoryPower - 2 && current.opposition < current.support) return result(115 + strength, "Deny a near-victory rival's conflict");
           return result(-10, "Keep unused participants ready");
         }
         if (action === "activate" && behavior?.agenda?.activated?.fixedRewardSupport) {
-          const useful = view.conflicts.some(conflict => !conflict.faceDown && conflict.initiatorSeat === view.recipient && conflict.status === "initiated" && conflict.support <= conflict.opposition && conflict.type === behavior.agenda!.activated!.conflictType);
+          const useful = view.conflicts.some(conflict => !conflict.faceDown && conflict.initiatorSeat === view.recipient && conflict.status === "initiated" && conflict.currentStrength && conflict.currentStrength.support - conflict.currentStrength.opposition < (desiredMargin(conflict) ?? 1) && conflict.type === behavior.agenda!.activated!.conflictType);
           return result(useful ? 130 : -10, "Use agenda support before rotating a character");
+        }
+        if (action === "play" && card && option.targetRefs) {
+          const value = Math.max(0, ...option.targetRefs.map(ref => cardByRef.has(ref) ? boostValue(card, cardByRef.get(ref)!, true) : 0));
+          if (value > 0) return result(value, "Boost a legal ready participant to close the visible winning deficit");
         }
         if (action === "play" && behavior?.event?.target === "none") {
           const benefit = this.reward(behavior.event.ops);
@@ -102,8 +173,16 @@ export class HeuristicAgent implements DecisionAgent {
       }
       if (decision.kind === "sponsor-destination") return result(option.id === view.recipient ? 100 : -10, "Keep recruitment in our faction");
       if (decision.kind === "vote" && option.id === "yes" && view.conflicts.some(conflict => conflict.initiatorSeat === view.recipient && conflict.won)) return result(15, "Support a vote following our successful conflict");
+      if (decision.kind === "sponsor-pick" && option.influenceCost !== undefined) {
+        const sponsor = cardByRef.get(option.id);
+        return result(1000 - option.influenceCost * 4 - (sponsor ? 0.1 + this.value(sponsor) / 100 : 0), "Use the cheapest offered sponsor, preserving readiness on ties");
+      }
       if (decision.kind === "sponsor-pick" && option.id === "faction") return result(100, "Preserve character readiness with faction sponsorship");
       const selected = cardByRef.get(option.id);
+      if (selected && decision.kind === "target" && decision.sourceRef) {
+        const value = boostValue(cardByRef.get(decision.sourceRef), selected, false);
+        if (value > 0) return result(value, "Target our ready character that can close the conflict deficit");
+      }
       if (selected && decision.kind === "sponsor-pick") return result(30 - this.value(selected), "Rotate the least versatile available sponsor");
       if (selected && decision.kind === "list") return result(-this.value(selected), "Conservative mandatory card selection");
       // Target decisions can identify public conflicts directly (for agenda support).

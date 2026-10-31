@@ -228,6 +228,16 @@ export interface CommandResult {
 }
 
 export interface ChoiceOption {
+  sponsorshipQuotes?: Array<{ sponsorRef: string; cost: number }>;
+  influenceCost?: number;
+  assistant?: {
+    ambassadorRef: string;
+    abilityBonuses: Partial<Record<AbilityName, number>>;
+    discountedRecruitment: Array<{ cardRef: string; cost: number }>;
+  };
+
+  /** Public legal targets for simple character events; absent means no preview. */
+  targetRefs?: string[];
   id: string;
   label: string;
 }
@@ -244,6 +254,8 @@ export interface VisualPlacementRequest {
 }
 
 export interface LegalDecisionDescription {
+  /** Own event being targeted, visible only to its chooser. */
+  sourceRef?: string;
   decisionId: string;
   kind: string;
   optional: boolean;
@@ -329,6 +341,10 @@ export interface SeatObservation {
   politicalEffects?:Array<{id:string;kind:"armistice"|"skip-ready"|"council-vote";actorSeat:string;targetSeat?:string;turn?:number;voteId?:string}>;
   diplomaticRules?:Array<{id:string;kind:"cease-fire"|"war-cost";warOnly?:boolean;pair:[string,string];startsOnTurn:number;untilTurn?:number;warIds?:string[]}>;
   conflicts: Array<{
+    /** Committed strength now; excludes future decisions and resolution-only modifiers.
+     * Absent for concealed sources, hidden/multiside or non-initiated conflicts.
+     * Stored support/opposition below remain resolved totals. */
+    currentStrength?: { basis: "current-phase"; support: number; opposition: number; requiredMargin: number; bonusMargin?: number };
     pairTargets?:[string,string];
     elderTarget?: "shadow"|"vorlon";
     appliedStrength?: Array<{ role: "support" | "oppose"; amount: number; sideSeat: string | null; sourceViewRef: string }>;

@@ -1,13 +1,13 @@
 # Generated blocked-card inventory
 
-Generated: 2026-10-30T21:37:01.306Z
+Generated: 2026-10-31T06:36:43.320Z
 
 ## Totals
 
 | State | Count |
 | --- | ---: |
-| Enabled | 1182 |
-| Blocked | 534 |
+| Enabled | 1188 |
+| Blocked | 528 |
 | Overlay-linked (normalized) | 13 |
 | Owner printings | 1729 |
 
@@ -16,8 +16,8 @@ Generated: 2026-10-30T21:37:01.306Z
 - **conflict**: 129
 - **event**: 102
 - **enhancement**: 86
-- **character**: 74
-- **agenda**: 49
+- **character**: 71
+- **agenda**: 46
 - **aftermath**: 38
 - **contingency**: 23
 - **group**: 13
@@ -26,24 +26,24 @@ Generated: 2026-10-30T21:37:01.306Z
 
 ## Blocked by triage bucket (multi-label)
 
-- **influence-economy**: 172
+- **influence-economy**: 170
 - **activated-rotate**: 157
-- **marks**: 132
+- **marks**: 131
 - **conflict-declare**: 129
-- **sponsorship-replace**: 126
-- **damage-attack**: 94
+- **sponsorship-replace**: 124
+- **damage-attack**: 93
 - **enhancement-attach**: 75
-- **aftermath-targeting**: 74
-- **agenda**: 74
-- **vote-isa-war-civil**: 45
+- **aftermath-targeting**: 73
+- **agenda**: 71
+- **vote-isa-war-civil**: 44
 - **search-shuffle**: 39
 - **contingency**: 34
-- **complex-unclassified**: 25
+- **complex-unclassified**: 24
 - **psi-corps**: 11
 
 ## Blocked by reason class
 
-- **needs-manual-worksheet**: 534
+- **needs-manual-worksheet**: 528
 
 ## Sample blocked rows (first 80 by type then name)
 
@@ -98,7 +98,6 @@ Generated: 2026-10-30T21:37:01.306Z
 | agenda | Force Majeure | — | Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, agenda] wave=replace-attach |
 | agenda | Forced Evolution | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, activated-rotate, agenda] wave=blocked |
 | agenda | Forging Alliances | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, agenda] wave=replace-attach |
-| agenda | Fulcrum of Power | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, vote-isa-war-civil, agenda] w |
 | agenda | Full Mobilization | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, activated-rotate, agenda] wav |
 | agenda | Gather Rebels | — | Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, agenda] wave=replace-attach |
 | agenda | Hand of Valen | — | Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, agenda] wave=replace-attach |
@@ -117,7 +116,6 @@ Generated: 2026-10-30T21:37:01.306Z
 | agenda | Onslaught | — | Blocked: Needs manual behavior worksheet. buckets=[search-shuffle, activated-rotate, agenda] wave=blocked |
 | agenda | Order Above All | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, activated-rotate, agenda] wave=blocked |
 | agenda | Our Own People First | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, agenda] wave=replace-attach |
-| agenda | Peaceful Unification | — | Blocked: Needs manual behavior worksheet. buckets=[agenda] wave=blocked |
 | agenda | Playing Both Sides | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, sponsorship-replace, agenda] wave=replace-a |
 | agenda | Power Supreme | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, agenda] wave=blocked |
 | agenda | Rise of the Republic | — | Blocked: Needs manual behavior worksheet. buckets=[agenda] wave=blocked |
@@ -129,5 +127,7 @@ Generated: 2026-10-30T21:37:01.306Z
 | agenda | Steal Babylon 4 | — | Blocked: Needs manual behavior worksheet. buckets=[search-shuffle, aftermath-targeting, activated-rotate, agenda] wave=b |
 | agenda | Subvert the Nexus | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, activated-rotate, agenda] wave=blocked |
 | agenda | Telepath Colony | — | Blocked: Needs manual behavior worksheet. buckets=[activated-rotate, agenda] wave=blocked |
+| agenda | Terror Tactics | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, activated-rotate, agenda] wav |
+| agenda | The Corps Is Mother | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, psi-corps, activated-rotate,  |
 
-_Full blocked set: 534 definitions in owner-pool.json with coverage blocked._
+_Full blocked set: 528 definitions in owner-pool.json with coverage blocked._

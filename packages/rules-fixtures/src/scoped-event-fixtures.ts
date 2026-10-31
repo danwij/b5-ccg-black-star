@@ -52,7 +52,9 @@ export function probeScopedEvent(definition: CardDefinition, counterpart?: CardD
   if (definition.id === "owner:766") expect(factionOf(s.engine, NARN).appliedInfluence - before).toBe(6);
   if (definition.id === "owner:1389") expect(factionOf(s.engine, NARN).appliedInfluence - before).toBe(Math.floor(hand / 3));
   if (definition.id === "owner:924") {
-    for (const mark of ["destiny","doom","conspiracy","strife","shadow","vorlon"] as const) expect(s.engine["markTotal"](s.target,mark)).toBe(marks[mark]-(marks[mark]>=2?1:0));
+    // R1 cannot precedence; R2:p128:e3/e7: Ulkesh prevents Vorlon purges, including compulsory effects.
+    const blocked=getBehavior(s.targetDef.behaviorRefsByRuleset["published-original-v1"])?.character?.blockPurgeMarksWhileInPlay??[];
+    for (const mark of ["destiny","doom","conspiracy","strife","shadow","vorlon"] as const) expect(s.engine["markTotal"](s.target,mark)).toBe(marks[mark]-(marks[mark]>=2&&!blocked.includes(mark)?1:0));
   }
   return s;
 }

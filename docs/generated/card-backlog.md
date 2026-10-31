@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 534 blocked printings; 43 assessed; 491 unreviewed. 161 work packages cover the assessed sample. These are not 161 missing engine primitives.
+Current generated pool: 528 blocked printings; 43 assessed; 485 unreviewed. 162 work packages cover the assessed sample. These are not 162 missing engine primitives.
 
 ## How to use
 
@@ -29,23 +29,43 @@ This order uses reuse and bounded scope within the sample, not a claim about the
 
 ### near-ready-decks-five
 
-Classification: extension-needed. Currently blocked: 5.
+Classification: extension-needed. Currently blocked: 0.
 
-Capability: Next deck-priority candidates: finish Human home politics, Narn home peace and Non-Aligned coalition.
+Capability: Finish Narn home peace and Non-Aligned coalition; advance three war decks.
 
 Cards:
 
-- William Morgan Clark (owner:1692; character; blocked)
-- Councilor Na'Far (owner:287; character; blocked)
-- Va'Kal (owner:1613; character; blocked)
-- Fulcrum of Power (owner:557; agenda; blocked)
-- Peaceful Unification (owner:1077; agenda; blocked)
+- Councilor Na'Far (owner:287; character; enabled)
+- Va'Kal (owner:1613; character; enabled)
+- Fulcrum of Power (owner:557; agenda; enabled)
+- Peaceful Unification (owner:1077; agenda; enabled)
+- Total War (owner:1550; agenda; enabled)
 
-Existing code to inspect: Read-only default-decks.sqlite deck_card/deck and tools/default-decks/seed.json; docs/human-completion-five.md.
+Existing code to inspect: docs/near-ready-decks-five.md; R1 species, tensions, aftermaths and war; R2:p26:e2-e8,p45:e4-e7,p87:e9-e10,p126:e7-e9,p131:e8-e9.
 
-Remaining assessment/work: Not started. After human-completion-five these are exactly the remaining 1+2+2 blockers in three existing decks. Verify source decisions before selecting the next scheduled batch; do not pad with out-of-deck cards or alter deck lists.
+Remaining assessment/work: COMPLETE: full suite 30,904 tests /386 files and all 20,868 matrix cases pass with no failures/skips; 56 owned and 140 expanded selected matrix cases, 89 focused and 132 affected regressions pass, with compiler, both deck tests and the 1729-definition exact-five audit. Pool 1188 enabled /528 blocked /13 linked. Narn home peace and Non-Aligned coalition now submit/open unchanged in both seat orders. Existing enabled 746/796 receive source-guarded starting/species metadata corrections, including normal secondary sponsorship/promotion. Clark 1692 was already enabled and is not counted. No unfinished work; preserve computer-player edits; no commit authorized.
 
-Acceptance focus: Complete every printed clause and choice for William Morgan Clark, Councilor Na'Far, Va'Kal, Fulcrum of Power and Peaceful Unification; source-led legal/illegal/interactions/snapshot/reversal, all five matrix layers, full regressions and exact-five audit.
+Acceptance focus: Live loyalty precedence and replacement transfers; permanent aftermath trigger; native species allowance and decisive League ballots; contextual opposition and fleet bonuses; distinct racial and alliance power, teardown, snapshots and reversal.
+
+### deck-war-finish-candidates
+
+Classification: extension-needed. Currently blocked: 5.
+
+Capability: Next deck-priority candidate group: finish both Minbari fleet decks and share Border Raid with Narn and Centauri decks.
+
+Cards:
+
+- Border Raid (owner:161; conflict; blocked)
+- Conscription (owner:267; event; blocked)
+- War Footing (owner:1654; agenda; blocked)
+- Kalain (owner:745; character; blocked)
+- Coordinated Fire (owner:280; event; blocked)
+
+Existing code to inspect: Actual default-decks.sqlite deck_card and tools/default-decks/seed.json; near-ready-decks-five exact-five audit.
+
+Remaining assessment/work: Planning only, not started. Review Border Raid, Conscription, War Footing, Kalain and Coordinated Fire rulings and shared war/participation mechanisms before selecting. These five occur in existing decks; no out-of-deck padding. Narn-war will still need Na'Kal 962. Centauri pairs share Guarded Resource 609, Rise of the Republic 1253 and Sponsor Rebels 1386.
+
+Acceptance focus: Complete every printed clause and native choice with source-backed legal/illegal/interaction, snapshot/reversal, five matrix layers and full suite; preserve deck lists.
 
 ### human-completion-five
 

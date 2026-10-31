@@ -106,6 +106,8 @@ function toDefinition(face: OwnerCardFace, entry: TriageEntry): CardDefinition {
   const behaviorId = coverage === "enabled" ? mappedBehavior : undefined;
   const text = face.rulesText.trim() || face.boldText.trim() || face.name;
   const note =
+    [287,1613,557,1077,1550].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/near-ready-decks-five.md; phase4-near-ready-decks-five.test.ts; near-ready-decks-five-choice.test.ts; five-layer card matrix; R1 species, tensions, aftermaths and war; R2:p26:e2-e8,p45:e4-e7,p87:e9-e10,p126:e7-e9,p131:e8-e9.` :
+    Number(face.printingId) === 1692 ? `Enabled published-original-v1: ${mappedBehavior}; docs/clark-home-ambassador.md; clark-home.test.ts; five-layer card matrix; R1 Home Factions; R2:p139:e8.` :
     [64,735,1088,1473,1553].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/human-completion-five.md; phase4-human-completion-five.test.ts; human-completion-five-choice.test.ts; R1 States, marks, attacks and resolution; R2:p7:e2-e5,p57:e11-e12,p58:e1-e4,p126:e10.` :
     [3,551,387,515,463].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/lasting-outcomes-five.md; phase4-lasting-outcomes-five.test.ts; lasting-outcomes-five-choice.test.ts; R1 conflict resolution/conversion/economy; R2:p3:e4.` :
     [897,1518,1635,377,1468].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/play-controls-five.md; phase4-play-controls-five.test.ts; play-controls-five-choice.test.ts; R1 costs/blanking/aftermaths; R2:p89:e5,p108:e1.` :
@@ -179,6 +181,8 @@ function toDefinition(face: OwnerCardFace, entry: TriageEntry): CardDefinition {
   const elizabethErrata = face.id==="owner:440" && face.name==="Elizabeth Trent" && face.rulesText.replace(/\s+/g," ").trim()==="If Elizabeth Trent is not in your Inner Circle during the Draw Round, discard a random card from your hand. As an action, you may apply any amount of influence to add +1 support to a target conflict for every point of influence applied.";
   const guerillasVariableCost = face.id === "owner:610" && face.name === "Guerillas" && face.rulesText === "The cost to sponsor this enhancement is equal to the number of players in the game. Each player's power is reduced by an amount equal to 1 less than his Unrest.";
 
+  // R1 Non-Aligned opening: any Species Ambassador; keep the printed bold text intact.
+  const openingSpecies=face.id==="owner:746" && face.name==="Kalika Qwal'mizra" && face.boldText.trim()==="Abbai Ambassador." ? ["Abbai"] : face.id==="owner:796" && face.name==="Lethke Zum Bartrado" && face.boldText.trim()==="Brakiri Ambassador." ? ["Brakiri"] : [];
   return {
     id: face.id,
     printingIds: [`owner:${face.printingId}`],
@@ -186,7 +190,7 @@ function toDefinition(face: OwnerCardFace, entry: TriageEntry): CardDefinition {
     primaryType,
     subtypes: face.subtype ? [face.subtype] : [],
     printedRace: face.race,
-    species: [],
+    species: openingSpecies,
     // R2:p76:e10 (11 Apr 2000): Na'Kal and General Na'Tok share a personality.
     // Na'Toth printings and the explicitly replacing Lady version retain one personality.
     personalityKey: nafarPersonality ? "personality.nafar" : [584,962].includes(Number(face.printingId)) ? "personality.nakal" : [773,964,965].includes(Number(face.printingId)) ? "personality.natoth" : [885, 886].includes(Number(face.printingId)) ? "personality.max-eilerson" : primaryType === "character" ? `owner-personality-${face.printingId}` : null,
@@ -223,7 +227,7 @@ function toDefinition(face: OwnerCardFace, entry: TriageEntry): CardDefinition {
     ],
     coverageByRuleset: { [RULESET]: coverage },
     coverageNote: note,
-    startingAmbassador: (face.id === "owner:959" && /^Starting Narn Home Faction Ambassador\.$/i.test(face.boldText)) || /starting ambassador/i.test(face.boldText) || (face.id === "owner:731" && /^Starting Human Ambassador\.$/i.test(face.boldText)),
+    startingAmbassador: openingSpecies.length>0 || (face.id === "owner:1692" && mappedBehavior === "character.clark-home-ambassador") || (face.id === "owner:959" && /^Starting Narn Home Faction Ambassador\.$/i.test(face.boldText)) || /starting ambassador/i.test(face.boldText) || (face.id === "owner:731" && /^Starting Human Ambassador\.$/i.test(face.boldText)),
     raceRestricted: Boolean(face.race && face.race !== "Neutral" && (["character", "fleet", "group"].includes(primaryType) || [219, 427, 869, 896, 906, 912, 973, 1146, 1731].includes(Number(face.printingId)))),
     damageResistance: false,
     marksGranted: {},

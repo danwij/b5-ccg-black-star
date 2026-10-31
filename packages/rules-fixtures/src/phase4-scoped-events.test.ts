@@ -146,3 +146,8 @@ describe("scoped events / R1 influence; R2 Airlock 2000-05-02, Misdirected 1998-
     expect(s.target.textSuppressions).toHaveLength(2); reverseScoped(s, HUMAN); expect(s.target.textSuppressions).toHaveLength(1);
   });
 });
+
+for(const blanked of [false,true])it(`Misdirected Force respects Ulkesh's Vorlon prohibition; blanked=${blanked} (R2:p128:e3/e7)`,()=>{
+ const s=scopedSetup("owner:924",scopedCard("owner:1573"));s.target.suppressed=blanked;
+ useScoped(s);expect(s.engine["markTotal"](s.target,"vorlon")).toBe(blanked?1:2);expect(s.engine["markTotal"](s.target,"destiny")).toBe(1);expect(s.engine["markTotal"](s.target,"doom")).toBe(1);expect(s.engine["markTotal"](s.target,"strife")).toBe(1);expect(s.engine["markTotal"](s.target,"conspiracy")).toBe(2);
+});

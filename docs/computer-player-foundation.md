@@ -4,6 +4,8 @@ This is a headless controller and validation harness with a first deterministic 
 
 ## Run
 
+For decision traces and the first stall investigation, see [the diagnostic report](computer-player-diagnosis.md). Run `npm run diagnose:computer -- 7 200` to write a reproducible JSON trace without changing the policy.
+
 `npm run smoke:computer -- 7 150 random`
 
 Arguments are match seed, maximum accepted decisions, and Human policy (`pass`, `random` or `heuristic`). Use `npm run smoke:computer -- 7 200 heuristic` for the new policy. The Human seat uses the unchanged 60-card `human-diplomacy` list and its prescribed opening from `tools/default-decks/seed.json`. Exact owner-printing aliases resolve to enabled published definitions. Unsupported printings fail preflight rather than being replaced. Setup uses normal acknowledge, submitDeck and selectOpening commands; opening instance IDs come from the owning seat's projection.
@@ -33,7 +35,21 @@ Randomizing the broader synthetic opponent also exposed offers rejected for miss
 - Seed 7 with 150 random Human decisions reached turn 15, with no rejected commands. Observed kinds: action, discard, buy, response, declare, sustain and aftermath. This samples paths; it does not cover every card combination or prove playing strength.
 - Controller tests cover multiple/zero selections, ordered scripts, reproducibility, stale responses, asynchronous deadlines, invalid responses, input-mutation isolation, indistinguishable hidden-hand states and a mandatory victory checkpoint.
 
-## Heuristic policy 0.1.0
+## Heuristic policy
+
+Version 0.2.0 corrects the use of resolved totals during the Action Round. The engine now supplies optional `currentStrength` with current-phase support, opposition, required reward margin and a declared bonus margin. The authoritative resolver and projection share one pure strength calculation; projection does not resolve the conflict, grant rewards, rotate cards or change match state.
+
+The field is explicitly not a final-resolution prediction: future actions, hidden responses and resolution-only modifiers can change the result. It is withheld for hidden, multiside and non-initiated conflicts, and conservatively whenever concealed in-play sources are present. The player does not substitute stored resolved totals when this estimate is absent. More complete information-set planning remains future work.
+
+The support policy now aims for the required margin, considers a reachable bonus margin, and prefers contributions closer to the deficit. Once the margin is reached it preserves remaining readiness. Agenda support uses the same current estimate. This also avoids rotating characters merely because the stored result fields still contain zero.
+
+Validation: 272 targeted tests passed (20 heuristic/forecast tests and 252 affected controller, setup, politics, conflict and Human-card regressions); TypeScript checking passed. Tests cover no projection side effects, changing neutralization, resolution-only doubling, concealed-state invariance, conservative unavailable estimates, stopping with stale stored totals and continuing toward a reachable bonus margin.
+
+Matched bounded diagnostics against the same passive opponent: seed 7 at 200 decisions improves from influence/power 12/12 at turn 19 to 15/17 at turn 20; support actions fall from 12 to 3. Seed 11 at 120 decisions improves from 11/12 to 13/15, both at turn 12. Both new runs have zero rejected commands. These fixed-budget runs end at different within-turn points and are not matched settled positions or a competitive win-rate estimate. Original traces remain alongside `seed-7-v020.json` and `seed-11-v020.json` in `tools/import/out/computer-diagnostics/`. In the identical seed-7 turn-16 Affirmation of Power conflict, agenda support plus two characters now produces 10 support against zero opposition and receives the bonus reward; the old policy used five characters and finished at 23 support.
+
+Extended seed-7 validation (`seed-7-v020-long.json`, limit 400) finished after 280 accepted decisions on turn 28. The authoritative engine awarded Human a `major-margin` victory at 20 power versus Narn's 7, with neither faction eliminated. Extended seed 11 (`seed-11-v020-long.json`, limit 400) also finished normally: 308 accepted decisions, turn 32, Human `major-margin` victory at 21 power versus 6. Neither faction was eliminated. Both extended runs had zero rejected commands. These demonstrate two complete normal-rule wins against the passive fixture; they are not a competitive-strength or statistical consistency claim.
+
+### Initial policy 0.1.0
 
 `HeuristicAgent` accepts only public card definitions and the ordinary seat decision input. It does not receive an engine, opponents' hands or deck order. It uses generic card types, visible abilities and compiled behavior metadata, not a list of card names or a script for the Human deck. `rank(input)` returns deterministic option scores and short reasons; these are strategic preferences, not engine forecasts.
 
@@ -48,3 +64,74 @@ Verification of the heuristic addition: 39 tests passed across heuristic, contro
 Seed 7 completed 200 accepted heuristic decisions through turn 19, with Human influence/power 12/12 versus the passive Narn fixture's 5/5. The run ended at its decision limit, with no winner. Seed 11 also completed 120 accepted decisions through turn 12, including votes, reaching Human influence/power 11/12 versus 6/6. Neither bounded run finished the match. This is reproducibility and progress evidence only, not a win-rate or skill benchmark.
 
 Next: improve complete-game tactical play and evaluate held-out seeds, seats and decks before calibrating difficulty. Browser/lobby integration, worker isolation, saved-policy recovery and search remain separate milestones.
+
+
+### Active-opponent evaluation
+
+The smoke harness now accepts an independent opponent policy (`pass`, `random`, or `heuristic`); existing calls still default to a passive opponent. Both agents use their own seat observations and submit ordinary commands. The diagnostics harness supports passive or heuristic opposition, records opponent type/version and per-seat accepted/rejected command counts, and captures source provenance before play. Detailed option traces remain Human-seat-private, not an omniscient opponent-hand trace.
+
+Reproduce active play with `npm run smoke:computer -- 7 400 heuristic heuristic`, or retain a diagnostic artifact with `npm run diagnose:computer -- 7 400 tools/import/out/computer-diagnostics/seed-7-active.json heuristic`.
+
+Heuristic 0.2.0 against the active synthetic Phase-2 Narn deck completed both exploratory matches without rejected commands:
+
+- Seed 7: 287 accepted decisions, turn 28, Human Standard Victory at 20 power versus Narn's 13.
+- Seed 11: 232 accepted decisions, turn 23, Human Standard Victory at 20 power versus Narn's 13.
+- Fresh seed 19: 120 accepted decisions (59 Human, 61 Narn), turn 12, Human influence/power 15/17 versus Narn 13/13. Decision-limit stop, no winner, zero rejected commands for either seat.
+
+The two completed artifacts were generated before the additional per-seat counters were added; their successful runner results account for accepted decisions and any command rejection would have stopped the run. Seed 19 includes the expanded metadata. All three traces are in `tools/import/out/computer-diagnostics/` with `-active.json` filenames.
+
+Validation: 10 smoke/diagnostic tests passed and TypeScript checking passed. Tests compare traced and untraced seeded matches against both policies, verify active opponent development, reconcile per-seat command counts, and reject unknown policies.
+
+These runs establish completion against an active fixture, not balanced-deck strength or calibrated difficulty. Seats have not been rotated and the synthetic Narn deck is not a competitive curated deck. Remaining investigation candidates include ignored Popular Support and character activations: seed 11 ignored Popular Support on 31 passing decisions and had seven sampled turns without a new influence/power high. These counts do not prove an available winning combination. Next tactical work should add focused scenarios for useful targeted enhancements and character abilities before changing their action scores.
+
+
+### Temporary ability boosts (policy 0.3.0)
+
+The heuristic now recognizes simple positive, end-of-turn character ability events through compiled behavior metadata. It uses a boost only when a legal ready character can close an observed own-conflict winning deficit or reach an achievable bonus reward margin. Target marks contribute to the estimate, including Popular Support's Destiny scaling. It retains the event when ordinary strength already suffices, the bonus remains out of reach, or the engine withholds current conflict strength. This is a local heuristic estimate, not simulation of future responses or all ability modifiers.
+
+`ChoiceOption.targetRefs` supplies optional public, affordable target references for simple character events. The preview and ordinary event execution share the engine's target-filtering helper. `LegalDecisionDescription.sourceRef` identifies the event during its target choice for the chooser only. The policy selects an offered friendly target using this context; it does not parse labels, inspect private continuations, or retain a target plan outside the match. Missing metadata leaves existing conservative fallback behavior intact.
+
+Nine new scenarios cover real event play, mark scaling, actual support after the boost, target selection across snapshot restore, unavailable/insufficient/unnecessary boosts, enemy and rotated targets, bonus thresholds, and hidden-hand/deck-order invariance. Existing heuristic/combat tests and 339 controller, event, Human-card, forecast and harness regressions passed (387 distinct tests in total). Character activations, assistant planning, complex effects, participant boosts after commitment, and multi-action combinations remain outside this increment.
+
+
+TypeScript checking and `git diff --check` passed. The final-policy seed-19 active run (`seed-19-active-v030-final.json`) reached its 120-decision limit on turn 12 with no rejections: Human 15 influence/17 power, Narn 13/13, no winner. It used no boost and matches the 0.2.0 bounded result. Preliminary `-v030.json` artifacts precede the added bonus-margin preference; use `-v030-final.json` artifacts for the final policy and compare their captured source hashes.
+
+
+The final-policy seed-11 active run (`seed-11-active-v030-final.json`) completed on turn 21 after 219 accepted decisions (105 Human, 114 Narn), with zero rejections. Human won by Standard Victory at 20 power versus Narn's 13. Popular Support was selected on turn 8. The same seeded 0.2.0 matchup finished on turn 23 after 232 decisions. This is an improvement in one exploratory seeded matchup against a synthetic opponent, not a general win-rate or difficulty calibration claim.
+
+
+### Assistant planning (policy 0.4.0)
+
+The player compares direct conflict participation with the engine-provided ambassador ability bonus. It assists only when the bonus exceeds the assistant's available direct contribution and lets a ready, legally participating ambassador reach a visible winning or bonus reward margin. It preserves direct participation when assistance offers no strength advantage. This increment models native assistant actions, including improved assistants; arbitrary character activations remain unmodeled.
+
+For recruitment, structured sponsorship quotes replace printed-price estimates where available. The player uses an assistant discount when it lowers the cheapest offered price of a useful, currently affordable character, provided neither assistant nor ambassador is needed for an unresolved own conflict. It subsequently chooses the cheapest offered sponsor and favors faction sponsorship on equal prices. The engine now retains a sponsor choice when an ambassador discount beats faction sponsorship; previously automatic faction sponsorship could bypass that saving. Discount previews use the same cost calculator as payment, and ability previews share the assistant execution helper. No privileged state enters the policy.
+
+The previews deliberately cover already-offered recruits. The player does not yet search discount chains to unlock an unaffordable card, predict future opposing responses, boost already-committed ambassadors, or plan sustained assistance across turns. The new choice metadata is additive; missing previews retain the earlier conservative behavior.
+
+Validation: 367 distinct tests passed across assistant, home-assistant, command-support, agenda-economy, ability-state, heuristic and harness suites. Seven focused tests cover Susan's discount through actual recruitment/payment, cheaper ambassador versus faction sponsorship, snapshot recovery, direct participation, improved ability assistance, no useful saving, conflict readiness, equal-cost sponsors, and hidden-state invariance. TypeScript checking passed after extracting the sponsor options into an explicitly typed local array to avoid an internal compiler error; no compiler dependency was changed.
+
+Seed 19 (`seed-19-active-v040.json`) accepted all 120 decisions with no rejections, stopping on turn 11 at Human influence/power 15/16 versus Narn 13/13, with no winner. Susan used the discount on turns 10 and 11. The earlier policy reached turn 12 within this decision budget; assistance adds actions, so these are not matched settled positions or evidence of a strength regression.
+
+
+Seed 11 (`seed-11-active-v040.json`) finished normally on turn 21 with Human Standard Victory, 20 power versus Narn's 13. All 229 decisions were accepted (109 Human, 120 Narn). Susan's six discount actions were each followed by recruitment on the next Human action. The previous 0.3.0 policy also won on turn 21, in 219 decisions: this run verifies useful assistant sequences and completion, not a faster victory. Benchmark artifacts capture the equivalent gameplay implementation before the type-only sponsor-options extraction.
+
+
+Seed 7 (`seed-7-active-v040.json`) also finished normally: turn 28, Human Standard Victory at 20 power versus Narn's 13, 293 accepted decisions (136 Human, 157 Narn), six Human assistant actions and zero rejections. The earlier 0.2.0 active run finished on the same turn in 287 decisions; this is a completion check, not an isolated comparison against 0.3.0. Both full runs still use the synthetic Narn fixture in fixed seats. A second fully supported curated deck and seat rotation remain necessary before difficulty calibration.
+
+
+### Curated opponent and seat rotation
+
+The harness accepts `ComputerMatchOptions.opponentDeckId` and `reverseSeats`. It resolves every printing and submits both unchanged deck lists through normal validation and opening selection. Required rule packages and faction designations come from the saved lists; an unsupported printing stops setup. Specialized secondary-ambassador/conversion setup is rejected explicitly rather than guessed.
+
+The second supported curated list is `human-home-politics`, enabled by completing Clark (`owner:1692`); see `docs/clark-home-ambassador.md`. Neither list was edited or padded. The benchmark matches Human Diplomacy against Human Home Politics, both using heuristic 0.4.0. Reverse mode reverses the actual faction seating order, preserving normal initiative rules. The legacy seat identifier `narn` refers to the opponent slot; its race is Human and its designation is Home Faction in this matchup. Artifact `decks`, faction display names and `seatOrder` identify the configuration.
+
+Reproduce a paired run with `npm run diagnose:computer -- 23 400 tools/import/out/computer-diagnostics/curated-23-forward.json heuristic human-home-politics forward` and the same command with `curated-23-reverse.json` and `reverse`. This rotates seating, not policy identity or deck composition. A shared seed does not imply identical shuffled deals after every seating-dependent rule; these are paired seeded configurations, not proof of equal opening hands.
+
+Validation before concurrent unrelated rules work: 96 distinct targeted tests passed, including the selected Clark matrix cases, four focused setup/gate tests, smoke/diagnostic regressions, and politics/Home Council regressions. TypeScript checking passed. Other card work began editing shared rules during subsequent runs; compare artifact source hashes before grouping results and do not treat source-mismatched launches as a single benchmark.
+
+
+Controlled paired result: `npm run benchmark:computer -- 37 120 human-home-politics` uses one process and sequential games to keep the loaded engine, policy and catalog constant without charging one game's work against the other agent's deadline. `paired-37.json` records both faction orders. Each game reached turn 13 after 120 accepted decisions (60 per controller), zero rejected commands, and no winner. Human Diplomacy had influence/power 10/11; Human Home Politics had 12/12 in both orders. Normal initiative remained in force. Disk source hashes differed between games because concurrent work continued, so the artifact explicitly distinguishes loaded runtime consistency from its per-game disk provenance snapshots. This is bounded legality/completion evidence, not a full-game or strength result.
+
+The original seed-23 400-decision launches in each order were manually interrupted after prolonged execution without progress output. They produced no settled result or recoverable accepted-decision count. `curated-aborted-runs.json` records both as aborted, never losses/draws/command rejections. It also records the excluded seed-29 reverse launch that failed before play due to a transient syntax error in concurrent work, which that task subsequently corrected. The separately completed seed-29 forward (200 decisions), seed-29 reverse probe (100), and seed-31 progress probe (100) are exploratory runs with differing budgets/source snapshots; they are not grouped as matched comparisons. CLI diagnostics now report progress every 25 accepted decisions. Next: investigate long-run completion/runtime with checkpoints or a process watchdog before increasing the curated benchmark budget or calibrating difficulty.
+
+Final focused rerun: all 14 Clark/setup, smoke and diagnostic tests passed against the later shared workspace. The latest workspace-wide typecheck reported three errors in the concurrently authored `phase4-near-ready-decks-five.test.ts` (missing `Engine.pay`, invalid phase `aftermath`, and missing `Engine.playAftermath`); these are outside this change. The earlier typecheck before that file was added passed. No full-suite or current workspace-wide green claim is made.

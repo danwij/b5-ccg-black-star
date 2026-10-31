@@ -2,6 +2,11 @@ import { describe, expect, it } from "vitest";
 import { createComputerSmokeMatch, playablePrinting, runComputerSmoke } from "./computer-player-smoke";
 
 describe("curated computer-player smoke setup", () => {
+  it("rejects unknown policies before starting a match", async () => {
+    await expect(runComputerSmoke(7, 24, "heuristic", "typo")).rejects.toThrow("Policy must be");
+    await expect(runComputerSmoke(7, 24, "typo", "heuristic")).rejects.toThrow("Policy must be");
+  });
+
   it("loads all 60 Human cards and their prescribed opening through normal commands", () => {
     const engine = createComputerSmokeMatch();
     const view = engine.project("human");

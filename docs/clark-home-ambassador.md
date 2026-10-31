@@ -1,0 +1,13 @@
+# William Morgan Clark â€” Home Faction ambassador
+
+Enables only `owner:1692` in published-original-v1, unlocking the existing unchanged `human-home-politics` deck. The non-ambassador printing (`owner:1693`) is unchanged. Raw text and artwork remain unchanged.
+
+Sources: owner printing 1692, R1 v1.3b Home Factions (local `rule_books/1. B5r13.md`, Home Faction Leaders), and R2:p139:e8 dated 1999-12-02. R1 identifies Clark as the Human Home Faction leader. The card starts his faction at unrest 2 and prevents its controller from playing Presidential Coup below four Inner Circle characters. R2 distinguishes the ambassador printing's Conspiracy Mark from the non-ambassador printing. The Engine profile's Home Faction changes are not applied to the original profile. No relevant published text replacement was found in the local errata overlays.
+
+Implementation: a starting-ambassador flag and Home Faction setup requirement; an initial-unrest behavior applied only during opening selection; and a source-dependent named-sponsorship Inner Circle minimum. The shared sponsorship validator enforces the restriction. Current Inner Circle characters count, including neutralized characters; supporting characters do not. Neutralizing Clark does not blank his text. Blanking or removing him ends the restriction, while his initial unrest is historical and does not reset. Snapshot restoration recovers the same gate. Printed marks use the existing derived mark totals, without duplicating them into acquired marks.
+
+Presidential Coup (`owner:1130`) remains blocked. Tests verify Clark's gate against that definition separately from Coup's unimplemented effects; lifting Clark's restriction does not enable Coup. No test claims to resolve the entire Coup card. The curated Home deck contains no Coup.
+
+Validation: normal setup through deck submission and opening selection in both seat orders; initial unrest/printed marks; three versus four Inner Circle characters; supporting versus neutralized Inner Circle characters; unrelated enhancement definitions; neutralization, blanking, leaving and snapshot restoration. The five-layer matrix adds character/enhancement interaction samples and executes the same source-specific probe. See `clark-home.test.ts`, `clark-home-fixtures.ts`, and the matrix plan/probes.
+
+Validation completed: selected Clark five-layer matrix and dedicated gate/setup tests passed, followed by smoke/diagnostics and 56 politics/Home Council regressions; TypeScript checking passed before concurrent unrelated card edits. The shared exact-card mapping uses the normalized printed text guard, and triage/blocked inventory were regenerated.

@@ -2,54 +2,100 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 534,
+  "blockedCount": 528,
   "assessedBlockedCount": 43,
-  "unreviewedCount": 491,
+  "unreviewedCount": 485,
   "tasks": [
     {
       "id": "near-ready-decks-five",
       "category": "extension-needed",
       "cards": [
         {
-          "id": "owner:1692",
-          "name": "William Morgan Clark",
-          "type": "character",
-          "coverage": "blocked",
-          "effectiveText": "Your faction's unrest begins at 2. You cannot play Presidential Coup unless you have at least 4 Inner Circle characters."
-        },
-        {
           "id": "owner:287",
           "name": "Councilor Na'Far",
           "type": "character",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Replace Na'Far if he is your ambassador and each race being played has a tension toward you of 3 or less. Transfer all attached cards and marks. Councilor Na'Far gains +1 damage resistance for every player whose race has a tension toward you of 2 or less. Count +1 power for each race being played with whom you have mutual tensions of 1. All characters you control are loyal to the Narn race (ignore their other racial loyalties). You may not count power from race-specific agendas."
         },
         {
           "id": "owner:1613",
           "name": "Va'Kal",
           "type": "character",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Whenever Kha'Ri Officer's Diplomacy increases as a result of an Aftermath, he gains an equal permanent increase to his Intrigue."
         },
         {
           "id": "owner:557",
           "name": "Fulcrum of Power",
           "type": "agenda",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Your cost to sponsor Neutral and Non-Aligned characters is reduced by 1.  You may apply additional influence each turn equal to the number of different Non-Aligned species in your Inner Circle.  Each time there is a Babylon 5 vote and the Non-Aligned vote breaks a tie, gain +1 power."
         },
         {
           "id": "owner:1077",
           "name": "Peaceful Unification",
           "type": "agenda",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Your ambassador gains +3 Diplomacy while opposing conflicts targeting your faction. Neutral characters you control gain +1 to their highest ability. Count each race that has a tension toward you of 1 as 1 power, and count each state of alliance you are in as 1 power."
+        },
+        {
+          "id": "owner:1550",
+          "name": "Total War",
+          "type": "agenda",
+          "coverage": "enabled",
+          "effectiveText": "Your ambassador loses 2 Diplomacy and gains a Doom Mark, but gains +2 Leadership while you are at war.  If a war conflict you initiate is contested but successful, you gain +1 influence and your target loses 1 influence.  While opposing your conflicts or attacking your fleets, all other players' fleets gain +1 Military."
         }
       ],
-      "capability": "Next deck-priority candidates: finish Human home politics, Narn home peace and Non-Aligned coalition",
-      "evidence": "Read-only default-decks.sqlite deck_card/deck and tools/default-decks/seed.json; docs/human-completion-five.md",
-      "gap": "Not started. After human-completion-five these are exactly the remaining 1+2+2 blockers in three existing decks. Verify source decisions before selecting the next scheduled batch; do not pad with out-of-deck cards or alter deck lists.",
-      "acceptance": "Complete every printed clause and choice for William Morgan Clark, Councilor Na'Far, Va'Kal, Fulcrum of Power and Peaceful Unification; source-led legal/illegal/interactions/snapshot/reversal, all five matrix layers, full regressions and exact-five audit.",
+      "capability": "Finish Narn home peace and Non-Aligned coalition; advance three war decks",
+      "evidence": "docs/near-ready-decks-five.md; R1 species, tensions, aftermaths and war; R2:p26:e2-e8,p45:e4-e7,p87:e9-e10,p126:e7-e9,p131:e8-e9",
+      "gap": "COMPLETE: full suite 30,904 tests /386 files and all 20,868 matrix cases pass with no failures/skips; 56 owned and 140 expanded selected matrix cases, 89 focused and 132 affected regressions pass, with compiler, both deck tests and the 1729-definition exact-five audit. Pool 1188 enabled /528 blocked /13 linked. Narn home peace and Non-Aligned coalition now submit/open unchanged in both seat orders. Existing enabled 746/796 receive source-guarded starting/species metadata corrections, including normal secondary sponsorship/promotion. Clark 1692 was already enabled and is not counted. No unfinished work; preserve computer-player edits; no commit authorized.",
+      "acceptance": "Live loyalty precedence and replacement transfers; permanent aftermath trigger; native species allowance and decisive League ballots; contextual opposition and fleet bonuses; distinct racial and alliance power, teardown, snapshots and reversal.",
+      "blockedCount": 0
+    },
+    {
+      "id": "deck-war-finish-candidates",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:161",
+          "name": "Border Raid",
+          "type": "conflict",
+          "coverage": "blocked",
+          "effectiveText": "Target another faction.  Only the following cards can participate in this conflict: One fleet from you and your target, and leaders for those fleets.  If this conflict is uncontested, the target loses 1 influence.  If you win by 5 or more, gain +1 influence.  Tensions between your races increase by 1."
+        },
+        {
+          "id": "owner:267",
+          "name": "Conscription",
+          "type": "event",
+          "coverage": "blocked",
+          "effectiveText": "Lose 1 power. Increase your unrest by 1. Go through your deck and find the first card of your race that you could sponsor. Sponsor that card for free. Shuffle your deck."
+        },
+        {
+          "id": "owner:1654",
+          "name": "War Footing",
+          "type": "agenda",
+          "coverage": "blocked",
+          "effectiveText": "You may have two copies of any of your race's Limited fleets in play at the same time. (If this agenda leaves play or is blanked, you must return any extra copies of the limited fleets to your hand). Gain +1 influence for each war conflict you win by 10 or more."
+        },
+        {
+          "id": "owner:745",
+          "name": "Kalain",
+          "type": "character",
+          "coverage": "blocked",
+          "effectiveText": "The fleet Kalain is leading may rotate to attack a Human fleet. Human fleets may attack Kalain's fleet in , and Human - Minbari tension grows by 1.  Kalain may not lead the Homeworld fleet, Picket fleet, or Colonial fleet.  Discard if his fleet is neutralized."
+        },
+        {
+          "id": "owner:280",
+          "name": "Coordinated Fire",
+          "type": "event",
+          "coverage": "blocked",
+          "effectiveText": "Rotate two of your fleets who can participate in the same conflict.  Both fleets attack a participant fleet of your choice, but the attacked fleet only damages one of your two fleets (his choice) in return."
+        }
+      ],
+      "capability": "Next deck-priority candidate group: finish both Minbari fleet decks and share Border Raid with Narn and Centauri decks",
+      "evidence": "Actual default-decks.sqlite deck_card and tools/default-decks/seed.json; near-ready-decks-five exact-five audit",
+      "gap": "Planning only, not started. Review Border Raid, Conscription, War Footing, Kalain and Coordinated Fire rulings and shared war/participation mechanisms before selecting. These five occur in existing decks; no out-of-deck padding. Narn-war will still need Na'Kal 962. Centauri pairs share Guarded Resource 609, Rise of the Republic 1253 and Sponsor Rebels 1386.",
+      "acceptance": "Complete every printed clause and native choice with source-backed legal/illegal/interaction, snapshot/reversal, five matrix layers and full suite; preserve deck lists.",
       "blockedCount": 5
     },
     {
@@ -6401,12 +6447,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:161",
-      "name": "Border Raid",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:166",
       "name": "Brakiri Priest",
       "type": "character",
@@ -6599,12 +6639,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:267",
-      "name": "Conscription",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:268",
       "name": "Consolidated Position",
       "type": "conflict",
@@ -6625,12 +6659,6 @@
     {
       "id": "owner:277",
       "name": "Convene the Grey Council",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:280",
-      "name": "Coordinated Fire",
       "type": "event",
       "category": "unreviewed"
     },
@@ -7465,12 +7493,6 @@
     {
       "id": "owner:744",
       "name": "Justin",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:745",
-      "name": "Kalain",
       "type": "character",
       "category": "unreviewed"
     },
@@ -8879,12 +8901,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1550",
-      "name": "Total War",
-      "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1552",
       "name": "Trace Miller",
       "type": "character",
@@ -9038,12 +9054,6 @@
       "id": "owner:1652",
       "name": "War Crimes Trial",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1654",
-      "name": "War Footing",
-      "type": "agenda",
       "category": "unreviewed"
     },
     {
