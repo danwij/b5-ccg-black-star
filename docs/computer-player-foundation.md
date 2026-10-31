@@ -457,3 +457,12 @@ Search checks initial candidates before distributing the remaining budget across
 Validation: 77 tests across public simulation, reconstruction, planning boundaries, controller integration, recovery, and smoke setup pass. Tests compare recruited-fleet participation with native live commands, combine two contributors, reject reuse of a rotated sponsor and unaffordable combined repairs, verify hidden-state invariance, and demonstrate that lookahead changes a controlled immediate ranking in favor of the recruit that reaches the conflict threshold.
 
 TypeScript checking passes. A native-versus-heuristic smoke run (seed 197) accepted 40 decisions and reached turn 5 before its deliberate decision limit; this was not a completed-game strength benchmark.
+
+
+## Card-backed conflict reconstruction
+
+Native planner 0.4.0 uses `b5.public-actions.v3`. Visible ordinary conflict cards are now reconstructed alongside their source references and entry generations. Declaration/reveal timing metadata, public faction target/defender, and initiating traits are preserved. Source generation, controller, zone, catalog behavior and conflict binding must agree. A conflict-only behavior with resolution rewards is supported; effects modifying participation, timing, or other active mechanics still fall back to the heuristic. Simulations stop after the requested actions and do not resolve rewards or draw hidden cards.
+
+The exporter continues to reject concealed sources, missing sources, stale declaration generations, blanked declarations, war/multiside conflicts, and unsupported public effects. The simulator independently validates source bindings in detached packets. Marked-play observation bookkeeping can be omitted for this action-only subset: no declaration/reveal command is simulated, and active card observers are excluded.
+
+Validation includes normal native declaration/reveal of a diplomacy conflict, recruitment followed by participation in a targeted military conflict, comparison of the full projected conflict results with live native commands, JSON round-trip, hidden hand/deck invariance, and rejection of invalid source bindings. This expands executable planning coverage; it does not claim complete conflict/card support or measured win-rate improvement.

@@ -483,13 +483,13 @@ export interface ReplayExport {
 }
 
 export interface PublicHealingExport {
-  schema: "b5.public-actions.v2";
+  schema: "b5.public-actions.v3";
   binding: { recipient: string; version: number; decisionId: string; manifestHash: string };
   manifest: SeatObservation["manifest"];
   turn: number;
   factions: Array<{ seatId: string; factionId: string; race: string; displayName: string; influenceRating: number; appliedInfluence: number; ambassadorInstanceId: string | null; temporaryInfluence: number }>;
-  cards: Array<{ ref: string; definitionId: string; owner: string; controller: string; zone: "support" | "innerCircle" | "hand"; rotated: boolean; normalDamage: number; severeDamage: number }>;
-  conflicts?: Array<{ id: string; type: AbilityName; initiator: string; behaviorId: string; requiredMargin: number | null;
+  cards: Array<{ ref: string; definitionId: string; owner: string; controller: string; zone: "support" | "innerCircle" | "hand"; rotated: boolean; normalDamage: number; generation: number; severeDamage: number }>;
+  conflicts?: Array<{ id: string; type: AbilityName; initiator: string; behaviorId: string; requiredMargin: number | null; source?: { ref: string; generation: number }; declaredTurn?: number; initiatedTurn?: number; initiatedType?: string; isaDeclarationChecked?: boolean; warDefenderSeat?: string; targetFactionSeat: string | null; initiatingCardTraits?: string[];
     commitments: Array<{ ref: string; seat: string; role: "support" | "oppose"; ability: AbilityName }> }>;
   options: string[];
   unknown: { hands: Record<string, number>; decks: Record<string, number> };

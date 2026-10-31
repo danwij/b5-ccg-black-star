@@ -165,3 +165,54 @@ it("uses the native follow-up to prefer a recruit that reaches the conflict thre
     expect((await agent.decide(input)).command.args.optionIds).toEqual([`sponsor:${second.id}`]);
   } finally { ranking.mockRestore(); }
 });
+
+
+it("reconstructs a natively declared and revealed conflict card", () => {
+  const engine=startAction({humanThird:"fixture.conflict.diplomacy",declareHuman:true}), catalog=engine["deps"].catalog;
+  const conflict=engine.state.conflicts[0], actor=cards(engine.state,HUMAN,"fixture.human.ambassador")[0];
+  expect(conflict.cardInstanceId).toBeTruthy(); expect(conflict.status).toBe("initiated");
+  const packet=exportPublicHealing(engine,HUMAN,catalog)!;
+  expect(packet).toBeDefined();
+  expect(packet.conflicts![0].source?.ref).toBe(conflict.cardInstanceId);
+  const before=engine.snapshot();
+  const result=simulatePublicHealing(packet,`support:${actor.id}:${conflict.id}`,packet.binding,catalog.values());
+  expect(engine.snapshot()).toEqual(before);
+  must(chooseAction(engine,HUMAN,`support:${actor.id}:${conflict.id}`));
+  expect(result.conflicts).toEqual(engine.project(HUMAN).conflicts);
+});
+
+
+it("recruits then supports a revealed military conflict and preserves hidden-information isolation", () => {
+  const engine=startAction({humanThird:"fixture.conflict.military",declareHuman:true}), catalog=engine["deps"].catalog;
+  const conflict=engine.state.conflicts[0];
+  const recruit=injectCard(engine,HUMAN,catalog.get("fixture.human.cruiser")!,"hand");
+  engine.state.factions.find(f=>f.seatId===HUMAN)!.influenceRating=12; engine["promptAction"](false);
+  const packet=exportPublicHealing(engine,HUMAN,catalog)!;
+  expect(packet).toBeDefined();
+  const hidden=Object.values(engine.state.instances).find(c=>c.ownerSeat===NARN && c.zone==="hand")!;
+  hidden.definitionId="fixture.event.power"; engine.state.deckOrder[NARN].reverse();
+  expect(exportPublicHealing(engine,HUMAN,catalog)).toEqual(packet);
+  const outcome=simulatePublicHealing(JSON.parse(JSON.stringify(packet)),`sponsor:${recruit.id}`,packet.binding,catalog.values(),`support:${recruit.id}:${conflict.id}`);
+  must(chooseAction(engine,HUMAN,`sponsor:${recruit.id}`));
+  for(let i=0;i<6 && engine.state.pending?.resume.flow!=="action";i++) {
+    const p=engine.state.pending!; must(play(engine,p.chooserSeat,p.resume.flow==="response"?"decline":p.options[0].id));
+  }
+  must(chooseAction(engine,NARN,"pass")); must(chooseAction(engine,HUMAN,`support:${recruit.id}:${conflict.id}`));
+  expect(outcome.conflicts).toEqual(engine.project(HUMAN).conflicts);
+});
+
+it("rejects concealed, missing, stale, and unsupported conflict sources", () => {
+  const engine=startAction({humanThird:"fixture.conflict.diplomacy",declareHuman:true}), catalog=engine["deps"].catalog;
+  const conflict=engine.state.conflicts[0], source=engine.state.instances[conflict.cardInstanceId!];
+  const packet=exportPublicHealing(engine,HUMAN,catalog)!;
+  expect(packet).toBeDefined();
+  const tampered=structuredClone(packet); tampered.conflicts![0].source!.generation++;
+  expect(()=>simulatePublicHealing(tampered,packet.options[0],packet.binding,catalog.values())).toThrow("Invalid public conflict source");
+  source.faceDown=true; expect(exportPublicHealing(engine,HUMAN,catalog)).toBeUndefined(); source.faceDown=false;
+  conflict.declarationSourceGeneration!++; expect(exportPublicHealing(engine,HUMAN,catalog)).toBeUndefined(); conflict.declarationSourceGeneration!--;
+  delete engine.state.instances[source.id]; expect(exportPublicHealing(engine,HUMAN,catalog)).toBeUndefined(); engine.state.instances[source.id]=source;
+  const definition=catalog.get(source.definitionId)!;
+  catalog.set(source.definitionId,{...definition,behaviorRefsByRuleset:{...definition.behaviorRefsByRuleset,[engine.state.manifest.rulesetId]:"conflict.resolve-first"}});
+  conflict.behaviorId="conflict.resolve-first";
+  expect(exportPublicHealing(engine,HUMAN,catalog)).toBeUndefined();
+});
