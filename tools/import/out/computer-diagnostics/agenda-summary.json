@@ -1,0 +1,127 @@
+{
+  "policy": "heuristic-0.7.0",
+  "seed": 73,
+  "opponentDeckId": "narn-home-peace",
+  "sameRecordedSources": true,
+  "limits": "One paired seed for completion; not an old/new strength comparison. Full selected-agenda traces cover Human only. No replacement occurred in that trace.",
+  "games": [
+    {
+      "seatOrder": [
+        "human",
+        "narn"
+      ],
+      "run": {
+        "reason": "finished",
+        "decisions": 198,
+        "decisionKinds": {
+          "action": 83,
+          "discard": 36,
+          "buy": 33,
+          "declare": 9,
+          "vote": 2,
+          "aftermath": 6,
+          "response": 22,
+          "list": 2,
+          "target": 2,
+          "sponsor-pick": 3
+        }
+      },
+      "failure": null,
+      "turn": 18,
+      "winners": [
+        {
+          "seatId": "human",
+          "method": "standard"
+        }
+      ],
+      "commandCounts": {
+        "human": {
+          "accepted": 105,
+          "rejected": 0
+        },
+        "narn": {
+          "accepted": 93,
+          "rejected": 0
+        }
+      },
+      "humanFallbacks": 61,
+      "selectedHumanAgendas": [
+        {
+          "turn": 10,
+          "id": "sponsor:inst-1",
+          "score": 25,
+          "reason": "Weigh visible agenda benefits against the current agenda, influence and replacement cost",
+          "factors": {
+            "establishAgenda": 25,
+            "readyPower": 0,
+            "heldConflictSupport": 0,
+            "fleetDefense": 0,
+            "lostAgendaValue": 0,
+            "influenceOpportunity": 0,
+            "replacementFriction": 0
+          },
+          "label": "Sponsor A Rising Power for 0 influence. Sponsor rotates."
+        }
+      ]
+    },
+    {
+      "seatOrder": [
+        "narn",
+        "human"
+      ],
+      "run": {
+        "reason": "finished",
+        "decisions": 198,
+        "decisionKinds": {
+          "action": 83,
+          "discard": 36,
+          "buy": 33,
+          "declare": 9,
+          "vote": 2,
+          "aftermath": 6,
+          "response": 22,
+          "list": 2,
+          "target": 2,
+          "sponsor-pick": 3
+        }
+      },
+      "failure": null,
+      "turn": 18,
+      "winners": [
+        {
+          "seatId": "human",
+          "method": "standard"
+        }
+      ],
+      "commandCounts": {
+        "human": {
+          "accepted": 105,
+          "rejected": 0
+        },
+        "narn": {
+          "accepted": 93,
+          "rejected": 0
+        }
+      },
+      "humanFallbacks": 61,
+      "selectedHumanAgendas": [
+        {
+          "turn": 10,
+          "id": "sponsor:inst-1",
+          "score": 25,
+          "reason": "Weigh visible agenda benefits against the current agenda, influence and replacement cost",
+          "factors": {
+            "establishAgenda": 25,
+            "readyPower": 0,
+            "heldConflictSupport": 0,
+            "fleetDefense": 0,
+            "lostAgendaValue": 0,
+            "influenceOpportunity": 0,
+            "replacementFriction": 0
+          },
+          "label": "Sponsor A Rising Power for 0 influence. Sponsor rotates."
+        }
+      ]
+    }
+  ]
+}

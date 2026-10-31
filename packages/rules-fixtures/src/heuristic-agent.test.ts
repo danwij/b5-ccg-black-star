@@ -170,6 +170,81 @@ describe("heuristic player", () => {
     expect(await choice(request(view, ["sponsor:expensive", "pass", "sponsor:cheap"]))).toEqual(["sponsor:cheap"]);
   });
 
+  it("plays or holds the same major agenda according to development, standard-route cost and a possible finish", async () => {
+    const view = startAction().project(HUMAN);
+    const definition = [...catalogMap().values()].find(card => card.behaviorRefsByRuleset[view.manifest.rulesetId] === "agenda.as-it-was-meant-to-be")!;
+    const agenda = { ...view.hand[0], viewRef: "plan", definitionId: definition.id, primaryType: "agenda", printedCost: 0 } as PublicCard;
+    view.hand = [agenda];
+    const diplomat = { ...view.cards[0], viewRef: "diplomat", controllerSeat: HUMAN, primaryType: "character", zone: "innerCircle", rotated: false, neutralized: false, abilities: { diplomacy: 10 }, marks: {} } as PublicCard;
+    view.cards = [diplomat];
+    const own = view.factions.find(faction => faction.seatId === HUMAN)!;
+    const rival = view.factions.find(faction => faction.seatId === NARN)!;
+    own.power = 10; rival.power = 12;
+    const input = () => request(view, ["sponsor:plan", "pass"]);
+    expect(await choice(input())).toEqual(["pass"]);
+    diplomat.marks = { destiny: 1 };
+    view.hand.push(...["one", "two"].map(viewRef => ({ ...agenda, viewRef, definitionId: "owner:39", primaryType: "conflict" as const })));
+    expect(await choice(input())).toEqual(["sponsor:plan"]);
+    expect(agent().rank(input())[0].factors!.ongoingDevelopment).toBe(24);
+    view.hand = [agenda];
+    diplomat.marks = { destiny: 1 };
+    expect(await choice(input())).toEqual(["pass"]);
+    const held = agent().rank(input()).find(row => row.id === "sponsor:plan")!;
+    expect(held.factors!.majorCommitment).toBe(-12);
+    const extra = { ...diplomat, viewRef: "second-marked" };
+    view.cards.push(extra);
+    expect(await choice(input())).toEqual(["sponsor:plan"]);
+    view.hand.push({ ...agenda, viewRef: "ordinary", definitionId: "owner:16" });
+    expect(agent().rank(input()).find(row => row.id === "sponsor:plan")!.factors!.majorCommitment).toBeLessThan(-12);
+    view.hand = [agenda];
+    view.cards.pop();
+    own.power = view.manifest.victoryPower - 1;
+    rival.power = own.power;
+    expect(await choice(input())).toEqual(["pass"]);
+    rival.power = view.manifest.victoryPower - view.manifest.majorMargin;
+    expect(await choice(input())).toEqual(["sponsor:plan"]);
+    expect(agent().rank(input())[0].factors!.plausibleMajorFinish).toBe(260);
+    // Losing incumbent power must not be counted as retained in a finishing play.
+    view.cards.push({ ...agenda, viewRef: "incumbent", controllerSeat: HUMAN, zone: "agenda" });
+    expect(await choice(input())).toEqual(["pass"]);
+    expect(agent().rank(input()).find(row => row.id === "sponsor:plan")!.factors!.majorCommitment).toBe(0);
+    view.cards.pop();
+    const expensive = input();
+    expensive.decision.options[0].sponsorshipQuotes = [{ sponsorRef: "faction", cost: 100 }];
+    expect(await choice(expensive)).toEqual(["pass"]);
+  });
+
+  it("weighs agenda power, readiness and replacement losses instead of treating all agendas alike", async () => {
+    const view = startAction().project(HUMAN), definitions = [...catalogMap().values()];
+    const make = (ref: string, behavior: string): PublicCard => ({ ...view.hand[0], viewRef: ref, controllerSeat: HUMAN, zone: "hand", primaryType: "agenda", printedCost: 0, definitionId: definitions.find(card => card.behaviorRefsByRuleset[view.manifest.rulesetId] === behavior)!.id });
+    const rising = make("rising", "agenda.a-rising-power"), never = make("never", "agenda.never-again");
+    const fleetDefinition = definitions.find(card => card.primaryType === "fleet" && (card.printedAbilities.military ?? 0) > 4)!;
+    const fleet = { ...view.cards[0], viewRef: "fleet", controllerSeat: HUMAN, primaryType: "fleet", definitionId: fleetDefinition.id, zone: "support", rotated: false, neutralized: false } as PublicCard;
+    view.cards = [fleet, { ...fleet, viewRef: "diplomat", primaryType: "character", abilities: { diplomacy: 30 } }];
+    view.hand = [never, rising];
+    const input = request(view, ["sponsor:never", "sponsor:rising", "pass"]);
+    expect(await choice(input)).toEqual(["sponsor:rising"]);
+    view.cards[1].rotated = true;
+    expect(await choice(input)).toEqual(["sponsor:never"]);
+    view.cards.push({ ...never, zone: "agenda", viewRef: "active" });
+    expect(await choice(request(view, ["sponsor:rising", "pass"]))).toEqual(["pass"]);
+    view.cards[1].rotated = false;
+    expect(await choice(request(view, ["sponsor:rising", "pass"]))).toEqual(["sponsor:rising"]);
+    const priced = request(view, ["sponsor:rising", "pass"]);
+    priced.decision.options[0].sponsorshipQuotes = [{ sponsorRef: "faction", cost: 20 }];
+    expect(await choice(priced)).toEqual(["pass"]);
+    const ranked = agent().rank(input).find(row => row.id === "sponsor:rising")!;
+    expect(ranked.factors!.lostAgendaValue).toBeLessThan(0);
+    expect(Object.values(ranked.factors!).reduce((sum, value) => sum + value, 0)).toBe(ranked.score);
+    const before = agent().rank(request(view, ["sponsor:rising", "pass"]))[0];
+    view.hand.push({ ...rising, viewRef: "plan", primaryType: "conflict", definitionId: "owner:39" });
+    const after = agent().rank(request(view, ["sponsor:rising", "pass"]))[0];
+    expect(after.factors!.heldConflictSupport).toBeGreaterThan(before.factors!.heldConflictSupport);
+    // An unknown incumbent cannot be valued as though its effects were zero.
+    view.cards[2].definitionId = "owner:176";
+    expect(await choice(request(view, ["sponsor:rising", "pass"]))).toEqual(["pass"]);
+  });
+
   it("does not replace an existing agenda just to use another card", async () => {
     const view = startAction().project(HUMAN);
     view.cards.push({ ...view.hand[0], viewRef: "active", controllerSeat: HUMAN, zone: "agenda", primaryType: "agenda", definitionId: "owner:16" });
@@ -195,6 +270,35 @@ describe("heuristic player", () => {
     view.conflicts = [{ id: "conflict", initiatorSeat: NARN, type: "diplomacy", faceDown: false, status: "initiated", resolveFirst: false, support: 3, opposition: 0, sides: {}, won: null, rewardThresholdMet: null, contested: null }];
     view.conflicts[0].currentStrength = { basis: "current-phase", support: 3, opposition: 0, requiredMargin: 1 };
     expect(await choice(request(view, ["support:participant:conflict", "pass", "oppose:participant:conflict"]))).toEqual(["oppose:participant:conflict"]);
+  });
+
+  it("uses sufficient opposition, denies reachable bonuses, and preserves participants when neither reward can be stopped", async () => {
+    const view = startAction().project(HUMAN);
+    view.factions.find(faction => faction.seatId === NARN)!.power = 19;
+    const small = { ...view.cards[0], viewRef: "small", controllerSeat: HUMAN, abilities: { diplomacy: 3 } };
+    const large = { ...small, viewRef: "large", abilities: { diplomacy: 12 } };
+    view.cards = [small, large];
+    const current = { basis: "current-phase" as const, support: 7, opposition: 0, requiredMargin: 5, bonusMargin: 10 };
+    view.conflicts = [{ id: "rival", initiatorSeat: NARN, type: "diplomacy", faceDown: false, status: "initiated", resolveFirst: false, support: 0, opposition: 0, sides: {}, won: null, rewardThresholdMet: null, contested: null, currentStrength: current }];
+    const input = () => request(view, ["oppose:large:rival", "oppose:small:rival", "pass"]);
+    expect(await choice(input())).toEqual(["oppose:small:rival"]);
+    // Neither participant alone can stop the win, but their combined strength can.
+    current.support = 17;
+    expect(await choice(input())).toEqual(["oppose:large:rival"]);
+    // Win denial needs 18; bonus denial needs only 13, reachable together.
+    current.support = 22;
+    expect(await choice(input())).toEqual(["oppose:large:rival"]);
+    current.support = 25;
+    expect(await choice(input())).toEqual(["pass"]);
+    current.support = 7;
+    view.conflicts.push({ ...view.conflicts[0], id: "own", initiatorSeat: HUMAN, currentStrength: { ...current, support: 0, requiredMargin: 1 } });
+    const competing = request(view, ["oppose:large:rival", "oppose:small:rival", "support:small:own", "pass"]);
+    expect(await choice(competing)).toEqual(["oppose:large:rival"]);
+    const row = agent().rank(competing).find(entry => entry.id === "oppose:small:rival")!;
+    expect(row.factors!.ownConflictOpportunity).toBe(-30);
+    expect(Object.values(row.factors!).reduce((sum, value) => sum + value, 0)).toBe(row.score);
+    view.conflicts[0].faceDown = true;
+    expect(await choice(input())).toEqual(["pass"]);
   });
 
   it("preserves a small remaining deck instead of buying to exhaustion", async () => {

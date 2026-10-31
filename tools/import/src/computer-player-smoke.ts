@@ -27,10 +27,10 @@ export function createComputerSmokeMatch(seed = 7, options: ComputerMatchOptions
     const saved = library.decks.find((deck: { id: string }) => deck.id === id);
     if (!saved) throw new Error(`Unknown curated deck: ${id}`);
     const deck: DeckList = { factionRace: saved.race, cards: saved.cards.map((entry: { printingId: number; count: number }) => ({ definitionId: playablePrinting(`owner:${entry.printingId}`), count: entry.count })) };
-    return { saved, deck, ambassador: playablePrinting(`owner:${saved.ambassador}`), opening: saved.opening.map((id: number) => playablePrinting(`owner:${id}`)) as string[] };
+    return { saved, deck, secondaryAmbassador: saved.secondaryAmbassador ? playablePrinting(`owner:${saved.secondaryAmbassador}`) : undefined, ambassador: playablePrinting(`owner:${saved.ambassador}`), opening: saved.opening.map((id: number) => playablePrinting(`owner:${id}`)) as string[] };
   };
   const human = load("human-diplomacy"), opponent = options.opponentDeckId ? load(options.opponentDeckId) : undefined;
-  if (opponent && (opponent.saved.secondaryAmbassador || opponent.saved.conversion)) throw new Error("This benchmark does not yet support multi-ambassador or conversion setup.");
+  if (opponent?.saved.conversion) throw new Error("This benchmark does not yet support conversion setup.");
   const packages = [...new Set<string>([...DEFAULT_SELECTION, ...human.saved.requiredPackages, ...(opponent?.saved.requiredPackages ?? [])])];
   const manifest = resolvePackages(packages, PRODUCT_REGISTRY, { cardSemanticsHash: "computer-smoke-local-catalog" });
   const factions = [
@@ -46,7 +46,7 @@ export function createComputerSmokeMatch(seed = 7, options: ComputerMatchOptions
   };
   const setups = [
     { seat: "human", ...human },
-    { seat: "narn", ...(opponent ?? { deck: phase2DuelDeck("Narn"), ambassador: "fixture.narn.ambassador", opening: ["fixture.narn.diplomat", "fixture.narn.cruiser", "fixture.event.gain-one"] }) },
+    { seat: "narn", ...(opponent ?? { deck: phase2DuelDeck("Narn"), secondaryAmbassador: undefined, ambassador: "fixture.narn.ambassador", opening: ["fixture.narn.diplomat", "fixture.narn.cruiser", "fixture.event.gain-one"] }) },
   ];
   // Preflight both decks before submitting either; setup choices use only each seat's projection.
   for (const setup of setups) {
@@ -66,7 +66,7 @@ export function createComputerSmokeMatch(seed = 7, options: ComputerMatchOptions
       used.add(card.viewRef);
       return card.viewRef;
     };
-    apply(setup.seat, "selectOpening", { ambassadorId: select(setup.ambassador), otherIds: setup.opening.map(select) });
+    apply(setup.seat, "selectOpening", { ambassadorId: select(setup.ambassador), otherIds: setup.opening.map(select), ...(setup.secondaryAmbassador ? { secondaryAmbassadorId: select(setup.secondaryAmbassador) } : {}) });
   }
   return engine;
 }

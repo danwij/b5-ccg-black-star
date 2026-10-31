@@ -1,0 +1,194 @@
+{
+  "policy": "heuristic-0.6.2",
+  "limits": "Fresh paired-seed completion checks, not an old/new strength comparison. Full decision traces cover Human only; neither pair selected Human opposition. Scenario tests establish reward-denial scoring behavior.",
+  "pairs": [
+    {
+      "artifact": "denial-narn-67.json",
+      "seed": 67,
+      "opponentDeckId": "narn-home-peace",
+      "sameRecordedSources": true,
+      "games": [
+        {
+          "seatOrder": [
+            "human",
+            "narn"
+          ],
+          "run": {
+            "reason": "finished",
+            "decisions": 251,
+            "decisionKinds": {
+              "action": 99,
+              "response": 42,
+              "discard": 42,
+              "buy": 43,
+              "declare": 8,
+              "list": 1,
+              "vote": 1,
+              "target": 3,
+              "sponsor-pick": 8,
+              "aftermath": 2,
+              "homeworld-bonus": 2
+            }
+          },
+          "failure": null,
+          "turn": 21,
+          "winners": [
+            {
+              "seatId": "human",
+              "method": "standard"
+            }
+          ],
+          "commandCounts": {
+            "human": {
+              "accepted": 135,
+              "rejected": 0
+            },
+            "narn": {
+              "accepted": 116,
+              "rejected": 0
+            }
+          },
+          "humanFallbacks": 73,
+          "selectedHumanOpposition": 0
+        },
+        {
+          "seatOrder": [
+            "narn",
+            "human"
+          ],
+          "run": {
+            "reason": "finished",
+            "decisions": 251,
+            "decisionKinds": {
+              "action": 99,
+              "response": 42,
+              "discard": 42,
+              "buy": 43,
+              "declare": 8,
+              "list": 1,
+              "vote": 1,
+              "target": 3,
+              "sponsor-pick": 8,
+              "aftermath": 2,
+              "homeworld-bonus": 2
+            }
+          },
+          "failure": null,
+          "turn": 21,
+          "winners": [
+            {
+              "seatId": "human",
+              "method": "standard"
+            }
+          ],
+          "commandCounts": {
+            "human": {
+              "accepted": 135,
+              "rejected": 0
+            },
+            "narn": {
+              "accepted": 116,
+              "rejected": 0
+            }
+          },
+          "humanFallbacks": 73,
+          "selectedHumanOpposition": 0
+        }
+      ]
+    },
+    {
+      "artifact": "denial-coalition-71.json",
+      "seed": 71,
+      "opponentDeckId": "non-aligned-coalition",
+      "sameRecordedSources": true,
+      "games": [
+        {
+          "seatOrder": [
+            "human",
+            "narn"
+          ],
+          "run": {
+            "reason": "finished",
+            "decisions": 250,
+            "decisionKinds": {
+              "action": 103,
+              "response": 36,
+              "discard": 40,
+              "buy": 37,
+              "declare": 10,
+              "aftermath": 8,
+              "list": 2,
+              "target": 2,
+              "sponsor-pick": 9,
+              "vote": 1,
+              "homeworld-bonus": 2
+            }
+          },
+          "failure": null,
+          "turn": 20,
+          "winners": [
+            {
+              "seatId": "human",
+              "method": "standard"
+            }
+          ],
+          "commandCounts": {
+            "human": {
+              "accepted": 127,
+              "rejected": 0
+            },
+            "narn": {
+              "accepted": 123,
+              "rejected": 0
+            }
+          },
+          "humanFallbacks": 76,
+          "selectedHumanOpposition": 0
+        },
+        {
+          "seatOrder": [
+            "narn",
+            "human"
+          ],
+          "run": {
+            "reason": "finished",
+            "decisions": 250,
+            "decisionKinds": {
+              "action": 103,
+              "response": 36,
+              "discard": 40,
+              "buy": 37,
+              "declare": 10,
+              "aftermath": 8,
+              "list": 2,
+              "target": 2,
+              "sponsor-pick": 9,
+              "vote": 1,
+              "homeworld-bonus": 2
+            }
+          },
+          "failure": null,
+          "turn": 20,
+          "winners": [
+            {
+              "seatId": "human",
+              "method": "standard"
+            }
+          ],
+          "commandCounts": {
+            "human": {
+              "accepted": 127,
+              "rejected": 0
+            },
+            "narn": {
+              "accepted": 123,
+              "rejected": 0
+            }
+          },
+          "humanFallbacks": 76,
+          "selectedHumanOpposition": 0
+        }
+      ]
+    }
+  ]
+}

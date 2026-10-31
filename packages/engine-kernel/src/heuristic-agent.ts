@@ -8,7 +8,7 @@ export interface ScoredAgentOption { id: string; score: number; reason: string; 
 /** First deterministic baseline. Scores are preferences, not forecasts or simulated rules. */
 export class HeuristicAgent implements DecisionAgent {
   agentType = "heuristic";
-  agentVersion = "0.6.1";
+  agentVersion = "0.8.1";
   private readonly definitions: Map<string, CardDefinition>;
   private readonly fallback = new LegalPassAgent();
 
@@ -97,6 +97,44 @@ export class HeuristicAgent implements DecisionAgent {
       8 * price / Math.max(1, own.availableInfluence) +
       (reserveBuild && canBuild ? 10 * Math.max(0, 3 - Math.max(0, own.availableInfluence - price)) : 0);
     const recruitmentValue = (card: PublicCard, price: number) => 65 + this.value(card) * 2 - spendingCost(price);
+    // Public-position estimates, not hypothetical engine power or victory results.
+    const agendaEstimate = (card: PublicCard) => {
+      const effect = this.behavior(card)?.agenda;
+      let power = 0, support = 0, defense = 0;
+      const markPlan = !!effect?.major && effect.blocksStandardVictory && !effect.hidden && !!effect.powerPerCharacterWithMark &&
+        effect.initiatedWinAmbassadorMark === effect.powerPerCharacterWithMark &&
+        Object.keys(effect).every(key => ["hidden", "major", "blocksStandardVictory", "powerPerCharacterWithMark", "initiatedWinAmbassadorMark"].includes(key));
+      let development = 0;
+      if (markPlan) {
+        power += mine.filter(entry => entry.primaryType === "character" && (entry.marks[effect!.powerPerCharacterWithMark!] ?? 0) > 0).length;
+        // Holding this agenda forfeits its future win-triggered mark grants.
+        const opportunities = view.hand.filter(entry => {
+          const conflict = this.behavior(entry)?.conflict;
+          return conflict && this.conflictReward(conflict) > 0 && ready.some(participant =>
+            ["character", "fleet"].includes(participant.primaryType ?? "") && this.ability(participant, conflict.conflictType) > conflict.automaticOpposition);
+        }).length;
+        development = Math.min(2, opportunities) * 12;
+      }
+      if (effect?.powerPerReadyFleetUnmodifiedAbove !== undefined) power += ready.filter(entry => entry.primaryType === "fleet" &&
+        (entry.definitionId ? this.definitions.get(entry.definitionId)?.printedAbilities.military ?? 0 : 0) > effect.powerPerReadyFleetUnmodifiedAbove!).length;
+      if (effect?.powerPerReadyCharacterAbilityTotal) {
+        const total = effect.powerPerReadyCharacterAbilityTotal;
+        power += Math.floor(ready.filter(entry => entry.primaryType === "character").reduce((sum, entry) => sum + this.ability(entry, total.ability), 0) / Math.max(1, total.per));
+      }
+      if (effect?.activated?.fixedRewardSupport) {
+        const ability = effect.activated.conflictType;
+        const opportunities = view.hand.filter(entry => {
+          const conflict = this.behavior(entry)?.conflict;
+          return conflict?.conflictType === ability && this.conflictReward(conflict) > 0;
+        }).length;
+        support = Math.min(2, opportunities) * effect.activated.fixedRewardSupport * 3;
+      }
+      if (effect?.fleetMilitaryWhenControllerTargeted) defense = mine.filter(entry => entry.primaryType === "fleet" && !entry.neutralized).length * effect.fleetMilitaryWhenControllerTargeted.amount;
+      const modeled = new Set(["hidden", "major", "blocksStandardVictory", "powerPerReadyFleetUnmodifiedAbove", "powerPerReadyCharacterAbilityTotal", "activated", "fleetMilitaryWhenControllerTargeted"]);
+      const understood = !!effect && !effect.hidden && !effect.major && !effect.blocksStandardVictory && Object.keys(effect).every(key => modeled.has(key)) &&
+        (!effect.activated || !!effect.activated.fixedRewardSupport && !effect.activated.ops.length && Object.keys(effect.activated).every(key => ["rotate", "target", "conflictType", "requireFactionInfluenceReward", "fixedRewardSupport", "validateTargets", "ops"].includes(key)));
+      return { power: power * 24, support, defense, development, markPlan, understood: understood || markPlan };
+    };
     const fleetFactors = (card: PublicCard, price: number): Record<string, number> => {
       const military = Math.max(0, this.ability(card, "military"));
       const ownStrength = mine.filter(entry => entry.primaryType === "fleet" && !entry.neutralized)
@@ -199,7 +237,36 @@ export class HeuristicAgent implements DecisionAgent {
         }
         if (action === "sponsor" && card) {
           if (card.primaryType === "character") return result(recruitmentValue(card, option.sponsorshipQuotes?.length ? Math.min(...option.sponsorshipQuotes.map(quote => quote.cost)) : cost(card)), "Recruit useful abilities using offered sponsorship costs");
-          if (card.primaryType === "agenda") return result(agendas.length || behavior?.agenda?.major ? -50 : 95, "Establish an ordinary agenda; avoid speculative replacement");
+          if (card.primaryType === "agenda") {
+            const candidate = agendaEstimate(card), incumbents = agendas.map(agendaEstimate);
+            if (!behavior?.agenda || (behavior.agenda.major || behavior.agenda.blocksStandardVictory) && !candidate.markPlan || behavior.agenda.hidden ||
+                agendas.length && (!candidate.understood || incumbents.some(entry => !entry.understood))) return result(-50, "Preserve agendas with unmodeled effects or victory conditions");
+            const price = option.sponsorshipQuotes?.length ? Math.min(...option.sponsorshipQuotes.map(quote => quote.cost)) : cost(card);
+            const projectedPower = own.power + candidate.power / 24 - incumbents.reduce((sum, entry) => sum + entry.power / 24, 0);
+            const plausibleFinish = candidate.markPlan && projectedPower >= view.manifest.victoryPower && projectedPower >= leader + view.manifest.majorMargin;
+            const factors = {
+              establishAgenda: agendas.length || candidate.markPlan ? 0 : 25,
+              ongoingDevelopment: candidate.development,
+              plausibleMajorFinish: plausibleFinish ? 260 : 0,
+              concealmentOption: candidate.markPlan && !plausibleFinish ? -18 : 0,
+              // Major agendas cannot normally be discarded or replaced by ordinary
+              // agendas. Price the newly lost flexibility, not just this turn's power.
+              majorCommitment: candidate.markPlan && !agendas.some(entry => this.behavior(entry)?.agenda?.major)
+                ? -12 - Math.min(36, Math.max(0, ...view.hand.filter(entry => entry.primaryType === "agenda" && entry.viewRef !== card.viewRef &&
+                    this.behavior(entry)?.agenda && !this.behavior(entry)!.agenda!.major).map(entry => {
+                    const alternative = agendaEstimate(entry);
+                    return (alternative.power + alternative.support + alternative.defense) / 4;
+                  }))) : 0,
+              lostStandardRoute: candidate.markPlan && standardEligible && own.power >= view.manifest.victoryPower - 2 && !plausibleFinish ? -65 : 0,
+              readyPower: candidate.power,
+              heldConflictSupport: candidate.support,
+              fleetDefense: candidate.defense,
+              lostAgendaValue: -incumbents.reduce((sum, entry) => sum + entry.power + entry.support + entry.defense + entry.development, 0),
+              influenceOpportunity: -spendingCost(price),
+              replacementFriction: agendas.length ? -20 : 0,
+            };
+            return result(Object.values(factors).reduce((sum, value) => sum + value, 0), "Weigh visible agenda benefits against the current agenda, influence and replacement cost", factors);
+          }
           if (card.primaryType === "location") return result(35 - cost(card), "Develop a permanent location");
           if (card.primaryType === "fleet") {
             const price = option.sponsorshipQuotes?.length ? Math.min(...option.sponsorshipQuotes.map(quote => quote.cost)) : cost(card);
@@ -237,7 +304,28 @@ export class HeuristicAgent implements DecisionAgent {
           const deficit = (desiredMargin(conflict) ?? 1) - (current.support - current.opposition);
           if (action === "support" && conflict.initiatorSeat === view.recipient && deficit > 0) return result(110 - Math.abs(strength - deficit) / 10, "Commit toward the current reward margin, limiting excess strength");
           const rival = view.factions.find(faction => faction.seatId === conflict.initiatorSeat);
-          if (action === "oppose" && conflict.initiatorSeat !== view.recipient && rival && rival.power >= view.manifest.victoryPower - 2 && current.opposition < current.support) return result(115 + strength, "Deny a near-victory rival's conflict");
+          if (action === "oppose" && conflict.status === "initiated" && conflict.initiatorSeat !== view.recipient && rival && !rival.eliminated && rival.power >= view.manifest.victoryPower - 2) {
+            const margin = current.support - current.opposition;
+            const offered = decision.options.filter(entry => entry.id.startsWith("oppose:") && entry.id.endsWith(`:${conflict.id}`));
+            const available = offered.reduce((sum, entry) => {
+              const participant = cardByRef.get(entry.id.split(":")[1]);
+              return sum + (participant ? Math.max(0, this.ability(participant, conflict.type)) : 0);
+            }, 0);
+            // Integer strength must move strictly below the reward threshold. Prefer
+            // denying the win; if that is unreachable, deny an exposed bonus.
+            const goals = [{ threshold: current.requiredMargin, value: 135 },
+              ...(current.bonusMargin !== undefined ? [{ threshold: current.bonusMargin, value: 120 }] : [])];
+            const goal = goals.find(entry => margin >= entry.threshold && available >= margin - entry.threshold + 1);
+            if (goal && strength > 0) {
+              const needed = margin - goal.threshold + 1;
+              const factors = {
+                rewardDenial: goal.value * Math.min(1, strength / needed),
+                excessCommitment: -Math.max(0, strength - needed) / 10,
+                ownConflictOpportunity: usefulSupport(card.viewRef) ? -30 : 0,
+              };
+              return result(Object.values(factors).reduce((sum, value) => sum + value, 0), "Weigh reachable rival reward denial against excess commitment and own conflict support", factors);
+            }
+          }
           return result(-10, "Keep unused participants ready");
         }
         if (action === "activate" && behavior?.agenda?.activated?.fixedRewardSupport) {

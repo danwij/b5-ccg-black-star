@@ -11,6 +11,27 @@ describe("curated computer-player smoke setup", () => {
     expect(engine.project("narn").pending).not.toBeNull();
   });
 
+  it.each([false, true])("loads the Coalition secondary ambassador into its private opening hand, reversed=%s", reverseSeats => {
+    const engine = createComputerSmokeMatch(59, { opponentDeckId: "non-aligned-coalition", reverseSeats });
+    const view = engine.project("narn");
+    expect(engine.state.configFrozen).toBe(true);
+    expect(Object.values(engine.state.instances).filter(card => card.ownerSeat === "narn")).toHaveLength(60);
+    expect(view.hand.map(card => card.definitionId)).toEqual(expect.arrayContaining([playablePrinting("owner:796"), playablePrinting("owner:496"), playablePrinting("owner:557"), playablePrinting("owner:1016")]));
+    expect(view.hand).toHaveLength(4);
+    const ambassador = Object.values(engine.state.instances).find(card => card.ownerSeat === "narn" && card.definitionId === playablePrinting("owner:746"));
+    expect(ambassador?.zone).toBe("innerCircle");
+    const rivalView = engine.project("human");
+    expect([...rivalView.hand, ...rivalView.cards].some(card => card.definitionId === playablePrinting("owner:796"))).toBe(false);
+    expect(engine.state.factions.map(faction => faction.seatId)).toEqual(reverseSeats ? ["narn", "human"] : ["human", "narn"]);
+  });
+
+  it("loads Narn Home Peace with its Home Faction designation", () => {
+    const engine = createComputerSmokeMatch(61, { opponentDeckId: "narn-home-peace" });
+    expect(engine.state.configFrozen).toBe(true);
+    expect(engine.state.factions.find(faction => faction.seatId === "narn")?.homeFaction).toBe(true);
+    expect(Object.values(engine.state.instances).find(card => card.ownerSeat === "narn" && card.definitionId === playablePrinting("owner:959"))?.zone).toBe("innerCircle");
+  });
+
   it("rejects unknown policies before starting a match", async () => {
     await expect(runComputerSmoke(7, 24, "heuristic", "typo")).rejects.toThrow("Policy must be");
     await expect(runComputerSmoke(7, 24, "typo", "heuristic")).rejects.toThrow("Policy must be");
