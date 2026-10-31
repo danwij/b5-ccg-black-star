@@ -3105,7 +3105,7 @@ export class Engine {
     for (const card of controlled(this.state, seatId)) {
       if (card.zone !== "innerCircle" && card.zone !== "support") continue;
       if (this.canHeal(card)) {const cost=this.healingInfluenceCost(card,this.naturalHealingAmount(card));options.push({id:`heal:${card.id}`,recoveryChoices:[this.naturalRecoveryPreview(card)],label:`Heal ${this.def(card).name}${cost?` (${cost} influence)`:""}.`});}
-      for (const source of this.freeRepairSources(seat.seatId, card)) options.push({id: `free-repair:${card.id}:${source.id}`, label: `Rotate ${this.def(card).name} to repair up to 2 damage for free (${this.def(source).name}).`});
+      for (const source of this.freeRepairSources(seat.seatId, card)) options.push({id: `free-repair:${card.id}:${source.id}`, recoveryChoices: [this.freeRepairRecoveryPreview(card, source)], label: `Rotate ${this.def(card).name} to repair up to 2 damage for free (${this.def(source).name}).`});
       if (this.canRepair(seat, card)) options.push({ id: `repair:${card.id}`, recoveryChoices: this.repairRecoveryChoices(card), label: `Repair ${this.def(card).name}.` });
       if (
         this.def(card).primaryType === "character" &&
@@ -5616,6 +5616,23 @@ export class Engine {
     return (this.state.sourceActions ?? []).filter(action=>action.sourceId===source.id && action.generation===source.entryGeneration && !action.canceled && !action.stopped && ((action.boost && this.canSustainAbility(source,action.boost)) || (action.leadingFleetId && this.canSustainLeadership(source,action.leadingFleetId) && ledFleetIds(this.state,source).includes(action.leadingFleetId))));
   }
 
+  private leadershipSustainPreview(source: CardInstance, fleetId?: string): ChoiceOption["leadershipSustain"] {
+    if (Object.values(this.state.instances).some(c => this.inPlay(c) && c.faceDown)) return;
+    const instances = Object.fromEntries(Object.entries(this.state.instances).map(([id, card]) => [id, { ...card, leaderOf: null }]));
+    const position = { ...this.state, instances, sourceActions: this.state.sourceActions?.map(action => action.leadingFleetId ? { ...action, stopped: true } : action) };
+    const fleets = ledFleetIds(this.state, source).filter(id => !fleetId || id === fleetId).flatMap(id => {
+      const target = this.state.instances[id];
+      if (!target || target.faceDown || target.neutralized) return [];
+      const baseline = greatestPreDamage(position, target, this.def(target), this.deps.catalog);
+      const current = greatestPreDamage(this.state, target, this.def(target), this.deps.catalog);
+      // Preserve every eligible leader when their combined removal threatens the fleet.
+      const adjustment = current - this.neutralizationThreshold(target);
+      return [{ targetRef: id, atRiskWithoutLeadership: target.normalDamage >= Math.max(1, baseline - adjustment) && target.normalDamage < Math.max(1, current - adjustment),
+        leadership: currentAbility(this.state, source, this.def(source), "leadership", this.deps.catalog) }];
+    });
+    return fleets.length ? { sourceRef: source.id, fleets } : undefined;
+  }
+
   private promptSustainSources(ids: string[], keep: string[], keptActions?: string[]): void {
     const selected = keptActions ?? keep.flatMap(id=>this.sustainRecordOptions(this.state.instances[id]).map(action=>action.id));
     if (!ids.length) { this.finishReady(new Set(keep),new Set(selected)); return; }
@@ -5623,7 +5640,7 @@ export class Engine {
     const own = ids.filter(id => this.state.instances[id].controllerSeat === chooser);
     const options = own.flatMap(id=>{
       const source=this.state.instances[id], records=this.sustainRecordOptions(source);
-      return records.length<=1 ? [{id:`sustain:${id}`,label:`Sustain ${this.def(source).name}`}] : records.map(action=>({id:`sustain-action:${action.id}`,label:`Sustain ${this.def(source).name}: ${action.leadingFleetId ? `lead ${this.def(this.state.instances[action.leadingFleetId]).name}` : `boost ${action.boost?.targets.map(ref=>this.def(this.state.instances[ref.id]).name).join(", ")}`}`}));
+      return records.length<=1 ? [{id:`sustain:${id}`,leadershipSustain:this.leadershipSustainPreview(source),label:`Sustain ${this.def(source).name}`}] : records.map(action=>({id:`sustain-action:${action.id}`,leadershipSustain:action.leadingFleetId?this.leadershipSustainPreview(source,action.leadingFleetId):undefined,label:`Sustain ${this.def(source).name}: ${action.leadingFleetId ? `lead ${this.def(this.state.instances[action.leadingFleetId]).name}` : `boost ${action.boost?.targets.map(ref=>this.def(this.state.instances[ref.id]).name).join(", ")}`}`}));
     });
     this.prompt(this.choice({ chooserSeat: chooser, kind: "sustain", optional: true, visibility: "public",
       prompt: "Choose actions to sustain. Sustained cards stay rotated.", publicPrompt: "Sustain decisions are being made.",
@@ -12422,6 +12439,17 @@ export class Engine {
     if (cap > 0 && (target.normalDamageRemovedThisTurn ?? 0) >= cap) return [];
     return controlled(this.state, actor).filter(source => {const spec = this.behavior(source)?.fleet?.freeSmallDrakhRepair;return spec && this.inPlay(source) && !source.neutralized && !this.hostTextBlanked(source) && source.normalDamage === 0 && source.severeDamage === 0 && (this.def(target).printedAbilities.military ?? 0) + (target.printedDelta.military ?? 0) <= spec.printedMaximum;});
   }
+  private freeRepairRecoveryPreview(target: CardInstance, provider: CardInstance) {
+    const cap = this.hostRepairMaxPerTurn(target);
+    const amount = this.fleetDamageRemovalBlocked(target) ? 0 : Math.min(
+      this.behavior(provider)!.fleet!.freeSmallDrakhRepair!.amount,
+      Math.max(0, target.normalDamage - this.normalDamageFloor(target)),
+      cap > 0 ? Math.max(0, cap - (target.normalDamageRemovedThisTurn ?? 0)) : Infinity);
+    // The repaired fleet pays the rotation opportunity, even if the provider is rotated.
+    return { sourceRef: target.id, targetRef: target.id, normalRemoved: amount, severeRemoved: 0,
+      unneutralizes: false, influenceCost: this.hostRotateInfluenceCost(target) };
+  }
+
   private freeRepair(actor: string, option: string): void {
     const [, targetId, sourceId] = option.split(":"), target = this.state.instances[targetId];
     const source = this.freeRepairSources(actor, target).find(source => source.id === sourceId);
@@ -15971,6 +15999,31 @@ export class Engine {
   }
   private medicalHealingAffordable(actor:string,source:CardInstance,target:CardInstance,points:number):boolean{const ability=activatedOf(this.behavior(source));return !ability || points<=this.healingPointBudget(target,actor,this.activatedInfluenceCost(actor,source,ability)+(ability.rotate?this.hostRotateInfluenceCost(source):0));}
   private payHealingInfluence(card:CardInstance,amount:number):void{const cost=this.healingInfluenceCost(card,amount);if(cost){const error=applyInfluence(faction(this.state,card.controllerSeat),cost);if(error)throw new Error(error);}}
+  private recoverySurvivalThreats(target: CardInstance, removed: number): number {
+    if (removed <= 0 || target.neutralized || target.ignoreNormalDamageUntilEot || this.state.attackContext ||
+        Object.values(this.state.instances).some(c => this.inPlay(c) && c.faceDown)) return 0;
+    const plain = (card: CardInstance) => ["fleet", "character"].includes(this.def(card).primaryType) &&
+      !Object.keys(this.def(card).primaryType === "fleet" ? this.behavior(card)?.fleet ?? {} : this.behavior(card)?.character ?? {}).length && !card.continuous.length &&
+      !Object.values(card.marks).some(Boolean) && !card.combatRestrictions?.length &&
+      !Object.values(this.state.instances).some(c => this.inPlay(c) && (c.attachedTo === card.id || ledFleetIds(this.state,c).includes(card.id)));
+    if (!plain(target)) return 0;
+    const threshold = this.neutralizationThreshold(target);
+    let avoided = 0;
+    for (const conflict of this.state.conflicts) {
+      if (conflict.faceDown || conflict.multiSide || conflict.status !== "initiated") continue;
+      for (const attacker of Object.values(this.state.instances)) {
+        if (attacker.faceDown || attacker.controllerSeat === target.controllerSeat || !plain(attacker) || !this.attackTargets(attacker, conflict).some(c => c.id === target.id)) continue;
+        const abilities = this.attackEffectiveAbilities(target, conflict);
+        if (abilities.length !== 1 || !this.abilityUseSources(attacker, abilities[0], "attack", undefined, target).includes(abilities[0])) continue;
+        const ability = abilities[0];
+        const damage = this.resist(target, this.outgoingDamage(attacker, ability), ability, false, attacker, true);
+        const before = target.normalDamage + damage, after = Math.max(0, target.normalDamage - removed) + damage;
+        if (before >= Math.max(1, threshold) && after < Math.max(1, threshold)) avoided++;
+      }
+    }
+    return avoided;
+  }
+
   private recoveryConflictGains(source: CardInstance, target: CardInstance, normalRemoved: number, rotatesSource: boolean) {
     if (target.neutralized || normalRemoved <= 0 || source.id === target.id && rotatesSource) return [];
     const healed = { ...target, normalDamage: Math.max(this.normalDamageFloor(target), target.normalDamage - normalRemoved) };
@@ -15998,16 +16051,18 @@ export class Engine {
     if (!this.inPlay(source) || source.faceDown || source.neutralized || this.hostTextBlanked(source)) return;
     const quotes: NonNullable<ChoiceOption["recoveryChoices"]> = [];
     for (const ability of selected ? [selected] : this.activationChoices(source)) {
-      if (!ability.healing || !["normal", "severe", "stephen", "unneutralize"].includes(ability.healing) || ability.ops.length ||
+      if (!ability.healing || !["normal", "severe", "stephen", "unneutralize", "standard"].includes(ability.healing) || ability.ops.length ||
           !Object.keys(ability).every(key => ["choiceId", "label", "rotate", "allowRotated", "target", "healing", "validateTargets", "anyPlayer", "influenceCost", "targetActorAmbassadorInjured", "healingReadyTarget", "healingNoElderMarks", "ops"].includes(key)) ||
           !this.activationActorAllowed(actor, source, ability) || !this.sharedActivationAvailable(actor, source, ability)) continue;
       for (const target of Object.values(this.state.instances)) {
         if (target.controllerSeat !== actor || target.faceDown || targetId && target.id !== targetId ||
-            ability.healing === "unneutralize" && target.normalDamage > 0 || !this.activatedTargetLegal(actor, source, ability, target, target.id)) continue;
-        const revival = ability.healing === "unneutralize";
-        const severe = ability.healing === "severe" || ability.healing === "stephen" && target.neutralized;
-        const amount = revival || this.fleetDamageRemovalBlocked(target) ? 0 : severe ? Math.min(ability.healing === "stephen" ? 2 : 1, target.severeDamage, this.healingPointBudget(target, actor, this.activatedInfluenceCost(actor, source, ability, target) + (ability.rotate ? this.hostRotateInfluenceCost(source) : 0))) : Math.max(0, target.normalDamage - this.normalDamageFloor(target));
+            (ability.healing === "unneutralize" && target.normalDamage > 0 || ability.healing === "standard" && target.neutralized && target.severeDamage === 0 && this.normalDamageFloor(target) > 0) || !this.activatedTargetLegal(actor, source, ability, target, target.id)) continue;
+        const standardRevival = ability.healing === "standard" && target.neutralized && target.severeDamage === 0;
+        const revival = ability.healing === "unneutralize" || standardRevival;
+        const severe = ability.healing === "severe" || ability.healing === "stephen" && target.neutralized || ability.healing === "standard" && target.neutralized && target.severeDamage > 0;
+        const amount = ability.healing === "unneutralize" || this.fleetDamageRemovalBlocked(target) ? 0 : severe ? Math.min(ability.healing === "stephen" ? 2 : 1, target.severeDamage, this.healingPointBudget(target, actor, this.activatedInfluenceCost(actor, source, ability, target) + (ability.rotate ? this.hostRotateInfluenceCost(source) : 0))) : Math.max(0, target.normalDamage - this.normalDamageFloor(target));
         quotes.push({ sourceRef: source.id, targetRef: target.id, rotatesSource: ability.rotate,
+          survivalThreatsAvoided: severe || revival ? 0 : this.recoverySurvivalThreats(target, amount),
           conflictGains: this.recoveryConflictGains(source, target, severe ? 0 : amount, ability.rotate),
           normalRemoved: severe ? 0 : amount, severeRemoved: severe ? amount : 0, unneutralizes: revival,
           influenceCost: this.activatedInfluenceCost(actor, source, ability, target) + (ability.rotate ? this.hostRotateInfluenceCost(source) : 0) + this.healingInfluenceCost(target, amount) });
@@ -16033,6 +16088,7 @@ export class Engine {
         const price = Math.max(0, payment - discount) + (op.repair ? 0 : this.healingInfluenceCost(target, amount));
         if (price > spendable(faction(this.state, actor))) continue;
         quotes.push({ sourceRef: source.id, targetRef: target.id, rotatesSource: false, consumesSource: true, paymentAmount: payment,
+          survivalThreatsAvoided: this.recoverySurvivalThreats(target, amount),
           conflictGains: this.recoveryConflictGains(source, target, amount, false),
           normalRemoved: amount, severeRemoved: 0, unneutralizes: false, influenceCost: price });
       }

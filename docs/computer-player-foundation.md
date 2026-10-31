@@ -339,3 +339,38 @@ Doctor and variable-event recovery previews now include ability gains for eligib
 The policy adds value when recovery crosses the visible own reward/bonus threshold or denies a near-victory rival's threshold. Influence, card consumption and readiness costs remain in the ranking. This can justify Emergency Repairs where asset-preservation value alone would decline it; subsequent quantity choices prefer the least costly useful recovery. It does not plan future participation, combined healing actions, leader contributions or enemy responses.
 
 Validation: 160 tests pass across recovery policy, variable payments, shared healing and general heuristics. Two new native scenarios execute Emergency Repairs on a committed fleet, covering own reward and rival victory denial: each chooses a two-influence payment rather than repairing all damage, and declines another event after the threshold is secured. Tests also verify that ranking leaves the authoritative snapshot unchanged. No fresh full-game evaluation was run for this increment.
+
+
+## Standard doctor recovery (policy 0.17.0)
+
+Standard doctor healing now joins the generic recovery preview path. Doctor Franklin's native mode removes normal damage from an active character, removes one severe damage from a neutralized character, or clears normal damage and revives a neutralized character with no severe damage. The preview distinguishes those outcomes and includes existing activation, rotation and healing costs. Revival where a permanent normal-damage floor remains is conservatively deferred. The policy uses the shared asset, readiness and influence weights; eligible already-committed active targets retain conflict recovery quotes.
+
+Validation: 102 tests pass across recovery policy, shared medical execution and general heuristics. Three new native cases execute each standard-healing outcome and check damage, neutralization and source rotation. No new full-match evaluation was run.
+
+
+## Free fleet repair opportunity (policy 0.18.0)
+
+Flying Fortress free-repair actions now carry recovery previews bounded by actual damage, damage-removal restrictions and the remaining shared repair cap. The repaired fleet is the rotating source for opportunity scoring; the Fortress may already be rotated. Any rotation influence tax is included despite the repair itself being free. The computer compares free and paid repairs and can preserve the fleet for a live conflict.
+
+Validation: 117 tests pass across recovery policy, native fleet services and general heuristics. Three added cases exercise free-versus-paid selection, live-conflict deferral, rotated providers and the shared repair cap. No fresh full-match evaluation was run. Projected incoming damage and minimum healing needed to avoid neutralization/discard are still unmodeled; existing partial-amount decisions address affordability and conflict reward thresholds.
+
+
+## Initial survival-based repair (policy 0.19.0)
+
+Variable recovery events now value crossing a fleet neutralization threshold against a currently legal visible ordinary military attack. Quotes use native attack targeting, outgoing damage, resistance and neutralization thresholds. The initial filter excludes neutralized targets, active attacks, hidden in-play cards, non-fleet combatants, fleet behavior effects, attachments/leaders, marks, continuous effects and combat restrictions on the combatants. This is a single-attack threat estimate; it does not simulate future responses, multiple attacks, character combat or all contextual combat effects, and does not promise prevention of discard under every rule. A positive survival value is awarded once rather than per attacker.
+
+Validation: 117 tests pass across recovery, heuristic and variable-payment suites. The added scenario chooses one damage of Emergency Repairs instead of two and then executes the threatened attack through native combat, confirming the fleet remains in play and unneutralized. No new full-match benchmark was run.
+
+
+## Ordinary character survival estimates (policy 0.20.0)
+
+The bounded survival estimate now accepts ordinary characters as well as fleets and uses the native effective attack ability from the target's commitment. Only an unconverted native source for that ability is considered. Doctor normal healing now receives the same survival estimates as variable recovery events. Existing exclusions for special combatants, attachments, hidden in-play cards and other unsupported cases remain. This estimates individual currently legal threats rather than forecasting the opponent's chosen action or a sequence of attacks.
+
+Validation: 57 distinct tests pass across recovery policy and general heuristics; typecheck passes. The new native scenario heals a supporting character, resolves the visible attack and verifies it remains in support and unneutralized. The fixture uses a valid pre-attack damage total below its neutralization threshold. No new full-match evaluation was run.
+
+
+## Leadership sustain preservation (policy 0.21.0)
+
+Sustain choices now quote publicly visible led fleets, Leadership value and whether removal of leadership would cross the fleet's native neutralization threshold. The policy weighs fleet preservation and retained leadership against readying the character. Quotes use a copied position with leading records stopped and legacy leader references removed; live state is unchanged. Multiple leaders are conservatively retained when their combined removal threatens the fleet; finding the minimum sufficient subset remains future work. Hidden in-play effects suppress the estimate, and nonstandard leadership contributions need further strategic coverage.
+
+Validation: 117 tests pass across recovery policy, general heuristics and Flagship rules, with typecheck and whitespace checks passing. Two native Ready-round scenarios distinguish healthy and endangered fleets and continue correctly after JSON snapshot restoration. The endangered scenario additionally executes a counterfactual sustain-nothing decision and confirms native neutralization/discard, while the chosen sustain keeps the fleet in play and the leader rotated. No fresh full-match evaluation was run.

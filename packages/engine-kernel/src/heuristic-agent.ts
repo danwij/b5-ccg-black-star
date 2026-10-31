@@ -9,7 +9,7 @@ export interface ScoredAgentOption { id: string; score: number; reason: string; 
 /** First deterministic baseline. Scores are preferences, not forecasts or simulated rules. */
 export class HeuristicAgent implements DecisionAgent {
   agentType = "heuristic";
-  agentVersion = "0.16.0";
+  agentVersion = "0.21.0";
   private readonly definitions: Map<string, CardDefinition>;
   private readonly fallback = new LegalPassAgent();
 
@@ -289,6 +289,7 @@ export class HeuristicAgent implements DecisionAgent {
       }));
       const factors = {
         reachableRecoveryReward: conflictReward,
+        survival: (preview.survivalThreatsAvoided ?? 0) > 0 ? 110 : 0,
         recovery: preview.normalRemoved * 7 + preview.severeRemoved * 18,
         restoredAsset: preview.unneutralizes ? 35 + asset : 0,
         readinessOpportunity: source.neutralized || preview.rotatesSource === false ? 0 : -rotationOpportunity(preview.sourceRef),
@@ -334,6 +335,13 @@ export class HeuristicAgent implements DecisionAgent {
       const [action, ref, conflictId] = option.id.split(":");
       const card = cardByRef.get(ref), behavior = this.behavior(card);
       const result = (score: number, reason: string, factors?: Record<string, number>) => ({ id: option.id, score, reason, ...(factors ? { factors } : {}) });
+      if (option.leadershipSustain) {
+        const quote = option.leadershipSustain;
+        const factors = { fleetPreservation: quote.fleets.filter(f => f.atRiskWithoutLeadership && f.leadership > 0).length * 180,
+          retainedLeadership: quote.fleets.reduce((sum, f) => sum + f.leadership * 2, 0),
+          readinessOpportunity: -rotationOpportunity(quote.sourceRef), actionCost: -5 };
+        return result(Object.values(factors).reduce((sum, n) => sum + n, 0), "Weigh keeping leadership against readying the character", factors);
+      }
       if (option.recoveryChoices?.length) {
         const value = option.recoveryChoices.map(recoveryScore).sort((a, b) => b.score - a.score)[0];
         return result(value.score, "Weigh recovery against influence and current participation opportunities", value.factors);

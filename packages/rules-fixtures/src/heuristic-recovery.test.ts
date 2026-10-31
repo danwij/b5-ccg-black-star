@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Engine, HeuristicAgent } from "@b5/engine-kernel";
+import { Engine, HeuristicAgent, LegalPassAgent } from "@b5/engine-kernel";
 import { HUMAN, NARN, startAction, cards, must } from "./helpers";
 import { injectCard } from "./card-matrix/inject";
 import { conflictFor, chooseAction } from "./passive-wave-fixtures";
@@ -181,6 +181,100 @@ describe("weighted ordinary recovery", () => {
     expect(fleet.normalDamage).toBe(2); expect(s.seat.appliedInfluence).toBe(2);
     const nextEvent = injectCard(s.engine, HUMAN, s.catalog.get("owner:443")!, "hand");
     expect((await s.agent.decide(s.input([`play:${nextEvent.id}`, "pass"]))).command.args.optionIds).toEqual(["pass"]);
+  });
+  it.each(["normal", "severe", "revival"])("uses standard Doctor Franklin healing for %s recovery", async mode => {
+    const s = setup(), doctor = injectCard(s.engine, HUMAN, [...s.catalog.values()].find(d => d.name === "Doctor Franklin")!, "support");
+    s.target.normalDamage = mode === "severe" ? 0 : 4;
+    s.target.neutralized = mode !== "normal"; s.target.severeDamage = mode === "severe" ? 2 : 0;
+    s.target.neutralizedAtTurn = s.engine.state.turn - 1;
+    const input = s.input([`activate:${doctor.id}`, "pass"]);
+    const quote = input.decision.options.find(o => o.recoveryChoices)!.recoveryChoices!.find(q => q.targetRef === s.target.id)!;
+    expect(quote.unneutralizes).toBe(mode === "revival");
+    const action = await s.agent.decide(input); expect(action.command.args.optionIds).toEqual([`activate:${doctor.id}`]); must(s.engine.apply(HUMAN, action.command));
+    for (let n = 0; n < 3 && s.engine.state.pending?.resume.flow !== "action"; n++) must(s.engine.apply(HUMAN, (await s.agent.decide(s.request())).command));
+    expect(s.target.normalDamage).toBe(0); expect(s.target.severeDamage).toBe(mode === "severe" ? 1 : 0);
+    expect(s.target.neutralized).toBe(mode === "severe"); expect(doctor.rotated).toBe(true);
+  });
+  it.each([false, true])("weighs free fortress repairs against a live conflict: %s", async live => {
+    const s = setup(), fleet = s.fleet(), provider = injectCard(s.engine, HUMAN, s.catalog.get("owner:527")!, "support");
+    s.catalog.get(fleet.definitionId)!.printedRace = "Drakh";
+    fleet.normalDamage = 2; provider.rotated = true;
+    const id = `free-repair:${fleet.id}:${provider.id}`;
+    if (live) {
+      const enemy = injectCard(s.engine, NARN, s.catalog.get(fleet.definitionId)!, "support");
+      const conflict = conflictFor(s.engine, enemy.id, "military"); conflict.rewardMargin = 20;
+    }
+    const input = s.input([id, `repair:${fleet.id}`, "pass"]);
+    const quote = input.decision.options.find(o => o.id === id)!.recoveryChoices![0];
+    expect(quote.sourceRef).toBe(fleet.id); expect(quote.normalRemoved).toBe(2); expect(quote.influenceCost).toBe(0);
+    const action = await s.agent.decide(input);
+    expect(action.command.args.optionIds).toEqual([live ? "pass" : id]);
+    if (!live) { must(s.engine.apply(HUMAN, action.command)); expect(fleet.normalDamage).toBe(0); expect(fleet.rotated).toBe(true); expect(s.seat.appliedInfluence).toBe(0); }
+  });
+  it("quotes the remaining shared repair cap for free fortress repairs", () => {
+    const s = setup(), fleet = s.fleet(), provider = injectCard(s.engine, HUMAN, s.catalog.get("owner:527")!, "support");
+    s.catalog.get(fleet.definitionId)!.printedRace = "Drakh"; fleet.normalDamage = 3;
+    const cap = injectCard(s.engine, HUMAN, s.catalog.get("owner:208")!, "support"); cap.attachedTo = fleet.id;
+    const id = `free-repair:${fleet.id}:${provider.id}`;
+    expect(s.input([id]).decision.options[0].recoveryChoices![0].normalRemoved).toBe(1);
+    fleet.normalDamageRemovedThisTurn = 1; expect(s.input([id]).decision.options).toEqual([]);
+  });
+  it("partially repairs a committed fleet to survive a visible ordinary attack", async () => {
+    const s = setup(), fleet = s.fleet(), enemy = injectCard(s.engine, NARN, s.catalog.get(fleet.definitionId)!, "support"), event = injectCard(s.engine, HUMAN, s.catalog.get("owner:443")!, "hand");
+    fleet.normalDamage = 2; fleet.rotated = true; enemy.normalDamage = 2;
+    const conflict = conflictFor(s.engine, fleet.id, "military"); conflict.rewardMargin = 100;
+    const input = s.input([`play:${event.id}`, "pass"]);
+    expect(input.decision.options.find(o => o.recoveryChoices)!.recoveryChoices!.some(q => q.survivalThreatsAvoided)).toBe(true);
+    const action = await s.agent.decide(input); expect(action.command.args.optionIds).toEqual([`play:${event.id}`]); must(s.engine.apply(HUMAN, action.command));
+    if (s.engine.state.pending!.resume.flow === "target") must(s.engine.apply(HUMAN, (await s.agent.decide(s.request())).command));
+    const payment = await s.agent.decide(s.request()); expect(payment.command.args.optionIds).toEqual(["2"]); must(s.engine.apply(HUMAN, payment.command));
+    expect(fleet.normalDamage).toBe(1);
+    must(chooseAction(s.engine, NARN, `attack:${enemy.id}:${fleet.id}:${conflict.id}`));
+    for (let n = 0; n < 12 && s.engine.state.attackContext; n++) {
+      const seat = s.engine.state.pending!.chooserSeat, observation = s.engine.project(seat);
+      const choice = await new LegalPassAgent().decide({ observation, decision: observation.pending!.decision!, rememberedEvents: [], budget: { maxSteps: 1, deadlineMs: 1000 } });
+      must(s.engine.apply(seat, choice.command));
+    }
+    expect(s.engine.state.attackContext).toBeFalsy(); expect(fleet.neutralized).toBe(false); expect(fleet.zone).toBe("support");
+  });
+  it("heals a supporting character enough to survive a visible ordinary attack", async () => {
+    const s = setup(), target = s.target, enemy = injectCard(s.engine, NARN, s.catalog.get(target.definitionId)!, "support"), event = injectCard(s.engine, HUMAN, s.catalog.get("owner:1205")!, "hand");
+    target.printedDelta.diplomacy = 4; enemy.printedDelta.diplomacy = 4;
+    target.zone = "support"; target.normalDamage = 2; target.rotated = true; enemy.normalDamage = 2;
+    const conflict = conflictFor(s.engine, target.id); conflict.rewardMargin = 100;
+    const input = s.input([`play:${event.id}`, "pass"]);
+    expect(input.decision.options.find(o => o.recoveryChoices)!.recoveryChoices!.some(q => q.survivalThreatsAvoided)).toBe(true);
+    must(s.engine.apply(HUMAN, (await s.agent.decide(input)).command));
+    if (s.engine.state.pending!.resume.flow === "target") must(s.engine.apply(HUMAN, (await s.agent.decide(s.request())).command));
+    must(s.engine.apply(HUMAN, (await s.agent.decide(s.request())).command));
+    must(chooseAction(s.engine, NARN, `attack:${enemy.id}:${target.id}:${conflict.id}`));
+    for (let n = 0; n < 12 && s.engine.state.attackContext; n++) {
+      const seat = s.engine.state.pending!.chooserSeat, observation = s.engine.project(seat);
+      must(s.engine.apply(seat, (await new LegalPassAgent().decide({ observation, decision: observation.pending!.decision!, rememberedEvents: [], budget: { maxSteps: 1, deadlineMs: 1000 } })).command));
+    }
+    expect(s.engine.state.attackContext).toBeFalsy(); expect(target.neutralized).toBe(false); expect(target.zone).toBe("support");
+  });
+  it.each([false, true])("weighs sustaining a leader when the fleet depends on it: %s", async endangered => {
+    const s = setup(), fleet = s.fleet(), leader = s.target;
+    must(chooseAction(s.engine, HUMAN, `lead:${leader.id}:${fleet.id}`));
+    fleet.normalDamage = endangered ? s.catalog.get(fleet.definitionId)!.printedAbilities.military! : 0;
+    s.engine.state.phase = "ready"; s.engine.state.substep = "sustain";
+    s.engine["promptSustainSources"]([leader.id], []);
+    const input = s.request(), before = s.engine.snapshot();
+    expect(input.decision.options.find(o => o.leadershipSustain)!.leadershipSustain!.fleets[0].atRiskWithoutLeadership).toBe(endangered);
+    const action = await s.agent.decide(input); expect(s.engine.snapshot()).toEqual(before);
+    expect(action.command.args.optionIds).toEqual([endangered ? `sustain:${leader.id}` : "sustain:none"]);
+    if (endangered) {
+      const released = new Engine(s.engine.state.matchId, s.engine.state.manifest, [], 1, { catalog: s.catalog }, JSON.parse(JSON.stringify(before)));
+      must(released.apply(HUMAN, { ...action.command, args: { ...action.command.args, optionIds: ["sustain:none"] } }));
+      expect(released.state.instances[fleet.id].neutralized || released.state.instances[fleet.id].zone === "discard").toBe(true);
+    }
+    const restored = new Engine(s.engine.state.matchId, s.engine.state.manifest, [], 1, { catalog: s.catalog }, JSON.parse(JSON.stringify(before)));
+    for (const engine of [s.engine, restored]) {
+      must(engine.apply(HUMAN, (await s.agent.decide(s.request(engine))).command));
+      expect(engine.state.instances[fleet.id].neutralized).toBe(false); expect(engine.state.instances[fleet.id].zone).toBe("support");
+      expect(engine.state.instances[leader.id].rotated).toBe(endangered);
+    }
   });
   it("does not begin doctor healing without recoverable damage", async () => {
     const s = setup(), doctor = injectCard(s.engine, HUMAN, s.catalog.get("owner:1401")!, "support");

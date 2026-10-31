@@ -254,6 +254,7 @@ export interface AbilityDevelopmentPreview {
 
 /** Native recovery outcome and total influence cost for an offered action. */
 export interface RecoveryPreview {
+  survivalThreatsAvoided?: number;
   conflictGains?: Array<{ conflictId: string; role: "support" | "oppose"; amount: number }>;
   rotatesSource?: boolean;
   consumesSource?: boolean;
@@ -267,6 +268,7 @@ export interface RecoveryPreview {
 }
 
 export interface ChoiceOption {
+  leadershipSustain?: { sourceRef: string; fleets: Array<{ targetRef: string; atRiskWithoutLeadership: boolean; leadership: number }> };
   recoveryChoices?: RecoveryPreview[];
   development?: AbilityDevelopmentPreview;
   developmentChoices?: AbilityDevelopmentPreview[];
