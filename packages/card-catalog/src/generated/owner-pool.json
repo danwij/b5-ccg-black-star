@@ -38372,9 +38372,11 @@
     "identityClass": "limited",
     "printedText": "The fleet Kalain is leading may rotate to attack a Human fleet. Human fleets may attack Kalain's fleet in , and Human - Minbari tension grows by 1.  Kalain may not lead the Homeworld fleet, Picket fleet, or Colonial fleet.  Discard if his fleet is neutralized.",
     "effectiveTextByRuleset": {
-      "published-original-v1": "The fleet Kalain is leading may rotate to attack a Human fleet. Human fleets may attack Kalain's fleet in , and Human - Minbari tension grows by 1.  Kalain may not lead the Homeworld fleet, Picket fleet, or Colonial fleet.  Discard if his fleet is neutralized."
+      "published-original-v1": "The fleet Kalain is leading may rotate to attack a Human fleet. Human fleets may attack Kalain's fleet in return, and Human-Minbari tension grows by 1.  Kalain may not lead the Homeworld fleet, Picket fleet, or Colonial fleet.  Discard if his fleet is neutralized."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.kalain"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "kalain.webp"
@@ -38388,12 +38390,21 @@
         "url": null,
         "category": "errata",
         "use": "Phase-4 owner-pool enablement"
+      },
+      {
+        "id": "owner-kalain-text-2026-10-31",
+        "title": "Owner-supplied Kalain transcription correction",
+        "publicationDate": "2026-10-31",
+        "locator": "Chat clarification: Human fleets may attack Kalain's fleet in return",
+        "url": null,
+        "category": "comparison",
+        "use": "Repairs the missing words in effective text only; original imported wording remains in printedText. Not a published erratum."
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.kalain; owner text correction 2026-10-31; R1 pp7-8 tensions and attacks; R2:p58:e9; phase4-kalain.test.ts; docs/two-war-deck-source-review.md.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -50609,7 +50620,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Starting Minbari Home Faction Ambassador. Grey Council Member. Warrior Caste."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.neroon-home-ambassador"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "neroon_(ambassador).webp"
@@ -50629,7 +50642,7 @@
       "published-original-v1": "enabled"
     },
     "coverageNote": "Owner printing 982 enabled via Phase-4 wave vanilla; triage heuristic + existing primitives.",
-    "startingAmbassador": false,
+    "startingAmbassador": true,
     "raceRestricted": true,
     "damageResistance": false,
     "marksGranted": {},

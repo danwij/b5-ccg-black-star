@@ -1,0 +1,350 @@
+{
+  "limit": 850,
+  "games": [
+    {
+      "seed": 137,
+      "opponentDeckId": "minbari-home-warriors",
+      "reverseSeats": false,
+      "output": "tools/import/out/computer-diagnostics/development-final/137-forward.json",
+      "run": {
+        "reason": "finished",
+        "decisions": 511,
+        "decisionKinds": {
+          "action": 190,
+          "discard": 98,
+          "declare": 29,
+          "buy": 90,
+          "list": 4,
+          "aftermath": 8,
+          "response": 48,
+          "sponsor-pick": 17,
+          "vote": 4,
+          "homeworld-bonus": 15,
+          "sustain": 2,
+          "faction-conflict-target": 1,
+          "war-target": 2,
+          "target": 3
+        }
+      },
+      "turn": 49,
+      "winners": [
+        {
+          "seatId": "human",
+          "method": "standard"
+        }
+      ],
+      "factions": [
+        {
+          "seat": "human",
+          "power": 20,
+          "forfeit": null
+        },
+        {
+          "seat": "narn",
+          "power": 17,
+          "forfeit": null
+        }
+      ],
+      "commandCounts": {
+        "human": {
+          "accepted": 256,
+          "rejected": 0
+        },
+        "narn": {
+          "accepted": 255,
+          "rejected": 0
+        }
+      },
+      "developmentActions": [
+        {
+          "seat": "narn",
+          "turn": 15,
+          "id": "lead:inst-183:inst-165",
+          "score": 162.45000000000002
+        },
+        {
+          "seat": "narn",
+          "turn": 41,
+          "id": "lead:inst-183:inst-165",
+          "score": 162.45000000000002
+        }
+      ],
+      "sourceHashes": {
+        "packages/rules-api/src/index.ts": "d8967af359908aa4cdc9a16c5238e91e9ca7ce22c3cd2dc456ae0e60cf7548b7",
+        "packages/engine-kernel/src/heuristic-agent.ts": "707435d675b470266654a6e420d832fee379a9141671598f0dfd4294b61ad4f7",
+        "packages/engine-kernel/src/agents.ts": "83ebf2aa5812d8ea567d0b268e90638113f17e9620983dd4f67137c9162435bc",
+        "packages/engine-kernel/src/engine.ts": "ce583e7577e2420eaecef0ce595a184d051a6502a3d0e529aaf35ea82a0d5306",
+        "packages/engine-kernel/src/stats.ts": "4bdeedcc6747ca88344594d2b1996c40383292f64a144defdd570c83a7ad6c1f",
+        "packages/card-behaviors/src/index.ts": "ea9e959083206b0e1b6af544c6ac3fec51676c75255870b46aaf709865ce23a6",
+        "packages/card-catalog/src/generated/owner-pool.json": "1dd3888c8828eeee6b213d55e035163e64f0e8168fb34f93c13665bfd9a5ed6e",
+        "tools/default-decks/seed.json": "d3e7631477712f34f02fb5a8aa350ebb04d92b0e604cd29fdf1ebe74fdf83b0f",
+        "tools/import/src/computer-player-smoke.ts": "5482804aa7a95a18ad37bc6f85edf0040df81df2b8000cf50d5fff0fecc0c851",
+        "tools/import/src/computer-player-diagnostics.ts": "d6f4a46835f25acb20043fabaa908b21f78c2fbde47d3217ec084e408d230df5"
+      }
+    },
+    {
+      "seed": 137,
+      "opponentDeckId": "minbari-home-warriors",
+      "reverseSeats": true,
+      "output": "tools/import/out/computer-diagnostics/development-final/137-reverse.json",
+      "run": {
+        "reason": "finished",
+        "decisions": 511,
+        "decisionKinds": {
+          "action": 190,
+          "discard": 98,
+          "declare": 29,
+          "buy": 90,
+          "list": 4,
+          "aftermath": 8,
+          "response": 48,
+          "sponsor-pick": 17,
+          "vote": 4,
+          "homeworld-bonus": 15,
+          "sustain": 2,
+          "faction-conflict-target": 1,
+          "war-target": 2,
+          "target": 3
+        }
+      },
+      "turn": 49,
+      "winners": [
+        {
+          "seatId": "human",
+          "method": "standard"
+        }
+      ],
+      "factions": [
+        {
+          "seat": "narn",
+          "power": 17,
+          "forfeit": null
+        },
+        {
+          "seat": "human",
+          "power": 20,
+          "forfeit": null
+        }
+      ],
+      "commandCounts": {
+        "human": {
+          "accepted": 256,
+          "rejected": 0
+        },
+        "narn": {
+          "accepted": 255,
+          "rejected": 0
+        }
+      },
+      "developmentActions": [
+        {
+          "seat": "narn",
+          "turn": 15,
+          "id": "lead:inst-183:inst-165",
+          "score": 162.45000000000002
+        },
+        {
+          "seat": "narn",
+          "turn": 41,
+          "id": "lead:inst-183:inst-165",
+          "score": 162.45000000000002
+        }
+      ],
+      "sourceHashes": {
+        "packages/rules-api/src/index.ts": "d8967af359908aa4cdc9a16c5238e91e9ca7ce22c3cd2dc456ae0e60cf7548b7",
+        "packages/engine-kernel/src/heuristic-agent.ts": "707435d675b470266654a6e420d832fee379a9141671598f0dfd4294b61ad4f7",
+        "packages/engine-kernel/src/agents.ts": "83ebf2aa5812d8ea567d0b268e90638113f17e9620983dd4f67137c9162435bc",
+        "packages/engine-kernel/src/engine.ts": "ce583e7577e2420eaecef0ce595a184d051a6502a3d0e529aaf35ea82a0d5306",
+        "packages/engine-kernel/src/stats.ts": "4bdeedcc6747ca88344594d2b1996c40383292f64a144defdd570c83a7ad6c1f",
+        "packages/card-behaviors/src/index.ts": "ea9e959083206b0e1b6af544c6ac3fec51676c75255870b46aaf709865ce23a6",
+        "packages/card-catalog/src/generated/owner-pool.json": "1dd3888c8828eeee6b213d55e035163e64f0e8168fb34f93c13665bfd9a5ed6e",
+        "tools/default-decks/seed.json": "d3e7631477712f34f02fb5a8aa350ebb04d92b0e604cd29fdf1ebe74fdf83b0f",
+        "tools/import/src/computer-player-smoke.ts": "5482804aa7a95a18ad37bc6f85edf0040df81df2b8000cf50d5fff0fecc0c851",
+        "tools/import/src/computer-player-diagnostics.ts": "d6f4a46835f25acb20043fabaa908b21f78c2fbde47d3217ec084e408d230df5"
+      }
+    },
+    {
+      "seed": 139,
+      "opponentDeckId": "centauri-home-intrigue",
+      "reverseSeats": false,
+      "output": "tools/import/out/computer-diagnostics/development-final/139-forward.json",
+      "run": {
+        "reason": "finished",
+        "decisions": 448,
+        "decisionKinds": {
+          "action": 172,
+          "discard": 74,
+          "declare": 41,
+          "list": 4,
+          "buy": 67,
+          "response": 54,
+          "vote": 1,
+          "target": 5,
+          "sponsor-pick": 18,
+          "sustain": 4,
+          "homeworld-bonus": 5,
+          "aftermath": 3
+        }
+      },
+      "turn": 37,
+      "winners": [
+        {
+          "seatId": "human",
+          "method": "standard"
+        }
+      ],
+      "factions": [
+        {
+          "seat": "human",
+          "power": 20,
+          "forfeit": null
+        },
+        {
+          "seat": "narn",
+          "power": 14,
+          "forfeit": null
+        }
+      ],
+      "commandCounts": {
+        "human": {
+          "accepted": 213,
+          "rejected": 0
+        },
+        "narn": {
+          "accepted": 235,
+          "rejected": 0
+        }
+      },
+      "developmentActions": [
+        {
+          "seat": "human",
+          "turn": 14,
+          "id": "activate:inst-75",
+          "score": 156.4
+        },
+        {
+          "seat": "human",
+          "turn": 19,
+          "id": "activate:inst-75",
+          "score": 156.4
+        },
+        {
+          "seat": "narn",
+          "turn": 33,
+          "id": "lead:inst-157:inst-223",
+          "score": 162.6
+        },
+        {
+          "seat": "human",
+          "turn": 36,
+          "id": "activate:inst-75",
+          "score": 156.4
+        }
+      ],
+      "sourceHashes": {
+        "packages/rules-api/src/index.ts": "d8967af359908aa4cdc9a16c5238e91e9ca7ce22c3cd2dc456ae0e60cf7548b7",
+        "packages/engine-kernel/src/heuristic-agent.ts": "707435d675b470266654a6e420d832fee379a9141671598f0dfd4294b61ad4f7",
+        "packages/engine-kernel/src/agents.ts": "83ebf2aa5812d8ea567d0b268e90638113f17e9620983dd4f67137c9162435bc",
+        "packages/engine-kernel/src/engine.ts": "ce583e7577e2420eaecef0ce595a184d051a6502a3d0e529aaf35ea82a0d5306",
+        "packages/engine-kernel/src/stats.ts": "4bdeedcc6747ca88344594d2b1996c40383292f64a144defdd570c83a7ad6c1f",
+        "packages/card-behaviors/src/index.ts": "ea9e959083206b0e1b6af544c6ac3fec51676c75255870b46aaf709865ce23a6",
+        "packages/card-catalog/src/generated/owner-pool.json": "1dd3888c8828eeee6b213d55e035163e64f0e8168fb34f93c13665bfd9a5ed6e",
+        "tools/default-decks/seed.json": "d3e7631477712f34f02fb5a8aa350ebb04d92b0e604cd29fdf1ebe74fdf83b0f",
+        "tools/import/src/computer-player-smoke.ts": "5482804aa7a95a18ad37bc6f85edf0040df81df2b8000cf50d5fff0fecc0c851",
+        "tools/import/src/computer-player-diagnostics.ts": "d6f4a46835f25acb20043fabaa908b21f78c2fbde47d3217ec084e408d230df5"
+      }
+    },
+    {
+      "seed": 139,
+      "opponentDeckId": "centauri-home-intrigue",
+      "reverseSeats": true,
+      "output": "tools/import/out/computer-diagnostics/development-final/139-reverse.json",
+      "run": {
+        "reason": "finished",
+        "decisions": 448,
+        "decisionKinds": {
+          "action": 172,
+          "discard": 74,
+          "declare": 41,
+          "list": 4,
+          "buy": 67,
+          "response": 54,
+          "vote": 1,
+          "target": 5,
+          "sponsor-pick": 18,
+          "sustain": 4,
+          "homeworld-bonus": 5,
+          "aftermath": 3
+        }
+      },
+      "turn": 37,
+      "winners": [
+        {
+          "seatId": "human",
+          "method": "standard"
+        }
+      ],
+      "factions": [
+        {
+          "seat": "narn",
+          "power": 14,
+          "forfeit": null
+        },
+        {
+          "seat": "human",
+          "power": 20,
+          "forfeit": null
+        }
+      ],
+      "commandCounts": {
+        "human": {
+          "accepted": 213,
+          "rejected": 0
+        },
+        "narn": {
+          "accepted": 235,
+          "rejected": 0
+        }
+      },
+      "developmentActions": [
+        {
+          "seat": "human",
+          "turn": 14,
+          "id": "activate:inst-75",
+          "score": 156.4
+        },
+        {
+          "seat": "human",
+          "turn": 19,
+          "id": "activate:inst-75",
+          "score": 156.4
+        },
+        {
+          "seat": "narn",
+          "turn": 33,
+          "id": "lead:inst-157:inst-223",
+          "score": 162.6
+        },
+        {
+          "seat": "human",
+          "turn": 36,
+          "id": "activate:inst-75",
+          "score": 156.4
+        }
+      ],
+      "sourceHashes": {
+        "packages/rules-api/src/index.ts": "d8967af359908aa4cdc9a16c5238e91e9ca7ce22c3cd2dc456ae0e60cf7548b7",
+        "packages/engine-kernel/src/heuristic-agent.ts": "707435d675b470266654a6e420d832fee379a9141671598f0dfd4294b61ad4f7",
+        "packages/engine-kernel/src/agents.ts": "83ebf2aa5812d8ea567d0b268e90638113f17e9620983dd4f67137c9162435bc",
+        "packages/engine-kernel/src/engine.ts": "ce583e7577e2420eaecef0ce595a184d051a6502a3d0e529aaf35ea82a0d5306",
+        "packages/engine-kernel/src/stats.ts": "4bdeedcc6747ca88344594d2b1996c40383292f64a144defdd570c83a7ad6c1f",
+        "packages/card-behaviors/src/index.ts": "ea9e959083206b0e1b6af544c6ac3fec51676c75255870b46aaf709865ce23a6",
+        "packages/card-catalog/src/generated/owner-pool.json": "1dd3888c8828eeee6b213d55e035163e64f0e8168fb34f93c13665bfd9a5ed6e",
+        "tools/default-decks/seed.json": "d3e7631477712f34f02fb5a8aa350ebb04d92b0e604cd29fdf1ebe74fdf83b0f",
+        "tools/import/src/computer-player-smoke.ts": "5482804aa7a95a18ad37bc6f85edf0040df81df2b8000cf50d5fff0fecc0c851",
+        "tools/import/src/computer-player-diagnostics.ts": "d6f4a46835f25acb20043fabaa908b21f78c2fbde47d3217ec084e408d230df5"
+      }
+    }
+  ],
+  "sameRecordedSources": true
+}

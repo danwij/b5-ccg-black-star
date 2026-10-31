@@ -1115,6 +1115,9 @@ export interface CharacterBehavior {
   participationAvoidPsiCorps?: boolean;
   combatConversionAgainstTeep?: {source: AbilityName; as: AbilityName};
   ledFleetsMayBeAttackedOutsideConflict?: boolean;
+  ledFleetReciprocalAttack?: { race: string; tensionRaces: [string, string] };
+  cannotLeadFleetNames?: string[];
+  discardWhenLedFleetNeutralized?: boolean;
   onlyAttackedByTrait?: string;
   opposingMilitaryWithPsi?: boolean;
   bonusWhileTargetingNonCorpsTeep?: { abilities: AbilityName[]; amount: number };
@@ -3003,6 +3006,8 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"event.behind-the-curve",event:{influenceCost:1,target:"none",recordEffects:true,ops:[{op:"turnRule",kind:"halve-sponsored-abilities"}]}}),
   behavior({id:"event.open-season",event:{influenceCost:6,target:"none",recordEffects:true,ops:[{op:"turnRule",kind:"open-season"}]}}),
   behavior({id:"fleet.expeditionary",fleet:{outsideAttackAtTension:5}}),
+  behavior({id:"character.neroon-home-ambassador",character:{startingHomeFaction:true}}),
+  behavior({id:"character.kalain",character:{cannotLeadFleetNames:["Homeworld Fleet","Picket Fleet","Colonial Fleet"],ledFleetReciprocalAttack:{race:"Human",tensionRaces:["Human","Minbari"]},discardWhenLedFleetNeutralized:true}}),
   behavior({id:"character.jha-dur",character:{ledFleetsMayBeAttackedOutsideConflict:true}}),
   behavior({id:"event.age-of-exploration",event:{influenceCost:2,target:"none",recordEffects:true,ops:[{op:"scheduleEconomy",kind:"locations"}]}}),
   behavior({id:"event.concentrated-effort",event:{influenceCost:5,target:"none",recordEffects:true,ops:[{op:"scheduleEconomy",kind:"second-conflict"}]}}),

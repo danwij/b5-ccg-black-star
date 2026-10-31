@@ -67,7 +67,7 @@ export async function diagnoseComputerPlayer(seed: number, limit: number, oppone
   if (!Number.isInteger(seed) || !Number.isInteger(limit) || limit < 1) throw new Error("Use an integer seed and positive decision limit.");
   if (!["pass", "heuristic"].includes(opponentPolicy)) throw new Error("Opponent policy must be pass or heuristic.");
   const root = fileURLToPath(new URL("../../../", import.meta.url));
-  const files = ["packages/engine-kernel/src/heuristic-agent.ts", "packages/engine-kernel/src/agents.ts", "packages/engine-kernel/src/engine.ts", "packages/engine-kernel/src/stats.ts", "packages/card-behaviors/src/index.ts", "packages/card-catalog/src/generated/owner-pool.json", "tools/default-decks/seed.json", "tools/import/src/computer-player-smoke.ts", "tools/import/src/computer-player-diagnostics.ts"];
+  const files = ["packages/rules-api/src/index.ts", "packages/engine-kernel/src/heuristic-agent.ts", "packages/engine-kernel/src/agents.ts", "packages/engine-kernel/src/engine.ts", "packages/engine-kernel/src/stats.ts", "packages/card-behaviors/src/index.ts", "packages/card-catalog/src/generated/owner-pool.json", "tools/default-decks/seed.json", "tools/import/src/computer-player-smoke.ts", "tools/import/src/computer-player-diagnostics.ts"];
   const provenance = { gitHead: execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim(), sourceHashes: Object.fromEntries(files.map(file => [file, createHash("sha256").update(readFileSync(resolve(root, file))).digest("hex")])) };
   const started = performance.now();
   options.onTiming?.({ phase: "setup-start", seed, limit, opponentPolicy, matchOptions: { opponentDeckId: options.opponentDeckId, reverseSeats: Boolean(options.reverseSeats) }, legacyProjection: Boolean(options.legacyProjection), provenance });
@@ -129,7 +129,7 @@ export async function diagnoseComputerPlayer(seed: number, limit: number, oppone
         const result = await agent.decide(input);
         const view = input.observation, cards = new Map([...view.cards, ...view.hand].map(card => [card.viewRef, card]));
         const ranked = (view.recipient === "human" ? policy : opponent instanceof HeuristicAgent ? opponent : undefined)?.rank(input) ?? [];
-        const tactical = ranked.filter(option => option.id.startsWith("attack:") ||
+        const tactical = ranked.filter(option => option.factors?.reachableReward !== undefined || option.id.startsWith("attack:") ||
           option.id.startsWith("sponsor:") && cards.get(option.id.split(":")[1])?.primaryType === "fleet")
           .map(option => ({ ...option, sourceType: cards.get(option.id.split(":")[1])?.primaryType, targetType: cards.get(option.id.split(":")[2])?.primaryType }));
         if (tactical.length) {

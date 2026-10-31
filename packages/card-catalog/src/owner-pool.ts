@@ -150,6 +150,7 @@ function toDefinition(face: OwnerCardFace, entry: TriageEntry): CardDefinition {
     [171,522,1117,1696,1718].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/racial-event-five.md; phase4-racial-event-five.test.ts; R1 costs, marks and event duration; R2:p14:e6,p90:e5-e8,p93:e11.` :
     [956,1045,1131,1167,1358].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/conflict-boundaries-five.md; phase4-conflict-boundaries-five.test.ts; R1 conflicts and C49; R2:p76:e8-e9,p85:e5,p91:e11,p92:e1-e2,p109:e12-e13.` :
     [60,756,797,1017,1020].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/participation-policy-five.md; phase4-participation-policy-five.test.ts; R1 participation, damage and leadership; R2:p58:e12,p63:e8-e11,p64:e1-e2.` :
+    face.id === "owner:745" ? `Enabled published-original-v1: ${mappedBehavior}; owner text correction 2026-10-31; R1 pp7-8 tensions and attacks; R2:p58:e9; phase4-kalain.test.ts; docs/two-war-deck-source-review.md.` :
     [388,1329,1373,1393,1454].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/mark-pressure-five.md; phase4-mark-pressure-five.test.ts; R1 marks, Ready, Free and promotion; R2:p113:e11.` :
     [15,20,369,954,1106].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/council-five.md; phase4-council-five.test.ts; R1 votes, influence and conquest; R2:p76:e6-e7.` :
     [286,1252,1324,1348,1355].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/drakh-search-five.md; phase4-drakh-search-five.test.ts; R1 search, Drakh sponsorship and leadership; R2:p15:e9,p109:e9,p110:e1-e2.` :
@@ -179,6 +180,9 @@ function toDefinition(face: OwnerCardFace, entry: TriageEntry): CardDefinition {
           ? `Blocked pending ${gates.join("/")}: ${entry.notes}`
           : blockedReason(entry, face.rulesText);
 
+  // Owner correction (31 October 2026): retain the imported printing verbatim.
+  const kalainCorrection = face.id === "owner:745" && face.name === "Kalain" && text.replace(/\s+/g, " ").trim() === "The fleet Kalain is leading may rotate to attack a Human fleet. Human fleets may attack Kalain's fleet in , and Human - Minbari tension grows by 1. Kalain may not lead the Homeworld fleet, Picket fleet, or Colonial fleet. Discard if his fleet is neutralized.";
+  const correctedText = kalainCorrection ? text.replace("in , and Human - Minbari", "in return, and Human-Minbari") : text;
   // RE p1 published-card erratum; never change the immutable printed layer.
   const elizabethErrata = face.id==="owner:440" && face.name==="Elizabeth Trent" && face.rulesText.replace(/\s+/g," ").trim()==="If Elizabeth Trent is not in your Inner Circle during the Draw Round, discard a random card from your hand. As an action, you may apply any amount of influence to add +1 support to a target conflict for every point of influence applied.";
   const guerillasVariableCost = face.id === "owner:610" && face.name === "Guerillas" && face.rulesText === "The cost to sponsor this enhancement is equal to the number of players in the game. Each player's power is reduced by an amount equal to 1 less than his Unrest.";
@@ -210,7 +214,7 @@ function toDefinition(face: OwnerCardFace, entry: TriageEntry): CardDefinition {
     identityClass: identityClassFrom(`${face.rulesText} ${face.boldText}`, primaryType),
     ...(/^(?:(?:unique|limited|multiple)\.?\s+)*irrevocable\b/i.test(face.rulesText.trim()) ? { irrevocable: true } : {}),
     printedText: text,
-    effectiveTextByRuleset: { [RULESET]: elizabethErrata ? "Corporate. At the beginning of the Draw Round, if Elizabeth Trent is not in your Inner Circle, discard a random card from your hand. Action: rotate and apply X influence to target a conflict. Target gets +X support (to a side of your choice if more than one side can be supported)." : text },
+    effectiveTextByRuleset: { [RULESET]: elizabethErrata ? "Corporate. At the beginning of the Draw Round, if Elizabeth Trent is not in your Inner Circle, discard a random card from your hand. Action: rotate and apply X influence to target a conflict. Target gets +X support (to a side of your choice if more than one side can be supported)." : correctedText },
     behaviorRefsByRuleset: behaviorId ? { [RULESET]: behaviorId } : {},
     clarificationIds: [],
     imageRefs: face.imageFile ? [face.imageFile] : [],
@@ -224,12 +228,13 @@ function toDefinition(face: OwnerCardFace, entry: TriageEntry): CardDefinition {
         category: "errata",
         use: "Phase-4 owner-pool enablement",
       },
+      ...(kalainCorrection ? [{id:"owner-kalain-text-2026-10-31",title:"Owner-supplied Kalain transcription correction",publicationDate:"2026-10-31",locator:"Chat clarification: Human fleets may attack Kalain's fleet in return",url:null,category:"comparison" as const,use:"Repairs the missing words in effective text only; original imported wording remains in printedText. Not a published erratum."}] : []),
       ...(elizabethErrata ? [{id:"RE-elizabeth-trent",title:"B5:CCG Engine Rules Summary — Errata to published cards",publicationDate:"2006-11-10",locator:"rule_books/2. Enginechanges.md p1, Elizabeth Trent",url:"rule_books/2. Enginechanges.md",category:"errata" as const,use:"Published-card correction: rotate to apply X support; beginning-of-Draw random discard. Supersedes R2:p36:e6 repeated-activation permission."}] : []),
       ...(guerillasVariableCost ? [{ id: "R2-guerillas-cost", title: "Babylon 5 Rulings Update", publicationDate: "1999-08-12", locator: "Guerillas; PDF p48 (compiled 17 July 2001)", url: "https://obj.vassalengine.org/images/b/b1/Rulings.pdf", category: "rulings" as const, use: "Undefined cost for cost-referencing effects; calculate sponsorship price separately." }] : []),
     ],
     coverageByRuleset: { [RULESET]: coverage },
     coverageNote: note,
-    startingAmbassador: openingSpecies.length>0 || (face.id === "owner:826" && mappedBehavior === "character.refa-home-ambassador") || (face.id === "owner:1692" && mappedBehavior === "character.clark-home-ambassador") || (face.id === "owner:959" && /^Starting Narn Home Faction Ambassador\.$/i.test(face.boldText)) || /starting ambassador/i.test(face.boldText) || (face.id === "owner:731" && /^Starting Human Ambassador\.$/i.test(face.boldText)),
+    startingAmbassador: openingSpecies.length>0 || (face.id === "owner:982" && mappedBehavior === "character.neroon-home-ambassador") || (face.id === "owner:826" && mappedBehavior === "character.refa-home-ambassador") || (face.id === "owner:1692" && mappedBehavior === "character.clark-home-ambassador") || (face.id === "owner:959" && /^Starting Narn Home Faction Ambassador\.$/i.test(face.boldText)) || /starting ambassador/i.test(face.boldText) || (face.id === "owner:731" && /^Starting Human Ambassador\.$/i.test(face.boldText)),
     raceRestricted: Boolean(face.race && face.race !== "Neutral" && (["character", "fleet", "group"].includes(primaryType) || [219, 427, 869, 896, 906, 912, 973, 1146, 1731].includes(Number(face.printingId)))),
     damageResistance: false,
     marksGranted: {},

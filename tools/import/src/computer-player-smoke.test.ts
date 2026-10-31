@@ -3,6 +3,21 @@ import { describe, expect, it } from "vitest";
 import { createComputerSmokeMatch, playablePrinting, runComputerSmoke } from "./computer-player-smoke";
 
 describe("curated computer-player smoke setup", () => {
+  it.each([false, true])("uses the starting Neroon printing for Minbari Home, reversed=%s", reverseSeats => {
+    const engine = createComputerSmokeMatch(109, { opponentDeckId: "minbari-home-warriors", reverseSeats });
+    const faction = engine.state.factions.find(f => f.seatId === "narn")!;
+    expect(engine.state.instances[faction.ambassadorInstanceId!].definitionId).toBe("owner:982");
+    expect(faction.homeFaction).toBe(true);
+    expect(faction.race).toBe("Minbari");
+    expect(Object.values(engine.state.instances).filter(card => card.ownerSeat === "narn")).toHaveLength(60);
+    const catalog = catalogMap();
+    expect(catalog.get("owner:982")!.startingAmbassador).toBe(true);
+    for (const id of ["owner:983", "owner:67", "owner:1344"]) expect(catalog.get(id)!.startingAmbassador).toBe(false);
+    expect(catalog.get("owner:983")!.printedCost).toBe(8);
+    expect(catalog.get("owner:67")!.behaviorRefsByRuleset["published-original-v1"]).toBe("character.alyt-neroon");
+    expect(catalog.get("owner:1344")!.behaviorRefsByRuleset["published-original-v1"]).toBe("character.shai-alyt-neroon");
+  });
+
   it.each([false,true])("uses only the starting Lord Refa printing for Centauri Home, reversed=%s",reverseSeats=>{
     const engine=createComputerSmokeMatch(83,{opponentDeckId:"centauri-home-intrigue",reverseSeats});
     const faction=engine.state.factions.find(f=>f.seatId==="narn")!;

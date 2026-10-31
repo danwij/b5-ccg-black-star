@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-31T11:25:22.843Z",
+  "generatedAt": "2026-10-31T12:33:47.727Z",
   "ownerCards": 1729,
   "bucketCounts": {
     "damage-attack": 327,
@@ -22,18 +22,18 @@
     "reversal": 6
   },
   "waveCounts": {
-    "activated": 417,
+    "activated": 418,
     "simple-events": 252,
     "conflict-aftermath": 407,
-    "blocked": 260,
+    "blocked": 259,
     "replace-attach": 303,
     "politics": 43,
     "vanilla": 45,
     "reversal-uncommon": 2
   },
   "primitiveCounts": {
-    "covered": 1199,
-    "needs-review": 529,
+    "covered": 1200,
+    "needs-review": 528,
     "needs-new-primitive": 1
   },
   "decisionGateCounts": {},
@@ -42,8 +42,8 @@
     "reversal"
   ],
   "pool": {
-    "enabledCount": 1199,
-    "blockedCount": 517,
+    "enabledCount": 1200,
+    "blockedCount": 516,
     "overlayLinkedCount": 13,
     "fullyMapped": true
   },
@@ -14097,12 +14097,12 @@
         "damage-attack",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
-      "suggestedWave": "blocked",
-      "proposedBehaviorId": null,
+      "suggestedWave": "activated",
+      "proposedBehaviorId": "character.kalain",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 746,
@@ -18485,7 +18485,7 @@
       "primitiveCoverage": "covered",
       "decisionGates": [],
       "suggestedWave": "vanilla",
-      "proposedBehaviorId": null,
+      "proposedBehaviorId": "character.neroon-home-ambassador",
       "overlayLinked": false,
       "notes": "Heuristic match to existing primitives; still requires enablement review."
     },

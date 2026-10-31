@@ -2843,3 +2843,10 @@ See [the five-card worksheet](centauri-corps-five.md) for owner 1386/312/1007/14
 ## Ability-total rotation payments
 
 `ActivatedBehavior.rotateAbilityCost` selects ready controlled characters by current ability, with generation-bound partial selections and atomic cost commitment. `abilityPaymentAffordable` checks whether each offered selection can still reach the required total within the combined rotation-tax budget. Existing per-turn source actions and tension operations supply limits and receipts. `AgendaBehavior.controlledFleetMilitary` and `powerFromHighestOwnTension` use live ability/power calculation. See [Rise of the Republic](rise-of-the-republic.md) for the owner-supplied payment interpretation, exact printing guards and tests.
+
+
+## Kalain leadership and starting Neroon (31 October 2026)
+
+`CharacterBehavior.ledFleetReciprocalAttack` grants race-filtered outside attacks through a live leadership action, using the existing Military attack, damage and response pipeline. Its `tensionRaces` pair increments both directed tracks once per outside attack. Permission survives leader neutralization but ends with text blanking, canceled leadership or source departure. `cannotLeadFleetNames` adds printed leadership prohibitions to native admission and sustain checks. `discardWhenLedFleetNeutralized` handles Kalain's mandatory discard at the fleet-neutralization boundary, independently of leader protection. No conflict commitments are fabricated.
+
+Exact printing owner:982 uses the existing `startingHomeFaction` mechanism and catalog starting-ambassador metadata; supporting and upgraded Neroons remain distinct. Evidence and validation: [two war decks source review](two-war-deck-source-review.md), `phase4-kalain.test.ts`, the Kalain/Neroon five-layer matrix and both-seat computer setup fixtures. Kalain's effective wording includes the owner's transcription correction while retaining immutable raw text.

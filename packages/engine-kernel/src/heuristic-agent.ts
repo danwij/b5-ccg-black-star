@@ -1,5 +1,5 @@
 import { activatedOf, getBehavior, type EffectOp } from "@b5/card-behaviors";
-import type { AbilityPaymentPreview, AbilityName, CardDefinition, DecisionAgent, PublicCard } from "@b5/rules-api";
+import type { AbilityDevelopmentPreview, AbilityPaymentPreview, AbilityName, CardDefinition, DecisionAgent, PublicCard } from "@b5/rules-api";
 import { planAbilityPayment } from "./ability-payment-plan";
 import { decisionCommand, LegalPassAgent } from "./agents";
 
@@ -9,7 +9,7 @@ export interface ScoredAgentOption { id: string; score: number; reason: string; 
 /** First deterministic baseline. Scores are preferences, not forecasts or simulated rules. */
 export class HeuristicAgent implements DecisionAgent {
   agentType = "heuristic";
-  agentVersion = "0.10.0";
+  agentVersion = "0.11.0";
   private readonly definitions: Map<string, CardDefinition>;
   private readonly fallback = new LegalPassAgent();
 
@@ -266,11 +266,42 @@ export class HeuristicAgent implements DecisionAgent {
         return { id: change.optionId, gain, finish: plausibleFinish ? 260 : 0 };
       });
     };
+    const developmentScore = (preview: AbilityDevelopmentPreview): { score: number; factors: Record<string, number> } => {
+      const source = cardByRef.get(preview.sourceRef);
+      let reward = 0;
+      if (source && preview.influenceCost <= own.availableInfluence && !source.hidden && !source.rotated && !source.neutralized) for (const target of preview.targets) {
+        const recipient = cardByRef.get(target.targetRef);
+        if (!recipient || recipient.hidden || recipient.controllerSeat !== view.recipient || recipient.neutralized) continue;
+        for (const contribution of target.conflicts) {
+          const conflict = view.conflicts.find(entry => entry.id === contribution.conflictId), current = conflict?.currentStrength;
+          if (!conflict || conflict.faceDown || conflict.status !== "initiated" || !current) continue;
+          const rival = view.factions.find(entry => entry.seatId === conflict.initiatorSeat);
+          const ownSupport = contribution.role === "support" && conflict.initiatorSeat === view.recipient;
+          const denial = contribution.role === "oppose" && rival && rival.seatId !== view.recipient && !rival.eliminated && rival.power >= view.manifest.victoryPower - 2;
+          if (!ownSupport && !denial) continue;
+          const margin = current.support - current.opposition;
+          const base = contribution.committed ? 0 : contribution.currentAbility;
+          // Preserve the source when its direct contribution already achieves the same result.
+          const direct = contribution.sourceContribution;
+          for (const threshold of [current.requiredMargin, ...(current.bonusMargin !== undefined ? [current.bonusMargin] : [])]) {
+            const needed = ownSupport ? threshold - margin : margin - threshold + 1;
+            if (needed > base + direct && needed <= base + target.amount) reward = Math.max(reward, 170 - Math.max(0, base + target.amount - needed) / 10);
+          }
+        }
+      }
+      const factors = { reachableReward: reward, readinessOpportunity: -rotationOpportunity(preview.sourceRef),
+        influenceOpportunity: -spendingCost(preview.influenceCost), actionCost: -5 };
+      return { score: Object.values(factors).reduce((sum, value) => sum + value, 0), factors };
+    };
     const stagedPlan = decision.abilityPayment ? paymentPlan(decision.abilityPayment) : undefined;
     const ranked = decision.options.map((option): ScoredAgentOption => {
       const [action, ref, conflictId] = option.id.split(":");
       const card = cardByRef.get(ref), behavior = this.behavior(card);
       const result = (score: number, reason: string, factors?: Record<string, number>) => ({ id: option.id, score, reason, ...(factors ? { factors } : {}) });
+      if (option.development) {
+        const value = developmentScore(option.development);
+        return result(value.score, "Weigh a reachable conflict reward against rotation, direct participation and influence costs", value.factors);
+      }
       if (decision.abilityPayment) {
         const destination = tensionBenefits(decision.abilityPayment).find(entry => entry.id === option.id);
         if (destination) return result(1 + destination.gain * 24 + destination.finish, "Choose the largest quoted outgoing-tension power gain");
@@ -471,7 +502,14 @@ export class HeuristicAgent implements DecisionAgent {
   async decide(input: Input) {
     const ranked = this.rank(input), decision = input.observation.pending!.decision!;
     const positive = ranked.filter(option => option.score > 0);
-    if (!positive.length) return this.fallback.decide(input);
+    if (!positive.length) {
+      // Mandatory development decisions still have opportunity costs. Do not
+      // discard their ranking merely because every legal alternative is bad.
+      if (decision.min > 0 && decision.options.some(option => option.development) &&
+          !decision.options.some(option => ["pass", "decline", "none", "abstain"].includes(option.id)))
+        return decisionCommand(input.observation, ranked.slice(0, decision.min).map(option => option.id));
+      return this.fallback.decide(input);
+    }
     const count = Math.max(decision.min, Math.min(decision.max, positive.length));
     return decisionCommand(input.observation, ranked.slice(0, count).map(option => option.id));
   }

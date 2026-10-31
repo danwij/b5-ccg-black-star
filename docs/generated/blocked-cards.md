@@ -1,13 +1,13 @@
 # Generated blocked-card inventory
 
-Generated: 2026-10-31T11:25:22.924Z
+Generated: 2026-10-31T12:40:22.290Z
 
 ## Totals
 
 | State | Count |
 | --- | ---: |
-| Enabled | 1199 |
-| Blocked | 517 |
+| Enabled | 1200 |
+| Blocked | 516 |
 | Overlay-linked (normalized) | 13 |
 | Owner printings | 1729 |
 
@@ -16,7 +16,7 @@ Generated: 2026-10-31T11:25:22.924Z
 - **conflict**: 127
 - **event**: 101
 - **enhancement**: 86
-- **character**: 69
+- **character**: 68
 - **agenda**: 41
 - **aftermath**: 38
 - **contingency**: 22
@@ -27,11 +27,11 @@ Generated: 2026-10-31T11:25:22.924Z
 ## Blocked by triage bucket (multi-label)
 
 - **influence-economy**: 166
-- **activated-rotate**: 155
+- **activated-rotate**: 154
 - **marks**: 128
 - **conflict-declare**: 127
 - **sponsorship-replace**: 120
-- **damage-attack**: 91
+- **damage-attack**: 90
 - **enhancement-attach**: 74
 - **aftermath-targeting**: 73
 - **agenda**: 66
@@ -43,7 +43,7 @@ Generated: 2026-10-31T11:25:22.924Z
 
 ## Blocked by reason class
 
-- **needs-manual-worksheet**: 517
+- **needs-manual-worksheet**: 516
 
 ## Sample blocked rows (first 80 by type then name)
 
@@ -130,4 +130,4 @@ Generated: 2026-10-31T11:25:22.924Z
 | agenda | The Secret Masters | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate, agenda] wave=blocked |
 | character | Alfred Bester | — | Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, search-shuffle, contingency, activated-ro |
 
-_Full blocked set: 517 definitions in owner-pool.json with coverage blocked._
+_Full blocked set: 516 definitions in owner-pool.json with coverage blocked._

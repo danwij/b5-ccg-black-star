@@ -1,3 +1,4 @@
+import {probeKalain} from "../kalain-fixtures";
 import {probeRise} from "../rise-republic-fixtures";
 import {corpsRefs,probeCorps} from "../centauri-corps-five-fixtures";
 import {warRefs,probeWar} from "../war-deck-completion-five-fixtures";
@@ -389,6 +390,7 @@ export function probeSpot(plan: CardTestPlan): void {
  * attack exchange / participation / influence floors.
  */
 export function probeCore(plan: CardTestPlan): void {
+  if(plan.card.id==="owner:745"){probeKalain(plan.card);return;}
   if(plan.card.id==="owner:1253"){probeRise(plan.card);return;}
   if(corpsRefs[plan.card.id]){probeCorps(plan.card);return;}
   if(warRefs[plan.card.id]){probeWar(plan.card);return;}
@@ -536,6 +538,7 @@ export function probeCore(plan: CardTestPlan): void {
  */
 export function probeMechanism(plan: CardTestPlan): void {
   if(plan.card.id==="owner:1692"){probeClark();return;}
+  if(plan.card.id==="owner:745"){probeKalain(plan.card);return;}
   if(plan.card.id==="owner:1253"){probeRise(plan.card);return;}
   if(corpsRefs[plan.card.id]){probeCorps(plan.card);return;}
   if(warRefs[plan.card.id]){probeWar(plan.card);return;}
@@ -2658,6 +2661,7 @@ export function probeMechanism(plan: CardTestPlan): void {
  */
 export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefinition, interactType: CardType): void {
   if(plan.card.id==="owner:1692"){probeClark(counterpart);return;}
+  if(plan.card.id==="owner:745"){probeKalain(plan.card,counterpart);return;}
   if(plan.card.id==="owner:1253"){probeRise(plan.card,counterpart);return;}
   if(corpsRefs[plan.card.id]){probeCorps(plan.card,counterpart);return;}
   if(warRefs[plan.card.id]){probeWar(plan.card,counterpart);return;}
@@ -3084,6 +3088,7 @@ export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefini
  * Layer: property — short sequence keeps invariants after the card is in the match.
  */
 export function probeProperty(plan: CardTestPlan): void {
+  if(plan.card.id==="owner:745"){probeKalain(plan.card);return;}
   if(plan.card.id==="owner:1253"){probeRise(plan.card);return;}
   if(corpsRefs[plan.card.id]){probeCorps(plan.card);return;}
   if(warRefs[plan.card.id]){probeWar(plan.card);return;}

@@ -240,7 +240,16 @@ export interface AbilityPaymentPreview {
   tensionChanges?: Array<{ optionId: string; from: string; to: string; before: number; after: number }>;
 }
 
+/** Public estimates for a supported ability boost; not simulated combat or victory. */
+export interface AbilityDevelopmentPreview {
+  sourceRef: string;
+  influenceCost: number;
+  targets: Array<{ targetRef: string; ability: AbilityName; amount: number;
+    conflicts: Array<{ conflictId: string; role: "support" | "oppose"; committed: boolean; currentAbility: number; sourceContribution: number }> }>;
+}
+
 export interface ChoiceOption {
+  development?: AbilityDevelopmentPreview;
   abilityPayment?: AbilityPaymentPreview;
   sponsorshipQuotes?: Array<{ sponsorRef: string; cost: number }>;
   influenceCost?: number;
