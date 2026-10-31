@@ -482,19 +482,50 @@ export interface ReplayExport {
   winners: Array<{ seatId: string; method: string }>;
 }
 
+export interface PublicSustainedBoost {
+  id:string;generation:number;targets:Array<{id:string;generation:number}>;
+  spec:{kind:"nonzero"|"sourceMilitary"|"sourcePsi"|"intrigue"|"ability"|"all"|"suppressStrife";
+    damageResist?:number;assistant?:boolean;assistantPrintedBonus?:boolean;assistantPrintedExtra?:number;abilityAmounts?:Partial<Record<AbilityName,number>>;
+    actorAmbassador?:boolean;ability?:AbilityName;targetHalfPsi?:boolean;targetMarkAmount?:MarkName;sourceFactionMarkAmount?:MarkName;
+    exclusiveTargetKey?:string;amount?:number;targetTrait?:string;requireIntrigueTarget?:boolean;allNamed?:string;whileRotated?:boolean;neutralizeSourceWithTarget?:boolean};
+}
+
 export interface PublicHealingExport {
-  schema: "b5.public-actions.v4";
+  schema: "b5.public-actions.v6";
   binding: { recipient: string; version: number; decisionId: string; manifestHash: string };
   manifest: SeatObservation["manifest"];
   turn: number;
-  factions: Array<{ seatId: string; factionId: string; race: string; displayName: string; influenceRating: number; appliedInfluence: number; ambassadorInstanceId: string | null; temporaryInfluence: number }>;
-  cards: Array<{ ref: string; definitionId: string; owner: string; controller: string; zone: "support" | "innerCircle" | "hand"; rotated: boolean; normalDamage: number; generation: number; severeDamage: number;
+  factions: Array<{ seatId: string; factionId: string; race: string; displayName: string; designations:string[]; influenceRating: number; appliedInfluence: number; ambassadorInstanceId: string | null; temporaryInfluence: number }>;
+  world: {
+    scalars: Record<string, number | string | boolean | null>;
+    usedRecruitIdentities: string[];
+    sponsoredCardHistory:Array<{definitionId:string;playerSeat:string;turn:number}>;
+    tensions: Record<string,number>; civilWarRaces:string[]; initiative:string[]; passMarks:string[];
+    isa:{exists:boolean;founderSeat:string|null;members:string[]};
+    relations:Array<{id:string;kind:string;parties:string[];duringCivilWar?:boolean;civilWarRacesAtCreation?:string[];ratingBonus?:number;treaty?:{id:string;races:string[];partners:string[];sourceId:string}}>;
+    factions:Array<{seatId:string;values:Record<string,number|string|boolean|null>;healRotations:string[];assistantDiscounts:Array<{printedExtra?:number;ambassadorId:string;generation:number;turn:number;amount:number;actionId:string}>}>;
+    actionGrants:Array<{actionId:string;targetId:string;generation:number;turn:number;kind:string;sustainActionId?:string;amount?:number;ability?:AbilityName;seatId?:string}>;
+    actionControls:Array<{actionId:string;targetId:string;generation:number;turn:number;priorSeat:string;seat:string;appliedSeat:string}>;
+    participationEffects:Array<{id:string;kind:string;turn:number;sourceSeat:string;triggerActionId?:string;consumed?:boolean;targetId?:string;generation?:number;conflictId?:string;ability?:AbilityName;actionId?:string;active?:boolean}>;
+    turnRules:Array<{id:string;kind:string;sourceId:string;startTurn:number;endTurn:number;race?:string;passedSeats:string[];observedPlays?:number;targetId?:string;targetGeneration?:number;actorSeat?:string;targetSeat?:string;cardActionId?:string;fromRace?:string;sponsoredAbilityReductions?:Array<{id:string;generation:number;amounts:Partial<Record<AbilityName,number>>}>}>;
+    participationHistory:Array<{sourceId:string;generation:number;turn:number;conflictId:string}>;
+    actionBans:Array<{id:string;sourceId:string;generation:number;turn:number;key:string}>;
+    conflictVictories:Array<{conflictId:string;seatId:string;turn:number}>;
+    lastChanceSequence:Record<string,number>; actionOrdinal:Record<string,number>;actionChances:Record<string,{turn:number;count:number}>;
+  };
+  actions: Array<{id:string;sourceId:string;generation:number;turn:number;rotationSequence?:number;key:string;canceled:boolean;preserved:boolean;stopped?:boolean;dispositionRevision?:number;leadingFleetId?:string;leadingFleetGeneration?:number;assistance?:{ambassadorId:string;generation:number;seatId:string;mode:"abilities"|"discount"};boost?:PublicSustainedBoost}>;
+  cards: Array<{ ref: string; definitionId: string; owner: string; controller: string; zone: "support" | "innerCircle" | "hand" | "agenda"; rotated: boolean; lastEntryMethod?: "sponsor" | "promote" | "replace" | "returnToPlay" | "putIntoPlay" | "consultants" | null; sponsoredAtTurn?:number; sponsoredBySeat?:string; rotationPurpose?:{turn:number;action:"sponsor"|"promote"}; normalDamage: number; generation: number; severeDamage: number;
+    marks: Partial<Record<MarkName,number>>; neutralized:boolean; neutralizedAtTurn:number|null; neutralizedAtGeneration?:number|null;
+    status:{suppressed:boolean;zeroed:boolean;suppressedUntilTurn:number|null;suppressionClearedUntilEot:boolean;cannotHealUntilTurn?:number|null;normalDamageRemovedThisTurn?:number;suppressedBoldTraits:string[]};
+    sustainedAbility?:PublicSustainedBoost;
+    rotationSequence?: number; leaderOf: string | null; additionalLeaderOf?: string[]; sustainLeadership: boolean;
+    attachment?: { hostRef: string; hostGeneration: number };
     printedDelta: Partial<Record<AbilityName, number>>;
-    modifiers: Array<{ sourceRef: string; sourceGeneration?: number; ability: AbilityName; amount: number;
+    modifiers: Array<{ sourceRef: string; sourceGeneration?: number; cardActionId?: string; sustainActionId?: string; perMark?:MarkName;perMarkAmount?:number;family?:string;assistantPrintedExtra?:number; ability: AbilityName; amount: number;
       until: "endOfTurn" | "permanent" | "whileSourceInPlay" | "whileSourceRotated";
       createsPsi: boolean; afterModifiers?: boolean; requiresExistingPsi?: boolean }> }>;
   conflicts?: Array<{ id: string; type: AbilityName; initiator: string; behaviorId: string; requiredMargin: number | null; source?: { ref: string; generation: number }; declaredTurn?: number; initiatedTurn?: number; initiatedType?: string; isaDeclarationChecked?: boolean; warDefenderSeat?: string; targetFactionSeat: string | null; initiatingCardTraits?: string[];
-    commitments: Array<{ ref: string; seat: string; role: "support" | "oppose"; ability: AbilityName }> }>;
+    commitments: Array<{ ref: string; seat: string; role: "support" | "oppose" | "leader"; ability: AbilityName; sourceAbility:AbilityName; sideSeat:string; halfContribution?:boolean; cardActionId?: string; leadingFleetId?: string }> }>;
   options: string[];
   unknown: { hands: Record<string, number>; decks: Record<string, number> };
 }

@@ -475,3 +475,41 @@ Native planner 0.5.0 uses `b5.public-actions.v4`. The detached card payload now 
 Modifiers tied to action/sustain records, mark scaling, specialized modifier families, hidden/missing sources, or stale source generations remain unsupported. Attachments, leadership and agenda reconstruction are still separate work. This increment does not simulate a new boost action or advance through turn-end expiry; it reconstructs existing public bonuses within the bounded action sequence.
 
 Validation adds native comparisons for all four supported durations, printed deltas, source rotation activating a bonus between actions, inactive rotation-dependent bonuses, JSON reconstruction, isolation, and rejection of hidden/stale/action-linked sources.
+
+
+## Passive attachment reconstruction
+
+Native planner 0.6.0 uses `b5.public-actions.v5`. Existing visible enhancement attachments with fixed host ability bonuses can now be reconstructed, including multiple ability bonuses and the native printed-Psi condition. The export carries an explicit host reference and generation; both export and simulation validate the host, zone, type, and generation. Native stats calculate the actual bonus and Psi creation. This does not add enhancement sponsorship or activation to the search action set.
+
+The handler accepts enhancement-only behavior with a narrowly enumerated set of passive bonus and attachment-entry conditions. Additional active effects, marks, specialized counters, converted attachments, and other unrecognized behavior still use the heuristic fallback. Missing, concealed, self-linked, chained, wrong-type, and stale hosts are rejected.
+
+Validation uses the real Veteran Fleet and Latent Telepath definitions and compares simulated conflict results with live native participation. It also checks JSON reconstruction, live-state isolation, invalid host references/generations, and rejection of First Squadron's unsupported activated effect.
+
+
+## Shared public-state sections and action lifetimes
+
+Native planner 0.7.0 uses `b5.public-actions.v6`. Public world reconstruction is compartmentalized in `public-world-state.ts`, separate from card/source reconstruction and simulation commands. The exporter enumerates fields and rejects unreviewed non-default state. It never exports authoritative snapshots, raw resumes, command receipts, draw identities, shuffle state, or private reversal checkpoints.
+
+The new shared sections reconstruct:
+
+- Leadership links, additional led fleets, sustain flags, source generations and rotations; ordinary lead-then-participate sequences now use native rules.
+- Action lifetimes (canceled, stopped, preserved, rotation sequence, disposition revision), linked modifiers, action grants and control dependencies.
+- Public marks and scaled bonuses, neutralization, suppression, healing restrictions, repair usage, and entry generations.
+- Conflict commitment sides, source/effective abilities, half contributions, leadership and action links.
+- Existing visible agendas with certified static power, ability, mark, sponsorship and standard/major victory policies. This does not add agenda play/replacement actions to search.
+- Faction designations and public economy/victory values; Babylon 5 and elder influence, tensions, relations/treaties, ISA membership, temporary restrictions, and turn rules that do not require unknown draws.
+- Public participation history, action bans, conflict victories, pass marks, action opportunities and sequence counters. Current cursor and initiative are preserved, including second-seat simulation.
+
+`inspectPublicReconstruction` reports executable status for the ordinary-action subset and the first unsupported section/field, without returning its private contents. Newly added fields in supported world records fail closed rather than being silently dropped. The simulation returns projected factions as well as cards/conflicts, allowing native comparisons of economic and agenda effects.
+
+The broad reconstruction contract is still not universally executable. Specialized card storage/counters, combat/resolution continuations, source snapshots, and other unhandled non-default fields remain explicit gaps. Draws, concealed reveals and private continuations require an information-set/semantic continuation handler rather than access to actual secrets. The ordinary-action simulator still stops at those boundaries; supporting shared sections is not a claim that every implemented card/choice is reconstructed.
+
+Validation adds native comparisons for leadership and re-export after real actions, canceled/active action-bound bonuses, agenda/world state, sponsorship ability reduction, mark scaling, half contributions, action-bound damage protection, public suppression, neutralization recovery, and second-seat pass ordering. Hidden-information isolation and JSON branch reconstruction remain covered by the existing suite.
+
+
+Assistance and sustained-boost reconstruction is also supported in v6: explicit specs, public target generations, assistance modes, next-sponsorship discounts, modifier families, and boost-to-action lifetime links. A sustain ID identifies a boost record, not a card-action record; reconstruction validates those separately. Native tests execute assist-then-participate and assist-then-recruit, then re-export the live intermediate state and compare continued simulation. Ordinary assistance is now an eligible root action. Specialized boost activations and Ready-round sustain choices are still outside the action-only executor.
+
+Current validation: 107 targeted tests, TypeScript checking, and whitespace checking. The native-versus-heuristic smoke run at seed 211 accepted 60 decisions and reached turn 7 before its deliberate limit; this is not a completed-game win-rate benchmark.
+
+
+Reconstruction after native recruitment now retains sponsorship turn/seat, entry method, and sponsor rotation purpose, plus character/fleet sponsorship history. Unique-use history is restricted to identities relevant to the exported characters/fleets; unrelated concealed conflict identities are not copied. Other sponsorship-history types remain explicitly unsupported pending their visibility review. Completed response cursors and the trigger identity counter do not affect ordinary-action reconstruction and are reset locally; active response/continuation state remains blocked. A regression resumes planning immediately after a real recruitment and compares subsequent participation with uninterrupted native play.

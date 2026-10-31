@@ -1,3 +1,4 @@
+import { WORLD_FIELDS, FACTION_SCALARS, exportPublicWorld, restorePublicWorld, publicWorldProblem } from "./public-world-state";
 import { getBehavior } from "@b5/card-behaviors";
 import type { CardDefinition, PublicCard, SeatObservation, PublicHealingExport } from "@b5/rules-api";
 import { Engine } from "./engine";
@@ -6,21 +7,29 @@ import { createMatchState, type CardInstance } from "./model";
 export type { PublicHealingExport } from "@b5/rules-api";
 
 /** Trusted exporter: reads authority, but returns only an explicitly enumerated public payload. */
-export function exportPublicHealing(engine: Engine, recipient: string, catalog: Map<string, CardDefinition>): PublicHealingExport | undefined {
+export function exportPublicHealing(engine: Engine, recipient: string, catalog: Map<string, CardDefinition>, issues?: string[]): PublicHealingExport | undefined {
+  const reject=(reason:string)=>{issues?.push(reason);return undefined;};
   const state = engine.state, view = engine.project(recipient);
+  if(state.sponsoredCardHistory?.some(h=>!["character","fleet"].includes(catalog.get(h.definitionId)?.primaryType??"")))return reject("Unsupported sponsorship history visibility.");
+  const worldProblem=publicWorldProblem(state);
+  if(worldProblem)return reject(`Unreconstructed public section: ${worldProblem}.`);
+  // Drawing from an unknown deck is outside this action-only simulation boundary.
+  if (state.turnRules?.some(rule=>rule.kind==="catchup-draw")) return reject("Unknown draw transition: catchup-draw.");
   if (state.phase !== "action" || state.pending?.chooserSeat !== recipient || state.pending.resume.flow !== "action" ||
-      state.attackContext || state.relations.length ||
-      state.factions.some(f => f.eliminated || f.designations.length)) return;
-  const baseline = createMatchState(state.matchId, state.manifest, state.factions.map(f => ({ seatId: f.seatId, factionId: f.factionId, race: f.race, displayName: f.displayName, designations: [] })), 1);
-  const publicOrUnused = new Set(["matchId", "manifest", "version", "status", "turn", "phase", "substep", "initiative", "activeSeat", "cursor", "nextSerial", "sequence", "readyRounds", "instances", "conflicts", "factions", "pending", "events", "receipts", "randomState", "randomLog", "deckOrder", "acknowledged", "decksSubmitted", "openingsSelected", "configFrozen", "preferences", "usedUnique", "everEnteredNames", "changeLog", "lastChanceSequence", "actionOrdinal", "actionChances", "discardOrder", "discardUnknown", "currentArgs", "observedMarkedPlays"]);
+      state.attackContext) return reject("Unsupported public state or dependency.");
+  const baseline = createMatchState(state.matchId, state.manifest, state.factions.map(f => ({ seatId: f.seatId, factionId: f.factionId, race: f.race, displayName: f.displayName, designations: [...f.designations] })), 1);
+  const publicOrUnused = new Set(["matchId", "manifest", "version", "status", "turn", "phase", "substep", "initiative", "activeSeat", "cursor", "nextSerial", "triggerSerial", "sequence", "readyRounds", "instances", "conflicts", "factions", "pending", "events", "receipts", "randomState", "randomLog", "deckOrder", "acknowledged", "decksSubmitted", "openingsSelected", "configFrozen", "preferences", "usedUnique", "everEnteredNames", "changeLog", "lastChanceSequence", "actionOrdinal", "actionChances", "discardOrder", "discardUnknown", "currentArgs", "observedMarkedPlays", "sourceActions", ...WORLD_FIELDS]);
   for (const key of Object.keys(state)) {
     if (publicOrUnused.has(key)) continue;
-    if (JSON.stringify(state[key as keyof typeof state]) !== JSON.stringify(baseline[key as keyof typeof baseline])) return;
+    // Completed response cursors are overwritten when the next response window opens.
+    if (["responseIndex","responseQueue"].includes(key) && state.responseIndex >= state.responseQueue.length) continue;
+    if (JSON.stringify(state[key as keyof typeof state]) !== JSON.stringify(baseline[key as keyof typeof baseline])) return reject(`Unreconstructed match field: ${key}.`);
   }
-  const factionFields = new Set(["seatId", "factionId", "race", "displayName", "influenceRating", "appliedInfluence", "temporaryInfluence", "ambassadorInstanceId", "conflictDeclared", "printedConflictDeclinedTurn", "openDeclarationsDeclinedTurn", "recaptureDeclinedTurn"]);
+  const factionFields = new Set(["seatId", "factionId", "race", "displayName", "influenceRating", "appliedInfluence", "temporaryInfluence", "ambassadorInstanceId", "conflictDeclared", "printedConflictDeclinedTurn", "openDeclarationsDeclinedTurn", "recaptureDeclinedTurn", "healRotations", "assistantDiscounts", "designations", ...FACTION_SCALARS]);
   for (const faction of state.factions) {
     const defaults = baseline.factions.find(f => f.seatId === faction.seatId)!;
-    if (Object.entries(faction).some(([key,value]) => !factionFields.has(key) && !(key === "directRatingBonusApplied" && value === 0) && JSON.stringify(value) !== JSON.stringify(defaults[key as keyof typeof defaults]))) return;
+    const missing=Object.entries(faction).find(([key,value]) => !factionFields.has(key) && !(key === "directRatingBonusApplied" && value === 0) && JSON.stringify(value) !== JSON.stringify(defaults[key as keyof typeof defaults]));
+    if (missing) return reject(`Unreconstructed faction field: ${missing[0]}.`);
   }
   // Only a plain target is certified. No effect or continuation is reconstructed by guessing.
   const cards: PublicHealingExport["cards"] = [];
@@ -28,46 +37,62 @@ export function exportPublicHealing(engine: Engine, recipient: string, catalog: 
     const ownRecruit = card.zone === "hand" && card.ownerSeat === recipient && ["character", "fleet"].includes(catalog.get(card.definitionId)?.primaryType ?? "") && !getBehavior(catalog.get(card.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId]);
     if (!["support", "innerCircle", "agenda"].includes(card.zone) && !ownRecruit) continue;
     const definition = catalog.get(card.definitionId);
-    if (!definition || card.faceDown && !ownRecruit || card.zone === "agenda" || getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId]) && !plainConflictSource(definition, state.manifest.rulesetId, card.id, state.conflicts) ||
-        card.neutralized || card.attachedTo || card.leaderOf || !plainModifiers(card, state.instances) ||
-        Object.values(card.marks).some(Boolean) || card.suppressed || card.zeroed || card.medicalTreatment || card.combatRestrictions?.length ||
-        card.cannotHealUntilTurn === state.turn || card.neutralizedAtTurn === state.turn) return;
-    const allowedCardFields = new Set(["id", "definitionId", "ownerSeat", "controllerSeat", "zone", "rotated", "normalDamage", "severeDamage", "entryGeneration", "secretKey", "lastEntryMethod", "faceDown", "printedDelta", "continuous"]);
-    if (Object.entries(card).some(([key, value]) => !allowedCardFields.has(key) && value !== null && value !== undefined && value !== false && value !== 0 && value !== "" && !(typeof value === "object" && Object.keys(value).length === 0))) return;
+    if (!definition || card.faceDown && !ownRecruit || (card.zone === "agenda" && !plainAgenda(definition, state.manifest.rulesetId)) || getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId]) && !plainConflictSource(definition, state.manifest.rulesetId, card.id, state.conflicts) && !plainAttachment(definition, state.manifest.rulesetId) && !plainAgenda(definition, state.manifest.rulesetId) ||
+        (card.attachedTo && !plainAttachment(definition, state.manifest.rulesetId)) || !plainModifiers(card, state.instances) ||
+         card.medicalTreatment || card.combatRestrictions?.length) return reject("Unsupported public state or dependency.");
+    const allowedCardFields = new Set(["id", "definitionId", "ownerSeat", "controllerSeat", "zone", "rotated", "normalDamage", "severeDamage", "entryGeneration", "secretKey", "lastEntryMethod", "sponsoredAtTurn", "sponsoredBySeat", "rotationPurpose", "faceDown", "printedDelta", "continuous", "attachedTo", "leaderOf", "additionalLeaderOf", "sustainLeadership", "rotationSequence", "marks", "neutralized", "neutralizedAtTurn", "neutralizedAtGeneration", "suppressed", "zeroed", "suppressedUntilTurn", "suppressionClearedUntilEot", "cannotHealUntilTurn", "normalDamageRemovedThisTurn", "suppressedBoldTraits", "sustainedAbility"]);
+    const missing=Object.entries(card).find(([key, value]) => !allowedCardFields.has(key) && value !== null && value !== undefined && value !== false && value !== 0 && value !== "" && !(typeof value === "object" && Object.keys(value).length === 0));
+    if (missing) return reject(`Unreconstructed public card field: ${missing[0]}.`);
+    if(!validBoost(card.sustainedAbility))return reject("Unsupported sustained ability record.");
     cards.push({ ref: card.id, definitionId: card.definitionId, owner: card.ownerSeat, controller: card.controllerSeat,
-      zone: card.zone as "support" | "innerCircle" | "hand", rotated: card.rotated, normalDamage: card.normalDamage, severeDamage: card.severeDamage, generation:card.entryGeneration,
+      zone: card.zone as "support" | "innerCircle" | "hand" | "agenda", rotated: card.rotated, lastEntryMethod:card.lastEntryMethod,sponsoredAtTurn:card.sponsoredAtTurn,sponsoredBySeat:card.sponsoredBySeat, rotationPurpose:card.rotationPurpose?{turn:card.rotationPurpose.turn,action:card.rotationPurpose.action}:undefined, normalDamage: card.normalDamage, severeDamage: card.severeDamage, generation:card.entryGeneration, marks:{...card.marks},neutralized:card.neutralized,neutralizedAtTurn:card.neutralizedAtTurn,neutralizedAtGeneration:card.neutralizedAtGeneration, rotationSequence:card.rotationSequence, leaderOf:card.leaderOf, additionalLeaderOf:card.additionalLeaderOf, sustainLeadership:card.sustainLeadership,
+      sustainedAbility:cloneBoost(card.sustainedAbility),
+      status:{suppressed:card.suppressed,zeroed:card.zeroed,suppressedUntilTurn:card.suppressedUntilTurn,suppressionClearedUntilEot:card.suppressionClearedUntilEot,cannotHealUntilTurn:card.cannotHealUntilTurn,normalDamageRemovedThisTurn:card.normalDamageRemovedThisTurn,suppressedBoldTraits:[...card.suppressedBoldTraits]},
+      attachment: card.attachedTo ? {hostRef:card.attachedTo,hostGeneration:state.instances[card.attachedTo]?.entryGeneration} : undefined,
       printedDelta: Object.fromEntries(Object.entries(card.printedDelta)),
-      modifiers: card.continuous.map(mod => ({ sourceRef:mod.sourceId, sourceGeneration:mod.sourceGeneration,
+      modifiers: card.continuous.map(mod => ({ sourceRef:mod.sourceId, sourceGeneration:mod.sourceGeneration,cardActionId:mod.cardActionId,sustainActionId:mod.sustainActionId,perMark:mod.perMark,perMarkAmount:mod.perMarkAmount,family:mod.family,assistantPrintedExtra:mod.assistantPrintedExtra,
         ability:mod.ability, amount:mod.amount, until:mod.until, createsPsi:mod.createsPsi,
         afterModifiers:mod.afterModifiers, requiresExistingPsi:mod.requiresExistingPsi })) });
   }
-  if (cards.some(card => card.modifiers.some(mod => !cards.some(source => source.ref === mod.sourceRef && source.zone !== "hand")))) return;
+  if (cards.some(card => !validAttachment(card, cards, catalog, state.manifest.rulesetId))) return reject("Unsupported public state or dependency.");
+  if (cards.some(card => card.modifiers.some(mod => !cards.some(source => source.ref === mod.sourceRef && source.zone !== "hand")))) return reject("Unsupported public state or dependency.");
+  const actions: PublicHealingExport["actions"] = [];
+  const actionFields=new Set(["id","sourceId","generation","turn","rotationSequence","key","canceled","preserved","stopped","dispositionRevision","leadingFleetId","leadingFleetGeneration","assistance","boost"]);
+  for (const action of state.sourceActions ?? []) {
+    if (Object.entries(action).some(([key,value])=>!actionFields.has(key) && value !== undefined)) return reject("Unsupported public state or dependency.");
+    if(action.assistance && Object.keys(action.assistance).some(key=>!["ambassadorId","generation","seatId","mode"].includes(key)))return reject("Unsupported assistance record.");
+    if(!validBoost(action.boost))return reject("Unsupported sustained action record.");
+    actions.push({id:action.id,sourceId:action.sourceId,generation:action.generation,turn:action.turn,rotationSequence:action.rotationSequence,
+      key:action.key,canceled:action.canceled,preserved:action.preserved,stopped:action.stopped,dispositionRevision:action.dispositionRevision,
+      leadingFleetId:action.leadingFleetId,leadingFleetGeneration:action.leadingFleetGeneration,assistance:action.assistance?{ambassadorId:action.assistance.ambassadorId,generation:action.assistance.generation,seatId:action.assistance.seatId,mode:action.assistance.mode}:undefined,boost:cloneBoost(action.boost)});
+  }
+  if (!validActionGraph(cards,actions,catalog)) return reject("Unsupported public state or dependency.");
   const conflicts: NonNullable<PublicHealingExport["conflicts"]> = [];
   const harmless = new Set(["id", "origin", "initiatorSeat", "type", "behaviorId", "status", "rewardMargin", "commitments", "declarationOrder", "cardInstanceId", "declarationSourceGeneration", "declaredTurn", "initiatedTurn", "initiatedType", "isaDeclarationChecked", "warDefenderSeat", "targetFactionSeat", "initiatingCardTraits"]);
   for (const c of state.conflicts) {
     if (!["diplomacy", "intrigue", "military", "psi", "leadership"].includes(c.type) || c.faceDown || c.status !== "initiated" || c.multiSide || c.war ||
-        Object.entries(c).some(([key,value]) => !harmless.has(key) && value !== null && value !== undefined && value !== false && value !== 0 && !(typeof value === "object" && Object.keys(value).length === 0))) return;
+        Object.entries(c).some(([key,value]) => !harmless.has(key) && value !== null && value !== undefined && value !== false && value !== 0 && !(typeof value === "object" && Object.keys(value).length === 0))) return reject("Unsupported public state or dependency.");
     const source = c.cardInstanceId ? state.instances[c.cardInstanceId] : undefined;
     if (c.cardInstanceId && (c.origin !== "card" || !source || source.zone !== "support" || source.faceDown || source.controllerSeat !== c.initiatorSeat ||
         !cards.some(card => card.ref === source.id) || c.declarationSourceGeneration !== source.entryGeneration ||
-        !plainConflictSource(catalog.get(source.definitionId)!, state.manifest.rulesetId, source.id, [c]))) return;
+        !plainConflictSource(catalog.get(source.definitionId)!, state.manifest.rulesetId, source.id, [c]))) return reject("Unsupported public state or dependency.");
     const behavior = getBehavior(c.behaviorId)?.conflict;
-    if (behavior && Object.entries(behavior).some(([key,value]) => !["conflictType", "onWin", "onLose", "rewardMargin"].includes(key) && value !== null && value !== undefined && value !== false && value !== 0)) return;
-    if (c.commitments.some(e => !["support", "oppose"].includes(e.role) || e.sideSeat !== e.seatId || (e.entryGeneration !== undefined && e.entryGeneration !== state.instances[e.instanceId]?.entryGeneration) || Object.entries(e).some(([key,value]) => !["instanceId","seatId","sideSeat","role","sourceAbility","asAbility","entryGeneration"].includes(key) && value !== undefined && value !== false && value !== null && !(Array.isArray(value) && value.length === 0)) || e.sourceAbility !== e.asAbility || !cards.some(card => card.ref === e.instanceId))) return;
+    if (behavior && Object.entries(behavior).some(([key,value]) => !["conflictType", "onWin", "onLose", "rewardMargin"].includes(key) && value !== null && value !== undefined && value !== false && value !== 0)) return reject("Unsupported public state or dependency.");
+    if (c.commitments.some(e => !["support", "oppose", "leader"].includes(e.role) || (e.entryGeneration !== undefined && e.entryGeneration !== state.instances[e.instanceId]?.entryGeneration) || Object.entries(e).some(([key,value]) => !["instanceId","seatId","sideSeat","role","sourceAbility","asAbility","entryGeneration","cardActionId","leadingFleetId","halfContribution"].includes(key) && value !== undefined && value !== false && value !== null && !(Array.isArray(value) && value.length === 0)) || (e.cardActionId && !actions.some(a=>a.id===e.cardActionId && a.sourceId===e.instanceId)) || !cards.some(card => card.ref === e.instanceId))) return reject("Unsupported public state or dependency.");
     conflicts.push({ id:c.id, type:c.type as import("@b5/rules-api").AbilityName, initiator:c.initiatorSeat, behaviorId:c.behaviorId, requiredMargin:c.rewardMargin, source: source ? { ref:source.id, generation:source.entryGeneration } : undefined, declaredTurn:c.declaredTurn, initiatedTurn:c.initiatedTurn, initiatedType:c.initiatedType, isaDeclarationChecked:c.isaDeclarationChecked, warDefenderSeat:c.warDefenderSeat, targetFactionSeat:c.targetFactionSeat, initiatingCardTraits:c.initiatingCardTraits,
-      commitments:c.commitments.map(e=>({ref:e.instanceId,seat:e.seatId,role:e.role as "support"|"oppose",ability:e.asAbility})) });
+      commitments:c.commitments.map(e=>({ref:e.instanceId,seat:e.seatId,role:e.role as "support"|"oppose"|"leader",ability:e.asAbility,sourceAbility:e.sourceAbility,sideSeat:e.sideSeat,halfContribution:e.halfContribution,cardActionId:e.cardActionId,leadingFleetId:e.leadingFleetId})) });
   }
-  const options = view.pending?.decision?.options.filter(o => (o.id.startsWith("sponsor:") && cards.some(c=>c.ref===o.id.slice(8) && c.zone==="hand") && o.sponsorshipQuotes?.length || o.id.startsWith("support:") || o.id.startsWith("oppose:") || o.id.startsWith("heal:") || o.id.startsWith("repair:") && state.instances[o.id.slice(7)].normalDamage <= view.factions.find(f => f.seatId === recipient)!.availableInfluence)).map(o => o.id) ?? [];
-  if (!options.length) return;
-  return structuredClone({ schema: "b5.public-actions.v4", binding: { recipient, version: view.version, decisionId: view.pending!.decisionId, manifestHash: view.manifest.manifestHash },
-    manifest: view.manifest, turn: view.turn, factions: view.factions.map(f => ({ seatId: f.seatId, factionId: f.factionId, race: f.race, displayName: f.displayName,
-      influenceRating: f.influenceRating, appliedInfluence: f.appliedInfluence, temporaryInfluence: f.temporaryInfluence, ambassadorInstanceId: state.factions.find(s=>s.seatId===f.seatId)!.ambassadorInstanceId })), cards, conflicts, options,
+  const options = view.pending?.decision?.options.filter(o => (o.id.startsWith("sponsor:") && cards.some(c=>c.ref===o.id.slice(8) && c.zone==="hand") && o.sponsorshipQuotes?.length || o.id.startsWith("assist:") || o.id.startsWith("lead:") || o.id.startsWith("support:") || o.id.startsWith("oppose:") || o.id.startsWith("heal:") || o.id.startsWith("repair:") && state.instances[o.id.slice(7)].normalDamage <= view.factions.find(f => f.seatId === recipient)!.availableInfluence)).map(o => o.id) ?? [];
+  if (!options.length) return reject("No supported legal root action.");
+  return structuredClone({ schema: "b5.public-actions.v6", binding: { recipient, version: view.version, decisionId: view.pending!.decisionId, manifestHash: view.manifest.manifestHash },
+    manifest: view.manifest, turn: view.turn, world:exportPublicWorld(state,cards.filter(c=>["character","fleet"].includes(catalog.get(c.definitionId)!.primaryType)).map(c=>catalog.get(c.definitionId)!.identityKey)), factions: view.factions.map(f => ({ seatId: f.seatId, factionId: f.factionId, race: f.race, displayName: f.displayName, designations:[...f.designations],
+      influenceRating: f.influenceRating, appliedInfluence: f.appliedInfluence, temporaryInfluence: f.temporaryInfluence, ambassadorInstanceId: state.factions.find(s=>s.seatId===f.seatId)!.ambassadorInstanceId })), cards, actions, conflicts, options,
     unknown: { hands: view.opponentHandCounts, decks: view.deckCounts } });
 }
 
 /** Up to two native recovery, recruitment or participation actions. Intervening passes are explicit hypothetical opponent choices. */
-export function simulatePublicHealing(packet: PublicHealingExport, option: string, expected: PublicHealingExport["binding"], definitions: Iterable<CardDefinition>, secondOption?: string): { boundary: "after-own-action"; cards: PublicCard[]; conflicts: SeatObservation["conflicts"]; actions: string[]; assumptions: string[] } {
-  if (packet.schema !== "b5.public-actions.v4" || Object.keys(expected).some(key => packet.binding[key as keyof typeof expected] !== expected[key as keyof typeof expected])) throw new Error("Stale or incompatible public simulation export.");
+export function simulatePublicHealing(packet: PublicHealingExport, option: string, expected: PublicHealingExport["binding"], definitions: Iterable<CardDefinition>, secondOption?: string): { boundary: "after-own-action"; cards: PublicCard[]; factions: SeatObservation["factions"]; conflicts: SeatObservation["conflicts"]; actions: string[]; assumptions: string[] } {
+  if (packet.schema !== "b5.public-actions.v6" || Object.keys(expected).some(key => packet.binding[key as keyof typeof expected] !== expected[key as keyof typeof expected])) throw new Error("Stale or incompatible public simulation export.");
   if (!packet.options.includes(option) || !supportedAction(option)) throw new Error("Unsupported simulation action.");
   const catalog = new Map([...definitions].map(d => [d.id, structuredClone(d)]));
   for (const conflict of packet.conflicts ?? []) {
@@ -78,35 +103,41 @@ export function simulatePublicHealing(packet: PublicHealingExport, option: strin
       throw new Error("Invalid public conflict source.");
   }
   for (const card of packet.cards) {
+    if (!validAttachment(card, packet.cards, catalog, packet.manifest.rulesetId)) throw new Error("Invalid public attachment.");
     if (!validAbilityDeltas(card.printedDelta) || card.modifiers.some(mod => {
       const source=packet.cards.find(c=>c.ref===mod.sourceRef);
       return !source || source.zone === "hand" || (mod.sourceGeneration !== undefined && source.generation !== mod.sourceGeneration) ||
         !ABILITIES.includes(mod.ability) || !Number.isFinite(mod.amount) || !["endOfTurn","permanent","whileSourceInPlay","whileSourceRotated"].includes(mod.until);
     })) throw new Error("Unsupported public ability modifier.");
   }
-  const engine = new Engine("public-simulation", structuredClone(packet.manifest), packet.factions.map(f => ({ ...f, designations: [] })), 1, { catalog });
+  if (!validActionGraph(packet.cards,packet.actions,catalog)) throw new Error("Invalid public action or leadership dependency.");
+  const engine = new Engine("public-simulation", structuredClone(packet.manifest), packet.factions.map(f => ({ ...f, designations: [...f.designations] })), 1, { catalog });
+  engine.state.sourceActions=structuredClone(packet.actions);
+  engine.state.sequence=Math.max(0,...packet.cards.map(c=>c.rotationSequence ?? 0));
+  engine.state.nextSerial=1+Math.max(0,...[...packet.cards.map(c=>c.ref),...packet.actions.map(a=>a.id),...(packet.conflicts??[]).map(c=>c.id)].map(id=>Number(id.match(/(\d+)$/)?.[1] ?? 0)));
   engine.state.turn = packet.turn; engine.state.phase = "action"; engine.state.status = "playing";
   engine.state.activeSeat = packet.binding.recipient; engine.state.initiative = packet.factions.map(f => f.seatId);
   for (const f of packet.factions) Object.assign(engine.state.factions.find(entry => entry.seatId === f.seatId)!, { influenceRating: f.influenceRating, appliedInfluence: f.appliedInfluence, temporaryInfluence: f.temporaryInfluence, ambassadorInstanceId: f.ambassadorInstanceId });
   for (const card of packet.cards) {
     const definition = catalog.get(card.definitionId);
-    if (!definition || getBehavior(definition.behaviorRefsByRuleset[packet.manifest.rulesetId]) && !plainConflictSource(definition, packet.manifest.rulesetId, card.ref, (packet.conflicts ?? []).map(c=>({cardInstanceId:c.source?.ref ?? null,behaviorId:c.behaviorId})))) throw new Error("Unsupported simulated card.");
+    if (!definition || getBehavior(definition.behaviorRefsByRuleset[packet.manifest.rulesetId]) && !plainConflictSource(definition, packet.manifest.rulesetId, card.ref, (packet.conflicts ?? []).map(c=>({cardInstanceId:c.source?.ref ?? null,behaviorId:c.behaviorId}))) && !plainAttachment(definition, packet.manifest.rulesetId) && !plainAgenda(definition, packet.manifest.rulesetId)) throw new Error("Unsupported simulated card.");
     const instance: CardInstance = { id: card.ref, definitionId: card.definitionId, ownerSeat: card.owner, controllerSeat: card.controller, zone: card.zone,
-      rotated: card.rotated, neutralized: false, neutralizedAtTurn: null, normalDamage: card.normalDamage, severeDamage: card.severeDamage,
-      marks: {}, entryGeneration: card.generation, secretKey: "simulation-only", faceDown: card.zone === "hand", attachedTo: null, linkedInstanceId: null,
-      freeReplaceWithName: null, suppressedBoldTraits: [], leaderOf: null, sustainLeadership: false,
-      continuous: card.modifiers.map(mod => ({sourceId:mod.sourceRef,sourceGeneration:mod.sourceGeneration,ability:mod.ability,
+      rotated: card.rotated, sustainedAbility:cloneBoost(card.sustainedAbility), rotationSequence:card.rotationSequence, neutralized: card.neutralized, neutralizedAtTurn: card.neutralizedAtTurn,neutralizedAtGeneration:card.neutralizedAtGeneration, normalDamage: card.normalDamage, severeDamage: card.severeDamage,
+      marks: {...card.marks}, entryGeneration: card.generation, secretKey: "simulation-only", faceDown: card.zone === "hand", attachedTo: card.attachment?.hostRef ?? null, linkedInstanceId: null,
+      freeReplaceWithName: null, suppressedBoldTraits: [...card.status.suppressedBoldTraits], leaderOf: card.leaderOf, additionalLeaderOf:card.additionalLeaderOf ? [...card.additionalLeaderOf] : undefined, sustainLeadership: card.sustainLeadership,
+      continuous: card.modifiers.map(mod => ({sourceId:mod.sourceRef,sourceGeneration:mod.sourceGeneration,cardActionId:mod.cardActionId,sustainActionId:mod.sustainActionId,perMark:mod.perMark,perMarkAmount:mod.perMarkAmount,family:mod.family,assistantPrintedExtra:mod.assistantPrintedExtra,ability:mod.ability,
         amount:mod.amount,until:mod.until,createsPsi:mod.createsPsi,afterModifiers:mod.afterModifiers,requiresExistingPsi:mod.requiresExistingPsi})),
-      printedDelta: {...card.printedDelta}, zeroed: false,
-      resolutionDouble: false, chaos: 0, suppressed: false, capturedFromSeat: null, captureMethod: null, controlUntilEotPriorSeat: null,
-      suppressionClearedUntilEot: false, suppressedUntilTurn: null, temporaryUntilEndOfTurn: false, dustNeutralizeAtEot: false,
-      dustStartedZeroPsi: false, storedInstanceIds: [], storedOnInstanceId: null, lastEntryMethod: "putIntoPlay" };
+      printedDelta: {...card.printedDelta}, zeroed: card.status.zeroed, cannotHealUntilTurn:card.status.cannotHealUntilTurn, normalDamageRemovedThisTurn:card.status.normalDamageRemovedThisTurn,
+      resolutionDouble: false, chaos: 0, suppressed: card.status.suppressed, capturedFromSeat: null, captureMethod: null, controlUntilEotPriorSeat: null,
+      suppressionClearedUntilEot: card.status.suppressionClearedUntilEot, suppressedUntilTurn: card.status.suppressedUntilTurn, temporaryUntilEndOfTurn: false, dustNeutralizeAtEot: false,
+      dustStartedZeroPsi: false, storedInstanceIds: [], storedOnInstanceId: null, lastEntryMethod: card.lastEntryMethod ?? null, sponsoredAtTurn:card.sponsoredAtTurn,sponsoredBySeat:card.sponsoredBySeat, rotationPurpose:card.rotationPurpose?{...card.rotationPurpose}:undefined };
     engine.state.instances[card.ref] = instance;
   }
+  restorePublicWorld(engine.state,packet.world);
   engine.state.conflicts = (packet.conflicts ?? []).map(c => ({ id:c.id, origin:"card", initiatorSeat:c.initiator, type:c.type, behaviorId:c.behaviorId,
     cardInstanceId:c.source?.ref ?? null,declarationSourceGeneration:c.source?.generation,declarationBlankedAtReveal:c.source ? false : undefined,declaredTurn:c.declaredTurn,initiatedTurn:c.initiatedTurn, initiatedType:c.initiatedType, isaDeclarationChecked:c.isaDeclarationChecked, warDefenderSeat:c.warDefenderSeat, targetFactionSeat:c.targetFactionSeat, initiatingCardTraits:c.initiatingCardTraits,revealedCardId:null,faceDown:false,status:"initiated",resolveFirst:false,rewardMargin:c.requiredMargin,multiSide:false,war:false,automaticOpposition:0,
     targetLocationId:null,targetCardId:null,alternateParticipationAbilities:[],participantHalfDamageSeats:[],
-    commitments:c.commitments.map(e=>({instanceId:e.ref,seatId:e.seat,sideSeat:e.seat,role:e.role,entryGeneration:engine.state.instances[e.ref].entryGeneration,sourceAbility:e.ability,asAbility:e.ability})),
+    commitments:c.commitments.map(e=>({instanceId:e.ref,seatId:e.seat,sideSeat:e.sideSeat,role:e.role,cardActionId:e.cardActionId,leadingFleetId:e.leadingFleetId,entryGeneration:engine.state.instances[e.ref].entryGeneration,sourceAbility:e.sourceAbility,asAbility:e.ability,halfContribution:e.halfContribution})),
     won:null,rewardThresholdMet:null,contested:null,support:0,opposition:0,sides:{},declarationOrder:0,immediateAftermaths:[],selectedFilter:null,locationsCapturedIds:[],locationsNeutralizedIds:[] }));
   const assumptions: string[] = [];
   const finishSponsor = () => {
@@ -149,10 +180,10 @@ export function simulatePublicHealing(packet: PublicHealingExport, option: strin
     finishSponsor();
     if (!result.ok || engine.state.pending?.resume.flow === "repair-amount" || secondOption.startsWith("repair:") && engine.state.instances[secondOption.slice(7)].normalDamage > 0) throw new Error("Unsupported second-action continuation.");
   }
-  return { boundary: "after-own-action", cards: structuredClone(engine.project(packet.binding.recipient).cards), conflicts: structuredClone(engine.project(packet.binding.recipient).conflicts), actions: [option, ...(secondOption ? [secondOption] : [])], assumptions };
+  return { boundary: "after-own-action", factions:structuredClone(engine.project(packet.binding.recipient).factions), cards: structuredClone(engine.project(packet.binding.recipient).cards), conflicts: structuredClone(engine.project(packet.binding.recipient).conflicts), actions: [option, ...(secondOption ? [secondOption] : [])], assumptions };
 }
 
-function supportedAction(id: string) { return ["heal:","repair:","sponsor:","support:","oppose:"].some(prefix=>id.startsWith(prefix)); }
+function supportedAction(id: string) { return ["heal:","repair:","sponsor:","support:","oppose:","lead:","assist:"].some(prefix=>id.startsWith(prefix)); }
 
 
 /** Only conflict-only text whose effects run at resolution is safe before that boundary. */
@@ -173,7 +204,7 @@ function validAbilityDeltas(deltas: CardInstance["printedDelta"]): boolean {
 /** Action-backed lifetimes and hidden sources require separate reconstruction handlers. */
 function plainModifiers(card: CardInstance, instances: Record<string, CardInstance>): boolean {
   if (!validAbilityDeltas(card.printedDelta)) return false;
-  const fields = new Set(["sourceId", "sourceGeneration", "ability", "amount", "until", "createsPsi", "afterModifiers", "requiresExistingPsi"]);
+  const fields = new Set(["sourceId", "sourceGeneration", "ability", "amount", "until", "createsPsi", "afterModifiers", "requiresExistingPsi", "cardActionId", "sustainActionId", "perMark", "perMarkAmount", "family", "assistantPrintedExtra"]);
   return card.continuous.every(mod => {
     const source=instances[mod.sourceId];
     return source && !source.faceDown && ["support","innerCircle"].includes(source.zone) &&
@@ -182,4 +213,84 @@ function plainModifiers(card: CardInstance, instances: Record<string, CardInstan
       ["endOfTurn","permanent","whileSourceInPlay","whileSourceRotated"].includes(mod.until) &&
       Object.entries(mod).every(([key,value]) => fields.has(key) || value === undefined);
   });
+}
+
+
+/** Only existing passive attachments; sponsorship and activated effects are separate handlers. */
+function plainAttachment(definition: CardDefinition, ruleset: string): boolean {
+  const behavior=getBehavior(definition.behaviorRefsByRuleset[ruleset]), effect=behavior?.enhancement;
+  if (definition.primaryType !== "enhancement" || !effect || !["character","fleet"].includes(effect.attachTo ?? "") ||
+      !Object.keys(behavior!).every(key=>["id","enhancement"].includes(key))) return false;
+  const allowed = new Set(["attachTo", "hostAbility", "hostAbilities", "hostAbilityRequiresReadySource", "hostAbilityRequirePrintedPsi",
+    "hostControl", "allowNeutralizedHost", "uniquePerHost", "requireHostTrait", "requireHostRace", "requireSponsorRace",
+    "requireHostPrintedPsi", "forbidAmbassador", "forbidHostRace"]);
+  return !!(effect.hostAbility || effect.hostAbilities?.length) && Object.entries(effect).every(([key,value])=>allowed.has(key) || value === undefined);
+}
+
+function validAttachment(card: PublicHealingExport["cards"][number], cards: PublicHealingExport["cards"], catalog: Map<string, CardDefinition>, ruleset: string): boolean {
+  const definition=catalog.get(card.definitionId);
+  if (!definition) return false;
+  const supported=plainAttachment(definition,ruleset);
+  if (!card.attachment) return !supported;
+  const host=cards.find(c=>c.ref===card.attachment!.hostRef);
+  return supported && card.zone === "support" && !!host && host.ref !== card.ref && !host.attachment &&
+    ["support","innerCircle"].includes(host.zone) && host.generation === card.attachment.hostGeneration &&
+    catalog.get(host.definitionId)?.primaryType === getBehavior(definition.behaviorRefsByRuleset[ruleset])!.enhancement!.attachTo;
+}
+
+
+function validActionGraph(cards: PublicHealingExport["cards"], actions: PublicHealingExport["actions"], catalog: Map<string,CardDefinition>): boolean {
+  const visible=(ref:string)=>cards.find(c=>c.ref===ref && c.zone!=="hand");
+  if (new Set(actions.map(a=>a.id)).size!==actions.length) return false;
+  if (actions.some(a=>!visible(a.sourceId) || visible(a.sourceId)!.generation!==a.generation ||
+      (a.leadingFleetId && (!visible(a.leadingFleetId) || catalog.get(visible(a.leadingFleetId)!.definitionId)?.primaryType!=="fleet" ||
+        a.leadingFleetGeneration!==undefined && visible(a.leadingFleetId)!.generation!==a.leadingFleetGeneration)))) return false;
+  return cards.every(card=>{
+    const fleets=[...(card.leaderOf?[card.leaderOf]:[]),...(card.additionalLeaderOf??[])];
+    if (fleets.length && (card.zone==="hand" || catalog.get(card.definitionId)?.primaryType!=="character" || fleets.some(id=>!visible(id) || catalog.get(visible(id)!.definitionId)?.primaryType!=="fleet"))) return false;
+    const boosts=[...(card.sustainedAbility?[card.sustainedAbility]:[]),...actions.filter(a=>a.sourceId===card.ref && a.boost).map(a=>a.boost!)];
+    if(boosts.some(boost=>!validBoost(boost) || boost.generation!==card.generation || boost.targets.some(t=>!visible(t.id) || visible(t.id)!.generation!==t.generation)))return false;
+    if(actions.some(a=>a.assistance && (!visible(a.assistance.ambassadorId) || visible(a.assistance.ambassadorId)!.generation!==a.assistance.generation)))return false;
+    return card.modifiers.every(mod=>(!mod.cardActionId || actions.some(a=>a.id===mod.cardActionId && a.sourceId===mod.sourceRef && (mod.sourceGeneration===undefined || a.generation===mod.sourceGeneration))) &&
+      (!mod.sustainActionId || cards.find(c=>c.ref===mod.sourceRef)?.sustainedAbility?.id===mod.sustainActionId || actions.some(a=>a.sourceId===mod.sourceRef && a.boost?.id===mod.sustainActionId)));
+
+  });
+}
+
+
+function plainAgenda(definition:CardDefinition,ruleset:string):boolean {
+  const behavior=getBehavior(definition.behaviorRefsByRuleset[ruleset]),effect=behavior?.agenda;
+  if(definition.primaryType!=="agenda" || !effect || !Object.keys(behavior!).every(key=>["id","agenda"].includes(key)))return false;
+  const fields=new Set(["hidden","major","blocksStandardVictory","sponsorWithoutRotation","characterEntryWithoutRotation","fleetDiscountWhenNone",
+    "characterDiscountAtMost","sponsorCharacterAbilityThreshold","powerPerReadyCharacterAbilityThreshold","controlledCharactersAbilityBonus",
+    "powerPerBabylonInfluence","fleetMilitaryWhenControllerTargeted","powerPerReadyFleetUnmodifiedAbove","powerPerInnerCircleRace","characterDiscountPerAmbassadorMark","onReveal","requireMark","ambassadorAbilityBonus",
+    "innerCircleAbilityBonus","powerPerCharacterWithMark","initiatedWinAmbassadorMark","powerPerFactionMark","powerFromFactionMarks",
+    "powerPerReadyCharacterAbilityTotal","controlledFleetMilitary","powerPerAlliance","powerFromTensionToward","powerFromHighestOwnTension",
+    "totalWar","powerFromSameRaceInfluenceGap","sameRaceForeignConflictOpposition","sponsorMinimumInfluence","sponsorMinimumPower",
+    "ignoreInfluenceOnlyPower","victoryUniqueHighestPower","victoryAllFactionMarkAndHighestInfluence"]);
+  return Object.entries(effect).every(([key,value])=>fields.has(key) || value===undefined);
+}
+
+
+export function inspectPublicReconstruction(engine:Engine, recipient:string, catalog:Map<string,CardDefinition>) {
+  const issues:string[]=[];
+  const packet=exportPublicHealing(engine,recipient,catalog,issues);
+  return {schema:"b5.public-actions.v6" as const, executable:!!packet, issues,
+    legalActions:packet?.options ?? [],
+    boundary:"same-turn ordinary actions" as const,
+    unknownTransitions:["draw","concealed reveal","private continuation"]};
+}
+
+
+const BOOST_FIELDS=["kind","damageResist","assistant","assistantPrintedBonus","assistantPrintedExtra","abilityAmounts","actorAmbassador","ability",
+  "targetHalfPsi","targetMarkAmount","sourceFactionMarkAmount","exclusiveTargetKey","amount","targetTrait","requireIntrigueTarget","allNamed","whileRotated","neutralizeSourceWithTarget"];
+function validBoost(boost:CardInstance["sustainedAbility"]):boolean {
+  return !boost || Object.keys(boost).every(key=>["id","generation","spec","targets"].includes(key)) &&
+    Object.entries(boost.spec).every(([key,value])=>BOOST_FIELDS.includes(key) && (key==="abilityAmounts" ? value===undefined || validAbilityDeltas(value as CardInstance["printedDelta"]) : value===undefined || ["string","number","boolean"].includes(typeof value))) &&
+    boost.targets.every(t=>Object.keys(t).every(key=>["id","generation"].includes(key)));
+}
+function cloneBoost(boost:CardInstance["sustainedAbility"]):CardInstance["sustainedAbility"] {
+  if(!boost)return undefined;
+  return {id:boost.id,generation:boost.generation,targets:boost.targets.map(t=>({id:t.id,generation:t.generation})),
+    spec:{...structuredClone(Object.fromEntries(BOOST_FIELDS.filter(key=>key in boost.spec).map(key=>[key,boost.spec[key as keyof typeof boost.spec]]))),kind:boost.spec.kind} as typeof boost.spec};
 }

@@ -6,7 +6,7 @@ import { decisionCommand } from "./agents";
 /** Bounded native validation of supported first actions. Unknown transitions retain the heuristic. */
 export class NativePlanningAgent implements DecisionAgent {
   agentType = "native-planning";
-  agentVersion = "0.5.0";
+  agentVersion = "0.7.0";
   private readonly catalog: CardDefinition[];
   private readonly fallback: HeuristicAgent;
   constructor(definitions: Iterable<CardDefinition>) {
@@ -27,8 +27,8 @@ export class NativePlanningAgent implements DecisionAgent {
     // Breadth first: each candidate gets a first-action check before conditional pairs.
     const plans = candidates.map(first => ({ first, second: undefined as { id: string; score: number } | undefined }));
     const followups = candidates.map(first => {
-      const recruited = first.id.startsWith("sponsor:")
-        ? (packet.conflicts ?? []).map(c => ({ id: `${c.initiator === input.observation.recipient ? "support" : "oppose"}:${first.id.slice(8)}:${c.id}`, score: 0 }))
+      const recruited = first.id.startsWith("sponsor:") || first.id.startsWith("lead:")
+        ? (packet.conflicts ?? []).map(c => ({ id: `${c.initiator === input.observation.recipient ? "support" : "oppose"}:${first.id.startsWith("lead:") ? first.id.split(":")[2] : first.id.slice(8)}:${c.id}`, score: 0 }))
         : [];
       return [...recruited, ...candidates.filter(o => o.id !== first.id)];
     });
