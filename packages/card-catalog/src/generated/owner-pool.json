@@ -42575,7 +42575,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Starting Centauri Home Faction Ambassador."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.refa-home-ambassador"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "lord_refa_(ambassador).webp"
@@ -42595,7 +42597,7 @@
       "published-original-v1": "enabled"
     },
     "coverageNote": "Owner printing 826 enabled via Phase-4 wave vanilla; triage heuristic + existing primitives.",
-    "startingAmbassador": false,
+    "startingAmbassador": true,
     "raceRestricted": true,
     "damageResistance": false,
     "marksGranted": {},
@@ -64458,7 +64460,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "All your fleets gain +1 Military.  Your highest tension value counts as power.  Once per turn you may apply 15 Diplomacy to increase any of your tension values by 1."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.rise-of-the-republic"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "rise_of_the_republic.webp"
@@ -64475,9 +64479,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[agenda] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: agenda.rise-of-the-republic; docs/rise-of-the-republic.md; phase4-rise-republic.test.ts; R1 actions/tensions; owner clarification: rotate ready characters totaling at least 15 current Diplomacy.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

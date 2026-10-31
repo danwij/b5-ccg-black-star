@@ -675,6 +675,10 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
       if(effect?.race===effectiveRace(target,targetDef,state,catalog))total+=effect.amount;
     }
   }
+  if (!blocksIncrease && ability === "military" && definition.primaryType === "fleet" && ["support", "innerCircle"].includes(card.zone)) {
+    for (const source of controlled(state,card.controllerSeat,"agenda")) if (!source.faceDown && !source.neutralized && !cardTextBlanked(state,source,catalog))
+      total += getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.agenda?.controlledFleetMilitary ?? 0;
+  }
   if (ability === "leadership") total += fleetLeadershipBonus(state, card, catalog);
   const targetBonus = behavior?.character?.bonusWhileTargetingNonCorpsTeep;
   if (targetBonus?.abilities.includes(ability) && (card.zone === "support" || card.zone === "innerCircle") && !blocksIncrease && !cardTextBlanked(state, card, catalog) && !checkingTargets?.has(card.id)) {
@@ -1186,6 +1190,7 @@ export function powerOf(
         return !!target && target!==entry.seatId && state.factions.some(f=>f.seatId===target&&!f.eliminated);
       }).length;sourcePower+=Math.floor(count/agenda.powerPerForeignLostAftermath);
     }
+    if (agenda?.powerFromHighestOwnTension) sourcePower += Math.max(0, ...Object.entries(state.tensions).filter(([key]) => key.startsWith(`${entry.race}->`) || key.startsWith(`${entry.factionId}->`)).map(([,value]) => value));
     if(agenda?.powerFromTensionToward)sourcePower+=state.tensions[tensionKey(entry.race,agenda.powerFromTensionToward)]??2;
     if(agenda?.babylonPowerAfterPrewarTwenty && (state.babylonReachedTwentyBeforeShadowWar || (!state.shadowWar && !state.shadowWarHasBegun && !state.shadowVorlonInfluenceLocked && effectiveBabylonInfluence(state,catalog)>=20)))sourcePower+=effectiveBabylonInfluence(state,catalog);
     const readyTotal=agenda?.powerPerReadyCharacterAbilityTotal;

@@ -1,5 +1,6 @@
-import { getBehavior, type EffectOp } from "@b5/card-behaviors";
-import type { AbilityName, CardDefinition, DecisionAgent, PublicCard } from "@b5/rules-api";
+import { activatedOf, getBehavior, type EffectOp } from "@b5/card-behaviors";
+import type { AbilityPaymentPreview, AbilityName, CardDefinition, DecisionAgent, PublicCard } from "@b5/rules-api";
+import { planAbilityPayment } from "./ability-payment-plan";
 import { decisionCommand, LegalPassAgent } from "./agents";
 
 type Input = Parameters<DecisionAgent["decide"]>[0];
@@ -8,7 +9,7 @@ export interface ScoredAgentOption { id: string; score: number; reason: string; 
 /** First deterministic baseline. Scores are preferences, not forecasts or simulated rules. */
 export class HeuristicAgent implements DecisionAgent {
   agentType = "heuristic";
-  agentVersion = "0.8.1";
+  agentVersion = "0.10.0";
   private readonly definitions: Map<string, CardDefinition>;
   private readonly fallback = new LegalPassAgent();
 
@@ -20,6 +21,13 @@ export class HeuristicAgent implements DecisionAgent {
   private behavior(card: PublicCard | undefined) {
     const ref = card?.definitionId && this.definitions.get(card.definitionId)?.behaviorRefsByRuleset["published-original-v1"];
     return ref ? getBehavior(ref) : undefined;
+  }
+
+  private markedMajorPlan(card: PublicCard): boolean {
+    const effect = this.behavior(card)?.agenda;
+    return !!effect?.major && effect.blocksStandardVictory && !effect.hidden && !!effect.powerPerCharacterWithMark &&
+      effect.initiatedWinAmbassadorMark === effect.powerPerCharacterWithMark &&
+      Object.keys(effect).every(key => ["hidden", "major", "blocksStandardVictory", "powerPerCharacterWithMark", "initiatedWinAmbassadorMark"].includes(key));
   }
 
   private ability(card: PublicCard, ability: string): number {
@@ -96,14 +104,26 @@ export class HeuristicAgent implements DecisionAgent {
     const spendingCost = (price: number, reserveBuild = true) => price * 3 +
       8 * price / Math.max(1, own.availableInfluence) +
       (reserveBuild && canBuild ? 10 * Math.max(0, 3 - Math.max(0, own.availableInfluence - price)) : 0);
-    const recruitmentValue = (card: PublicCard, price: number) => 65 + this.value(card) * 2 - spendingCost(price);
+    const recruitmentFactors = (card: PublicCard, price: number): Record<string, number> => {
+      // A held agenda is an option, not active power. Do not stack duplicates or
+      // incompatible plans, and do not look through unrevealed opponent cards.
+      const agendaPreparation = Math.max(0, ...[...agendas, ...view.hand.filter(entry => entry.primaryType === "agenda")].map(agenda => {
+        if (!this.markedMajorPlan(agenda)) return 0;
+        const mark = this.behavior(agenda)!.agenda!.powerPerCharacterWithMark!;
+        if ((card.marks[mark] ?? 0) <= 0) return 0;
+        const active = agendas.some(entry => entry.viewRef === agenda.viewRef);
+        // A known, unmodeled incumbent can prevent the held plan from being used.
+        if (!active && agendas.some(entry => !agendaEstimate(entry).understood)) return 0;
+        return active ? 24 : 12;
+      }));
+      return { usefulRecruit: 65, abilities: this.value(card) * 2, agendaPreparation, influenceOpportunity: -spendingCost(price) };
+    };
+    const recruitmentValue = (card: PublicCard, price: number) => Object.values(recruitmentFactors(card, price)).reduce((sum, value) => sum + value, 0);
     // Public-position estimates, not hypothetical engine power or victory results.
     const agendaEstimate = (card: PublicCard) => {
       const effect = this.behavior(card)?.agenda;
       let power = 0, support = 0, defense = 0;
-      const markPlan = !!effect?.major && effect.blocksStandardVictory && !effect.hidden && !!effect.powerPerCharacterWithMark &&
-        effect.initiatedWinAmbassadorMark === effect.powerPerCharacterWithMark &&
-        Object.keys(effect).every(key => ["hidden", "major", "blocksStandardVictory", "powerPerCharacterWithMark", "initiatedWinAmbassadorMark"].includes(key));
+      const markPlan = this.markedMajorPlan(card);
       let development = 0;
       if (markPlan) {
         power += mine.filter(entry => entry.primaryType === "character" && (entry.marks[effect!.powerPerCharacterWithMark!] ?? 0) > 0).length;
@@ -115,6 +135,8 @@ export class HeuristicAgent implements DecisionAgent {
         }).length;
         development = Math.min(2, opportunities) * 12;
       }
+      if (effect?.powerFromHighestOwnTension) power += Math.max(0,...view.tensions.filter(tension=>tension.from===own.race || tension.from===own.factionId).map(tension=>tension.value));
+      if (effect?.controlledFleetMilitary) defense += mine.filter(entry=>entry.primaryType==="fleet" && !entry.neutralized).length * effect.controlledFleetMilitary * 4;
       if (effect?.powerPerReadyFleetUnmodifiedAbove !== undefined) power += ready.filter(entry => entry.primaryType === "fleet" &&
         (entry.definitionId ? this.definitions.get(entry.definitionId)?.printedAbilities.military ?? 0 : 0) > effect.powerPerReadyFleetUnmodifiedAbove!).length;
       if (effect?.powerPerReadyCharacterAbilityTotal) {
@@ -196,10 +218,65 @@ export class HeuristicAgent implements DecisionAgent {
     };
     const usefulSupport = (ref: string) => view.conflicts.some(conflict => conflict.initiatorSeat === view.recipient && conflict.status === "initiated" && conflict.currentStrength &&
       conflict.currentStrength.support - conflict.currentStrength.opposition < (desiredMargin(conflict) ?? 1) && decision.options.some(option => option.id === `support:${ref}:${conflict.id}`));
+    const rotationOpportunity = (ref: string): number => {
+      const card = cardByRef.get(ref);
+      if (!card) return 1000;
+      let conflictValue = 0;
+      for (const conflict of view.conflicts) {
+        const current = conflict.currentStrength;
+        if (!current || conflict.faceDown || conflict.status !== "initiated") continue;
+        const ability = this.ability(card, conflict.type);
+        if (ability <= 0) continue;
+        const margin = current.support - current.opposition;
+        if (conflict.initiatorSeat === view.recipient && margin < (current.bonusMargin ?? current.requiredMargin))
+          conflictValue = Math.max(conflictValue, 40 + Math.min(40, ability * 3));
+        const rival = view.factions.find(faction => faction.seatId === conflict.initiatorSeat);
+        if (rival && rival.seatId !== view.recipient && rival.power >= view.manifest.victoryPower - 2 && margin >= current.requiredMargin)
+          conflictValue = Math.max(conflictValue, 45 + Math.min(40, ability * 3));
+      }
+      // Held conflicts are a weaker future option than a live conflict this turn.
+      const heldValue = Math.max(0, ...view.hand.map(held => {
+        const conflict = this.behavior(held)?.conflict;
+        return conflict && this.conflictReward(conflict) > 0 ? Math.min(8, this.ability(card, conflict.conflictType)) : 0;
+      }));
+      const readyPower = agendas.reduce((sum, agenda) => {
+        const total = this.behavior(agenda)?.agenda?.powerPerReadyCharacterAbilityTotal;
+        return sum + (total ? 24 * this.ability(card, total.ability) / Math.max(1, total.per) : 0);
+      }, 0);
+      // Use the visible ability descriptor at every payment stage: the original
+      // action menu is no longer present after choosing a tension destination.
+      const otherAction = activatedOf(this.behavior(card)) ? 5 : 0;
+      return 2 + this.value(card) * 0.15 + Math.max(conflictValue, heldValue) + readyPower + otherAction;
+    };
+    const paymentPlan = (preview: AbilityPaymentPreview) => planAbilityPayment(preview, rotationOpportunity, spendingCost);
+    const tensionBenefits = (preview: AbilityPaymentPreview) => {
+      const source = cardByRef.get(preview.sourceRef), effect = this.behavior(source)?.agenda;
+      const activated = effect?.activated;
+      // Recognize shared effect fields, not a card ID or a deck name. Extra costs
+      // and side effects require their own model before starting this action.
+      if (!effect?.powerFromHighestOwnTension || !activated?.rotateAbilityCost || activated.rotate ||
+          !Object.keys(activated).every(key => ["rotate", "allowRotated", "oncePerTurn", "target", "validateTargets", "pickOwnTensionRace", "rotateAbilityCost", "ops"].includes(key)) ||
+          activated.ops.length !== 1 || activated.ops[0].op !== "adjustTensionFromTargetRace") return [];
+      const highest = Math.max(0, ...view.tensions.filter(entry => entry.from === own.race || entry.from === own.factionId).map(entry => entry.value));
+      return (preview.tensionChanges ?? []).map(change => {
+        const gain = Math.max(highest, change.after) - Math.max(highest, change.before);
+        // This remains a public-position estimate, not an authoritative victory check.
+        const plausibleFinish = gain > 0 && standardEligible && !preserveLead &&
+          own.power + gain >= view.manifest.victoryPower && own.power + gain > leader;
+        return { id: change.optionId, gain, finish: plausibleFinish ? 260 : 0 };
+      });
+    };
+    const stagedPlan = decision.abilityPayment ? paymentPlan(decision.abilityPayment) : undefined;
     const ranked = decision.options.map((option): ScoredAgentOption => {
       const [action, ref, conflictId] = option.id.split(":");
       const card = cardByRef.get(ref), behavior = this.behavior(card);
       const result = (score: number, reason: string, factors?: Record<string, number>) => ({ id: option.id, score, reason, ...(factors ? { factors } : {}) });
+      if (decision.abilityPayment) {
+        const destination = tensionBenefits(decision.abilityPayment).find(entry => entry.id === option.id);
+        if (destination) return result(1 + destination.gain * 24 + destination.finish, "Choose the largest quoted outgoing-tension power gain");
+        if (stagedPlan?.refs.includes(option.id)) return result(100, "Select a contributor from the least-cost complete ability payment");
+        if (decision.abilityPayment.candidates.some(entry => entry.cardRef === option.id)) return result(-100, "Preserve characters outside the preferred payment group");
+      }
       if (["pass", "decline", "none", "abstain", "sustain:none"].includes(option.id)) return result(preserveLead && decision.kind === "action" ? 200 : 0, "Preserve resources and readiness");
       if (decision.kind === "action" || decision.kind === "mercenary-action") {
         if (action === "assist" && card && option.assistant) {
@@ -236,7 +313,10 @@ export class HeuristicAgent implements DecisionAgent {
           return result(Object.values(factors).reduce((sum, value) => sum + value, 0), "Weigh permanent income against spending three influence now", factors);
         }
         if (action === "sponsor" && card) {
-          if (card.primaryType === "character") return result(recruitmentValue(card, option.sponsorshipQuotes?.length ? Math.min(...option.sponsorshipQuotes.map(quote => quote.cost)) : cost(card)), "Recruit useful abilities using offered sponsorship costs");
+          if (card.primaryType === "character") {
+            const factors = recruitmentFactors(card, option.sponsorshipQuotes?.length ? Math.min(...option.sponsorshipQuotes.map(quote => quote.cost)) : cost(card));
+            return result(Object.values(factors).reduce((sum, value) => sum + value, 0), "Weigh useful abilities and agenda preparation against offered sponsorship costs", factors);
+          }
           if (card.primaryType === "agenda") {
             const candidate = agendaEstimate(card), incumbents = agendas.map(agendaEstimate);
             if (!behavior?.agenda || (behavior.agenda.major || behavior.agenda.blocksStandardVictory) && !candidate.markPlan || behavior.agenda.hidden ||
@@ -327,6 +407,14 @@ export class HeuristicAgent implements DecisionAgent {
             }
           }
           return result(-10, "Keep unused participants ready");
+        }
+        if (action === "activate" && option.abilityPayment) {
+          const plan = paymentPlan(option.abilityPayment);
+          const benefit = tensionBenefits(option.abilityPayment).sort((a, b) => b.gain * 24 + b.finish - a.gain * 24 - a.finish)[0];
+          if (!plan || !benefit || benefit.gain <= 0) return result(-20, "Preserve readiness when this payment has no modeled power gain");
+          const factors = { tensionPower: benefit.gain * 24, plausibleStandardFinish: benefit.finish,
+            readinessOpportunity: -plan.readinessCost, influenceOpportunity: -spendingCost(plan.influenceCost), actionCost: -3 };
+          return result(Object.values(factors).reduce((sum, value) => sum + value, 0), "Weigh the tension power gain against the cheapest complete rotation payment", factors);
         }
         if (action === "activate" && behavior?.agenda?.activated?.fixedRewardSupport) {
           const useful = view.conflicts.some(conflict => !conflict.faceDown && conflict.initiatorSeat === view.recipient && conflict.status === "initiated" && conflict.currentStrength && conflict.currentStrength.support - conflict.currentStrength.opposition < (desiredMargin(conflict) ?? 1) && conflict.type === behavior.agenda!.activated!.conflictType);

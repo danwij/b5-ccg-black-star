@@ -9,6 +9,7 @@
     "tools/*"
   ],
   "scripts": {
+    "audit:computer:decks": "tsx tools/import/src/computer-player-readiness.ts",
     "benchmark:computer:suite": "tsx tools/import/src/computer-player-suite.ts",
     "profile:computer": "tsx tools/import/src/computer-player-profile.ts",
     "benchmark:computer": "tsx tools/import/src/computer-player-paired.ts",

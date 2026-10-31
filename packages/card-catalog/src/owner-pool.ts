@@ -106,7 +106,7 @@ function toDefinition(face: OwnerCardFace, entry: TriageEntry): CardDefinition {
   const behaviorId = coverage === "enabled" ? mappedBehavior : undefined;
   const text = face.rulesText.trim() || face.boldText.trim() || face.name;
   const note =
-    [1386,312,1007,1480,1534].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/centauri-corps-five.md; phase4-centauri-corps-five.test.ts; five-layer card matrix; R1 locations, marks, sponsorship, replacement and conflict outcomes; R2:p80:e8,p118:e5,p121:e6,p125:e2-e6.` :
+    Number(face.printingId)===1253 ? `Enabled published-original-v1: ${mappedBehavior}; docs/rise-of-the-republic.md; phase4-rise-republic.test.ts; R1 actions/tensions; owner clarification: rotate ready characters totaling at least 15 current Diplomacy.` : [1386,312,1007,1480,1534].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/centauri-corps-five.md; phase4-centauri-corps-five.test.ts; five-layer card matrix; R1 locations, marks, sponsorship, replacement and conflict outcomes; R2:p80:e8,p118:e5,p121:e6,p125:e2-e6.` :
     [161,267,1654,962,609].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/war-deck-completion-five.md; phase4-war-deck-completion-five.test.ts; five-layer card matrix; R1 sponsorship, identity, participation and war; R2:p14:e1-e3,p22:e6-e12,p23:e1-e4,p48:e9-e10,p77:e1-e2,p135:e11-e12,p136:e1-e5.` :
     [287,1613,557,1077,1550].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/near-ready-decks-five.md; phase4-near-ready-decks-five.test.ts; near-ready-decks-five-choice.test.ts; five-layer card matrix; R1 species, tensions, aftermaths and war; R2:p26:e2-e8,p45:e4-e7,p87:e9-e10,p126:e7-e9,p131:e8-e9.` :
     Number(face.printingId) === 1692 ? `Enabled published-original-v1: ${mappedBehavior}; docs/clark-home-ambassador.md; clark-home.test.ts; five-layer card matrix; R1 Home Factions; R2:p139:e8.` :
@@ -229,7 +229,7 @@ function toDefinition(face: OwnerCardFace, entry: TriageEntry): CardDefinition {
     ],
     coverageByRuleset: { [RULESET]: coverage },
     coverageNote: note,
-    startingAmbassador: openingSpecies.length>0 || (face.id === "owner:1692" && mappedBehavior === "character.clark-home-ambassador") || (face.id === "owner:959" && /^Starting Narn Home Faction Ambassador\.$/i.test(face.boldText)) || /starting ambassador/i.test(face.boldText) || (face.id === "owner:731" && /^Starting Human Ambassador\.$/i.test(face.boldText)),
+    startingAmbassador: openingSpecies.length>0 || (face.id === "owner:826" && mappedBehavior === "character.refa-home-ambassador") || (face.id === "owner:1692" && mappedBehavior === "character.clark-home-ambassador") || (face.id === "owner:959" && /^Starting Narn Home Faction Ambassador\.$/i.test(face.boldText)) || /starting ambassador/i.test(face.boldText) || (face.id === "owner:731" && /^Starting Human Ambassador\.$/i.test(face.boldText)),
     raceRestricted: Boolean(face.race && face.race !== "Neutral" && (["character", "fleet", "group"].includes(primaryType) || [219, 427, 869, 896, 906, 912, 973, 1146, 1731].includes(Number(face.printingId)))),
     damageResistance: false,
     marksGranted: {},

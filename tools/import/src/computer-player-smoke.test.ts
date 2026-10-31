@@ -1,7 +1,21 @@
+import { catalogMap } from "@b5/card-catalog";
 import { describe, expect, it } from "vitest";
 import { createComputerSmokeMatch, playablePrinting, runComputerSmoke } from "./computer-player-smoke";
 
 describe("curated computer-player smoke setup", () => {
+  it.each([false,true])("uses only the starting Lord Refa printing for Centauri Home, reversed=%s",reverseSeats=>{
+    const engine=createComputerSmokeMatch(83,{opponentDeckId:"centauri-home-intrigue",reverseSeats});
+    const faction=engine.state.factions.find(f=>f.seatId==="narn")!;
+    expect(engine.state.instances[faction.ambassadorInstanceId!].definitionId).toBe("owner:826");
+    expect(faction.homeFaction).toBe(true);
+    const catalog=catalogMap();
+    expect(catalog.get("owner:826")!.startingAmbassador).toBe(true);
+    for(const id of ["owner:827","owner:1134","owner:450"])expect(catalog.get(id)!.startingAmbassador).toBe(false);
+    expect(catalog.get("owner:827")!.printedCost).toBe(8);
+    expect(catalog.get("owner:1134")!.behaviorRefsByRuleset["published-original-v1"]).toBe("character.prime-minister-refa");
+    expect(catalog.get("owner:450")!.behaviorRefsByRuleset["published-original-v1"]).toBe("character.emperor-refa");
+  });
+
   it.each([false, true])("loads the complete Minbari fleet deck with reversed seats=%s", reverseSeats => {
     const engine = createComputerSmokeMatch(43, { opponentDeckId: "minbari-fleets", reverseSeats });
     expect(engine.state.configFrozen).toBe(true);

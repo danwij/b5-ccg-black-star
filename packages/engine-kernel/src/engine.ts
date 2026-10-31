@@ -17,6 +17,7 @@ import { beginCardAction, ongoingActionActive, latestCardAction, ledFleetIds, ac
 import { hasCharacterTrait } from "./stats";
 import type {
   AbilityName,
+  AbilityPaymentPreview,
   ChoiceOption,
   CardPlacementPreview,
   VisualPlacementRequest,
@@ -1281,6 +1282,13 @@ export class Engine {
       const source=this.state.instances[String(pending.resume.sourceId)],amount=Number(optionIds[0]);
       if(!source || source.entryGeneration!==pending.resume.generation || !this.canBankSourceChaos(actor,source) || !Number.isInteger(amount) || amount<0 || amount>source.chaos)throw new Error("That Chaos payment changed.");
       const prior=source.sourceChaosDiscount?.turn===this.state.turn?source.sourceChaosDiscount:undefined,action=beginCardAction(this.state,source,"bank-source-chaos");source.chaos-=amount;source.sourceChaosDiscount={amount:(prior?.amount??0)+amount,turn:this.state.turn,grants:[...(prior?.grants??[]),{amount,actionId:action.id}]};this.noteChance(actor,true);this.afterAction(actor,true);return;
+    }
+    if (pending.resume.flow === "activate-ability-payment") {
+      const source = this.state.instances[String(pending.resume.instanceId)], chosen = this.state.instances[optionIds[0]];
+      const entries = pending.resume.entries as Record<string,number>;
+      if (!source || source.entryGeneration !== pending.resume.generation || !chosen || chosen.entryGeneration !== entries[chosen.id]) throw new Error("That ability payment entry changed.");
+      const selected = [...pending.resume.selected as Array<{id:string;generation:number}>, {id:chosen.id,generation:chosen.entryGeneration}];
+      this.finishActivate(actor, source.id, null, undefined, String(pending.resume.destination), undefined, undefined, undefined, undefined, undefined, undefined, undefined, selected); return;
     }
     if(pending.resume.flow==="activate-own-tension-race"){
       const option=optionIds[0];
@@ -2991,14 +2999,19 @@ export class Engine {
 
   private boggedDown(seatId: string): boolean { return this.activeTurnRules("bogged-down").some(effect => effect.passedSeats.includes(seatId)); }
 
-  private setTension(key: string, proposed: number): number {
+  private previewTension(key: string, proposed: number): number {
     const before = this.state.tensions[key] ?? 2, [origin, target] = key.split("->");
     const fromRace = this.state.factions.find(seat => seat.factionId === origin)?.race ?? origin;
     const race = this.state.factions.find(seat => seat.factionId === target)?.race ?? target;
     const after = proposed > before && this.activeTurnRules("avert-tension").some(effect => effect.race === race && (!effect.fromRace || effect.fromRace === fromRace)) ? before : clampTension(proposed);
     const caps = Object.values(this.state.instances).filter(source => this.inPlay(source) && !this.hostTextBlanked(source)).map(source => this.behavior(source)?.enhancement?.tensionCap).filter(cap => cap && cap.from === fromRace && cap.toward === race);
     const capped = after > before ? Math.max(before, Math.min(after, ...caps.map(cap => cap!.max))) : after;
-    this.state.tensions[key] = capped; return capped;
+    return capped;
+  }
+
+  private setTension(key: string, proposed: number): number {
+    const after = this.previewTension(key, proposed);
+    this.state.tensions[key] = after; return after;
   }
 
   private promptAction(mercenary: boolean): void {
@@ -3219,7 +3232,7 @@ export class Engine {
         if (characterActivatedChoices(behavior).length > 1 && characterActivatedChoices(behavior).every(choice => choice.validateTargets)) {
           if (card.neutralizedAtTurn === this.state.turn || this.hostTextBlanked(card) || !characterActivatedChoices(behavior).some(choice => (!card.rotated || choice.allowRotated) && spendable(seat) >= this.activatedInfluenceCost(seatId,card,choice) && (!choice.requireCrusadePile || Boolean(this.state.crusadeHostId[seatId])) && (!(behavior?.group?.activatedChoices || behavior?.agenda?.activatedChoices || choice.currentAbilityCost || choice.opsTargetSelf || choice.targetRaceDiscount) || this.activatedChoiceHasTarget(seatId,card,choice)))) continue;
         }
-        options.push({ id: `activate:${card.id}`, label: behavior?.character?.initiateHandConflictExtra?`Rotate ${this.def(card).name}: apply ${3*this.actionChanceOrdinal(seatId)+this.hostRotateInfluenceCost(card)} extra influence and initiate a conflict card.`:`Use ability on ${this.def(card).name}.` });
+        options.push({ id: `activate:${card.id}`, abilityPayment: this.abilityPaymentPreview(seatId, card), label: behavior?.character?.initiateHandConflictExtra?`Rotate ${this.def(card).name}: apply ${3*this.actionChanceOrdinal(seatId)+this.hostRotateInfluenceCost(card)} extra influence and initiate a conflict card.`:`Use ability on ${this.def(card).name}.` });
       }
     }
     for (const card of Object.values(this.state.instances)) {
@@ -10093,7 +10106,8 @@ export class Engine {
         const dest = targets.find((entry) => entry.startsWith("race:"));
         const toRace = dest?.slice("race:".length);
         if (!toRace) throw new Error("Choose a destination race.");
-        const key = tensionKey(fromRace, toRace);
+        const sameRaceFaction = this.state.factions.find(seat=>seat.factionId===toRace && seat.race===fromRace);
+        const key = tensionKey(sameRaceFaction ? faction(this.state,fromSeat).factionId : fromRace, toRace);
         const before = this.state.tensions[key] ?? 2;
         this.setTension(key, before + op.amount);
         this.recordTensionChange(key, (this.state.tensions[key] ?? 2) - before);
@@ -17753,10 +17767,42 @@ export class Engine {
     const destinations=activeFactions(this.state).filter(seat=>seat.race===race).map(seat=>this.politicalRace(seat));
     return destinations.length?[...new Set(destinations)]:[race];
   }
-  private ownTensionRaces(actor:string):string[]{return [...new Set(activeFactions(this.state).map(seat=>seat.race))].filter(race=>race!==faction(this.state,actor).race);}
+  private ownTensionRaces(actor:string,includeSameRaceFactions=false):string[]{const own=faction(this.state,actor);return [...new Set(activeFactions(this.state).filter(seat=>seat.seatId!==actor).flatMap(seat=>seat.race!==own.race?[seat.race]:includeSameRaceFactions?[seat.factionId]:[]))];}
   private namedRotationCandidates(actor:string,source:CardInstance,activated:ActivatedBehavior):CardInstance[]{
     const cost=activated.rotateNamedCost;if(!cost)return [];
     return controlled(this.state,actor).filter(card=>card.id!==source.id && this.inPlay(card) && !card.rotated && !card.neutralized && card.neutralizedAtTurn!==this.state.turn && this.def(card).primaryType===cost.type && (!cost.name || this.def(card).name===cost.name) && (!cost.trait || this.effectiveBoldTraits(card).some(trait=>trait.toLowerCase().includes(cost.trait!.toLowerCase()))) && !this.actionBanned(card,"activate-cost") && this.canRotateCard(card,actor) && spendable(faction(this.state,actor))>=this.hostRotateInfluenceCost(card)+(activated.rotate?this.hostRotateInfluenceCost(source):0)+(activated.influenceCost??0));
+  }
+  private abilityRotationCandidates(actor:string,activated:ActivatedBehavior):CardInstance[] {
+    const spec=activated.rotateAbilityCost;if(!spec)return [];
+    return controlled(this.state,actor).filter(card => ["support","innerCircle"].includes(card.zone) && this.def(card).primaryType === "character" && !card.rotated && !card.neutralized && card.neutralizedAtTurn !== this.state.turn && !this.actionBanned(card,"activate-cost") && this.canRotateCard(card,actor) && currentAbility(this.state,card,this.def(card),spec.ability,this.deps.catalog)>0);
+  }
+  private abilityPaymentPreview(actor: string, source: CardInstance, selectedRefs: string[] = []): AbilityPaymentPreview | undefined {
+    const activated = activatedOf(this.behavior(source)), spec = activated?.rotateAbilityCost;
+    if (!activated || !spec) return undefined;
+    const selected = selectedRefs.map(id => this.state.instances[id]).filter((card): card is CardInstance => !!card);
+    const candidates = this.abilityRotationCandidates(actor, activated).filter(card => !selectedRefs.includes(card.id));
+    const own = faction(this.state, actor);
+    const tensionOp = activated.pickOwnTensionRace && activated.ops.length === 1 && activated.ops[0].op === "adjustTensionFromTargetRace" ? activated.ops[0] : undefined;
+    return {
+      sourceRef: source.id, ability: spec.ability, required: spec.amount, selectedRefs,
+      selectedAbility: selected.reduce((sum, card) => sum + currentAbility(this.state, card, this.def(card), spec.ability, this.deps.catalog), 0),
+      selectedInfluenceCost: selected.reduce((sum, card) => sum + this.hostRotateInfluenceCost(card), 0),
+      availableInfluence: spendable(own),
+      candidates: candidates.filter(card => this.abilityPaymentAffordable(actor, activated, [...selected, card], candidates.filter(other => other.id !== card.id)))
+        .map(card => ({ cardRef: card.id, ability: currentAbility(this.state, card, this.def(card), spec.ability, this.deps.catalog), influenceCost: this.hostRotateInfluenceCost(card) })),
+      ...(tensionOp ? { tensionChanges: this.ownTensionRaces(actor, true).map(to => {
+        const sameRace = this.state.factions.some(seat => seat.factionId === to && seat.race === own.race);
+        const from = sameRace ? own.factionId : own.race, key = tensionKey(from, to), before = this.state.tensions[key] ?? 2;
+        return { optionId: `race:${to}`, from, to, before, after: this.previewTension(key, before + tensionOp.amount) };
+      }) } : {}),
+    };
+  }
+  private abilityPaymentAffordable(actor:string,activated:ActivatedBehavior,selected:CardInstance[],remaining:CardInstance[]):boolean {
+    const spec=activated.rotateAbilityCost!;
+    const paid=selected.reduce((n,c)=>n+currentAbility(this.state,c,this.def(c),spec.ability,this.deps.catalog),0),cost=selected.reduce((n,c)=>n+this.hostRotateInfluenceCost(c),0),goal=Math.max(0,spec.amount-paid);
+    const prices=new Map<number,number>([[0,cost]]);
+    for(const card of remaining)for(const [strength,price] of [...prices]){const next=Math.min(goal,strength+currentAbility(this.state,card,this.def(card),spec.ability,this.deps.catalog));prices.set(next,Math.min(prices.get(next)??Infinity,price+this.hostRotateInfluenceCost(card)));}
+    return (prices.get(goal)??Infinity)<=spendable(faction(this.state,actor));
   }
   private groupReadyCandidates(actor:string,trait:string):CardInstance[]{
     return controlled(this.state,actor).filter(c=>this.inPlay(c) && this.def(c).primaryType==="character" && hasCharacterTrait(c,this.def(c),trait,this.state,this.deps.catalog) && this.readyTargetLegal(actor,{preserve:false,own:true},c) && !this.state.conflicts.some(conflict=>conflict.status==="initiated" && conflict.commitments.some(entry=>(entry.instanceId===c.id && (entry.entryGeneration===undefined || entry.entryGeneration===c.entryGeneration) || ledFleetIds(this.state,c).includes(entry.instanceId)) && actionActive(this.state,entry.cardActionId))));
@@ -17828,6 +17874,7 @@ export class Engine {
     if(activated.requireFactionEnhancement && source.enhancedFactionSeat!==actor)return false;
     if(activated.loseInfluenceCost && faction(this.state,actor).influenceRating-activated.loseInfluenceCost<3)return false;
     if(activated.targetParticipantUsing && (!target || !this.state.conflicts.some(c=>c.status==="initiated" && c.commitments.some(k=>k.instanceId===target.id && k.sourceAbility===activated.targetParticipantUsing && (k.entryGeneration===undefined || k.entryGeneration===target.entryGeneration) && actionActive(this.state,k.cardActionId)))))return false;
+    if (activated.rotateAbilityCost && !this.abilityPaymentAffordable(actor,activated,[],this.abilityRotationCandidates(actor,activated))) return false;
     if(activated.oncePerTurn && this.state.sourceActions?.some(action=>action.sourceId===source.id && action.generation===source.entryGeneration && action.turn===this.state.turn && action.key===`activate:${activated.choiceId??"default"}`))return false;
     if(activated.targetRaceDiscount && (!target || spendable(faction(this.state,actor))<this.activatedInfluenceCost(actor,source,activated,target)))return false;
     if(activated.requireSourceTrait && !hasCharacterTrait(source,this.def(source),activated.requireSourceTrait,this.state,this.deps.catalog))return false;
@@ -17836,7 +17883,7 @@ export class Engine {
     if(activated.currentAbilityCost && spendable(faction(this.state,actor))<Math.ceil(currentAbility(this.state,source,this.def(source),activated.currentAbilityCost.ability,this.deps.catalog)/activated.currentAbilityCost.divisor))return false;
     if (activated.orderedDiscard) return this.orderedDiscardSourceLegal(actor, source, activated) && this.orderedDiscardCandidates(actor, activated, source).length > 0;
     if(activated.rotateNamedCost && !this.namedRotationCandidates(actor,source,activated).length)return false;
-    if(activated.pickOwnTensionRace && !this.ownTensionRaces(actor).length)return false;
+    if(activated.pickOwnTensionRace && !this.ownTensionRaces(actor,!!activated.rotateAbilityCost).length)return false;
     if(activated.targetChosenEffectRace && (!target || !source.chosenEffectRace || this.race(target)!==source.chosenEffectRace))return false;
     if(activated.payTargetPrintedCostWithoutDiscount && (!target || this.def(target).printedCost===null || this.def(target).undefinedInfluenceCost || spendable(faction(this.state,actor))<this.def(target).printedCost!+(activated.influenceCost??0)+(activated.rotate?this.hostRotateInfluenceCost(source):0)))return false;
     const host=source.attachedTo?this.state.instances[source.attachedTo]:undefined;
@@ -18522,9 +18569,21 @@ export class Engine {
       if(destinationFactionSeat && (!destinationFactionSeat.startsWith("race:") || !destinations.includes(destinationFactionSeat.slice(5))))throw new Error("That racial tension destination changed.");
     }
     if(activated.pickOwnTensionRace){
-      const races=this.ownTensionRaces(actor);
+      const races=this.ownTensionRaces(actor,!!activated.rotateAbilityCost);
       if(!destinationFactionSeat){this.prompt(this.choice({chooserSeat:actor,kind:"list",optional:false,visibility:"public",prompt:"Choose a race for your tension change.",publicPrompt:`${this.name(actor)} is choosing a tension destination.`,options:races.map(race=>({id:`race:${race}`,label:race})),min:1,max:1,resume:{flow:"activate-own-tension-race",instanceId,generation:card.entryGeneration}}));return;}
       if(!destinationFactionSeat.startsWith("race:") || !races.includes(destinationFactionSeat.slice(5)))throw new Error("That tension destination is not legal.");
+    }
+    if (activated.rotateAbilityCost) {
+      const spec=activated.rotateAbilityCost,candidates=this.abilityRotationCandidates(actor,activated), selected=selectedEntries??[];
+      if(new Set(selected.map(ref=>ref.id)).size!==selected.length || selected.some(ref=>!candidates.some(card=>card.id===ref.id && card.entryGeneration===ref.generation)))throw new Error("That ability payment changed.");
+      const total=selected.reduce((sum,ref)=>sum+currentAbility(this.state,this.state.instances[ref.id],this.def(this.state.instances[ref.id]),spec.ability,this.deps.catalog),0);
+      if(total<spec.amount){
+        const unselected=candidates.filter(card=>!selected.some(ref=>ref.id===card.id));
+        const remaining=unselected.filter(option=>this.abilityPaymentAffordable(actor,activated,[...selected.map(ref=>this.state.instances[ref.id]),option],unselected.filter(card=>card.id!==option.id)));
+        if(!remaining.length)throw new Error("No affordable completion of this ability payment remains.");
+        this.prompt(this.choice({chooserSeat:actor,kind:"list",optional:false,visibility:"public",prompt:`Choose a character to apply ${spec.ability} (${total}/${spec.amount}).`,publicPrompt:`${this.name(actor)} is choosing an ability payment.`,options:remaining.map(card=>({id:card.id,label:`${this.def(card).name}: ${currentAbility(this.state,card,this.def(card),spec.ability,this.deps.catalog)} ${spec.ability}`})),min:1,max:1,resume:{flow:"activate-ability-payment",instanceId,generation:card.entryGeneration,destination:destinationFactionSeat,selected,entries:Object.fromEntries(remaining.map(card=>[card.id,card.entryGeneration]))}}));return;
+      }
+      if(selected.reduce((sum,ref)=>sum+this.hostRotateInfluenceCost(this.state.instances[ref.id]),0)>spendable(faction(this.state,actor)))throw new Error("The selected rotations are not affordable.");
     }
     if (activated.rotateTargetAndPurgeMark) {
       const target = this.state.instances[targetId ?? ""];
@@ -18660,6 +18719,7 @@ export class Engine {
       if (printed < activated.printedPayment.amount) throw new Error("Printed ability payment is insufficient.");
       card.printedDelta[ability] = (card.printedDelta[ability] ?? 0) - activated.printedPayment.amount;
     }
+    if (activated.rotateAbilityCost) for (const ref of selectedEntries!) { this.rotateCard(this.state.instances[ref.id],actor); beginCardAction(this.state,this.state.instances[ref.id],"activate-cost"); }
     if (namedRotation) this.rotateCard(this.state.instances[namedRotation.id],actor);
     if(activated.purgeFactionMarkCost)for(const ref of selectedEntries!)this.applyOps(actor,card,[{op:"purgeMark",mark:activated.purgeFactionMarkCost.mark,amount:1}],[ref.id]);
     if(activated.loseInfluenceCost)this.applyOps(actor,card,[{op:"loseInfluence",amount:activated.loseInfluenceCost}],[]);
@@ -20201,6 +20261,8 @@ export class Engine {
           min: pending.min,
           max: pending.max,
           options: chooser || pending.visibility === "public" ? pending.options : [],
+          abilityPayment: chooser && ["activate-own-tension-race", "activate-ability-payment"].includes(String(pending.resume.flow)) && typeof pending.resume.instanceId === "string" && this.state.instances[pending.resume.instanceId]
+            ? this.abilityPaymentPreview(you!, this.state.instances[pending.resume.instanceId], ((pending.resume.selected ?? []) as Array<{id: string}>).map(entry => entry.id)) : undefined,
           sourceRef: chooser && pending.resume.flow === "target" && pending.resume.mode === "event" && typeof pending.resume.instanceId === "string" ? pending.resume.instanceId : undefined,
           chooserSeat: pending.chooserSeat,
         }

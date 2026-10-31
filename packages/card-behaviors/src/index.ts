@@ -847,6 +847,7 @@ export interface ActivatedBehavior {
   targetChosenEffectRace?: boolean;
   payTargetPrintedCostWithoutDiscount?: boolean;
   rotateNamedCost?: {name?:string;trait?:string;type:CardType};
+  rotateAbilityCost?: { ability: AbilityName; amount: number };
   pickOwnTensionRace?: boolean;
   conflictInitiatorMarks?: {mark:MarkName;minimum:number};
   requireTargetEventInfluenceGain?: boolean;
@@ -2404,6 +2405,8 @@ export interface AgendaBehavior {
 
   declarationConflict?:{type:string;cost:number;behaviorId:string};
   fleetMilitaryWhenAttackingRace?:{race:string;amount:number};
+  powerFromHighestOwnTension?: boolean;
+  controlledFleetMilitary?: number;
   powerFromTensionToward?:string;
   onCaptureRaceGain?:{race:string;amount:number};
   onCaptureHomeworldGain?:number;
@@ -2536,6 +2539,8 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"event.tenuous-control",event:{influenceCost:3,target:"any-in-play",targetForeignEnhancement:true,recordEffects:true,ops:[{op:"enhancementUltimatum"}]}}),
   behavior({id:"enhancement.vorlon-order",enhancement:{global:true,sponsorMarksRequired:{mark:"vorlon",amount:7},nameNonShadowEventOnSponsor:true}}),
   behavior({id:"aftermath.disarray",aftermath:{needsWon:null,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,target:"any-ambassador",simpleAmbassadorTarget:true,validateTargetEntries:true,remainsInPlay:true,disruptHostFactionAgenda:true,ops:[]}}),
+  behavior({id:"character.refa-home-ambassador",character:{startingHomeFaction:true}}),
+  behavior({id:"agenda.rise-of-the-republic",agenda:{hidden:false,major:false,blocksStandardVictory:false,controlledFleetMilitary:1,powerFromHighestOwnTension:true,activated:{rotate:false,allowRotated:true,oncePerTurn:true,target:"none",validateTargets:true,pickOwnTensionRace:true,rotateAbilityCost:{ability:"diplomacy",amount:15},ops:[{op:"adjustTensionFromTargetRace",amount:1}]}}}),
   behavior({id:"agenda.transcendence",agenda:{hidden:false,major:true,blocksStandardVictory:true,sponsorMinimumInfluence:20,powerFromFactionMarks:["destiny","shadow","vorlon"],ignoreInfluenceOnlyPower:true,victoryUniqueHighestPower:true,activated:{rotate:true,target:"any-in-play",targetNonIrrevocableEnhancement:true,validateTargets:true,ops:[{op:"discardEnhancementReversibly"}]}}}),
 
   behavior({id:"enhancement.elder-races-triumph",enhancement:{global:true,elderMarkVictoryThreshold:50}}),

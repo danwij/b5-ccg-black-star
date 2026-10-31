@@ -1,13 +1,13 @@
 # Generated blocked-card inventory
 
-Generated: 2026-10-31T10:05:11.872Z
+Generated: 2026-10-31T11:25:22.924Z
 
 ## Totals
 
 | State | Count |
 | --- | ---: |
-| Enabled | 1198 |
-| Blocked | 518 |
+| Enabled | 1199 |
+| Blocked | 517 |
 | Overlay-linked (normalized) | 13 |
 | Owner printings | 1729 |
 
@@ -17,7 +17,7 @@ Generated: 2026-10-31T10:05:11.872Z
 - **event**: 101
 - **enhancement**: 86
 - **character**: 69
-- **agenda**: 42
+- **agenda**: 41
 - **aftermath**: 38
 - **contingency**: 22
 - **group**: 13
@@ -34,7 +34,7 @@ Generated: 2026-10-31T10:05:11.872Z
 - **damage-attack**: 91
 - **enhancement-attach**: 74
 - **aftermath-targeting**: 73
-- **agenda**: 67
+- **agenda**: 66
 - **vote-isa-war-civil**: 44
 - **search-shuffle**: 38
 - **contingency**: 33
@@ -43,7 +43,7 @@ Generated: 2026-10-31T10:05:11.872Z
 
 ## Blocked by reason class
 
-- **needs-manual-worksheet**: 518
+- **needs-manual-worksheet**: 517
 
 ## Sample blocked rows (first 80 by type then name)
 
@@ -117,7 +117,6 @@ Generated: 2026-10-31T10:05:11.872Z
 | agenda | Our Own People First | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, agenda] wave=replace-attach |
 | agenda | Playing Both Sides | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, sponsorship-replace, agenda] wave=replace-a |
 | agenda | Power Supreme | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, agenda] wave=blocked |
-| agenda | Rise of the Republic | — | Blocked: Needs manual behavior worksheet. buckets=[agenda] wave=blocked |
 | agenda | Rule By the Masses | — | Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, activated-rotate, agenda] wave=replace-attach |
 | agenda | Safety in Numbers | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, agenda] wave=blocked |
 | agenda | Search for a Home | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, search-shuffle, activated-rotate, agenda] wave=blo |
@@ -129,5 +128,6 @@ Generated: 2026-10-31T10:05:11.872Z
 | agenda | Terror Tactics | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, activated-rotate, agenda] wav |
 | agenda | The Path of Conquest | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, agenda] wave=replace-attach |
 | agenda | The Secret Masters | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate, agenda] wave=blocked |
+| character | Alfred Bester | — | Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, search-shuffle, contingency, activated-ro |
 
-_Full blocked set: 518 definitions in owner-pool.json with coverage blocked._
+_Full blocked set: 517 definitions in owner-pool.json with coverage blocked._

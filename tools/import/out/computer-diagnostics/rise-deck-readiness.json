@@ -1,0 +1,150 @@
+{
+  "decks": [
+    {
+      "deckId": "human-diplomacy",
+      "status": "ready",
+      "missing": []
+    },
+    {
+      "deckId": "minbari-fleets",
+      "status": "ready",
+      "missing": []
+    },
+    {
+      "deckId": "narn-war",
+      "status": "blocked-cards",
+      "missing": [
+        {
+          "id": "owner:280",
+          "name": "Coordinated Fire",
+          "sourceGaps": [
+            "Deferred: Kalain 745 supplied text is incomplete; Coordinated Fire 280 needs sourced attack-exchange and first-strike ordering. Both remain blocked. Border Raid, Conscription and War Footing moved to war-deck-completion-five, with NaKal and Guarded Resource. Do not count either deferred card toward an enabled batch."
+          ]
+        }
+      ]
+    },
+    {
+      "deckId": "centauri-shadows",
+      "status": "ready",
+      "missing": []
+    },
+    {
+      "deckId": "non-aligned-coalition",
+      "status": "ready",
+      "missing": []
+    },
+    {
+      "deckId": "psi-corps-control",
+      "status": "blocked-cards",
+      "missing": [
+        {
+          "id": "owner:54",
+          "name": "Alfred Bester",
+          "sourceGaps": []
+        },
+        {
+          "id": "owner:125",
+          "name": "Be Seeing You",
+          "sourceGaps": []
+        },
+        {
+          "id": "owner:445",
+          "name": "Empathy",
+          "sourceGaps": []
+        },
+        {
+          "id": "owner:587",
+          "name": "Gestalt",
+          "sourceGaps": []
+        },
+        {
+          "id": "owner:1149",
+          "name": "Psi Attack",
+          "sourceGaps": []
+        }
+      ]
+    },
+    {
+      "deckId": "drakh-pawns",
+      "status": "blocked-cards",
+      "missing": [
+        {
+          "id": "owner:406",
+          "name": "Drakh Entire",
+          "sourceGaps": []
+        },
+        {
+          "id": "owner:864",
+          "name": "Manish'tushu",
+          "sourceGaps": []
+        },
+        {
+          "id": "owner:1445",
+          "name": "Taking Credit",
+          "sourceGaps": []
+        },
+        {
+          "id": "owner:1508",
+          "name": "The Secret Masters",
+          "sourceGaps": []
+        },
+        {
+          "id": "owner:1702",
+          "name": "Work of the Wicked",
+          "sourceGaps": []
+        }
+      ]
+    },
+    {
+      "deckId": "human-home-politics",
+      "status": "ready",
+      "missing": []
+    },
+    {
+      "deckId": "minbari-home-warriors",
+      "status": "blocked-cards",
+      "missing": [
+        {
+          "id": "owner:745",
+          "name": "Kalain",
+          "sourceGaps": [
+            "Deferred: Kalain 745 supplied text is incomplete; Coordinated Fire 280 needs sourced attack-exchange and first-strike ordering. Both remain blocked. Border Raid, Conscription and War Footing moved to war-deck-completion-five, with NaKal and Guarded Resource. Do not count either deferred card toward an enabled batch."
+          ]
+        }
+      ]
+    },
+    {
+      "deckId": "centauri-home-intrigue",
+      "status": "ready",
+      "missing": []
+    },
+    {
+      "deckId": "narn-home-peace",
+      "status": "ready",
+      "missing": []
+    }
+  ],
+  "singleCardCandidates": [
+    {
+      "cardId": "owner:280",
+      "name": "Coordinated Fire",
+      "decks": [
+        "narn-war"
+      ],
+      "sourceGaps": [
+        "Deferred: Kalain 745 supplied text is incomplete; Coordinated Fire 280 needs sourced attack-exchange and first-strike ordering. Both remain blocked. Border Raid, Conscription and War Footing moved to war-deck-completion-five, with NaKal and Guarded Resource. Do not count either deferred card toward an enabled batch."
+      ]
+    },
+    {
+      "cardId": "owner:745",
+      "name": "Kalain",
+      "decks": [
+        "minbari-home-warriors"
+      ],
+      "sourceGaps": [
+        "Deferred: Kalain 745 supplied text is incomplete; Coordinated Fire 280 needs sourced attack-exchange and first-strike ordering. Both remain blocked. Border Raid, Conscription and War Footing moved to war-deck-completion-five, with NaKal and Guarded Resource. Do not count either deferred card toward an enabled batch."
+      ]
+    }
+  ],
+  "limits": "Candidates identify coverage gaps, not permission to assume unresolved rules. Setup checks use the original saved lists and normal engine commands. Candidate decks still need setup validation after implementation."
+}

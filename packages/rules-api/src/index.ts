@@ -227,7 +227,21 @@ export interface CommandResult {
   events: PublicEvent[];
 }
 
+/** Chooser-authorized quotes for a staged ability-total rotation payment. */
+export interface AbilityPaymentPreview {
+  sourceRef: string;
+  ability: AbilityName;
+  required: number;
+  selectedRefs: string[];
+  selectedAbility: number;
+  selectedInfluenceCost: number;
+  availableInfluence: number;
+  candidates: Array<{ cardRef: string; ability: number; influenceCost: number }>;
+  tensionChanges?: Array<{ optionId: string; from: string; to: string; before: number; after: number }>;
+}
+
 export interface ChoiceOption {
+  abilityPayment?: AbilityPaymentPreview;
   sponsorshipQuotes?: Array<{ sponsorRef: string; cost: number }>;
   influenceCost?: number;
   assistant?: {
@@ -254,6 +268,7 @@ export interface VisualPlacementRequest {
 }
 
 export interface LegalDecisionDescription {
+  abilityPayment?: AbilityPaymentPreview;
   /** Own event being targeted, visible only to its chooser. */
   sourceRef?: string;
   decisionId: string;

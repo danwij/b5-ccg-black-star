@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-10-31T10:05:11.879Z",
-  "enabledCount": 1198,
-  "blockedCount": 518,
+  "generatedAt": "2026-10-31T11:25:22.931Z",
+  "enabledCount": 1199,
+  "blockedCount": 517,
   "overlayLinkedCount": 13,
   "byType": {
     "event": 101,
@@ -11,7 +11,7 @@
     "character": 69,
     "contingency": 22,
     "location": 11,
-    "agenda": 42,
+    "agenda": 41,
     "group": 13,
     "fleet": 9
   },
@@ -26,13 +26,13 @@
     "vote-isa-war-civil": 44,
     "conflict-declare": 127,
     "sponsorship-replace": 120,
-    "agenda": 67,
+    "agenda": 66,
     "search-shuffle": 38,
     "contingency": 33,
     "psi-corps": 9
   },
   "byReason": {
-    "needs-manual-worksheet": 518
+    "needs-manual-worksheet": 517
   },
   "blockedIds": [
     "owner:4",
@@ -424,7 +424,6 @@
     "owner:1246",
     "owner:1250",
     "owner:1251",
-    "owner:1253",
     "owner:1257",
     "owner:1262",
     "owner:1263",

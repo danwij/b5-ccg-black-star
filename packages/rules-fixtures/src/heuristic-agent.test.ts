@@ -170,6 +170,48 @@ describe("heuristic player", () => {
     expect(await choice(request(view, ["sponsor:expensive", "pass", "sponsor:cheap"]))).toEqual(["sponsor:cheap"]);
   });
 
+  it("values Rise's outgoing tension and owned fleet bonuses",()=>{
+    const view=startAction().project(HUMAN),own=view.factions.find(f=>f.seatId===HUMAN)!;
+    const agenda={...view.hand[0],viewRef:"rise",primaryType:"agenda",definitionId:"owner:1253",printedCost:0} as PublicCard;
+    view.hand=[agenda];view.cards=[];view.tensions=[{from:own.race,to:"Narn",value:2},{from:"Narn",to:own.race,value:5}];
+    const score=()=>agent().rank(request(view,["sponsor:rise","pass"])).find(row=>row.id==="sponsor:rise")!;
+    expect(score().factors!.readyPower).toBe(48);
+    view.tensions[0].value=4;expect(score().factors!.readyPower).toBe(96);
+    view.cards.push({...agenda,viewRef:"fleet",primaryType:"fleet",controllerSeat:HUMAN,zone:"support",neutralized:false});
+    expect(score().factors!.fleetDefense).toBe(4);
+  });
+
+  it("prepares a held major agenda through recruitment without treating it as active or ignoring cost", async () => {
+    const view = startAction().project(HUMAN);
+    const definition = [...catalogMap().values()].find(card => card.behaviorRefsByRuleset[view.manifest.rulesetId] === "agenda.as-it-was-meant-to-be")!;
+    const plan = { ...view.hand[0], viewRef: "plan", definitionId: definition.id, primaryType: "agenda", printedCost: 0 } as PublicCard;
+    const plain = { ...view.hand[0], viewRef: "plain", primaryType: "character", printedCost: 2, abilities: { diplomacy: 4 }, marks: {} } as PublicCard;
+    const marked = { ...plain, viewRef: "marked", marks: { destiny: 1 } };
+    view.hand = [plain, marked, plan];
+    const input = () => request(view, ["sponsor:plain", "sponsor:marked", "pass"]);
+    const score = () => agent().rank(input()).find(row => row.id === "sponsor:marked")!;
+    expect(await choice(input())).toEqual(["sponsor:marked"]);
+    expect(score().factors!.agendaPreparation).toBe(12);
+    view.hand.push({ ...plan, viewRef: "duplicate-plan" });
+    expect(score().factors!.agendaPreparation).toBe(12);
+    marked.printedCost = 20;
+    expect(await choice(input())).toEqual(["sponsor:plain"]);
+    marked.printedCost = 2;
+    view.hand = [plain, marked];
+    expect(score().factors!.agendaPreparation).toBe(0);
+    expect(await choice(input())).toEqual(["sponsor:plain"]);
+    // A public opposing agenda is not our plan.
+    view.cards.push({ ...plan, controllerSeat: NARN, zone: "agenda" });
+    expect(score().factors!.agendaPreparation).toBe(0);
+    view.cards.push({ ...plan, viewRef: "active-plan", controllerSeat: HUMAN, zone: "agenda" });
+    expect(score().factors!.agendaPreparation).toBe(24);
+    view.cards.pop();
+    view.cards.push({ ...plan, viewRef: "unknown-incumbent", definitionId: "owner:176", controllerSeat: HUMAN, zone: "agenda" });
+    view.hand.push(plan);
+    expect(score().factors!.agendaPreparation).toBe(0);
+    expect(Object.values(score().factors!).reduce((sum, value) => sum + value, 0)).toBe(score().score);
+  });
+
   it("plays or holds the same major agenda according to development, standard-route cost and a possible finish", async () => {
     const view = startAction().project(HUMAN);
     const definition = [...catalogMap().values()].find(card => card.behaviorRefsByRuleset[view.manifest.rulesetId] === "agenda.as-it-was-meant-to-be")!;
