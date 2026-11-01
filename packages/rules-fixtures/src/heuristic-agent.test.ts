@@ -14,6 +14,20 @@ function request(view: SeatObservation, ids: string[], kind = "action", min = 1,
 const choice = async (input: ReturnType<typeof request>) => (await agent().decide(input)).command.args.optionIds;
 
 describe("heuristic player", () => {
+  it("keeps catalog-derived scores isolated from later caller mutations", () => {
+    const source = structuredClone([...catalogMap().values()][0]);
+    const definition = {...source, printedAbilities: {...source.printedAbilities}, behaviorRefsByRuleset: {...source.behaviorRefsByRuleset}};
+    const policy = new HeuristicAgent([definition]);
+    const input = request(startAction().project(HUMAN), ["catalog-choice"], "list");
+    input.decision.cardSearch = {stage: "select", candidates: [{optionId: "catalog-choice", definitionId: definition.id}]};
+    const expected = policy.rank(input);
+    definition.printedAbilities.military = 10000;
+    definition.printedCost = 0;
+    definition.behaviorRefsByRuleset["published-original-v1"] = "missing.test-behavior";
+    expect(policy.rank(input)).toEqual(expected);
+    expect(new HeuristicAgent([definition]).rank(input)).not.toEqual(expected);
+  });
+
   it("chooses a new Pawn and the stronger offered participation ability", async () => {
     const view=startAction().project(HUMAN);
     const input=request(view,["existing","new"],"target");

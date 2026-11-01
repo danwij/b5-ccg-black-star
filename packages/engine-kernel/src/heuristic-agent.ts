@@ -11,14 +11,19 @@ export interface ScoredAgentOption { id: string; score: number; reason: string; 
 export class HeuristicAgent implements DecisionAgent {
   agentType = "heuristic";
   agentVersion = "0.24.0";
-  private readonly definitions: Map<string, CardDefinition>;
+  private readonly definitions: Map<string, Pick<CardDefinition, "behaviorRefsByRuleset" | "printedAbilities" | "printedCost" | "printedRace">>;
   private readonly fallback = new LegalPassAgent();
 
   private readonly profile:ComputerProfile;
   constructor(definitions: Iterable<CardDefinition>, profile?:ComputerProfile) {
     this.profile=resolveComputerProfile(profile);
     // Only public card definitions; never accept an engine or match state here.
-    this.definitions = new Map([...definitions].map(card => [card.id, structuredClone(card)]));
+    // Retain only the public fields this policy reads; preserve caller isolation.
+    this.definitions = new Map();
+    for (const card of definitions) this.definitions.set(card.id, structuredClone({
+      behaviorRefsByRuleset: card.behaviorRefsByRuleset, printedAbilities: card.printedAbilities,
+      printedCost: card.printedCost, printedRace: card.printedRace,
+    }));
   }
 
   private behavior(card: PublicCard | undefined) {

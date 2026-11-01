@@ -939,3 +939,19 @@ Allocation sampling identified behavior lookup repeatedly copying and reversing 
 On the fixed eleven-player decision-2000 board, three all-seat action-options passes per sample and an ABBA allocation-sampling comparison (32 KiB sampling interval, including objects collected by minor/major GC) estimated 15.7% less allocation traffic. This is cumulative sampled allocation, not resident memory. Separate eight alternating timing samples measured 3.4% less elapsed time and 1.0% less CPU. Retained heap/process samples did not establish a reliable peak-memory reduction. All options matched and queries left state unchanged. Local reports: `conflict-allocation-sampling.json` and `allocation-query-timing.json`.
 
 Validation: 63 focused tests including latest reveal ordering, mismatched generations, unrevealed entries and legacy generations; five 80-decision deck replays including Drakh.
+
+### Lightweight match memory and heuristic catalog copies (2026-11-02)
+
+A full seed-281 eleven-player match without CPU profiling or checkpoint snapshot serialization completed all 2440 decisions in 246.773 s, with zero rejections and matching final command/state hashes. Lightweight counters reported 405.57 MiB lifetime peak RSS versus 453.42 MiB in the prior profiled run; sampled heap peaks were 236.56 versus 239.98 MiB. This unpaired comparison suggests profiler/reporting overhead contributes to RSS but does not isolate its exact size. No forced GC was used during the match. The final hash is calculated after capturing the gameplay memory result. Report: `.b5-experiments/multiplayer/lightweight-memory/status.json`.
+
+Copy review retained rollback and agent-input isolation. Rollback already avoids deep-cloning append-only receipts; observation copies protect engine-owned nested references from faulty policies. A separate lower-risk reduction narrows each HeuristicAgent catalog copy to the four fields actually consumed: behaviorRefsByRuleset, printedAbilities, printedCost and printedRace. Nested fields remain detached copies; no shared mutable catalog or engine state is exposed.
+
+Fresh-process ABBA diagnostics created eleven agents and measured post-GC heap increments: full copies 43,005,920 / 43,042,968 bytes; reduced copies 4,773,760 / 4,811,008 bytes. This saves about 36.5 MiB retained heap for eleven agents (roughly 89% of their catalog-copy cost). It is not a claimed full-match RSS reduction. Report: `.b5-experiments/multiplayer/catalog-memory.json`.
+
+Validation: all 111 heuristic tests and five 80-decision deck replays including Drakh passed. Caller-mutation regression confirms scores remain isolated from subsequent changes to source definitions.
+
+### Full-match catalog validation and event-memory audit (2026-11-02)
+
+A second lightweight seed-281 eleven-player match with reduced heuristic catalog copies reached the same victory in 244.571 s, with 2440 decisions, zero rejected commands and identical final command/state hashes. Lifetime peak RSS was 336.32 MiB versus 405.57 MiB in the previous lightweight match; sampled peak heap was 175.04 versus 236.56 MiB. This is a sequential single-run comparison, not a controlled paired estimate. Frozen source and reports are under `.b5-experiments/multiplayer/catalog-lightweight`.
+
+Event-memory audit: a final-board approximation storing each seat's current authorized history retained 4,695,656 bytes (about 4.48 MiB), representing 15,646 seat-event copies from 1,556 engine events. It does not exactly reproduce each seat's historical last-action snapshot. Current history captures preserve visibility and isolate agents from stored data. The heuristic does not consume rememberedEvents; an explicit opt-out could reduce its copies while preserving generic-controller defaults. No history behavior or privacy boundary was changed during this investigation. Report: `.b5-experiments/multiplayer/event-memory.json`.
