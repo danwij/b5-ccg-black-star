@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { getBehavior } from "@b5/card-behaviors";
 import { catalogMap } from "@b5/card-catalog";
 import type { CardInstance } from "@b5/engine-kernel";
-import { cardTextBlanked, withProjectionStatCache, conditionalAttachedMarkTotal, currentAbility } from "../../engine-kernel/src/stats";
+import { cardTextBlanked, withProjectionStatCache, conditionalAttachedMarkTotal, currentAbility, activeAgendaPolicies, tableEnhancements, effectiveTraits } from "../../engine-kernel/src/stats";
 import { HUMAN, NARN, startAction } from "./helpers";
 
 describe("projection-scoped derived values", () => {
@@ -27,6 +28,57 @@ describe("projection-scoped derived values", () => {
     check();
     engine.restore(original);
     check();
+  });
+
+  it("refreshes indexed policies and traits after visibility, control, attachment and zone changes", () => {
+    const engine = startAction(), catalog = catalogMap(), state = engine.state;
+    const host = Object.values(state.instances).find(c => c.zone === "innerCircle")!;
+    const agendaDef = [...catalog.values()].find(d => getBehavior(d.behaviorRefsByRuleset[state.manifest.rulesetId])?.agenda)!;
+    const enhancementDef = [...catalog.values()].find(d => getBehavior(d.behaviorRefsByRuleset[state.manifest.rulesetId])?.enhancement?.hostBoldTraits?.length)!;
+    expect(agendaDef).toBeDefined(); expect(enhancementDef).toBeDefined();
+    const agenda: CardInstance = {...structuredClone(host), id: "cache-agenda", definitionId: agendaDef.id, zone: "agenda", attachedTo: null};
+    const enhancement: CardInstance = {...structuredClone(host), id: "cache-enhancement", definitionId: enhancementDef.id, zone: "support", attachedTo: host.id};
+    state.instances[agenda.id] = agenda; state.instances[enhancement.id] = enhancement;
+    const read = () => ({agendas: [HUMAN,NARN].map(seat => activeAgendaPolicies(state, seat, catalog)),
+      enhancements: tableEnhancements(state, catalog), traits: effectiveTraits(state, host, catalog.get(host.definitionId)!, catalog)});
+    const check = () => {
+      const before = engine.snapshot(), expected = read();
+      withProjectionStatCache(state, catalog, () => {expect(read()).toEqual(expected); expect(read()).toEqual(expected);});
+      expect(engine.snapshot()).toEqual(before);
+    };
+    check();
+    agenda.faceDown = true; enhancement.neutralized = true; check();
+    agenda.faceDown = false; enhancement.neutralized = false; check();
+    agenda.suppressed = true; enhancement.suppressed = true; check();
+    agenda.suppressed = false; enhancement.suppressed = false;
+    agenda.controllerSeat = NARN; enhancement.attachedTo = null; check();
+    agenda.zone = "discard"; enhancement.zone = "discard"; check();
+    delete state.instances[agenda.id]; delete state.instances[enhancement.id]; check();
+  });
+
+  it("refreshes ability-source indexes after rotation, suppression, controller and definition changes", () => {
+    const engine = startAction(), catalog = catalogMap(), state = engine.state;
+    const template = Object.values(state.instances).find(c => c.zone === "innerCircle")!;
+    const sourceDef = [...catalog.values()].find(d => d.behaviorRefsByRuleset[state.manifest.rulesetId] === "character.minister-virini")!;
+    const targetDef = {...catalog.get(template.definitionId)!, id: "cache-centauri-target", printedRace: "Centauri", printedAbilities: {intrigue: 5}, behaviorRefsByRuleset: {}};
+    catalog.set(targetDef.id, targetDef);
+    const host: CardInstance = {...structuredClone(template), id: "aura-target", definitionId: targetDef.id, zone: "support", continuous: [], normalDamage: 0};
+    const source: CardInstance = {...structuredClone(template), id: "aura-source", definitionId: sourceDef.id, zone: "support", rotated: false};
+    state.instances[host.id] = host; state.instances[source.id] = source;
+    const read = () => withProjectionStatCache(state, catalog, () => {
+      const first = currentAbility(state, host, targetDef, "intrigue", catalog);
+      expect(currentAbility(state, host, targetDef, "intrigue", catalog)).toBe(first);
+      return first;
+    });
+    expect(read()).toBe(4);
+    source.rotated = true; expect(read()).toBe(5);
+    source.rotated = false; source.suppressed = true; expect(read()).toBe(5);
+    source.suppressed = false; source.controllerSeat = NARN; expect(read()).toBe(4);
+    source.zone = "discard"; expect(read()).toBe(5);
+    source.zone = "support"; expect(read()).toBe(4);
+    source.definitionId = targetDef.id; source.entryGeneration++; expect(read()).toBe(5);
+    source.definitionId = sourceDef.id; expect(read()).toBe(4);
+    delete state.instances[source.id]; expect(read()).toBe(5);
   });
 
   it("drops completed values between reads, including exceptional and nested scopes", () => {
