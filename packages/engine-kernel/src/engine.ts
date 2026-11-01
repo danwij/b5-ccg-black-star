@@ -1,6 +1,6 @@
 import { capturePublicState } from "./public-state-reconstruction";
 import { exportPublicHealing } from "./public-action-sandbox";
-import { attachedCards, leadersForFleet, withProjectionStatCache } from "./stats";
+import { attachedCards, leadersForFleet, withProjectionStatCache, printedAftermathBehavior } from "./stats";
 import {factionTension} from "./stats";
 import {diplomaticRatingBonusFor} from "./stats";
 import {activeAgendaPolicies} from "./stats";
@@ -11891,7 +11891,7 @@ export class Engine {
   }
 
   /** Hunted: sum of attached aftermath ready influence costs. */
-  private liveHostEnhancements(host:CardInstance){return Object.values(this.state.instances).filter(source=>source.attachedTo===host.id && this.inPlay(source) && !source.neutralized && !this.hostTextBlanked(source));}
+  private liveHostEnhancements(host:CardInstance){return attachedCards(this.state, host.id).filter(source=>source.attachedTo===host.id && this.inPlay(source) && !source.neutralized && !this.hostTextBlanked(source));}
   private ambassadorAssistantPresent(host:CardInstance):boolean {return this.state.factions.some(seat=>seat.ambassadorInstanceId===host.id && Object.values(this.state.instances).some(source=>source.id!==host.id && this.assistantFor(seat.seatId,source)));}
   private promotionPermission(host:CardInstance):boolean{return this.liveHostEnhancements(host).some(source=>this.behavior(source)?.enhancement?.hostMayPromote);}
   private promotionRestriction(host:CardInstance):boolean{return !this.hostTextBlanked(host) && Boolean(this.behavior(host)?.character?.cannotPromote || this.behavior(host)?.character?.cannotInnerCircle) || this.def(host).startingAmbassador && this.def(host).printedRace!=="Non-Aligned" && host.zone==="support" || this.hostHasAftermathFlag(host,"hostCannotPromote");}
@@ -20912,7 +20912,7 @@ export class Engine {
       if(original.agenda)return {id:original.id,agenda:{hidden:original.agenda.hidden,major:original.agenda.major,blocksStandardVictory:original.agenda.blocksStandardVictory}};
       if(original.conflict)return {id:original.id,conflict:{conflictType:original.conflict.conflictType,resolveFirst:false,rewardMargin:null,multiSide:false,war:original.conflict.war,automaticOpposition:0}};
     }
-    return original?.aftermath ? {...original,aftermath:{...original.aftermath,negationPrintingName:this.def(card).name}} : original;
+    return original?.aftermath ? printedAftermathBehavior(this.state, this.deps.catalog, original, this.def(card).name) : original;
   }
 
   private name(seatId: string): string {

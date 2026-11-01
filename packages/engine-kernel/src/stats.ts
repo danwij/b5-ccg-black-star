@@ -4,7 +4,7 @@ import { factionEnhancementSeats } from "./faction-enhancement-targets";
 import { composePower } from "./power-basis";
 import { ongoingActionActive, ledFleetIds, actionActive, actionGrantAmount } from "./action-lifetime";
 import type { AbilityName, CardDefinition, MarkName } from "@b5/rules-api";
-import { getBehavior, type AbilityWhileBonus, type MilitaryWhileBonus } from "@b5/card-behaviors";
+import { getBehavior, type Behavior, type AbilityWhileBonus, type MilitaryWhileBonus } from "@b5/card-behaviors";
 import type { CardInstance, FactionState, MatchState } from "./model";
 import {tensionKey} from "./model";
 
@@ -1067,7 +1067,7 @@ export function declarationBlanks(state:MatchState,card:CardInstance,catalog:Map
 function zathrasTextRestored(state:MatchState,card:CardInstance):boolean{return Boolean(state.zathrasEffects?.some(effect=>{const source=state.instances[effect.sourceId];return effect.kind==="restore-text" && effect.target===card.id && effect.targetGeneration===card.entryGeneration && actionActive(state,effect.cardActionId) && source && source.entryGeneration===effect.sourceGeneration && ["support","innerCircle"].includes(source.zone) && !source.neutralized && (()=>{const action=state.sourceActions?.find(a=>a.id===effect.cardActionId);return action?.preserved || source.rotated && (!action || action.rotationSequence===source.rotationSequence);})();}));}
 // Projection and individual stat calculations are synchronous, read-only traversals.
 // Never retain derived results or attachment indexes across one of these scopes.
-const projectionBlanking = new WeakMap<MatchState, { catalog: Map<string, CardDefinition>; values: Map<CardInstance, boolean>; controlled?: Map<string, CardInstance[]>; rangers?: boolean; attachments?: Map<string | null | undefined, CardInstance[]>; leaders?: Map<string, CardInstance[]>; participation?: Map<string, MatchState["conflicts"]>; activeSources?: CardInstance[]; abilitySources?: Map<string, CardInstance[]>; agendas?: Map<string, ReturnType<typeof uncachedAgendaPolicies>>; enhancements?: ReturnType<typeof uncachedTableEnhancements> }>();
+const projectionBlanking = new WeakMap<MatchState, { catalog: Map<string, CardDefinition>; values: Map<CardInstance, boolean>; printedAftermaths?: Map<Behavior, Map<string, Behavior>>; controlled?: Map<string, CardInstance[]>; rangers?: boolean; attachments?: Map<string | null | undefined, CardInstance[]>; leaders?: Map<string, CardInstance[]>; participation?: Map<string, MatchState["conflicts"]>; activeSources?: CardInstance[]; abilitySources?: Map<string, CardInstance[]>; agendas?: Map<string, ReturnType<typeof uncachedAgendaPolicies>>; enhancements?: ReturnType<typeof uncachedTableEnhancements> }>();
 
 export function withProjectionStatCache<T>(state: MatchState, catalog: Map<string, CardDefinition>, read: () => T): T {
   const previous = projectionBlanking.get(state);
@@ -1078,6 +1078,19 @@ export function withProjectionStatCache<T>(state: MatchState, catalog: Map<strin
     if (previous) projectionBlanking.set(state, previous);
     else projectionBlanking.delete(state);
   }
+}
+
+/** Printing-specific wrappers are reused only within a read-only query. */
+export function printedAftermathBehavior(state: MatchState, catalog: Map<string, CardDefinition>, original: Behavior, name: string): Behavior {
+  if (!original.aftermath) return original;
+  const scope = projectionBlanking.get(state);
+  if (scope?.catalog !== catalog) return {...original, aftermath: {...original.aftermath, negationPrintingName: name}};
+  const byBehavior = scope.printedAftermaths ??= new Map();
+  let byName = byBehavior.get(original);
+  if (!byName) { byName = new Map(); byBehavior.set(original, byName); }
+  let result = byName.get(name);
+  if (!result) { result = {...original, aftermath: {...original.aftermath, negationPrintingName: name}}; byName.set(name, result); }
+  return result;
 }
 
 export function cardTextBlanked(state: MatchState, card: CardInstance, catalog: Map<string, CardDefinition>): boolean {

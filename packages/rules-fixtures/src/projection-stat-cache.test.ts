@@ -2,10 +2,30 @@ import { describe, expect, it } from "vitest";
 import { getBehavior } from "@b5/card-behaviors";
 import { catalogMap } from "@b5/card-catalog";
 import type { CardInstance } from "@b5/engine-kernel";
-import { activeRangers, controlled, effectiveRace, characterMarkCount, leadersForFleet, attachedCards, cardTextBlanked, withProjectionStatCache, conditionalAttachedMarkTotal, currentAbility, greatestPreDamage, preDamageAbility, activeAgendaPolicies, tableEnhancements, effectiveTraits } from "../../engine-kernel/src/stats";
+import { printedAftermathBehavior, activeRangers, controlled, effectiveRace, characterMarkCount, leadersForFleet, attachedCards, cardTextBlanked, withProjectionStatCache, conditionalAttachedMarkTotal, currentAbility, greatestPreDamage, preDamageAbility, activeAgendaPolicies, tableEnhancements, effectiveTraits } from "../../engine-kernel/src/stats";
 import { HUMAN, NARN, startAction } from "./helpers";
 
 describe("projection-scoped derived values", () => {
+  it("keeps aftermath printing names separate and refreshes wrappers between scopes", () => {
+    const engine = startAction(), state = engine.state, catalog = catalogMap();
+    const definition = [...catalog.values()].find(card => getBehavior(card.behaviorRefsByRuleset[state.manifest.rulesetId])?.aftermath)!;
+    const original = structuredClone(getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId])!);
+    const read = (name: string) => printedAftermathBehavior(state, catalog, original, name);
+    const before = structuredClone(original);
+    withProjectionStatCache(state, catalog, () => {
+      const first = read("First Printing");
+      expect(first).toBe(read("First Printing"));
+      expect(read("Second Printing").aftermath?.negationPrintingName).toBe("Second Printing");
+      expect(first.aftermath?.negationPrintingName).toBe("First Printing");
+    });
+    expect(original).toEqual(before);
+    original.aftermath!.hostCannotAct = true;
+    withProjectionStatCache(state, catalog, () => expect(read("First Printing").aftermath?.hostCannotAct).toBe(true));
+    const standalone = read("First Printing");
+    standalone.aftermath!.hostCannotAct = false;
+    expect(read("First Printing").aftermath?.hostCannotAct).toBe(true);
+  });
+
   it("refreshes the Rangers policy between read-only scopes", () => {
     const engine = startAction(), state = engine.state, catalog = catalogMap();
     const host = Object.values(state.instances).find(card => card.zone === "innerCircle")!;
