@@ -8,7 +8,7 @@ describe("computer deck readiness", () => {
     expect(audit.decks.filter(deck => deck.status === "ready").map(deck => deck.deckId)).toEqual(expect.arrayContaining(["centauri-home-intrigue", "centauri-shadows", "minbari-home-warriors"]));
     expect(audit.singleCardCandidates.some(card => card.cardId === "owner:1253")).toBe(false);
     expect(audit.singleCardCandidates.find(card => card.cardId === "owner:280")?.decks).toEqual(["narn-war"]);
-    expect(audit.decks.find(deck => deck.deckId === "psi-corps-control")?.status).toBe("blocked-cards");
+    expect(audit.decks.find(deck => deck.deckId === "psi-corps-control")?.status).toBe("ready");
     expect(audit.decks.filter(deck => deck.status === "ready").every(deck => !deck.missing.length && !deck.setupError)).toBe(true);
   });
 });

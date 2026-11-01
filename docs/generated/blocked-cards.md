@@ -1,24 +1,24 @@
 # Generated blocked-card inventory
 
-Generated: 2026-10-31T12:40:22.290Z
+Generated: 2026-11-01T10:45:02.430Z
 
 ## Totals
 
 | State | Count |
 | --- | ---: |
-| Enabled | 1200 |
-| Blocked | 516 |
+| Enabled | 1205 |
+| Blocked | 511 |
 | Overlay-linked (normalized) | 13 |
 | Owner printings | 1729 |
 
 ## Blocked by primary type
 
-- **conflict**: 127
-- **event**: 101
+- **conflict**: 125
+- **event**: 100
 - **enhancement**: 86
-- **character**: 68
+- **character**: 67
 - **agenda**: 41
-- **aftermath**: 38
+- **aftermath**: 37
 - **contingency**: 22
 - **group**: 13
 - **location**: 11
@@ -26,31 +26,30 @@ Generated: 2026-10-31T12:40:22.290Z
 
 ## Blocked by triage bucket (multi-label)
 
-- **influence-economy**: 166
-- **activated-rotate**: 154
-- **marks**: 128
-- **conflict-declare**: 127
-- **sponsorship-replace**: 120
-- **damage-attack**: 90
+- **influence-economy**: 165
+- **activated-rotate**: 151
+- **marks**: 126
+- **conflict-declare**: 125
+- **sponsorship-replace**: 119
+- **damage-attack**: 89
 - **enhancement-attach**: 74
-- **aftermath-targeting**: 73
+- **aftermath-targeting**: 71
 - **agenda**: 66
 - **vote-isa-war-civil**: 44
-- **search-shuffle**: 38
-- **contingency**: 33
+- **search-shuffle**: 37
+- **contingency**: 32
 - **complex-unclassified**: 24
-- **psi-corps**: 9
+- **psi-corps**: 8
 
 ## Blocked by reason class
 
-- **needs-manual-worksheet**: 516
+- **needs-manual-worksheet**: 511
 
 ## Sample blocked rows (first 80 by type then name)
 
 | Type | Name | Proposed behavior | Note |
 | --- | --- | --- | --- |
 | aftermath | Abandoned | — | Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked |
-| aftermath | Be Seeing You | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, aftermath-targeting] wave=blocked |
 | aftermath | Black Rose Killer | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, aftermath-targeting] wave=blocked |
 | aftermath | Collar Gun | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, aftermath-targeting] wave=blocked |
 | aftermath | Consumed by Shadows | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, aftermath-targeting] wave=blocked |
@@ -128,6 +127,7 @@ Generated: 2026-10-31T12:40:22.290Z
 | agenda | Terror Tactics | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, activated-rotate, agenda] wav |
 | agenda | The Path of Conquest | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, agenda] wave=replace-attach |
 | agenda | The Secret Masters | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate, agenda] wave=blocked |
-| character | Alfred Bester | — | Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, search-shuffle, contingency, activated-ro |
+| character | Alwyn | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked |
+| character | Ambassador Kosh | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, sponsorship-replace, vote-isa-war-civil, ac |
 
-_Full blocked set: 516 definitions in owner-pool.json with coverage blocked._
+_Full blocked set: 511 definitions in owner-pool.json with coverage blocked._

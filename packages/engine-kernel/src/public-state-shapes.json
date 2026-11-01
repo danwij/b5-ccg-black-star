@@ -1351,6 +1351,26 @@
         },
         "councilVoteEffect": {
           "ref": "Record160"
+        },
+        "deckDeclarationUses": {
+          "array": {
+            "fields": {
+              "actor": "scalar",
+              "turn": "scalar",
+              "failed": "scalar"
+            }
+          }
+        },
+        "gestalts": {
+          "array": {
+            "fields": {
+              "id": "scalar",
+              "actor": "scalar",
+              "conflictId": "scalar",
+              "turn": "scalar",
+              "canceled": "scalar"
+            }
+          }
         }
       },
       "omitted": [
@@ -1415,7 +1435,8 @@
         "labInstalled",
         "labBooted",
         "labViewSeat",
-        "labNote"
+        "labNote",
+        "deckDeclaration"
       ]
     },
     "Record1": {
@@ -1912,7 +1933,8 @@
         "requireIntrigueTarget": "scalar",
         "allNamed": "scalar",
         "whileRotated": "scalar",
-        "neutralizeSourceWithTarget": "scalar"
+        "neutralizeSourceWithTarget": "scalar",
+        "readyLock": "scalar"
       }
     },
     "Record47": {
@@ -2246,7 +2268,18 @@
         "normalDamageRemovedThisTurn": "scalar",
         "cannotHealUntilTurn": "scalar",
         "discardAtEndOfTurnNumber": "scalar",
-        "discardAtNextAftermathOpen": "scalar"
+        "discardAtNextAftermathOpen": "scalar",
+        "providedHostMarksState": {
+          "fields": {
+            "sourceGeneration": "scalar",
+            "hostId": "scalar",
+            "hostGeneration": "scalar",
+            "active": "scalar",
+            "marks": {
+              "map": "scalar"
+            }
+          }
+        }
       },
       "omitted": [
         "publicDeclarationKey",
@@ -3517,7 +3550,11 @@
         },
         "revealedContingencies": {
           "array": "scalar"
-        }
+        },
+        "gestaltHandled": {
+          "array": "scalar"
+        },
+        "allocatedAmount": "scalar"
       }
     },
     "Record152": {
@@ -4323,7 +4360,18 @@
           "array": "scalar"
         },
         "revealedCardId": "scalar",
-        "declaredTurn": "scalar"
+        "declaredTurn": "scalar",
+        "incomeVeto": "scalar",
+        "incomeVetoDeclined": {
+          "array": "scalar"
+        },
+        "psiInitialSupport": {
+          "fields": {
+            "id": "scalar",
+            "generation": "scalar",
+            "actionId": "scalar"
+          }
+        }
       }
     },
     "Record185": {
@@ -7504,7 +7552,10 @@
       "labInstalled": "boundary",
       "labBooted": "boundary",
       "labViewSeat": "boundary",
-      "labNote": "boundary"
+      "labNote": "boundary",
+      "deckDeclarationUses": "public",
+      "gestalts": "public",
+      "deckDeclaration": "boundary"
     },
     "CardInstance": {
       "publicDeclarationKey": "boundary",
@@ -7653,7 +7704,8 @@
       "normalDamageRemovedThisTurn": "public",
       "cannotHealUntilTurn": "public",
       "discardAtEndOfTurnNumber": "public",
-      "discardAtNextAftermathOpen": "public"
+      "discardAtNextAftermathOpen": "public",
+      "providedHostMarksState": "public"
     },
     "FactionState": {
       "openDeclarationsDeclinedTurn": "public",
@@ -7797,7 +7849,10 @@
       "locationsCapturedIds": "public",
       "locationsNeutralizedIds": "public",
       "revealedCardId": "public",
-      "declaredTurn": "public"
+      "declaredTurn": "public",
+      "incomeVeto": "public",
+      "incomeVetoDeclined": "public",
+      "psiInitialSupport": "public"
     },
     "OperationRecord": {
       "entryPolicyId": "public",

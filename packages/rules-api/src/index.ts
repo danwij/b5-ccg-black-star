@@ -484,7 +484,8 @@ export interface ReplayExport {
 
 export interface PublicSustainedBoost {
   id:string;generation:number;targets:Array<{id:string;generation:number}>;
-  spec:{kind:"nonzero"|"sourceMilitary"|"sourcePsi"|"intrigue"|"ability"|"all"|"suppressStrife";
+  spec:{kind:"nonzero"|"sourceMilitary"|"sourcePsi"|"intrigue"|"ability"|"all"|"suppressStrife"|"readyLock";
+    readyLock?:boolean;
     damageResist?:number;assistant?:boolean;assistantPrintedBonus?:boolean;assistantPrintedExtra?:number;abilityAmounts?:Partial<Record<AbilityName,number>>;
     actorAmbassador?:boolean;ability?:AbilityName;targetHalfPsi?:boolean;targetMarkAmount?:MarkName;sourceFactionMarkAmount?:MarkName;
     exclusiveTargetKey?:string;amount?:number;targetTrait?:string;requireIntrigueTarget?:boolean;allNamed?:string;whileRotated?:boolean;neutralizeSourceWithTarget?:boolean};

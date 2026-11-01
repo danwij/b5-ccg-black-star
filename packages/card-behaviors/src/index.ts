@@ -50,6 +50,7 @@ export interface CouncilVoteSpec { pass:CouncilVoteAction[]; fail:CouncilVoteAct
 export type ParticipationPolicyKind = "leadership-risk"|"racial-fleet-bonus"|"highest"|"full-ability"|"own-conflicts";
 
 export type EffectOp =
+  | {op:"gestalt"}
   | {op:"casualtyTreatment";kind:CasualtyTreatmentKind}
   | {op:"lineOfDutyRemoval"}
   | {op:"controlNextCouncilVotes"}
@@ -726,6 +727,7 @@ export interface EventBehavior {
 
 /** Activated character or enhancement ability (rotate + optional payments). */
 export interface SustainedBoostSpec {
+  readyLock?:boolean;
   damageResist?: number;
   /** Standard R1 ambassador assistance, independent of printed activated text. */
   assistant?: boolean;
@@ -733,7 +735,7 @@ export interface SustainedBoostSpec {
   assistantPrintedExtra?: number;
   abilityAmounts?: Partial<Record<AbilityName, number>>;
   actorAmbassador?: boolean;
-  kind: "nonzero" | "sourceMilitary" | "sourcePsi" | "intrigue" | "ability" | "all" | "suppressStrife";
+  kind: "nonzero" | "sourceMilitary" | "sourcePsi" | "intrigue" | "ability" | "all" | "suppressStrife" | "readyLock";
   ability?: AbilityName;
   targetHalfPsi?: boolean;
   targetMarkAmount?: MarkName;
@@ -770,6 +772,8 @@ export interface DiscardRecoveryAction {
 
 export type MedicalServiceKind="repair"|"artifact"|"lazarenn"|"nhuk";
 export interface ActivatedBehavior {
+  discardWhenCounterEmpty?:string;
+  requireReadyTarget?:boolean;
   counterPayment?:{counter:string;amount:number};
   multiConflictParticipation?:boolean;
   suppliedParticipation?:boolean;
@@ -992,6 +996,8 @@ export type DamageProtectionSpec =
   | { kind: "reduce"; amount: number; targetRace: string; scope: "all-damage" | "attacked" };
 
 export interface CharacterBehavior {
+  deckConflictInsteadOfDeclaration?:boolean;
+  replaceEntryOnly?:boolean;
   doubleStrifeAgainstFormerControllerOf?:string;
   entryFactionMarksRequired?:{mark:MarkName;amount:number};
   withdrawAttackedFleetRace?:string;
@@ -1772,6 +1778,8 @@ export interface CrusadeBehavior {
 }
 
 export interface ConflictBehavior {
+  empathyCounters?:boolean;
+  psiAttackSustain?:boolean;
   rebellionLocation?:boolean;
   racialFleetSkirmish?:boolean;
   inspectionVerdict?:"deep-scan"|"no-surprises"|"plans"|"statement";
@@ -1994,6 +2002,8 @@ export interface EnhancementOpenControlByPurge {
 
 export type CasualtyAftermathKind = "harvest"|"martyr"|"emotions"|"hatred"|"renowned";
 export interface AftermathBehavior {
+  ongoingHostMarks?:Partial<Record<MarkName,number>>;
+  conflictIncomeVeto?:boolean;
   hostAgendaMajorOnlyReplacement?:boolean;
   globalSoulHunterSponsorBan?:boolean;
   negationPrintingName?:string;
@@ -3359,6 +3369,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "character.natoth", character: { canReplaceNamed: ["Ko'Dath"] } }),
   behavior({ id: "character.natoth-strife", character: { canReplaceNamed: ["Ko'Dath"], ledFleetMark: { mark: "strife", amount: 1 } } }),
   behavior({ id: "character.naparishu", character: { inherentTraits: ["Drakh Ambassador's Assistant"], activated: { rotate: true, target: "none", ops: [{ op: "grantChaos", amount: 1 }] } } }),
+  behavior({id:"character.alfred-bester",character:{canReplaceNamed:["Bester"],mustReplaceNamed:["Bester"],replaceEntryOnly:true,entryFactionMarksRequired:{mark:"conspiracy",amount:5},transferAllReplacementAttachments:true,transferReplacementMarks:true,deckConflictInsteadOfDeclaration:true}}),
+  behavior({id:"aftermath.be-seeing-you",symbolicMarks:true,aftermath:{ongoingHostMarks:{conspiracy:1},needsWon:true,needsParticipant:true,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,remainsInPlay:true,target:"any-participant",participantTypes:["character"],validateTargetEntries:true,requireTargetOwnController:true,ops:[],conflictIncomeVeto:true}}),
+  behavior({id:"conflict.empathy",conflict:{conflictType:"psi",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,discardUnlessConverted:true,validateTargetEntries:true,targetCharacter:{supporting:false,notAmbassador:true},empathyCounters:true,onWin:[{op:"convertConflict",cardType:"aftermath",target:"conflict-target",subtypes:[]}]},aftermath:{conflictConversionOnly:true,needsWon:null,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,ops:[],activated:{rotate:false,allowRotated:true,target:"character",targetAttachedHost:true,requireConvertedType:"aftermath",validateTargets:true,counterPayment:{counter:"empathy",amount:1},discardWhenCounterEmpty:"empathy",requireReadyTarget:true,ops:[{op:"rotateTarget"}]}}}),
+  behavior({id:"event.gestalt",event:{influenceCost:1,target:"conflict",staysUntilEndOfTurn:true,recordEffects:true,ops:[{op:"gestalt"}]}}),
+  behavior({id:"conflict.psi-attack",conflict:{conflictType:"psi",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,discardUnlessConverted:true,validateTargetEntries:true,targetCharacter:{supporting:false,notAmbassador:true,otherController:true},psiAttackSustain:true,onWin:[{op:"rotateTargetIfReady",record:true}]}}),
   behavior({id:"conflict.sponsor-rebels",conflict:{discardUnlessConverted:true,conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,targetLocation:{otherController:false},rebellionLocation:true}}),
   behavior({id:"character.dark-talia",character:{sponsorMarksRequired:{mark:"conspiracy",amount:3},canReplaceNamed:["Talia Winters"],removeNamedOnEntry:["Talia Winters"],onReplaceBanTarget:true,entryFactionMarksRequired:{mark:"conspiracy",amount:3},doubleStrifeAgainstFormerControllerOf:"Talia Winters"}}),
   behavior({id:"agenda.nobody-can-stop-us",symbolicMarks:true,agenda:{hidden:false,major:false,blocksStandardVictory:false,psiCorpsCard:true,allCharactersAndFleetsStrife:1,psiWinCounter:"psi-win",activated:{rotate:false,allowRotated:true,target:"none",validateTargets:true,counterPayment:{counter:"psi-win",amount:3},ops:[{op:"gainInfluence",amount:1}]}}}),

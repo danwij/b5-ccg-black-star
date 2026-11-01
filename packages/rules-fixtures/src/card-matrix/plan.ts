@@ -368,6 +368,10 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
  * Type-interaction tests expand against every enabled owner card of each type.
  */
 export function interactionTypesFor(card: CardDefinition, behavior: Behavior | undefined): CardType[] {
+  if(card.id==="owner:54")return ["character","enhancement","contingency","aftermath","conflict"];
+  if(card.id==="owner:125")return ["character","conflict"];
+  if(card.id==="owner:445"||card.id==="owner:1149")return ["character"];
+  if(card.id==="owner:587")return ["character","conflict"];
   if(card.id==="owner:745")return ["fleet"];
   if(card.id==="owner:1253")return ["character","fleet"];
   if(card.id==="owner:1386")return ["location"];

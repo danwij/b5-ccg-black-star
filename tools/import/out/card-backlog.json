@@ -2,48 +2,55 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 518,
-  "assessedBlockedCount": 47,
+  "blockedCount": 511,
+  "assessedBlockedCount": 40,
   "unreviewedCount": 471,
   "tasks": [
     {
-      "id": "psi-corps-deck-remainder",
+      "id": "psi-corps-completion-five",
       "category": "extension-needed",
       "cards": [
+        {
+          "id": "owner:54",
+          "name": "Alfred Bester",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "May not be sponsored. You may replace Bester with Alfred Bester if you have 5 Conspiracy Marks. Transfer all enhancements, contingencies, aftermaths, and marks. Rotate Alfred Bester instead of initiating any conflicts during the Conflict Round to search through your deck and initiate the first conflict you find. If that conflict cannot be viably initiated, discard it and you initiate no conflicts this turn. Shuffle your deck afterwards."
+        },
         {
           "id": "owner:125",
           "name": "Be Seeing You",
           "type": "aftermath",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Target a participant character you control. The target gains a Conspiracy Mark. You may discard this aftermath at the beginning of the resolution of an opposable conflict that was won by an amount less than or equal to the highest ability currently supporting the conflict to cause the winner to gain no influence (from the conflict)."
         },
         {
           "id": "owner:445",
           "name": "Empathy",
           "type": "conflict",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Target a non-ambassador character.  If successful, this conflict becomes an aftermath on the target with 1 Empathy Counter for every 10 points by which you won.  As an action, you may remove an Empathy Counter to rotate the character for no effect. If there are no Empathy Counters on this card, discard it."
         },
         {
           "id": "owner:587",
           "name": "Gestalt",
           "type": "event",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Limited. Target a conflict. For the rest of the turn, all unneutralized non-Psi Corps teeps opposing the conflict are members of the Gestalt. Whenever a member of the Gestalt is attacked, reduce the amount of damage inflicted by the attacker by 1 for each member of the Gestalt. You may then distribute the damage however you wish among the members of the Gestalt."
         },
         {
           "id": "owner:1149",
           "name": "Psi Attack",
           "type": "conflict",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Target another player's non-ambassador character.  The first character you rotate to support this conflict must have a Psi rating of 5 or higher.  If successful, the target character is rotated if ready.  You may sustain with your initial character.  If you do so, the target cannot ready while you sustain."
         }
       ],
-      "capability": "Finish Psi Corps Control alongside Alfred Bester 54",
-      "evidence": "Actual pre-existing deck_card and shipped seed; centauri-corps-five deck audit",
-      "gap": "Be Seeing You denial, Empathy counters, Gestalt redistribution and Psi Attack sustain; combine with the existing Alfred Bester replacement/deck-search work package. Planning only, source review required.",
-      "acceptance": "Whole printed text and meaningful choices, historical rules, all five matrix layers and full suite; preserve lists.",
-      "blockedCount": 4
+      "capability": "Complete the unchanged existing Psi Corps Control deck",
+      "evidence": "docs/psi-corps-completion-five.md; actual default-decks.sqlite and shipped seed; R1; C07/C48; R2:p6:e9,p12:e4-e8,p14:e10,p93:e12,p94:e10,p125:e7",
+      "gap": "COMPLETE: owner 54/125/445/587/1149 enable the unchanged Psi Corps Control deck. 71 focused cases, 86 selected five-layer matrix cases, 749 related regressions, 126 acceptance regressions and the full unfiltered suite (31,605 tests /411 files, including all 21,164 matrix cases) pass; compiler, both deck-library tests and exact-five audit pass. Source-bound marks and private/public reconstruction fields are reviewed. Alfred's sourced undefined-cost flag preserves raw Cost=12. Preserve concurrent computer-profile and overnight tooling edits. Batch complete; no next batch started. User subsequently authorized a card-only commit.",
+      "acceptance": "Exactly five existing-deck printings, no out-of-deck padding. Native replacement and first deck conflict admission/shuffle, pre-income optional denial, completed-ten counters, simultaneous damage allocation and first-own-supporter sustain. Complete all five layers and full suite, generated inventory and deck audits; stop after this batch.",
+      "blockedCount": 0
     },
     {
       "id": "drakh-deck-remainder",
@@ -178,21 +185,21 @@
     },
     {
       "id": "centauri-deck-finish-candidates",
-      "category": "rules-clarification-needed",
+      "category": "extension-needed",
       "cards": [
         {
           "id": "owner:1253",
           "name": "Rise of the Republic",
           "type": "agenda",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "All your fleets gain +1 Military.  Your highest tension value counts as power.  Once per turn you may apply 15 Diplomacy to increase any of your tension values by 1."
         }
       ],
-      "capability": "Remaining shared Centauri blocker: source the ability-application payment",
+      "capability": "Implemented shared Centauri blocker: ability-total rotation payment",
       "evidence": "Actual pre-existing deck_card and tools/default-decks/seed.json",
-      "gap": "Rise of the Republic 1253 stays blocked: docs/deck-war-five.md already records an unresolved apply-15-Diplomacy payment interpretation. Sponsor Rebels moved to centauri-corps-five. Do not invent a rotation or ability-spending rule.",
+      "gap": "Implemented Rise of the Republic using the owner clarification to rotate ready characters totaling at least 15 current Diplomacy; docs/rise-of-the-republic.md records the distinction from published rulings. Native payments, live fleet/power effects and matrix coverage added. Lord Refa 826 exact Home Ambassador metadata corrected; supporting 827 and upgrades 1134/450 remain non-starting. Both unmodified Centauri lists pass setup.",
       "acceptance": "Complete printed text and source-backed legal/illegal, interaction, snapshot/reversal, five layers and full suite.",
-      "blockedCount": 1
+      "blockedCount": 0
     },
     {
       "id": "near-ready-decks-five",
@@ -248,8 +255,8 @@
           "id": "owner:745",
           "name": "Kalain",
           "type": "character",
-          "coverage": "blocked",
-          "effectiveText": "The fleet Kalain is leading may rotate to attack a Human fleet. Human fleets may attack Kalain's fleet in , and Human - Minbari tension grows by 1.  Kalain may not lead the Homeworld fleet, Picket fleet, or Colonial fleet.  Discard if his fleet is neutralized."
+          "coverage": "enabled",
+          "effectiveText": "The fleet Kalain is leading may rotate to attack a Human fleet. Human fleets may attack Kalain's fleet in return, and Human-Minbari tension grows by 1.  Kalain may not lead the Homeworld fleet, Picket fleet, or Colonial fleet.  Discard if his fleet is neutralized."
         },
         {
           "id": "owner:280",
@@ -259,11 +266,11 @@
           "effectiveText": "Rotate two of your fleets who can participate in the same conflict.  Both fleets attack a participant fleet of your choice, but the attacked fleet only damages one of your two fleets (his choice) in return."
         }
       ],
-      "capability": "Deferred source decisions for Minbari Home Warriors and Narn War",
+      "capability": "Finish Minbari Home Warriors and Narn War without changing their saved lists",
       "evidence": "Actual default-decks.sqlite deck_card and tools/default-decks/seed.json; near-ready-decks-five exact-five audit",
-      "gap": "Deferred: Kalain 745 supplied text is incomplete; Coordinated Fire 280 needs sourced attack-exchange and first-strike ordering. Both remain blocked. Border Raid, Conscription and War Footing moved to war-deck-completion-five, with NaKal and Guarded Resource. Do not count either deferred card toward an enabled batch.",
+      "gap": "Kalain 745 is implemented with the owner-supplied 2026-10-31 effective-text correction and R2 neutralization ruling. Starting Neroon 982 Home Faction metadata is corrected; unchanged Minbari Home Warriors now passes setup in both seat orders. Coordinated Fire 280 grants no first strike (owner clarification); its full two-fleet exchange, defender return-damage choice and mixed intrinsic first-strike timing remain unfinished. See docs/two-war-deck-source-review.md. Narn War remains blocked.",
       "acceptance": "Complete every printed clause and native choice with source-backed legal/illegal/interaction, snapshot/reversal, five matrix layers and full suite; preserve deck lists.",
-      "blockedCount": 2
+      "blockedCount": 1
     },
     {
       "id": "human-completion-five",
@@ -3811,13 +3818,6 @@
       "category": "new-mechanism-candidate",
       "cards": [
         {
-          "id": "owner:54",
-          "name": "Alfred Bester",
-          "type": "character",
-          "coverage": "blocked",
-          "effectiveText": "May not be sponsored. You may replace Bester with Alfred Bester if you have 5 Conspiracy Marks. Transfer all enhancements, contingencies, aftermaths, and marks. Rotate Alfred Bester instead of initiating any conflicts during the Conflict Round to search through your deck and initiate the first conflict you find. If that conflict cannot be viably initiated, discard it and you initiate no conflicts this turn. Shuffle your deck afterwards."
-        },
-        {
           "id": "owner:382",
           "name": "Disillusioned Garibaldi",
           "type": "character",
@@ -3841,9 +3841,9 @@
       ],
       "capability": "Conditional replacement followed by conflict and attack choices",
       "evidence": "Owner complete printing text; docs/replacement-defense-five.md; native named replacement, attack interception, current marks, deck search and conflict continuations",
-      "gap": "Planning-only intake, not selected or a certified unlock estimate. Alfred Bester needs a five-Conspiracy-mark replacement requirement and a Conflict-Round first-conflict deck search with failed initiation and shuffle. Dark Talia 312 moved to centauri-corps-five and is no longer an outstanding member of this package. Disillusioned Garibaldi needs version/race/current Doom-plus-Lost-aftermath admission and attack modifiers. Draal the Caretaker combines transfers of all aftermaths and enhancements, attack eligibility, Babylon 4 applied strength, Zathras discounts and a chosen other-character action. Ranger Lennier combines paid optional post-resolution conflict recovery and a ready-only Delenn damage interception choice. Review complete worksheets and named dated rulings before scheduling.",
+      "gap": "Planning-only intake, not selected or a certified unlock estimate. Alfred Bester 54 moved to psi-corps-completion-five and is no longer an outstanding member of this package. Dark Talia 312 moved to centauri-corps-five and is no longer an outstanding member of this package. Disillusioned Garibaldi needs version/race/current Doom-plus-Lost-aftermath admission and attack modifiers. Draal the Caretaker combines transfers of all aftermaths and enhancements, attack eligibility, Babylon 4 applied strength, Zathras discounts and a chosen other-character action. Ranger Lennier combines paid optional post-resolution conflict recovery and a ready-only Delenn damage interception choice. Review complete worksheets and named dated rulings before scheduling.",
       "acceptance": "Exactly five fully reviewed owner printings; pre-cost meaningful choices, actual initiation/recovery and attack boundaries, historical controller receipts, snapshot/replay and permitted reversals.",
-      "blockedCount": 4
+      "blockedCount": 3
     },
     {
       "id": "replacement-entry-and-babylon-scaled-defense",

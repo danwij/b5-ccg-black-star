@@ -1,0 +1,143 @@
+{
+  "status": "complete",
+  "batch": "psi-corps-completion-five",
+  "ruleset": "published-original-v1",
+  "selectedOwnerPrintings": [
+    54,
+    125,
+    445,
+    587,
+    1149
+  ],
+  "commitAuthorized": true,
+  "startAnotherBatchAfterCompletion": false,
+  "worksheet": "docs/psi-corps-completion-five.md",
+  "ownerPool": {
+    "enabled": 1205,
+    "blocked": 511,
+    "normalized": 13
+  },
+  "validation": {
+    "focused": {
+      "passed": 71,
+      "failed": 0,
+      "files": 3
+    },
+    "selectedMatrix": {
+      "passed": 86,
+      "failed": 0,
+      "files": 1,
+      "layers": {
+        "core": 5,
+        "mechanism": 5,
+        "spot": 5,
+        "property": 5,
+        "type-interaction": 66
+      }
+    },
+    "relatedRegressions": {
+      "passed": 749,
+      "failed": 0,
+      "files": 16
+    },
+    "acceptanceRegressions": {
+      "passed": 126,
+      "failed": 0,
+      "files": 5
+    },
+    "publicSchema": {
+      "passed": 18,
+      "failed": 0,
+      "files": 1
+    },
+    "fullSuite": {
+      "passed": 31605,
+      "failed": 0,
+      "pending": 0,
+      "files": 411,
+      "matrixCases": 21164,
+      "elapsedMinutes": 32.58
+    }
+  },
+  "deckLibraryTests": {
+    "passed": 2,
+    "failed": 0
+  },
+  "compiler": {
+    "passed": true,
+    "diagnostics": 0
+  },
+  "exactFiveAuditPassed": true,
+  "normalizedSemanticCorrection": {
+    "owner:54": {
+      "undefinedInfluenceCost": true,
+      "source": "R2:p125:e7, 1999-09-20",
+      "rawPrintedCostPreserved": 12
+    }
+  },
+  "deckAudit": {
+    "memberships": {
+      "54": [
+        "psi-corps-control"
+      ],
+      "125": [
+        "psi-corps-control"
+      ],
+      "445": [
+        "psi-corps-control"
+      ],
+      "587": [
+        "psi-corps-control"
+      ],
+      "1149": [
+        "psi-corps-control"
+      ]
+    },
+    "remainingBlockers": {
+      "centauri-home-intrigue": [],
+      "centauri-shadows": [],
+      "drakh-pawns": [
+        406,
+        864,
+        1445,
+        1508,
+        1702
+      ],
+      "human-diplomacy": [],
+      "human-home-politics": [],
+      "minbari-fleets": [],
+      "minbari-home-warriors": [],
+      "narn-home-peace": [],
+      "narn-war": [
+        280
+      ],
+      "non-aligned-coalition": [],
+      "psi-corps-control": []
+    },
+    "savedAndShippedDeckListsUnchanged": true,
+    "psiCorpsControlValidatedSubmittedAndOpenedInBothSeatOrders": true
+  },
+  "preserveConcurrentComputerProfileAndOvernightWork": true,
+  "fullSuiteCommand": "node node_modules/vitest/vitest.mjs run --maxWorkers=4 --minWorkers=2 --reporter=json --outputFile=tools/import/out/psi-corps-completion-five-validation/full-suite-accepted.json",
+  "unfinished": [],
+  "finalReviewCorrections": [
+    "Psi Attack target forced-rotation benefit receipt with independent lock reversal",
+    "Alfred success replaces Conflict-round declarations; only failure prohibits initiation for the whole turn",
+    "Be Seeing You source-cutoff physical grant, untracked mark provenance, native bonus and replacement transfer"
+  ],
+  "previousFullSuite": {
+    "passed": 31599,
+    "failed": 4,
+    "files": 411,
+    "resolvedFailures": [
+      "Alfred coverage assertion and real sponsorship target updated",
+      "Public reconstruction descriptors classify new public fields and private deck continuation",
+      "Deck readiness now recognizes completed Psi Corps Control",
+      "Fleet diagnostics retain real fleet coverage while permitting scored event options"
+    ]
+  },
+  "completedAt": "2026-11-01T10:45:00.439890+00:00",
+  "temporaryReportsRemovedAfterAcceptance": true,
+  "commitScope": "Completed card batch, its tests, documentation and generated inventories; preserve unrelated computer-player/profile/overnight changes unstaged.",
+  "validationScope": "Full suite ran on the integrated working tree including concurrent computer-player changes. The tactical diagnostics test adjustment remains with that separate work."
+}

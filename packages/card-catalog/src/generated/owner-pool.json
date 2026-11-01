@@ -2759,6 +2759,7 @@
     "personalityKey": "owner-personality-54",
     "identityKey": "owner:54",
     "printedCost": 12,
+    "undefinedInfluenceCost": true,
     "printedAbilities": {
       "diplomacy": 2,
       "intrigue": 5,
@@ -2777,7 +2778,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "May not be sponsored. You may replace Bester with Alfred Bester if you have 5 Conspiracy Marks. Transfer all enhancements, contingencies, aftermaths, and marks. Rotate Alfred Bester instead of initiating any conflicts during the Conflict Round to search through your deck and initiate the first conflict you find. If that conflict cannot be viably initiated, discard it and you initiate no conflicts this turn. Shuffle your deck afterwards."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.alfred-bester"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "alfred_bester.webp"
@@ -2794,9 +2797,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, search-shuffle, contingency, activated-rotate] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.alfred-bester; docs/psi-corps-completion-five.md; phase4-psi-corps-completion-five.test.ts; five-layer matrix; R1 sustain, replacement, damage; C48; R2:p6:e9,p12:e4-e8,p14:e10,p93:e12,p94:e10,p125:e7.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -6452,7 +6455,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a participant character you control. The target gains a Conspiracy Mark. You may discard this aftermath at the beginning of the resolution of an opposable conflict that was won by an amount less than or equal to the highest ability currently supporting the conflict to cause the winner to gain no influence (from the conflict)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.be-seeing-you"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "be_seeing_you.webp"
@@ -6469,9 +6474,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, aftermath-targeting] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: aftermath.be-seeing-you; docs/psi-corps-completion-five.md; phase4-psi-corps-completion-five.test.ts; five-layer matrix; R1 sustain, replacement, damage; C48; R2:p6:e9,p12:e4-e8,p14:e10,p93:e12,p94:e10,p125:e7.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -22893,7 +22898,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a non-ambassador character.  If successful, this conflict becomes an aftermath on the target with 1 Empathy Counter for every 10 points by which you won.  As an action, you may remove an Empathy Counter to rotate the character for no effect. If there are no Empathy Counters on this card, discard it."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.empathy"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "empathy.webp"
@@ -22910,9 +22917,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, activated-rotate, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.empathy; docs/psi-corps-completion-five.md; phase4-psi-corps-completion-five.test.ts; five-layer matrix; R1 sustain, replacement, damage; C48; R2:p6:e9,p12:e4-e8,p14:e10,p93:e12,p94:e10,p125:e7.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -30244,7 +30251,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Limited. Target a conflict. For the rest of the turn, all unneutralized non-Psi Corps teeps opposing the conflict are members of the Gestalt. Whenever a member of the Gestalt is attacked, reduce the amount of damage inflicted by the attacker by 1 for each member of the Gestalt. You may then distribute the damage however you wish among the members of the Gestalt."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.gestalt"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "gestalt.webp"
@@ -30261,9 +30270,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, psi-corps] wave=politics",
+    "coverageNote": "Enabled published-original-v1: event.gestalt; docs/psi-corps-completion-five.md; phase4-psi-corps-completion-five.test.ts; five-layer matrix; R1 sustain, replacement, damage; C48; R2:p6:e9,p12:e4-e8,p14:e10,p93:e12,p94:e10,p125:e7.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -59166,7 +59175,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target another player's non-ambassador character.  The first character you rotate to support this conflict must have a Psi rating of 5 or higher.  If successful, the target character is rotated if ready.  You may sustain with your initial character.  If you do so, the target cannot ready while you sustain."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.psi-attack"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "psi_attack.webp"
@@ -59183,9 +59194,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.psi-attack; docs/psi-corps-completion-five.md; phase4-psi-corps-completion-five.test.ts; five-layer matrix; R1 sustain, replacement, damage; C48; R2:p6:e9,p12:e4-e8,p14:e10,p93:e12,p94:e10,p125:e7.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

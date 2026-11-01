@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 518 blocked printings; 47 assessed; 471 unreviewed. 166 work packages cover the assessed sample. These are not 166 missing engine primitives.
+Current generated pool: 511 blocked printings; 40 assessed; 471 unreviewed. 166 work packages cover the assessed sample. These are not 166 missing engine primitives.
 
 ## How to use
 
@@ -27,24 +27,25 @@ This order uses reuse and bounded scope within the sample, not a claim about the
 
 ## Work packages
 
-### psi-corps-deck-remainder
+### psi-corps-completion-five
 
-Classification: extension-needed. Currently blocked: 4.
+Classification: extension-needed. Currently blocked: 0.
 
-Capability: Finish Psi Corps Control alongside Alfred Bester 54.
+Capability: Complete the unchanged existing Psi Corps Control deck.
 
 Cards:
 
-- Be Seeing You (owner:125; aftermath; blocked)
-- Empathy (owner:445; conflict; blocked)
-- Gestalt (owner:587; event; blocked)
-- Psi Attack (owner:1149; conflict; blocked)
+- Alfred Bester (owner:54; character; enabled)
+- Be Seeing You (owner:125; aftermath; enabled)
+- Empathy (owner:445; conflict; enabled)
+- Gestalt (owner:587; event; enabled)
+- Psi Attack (owner:1149; conflict; enabled)
 
-Existing code to inspect: Actual pre-existing deck_card and shipped seed; centauri-corps-five deck audit.
+Existing code to inspect: docs/psi-corps-completion-five.md; actual default-decks.sqlite and shipped seed; R1; C07/C48; R2:p6:e9,p12:e4-e8,p14:e10,p93:e12,p94:e10,p125:e7.
 
-Remaining assessment/work: Be Seeing You denial, Empathy counters, Gestalt redistribution and Psi Attack sustain; combine with the existing Alfred Bester replacement/deck-search work package. Planning only, source review required.
+Remaining assessment/work: COMPLETE: owner 54/125/445/587/1149 enable the unchanged Psi Corps Control deck. 71 focused cases, 86 selected five-layer matrix cases, 749 related regressions, 126 acceptance regressions and the full unfiltered suite (31,605 tests /411 files, including all 21,164 matrix cases) pass; compiler, both deck-library tests and exact-five audit pass. Source-bound marks and private/public reconstruction fields are reviewed. Alfred's sourced undefined-cost flag preserves raw Cost=12. Preserve concurrent computer-profile and overnight tooling edits. Batch complete; no next batch started. User subsequently authorized a card-only commit.
 
-Acceptance focus: Whole printed text and meaningful choices, historical rules, all five matrix layers and full suite; preserve lists.
+Acceptance focus: Exactly five existing-deck printings, no out-of-deck padding. Native replacement and first deck conflict admission/shuffle, pre-income optional denial, completed-ten counters, simultaneous damage allocation and first-own-supporter sustain. Complete all five layers and full suite, generated inventory and deck audits; stop after this batch.
 
 ### drakh-deck-remainder
 
@@ -107,17 +108,17 @@ Acceptance focus: Native racial single-fleet participation, first eligible own-r
 
 ### centauri-deck-finish-candidates
 
-Classification: rules-clarification-needed. Currently blocked: 1.
+Classification: extension-needed. Currently blocked: 0.
 
-Capability: Remaining shared Centauri blocker: source the ability-application payment.
+Capability: Implemented shared Centauri blocker: ability-total rotation payment.
 
 Cards:
 
-- Rise of the Republic (owner:1253; agenda; blocked)
+- Rise of the Republic (owner:1253; agenda; enabled)
 
 Existing code to inspect: Actual pre-existing deck_card and tools/default-decks/seed.json.
 
-Remaining assessment/work: Rise of the Republic 1253 stays blocked: docs/deck-war-five.md already records an unresolved apply-15-Diplomacy payment interpretation. Sponsor Rebels moved to centauri-corps-five. Do not invent a rotation or ability-spending rule.
+Remaining assessment/work: Implemented Rise of the Republic using the owner clarification to rotate ready characters totaling at least 15 current Diplomacy; docs/rise-of-the-republic.md records the distinction from published rulings. Native payments, live fleet/power effects and matrix coverage added. Lord Refa 826 exact Home Ambassador metadata corrected; supporting 827 and upgrades 1134/450 remain non-starting. Both unmodified Centauri lists pass setup.
 
 Acceptance focus: Complete printed text and source-backed legal/illegal, interaction, snapshot/reversal, five layers and full suite.
 
@@ -143,18 +144,18 @@ Acceptance focus: Live loyalty precedence and replacement transfers; permanent a
 
 ### deck-war-finish-candidates
 
-Classification: rules-clarification-needed. Currently blocked: 2.
+Classification: rules-clarification-needed. Currently blocked: 1.
 
-Capability: Deferred source decisions for Minbari Home Warriors and Narn War.
+Capability: Finish Minbari Home Warriors and Narn War without changing their saved lists.
 
 Cards:
 
-- Kalain (owner:745; character; blocked)
+- Kalain (owner:745; character; enabled)
 - Coordinated Fire (owner:280; event; blocked)
 
 Existing code to inspect: Actual default-decks.sqlite deck_card and tools/default-decks/seed.json; near-ready-decks-five exact-five audit.
 
-Remaining assessment/work: Deferred: Kalain 745 supplied text is incomplete; Coordinated Fire 280 needs sourced attack-exchange and first-strike ordering. Both remain blocked. Border Raid, Conscription and War Footing moved to war-deck-completion-five, with NaKal and Guarded Resource. Do not count either deferred card toward an enabled batch.
+Remaining assessment/work: Kalain 745 is implemented with the owner-supplied 2026-10-31 effective-text correction and R2 neutralization ruling. Starting Neroon 982 Home Faction metadata is corrected; unchanged Minbari Home Warriors now passes setup in both seat orders. Coordinated Fire 280 grants no first strike (owner clarification); its full two-fleet exchange, defender return-damage choice and mixed intrinsic first-strike timing remain unfinished. See docs/two-war-deck-source-review.md. Narn War remains blocked.
 
 Acceptance focus: Complete every printed clause and native choice with source-backed legal/illegal/interaction, snapshot/reversal, five matrix layers and full suite; preserve deck lists.
 
@@ -1767,20 +1768,19 @@ Acceptance focus: Exactly five guarded printings; duplicate spellings and cap ac
 
 ### replacement-triggered-conflict-and-attack-choices
 
-Classification: new-mechanism-candidate. Currently blocked: 4.
+Classification: new-mechanism-candidate. Currently blocked: 3.
 
 Capability: Conditional replacement followed by conflict and attack choices.
 
 Cards:
 
-- Alfred Bester (owner:54; character; blocked)
 - Disillusioned Garibaldi (owner:382; character; blocked)
 - Draal the Caretaker (owner:402; character; blocked)
 - Ranger Lennier (owner:1198; character; blocked)
 
 Existing code to inspect: Owner complete printing text; docs/replacement-defense-five.md; native named replacement, attack interception, current marks, deck search and conflict continuations.
 
-Remaining assessment/work: Planning-only intake, not selected or a certified unlock estimate. Alfred Bester needs a five-Conspiracy-mark replacement requirement and a Conflict-Round first-conflict deck search with failed initiation and shuffle. Dark Talia 312 moved to centauri-corps-five and is no longer an outstanding member of this package. Disillusioned Garibaldi needs version/race/current Doom-plus-Lost-aftermath admission and attack modifiers. Draal the Caretaker combines transfers of all aftermaths and enhancements, attack eligibility, Babylon 4 applied strength, Zathras discounts and a chosen other-character action. Ranger Lennier combines paid optional post-resolution conflict recovery and a ready-only Delenn damage interception choice. Review complete worksheets and named dated rulings before scheduling.
+Remaining assessment/work: Planning-only intake, not selected or a certified unlock estimate. Alfred Bester 54 moved to psi-corps-completion-five and is no longer an outstanding member of this package. Dark Talia 312 moved to centauri-corps-five and is no longer an outstanding member of this package. Disillusioned Garibaldi needs version/race/current Doom-plus-Lost-aftermath admission and attack modifiers. Draal the Caretaker combines transfers of all aftermaths and enhancements, attack eligibility, Babylon 4 applied strength, Zathras discounts and a chosen other-character action. Ranger Lennier combines paid optional post-resolution conflict recovery and a ready-only Delenn damage interception choice. Review complete worksheets and named dated rulings before scheduling.
 
 Acceptance focus: Exactly five fully reviewed owner printings; pre-cost meaningful choices, actual initiation/recovery and attack boundaries, historical controller receipts, snapshot/replay and permitted reversals.
 

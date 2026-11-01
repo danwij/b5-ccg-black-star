@@ -70,6 +70,26 @@ describe("public rule-state reconstruction",()=>{
   engine.state.operations.push({id:"op-1",kind:"powerBonus",seatId:HUMAN,amount:1,reversible:true,reversed:false,privateNewField:"secret"} as any);
   expect(()=>capturePublicState(engine,HUMAN,engine["deps"].catalog)).toThrow("Unreviewed public field");
  });
+ it("retains reviewed Psi Corps grants, quota and sustain fields through public reconstruction",()=>{
+  const engine=startAction(),catalog=engine["deps"].catalog,host=cards(engine.state,HUMAN,"fixture.human.ambassador")[0];
+  const conflict=conflictFor(engine,host.id);
+  host.providedHostMarksState={sourceGeneration:host.entryGeneration,hostId:host.id,hostGeneration:host.entryGeneration,active:true,marks:{conspiracy:1}};
+  host.sustainedAbility={id:"psi-support",generation:host.entryGeneration,spec:{kind:"readyLock",readyLock:true,whileRotated:true},targets:[{id:host.id,generation:host.entryGeneration}]};
+  engine.state.sourceActions=[{id:"psi-support",sourceId:host.id,generation:host.entryGeneration,turn:engine.state.turn,key:"support",canceled:false,preserved:false,boost:structuredClone(host.sustainedAbility)}];
+  conflict.incomeVeto=true;conflict.incomeVetoDeclined=["public-veto"];conflict.psiInitialSupport={id:host.id,generation:host.entryGeneration,actionId:"psi-support"};
+  engine.state.deckDeclarationUses=[{actor:HUMAN,turn:engine.state.turn,failed:true}];engine.state.gestalts=[{id:"gestalt-public",actor:HUMAN,conflictId:conflict.id,turn:engine.state.turn}];
+  engine.state.attackDamageBatch={actor:HUMAN,option:"attack-public",forceHalfOnTarget:false,nextStage:"finish",attackerGeneration:host.entryGeneration,targetGeneration:host.entryGeneration,index:0,rotations:[],proposals:[{id:"psi-packet",sourceId:host.id,sourceGeneration:host.entryGeneration,originalTargetId:host.id,originalTargetGeneration:host.entryGeneration,recipientId:host.id,recipientGeneration:host.entryGeneration,kind:"normal",amount:6,allocatedAmount:2,gestaltHandled:["gestalt-public"],wasAttacked:true,forceHalf:false,redirected:false,reduction:0,declinedSeats:[],usedProtections:[]}]};
+  const packet=capturePublicState(engine,HUMAN,catalog),rebuilt=nativeForTest(reconstructPublicState(JSON.parse(JSON.stringify(packet)),packet.binding,catalog.values()).engine,catalog);
+  expect(rebuilt.state.attackDamageBatch).toEqual(engine.state.attackDamageBatch);
+  expect(rebuilt.state.instances[host.id].providedHostMarksState).toEqual(host.providedHostMarksState);expect(rebuilt.state.instances[host.id].sustainedAbility).toEqual(host.sustainedAbility);
+  expect(rebuilt.state.sourceActions).toEqual(engine.state.sourceActions);expect(rebuilt.state.deckDeclarationUses).toEqual(engine.state.deckDeclarationUses);expect(rebuilt.state.gestalts).toEqual(engine.state.gestalts);
+  expect(rebuilt.state.conflicts[0].incomeVeto).toBe(true);expect(rebuilt.state.conflicts[0].incomeVetoDeclined).toEqual(["public-veto"]);expect(rebuilt.state.conflicts[0].psiInitialSupport).toEqual(conflict.psiInitialSupport);
+ });
+ it("keeps Alfred's private deck-declaration continuation outside public reconstruction",()=>{
+  const engine=startAction(),before=engine.exportPublicReconstruction(HUMAN),hidden=Object.values(engine.state.instances).find(c=>c.zone==="deck")!;
+  engine.state.deckDeclaration={actor:NARN,cardId:hidden.id,cursor:3};
+  expect(engine.exportPublicReconstruction(HUMAN)).toEqual(before);expect(engine.exportPublicReconstruction(NARN).world).not.toHaveProperty("deckDeclaration");
+ });
  it("classifies every model field explicitly",()=>{
   const filename=new URL("../../engine-kernel/src/model.ts",import.meta.url);
   const source=ts.createSourceFile("model.ts",readFileSync(filename,"utf8"),ts.ScriptTarget.Latest,true);

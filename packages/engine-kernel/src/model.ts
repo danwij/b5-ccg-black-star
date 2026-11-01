@@ -14,6 +14,8 @@ import type {
 
 /** A single packet, retaining its original attack/event provenance after recipient replacement. */
 export interface DamageProposal {
+  gestaltHandled?:string[];
+  allocatedAmount?:number;
   id: string;
   sourceId: string | null; sourceGeneration: number | null;
   sourceRefs?: Array<{id:string;generation:number}>;
@@ -107,6 +109,7 @@ export interface ReadyActionReceipt {
   dispositions: Array<{actionId:string;revision:number;before:{canceled:boolean;preserved:boolean};after:{canceled:boolean;preserved:boolean};sourceId:string;generation:number}>;
 }
 export interface CardInstance {
+  providedHostMarksState?:{sourceGeneration:number;hostId:string;hostGeneration:number;active:boolean;marks:Partial<Record<MarkName,number>>};
   publicDeclarationKey?:string;
   sortieConflictId?:string;
   contingencyHostGeneration?:number;
@@ -372,6 +375,9 @@ export interface Commitment {
 }
 
 export interface ConflictState {
+  incomeVeto?:boolean;
+  incomeVetoDeclined?:string[];
+  psiInitialSupport?:{id:string;generation:number;actionId:string};
   historicalParticipantSeats?:string[];
   fleetRoleEntries?:Array<{id:string;generation:number;role:"support"|"oppose";cardActionId?:string}>;
   verdictDone?:boolean;
@@ -504,6 +510,8 @@ export interface DirectedChangeRecord {
 }
 
 export type OperationKind =
+  | "readyLock" | "conflictConversion"
+  | "gestalt"
   | "locationHealing"
   | "eventRecovery"
   | "councilSuccessPenalty"
@@ -792,6 +800,9 @@ export interface DiscardResponseBatch {
  prevention?:{offer:DiscardResponseOffer;remaining:string[]};
 }
 export interface MatchState {
+  deckDeclaration?:{actor:string;cardId:string;cursor:number};
+  deckDeclarationUses?:Array<{actor:string;turn:number;failed?:boolean}>;
+  gestalts?:Array<{id:string;actor:string;conflictId:string;turn:number;canceled?:boolean}>;
   globalShadowDiscounts?:Array<{amount:number;turn:number;sourceId:string;generation:number;cardActionId?:string}>;
   sheridanSucceededSinclair?:boolean;
   cardPlayWindow?:{actor:string;sourceId:string;generation:number;kind:"event"|"aftermath";entry:"event"|"sponsor-target"|"arms-race"|"chaos"|"hindsight"|"aftermath";args:unknown[];targets:string[];factionTargets:string[];requiresShadow:boolean;requiresElder:boolean;marks:number;influence:number;rotations:Array<{id:string;generation:number}>;declined:string[];usedNames:string[];references:Record<string,number>;confirmed?:{id:string;generation:number};markCost?:{id:string;generation:number;mark:MarkName};costsPaid?:boolean};

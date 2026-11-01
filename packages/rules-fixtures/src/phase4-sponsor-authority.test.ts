@@ -55,7 +55,7 @@ describe("Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges an
  });
  it("Build Bridges: Alfred Bester remains a replacement, not a sponsorship [R2:p14:e10]",()=>{
   const s=authoritySetup("owner:175");must(enterAuthority(s));s.sponsor.rotated=false;s.sponsor.marks.destiny=20;
-  const def=[...s.catalog.values()].find(d=>d.name==="Alfred Bester")!;expect(def).toBeDefined();expect(def.coverageByRuleset["published-original-v1"]).toBe("blocked");const replacementOnly=[...s.catalog.values()].find(d=>d.behaviorRefsByRuleset["published-original-v1"]==="character.commander-ivanova")!;expect(replacementOnly).toBeDefined();const card=injectCard(s.engine,HUMAN,replacementOnly,"hand");expect(s.engine["canSponsor"](s.seat,card)).toBe(false);
+  const def=[...s.catalog.values()].find(d=>d.name==="Alfred Bester")!;expect(def).toBeDefined();expect(def.coverageByRuleset["published-original-v1"]).toBe("enabled");expect(def.behaviorRefsByRuleset["published-original-v1"]).toBe("character.alfred-bester");const card=injectCard(s.engine,HUMAN,def,"hand");expect(s.engine["canSponsor"](s.seat,card)).toBe(false);
  });
  it("Build Bridges: non-Human Psi Corps characters still pay foreign-character cost",()=>{
   const s=authoritySetup("owner:175");s.seat.race="Narn";must(enterAuthority(s));s.sponsor.rotated=false;s.sponsor.marks={destiny:1};const before=s.seat.appliedInfluence;must(sponsorTarget(s));expect(s.seat.appliedInfluence-before).toBe(6);
