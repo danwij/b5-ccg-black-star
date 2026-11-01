@@ -1,6 +1,6 @@
 import { capturePublicState } from "./public-state-reconstruction";
 import { exportPublicHealing } from "./public-action-sandbox";
-import { attachedCards, withProjectionStatCache } from "./stats";
+import { attachedCards, leadersForFleet, withProjectionStatCache } from "./stats";
 import {factionTension} from "./stats";
 import {diplomaticRatingBonusFor} from "./stats";
 import {activeAgendaPolicies} from "./stats";
@@ -8044,7 +8044,20 @@ export class Engine {
   }
 
   private actionOptionBanned(option: string): boolean {
-    return Object.values(this.state.instances).some(card=>["support","oppose","attack","lead","heal","repair","build","sponsor","promote"].some(key=>option.startsWith(`${key}:${card.id}`) && this.actionBanned(card,key)) || (option===`activate:${card.id}` && this.actionBanned(card,"activate:default")));
+    const separator = option.indexOf(":");
+    if (separator < 0) return false;
+    const key = option.slice(0, separator), reference = option.slice(separator + 1);
+    if (key === "activate") {
+      return Object.hasOwn(this.state.instances, reference) && this.actionBanned(this.state.instances[reference], "activate:default");
+    }
+    if (!["support", "oppose", "attack", "lead", "heal", "repair", "build", "sponsor", "promote"].includes(key)) return false;
+    // Preserve the existing prefix semantics, including IDs containing colons or
+    // IDs that prefix other IDs. Probe the option instead of scanning the board.
+    for (let length = 0; length <= reference.length; length++) {
+      const id = reference.slice(0, length);
+      if (Object.hasOwn(this.state.instances, id) && this.actionBanned(this.state.instances[id], key)) return true;
+    }
+    return false;
   }
 
   private abilityTradeCharacters(actor: string, event: NonNullable<Behavior["event"]>): Array<{card:CardInstance; qualifies:boolean}> {
@@ -14578,7 +14591,7 @@ export class Engine {
     return plans;
   }
   private personalQuestExposed(target:CardInstance):boolean{
-    return this.def(target).primaryType==="character" && Object.values(this.state.instances).some(source=>source.attachedTo===target.id && this.inPlay(source) && !source.faceDown && !this.hostTextBlanked(source) && this.behavior(source)?.enhancement?.hostIntrigueAttackNextTurn && source.sponsoredAtTurn===this.state.turn-1);
+    return this.def(target).primaryType==="character" && attachedCards(this.state, target.id).some(source=>this.inPlay(source) && !source.faceDown && source.sponsoredAtTurn===this.state.turn-1 && this.behavior(source)?.enhancement?.hostIntrigueAttackNextTurn && !this.hostTextBlanked(source));
   }
   private attachmentLowersAbility(host:CardInstance,source:CardInstance):boolean{
     if(source.attachedTo!==host.id || !this.inPlay(source) || !["enhancement","aftermath"].includes(source.convertedCardType??this.def(source).primaryType) || cardIrrevocable(this.state,source,this.deps.catalog))return false;
@@ -15747,7 +15760,7 @@ export class Engine {
     });
   }
   private mandatoryOppositionConflicts(source:CardInstance):ConflictState[]{
-    if(!this.inPlay(source) || this.hostTextBlanked(source) || !this.behavior(source)?.fleet?.mustOpposeMilitaryLocation)return [];
+    if(!this.inPlay(source) || !this.behavior(source)?.fleet?.mustOpposeMilitaryLocation || this.hostTextBlanked(source))return [];
     return this.state.conflicts.filter(c=>c.type==="military" && Boolean(c.targetLocationId || (c.targetCardId && this.state.instances[c.targetCardId] && this.def(this.state.instances[c.targetCardId]).primaryType==="location")) && this.canParticipate(source,c,"oppose") && this.abilityUseAllowed(source,"military","oppose",c,"military"));
   }
   private promptMandatoryFleetOpposition():boolean{
@@ -16252,8 +16265,22 @@ export class Engine {
 
   private visibleAppliedMarks(card: CardInstance): CardInstance["marks"] {
     const marks = { ...card.marks };
+    // These providers are the same for all six displayed mark types. Resolve
+    // them once per card, keeping conditional/contextual amounts live below.
+    const attached = attachedCards(this.state, card.id).flatMap(source => {
+      const grants = this.behavior(source)?.enhancement?.hostMarks;
+      return grants && this.inPlay(source) && !source.neutralized && !this.hostTextBlanked(source) ? [grants] : [];
+    });
+    const ambassadorGrants = faction(this.state, card.controllerSeat).ambassadorInstanceId === card.id
+      ? Object.values(this.state.instances).filter(source => this.inPlay(source) && source.controllerSeat === card.controllerSeat &&
+        this.behavior(source)?.group?.ambassadorGrantsPrintedMarks && !this.hostTextBlanked(source)).map(source => this.def(source).printedMarks)
+      : [];
+    const temporary = (card.temporaryMarkGrants ?? []).filter(grant => grant.turn >= this.state.turn);
     for (const mark of ["strife", "shadow", "vorlon", "destiny", "doom", "conspiracy"] as const) {
-      const amount = Object.values(this.state.instances).filter(source => source.attachedTo === card.id && this.inPlay(source) && !source.neutralized && !this.hostTextBlanked(source)).reduce((sum, source) => sum + (this.behavior(source)?.enhancement?.hostMarks?.[mark] ?? 0), 0) + conditionalAttachedMarkTotal(this.state, card, mark, this.deps.catalog) + this.groupAmbassadorMarks(card, mark) + (card.temporaryMarkGrants ?? []).filter(grant => grant.mark === mark && grant.turn >= this.state.turn).reduce((sum, grant) => sum + grant.amount, 0);
+      const amount = attached.reduce((sum, grants) => sum + (grants[mark] ?? 0), 0)
+        + conditionalAttachedMarkTotal(this.state, card, mark, this.deps.catalog)
+        + ambassadorGrants.reduce((sum, grants) => sum + (grants[mark] ?? 0), 0)
+        + temporary.reduce((sum, grant) => sum + (grant.mark === mark ? grant.amount : 0), 0);
       if (amount) marks[mark] = (marks[mark] ?? 0) + Math.max(0, amount - (card.purgedAttachedMarks?.[mark] ?? 0));
       const contextual = contextualMarkTotal(this.state, card, mark, source => !this.hostTextBlanked(source), this.deps.catalog);
       if (contextual) marks[mark] = (marks[mark] ?? 0) + contextual;
@@ -16570,7 +16597,7 @@ export class Engine {
   private participationTextAllows(card: CardInstance, conflict: ConflictState, joiningAsLeader=false): boolean {
     if(!conflict.declarationBlankedAtReveal && getBehavior(conflict.behaviorId)?.conflict?.originalRaceCharactersOnly && (this.def(card).primaryType!=="character" || this.race(card)!==faction(this.state,conflict.initiatorSeat).originalRace))return false;
     if(!conflict.declarationBlankedAtReveal && getBehavior(conflict.behaviorId)?.conflict?.racialFleetSkirmish && !this.skirmishCardAllowed(card,conflict,joiningAsLeader))return false;
-    const restricted=[card,...Object.values(this.state.instances).filter(leader=>ledFleetIds(this.state,leader).includes(card.id) && !leader.neutralized)];
+    const restricted=[card,...leadersForFleet(this.state,card.id).filter(leader=>!leader.neutralized)];
     if(restricted.some(member=>["character","fleet"].includes(this.def(member).primaryType) && this.activeParticipantPolicies().some(p=>p.kind==="own-conflicts" && p.actorSeat===member.controllerSeat && !(p.allowedInitiatedConflictIds?p.allowedInitiatedConflictIds.includes(conflict.id):conflict.initiatorSeat===member.controllerSeat) && !this.conflictTargetsController(conflict,member.controllerSeat))))return false;
 
     if(conflict.type==="military" && this.activeTurnRules("military-elder-fleets-only").length && restricted.some(member=>this.def(member).primaryType!=="fleet" || !["Shadow","Vorlon"].includes(this.race(member)??"")))return false;
@@ -16578,7 +16605,7 @@ export class Engine {
     if(raceOnly && restricted.some(member=>this.race(member)!==faction(this.state,conflict.initiatorSeat).race))return false;
     const strictTraits=!conflict.declarationBlankedAtReveal?getBehavior(conflict.behaviorId)?.conflict?.participantAnyTraits:undefined;
     if(strictTraits && (this.def(card).primaryType!=="character" || !strictTraits.some(trait=>hasCharacterTrait(card,this.def(card),trait,this.state,this.deps.catalog))))return false;
-    const participants = [card, ...Object.values(this.state.instances).filter((leader) => ledFleetIds(this.state, leader).includes(card.id) && !leader.neutralized)];
+    const participants = restricted;
     if(participants.some(participant=>this.activeParticipationEffects().some(effect=>effect.kind==="block-entry" && effect.conflictId===conflict.id && effect.targetId===participant.id && effect.generation===participant.entryGeneration)))return false;
     const activeEntries=conflict.commitments.filter(entry=>{const member=this.state.instances[entry.instanceId];return member && this.inPlay(member) && (entry.entryGeneration===undefined || entry.entryGeneration===member.entryGeneration) && (entry.role!=="leader" || (entry.leadingFleetId ? ledFleetIds(this.state,member).includes(entry.leadingFleetId) : ledFleetIds(this.state,member).some(id=>conflict.commitments.some(other=>other.instanceId===id && other.role!=="leader")))) && actionActive(this.state,entry.cardActionId);});
     for(const source of Object.values(this.state.instances)){
@@ -16592,9 +16619,9 @@ export class Engine {
         if(current>=cap.cap || current+extra>cap.cap)return false;
       }
     }
-    const gnebPresent=activeEntries.some(entry=>{const member=this.state.instances[entry.instanceId];return !this.hostTextBlanked(member) && this.behavior(member)?.character?.blockNarnFleetLeaders;});
+    const gnebPresent=activeEntries.some(entry=>{const member=this.state.instances[entry.instanceId];return this.behavior(member)?.character?.blockNarnFleetLeaders && !this.hostTextBlanked(member);});
     for(const participant of participants){
-      if(!this.hostTextBlanked(participant) && this.behavior(participant)?.character?.blockNarnFleetLeaders && activeEntries.some(entry=>{
+      if(this.behavior(participant)?.character?.blockNarnFleetLeaders && !this.hostTextBlanked(participant) && activeEntries.some(entry=>{
         const fleet=this.state.instances[entry.instanceId];
         return this.def(fleet).primaryType==="fleet" && entry.role!=="leader" && Object.values(this.state.instances).some(leader=>this.race(leader)==="Narn" && ledFleetIds(this.state,leader).includes(fleet.id));
       }))return false;
@@ -16614,6 +16641,14 @@ export class Engine {
   }
 
   private canParticipate(card: CardInstance, conflict: ConflictState, role: "support" | "oppose", rotationPayer=card.controllerSeat,overrideAbility?:{source:AbilityName;as:AbilityName}): boolean {
+    // These conditions reject every path, including supplied participation. Check
+    // them before calculating text, leadership, marks or rotation permissions.
+    if ((card.zone !== "support" && card.zone !== "innerCircle") || conflict.status !== "initiated") return false;
+    if (!overrideAbility && (card.rotated || card.neutralized || card.neutralizedAtTurn === this.state.turn)) return false;
+    return withProjectionStatCache(this.state, this.deps.catalog, () => this.calculateParticipation(card, conflict, role, rotationPayer, overrideAbility));
+  }
+
+  private calculateParticipation(card: CardInstance, conflict: ConflictState, role: "support" | "oppose", rotationPayer: string, overrideAbility?: {source: AbilityName; as: AbilityName}): boolean {
     if(role==="support" && card.controllerSeat===conflict.initiatorSeat && !conflict.declarationBlankedAtReveal && getBehavior(conflict.behaviorId)?.conflict?.psiAttackSustain && !conflict.psiInitialSupport && this.def(card).primaryType==="character" && currentAbility(this.state,card,this.def(card),"psi",this.deps.catalog)<5)return false;
     if(!overrideAbility && this.supplyOnly(card)){const options=this.contextualParticipationOptions(card,conflict,role),fallback=this.participationAbility(card,conflict,role);return this.inPlay(card) && !card.rotated && !card.neutralized && card.neutralizedAtTurn!==this.state.turn && conflict.status==="initiated" && (role!=="oppose" || !conflict.multiSide) && !this.actionBanned(card,role) && this.canRotateCard(card,rotationPayer,role,conflict) && spendable(faction(this.state,rotationPayer))>=this.hostRotateInfluenceCost(card) && [...options,fallback].some(o=>this.abilityUseAllowed(card,o.source,role,conflict,o.as) && this.participationAbilityValue(card,conflict,role,o.source)>0);}
     if(!conflict.declarationBlankedAtReveal && getBehavior(conflict.behaviorId)?.conflict?.racialFleetSkirmish && !this.skirmishRoleAllowed(card,conflict,role))return false;

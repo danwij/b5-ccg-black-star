@@ -816,3 +816,52 @@ Baseline frozen at `.b5-experiments/multiplayer/race-before/source`, including t
 Added short four-player checks using seeds 281 and 293, rotation 0, Human diplomacy/Minbari fleets/Centauri shadows/Non-Aligned coalition. Eighty decisions per run, ABBA within each seed, excluding setup: seed 281 elapsed means 753 to 715 ms, seed 293 654 to 636 ms. CPU means 1086 to 1055 ms and 813 to 774 ms. These are early-match checks, not dense four-player or full-match throughput evidence, and do not exercise every multiplayer faction/rotation. No long run was started.
 
 All traces, complete final states and recipient views matched. Validation: 367 targeted race/mark/contextual-mark/Psi Corps/Drakh/Zathras/projection tests, five duel deck replays and typecheck. New regression coverage compares scoped/unscoped race and marks across loyalty, suppression, control, generation and zone changes, preserves distinct definition inputs and checks controlled-list array isolation. The original persistent-score/cache proposals remain deferred pending stronger evidence.
+
+
+### Action option lookup and remaining attack queries (2026-11-01)
+
+Replaced actionOptionBanned's board-wide card/action-prefix scan with option-prefix parsing and instance dictionary probes. All legacy card-ID-prefix matches are retained, including colon-bearing IDs and IDs prefixing other IDs; activation remains an exact-ID match. Own-property lookup avoids prototype entries. Personal Quest exposure reuses attachment indexes and checks timing/effect eligibility before blanking. Mandatory fleet opposition checks for the relevant fleet effect before blanking.
+
+Frozen baseline: 4c8f604 at `.b5-experiments/multiplayer/options-before/source`. Reports use `options-cpu-comparison.json`, `options-views.json`, `options-deck-check.json`. Forty-decision seed-281 late-game ABBA elapsed samples: before 10.243/8.767 seconds, after 9.183/7.698 seconds; mean 9.505 to 8.441 seconds (11.2% reduction). CPU mean 10.758 to 9.867 seconds (8.3% reduction). Traces, complete final states and run outcomes matched. Warmup/order variation remains; these are local short replay results, not full-game speed claims.
+
+All 12 recipient views matched without mutation at saved decisions 800, 1600 and 2000. Isolated projection means were approximately 1%, 8% and 4% slower, so no projection gain is claimed. Validation: 397 targeted action-ban, host-tools, attacks, fleet-services, command-support and participation tests; five 80-decision deck replays; typecheck. The new action-ban test compares against the original scan over varied prefixes, activation suffixes, prototype-like IDs and instance generations. No long run started or queued.
+
+
+### Participation query scope (2026-11-01)
+
+canParticipate now checks universal zone/conflict-status restrictions and non-override rotation/neutralization restrictions before expensive derived queries. Each surviving query shares a fresh read-only stat scope. The engine call traversal rooted at canParticipate reached 49 methods without property assignments. participationTextAllows reuses one participant/leader list and checks the Narn-leader-blocking effect before blanking. Explicit ability overrides retain their existing rotation/neutralization exception. No cached participation booleans persist between calls.
+
+Baseline frozen at `.b5-experiments/multiplayer/participation-before/source` includes the preceding action-option pass. Filter-only trial brought little improvement; final `participation-cpu-comparison.json` includes the shared scope. Same 40-decision seed-281 turn-19 ABBA replay: elapsed before 8.967/7.751 seconds, after 8.400/7.296 seconds; means 8.359 to 7.848 seconds (6.1% less). CPU means 9.820 to 9.094 seconds (7.4% less). Commands, states and outcomes matched. These short same-process timings are subject to warmup/order variation, not full-game performance evidence.
+
+All 12 recipient views matched at decisions 800/1600/2000 without mutation. Isolated projection means were 4%, 10% and 7% slower, so this pass does not establish a projection improvement. Validation: 449 targeted tests, including five new scoped-versus-unscoped participation fixtures covering overrides and state changes; five 80-decision deck replays; typecheck. No long run started or queued.
+
+
+### Projection regression investigation: isolated processes (2026-11-01)
+
+Rechecked the participation pass against its frozen pre-change source using sequential fresh Node processes in ABBA order. Each process imports only one engine version, visits identical saved positions, warms each position with five complete projection rounds after the diagnostic round, then measures eight rounds over all 12 recipients. No other tests or benchmarks ran concurrently. Local reproduction scripts are `projection-process-worker.mjs` and `projection-process-compare.mjs`; evidence is `projection-process-comparison.json`.
+
+Across two independent processes per version, mean wall times at decisions 800/1600/2000 were approximately 137.00/216.69/280.76 ms before and 137.05/221.09/284.14 ms after: effectively unchanged, 2.0% slower and 1.2% slower. Individual process results varied more than these small mean differences. The previous 4–10% projection slowdown was not reproduced as a consistent effect under this design. This does not prove exact equality or identify a single cause of the earlier timing difference; shared-process JIT/GC and run-order effects remain plausible explanations.
+
+Diagnostic calls during all-recipient projection were zero for canParticipate, promotionCost, sponsorCost and outsideAttackTargets at every position. Thus the newly scoped participation query does not execute on these projection paths, ruling out its nested index construction as the direct cause here. All recipient-view and final-state hashes matched across versions/processes. No engine fix or additional CPU profile was justified by a confirmed regression. No long run or background job remains.
+
+
+### Consolidated current-code profile (2026-11-01)
+
+Frozen/verified both the pre-sequence `scope-before/source` baseline and current code at `.b5-experiments/multiplayer/current-profile/source`. The current freeze includes uncommitted action-option and participation changes. Reproduction: `current-profile/run.mjs` launches fresh sequential processes via `worker.mjs`, warms each version with 10 decisions from the same saved seed-281 turn-19 state, restores that state, then measures 40 decisions. Timings are ABBA, with a separate fifth inspector run excluded from timing means. Results/hashes: `current-profile/comparison.json`; inspector evidence: `current-profile/current.cpuprofile`; aggregation: `current-profile/hotspots.json`.
+
+Unprofiled elapsed samples before 20.695/20.664 seconds, current 8.121/8.103 seconds. Means 20.680 to 8.112 seconds, 60.8% less elapsed time (about 2.55x throughput for this segment). CPU means 22.492 to 9.368 seconds, 58.4% less CPU; 562.3 to 234.2 CPU ms per decision. Command trace, complete final-state and all 12 recipient-view hashes matched in every run, including the profile. No rejected commands. This is a short 11-player stress-position comparison against the frozen pre-sequence baseline, not a full-game or normal four-player speed claim. End-of-run memory readings are available but are not peak-memory evidence.
+
+Current profile: 8.479 seconds sampled. Attachment lookup self time 1.051 seconds (12.4%); greatestPreDamage including descendants 1.351 seconds (15.9%); neutralization checks including descendants 1.424 seconds (16.8%); visibleAppliedMarks self 0.376 seconds (4.4%), including descendants 0.666 seconds (7.9%); canParticipate including descendants 0.971 seconds (11.4%). Action-option generation remains 3.409 seconds including descendants (40.2%). These categories overlap and cannot be summed. Remaining opportunities are repeated provider/index construction during neutralization queries, displayed mark aggregation, and specific remaining attachment callers such as attachedParticipationAbilities and discard-origin queries. Any mutation-spanning neutralization optimization needs dependency tracking because earlier removals can change later card thresholds; do not scope the whole mutating pump loop.
+
+The profile completed normally. No overnight training, background queue or long match was launched.
+
+
+### Displayed-mark provider aggregation (2026-11-01)
+
+visibleAppliedMarks resolves eligible attached host-mark grants, ambassador-group printed grants and unexpired temporary grants once per card, then sums the six displayed mark types. Conditional and contextual mark calculations, purged-grant clamping, existing applied marks and visibility guards retain their prior semantics. Uses the existing attachment index and adds no persistent mark-result cache.
+
+Baseline frozen at `.b5-experiments/multiplayer/marks-before/source`, including preceding uncommitted action-option and participation work. Separate-process projection reproduction uses `marks-process-compare.mjs` and the shared projection worker with identical warmup and ABBA order; results in `marks-process-comparison.json`. Mean all-recipient projection time at decisions 800/1600/2000: 135.910/219.871/279.523 ms before, 80.122/132.269/183.235 ms after: 41.0%, 39.8%, 34.4% reductions. All 12 recipient-view hashes and unchanged-state hashes matched.
+
+Forty-decision late-game ABBA replay (`marks-cpu-comparison.json`): elapsed before 8.471/7.181 seconds, after 7.985/6.802 seconds; mean 7.826 to 7.393 seconds (5.5% less). CPU means 9.133 to 8.547 seconds (6.4% less). Complete command traces, state and run outcomes matched. Replay samples share a process and exhibit warmup/order variation; no full-match or four-player claim follows. Memory figures are not isolated peaks.
+
+Validation: 237 targeted mark/contextual-mark/Zathras/projection tests; new legacy-equivalence fixture covering attachment/group grants, expiry, purges, suppression, neutralization, attachment changes, control and removal; five 80-decision deck replays; typecheck. Nothing long-running or queued.
