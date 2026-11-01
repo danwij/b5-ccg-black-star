@@ -387,7 +387,18 @@ export function instancesOf(state: MatchState, seatId: string, zone?: CardInstan
 }
 
 export function controlled(state: MatchState, seatId: string, zone?: CardInstance["zone"]): CardInstance[] {
-  return Object.values(state.instances).filter((card) => !card.uncontrolledGlobal && card.controllerSeat === seatId && (!zone || card.zone === zone));
+  const scope = projectionBlanking.get(state);
+  if (!scope) return Object.values(state.instances).filter((card) => !card.uncontrolledGlobal && card.controllerSeat === seatId && (!zone || card.zone === zone));
+  if (!scope.controlled) {
+    scope.controlled = new Map();
+    for (const card of Object.values(state.instances)) {
+      if (card.uncontrolledGlobal) continue;
+      const cards = scope.controlled.get(card.controllerSeat) ?? [];
+      cards.push(card); scope.controlled.set(card.controllerSeat, cards);
+    }
+  }
+  const cards = scope.controlled.get(seatId) ?? [];
+  return zone ? cards.filter(card => card.zone === zone) : cards.slice();
 }
 
 export function availableOrdinary(entry: FactionState): number {
@@ -1039,7 +1050,11 @@ export function cardIrrevocable(state:MatchState,card:CardInstance,catalog:Map<s
   return Boolean(definition?.irrevocable || effect?.irrevocable);
 }
 export function activeRangers(state:MatchState,catalog:Map<string,CardDefinition>):boolean{
-  return Object.values(state.instances).some(source=>["support","innerCircle"].includes(source.zone) && !source.faceDown && getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.enhancement?.rangersIsaPolicy && !cardTextBlanked(state,source,catalog));
+  const scope = projectionBlanking.get(state);
+  if (scope?.catalog === catalog && scope.rangers !== undefined) return scope.rangers;
+  const value = Object.values(state.instances).some(source=>["support","innerCircle"].includes(source.zone) && !source.faceDown && getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.enhancement?.rangersIsaPolicy && !cardTextBlanked(state,source,catalog));
+  if (scope?.catalog === catalog) scope.rangers = value;
+  return value;
 }
 export function declarationBlanks(state:MatchState,card:CardInstance,catalog:Map<string,CardDefinition>):boolean{
   if(!isaMemberSeats(state).includes(card.controllerSeat))return false;
@@ -1052,7 +1067,7 @@ export function declarationBlanks(state:MatchState,card:CardInstance,catalog:Map
 function zathrasTextRestored(state:MatchState,card:CardInstance):boolean{return Boolean(state.zathrasEffects?.some(effect=>{const source=state.instances[effect.sourceId];return effect.kind==="restore-text" && effect.target===card.id && effect.targetGeneration===card.entryGeneration && actionActive(state,effect.cardActionId) && source && source.entryGeneration===effect.sourceGeneration && ["support","innerCircle"].includes(source.zone) && !source.neutralized && (()=>{const action=state.sourceActions?.find(a=>a.id===effect.cardActionId);return action?.preserved || source.rotated && (!action || action.rotationSequence===source.rotationSequence);})();}));}
 // Projection and individual stat calculations are synchronous, read-only traversals.
 // Never retain derived results or attachment indexes across one of these scopes.
-const projectionBlanking = new WeakMap<MatchState, { catalog: Map<string, CardDefinition>; values: Map<CardInstance, boolean>; attachments?: Map<string | null | undefined, CardInstance[]>; leaders?: Map<string, CardInstance[]>; participation?: Map<string, MatchState["conflicts"]>; activeSources?: CardInstance[]; abilitySources?: Map<string, CardInstance[]>; agendas?: Map<string, ReturnType<typeof uncachedAgendaPolicies>>; enhancements?: ReturnType<typeof uncachedTableEnhancements> }>();
+const projectionBlanking = new WeakMap<MatchState, { catalog: Map<string, CardDefinition>; values: Map<CardInstance, boolean>; controlled?: Map<string, CardInstance[]>; rangers?: boolean; attachments?: Map<string | null | undefined, CardInstance[]>; leaders?: Map<string, CardInstance[]>; participation?: Map<string, MatchState["conflicts"]>; activeSources?: CardInstance[]; abilitySources?: Map<string, CardInstance[]>; agendas?: Map<string, ReturnType<typeof uncachedAgendaPolicies>>; enhancements?: ReturnType<typeof uncachedTableEnhancements> }>();
 
 export function withProjectionStatCache<T>(state: MatchState, catalog: Map<string, CardDefinition>, read: () => T): T {
   const previous = projectionBlanking.get(state);

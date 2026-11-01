@@ -4137,7 +4137,7 @@ export class Engine {
     return Boolean(mark && conflict.type==="military" && getBehavior(conflict.behaviorId)?.conflict?.requireFactionMarks?.mark===mark && (getBehavior(conflict.behaviorId)?.conflict?.requireFactionMarks?.amount??0)>0);
   }
   private markedFleetDuty(card:CardInstance):boolean {
-    return !this.hostTextBlanked(card) && Boolean(this.behavior(card)?.fleet?.markedSupportPriority) && this.state.conflicts.some(conflict=>this.markedFleetSupport(card,conflict) && this.canParticipate(card,conflict,"support"));
+    return Boolean(this.behavior(card)?.fleet?.markedSupportPriority) && !this.hostTextBlanked(card) && this.state.conflicts.some(conflict=>this.markedFleetSupport(card,conflict) && this.canParticipate(card,conflict,"support"));
   }
   private characterReactionTargets(reaction:NonNullable<MatchState["characterReactions"]>[number]):CardInstance[]{
     return Object.values(this.state.instances).filter(card=>this.inPlay(card) && this.def(card).primaryType==="character" && (!reaction.race || this.race(card)===reaction.race) && (!reaction.own || card.controllerSeat===reaction.actor && !card.neutralized));
@@ -6652,8 +6652,8 @@ export class Engine {
 
   private canReturnHostEnhancement(actor: string, source: CardInstance): boolean {
     const host = source.attachedTo ? this.state.instances[source.attachedTo] : undefined;
-    return Boolean(this.inPlay(source) && !source.neutralized && !this.hostTextBlanked(source) &&
-      this.behavior(source)?.enhancement?.hostMayReturnToOwnerHand && host && this.inPlay(host) && host.controllerSeat === actor);
+    return Boolean(this.inPlay(source) && !source.neutralized && this.behavior(source)?.enhancement?.hostMayReturnToOwnerHand &&
+      !this.hostTextBlanked(source) && host && this.inPlay(host) && host.controllerSeat === actor);
   }
 
   private enhancementAttachmentLegal(source: CardInstance, host: CardInstance): boolean {
@@ -7575,15 +7575,17 @@ export class Engine {
   }
 
   private ordinaryEventTargets(actor: string, card: CardInstance): CardInstance[] {
-    const event = this.behavior(card)!.event!;
-    let targets = this.targetsFor(actor, event.target);
-    targets = targets.filter(target => this.eventAdditionalTargetLegal(actor, event, target) && ((!event.targetPrintedMilitaryPayment && !event.targetPrintedCostPayment && !event.targetCurrentAbilityPayment && !event.readyAction?.cost) || spendable(faction(this.state, actor)) >= this.eventInfluenceCost(actor, card, target.id)));
-    if (event.maxTargetPrintedMilitary !== undefined) targets = targets.filter(target => this.def(target).primaryType === "fleet" && (this.def(target).printedAbilities.military ?? 0) <= event.maxTargetPrintedMilitary!);
-    if (event.requireSupportingLocationConflict) targets = targets.filter((target) => this.supportsLocationConflict(target));
-    if (event.target === "character" || event.target === "controlled-character") {
-      targets = targets.filter((target) => this.eventCharacterTargetLegal(event, target));
-    }
-    return targets;
+    return withProjectionStatCache(this.state, this.deps.catalog, () => {
+      const event = this.behavior(card)!.event!;
+      let targets = this.targetsFor(actor, event.target);
+      targets = targets.filter(target => this.eventAdditionalTargetLegal(actor, event, target) && ((!event.targetPrintedMilitaryPayment && !event.targetPrintedCostPayment && !event.targetCurrentAbilityPayment && !event.readyAction?.cost) || spendable(faction(this.state, actor)) >= this.eventInfluenceCost(actor, card, target.id)));
+      if (event.maxTargetPrintedMilitary !== undefined) targets = targets.filter(target => this.def(target).primaryType === "fleet" && (this.def(target).printedAbilities.military ?? 0) <= event.maxTargetPrintedMilitary!);
+      if (event.requireSupportingLocationConflict) targets = targets.filter((target) => this.supportsLocationConflict(target));
+      if (event.target === "character" || event.target === "controlled-character") {
+        targets = targets.filter((target) => this.eventCharacterTargetLegal(event, target));
+      }
+      return targets;
+    });
   }
 
   private variableTargetLegal(actor: string, spec: VariableInfluenceSpec, target: CardInstance): boolean {
@@ -8116,7 +8118,7 @@ export class Engine {
   private eventHostProtected(actor: string, targetId: string | null, targetKind?: string): boolean {
     if (!targetId || targetKind === "faction") return false;
     const target = this.state.instances[targetId] ?? this.state.instances[this.state.conflicts.find(conflict => conflict.id === targetId)?.cardInstanceId ?? ""];
-    if(target && this.inPlay(target) && !this.hostTextBlanked(target) && this.behavior(target)?.enhancement?.untargetableByEvents)return true;
+    if(target && this.inPlay(target) && this.behavior(target)?.enhancement?.untargetableByEvents && !this.hostTextBlanked(target))return true;
     return !!target && actor !== target.controllerSeat && attachedCards(this.state, target.id).some(source => this.inPlay(source) && !source.neutralized && this.behavior(source)?.enhancement?.protectHostFromOtherEvents && !this.hostTextBlanked(source));
   }
 
@@ -15787,7 +15789,7 @@ export class Engine {
     return controlled(this.state,actor).some(source=>this.inPlay(source) && !this.hostTextBlanked(source) && this.behavior(source)?.character?.mustOpposeTensionRaisingConflict && this.state.conflicts.some(c=>!c.multiSide && conflictCanRaiseTensions(c) && this.canParticipate(source,c,"oppose")));
   }
   private lowerTensionSupportOptions(actor:string,source:CardInstance):Array<{id:string;conflict:ConflictState;sideSeat:string}>{
-    if(!this.inPlay(source) || this.hostTextBlanked(source) || !this.behavior(source)?.fleet?.anyPlayerSupportLowerTension)return [];
+    if(!this.inPlay(source) || !this.behavior(source)?.fleet?.anyPlayerSupportLowerTension || this.hostTextBlanked(source))return [];
     return this.state.conflicts.flatMap(conflict=>{
       if(!conflictCanLowerTensions(conflict) || !this.canParticipate(source,conflict,"support",actor) || !this.abilityUseAllowed(source,"military","support",conflict,"military"))return [];
       return (conflict.multiSide?this.turnOrder():[conflict.initiatorSeat]).map(sideSeat=>({id:`${conflict.id}|${sideSeat}`,conflict,sideSeat}));

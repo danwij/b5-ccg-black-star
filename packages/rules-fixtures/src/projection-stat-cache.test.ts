@@ -2,10 +2,32 @@ import { describe, expect, it } from "vitest";
 import { getBehavior } from "@b5/card-behaviors";
 import { catalogMap } from "@b5/card-catalog";
 import type { CardInstance } from "@b5/engine-kernel";
-import { controlled, effectiveRace, characterMarkCount, leadersForFleet, attachedCards, cardTextBlanked, withProjectionStatCache, conditionalAttachedMarkTotal, currentAbility, greatestPreDamage, preDamageAbility, activeAgendaPolicies, tableEnhancements, effectiveTraits } from "../../engine-kernel/src/stats";
+import { activeRangers, controlled, effectiveRace, characterMarkCount, leadersForFleet, attachedCards, cardTextBlanked, withProjectionStatCache, conditionalAttachedMarkTotal, currentAbility, greatestPreDamage, preDamageAbility, activeAgendaPolicies, tableEnhancements, effectiveTraits } from "../../engine-kernel/src/stats";
 import { HUMAN, NARN, startAction } from "./helpers";
 
 describe("projection-scoped derived values", () => {
+  it("refreshes the Rangers policy between read-only scopes", () => {
+    const engine = startAction(), state = engine.state, catalog = catalogMap();
+    const host = Object.values(state.instances).find(card => card.zone === "innerCircle")!;
+    const definition = [...catalog.values()].find(card => getBehavior(card.behaviorRefsByRuleset[state.manifest.rulesetId])?.enhancement?.rangersIsaPolicy)!;
+    expect(definition).toBeDefined();
+    const source = {...structuredClone(host), id: "rangers-cache-source", definitionId: definition.id, zone: "hand" as CardInstance["zone"], faceDown: false, suppressed: false};
+    state.instances[source.id] = source;
+    const check = (expected: boolean) => {
+      const before = engine.snapshot();
+      expect(activeRangers(state, catalog)).toBe(expected);
+      withProjectionStatCache(state, catalog, () => {
+        expect(activeRangers(state, catalog)).toBe(expected);
+        expect(activeRangers(state, catalog)).toBe(expected);
+      });
+      expect(engine.snapshot()).toEqual(before);
+    };
+    check(false); source.zone = "support"; check(true);
+    source.suppressed = true; check(false);
+    source.suppressed = false; source.faceDown = true; check(false);
+    source.faceDown = false; check(true); source.zone = "discard"; check(false);
+  });
+
   it("keeps race, marks and controlled queries consistent across read-only scopes", () => {
     const engine = startAction(), state = engine.state, catalog = catalogMap();
     const host = Object.values(state.instances).find(card => card.zone === "innerCircle" && card.controllerSeat === HUMAN)!;
