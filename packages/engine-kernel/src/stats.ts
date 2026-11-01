@@ -12,10 +12,10 @@ import {tensionKey} from "./model";
 export function effectiveRace(card: CardInstance, definition: CardDefinition, state?: MatchState, catalog?: Map<string,CardDefinition>): string | null {
   if(state && catalog && definition.primaryType==="character" && definition.printedRace!=="Drakh" && ["support","innerCircle"].includes(card.zone)){
     if(definition.name!=="Ambassador Kosh"){
-      const ruler=Object.values(state.instances).find(source=>source.controllerSeat===card.controllerSeat && ["support","innerCircle"].includes(source.zone) && getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.character?.factionCharacterLoyalty && !cardTextBlanked(state,source,catalog));
+      const ruler=activeStatSources(state).find(source=>source.controllerSeat===card.controllerSeat && ["support","innerCircle"].includes(source.zone) && getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.character?.factionCharacterLoyalty && !cardTextBlanked(state,source,catalog));
       if(ruler)return getBehavior(catalog.get(ruler.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])!.character!.factionCharacterLoyalty!;
     }
-    const source=Object.values(state.instances).find(source=>source.attachedTo===card.id && !source.neutralized && ["support","innerCircle"].includes(source.zone) && !cardTextBlanked(state,source,catalog) && getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.enhancement?.hostRace);
+    const source=blankingAttachments(state,card.id).find(source=>!source.neutralized && ["support","innerCircle"].includes(source.zone) && getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.enhancement?.hostRace && !cardTextBlanked(state,source,catalog));
     if(source)return getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])!.enhancement!.hostRace!;
   }
   if(state && catalog && getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId])?.character?.psiCorpsFactionIdentity && state.factions.some(seat=>seat.seatId===card.controllerSeat && seat.psiCorps) && !cardTextBlanked(state,card,catalog))return "Human";
@@ -151,7 +151,7 @@ export function characterMarkCount(state: MatchState,card:CardInstance,mark:Mark
   const definition = (card: CardInstance) => catalog.get(card.definitionId)!;
   const behavior = (card: CardInstance) => getBehavior(definition(card).behaviorRefsByRuleset[state.manifest.rulesetId]);
   const temporary = (card: CardInstance) => (card.temporaryMarkGrants ?? []).filter(grant => grant.mark === mark && grant.turn >= state.turn).reduce((sum, grant) => sum + grant.amount, 0);
-  const instances = Object.values(state.instances);
+  const instances = activeStatSources(state);
     const bestowed = behavior(card)?.enhancement?.hostGrantsPrintedMarks || behavior(card)?.aftermath?.hostGrantsPrintedMarks;
     const groupBestowed = behavior(card)?.symbolicMarks || behavior(card)?.group?.ambassadorGrantsPrintedMarks || behavior(card)?.group?.entryCharacterMarks;
     if (bestowed && card.attachedTo) return 0;
@@ -159,7 +159,7 @@ export function characterMarkCount(state: MatchState,card:CardInstance,mark:Mark
     let granted = temporary(card) + conditionalAttachedMarkTotal(state, card, mark, catalog);
     if (card.id === seat.ambassadorInstanceId) granted += instances.filter(source => inPlay(source) && source.controllerSeat === seat.seatId &&
       behavior(source)?.group?.ambassadorGrantsPrintedMarks && !cardTextBlanked(state, source, catalog)).reduce((sum, source) => sum + (definition(source).printedMarks[mark] ?? 0), 0);
-    for (const attached of instances) {
+    for (const attached of blankingAttachments(state, card.id)) {
       if (attached.attachedTo !== card.id || !inPlay(attached) || attached.neutralized || !behavior(attached)?.aftermath?.hostGrantsPrintedMarks && cardTextBlanked(state, attached, catalog) || !(behavior(attached)?.aftermath?.hostGrantsPrintedMarks || behavior(attached)?.enhancement?.hostGrantsPrintedMarks || behavior(attached)?.enhancement?.hostMarks)) continue;
       granted += (attached.marks[mark] ?? 0) + (definition(attached).printedMarks[mark] ?? 0) + (behavior(attached)?.enhancement?.hostMarks?.[mark] ?? 0) + temporary(attached);
     }

@@ -794,3 +794,25 @@ All 12 recipient views matched at decisions 800, 1600 and 2000 without changing 
 Validation: 347 targeted tests, including new rollback/receipt-replacement and snapshot-isolation tests, existing damage/discard continuation coverage, five 80-decision deck replays and TypeScript typecheck passed.
 
 Reassessment: continue to prefer narrowly scoped attachment/provider reuse where measured. Greatest-ability result caching remains unproven after prior low-gain trials. Persistent current-ability caching remains a future UI-oriented feature requiring explicit invalidation dependencies, rather than an assumed performance win. No long profile or training run was started or queued.
+
+
+### Promotion and attachment query pass (2026-11-01)
+
+Promotion-cost queries now share a fresh read-only stat scope. The engine-method traversal rooted at promotionCost reached 72 methods without property assignments; regression checks compare scoped and unscoped costs and unchanged state after attachment, suppression, neutralization, controller and sponsor-mode changes. Attachment indexes are also reused for host aftermath restrictions, event protection, attacker attachments and promotion discounts. Provider filtering precedes blanking for promotion-fleet discounts, promotion-trait discounts, rotation restrictions and relevant attack restrictions. Existing exceptions where aftermath effects do not consult blanking remain unchanged.
+
+Baseline: dc98794, frozen at `.b5-experiments/multiplayer/providers-before/source`. Local reports: `providers-cpu-comparison.json`, `providers-views.json`, `providers-deck-check.json`. Same seed-281 11-seat turn-19 snapshot and 40-decision ABBA replay: before 11.499/9.212 seconds, after 10.140/8.607 seconds. Mean elapsed 10.355 to 9.373 seconds (9.5% reduction); CPU 11.602 to 10.586 seconds (8.8% reduction). Commands, final states and run results matched exactly. These short local samples show warmup/order variation and do not establish normal four-player or full-match speedup. Memory was measured in a shared process, not as isolated peaks.
+
+All 12 recipient views matched at saved decisions 800, 1600 and 2000, without mutation. Projection means were approximately unchanged, 4% slower and 4% slower: this pass establishes replay improvement, not projection improvement. Validation: 513 targeted tests across promotion/projection, sponsorship, rotation, attack, aftermath and fleet services; five 80-decision deck replays; typecheck and diff whitespace checks passed. No long run was started or queued.
+
+
+### Race/mark result-cache and controlled-index experiment (2026-11-01)
+
+Tested completed race and mark caches plus per-controller/per-zone indexes inside read-only scopes. Race keys included the definition object; controlled queries returned fresh arrays to preserve caller mutation behavior. This added complexity produced only about 1% reduction on the saved 11-seat replay, and mixed short four-player results. Removed all three trial caches; their local source is retained as `race-cache-trial.ts.txt` for experiment provenance only.
+
+Retained a smaller change: effectiveRace reuses existing active-source/attachment indexes and tests host-race effects before blanking; characterMarkCount reuses active-source and attachment indexes. No new cached actual values or controlled-card cache remains. Existing generation, source activity and blanking semantics are preserved.
+
+Baseline frozen at `.b5-experiments/multiplayer/race-before/source`, including the preceding uncommitted promotion/provider pass. Trial reports use `race-*`; final retained-code reports use `race-index-*`. The 40-decision seed-281 late-game ABBA comparison averaged 9.443 to 9.354 seconds (0.9% less elapsed), CPU 10.859 to 10.633 seconds (2.1% less). Projection comparisons at decisions 800/1600/2000 were approximately 6% faster, 4% faster and unchanged. These small effects and timing variation do not establish a dependable general improvement.
+
+Added short four-player checks using seeds 281 and 293, rotation 0, Human diplomacy/Minbari fleets/Centauri shadows/Non-Aligned coalition. Eighty decisions per run, ABBA within each seed, excluding setup: seed 281 elapsed means 753 to 715 ms, seed 293 654 to 636 ms. CPU means 1086 to 1055 ms and 813 to 774 ms. These are early-match checks, not dense four-player or full-match throughput evidence, and do not exercise every multiplayer faction/rotation. No long run was started.
+
+All traces, complete final states and recipient views matched. Validation: 367 targeted race/mark/contextual-mark/Psi Corps/Drakh/Zathras/projection tests, five duel deck replays and typecheck. New regression coverage compares scoped/unscoped race and marks across loyalty, suppression, control, generation and zone changes, preserves distinct definition inputs and checks controlled-list array isolation. The original persistent-score/cache proposals remain deferred pending stronger evidence.

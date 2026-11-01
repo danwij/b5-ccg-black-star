@@ -2,10 +2,61 @@ import { describe, expect, it } from "vitest";
 import { getBehavior } from "@b5/card-behaviors";
 import { catalogMap } from "@b5/card-catalog";
 import type { CardInstance } from "@b5/engine-kernel";
-import { leadersForFleet, attachedCards, cardTextBlanked, withProjectionStatCache, conditionalAttachedMarkTotal, currentAbility, greatestPreDamage, preDamageAbility, activeAgendaPolicies, tableEnhancements, effectiveTraits } from "../../engine-kernel/src/stats";
+import { controlled, effectiveRace, characterMarkCount, leadersForFleet, attachedCards, cardTextBlanked, withProjectionStatCache, conditionalAttachedMarkTotal, currentAbility, greatestPreDamage, preDamageAbility, activeAgendaPolicies, tableEnhancements, effectiveTraits } from "../../engine-kernel/src/stats";
 import { HUMAN, NARN, startAction } from "./helpers";
 
 describe("projection-scoped derived values", () => {
+  it("keeps race, marks and controlled queries consistent across read-only scopes", () => {
+    const engine = startAction(), state = engine.state, catalog = catalogMap();
+    const host = Object.values(state.instances).find(card => card.zone === "innerCircle" && card.controllerSeat === HUMAN)!;
+    const definition = catalog.get(host.definitionId)!;
+    const read = () => ({race: effectiveRace(host, definition, state, catalog), marks: characterMarkCount(state, host, "shadow", catalog),
+      human: controlled(state, HUMAN).map(card => card.id), inner: controlled(state, HUMAN, "innerCircle").map(card => card.id), narn: controlled(state, NARN).map(card => card.id)});
+    const check = () => {
+      const before = engine.snapshot(), expected = read();
+      withProjectionStatCache(state, catalog, () => {
+        expect(read()).toEqual(expected); expect(read()).toEqual(expected);
+        controlled(state, HUMAN).reverse().pop();
+        controlled(state, HUMAN, "innerCircle").splice(0);
+        expect(read()).toEqual(expected);
+        const alternate = {...definition, printedRace: "Drakh"};
+        expect(effectiveRace(host, alternate, state, catalog)).toBe("Drakh");
+        expect(read()).toEqual(expected);
+      });
+      expect(engine.snapshot()).toEqual(before);
+    };
+    check();
+    host.loyaltyRace = "Narn"; host.marks.shadow = 2; check();
+    host.suppressed = true; check();
+    host.controllerSeat = NARN; host.entryGeneration += 1; check();
+    host.uncontrolledGlobal = true; check();
+    host.zone = "hand"; check();
+  });
+
+  it("refreshes scoped promotion costs after attachment, suppression and pricing changes", () => {
+    const engine = startAction(), state = engine.state, catalog = catalogMap();
+    const host = Object.values(state.instances).find(card => card.zone === "innerCircle" && card.controllerSeat === HUMAN)!;
+    const seat = state.factions.find(faction => faction.seatId === HUMAN)!;
+    const definition = [...catalog.values()].find(card => getBehavior(card.behaviorRefsByRuleset[state.manifest.rulesetId])?.aftermath?.hostPromoteDiscount)!;
+    expect(definition).toBeDefined();
+    const attachment: CardInstance = {...structuredClone(host), id: "promotion-cache-attachment", definitionId: definition.id, zone: "support", attachedTo: host.id};
+    state.instances[attachment.id] = attachment;
+    const check = () => {
+      const before = engine.snapshot();
+      const expected = engine["calculatePromotionCost"](seat, host);
+      expect(engine["promotionCost"](seat, host)).toBe(expected);
+      expect(engine["promotionCost"](seat, host)).toBe(expected);
+      expect(engine.snapshot()).toEqual(before);
+    };
+    check();
+    attachment.neutralized = true; check();
+    attachment.neutralized = false; attachment.suppressed = true; check();
+    attachment.attachedTo = null; check();
+    host.controllerSeat = NARN; check();
+    host.sponsorActionMode = "affirm-alliance"; check();
+    attachment.zone = "discard"; check();
+  });
+
   it("rebuilds relationship indexes after leadership, attachment and zone changes", () => {
     const engine = startAction(), state = engine.state, catalog = catalogMap();
     const host = Object.values(state.instances).find(card => card.zone === "innerCircle")!;

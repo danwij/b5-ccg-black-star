@@ -4145,8 +4145,8 @@ export class Engine {
     return controlled(this.state,actor).some(card=>this.markedFleetDuty(card));
   }
   private canRotateCard(card: CardInstance, actor = card.controllerSeat, purpose:"cost"|"attack"|"repair"|"support"|"oppose"|"effect"="cost", conflict?:ConflictState): boolean {
-    if(purpose!=="effect" && !this.hostTextBlanked(card)){
-      const fleet=this.behavior(card)?.fleet;
+    const fleet=this.behavior(card)?.fleet;
+    if(purpose!=="effect" && (fleet?.rotationOnlyAttackRepairOrMarkedSupport || fleet?.markedSupportPriority) && !this.hostTextBlanked(card)){
       if(fleet?.rotationOnlyAttackRepairOrMarkedSupport && purpose!=="attack" && purpose!=="repair" && !(purpose==="support" && conflict && this.markedFleetSupport(card,conflict)))return false;
       if(purpose!=="support" && fleet?.markedSupportPriority && this.markedFleetDuty(card))return false;
     }
@@ -8094,7 +8094,7 @@ export class Engine {
     if (!targetId || targetKind === "faction") return false;
     const target = this.state.instances[targetId] ?? this.state.instances[this.state.conflicts.find(conflict => conflict.id === targetId)?.cardInstanceId ?? ""];
     if(target && this.inPlay(target) && !this.hostTextBlanked(target) && this.behavior(target)?.enhancement?.untargetableByEvents)return true;
-    return !!target && actor !== target.controllerSeat && Object.values(this.state.instances).some(source => source.attachedTo === target.id && this.inPlay(source) && !source.neutralized && !this.hostTextBlanked(source) && this.behavior(source)?.enhancement?.protectHostFromOtherEvents);
+    return !!target && actor !== target.controllerSeat && attachedCards(this.state, target.id).some(source => this.inPlay(source) && !source.neutralized && this.behavior(source)?.enhancement?.protectHostFromOtherEvents && !this.hostTextBlanked(source));
   }
 
   private fleetDamageRemovalBlocked(card:CardInstance):boolean{return this.inPlay(card) && !!this.behavior(card)?.fleet?.damageRemovalBlocked && !this.hostTextBlanked(card);}
@@ -12565,7 +12565,7 @@ export class Engine {
     this.openAftermath();
   }
 
-  private promotionFleetCandidates(actor:string,card:CardInstance):CardInstance[]{if(card.alternatePrice || card.sponsorActionMode==="seductive")return [];return controlled(this.state,actor).filter(source=>{const spec=!this.hostTextBlanked(source)?this.behavior(source)?.fleet?.promotionRotationDiscount:undefined;return !!spec && this.inPlay(source) && !source.neutralized && !source.rotated && source.neutralizedAtTurn!==this.state.turn && this.canRotateCard(source,actor) && spec.traits.some(trait=>hasCharacterTrait(card,this.def(card),trait,this.state,this.deps.catalog));});}
+  private promotionFleetCandidates(actor:string,card:CardInstance):CardInstance[]{if(card.alternatePrice || card.sponsorActionMode==="seductive")return [];return controlled(this.state,actor).filter(source=>{const spec=this.behavior(source)?.fleet?.promotionRotationDiscount;return !!spec && this.inPlay(source) && !source.neutralized && !source.rotated && source.neutralizedAtTurn!==this.state.turn && !this.hostTextBlanked(source) && this.canRotateCard(source,actor) && spec.traits.some(trait=>hasCharacterTrait(card,this.def(card),trait,this.state,this.deps.catalog));});}
   private promotionFleetSaving(actor:string,card:CardInstance):number{const choice=card.promotionFleetChoice;if(choice && (choice.turn!==this.state.turn || choice.subjectGeneration!==card.entryGeneration))return 0;const candidates=this.promotionFleetCandidates(actor,card).filter(c=>!choice || choice.id===c.id && choice.generation===c.entryGeneration);return Math.max(0,...candidates.map(c=>this.behavior(c)!.fleet!.promotionRotationDiscount!.amount));}
   private beginPromote(actor: string, instanceId: string): void {
     this.state.acolyteUses = undefined;
@@ -16308,6 +16308,10 @@ export class Engine {
   }
 
   private promotionCost(seat: FactionState, card: CardInstance,sponsorId?:string): number {
+    return withProjectionStatCache(this.state, this.deps.catalog, () => this.calculatePromotionCost(seat, card, sponsorId));
+  }
+
+  private calculatePromotionCost(seat: FactionState, card: CardInstance, sponsorId?: string): number {
     if(card.alternatePrice?.kind==="fixed-promotion")return this.fixedPromotionEligible(seat,card)?this.behavior(card)!.character!.fixedPromotionWithPsiCopAmbassador!:Infinity;
     const definition = this.def(card);
     const base = definition.printedCost ?? 0;
@@ -16317,22 +16321,21 @@ export class Engine {
     const locationDiscount=!this.hostTextBlanked(card)?this.behavior(card)?.character?.promotionDiscountWithRacialLocation:undefined;
     if(locationDiscount && controlled(this.state,seat.seatId).some(source=>this.inPlay(source) && this.def(source).primaryType==="location" && this.race(source)===locationDiscount.race && (!locationDiscount.nonHomeworld || !this.isHomeworld(source))))cost-=locationDiscount.amount;
     const namedDiscount=!this.hostTextBlanked(card)?this.behavior(card)?.character?.promotionDiscountWithNamedAttachment:undefined;
-    if(namedDiscount && Object.values(this.state.instances).some(source=>source.attachedTo===card.id && this.inPlay(source) && this.def(source).name===namedDiscount.name))cost-=namedDiscount.amount;
-    const ignoredTraits = new Set(controlled(this.state, seat.seatId).filter(source => this.inPlay(source) && !source.neutralized && !this.hostTextBlanked(source))
+    if(namedDiscount && attachedCards(this.state, card.id).some(source=>this.inPlay(source) && this.def(source).name===namedDiscount.name))cost-=namedDiscount.amount;
+    const ignoredTraits = new Set(controlled(this.state, seat.seatId).filter(source => this.inPlay(source) && !source.neutralized && this.behavior(source)?.group?.promotionIgnoreInnerCircleTrait && !this.hostTextBlanked(source))
       .map(source => this.behavior(source)?.group?.promotionIgnoreInnerCircleTrait).filter((trait): trait is string => Boolean(trait)));
     const ignored=new Set<string>();
     for(const policy of activeAgendaPolicies(this.state,seat.seatId,this.deps.catalog))if(policy.promotionIgnoreAllInnerCircleTrait)for(const c of controlled(this.state,seat.seatId,"innerCircle"))if(this.effectiveBoldTraits(c).some(t=>t.toLowerCase().includes(policy.promotionIgnoreAllInnerCircleTrait!.toLowerCase())))ignored.add(c.id);
     for(const trait of ignoredTraits){const has=(c:CardInstance)=>this.effectiveBoldTraits(c).some(t=>t.toLowerCase().includes(trait.toLowerCase()));if(has(card))for(const other of controlled(this.state,seat.seatId,"innerCircle"))if(other.id!==card.id&&has(other))ignored.add(other.id);}
     cost-=ignored.size;
-    for (const attached of Object.values(this.state.instances)) {
-      if (attached.attachedTo !== card.id) continue;
+    for (const attached of attachedCards(this.state, card.id)) {
       if (attached.neutralized || (attached.zone !== "support" && attached.zone !== "innerCircle")) continue;
       const discount = this.behavior(attached)?.aftermath?.hostPromoteDiscount ?? 0;
       cost -= discount;
     }
     const ambassadorPayer=card.sponsorActionMode==="affirm-alliance"?this.ambassadorCard(seat):undefined;
     const candidates=card.sponsorActionMode==="affirm-alliance"?(ambassadorPayer?[ambassadorPayer]:[]):sponsorId?[this.state.instances[sponsorId]].filter((c):c is CardInstance=>!!c):this.legalSponsors(seat,"promote");
-    const saving=hasCharacterTrait(card,definition,"Psi Corps",this.state,this.deps.catalog)?Math.max(0,...candidates.filter(source=>source.controllerSeat===seat.seatId && !this.hostTextBlanked(source) && this.behavior(source)?.character?.promoteCorpsDiscountPerInnerCirclePsiCop).map(()=>controlled(this.state,seat.seatId,"innerCircle").filter(c=>hasCharacterTrait(c,this.def(c),"Psi Cop",this.state,this.deps.catalog)).length)):0;
+    const saving=hasCharacterTrait(card,definition,"Psi Corps",this.state,this.deps.catalog)?Math.max(0,...candidates.filter(source=>source.controllerSeat===seat.seatId && this.behavior(source)?.character?.promoteCorpsDiscountPerInnerCirclePsiCop && !this.hostTextBlanked(source)).map(()=>controlled(this.state,seat.seatId,"innerCircle").filter(c=>hasCharacterTrait(c,this.def(c),"Psi Cop",this.state,this.deps.catalog)).length)):0;
     return Math.max(0, cost + this.factionCostDelta(seat, definition, true, this.race(card),card) - this.nextSponsorDiscount(seat.seatId)-saving-this.promotionFleetSaving(seat.seatId,card));
   }
 
@@ -16361,10 +16364,9 @@ export class Engine {
       | "hostLedFleetsCannotAttack"
       | "hostLedFleetsBlockedInControllerInitiated",
   ): boolean {
-    for (const attached of Object.values(this.state.instances)) {
-      if (attached.attachedTo !== card.id) continue;
+    for (const attached of attachedCards(this.state, card.id)) {
       if (attached.neutralized || (attached.zone !== "support" && attached.zone !== "innerCircle")) continue;
-      if ((flag!=="hostCannotAct" || !this.hostTextBlanked(attached)) && this.behavior(attached)?.aftermath?.[flag]) return true;
+      if (this.behavior(attached)?.aftermath?.[flag] && (flag!=="hostCannotAct" || !this.hostTextBlanked(attached))) return true;
     }
     return false;
   }
@@ -16945,9 +16947,9 @@ export class Engine {
   private cannotBeAttacked(card: CardInstance, attacker?: CardInstance): boolean {
     if(attacker && this.state.conflicts.some(c=>["initiated","resolved"].includes(c.status) && !c.declarationBlankedAtReveal && getBehavior(c.behaviorId)?.conflict?.attacksOnlyByWarFleets && c.commitments.some(e=>e.instanceId===card.id && (e.entryGeneration===undefined || e.entryGeneration===card.entryGeneration) && actionActive(this.state,e.cardActionId))) && (this.def(attacker).primaryType!=="fleet" || !this.warEnemySeats(attacker.controllerSeat).includes(card.controllerSeat)))return true;
 
-    if(attacker && this.def(card).primaryType==="character" && Object.values(this.state.instances).some(source=>source.attachedTo===attacker.id && source.convertedCardType==="enhancement" && this.inPlay(source) && !this.hostTextBlanked(source) && this.behavior(source)?.enhancement?.hostCannotAttackControllerCharacters && source.controllerSeat===card.controllerSeat))return true;
+    if(attacker && this.def(card).primaryType==="character" && attachedCards(this.state, attacker.id).some(source=>source.convertedCardType==="enhancement" && source.controllerSeat===card.controllerSeat && this.inPlay(source) && this.behavior(source)?.enhancement?.hostCannotAttackControllerCharacters && !this.hostTextBlanked(source)))return true;
     if(attacker && this.def(card).primaryType==="character" && (attacker.combatRestrictions??[]).some(effect=>effect.kind==="no-attacks-on-actor-characters" && effect.protectedSeat===card.controllerSeat && effect.generation===attacker.entryGeneration && effect.untilTurn>=this.state.turn && actionActive(this.state,effect.cardActionId)))return true;
-    if(attacker && !this.hostTextBlanked(attacker) && this.behavior(attacker)?.character?.cannotAttackPsiCorps && this.instancePsiCorps(card))return true;
+    if(attacker && this.behavior(attacker)?.character?.cannotAttackPsiCorps && !this.hostTextBlanked(attacker) && this.instancePsiCorps(card))return true;
     if (!this.hostTextBlanked(card)) {
       if (this.behavior(card)?.fleet?.cannotBeAttacked) return true;
       if(this.behavior(card)?.fleet?.sameSideFleetAura?.protectSource && sameSideFleetPeers(this.state,card,this.deps.catalog).length>0)return true;
