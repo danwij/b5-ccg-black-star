@@ -10,6 +10,7 @@ import {
   Engine,
   HemisphericLight,
   MeshBuilder,
+  RenderTargetTexture,
   Scene,
   ShadowGenerator,
   StandardMaterial,
@@ -134,6 +135,7 @@ export class TablePreviewScreen {
   };
   private engine: Engine | null = null;
   private scene: Scene | null = null;
+  private shadowMap: RenderTargetTexture | null = null;
   private camera: ArcRotateCamera | null = null;
   private ui: AdvancedDynamicTexture | null = null;
   private state: DemoState | null = null;
@@ -149,7 +151,7 @@ export class TablePreviewScreen {
   private nameText: TextBlock | null = null;
   private countText: TextBlock | null = null;
   private readonly influenceAnchors = new Map<InfluenceKey, AbstractMesh>();
-  private influenceStyle: "models" | "plaques" = "models";
+  private influenceStyle: "models" | "plaques" = "plaques";
   private readonly influencePlaques = new Map<InfluenceKey, InfluencePlaque>();
   private station: ReturnType<typeof buildBabylonStation> | null = null;
   private readonly influenceCounters = new Map<InfluenceKey, InfluenceCounter>();
@@ -339,6 +341,7 @@ export class TablePreviewScreen {
     for (const plaque of this.influencePlaques.values()) plaque.dispose();
     this.influencePlaques.clear();
     this.scene?.dispose();
+    this.shadowMap = null;
     this.influenceAnchors.clear();
     this.station = null;
     this.starAmbience = null;
@@ -553,6 +556,10 @@ export class TablePreviewScreen {
     shadows.blurKernel = 24;
     shadows.darkness = 0.4;
     shadows.bias = 0.002;
+    this.shadowMap = shadows.getShadowMap();
+    // Only card edges cast shadows. Reuse the full-quality blurred map while
+    // they are still; every pose, visibility or camera change invalidates it.
+    if (this.shadowMap) this.shadowMap.refreshRate = RenderTargetTexture.REFRESHRATE_RENDER_ONCE;
 
     this.buildTable(scene);
     this.starAmbience = new StarAmbience(scene);
@@ -647,6 +654,7 @@ export class TablePreviewScreen {
           // the source is hidden, so browsing cards remains stable.
           mesh.isVisible = false;
         }
+        this.shadowMap?.resetRefreshCounter();
       }
     }
     if (this.nameText) this.nameText.text = card.name;
@@ -657,6 +665,7 @@ export class TablePreviewScreen {
   }
 
   private restorePreviewSource(): void {
+    if (this.hiddenPreviewSource.size) this.shadowMap?.resetRefreshCounter();
     for (const [mesh, visible] of this.hiddenPreviewSource) mesh.isVisible = visible;
     this.hiddenPreviewSource.clear();
   }
@@ -1082,6 +1091,7 @@ export class TablePreviewScreen {
     const nodes = this.nodes.get(instanceId);
     const card = this.state?.cards.find((entry) => entry.instanceId === instanceId);
     if (!nodes || !card || !this.state) return;
+    this.shadowMap?.resetRefreshCounter();
     nodes.root.position.set(pose.position.x, pose.position.y, pose.position.z);
     nodes.root.rotation.set(pose.rotation.x, pose.rotation.y, pose.rotation.z);
     const size = pose.scale ?? 1;
@@ -1113,6 +1123,7 @@ export class TablePreviewScreen {
   private applyCamera(): void {
     const camera = this.camera;
     if (!camera) return;
+    this.shadowMap?.resetRefreshCounter();
     const frame = this.cameraFrame;
     camera.target.copyFromFloats(frame.target.x, frame.target.y, frame.target.z);
     camera.alpha = frame.alpha;
