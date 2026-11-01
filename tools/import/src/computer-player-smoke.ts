@@ -30,7 +30,7 @@ export function createComputerSmokeMatch(seed = 7, options: ComputerMatchOptions
     return { saved, deck, secondaryAmbassador: saved.secondaryAmbassador ? playablePrinting(`owner:${saved.secondaryAmbassador}`) : undefined, ambassador: playablePrinting(`owner:${saved.ambassador}`), opening: saved.opening.map((id: number) => playablePrinting(`owner:${id}`)) as string[] };
   };
   const human = load("human-diplomacy"), opponent = options.opponentDeckId ? load(options.opponentDeckId) : undefined;
-  if (opponent?.saved.conversion) throw new Error("This benchmark does not yet support conversion setup.");
+  // Conversion decks use their ordinary opening; the agent must convert through legal play.
   const packages = [...new Set<string>([...DEFAULT_SELECTION, ...human.saved.requiredPackages, ...(opponent?.saved.requiredPackages ?? [])])];
   const manifest = resolvePackages(packages, PRODUCT_REGISTRY, { cardSemanticsHash: "computer-smoke-local-catalog" });
   const factions = [

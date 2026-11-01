@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { catalogMap } from "@b5/card-catalog";
 import type { CardInstance } from "@b5/engine-kernel";
-import { cardTextBlanked, withProjectionStatCache } from "../../engine-kernel/src/stats";
+import { cardTextBlanked, withProjectionStatCache, conditionalAttachedMarkTotal, currentAbility } from "../../engine-kernel/src/stats";
 import { HUMAN, NARN, startAction } from "./helpers";
 
 describe("projection-scoped derived values", () => {
@@ -66,5 +66,37 @@ describe("projection-scoped derived values", () => {
     check(true);
     source.zone = "discard";
     check(false);
+    source.zone = "support";
+    source.attachedTo = "another-host";
+    check(false);
+    source.attachedTo = host.id;
+    check(true);
+    source.suppressed = true;
+    check(false);
+    source.suppressed = false;
+    check(true);
+    delete engine.state.instances[source.id];
+    check(false);
+  });
+
+  it("ends derived-stat scopes before leader suppression, damage, attachment and zone changes", () => {
+    const engine=startAction(),catalog=catalogMap(),state=engine.state;
+    const host=Object.values(state.instances).find(card=>card.zone==="innerCircle")!;
+    const leaderDefinition=[...catalog.values()].find(card=>card.behaviorRefsByRuleset[state.manifest.rulesetId]==="character.natoth-strife")!;
+    expect(leaderDefinition).toBeDefined();
+    const leader:CardInstance={...structuredClone(host),id:"mark-leader",definitionId:leaderDefinition.id,leaderOf:host.id,zone:"support" as const};
+    state.instances[leader.id]=leader;
+    const marks=()=>conditionalAttachedMarkTotal(state,host,"strife",catalog);
+    expect(marks()).toBe(1);
+    leader.suppressed=true;expect(marks()).toBe(0);
+    leader.suppressed=false;expect(marks()).toBe(1);
+    leader.neutralized=true;expect(marks()).toBe(0);
+    leader.neutralized=false;leader.leaderOf=null;expect(marks()).toBe(0);
+    leader.leaderOf=host.id;expect(marks()).toBe(1);
+    const definition=catalog.get(host.definitionId)!;
+    const ability=()=>currentAbility(state,host,definition,"diplomacy",catalog);
+    const before=ability();host.normalDamage=1;expect(ability()).toBe(Math.max(0,before-1));
+    host.normalDamage=0;expect(ability()).toBe(before);
+    host.zone="discard";expect(marks()).toBe(0);
   });
 });

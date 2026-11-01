@@ -3,6 +3,17 @@ import { describe, expect, it } from "vitest";
 import { createComputerSmokeMatch, playablePrinting, runComputerSmoke } from "./computer-player-smoke";
 
 describe("curated computer-player smoke setup", () => {
+  it.each([false, true])("opens Drakh as Centauri without pre-conversion, reversed=%s", reverseSeats => {
+    const engine = createComputerSmokeMatch(227, {opponentDeckId:"drakh-pawns", reverseSeats});
+    const seat = engine.state.factions.find(f => f.seatId === "narn")!;
+    expect(seat.race).toBe("Centauri");
+    expect(seat.drakh).toBeFalsy();
+    expect(seat.designations).not.toContain("drakh");
+    expect(engine.state.instances[seat.ambassadorInstanceId!].definitionId).toBe("owner:820");
+    expect(engine.project("narn").hand.some(card => card.definitionId === "owner:286")).toBe(true);
+    expect(Object.values(engine.state.instances).filter(card => card.ownerSeat === "narn")).toHaveLength(60);
+  });
+
   it.each([false, true])("uses the starting Neroon printing for Minbari Home, reversed=%s", reverseSeats => {
     const engine = createComputerSmokeMatch(109, { opponentDeckId: "minbari-home-warriors", reverseSeats });
     const faction = engine.state.factions.find(f => f.seatId === "narn")!;

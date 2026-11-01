@@ -66,12 +66,15 @@ export function elderFleetAssaultActive(state: MatchState, source: CardInstance,
 
 /** Source-bestowed participation and leadership marks, never permanent tokens. */
 export function conditionalAttachedMarkTotal(state: MatchState, host: CardInstance, mark: MarkName, catalog: Map<string, CardDefinition>): number {
+  // Reuse blanking checks only within this synchronous read; never across mutations.
+  if (projectionBlanking.get(state)?.catalog !== catalog) return withProjectionStatCache(state, catalog, () => conditionalAttachedMarkTotal(state, host, mark, catalog));
   if (host.zone !== "support" && host.zone !== "innerCircle") return 0;
   const definition=catalog.get(host.definitionId)!;
   const own=getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId])?.character?.selfTraitMark;
   const ownAmount=own?.mark===mark && !cardTextBlanked(state,host,catalog) && hasCharacterTrait(host,definition,own.trait,state,catalog)?own.amount:0;
   const leading = Object.values(state.instances).reduce((sum, source) => {
-    if (source.neutralized || cardTextBlanked(state, source, catalog) || !ledFleetIds(state, source).includes(host.id)) return sum;
+    // Most cards do not lead this host. Avoid an expensive text-blanking scan for them.
+    if (source.neutralized || !ledFleetIds(state, source).includes(host.id) || cardTextBlanked(state, source, catalog)) return sum;
     const effect = getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.character?.ledFleetMark;
     return sum + (effect?.mark === mark ? effect.amount : 0);
   }, 0);
@@ -642,6 +645,8 @@ export function sameSideFleetPeers(state:MatchState,source:CardInstance,catalog:
 }
 
 export function preDamageAbility(state: MatchState, card: CardInstance, definition: CardDefinition, ability: AbilityName, catalog: Map<string, CardDefinition>, checkingTargets?: ReadonlySet<string>): number {
+  // Reuse blanking checks only within this synchronous read; never across mutations.
+  if (projectionBlanking.get(state)?.catalog !== catalog) return withProjectionStatCache(state, catalog, () => preDamageAbility(state, card, definition, ability, catalog, checkingTargets));
   if(card.abilityZeroUntilTurn?.[ability]===state.turn)return 0;
   // R2 Nowhere But Down, 12 August 1999: positive card bonuses have no effect while targeted.
   const blocksIncrease = Object.values(state.instances).some(source => source.attachedTo === card.id && !source.neutralized && (source.zone === "support" || source.zone === "innerCircle") && !cardTextBlanked(state, source, catalog) && getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.aftermath?.hostCannotIncreaseAbilitiesExceptHealing);
@@ -1031,8 +1036,9 @@ export function declarationBlanks(state:MatchState,card:CardInstance,catalog:Map
   return Object.values(state.instances).some(source=>["support","innerCircle"].includes(source.zone) && !source.faceDown && getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.enhancement?.declarationOfPrinciples && !cardTextBlanked(state,source,catalog));
 }
 function zathrasTextRestored(state:MatchState,card:CardInstance):boolean{return Boolean(state.zathrasEffects?.some(effect=>{const source=state.instances[effect.sourceId];return effect.kind==="restore-text" && effect.target===card.id && effect.targetGeneration===card.entryGeneration && actionActive(state,effect.cardActionId) && source && source.entryGeneration===effect.sourceGeneration && ["support","innerCircle"].includes(source.zone) && !source.neutralized && (()=>{const action=state.sourceActions?.find(a=>a.id===effect.cardActionId);return action?.preserved || source.rotated && (!action || action.rotationSequence===source.rotationSequence);})();}));}
-// Projection is a synchronous, read-only traversal. Never retain derived results across it.
-const projectionBlanking = new WeakMap<MatchState, { catalog: Map<string, CardDefinition>; values: Map<CardInstance, boolean> }>();
+// Projection and individual stat calculations are synchronous, read-only traversals.
+// Never retain derived results or attachment indexes across one of these scopes.
+const projectionBlanking = new WeakMap<MatchState, { catalog: Map<string, CardDefinition>; values: Map<CardInstance, boolean>; attachments?: Map<string | null | undefined, CardInstance[]> }>();
 
 export function withProjectionStatCache<T>(state: MatchState, catalog: Map<string, CardDefinition>, read: () => T): T {
   const previous = projectionBlanking.get(state);
@@ -1056,16 +1062,30 @@ export function cardTextBlanked(state: MatchState, card: CardInstance, catalog: 
   return value;
 }
 
+/** Index only structural attachment relationships inside a read-only scope. */
+function blankingAttachments(state: MatchState, hostId: string | null | undefined): CardInstance[] {
+  const scope = projectionBlanking.get(state);
+  if (!scope) return Object.values(state.instances).filter(source => source.attachedTo === hostId);
+  if (!scope.attachments) {
+    scope.attachments = new Map();
+    for (const source of Object.values(state.instances)) {
+      const attached = scope.attachments.get(source.attachedTo) ?? [];
+      attached.push(source); scope.attachments.set(source.attachedTo, attached);
+    }
+  }
+  return scope.attachments.get(hostId) ?? [];
+}
+
 function uncachedCardTextBlanked(state: MatchState, card: CardInstance, catalog: Map<string, CardDefinition>): boolean {
   if(zathrasTextRestored(state,card))return false;
   if(cardIrrevocable(state,card,catalog))return false;
-  if(card.zone==="agenda" && Object.values(state.instances).some(source=>["support","innerCircle"].includes(source.zone) && source.attachedTo===state.factions.find(f=>f.seatId===card.controllerSeat)?.ambassadorInstanceId && getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.aftermath?.disruptHostFactionAgenda && !cardTextBlanked(state,source,catalog)))return true;
+  if(card.zone==="agenda" && blankingAttachments(state,state.factions.find(f=>f.seatId===card.controllerSeat)?.ambassadorInstanceId).some(source=>["support","innerCircle"].includes(source.zone) && source.attachedTo===state.factions.find(f=>f.seatId===card.controllerSeat)?.ambassadorInstanceId && getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.aftermath?.disruptHostFactionAgenda && !cardTextBlanked(state,source,catalog)))return true;
   if(card.neutralized && card.neutralizationBlanking?.some(effect=>effect.generation===card.entryGeneration && effect.sequence===card.neutralizedAtSequence))return true;
   if(declarationBlanks(state,card,catalog))return true;
   const inherentCaptureException=card.capturedFromSeat && card.suppressedUntilTurn===null && getBehavior(catalog.get(card.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.location?.usableTextWhileCaptured;
-  const restoredCapture = inherentCaptureException || card.capturedFromSeat && card.suppressedUntilTurn === null && Object.values(state.instances).some(source => source.attachedTo === card.id && (source.zone === "support" || source.zone === "innerCircle") && !source.neutralized && !cardTextBlanked(state, source, catalog) && getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.enhancement?.restoreCapturedLocationText);
+  const restoredCapture = inherentCaptureException || card.capturedFromSeat && card.suppressedUntilTurn === null && blankingAttachments(state,card.id).some(source => source.attachedTo === card.id && (source.zone === "support" || source.zone === "innerCircle") && !source.neutralized && !cardTextBlanked(state, source, catalog) && getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.enhancement?.restoreCapturedLocationText);
   if ((card.suppressed && !restoredCapture && actionGrantAmount(state,card,"clearSuppression")===0) || card.textSuppressions?.some(effect => effect.generation === card.entryGeneration && actionActive(state, effect.cardActionId) && effect.turn >= state.turn)) return true;
-  return Object.values(state.instances).some((source) => {
+  return blankingAttachments(state,card.id).some((source) => {
     if (source.attachedTo !== card.id || source.neutralized || ((source.suppressed || source.textSuppressions?.some(effect => effect.generation === source.entryGeneration && actionActive(state,effect.cardActionId) && effect.turn >= state.turn)) && !zathrasTextRestored(state,source)) || (source.zone !== "support" && source.zone !== "innerCircle")) return false;
     const definition = catalog.get(source.definitionId);
     return Boolean(definition && getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId])?.enhancement?.blankHostWhileAttached);
@@ -1084,6 +1104,8 @@ export function effectiveBabylonInfluence(state: MatchState, catalog: Map<string
 }
 
 export function currentAbility(state: MatchState, card: CardInstance, definition: CardDefinition, ability: AbilityName, catalog: Map<string, CardDefinition>): number {
+  // Reuse blanking checks only within this synchronous read; never across mutations.
+  if (projectionBlanking.get(state)?.catalog !== catalog) return withProjectionStatCache(state, catalog, () => currentAbility(state, card, definition, ability, catalog));
   if (card.neutralized || card.zeroed) return 0;
   if (hostZeroHighestAbility(state, card, definition, ability, catalog)) return 0;
   const behavior = getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId]);

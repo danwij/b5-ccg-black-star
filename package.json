@@ -27,7 +27,9 @@
     "triage:cards": "tsx tools/import/src/triage.ts",
     "inventory:blocked": "tsx tools/import/src/blocked-inventory.ts",
     "backlog:cards": "tsx tools/import/src/card-backlog.ts",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "benchmark:computer:profiles": "tsx tools/import/src/compare-computer-profiles.ts",
+    "tune:computer": "tsx tools/import/src/tune-computer-weights.ts"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",

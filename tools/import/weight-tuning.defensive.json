@@ -1,0 +1,133 @@
+{
+  "schema": "b5.weight-tuning.v1",
+  "seed": 7331,
+  "hours": 8,
+  "evaluationMinutes": 60,
+  "generations": 4,
+  "population": 6,
+  "eliteFraction": 0.34,
+  "smoothing": 0.6,
+  "initialSigma": 0.25,
+  "minimumSigma": 0.08,
+  "dimensions": [
+    {
+      "group": "actions",
+      "key": "attack",
+      "min": 0.65,
+      "max": 1.5
+    },
+    {
+      "group": "actions",
+      "key": "declare",
+      "min": 0.65,
+      "max": 1.5
+    },
+    {
+      "group": "actions",
+      "key": "support",
+      "min": 0.65,
+      "max": 1.5
+    },
+    {
+      "group": "actions",
+      "key": "oppose",
+      "min": 1,
+      "max": 1.8
+    },
+    {
+      "group": "actions",
+      "key": "heal",
+      "min": 1,
+      "max": 1.8
+    },
+    {
+      "group": "actions",
+      "key": "repair",
+      "min": 1,
+      "max": 1.8
+    },
+    {
+      "group": "actions",
+      "key": "sponsor",
+      "min": 0.65,
+      "max": 1.5
+    },
+    {
+      "group": "actions",
+      "key": "build",
+      "min": 0.65,
+      "max": 1.5
+    }
+  ],
+  "initial": {
+    "schema": "b5.computer-profile.v1",
+    "id": "defensive",
+    "revision": 1,
+    "actions": {
+      "heal": 1.2,
+      "repair": 1.2,
+      "oppose": 1.15
+    },
+    "factors": {}
+  },
+  "baseline": {
+    "schema": "b5.computer-profile.v1",
+    "id": "balanced",
+    "revision": 1,
+    "actions": {},
+    "factors": {}
+  },
+  "trainSeeds": [
+    227,
+    229,
+    233,
+    239,
+    241,
+    251,
+    257,
+    263,
+    269,
+    271,
+    277,
+    281,
+    283,
+    293,
+    307,
+    311
+  ],
+  "heldOutSeeds": [
+    1009,
+    1013,
+    1019,
+    1021,
+    1031,
+    1033,
+    1039,
+    1049,
+    1051,
+    1061,
+    1063,
+    1069,
+    1087,
+    1091,
+    1093,
+    1097
+  ],
+  "decks": [
+    "minbari-fleets",
+    "centauri-home-intrigue",
+    "psi-corps-control",
+    "drakh-pawns"
+  ],
+  "policy": "heuristic",
+  "limit": 1200,
+  "budget": {
+    "maxSteps": 8,
+    "deadlineMs": 5000
+  },
+  "minimumCompletion": 1,
+  "seedsPerGeneration": 4,
+  "cooldownMs": 2000,
+  "evaluationCooldownMs": 0,
+  "playersPerGame": 2
+}

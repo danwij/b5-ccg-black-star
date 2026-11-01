@@ -14,6 +14,39 @@ function request(view: SeatObservation, ids: string[], kind = "action", min = 1,
 const choice = async (input: ReturnType<typeof request>) => (await agent().decide(input)).command.args.optionIds;
 
 describe("heuristic player", () => {
+  it("chooses a new Pawn and the stronger offered participation ability", async () => {
+    const view=startAction().project(HUMAN);
+    const input=request(view,["existing","new"],"target");
+    input.decision.options[0].pawnTarget={alreadyPawn:true};input.decision.options[1].pawnTarget={alreadyPawn:false};
+    expect(await choice(input)).toEqual(["new"]);
+    const card=view.cards.find(c=>c.controllerSeat===HUMAN)!;card.abilities={intrigue:2,psi:6};
+    const abilities=request(view,["intrigue:intrigue:full","psi:psi:full"],"list");abilities.decision.sourceRef=card.viewRef;
+    expect(await choice(abilities)).toEqual(["psi:psi:full"]);
+    const spent=request(view,["drakh-pawn-conflict:agenda:1","pass"]);spent.decision.options[0].targetRefs=[];
+    expect(await choice(spent)).toEqual(["pass"]);
+  });
+
+  it("weighs conversion cost and refuses to sacrifice a near standard victory", async () => {
+    const view=startAction().project(HUMAN),own=view.factions.find(f=>f.seatId===HUMAN)!;
+    const def=catalogMap().get("owner:286")!;
+    view.hand=[{...view.hand[0],viewRef:"convert",definitionId:def.id,primaryType:"character",printedCost:7,abilities:def.printedAbilities}];
+    own.availableInfluence=10;own.influenceRating=10;own.power=10;
+    const input=request(view,["drakh:convert","pass"]);
+    input.decision.options[0].sponsorshipQuotes=[{sponsorRef:"sponsor",cost:7}];
+    expect(await choice(input)).toEqual(["drakh:convert"]);
+    own.power=19;
+    expect(await choice(input)).toEqual(["pass"]);
+  });
+
+  it("chooses only offered search identities and values a missing Drakh victory agenda", async () => {
+    const view=startAction().project(HUMAN);view.factions.find(f=>f.seatId===HUMAN)!.designations=["drakh"];
+    const input=request(view,["none","agenda","ambassador"],"list");
+    input.decision.cardSearch={stage:"select",candidates:[{optionId:"agenda",definitionId:"owner:1508"},{optionId:"ambassador",definitionId:"owner:1607"}]};
+    expect(await choice(input)).toEqual(["agenda"]);
+    input.decision.cardSearch=undefined;
+    expect(await choice(input)).toEqual(["none"]);
+  });
+
   it("holds an unsupported military conflict instead of counting a location's defensive Military", async () => {
     const view = startAction().project(HUMAN);
     const definition = [...catalogMap().values()].find(card => card.behaviorRefsByRuleset[view.manifest.rulesetId] === "conflict.annex-neutral-world")!;

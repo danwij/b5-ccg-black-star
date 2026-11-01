@@ -1,0 +1,111 @@
+{
+  "jobs": [
+    {
+      "seed": 239,
+      "deck": "minbari-fleets",
+      "reverseSeats": true
+    },
+    {
+      "seed": 229,
+      "deck": "psi-corps-control",
+      "reverseSeats": true
+    },
+    {
+      "seed": 233,
+      "deck": "minbari-fleets",
+      "reverseSeats": false
+    },
+    {
+      "seed": 233,
+      "deck": "centauri-home-intrigue",
+      "reverseSeats": true
+    },
+    {
+      "seed": 227,
+      "deck": "minbari-fleets",
+      "reverseSeats": false
+    },
+    {
+      "seed": 239,
+      "deck": "centauri-home-intrigue",
+      "reverseSeats": false
+    },
+    {
+      "seed": 227,
+      "deck": "centauri-home-intrigue",
+      "reverseSeats": true
+    },
+    {
+      "seed": 227,
+      "deck": "psi-corps-control",
+      "reverseSeats": false
+    },
+    {
+      "seed": 229,
+      "deck": "minbari-fleets",
+      "reverseSeats": true
+    },
+    {
+      "seed": 233,
+      "deck": "psi-corps-control",
+      "reverseSeats": false
+    },
+    {
+      "seed": 239,
+      "deck": "psi-corps-control",
+      "reverseSeats": true
+    },
+    {
+      "seed": 229,
+      "deck": "centauri-home-intrigue",
+      "reverseSeats": false
+    },
+    {
+      "seed": 227,
+      "deck": "drakh-pawns",
+      "reverseSeats": false
+    },
+    {
+      "seed": 229,
+      "deck": "drakh-pawns",
+      "reverseSeats": true
+    },
+    {
+      "seed": 233,
+      "deck": "drakh-pawns",
+      "reverseSeats": false
+    },
+    {
+      "seed": 239,
+      "deck": "drakh-pawns",
+      "reverseSeats": true
+    }
+  ],
+  "limit": 160,
+  "budget": {
+    "maxSteps": 8,
+    "deadlineMs": 5000
+  },
+  "cooldownMs": 2000,
+  "order": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    8,
+    7,
+    6,
+    5,
+    4,
+    3,
+    2,
+    1
+  ],
+  "timeoutSeconds": 900,
+  "heapMB": 1536,
+  "playersPerGame": 2
+}

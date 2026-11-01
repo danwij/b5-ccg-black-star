@@ -2161,7 +2161,7 @@ export class Engine {
     const options:ChoiceOption[]=[];
     for(const source of Object.values(this.state.instances)){
       if(this.drakhSourceReady(actor,source,"group") && this.drakhExchangePairs(actor).length)options.push({id:`drakh-exchange:${source.id}:${source.entryGeneration}`,label:`Rotate ${this.def(source).name}: exchange Drakh Inner Circle positions`});
-      if(this.drakhSourceReady(actor,source,"agenda") && !this.activeTurnRules("no-conflicts").length && this.pawnConflictTargets(actor).length)options.push({id:`drakh-pawn-conflict:${source.id}:${source.entryGeneration}`,label:`Rotate ${this.def(source).name}: initiate a Pawn conflict`});
+      if(this.drakhSourceReady(actor,source,"agenda") && !this.activeTurnRules("no-conflicts").length && this.pawnConflictTargets(actor).length)options.push({id:`drakh-pawn-conflict:${source.id}:${source.entryGeneration}`,targetRefs:this.pawnConflictTargets(actor).filter(target=>!this.pawnLive(actor,target)).map(target=>target.id),label:`Rotate ${this.def(source).name}: initiate a Pawn conflict`});
       if(this.pawnRotationLegal(actor,source)){
         options.push({id:`pawn-action:${source.id}:${source.entryGeneration}:rotate`,label:`Rotate Pawn ${this.def(source).name} for no effect`});
         for(const c of this.state.conflicts)for(const target of this.attackTargets(source,c,actor))options.push({id:`pawn-action:${source.id}:${source.entryGeneration}:attack:${target.id}:${c.id}`,label:`Pawn ${this.def(source).name} attacks ${this.def(target).name}`});
@@ -2184,7 +2184,7 @@ export class Engine {
       const pairs=this.drakhExchangePairs(actor),candidates=[...new Map(pairs.map(p=>[p.down.id,p.down])).values()];this.prompt(this.choice({chooserSeat:actor,kind:"list",optional:false,visibility:"public",prompt:"Choose the Drakh character to demote.",publicPrompt:`${this.name(actor)} is choosing an exchange.`,options:candidates.map(c=>({id:c.id,label:this.def(c).name})),min:1,max:1,resume:{flow:"drakh-exchange",stage:"demote",sourceId:source.id,generation:source.entryGeneration,entries:Object.fromEntries(candidates.map(c=>[c.id,c.entryGeneration]))}}));return;
     }
     if(kind==="drakh-pawn-conflict"){
-      const targets=this.pawnConflictTargets(actor);this.prompt(this.choice({chooserSeat:actor,kind:"target",optional:false,visibility:"public",prompt:"Choose another faction's non-ambassador character.",publicPrompt:`${this.name(actor)} is choosing a Pawn conflict target.`,options:targets.map(c=>({id:c.id,label:this.def(c).name})),min:1,max:1,resume:{flow:"drakh-pawn-target",sourceId:source.id,generation:source.entryGeneration,entries:Object.fromEntries(targets.map(c=>[c.id,c.entryGeneration]))}}));return;
+      const targets=this.pawnConflictTargets(actor);this.prompt(this.choice({chooserSeat:actor,kind:"target",optional:false,visibility:"public",prompt:"Choose another faction's non-ambassador character.",publicPrompt:`${this.name(actor)} is choosing a Pawn conflict target.`,options:targets.map(c=>({id:c.id,label:this.def(c).name,pawnTarget:{alreadyPawn:this.pawnLive(actor,c)}})),min:1,max:1,resume:{flow:"drakh-pawn-target",sourceId:source.id,generation:source.entryGeneration,entries:Object.fromEntries(targets.map(c=>[c.id,c.entryGeneration]))}}));return;
     }
     if(mode==="rotate"){this.rotateCard(source,actor);beginCardAction(this.state,source,"pawn-rotate");this.noteChance(actor,true);this.afterAction(actor,true);return;}
     // A Pawn grants an action, not ownership. Native attacks retain the card's faction.
@@ -3257,7 +3257,8 @@ export class Engine {
       }
       if (behavior?.contingency && (!behavior.contingency.firstActionOnly || this.contingencyHosts(seatId,card,behavior.contingency).length>0)) options.push({ id: `place:${card.id}`, label: `Place ${definition.name} face down.` });
       if (!seat.drakh && (behavior?.character?.drakhAmbassador || definition.subtypes.includes("Drakh") && definition.boldTraits.includes("Ambassador"))) {
-        options.push({ id: `drakh:${card.id}`, label: "Sponsor the Drakh ambassador by its special method." });
+        const plan=this.drakhSponsorshipPlan(seatId,card);
+        if(plan) options.push({ id: `drakh:${card.id}`, sponsorshipQuotes:plan.sponsors.map(source=>({sponsorRef:source.id,cost:plan.cost+this.hostRotateInfluenceCost(source)})), label: "Sponsor the Drakh ambassador by its special method." });
       }
     }
     for(const source of this.actionDutySources(seatId))if(this.canPayActionDuty(seatId,source))options.push({id:`action-duty:${source.id}:${source.entryGeneration}`,label:`Apply ${this.behavior(source)!.enhancement!.actionInfluenceDutyCost} influence for ${this.def(source).name}`});
@@ -13500,14 +13501,22 @@ export class Engine {
     this.afterAction(actor, true);
   }
 
-  private sponsorDrakh(actor:string,instanceId:string,sponsorId?:string):void {
-    const seat=faction(this.state,actor),card=this.mustControlHand(actor,instanceId),definition=this.def(card);
-    if(seat.drakh)throw new Error("This faction already has a Drakh ambassador.");
-    if(!this.behavior(card)?.character?.drakhAmbassador && !(definition.subtypes.includes("Drakh") && definition.boldTraits.includes("Ambassador")))throw new Error("That is not a Drakh Ambassador.");
-    if(definition.printedCost===null || definition.undefinedInfluenceCost || !this.identityAllows(definition) || this.factionMarkTotal(seat,"vorlon")>0)throw new Error("That Drakh Ambassador cannot enter.");
+  private drakhSponsorshipPlan(actor:string,card:CardInstance) {
+    const seat=faction(this.state,actor),definition=this.def(card);
+    if(seat.drakh)return undefined;
+    if(!this.behavior(card)?.character?.drakhAmbassador && !(definition.subtypes.includes("Drakh") && definition.boldTraits.includes("Ambassador")))return undefined;
+    if(definition.printedCost===null || definition.undefinedInfluenceCost || !this.identityAllows(definition) || this.factionMarkTotal(seat,"vorlon")>0)return undefined;
     const cost=Math.max(0,definition.printedCost+this.shadowCardSurcharge(seat,definition)-(seat.bankedSponsorshipDiscount??0));
     const sponsors=this.legalSponsors(seat,"sponsor").filter(source=>this.def(source).primaryType==="character" && this.race(source)!=="Drakh" && this.canRotateCard(source,actor) && spendable(seat)>=cost+this.hostRotateInfluenceCost(source));
-    if(!sponsors.length)throw new Error("A ready non-Drakh Inner Circle sponsor must pay the costs.");
+    if(!sponsors.length)return undefined;
+    return {cost,sponsors};
+  }
+
+  private sponsorDrakh(actor:string,instanceId:string,sponsorId?:string):void {
+    const seat=faction(this.state,actor),card=this.mustControlHand(actor,instanceId);
+    const plan=this.drakhSponsorshipPlan(actor,card);
+    if(!plan)throw new Error("A legal Drakh Ambassador and ready non-Drakh Inner Circle sponsor must pay the costs.");
+    const {cost,sponsors}=plan;
     if(!sponsorId && sponsors.length>1){this.prompt(this.choice({chooserSeat:actor,kind:"list",optional:false,visibility:"public",prompt:"Choose a sponsor for your first Drakh Ambassador.",publicPrompt:`${this.name(actor)} is choosing a Drakh sponsor.`,options:sponsors.map(source=>({id:source.id,label:this.def(source).name})),min:1,max:1,resume:{flow:"sponsor-pick",mode:"drakh",instanceId,sourceGeneration:card.entryGeneration,sourceKey:card.secretKey,sponsorGenerations:Object.fromEntries(sponsors.map(source=>[source.id,source.entryGeneration]))}}));return;}
     const sponsor=sponsorId?sponsors.find(source=>source.id===sponsorId):sponsors[0];if(!sponsor)throw new Error("That Drakh sponsor changed.");
     const error=applyInfluence(seat,cost);if(error)throw new Error(error);this.rotateForSponsorship(sponsor,"sponsor");beginCardAction(this.state,sponsor,"sponsor");seat.bankedSponsorshipDiscount=0;
@@ -20781,7 +20790,14 @@ export class Engine {
           options: chooser || pending.visibility === "public" ? pending.options : [],
           abilityPayment: chooser && ["activate-own-tension-race", "activate-ability-payment"].includes(String(pending.resume.flow)) && typeof pending.resume.instanceId === "string" && this.state.instances[pending.resume.instanceId]
             ? this.abilityPaymentPreview(you!, this.state.instances[pending.resume.instanceId], ((pending.resume.selected ?? []) as Array<{id: string}>).map(entry => entry.id)) : undefined,
-          sourceRef: chooser && pending.resume.flow === "target" && pending.resume.mode === "event" && typeof pending.resume.instanceId === "string" ? pending.resume.instanceId : undefined,
+          sourceRef: chooser && ((pending.resume.flow === "target" && pending.resume.mode === "event") || pending.resume.flow === "participation-ability") && typeof pending.resume.instanceId === "string" ? pending.resume.instanceId : undefined,
+          cardSearch: chooser && ["character-search-offer", "character-search-select"].includes(String(pending.resume.flow)) ? {
+            stage: pending.resume.flow === "character-search-offer" ? "offer" as const : "select" as const,
+            candidates: pending.resume.flow === "character-search-select" ? pending.options.flatMap(option => {
+              const card=this.state.instances[option.id];
+              return card && card.zone === "deck" && card.ownerSeat === you ? [{optionId:option.id,definitionId:card.definitionId}] : [];
+            }) : [],
+          } : undefined,
           chooserSeat: pending.chooserSeat,
         }
       : null;

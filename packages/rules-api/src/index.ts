@@ -268,6 +268,8 @@ export interface RecoveryPreview {
 }
 
 export interface ChoiceOption {
+  /** Own existing Pawn permission for this offered target. */
+  pawnTarget?: {alreadyPawn:boolean};
   leadershipSustain?: { sourceRef: string; fleets: Array<{ targetRef: string; atRiskWithoutLeadership: boolean; leadership: number }> };
   recoveryChoices?: RecoveryPreview[];
   development?: AbilityDevelopmentPreview;
@@ -299,8 +301,10 @@ export interface VisualPlacementRequest {
 }
 
 export interface LegalDecisionDescription {
+  /** Only the chooser receives identities already offered by a private card search. No deck order. */
+  cardSearch?: { stage: "offer" | "select"; candidates: Array<{optionId:string; definitionId:string}> };
   abilityPayment?: AbilityPaymentPreview;
-  /** Own event being targeted, visible only to its chooser. */
+  /** Own event being targeted or participant choosing an ability; only its chooser. */
   sourceRef?: string;
   decisionId: string;
   kind: string;

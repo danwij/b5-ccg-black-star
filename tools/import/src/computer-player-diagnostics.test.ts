@@ -10,13 +10,14 @@ function row(turn: number, influence = 10, power = 10): DecisionTrace {
 }
 
 describe("computer-player diagnostics", () => {
-  it("captures fleet options from both authorized seats without changing Minbari play", async () => {
+  it("captures fleet and scored tactical options from both authorized seats without changing Minbari play", async () => {
     const options = { opponentDeckId: "minbari-fleets" };
     const plain = await runComputerSmoke(43, 100, "heuristic", "heuristic", options);
     const traced = await diagnoseComputerPlayer(43, 100, "heuristic", options);
     expect(traced.failure).toBeUndefined();
     expect(new Set(traced.tacticalDecisions.map(row => row.seat))).toEqual(new Set(["human", "narn"]));
-    expect(traced.tacticalDecisions.every(row => row.options.every(option => option.sourceType === "fleet" || option.id.startsWith("attack:")))).toBe(true);
+    expect(new Set(traced.tacticalDecisions.filter(row => row.options.some(option => option.sourceType === "fleet")).map(row => row.seat))).toEqual(new Set(["human", "narn"]));
+    expect(traced.tacticalDecisions.every(row => row.options.every(option => option.factors?.reachableReward !== undefined || option.id.startsWith("attack:") || option.id.startsWith("sponsor:") && option.sourceType === "fleet"))).toBe(true);
     expect(traced.run).toMatchObject({ decisions: plain.decisions, decisionKinds: plain.decisionKinds, reason: plain.reason });
     expect(traced.final.factions.map(faction => ({ seat: faction.seatId, influence: faction.influenceRating, power: faction.power }))).toEqual(plain.factions);
   }, 60000);

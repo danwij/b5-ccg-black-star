@@ -1,3 +1,4 @@
+import type { ComputerProfile } from "./computer-profile";
 import type { CardDefinition, DecisionAgent } from "@b5/rules-api";
 import { HeuristicAgent } from "./heuristic-agent";
 import { simulatePublicHealing } from "./public-action-sandbox";
@@ -6,11 +7,11 @@ import { decisionCommand } from "./agents";
 /** Bounded native validation of supported first actions. Unknown transitions retain the heuristic. */
 export class NativePlanningAgent implements DecisionAgent {
   agentType = "native-planning";
-  agentVersion = "0.7.0";
+  agentVersion = "0.8.0";
   private readonly catalog: CardDefinition[];
   private readonly fallback: HeuristicAgent;
-  constructor(definitions: Iterable<CardDefinition>) {
-    this.catalog = structuredClone([...definitions]); this.fallback = new HeuristicAgent(this.catalog);
+  constructor(definitions: Iterable<CardDefinition>, profile?:ComputerProfile) {
+    this.catalog = structuredClone([...definitions]); this.fallback = new HeuristicAgent(this.catalog,profile);
   }
   async decide(input: Parameters<DecisionAgent["decide"]>[0]) {
     const packet = input.simulation, decision = input.observation.pending?.decision;

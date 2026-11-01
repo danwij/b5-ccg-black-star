@@ -21,3 +21,6 @@ export { NativePlanningAgent } from "./native-planning-agent";
 
 export { capturePublicState, reconstructPublicState, publicStateFieldClassification } from "./public-state-reconstruction";
 export type { PublicStateReconstruction, PublicRuleValue } from "./public-state-reconstruction";
+
+export { resolveComputerProfile, computerStyle, weightOption } from "./computer-profile";
+export type { ComputerProfile } from "./computer-profile";

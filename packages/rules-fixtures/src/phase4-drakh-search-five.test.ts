@@ -3,6 +3,21 @@ import {drakhSearchIds,drakhAmbassadorIds,drakhSearchSetup as setup,settleSearch
 import {setActionDisposition,reverseActionDisposition} from "../../engine-kernel/src/action-lifetime";
 import {command} from "./helpers";
 describe("Drakh search five / R1 sponsorship, searches and abilities / R2 p109 e9,p110 e1-e2",()=>{
+ it("Offers conversion only with payable costs and reveals search candidates only to the chooser",()=>{
+  const s=setup("owner:286",false),candidate=injectCard(s.engine,HUMAN,s.catalog.get("owner:1607")!,"deck");
+  const offered=()=>s.engine["actionOptions"](HUMAN).find(o=>o.id===`drakh:${s.subject.id}`);
+  expect(offered()?.sponsorshipQuotes?.[0].cost).toBe(7);
+  const before=s.seat.influenceRating;s.seat.influenceRating=3;expect(offered()).toBeUndefined();s.seat.influenceRating=before;
+  s.host.marks.vorlon=1;expect(offered()).toBeUndefined();s.host.marks.vorlon=0;
+  must(chooseAction(s.engine,HUMAN,`drakh:${s.subject.id}`));
+  expect(s.engine.project(HUMAN).pending?.decision?.cardSearch?.stage).toBe("offer");
+  expect(s.engine.project(NARN).pending?.decision?.cardSearch).toBeUndefined();
+  must(play(s.engine,HUMAN,"search"));
+  expect(s.engine.project(HUMAN).pending?.decision?.cardSearch?.candidates).toContainEqual({optionId:candidate.id,definitionId:"owner:1607"});
+  expect(s.engine.project(NARN).pending?.decision).toBeNull();
+  expect(s.engine.project(NARN).cards.some(c=>c.definitionId==="owner:1607")).toBe(false);
+ });
+
  it.each(drakhSearchIds)("%s whole printing native paid entry",id=>probeDrakhSearch(setup(id).definition));
  it.each(drakhAmbassadorIds)("%s issues optional search only after actual paid sponsorship",id=>{const s=setup(id,false),candidate=injectCard(s.engine,HUMAN,s.catalog.get(id==="owner:1348"?"owner:459":"owner:967")!,"deck");expect(chooseAction(s.engine,HUMAN,`sponsor:${s.subject.id}`).ok).toBe(false);must(chooseAction(s.engine,HUMAN,`drakh:${s.subject.id}`));expect(s.engine.state.pending?.resume.flow).toBe("character-search-offer");expect(s.engine.state.factions.find(f=>f.seatId===HUMAN)!.appliedInfluence).toBe(s.definition.printedCost);must(play(s.engine,HUMAN,"search"));must(play(s.engine,HUMAN,candidate.id));expect(s.engine.state.instances[candidate.id].zone).toBe("hand");expect(()=>s.engine["enterPlay"](s.engine.state.instances[s.subject.id],"support",HUMAN,"putIntoPlay")).toThrow();});
  it.each(drakhAmbassadorIds)("%s duplicate hand action pays the card, survives its departure and finds a different Ambassador",id=>{const s=setup(id,false),opponent=injectCard(s.engine,NARN,s.definition,"innerCircle"),otherId=id==="owner:286"?"owner:1252":"owner:286",candidate=injectCard(s.engine,HUMAN,s.catalog.get(otherId)!,"deck"),same=injectCard(s.engine,HUMAN,s.definition,"deck");must(chooseAction(s.engine,HUMAN,`duplicate-drakh-search:${s.subject.id}:${s.subject.entryGeneration}`));expect(s.engine.state.instances[s.subject.id].zone).toBe("discard");must(play(s.engine,HUMAN,"search"));expect(s.engine.state.pending?.options.some(o=>o.id===same.id)).toBe(false);must(play(s.engine,HUMAN,candidate.id));expect(s.engine.state.instances[candidate.id].zone).toBe("hand");expect(opponent.zone).toBe("innerCircle");});

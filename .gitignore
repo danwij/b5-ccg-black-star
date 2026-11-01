@@ -9,3 +9,12 @@ coverage/
 .DS_Store
 apps/client/dist/
 data/local-matches/
+
+# Local frozen computer-player experiments (bounded, reproducible snapshots).
+.b5-experiments/
+tools/import/out/*-source/
+
+# Local tuning checkpoints and test scratch data.
+.b5-tuning-test-*/
+tools/import/out/overnight-*/
+tools/import/out/launcher-check/

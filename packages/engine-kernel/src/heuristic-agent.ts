@@ -1,3 +1,4 @@
+import { resolveComputerProfile, weightOption, type ComputerProfile } from "./computer-profile";
 import { activatedOf, getBehavior, type EffectOp } from "@b5/card-behaviors";
 import type { RecoveryPreview, AbilityDevelopmentPreview, AbilityPaymentPreview, AbilityName, CardDefinition, DecisionAgent, PublicCard } from "@b5/rules-api";
 import { planAbilityPayment } from "./ability-payment-plan";
@@ -9,11 +10,13 @@ export interface ScoredAgentOption { id: string; score: number; reason: string; 
 /** First deterministic baseline. Scores are preferences, not forecasts or simulated rules. */
 export class HeuristicAgent implements DecisionAgent {
   agentType = "heuristic";
-  agentVersion = "0.22.0";
+  agentVersion = "0.24.0";
   private readonly definitions: Map<string, CardDefinition>;
   private readonly fallback = new LegalPassAgent();
 
-  constructor(definitions: Iterable<CardDefinition>) {
+  private readonly profile:ComputerProfile;
+  constructor(definitions: Iterable<CardDefinition>, profile?:ComputerProfile) {
+    this.profile=resolveComputerProfile(profile);
     // Only public card definitions; never accept an engine or match state here.
     this.definitions = new Map([...definitions].map(card => [card.id, structuredClone(card)]));
   }
@@ -64,14 +67,16 @@ export class HeuristicAgent implements DecisionAgent {
     const agendas = mine.filter(card => card.zone === "agenda");
     const leader = Math.max(...view.factions.filter(faction => faction.seatId !== view.recipient && !faction.eliminated).map(faction => faction.power), -Infinity);
     // A conservative preference to preserve a visible lead, not an authoritative victory predicate.
-    const standardEligible = !view.globals.shadowWar && !agendas.some(card => this.behavior(card)?.agenda?.blocksStandardVictory);
-    const preserveLead = own.power >= view.manifest.victoryPower && (standardEligible ? own.power > leader : own.power >= leader + view.manifest.majorMargin);
+    const standardEligible = !own.designations.includes("drakh") && !view.globals.shadowWar && !agendas.some(card => this.behavior(card)?.agenda?.blocksStandardVictory);
+    const preserveLead = !own.designations.includes("drakh") && own.power >= view.manifest.victoryPower && (standardEligible ? own.power > leader : own.power >= leader + view.manifest.majorMargin);
     const cost = (card: PublicCard) => card.printedCost ?? (card.definitionId ? this.definitions.get(card.definitionId)?.printedCost : 0) ?? 0;
+    const participationStrength = (card: PublicCard, conflict: typeof view.conflicts[number], oppose = false) =>
+      Math.max(0, ...(oppose ? conflict.oppositionAbilities ?? [conflict.type] : conflict.participationAbilities ?? [conflict.type]).map(ability => this.ability(card, ability)));
     const desiredMargin = (conflict: typeof view.conflicts[number]) => {
       const strength = conflict.currentStrength;
       if (!strength) return undefined;
       const available = decision.options.filter(option => option.id.startsWith("support:") && option.id.endsWith(`:${conflict.id}`))
-        .reduce((sum, option) => sum + (cardByRef.get(option.id.split(":")[1]) ? this.ability(cardByRef.get(option.id.split(":")[1])!, conflict.type) : 0), 0);
+        .reduce((sum, option) => sum + (cardByRef.get(option.id.split(":")[1]) ? participationStrength(cardByRef.get(option.id.split(":")[1])!, conflict) : 0), 0);
       const bonus = strength.bonusMargin;
       return bonus && strength.support + available - strength.opposition >= bonus ? Math.max(strength.requiredMargin, bonus) : strength.requiredMargin;
     };
@@ -336,6 +341,26 @@ export class HeuristicAgent implements DecisionAgent {
       const [action, ref, conflictId] = option.id.split(":");
       const card = cardByRef.get(ref), behavior = this.behavior(card);
       const result = (score: number, reason: string, factors?: Record<string, number>) => ({ id: option.id, score, reason, ...(factors ? { factors } : {}) });
+      if (decision.cardSearch?.stage === "offer" && option.id === "search") return result(25, "Use an optional authorized card search");
+      const searched = decision.cardSearch?.candidates.find(candidate => candidate.optionId === option.id);
+      if (searched) {
+        const definition = this.definitions.get(searched.definitionId);
+        const rule = definition && getBehavior(definition.behaviorRefsByRuleset["published-original-v1"]);
+        const duplicate = visible.some(entry => entry.controllerSeat === view.recipient && entry.definitionId === searched.definitionId);
+        const factors = { acquiredCard: 35, usefulAbilities: Object.values(definition?.printedAbilities ?? {}).reduce((sum, value) => sum + (value ?? 0), 0) * 2,
+          victoryDevelopment: rule?.agenda?.secretMasters && own.designations.includes("drakh") && !agendas.some(entry => this.behavior(entry)?.agenda?.secretMasters) ? 65 : 0,
+          affordability: -Math.max(0, (definition?.printedCost ?? 0) - own.influenceRating) * 8,
+          duplicateIdentity: duplicate ? -65 : 0 };
+        return result(Object.values(factors).reduce((sum, value) => sum + value, 0), "Choose among authorized search candidates using current development and affordability", factors);
+      }
+      if (option.pawnTarget) {
+        const target=cardByRef.get(option.id);
+        return result(option.pawnTarget.alreadyPawn ? -20 : 50 + (target ? this.value(target) : 0), "Prefer a new Pawn with useful visible abilities");
+      }
+      if (decision.kind === "list" && decision.sourceRef && /^(diplomacy|intrigue|psi|military|leadership):(diplomacy|intrigue|psi|military|leadership):(full|half)$/.test(option.id)) {
+        const participant=cardByRef.get(decision.sourceRef),[,ability,portion]=option.id.split(":");
+        return result(participant ? 20 + this.ability(participant,ability) / (portion === "half" ? 2 : 1) : -20, "Use the strongest offered participation ability");
+      }
       if (option.leadershipSustain) {
         const quote = option.leadershipSustain;
         const factors = { fleetPreservation: quote.fleets.filter(f => f.atRiskWithoutLeadership && f.leadership > 0).length * 180,
@@ -395,6 +420,24 @@ export class HeuristicAgent implements DecisionAgent {
         if (option.id === "build") {
           const factors = { permanentIncome: 80 + Math.max(0, 10 - own.influenceRating) * 3, influenceCost: -spendingCost(3, false) };
           return result(Object.values(factors).reduce((sum, value) => sum + value, 0), "Weigh permanent income against spending three influence now", factors);
+        }
+        if (action === "drakh" && card && option.sponsorshipQuotes?.length) {
+          const price = Math.min(...option.sponsorshipQuotes.map(quote => quote.cost));
+          const factors = { ...recruitmentFactors(card, price),
+            conversionDevelopment: view.hand.filter(entry => entry.race === "Drakh" || entry.definitionId && this.definitions.get(entry.definitionId)?.printedRace === "Drakh").length * 8,
+            lostStandardRoute: standardEligible && own.power >= view.manifest.victoryPower - 2 ? -100 : -15 };
+          return result(Object.values(factors).reduce((sum, value) => sum + value, 0), "Weigh Drakh development against costs and the lost standard victory route", factors);
+        }
+        if (action === "sponsor" && card && behavior?.agenda?.secretMasters && own.designations.includes("drakh")) {
+          const price = option.sponsorshipQuotes?.length ? Math.min(...option.sponsorshipQuotes.map(quote => quote.cost)) : cost(card);
+          const factors = { victoryDevelopment: 70, participantReadiness: ready.reduce((sum, entry) => sum + Math.max(this.ability(entry, "intrigue"), this.ability(entry, "psi")), 0) * 2,
+            majorCommitment: -12, replacementOpportunity: agendas.length ? -50 : 0, influenceOpportunity: -spendingCost(price) };
+          return result(Object.values(factors).reduce((sum, value) => sum + value, 0), "Develop the Drakh Pawn victory route while pricing irreversible major-agenda commitment", factors);
+        }
+        if (action === "drakh-pawn-conflict") {
+          if (!option.targetRefs?.length) return result(-10, "Preserve the agenda when every legal target is already our Pawn");
+          const capacity = ready.reduce((sum, entry) => sum + Math.max(this.ability(entry, "intrigue"), this.ability(entry, "psi")), 0);
+          return result(capacity > 0 ? 45 + capacity : -10, "Initiate a legal Pawn conflict when ready participants can support it");
         }
         if (action === "sponsor" && card) {
           if (card.primaryType === "character") {
@@ -464,7 +507,7 @@ export class HeuristicAgent implements DecisionAgent {
           if (!conflict || conflict.faceDown) return result(-20, "Unknown conflict outcome");
           const current = conflict.currentStrength;
           if (!current) return result(-20, "No public current-strength estimate; do not use resolved totals");
-          const strength = this.ability(card, conflict.type);
+          const strength = participationStrength(card, conflict, action === "oppose");
           const deficit = (desiredMargin(conflict) ?? 1) - (current.support - current.opposition);
           if (action === "support" && conflict.initiatorSeat === view.recipient && deficit > 0) return result(110 - Math.abs(strength - deficit) / 10, "Commit toward the current reward margin, limiting excess strength");
           const rival = view.factions.find(faction => faction.seatId === conflict.initiatorSeat);
@@ -473,7 +516,7 @@ export class HeuristicAgent implements DecisionAgent {
             const offered = decision.options.filter(entry => entry.id.startsWith("oppose:") && entry.id.endsWith(`:${conflict.id}`));
             const available = offered.reduce((sum, entry) => {
               const participant = cardByRef.get(entry.id.split(":")[1]);
-              return sum + (participant ? Math.max(0, this.ability(participant, conflict.type)) : 0);
+              return sum + (participant ? participationStrength(participant, conflict, true) : 0);
             }, 0);
             // Integer strength must move strictly below the reward threshold. Prefer
             // denying the win; if that is unreachable, deny an exposed bonus.
@@ -549,7 +592,7 @@ export class HeuristicAgent implements DecisionAgent {
       if (targetConflict) return result(targetConflict.initiatorSeat === view.recipient ? 50 : -10, "Prefer our own conflict for unresolved targeting");
       return result(-20, "Unmodeled choice: deterministic legal fallback");
     });
-    return ranked.sort((a, b) => b.score - a.score || decision.options.findIndex(option => option.id === a.id) - decision.options.findIndex(option => option.id === b.id));
+    return ranked.map(option=>weightOption(option,this.profile)).sort((a, b) => b.score - a.score || decision.options.findIndex(option => option.id === a.id) - decision.options.findIndex(option => option.id === b.id));
   }
 
   async decide(input: Input) {
