@@ -991,6 +991,9 @@ export class TablePreviewScreen {
 
   private frame(): void {
     if (this.closing || !this.engine || !this.scene || !this.state) return;
+    // Browser RAF can still run in hidden tabs. Pause only truly hidden pages,
+    // not visible windows that merely lost focus (the preview may sit by chat).
+    if (typeof document !== "undefined" && document.hidden) return;
     const dt = this.engine.getDeltaTime();
     this.stats.textureCount = this.scene.textures.length;
     if (dt > 0 && dt < 250) {

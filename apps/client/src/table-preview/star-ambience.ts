@@ -155,6 +155,17 @@ float stars(vec2 uv, float density, float seed) {
 }
 
 void main() {
+  // Fully transparent rim pixels and opaque system bodies need no underlying
+  // star, cloud or comet work. Keep the original composition at their soft edges.
+  vec2 edge = smoothstep(vec2(0.02), vec2(0.09), vUV)
+            * (1.0 - smoothstep(vec2(0.91), vec2(0.98), vUV));
+  float edgeAlpha = edge.x * edge.y;
+  if (edgeAlpha == 0.0) { gl_FragColor = vec4(0.0); return; }
+  vec4 planet = epsilonIII(gl_FragCoord.xy);
+  if (planet.a == 1.0) { gl_FragColor = vec4(planet.rgb, edgeAlpha); return; }
+  vec4 sun = epsilonEridani(gl_FragCoord.xy);
+  if (sun.a == 1.0) { gl_FragColor = vec4(sun.rgb, edgeAlpha); return; }
+
   vec2 uv = vUV * vec2(1.2, 1.0);
   vec2 drift = vec2(time * 0.00035, time * 0.00012);
   float starLight = stars(uv + drift, 24.0, 2.0) * 0.6325
@@ -164,21 +175,22 @@ void main() {
   float cycle = floor(time / 78.0);
   vec2 random = hash(vec2(cycle, 43.0));
   float age = mod(time, 78.0) - (24.0 + random.x * 24.0);
-  float progress = clamp(age / 5.5, 0.0, 1.0);
-  vec2 direction = normalize(vec2(1.0, -0.32));
-  vec2 head = vec2(0.18 + progress * 0.8, 0.35 + random.y * 0.45 - progress * 0.256);
-  vec2 relative = uv - head;
-  float along = dot(relative, direction);
-  float across = abs(dot(relative, vec2(-direction.y, direction.x)));
-  float tail = (1.0 - smoothstep(0.0, 0.11, -along))
-             * smoothstep(-0.002, 0.0, -along)
-             * exp(-across * across / 0.000002);
-  float core = exp(-dot(relative, relative) / 0.000004);
   float envelope = smoothstep(0.0, 1.2, age) * (1.0 - smoothstep(3.5, 5.5, age));
-  float cometLight = (tail * 0.0675 + core * 0.12) * envelope * moving;
+  float cometLight = 0.0;
+  if (envelope > 0.0 && moving > 0.0) {
+    float progress = clamp(age / 5.5, 0.0, 1.0);
+    vec2 direction = normalize(vec2(1.0, -0.32));
+    vec2 head = vec2(0.18 + progress * 0.8, 0.35 + random.y * 0.45 - progress * 0.256);
+    vec2 relative = uv - head;
+    float along = dot(relative, direction);
+    float across = abs(dot(relative, vec2(-direction.y, direction.x)));
+    float tail = (1.0 - smoothstep(0.0, 0.11, -along))
+               * smoothstep(-0.002, 0.0, -along)
+               * exp(-across * across / 0.000002);
+    float core = exp(-dot(relative, relative) / 0.000004);
+    cometLight = (tail * 0.0675 + core * 0.12) * envelope * moving;
+  }
   // Distant system bodies cover the starfield; game meshes stay in front.
-  vec4 planet = epsilonIII(gl_FragCoord.xy);
-  vec4 sun = epsilonEridani(gl_FragCoord.xy);
   float background = (1.0 - planet.a) * (1.0 - sun.a);
   starLight *= background;
   cometLight *= background;
@@ -190,8 +202,6 @@ void main() {
               + vec3(0.62, 0.72, 0.86) * cometLight
               + cloud.rgb * cloudLight + planet.rgb * planet.a + sun.rgb * sun.a) / max(light, 0.00001);
   // Fade near the rim so the play area's border stays clear.
-  vec2 edge = smoothstep(vec2(0.02), vec2(0.09), vUV)
-            * (1.0 - smoothstep(vec2(0.91), vec2(0.98), vUV));
   gl_FragColor = vec4(color, light * edge.x * edge.y);
 }`;
 

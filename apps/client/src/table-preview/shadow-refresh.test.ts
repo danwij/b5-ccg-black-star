@@ -4,6 +4,29 @@ import { TablePreviewScreen } from "./table-preview-screen";
 import { createDemoState } from "./demo-state";
 
 describe("preview shadow invalidation", () => {
+  it("does no frame work while hidden and resumes without losing the scene", () => {
+    const screen = new TablePreviewScreen({} as HTMLCanvasElement,
+      { onExit() {}, onAccessibility() {}, onContextLost() {} });
+    const render = vi.fn();
+    const getDeltaTime = vi.fn(() => 16);
+    const visibility = { hidden: true };
+    vi.stubGlobal("document", visibility);
+    try {
+      Reflect.set(screen, "scene", { textures: [], render });
+      Reflect.set(screen, "engine", { getDeltaTime });
+      Reflect.set(screen, "state", createDemoState([]));
+      const frame = () => Reflect.get(screen, "frame").call(screen);
+      frame();
+      frame();
+      expect(getDeltaTime).not.toHaveBeenCalled();
+      expect(render).not.toHaveBeenCalled();
+      visibility.hidden = false;
+      frame();
+      expect(getDeltaTime).toHaveBeenCalledTimes(1);
+      expect(render).toHaveBeenCalledTimes(1);
+    } finally { vi.unstubAllGlobals(); }
+  });
+
   it("reuses idle shadows and refreshes them for movement, preview visibility and camera changes", () => {
     const engine = new NullEngine();
     const scene = new Scene(engine);
