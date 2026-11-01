@@ -921,3 +921,13 @@ Effect-first filtering now covers marked fleet duties, tension-lowering support,
 Separate ABBA 100-decision replays from the saved eleven-player decision-2000 position compared each step against its immediate frozen predecessor: targeting: 5.8% less elapsed time, 5.7% less CPU; controlled: 4.8% less elapsed time, 3.6% less CPU; rangers: 4.3% less elapsed time, 3.1% less CPU. These are short-segment measurements with warmup/order and GC noise; do not multiply them into a full-match speedup claim. Commands, full states and run outcomes matched in every replay. Reports are `targeting-late-comparison.json`, `controlled-late-comparison.json` and `rangers-late-comparison.json` under `.b5-experiments/multiplayer`.
 
 Validation: 403 focused tests, TypeScript typecheck and five 80-decision paired deck replays passed, including Drakh. Scoped-query tests cover fresh-array isolation, control/zone changes and Rangers policy suppression/removal between scopes. No full match was queued.
+
+### Late-game action generation (2026-11-01)
+
+Participation option generation now shares a read-only scope per conflict across eligible cards and both roles. Command-time participation checks remain fresh; only derived indexes/results within the synchronous batch are reused. Final action-ban filtering similarly shares a scope. Opposing-host restrictions use the attachment index, and sponsorship discount locations are filtered by provider effect before expensive eligibility checks.
+
+A decision-2000-through-victory ABBA replay (440 decisions, fresh processes, below-normal priority) matched every command, final state and outcome with no rejected commands. Baseline times were 55.712/84.326 s; changed times 62.897/82.014 s. This noisy trial averaged roughly 3.5% more elapsed time for the changed version and establishes no overall speedup.
+
+An alternating fixed-board actionOptions benchmark used all eleven seats, three passes per sample, four samples per version. Options matched and state remained unchanged. It measured 11.1% less elapsed time and 14.3% less CPU for this specific query path. These measurements do not establish a full-match gain. Local reports: `late-action-comparison.json`, `late-action-query.json`, `late-action-early-check.json` and `late-action-deck-check.json` under `.b5-experiments/multiplayer`.
+
+Validation includes 168 focused tests (batched versus individual participation under state changes and overrides), an earlier decision-800 replay, and five deck replays including Drakh.

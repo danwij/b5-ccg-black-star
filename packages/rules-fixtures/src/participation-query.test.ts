@@ -13,6 +13,16 @@ describe("read-only participation query", () => {
           expect(s.engine["canParticipate"](card, s.conflict, role, card.controllerSeat, override)).toBe(expected);
         }
       }
+      for (const seat of s.engine.state.factions) {
+        const expected: string[] = [];
+        for (const candidate of Object.values(s.engine.state.instances).filter(c => c.controllerSeat === seat.seatId && !c.uncontrolledGlobal)) {
+          for (const role of ["support", "oppose"] as const) {
+            if (role === "oppose" && s.conflict.multiSide) continue;
+            if (s.engine["canParticipate"](candidate, s.conflict, role)) expected.push(`${role}:${candidate.id}:${s.conflict.id}`);
+          }
+        }
+        expect(s.engine["participationOptions"](seat.seatId, s.conflict).map(option => option.id)).toEqual(expected);
+      }
       expect(s.engine.snapshot()).toEqual(before);
     };
     check(); card.rotated = true; check(); card.neutralized = true; check();

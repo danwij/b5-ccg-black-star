@@ -3228,7 +3228,7 @@ export class Engine {
   private actionOptions(seatId: string, mercenary = false): ChoiceOption[] {
     const options: ChoiceOption[] = !mercenary && (this.hasTensionOppositionDuty(seatId) || this.hasMarkedFleetDuty(seatId)) ? [] : [{ id: "pass", label: "Pass" }];
     if(!mercenary)options.push(...this.drakhBatchActions(seatId));
-    if (!mercenary && this.boggedDown(seatId)) return options.filter(option => !this.actionOptionBanned(option.id));
+    if (!mercenary && this.boggedDown(seatId)) return withProjectionStatCache(this.state, this.deps.catalog, () => options.filter(option => !this.actionOptionBanned(option.id)));
     for(const policy of this.entryPolicies("sortie"))if(this.sortieLegal(seatId,policy))options.push({id:`sortie:${policy.id}`,label:`Rotate ${this.def(this.state.instances[policy.targetId!]).name} to apply location opposition.`});
     for(const source of Object.values(this.state.instances))if(this.canUseGlobalDraw(seatId,source))options.push({id:`global-draw:${source.id}`,label:`Apply ${this.behavior(source)!.enhancement!.globalPaidDrawAction!.cost} influence: any player draws a card (${this.def(source).name})`});
     for (const source of Object.values(this.state.instances)) {
@@ -3377,14 +3377,7 @@ export class Engine {
       for (const mode of ["abilities", "discount"]) options.push({ id: `assist:${assistant.id}:${mode}`, assistant: preview, label: mode === "abilities" ? `Rotate ${this.def(assistant).name} to enhance your ambassador's abilities.` : `Rotate ${this.def(assistant).name} to reduce your ambassador's next sponsorship by ${this.assistantImprovement(assistant)}.` });
     }
     for (const conflict of this.state.conflicts.filter((entry) => entry.status === "initiated")) {
-      for (const card of controlled(this.state, seatId).filter((entry) => entry.zone === "innerCircle" || entry.zone === "support")) {
-        if (this.canParticipate(card, conflict, "support")) {
-          options.push({ id: `support:${card.id}:${conflict.id}`, label: `Support conflict ${conflict.id} with ${this.def(card).name}.` });
-        }
-        if (!conflict.multiSide && this.canParticipate(card, conflict, "oppose")) {
-          options.push({ id: `oppose:${card.id}:${conflict.id}`, label: `Oppose conflict ${conflict.id} with ${this.def(card).name}.` });
-        }
-      }
+      options.push(...this.participationOptions(seatId, conflict));
       for (const card of controlled(this.state, seatId).filter((entry) => entry.zone === "innerCircle" || entry.zone === "support")) {
         for (const target of this.attackTargets(card, conflict)) {
           options.push({ id: `attack:${card.id}:${target.id}:${conflict.id}`, label: `Attack ${this.def(target).name} with ${this.def(card).name}.` });
@@ -3496,7 +3489,7 @@ export class Engine {
       options.push({ id: `crusade-draw:${crusadeHost.id}`, label: "Rotate A Crusade to draw from the Crusade pile." });
     }
     for(const source of Object.values(this.state.instances))if(this.councilActionLegal(seatId,source))options.push({id:`council-call:${source.id}`,label:`Call a Babylon 5 vote (${this.def(source).name})`});
-    return options.filter(option => !this.actionOptionBanned(option.id));
+    return withProjectionStatCache(this.state, this.deps.catalog, () => options.filter(option => !this.actionOptionBanned(option.id)));
   }
 
   private mercenaryOptions(seatId: string): Array<{ id: string; label: string }> {
@@ -6520,7 +6513,7 @@ export class Engine {
 
   private sponsorDiscountLocations(actor:string,card:CardInstance,sponsor:CardInstance):CardInstance[]{
     if(this.def(card).primaryType==="character" || this.def(sponsor).primaryType!=="character" || sponsor.controllerSeat!==actor || !this.inPlay(sponsor) || sponsor.rotated || sponsor.neutralized)return [];
-    return controlled(this.state,actor).filter(c=>this.inPlay(c) && !c.rotated && !c.neutralized && !this.hostTextBlanked(c) && this.canRotateCard(c,actor) && this.locationSponsorSaving(c)>0);
+    return controlled(this.state,actor).filter(c=>this.behavior(c)?.location?.optionalSponsorDiscountPerNamedCard && this.inPlay(c) && !c.rotated && !c.neutralized && !this.hostTextBlanked(c) && this.canRotateCard(c,actor) && this.locationSponsorSaving(c)>0);
   }
   private locationSponsorSaving(source:CardInstance):number {
     const name=this.behavior(source)?.location?.optionalSponsorDiscountPerNamedCard;
@@ -16676,6 +16669,22 @@ export class Engine {
     return currentAbility(preview,card,this.def(card),ability,this.deps.catalog);
   }
 
+  /** One read-only batch; command-time validation still uses canParticipate. */
+  private participationOptions(seatId: string, conflict: ConflictState): ChoiceOption[] {
+    if (conflict.status !== "initiated") return [];
+    return withProjectionStatCache(this.state, this.deps.catalog, () => {
+      const options: ChoiceOption[] = [];
+      for (const card of controlled(this.state, seatId)) {
+        if ((card.zone !== "innerCircle" && card.zone !== "support") || card.rotated || card.neutralized || card.neutralizedAtTurn === this.state.turn) continue;
+        for (const role of ["support", "oppose"] as const) {
+          if (role === "oppose" && conflict.multiSide) continue;
+          if (this.calculateParticipation(card, conflict, role, card.controllerSeat)) options.push({id: `${role}:${card.id}:${conflict.id}`, label: `${role === "support" ? "Support" : "Oppose"} conflict ${conflict.id} with ${this.def(card).name}.`});
+        }
+      }
+      return options;
+    });
+  }
+
   private canParticipate(card: CardInstance, conflict: ConflictState, role: "support" | "oppose", rotationPayer=card.controllerSeat,overrideAbility?:{source:AbilityName;as:AbilityName}): boolean {
     // These conditions reject every path, including supplied participation. Check
     // them before calculating text, leadership, marks or rotation permissions.
@@ -16689,7 +16698,7 @@ export class Engine {
     if(!overrideAbility && this.supplyOnly(card)){const options=this.contextualParticipationOptions(card,conflict,role),fallback=this.participationAbility(card,conflict,role);return this.inPlay(card) && !card.rotated && !card.neutralized && card.neutralizedAtTurn!==this.state.turn && conflict.status==="initiated" && (role!=="oppose" || !conflict.multiSide) && !this.actionBanned(card,role) && this.canRotateCard(card,rotationPayer,role,conflict) && spendable(faction(this.state,rotationPayer))>=this.hostRotateInfluenceCost(card) && [...options,fallback].some(o=>this.abilityUseAllowed(card,o.source,role,conflict,o.as) && this.participationAbilityValue(card,conflict,role,o.source)>0);}
     if(!conflict.declarationBlankedAtReveal && getBehavior(conflict.behaviorId)?.conflict?.racialFleetSkirmish && !this.skirmishRoleAllowed(card,conflict,role))return false;
     if(this.activeParticipationEffects().some(effect=>effect.kind==="global-entry-ban"))return false;
-    if(role==="oppose" && Object.values(this.state.instances).some(source=>source.attachedTo===card.id && source.convertedCardType==="enhancement" && this.inPlay(source) && !this.hostTextBlanked(source) && this.behavior(source)?.enhancement?.hostCannotOpposeControllerAtMargin!==undefined && (source.conversionMargin??0)>=this.behavior(source)!.enhancement!.hostCannotOpposeControllerAtMargin! && conflict.initiatorSeat===source.controllerSeat))return false;
+    if(role==="oppose" && attachedCards(this.state, card.id).some(source=>source.attachedTo===card.id && source.convertedCardType==="enhancement" && this.inPlay(source) && !this.hostTextBlanked(source) && this.behavior(source)?.enhancement?.hostCannotOpposeControllerAtMargin!==undefined && (source.conversionMargin??0)>=this.behavior(source)!.enhancement!.hostCannotOpposeControllerAtMargin! && conflict.initiatorSeat===source.controllerSeat))return false;
     if(role==="oppose" && !conflict.declarationBlankedAtReveal && getBehavior(conflict.behaviorId)?.conflict?.opposeOnlyTargetRace && this.race(card)!==conflict.targetRace)return false;
     if ((!overrideAbility && this.actionBanned(card,role)) || !this.participationTextAllows(card, conflict) || (!overrideAbility && !this.canRotateCard(card,rotationPayer,role,conflict))) return false;
     if (card.zone !== "support" && card.zone !== "innerCircle") return false;
