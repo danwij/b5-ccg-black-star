@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 511 blocked printings; 40 assessed; 471 unreviewed. 166 work packages cover the assessed sample. These are not 166 missing engine primitives.
+Current generated pool: 506 blocked printings; 35 assessed; 471 unreviewed. 165 work packages cover the assessed sample. These are not 165 missing engine primitives.
 
 ## How to use
 
@@ -27,6 +27,26 @@ This order uses reuse and bounded scope within the sample, not a claim about the
 
 ## Work packages
 
+### drakh-completion-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Complete the unchanged Drakh Pawns deck with shared engine changes.
+
+Cards:
+
+- Drakh Entire (owner:406; group; enabled)
+- Manish'tushu (owner:864; character; enabled)
+- Taking Credit (owner:1445; conflict; enabled)
+- The Secret Masters (owner:1508; agenda; enabled)
+- Work of the Wicked (owner:1702; conflict; enabled)
+
+Existing code to inspect: docs/drakh-completion-five.md; actual default-decks.sqlite and shipped seed; R1; C16/C17; R2:p34:e2/e5,p44:e5,p117:e7-e12,p118:e1-e3,p123:e10,p139:e13.
+
+Remaining assessment/work: COMPLETE: five exact in-deck printings implemented. Atomic paid Drakh role exchange and assistant grants, native nested counterattack continuations, first-action conflict income redirection, permanent Pawn rotate/attack permissions and Major Victory, typeless multi-ability participation and Chaos. COMPLETE acceptance: 164 focused cases, 56 selected five-layer matrix cases, 337 admission regressions and 98 related matrix cases pass. Final unfiltered suite: 31,742 tests /415 files, including all 21,220 matrix cases and 910 related regressions; zero failures. Compiler, both deck-library tests and exact-five immutable catalog/deck audit pass. Drakh Pawns card coverage is complete; separate computer benchmark conversion setup remains unsupported. Preserve concurrent computer-player work. User authorized committing the completed card work.
+
+Acceptance focus: 3-5 batch category for shared engine/timing/reversal changes; exact target five. Every printed clause and choice; legal/illegal, hidden/public state, entry generations, snapshot/replay, applicable reversals, all five matrix layers, full regressions, source decisions and exact immutable-printing/deck audits. No deck edits or second batch.
+
 ### psi-corps-completion-five
 
 Classification: extension-needed. Currently blocked: 0.
@@ -46,25 +66,6 @@ Existing code to inspect: docs/psi-corps-completion-five.md; actual default-deck
 Remaining assessment/work: COMPLETE: owner 54/125/445/587/1149 enable the unchanged Psi Corps Control deck. 71 focused cases, 86 selected five-layer matrix cases, 749 related regressions, 126 acceptance regressions and the full unfiltered suite (31,605 tests /411 files, including all 21,164 matrix cases) pass; compiler, both deck-library tests and exact-five audit pass. Source-bound marks and private/public reconstruction fields are reviewed. Alfred's sourced undefined-cost flag preserves raw Cost=12. Preserve concurrent computer-profile and overnight tooling edits. Batch complete; no next batch started. User subsequently authorized a card-only commit.
 
 Acceptance focus: Exactly five existing-deck printings, no out-of-deck padding. Native replacement and first deck conflict admission/shuffle, pre-income optional denial, completed-ten counters, simultaneous damage allocation and first-own-supporter sustain. Complete all five layers and full suite, generated inventory and deck audits; stop after this batch.
-
-### drakh-deck-remainder
-
-Classification: extension-needed. Currently blocked: 4.
-
-Capability: Finish Drakh Pawns alongside existing Drakh Entire work package 406.
-
-Cards:
-
-- Manish'tushu (owner:864; character; blocked)
-- Taking Credit (owner:1445; conflict; blocked)
-- The Secret Masters (owner:1508; agenda; blocked)
-- Work of the Wicked (owner:1702; conflict; blocked)
-
-Existing code to inspect: Actual pre-existing deck_card and shipped seed; centauri-corps-five deck audit.
-
-Remaining assessment/work: Manishtushu interrupted attacks, Taking Credit income, Secret Masters Pawn actions and Work of the Wicked choices; combine with drakh-role-exchange 406. Planning only, source review required.
-
-Acceptance focus: Whole printed text and meaningful choices, historical rules, all five matrix layers and full suite; preserve lists.
 
 ### centauri-corps-five
 
@@ -3099,22 +3100,6 @@ Existing code to inspect: aftermath timing; fleet participation; delayed end-of-
 Remaining assessment/work: Hand fleet entry after own Crusade win, optional +15 at resolution and associated delayed discard/tensions.
 
 Acceptance focus: Ten-influence gate, correct winner/type, boost choice, no double contribution, delayed teardown and replay.
-
-### drakh-role-exchange
-
-Classification: extension-needed. Currently blocked: 1.
-
-Capability: Granted assistant identity plus atomic demote/promote exchange.
-
-Cards:
-
-- Drakh Entire (owner:406; group; blocked)
-
-Existing code to inspect: effectiveTraits; promotion/demotion; sustained group boosts.
-
-Remaining assessment/work: Grant role text by existing printed role and non-ambassador status; pay positive printed-cost difference in Chaos Tokens.
-
-Acceptance focus: Role grant/removal, alternate action choices, invalid pair/cost rollback and sustained +2 lifecycle.
 
 ### group-sponsorship-authority
 

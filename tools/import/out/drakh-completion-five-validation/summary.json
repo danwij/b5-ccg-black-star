@@ -1,0 +1,95 @@
+{
+  "status": "complete",
+  "batch": "drakh-completion-five",
+  "targetCount": 5,
+  "selectedOwnerPrintings": [
+    406,
+    864,
+    1445,
+    1508,
+    1702
+  ],
+  "affectedDecks": [
+    "drakh-pawns"
+  ],
+  "sizingRationale": "3-5 category: shared engine changes for role exchange, nested attack timing, conflict income redirection, persistent Pawn actions and multi-ability participation.",
+  "baseline": {
+    "enabled": 1205,
+    "blocked": 511,
+    "normalized": 13
+  },
+  "commitAuthorized": true,
+  "unfinished": [],
+  "preserveConcurrentComputerWork": true,
+  "validation": {
+    "focused": {
+      "passed": 164,
+      "failed": 0,
+      "files": {
+        "drakh-completion-opening.test.ts": 2,
+        "phase4-assistants.test.ts": 71,
+        "phase4-drakh-completion-five.test.ts": 67,
+        "public-state-reconstruction.test.ts": 19,
+        "drakh-completion-choice.test.ts": 5
+      }
+    },
+    "selectedMatrix": {
+      "passed": 56,
+      "failed": 0,
+      "layers": [
+        "core",
+        "mechanism",
+        "type-interaction",
+        "property",
+        "stratified-spot-check"
+      ]
+    },
+    "fullSuite": {
+      "status": "passed",
+      "passed": 31742,
+      "failed": 0,
+      "files": 415,
+      "matrixCases": 21220,
+      "command": "node node_modules/vitest/vitest.mjs run --maxWorkers=4 --minWorkers=2 --reporter=json --outputFile=tools/import/out/drakh-completion-five-validation/full-suite.json"
+    },
+    "deckLibrary": {
+      "passed": 2,
+      "failed": 0
+    },
+    "typecheck": "passed (tsc -p tsconfig.json --noEmit, exit 0)",
+    "initialFullSuite": {
+      "total": 31740,
+      "passed": 31601,
+      "failed": 139,
+      "cause": "138 pre-conversion/Drakh-sponsor fixture admission failures; one Secondary Control sampler expected a forbidden unconverted Drakh group sponsorship. Corrected isolated converted-state fixtures and admission oracle; 337 native regressions and98 related matrix cases pass."
+    },
+    "admissionRegressions": {
+      "passed": 337,
+      "failed": 0
+    },
+    "admissionMatrix": {
+      "passed": 98,
+      "failed": 0
+    },
+    "relatedRegressions": {
+      "passed": 910,
+      "failed": 0,
+      "files": 17,
+      "includedInFullSuite": true
+    }
+  },
+  "deckAudit": "10 of 11 decks have complete card coverage; Drakh native openings pass. Computer benchmark conversion setup remains unsupported.",
+  "newBatchStartedAfterCompletion": false,
+  "coverage": {
+    "enabled": 1210,
+    "blocked": 506,
+    "normalized": 13,
+    "definitions": 1729
+  },
+  "retainedEvidence": [
+    "summary.json",
+    "exact-five-audit.json"
+  ],
+  "preservedConcurrentWork": true,
+  "commitScope": "Drakh card implementation, card tests, shared card engine hooks, coverage and documentation only; concurrent computer-player changes excluded."
+}

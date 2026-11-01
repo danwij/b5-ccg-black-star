@@ -20907,7 +20907,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Every non-ambassador Drakh with the text Drakh Ambassador gains the text Drakh Ambassador's Assistant. Rotate this group to demote one Drakh character you control and promote another Drakh character you control. If the Drakh you are promoting has a higher printed cost than the Drakh you demoted, you must discard a number of Chaos Tokens equal to the difference. Or rotate and target a Drakh Character to give him +2 to all abilities while this group is rotated."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.drakh-entire"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "drakh_entire.webp"
@@ -20924,9 +20926,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, activated-rotate] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: group.drakh-entire; docs/drakh-completion-five.md; phase4-drakh-completion-five.test.ts; five-layer matrix; R1 Drakh, attacks, participation, role/sustain; C16/C17; R2:p34:e2/e5,p44:e5,p117:e7-e12,p118:e1-e3,p123:e10,p139:e13.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -44525,7 +44527,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "While ready, whenever one of your characters is attacked, you may immediately rotate Manish'tushu to attack the attacking character using the same ability. After resolving Manish'tushu's attack, proceed with the original attack unless the original attacker has been neutralized."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.manishtushu"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "manish'tushu.webp"
@@ -44542,9 +44546,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.manishtushu; docs/drakh-completion-five.md; phase4-drakh-completion-five.test.ts; five-layer matrix; R1 Drakh, attacks, participation, role/sustain; C16/C17; R2:p34:e2/e5,p44:e5,p117:e7-e12,p118:e1-e3,p123:e10,p139:e13.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -74365,7 +74369,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Initiate this conflict as your first action.  Select one other conflict as the target.  This conflict must resolve before any conflict initiated during the Conflict round.  If successful, any influence gains awarded by the target conflict are awarded to you instead of to the usual player faction."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.taking-credit"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "taking_credit.webp"
@@ -74382,9 +74388,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.taking-credit; docs/drakh-completion-five.md; phase4-drakh-completion-five.test.ts; five-layer matrix; R1 Drakh, attacks, participation, role/sustain; C16/C17; R2:p34:e2/e5,p44:e5,p117:e7-e12,p118:e1-e3,p123:e10,p139:e13.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -77584,7 +77590,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate to initiate a conflict targeting a non-ambassador character in another player's faction. Intrigue and Psi may be used to support this conflict. Any ability may be used to oppose this conflict if the target has a printed value higher than zero for that ability. If successful, place a Pawn token on the target, and for the rest of the game you may, as an action, rotate the target for no effect or to attack any legal target. If you have at least 15 power and have a Pawn token on at least half the non-ambassador characters in each other faction, you score a Major Victory this turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.the-secret-masters"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "the_secret_masters.webp"
@@ -77601,9 +77609,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate, agenda] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: agenda.the-secret-masters; docs/drakh-completion-five.md; phase4-drakh-completion-five.test.ts; five-layer matrix; R1 Drakh, attacks, participation, role/sustain; C16/C17; R2:p34:e2/e5,p44:e5,p117:e7-e12,p118:e1-e3,p123:e10,p139:e13.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -87608,7 +87616,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Can only be initiated by a Drakh faction. Choose from one to five abilities which may be used in this conflict. When a Drakh Character or Drakh Fleet you control rotates to participate during the Action Round, it immediately gains a Chaos Token. If successful, return this conflict to your hand."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.work-of-the-wicked"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "work_of_the_wicked.webp"
@@ -87625,9 +87635,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: conflict.work-of-the-wicked; docs/drakh-completion-five.md; phase4-drakh-completion-five.test.ts; five-layer matrix; R1 Drakh, attacks, participation, role/sustain; C16/C17; R2:p34:e2/e5,p44:e5,p117:e7-e12,p118:e1-e3,p123:e10,p139:e13.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

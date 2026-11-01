@@ -1371,6 +1371,28 @@
               "canceled": "scalar"
             }
           }
+        },
+        "conflictIncomeRedirects": {
+          "array": {
+            "fields": {
+              "id": "scalar",
+              "conflictId": "scalar",
+              "actor": "scalar",
+              "turn": "scalar",
+              "canceled": "scalar"
+            }
+          }
+        },
+        "pawnPermissions": {
+          "array": {
+            "fields": {
+              "id": "scalar",
+              "actor": "scalar",
+              "targetId": "scalar",
+              "generation": "scalar",
+              "canceled": "scalar"
+            }
+          }
         }
       },
       "omitted": [
@@ -1436,7 +1458,9 @@
         "labBooted",
         "labViewSeat",
         "labNote",
-        "deckDeclaration"
+        "deckDeclaration",
+        "attackInterruptions",
+        "pawnAction"
       ]
     },
     "Record1": {
@@ -1934,7 +1958,8 @@
         "allNamed": "scalar",
         "whileRotated": "scalar",
         "neutralizeSourceWithTarget": "scalar",
-        "readyLock": "scalar"
+        "readyLock": "scalar",
+        "existingAbilitiesOnly": "scalar"
       }
     },
     "Record47": {
@@ -3666,7 +3691,10 @@
         "preventDamage": "scalar",
         "attackBonus": "scalar",
         "entrap": "scalar",
-        "revenge": "scalar"
+        "revenge": "scalar",
+        "interruptDeclined": {
+          "array": "scalar"
+        }
       }
     },
     "DirectedChangeRecord": {
@@ -4371,6 +4399,16 @@
             "generation": "scalar",
             "actionId": "scalar"
           }
+        },
+        "targetConflictId": "scalar",
+        "pawnSourceId": "scalar",
+        "pawnRewardApplied": "scalar",
+        "additionalDeclaration": "scalar",
+        "chosenParticipationAbilities": {
+          "array": "scalar"
+        },
+        "participationChaosRotations": {
+          "map": "scalar"
         }
       }
     },
@@ -7555,7 +7593,11 @@
       "labNote": "boundary",
       "deckDeclarationUses": "public",
       "gestalts": "public",
-      "deckDeclaration": "boundary"
+      "deckDeclaration": "boundary",
+      "conflictIncomeRedirects": "public",
+      "pawnPermissions": "public",
+      "attackInterruptions": "boundary",
+      "pawnAction": "boundary"
     },
     "CardInstance": {
       "publicDeclarationKey": "boundary",
@@ -7852,7 +7894,13 @@
       "declaredTurn": "public",
       "incomeVeto": "public",
       "incomeVetoDeclined": "public",
-      "psiInitialSupport": "public"
+      "psiInitialSupport": "public",
+      "targetConflictId": "public",
+      "pawnSourceId": "public",
+      "pawnRewardApplied": "public",
+      "additionalDeclaration": "public",
+      "chosenParticipationAbilities": "public",
+      "participationChaosRotations": "public"
     },
     "OperationRecord": {
       "entryPolicyId": "public",

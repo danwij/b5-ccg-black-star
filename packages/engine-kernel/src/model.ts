@@ -375,6 +375,12 @@ export interface Commitment {
 }
 
 export interface ConflictState {
+  additionalDeclaration?:boolean;
+  pawnSourceId?:string;
+  pawnRewardApplied?:boolean;
+  targetConflictId?:string;
+  chosenParticipationAbilities?:AbilityName[];
+  participationChaosRotations?:Record<string,number>;
   incomeVeto?:boolean;
   incomeVetoDeclined?:string[];
   psiInitialSupport?:{id:string;generation:number;actionId:string};
@@ -509,7 +515,7 @@ export interface DirectedChangeRecord {
   reversed: boolean;
 }
 
-export type OperationKind =
+export type OperationKind = "conflictIncomeRedirect" | "pawnPermission"
   | "readyLock" | "conflictConversion"
   | "gestalt"
   | "locationHealing"
@@ -800,6 +806,10 @@ export interface DiscardResponseBatch {
  prevention?:{offer:DiscardResponseOffer;remaining:string[]};
 }
 export interface MatchState {
+  conflictIncomeRedirects?:Array<{id:string;conflictId:string;actor:string;turn:number;canceled?:boolean}>;
+  pawnPermissions?:Array<{id:string;actor:string;targetId:string;generation:number;canceled?:boolean}>;
+  attackInterruptions?:Array<{context:NonNullable<MatchState["attackContext"]>;actor:string;option:string;forceHalf:boolean}>;
+  pawnAction?:{actor:string;targetId:string;generation:number;controller:string};
   deckDeclaration?:{actor:string;cardId:string;cursor:number};
   deckDeclarationUses?:Array<{actor:string;turn:number;failed?:boolean}>;
   gestalts?:Array<{id:string;actor:string;conflictId:string;turn:number;canceled?:boolean}>;
@@ -837,7 +847,7 @@ export interface MatchState {
   drawServiceUses?:Record<string,number>;
   drawRotationOffers?:Array<{id:string;sourceId:string;sourceGeneration:number;hostId:string;hostGeneration:number;rotation:number;actor:string;turn:number}>;
   drawRotationResume?:{pending:PendingChoice|null};
-  immediateDeclaration?:{actor:string;eventId:string;generation:number;beforeIds:string[];cursor:number;ordinal:number;choosing:boolean;cardOnly?:boolean};
+  immediateDeclaration?:{actor:string;eventId:string;generation:number;beforeIds:string[];cursor:number;ordinal:number;choosing:boolean;normalSlot?:boolean;cardOnly?:boolean};
   declarationSourceUses?:Array<{actor:string;turn:number;key:string}>;
   pendingDeclarationSource?:{actor:string;key:string};
   repeatConflictSeat?:string;
@@ -1022,6 +1032,7 @@ export interface MatchState {
   pairConflictRules?:Array<{id:string;kind:"cease-fire"|"war-cost";warOnly?:boolean;pair:[string,string];startTurn:number;untilTurn?:number;warIds?:string[]}>;
   stateNegations?:Array<{relationId:string;turn:number;sourceId:string}>;
   attackContext: {
+    interruptDeclined?:string[];
     historyId?:string;
     withdrawalDeclined?:string[]; priorCommitments?:Commitment[];
     attackerRace?: string|null; targetRace?: string|null; targetType?: import("@b5/rules-api").CardType;

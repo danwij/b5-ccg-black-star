@@ -387,6 +387,10 @@ export interface SeatObservation {
   politicalEffects?:Array<{id:string;kind:"armistice"|"skip-ready"|"council-vote";actorSeat:string;targetSeat?:string;turn?:number;voteId?:string}>;
   diplomaticRules?:Array<{id:string;kind:"cease-fire"|"war-cost";warOnly?:boolean;pair:[string,string];startsOnTurn:number;untilTurn?:number;warIds?:string[]}>;
   conflicts: Array<{
+    participationAbilities?:AbilityName[];
+    oppositionAbilities?:AbilityName[];
+    targetConflictId?:string;
+    targetCharacterRef?:string;
     /** Committed strength now; excludes future decisions and resolution-only modifiers.
      * Absent for concealed sources, hidden/multiside or non-initiated conflicts.
      * Stored support/opposition below remain resolved totals. */
@@ -486,6 +490,7 @@ export interface PublicSustainedBoost {
   id:string;generation:number;targets:Array<{id:string;generation:number}>;
   spec:{kind:"nonzero"|"sourceMilitary"|"sourcePsi"|"intrigue"|"ability"|"all"|"suppressStrife"|"readyLock";
     readyLock?:boolean;
+    existingAbilitiesOnly?:boolean;
     damageResist?:number;assistant?:boolean;assistantPrintedBonus?:boolean;assistantPrintedExtra?:number;abilityAmounts?:Partial<Record<AbilityName,number>>;
     actorAmbassador?:boolean;ability?:AbilityName;targetHalfPsi?:boolean;targetMarkAmount?:MarkName;sourceFactionMarkAmount?:MarkName;
     exclusiveTargetKey?:string;amount?:number;targetTrait?:string;requireIntrigueTarget?:boolean;allNamed?:string;whileRotated?:boolean;neutralizeSourceWithTarget?:boolean};

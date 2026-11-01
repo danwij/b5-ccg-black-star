@@ -37,7 +37,7 @@ export function probeFleetAid(definition: CardDefinition, counterpart?: CardDefi
     const ambassadorDef = counterpart?.primaryType === "character" ? counterpart : fleetAidCard("owner:1348");
     const ambassador = injectCard(engine, HUMAN, ambassadorDef, "support"); ambassador.marks = {};
     const subject = injectCard(engine, HUMAN, definition, "hand");
-    const sponsor = cards(engine.state, HUMAN, "fixture.human.ambassador")[0]; sponsor.rotated = false;
+    const sponsor = cards(engine.state, HUMAN, "fixture.human.ambassador")[0]; sponsor.rotated = false; seat.drakh=true; sponsor.loyaltyRace="Drakh";
     must(chooseAction(engine, HUMAN, `sponsor:${subject.id}`));
     if (engine.state.pending?.resume.flow === "sponsor-pick") must(play(engine, HUMAN, sponsor.id));
     const matches = ambassadorDef.boldTraits.some(trait => /^Drakh Ambassador\.?$/i.test(trait));

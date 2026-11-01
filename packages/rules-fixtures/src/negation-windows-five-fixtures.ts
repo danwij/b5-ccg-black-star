@@ -11,6 +11,7 @@ export function setup(id="owner:725",zone:"hand"|"support"="support"){
  for(const seat of engine.state.factions){seat.influenceRating=50;seat.appliedInfluence=0;engine.state.preferences[seat.seatId]={autoDeclineOptional:seat.seatId!==HUMAN};}
  for(const c of Object.values(engine.state.instances))if(c.zone==="agenda")engine["removeInstance"](c,"removed");
  const seat=factionOf(engine,HUMAN),other=factionOf(engine,NARN),host=engine.state.instances[seat.ambassadorInstanceId!],subject=injectCard(engine,HUMAN,catalog.get(id)!,zone);host.rotated=false;subject.faceDown=false;
+ if(id==="owner:1349"){seat.drakh=true;host.loyaltyRace="Drakh";}
  return {engine,catalog,seat,other,host,subject};
 }
 export function attach(s:ReturnType<typeof setup>){s.engine["moveZone"](s.subject,"hand");s.subject.faceDown=true;must(chooseAction(s.engine,HUMAN,`place:${s.subject.id}`));if(s.engine.state.pending?.resume.flow!=="action")must(play(s.engine,HUMAN,s.host.id));expect(s.subject.attachedTo).toBe(s.host.id);expect(s.subject.faceDown).toBe(true);}

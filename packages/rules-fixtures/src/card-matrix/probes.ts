@@ -1,3 +1,4 @@
+import {drakhCompletionRefs,probeDrakhCompletion} from "../drakh-completion-five-fixtures";
 import {psiRefs,probePsi} from "../psi-corps-completion-five-fixtures";
 import {probeKalain} from "../kalain-fixtures";
 import {probeRise} from "../rise-republic-fixtures";
@@ -391,6 +392,7 @@ export function probeSpot(plan: CardTestPlan): void {
  * attack exchange / participation / influence floors.
  */
 export function probeCore(plan: CardTestPlan): void {
+  if(drakhCompletionRefs[plan.card.id]){probeDrakhCompletion(plan.card);return;}
   if(psiRefs[plan.card.id]){probePsi(plan.card);return;}
   if(plan.card.id==="owner:745"){probeKalain(plan.card);return;}
   if(plan.card.id==="owner:1253"){probeRise(plan.card);return;}
@@ -539,6 +541,7 @@ export function probeCore(plan: CardTestPlan): void {
  * Also asserts the nearest illegal neighbor when a target kind exists.
  */
 export function probeMechanism(plan: CardTestPlan): void {
+  if(drakhCompletionRefs[plan.card.id]){probeDrakhCompletion(plan.card);return;}
   if(psiRefs[plan.card.id]){probePsi(plan.card);return;}
   if(plan.card.id==="owner:1692"){probeClark();return;}
   if(plan.card.id==="owner:745"){probeKalain(plan.card);return;}
@@ -2663,6 +2666,7 @@ export function probeMechanism(plan: CardTestPlan): void {
  * Asserts type eligibility and, for fleet-AOE aftermaths, that each fleet is a participant target.
  */
 export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefinition, interactType: CardType): void {
+  if(drakhCompletionRefs[plan.card.id]){probeDrakhCompletion(plan.card,counterpart);return;}
   if(psiRefs[plan.card.id]){probePsi(plan.card,counterpart);return;}
   if(plan.card.id==="owner:1692"){probeClark(counterpart);return;}
   if(plan.card.id==="owner:745"){probeKalain(plan.card,counterpart);return;}
@@ -3092,6 +3096,7 @@ export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefini
  * Layer: property — short sequence keeps invariants after the card is in the match.
  */
 export function probeProperty(plan: CardTestPlan): void {
+  if(drakhCompletionRefs[plan.card.id]){probeDrakhCompletion(plan.card);return;}
   if(psiRefs[plan.card.id]){probePsi(plan.card);return;}
   if(plan.card.id==="owner:745"){probeKalain(plan.card);return;}
   if(plan.card.id==="owner:1253"){probeRise(plan.card);return;}

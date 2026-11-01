@@ -50,6 +50,8 @@ export interface CouncilVoteSpec { pass:CouncilVoteAction[]; fail:CouncilVoteAct
 export type ParticipationPolicyKind = "leadership-risk"|"racial-fleet-bonus"|"highest"|"full-ability"|"own-conflicts";
 
 export type EffectOp =
+  | {op:"redirectConflictIncome"}
+  | {op:"grantPawn"}
   | {op:"gestalt"}
   | {op:"casualtyTreatment";kind:CasualtyTreatmentKind}
   | {op:"lineOfDutyRemoval"}
@@ -727,6 +729,7 @@ export interface EventBehavior {
 
 /** Activated character or enhancement ability (rotate + optional payments). */
 export interface SustainedBoostSpec {
+  existingAbilitiesOnly?:boolean;
   readyLock?:boolean;
   damageResist?: number;
   /** Standard R1 ambassador assistance, independent of printed activated text. */
@@ -996,6 +999,7 @@ export type DamageProtectionSpec =
   | { kind: "reduce"; amount: number; targetRace: string; scope: "all-damage" | "attacked" };
 
 export interface CharacterBehavior {
+  interruptOwnedCharacterAttack?:boolean;
   deckConflictInsteadOfDeclaration?:boolean;
   replaceEntryOnly?:boolean;
   doubleStrifeAgainstFormerControllerOf?:string;
@@ -1302,6 +1306,7 @@ export interface CharacterBehavior {
 }
 
 export interface GroupBehavior {
+  drakhEntire?:boolean;
   requireSponsorTrait?: string;
   sponsorPromotionUnionDiscount?: {trait:string;species:string[];amount:number};
   additionalInfluencePerCharacterTrait?: string;
@@ -1778,6 +1783,10 @@ export interface CrusadeBehavior {
 }
 
 export interface ConflictBehavior {
+  targetConflictIncome?:boolean;
+  chooseParticipationAbilities?:boolean;
+  participationChaos?:boolean;
+  pawnConflict?:boolean;
   empathyCounters?:boolean;
   psiAttackSustain?:boolean;
   rebellionLocation?:boolean;
@@ -2371,6 +2380,7 @@ export interface ContingencyBehavior {
 }
 
 export interface AgendaBehavior {
+  secretMasters?:boolean;
   allCharactersAndFleetsStrife?:number;
   psiCorpsCard?:boolean;
   psiWinCounter?:string;
@@ -3369,6 +3379,12 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "character.natoth", character: { canReplaceNamed: ["Ko'Dath"] } }),
   behavior({ id: "character.natoth-strife", character: { canReplaceNamed: ["Ko'Dath"], ledFleetMark: { mark: "strife", amount: 1 } } }),
   behavior({ id: "character.naparishu", character: { inherentTraits: ["Drakh Ambassador's Assistant"], activated: { rotate: true, target: "none", ops: [{ op: "grantChaos", amount: 1 }] } } }),
+  behavior({id:"group.drakh-entire",group:{drakhEntire:true,activated:{rotate:true,target:"character",targetPrintedRace:"Drakh",validateTargets:true,sustainedBoost:{kind:"all",amount:2,whileRotated:true,existingAbilitiesOnly:true},ops:[]}}}),
+  behavior({id:"character.manishtushu",character:{interruptOwnedCharacterAttack:true}}),
+  behavior({id:"conflict.taking-credit",conflict:{firstActionOnly:true,targetConflictIncome:true,conflictType:"diplomacy",resolveFirst:true,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,onWin:[{op:"redirectConflictIncome"}]}}),
+  behavior({id:"agenda.the-secret-masters",agenda:{hidden:false,major:true,blocksStandardVictory:true,secretMasters:true}}),
+  behavior({id:"conflict.secret-masters-pawn",conflict:{pawnConflict:true,chooseAlternateParticipation:true,conflictType:"untyped",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,allowAlternateParticipation:["psi"],targetCharacter:{supporting:false,notAmbassador:true,otherController:true},validateTargetEntries:true,onWin:[{op:"grantPawn"}]}}),
+  behavior({id:"conflict.work-of-the-wicked",conflict:{requireDrakhFaction:true,chooseParticipationAbilities:true,chooseAlternateParticipation:true,unrestrictedParticipation:true,participationChaos:true,conflictType:"untyped",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,onWin:[{op:"returnConflictToHand"}]}}),
   behavior({id:"character.alfred-bester",character:{canReplaceNamed:["Bester"],mustReplaceNamed:["Bester"],replaceEntryOnly:true,entryFactionMarksRequired:{mark:"conspiracy",amount:5},transferAllReplacementAttachments:true,transferReplacementMarks:true,deckConflictInsteadOfDeclaration:true}}),
   behavior({id:"aftermath.be-seeing-you",symbolicMarks:true,aftermath:{ongoingHostMarks:{conspiracy:1},needsWon:true,needsParticipant:true,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,remainsInPlay:true,target:"any-participant",participantTypes:["character"],validateTargetEntries:true,requireTargetOwnController:true,ops:[],conflictIncomeVeto:true}}),
   behavior({id:"conflict.empathy",conflict:{conflictType:"psi",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,discardUnlessConverted:true,validateTargetEntries:true,targetCharacter:{supporting:false,notAmbassador:true},empathyCounters:true,onWin:[{op:"convertConflict",cardType:"aftermath",target:"conflict-target",subtypes:[]}]},aftermath:{conflictConversionOnly:true,needsWon:null,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,ops:[],activated:{rotate:false,allowRotated:true,target:"character",targetAttachedHost:true,requireConvertedType:"aftermath",validateTargets:true,counterPayment:{counter:"empathy",amount:1},discardWhenCounterEmpty:"empathy",requireReadyTarget:true,ops:[{op:"rotateTarget"}]}}}),

@@ -72,7 +72,7 @@ describe("fleet aid / R1 sustain, R2 Support Fleets 1998-12-22 and Centauri 1998
     expect(chooseAction(s.engine, NARN, `play:${reversal.id}`).ok).toBe(false);
   });
   it("Drakh Armada counts controlled bold ambassadors, not race alone or another faction's cards", () => {
-    const engine = startAction(); const seat = factionOf(engine, HUMAN); seat.race = "Drakh"; seat.influenceRating = 50;
+    const engine = startAction(); const seat = factionOf(engine, HUMAN); seat.race = "Drakh"; seat.influenceRating = 50; seat.drakh=true;engine.state.instances[seat.ambassadorInstanceId!].loyaltyRace="Drakh";
     for (const id of ["owner:286", "owner:880", "owner:1348"]) { const c = injectCard(engine, HUMAN, fleetAidCard(id), "support"); c.neutralized = true; c.suppressed = true; }
     injectCard(engine, NARN, fleetAidCard("owner:1348"), "support");
     const subject = injectCard(engine, HUMAN, fleetAidCard("owner:405"), "hand");

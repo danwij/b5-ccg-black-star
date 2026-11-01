@@ -2,10 +2,56 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 511,
-  "assessedBlockedCount": 40,
+  "blockedCount": 506,
+  "assessedBlockedCount": 35,
   "unreviewedCount": 471,
   "tasks": [
+    {
+      "id": "drakh-completion-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:406",
+          "name": "Drakh Entire",
+          "type": "group",
+          "coverage": "enabled",
+          "effectiveText": "Every non-ambassador Drakh with the text Drakh Ambassador gains the text Drakh Ambassador's Assistant. Rotate this group to demote one Drakh character you control and promote another Drakh character you control. If the Drakh you are promoting has a higher printed cost than the Drakh you demoted, you must discard a number of Chaos Tokens equal to the difference. Or rotate and target a Drakh Character to give him +2 to all abilities while this group is rotated."
+        },
+        {
+          "id": "owner:864",
+          "name": "Manish'tushu",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "While ready, whenever one of your characters is attacked, you may immediately rotate Manish'tushu to attack the attacking character using the same ability. After resolving Manish'tushu's attack, proceed with the original attack unless the original attacker has been neutralized."
+        },
+        {
+          "id": "owner:1445",
+          "name": "Taking Credit",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "Initiate this conflict as your first action.  Select one other conflict as the target.  This conflict must resolve before any conflict initiated during the Conflict round.  If successful, any influence gains awarded by the target conflict are awarded to you instead of to the usual player faction."
+        },
+        {
+          "id": "owner:1508",
+          "name": "The Secret Masters",
+          "type": "agenda",
+          "coverage": "enabled",
+          "effectiveText": "Rotate to initiate a conflict targeting a non-ambassador character in another player's faction. Intrigue and Psi may be used to support this conflict. Any ability may be used to oppose this conflict if the target has a printed value higher than zero for that ability. If successful, place a Pawn token on the target, and for the rest of the game you may, as an action, rotate the target for no effect or to attack any legal target. If you have at least 15 power and have a Pawn token on at least half the non-ambassador characters in each other faction, you score a Major Victory this turn."
+        },
+        {
+          "id": "owner:1702",
+          "name": "Work of the Wicked",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "Can only be initiated by a Drakh faction. Choose from one to five abilities which may be used in this conflict. When a Drakh Character or Drakh Fleet you control rotates to participate during the Action Round, it immediately gains a Chaos Token. If successful, return this conflict to your hand."
+        }
+      ],
+      "capability": "Complete the unchanged Drakh Pawns deck with shared engine changes",
+      "evidence": "docs/drakh-completion-five.md; actual default-decks.sqlite and shipped seed; R1; C16/C17; R2:p34:e2/e5,p44:e5,p117:e7-e12,p118:e1-e3,p123:e10,p139:e13",
+      "gap": "COMPLETE: five exact in-deck printings implemented. Atomic paid Drakh role exchange and assistant grants, native nested counterattack continuations, first-action conflict income redirection, permanent Pawn rotate/attack permissions and Major Victory, typeless multi-ability participation and Chaos. COMPLETE acceptance: 164 focused cases, 56 selected five-layer matrix cases, 337 admission regressions and 98 related matrix cases pass. Final unfiltered suite: 31,742 tests /415 files, including all 21,220 matrix cases and 910 related regressions; zero failures. Compiler, both deck-library tests and exact-five immutable catalog/deck audit pass. Drakh Pawns card coverage is complete; separate computer benchmark conversion setup remains unsupported. Preserve concurrent computer-player work. User authorized committing the completed card work.",
+      "acceptance": "3-5 batch category for shared engine/timing/reversal changes; exact target five. Every printed clause and choice; legal/illegal, hidden/public state, entry generations, snapshot/replay, applicable reversals, all five matrix layers, full regressions, source decisions and exact immutable-printing/deck audits. No deck edits or second batch.",
+      "blockedCount": 0
+    },
     {
       "id": "psi-corps-completion-five",
       "category": "extension-needed",
@@ -51,45 +97,6 @@
       "gap": "COMPLETE: owner 54/125/445/587/1149 enable the unchanged Psi Corps Control deck. 71 focused cases, 86 selected five-layer matrix cases, 749 related regressions, 126 acceptance regressions and the full unfiltered suite (31,605 tests /411 files, including all 21,164 matrix cases) pass; compiler, both deck-library tests and exact-five audit pass. Source-bound marks and private/public reconstruction fields are reviewed. Alfred's sourced undefined-cost flag preserves raw Cost=12. Preserve concurrent computer-profile and overnight tooling edits. Batch complete; no next batch started. User subsequently authorized a card-only commit.",
       "acceptance": "Exactly five existing-deck printings, no out-of-deck padding. Native replacement and first deck conflict admission/shuffle, pre-income optional denial, completed-ten counters, simultaneous damage allocation and first-own-supporter sustain. Complete all five layers and full suite, generated inventory and deck audits; stop after this batch.",
       "blockedCount": 0
-    },
-    {
-      "id": "drakh-deck-remainder",
-      "category": "extension-needed",
-      "cards": [
-        {
-          "id": "owner:864",
-          "name": "Manish'tushu",
-          "type": "character",
-          "coverage": "blocked",
-          "effectiveText": "While ready, whenever one of your characters is attacked, you may immediately rotate Manish'tushu to attack the attacking character using the same ability. After resolving Manish'tushu's attack, proceed with the original attack unless the original attacker has been neutralized."
-        },
-        {
-          "id": "owner:1445",
-          "name": "Taking Credit",
-          "type": "conflict",
-          "coverage": "blocked",
-          "effectiveText": "Initiate this conflict as your first action.  Select one other conflict as the target.  This conflict must resolve before any conflict initiated during the Conflict round.  If successful, any influence gains awarded by the target conflict are awarded to you instead of to the usual player faction."
-        },
-        {
-          "id": "owner:1508",
-          "name": "The Secret Masters",
-          "type": "agenda",
-          "coverage": "blocked",
-          "effectiveText": "Rotate to initiate a conflict targeting a non-ambassador character in another player's faction. Intrigue and Psi may be used to support this conflict. Any ability may be used to oppose this conflict if the target has a printed value higher than zero for that ability. If successful, place a Pawn token on the target, and for the rest of the game you may, as an action, rotate the target for no effect or to attack any legal target. If you have at least 15 power and have a Pawn token on at least half the non-ambassador characters in each other faction, you score a Major Victory this turn."
-        },
-        {
-          "id": "owner:1702",
-          "name": "Work of the Wicked",
-          "type": "conflict",
-          "coverage": "blocked",
-          "effectiveText": "Can only be initiated by a Drakh faction. Choose from one to five abilities which may be used in this conflict. When a Drakh Character or Drakh Fleet you control rotates to participate during the Action Round, it immediately gains a Chaos Token. If successful, return this conflict to your hand."
-        }
-      ],
-      "capability": "Finish Drakh Pawns alongside existing Drakh Entire work package 406",
-      "evidence": "Actual pre-existing deck_card and shipped seed; centauri-corps-five deck audit",
-      "gap": "Manishtushu interrupted attacks, Taking Credit income, Secret Masters Pawn actions and Work of the Wicked choices; combine with drakh-role-exchange 406. Planning only, source review required.",
-      "acceptance": "Whole printed text and meaningful choices, historical rules, all five matrix layers and full suite; preserve lists.",
-      "blockedCount": 4
     },
     {
       "id": "centauri-corps-five",
@@ -6287,24 +6294,6 @@
       "gap": "Hand fleet entry after own Crusade win, optional +15 at resolution and associated delayed discard/tensions.",
       "acceptance": "Ten-influence gate, correct winner/type, boost choice, no double contribution, delayed teardown and replay.",
       "blockedCount": 0
-    },
-    {
-      "id": "drakh-role-exchange",
-      "category": "extension-needed",
-      "cards": [
-        {
-          "id": "owner:406",
-          "name": "Drakh Entire",
-          "type": "group",
-          "coverage": "blocked",
-          "effectiveText": "Every non-ambassador Drakh with the text Drakh Ambassador gains the text Drakh Ambassador's Assistant. Rotate this group to demote one Drakh character you control and promote another Drakh character you control. If the Drakh you are promoting has a higher printed cost than the Drakh you demoted, you must discard a number of Chaos Tokens equal to the difference. Or rotate and target a Drakh Character to give him +2 to all abilities while this group is rotated."
-        }
-      ],
-      "capability": "Granted assistant identity plus atomic demote/promote exchange",
-      "evidence": "effectiveTraits; promotion/demotion; sustained group boosts",
-      "gap": "Grant role text by existing printed role and non-ambassador status; pay positive printed-cost difference in Chaos Tokens.",
-      "acceptance": "Role grant/removal, alternate action choices, invalid pair/cost rollback and sustained +2 lifecycle.",
-      "blockedCount": 1
     },
     {
       "id": "group-sponsorship-authority",

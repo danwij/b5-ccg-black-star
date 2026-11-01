@@ -17,6 +17,8 @@ export function characterCountSetup(definition: CardDefinition) {
   if(engine["psiCorpsCard"](definition))seat.psiCorps=true;
   const subject = injectCard(engine, HUMAN, definition, "hand");
   const sponsor = cards(engine.state, HUMAN, "fixture.human.ambassador")[0]; sponsor.rotated = false;
+  // Isolate the sponsored mechanism in an already-converted faction; native conversion is covered by drakh-search/completion.
+  if(definition.printedRace==="Drakh"){seat.drakh=true;sponsor.loyaltyRace="Drakh";}
   must(chooseAction(engine, HUMAN, `sponsor:${subject.id}`));
   for (let guard = 0; guard < 15 && engine.state.pending; guard++) {
     const pending = engine.state.pending;

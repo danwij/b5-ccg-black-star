@@ -10,7 +10,7 @@ import {factionStatSetup,enterFactionStat,statPeer} from "./faction-stat-fixture
 export const fleetServiceIds=["owner:408","owner:527","owner:1047","owner:1189","owner:1064"];
 export const serviceCard=(id:string)=>OWNER_POOL.find(card=>card.id===id)!;
 export function serviceSetup(id:string) {
- const s=factionStatSetup(id);s.seat.influenceRating=50;
+ const s=factionStatSetup(id);s.seat.influenceRating=50;if(id==="owner:1047")s.sponsor.loyaltyRace="Human";
  const target=statPeer(s,id==="owner:408"?"Narn":"Drakh","fleet",id==="owner:1047"?12:4,id==="owner:408"?NARN:HUMAN);
  if(id==="owner:527"||id==="owner:1047")target.normalDamage=3;
  const host=statPeer(s,"Human","character",10,HUMAN);s.engine["deps"].catalog.get(host.definitionId)!.boldTraits=["Media."];

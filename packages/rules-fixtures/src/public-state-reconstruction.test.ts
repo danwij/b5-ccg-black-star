@@ -40,6 +40,16 @@ describe("public rule-state reconstruction",()=>{
   const stale={...before.binding,version:before.binding.version+1};
   expect(()=>reconstructPublicState(before,stale,catalog.values())).toThrow("Stale");
  });
+ it("retains Drakh permanent grants and income receipts while omitting private attack continuations",()=>{
+  const engine=startAction(),catalog=engine["deps"].catalog,host=cards(engine.state,HUMAN,"fixture.human.ambassador")[0],c=conflictFor(engine,host.id);
+  engine.state.pawnPermissions=[{id:"pawn-1",actor:HUMAN,targetId:host.id,generation:host.entryGeneration}];
+  engine.state.conflictIncomeRedirects=[{id:"income-1",actor:HUMAN,conflictId:c.id,turn:engine.state.turn}];
+  c.chosenParticipationAbilities=["intrigue","psi"];c.participationChaosRotations={[host.id]:2};c.pawnSourceId=host.id;c.pawnRewardApplied=true;
+  engine.state.pawnAction={actor:HUMAN,targetId:host.id,generation:host.entryGeneration,controller:HUMAN};engine.state.attackInterruptions=[];
+  const packet=capturePublicState(engine,HUMAN,catalog),rebuilt=nativeForTest(reconstructPublicState(packet,packet.binding,catalog.values()).engine,catalog);
+  expect(rebuilt.state.pawnPermissions).toEqual(engine.state.pawnPermissions);expect(rebuilt.state.conflictIncomeRedirects).toEqual(engine.state.conflictIncomeRedirects);expect(rebuilt.state.conflicts[0].chosenParticipationAbilities).toEqual(["intrigue","psi"]);expect(rebuilt.state.conflicts[0].participationChaosRotations).toEqual(c.participationChaosRotations);
+  expect(packet.world).not.toHaveProperty("pawnAction");expect(packet.world).not.toHaveProperty("attackInterruptions");
+ });
  it("retains specialized public counters, combat rules, grants and operation history",()=>{
   const engine=startAction(),catalog=engine["deps"].catalog,target=cards(engine.state,HUMAN,"fixture.human.ambassador")[0];
   target.effectCounters={influence:3};target.readySkips=[{id:"skip-1",turn:2,generation:target.entryGeneration}];

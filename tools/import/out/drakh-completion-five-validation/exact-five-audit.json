@@ -1,0 +1,127 @@
+{
+  "batch": "drakh-completion-five",
+  "status": "complete",
+  "definitionsAudited": 1729,
+  "baselineCoverage": {
+    "enabled": 1205,
+    "blocked": 511,
+    "normalized": 13
+  },
+  "currentCoverage": {
+    "enabled": 1210,
+    "blocked": 506,
+    "normalized": 13
+  },
+  "changedPrintings": {
+    "owner:406": [
+      "behaviorRefsByRuleset",
+      "coverageByRuleset",
+      "coverageNote"
+    ],
+    "owner:864": [
+      "behaviorRefsByRuleset",
+      "coverageByRuleset",
+      "coverageNote"
+    ],
+    "owner:1445": [
+      "behaviorRefsByRuleset",
+      "coverageByRuleset",
+      "coverageNote"
+    ],
+    "owner:1508": [
+      "behaviorRefsByRuleset",
+      "coverageByRuleset",
+      "coverageNote"
+    ],
+    "owner:1702": [
+      "behaviorRefsByRuleset",
+      "coverageByRuleset",
+      "coverageNote"
+    ]
+  },
+  "preservedEveryOtherField": true,
+  "rawPrintingTextAssetsProvenanceUnchanged": true,
+  "exactEnabledPrintings": [
+    {
+      "id": "owner:406",
+      "name": "Drakh Entire",
+      "behavior": "group.drakh-entire",
+      "shippedDecks": [
+        "drakh-pawns"
+      ],
+      "savedDecks": [
+        "drakh-pawns"
+      ]
+    },
+    {
+      "id": "owner:864",
+      "name": "Manish'tushu",
+      "behavior": "character.manishtushu",
+      "shippedDecks": [
+        "drakh-pawns"
+      ],
+      "savedDecks": [
+        "drakh-pawns"
+      ]
+    },
+    {
+      "id": "owner:1445",
+      "name": "Taking Credit",
+      "behavior": "conflict.taking-credit",
+      "shippedDecks": [
+        "drakh-pawns"
+      ],
+      "savedDecks": [
+        "drakh-pawns"
+      ]
+    },
+    {
+      "id": "owner:1508",
+      "name": "The Secret Masters",
+      "behavior": "agenda.the-secret-masters",
+      "shippedDecks": [
+        "drakh-pawns"
+      ],
+      "savedDecks": [
+        "drakh-pawns"
+      ]
+    },
+    {
+      "id": "owner:1702",
+      "name": "Work of the Wicked",
+      "behavior": "conflict.work-of-the-wicked",
+      "shippedDecks": [
+        "drakh-pawns"
+      ],
+      "savedDecks": [
+        "drakh-pawns"
+      ]
+    }
+  ],
+  "deckListChanges": [],
+  "coverageCompleteDecks": [
+    "human-diplomacy",
+    "minbari-fleets",
+    "centauri-shadows",
+    "non-aligned-coalition",
+    "psi-corps-control",
+    "drakh-pawns",
+    "human-home-politics",
+    "minbari-home-warriors",
+    "centauri-home-intrigue",
+    "narn-home-peace"
+  ],
+  "remainingInDeckBlockers": {
+    "narn-war": [
+      "owner:280"
+    ]
+  },
+  "benchmarkLimit": "Drakh Pawns has no blocked cards; existing computer benchmark rejects conversion setup. Native unchanged-deck openings pass in both seat orders; this batch does not change computer tooling.",
+  "validation": {
+    "fullSuitePassed": 31742,
+    "fullSuiteFailed": 0,
+    "files": 415,
+    "matrixCases": 21220,
+    "typecheck": "passed"
+  }
+}

@@ -52,6 +52,7 @@ export function probeSponsorAuthority(id:string,counterpart?:CardDefinition){
   s.matchSponsor.rotated=false;s.sponsor.rotated=false;
   const foreign=s.targetDef.primaryType==="group" && s.targetDef.raceRestricted && s.targetDef.printedRace!==s.seat.race && s.targetDef.printedRace!=="Neutral";
   s.catalog.set(s.matchSponsor.definitionId,{...s.catalog.get(s.matchSponsor.definitionId)!,printedRace:s.targetDef.printedRace});
+  if(s.targetDef.printedRace==="Drakh"&&!s.seat.drakh){expect(s.engine["sponsorCost"](s.seat,s.targetDef,undefined,s.matchSponsor.id)).toBe("illegal");expect(s.engine["canSponsor"](s.seat,s.target)).toBe(false);return s;}
   if(foreign){expect(s.engine["sponsorCost"](s.seat,s.targetDef,undefined,s.sponsor.id)).toBe("illegal");expect(s.engine["sponsorCost"](s.seat,s.targetDef,undefined,s.matchSponsor.id)).toBe(s.targetDef.printedCost!*2);}
   if(s.engine["canSponsor"](s.seat,s.target))must(sponsorTarget(s,foreign?s.matchSponsor:s.sponsor));
  }else if(id==="owner:1703"){

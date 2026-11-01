@@ -1,40 +1,40 @@
 # Generated blocked-card inventory
 
-Generated: 2026-11-01T10:45:02.430Z
+Generated: 2026-11-01T11:51:50.623Z
 
 ## Totals
 
 | State | Count |
 | --- | ---: |
-| Enabled | 1205 |
-| Blocked | 511 |
+| Enabled | 1210 |
+| Blocked | 506 |
 | Overlay-linked (normalized) | 13 |
 | Owner printings | 1729 |
 
 ## Blocked by primary type
 
-- **conflict**: 125
+- **conflict**: 123
 - **event**: 100
 - **enhancement**: 86
-- **character**: 67
-- **agenda**: 41
+- **character**: 66
+- **agenda**: 40
 - **aftermath**: 37
 - **contingency**: 22
-- **group**: 13
+- **group**: 12
 - **location**: 11
 - **fleet**: 9
 
 ## Blocked by triage bucket (multi-label)
 
 - **influence-economy**: 165
-- **activated-rotate**: 151
+- **activated-rotate**: 148
 - **marks**: 126
-- **conflict-declare**: 125
-- **sponsorship-replace**: 119
-- **damage-attack**: 89
+- **conflict-declare**: 123
+- **sponsorship-replace**: 118
+- **damage-attack**: 87
 - **enhancement-attach**: 74
 - **aftermath-targeting**: 71
-- **agenda**: 66
+- **agenda**: 65
 - **vote-isa-war-civil**: 44
 - **search-shuffle**: 37
 - **contingency**: 32
@@ -43,7 +43,7 @@ Generated: 2026-11-01T10:45:02.430Z
 
 ## Blocked by reason class
 
-- **needs-manual-worksheet**: 511
+- **needs-manual-worksheet**: 506
 
 ## Sample blocked rows (first 80 by type then name)
 
@@ -126,8 +126,8 @@ Generated: 2026-11-01T10:45:02.430Z
 | agenda | Telepath Colony | — | Blocked: Needs manual behavior worksheet. buckets=[activated-rotate, agenda] wave=blocked |
 | agenda | Terror Tactics | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, activated-rotate, agenda] wav |
 | agenda | The Path of Conquest | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, agenda] wave=replace-attach |
-| agenda | The Secret Masters | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate, agenda] wave=blocked |
 | character | Alwyn | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked |
 | character | Ambassador Kosh | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, sponsorship-replace, vote-isa-war-civil, ac |
+| character | Anna Sheridan | — | Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, activated-rotate] wave=replace-attach |
 
-_Full blocked set: 511 definitions in owner-pool.json with coverage blocked._
+_Full blocked set: 506 definitions in owner-pool.json with coverage blocked._
