@@ -15430,10 +15430,14 @@ export class Engine {
   }
 
   private neutralizationThreshold(card:CardInstance):number{
+    return withProjectionStatCache(this.state, this.deps.catalog, () => this.calculateNeutralizationThreshold(card));
+  }
+
+  private calculateNeutralizationThreshold(card: CardInstance): number {
     const definition=this.def(card);
     let threshold = greatestPreDamage(this.state, card, definition, this.deps.catalog);
-    for (const source of Object.values(this.state.instances)) {
-      if (source.attachedTo !== card.id || !this.inPlay(source) || source.neutralized || this.hostTextBlanked(source)) continue;
+    for (const source of attachedCards(this.state, card.id)) {
+      if (!this.inPlay(source) || source.neutralized || this.hostTextBlanked(source)) continue;
       threshold -= this.behavior(source)?.aftermath?.hostNeutralizationReduction ?? 0;
       if (source.aftermathDevelopment?.hostGeneration === card.entryGeneration) threshold -= source.aftermathDevelopment.thresholdReduction ?? 0;
     }
@@ -15441,6 +15445,8 @@ export class Engine {
   }
   private checkNeutralization(card: CardInstance, damageSourceId?: string, fromAftermath=false): void {
     if(card.medicalTreatment)this.settleMedicalTreatment(card);
+    // Settlement can change damage. Only positive normal damage can neutralize.
+    if (card.normalDamage < 1) return;
     if (card.ignoreNormalDamageUntilEot || actionGrantAmount(this.state,card,"ignoreDamage") > 0) return;
     if (card.neutralized || card.zone === "deck" || card.zone === "hand" || card.zone === "discard") return;
     const definition = this.def(card);

@@ -865,3 +865,14 @@ Baseline frozen at `.b5-experiments/multiplayer/marks-before/source`, including 
 Forty-decision late-game ABBA replay (`marks-cpu-comparison.json`): elapsed before 8.471/7.181 seconds, after 7.985/6.802 seconds; mean 7.826 to 7.393 seconds (5.5% less). CPU means 9.133 to 8.547 seconds (6.4% less). Complete command traces, state and run outcomes matched. Replay samples share a process and exhibit warmup/order variation; no full-match or four-player claim follows. Memory figures are not isolated peaks.
 
 Validation: 237 targeted mark/contextual-mark/Zathras/projection tests; new legacy-equivalence fixture covering attachment/group grants, expiry, purges, suppression, neutralization, attachment changes, control and removal; five 80-decision deck replays; typecheck. Nothing long-running or queued.
+
+
+### Neutralization fast path and threshold scope (2026-11-01)
+
+checkNeutralization still settles medical treatment first, then returns when normal damage is below one. Only positive normal damage can trigger its neutralization branch; zero-threshold cards with zero normal damage remain unaffected. Threshold calculation shares one read-only lookup scope across greatestPreDamage and attached reductions, using the existing attachment index. No scope spans actual neutralization, leader consequences or removal mutations.
+
+Baseline: c264b10, frozen at `.b5-experiments/multiplayer/neutralization-before/source`. Reports `neutralization-cpu-comparison.json`, `neutralization-views.json`, `neutralization-deck-check.json`. Same seed-281 turn-19 40-decision ABBA replay: elapsed before 8.108/6.893 seconds, after 6.577/5.526 seconds; mean 7.501 to 6.051 seconds (19.3% less). CPU mean 8.759 to 7.226 seconds (17.5% less). Traces, full states and run results matched. These are short same-process measurements with warmup/order variation, not full-game throughput or peak-memory evidence.
+
+All 12 recipient views matched at saved decisions 800, 1600 and 2000 without state mutation. Same-process projection timing changed approximately -4%, +8%, +7%; no projection improvement is claimed. Prior fresh-process investigation showed this measurement design can exaggerate small projection differences; these figures alone do not establish a projection regression.
+
+Validation: 371 targeted tests covering medical settlement, shared healing, damage protection/contingencies, host abilities, command support and Kalain; five 80-decision deck replays; typecheck. New regressions verify zero-normal-damage medical settlement and positive damage at zero threshold, plus scoped/unscoped threshold equality. Nothing long-running or queued.
