@@ -2,10 +2,35 @@ import { describe, expect, it } from "vitest";
 import { getBehavior } from "@b5/card-behaviors";
 import { catalogMap } from "@b5/card-catalog";
 import type { CardInstance } from "@b5/engine-kernel";
-import { cardTextBlanked, withProjectionStatCache, conditionalAttachedMarkTotal, currentAbility, activeAgendaPolicies, tableEnhancements, effectiveTraits } from "../../engine-kernel/src/stats";
+import { leadersForFleet, attachedCards, cardTextBlanked, withProjectionStatCache, conditionalAttachedMarkTotal, currentAbility, greatestPreDamage, preDamageAbility, activeAgendaPolicies, tableEnhancements, effectiveTraits } from "../../engine-kernel/src/stats";
 import { HUMAN, NARN, startAction } from "./helpers";
 
 describe("projection-scoped derived values", () => {
+  it("rebuilds relationship indexes after leadership, attachment and zone changes", () => {
+    const engine = startAction(), state = engine.state, catalog = catalogMap();
+    const host = Object.values(state.instances).find(card => card.zone === "innerCircle")!;
+    const fleet: CardInstance = {...structuredClone(host), id: "indexed-fleet", zone: "support"};
+    const leader: CardInstance = {...structuredClone(host), id: "indexed-leader", leaderOf: fleet.id, additionalLeaderOf: [fleet.id], attachedTo: fleet.id};
+    state.instances[fleet.id] = fleet; state.instances[leader.id] = leader;
+    const check = () => {
+      const before = engine.snapshot();
+      const expected = {leaders: leadersForFleet(state, fleet.id), attached: attachedCards(state, fleet.id)};
+      withProjectionStatCache(state, catalog, () => {
+        for (let i = 0; i < 2; i++) {
+          expect(leadersForFleet(state, fleet.id)).toEqual(expected.leaders);
+          expect(attachedCards(state, fleet.id)).toEqual(expected.attached);
+        }
+      });
+      expect(engine.snapshot()).toEqual(before);
+    };
+    expect(leadersForFleet(state, fleet.id)).toEqual([leader]); check();
+    leader.leaderOf = null; check();
+    leader.additionalLeaderOf = []; leader.attachedTo = null; check();
+    leader.additionalLeaderOf = [fleet.id]; check();
+    fleet.zone = "discard"; check();
+    delete state.instances[leader.id]; check();
+  });
+
   it("matches uncached recipient views after suppression, control, removal and restore", () => {
     const engine = startAction();
     const original = engine.snapshot();
@@ -79,6 +104,26 @@ describe("projection-scoped derived values", () => {
     source.definitionId = targetDef.id; source.entryGeneration++; expect(read()).toBe(5);
     source.definitionId = sourceDef.id; expect(read()).toBe(4);
     delete state.instances[source.id]; expect(read()).toBe(5);
+  });
+
+  it("greatest ability shares only a read scope and refreshes after modifiers and restore", () => {
+    const engine = startAction(), catalog = catalogMap();
+    const original = engine.snapshot();
+    const host = Object.values(engine.state.instances).find(c => c.zone === "innerCircle")!;
+    const id = host.id;
+    const check = () => {
+      const card = engine.state.instances[id], definition = catalog.get(card.definitionId)!;
+      const before = engine.snapshot();
+      const expected = Math.max(0, ...(["diplomacy","intrigue","psi","military","leadership"] as const).map(ability => preDamageAbility(engine.state, card, definition, ability, catalog)));
+      expect(greatestPreDamage(engine.state, card, definition, catalog)).toBe(expected);
+      expect(withProjectionStatCache(engine.state, catalog, () => greatestPreDamage(engine.state, card, definition, catalog))).toBe(expected);
+      expect(engine.snapshot()).toEqual(before);
+    };
+    check();
+    host.abilityZeroUntilTurn = {diplomacy: engine.state.turn}; check();
+    host.normalDamage = 2; check();
+    host.suppressed = true; check();
+    engine.restore(original); check();
   });
 
   it("drops completed values between reads, including exceptional and nested scopes", () => {

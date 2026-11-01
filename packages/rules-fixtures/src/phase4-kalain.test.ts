@@ -3,6 +3,21 @@ import {setup,lead,probeKalain,HUMAN,NARN,must,chooseAction,snapshot,injectCard}
 
 describe("Kalain 745 / owner text correction; R1 tensions; R2:p58:e9",()=>{
   it("sponsors, leads and makes a native outside attack, raising both tensions",()=>{const s=setup();probeKalain(s.catalog.get("owner:745")!);});
+  it("target-query caches are read-only and expire after leadership and control changes",()=>{
+    const s=setup();lead(s);
+    const check=()=>{
+      const before=s.engine.snapshot();
+      for(const attacker of [s.fleet,s.enemy])for(const special of [false,true]){
+        const live=s.engine["calculateOutsideAttackTargets"](attacker,special).map(c=>c.id);
+        expect(s.engine["outsideAttackTargets"](attacker,special).map(c=>c.id)).toEqual(live);
+      }
+      expect(s.engine.snapshot()).toEqual(before);
+    };
+    check();s.subject.suppressed=true;check();s.subject.suppressed=false;check();
+    s.subject.neutralized=true;check();s.subject.neutralized=false;
+    s.enemy.controllerSeat=HUMAN;check();s.enemy.controllerSeat=NARN;
+    s.subject.leaderOf=null;check();
+  });
   it("permits reciprocal Human fleet attacks",()=>{const s=setup();lead(s);must(chooseAction(s.engine,NARN,`attack:${s.enemy.id}:${s.fleet.id}:outside`));expect(s.engine.state.tensions["Human->Minbari"]).toBe(4);expect(s.fleet.normalDamage).toBe(2);});
   it.each(["Homeworld Fleet","Picket Fleet","Colonial Fleet"])("cannot lead %s",name=>{const s=setup();s.catalog.set(s.fleet.definitionId,{...s.catalog.get(s.fleet.definitionId)!,name});expect(chooseAction(s.engine,HUMAN,`lead:${s.subject.id}:${s.fleet.id}`).ok).toBe(false);expect(s.subject.rotated).toBe(false);});
   it("does not grant attacks against another race",()=>{const s=setup();lead(s);s.catalog.set(s.enemy.definitionId,{...s.catalog.get(s.enemy.definitionId)!,printedRace:"Narn"});expect(chooseAction(s.engine,HUMAN,`attack:${s.fleet.id}:${s.enemy.id}:outside`).ok).toBe(false);expect(s.fleet.rotated).toBe(false);});

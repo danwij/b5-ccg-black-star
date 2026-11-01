@@ -21,7 +21,7 @@ export class DiscardResponses {
  }
  origin(card:CardInstance,sources=this.sources()):DiscardOrigin|undefined{
   if(!sources.length || !this.h.inPlay(card))return;const definition=this.h.def(card);
-  return {id:card.id,generation:card.entryGeneration,type:definition.primaryType,race:this.h.race(card),owner:card.ownerSeat,controller:card.controllerSeat,fromPlay:true,identity:definition.identityClass,cost:definition.undefinedInfluenceCost?null:definition.printedCost,printedMaximum:Math.max(0,...Object.values(definition.printedAbilities).filter((v):v is number=>typeof v==="number")),printedMilitary:definition.printedAbilities.military??0,races:Object.fromEntries(this.h.state.factions.map(f=>[f.seatId,f.race])),venlesh:!this.h.blanked(card)&&this.h.behavior(card)?.discardResponse?.kind==="venlesh",sources};
+  return {id:card.id,generation:card.entryGeneration,type:definition.primaryType,race:this.h.race(card),owner:card.ownerSeat,controller:card.controllerSeat,fromPlay:true,identity:definition.identityClass,cost:definition.undefinedInfluenceCost?null:definition.printedCost,printedMaximum:Math.max(0,...Object.values(definition.printedAbilities).filter((v):v is number=>typeof v==="number")),printedMilitary:definition.printedAbilities.military??0,races:Object.fromEntries(this.h.state.factions.map(f=>[f.seatId,f.race])),venlesh:this.h.behavior(card)?.discardResponse?.kind==="venlesh"&&!this.h.blanked(card),sources};
  }
  enqueue(ids:string[],origins?:Map<string,DiscardOrigin>):void{
   const entries=ids.flatMap(id=>{const origin=origins?.get(id),card=this.h.state.instances[id];return origin && card?.zone==="discard"?[{...origin,generation:card.entryGeneration}]:[];});if(!entries.length)return;

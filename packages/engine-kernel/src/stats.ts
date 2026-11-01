@@ -81,9 +81,9 @@ export function conditionalAttachedMarkTotal(state: MatchState, host: CardInstan
   const definition=catalog.get(host.definitionId)!;
   const own=getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId])?.character?.selfTraitMark;
   const ownAmount=own?.mark===mark && !cardTextBlanked(state,host,catalog) && hasCharacterTrait(host,definition,own.trait,state,catalog)?own.amount:0;
-  const leading = Object.values(state.instances).reduce((sum, source) => {
+  const leading = leadersForFleet(state, host.id).reduce((sum, source) => {
     // Most cards do not lead this host. Avoid an expensive text-blanking scan for them.
-    if (source.neutralized || !ledFleetIds(state, source).includes(host.id) || cardTextBlanked(state, source, catalog)) return sum;
+    if (source.neutralized || cardTextBlanked(state, source, catalog)) return sum;
     const effect = getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.character?.ledFleetMark;
     return sum + (effect?.mark === mark ? effect.amount : 0);
   }, 0);
@@ -590,10 +590,10 @@ export function markedSupporterOppositionBonus(state:MatchState,card:CardInstanc
   const definition=catalog.get(card.definitionId)!;
   if(definition.primaryType!=="character")return 0;
   let total=0;
-  for(const source of Object.values(state.instances)) {
+  for(const source of activeStatSources(state)) {
     const effect=getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.group?.opposingCharacterBonusAgainstMarkedSupporter;
     if(!effect || !["support","innerCircle"].includes(source.zone) || cardTextBlanked(state,source,catalog) || effectiveRace(card,definition,state,catalog)!==effect.race)continue;
-    const applies=state.conflicts.some(conflict=>(conflict.status==="initiated"||conflict.status==="resolved") && conflict.commitments.some(entry=>entry.instanceId===card.id && entry.role==="oppose" && entry.asAbility===ability && (entry.entryGeneration===undefined||entry.entryGeneration===card.entryGeneration)) && conflict.commitments.some(entry=>{const supporter=state.instances[entry.instanceId];return entry.role==="support" && supporter && ["support","innerCircle"].includes(supporter.zone) && (entry.entryGeneration===undefined||entry.entryGeneration===supporter.entryGeneration) && catalog.get(supporter.definitionId)?.primaryType==="character" && characterMarkCount(state,supporter,effect.mark,catalog)>0;}));
+    const applies=conflictsForCard(state, card.id).some(conflict=>(conflict.status==="initiated"||conflict.status==="resolved") && conflict.commitments.some(entry=>entry.instanceId===card.id && entry.role==="oppose" && entry.asAbility===ability && (entry.entryGeneration===undefined||entry.entryGeneration===card.entryGeneration)) && conflict.commitments.some(entry=>{const supporter=state.instances[entry.instanceId];return entry.role==="support" && supporter && ["support","innerCircle"].includes(supporter.zone) && (entry.entryGeneration===undefined||entry.entryGeneration===supporter.entryGeneration) && catalog.get(supporter.definitionId)?.primaryType==="character" && characterMarkCount(state,supporter,effect.mark,catalog)>0;}));
     if(applies)total+=effect.amount;
   }
   return total;
@@ -900,7 +900,7 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
       const aura = getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.agenda?.fleetMilitaryWhenControllerTargeted;
       if (aura && !source.faceDown && !cardTextBlanked(state, source, catalog) && state.conflicts.some(conflict => (conflict.status === "initiated" || conflict.status === "resolved") && conflict.type === aura.conflictType && conflictTargetsController(state, conflict, card.controllerSeat))) total += aura.amount;
     }
-    const leaders = Object.values(state.instances).filter(other => ledFleetIds(state, other).includes(card.id));
+    const leaders = leadersForFleet(state, card.id);
     if (!(card.combatRestrictions??[]).some(effect=>effect.kind==="ignore-leader-military" && effect.generation===card.entryGeneration && effect.untilTurn>=state.turn)) {
       for (const leader of leaders) {
         if (leader.neutralized) continue;
@@ -1052,7 +1052,7 @@ export function declarationBlanks(state:MatchState,card:CardInstance,catalog:Map
 function zathrasTextRestored(state:MatchState,card:CardInstance):boolean{return Boolean(state.zathrasEffects?.some(effect=>{const source=state.instances[effect.sourceId];return effect.kind==="restore-text" && effect.target===card.id && effect.targetGeneration===card.entryGeneration && actionActive(state,effect.cardActionId) && source && source.entryGeneration===effect.sourceGeneration && ["support","innerCircle"].includes(source.zone) && !source.neutralized && (()=>{const action=state.sourceActions?.find(a=>a.id===effect.cardActionId);return action?.preserved || source.rotated && (!action || action.rotationSequence===source.rotationSequence);})();}));}
 // Projection and individual stat calculations are synchronous, read-only traversals.
 // Never retain derived results or attachment indexes across one of these scopes.
-const projectionBlanking = new WeakMap<MatchState, { catalog: Map<string, CardDefinition>; values: Map<CardInstance, boolean>; attachments?: Map<string | null | undefined, CardInstance[]>; activeSources?: CardInstance[]; abilitySources?: Map<string, CardInstance[]>; agendas?: Map<string, ReturnType<typeof uncachedAgendaPolicies>>; enhancements?: ReturnType<typeof uncachedTableEnhancements> }>();
+const projectionBlanking = new WeakMap<MatchState, { catalog: Map<string, CardDefinition>; values: Map<CardInstance, boolean>; attachments?: Map<string | null | undefined, CardInstance[]>; leaders?: Map<string, CardInstance[]>; participation?: Map<string, MatchState["conflicts"]>; activeSources?: CardInstance[]; abilitySources?: Map<string, CardInstance[]>; agendas?: Map<string, ReturnType<typeof uncachedAgendaPolicies>>; enhancements?: ReturnType<typeof uncachedTableEnhancements> }>();
 
 export function withProjectionStatCache<T>(state: MatchState, catalog: Map<string, CardDefinition>, read: () => T): T {
   const previous = projectionBlanking.get(state);
@@ -1112,6 +1112,42 @@ function abilityModifierSources(state: MatchState, catalog: Map<string, CardDefi
   return sources;
 }
 
+/** Structural indexes live only within a read-only stat scope. */
+export function leadersForFleet(state: MatchState, fleetId: string): CardInstance[] {
+  const scope = projectionBlanking.get(state);
+  if (!scope) return Object.values(state.instances).filter(card => ledFleetIds(state, card).includes(fleetId));
+  if (!scope.leaders) {
+    scope.leaders = new Map();
+    for (const card of Object.values(state.instances)) {
+      if (!card.leaderOf && !card.additionalLeaderOf?.length) continue;
+      for (const id of ledFleetIds(state, card)) {
+        const leaders = scope.leaders.get(id) ?? [];
+        leaders.push(card); scope.leaders.set(id, leaders);
+      }
+    }
+  }
+  return scope.leaders.get(fleetId) ?? [];
+}
+
+function conflictsForCard(state: MatchState, cardId: string): MatchState["conflicts"] {
+  const scope = projectionBlanking.get(state);
+  if (!scope) return state.conflicts;
+  if (!scope.participation) {
+    scope.participation = new Map();
+    for (const conflict of state.conflicts) {
+      for (const id of new Set(conflict.commitments.map(entry => entry.instanceId))) {
+        const conflicts = scope.participation.get(id) ?? [];
+        conflicts.push(conflict); scope.participation.set(id, conflicts);
+      }
+    }
+  }
+  return scope.participation.get(cardId) ?? [];
+}
+
+export function attachedCards(state: MatchState, hostId: string): CardInstance[] {
+  return blankingAttachments(state, hostId);
+}
+
 /** Index only structural attachment relationships inside a read-only scope. */
 function blankingAttachments(state: MatchState, hostId: string | null | undefined): CardInstance[] {
   const scope = projectionBlanking.get(state);
@@ -1146,9 +1182,11 @@ export function effectiveBabylonInfluence(state: MatchState, catalog: Map<string
   let total = state.babylon5Influence;
   for (const source of Object.values(state.instances)) {
     if (source.zone !== "support" && source.zone !== "innerCircle" && source.zone !== "agenda") continue;
-    if (cardTextBlanked(state, source, catalog)) continue;
     const definition = catalog.get(source.definitionId);
-    if (definition) {const behavior=getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId]);if(!source.neutralized)total+=behavior?.enhancement?.babylonInfluenceWhileInPlay??0;total+=behavior?.character?.babylonInfluenceWhileInPlay??0;}
+    const behavior = definition && getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId]);
+    if ((!behavior?.enhancement?.babylonInfluenceWhileInPlay && !behavior?.character?.babylonInfluenceWhileInPlay) || cardTextBlanked(state, source, catalog)) continue;
+    if (!source.neutralized) total += behavior?.enhancement?.babylonInfluenceWhileInPlay ?? 0;
+    total += behavior?.character?.babylonInfluenceWhileInPlay ?? 0;
   }
   return total;
 }
@@ -1199,6 +1237,8 @@ function hostZeroHighestAbility(
 }
 
 export function greatestPreDamage(state: MatchState, card: CardInstance, definition: CardDefinition, catalog: Map<string, CardDefinition>): number {
+  // All five reads see the same state; share indexes without retaining values across mutations.
+  if (projectionBlanking.get(state)?.catalog !== catalog) return withProjectionStatCache(state, catalog, () => greatestPreDamage(state, card, definition, catalog));
   return Math.max(0, ...ABILITIES.map((ability) => preDamageAbility(state, card, definition, ability, catalog)));
 }
 
