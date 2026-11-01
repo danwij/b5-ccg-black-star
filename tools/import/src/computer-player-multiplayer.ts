@@ -48,7 +48,7 @@ export function createMultiplayerMatch(spec: MultiplayerCase): Engine {
     const result = engine.apply(seat, { matchId: engine.state.matchId, commandId: `setup-${++serial}`, expectedVersion: engine.project(seat).version, kind, args });
     if (!result.ok) throw new Error(result.error?.message ?? "Setup failed.");
   };
-  // Preflight both decks before submitting either; setup choices use only each seat's projection.
+  // Preflight every deck before submitting any; setup choices use only each seat's projection.
   for (const setup of setups) {
     const problem = engine.validateDeck(setup.seat, setup.deck);
     if (problem) throw new Error(problem);
@@ -70,21 +70,26 @@ export function createMultiplayerMatch(spec: MultiplayerCase): Engine {
   }
   return engine;
 }
-export async function runMultiplayerCase(spec: MultiplayerCase, limit = 100) {
+export interface MultiplayerProgress { commands: number; rejected: number; turn: number; elapsedMs: number }
+export async function runMultiplayerCase(spec: MultiplayerCase, limit = 100, onProgress?: (value: MultiplayerProgress) => void) {
   if (!Number.isInteger(limit) || limit < 1) throw new Error("Use a positive decision limit.");
   let engine: Engine;
   try { engine = createMultiplayerMatch(spec); }
   catch (error) { return {spec, status: "blocked-setup", error: String(error)}; }
   const trace = createHash("sha256");
-  let rejected = 0;
+  let rejected = 0, commands = 0;
+  const started = performance.now();
+  const checkpoint = () => onProgress?.({commands, rejected, turn: engine.state.turn, elapsedMs: performance.now() - started});
+  checkpoint();
   const apply = engine.apply.bind(engine);
   engine.apply = (seat, command) => {
     const result = apply(seat, command);
     if (!result.ok) rejected++;
     trace.update(JSON.stringify({seat, command, ok: result.ok}));
+    commands++;
+    if (commands % 25 === 0) checkpoint();
     return result;
   };
-  const started = performance.now();
   const agents = Object.fromEntries(engine.state.factions.map(f => [f.seatId, new HeuristicAgent(catalog.values())]));
   try {
     const run = await runSeatAgents(engine, agents, {maxSteps: 1, deadlineMs: 1000}, limit);
@@ -95,10 +100,16 @@ export async function runMultiplayerCase(spec: MultiplayerCase, limit = 100) {
   } catch (error) { return {spec, status: "failed", rejected, error: String(error)}; }
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  if (process.argv[2] === "--worker") {
+    const result = await runMultiplayerCase(JSON.parse(process.argv[3]), Number(process.argv[4]), value => process.send?.({kind: "progress", value}));
+    if (!process.send) throw new Error("Multiplayer worker needs an IPC parent.");
+    process.send({kind: "result", value: result}, () => process.disconnect());
+  } else {
   // One bounded match per invocation. The full matrix is opt-in for external supervision.
   const count = Number(process.argv[2] ?? 3), seed = Number(process.argv[3] ?? 271);
   const cases = multiplayerCases([seed], [count]);
   const result = await runMultiplayerCase(cases[0], Number(process.argv[4] ?? 100));
   console.log(JSON.stringify(result, null, 2));
   if (result.status === "failed" || result.status === "blocked-setup" || result.rejected) process.exitCode = 1;
+}
 }
