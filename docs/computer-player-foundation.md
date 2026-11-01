@@ -931,3 +931,11 @@ A decision-2000-through-victory ABBA replay (440 decisions, fresh processes, bel
 An alternating fixed-board actionOptions benchmark used all eleven seats, three passes per sample, four samples per version. Options matched and state remained unchanged. It measured 11.1% less elapsed time and 14.3% less CPU for this specific query path. These measurements do not establish a full-match gain. Local reports: `late-action-comparison.json`, `late-action-query.json`, `late-action-early-check.json` and `late-action-deck-check.json` under `.b5-experiments/multiplayer`.
 
 Validation includes 168 focused tests (batched versus individual participation under state changes and overrides), an earlier decision-800 replay, and five deck replays including Drakh.
+
+### Conflict-history allocation reduction (2026-11-01)
+
+Allocation sampling identified behavior lookup repeatedly copying and reversing the full conflict history to find a reveal. A backward index scan now returns the latest eligible entry without allocating that array. It retains the generation and undefined-reveal checks, including legacy entries without a generation. No persistent cache or forced GC was added to production. An earlier shared-instance-list trial was discarded because measured allocation benefits were unclear.
+
+On the fixed eleven-player decision-2000 board, three all-seat action-options passes per sample and an ABBA allocation-sampling comparison (32 KiB sampling interval, including objects collected by minor/major GC) estimated 15.7% less allocation traffic. This is cumulative sampled allocation, not resident memory. Separate eight alternating timing samples measured 3.4% less elapsed time and 1.0% less CPU. Retained heap/process samples did not establish a reliable peak-memory reduction. All options matched and queries left state unchanged. Local reports: `conflict-allocation-sampling.json` and `allocation-query-timing.json`.
+
+Validation: 63 focused tests including latest reveal ordering, mismatched generations, unrevealed entries and legacy generations; five 80-decision deck replays including Drakh.

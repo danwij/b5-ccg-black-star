@@ -20895,7 +20895,18 @@ export class Engine {
     const base=getBehavior(id);
     const mode=base?.event?.modes?.find(mode=>mode.id===card.eventMode);
     const original=mode?{...base!,event:mode.event}:base;
-    const revealed=original?.conflict && [...this.state.conflicts].reverse().find(conflict=>conflict.cardInstanceId===card.id && conflict.declarationBlankedAtReveal!==undefined && (conflict.declarationSourceGeneration===undefined || conflict.declarationSourceGeneration===card.entryGeneration));
+    // Find the latest matching reveal without copying the entire conflict history.
+    let revealed: ConflictState | undefined;
+    if (original?.conflict) {
+      for (let index = this.state.conflicts.length - 1; index >= 0; index--) {
+        const conflict = this.state.conflicts[index];
+        if (conflict.cardInstanceId === card.id && conflict.declarationBlankedAtReveal !== undefined &&
+            (conflict.declarationSourceGeneration === undefined || conflict.declarationSourceGeneration === card.entryGeneration)) {
+          revealed = conflict;
+          break;
+        }
+      }
+    }
     const declarationBlanked=revealed ? revealed.declarationBlankedAtReveal : declarationBlanks(this.state,card,this.deps.catalog);
     if(original && declarationBlanked){
       if(original.agenda)return {id:original.id,agenda:{hidden:original.agenda.hidden,major:original.agenda.major,blocksStandardVictory:original.agenda.blocksStandardVictory}};

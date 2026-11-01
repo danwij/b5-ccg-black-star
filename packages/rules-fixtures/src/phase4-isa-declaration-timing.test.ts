@@ -31,4 +31,14 @@ describe("Declaration of Principles reveal properties / published-original-v1",(
  it("uses the same fixed boundary for an immediately initiated additional conflict",()=>{
   const s=setup("conflict.auto-oppose",true);s.engine.state.conflicts=[];const c=s.engine["addConflict"]({...s.c,status:"initiated"});expect(c.declarationBlankedAtReveal).toBe(true);expect(c.automaticOpposition).toBe(0);s.engine["removeInstance"](s.subject,"discard");expect(s.engine["behavior"](s.card)!.conflict!.automaticOpposition).toBe(0);
  });
+ it("uses the latest matching reveal while ignoring other generations and unrevealed entries",()=>{
+  const s=setup("conflict.auto-oppose",false),generation=s.card.entryGeneration;
+  const entry=(id:string,blanked:boolean|undefined,entryGeneration:number|undefined)=>({...s.c,id,declarationBlankedAtReveal:blanked,declarationSourceGeneration:entryGeneration});
+  s.engine.state.conflicts=[entry("older",true,generation),entry("latest",false,generation),entry("different-generation",true,generation+1),entry("unrevealed",undefined,generation)];
+  const before=s.engine.snapshot();
+  expect(s.engine["behavior"](s.card)!.conflict!.automaticOpposition).toBe(s.effect.automaticOpposition);
+  expect(s.engine.snapshot()).toEqual(before);
+  s.engine.state.conflicts.push(entry("legacy-generation",true,undefined));
+  expect(s.engine["behavior"](s.card)!.conflict!.automaticOpposition).toBe(0);
+ });
 });
