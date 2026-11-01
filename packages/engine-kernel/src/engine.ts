@@ -367,8 +367,15 @@ export class Engine {
   private withDiscardBatch<T>(operation:()=>T):T {
     if(this.discardBatch)return operation();
     if(!this.commandCheckpoint)this.reconcileDiscardLedger();
-    const ids:string[]=[],service=this.discardService(),sources=service.sources(),origins=new Map<string,DiscardOrigin>();this.discardBatch=ids;
-    if(sources.length)for(const card of Object.values(this.state.instances)){const origin=service.origin(card,sources);if(origin)origins.set(card.id,origin);}
+    const ids:string[]=[],service=this.discardService(),origins=new Map<string,DiscardOrigin>();this.discardBatch=ids;
+    // Capture pre-discard facts with shared lookups. End the scope before any
+    // mutation in operation(), so simultaneous departures retain their origins.
+    withProjectionStatCache(this.state, this.deps.catalog, () => {
+      const sources=service.sources();
+      if(sources.length)for(const card of Object.values(this.state.instances)){
+        const origin=service.origin(card,sources);if(origin)origins.set(card.id,origin);
+      }
+    });
     this.discardOrigins=origins;let result:T;
     try{result=operation();}finally{this.discardBatch=undefined;this.discardOrigins=undefined;}
     this.settleDiscardBatch(ids,origins);return result;
@@ -11919,7 +11926,7 @@ export class Engine {
   private hostReadyingBlocked(host:CardInstance,preserveActions=false):boolean{if(Object.values(this.state.instances).some(source=>this.sustainedActions(source).some(boost=>boost.spec.readyLock && this.canSustainAbility(source,boost) && boost.targets.some(ref=>ref.id===host.id&&ref.generation===host.entryGeneration))))return true;if(this.liveHostEnhancements(host).some(source=>this.behavior(source)?.aftermath?.recoveryConstraint==="incantation"))return true;if(this.walkaboutRestriction(host))return true;if(!preserveActions && this.ledFleetWouldNeutralizeOnReady(host))return true;if(this.state.phase!=="ready" && !this.hostTextBlanked(host) && this.behavior(host)?.character?.readyOnlyDuringReady)return true;return this.liveHostEnhancements(host).some(source=>this.behavior(source)?.enhancement?.hostCannotReady);}
   private agendaChangeLocked(seatId:string):boolean{return controlled(this.state,seatId,"agenda").some(card=>this.statementLocksAgenda(card)) || Object.values(this.state.instances).some(source=>this.inPlay(source) && !source.neutralized && !this.hostTextBlanked(source) && this.behavior(source)?.enhancement?.agendaMajorReplacementOnly && this.factionEnhancementTargets(source).includes(seatId));}
   private discardOverworkedOnAssistantEntry(entrant:CardInstance):void {if(this.def(entrant).primaryType!=="character")return;for(const source of Object.values(this.state.instances)){const host=source.attachedTo?this.state.instances[source.attachedTo]:undefined;if(host && this.inPlay(source) && !this.hostTextBlanked(source) && this.behavior(source)?.enhancement?.discardOnAssistantEntry && this.state.factions.some(seat=>seat.ambassadorInstanceId===host.id && this.assistantFor(seat.seatId,entrant)))this.removeInstance(source,"discard");}}
-  private reconcileConditionalEnhancements():void {for(const source of Object.values(this.state.instances)){if(!this.inPlay(source) || this.hostTextBlanked(source))continue;const effect=this.behavior(source)?.enhancement,host=source.attachedTo?this.state.instances[source.attachedTo]:undefined;if(!effect)continue;if(host && (effect.discardWhenHostInnerCircle && host.zone==="innerCircle") || effect.discardAtUnrestAtMost!==undefined && this.factionEnhancementTargets(source).some(id=>faction(this.state,id).unrest<=effect.discardAtUnrestAtMost!))this.removeInstance(source,"discard");}}
+  private reconcileConditionalEnhancements():void {for(const source of Object.values(this.state.instances)){const effect=this.behavior(source)?.enhancement;if(!effect || (!effect.discardWhenHostInnerCircle && effect.discardAtUnrestAtMost===undefined) || !this.inPlay(source) || this.hostTextBlanked(source))continue;const host=source.attachedTo?this.state.instances[source.attachedTo]:undefined;if(host && (effect.discardWhenHostInnerCircle && host.zone==="innerCircle") || effect.discardAtUnrestAtMost!==undefined && this.factionEnhancementTargets(source).some(id=>faction(this.state,id).unrest<=effect.discardAtUnrestAtMost!))this.removeInstance(source,"discard");}}
   private futilityParticipationCost(card:CardInstance,ability:AbilityName):number{return this.liveHostEnhancements(card).filter(source=>this.behavior(source)?.aftermath?.recoveryConstraint==="futility").length*currentAbility(this.state,card,this.def(card),ability,this.deps.catalog);}
   private settleMedicalTreatment(host:CardInstance):void{
     const treatment=host.medicalTreatment;if(!treatment)return;
@@ -15586,7 +15593,7 @@ export class Engine {
 
   private reconcileAmbassadorCharacterRequirements():void{
     this.withDiscardBatch(()=>{for(const card of Object.values(this.state.instances)){
-      const race=this.inPlay(card) && !this.hostTextBlanked(card)?this.behavior(card)?.character?.requireAmbassadorRaceInPlay:undefined;if(!race)continue;
+      const race=this.behavior(card)?.character?.requireAmbassadorRaceInPlay;if(!race || !this.inPlay(card) || this.hostTextBlanked(card))continue;
       const ambassador=this.ambassadorCard(faction(this.state,card.controllerSeat));if(!ambassador || this.race(ambassador)!==race)this.removeInstance(card,"discard");
     }});
   }
@@ -16422,9 +16429,9 @@ export class Engine {
   }
 
   private canBuild(seat: FactionState): boolean {
-    if(Object.values(this.state.instances).some(source=>this.inPlay(source) && !this.hostTextBlanked(source) && this.behavior(source)?.enhancement?.globalBuildBan))return false;
+    if(Object.values(this.state.instances).some(source=>this.inPlay(source) && this.behavior(source)?.enhancement?.globalBuildBan && !this.hostTextBlanked(source)))return false;
     if(seat.buildInfluenceBans?.some(ban=>ban.turn===this.state.turn))return false;
-    const limits = Object.values(this.state.instances).filter(source => this.inPlay(source) && !source.neutralized && !this.hostTextBlanked(source) && this.factionEnhancementTargets(source).includes(seat.seatId)).map(source => this.behavior(source)?.enhancement?.factionBuildLimit ?? 10);
+    const limits = Object.values(this.state.instances).filter(source => this.inPlay(source) && !source.neutralized && this.behavior(source)?.enhancement?.factionBuildLimit !== undefined && !this.hostTextBlanked(source) && this.factionEnhancementTargets(source).includes(seat.seatId)).map(source => this.behavior(source)?.enhancement?.factionBuildLimit ?? 10);
     return seat.influenceRating < Math.min(10, ...limits) && spendable(seat) >= 3 && this.legalSponsors(seat,"build").length > 0;
   }
 
@@ -20180,7 +20187,8 @@ export class Engine {
   private reconcileDiplomaticRatings():void {
     if(!this.state.relations.some(r=>r.ratingBonus) && !this.state.factions.some(f=>f.diplomaticRatingBonus))return;
     for(const seat of this.state.factions){
-      const desired=diplomaticRatingBonusFor(this.state,seat,this.deps.catalog),prior=seat.diplomaticRatingBonus??0;
+      // Finish the read-only quote before applying this seat's rating change.
+      const desired=withProjectionStatCache(this.state,this.deps.catalog,()=>diplomaticRatingBonusFor(this.state,seat,this.deps.catalog)),prior=seat.diplomaticRatingBonus??0;
       if(desired!==prior){seat.influenceRating=Math.max(seat.eliminated?0:3,seat.influenceRating+desired-prior);if(desired)seat.diplomaticRatingBonus=desired;else delete seat.diplomaticRatingBonus;}
     }
   }
