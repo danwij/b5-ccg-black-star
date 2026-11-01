@@ -6631,15 +6631,16 @@ export class Engine {
   private enhancementAttachmentLegal(source: CardInstance, host: CardInstance): boolean {
     const effect = this.behavior(source)?.enhancement;
     if (!effect) return false;
+    // Reject structurally impossible hosts before derived text/mark checks.
+    if (host.id === source.id || (host.zone !== "support" && host.zone !== "innerCircle" && !(effect.attachTo === "any-in-play" && host.zone === "agenda"))) return false;
+    if (effect.attachTo && effect.attachTo !== "any-in-play" && this.def(host).primaryType !== effect.attachTo) return false;
     if(!this.targetedMarkRequirementMet(source.controllerSeat,effect.sponsorMarksRequired,host.controllerSeat))return false;
-    if (!this.hostTextBlanked(host) && this.behavior(host)?.fleet?.cannotBeEnhanced) return false;
-    const enhancementRace=!this.hostTextBlanked(host)?this.behavior(host)?.fleet?.enhancementRace:undefined;
-    if(enhancementRace && this.race(source)!==enhancementRace)return false;
+    if (this.behavior(host)?.fleet?.cannotBeEnhanced && !this.hostTextBlanked(host)) return false;
+    const enhancementRace=this.behavior(host)?.fleet?.enhancementRace;
+    if(enhancementRace && !this.hostTextBlanked(host) && this.race(source)!==enhancementRace)return false;
     const entry=effect.entryHostAnyOf;
     if(entry && !entry.races.includes(this.race(host)??"Neutral") && !entry.names.includes(this.def(host).name) && !entry.traits.some(trait=>hasCharacterTrait(host,this.def(host),trait,this.state,this.deps.catalog)))return false;
     if(effect.entryHostLoyalToController && this.race(host)!==faction(this.state,host.controllerSeat).race)return false;
-    if (host.id === source.id || (host.zone !== "support" && host.zone !== "innerCircle" && !(effect.attachTo === "any-in-play" && host.zone === "agenda"))) return false;
-    if (effect.attachTo && effect.attachTo !== "any-in-play" && this.def(host).primaryType !== effect.attachTo) return false;
     if(effect.ambassadorRaceSponsorship && (host.id!==faction(this.state,source.controllerSeat).ambassadorInstanceId || !this.workingRaceChoices(source,host).length))return false;
     if (effect.requireHostType && this.def(host).primaryType!==effect.requireHostType) return false;
     if (effect.hostControl !== "any" && host.controllerSeat !== source.controllerSeat) return false;
@@ -15436,9 +15437,9 @@ export class Engine {
   }
   private reconcileDirectRating():void {
     for(const seat of this.state.factions){
-      const desired=controlled(this.state,seat.seatId).filter(source=>this.inPlay(source) && !this.hostTextBlanked(source)).reduce((sum,source)=>sum+(this.behavior(source)?.character?.directInfluenceRatingBonus??0),0)+Object.values(this.state.instances).filter(source=>this.inPlay(source) && !source.neutralized && !this.hostTextBlanked(source) && source.attachedTo && this.state.instances[source.attachedTo]?.controllerSeat===seat.seatId && this.inPlay(this.state.instances[source.attachedTo])).reduce((sum,source)=>sum+(this.behavior(source)?.enhancement?.hostControllerInfluence??0),0);
-      const retained=Object.values(this.state.instances).filter(source=>this.inPlay(source) && !this.hostTextBlanked(source) && this.behavior(source)?.aftermath?.benefitSettlement==="rise" && this.factionEnhancementTargets(source).includes(seat.seatId)).reduce((sum,source)=>sum+(source.aftermathInfluenceAmount??0),0);
-      const sponsorBonus=Object.values(this.state.instances).filter(c=>this.inPlay(c) && c.controllerSeat===seat.seatId && !this.hostTextBlanked(c)).reduce((n,c)=>n+(this.behavior(c)?.enhancement?.directSponsorRatingBonus??0),0);
+      const desired=controlled(this.state,seat.seatId).filter(source=>this.inPlay(source) && this.behavior(source)?.character?.directInfluenceRatingBonus && !this.hostTextBlanked(source)).reduce((sum,source)=>sum+(this.behavior(source)?.character?.directInfluenceRatingBonus??0),0)+Object.values(this.state.instances).filter(source=>this.inPlay(source) && !source.neutralized && this.behavior(source)?.enhancement?.hostControllerInfluence && !this.hostTextBlanked(source) && source.attachedTo && this.state.instances[source.attachedTo]?.controllerSeat===seat.seatId && this.inPlay(this.state.instances[source.attachedTo])).reduce((sum,source)=>sum+(this.behavior(source)?.enhancement?.hostControllerInfluence??0),0);
+      const retained=Object.values(this.state.instances).filter(source=>this.inPlay(source) && this.behavior(source)?.aftermath?.benefitSettlement==="rise" && !this.hostTextBlanked(source) && this.factionEnhancementTargets(source).includes(seat.seatId)).reduce((sum,source)=>sum+(source.aftermathInfluenceAmount??0),0);
+      const sponsorBonus=Object.values(this.state.instances).filter(c=>this.inPlay(c) && c.controllerSeat===seat.seatId && this.behavior(c)?.enhancement?.directSponsorRatingBonus && !this.hostTextBlanked(c)).reduce((n,c)=>n+(this.behavior(c)?.enhancement?.directSponsorRatingBonus??0),0);
       const locations=activeAgendaPolicies(this.state,seat.seatId,this.deps.catalog).reduce((n,e)=>n+(e.directRatingPerOwnRaceLocation??0),0)*controlled(this.state,seat.seatId).filter(c=>this.inPlay(c) && this.def(c).primaryType==="location" && this.race(c)===seat.race).length;
       const delta=desired+retained+sponsorBonus+locations-(seat.directRatingBonusApplied??0);
       if(delta){seat.influenceRating=Math.max(3,seat.influenceRating+delta);seat.appliedInfluence=Math.min(seat.appliedInfluence,seat.influenceRating);}
@@ -15700,8 +15701,8 @@ export class Engine {
     if(neutralTeep)delta-=controlled(this.state,seat.seatId).filter(c=>this.inPlay(c) && !c.rotated && !c.neutralized && !this.hostTextBlanked(c)).reduce((sum,c)=>sum+(this.behavior(c)?.group?.readyNeutralTeepDiscount??0),0);
     const agenda = this.activeAgenda(seat);
     const controlledCards = controlled(this.state, seat.seatId).filter(card => this.inPlay(card));
-    if(definition.primaryType==="character")for(const source of controlledCards){const spec=!this.hostTextBlanked(source)?this.behavior(source)?.character?.traitCostDiscountPerMark:undefined;
-      if(spec && spec.traits.some(trait=>hasCharacterTrait(target,definition,trait,this.state,this.deps.catalog)))delta-=this.markTotal(source,spec.mark);
+    if(definition.primaryType==="character")for(const source of controlledCards){const spec=this.behavior(source)?.character?.traitCostDiscountPerMark;
+      if(spec && !this.hostTextBlanked(source) && spec.traits.some(trait=>hasCharacterTrait(target,definition,trait,this.state,this.deps.catalog)))delta-=this.markTotal(source,spec.mark);
     }
     if(!promotion && definition.primaryType==="character" && ["Neutral","Non-Aligned"].includes(race??""))delta-=agenda?.neutralNonAlignedSponsorDiscount??0;
     if (!promotion && definition.primaryType === "fleet" && agenda?.fleetDiscountWhenNone && !controlledCards.some(card => this.def(card).primaryType === "fleet")) delta -= agenda.fleetDiscountWhenNone;
@@ -15829,6 +15830,11 @@ export class Engine {
   }
 
   private sponsorCost(seat: FactionState, definition: CardDefinition, hostId?: string, sponsorId?: string, additionalAssistantDiscount = 0): number | "illegal" {
+    // One synchronous quote is read-only; discard all derived values before payment or mutation.
+    return withProjectionStatCache(this.state, this.deps.catalog, () => this.calculateSponsorCost(seat, definition, hostId, sponsorId, additionalAssistantDiscount));
+  }
+
+  private calculateSponsorCost(seat: FactionState, definition: CardDefinition, hostId?: string, sponsorId?: string, additionalAssistantDiscount = 0): number | "illegal" {
     const neutralSponsor = getBehavior(definition.behaviorRefsByRuleset[this.state.manifest.rulesetId])?.character?.sponsorAsNeutral;
     const cost=this.sponsorBaseCost(seat,neutralSponsor ? {...definition, printedRace:"Neutral"} : definition,hostId,sponsorId);
     const alternate=this.alternateSponsorCard(seat,definition);
@@ -17659,8 +17665,9 @@ export class Engine {
 
   private enhancementHostDiscount(actor: string, host: CardInstance): number {
     if(host.controllerSeat!==actor || !this.inPlay(host))return 0;
-    let amount=!this.hostTextBlanked(host)?this.behavior(host)?.character?.enhancementOnSelfDiscount??0:0;
-    for(const source of controlled(this.state,actor))if(this.inPlay(source) && !this.hostTextBlanked(source)){const spec=this.behavior(source)?.enhancement?.ownCharacterEnhancementDiscount;if(spec)amount+=spec.traits.some(trait=>hasCharacterTrait(host,this.def(host),trait,this.state,this.deps.catalog))?spec.special:spec.normal;}
+    const selfDiscount=this.behavior(host)?.character?.enhancementOnSelfDiscount??0;
+    let amount=selfDiscount && !this.hostTextBlanked(host)?selfDiscount:0;
+    for(const source of controlled(this.state,actor))if(this.inPlay(source)){const spec=this.behavior(source)?.enhancement?.ownCharacterEnhancementDiscount;if(spec && !this.hostTextBlanked(source))amount+=spec.traits.some(trait=>hasCharacterTrait(host,this.def(host),trait,this.state,this.deps.catalog))?spec.special:spec.normal;}
     return amount;
   }
 

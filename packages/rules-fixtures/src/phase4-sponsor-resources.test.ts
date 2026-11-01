@@ -7,6 +7,21 @@ import {sponsorResourceIds,resourceSetup,resourceTarget,enterResource,sponsorRes
 const wire=(value:unknown)=>JSON.parse(JSON.stringify(value));
 function fixed(s:ReturnType<typeof resourceSetup>,option:string){const p=s.engine.state.pending!;return s.engine.apply(HUMAN,{matchId:s.engine.state.matchId,commandId:`resource-fixed-${option}`,expectedVersion:s.engine.state.version,kind:"submitChoice",args:{decisionId:p.decisionId,optionIds:[option]}});}
 describe("Typed sponsorship discounts, construction tokens and group sponsorship",()=>{
+ it("Sponsorship quotes are read-only and refresh after discount source changes and payment",()=>{
+  const s=resourceSetup("owner:1177");enterResource(s);
+  const target=resourceTarget(s),definition=s.engine["deps"].catalog.get(target.definitionId)!;
+  const check=(expected:number)=>{
+   const before=s.engine.snapshot();
+   expect(s.engine["sponsorCost"](s.seat,definition)).toBe(expected);
+   expect(s.engine.snapshot()).toEqual(before);
+  };
+  check(6);must(activateResource(s));check(4);
+  s.subject.suppressed=true;check(6);s.subject.suppressed=false;check(4);
+  s.subject.zone="discard";check(6);s.subject.zone="support";check(4);
+  s.subject.controllerSeat=NARN;check(6);s.subject.controllerSeat=HUMAN;check(4);
+  must(sponsorResource(s,target.id));expect(s.subject.constructionTokens).toBe(0);check(6);
+ });
+
  for(const id of sponsorResourceIds){
   it(`${id}: complete sponsorship and printed action`,()=>{probeSponsorResource(id);});
   it(`${id}: no action from hand`,()=>{const s=resourceSetup(id);s.sponsor.rotated=true;expect(id==="owner:428"?chooseAction(s.engine,HUMAN,`sponsor:${resourceTarget(s).id}`).ok:false).toBe(false);if(id!=="owner:428")expect(activateResource(s).ok).toBe(false);});

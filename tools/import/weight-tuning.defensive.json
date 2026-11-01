@@ -127,7 +127,7 @@
   },
   "minimumCompletion": 1,
   "seedsPerGeneration": 4,
-  "cooldownMs": 2000,
+  "cooldownMs": 0,
   "evaluationCooldownMs": 0,
   "playersPerGame": 2
 }

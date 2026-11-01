@@ -56,6 +56,8 @@ describe("projection-scoped derived values", () => {
     const source: CardInstance = { ...structuredClone(host), id: "blanking-source", definitionId: definition.id, attachedTo: host.id, zone: "support" };
     engine.state.instances[source.id] = source;
     const check = (expected: boolean) => {
+      // Live engine checks use the uncached attachment lookup as well as projection scopes.
+      expect(cardTextBlanked(engine.state, host, catalog)).toBe(expected);
       expect(withProjectionStatCache(engine.state, catalog, () => cardTextBlanked(engine.state, host, catalog))).toBe(expected);
       expect(engine.project(HUMAN)).toEqual(engine["projectView"](HUMAN));
     };

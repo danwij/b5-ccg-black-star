@@ -86,7 +86,7 @@
     "maxSteps": 8,
     "deadlineMs": 5000
   },
-  "cooldownMs": 2000,
+  "cooldownMs": 0,
   "order": [
     1,
     2,
@@ -107,5 +107,6 @@
   ],
   "timeoutSeconds": 900,
   "heapMB": 1536,
-  "playersPerGame": 2
+  "playersPerGame": 2,
+  "scheduler": "static"
 }

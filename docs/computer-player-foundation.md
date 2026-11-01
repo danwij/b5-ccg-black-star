@@ -629,3 +629,47 @@ Elapsed seconds per 16-game batch, ascending then descending worker-count pass (
 Eight workers had the lowest mean batch time (21.34 s), about 3.16 times the one-worker mean (67.50 s), using at most 1,946 MiB summed worker high-water RSS. Seven workers were close (22.85 s mean, 1,710 MiB); use eight for this standalone game workload, or seven to leave more headroom. These are provisional workload-specific choices, not an optimum proven across hardware.
 The two-worker repeat varied from 39.05 to 74.87 seconds; five workers varied from 24.42 to 31.05 seconds. Static job striping and background activity confound scaling; the data do not establish a universal monotonic speedup. Policy-decision p95 rose from 0.152-0.157 ms at one worker to 0.301-0.314 ms at eight. Maximum policy latency across all runs was 3.35 ms. These latency figures exclude engine projection and apply work. Memory excludes parent/esbuild and sums per-worker peaks that may occur at different times.
 For the current six-candidate optimizer, five parallel candidate workers is the useful scheduling ceiling after its serial baseline candidate; final holdout is also serial. Treat five as a trial setting rather than claiming the game benchmark measures whole-optimizer speedup. No training was launched and tuning defaults were not automatically changed. Future evaluation still needs 2-11 players, additional Non-Aligned seats, Drakh conversion, and board-dependent policy assessment.
+
+
+### Shared benchmark queue and optional cooldowns (2026-11-01)
+
+`benchmark-computer-workers.ts` now offers `scheduler: "dynamic"` as an opt-in setting. A fixed, bounded pool of child processes requests its next game over IPC only after checkpointing the preceding game. The coordinator assigns every requested job once, compares the complete requested/reported job multisets, and keeps canonical job ordering for command/state comparisons. Each game still constructs a fresh engine and agents; worker assignment never changes the seed or supplies hidden information to a policy. `scheduler: "static"` remains the default, using fixed striped batches; the measured workload did not show an additional queue speedup. Actual process count is capped at the number of jobs, with the existing below-normal priority and per-worker heap limits.
+
+Benchmark and tuning examples now use `cooldownMs: 0`. An explicit nonzero benchmark cooldown occurs between actual games, with no sleep after a worker's final game. Cooldowns remain configurable. Parent cancellation/timeout shuts down the pool and waits for remaining children to close; a disconnected queue worker exits with an error instead of waiting forever. Partial per-worker reports remain available on failure.
+
+The queue change is for the raw-game benchmark. The optimizer already assigns candidate evaluations from a queue; its baseline preparation and final holdout remain serial. This change does not claim to parallelize those stages or establish multiplayer playing strength.
+
+Validation: an actual child-process integration test compares dynamic and static command/state hashes, verifies each requested seed occurs once, and checks a worker request larger than the job count. A separate test checks invalid scheduler rejection and timeout cleanup. Typechecking passes. Paired performance results follow.
+
+Fresh comparisons used the previous frozen implementation with its original two-second pauses, the new implementation with fixed batches and zero pauses, and the new shared queue with zero pauses. The same 16 games, four seeds/decks, 160-decision limit, worker heaps and priority were retained. Each setting ran twice in forward/reverse order; the low-CPU gate stayed disabled as requested. No competing jobs were detected. Results are workload-specific and still subject to ordinary background noise.
+
+Elapsed seconds per 16-game batch:
+- 1 workers, old: 67.87 / 67.44 seconds.
+- 1 workers, queued: 42.17 / 35.31 seconds.
+- 5 workers, old: 30.12 / 24.41 seconds.
+- 5 workers, no-pause: 16.22 / 17.45 seconds.
+- 5 workers, queued: 16.40 / 18.91 seconds.
+- 8 workers, old: 23.14 / 23.49 seconds.
+- 8 workers, no-pause: 15.92 / 16.09 seconds.
+- 8 workers, queued: 21.46 / 15.99 seconds.
+
+At five workers, zero-pause fixed batches reduced mean time from 27.27 to 16.84 seconds (about 38%). At eight, the mean fell from 23.32 to 16.00 seconds (about 31%). The queued five-worker mean was 17.65 seconds; eight-worker queue timings varied from 21.46 to 15.99 seconds. These measurements do not demonstrate an extra gain from queuing, so it is available without becoming the default. The one-worker queued, zero-pause mean was 38.74 seconds versus 67.66 seconds for the old settings; this combines cooldown and queue changes, unlike the separate five/eight-worker comparisons.
+
+All 256 runs / 40,960 decisions matched the same per-game command/state hashes, with zero failures. None of these capped games finished, so the measurement remains throughput evidence. Full data and frozen sources are local under `.b5-experiments/queue-speed/`, with summarized numbers in `comparison-report.json`. No old snapshots or active training runs were changed. The optimizer examples also use zero cooldown, but whole-optimizer acceleration has not been measured here.
+
+
+### Engine execution profile and sponsorship quotes (2026-11-01)
+
+Profiling the full seed-227 Minbari game (285 decisions, finished) identified repeated attachment lookups as the largest sampled self-time consumer: `blankingAttachments` accounted for 7.50 s / 35.9% of the initial CPU sample. Aggregate by function and source file when reading V8 profiles: the same function appears at many call-tree nodes. `preDamageAbility` followed at 2.52 s / 12.1%. A separate raw CPU profile traced attachment lookup callers to sponsorship legality/costs, influence reconciliation, and other live blanking checks.
+
+The retained changes reject impossible enhancement host zones/types before derived mark/text checks and check for relevant discount/influence effects before evaluating their blanking state. One synchronous sponsorship-cost quote now uses the existing read-only derived-stat cache; it is discarded before payment or any mutation. Each subsequent quote gets a fresh scope. Suppression, neutralization, racial restrictions, mark requirements, costs and influence calculations retain their existing conditions.
+
+A direct-loop replacement for the uncached attachment scan was tested and rejected: it improved the Minbari pilot but slowed Centauri, Psi Corps and Drakh in repeated batches. The original scan remains. Only the eligibility checks and quote-scoped cache are retained; measurements under `measurement/` describe the rejected intermediate candidate, not the final implementation.
+
+Validation: 797 targeted rules tests passed for the eligibility checks, followed by 322 sponsorship/cache tests after adding the quote scope. A new regression verifies that quotes leave state unchanged and refresh after discount-source suppression, removal, controller changes and payment. Existing attachment lifecycle checks explicitly exercise both live and scoped lookup paths. Typechecking passes.
+
+Measurements use frozen before/final source snapshots, 1536 MiB heaps, below-normal priority, no per-game cooldown and no CPU-idle gate. Competing test/training jobs are monitored and excluded. Files are retained locally in `.b5-experiments/engine-execution/`; the raw CPU profile is approximately 3.4 MB. Final timing comparisons use unprofiled runs under `final-measurement/` rather than profiling totals.
+
+Final unprofiled repeats (before / final / final / before) reduced the full pilot mean from 20.41 s (20.42 / 20.39) to 16.30 s (16.23 / 16.37), a 20.1% reduction. The four-deck batch mean fell from 37.85 s (37.88 / 37.81) to 33.13 s (32.93 / 33.33), a 12.5% reduction. These are summed game execution times, excluding process startup. All four validation decks improved: Minbari 21.34 to 18.21 s, Centauri 5.75 to 5.34 s, Psi Corps 4.98 to 4.38 s, and Drakh 5.78 to 5.20 s. Validation seeds were 241, 251, 257 and 263 respectively, capped at 300 decisions each.
+
+All 20 runs / 5,940 decisions matched command traces, final-state hashes and termination outcomes, with zero rejected commands; all eight measurement rounds completed cleanly. The final profile reduced attachment-lookup sampled self time from 7.50 to 3.86 s; ability calculation remained around 2.51 s and is a useful next profiling target. Profile samples are diagnostic, not the source of the unprofiled timing comparison. Results are recorded in `final-measurement/comparison-report.json`. Two repeats per workload support a local improvement, not a universal speedup claim. The CPU-idle gate was waived, so ordinary background activity can affect measurements. These are single-worker duel execution measurements, not whole-optimizer speedups or multiplayer-strength evidence.
