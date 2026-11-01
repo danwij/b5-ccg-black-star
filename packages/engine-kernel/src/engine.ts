@@ -17134,6 +17134,11 @@ export class Engine {
   }
 
   private attackTargets(attacker: CardInstance, conflict: ConflictState, rotationPayer=attacker.controllerSeat, paidRotation=false): CardInstance[] {
+    // Candidate enumeration is read-only; attack execution happens after this scope.
+    return withProjectionStatCache(this.state, this.deps.catalog, () => this.calculateAttackTargets(attacker, conflict, rotationPayer, paidRotation));
+  }
+
+  private calculateAttackTargets(attacker: CardInstance, conflict: ConflictState, rotationPayer=attacker.controllerSeat, paidRotation=false): CardInstance[] {
     if(!paidRotation && !this.canRotateCard(attacker,rotationPayer,"attack",conflict))return [];
     if (attacker.zone !== "support" && attacker.zone !== "innerCircle") return [];
     if ((!paidRotation && attacker.rotated) || attacker.neutralized || attacker.neutralizedAtTurn === this.state.turn) return [];

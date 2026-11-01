@@ -23,6 +23,12 @@ describe("read-only participation query", () => {
         }
         expect(s.engine["participationOptions"](seat.seatId, s.conflict).map(option => option.id)).toEqual(expected);
       }
+      for (const attacker of Object.values(s.engine.state.instances)) {
+        for (const paidRotation of [false, true]) {
+          const expected = s.engine["calculateAttackTargets"](attacker, s.conflict, attacker.controllerSeat, paidRotation);
+          expect(s.engine["attackTargets"](attacker, s.conflict, attacker.controllerSeat, paidRotation)).toEqual(expected);
+        }
+      }
       expect(s.engine.snapshot()).toEqual(before);
     };
     check(); card.rotated = true; check(); card.neutralized = true; check();
