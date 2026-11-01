@@ -35,7 +35,7 @@ export interface DamageProposal {
   revealedContingencies?:string[];
 }
 
-export type AttackDamageStage = "initial" | "exchange" | "return-from-target" | "return-from-attacker" | "finish";
+export type AttackDamageStage = "coordinated" | "initial" | "exchange" | "return-from-target" | "return-from-attacker" | "finish";
 
 /** Deterministic command continuation. The checkpoint is private authority state, never a card reversal. */
 export interface CommandDecisionFrame {
@@ -1022,6 +1022,12 @@ export interface MatchState {
   guardedDiscardContinuation?: CommandDecisionFrame & {key:string;chooser:string;targetId:string;targetGeneration:number;guards:Array<{id:string;generation:number}>};
   fleetCopyAllowances?:Array<{actor:string;sourceId:string;sourceGeneration:number;identityKey:string}>;
   fleetCopyReturn?:{actor:string;identityKey:string;entries:Array<{id:string;generation:number}>;pending:PendingChoice|null};
+  coordinatedAttack?: {
+    actor:string;sourceId:string;conflictId:string;targetId:string;targetGeneration:number;
+    attackers:Array<{id:string;generation:number}>;
+    phase:"event"|"register"|"pre"|"damage"|"post";index:number;stage:"prelude"|"early"|"late"|"finish";
+    contexts:Array<NonNullable<MatchState["attackContext"]>>;returnId?:string;earlyIds?:string[];returnEarly?:boolean;
+  };
   attackDamageBatch?: {
     actor: string; option: string; forceHalfOnTarget: boolean; nextStage: AttackDamageStage;
     attackerGeneration: number; targetGeneration: number;

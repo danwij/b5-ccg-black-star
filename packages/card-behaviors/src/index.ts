@@ -628,7 +628,7 @@ export interface EventBehavior {
   requireTargetPositivePsi?: boolean;
   rotationSourceDifferentFromTarget?: boolean;
   /** Public, simultaneous selections; costs remain separate from event effects. */
-  selection?: "same-conflict-fleets" | "newly-sponsored" | "severe-damage" | "weapons" | "diplomatic-adjustments" | "cheat-fate" | "ambassador-offers";
+  selection?: "coordinated-fire" | "same-conflict-fleets" | "newly-sponsored" | "severe-damage" | "weapons" | "diplomatic-adjustments" | "cheat-fate" | "ambassador-offers";
   readyAction?: ReadyActionSpec;
   rotateControlledLocation?: boolean;
   chooseSpecies?: boolean;
@@ -2547,6 +2547,7 @@ function behavior(entry: Behavior): Behavior {
 }
 
 const BASE_BEHAVIORS: readonly Behavior[] = [
+  behavior({id:"event.coordinated-fire",event:{target:"none",selection:"coordinated-fire",influenceCost:0,ops:[]}}),
   behavior({id:"conflict.deep-scan",conflict:{conflictType:"psi",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,discardUnlessConverted:true,targetFaction:{otherFaction:true},inspectionVerdict:"deep-scan"}}),
   behavior({id:"conflict.no-surprises",conflict:{conflictType:"psi",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,discardUnlessConverted:true,targetFaction:{otherFaction:false,requireContingency:true},allowAlternateOpposition:["intrigue"],inspectionVerdict:"no-surprises"}}),
   behavior({id:"conflict.plans-revealed",conflict:{conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,discardUnlessConverted:true,validateTargetEntries:true,targetAgenda:{requireHidden:true},inspectionVerdict:"plans"}}),

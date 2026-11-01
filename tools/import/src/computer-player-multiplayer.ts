@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 
 const catalog = catalogMap();
 export interface MultiplayerCase { seed: number; decks: string[]; rotation: number }
-// The full table deliberately retains the blocked Narn deck. Never substitute cards.
+// The full table retains the exact curated Narn list. Never substitute cards for missing coverage.
 export const MULTIPLAYER_LINEUP = ["human-diplomacy", "minbari-fleets", "centauri-shadows",
   "non-aligned-coalition", "psi-corps-control", "human-home-politics", "minbari-home-warriors",
   "centauri-home-intrigue", "narn-home-peace", "non-aligned-coalition", "narn-war"];

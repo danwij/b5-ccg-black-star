@@ -1,8 +1,8 @@
+import { createComputerSmokeMatch } from "../../../tools/import/src/computer-player-smoke";
 import { catalogMap, starterDeck } from "@b5/card-catalog";
 import { Engine } from "@b5/engine-kernel";
 import { DEFAULT_SELECTION, PRODUCT_REGISTRY, resolvePackages } from "@b5/rules-original";
-import { describe, expect, it } from "vitest";
-import { createComputerSmokeMatch } from "../../../tools/import/src/computer-player-smoke";
+import { describe, expect, it, vi } from "vitest";
 import { probeClark } from "./clark-home-fixtures";
 
 describe("Clark home ambassador — R1 Home Factions; R2:p139:e8", () => {
@@ -37,7 +37,10 @@ describe("Clark home ambassador — R1 Home Factions; R2:p139:e8", () => {
     expect(engine.state.factions[0].unrest).toBe(before.factions[0].unrest);
   });
 
-  it("refuses an incomplete curated deck before starting play", () => {
-    expect(() => createComputerSmokeMatch(23, { opponentDeckId: "narn-war" })).toThrow("Unsupported smoke deck printing");
+  it("refuses an explicit missing-card curated-deck fixture before starting play", async () => {
+    const fixture=catalogMap();fixture.delete("owner:280");
+    vi.resetModules();vi.doMock("@b5/card-catalog",async()=>({...await vi.importActual<typeof import("@b5/card-catalog")>("@b5/card-catalog"),catalogMap:()=>fixture}));
+    try {const {createComputerSmokeMatch}=await import("../../../tools/import/src/computer-player-smoke");expect(()=>createComputerSmokeMatch(23,{opponentDeckId:"narn-war"})).toThrow("Unsupported smoke deck printing: owner:280");}
+    finally {vi.doUnmock("@b5/card-catalog");vi.resetModules();}
   });
 });

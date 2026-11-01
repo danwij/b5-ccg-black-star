@@ -1,20 +1,20 @@
 # Generated blocked-card inventory
 
-Generated: 2026-11-01T11:51:50.623Z
+Generated: 2026-11-01T15:16:25.360Z
 
 ## Totals
 
 | State | Count |
 | --- | ---: |
-| Enabled | 1210 |
-| Blocked | 506 |
+| Enabled | 1211 |
+| Blocked | 505 |
 | Overlay-linked (normalized) | 13 |
 | Owner printings | 1729 |
 
 ## Blocked by primary type
 
 - **conflict**: 123
-- **event**: 100
+- **event**: 99
 - **enhancement**: 86
 - **character**: 66
 - **agenda**: 40
@@ -27,11 +27,11 @@ Generated: 2026-11-01T11:51:50.623Z
 ## Blocked by triage bucket (multi-label)
 
 - **influence-economy**: 165
-- **activated-rotate**: 148
+- **activated-rotate**: 147
 - **marks**: 126
 - **conflict-declare**: 123
 - **sponsorship-replace**: 118
-- **damage-attack**: 87
+- **damage-attack**: 86
 - **enhancement-attach**: 74
 - **aftermath-targeting**: 71
 - **agenda**: 65
@@ -43,7 +43,7 @@ Generated: 2026-11-01T11:51:50.623Z
 
 ## Blocked by reason class
 
-- **needs-manual-worksheet**: 506
+- **needs-manual-worksheet**: 505
 
 ## Sample blocked rows (first 80 by type then name)
 
@@ -130,4 +130,4 @@ Generated: 2026-11-01T11:51:50.623Z
 | character | Ambassador Kosh | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, sponsorship-replace, vote-isa-war-civil, ac |
 | character | Anna Sheridan | — | Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, activated-rotate] wave=replace-attach |
 
-_Full blocked set: 506 definitions in owner-pool.json with coverage blocked._
+_Full blocked set: 505 definitions in owner-pool.json with coverage blocked._

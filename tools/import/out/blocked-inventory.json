@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-11-01T11:51:50.631Z",
-  "enabledCount": 1210,
-  "blockedCount": 506,
+  "generatedAt": "2026-11-01T15:16:25.367Z",
+  "enabledCount": 1211,
+  "blockedCount": 505,
   "overlayLinkedCount": 13,
   "byType": {
-    "event": 100,
+    "event": 99,
     "enhancement": 86,
     "aftermath": 37,
     "conflict": 123,
@@ -16,9 +16,9 @@
     "group": 12
   },
   "byBucket": {
-    "activated-rotate": 148,
+    "activated-rotate": 147,
     "enhancement-attach": 74,
-    "damage-attack": 87,
+    "damage-attack": 86,
     "marks": 126,
     "complex-unclassified": 24,
     "aftermath-targeting": 71,
@@ -32,7 +32,7 @@
     "psi-corps": 8
   },
   "byReason": {
-    "needs-manual-worksheet": 506
+    "needs-manual-worksheet": 505
   },
   "blockedIds": [
     "owner:4",
@@ -113,7 +113,6 @@
     "owner:271",
     "owner:275",
     "owner:277",
-    "owner:280",
     "owner:283",
     "owner:289",
     "owner:290",

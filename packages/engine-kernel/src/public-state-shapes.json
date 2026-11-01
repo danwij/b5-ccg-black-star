@@ -1393,7 +1393,8 @@
               "canceled": "scalar"
             }
           }
-        }
+        },
+        "coordinatedAttack": "boundary"
       },
       "omitted": [
         "cardPlayWindow",
@@ -7597,7 +7598,8 @@
       "conflictIncomeRedirects": "public",
       "pawnPermissions": "public",
       "attackInterruptions": "boundary",
-      "pawnAction": "boundary"
+      "pawnAction": "boundary",
+      "coordinatedAttack": "boundary"
     },
     "CardInstance": {
       "publicDeclarationKey": "boundary",

@@ -27,3 +27,9 @@ The [thematic compilation, page 21](https://b5quest.pbworks.com/f/rulings.pdf) r
 Checked relevant project specification/clarification/decision records, local R1, local Engine changes (published-original scope), imported R2 plus the online packet, the R4 thematic index and the battle-axe archive. R3's published errata page was inaccessible through the web tool; local published-card errata did not repair the original gaps. No Engine functional changes were adopted for the original profile.
 
 Coordinated Fire must use native attack/damage and participation hooks, including both attack histories, the defender's choice, protection, retaliation, aftermath eligibility, event negation and serialized continuations. Add all five matrix layers before enabling. Preserve both saved lists and distinguish match completion from strategic strength.
+
+## Owner timing clarification, 1 November 2026
+
+The owner resolved the mixed first-strike question: independently first-striking attacking fleets deal their early packets together; a non-first-striker waits. Apply native neutralization between stages. A target neutralized by the early damage cannot return ordinary damage or receive the later normal packet. The event grants no first strike. Implementation and final acceptance are tracked in [Coordinated Fire](coordinated-fire.md); this supersedes the narrow timing blocker above without attributing the owner clarification to an official historical publication.
+
+Final status, 1 November 2026: Coordinated Fire implementation and validation are complete; the final timing clarification is implemented. G'Kar 566 starting metadata is corrected from its supplied bold role, with no raw/card-list change. All eleven existing lists now pass readiness and setup. See [the complete card worksheet and final acceptance](coordinated-fire.md) for exact audit and 31,827 passing unfiltered tests.

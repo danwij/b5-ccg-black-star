@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-01T11:51:50.508Z",
+  "generatedAt": "2026-11-01T15:16:25.282Z",
   "ownerCards": 1729,
   "bucketCounts": {
     "damage-attack": 327,
@@ -23,17 +23,17 @@
   },
   "waveCounts": {
     "activated": 422,
-    "simple-events": 253,
+    "simple-events": 254,
     "conflict-aftermath": 408,
-    "blocked": 256,
+    "blocked": 255,
     "replace-attach": 301,
     "politics": 42,
     "vanilla": 45,
     "reversal-uncommon": 2
   },
   "primitiveCounts": {
-    "covered": 1210,
-    "needs-review": 518,
+    "covered": 1211,
+    "needs-review": 517,
     "needs-new-primitive": 1
   },
   "decisionGateCounts": {},
@@ -42,8 +42,8 @@
     "reversal"
   ],
   "pool": {
-    "enabledCount": 1210,
-    "blockedCount": 506,
+    "enabledCount": 1211,
+    "blockedCount": 505,
     "overlayLinkedCount": 13,
     "fullyMapped": true
   },
@@ -5352,12 +5352,12 @@
         "damage-attack",
         "activated-rotate"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
-      "suggestedWave": "blocked",
-      "proposedBehaviorId": null,
+      "suggestedWave": "simple-events",
+      "proposedBehaviorId": "event.coordinated-fire",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 281,

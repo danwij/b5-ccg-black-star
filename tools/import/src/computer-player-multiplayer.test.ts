@@ -1,4 +1,5 @@
-import {describe, expect, it} from "vitest";
+import {describe, expect, it, vi} from "vitest";
+import {catalogMap} from "@b5/card-catalog";
 import {createMultiplayerMatch, multiplayerCases, runMultiplayerCase} from "./computer-player-multiplayer";
 
 describe("separate multiplayer fixtures", () => {
@@ -12,17 +13,18 @@ describe("separate multiplayer fixtures", () => {
     }
     expect(() => multiplayerCases([1], [12])).toThrow();
   });
-  it.each([2,3,4,5,6,7,8,9,10])("sets up %i seats through normal commands", count => {
+  it.each([2,3,4,5,6,7,8,9,10,11])("sets up %i seats through normal commands", count => {
     const spec = multiplayerCases([271], [count])[0];
     const engine = createMultiplayerMatch(spec);
     expect(engine.state.factions).toHaveLength(count);
     expect(engine.state.status).not.toBe("setup");
     if (count === 10) expect(engine.state.factions.filter(f => f.race === "Non-Aligned")).toHaveLength(2);
   }, 30000);
-  it("keeps a missing full-table card visible as a setup blocker", async () => {
-    const result = await runMultiplayerCase(multiplayerCases([271], [11])[0], 1);
-    expect(result.status).toBe("blocked-setup");
-    expect(result.error).toContain("Unsupported smoke deck printing");
+  it("keeps an explicitly missing full-table printing visible as a setup blocker", async () => {
+    const fixture=catalogMap();fixture.delete("owner:280");
+    vi.resetModules();vi.doMock("@b5/card-catalog",async()=>({...await vi.importActual<typeof import("@b5/card-catalog")>("@b5/card-catalog"),catalogMap:()=>fixture}));
+    try {const {runMultiplayerCase:runMissing}=await import("./computer-player-multiplayer");const result=await runMissing(multiplayerCases([271],[11])[0],1);expect(result.status).toBe("blocked-setup");expect(result.error).toContain("Unsupported smoke deck printing: owner:280");}
+    finally {vi.doUnmock("@b5/card-catalog");vi.resetModules();}
   });
   it("repeats a rotated three-player trace exactly", async () => {
     const spec = multiplayerCases([277], [3])[1];

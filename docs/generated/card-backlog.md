@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 506 blocked printings; 35 assessed; 471 unreviewed. 165 work packages cover the assessed sample. These are not 165 missing engine primitives.
+Current generated pool: 505 blocked printings; 34 assessed; 471 unreviewed. 166 work packages cover the assessed sample. These are not 166 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,22 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### coordinated-fire-final-deck
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Complete the final existing Narn War deck with a native two-fleet attack.
+
+Cards:
+
+- Coordinated Fire (owner:280; event; enabled)
+
+Existing code to inspect: docs/coordinated-fire.md; owner timing rulings 2026-10-31/2026-11-01; R1; C16/C17/C18/C24/C32; docs/two-war-deck-source-review.md.
+
+Remaining assessment/work: COMPLETE: owner:280 enabled; exact GKar566 starting metadata corrected without raw text/deck edits. Native paired eligibility includes linked leaders and participation limits. 402 focused checks, 48 readiness regressions, 32 selected five-layer matrix cases, compiler and both deck-library tests pass. Full suite: 31,827 tests /422 files, all 21,236 matrix cases, zero failures. Exact 1729-definition audit passes; all 11 existing decks ready. Pool 1211 enabled /505 blocked /13 normalized. No unfinished work. User authorized committing this completed card work.
+
+Acceptance focus: One remaining in-deck printing; no out-of-deck padding. Complete legal/illegal, first-strike combinations, Ramming, Screened, NaKal withdrawal, negation/reversal, snapshots, MatchSession, both deck openings, five layers, full regressions, compiler and exact immutable-printing/deck audit.
 
 ### drakh-completion-five
 
@@ -103,7 +119,7 @@ Cards:
 
 Existing code to inspect: docs/war-deck-completion-five.md; actual default-decks.sqlite and shipped seed; R1; R2:p14:e1-e3,p22:e6-e12,p23:e1-e4,p48:e9-e10,p77:e1-e2,p135:e11-e12,p136:e1-e5.
 
-Remaining assessment/work: COMPLETE: exactly five in-deck printings enabled. All 31,065 tests /391 files and 20,954 matrix cases pass without failures/skips; 62 focused, 86 owned matrix, 118 expanded isolation matrix and 160 related regressions pass. Compiler, both deck-library tests and 1729-definition exact-five immutable-data audit pass. Pool 1193 enabled /523 blocked /13 linked. Unchanged Minbari Fleets submits and opens in both seat orders. Shared canonical fixture leakage fixed with local clones and sequential Harkar/NaKal regression. Kalain 745 and Coordinated Fire 280 remain source-blocked. No unfinished work; stop after this batch, no commit authorized.
+Remaining assessment/work: COMPLETE: exactly five in-deck printings enabled. All 31,065 tests /391 files and 20,954 matrix cases pass without failures/skips; 62 focused, 86 owned matrix, 118 expanded isolation matrix and 160 related regressions pass. Compiler, both deck-library tests and 1729-definition exact-five immutable-data audit pass. Pool 1193 enabled /523 blocked /13 linked. Unchanged Minbari Fleets submits and opens in both seat orders. Shared canonical fixture leakage fixed with local clones and sequential Harkar/NaKal regression. Kalain 745 and Coordinated Fire 280 were blocked at that earlier batch; both are now complete in their later dedicated worksheets. No unfinished work; stop after this batch, no commit authorized.
 
 Acceptance focus: Native racial single-fleet participation, first eligible own-race direct deck entry and attachment choices, Limited fleet teardown choices and war margin income, instant optional withdrawal, pre-discard contingency with serialized authoritative command continuation. Five layers and full suite required.
 
@@ -145,18 +161,17 @@ Acceptance focus: Live loyalty precedence and replacement transfers; permanent a
 
 ### deck-war-finish-candidates
 
-Classification: rules-clarification-needed. Currently blocked: 1.
+Classification: rules-clarification-needed. Currently blocked: 0.
 
 Capability: Finish Minbari Home Warriors and Narn War without changing their saved lists.
 
 Cards:
 
 - Kalain (owner:745; character; enabled)
-- Coordinated Fire (owner:280; event; blocked)
 
 Existing code to inspect: Actual default-decks.sqlite deck_card and tools/default-decks/seed.json; near-ready-decks-five exact-five audit.
 
-Remaining assessment/work: Kalain 745 is implemented with the owner-supplied 2026-10-31 effective-text correction and R2 neutralization ruling. Starting Neroon 982 Home Faction metadata is corrected; unchanged Minbari Home Warriors now passes setup in both seat orders. Coordinated Fire 280 grants no first strike (owner clarification); its full two-fleet exchange, defender return-damage choice and mixed intrinsic first-strike timing remain unfinished. See docs/two-war-deck-source-review.md. Narn War remains blocked.
+Remaining assessment/work: Kalain 745 is implemented with the owner-supplied 2026-10-31 effective-text correction and R2 neutralization ruling. Starting Neroon 982 Home Faction metadata is corrected; unchanged Minbari Home Warriors now passes setup in both seat orders. Coordinated Fire 280 moved to the dedicated final-deck work package after the owner resolved independent first-strike timing on 2026-11-01. See docs/coordinated-fire.md.
 
 Acceptance focus: Complete every printed clause and native choice with source-backed legal/illegal/interaction, snapshot/reversal, five matrix layers and full suite; preserve deck lists.
 

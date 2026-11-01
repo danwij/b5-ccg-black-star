@@ -14442,7 +14442,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate two of your fleets who can participate in the same conflict.  Both fleets attack a participant fleet of your choice, but the attacked fleet only damages one of your two fleets (his choice) in return."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.coordinated-fire"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "coordinated_fire.webp"
@@ -14459,9 +14461,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.coordinated-fire; docs/coordinated-fire.md; phase4-coordinated-fire.test.ts; coordinated-fire-choice.test.ts; five-layer matrix; R1 attack/participation/damage; C16/C17/C18/C24/C32; owner first-strike rulings 2026-10-31 and 2026-11-01; native attack histories, protection and reversal policies.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -28992,7 +28994,7 @@
       "published-original-v1": "enabled"
     },
     "coverageNote": "Owner printing 566 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
-    "startingAmbassador": false,
+    "startingAmbassador": true,
     "raceRestricted": true,
     "damageResistance": false,
     "marksGranted": {},
