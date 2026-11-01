@@ -3247,11 +3247,14 @@ export class Engine {
       const definition = this.def(card);
       const behavior = this.behavior(card);
       if (this.canSponsor(seat, card)) {
-        const quotes = this.sponsorshipSponsors(seat, card).filter(source => this.enhancementSponsorLegal(card, source)).map(source => this.sponsorCost(seat, definition, card.sponsorshipHostId, source.id)).filter((cost): cost is number => typeof cost === "number");
-        const cost = Math.min(...quotes, ...(this.factionMaySponsor(seat, card) ? [Number(this.sponsorCost(seat, definition, card.sponsorshipHostId, "faction"))] : []));
-        const sponsorshipQuotes = this.sponsorshipSponsors(seat, card).filter(source => this.enhancementSponsorLegal(card, source) && this.sponsorAffordable(seat, card, source)).map(source => ({ sponsorRef: source.id, cost: Number(this.sponsorCost(seat, definition, card.sponsorshipHostId, source.id)) }));
+        const quotes = this.sponsorshipSponsors(seat, card).filter(source => this.enhancementSponsorLegal(card, source))
+          .map(source => ({source, cost: this.sponsorCost(seat, definition, card.sponsorshipHostId, source.id)}));
+        const factionMaySponsor = this.factionMaySponsor(seat, card);
         const factionQuote = this.sponsorCost(seat, definition, card.sponsorshipHostId, "faction");
-        if (this.factionMaySponsor(seat, card) && typeof factionQuote === "number" && this.sponsorPayable(seat, definition, factionQuote) <= spendable(seat)) sponsorshipQuotes.push({ sponsorRef: "faction", cost: factionQuote });
+        const cost = Math.min(...quotes.flatMap(quote => typeof quote.cost === "number" ? [quote.cost] : []), ...(factionMaySponsor ? [Number(factionQuote)] : []));
+        const sponsorshipQuotes = quotes.filter(quote => this.sponsorAffordable(seat, card, quote.source, quote.cost))
+          .map(quote => ({sponsorRef: quote.source.id, cost: Number(quote.cost)}));
+        if (factionMaySponsor && typeof factionQuote === "number" && this.sponsorPayable(seat, definition, factionQuote) <= spendable(seat)) sponsorshipQuotes.push({ sponsorRef: "faction", cost: factionQuote });
         options.push({ id: `sponsor:${card.id}`, sponsorshipQuotes, label: `Sponsor ${definition.name} for ${cost} influence.${this.factionMaySponsor(seat, card) ? " No character rotates." : " Sponsor rotates."}` });
       }
       if (behavior?.event && this.eventPlayLegal(seatId, card)) {
@@ -8127,6 +8130,10 @@ export class Engine {
     const definition = this.def(card);
     if (this.race(card) !== "Non-Aligned") return false;
     const words = `${definition.name}. ${this.effectiveBoldTraits(card).join(" ")}`.toLowerCase();
+    return this.speciesTextMatches(definition, words, species);
+  }
+
+  private speciesTextMatches(definition: CardDefinition, words: string, species: string): boolean {
     const needle = species.toLowerCase();
     if (definition.species.some(value=>value.toLowerCase()===needle)) return true;
     let index = words.indexOf(needle);
@@ -13996,10 +14003,20 @@ export class Engine {
     return trait?controlled(this.state,source.controllerSeat).filter(c=>this.inPlay(c) && this.def(c).primaryType==="character" && hasCharacterTrait(c,this.def(c),trait,this.state,this.deps.catalog)).length:0;
   }
   private speciesAllowance(source:CardInstance):number {
-    return this.nonAlignedSpecies().filter(species=>controlled(this.state,source.controllerSeat,"innerCircle").some(c=>this.def(c).primaryType==="character" && this.isSpeciesMember(c,species))).length;
+    return withProjectionStatCache(this.state, this.deps.catalog, () => {
+      const members = controlled(this.state, source.controllerSeat, "innerCircle")
+        .filter(card => this.def(card).primaryType === "character" && this.race(card) === "Non-Aligned")
+        .map(card => ({definition: this.def(card), words: `${this.def(card).name}. ${this.effectiveBoldTraits(card).join(" ")}`.toLowerCase()}));
+      return this.nonAlignedSpecies().filter(species => members.some(member => this.speciesTextMatches(member.definition, member.words, species))).length;
+    });
   }
   private reconcileSourceAllowances(): void {
-    const sources=Object.values(this.state.instances).filter(source=>this.inPlay(source) && (!source.neutralized || this.behavior(source)?.character?.additionalInfluencePerWarPair) && !this.hostTextBlanked(source) && (this.behavior(source)?.enhancement?.additionalInfluencePerTurn || this.behavior(source)?.enhancement?.additionalInfluencePerRating || this.behavior(source)?.character?.additionalInfluencePerWarPair || this.behavior(source)?.group?.additionalInfluencePerCharacterTrait || source.zone==="agenda"&&!source.faceDown&&this.behavior(source)?.agenda?.speciesInnerCircleAllowance) && (!this.behavior(source)?.enhancement?.attachTo || Boolean(source.attachedTo && this.inPlay(this.state.instances[source.attachedTo]))));
+    const sources=Object.values(this.state.instances).filter(source=>{
+      if (!this.inPlay(source)) return false;
+      const behavior = this.behavior(source);
+      const provides = behavior?.enhancement?.additionalInfluencePerTurn || behavior?.enhancement?.additionalInfluencePerRating || behavior?.character?.additionalInfluencePerWarPair || behavior?.group?.additionalInfluencePerCharacterTrait || source.zone === "agenda" && !source.faceDown && behavior?.agenda?.speciesInnerCircleAllowance;
+      return provides && (!source.neutralized || behavior?.character?.additionalInfluencePerWarPair) && !this.hostTextBlanked(source) && (!behavior?.enhancement?.attachTo || Boolean(source.attachedTo && this.inPlay(this.state.instances[source.attachedTo])));
+    });
     const recipients=(source:CardInstance)=>source.isaEnhancementRelay || source.enhancedFactionSeat ? this.factionEnhancementTargets(source) : [source.attachedTo?this.state.instances[source.attachedTo].controllerSeat:source.controllerSeat];
     for(const seat of this.state.factions)for(const grant of [...(seat.scheduledInfluence??[])]){
       if(!grant.sourceId || grant.turn!==this.state.turn)continue;
@@ -17866,10 +17883,10 @@ export class Engine {
       (!this.behavior(card)?.agenda?.homeAmbassadorSponsorOnly || seat.homeFaction && source.id===seat.ambassadorInstanceId) && !this.actionBanned(source,"sponsor") && (!this.behavior(card)?.enhancement?.ambassadorOnlySponsor || source.id===seat.ambassadorInstanceId) && !source.neutralized && source.neutralizedAtTurn !== this.state.turn && (!source.rotated || this.namedSponsorDiscount(source, this.def(card)) > 0));
   }
 
-  private sponsorAffordable(seat: FactionState, card: CardInstance, source: CardInstance): boolean {
+  private sponsorAffordable(seat: FactionState, card: CardInstance, source: CardInstance, quotedCost?: number | "illegal"): boolean {
     const definition=this.def(card);
     if(definition.primaryType==="group" && definition.raceRestricted && definition.printedRace!==seat.race && definition.printedRace!=="Neutral" && this.ownFactionPolicy(seat,"sponsorForeignGroups") && ((this.def(source).primaryType!=="character" && !(!this.hostTextBlanked(source) && this.behavior(source)?.group?.sponsorAsInnerCircle)) || this.race(source)!==definition.printedRace))return false;
-    const cost = this.sponsorCost(seat, definition, card.sponsorshipHostId, source.id);
+    const cost = quotedCost ?? this.sponsorCost(seat, definition, card.sponsorshipHostId, source.id);
     if (typeof cost !== "number") return false;
     const saved = Math.min(cost, this.optionalSponsorSavings(seat, card, "sponsor"));
     const locations=this.sponsorDiscountLocations(seat.seatId,card,source);
