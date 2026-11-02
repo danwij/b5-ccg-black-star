@@ -14,6 +14,109 @@ function request(view: SeatObservation, ids: string[], kind = "action", min = 1,
 const choice = async (input: ReturnType<typeof request>) => (await agent().decide(input)).command.args.optionIds;
 
 describe("heuristic player", () => {
+  it("uses the submitted deck's income plan even when the current hand is identical", async () => {
+    const view = startAction().project(HUMAN), own = view.factions.find(f => f.seatId === HUMAN)!;
+    view.hand = [{ ...view.hand[0], viewRef: "income", definitionId: "owner:39", primaryType: "conflict" }];
+    view.cards.push({ ...view.cards[0], viewRef: "diplomat", controllerSeat: HUMAN, zone: "support", rotated: false, neutralized: false, abilities: { diplomacy: 30 } });
+    own.influenceRating = 8;
+    view.ownDeckList = { factionRace: own.race, cards: [
+      { definitionId: "owner:39", count: 3 }, { definitionId: "owner:38", count: 3 },
+      { definitionId: "owner:1553", count: 3 }, { definitionId: "owner:1473", count: 3 },
+      { definitionId: "owner:660", count: 3 },
+    ] };
+    const input = request(view, ["declare:income", "decline"], "declare");
+    expect(await choice(input)).toEqual(["declare:income"]);
+    view.ownDeckList = { factionRace: own.race, cards: [{ definitionId: "owner:39", count: 1 }, { definitionId: "owner:660", count: 3 }] };
+    expect(await choice(input)).toEqual(["decline"]);
+    delete view.ownDeckList;
+    expect(await choice(input)).toEqual(["decline"]);
+  });
+
+  it("prepares a favorable war for a military deck and follows through on the target", async () => {
+    const view = startAction().project(HUMAN), own = view.factions.find(f => f.seatId === HUMAN)!;
+    const rival = view.factions.find(f => f.seatId === NARN)!;
+    const definition = (behavior: string) => [...catalogMap().values()].find(c => c.behaviorRefsByRuleset[view.manifest.rulesetId] === behavior)!.id;
+    const raid = { ...view.hand[0], viewRef: "raid", definitionId: definition("conflict.border-raid"), primaryType: "conflict" } as PublicCard;
+    const war = { ...raid, viewRef: "war-event", definitionId: definition("event.declaration-of-war"), primaryType: "event" } as PublicCard;
+    view.hand = [raid, war];
+    view.ownDeckList = { factionRace: own.race, cards: [
+      { definitionId: "owner:512", count: 3 }, { definitionId: "owner:650", count: 3 },
+      { definitionId: definition("agenda.total-war"), count: 2 }, { definitionId: war.definitionId!, count: 3 },
+    ] };
+    own.influenceRating = 4; own.power = 4; rival.power = 4;
+    const fleet = { ...raid, viewRef: "fleet", primaryType: "fleet", controllerSeat: HUMAN, zone: "support", rotated: false, neutralized: false, abilities: { military: 15 } } as PublicCard;
+    view.cards.push(fleet);
+    view.tensions = [{ from: own.race, to: rival.race, value: 4 }];
+    expect(await choice(request(view, ["declare:raid", "decline"], "declare"))).toEqual(["declare:raid"]);
+    delete view.ownDeckList;
+    expect(await choice(request(view, ["declare:raid", "decline"], "declare"))).toEqual(["decline"]);
+    rival.power = 10; // Containing an advancing rival is independently useful.
+    expect(await choice(request(view, ["declare:raid", "decline"], "declare"))).toEqual(["declare:raid"]);
+    view.tensions[0].value = 3;
+    expect(await choice(request(view, ["declare:raid", "decline"], "declare"))).toEqual(["decline"]);
+    view.tensions[0].value = 5;
+    expect(await choice(request(view, ["play:war-event", "build", "pass"]))).toEqual(["play:war-event"]);
+    const target = request(view, [`seat:${NARN}`], "target"); target.decision.sourceRef = war.viewRef;
+    expect(agent().rank(target)[0].score).toBeGreaterThan(0);
+    fleet.hidden = true;
+    expect(await choice(request(view, ["play:war-event", "build", "pass"]))).toEqual(["build"]);
+    fleet.hidden = false; fleet.abilities = { military: 2 };
+    expect(await choice(request(view, ["play:war-event", "build", "pass"]))).toEqual(["build"]);
+  });
+
+  it("projects only the owner's frozen submitted composition, independent of draw order and restarts", () => {
+    const engine = startAction();
+    const original = engine.project(HUMAN).ownDeckList!;
+    expect(original.cards.length).toBeGreaterThan(0);
+    expect(engine.project(NARN).ownDeckList!.factionRace).toBe("Narn");
+    expect(engine.project("spectator").ownDeckList).toBeUndefined();
+    engine.state.deckOrder[HUMAN].reverse();
+    engine.restore(engine.snapshot());
+    expect(engine.project(HUMAN).ownDeckList).toEqual(original);
+    original.cards[0].count = 99;
+    expect(engine.project(HUMAN).ownDeckList!.cards[0].count).not.toBe(99);
+    delete engine.state.submittedDeckLists;
+    expect(engine.project(HUMAN).ownDeckList).toBeUndefined();
+  });
+
+  it("saves income conflicts below ten even with ample spending capacity and strength", async () => {
+    const view = startAction().project(HUMAN), own = view.factions.find(f => f.seatId === HUMAN)!;
+    view.hand.push({ ...view.hand[0], viewRef: "income", definitionId: "owner:39", primaryType: "conflict" });
+    view.cards.push({ ...view.cards[0], viewRef: "diplomat", controllerSeat: HUMAN, zone: "support", rotated: false, neutralized: false, abilities: { diplomacy: 30 } });
+    own.availableInfluence = 20;
+    for (const rating of [4, 8, 9]) {
+      own.influenceRating = rating;
+      const input = request(view, ["declare:income", "decline"], "declare");
+      expect(await choice(input)).toEqual(["decline"]);
+      expect(agent().rank(input).find(o => o.id === "declare:income")!.factors!.earlyIncomeConservation).toBeLessThan(0);
+    }
+    own.influenceRating = 10;
+    expect(await choice(request(view, ["declare:income", "decline"], "declare"))).toEqual(["declare:income"]);
+  });
+
+  it("can spend an early income conflict for a plausible finish, but not merely to tie a rival", async () => {
+    const view = startAction().project(HUMAN), own = view.factions.find(f => f.seatId === HUMAN)!;
+    view.hand.push({ ...view.hand[0], viewRef: "income", definitionId: "owner:39", primaryType: "conflict" });
+    own.influenceRating = 9;
+    own.power = view.manifest.victoryPower - 1;
+    expect(await choice(request(view, ["declare:income", "decline"], "declare"))).toEqual(["declare:income"]);
+    view.factions.find(f => f.seatId === NARN)!.power = view.manifest.victoryPower;
+    expect(await choice(request(view, ["declare:income", "decline"], "declare"))).toEqual(["decline"]);
+  });
+
+  it("allows early income for a new agenda power mark but not redundant marks", async () => {
+    const view = startAction().project(HUMAN), own = view.factions.find(f => f.seatId === HUMAN)!;
+    const definition = [...catalogMap().values()].find(card => card.behaviorRefsByRuleset[view.manifest.rulesetId] === "agenda.as-it-was-meant-to-be")!;
+    view.hand.push({ ...view.hand[0], viewRef: "income", definitionId: "owner:39", primaryType: "conflict" });
+    view.cards.push({ ...view.cards[0], viewRef: "agenda", definitionId: definition.id, controllerSeat: HUMAN, zone: "agenda", primaryType: "agenda" });
+    own.influenceRating = 4;
+    const ambassador = view.cards.find(card => card.viewRef === own.ambassadorViewRef)!;
+    ambassador.marks = {};
+    expect(await choice(request(view, ["declare:income", "decline"], "declare"))).toEqual(["declare:income"]);
+    ambassador.marks.destiny = 1;
+    expect(await choice(request(view, ["declare:income", "decline"], "declare"))).toEqual(["decline"]);
+  });
+
   it("keeps catalog-derived scores isolated from later caller mutations", () => {
     const source = structuredClone([...catalogMap().values()][0]);
     const definition = {...source, printedAbilities: {...source.printedAbilities}, behaviorRefsByRuleset: {...source.behaviorRefsByRuleset}};
@@ -63,6 +166,7 @@ describe("heuristic player", () => {
 
   it("holds an unsupported military conflict instead of counting a location's defensive Military", async () => {
     const view = startAction().project(HUMAN);
+    view.factions.find(faction => faction.seatId === HUMAN)!.influenceRating = 10;
     const definition = [...catalogMap().values()].find(card => card.behaviorRefsByRuleset[view.manifest.rulesetId] === "conflict.annex-neutral-world")!;
     const conflict = { ...view.hand[0], viewRef: "plan", primaryType: "conflict", definitionId: definition.id } as PublicCard;
     const fleet = { ...conflict, viewRef: "fleet", primaryType: "fleet", abilities: { military: 9 }, printedCost: 10 } as PublicCard;
@@ -158,6 +262,7 @@ describe("heuristic player", () => {
 
   it.each(["conflict.border-raid", "conflict.show-the-colors", "conflict.saber-rattling"])("recognizes military income outside simple onWin effects: %s", async behaviorId => {
     const view = startAction().project(HUMAN);
+    view.factions.find(faction => faction.seatId === HUMAN)!.influenceRating = 10;
     const definition = [...catalogMap().values()].find(card => card.behaviorRefsByRuleset[view.manifest.rulesetId] === behaviorId)!;
     const fleet = { ...view.hand[0], viewRef: "fleet", primaryType: "fleet", abilities: { military: 8 }, printedCost: 5 } as PublicCard;
     view.hand = [fleet, { ...fleet, viewRef: "conflict", primaryType: "conflict", definitionId: definition.id }];
@@ -407,6 +512,8 @@ describe("heuristic player", () => {
   it("recognizes treaty rewards through behavior metadata without a deck-specific card list", async () => {
     const view = startAction().project(HUMAN);
     view.hand.push({ ...view.hand[0], viewRef: "treaty", definitionId: "owner:1553", primaryType: "conflict" });
+    expect(await choice(request(view, ["decline", "declare:treaty"], "declare"))).toEqual(["decline"]);
+    view.factions.find(faction => faction.seatId === HUMAN)!.influenceRating = 10;
     expect(await choice(request(view, ["decline", "declare:treaty"], "declare"))).toEqual(["declare:treaty"]);
   });
 

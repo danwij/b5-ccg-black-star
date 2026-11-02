@@ -3,6 +3,7 @@ import type { SpecialAttackSpec, CouncilVoteSpec, ConflictPolicyKind, TurnRuleKi
 import type {
   AbilityName,
   CommandResult,
+  DeckList,
   FactionSetup,
   MarkName,
   MatchCommand,
@@ -973,6 +974,8 @@ export interface MatchState {
   receipts: Record<string, CommandResult>;
   acknowledged: Record<string, boolean>;
   decksSubmitted: Record<string, boolean>;
+  /** Absent in legacy snapshots; do not reconstruct from secret current zones. */
+  submittedDeckLists?: Record<string, DeckList>;
   openingsSelected: Record<string, boolean>;
   deckOrder: Record<string, string[]>;
   /** Face-down Crusade pile order per seat (C45: not the main deck). */

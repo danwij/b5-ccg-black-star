@@ -10,8 +10,8 @@ export interface ScoredAgentOption { id: string; score: number; reason: string; 
 /** First deterministic baseline. Scores are preferences, not forecasts or simulated rules. */
 export class HeuristicAgent implements DecisionAgent {
   agentType = "heuristic";
-  agentVersion = "0.24.0";
-  private readonly definitions: Map<string, Pick<CardDefinition, "behaviorRefsByRuleset" | "printedAbilities" | "printedCost" | "printedRace">>;
+  agentVersion = "0.26.0";
+  private readonly definitions: Map<string, Pick<CardDefinition, "behaviorRefsByRuleset" | "printedAbilities" | "printedCost" | "printedRace" | "primaryType">>;
   private readonly fallback = new LegalPassAgent();
 
   private readonly profile:ComputerProfile;
@@ -22,7 +22,7 @@ export class HeuristicAgent implements DecisionAgent {
     this.definitions = new Map();
     for (const card of definitions) this.definitions.set(card.id, structuredClone({
       behaviorRefsByRuleset: card.behaviorRefsByRuleset, printedAbilities: card.printedAbilities,
-      printedCost: card.printedCost, printedRace: card.printedRace,
+      printedCost: card.printedCost, printedRace: card.printedRace, primaryType: card.primaryType,
     }));
   }
 
@@ -56,6 +56,7 @@ export class HeuristicAgent implements DecisionAgent {
     if (!conflict) return 0;
     return this.reward(conflict.onWin) + (conflict.racialTreaty ? 18 : 0) + (conflict.exchangeOutcomeInfluence ? 12 : 0) +
       (conflict.rewardUniqueLeadingSideInfluence ?? 0) * 12 +
+      (conflict.rewardSupportExtremes?.gain ?? 0) * 12 +
       (conflict.racialFleetSkirmish || conflict.verdict === "saber-rattling" ? 12 : 0);
   }
 
@@ -75,6 +76,51 @@ export class HeuristicAgent implements DecisionAgent {
     const standardEligible = !own.designations.includes("drakh") && !view.globals.shadowWar && !agendas.some(card => this.behavior(card)?.agenda?.blocksStandardVictory);
     const preserveLead = !own.designations.includes("drakh") && own.power >= view.manifest.victoryPower && (standardEligible ? own.power > leader : own.power >= leader + view.manifest.majorMargin);
     const cost = (card: PublicCard) => card.printedCost ?? (card.definitionId ? this.definitions.get(card.definitionId)?.printedCost : 0) ?? 0;
+    const rivals = view.factions.filter(f => f.seatId !== view.recipient && !f.eliminated);
+    const atWar = (rival: typeof own) => view.states.some(state => state.kind === "war" && state.active !== false &&
+      state.parties.some(p => p === own.race || p === own.factionId) &&
+      state.parties.some(p => p === rival.race || p === rival.factionId));
+    const outgoingTension = (rival: typeof own) => view.tensions.find(t =>
+      (t.from === own.race || t.from === own.factionId) && (t.to === rival.race || t.to === rival.factionId))?.value ?? 0;
+    const fleetStrength = (seat: string) => view.cards.filter(c => !c.hidden && c.controllerSeat === seat &&
+      ["support", "innerCircle"].includes(c.zone) && c.primaryType === "fleet" && !c.neutralized && !c.rotated)
+      .reduce((sum, c) => sum + this.ability(c, "military"), 0);
+    const ourMilitary = fleetStrength(view.recipient);
+    const deckEntries = (view.ownDeckList?.cards ?? []).map(entry => {
+      const definition = this.definitions.get(entry.definitionId);
+      const ref = definition?.behaviorRefsByRuleset[view.manifest.rulesetId];
+      return { count: entry.count, definition, effect: ref ? getBehavior(ref) : undefined };
+    });
+    const deckSize = deckEntries.reduce((sum, entry) => sum + entry.count, 0);
+    const deckFleets = deckEntries.reduce((sum, entry) => sum + (entry.definition?.primaryType === "fleet" ? entry.count : 0), 0);
+    const deckWarPlan = deckFleets >= 6 && deckEntries.some(entry => entry.effect?.agenda?.totalWar || entry.effect?.agenda?.warWinMarginInfluence) &&
+      deckEntries.some(entry => entry.effect?.event?.ops.some(op => op.op === "declareWarState"));
+    const deckIncomeCount = deckEntries.reduce((sum, entry) => sum +
+      (entry.effect?.conflict && this.conflictReward(entry.effect.conflict) > 0 ? entry.count : 0), 0);
+    // Composition describes the plan, not a guaranteed next draw. Board strength
+    // and an actionable war declaration are evaluated separately below.
+    const incomeRichDeck = deckSize > 0 && deckIncomeCount >= 10 && deckIncomeCount / deckSize >= 1 / 6;
+    const warIncomeAgenda = agendas.some(c => {
+      const effect = this.behavior(c)?.agenda;
+      return !!effect?.totalWar || !!effect?.warWinMarginInfluence;
+    });
+    // Public posture, not a promise that war will stop a rival. Require a usable
+    // fleet advantage and either our war plan or an advancing rival to contain.
+    const warPressure = (rival: typeof own) => {
+      if (rival.seatId === own.seatId || rival.eliminated || rival.race === own.race || atWar(rival) || preserveLead) return 0;
+      const opposing = fleetStrength(rival.seatId);
+      if (ourMilitary < 8 || ourMilitary < opposing + 5 || (!warIncomeAgenda && !deckWarPlan && rival.power < own.power + 3)) return 0;
+      return 45 + Math.min(15, ourMilitary - opposing) + (warIncomeAgenda || deckWarPlan ? 15 : 0);
+    };
+    const warEvent = (entry: PublicCard) => {
+      const event = this.behavior(entry)?.event;
+      return event?.target === "faction" && event.ops.some(op => op.op === "declareWarState") ? event : undefined;
+    };
+    const canFollowRaidWithWar = view.hand.some(entry => {
+      const event = warEvent(entry);
+      return event && (event.influenceCost ?? 0) <= own.availableInfluence;
+    });
+    const raidPressure = (rival: typeof own) => canFollowRaidWithWar && outgoingTension(rival) === 4 ? warPressure(rival) : 0;
     const participationStrength = (card: PublicCard, conflict: typeof view.conflicts[number], oppose = false) =>
       Math.max(0, ...(oppose ? conflict.oppositionAbilities ?? [conflict.type] : conflict.participationAbilities ?? [conflict.type]).map(ability => this.ability(card, ability)));
     const desiredMargin = (conflict: typeof view.conflicts[number]) => {
@@ -346,6 +392,13 @@ export class HeuristicAgent implements DecisionAgent {
       const [action, ref, conflictId] = option.id.split(":");
       const card = cardByRef.get(ref), behavior = this.behavior(card);
       const result = (score: number, reason: string, factors?: Record<string, number>) => ({ id: option.id, score, reason, ...(factors ? { factors } : {}) });
+      const factionTarget = rivals.find(f => option.id === `faction-target:${f.seatId}` || option.id === `seat:${f.seatId}` || option.id === f.ambassadorViewRef);
+      const targetSource = decision.sourceRef ? cardByRef.get(decision.sourceRef) : undefined;
+      if (factionTarget && targetSource) {
+        if (this.behavior(targetSource)?.conflict?.racialFleetSkirmish)
+          return result(raidPressure(factionTarget), "Choose the fleet-backed target that advances our war plan");
+        if (warEvent(targetSource)) return result(warPressure(factionTarget), "Declare war against the favorable pressure target");
+      }
       if (decision.cardSearch?.stage === "offer" && option.id === "search") return result(25, "Use an optional authorized card search");
       const searched = decision.cardSearch?.candidates.find(candidate => candidate.optionId === option.id);
       if (searched) {
@@ -393,6 +446,12 @@ export class HeuristicAgent implements DecisionAgent {
       }
       if (["pass", "decline", "none", "abstain", "sustain:none"].includes(option.id)) return result(preserveLead && decision.kind === "action" ? 200 : 0, "Preserve resources and readiness");
       if (decision.kind === "action" || decision.kind === "mercenary-action") {
+        if (action === "play" && card && warEvent(card)) {
+          const event = warEvent(card)!;
+          const pressure = Math.max(0, ...rivals.filter(r => outgoingTension(r) >= (event.requireTensionTowardTarget ?? 0)).map(warPressure));
+          return result(pressure > 0 ? 60 + pressure - spendingCost(event.influenceCost ?? 0) : -10,
+            "Use a held war declaration when fleet strength and strategic pressure justify it");
+        }
         if (action === "assist" && card && option.assistant) {
           const preview = option.assistant, ambassador = cardByRef.get(preview.ambassadorRef);
           if (!ambassador || ambassador.neutralized || ambassador.rotated) return result(-10, "Preserve assistant when the ambassador is unavailable");
@@ -571,7 +630,48 @@ export class HeuristicAgent implements DecisionAgent {
           .map(ability => ready.filter(entry => entry.primaryType === "character" || entry.primaryType === "fleet")
             .reduce((sum, entry) => sum + this.ability(entry, ability), 0)));
         const benefit = this.conflictReward(behavior.conflict);
-        return result(capacity > behavior.conflict.automaticOpposition && benefit > 0 ? 30 + benefit + capacity : -10, "Declare an understood rewarding conflict with available strength");
+        const conflict = behavior.conflict;
+        const income = (conflict.onWin ?? []).reduce((sum, op) => sum + (op.op === "gainInfluence" ? op.amount : 0), 0);
+        const incomeConflict = income > 0 || !!conflict.racialTreaty || !!conflict.exchangeOutcomeInfluence ||
+          !!conflict.rewardUniqueLeadingSideInfluence || !!conflict.rewardSupportExtremes || !!conflict.racialFleetSkirmish || conflict.verdict === "saber-rattling" ||
+          (conflict.onWin ?? []).some(op => op.op === "councilVote" && op.spec.pass.some(effect => effect.kind === "actorInfluence"));
+        // Declaration precedes the action-round build menu. Do not infer that
+        // building is unavailable just because this decision does not offer it.
+        // Save cards while ordinary building can still grow the economy to ten.
+        const plausibleFinish = income > 0 && standardEligible && own.power < view.manifest.victoryPower &&
+          own.power + income >= view.manifest.victoryPower && own.power + income > leader;
+        const ambassador = own.ambassadorViewRef ? cardByRef.get(own.ambassadorViewRef) : undefined;
+        const agendaProgress = !!ambassador && agendas.some(entry => {
+          const mark = this.behavior(entry)?.agenda?.initiatedWinAmbassadorMark;
+          return this.markedMajorPlan(entry) && !!mark && !(ambassador.marks[mark] ?? 0);
+        });
+        const base = capacity > conflict.automaticOpposition && benefit > 0 ? 30 + benefit + capacity : -10;
+        const earlyIncome = own.influenceRating < 10 && incomeConflict && !plausibleFinish && !agendaProgress;
+        // Hand reserves complement the submitted deck's long-term income plan.
+        // Never inspect the current hidden deck or assume its draw order.
+        const reserveConflicts = view.hand.filter(entry => entry.viewRef !== ref && entry.primaryType === "conflict").filter(entry => {
+          const effect = this.behavior(entry)?.conflict;
+          if (!effect || this.conflictReward(effect) <= 0) return false;
+          const strength = Math.max(...[effect.conflictType, ...(effect.allowAlternateParticipation ?? [])].map(ability =>
+            ready.filter(c => !c.hidden && ["character", "fleet"].includes(c.primaryType ?? "")).reduce((sum, c) => sum + this.ability(c, ability), 0)));
+          return strength > effect.automaticOpposition;
+        }).length;
+        const repeatableWarIncome = warIncomeAgenda && rivals.some(r => atWar(r) && ourMilitary >= 10 && ourMilitary >= fleetStrength(r.seatId) + 10);
+        const opposition = Math.max(0, ...rivals.map(r => view.cards.filter(c => !c.hidden && c.controllerSeat === r.seatId &&
+          !c.rotated && !c.neutralized && ["support", "innerCircle"].includes(c.zone) && ["character", "fleet"].includes(c.primaryType ?? ""))
+          .reduce((sum, c) => sum + this.ability(c, conflict.conflictType), 0)));
+        const factors = { declarationValue: base,
+          earlyIncomeConservation: earlyIncome ? -Math.max(0, base + 10) : 0,
+          warPreparation: base > 0 && conflict.racialFleetSkirmish ? Math.max(0, ...rivals.map(raidPressure)) : 0,
+          sustainableIncomeTempo: earlyIncome && base > 0 && own.influenceRating >= 8 && capacity >= opposition + 10 &&
+            (incomeRichDeck || reserveConflicts >= 3 || repeatableWarIncome) ? 20 : 0 };
+        return result(Object.values(factors).reduce((sum, value) => sum + value, 0),
+          factors.warPreparation > 0 ? "Spend a conflict to prepare a favorable war and pressure a rival" :
+            factors.sustainableIncomeTempo > 0 ? "Accelerate near ten with a strong contest and income reserves for later" :
+            factors.earlyIncomeConservation < 0 ? "Save the income conflict while building toward ten influence" :
+            plausibleFinish ? "Spend the conflict for a plausible immediate victory" :
+            agendaProgress ? "Advance the active victory agenda rather than only collecting influence" :
+            "Declare an understood rewarding conflict with available strength", factors);
       }
       if (decision.kind === "buy" && option.id === "buy") return result(view.hand.length < 8 && (view.deckCounts[view.recipient] ?? 0) > 5 ? 20 : -5, "Buy cards while hand and deck reserves permit");
       if (decision.kind === "discard" && action === "discard" && card) {

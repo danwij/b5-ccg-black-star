@@ -669,6 +669,10 @@ export class Engine {
       for (let i = 0; i < entry.count; i += 1) this.makeInstance(actor, entry.definitionId, "submitted");
     }
     this.state.decksSubmitted[actor] = true;
+    (this.state.submittedDeckLists ??= {})[actor] = {
+      factionRace: deck.factionRace,
+      cards: deck.cards.map(({ definitionId, count }) => ({ definitionId, count })).sort((a, b) => a.definitionId.localeCompare(b.definitionId)),
+    };
     this.state.openingsSelected[actor] = false;
     this.log("public", `${this.name(actor)} submitted a deck of ${deck.cards.reduce((sum, card) => sum + card.count, 0)} cards.`);
     return null;
@@ -21151,7 +21155,9 @@ export class Engine {
           options: chooser || pending.visibility === "public" ? pending.options : [],
           abilityPayment: chooser && ["activate-own-tension-race", "activate-ability-payment"].includes(String(pending.resume.flow)) && typeof pending.resume.instanceId === "string" && this.state.instances[pending.resume.instanceId]
             ? this.abilityPaymentPreview(you!, this.state.instances[pending.resume.instanceId], ((pending.resume.selected ?? []) as Array<{id: string}>).map(entry => entry.id)) : undefined,
-          sourceRef: chooser && ((pending.resume.flow === "target" && pending.resume.mode === "event") || pending.resume.flow === "participation-ability") && typeof pending.resume.instanceId === "string" ? pending.resume.instanceId : undefined,
+          sourceRef: chooser && ((pending.resume.flow === "target" && pending.resume.mode === "event") || pending.resume.flow === "participation-ability") && typeof pending.resume.instanceId === "string" ? pending.resume.instanceId
+            : chooser && pending.resume.flow === "faction-conflict-target"
+              ? (pending.resume.partial as { cardInstanceId?: string }).cardInstanceId : undefined,
           cardSearch: chooser && ["character-search-offer", "character-search-select"].includes(String(pending.resume.flow)) ? {
             stage: pending.resume.flow === "character-search-offer" ? "offer" as const : "select" as const,
             candidates: pending.resume.flow === "character-search-select" ? pending.options.flatMap(option => {
@@ -21169,6 +21175,7 @@ export class Engine {
     return {
       recipient,
       manifest: this.state.manifest,
+      ...(you && this.state.submittedDeckLists?.[you] ? { ownDeckList: structuredClone(this.state.submittedDeckLists[you]) } : {}),
       version: this.state.version,
       turn: this.state.turn,
       phase: this.state.phase,

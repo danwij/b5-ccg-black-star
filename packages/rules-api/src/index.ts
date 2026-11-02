@@ -354,6 +354,8 @@ export interface PublicCard {
 
 export interface SeatObservation {
   recipient: string;
+  /** Owner's submitted composition only; never current deck order or other seats' lists. */
+  ownDeckList?: DeckList;
   manifest: ResolvedRules;
   version: number;
   turn: number;
