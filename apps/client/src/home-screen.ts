@@ -1,7 +1,7 @@
 import { Container, Graphics, Text } from "pixi.js";
 import { hitTest, type HitBox } from "./layout";
 
-export type HomeAction = "practice" | "catalog" | "lab" | "preview" | "host" | "join" | "reconnect";
+export type HomeAction = "practice" | "catalog" | "lab" | "preview" | "host" | "join" | "reconnect" | "graphics";
 
 /**
  * Canvas home: practice, private 2-player room, catalog, and reconnect.
@@ -10,7 +10,7 @@ export class HomeScreen {
   readonly root = new Container();
   hits: HitBox[] = [];
 
-  show(width: number, height: number, status = "", canReconnect = false): void {
+  show(width: number, height: number, status = "", canReconnect = false, graphics = "Full 3D"): void {
     this.root.removeChildren();
     const phone = width < 900;
     const panelW = phone ? width - 48 : 420;
@@ -42,6 +42,7 @@ export class HomeScreen {
       { id: "menu:catalog", label: "Card catalog" },
       { id: "menu:lab", label: "Mechanic lab" },
       { id: "menu:preview", label: "3D Table Preview" },
+      { id: "menu:graphics", label: `Graphics: ${graphics}` },
     ];
     if (canReconnect) entries.push({ id: "menu:reconnect", label: "Reconnect to match" });
     this.hits = entries.map((entry, index) => ({
@@ -80,6 +81,7 @@ export class HomeScreen {
 
   hit(x: number, y: number): HomeAction | null {
     const box = hitTest(this.hits, x, y);
+    if (box?.id === "menu:graphics") return "graphics";
     if (box?.id === "menu:practice") return "practice";
     if (box?.id === "menu:host") return "host";
     if (box?.id === "menu:join") return "join";

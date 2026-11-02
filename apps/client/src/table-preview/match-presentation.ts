@@ -1,0 +1,53 @@
+import type { OwnerCardFace } from "@b5/card-catalog/face";
+import type { PublicCard, SeatObservation } from "@b5/rules-api";
+import { ownerFaceFromPublic } from "../public-card-face";
+import { createDemoState, type DemoCard, type DemoState } from "./demo-state";
+
+export interface MatchPresentation {
+  state: DemoState;
+  faces: OwnerCardFace[];
+  publicCards: Map<string, PublicCard>;
+}
+
+/** Only the recipient's projection enters the renderer. Never reconstruct hidden decks. */
+export function matchPresentation(observation: SeatObservation, catalog: readonly OwnerCardFace[], opponentSeat?: string): MatchPresentation {
+  const other = observation.factions.find(seat => seat.seatId === opponentSeat && seat.seatId !== observation.recipient)?.seatId
+    ?? observation.factions.find(seat => seat.seatId !== observation.recipient)?.seatId;
+  const visible = new Map([...observation.cards, ...observation.hand].map(card => [card.viewRef, card]));
+  const faces: OwnerCardFace[] = [];
+  const cards: DemoCard[] = [];
+  const publicCards = new Map<string, PublicCard>();
+  for (const card of visible.values()) {
+    if (card.controllerSeat !== observation.recipient && card.controllerSeat !== other && !card.uncontrolledGlobal) continue;
+    if (!["hand", "innerCircle", "support", "conflict", "agenda"].includes(card.zone)) continue;
+    if (card.zone === "hand" && card.controllerSeat !== observation.recipient) continue;
+    const source = !card.hidden ? catalog.find(face => face.id === card.definitionId) : undefined;
+    const effective = ownerFaceFromPublic(card, observation.factions.find(seat => seat.seatId === card.controllerSeat)?.race ?? null);
+    const face = { ...effective, id: card.viewRef, imageFile: source?.imageFile ?? null, printingId: source?.printingId ?? 0 };
+    if (!card.hidden) faces.push(face);
+    publicCards.set(card.viewRef, card);
+    const seat = card.controllerSeat === observation.recipient ? "player" : "opponent";
+    const zone = card.zone === "hand" ? "hand" : "table";
+    cards.push({ instanceId: card.viewRef, definitionId: card.hidden ? "hidden" : card.viewRef,
+      name: card.hidden ? "Face-down card" : card.name ?? "Card", zone, seat,
+      order: cards.filter(entry => entry.zone === zone && entry.seat === seat).length,
+      primaryType: face.primaryType, ambassador: observation.factions.some(faction => faction.ambassadorViewRef === card.viewRef),
+      attachedTo: card.attachedTo, placementArea: card.zone === "support" ? "support" : undefined });
+  }
+  for (const [seatId, seat] of [[observation.recipient, "player"], [other, "opponent"]] as const) {
+    if (!seatId) continue;
+    for (const zone of ["deck", "hand"] as const) {
+      if (zone === "hand" && seat === "player") continue;
+      const count = zone === "deck" ? observation.deckCounts[seatId] ?? 0 : observation.opponentHandCounts[seatId] ?? 0;
+      // A stack needs only one mesh; the actual count is shown in the controls.
+      for (let index = 0; index < (zone === "deck" ? Math.min(1, count) : count); index++) {
+        cards.push({ instanceId: `hidden:${seatId}:${zone}:${index}`, definitionId: "hidden", name: "Hidden card",
+          zone, seat, order: index, primaryType: "Character", ambassador: false });
+      }
+    }
+  }
+  return { state: { ...createDemoState([], { presentField: true }), cards,
+    babylon5Influence: observation.globals.babylon5Influence,
+    shadowInfluence: observation.globals.shadowInfluence,
+    vorlonInfluence: observation.globals.vorlonInfluence }, faces, publicCards };
+}

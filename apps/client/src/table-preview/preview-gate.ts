@@ -2,7 +2,7 @@ import { Container, Graphics, Text } from "pixi.js";
 import { hitTest, type HitBox } from "../layout";
 
 /** Pixi loading and failure screen shown before Babylon owns the view. */
-export function renderPreviewGate(width: number, height: number, message: string, showRetry: boolean): { root: Container; hits: HitBox[] } {
+export function renderPreviewGate(width: number, height: number, message: string, showRetry: boolean, titleText = "3D Table Preview", backLabel = "Back"): { root: Container; hits: HitBox[] } {
   const root = new Container();
   const phone = width < 900;
   const panelW = phone ? Math.max(220, width - 48) : 460;
@@ -10,7 +10,7 @@ export function renderPreviewGate(width: number, height: number, message: string
   let y = phone ? 48 : 72;
 
   const title = new Text({
-    text: "3D Table Preview",
+    text: titleText,
     style: { fill: "#f4e7c5", fontFamily: "Georgia, serif", fontSize: phone ? 28 : 36 },
   });
   title.x = x;
@@ -32,7 +32,7 @@ export function renderPreviewGate(width: number, height: number, message: string
     hits.push({ id: "menu:retry", x, y, w: panelW, h: 48, label: "Retry", kind: "menu" });
     y += 56;
   }
-  hits.push({ id: "menu:back", x, y, w: panelW, h: 48, label: "Back", kind: "menu" });
+  hits.push({ id: "menu:back", x, y, w: panelW, h: 48, label: backLabel, kind: "menu" });
 
   for (const hit of hits) {
     const row = new Graphics();

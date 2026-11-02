@@ -10,6 +10,9 @@ import { MatchSession } from "./match-session";
 import { ownerFaceFromPublic } from "./public-card-face";
 import type { ChatChannelId } from "./table-layout";
 import { TableScreen } from "./table-screen";
+import { graphicsLabel, loadTableGraphics, nextTableGraphics, saveTableGraphics } from "./table-graphics";
+import { liveMatchView } from "./table-preview/live-match-view";
+import type { TablePreviewScreen } from "./table-preview/table-preview-screen";
 
 type AppMode = "home" | "catalog" | "lab" | "lobby" | "table" | "preview";
 
@@ -63,6 +66,91 @@ const home = new HomeScreen();
 const lobby = new LobbyScreen();
 let table: TableScreen | null = null;
 let session: MatchSession | null = null;
+let graphics = loadTableGraphics();
+let liveTable: TablePreviewScreen | null = null;
+let liveLoading = false;
+let liveAbort: AbortController | null = null;
+let liveGeneration = 0;
+let liveRefresh = 0;
+let graphicsFallback = false;
+let opponentSeat: string | undefined;
+
+function disposeLiveTable(): void {
+  liveGeneration++;
+  liveRefresh++;
+  liveAbort?.abort(); liveAbort = null;
+  liveTable?.dispose(); liveTable = null; liveLoading = false;
+  clearPreviewGate();
+  setPreviewVisible(false);
+}
+
+function changeGraphics(): void {
+  graphics = nextTableGraphics(graphics);
+  saveTableGraphics(graphics);
+  graphicsFallback = false;
+  disposeLiveTable();
+  void refresh();
+}
+
+function useLightweightTable(): void {
+  graphics = "2d"; saveTableGraphics(graphics); graphicsFallback = false;
+  disposeLiveTable(); void refresh();
+}
+
+function showLiveLoading(): void {
+  clearPreviewGate();
+  const gate = renderPreviewGate(app.screen.width, app.screen.height, "Loading the 3D match table…", false, "Match table", "Use lightweight 2D");
+  previewGateRoot = gate.root; previewGateHits = gate.hits; stage.addChild(gate.root);
+  a11y.replaceChildren();
+  const fallback = document.createElement("button"); fallback.textContent = "Use lightweight 2D";
+  fallback.addEventListener("click", useLightweightTable); a11y.append(fallback);
+  paint();
+}
+
+function inspectMatchCard(viewRef: string): void {
+  const observation = session?.observation;
+  const card = [...(observation?.hand ?? []), ...(observation?.cards ?? [])].find(card => card.viewRef === viewRef);
+  if (!observation || !card || card.hidden) return;
+  const face = ownerFaceFromPublic(card, observation.factions.find(seat => seat.seatId === card.controllerSeat)?.race ?? null);
+  const source = catalog.find(entry => entry.id === card.definitionId);
+  void openInspector({ ...face, imageFile: source?.imageFile ?? null, printingId: source?.printingId ?? 0 });
+}
+
+function performLiveAction(id: string): void {
+  if (id === "graphics") changeGraphics();
+  else if (id === "leave") leaveMatch();
+  else if (id.startsWith("legal:")) void session?.chooseLegalAction(id.slice(6));
+  else if (id.startsWith("inspect:")) inspectMatchCard(id.slice(8));
+  else if (id.startsWith("lab:")) session?.setLabSeat(id.slice(4));
+  else if (id.startsWith("opponent:")) { opponentSeat = id.slice(9); void refresh(); }
+  else if (id.startsWith("channel:")) { chatChannel = id.slice(8); void refresh(); }
+  else if (id === "mic") { session?.toggleMicMute(); void refresh(); }
+  else if (id === "send" && session?.socialEnabled() && chatDraft.trim()) {
+    session.sendChat(chatChannel === "all" ? "all" : { dm: chatChannel }, chatDraft.trim());
+    chatDraft = ""; void refresh();
+  }
+}
+
+function syncLiveA11y(): void {
+  if (!liveTable || inspectFace || mode !== "table") return;
+  const focused = document.activeElement instanceof HTMLElement ? document.activeElement.dataset.liveAction : undefined;
+  a11y.replaceChildren();
+  const status = document.createElement("div"); status.textContent = liveTable.getStatusText(); a11y.append(status);
+  for (const action of liveTable.getActions()) {
+    const button = document.createElement("button");
+    button.textContent = action.label; button.disabled = action.disabled; button.dataset.liveAction = action.id;
+    button.addEventListener("click", () => liveTable?.perform(action.id));
+    button.addEventListener("focus", () => liveTable?.focusAction(action.id));
+    a11y.append(button);
+    if (focused === action.id) button.focus({ preventScroll: true });
+  }
+  if (session?.socialEnabled()) {
+    const input = document.createElement("input"); input.setAttribute("aria-label", "Chat message"); input.value = chatDraft; input.maxLength = 280;
+    input.addEventListener("input", () => { chatDraft = input.value; });
+    input.addEventListener("keydown", event => { if (event.key === "Enter" && !event.isComposing) performLiveAction("send"); });
+    a11y.append(input);
+  }
+}
 let chatChannel: ChatChannelId = "all";
 let chatDraft = "";
 let socialPaintQueued = false;
@@ -87,18 +175,21 @@ function clearInspectorBridge(): void {
   bridgeField = null;
 }
 
-function closeInspector(): void {
+function closeInspector(refreshTable = true): void {
   inspectorToken += 1;
   inspector?.dispose();
   inspector = null;
   inspectFace = null;
   clearInspectorBridge();
   overlay.removeChildren();
+  if (mode === "table" && liveTable) { setPreviewVisible(true); syncLiveA11y(); }
   paint();
+  if (refreshTable && mode === "table") void refresh();
 }
 
 async function openInspector(card: OwnerCardFace): Promise<void> {
-  closeInspector();
+  closeInspector(false);
+  if (liveTable) setPreviewVisible(false);
   inspectFace = card;
   const token = ++inspectorToken;
   const handle = await buildCardInspector(
@@ -147,6 +238,8 @@ async function openInspector(card: OwnerCardFace): Promise<void> {
 }
 
 function disposeSession(): void {
+  disposeLiveTable();
+  graphicsFallback = false; opponentSeat = undefined;
   session?.dispose();
   session = null;
   table?.dispose();
@@ -189,6 +282,7 @@ function ensureTable(): TableScreen {
       void openInspector(fromCatalog ?? ownerFaceFromPublic(card, race));
     },
     onRender: () => paint(),
+    onGraphics: () => changeGraphics(),
     onChatChannel: (channel) => {
       chatChannel = channel;
       void refresh();
@@ -327,7 +421,7 @@ async function openPreview(): Promise<void> {
 
 async function refresh(): Promise<void> {
   if (mode === "preview" && preview) return;
-  if (inspector) {
+  if (inspectFace) {
     paint();
     return;
   }
@@ -342,7 +436,7 @@ async function refresh(): Promise<void> {
   if (mode === "home") {
     catalogScreen.deactivate();
     const canReconnect = Boolean(sessionStorage.getItem("b5.session.token") && sessionStorage.getItem("b5.session.matchId"));
-    home.show(width, height, statusMessage, canReconnect);
+    home.show(width, height, statusMessage, canReconnect, graphicsLabel(graphics));
     stage.addChild(home.root);
     a11y.replaceChildren();
     const practiceBtn = document.createElement("button");
@@ -364,6 +458,10 @@ async function refresh(): Promise<void> {
     previewBtn.textContent = "3D Table Preview";
     previewBtn.addEventListener("click", () => void openPreview());
     a11y.append(practiceBtn, hostBtn, joinBtn, catalogBtn, labBtn, previewBtn);
+    const graphicsButton = document.createElement("button");
+    graphicsButton.textContent = `Graphics: ${graphicsLabel(graphics)}`;
+    graphicsButton.addEventListener("click", changeGraphics);
+    a11y.append(graphicsButton);
     if (canReconnect) {
       const reconnectBtn = document.createElement("button");
       reconnectBtn.textContent = "Reconnect to match";
@@ -413,6 +511,46 @@ async function refresh(): Promise<void> {
 
   if (mode === "table" && session?.observation) {
     const choiceObservation = session.choiceObservation()!;
+    if (graphics !== "2d" && !graphicsFallback) {
+      const view = liveMatchView(choiceObservation, catalog, statusMessage, graphics, {
+        enabled: session.socialEnabled(), channel: chatChannel, messages: session.chatMessages, draft: chatDraft,
+        speakingSeats: session.speakingSeats, micMuted: session.isMicMuted(), voiceStatus: session.voiceStatus,
+        humans: session.lobby?.seats.filter(seat => seat.controller === "human").map(seat => ({ seatId: seat.seatId, displayName: seat.displayName })) ?? [], catalog,
+      }, session.lobby?.lab ? { note: session.lobby.labNote ?? "Mechanic lab", seats: session.lobby.seats.map(seat => ({ seatId: seat.seatId, label: seat.displayName })), activeSeatId: choiceObservation.recipient } : null,
+      opponentSeat, performLiveAction, inspectMatchCard, text => { chatDraft = text.slice(0, 280); });
+      const generation = liveGeneration;
+      const update = ++liveRefresh;
+      try {
+        if (!liveTable) {
+          showLiveLoading();
+          if (liveLoading) return;
+          liveLoading = true;
+          liveAbort = new AbortController();
+          const signal = liveAbort.signal;
+          const { TablePreviewScreen } = await import("./table-preview/table-preview-screen");
+          if (generation !== liveGeneration) return;
+          const screen = await TablePreviewScreen.createLive(previewCanvas, {
+            onExit: leaveMatch, onAccessibility: syncLiveA11y,
+            onContextLost: () => { disposeLiveTable(); graphicsFallback = true; statusMessage = "3D graphics unavailable. Using lightweight 2D for this session."; void refresh(); },
+          }, view, graphics, signal);
+          if (generation !== liveGeneration || mode !== "table") { screen.dispose(); return; }
+          liveTable = screen; liveLoading = false;
+          clearPreviewGate();
+          table?.dispose(); table = null;
+          setPreviewVisible(true); screen.activate();
+          // A match update may have arrived while graphics loaded.
+          if (update !== liveRefresh) { void refresh(); return; }
+        } else await liveTable.updateLive(view);
+        if (generation !== liveGeneration || update !== liveRefresh) return;
+        setPreviewVisible(!inspectFace); syncLiveA11y();
+      } catch {
+        if (generation !== liveGeneration) return;
+        disposeLiveTable(); graphicsFallback = true;
+        statusMessage = "3D graphics unavailable. Using lightweight 2D for this session.";
+        void refresh();
+      }
+      return;
+    }
     const focusedAction = document.activeElement instanceof HTMLElement ? document.activeElement.dataset.actionId : undefined;
     const screen = ensureTable();
     stage.addChild(screen.root);
@@ -442,6 +580,8 @@ async function refresh(): Promise<void> {
     leave.textContent = "Leave table";
     leave.addEventListener("click", () => leaveMatch());
     a11y.append(leave);
+    const graphicsButton = document.createElement("button"); graphicsButton.textContent = `Graphics: ${graphicsLabel(graphics)}`;
+    graphicsButton.addEventListener("click", changeGraphics); a11y.append(graphicsButton);
     if (session.lobby?.lab) {
       for (const seat of session.lobby.seats) {
         const view = document.createElement("button");
@@ -481,6 +621,7 @@ async function refresh(): Promise<void> {
 }
 
 async function setMode(next: AppMode): Promise<void> {
+  if (mode === "table" && next !== "table") disposeLiveTable();
   if (mode === "catalog" && next !== "catalog") catalogScreen.deactivate();
   if (mode === "lab" && next !== "lab") labScreen.deactivate();
   if (mode === "preview" && next !== "preview") {
@@ -612,7 +753,7 @@ function pointerToLocal(event: PointerEvent): { x: number; y: number } {
 }
 
 canvas.addEventListener("pointerdown", (event) => {
-  if (inspector) return;
+  if (inspectFace) return;
   const point = pointerToLocal(event);
   if (mode === "catalog") {
     catalogScreen.handlePointerDown(point, event, canvas);
@@ -631,6 +772,7 @@ canvas.addEventListener("pointerdown", (event) => {
     if (action === "catalog") void setMode("catalog");
     if (action === "lab") void setMode("lab");
     if (action === "preview") void openPreview();
+    if (action === "graphics") changeGraphics();
     return;
   }
   if (mode === "preview") {
@@ -645,6 +787,10 @@ canvas.addEventListener("pointerdown", (event) => {
     if (action === "ready") void session?.prepareSeat();
     if (action === "opening") void session?.selectOpeningFromHand();
     if (action === "home") leaveMatch();
+    return;
+  }
+  if (mode === "table" && liveLoading) {
+    if (hitPreviewGate(previewGateHits, point.x, point.y) === "back") useLightweightTable();
     return;
   }
   if (mode === "table") table?.handlePointer(point.x, point.y);
@@ -678,7 +824,7 @@ canvas.addEventListener(
 );
 
 window.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && inspector) {
+  if (event.key === "Escape" && inspectFace) {
     event.preventDefault();
     closeInspector();
     return;
@@ -722,6 +868,7 @@ async function applyViewportSync(force = false): Promise<void> {
     return;
   }
   app.renderer.resize(width, height);
+  liveTable?.resize(width, height);
   if (inspector && inspectFace) {
     await openInspector(inspectFace);
     return;

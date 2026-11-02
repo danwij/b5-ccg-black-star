@@ -15,6 +15,7 @@ import {
 } from "./table-layout";
 
 export type TableScreenHandlers = {
+  onGraphics?: () => void;
   onLeave: () => void;
   onAction: (actionId: string) => void;
   onInspect: (viewRef: string) => void;
@@ -117,6 +118,10 @@ export class TableScreen {
       felt.circle(width / 2, layout.prompt.y + 24, Math.min(width, height) * 0.22).stroke({ width: 2, color: 0x2a3d32, alpha: 0.7 });
     }
     this.chrome.addChild(felt);
+    const graphics = new Text({ text: "Graphics settings", style: { fill: "#f4e7c5", fontSize: 14 } });
+    graphics.x = width - 160; graphics.y = height - 24;
+    graphics.zIndex = 10;
+    this.hits.push({ id: "menu:graphics", x: width - 168, y: height - 36, w: 168, h: 36, label: "Graphics settings", kind: "menu", band: "chrome" });
     if (lab) this.drawLabBar(width, labInset, lab);
 
     const catalog = social?.catalog ?? [];
@@ -224,6 +229,7 @@ export class TableScreen {
       face.y = entry.y;
       this.faces.addChild(face);
     }
+    this.faces.addChild(graphics);
     this.handlers.onRender?.();
   }
 
@@ -273,6 +279,10 @@ export class TableScreen {
   }
 
   handlePointer(x: number, y: number): void {
+    const settings = this.hits.find(hit => hit.id === "menu:graphics");
+    if (settings && x >= settings.x && y >= settings.y && x < settings.x + settings.w && y < settings.y + settings.h) {
+      this.handlers.onGraphics?.(); return;
+    }
     const hit = hitTable(this.hits, x, y);
     if (!hit) return;
     if (hit.id === "action:local:actions:next" || hit.id === "action:local:actions:previous") {

@@ -1,6 +1,8 @@
 import type { OwnerCardFace } from "@b5/card-catalog/face";
 import type { CardPlacementPreview, VisualPlacementRequest } from "@b5/rules-api";
 import { placementPose, visualCardPose } from "./placement-geometry";
+import type { MatchPresentation } from "./match-presentation";
+import type { TableGraphics } from "../table-graphics";
 import {
   ArcRotateCamera,
   Color3,
@@ -25,6 +27,7 @@ import {
   Control,
   Rectangle,
   Image as GuiImage,
+  InputText,
   ScrollViewer,
   StackPanel,
   TextBlock,
@@ -82,6 +85,17 @@ export interface TablePreviewHandlers {
   onContextLost: () => void;
 }
 
+export interface LiveTableView {
+  presentation: MatchPresentation;
+  status: string;
+  summary?: string;
+  actions: PreviewAction[];
+  onAction: (id: string) => void;
+  onCard: (id: string) => void;
+  chat?: { draft: string; onDraft: (text: string) => void; onSend: () => void };
+  legalCardRefs?: ReadonlySet<string>;
+}
+
 export interface PreviewAction {
   id: string;
   label: string;
@@ -120,10 +134,77 @@ type PreviewStyle = "place" | "side";
 type InfluenceKey = "babylon5Influence" | "vorlonInfluence" | "shadowInfluence";
 
 /**
- * Isolated Babylon view of the demo table. Demo commands live in `demo-state`;
- * this class only poses meshes and screen-space controls.
+ * Shared Babylon table renderer. Live matches use an authorized projection and
+ * delegate commands to MatchSession; isolated preview commands stay in demo-state.
  */
 export class TablePreviewScreen {
+  private live: LiveTableView | null = null;
+  private quality: TableGraphics = "full";
+  private liveStatus: TextBlock | null = null;
+  private liveActions: StackPanel | null = null;
+  private liveChat: InputText | null = null;
+  private liveSignature = "";
+  private shadows: ShadowGenerator | null = null;
+  private liveUpdateToken = 0;
+
+  static async createLive(canvas: HTMLCanvasElement, handlers: TablePreviewHandlers, live: LiveTableView, quality: TableGraphics, signal?: AbortSignal): Promise<TablePreviewScreen> {
+    const screen = new TablePreviewScreen(canvas, handlers);
+    screen.live = live;
+    screen.quality = quality;
+    const abort = () => screen.dispose();
+    if (signal?.aborted) throw new Error("Table loading canceled.");
+    signal?.addEventListener("abort", abort, { once: true });
+    try { await screen.build([], Math.random); return screen; }
+    catch (error) { screen.dispose(); throw error; }
+    finally { signal?.removeEventListener("abort", abort); }
+  }
+
+  async updateLive(live: LiveTableView): Promise<void> {
+    if (this.closing || !this.scene || !this.state) return;
+    this.live = live;
+    const token = ++this.liveUpdateToken;
+    const signature = JSON.stringify([live.presentation.state.cards, live.presentation.faces]);
+    if (signature !== this.liveSignature) {
+      // Close old hit targets immediately while replacement textures are loading.
+      this.dismissHover();
+      for (const nodes of this.nodes.values()) nodes.root.setEnabled(false);
+      const canvases = await renderFaceCanvases(live.presentation.faces, getCardTextOutline(), getCardTextTexture());
+      if (this.closing || token !== this.liveUpdateToken) return;
+      const materials = new Set([...this.nodes.values()].flatMap(nodes => nodes.root.getChildMeshes().map(mesh => mesh.material)));
+      for (const nodes of this.nodes.values()) nodes.root.dispose();
+      for (const material of materials) material?.dispose(false, true);
+      this.nodes.clear(); this.faces.clear(); this.faceTextures.clear(); this.faceCanvases.clear(); this.faceUrls.clear(); this.displayed.clear();
+      this.state = { ...live.presentation.state, camera: this.state.camera, reducedMotion: this.state.reducedMotion };
+      for (const face of live.presentation.faces) this.faces.set(face.id, face);
+      for (const [id, canvas] of canvases) this.faceCanvases.set(id, canvas);
+      this.buildCards(this.scene, canvases, this.shadows);
+      this.liveSignature = signature;
+    } else {
+      this.state = { ...live.presentation.state, camera: this.state.camera, reducedMotion: this.state.reducedMotion };
+      for (const nodes of this.nodes.values()) nodes.root.setEnabled(true);
+    }
+    this.snapAll(); this.syncView();
+  }
+
+  private syncLiveControls(): void {
+    if (!this.live || !this.liveActions || !this.liveStatus) return;
+    this.liveStatus.text = this.live.summary ?? this.live.status.split("\n\n").slice(0, 2).join("\n");
+    for (const child of [...this.liveActions.children]) child.dispose();
+    this.buttons.clear();
+    for (const action of this.getActions()) {
+      const button = this.makeButton(action.id, action.label);
+      button.isEnabled = !action.disabled;
+      button.height = `${Math.max(44, Math.ceil(action.label.length / 25) * 20 + 16)}px`;
+      if (button.textBlock) button.textBlock.textWrapping = true;
+      this.buttons.set(action.id, button); this.liveActions.addControl(button);
+    }
+    const details = bodyText("match-details", 14, 100);
+    details.text = this.live.status.split("\n\n").slice(2).join("\n\n");
+    details.resizeToFit = true;
+    this.liveActions.addControl(details);
+    if (this.live.chat && this.liveChat) this.liveChat.text = this.live.chat.draft;
+    this.paintFocus();
+  }
   private placementContext = "";
   private placementToken = 0;
   private placementRequest: AbortController | null = null;
@@ -195,6 +276,7 @@ export class TablePreviewScreen {
     const id = cardIdOf(pickCardMesh(this.scene, p.x, p.y));
     const card = this.state.cards.find((entry) => entry.instanceId === id);
     if (!card || this.hidesFace(card)) return;
+    if (this.live) { this.live.onCard(card.instanceId); return; }
     if (this.state.placement?.preview.targets.length && card.zone === "table") return;
     const previous = this.state.selectedId;
     if (card.zone === "hand" && previous === card.instanceId && !this.state.placement?.preview.targets.length) this.placementContext = "";
@@ -366,6 +448,7 @@ export class TablePreviewScreen {
 
   handleKey(event: KeyboardEvent): void {
     if (this.closing || !this.state) return;
+    if (this.live) return; // Native accessibility buttons provide live-match keyboard actions.
     const target = event.target;
     if (target instanceof HTMLElement && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) return;
     if (event.key === "Escape") {
@@ -393,6 +476,10 @@ export class TablePreviewScreen {
   }
 
   getActions(): PreviewAction[] {
+    if (this.live) return [
+      { id: "camera", label: `Camera: ${CAMERA_LABEL[this.requireState().camera]}`, disabled: false },
+      ...this.live.actions,
+    ];
     const state = this.requireState();
     const gate = actionAvailability(state);
     const actions: PreviewAction[] = [
@@ -418,6 +505,7 @@ export class TablePreviewScreen {
   }
 
   getStatusText(): string {
+    if (this.live) return this.live.status;
     const state = this.requireState();
     const selected = state.cards.find((card) => card.instanceId === state.selectedId);
     const counts = zoneCounts(state);
@@ -438,6 +526,10 @@ export class TablePreviewScreen {
 
   perform(id: string): void {
     if (this.closing || !this.state) return;
+    if (this.live && id !== "camera") {
+      if (this.getActions().some(action => action.id === id && !action.disabled)) this.live.onAction(id);
+      return;
+    }
     this.cancelDrag();
     if (id === "back") {
       this.handlers.onExit();
@@ -511,6 +603,11 @@ export class TablePreviewScreen {
   }
 
   private async build(catalog: readonly OwnerCardFace[], random: () => number): Promise<void> {
+    if (this.live) {
+      this.state = { ...this.live.presentation.state, reducedMotion: this.quality === "reduced" || (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false) };
+      for (const face of this.live.presentation.faces) this.faces.set(face.id, face);
+      this.liveSignature = JSON.stringify([this.live.presentation.state.cards, this.live.presentation.faces]);
+    } else {
     const [playerSource, opponentSource] = randomPreviewDecks(catalog, random);
     const deck = playerSource.faces;
     const opponentDeck = opponentSource.faces;
@@ -528,13 +625,15 @@ export class TablePreviewScreen {
       presentField: true,
       opponentFaces: opponentDeck.map(face => previewFace(face, opponentSource.ambassador)),
     });
+    }
     this.aspect = Math.max(this.canvas.clientWidth, 1) / Math.max(this.canvas.clientHeight || 1, 1);
     this.cameraFrame = this.framedCamera(this.state.camera);
-    const canvases = await renderFaceCanvases([...deck, ...opponentDeck], getCardTextOutline(), getCardTextTexture());
+    const canvases = await renderFaceCanvases([...this.faces.values()], getCardTextOutline(), getCardTextTexture());
     for (const [id, canvas] of canvases) this.faceCanvases.set(id, canvas);
     if (this.closing) throw new Error("The 3D preview closed before it finished loading.");
 
-    const engine = new Engine(this.canvas, true, { preserveDrawingBuffer: false, stencil: true, antialias: true }, true);
+    const engine = new Engine(this.canvas, this.quality !== "reduced", { preserveDrawingBuffer: false, stencil: true, antialias: this.quality !== "reduced" }, this.quality !== "reduced");
+    if (this.quality === "reduced") engine.setHardwareScalingLevel(1.5);
     this.engine = engine;
     engine.onContextLostObservable.add(this.handleLost);
     this.canvas.addEventListener("webglcontextlost", this.onCanvasLost);
@@ -559,18 +658,22 @@ export class TablePreviewScreen {
     const sun = new DirectionalLight("key", new Vector3(0.35, -1, -0.2), scene);
     sun.position = new Vector3(-6, 14, 8);
     sun.intensity = 0.9;
-    const shadows = new ShadowGenerator(1024, sun);
-    shadows.useBlurExponentialShadowMap = true;
-    shadows.blurKernel = 24;
-    shadows.darkness = 0.4;
-    shadows.bias = 0.002;
-    this.shadowMap = shadows.getShadowMap();
+    const shadows = this.quality === "reduced" ? null : new ShadowGenerator(1024, sun);
+    this.shadows = shadows;
+    scene.shadowsEnabled = this.quality !== "reduced";
+    if (shadows) {
+      shadows.useBlurExponentialShadowMap = true;
+      shadows.blurKernel = 24;
+      shadows.darkness = 0.4;
+      shadows.bias = 0.002;
+      this.shadowMap = shadows.getShadowMap();
+    }
     // Only card edges cast shadows. Reuse the full-quality blurred map while
     // they are still; every pose, visibility or camera change invalidates it.
     if (this.shadowMap) this.shadowMap.refreshRate = RenderTargetTexture.REFRESHRATE_RENDER_ONCE;
 
     this.buildTable(scene);
-    this.starAmbience = new StarAmbience(scene);
+    if (this.quality !== "reduced") this.starAmbience = new StarAmbience(scene);
     this.buildCards(scene, canvases, shadows);
     this.buildDivider(scene);
     const station = buildBabylonStation(scene);
@@ -668,8 +771,8 @@ export class TablePreviewScreen {
     if (this.nameText) this.nameText.text = card.name;
   }
 
-  private hidesFace(card: { zone: string; seat: string }): boolean {
-    return card.zone === "deck" || (card.seat === "opponent" && card.zone === "hand");
+  private hidesFace(card: { zone: string; seat: string; instanceId?: string }): boolean {
+    return card.zone === "deck" || (card.seat === "opponent" && card.zone === "hand") || Boolean(card.instanceId && this.live?.presentation.publicCards.get(card.instanceId)?.hidden);
   }
 
   private restorePreviewSource(): void {
@@ -726,7 +829,7 @@ export class TablePreviewScreen {
     this.releaseHover();
   }
 
-  private buildCards(scene: Scene, canvases: Map<string, HTMLCanvasElement>, shadows: ShadowGenerator): void {
+  private buildCards(scene: Scene, canvases: Map<string, HTMLCanvasElement>, shadows: ShadowGenerator | null): void {
     const state = this.requireState();
     const edgeMat = unlitColor("card-edge", scene, new Color3(0.1, 0.09, 0.08));
     const outlineMat = unlitColor("card-outline", scene, new Color3(0.96, 0.78, 0.35));
@@ -748,7 +851,8 @@ export class TablePreviewScreen {
         const canvas = canvases.get(card.definitionId) ?? fallbackCanvas(card.name);
         // Mipmaps prevent thin glyph strokes from aliasing as cards shrink or tilt.
         // Anisotropic sampling preserves detail along the angled table surface.
-        const texture = new DynamicTexture(`face-${card.definitionId}`, { width: canvas.width, height: canvas.height }, scene, true, Texture.TRILINEAR_SAMPLINGMODE);
+        const scale = this.quality === "reduced" ? 0.5 : 1;
+        const texture = new DynamicTexture(`face-${card.definitionId}`, { width: Math.round(canvas.width * scale), height: Math.round(canvas.height * scale) }, scene, true, Texture.TRILINEAR_SAMPLINGMODE);
         texture.anisotropicFilteringLevel = Math.min(8, scene.getEngine().getCaps().maxAnisotropy || 1);
         texture.wrapU = Texture.CLAMP_ADDRESSMODE;
         texture.wrapV = Texture.CLAMP_ADDRESSMODE;
@@ -767,7 +871,7 @@ export class TablePreviewScreen {
         front.backFaceCulling = true;
         fronts.set(card.definitionId, front);
       }
-      this.nodes.set(card.instanceId, this.makeCard(scene, card.instanceId, front, backMat, edgeMat, outlineMat, shadows));
+      this.nodes.set(card.instanceId, this.makeCard(scene, card.instanceId, card.definitionId === "hidden" ? backMat : front, backMat, edgeMat, outlineMat, shadows));
     }
   }
 
@@ -778,7 +882,7 @@ export class TablePreviewScreen {
     backMat: StandardMaterial,
     edgeMat: StandardMaterial,
     outlineMat: StandardMaterial,
-    shadows: ShadowGenerator,
+    shadows: ShadowGenerator | null,
   ): CardNodes {
     const root = new TransformNode(cardId, scene);
     const edge = MeshBuilder.CreateBox(`${cardId}-edge`, { width: CARD_WIDTH, height: CARD_THICKNESS, depth: CARD_HEIGHT }, scene);
@@ -786,7 +890,7 @@ export class TablePreviewScreen {
     edge.material = edgeMat;
     edge.metadata = { cardId };
     edge.receiveShadows = false;
-    shadows.addShadowCaster(edge, false);
+    shadows?.addShadowCaster(edge, false);
 
     // CreatePlane faces -Z. A +90° pitch turns that normal to +Y so the face is visible from above.
     const front = MeshBuilder.CreatePlane(`${cardId}-front`, { width: CARD_WIDTH, height: CARD_HEIGHT }, scene);
@@ -851,6 +955,26 @@ export class TablePreviewScreen {
     stack.paddingTop = "12px";
     stack.paddingBottom = "16px";
     scroller.addControl(stack);
+
+    if (this.live) {
+      this.liveStatus = bodyText("match-status", 14, 100);
+      this.liveStatus.resizeToFit = true;
+      this.liveStatus.paddingBottom = "12px";
+      stack.addControl(this.liveStatus);
+      this.liveActions = new StackPanel("match-actions");
+      stack.addControl(this.liveActions);
+      if (this.live.chat) {
+        const input = new InputText("chat-draft", this.live.chat.draft);
+        input.width = "240px"; input.height = "44px"; input.color = "white";
+        input.background = "#253646"; input.placeholderText = "Chat message";
+        input.onTextChangedObservable.add(() => this.live?.chat?.onDraft(input.text));
+        input.onKeyboardEventProcessedObservable.add(event => { if (event.key === "Enter" && !(event as KeyboardEvent).isComposing) this.live?.chat?.onSend(); });
+        stack.addControl(input); this.liveChat = input;
+      }
+      this.syncLiveControls();
+      this.buildSidePreview(ui);
+      return;
+    }
 
     this.nameText = bodyText("selected-name", 18, 52);
     this.countText = bodyText("counts", 15, 52);
@@ -1103,7 +1227,10 @@ export class TablePreviewScreen {
     const card = state.cards.find((entry) => entry.instanceId === instanceId);
     if (!card) return { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0 } };
     if (state.inspectingId === instanceId) return inspectPose(this.cameraFrame);
-    return visualCardPose(state, instanceId, this.cameraFrame);
+    const pose = visualCardPose(state, instanceId, this.cameraFrame);
+    const publicCard = this.live?.presentation.publicCards.get(instanceId);
+    if (publicCard?.rotated) return { ...pose, rotation: { ...pose.rotation, y: pose.rotation.y + Math.PI / 2 } };
+    return pose;
   }
 
   private applyPose(instanceId: string, pose: CardPose): void {
@@ -1123,7 +1250,7 @@ export class TablePreviewScreen {
     const hidden = card.zone === "deck";
     const selected = this.state.selectedId === instanceId && !hidden;
     const previewed = this.previewStyle === "side" && this.hoverId === instanceId;
-    nodes.outline.setEnabled(selected || previewed);
+    nodes.outline.setEnabled(selected || previewed || Boolean(this.live?.legalCardRefs?.has(instanceId)));
     if (!previewed) nodes.outline.scaling.setAll(1);
     const pickable = !this.state.motion;
     for (const mesh of nodes.pickable) mesh.isPickable = pickable;
@@ -1198,6 +1325,7 @@ export class TablePreviewScreen {
   }
 
   private syncView(): void {
+    if (this.live) { this.updateInfluenceCounters(); this.syncLiveControls(); return; }
     this.refreshPlacement();
     const state = this.state;
     if (!state || !this.nameText || !this.countText || !this.reasonText || !this.inspectPanel || !this.inspectText) return;
@@ -1234,6 +1362,7 @@ export class TablePreviewScreen {
   }
 
   private refreshPlacement(): void {
+    if (this.live) return;
     const state = this.state;
     const source = state?.cards.find(card => card.instanceId === state.selectedId && card.seat === "player" && card.zone === "hand");
     if (!state || !source || state.motion || state.inspectingId) {
