@@ -1,8 +1,8 @@
-import { Assets, Container, Graphics, Sprite, Text } from "pixi.js";
+import { Container, Graphics, Text } from "pixi.js";
 import { CARD_FRAME_WIDTH, CARD_FRAME_HEIGHT, type OwnerCardFace } from "@b5/card-catalog/face";
 import type { PracticeDeckSummary } from "@b5/protocol";
 import { hitTest, type HitBox } from "./layout";
-import { cardImageUrl } from "./card-assets";
+import { composeCard } from "./card-view";
 
 export function practiceSetupLayout(width: number, height: number) {
   const gap = 16, margin = 20, stacked = width < 800;
@@ -74,34 +74,49 @@ export class PracticeSetupScreen {
       const x = panel.x + 16, w = panel.w - 32;
       text(content, index === 0 ? "YOUR DECK" : "COMPUTER DECK", x, panel.y + 12, w, 14, "#92b6ce");
       if (deck) {
-        const cardW = Math.min(220, w * 0.4, (panel.h - 104) * CARD_FRAME_WIDTH / CARD_FRAME_HEIGHT);
-        const cardH = cardW * CARD_FRAME_HEIGHT / CARD_FRAME_WIDTH;
-        const cardY = panel.y + 36;
-        content.addChild(new Graphics().roundRect(x, cardY, cardW, cardH, 6).fill(0x0c1720).stroke({ color: 0x456079, width: 1 }));
-        const face = catalog.find(card => card.printingId === deck.ambassadorPrintingId);
-        const url = face ? cardImageUrl(face) : null;
-        const placeholder = text(content, url ? "Loading ambassador…" : "Ambassador image unavailable", x + 8, cardY + 16, cardW - 16, 13, "#92b6ce");
-        if (url) void Assets.load(url).then(texture => {
-          // A deck change/resize destroys this panel; late images must not replace its successor.
-          if (content.destroyed) return;
-          const image = new Sprite(texture);
-          image.scale.set(Math.min(cardW / texture.width, cardH / texture.height));
-          image.position.set(x + (cardW - image.width) / 2, cardY + (cardH - image.height) / 2);
-          placeholder.visible = false;
-          content.addChild(image);
-          this.handlers.onRender?.();
-        }).catch(() => {
-          if (content.destroyed) return;
-          placeholder.text = "Ambassador image unavailable";
-          this.handlers.onRender?.();
+        const galleryW = Math.min(300, w * 0.52), galleryH = panel.h - 104;
+        const galleryY = panel.y + 36;
+        const ratio = CARD_FRAME_HEIGHT / CARD_FRAME_WIDTH;
+        const addCard = (printingId: number, cardW: number, centerX: number, bottomY: number, rotation = 0) => {
+          const cardH = cardW * ratio;
+          // Reserve ordered containers before loading so artwork latency cannot reorder the fan.
+          const slot = new Container();
+          slot.pivot.set(cardW / 2, cardH);
+          slot.position.set(centerX, bottomY); slot.rotation = rotation;
+          content.addChild(slot);
+          slot.addChild(new Graphics().roundRect(0, 0, cardW, cardH, 4).fill(0x0c1720).stroke({ color: 0x456079, width: 1 }));
+          const face = catalog.find(card => card.printingId === printingId);
+          const placeholder = text(slot, face ? face.name : "Card unavailable", 6, 10, cardW - 12, Math.min(13, cardW / 7), "#92b6ce");
+          if (face) void composeCard(face, cardW, undefined, { awaitArtwork: true }).then(card => {
+            if (slot.destroyed) { card.destroy({ children: true }); return; }
+            placeholder.visible = false;
+            slot.addChild(card);
+            this.handlers.onRender?.();
+          }).catch(() => {
+            if (slot.destroyed) return;
+            placeholder.text = "Card unavailable";
+            this.handlers.onRender?.();
+          });
+        };
+        const ambassadors = [deck.ambassadorPrintingId, ...(deck.secondaryAmbassadorPrintingId ? [deck.secondaryAmbassadorPrintingId] : [])];
+        const ambassadorW = Math.min(210, (galleryW - 12) / ambassadors.length, galleryH * 0.5 / ratio);
+        ambassadors.forEach((id, i) => addCard(id, ambassadorW,
+          x + galleryW / 2 + (i - (ambassadors.length - 1) / 2) * (ambassadorW + 8), galleryY + ambassadorW * ratio));
+        const opening = deck.openingPrintingIds ?? [];
+        const handW = Math.min(galleryW / (1.5 + Math.max(0, opening.length - 1) * 0.52), galleryH * 0.42 / ratio);
+        opening.forEach((id, i) => {
+          const offset = i - (opening.length - 1) / 2;
+          const fan = opening.length > 1 ? offset / ((opening.length - 1) / 2) : 0;
+          addCard(id, handW, x + galleryW / 2 + offset * handW * 0.52,
+            galleryY + galleryH - 4 - Math.abs(fan) * handW * 0.08, fan * Math.PI / 18);
         });
-        const detailX = x + cardW + 16, detailW = w - cardW - 16;
+        const detailX = x + galleryW + 16, detailW = w - galleryW - 16;
         const title = text(content, deck.title, detailX, panel.y + 36, detailW, width < 800 ? 17 : 20);
         let y = title.y + title.height + 8;
         const meta = text(content, `${deck.race} · ${deck.cardCount} cards · ${this.selected[index]! + 1}/${this.decks.length}`, detailX, y, detailW, 14);
         y += meta.height + 8;
-        const opening = text(content, deck.unavailableReason ? `Unavailable: ${deck.unavailableReason}` : `Opening: ${deck.opening.join(", ")}`, detailX, y, detailW, 14, deck.unavailableReason ? "#f4b0a0" : "#e2e9ef");
-        y += opening.height + 12;
+        const openingText = text(content, deck.unavailableReason ? `Unavailable: ${deck.unavailableReason}` : `Opening: ${deck.opening.join(", ")}`, detailX, y, detailW, 14, deck.unavailableReason ? "#f4b0a0" : "#e2e9ef");
+        y += openingText.height + 12;
         text(content, deck.description, detailX, y, detailW, 15);
       } else text(content, this.loaded ? "No decks available." : "Loading decks…", x, panel.y + 48, w);
       const side = index === 0 ? "player" : "computer";

@@ -11,6 +11,10 @@ describe("real-deck practice", () => {
     expect(summaries).toHaveLength(library.decks.length);
     expect(summaries.every(deck => deck.unavailableReason === null)).toBe(true);
     for (const saved of library.decks) {
+      const summary = summaries.find(deck => deck.id === saved.id)!;
+      expect(summary.ambassadorPrintingId).toBe(saved.ambassador);
+      expect(summary.secondaryAmbassadorPrintingId).toBe(saved.secondaryAmbassador);
+      expect(summary.openingPrintingIds).toEqual(saved.opening);
       const { engine } = createPracticeEngine(saved.id, saved.race === "Human" ? "narn-war" : "human-diplomacy");
       const cards = Object.values(engine.state.instances).filter(card => card.ownerSeat === "seat-1");
       expect(engine.state.status).toBe("playing");

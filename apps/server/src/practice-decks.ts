@@ -71,6 +71,8 @@ export function practiceDeckSummaries(): PracticeDeckSummary[] {
     catch (error) { unavailableReason = error instanceof Error ? error.message : "Deck unavailable."; }
     return { id: deck.id, title: deck.title, race: deck.race, description: deck.description,
       ambassadorPrintingId: deck.ambassador,
+      secondaryAmbassadorPrintingId: deck.secondaryAmbassador,
+      openingPrintingIds: [...deck.opening],
       cardCount: deck.cards.reduce((sum, card) => sum + card.count, 0),
       opening: [deck.ambassador, ...(deck.secondaryAmbassador ? [deck.secondaryAmbassador] : []), ...deck.opening]
         .map(id => catalog.get(`owner:${id}`)?.name ?? `Card ${id}`), unavailableReason };

@@ -13,6 +13,8 @@ export interface PracticeDeckSummary {
   description: string;
   cardCount: number;
   ambassadorPrintingId: number;
+  secondaryAmbassadorPrintingId?: number;
+  openingPrintingIds: number[];
   opening: string[];
   unavailableReason: string | null;
 }
