@@ -65,7 +65,7 @@ let bridgeField: HTMLTextAreaElement | null = null;
 let inspectFace: OwnerCardFace | null = null;
 
 const home = new HomeScreen();
-const practiceSetup = new PracticeSetupScreen({ onBack: () => void setMode("home"), onStart: (player, computer) => void startSelectedPractice(player, computer), onChange: () => void refresh() });
+const practiceSetup = new PracticeSetupScreen({ onBack: () => void setMode("home"), onStart: (player, computer) => void startSelectedPractice(player, computer), onChange: () => void refresh(), onRender: () => { if (mode === "practice") paint(); } });
 const lobby = new LobbyScreen();
 let table: TableScreen | null = null;
 let session: MatchSession | null = null;
@@ -474,7 +474,7 @@ async function refresh(): Promise<void> {
 
   if (mode === "practice") {
     const focused = document.activeElement instanceof HTMLElement ? document.activeElement.dataset.practiceAction : undefined;
-    practiceSetup.show(width, height, statusMessage);
+    practiceSetup.show(width, height, statusMessage, catalog);
     stage.addChild(practiceSetup.root);
     a11y.replaceChildren();
     const description = document.createElement("div"); description.textContent = practiceSetup.selectionDescription(); a11y.append(description);

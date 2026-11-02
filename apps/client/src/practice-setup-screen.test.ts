@@ -6,7 +6,7 @@ describe("practice deck selection", () => {
   it("keeps selectors separate and starts with both chosen IDs", () => {
     const onStart = vi.fn();
     const screen = new PracticeSetupScreen({ onStart, onBack() {}, onChange() {} });
-    screen.setDecks(["human-diplomacy", "narn-war", "minbari-fleets"].map(id => ({ id, title: id, race: id, cardCount: 60, description: "", opening: [], unavailableReason: null } satisfies PracticeDeckSummary)));
+    screen.setDecks(["human-diplomacy", "narn-war", "minbari-fleets"].map(id => ({ id, title: id, race: id, cardCount: 60, ambassadorPrintingId: 731, description: "", opening: [], unavailableReason: null } satisfies PracticeDeckSummary)));
     // Hit/action wiring is independent of a browser graphics context.
     Reflect.set(screen, "actions", ["player:next", "computer:next", "start"].map(id => ({ id, disabled: false })));
     screen.perform("player:next"); screen.perform("computer:next"); screen.perform("start");

@@ -1,6 +1,8 @@
-import { Container, Graphics, Text } from "pixi.js";
+import { Assets, Container, Graphics, Sprite, Text } from "pixi.js";
+import { CARD_FRAME_WIDTH, CARD_FRAME_HEIGHT, type OwnerCardFace } from "@b5/card-catalog/face";
 import type { PracticeDeckSummary } from "@b5/protocol";
 import { hitTest, type HitBox } from "./layout";
+import { cardImageUrl } from "./card-assets";
 
 export function practiceSetupLayout(width: number, height: number) {
   const gap = 16, margin = 20, stacked = width < 800;
@@ -23,7 +25,7 @@ export class PracticeSetupScreen {
   private selected = [0, 0];
   private actions: SetupAction[] = [];
   private focused = "";
-  constructor(private readonly handlers: { onBack: () => void; onStart: (player: string, computer: string) => void; onChange: () => void }) {}
+  constructor(private readonly handlers: { onBack: () => void; onStart: (player: string, computer: string) => void; onChange: () => void; onRender?: () => void }) {}
 
   setDecks(decks: PracticeDeckSummary[]): void {
     this.decks = decks; this.loaded = true;
@@ -47,7 +49,7 @@ export class PracticeSetupScreen {
     this.handlers.onChange();
   }
 
-  show(width: number, height: number, message: string): void {
+  show(width: number, height: number, message: string, catalog: readonly OwnerCardFace[] = []): void {
     for (const child of this.root.removeChildren()) child.destroy({ children: true });
     this.actions = [];
     const text = (parent: Container, value: string, x: number, y: number, w: number, size = 16, color = "#e2e9ef") => {
@@ -72,13 +74,35 @@ export class PracticeSetupScreen {
       const x = panel.x + 16, w = panel.w - 32;
       text(content, index === 0 ? "YOUR DECK" : "COMPUTER DECK", x, panel.y + 12, w, 14, "#92b6ce");
       if (deck) {
-        const title = text(content, deck.title, x, panel.y + 36, w, 20);
+        const cardW = Math.min(220, w * 0.4, (panel.h - 104) * CARD_FRAME_WIDTH / CARD_FRAME_HEIGHT);
+        const cardH = cardW * CARD_FRAME_HEIGHT / CARD_FRAME_WIDTH;
+        const cardY = panel.y + 36;
+        content.addChild(new Graphics().roundRect(x, cardY, cardW, cardH, 6).fill(0x0c1720).stroke({ color: 0x456079, width: 1 }));
+        const face = catalog.find(card => card.printingId === deck.ambassadorPrintingId);
+        const url = face ? cardImageUrl(face) : null;
+        const placeholder = text(content, url ? "Loading ambassador…" : "Ambassador image unavailable", x + 8, cardY + 16, cardW - 16, 13, "#92b6ce");
+        if (url) void Assets.load(url).then(texture => {
+          // A deck change/resize destroys this panel; late images must not replace its successor.
+          if (content.destroyed) return;
+          const image = new Sprite(texture);
+          image.scale.set(Math.min(cardW / texture.width, cardH / texture.height));
+          image.position.set(x + (cardW - image.width) / 2, cardY + (cardH - image.height) / 2);
+          placeholder.visible = false;
+          content.addChild(image);
+          this.handlers.onRender?.();
+        }).catch(() => {
+          if (content.destroyed) return;
+          placeholder.text = "Ambassador image unavailable";
+          this.handlers.onRender?.();
+        });
+        const detailX = x + cardW + 16, detailW = w - cardW - 16;
+        const title = text(content, deck.title, detailX, panel.y + 36, detailW, width < 800 ? 17 : 20);
         let y = title.y + title.height + 8;
-        const meta = text(content, `${deck.race} · ${deck.cardCount} cards · ${this.selected[index]! + 1}/${this.decks.length}`, x, y, w, 14);
+        const meta = text(content, `${deck.race} · ${deck.cardCount} cards · ${this.selected[index]! + 1}/${this.decks.length}`, detailX, y, detailW, 14);
         y += meta.height + 8;
-        const opening = text(content, deck.unavailableReason ? `Unavailable: ${deck.unavailableReason}` : `Opening: ${deck.opening.join(", ")}`, x, y, w, 14, deck.unavailableReason ? "#f4b0a0" : "#e2e9ef");
+        const opening = text(content, deck.unavailableReason ? `Unavailable: ${deck.unavailableReason}` : `Opening: ${deck.opening.join(", ")}`, detailX, y, detailW, 14, deck.unavailableReason ? "#f4b0a0" : "#e2e9ef");
         y += opening.height + 12;
-        text(content, deck.description, x, y, w, 15);
+        text(content, deck.description, detailX, y, detailW, 15);
       } else text(content, this.loaded ? "No decks available." : "Loading decks…", x, panel.y + 48, w);
       const side = index === 0 ? "player" : "computer";
       const bw = (panel.w - 40) / 2;

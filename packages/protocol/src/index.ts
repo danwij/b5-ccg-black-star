@@ -12,6 +12,7 @@ export interface PracticeDeckSummary {
   race: string;
   description: string;
   cardCount: number;
+  ambassadorPrintingId: number;
   opening: string[];
   unavailableReason: string | null;
 }
