@@ -5372,6 +5372,9 @@
     "boldTraits": [
       "Centauri Ambassador's Assistant."
     ],
+    "normalizedTraits": [
+      "Ambassador's Assistant"
+    ],
     "identityClass": "limited",
     "printedText": "Must replace Vir Cotto, transferring all attached cards and marks. When he rotates to enhance the Centauri Ambassador, Attache Cotto reduces costs by an additional 1 or increases the ambassador's abilities by an additional +1. For each 2 points of Diplomacy he has, he gains +1 damage resistance, usable only when being attacked.",
     "effectiveTextByRuleset": {
@@ -12976,6 +12979,9 @@
     "printedMarks": {},
     "boldTraits": [
       "Human Ambassador's Assistant."
+    ],
+    "normalizedTraits": [
+      "Ambassador's Assistant"
     ],
     "identityClass": "limited",
     "printedText": "Must Replace Susan Ivanova.  Transfer all Aftermaths and Enhancements.  Rotate to give any Human character +1 Leadership for the rest of the turn.",
@@ -25553,6 +25559,9 @@
     "boldTraits": [
       "Non-Aligned Ambassador's Assistant. Markab."
     ],
+    "normalizedTraits": [
+      "Ambassador's Assistant"
+    ],
     "identityClass": "limited",
     "printedText": "Fashar cannot attack. When Fashar assists a Non-Aligned ambassador, the ambassador gains +2 Diplomacy instead of +1.",
     "effectiveTextByRuleset": {
@@ -31608,7 +31617,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target another race. If successful, players of that race lose 1 influence, and you gain +1 influence if you win by 5-9, or +2 influence if you win by 10 or more.  If unsuccessful, exchange recipients of these effects.  If one or more fleet attacks occur, Babylon 5 loses 1 influence and all players' tensions grow by 1 toward the race of the fleet that first attacked."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.gunboat-diplomacy"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "gunboat_diplomacy.webp"
@@ -31625,9 +31636,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.gunboat-diplomacy; docs/requested-conflicts-and-agendas-five.md; phase4-requested-five.test.ts; five-layer matrix; R1 participation, hidden search, faction/species ambassadors; R2:p121:e4-e5,p64:e11,p55:e3,p56:e2,p73:e10,p76:e5; owner Safety clarification 2026-11-02.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -34412,6 +34423,9 @@
     "printedMarks": {},
     "boldTraits": [
       "Hyach Ambassador."
+    ],
+    "normalizedTraits": [
+      "Species Ambassador"
     ],
     "identityClass": "limited",
     "printedText": "If Hyach Patriarch is unneutralized and a conflict participant, examine each participant fleet after the conflict is resolved but before aftermaths may be played. Neutralize each fleet that is not Non-Aligned that would be neutralized if its leader(s) were not present.",
@@ -38284,6 +38298,9 @@
     "boldTraits": [
       "Drazi Ambassador."
     ],
+    "normalizedTraits": [
+      "Species Ambassador"
+    ],
     "identityClass": "limited",
     "printedText": "May not start in play. Must replace Vizak. The player who controlled Vizak may draw a card when Juphar Trkider replaces Vizak. If Juphar Trkider is a faction's ambassador, every Drazi character in that faction may act as the Non-Aligned Ambassador's Assistant for Juphar Trkider only.",
     "effectiveTextByRuleset": {
@@ -38455,6 +38472,9 @@
     "boldTraits": [
       "Abbai Ambassador."
     ],
+    "normalizedTraits": [
+      "Species Ambassador"
+    ],
     "identityClass": "limited",
     "printedText": "If Kalika Qwal'mizra is attacked, increase the unrest of the faction of the attacker by 1.",
     "effectiveTextByRuleset": {
@@ -38568,6 +38588,9 @@
     },
     "boldTraits": [
       "Psi Corps Character. Psi Cop.  Psi Corps Ambassador's Assistant."
+    ],
+    "normalizedTraits": [
+      "Ambassador's Assistant"
     ],
     "identityClass": "limited",
     "printedText": "Kelsey cannot attack Human characters who do not have Psi.",
@@ -39044,7 +39067,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Your ambassador gains +2 intrigue.  Apply 7 influence to initiate an Intrigue conflict.  If you win by 5 or more, your target must either discard an Inner Circle character, or you gain +1 influence and your target loses 1 influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.knowledge-is-power"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "knowledge_is_power.webp"
@@ -39061,9 +39086,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, agenda] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: agenda.knowledge-is-power; docs/requested-conflicts-and-agendas-five.md; phase4-requested-five.test.ts; five-layer matrix; R1 participation, hidden search, faction/species ambassadors; R2:p121:e4-e5,p64:e11,p55:e3,p56:e2,p73:e10,p76:e5; owner Safety clarification 2026-11-02.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -39236,6 +39261,9 @@
     "printedMarks": {},
     "boldTraits": [
       "Narn Ambassador's Assistant"
+    ],
+    "normalizedTraits": [
+      "Ambassador's Assistant"
     ],
     "identityClass": "limited",
     "printedText": "Narn Ambassador's Assistant",
@@ -39449,6 +39477,9 @@
     "printedMarks": {},
     "boldTraits": [
       "Brakiri Ambassador.  Corporate."
+    ],
+    "normalizedTraits": [
+      "Species Ambassador"
     ],
     "identityClass": "limited",
     "printedText": "Apply 5 influence and target another player who gained influence from an event this turn. The target loses 1 influence and you gain +1 influence. You may only target each player with this effect once per turn.",
@@ -39875,6 +39906,9 @@
     "printedMarks": {},
     "boldTraits": [
       "Narn Ambassador's Assistant."
+    ],
+    "normalizedTraits": [
+      "Ambassador's Assistant"
     ],
     "identityClass": "limited",
     "printedText": "Must replace Na'Toth, transferring all attached cards and marks. Treat as a Lady. Lady Na'Toth has damage resistance equal to the highest tension toward the Narn race among the races being played.",
@@ -40765,6 +40799,9 @@
     "boldTraits": [
       "Sh'lassan Ambassador."
     ],
+    "normalizedTraits": [
+      "Species Ambassador"
+    ],
     "identityClass": "unique",
     "printedText": "Unique. Cannot be blanked. This character may only ready or be readied during the ready round. As an action, rotate Lemm Uh'Ekim to gain +1 power, but you lose 2 power at the end of the turn.",
     "effectiveTextByRuleset": {
@@ -40875,6 +40912,9 @@
     },
     "boldTraits": [
       "Minbari Ambassador's Assistant. Religious Caste."
+    ],
+    "normalizedTraits": [
+      "Ambassador's Assistant"
     ],
     "identityClass": "limited",
     "printedText": "Lennier's intrigue may only be used to oppose Intrigue conflicts.  While Lennier is ready, Lennier may take all damage inflicted in an attack on Delenn in her place. He then rotates.",
@@ -41086,6 +41126,9 @@
     "printedMarks": {},
     "boldTraits": [
       "Brakiri Ambassador."
+    ],
+    "normalizedTraits": [
+      "Species Ambassador"
     ],
     "identityClass": "limited",
     "printedText": "Rotate Lethke Zum Bartrado to look at the top card of each player's deck. Place one of those cards under him, and put the rest back on top of those player's decks. Lethke Zum Bartrado cannot take this action if there is already a card from any player's deck under him. If Lethke Zum Bartrado is neutralized, return the card to the top of its owner's deck.",
@@ -41609,7 +41652,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a player with whom you have a tension of 3 or higher.  No other player may participate in the conflict.  Tensions between the two races increase by 1.  Babylon 5 loses 1 influence.  If uncontested, your target loses 2 influence.  Gain +1 influence if you win the conflict by 10 or more."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.limited-strike"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "limited_strike.webp"
@@ -41626,9 +41671,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.limited-strike; docs/requested-conflicts-and-agendas-five.md; phase4-requested-five.test.ts; five-layer matrix; R1 participation, hidden search, faction/species ambassadors; R2:p121:e4-e5,p64:e11,p55:e3,p56:e2,p73:e10,p76:e5; owner Safety clarification 2026-11-02.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -46466,6 +46511,9 @@
     "boldTraits": [
       "Vree Ambassador."
     ],
+    "normalizedTraits": [
+      "Species Ambassador"
+    ],
     "identityClass": "limited",
     "printedText": "Rotate Milashi Voktal and target a character who is opposing a Diplomacy conflict you initiated. The target applies no opposition during resolution.",
     "effectiveTextByRuleset": {
@@ -47985,6 +48033,9 @@
     "printedMarks": {},
     "boldTraits": [
       "Hyach Ambassador."
+    ],
+    "normalizedTraits": [
+      "Species Ambassador"
     ],
     "identityClass": "limited",
     "printedText": "Cannot have contingencies played on her. If you have 5 or less influence, gain +1 influence when you rotate Miziri Tal to build influence.",
@@ -49696,6 +49747,9 @@
     "boldTraits": [
       "Narn Ambassador's Assistant."
     ],
+    "normalizedTraits": [
+      "Ambassador's Assistant"
+    ],
     "identityClass": "limited",
     "printedText": "Na'Toth may replace Ko'Dath. Any fleet gains a Strife Mark while it is led by Na'Toth.",
     "effectiveTextByRuleset": {
@@ -49753,6 +49807,9 @@
     },
     "boldTraits": [
       "Narn Ambassador's Assistant."
+    ],
+    "normalizedTraits": [
+      "Ambassador's Assistant"
     ],
     "identityClass": "limited",
     "printedText": "Na'Toth may replace Ko'Dath.",
@@ -52902,6 +52959,9 @@
     "printedMarks": {},
     "boldTraits": [
       "Pak'ma'ra Ambassador."
+    ],
+    "normalizedTraits": [
+      "Species Ambassador"
     ],
     "identityClass": "limited",
     "printedText": "Rotate to search your deck and take into your hand the first card you find with \"Babylon 4\" in its effect text. Each time you win a Babylon 4 conflict, you may give a Destiny Mark to a participant Inner Circle character you control who does not have any Destiny marks.",
@@ -65329,9 +65389,11 @@
     "identityClass": "multiple",
     "printedText": "Participant characters in your faction who are attacked have damage resistance equal to half the number of Non-Aligned species in your Inner Circle. Count each 2 Non-Aligned ambassadors in your Inner Circle as 1 power.",
     "effectiveTextByRuleset": {
-      "published-original-v1": "Participant characters in your faction who are attacked have damage resistance equal to half the number of Non-Aligned species in your Inner Circle. Count each 2 Non-Aligned ambassadors in your Inner Circle as 1 power."
+      "published-original-v1": "Participant characters in your faction who are attacked have damage resistance equal to half the number of Non-Aligned characters in your Inner Circle (rounded up). Count each 2 Non-Aligned Species Ambassadors in your Inner Circle as 1 power."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.safety-in-numbers"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "safety_in_numbers.webp"
@@ -65345,12 +65407,21 @@
         "url": null,
         "category": "errata",
         "use": "Phase-4 owner-pool enablement"
+      },
+      {
+        "id": "OWNER-2026-11-02-SAFETY",
+        "title": "Owner clarification: Safety in Numbers",
+        "publicationDate": "2026-11-02",
+        "locator": "docs/requested-conflicts-and-agendas-five.md",
+        "url": null,
+        "category": "comparison",
+        "use": "Resistance counts Non-Aligned Inner Circle members, not unique species; power counts Species Ambassadors, independently of faction ambassador position. Explicitly confirmed fifteen printed titles and requested reusable role traits."
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, agenda] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: agenda.safety-in-numbers; docs/requested-conflicts-and-agendas-five.md; phase4-requested-five.test.ts; five-layer matrix; R1 participation, hidden search, faction/species ambassadors; R2:p121:e4-e5,p64:e11,p55:e3,p56:e2,p73:e10,p76:e5; owner Safety clarification 2026-11-02.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -69509,6 +69580,9 @@
     "boldTraits": [
       "Gaim Ambassador."
     ],
+    "normalizedTraits": [
+      "Species Ambassador"
+    ],
     "identityClass": "limited",
     "printedText": "Rotate She'lah and target another character. For the rest of the turn, the targeted character loses Diplomacy and Intrigue equal to Shelah's Diplomacy and Intrigue.",
     "effectiveTextByRuleset": {
@@ -72902,6 +72976,9 @@
     "boldTraits": [
       "Llort Ambassador."
     ],
+    "normalizedTraits": [
+      "Species Ambassador"
+    ],
     "identityClass": "limited",
     "printedText": "While in the Inner Circle, rotate Suarez Cil'tlakh and target a group. Rotate the group (for no effect). The group's effect text is considered blank while it remains rotated. The group's controller must apply 3 influence during the ready round to ready the group, or it remains rotated.",
     "effectiveTextByRuleset": {
@@ -73980,6 +74057,9 @@
     "printedMarks": {},
     "boldTraits": [
       "Human Ambassador's Assistant."
+    ],
+    "normalizedTraits": [
+      "Ambassador's Assistant"
     ],
     "identityClass": "limited",
     "printedText": "Human Ambassador's Assistant.",
@@ -76232,7 +76312,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Psi Corps Enhancement. You may sponsor this enhancement for free and without rotating an Inner Circle Character. Target The Corps is Mother. As an action, you may discard this enhancement and The Corps is Mother (from play) to search your deck, place one Agenda from it that you could sponsor into play, take one Psi Cop and one Psi Corps Group into your hand, and no player may target you with an event as his next action. (Shuffle your deck afterwards.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.the-corps-is-father"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "the_corps_is_father.webp"
@@ -76249,9 +76331,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, search-shuffle, psi-corps, enhancement-attach, agenda] wave=politics",
+    "coverageNote": "Enabled published-original-v1: enhancement.the-corps-is-father; docs/requested-conflicts-and-agendas-five.md; phase4-requested-five.test.ts; five-layer matrix; R1 participation, hidden search, faction/species ambassadors; R2:p121:e4-e5,p64:e11,p55:e3,p56:e2,p73:e10,p76:e5; owner Safety clarification 2026-11-02.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -83636,6 +83718,9 @@
     "boldTraits": [
       "Centauri Ambassador's Assistant."
     ],
+    "normalizedTraits": [
+      "Ambassador's Assistant"
+    ],
     "identityClass": "limited",
     "printedText": "Centauri Ambassador's Assistant.",
     "effectiveTextByRuleset": {
@@ -83794,6 +83879,9 @@
     "boldTraits": [
       "Drazi Ambassador."
     ],
+    "normalizedTraits": [
+      "Species Ambassador"
+    ],
     "identityClass": "limited",
     "printedText": "Every time Vizak rotates to support or oppose a conflict, you must apply 1 point of damage to a non-neutralized character you control.",
     "effectiveTextByRuleset": {
@@ -83848,6 +83936,9 @@
     "printedMarks": {},
     "boldTraits": [
       "Pak'ma'ra Ambassador."
+    ],
+    "normalizedTraits": [
+      "Species Ambassador"
     ],
     "identityClass": "limited",
     "printedText": "Vlur/Nhar gains +2 intrigue while opposing conflicts targeting a card in his faction, or targeting his faction as a whole.",
@@ -87946,6 +88037,9 @@
     "boldTraits": [
       "Ipsha Ambassador."
     ],
+    "normalizedTraits": [
+      "Species Ambassador"
+    ],
     "identityClass": "limited",
     "printedText": "After a character attacks Wushmeshkeshlep Fo, you may purge a mark of your choice, except a Doom Mark, from the attacker. If Wushmeshkeshlep Fo supports a conflict and is not neutralized, you may draw an additional card during the Draw Round.",
     "effectiveTextByRuleset": {
@@ -88049,6 +88143,9 @@
     "printedMarks": {},
     "boldTraits": [
       "Brakiri Ambassador.  Corporate."
+    ],
+    "normalizedTraits": [
+      "Species Ambassador"
     ],
     "identityClass": "limited",
     "printedText": "As an action, rotate Yabc Ftoba and apply 4 influence to search your deck for a Brakiri Ambassador and take it into your hand. Or rotate Yabc Ftoba as an action and apply 8 influence to search your deck for any Brakiri character or fleet and take it into your hand.",

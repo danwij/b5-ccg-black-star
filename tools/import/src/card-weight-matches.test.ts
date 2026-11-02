@@ -1,0 +1,65 @@
+import { describe, expect, it } from "vitest";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { collectCardMatch, summarizeCardMatches, unplayedCardInvestigations, type CardMatchResult } from "./card-weight-matches";
+
+describe("card evidence collection", () => {
+  it("collects accepted card decisions from every seat without counting caps as outcomes", async () => {
+    const spec = { seed: 1103, decks: ["human-diplomacy", "narn-war"], rotation: 0 };
+    const result = await collectCardMatch(spec, 100);
+    expect(result.status).toBe("decision-limit");
+    expect(result.rejected).toBe(0);
+    expect(new Set(result.cards.map(c => c.seat)).size).toBe(2);
+    expect(result.cards.some(c => c.selectedDecisions > 0)).toBe(true);
+    expect(result.cards.every(c => c.selectedDecisions <= c.offeredDecisions)).toBe(true);
+    expect(result.cards.every(c => c.handTurns! <= result.turn)).toBe(true);
+    expect(result.cards.some(c => c.handTurns! > 1)).toBe(true);
+    const summary = summarizeCardMatches([result]);
+    expect(summary.cards.every(c => c.completedGamesSeen === 0 && c.gamesWon === 0)).toBe(true);
+    const completed: CardMatchResult = { ...result, status: "finished", winners: ["seat-1"] };
+    const paired = summarizeCardMatches([result, completed]);
+    expect(paired.cards.every(c => c.gamesSeen === 2 && c.completedGamesSeen === 1)).toBe(true);
+    expect(paired.cards.filter(c => c.deck === "human-diplomacy").every(c => c.gamesWon === 1)).toBe(true);
+    expect(paired.cards.filter(c => c.deck === "narn-war").every(c => c.gamesWon === 0)).toBe(true);
+    expect(paired.cards.every(c => c.handMeasurementGames === 2)).toBe(true);
+    for (const row of result.cards) expect(paired.cards.find(c => c.deck === row.deck && c.definitionId === row.definitionId)!.handTurns).toBe(row.handTurns! * 2);
+  }, 30000);
+
+  it("separates absent opportunities from unmodeled offers and avoids flagging recent draws", () => {
+    const card = { seat: "seat-1", deck: "test", definitionId: "held", name: "Held", seenInHand: true, firstSeenTurn: 1,
+      offeredDecisions: 10, selectedDecisions: 0, positiveDecisions: 0, unmodeledDecisions: 10, actions: {},
+      handTurns: 6, handOfferedDecisions: 10, handSelectedDecisions: 0, handUnmodeledDecisions: 10 };
+    const game: CardMatchResult = { spec: {seed: 1, decks: ["test"], rotation: 0}, status: "finished", turn: 6,
+      commands: 10, rejected: 0, winners: [], elapsedMs: 1, traceHash: "test", cards: [card,
+        {...card, definitionId: "blocked", handOfferedDecisions: 0, handUnmodeledDecisions: 0},
+        {...card, definitionId: "recent", handTurns: 1}, {...card, definitionId: "played", handSelectedDecisions: 1}] };
+    const flags = unplayedCardInvestigations([game]);
+    expect(flags).toHaveLength(2);
+    expect(flags.find(c => c.definitionId === "held")!.unmodeledOffers).toBe(10);
+    expect(flags.find(c => c.definitionId === "blocked")!.gamesWithoutObservedOffer).toBe(1);
+  });
+
+  it("profiles by default, saves CPU samples, and preserves the unprofiled command trace", async () => {
+    const folder = mkdtempSync(join(tmpdir(), "b5-card-profile-"));
+    try {
+      const spec = { seed: 1109, decks: ["human-diplomacy", "narn-war"], rotation: 0 };
+      const rawProfilePath = join(folder, "match.cpuprofile");
+      const profiled = await collectCardMatch(spec, 80, { rawProfilePath });
+      const plain = await collectCardMatch(spec, 80, { profiling: false });
+      expect(profiled.profile?.status).toBe("complete");
+      expect(plain.profile).toBeUndefined();
+      expect(profiled.traceHash).toBe(plain.traceHash);
+      expect(profiled.cards).toEqual(plain.cards);
+      expect(profiled.profile!.phases.apply.calls).toBe(profiled.commands);
+      expect(profiled.profile!.phases.telemetryRank.calls).toBe(80);
+      expect(profiled.profile!.phases.decide.calls).toBe(80);
+      expect(profiled.profile!.cpuMs).toBeGreaterThan(0);
+      expect(profiled.profile!.sampledPeakHeapBytes).toBeGreaterThan(0);
+      expect(profiled.profile!.hotspots!.length).toBeGreaterThan(0);
+      expect(JSON.parse(readFileSync(rawProfilePath, "utf8")).samples.length).toBeGreaterThan(0);
+      const summary = summarizeCardMatches([profiled, plain, { ...plain, profile: { ...profiled.profile!, status: "partial" } }]);
+      expect(summary.performance).toMatchObject({ measuredMatches: 2, unprofiledMatches: 1, complete: 1, partial: 1, failed: 0 });
+    } finally { rmSync(folder, { recursive: true, force: true }); }
+  }, 30000);
+});

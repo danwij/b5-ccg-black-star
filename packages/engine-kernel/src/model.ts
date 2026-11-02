@@ -377,6 +377,7 @@ export interface Commitment {
 }
 
 export interface ConflictState {
+  requestedRewardDone?:boolean;
   additionalDeclaration?:boolean;
   pawnSourceId?:string;
   pawnRewardApplied?:boolean;
@@ -711,6 +712,7 @@ export interface EventPlayRecord {
 }
 
 export interface ChoiceOption {
+  markDevelopmentChoices?: import("@b5/rules-api").ChoiceOption["markDevelopmentChoices"];
   id: string;
   label: string;
 }
@@ -808,6 +810,7 @@ export interface DiscardResponseBatch {
  prevention?:{offer:DiscardResponseOffer;remaining:string[]};
 }
 export interface MatchState {
+  nextActionEventProtections?:Array<{protectedSeat:string;actorSeat:string}>;
   conflictIncomeRedirects?:Array<{id:string;conflictId:string;actor:string;turn:number;canceled?:boolean}>;
   pawnPermissions?:Array<{id:string;actor:string;targetId:string;generation:number;canceled?:boolean}>;
   attackInterruptions?:Array<{context:NonNullable<MatchState["attackContext"]>;actor:string;option:string;forceHalf:boolean}>;

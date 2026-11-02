@@ -1,23 +1,23 @@
 # Generated blocked-card inventory
 
-Generated: 2026-11-02T10:04:13.829Z
+Generated: 2026-11-02T19:47:01.363Z
 
 ## Totals
 
 | State | Count |
 | --- | ---: |
-| Enabled | 1217 |
-| Blocked | 499 |
+| Enabled | 1222 |
+| Blocked | 494 |
 | Overlay-linked (normalized) | 13 |
 | Owner printings | 1729 |
 
 ## Blocked by primary type
 
-- **conflict**: 123
+- **conflict**: 121
 - **event**: 99
-- **enhancement**: 86
+- **enhancement**: 85
 - **character**: 60
-- **agenda**: 40
+- **agenda**: 38
 - **aftermath**: 37
 - **contingency**: 22
 - **group**: 12
@@ -26,24 +26,24 @@ Generated: 2026-11-02T10:04:13.829Z
 
 ## Blocked by triage bucket (multi-label)
 
-- **influence-economy**: 163
+- **influence-economy**: 160
 - **activated-rotate**: 144
 - **marks**: 125
-- **conflict-declare**: 123
-- **sponsorship-replace**: 112
-- **damage-attack**: 86
-- **enhancement-attach**: 74
+- **conflict-declare**: 121
+- **sponsorship-replace**: 111
+- **damage-attack**: 85
+- **enhancement-attach**: 73
 - **aftermath-targeting**: 71
-- **agenda**: 64
+- **agenda**: 61
 - **vote-isa-war-civil**: 44
-- **search-shuffle**: 37
+- **search-shuffle**: 36
 - **contingency**: 32
 - **complex-unclassified**: 24
-- **psi-corps**: 8
+- **psi-corps**: 7
 
 ## Blocked by reason class
 
-- **needs-manual-worksheet**: 499
+- **needs-manual-worksheet**: 494
 
 ## Sample blocked rows (first 80 by type then name)
 
@@ -103,7 +103,6 @@ Generated: 2026-11-02T10:04:13.829Z
 | agenda | Higher Calling | — | Blocked: Needs manual behavior worksheet. buckets=[marks, agenda] wave=blocked |
 | agenda | Hunting the Blips | — | Blocked: Needs manual behavior worksheet. buckets=[activated-rotate, agenda] wave=blocked |
 | agenda | Infiltrate and Exploit | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, agenda] wave=blocked |
-| agenda | Knowledge is Power | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, agenda] wave=blocked |
 | agenda | Let the Galaxy Burn | — | Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, vote-isa-war-civil, activated-rotate, agenda] wa |
 | agenda | Local Supremacy | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, agenda] wave=blocked |
 | agenda | Maintain the Peace | — | Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, activated-rotate, agenda] wave=replace-attach |
@@ -117,7 +116,6 @@ Generated: 2026-11-02T10:04:13.829Z
 | agenda | Playing Both Sides | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, sponsorship-replace, agenda] wave=replace-a |
 | agenda | Power Supreme | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, agenda] wave=blocked |
 | agenda | Rule By the Masses | — | Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, activated-rotate, agenda] wave=replace-attach |
-| agenda | Safety in Numbers | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, agenda] wave=blocked |
 | agenda | Search for a Home | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, search-shuffle, activated-rotate, agenda] wave=blo |
 | agenda | Seeds of Destruction | — | Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, activated-rotate, agenda] wave=replace-at |
 | agenda | Seizing Advantage | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, agenda] wave=blocked |
@@ -129,5 +127,7 @@ Generated: 2026-11-02T10:04:13.829Z
 | character | Alwyn | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked |
 | character | Ambassador Kosh | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, sponsorship-replace, vote-isa-war-civil, ac |
 | character | Anna Sheridan | — | Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, activated-rotate] wave=replace-attach |
+| character | Apriori Flentak & Nix | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, aftermath-targeting] wave=blocked |
+| character | Blaylock | — | Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked |
 
-_Full blocked set: 499 definitions in owner-pool.json with coverage blocked._
+_Full blocked set: 494 definitions in owner-pool.json with coverage blocked._

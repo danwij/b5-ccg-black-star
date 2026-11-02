@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 4,
   "retrievedOn": "2026-11-02",
   "sources": [
     {
@@ -36,6 +36,13 @@
       "url": "https://obj.vassalengine.org/images/b/b1/Rulings.pdf",
       "publishedDate": "2001-07-17",
       "note": "Dated Chosen of God rulings and Drakh Search for a Home errata. Compilation date is not the date of each ruling."
+    },
+    {
+      "id": "owner-deck-ideas",
+      "title": "Owner-supplied historical deck ideas: B5_Decks.doc",
+      "url": "docs/deck_ideas/B5_Decks.doc",
+      "publishedDate": null,
+      "note": "Local compilation reviewed 2026-11-02. Relevant sections: Bester's Secrets / Bester's Truth; The Big Bullies; Steal the Throne; Hyach Unification / Business Makes the Galaxy Spin; The Might of the Grey; This Ain't No Sippin' Cheese. Ideas adapted to current enabled printings, 60-card construction and singleton named-character policy; historical commentary is not rules authority. Version 4 uses Heralds of Angels / The Might of the Grey as inspiration for Delenn; Clark uses Human intrigue-control with enabled Senators and groups, without the blocked Nightwatch conversion engine."
     }
   ],
   "decks": [
@@ -43,8 +50,8 @@
       "id": "human-diplomacy",
       "faction": "Human",
       "race": "Human",
-      "title": "Earth Alliance — A Rising Power",
-      "description": "Open with Sinclair, Susan Ivanova, A Rising Power and Not Meant to Be. Build influence toward ten, recruit Human Aides and inexpensive diplomats, then add the stronger Senators and Santiago. Win Affirmation of Power and Test Their Mettle; negotiate Trade Pacts and Alliances when tensions permit. Earth increases qualifying conflict gains, Silver Tongue helps win the important contests, and Diplomatic Advantage improves subsequent draws. A Rising Power supports influence conflicts and turns ready Diplomacy into finishing power. Use Sheridan as an optional Sinclair upgrade, not a prerequisite. Keep the small fleet wing for defense and save event reversal for a decisive opposing play. Win by standard victory; military pressure and mass character damage remain weaknesses.",
+      "title": "Earth Alliance â€” A Rising Power",
+      "description": "Open with Sinclair, Susan Ivanova, A Rising Power and Not Meant to Be. Build influence toward ten, recruit Human Aides and inexpensive diplomats, then add the stronger Senators and Santiago. Win Affirmation of Power and Test Their Mettle; negotiate Trade Pacts and Alliances when tensions permit. Earth increases qualifying conflict gains, Silver Tongue helps win the important contests, and Diplomatic Advantage improves subsequent draws. A Rising Power supports influence conflicts and turns ready Diplomacy into finishing power. Use Sheridan as an optional Sinclair upgrade, not a prerequisite. Keep the small fleet wing for defense and save event reversal for a decisive opposing play. Win by standard victory; military pressure and mass character damage remain weaknesses. Trade Windfall adds influence once Free Trade is established. Level the Playing Field lets a strong character or fleet answer an off-ability conflict; Recalled to Service recovers a discarded character. Keep some income independent of trade because Commerce Raiding suspends Free Trade.",
       "ruleset": "published-original-v1",
       "format": "original-constructed",
       "designations": [],
@@ -57,9 +64,10 @@
       "sourceIds": [
         "r1",
         "building",
-        "archive"
+        "archive",
+        "owner-deck-ideas"
       ],
-      "construction": "Curated 60-card list reviewed 2026-11-02 against local card text and linked historical strategy. Non-Multiple characters are singletons by library policy; distinct replacement upgrades are intentional. Conflicts and support follow the described primary plan. Intended for multiplayer constructed play; setup and implementation coverage are checked, but matchup balance is not established by playtesting.",
+      "construction": "Curated 60-card list reviewed 2026-11-02 against local card text and linked historical strategy. Non-Multiple characters are singletons by library policy; distinct replacement upgrades are intentional. Conflicts and support follow the described primary plan. Intended for multiplayer constructed play; setup and implementation coverage are checked, but matchup balance is not established by playtesting. Revised against the supplied B5_Decks.doc ideas: focused substitutions and newly enabled five-card packages; no measured win-rate claim.",
       "cards": [
         {
           "printingId": 16,
@@ -88,7 +96,7 @@
         },
         {
           "printingId": 319,
-          "count": 2,
+          "count": 1,
           "name": "Debt of Gratitude"
         },
         {
@@ -98,7 +106,7 @@
         },
         {
           "printingId": 365,
-          "count": 3,
+          "count": 2,
           "name": "Diplomatic Corps"
         },
         {
@@ -152,6 +160,11 @@
           "name": "Julie Musante"
         },
         {
+          "printingId": 797,
+          "count": 1,
+          "name": "Level the Playing Field"
+        },
+        {
           "printingId": 840,
           "count": 1,
           "name": "Lt. David Corwin"
@@ -193,8 +206,13 @@
         },
         {
           "printingId": 1111,
-          "count": 3,
+          "count": 2,
           "name": "Popular Support"
+        },
+        {
+          "printingId": 1211,
+          "count": 1,
+          "name": "Recalled to Service"
         },
         {
           "printingId": 1319,
@@ -203,7 +221,7 @@
         },
         {
           "printingId": 1363,
-          "count": 3,
+          "count": 2,
           "name": "Silver Tongue"
         },
         {
@@ -225,6 +243,11 @@
           "printingId": 1553,
           "count": 3,
           "name": "Trade Pact"
+        },
+        {
+          "printingId": 1556,
+          "count": 2,
+          "name": "Trade Windfall"
         }
       ],
       "requiredPackages": [
@@ -236,28 +259,29 @@
       "id": "minbari-fleets",
       "faction": "Minbari",
       "race": "Minbari",
-      "title": "Minbari Federation — War Footing",
-      "description": "Open with Delenn, Lennan, War Footing and Conscription. Build influence, recruit cheap leaders and use Conscription to accelerate the fleet board. Its result is not guaranteed and repeated use costs power and raises unrest. Keep War Footing as the main agenda so two copies of each Limited Minbari fleet can remain in play. Border Raid rewards one strong led fleet; Annex Neutral World, Saber Rattling and Show the Colors use the wider military board. Minbar increases qualifying influence gains. Lennier protects Delenn, while Debt of Gratitude and Approval of the Grey develop leaders. Declare war only with a clear fleet advantage. Save repairs and event reversal for the decisive turns. Aim for standard victory through military influence; Intrigue pressure and coordinated opposition are the main threats.",
+      "title": "Minbari Federation — Heralds of Order",
+      "description": "Open with Delenn, Lennier, Servants of Order and Contact with Vorlons. Build influence and recruit the Grey Council, using Approval of the Grey for eligible promotions and Lennier to protect Delenn. Establish Vorlon Marks with Contact with Vorlons, Who Are You?, Triluminary and Vorlons Ascendent. Servants of Order converts pairs of marks into power; its search spends a mark, so use it deliberately. Disciple of Light is an optional development bridge for buying marks; return to Servants of Order for the finish. Win diplomatic income with Test Their Mettle, Trade Pact and Taking Credit, with Minbar increasing qualifying gains. Triluminary supplies the Destiny Mark needed for the single Rally the People. Once three Vorlon Marks are available, You Are Not Ready can remove a dangerous conflict card. The four fleets are defensive. Seek standard victory through influence plus mark power. Vorlon influence itself is not this deck's power source; accelerating the Shadow War, mark removal, Intrigue pressure and a fleet rush are risks. No blocked Kosh, Vorlon Space or Order Above All is required.",
       "ruleset": "published-original-v1",
       "format": "original-constructed",
       "designations": [],
       "ambassador": 348,
       "opening": [
-        791,
-        1654,
-        267
+        792,
+        1322,
+        274
       ],
       "sourceIds": [
         "r1",
         "war",
-        "archive"
+        "archive",
+        "owner-deck-ideas"
       ],
-      "construction": "Curated 60-card list reviewed 2026-11-02 against local card text and linked historical strategy. Non-Multiple characters are singletons by library policy; distinct replacement upgrades are intentional. Conflicts and support follow the described primary plan. Intended for multiplayer constructed play; setup and implementation coverage are checked, but matchup balance is not established by playtesting.",
+      "construction": "Curated 60-card archetype rebuilt 2026-11-02 from supplied historical deck ideas and enabled card text. Singleton non-Multiple characters and exact setup printings are preserved. Distinct engine, conflict plan and victory route are intentional; construction and practice readiness are validated, not matchup balance or improved win rate.",
       "cards": [
         {
-          "printingId": 79,
-          "count": 3,
-          "name": "Annex Neutral World"
+          "printingId": 38,
+          "count": 2,
+          "name": "Affirmation of Peace"
         },
         {
           "printingId": 83,
@@ -265,34 +289,9 @@
           "name": "Approval of the Grey"
         },
         {
-          "printingId": 161,
+          "printingId": 274,
           "count": 3,
-          "name": "Border Raid"
-        },
-        {
-          "printingId": 203,
-          "count": 1,
-          "name": "Carpe Diem"
-        },
-        {
-          "printingId": 267,
-          "count": 3,
-          "name": "Conscription"
-        },
-        {
-          "printingId": 319,
-          "count": 2,
-          "name": "Debt of Gratitude"
-        },
-        {
-          "printingId": 320,
-          "count": 2,
-          "name": "Decisive Tactics"
-        },
-        {
-          "printingId": 323,
-          "count": 2,
-          "name": "Declaration of War"
+          "name": "Contact with Vorlons"
         },
         {
           "printingId": 348,
@@ -300,24 +299,39 @@
           "name": "Delenn"
         },
         {
-          "printingId": 442,
+          "printingId": 360,
           "count": 1,
-          "name": "Emergency Military Aid"
+          "name": "Dhaliri"
         },
         {
-          "printingId": 443,
+          "printingId": 362,
           "count": 2,
-          "name": "Emergency Repairs"
+          "name": "Diplomatic Advantage"
         },
         {
-          "printingId": 474,
-          "count": 2,
-          "name": "Expeditionary Fleet"
+          "printingId": 378,
+          "count": 1,
+          "name": "Disciple of Light"
+        },
+        {
+          "printingId": 421,
+          "count": 1,
+          "name": "Durlan"
         },
         {
           "printingId": 513,
-          "count": 3,
+          "count": 1,
           "name": "First Battle Fleet"
+        },
+        {
+          "printingId": 603,
+          "count": 1,
+          "name": "Grey Council Servitor"
+        },
+        {
+          "printingId": 628,
+          "count": 1,
+          "name": "Hedronn"
         },
         {
           "printingId": 791,
@@ -328,6 +342,11 @@
           "printingId": 792,
           "count": 1,
           "name": "Lennier"
+        },
+        {
+          "printingId": 797,
+          "count": 2,
+          "name": "Level the Playing Field"
         },
         {
           "printingId": 894,
@@ -341,13 +360,8 @@
         },
         {
           "printingId": 908,
-          "count": 2,
-          "name": "Minbari Aide"
-        },
-        {
-          "printingId": 909,
           "count": 3,
-          "name": "Minbari Captain"
+          "name": "Minbari Aide"
         },
         {
           "printingId": 1016,
@@ -355,14 +369,29 @@
           "name": "Not Meant to Be"
         },
         {
-          "printingId": 1265,
-          "count": 3,
-          "name": "Saber Rattling"
+          "printingId": 1193,
+          "count": 1,
+          "name": "Rally the People"
+        },
+        {
+          "printingId": 1206,
+          "count": 1,
+          "name": "Rathenn"
+        },
+        {
+          "printingId": 1211,
+          "count": 1,
+          "name": "Recalled to Service"
         },
         {
           "printingId": 1288,
-          "count": 3,
+          "count": 1,
           "name": "Second Battle Fleet"
+        },
+        {
+          "printingId": 1322,
+          "count": 3,
+          "name": "Servants of Order"
         },
         {
           "printingId": 1345,
@@ -370,19 +399,39 @@
           "name": "Shakat"
         },
         {
-          "printingId": 1358,
+          "printingId": 1346,
+          "count": 1,
+          "name": "Shal Mayan"
+        },
+        {
+          "printingId": 1445,
+          "count": 2,
+          "name": "Taking Credit"
+        },
+        {
+          "printingId": 1473,
           "count": 3,
-          "name": "Show the Colors"
+          "name": "Test Their Mettle"
         },
         {
           "printingId": 1527,
-          "count": 3,
+          "count": 1,
           "name": "Third Battle Fleet"
         },
         {
-          "printingId": 1654,
+          "printingId": 1553,
           "count": 2,
-          "name": "War Footing"
+          "name": "Trade Pact"
+        },
+        {
+          "printingId": 1562,
+          "count": 2,
+          "name": "Triluminary"
+        },
+        {
+          "printingId": 1646,
+          "count": 2,
+          "name": "Vorlons Ascendent"
         },
         {
           "printingId": 1660,
@@ -391,8 +440,18 @@
         },
         {
           "printingId": 1661,
-          "count": 2,
+          "count": 1,
           "name": "Warleader's Fleet"
+        },
+        {
+          "printingId": 1686,
+          "count": 3,
+          "name": "Who Are You?"
+        },
+        {
+          "printingId": 1713,
+          "count": 3,
+          "name": "You Are Not Ready"
         }
       ],
       "requiredPackages": [
@@ -404,8 +463,8 @@
       "id": "narn-war",
       "faction": "Narn",
       "race": "Narn",
-      "title": "Narn Regime — Total War",
-      "description": "Open with G'Kar, Ko'Dath, Total War and Narn Homeworld. Build influence and develop aides, captains and fleets before committing to war. Border Raid and Saber Rattling produce influence and useful tensions; Annex Neutral World and Show the Colors provide military gains without requiring war. Declare war after assembling an advantage, then use Total War to reward successful contested war conflicts. The homeworld increases qualifying gains and Concentrated Effort enables a second card conflict on the following turn. Ja'Doc and Not Meant to Be protect key plays; repairs preserve the fleet board. Keep Total War as the single agenda plan and win by standard victory. Its enemy-fleet bonus makes premature aggression costly.",
+      "title": "Narn Regime â€” Total War",
+      "description": "Open with G'Kar, Ko'Dath, Total War and Narn Homeworld. Build influence and develop aides, captains and fleets before committing to war. Border Raid and Saber Rattling produce influence and useful tensions; Annex Neutral World and Show the Colors provide military gains without requiring war. Declare war after assembling an advantage, then use Total War to reward successful contested war conflicts. The homeworld increases qualifying gains and Concentrated Effort enables a second card conflict on the following turn. Ja'Doc and Not Meant to Be protect key plays; repairs preserve the fleet board. Keep Total War as the single agenda plan and win by standard victory. Its enemy-fleet bonus makes premature aggression costly. Mary Ann Cramer gives repeatable tension control. Limited Strike adds pressure at tension three, while Gunboat Diplomacy rewards military superiority and punishes failed attempts. Level the Playing Field helps oppose Intrigue and other off-ability conflicts.",
       "ruleset": "published-original-v1",
       "format": "original-constructed",
       "designations": [],
@@ -418,13 +477,14 @@
       "sourceIds": [
         "r1",
         "archive",
-        "war"
+        "war",
+        "owner-deck-ideas"
       ],
-      "construction": "Curated 60-card list reviewed 2026-11-02 against local card text and linked historical strategy. Non-Multiple characters are singletons by library policy; distinct replacement upgrades are intentional. Conflicts and support follow the described primary plan. Intended for multiplayer constructed play; setup and implementation coverage are checked, but matchup balance is not established by playtesting.",
+      "construction": "Curated 60-card list reviewed 2026-11-02 against local card text and linked historical strategy. Non-Multiple characters are singletons by library policy; distinct replacement upgrades are intentional. Conflicts and support follow the described primary plan. Intended for multiplayer constructed play; setup and implementation coverage are checked, but matchup balance is not established by playtesting. Revised against the supplied B5_Decks.doc ideas: focused substitutions and newly enabled five-card packages; no measured win-rate claim.",
       "cards": [
         {
           "printingId": 79,
-          "count": 3,
+          "count": 2,
           "name": "Annex Neutral World"
         },
         {
@@ -434,7 +494,7 @@
         },
         {
           "printingId": 247,
-          "count": 2,
+          "count": 1,
           "name": "Combat Experience"
         },
         {
@@ -449,18 +509,13 @@
         },
         {
           "printingId": 319,
-          "count": 2,
+          "count": 1,
           "name": "Debt of Gratitude"
         },
         {
           "printingId": 323,
           "count": 3,
           "name": "Declaration of War"
-        },
-        {
-          "printingId": 442,
-          "count": 1,
-          "name": "Emergency Military Aid"
         },
         {
           "printingId": 443,
@@ -493,6 +548,11 @@
           "name": "General Na'Tok"
         },
         {
+          "printingId": 613,
+          "count": 2,
+          "name": "Gunboat Diplomacy"
+        },
+        {
           "printingId": 625,
           "count": 2,
           "name": "Heavy Fleet"
@@ -506,6 +566,21 @@
           "printingId": 761,
           "count": 1,
           "name": "Ko'Dath"
+        },
+        {
+          "printingId": 797,
+          "count": 2,
+          "name": "Level the Playing Field"
+        },
+        {
+          "printingId": 807,
+          "count": 2,
+          "name": "Limited Strike"
+        },
+        {
+          "printingId": 873,
+          "count": 1,
+          "name": "Mary Ann Cramer"
         },
         {
           "printingId": 894,
@@ -549,7 +624,7 @@
         },
         {
           "printingId": 1265,
-          "count": 3,
+          "count": 1,
           "name": "Saber Rattling"
         },
         {
@@ -559,7 +634,7 @@
         },
         {
           "printingId": 1358,
-          "count": 3,
+          "count": 2,
           "name": "Show the Colors"
         },
         {
@@ -582,8 +657,8 @@
       "id": "centauri-shadows",
       "faction": "Centauri",
       "race": "Centauri",
-      "title": "Centauri Republic — Growth in Chaos",
-      "description": "Open with Londo, Vir Cotto, Growth in Chaos and Contact with Shadows. Recruit Centauri Agents and Aides, build influence, and concentrate the initial Shadow Marks on Londo to enable Lord Mollari. Contact with Shadows, What Do You Want? and The Long Night supply marks; Growth in Chaos converts them into power and temporary Leadership. Use Prey on the Weak for early Intrigue income, Attacking Pawns to remove opposing support, and On All Fronts once you have three Shadow Marks. Successful Manipulation and Exploit Opportunities strengthen Londo. The six battle fleets defend the faction and can use the agenda's Leadership bonus; Shadow Strike is situational protection when Shadow influence is high enough. Stay with Growth in Chaos and aim for standard victory. Mark removal, character damage and accidentally accelerating the Shadow War are the main risks.",
+      "title": "Centauri Republic â€” Growth in Chaos",
+      "description": "Open with Londo, Vir Cotto, Growth in Chaos and Contact with Shadows. Recruit Centauri Agents and Aides, build influence, and concentrate the initial Shadow Marks on Londo to enable Lord Mollari. Contact with Shadows, What Do You Want? and The Long Night supply marks; Growth in Chaos converts them into power and temporary Leadership. Use Prey on the Weak for early Intrigue income, Attacking Pawns to remove opposing support, and On All Fronts once you have three Shadow Marks. Successful Manipulation and Exploit Opportunities strengthen Londo. The six battle fleets defend the faction and can use the agenda's Leadership bonus; Shadow Strike is situational protection when Shadow influence is high enough. Stay with Growth in Chaos and aim for standard victory. Mark removal, character damage and accidentally accelerating the Shadow War are the main risks. Forced Impairment attacks opposing card engines without changing the Shadow-mark plan. Level the Playing Field helps cover an off-ability conflict and Recalled to Service recovers a discarded character.",
       "ruleset": "published-original-v1",
       "format": "original-constructed",
       "designations": [],
@@ -596,9 +671,10 @@
       "sourceIds": [
         "r1",
         "building",
-        "archive"
+        "archive",
+        "owner-deck-ideas"
       ],
-      "construction": "Curated 60-card list reviewed 2026-11-02 against local card text and linked historical strategy. Non-Multiple characters are singletons by library policy; distinct replacement upgrades are intentional. Conflicts and support follow the described primary plan. Intended for multiplayer constructed play; setup and implementation coverage are checked, but matchup balance is not established by playtesting.",
+      "construction": "Curated 60-card list reviewed 2026-11-02 against local card text and linked historical strategy. Non-Multiple characters are singletons by library policy; distinct replacement upgrades are intentional. Conflicts and support follow the described primary plan. Intended for multiplayer constructed play; setup and implementation coverage are checked, but matchup balance is not established by playtesting. Revised against the supplied B5_Decks.doc ideas: focused substitutions and newly enabled five-card packages; no measured win-rate claim.",
       "cards": [
         {
           "printingId": 33,
@@ -607,7 +683,7 @@
         },
         {
           "printingId": 110,
-          "count": 3,
+          "count": 2,
           "name": "Attacking Pawns"
         },
         {
@@ -627,7 +703,7 @@
         },
         {
           "printingId": 215,
-          "count": 2,
+          "count": 1,
           "name": "Centauri Captain"
         },
         {
@@ -656,6 +732,11 @@
           "name": "First Battle Fleet"
         },
         {
+          "printingId": 543,
+          "count": 2,
+          "name": "Forced Impairment"
+        },
+        {
           "printingId": 608,
           "count": 2,
           "name": "Growth in Chaos"
@@ -664,6 +745,11 @@
           "printingId": 694,
           "count": 1,
           "name": "Influential Lords"
+        },
+        {
+          "printingId": 797,
+          "count": 1,
+          "name": "Level the Playing Field"
         },
         {
           "printingId": 820,
@@ -706,6 +792,11 @@
           "name": "Prey on the Weak"
         },
         {
+          "printingId": 1211,
+          "count": 1,
+          "name": "Recalled to Service"
+        },
+        {
           "printingId": 1286,
           "count": 2,
           "name": "Second Battle Fleet"
@@ -717,12 +808,12 @@
         },
         {
           "printingId": 1386,
-          "count": 2,
+          "count": 1,
           "name": "Sponsor Rebels"
         },
         {
           "printingId": 1421,
-          "count": 3,
+          "count": 2,
           "name": "Successful Manipulation"
         },
         {
@@ -755,8 +846,8 @@
       "id": "non-aligned-coalition",
       "faction": "Non-Aligned",
       "race": "Non-Aligned",
-      "title": "League of Non-Aligned Worlds — Fulcrum Coalition",
-      "description": "Begin with Kalika in play and Lethke as the additional species ambassador in hand; open with Fashar, Fulcrum of Power and Not Meant to Be. Recruit inexpensive merchants and develop an Inner Circle of different species. Fulcrum reduces recruitment costs and supplies temporary spending capacity, while Fashar and Non-Aligned Aides help the diplomatic conflicts. Win Affirmation of Power and Test Their Mettle, lower tensions with Affirmation of Peace, and negotiate Trade Pacts and Alliances. Diplomatic Advantage improves draws. Fulcrum can earn power from tie-breaking votes; Peaceful Unification is a straightforward finishing alternative when tensions are low. The fleet wing is defensive. Temporary spending capacity is not power, and an uncooperative table or military rush remains dangerous.",
+      "title": "League of Non-Aligned Worlds â€” Fulcrum Coalition",
+      "description": "Begin with Kalika in play and Lethke as the additional species ambassador in hand; open with Fashar, Fulcrum of Power and Not Meant to Be. Recruit inexpensive merchants and develop an Inner Circle of different species. Fulcrum reduces recruitment costs and supplies temporary spending capacity, while Fashar and Non-Aligned Aides help the diplomatic conflicts. Win Affirmation of Power and Test Their Mettle, lower tensions with Affirmation of Peace, and negotiate Trade Pacts and Alliances. Diplomatic Advantage improves draws. Fulcrum can earn power from tie-breaking votes; Safety in Numbers provides a finishing alternative based on promoted species ambassadors and protects attacked participants. The fleet wing is defensive. Temporary spending capacity is not power, and an uncooperative table or military rush remains dangerous. The roster now contains six species ambassadors including the starter. Promote them as resources permit; six in the Inner Circle yield three power from Safety in Numbers. Do not switch away from Fulcrum before its recruitment and spending benefits have developed the board. Trade Windfall supplements income after Free Trade is established.",
       "ruleset": "published-original-v1",
       "format": "original-constructed",
       "designations": [],
@@ -769,9 +860,10 @@
       "sourceIds": [
         "r1",
         "building",
-        "rulings"
+        "rulings",
+        "owner-deck-ideas"
       ],
-      "construction": "Curated 60-card list reviewed 2026-11-02 against local card text and linked historical strategy. Non-Multiple characters are singletons by library policy; distinct replacement upgrades are intentional. Conflicts and support follow the described primary plan. Intended for multiplayer constructed play; setup and implementation coverage are checked, but matchup balance is not established by playtesting.",
+      "construction": "Curated 60-card list reviewed 2026-11-02 against local card text and linked historical strategy. Non-Multiple characters are singletons by library policy; distinct replacement upgrades are intentional. Conflicts and support follow the described primary plan. Intended for multiplayer constructed play; setup and implementation coverage are checked, but matchup balance is not established by playtesting. Revised against the supplied B5_Decks.doc ideas: focused substitutions and newly enabled five-card packages; no measured win-rate claim.",
       "cards": [
         {
           "printingId": 38,
@@ -810,13 +902,8 @@
         },
         {
           "printingId": 365,
-          "count": 3,
-          "name": "Diplomatic Corps"
-        },
-        {
-          "printingId": 409,
           "count": 2,
-          "name": "Drazi Merchant"
+          "name": "Diplomatic Corps"
         },
         {
           "printingId": 411,
@@ -839,11 +926,6 @@
           "name": "Fulcrum of Power"
         },
         {
-          "printingId": 570,
-          "count": 1,
-          "name": "Gaim Merchant"
-        },
-        {
           "printingId": 746,
           "count": 1,
           "name": "Kalika Qwal'mizra"
@@ -852,6 +934,16 @@
           "printingId": 755,
           "count": 1,
           "name": "Kirrin"
+        },
+        {
+          "printingId": 765,
+          "count": 1,
+          "name": "Kullenbrak"
+        },
+        {
+          "printingId": 790,
+          "count": 1,
+          "name": "Lemm Uh'Ekim"
         },
         {
           "printingId": 796,
@@ -869,14 +961,14 @@
           "name": "Melat"
         },
         {
+          "printingId": 901,
+          "count": 1,
+          "name": "Milashi Voktal"
+        },
+        {
           "printingId": 1010,
           "count": 3,
           "name": "Non-Aligned Aide"
-        },
-        {
-          "printingId": 1011,
-          "count": 1,
-          "name": "Non-Aligned Captain"
         },
         {
           "printingId": 1016,
@@ -884,14 +976,14 @@
           "name": "Not Meant to Be"
         },
         {
-          "printingId": 1077,
-          "count": 1,
-          "name": "Peaceful Unification"
+          "printingId": 1111,
+          "count": 2,
+          "name": "Popular Support"
         },
         {
-          "printingId": 1111,
-          "count": 3,
-          "name": "Popular Support"
+          "printingId": 1269,
+          "count": 2,
+          "name": "Safety in Numbers"
         },
         {
           "printingId": 1302,
@@ -909,14 +1001,19 @@
           "name": "Trade Pact"
         },
         {
+          "printingId": 1556,
+          "count": 2,
+          "name": "Trade Windfall"
+        },
+        {
           "printingId": 1569,
           "count": 1,
           "name": "Tualakh Vit'lokh"
         },
         {
-          "printingId": 1619,
+          "printingId": 1628,
           "count": 1,
-          "name": "Venlesh"
+          "name": "Vizak"
         },
         {
           "printingId": 1647,
@@ -939,8 +1036,8 @@
       "id": "psi-corps-control",
       "faction": "Psi Corps",
       "race": "Human",
-      "title": "Psi Corps — Thought Police",
-      "description": "Open with Bester, Chen Hikaru, The Corps Is Mother and Not Meant to Be. Chen provides an affordable first telepath; sponsor Psi Corps cards to grow influence below ten, then recruit the stronger Psi Cops. Commit another character before Bester supports your own conflict. Blackmail provides pressure and possible influence, while Psi Attack, Empathy and Telepathic Scan disrupt opposing characters and hands. Be Seeing You supplies Conspiracy Marks for restricted recruits. Switch to Thought Police when you can oppose conflicts effectively: stopping opposing conflicts builds permanent power. Secret Police, Commercial Telepaths, Harriman Gray and Saboteurs broaden your defensive coverage. Lindstrom helps find Psi events. Keep ready telepaths for opposition instead of committing every character to your own conflict. Military rushes and neutralization are the main weaknesses.",
+      "title": "Psi Corps â€” Thought Police",
+      "description": "Open with Bester, Chen Hikaru, The Corps Is Mother and The Corps is Father. Chen provides an affordable first telepath; sponsor Psi Corps cards to grow influence below ten, then recruit the stronger Psi Cops. Commit another character before Bester supports your own conflict. Blackmail provides pressure and possible influence, while Psi Attack, Empathy and Telepathic Scan disrupt opposing characters and hands. Be Seeing You supplies Conspiracy Marks for restricted recruits. Switch to Thought Police when you can oppose conflicts effectively: stopping opposing conflicts builds permanent power. Secret Police, Commercial Telepaths, Harriman Gray and Saboteurs broaden your defensive coverage. Lindstrom helps find Psi events. Keep ready telepaths for opposition instead of committing every character to your own conflict. Military rushes and neutralization are the main weaknesses. Sponsor Father onto Mother for free, use Mother for early growth, then activate Father when ready to transition. Search for Thought Police, a useful Psi Cop and a Psi Corps Group; the Cop and Group enter hand and still need recruitment. Level the Playing Field broadens opposition and Recalled to Service recovers a discarded telepath.",
       "ruleset": "published-original-v1",
       "format": "original-constructed",
       "designations": [
@@ -950,13 +1047,14 @@
       "opening": [
         231,
         1480,
-        1016
+        1481
       ],
       "sourceIds": [
         "r1",
-        "building"
+        "building",
+        "owner-deck-ideas"
       ],
-      "construction": "Curated 60-card list reviewed 2026-11-02 against local card text and linked historical strategy. Non-Multiple characters are singletons by library policy; distinct replacement upgrades are intentional. Conflicts and support follow the described primary plan. Intended for multiplayer constructed play; setup and implementation coverage are checked, but matchup balance is not established by playtesting.",
+      "construction": "Curated 60-card list reviewed 2026-11-02 against local card text and linked historical strategy. Non-Multiple characters are singletons by library policy; distinct replacement upgrades are intentional. Conflicts and support follow the described primary plan. Intended for multiplayer constructed play; setup and implementation coverage are checked, but matchup balance is not established by playtesting. Revised against the supplied B5_Decks.doc ideas: focused substitutions and newly enabled five-card packages; no measured win-rate claim.",
       "cards": [
         {
           "printingId": 34,
@@ -990,7 +1088,7 @@
         },
         {
           "printingId": 139,
-          "count": 3,
+          "count": 2,
           "name": "Black Omega Pilot"
         },
         {
@@ -1035,12 +1133,12 @@
         },
         {
           "printingId": 468,
-          "count": 3,
+          "count": 2,
           "name": "Exercises of the Mind"
         },
         {
           "printingId": 587,
-          "count": 2,
+          "count": 1,
           "name": "Gestalt"
         },
         {
@@ -1059,6 +1157,11 @@
           "name": "Kelsey"
         },
         {
+          "printingId": 797,
+          "count": 2,
+          "name": "Level the Playing Field"
+        },
+        {
           "printingId": 808,
           "count": 1,
           "name": "Lindstrom"
@@ -1075,12 +1178,12 @@
         },
         {
           "printingId": 1029,
-          "count": 2,
+          "count": 1,
           "name": "Obey"
         },
         {
           "printingId": 1060,
-          "count": 2,
+          "count": 1,
           "name": "Pain"
         },
         {
@@ -1092,6 +1195,11 @@
           "printingId": 1151,
           "count": 1,
           "name": "Psi Corps Intelligence"
+        },
+        {
+          "printingId": 1211,
+          "count": 1,
+          "name": "Recalled to Service"
         },
         {
           "printingId": 1234,
@@ -1124,6 +1232,11 @@
           "name": "The Corps Is Mother"
         },
         {
+          "printingId": 1481,
+          "count": 2,
+          "name": "The Corps is Father"
+        },
+        {
           "printingId": 1534,
           "count": 2,
           "name": "Thought Police"
@@ -1139,8 +1252,8 @@
       "id": "drakh-pawns",
       "faction": "Drakh",
       "race": "Centauri",
-      "title": "Drakh — The Secret Masters",
-      "description": "Begin as Centauri with Londo; open with Councilor La'shan, Build Infrastructure and Not Meant to Be. Build to seven influence and sponsor La'shan at printed cost to convert to Drakh; use his search to find The Secret Masters, then have a Drakh character sponsor it. Recruit the distinct Drakh ambassadors and protect La'shan. Concentrate on the agenda's repeatable Pawn conflicts, using the Drakh characters' Intrigue and Psi; Drakh Entire and Espers improve those abilities. Commercial Telepaths also lets the strong teeps help win Affirmation of Power. Prey on the Weak and Taking Credit provide further influence opportunities. Work of the Wicked is a single reusable support conflict, not the main victory plan. Reach fifteen power and the agenda's Pawn coverage across every rival faction to win. Drakh cannot score standard victory, so this remains the library's advanced control option; cheap opposing characters and ambassador removal are its main threats.",
+      "title": "Drakh â€” The Secret Masters",
+      "description": "Begin as Centauri with Londo; open with Councilor La'shan, Build Infrastructure and Not Meant to Be. Build to seven influence and sponsor La'shan at printed cost to convert to Drakh; use his search to find The Secret Masters, then have a Drakh character sponsor it. Recruit the distinct Drakh ambassadors and protect La'shan. Concentrate on the agenda's repeatable Pawn conflicts, using the Drakh characters' Intrigue and Psi; Drakh Entire and Espers improve those abilities. Commercial Telepaths also lets the strong teeps help win Affirmation of Power. Prey on the Weak and Taking Credit provide further influence opportunities. Work of the Wicked is a single reusable support conflict, not the main victory plan. Reach fifteen power and the agenda's Pawn coverage across every rival faction to win. Drakh cannot score standard victory, so this remains the library's advanced control option; cheap opposing characters and ambassador removal are its main threats. Forced Impairment can blank opposing cards that obstruct the Pawn plan. Recalled to Service provides recovery for a discarded Drakh character; it does not by itself return that character to play.",
       "ruleset": "published-original-v1",
       "format": "original-constructed",
       "designations": [],
@@ -1153,9 +1266,10 @@
       "sourceIds": [
         "r1",
         "building",
-        "rulings"
+        "rulings",
+        "owner-deck-ideas"
       ],
-      "construction": "Curated 60-card list reviewed 2026-11-02 against local card text and linked historical strategy. Non-Multiple characters are singletons by library policy; distinct replacement upgrades are intentional. Conflicts and support follow the described primary plan. Intended for multiplayer constructed play; setup and implementation coverage are checked, but matchup balance is not established by playtesting.",
+      "construction": "Curated 60-card list reviewed 2026-11-02 against local card text and linked historical strategy. Non-Multiple characters are singletons by library policy; distinct replacement upgrades are intentional. Conflicts and support follow the described primary plan. Intended for multiplayer constructed play; setup and implementation coverage are checked, but matchup balance is not established by playtesting. Revised against the supplied B5_Decks.doc ideas: focused substitutions and newly enabled five-card packages; no measured win-rate claim.",
       "cards": [
         {
           "printingId": 39,
@@ -1169,7 +1283,7 @@
         },
         {
           "printingId": 147,
-          "count": 2,
+          "count": 1,
           "name": "Block Progress"
         },
         {
@@ -1218,6 +1332,11 @@
           "name": "Exploit Opportunities"
         },
         {
+          "printingId": 543,
+          "count": 2,
+          "name": "Forced Impairment"
+        },
+        {
           "printingId": 820,
           "count": 1,
           "name": "Londo Mollari"
@@ -1254,13 +1373,18 @@
         },
         {
           "printingId": 1111,
-          "count": 2,
+          "count": 1,
           "name": "Popular Support"
         },
         {
           "printingId": 1131,
           "count": 3,
           "name": "Prey on the Weak"
+        },
+        {
+          "printingId": 1211,
+          "count": 1,
+          "name": "Recalled to Service"
         },
         {
           "printingId": 1252,
@@ -1289,7 +1413,7 @@
         },
         {
           "printingId": 1386,
-          "count": 2,
+          "count": 1,
           "name": "Sponsor Rebels"
         },
         {
@@ -1329,8 +1453,8 @@
       "id": "human-home-politics",
       "faction": "Human Home Faction",
       "race": "Human",
-      "title": "Earth Home Faction — Clark's Political Machine",
-      "description": "Open with William Morgan Clark, Julie Musante, The Conspiracy Deepens and Not Meant to Be. Develop Human Aides, agents and Senators. The home agenda provides political access and improves Senators' Intrigue, while Clark and the agents can pressure supporting characters with Attacking Pawns. Concentrate income on Affirmation of Power, Test Their Mettle and negotiated trade; Earth increases qualifying gains and Diplomatic Advantage improves draws. Once developed, use A Rising Power to turn a ready diplomatic board into finishing power. This deck does not require a coup, ambassador replacement or the ordinary Human assistant. Keep the compact fleet wing for defense and aim for standard victory. Starting unrest and military aggression are the main costs.",
+      "title": "Earth Home Faction — Clark's Intelligence State",
+      "description": "Open with William Morgan Clark, Sarah, The Conspiracy Deepens and Not Meant to Be. Starting unrest discounts Sarah; develop Human Agents and Senators while managing recruitment costs. The home agenda improves Senators' Intrigue and preserves political access. Special Intelligence strengthens qualifying Human characters, while Successful Manipulation, Exploit Opportunities and Covert Allies build key operatives. Win Prey on the Weak and large-margin Disruption for income; Earth increases qualifying conflict gains. Use Attacking Pawns to pressure supporting characters and Forced Impairment to blank opposing engines. Sponsor Rebels pressures locations. Intrigues Mature and Level the Playing Field let the Intrigue board answer diplomatic threats. Counterintelligence protects participants in Intrigue conflicts; News of Galactic Import buys a recovery turn but also delays your own conflict cards. Keep the three fleets for defense and recover a discarded operative with Recalled to Service. Win through influence while denying the opponent's plan. No trade-income package, A Rising Power finish, Nightwatch-conversion engine or ambassador replacement is required. Early military attacks and failing to win income conflicts are the main weaknesses.",
       "ruleset": "published-original-v1",
       "format": "original-constructed",
       "designations": [
@@ -1338,61 +1462,37 @@
       ],
       "ambassador": 1692,
       "opening": [
-        741,
+        1277,
         1479,
         1016
       ],
       "sourceIds": [
         "r1",
         "building",
-        "archive"
+        "archive",
+        "owner-deck-ideas"
       ],
-      "construction": "Curated 60-card list reviewed 2026-11-02 against local card text and linked historical strategy. Non-Multiple characters are singletons by library policy; distinct replacement upgrades are intentional. Conflicts and support follow the described primary plan. Intended for multiplayer constructed play; setup and implementation coverage are checked, but matchup balance is not established by playtesting.",
+      "construction": "Curated 60-card archetype rebuilt 2026-11-02 from supplied historical deck ideas and enabled card text. Singleton non-Multiple characters and exact setup printings are preserved. Distinct engine, conflict plan and victory route are intentional; construction and practice readiness are validated, not matchup balance or improved win rate.",
       "cards": [
         {
-          "printingId": 16,
-          "count": 2,
-          "name": "A Rising Power"
-        },
-        {
-          "printingId": 38,
-          "count": 2,
-          "name": "Affirmation of Peace"
-        },
-        {
-          "printingId": 39,
-          "count": 3,
-          "name": "Affirmation of Power"
-        },
-        {
-          "printingId": 64,
-          "count": 2,
-          "name": "Alliance"
-        },
-        {
           "printingId": 110,
-          "count": 2,
+          "count": 3,
           "name": "Attacking Pawns"
         },
         {
-          "printingId": 203,
+          "printingId": 288,
           "count": 1,
-          "name": "Carpe Diem"
+          "name": "Counterintelligence"
         },
         {
-          "printingId": 319,
-          "count": 2,
-          "name": "Debt of Gratitude"
+          "printingId": 293,
+          "count": 1,
+          "name": "Covert Allies"
         },
         {
-          "printingId": 362,
+          "printingId": 384,
           "count": 3,
-          "name": "Diplomatic Advantage"
-        },
-        {
-          "printingId": 365,
-          "count": 2,
-          "name": "Diplomatic Corps"
+          "name": "Disruption"
         },
         {
           "printingId": 427,
@@ -1400,14 +1500,19 @@
           "name": "Earth"
         },
         {
-          "printingId": 443,
+          "printingId": 478,
           "count": 2,
-          "name": "Emergency Repairs"
+          "name": "Exploit Opportunities"
         },
         {
           "printingId": 512,
           "count": 1,
           "name": "First Battle Fleet"
+        },
+        {
+          "printingId": 543,
+          "count": 3,
+          "name": "Forced Impairment"
         },
         {
           "printingId": 549,
@@ -1426,13 +1531,23 @@
         },
         {
           "printingId": 660,
-          "count": 3,
+          "count": 2,
           "name": "Human Aide"
+        },
+        {
+          "printingId": 711,
+          "count": 2,
+          "name": "Intrigues Mature"
         },
         {
           "printingId": 741,
           "count": 1,
           "name": "Julie Musante"
+        },
+        {
+          "printingId": 797,
+          "count": 2,
+          "name": "Level the Playing Field"
         },
         {
           "printingId": 842,
@@ -1450,9 +1565,14 @@
           "name": "Meditation"
         },
         {
-          "printingId": 899,
+          "printingId": 900,
           "count": 1,
-          "name": "Miagi Hidoshi"
+          "name": "Michael Garibaldi"
+        },
+        {
+          "printingId": 993,
+          "count": 2,
+          "name": "News of Galactic Import"
         },
         {
           "printingId": 1016,
@@ -1460,14 +1580,19 @@
           "name": "Not Meant to Be"
         },
         {
-          "printingId": 1088,
+          "printingId": 1119,
           "count": 1,
-          "name": "Personal Protection"
+          "name": "Power Posturing"
         },
         {
-          "printingId": 1111,
+          "printingId": 1131,
           "count": 3,
-          "name": "Popular Support"
+          "name": "Prey on the Weak"
+        },
+        {
+          "printingId": 1211,
+          "count": 1,
+          "name": "Recalled to Service"
         },
         {
           "printingId": 1277,
@@ -1485,29 +1610,39 @@
           "name": "Senator Voudreau"
         },
         {
-          "printingId": 1401,
+          "printingId": 1320,
           "count": 1,
-          "name": "Stephen Franklin"
+          "name": "Senator Young"
         },
         {
-          "printingId": 1473,
+          "printingId": 1382,
+          "count": 1,
+          "name": "Special Intelligence"
+        },
+        {
+          "printingId": 1386,
+          "count": 2,
+          "name": "Sponsor Rebels"
+        },
+        {
+          "printingId": 1421,
           "count": 3,
-          "name": "Test Their Mettle"
+          "name": "Successful Manipulation"
         },
         {
           "printingId": 1479,
-          "count": 2,
-          "name": "The Conspiracy Deepens"
-        },
-        {
-          "printingId": 1553,
           "count": 3,
-          "name": "Trade Pact"
+          "name": "The Conspiracy Deepens"
         },
         {
           "printingId": 1692,
           "count": 1,
           "name": "William Morgan Clark"
+        },
+        {
+          "printingId": 1720,
+          "count": 1,
+          "name": "Zack Allan"
         }
       ],
       "requiredPackages": [
@@ -1520,8 +1655,8 @@
       "id": "minbari-home-warriors",
       "faction": "Minbari Home Faction",
       "race": "Minbari",
-      "title": "Minbari Home Faction — Warrior Council",
-      "description": "Open with Neroon, a Minbari Captain, Warriors Council and Conscription. Build influence, Warrior Caste leaders and battle fleets. Warriors Council provides early political access; switch to War Footing when ready to field duplicate Limited fleets and keep it as the main military agenda. Alyt Neroon and Shai Alyt Neroon are optional sequential upgrades for fleet discounts, not prerequisites for winning. Border Raid uses one strong led fleet; Annex Neutral World, Saber Rattling and Show the Colors reward fleet strength. Minbar increases qualifying influence gains. Agents protect against Intrigue, while repairs and event reversal protect the offensive. Win by standard victory through military influence. Avoid sinking early resources into expensive replacements.",
+      "title": "Minbari Home Faction â€” Warrior Council",
+      "description": "Open with Neroon, a Minbari Captain, Warriors Council and Conscription. Build influence, Warrior Caste leaders and battle fleets. Warriors Council provides early political access; switch to War Footing when ready to field duplicate Limited fleets and keep it as the main military agenda. Alyt Neroon and Shai Alyt Neroon are optional sequential upgrades for fleet discounts, not prerequisites for winning. Border Raid uses one strong led fleet; Annex Neutral World, Saber Rattling and Show the Colors reward fleet strength. Minbar increases qualifying influence gains. Agents protect against Intrigue, while repairs and event reversal protect the offensive. Win by standard victory through military influence. Avoid sinking early resources into expensive replacements. Gunboat Diplomacy is the main new pressure conflict; commit only when the military margin is credible because failure reverses the influence effects. Limited Strike offers an additional tension-building attack at tension three. Level the Playing Field broadens defensive participation.",
       "ruleset": "published-original-v1",
       "format": "original-constructed",
       "designations": [
@@ -1536,9 +1671,10 @@
       "sourceIds": [
         "r1",
         "building",
-        "archive"
+        "archive",
+        "owner-deck-ideas"
       ],
-      "construction": "Curated 60-card list reviewed 2026-11-02 against local card text and linked historical strategy. Non-Multiple characters are singletons by library policy; distinct replacement upgrades are intentional. Conflicts and support follow the described primary plan. Intended for multiplayer constructed play; setup and implementation coverage are checked, but matchup balance is not established by playtesting.",
+      "construction": "Curated 60-card list reviewed 2026-11-02 against local card text and linked historical strategy. Non-Multiple characters are singletons by library policy; distinct replacement upgrades are intentional. Conflicts and support follow the described primary plan. Intended for multiplayer constructed play; setup and implementation coverage are checked, but matchup balance is not established by playtesting. Revised against the supplied B5_Decks.doc ideas: focused substitutions and newly enabled five-card packages; no measured win-rate claim.",
       "cards": [
         {
           "printingId": 67,
@@ -1547,7 +1683,7 @@
         },
         {
           "printingId": 79,
-          "count": 3,
+          "count": 2,
           "name": "Annex Neutral World"
         },
         {
@@ -1556,18 +1692,13 @@
           "name": "Border Raid"
         },
         {
-          "printingId": 203,
-          "count": 1,
-          "name": "Carpe Diem"
-        },
-        {
           "printingId": 267,
           "count": 3,
           "name": "Conscription"
         },
         {
           "printingId": 319,
-          "count": 2,
+          "count": 1,
           "name": "Debt of Gratitude"
         },
         {
@@ -1596,9 +1727,24 @@
           "name": "First Battle Fleet"
         },
         {
+          "printingId": 613,
+          "count": 3,
+          "name": "Gunboat Diplomacy"
+        },
+        {
           "printingId": 745,
           "count": 1,
           "name": "Kalain"
+        },
+        {
+          "printingId": 797,
+          "count": 2,
+          "name": "Level the Playing Field"
+        },
+        {
+          "printingId": 807,
+          "count": 1,
+          "name": "Limited Strike"
         },
         {
           "printingId": 894,
@@ -1632,7 +1778,7 @@
         },
         {
           "printingId": 1265,
-          "count": 3,
+          "count": 1,
           "name": "Saber Rattling"
         },
         {
@@ -1652,7 +1798,7 @@
         },
         {
           "printingId": 1358,
-          "count": 3,
+          "count": 2,
           "name": "Show the Colors"
         },
         {
@@ -1696,8 +1842,8 @@
       "id": "centauri-home-intrigue",
       "faction": "Centauri Home Faction",
       "race": "Centauri",
-      "title": "Centauri Home Faction — Refa's Court",
-      "description": "Open with Lord Refa, Carn Mollari, Courtly Intrigue and Not Meant to Be. Recruit agents, aides, Lords and Ladies. Courtly Intrigue supplies political access and improves the nobles' Intrigue. Use Prey on the Weak for influence, Attacking Pawns against supporting characters, and Sponsor Rebels against important locations. Successful Manipulation and Exploit Opportunities improve Refa. The court's Diplomacy also supports Affirmation of Power and Test Their Mettle, backed by Silver Tongue and Diplomatic Advantage. Switch to A Rising Power when a broad diplomatic board can finish the game. Prime Minister Refa is an optional later upgrade; the four battle fleets are defensive. This deck needs no Shadow marks or military offensive. Character damage and early fleet aggression are its main vulnerabilities.",
+      "title": "Centauri Home Faction â€” Refa's Court",
+      "description": "Open with Lord Refa, Carn Mollari, Courtly Intrigue and Not Meant to Be. Recruit agents, aides, Lords and Ladies. Courtly Intrigue supplies political access and improves the nobles' Intrigue. Use Prey on the Weak for influence, Attacking Pawns against supporting characters, and Disruption to stop sustained cards while earning influence at a sufficient margin; the remaining Sponsor Rebels targets an important location. Successful Manipulation and Exploit Opportunities improve Refa. The court's Diplomacy also supports Affirmation of Power and Test Their Mettle, backed by Diplomatic Advantage. Switch to Knowledge is Power after developing the court: its paid Intrigue conflict pressures an opposing Inner Circle or transfers influence when won by at least five. Budget seven influence for declaration and keep enough Intrigue ready to win. Prime Minister Refa is an optional later upgrade; the four battle fleets are defensive. This deck needs no Shadow marks or military offensive. Character damage and early fleet aggression are its main vulnerabilities. Use Forced Impairment to blank an opposing engine. Level the Playing Field makes the strongest ability useful in a chosen conflict; Recalled to Service recovers a discarded court character. Covert Allies improves the court's Intrigue. Imperial Telepaths filters the hand at a net card cost; use it to find the court engine rather than treating it as card advantage. This is a court-development and repeatable agenda-conflict deck, distinct from Londo's mark accumulation and Clark's wider disruption package.",
       "ruleset": "published-original-v1",
       "format": "original-constructed",
       "designations": [
@@ -1712,15 +1858,11 @@
       "sourceIds": [
         "r1",
         "building",
-        "archive"
+        "archive",
+        "owner-deck-ideas"
       ],
-      "construction": "Curated 60-card list reviewed 2026-11-02 against local card text and linked historical strategy. Non-Multiple characters are singletons by library policy; distinct replacement upgrades are intentional. Conflicts and support follow the described primary plan. Intended for multiplayer constructed play; setup and implementation coverage are checked, but matchup balance is not established by playtesting.",
+      "construction": "Curated 60-card list reviewed 2026-11-02 against local card text and linked historical strategy. Non-Multiple characters are singletons by library policy; distinct replacement upgrades are intentional. Conflicts and support follow the described primary plan. Intended for multiplayer constructed play; setup and implementation coverage are checked, but matchup balance is not established by playtesting. Revised against the supplied B5_Decks.doc ideas: focused substitutions and newly enabled five-card packages; no measured win-rate claim.",
       "cards": [
-        {
-          "printingId": 16,
-          "count": 2,
-          "name": "A Rising Power"
-        },
         {
           "printingId": 33,
           "count": 1,
@@ -1728,7 +1870,7 @@
         },
         {
           "printingId": 39,
-          "count": 3,
+          "count": 2,
           "name": "Affirmation of Power"
         },
         {
@@ -1748,7 +1890,7 @@
         },
         {
           "printingId": 213,
-          "count": 3,
+          "count": 2,
           "name": "Centauri Aide"
         },
         {
@@ -1762,6 +1904,11 @@
           "name": "Courtly Intrigue"
         },
         {
+          "printingId": 293,
+          "count": 1,
+          "name": "Covert Allies"
+        },
+        {
           "printingId": 362,
           "count": 2,
           "name": "Diplomatic Advantage"
@@ -1770,6 +1917,11 @@
           "printingId": 365,
           "count": 1,
           "name": "Diplomatic Corps"
+        },
+        {
+          "printingId": 384,
+          "count": 2,
+          "name": "Disruption"
         },
         {
           "printingId": 443,
@@ -1787,6 +1939,21 @@
           "name": "First Battle Fleet"
         },
         {
+          "printingId": 543,
+          "count": 2,
+          "name": "Forced Impairment"
+        },
+        {
+          "printingId": 680,
+          "count": 1,
+          "name": "Imperial Telepaths"
+        },
+        {
+          "printingId": 758,
+          "count": 2,
+          "name": "Knowledge is Power"
+        },
+        {
           "printingId": 770,
           "count": 1,
           "name": "Lady Ladira"
@@ -1795,6 +1962,11 @@
           "printingId": 772,
           "count": 1,
           "name": "Lady Morella"
+        },
+        {
+          "printingId": 797,
+          "count": 2,
+          "name": "Level the Playing Field"
         },
         {
           "printingId": 824,
@@ -1813,7 +1985,7 @@
         },
         {
           "printingId": 894,
-          "count": 3,
+          "count": 2,
           "name": "Meditation"
         },
         {
@@ -1828,7 +2000,7 @@
         },
         {
           "printingId": 1111,
-          "count": 2,
+          "count": 1,
           "name": "Popular Support"
         },
         {
@@ -1842,18 +2014,18 @@
           "name": "Prime Minister Refa"
         },
         {
+          "printingId": 1211,
+          "count": 1,
+          "name": "Recalled to Service"
+        },
+        {
           "printingId": 1286,
           "count": 1,
           "name": "Second Battle Fleet"
         },
         {
-          "printingId": 1363,
-          "count": 2,
-          "name": "Silver Tongue"
-        },
-        {
           "printingId": 1386,
-          "count": 3,
+          "count": 1,
           "name": "Sponsor Rebels"
         },
         {
@@ -1863,7 +2035,7 @@
         },
         {
           "printingId": 1473,
-          "count": 3,
+          "count": 2,
           "name": "Test Their Mettle"
         },
         {
@@ -1887,8 +2059,8 @@
       "id": "narn-home-peace",
       "faction": "Narn Home Faction",
       "race": "Narn",
-      "title": "Narn Home Faction — Na'Far's Diplomacy",
-      "description": "Open with Na'Far, a Narn Aide, A Rising Power and Not Meant to Be. Recruit aides and agitators, build influence, and win diplomatic conflicts backed by Silver Tongue. Affirmation of Peace lowers tensions; Trade Pact and Alliance reward cooperation, while Affirmation of Power and Test Their Mettle provide other income. Narn Homeworld increases qualifying gains and Diplomatic Advantage improves draws. Upgrade to Councilor Na'Far only when the tension requirements are met; his power bonus is helpful but not required for the basic diplomatic plan. Keep the neutral A Rising Power as the finishing agenda. The Path to Peace is optional political support. Ja'Doc, Na'Toth and a compact fleet wing defend the board. Opponents who keep tensions high can delay the upgrade, so continue building influence independently.",
+      "title": "Narn Home Faction â€” Na'Far's Diplomacy",
+      "description": "Open with Na'Far, a Narn Aide, A Rising Power and Not Meant to Be. Recruit aides and agitators, build influence, and win diplomatic conflicts backed by Silver Tongue. Affirmation of Peace lowers tensions; Trade Pact and Alliance reward cooperation, while Affirmation of Power and Test Their Mettle provide other income. Narn Homeworld increases qualifying gains and Diplomatic Advantage improves draws. Upgrade to Councilor Na'Far only when the tension requirements are met; his power bonus is helpful but not required for the basic diplomatic plan. Keep the neutral A Rising Power as the finishing agenda. The Path to Peace is optional political support. Ja'Doc, Na'Toth and a compact fleet wing defend the board. Opponents who keep tensions high can delay the upgrade, so continue building influence independently. Mary Ann Cramer supplies repeatable tension adjustment for agreements and the Na'Far upgrade. Trade Windfall rewards established Free Trade; Level the Playing Field helps defend outside Diplomacy. Do not rely entirely on trade income.",
       "ruleset": "published-original-v1",
       "format": "original-constructed",
       "designations": [
@@ -1903,9 +2075,10 @@
       "sourceIds": [
         "r1",
         "building",
-        "archive"
+        "archive",
+        "owner-deck-ideas"
       ],
-      "construction": "Curated 60-card list reviewed 2026-11-02 against local card text and linked historical strategy. Non-Multiple characters are singletons by library policy; distinct replacement upgrades are intentional. Conflicts and support follow the described primary plan. Intended for multiplayer constructed play; setup and implementation coverage are checked, but matchup balance is not established by playtesting.",
+      "construction": "Curated 60-card list reviewed 2026-11-02 against local card text and linked historical strategy. Non-Multiple characters are singletons by library policy; distinct replacement upgrades are intentional. Conflicts and support follow the described primary plan. Intended for multiplayer constructed play; setup and implementation coverage are checked, but matchup balance is not established by playtesting. Revised against the supplied B5_Decks.doc ideas: focused substitutions and newly enabled five-card packages; no measured win-rate claim.",
       "cards": [
         {
           "printingId": 16,
@@ -1944,7 +2117,7 @@
         },
         {
           "printingId": 365,
-          "count": 3,
+          "count": 2,
           "name": "Diplomatic Corps"
         },
         {
@@ -1976,6 +2149,16 @@
           "printingId": 750,
           "count": 1,
           "name": "Kha'Mak"
+        },
+        {
+          "printingId": 797,
+          "count": 1,
+          "name": "Level the Playing Field"
+        },
+        {
+          "printingId": 873,
+          "count": 1,
+          "name": "Mary Ann Cramer"
         },
         {
           "printingId": 894,
@@ -2014,7 +2197,7 @@
         },
         {
           "printingId": 1111,
-          "count": 3,
+          "count": 2,
           "name": "Popular Support"
         },
         {
@@ -2024,12 +2207,12 @@
         },
         {
           "printingId": 1302,
-          "count": 2,
+          "count": 1,
           "name": "Security Detail"
         },
         {
           "printingId": 1363,
-          "count": 3,
+          "count": 2,
           "name": "Silver Tongue"
         },
         {
@@ -2046,6 +2229,11 @@
           "printingId": 1553,
           "count": 3,
           "name": "Trade Pact"
+        },
+        {
+          "printingId": 1556,
+          "count": 2,
+          "name": "Trade Windfall"
         },
         {
           "printingId": 1613,

@@ -7,6 +7,29 @@ import { join, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { buildLibrary, loadDefaultDeck, projectRoot, readSeed, validateSeed } from './library.mjs';
 
+test('curated decks share at most 60 percent of their card slots by gameplay identity', () => {
+  const db = new DatabaseSync(resolve(projectRoot, 'data.sqlite'), { readOnly: true });
+  try {
+    // Alternate printings count together; same-named fleets of different races do not.
+    const identities = new Map(db.prepare('SELECT KeyID, Name, Type, Race FROM CardInformation').all()
+      .map(card => [card.KeyID, JSON.stringify([card.Name, card.Type, card.Race])]));
+    const decks = readSeed().decks.map(deck => {
+      const counts = new Map();
+      for (const card of deck.cards) {
+        const identity = identities.get(card.printingId);
+        assert.ok(identity, `Unknown printing ${card.printingId}`);
+        counts.set(identity, (counts.get(identity) ?? 0) + card.count);
+      }
+      return { id: deck.id, counts };
+    });
+    for (let i = 0; i < decks.length; i++) for (let j = i + 1; j < decks.length; j++) {
+      const a = decks[i], b = decks[j];
+      const shared = [...a.counts].reduce((sum, [identity, count]) => sum + Math.min(count, b.counts.get(identity) ?? 0), 0);
+      assert.ok(shared <= 36, `${a.id} and ${b.id} share ${shared}/60 slots; review their strategic identities`);
+    }
+  } finally { db.close(); }
+});
+
 test('curated lists reject duplicate non-Multiple characters without banning Multiple recruits or upgrades', () => {
   const catalog = new DatabaseSync(resolve(projectRoot, 'data.sqlite'), { readOnly: true });
   try {

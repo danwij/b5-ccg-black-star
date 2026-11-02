@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 499 blocked printings; 29 assessed; 470 unreviewed. 168 work packages cover the assessed sample. These are not 168 missing engine primitives.
+Current generated pool: 494 blocked printings; 28 assessed; 466 unreviewed. 169 work packages cover the assessed sample. These are not 169 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,26 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### requested-conflicts-and-agendas-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Free named-host enhancement entry, serial private search and next-action protection; restricted military outcomes, first-attack race, paid targeted agenda conflicts and normalized ambassador roles.
+
+Cards:
+
+- The Corps is Father (owner:1481; enhancement; enabled)
+- Limited Strike (owner:807; conflict; enabled)
+- Gunboat Diplomacy (owner:613; conflict; enabled)
+- Knowledge is Power (owner:758; agenda; enabled)
+- Safety in Numbers (owner:1269; agenda; enabled)
+
+Existing code to inspect: docs/requested-conflicts-and-agendas-five.md; R1 Non-Aligned/participation/free/search; R2:p121:e4-e5,p64:e11; owner clarification 2026-11-02.
+
+Remaining assessment/work: Complete: exact five printings enabled; 60 native, four role, four client tests and all five matrix layers pass. Full validation: 32431 Vitest tests in 464 files, all matrix shards, typecheck and three deck-library tests pass. Pool 1222 enabled /494 blocked /13 overlay-linked. Twenty-six role-only metadata additions preserve raw titles and faction ambassador identity. See tools/import/out/requested-five-validation for timing and immutable audits. No unfinished work; no commit.
+
+Acceptance focus: All clauses, legal/illegal and named rules interactions, hidden choices, snapshots, lifecycle/reversal, five matrix layers, exact enablement and full regression.
 
 ### replacement-services-three
 
@@ -581,19 +601,18 @@ Acceptance focus: Permanent losses versus applications; actual used ability and 
 
 ### safety-ambassador-interpretation
 
-Classification: rules-clarification-needed. Currently blocked: 1.
+Classification: rules-clarification-needed. Currently blocked: 0.
 
 Capability: Distinguish the printed Non-Aligned ambassador power condition from biological species resistance.
 
 Cards:
 
-- Safety in Numbers (owner:1269; agenda; blocked)
 
 Existing code to inspect: R1 Non-Aligned: Species Ambassador versus Faction Ambassador; docs/peace-and-order-five.md.
 
-Remaining assessment/work: Keep blocked. R1 explicitly says card references to an ambassador mean a faction ambassador, while this card power clause is often informally read as Species Ambassadors. No dated card-specific R2/RE clarification was found. Do not enable a species-power interpretation by assumption; the attempted branch was withdrawn and replaced by Transcendence in peace-and-order-five.
+Remaining assessment/work: Resolved by explicit owner clarification 2026-11-02: resistance counts Non-Aligned Inner Circle members, power counts the fifteen printed Species Ambassador titles. Shared normalized role traits replace any card-ID/name allowlist. Printing 1269 is assigned to requested-conflicts-and-agendas-five; this historical clarification group has no remaining printings.
 
-Acceptance focus: Resolve the exact role intended by the power clause before implementation; retain independent unique-species resistance, loyalty, Inner Circle membership, attacked participant and rounding tests.
+Acceptance focus: Resolve the exact role intended by the power clause before implementation; apply the owner-reviewed member-count overlay; retain loyalty, Inner Circle membership, attacked participant and rounding tests.
 
 ### peace-and-order-five
 

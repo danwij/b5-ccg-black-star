@@ -1,0 +1,126 @@
+{
+  "mode": "batch",
+  "status": "passed",
+  "focusedCards": [
+    "owner:613",
+    "owner:758",
+    "owner:807",
+    "owner:1269",
+    "owner:1481"
+  ],
+  "workers": 4,
+  "node": "v26.11.1",
+  "platform": "win32",
+  "durationMs": 14552,
+  "stages": [
+    {
+      "name": "vitest",
+      "durationMs": 14550,
+      "exitCode": 0,
+      "signal": null
+    }
+  ],
+  "tests": {
+    "total": 369,
+    "passed": 369,
+    "failed": 0,
+    "pending": 0
+  },
+  "slowFiles": [
+    {
+      "file": "tools\\import\\src\\public-reconstruction-smoke.test.ts",
+      "durationMs": 7259.84912109375,
+      "status": "passed"
+    },
+    {
+      "file": "packages\\rules-fixtures\\src\\phase4-war-deck-completion-five.test.ts",
+      "durationMs": 3868.63818359375,
+      "status": "passed"
+    },
+    {
+      "file": "packages\\rules-fixtures\\src\\public-action-sandbox.test.ts",
+      "durationMs": 3469.594482421875,
+      "status": "passed"
+    },
+    {
+      "file": "packages\\rules-fixtures\\src\\phase4-requested-five.test.ts",
+      "durationMs": 2602.399658203125,
+      "status": "passed"
+    },
+    {
+      "file": "packages\\rules-fixtures\\src\\phase4-assistants.test.ts",
+      "durationMs": 2511.37060546875,
+      "status": "passed"
+    },
+    {
+      "file": "packages\\rules-fixtures\\src\\card-matrix\\card-matrix-04.test.ts",
+      "durationMs": 2486.833251953125,
+      "status": "passed"
+    },
+    {
+      "file": "packages\\rules-fixtures\\src\\phase4-isa-policy-cards.test.ts",
+      "durationMs": 1243.961181640625,
+      "status": "passed"
+    },
+    {
+      "file": "packages\\rules-fixtures\\src\\card-matrix\\card-matrix-01.test.ts",
+      "durationMs": 1117.885009765625,
+      "status": "passed"
+    },
+    {
+      "file": "packages\\rules-fixtures\\src\\card-matrix\\card-matrix-02.test.ts",
+      "durationMs": 1116.467041015625,
+      "status": "passed"
+    },
+    {
+      "file": "apps\\client\\src\\requested-five-choice.test.ts",
+      "durationMs": 410.934814453125,
+      "status": "passed"
+    },
+    {
+      "file": "packages\\rules-fixtures\\src\\phase4-isa-play-control.test.ts",
+      "durationMs": 204.339599609375,
+      "status": "passed"
+    },
+    {
+      "file": "packages\\rules-fixtures\\src\\normalized-character-roles.test.ts",
+      "durationMs": 133.880615234375,
+      "status": "passed"
+    },
+    {
+      "file": "packages\\rules-fixtures\\src\\card-matrix\\card-matrix.test.ts",
+      "durationMs": 115.20166015625,
+      "status": "passed"
+    },
+    {
+      "file": "packages\\rules-fixtures\\src\\card-matrix\\shards.test.ts",
+      "durationMs": 20.87109375,
+      "status": "passed"
+    },
+    {
+      "file": "packages\\rules-fixtures\\src\\card-matrix\\card-matrix-08.test.ts",
+      "durationMs": 2.823974609375,
+      "status": "passed"
+    },
+    {
+      "file": "packages\\rules-fixtures\\src\\card-matrix\\card-matrix-06.test.ts",
+      "durationMs": 2.734375,
+      "status": "passed"
+    },
+    {
+      "file": "packages\\rules-fixtures\\src\\card-matrix\\card-matrix-07.test.ts",
+      "durationMs": 2.283203125,
+      "status": "passed"
+    },
+    {
+      "file": "packages\\rules-fixtures\\src\\card-matrix\\card-matrix-03.test.ts",
+      "durationMs": 2.02978515625,
+      "status": "passed"
+    },
+    {
+      "file": "packages\\rules-fixtures\\src\\card-matrix\\card-matrix-05.test.ts",
+      "durationMs": 1.362060546875,
+      "status": "passed"
+    }
+  ]
+}

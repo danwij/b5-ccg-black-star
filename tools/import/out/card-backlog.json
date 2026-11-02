@@ -2,10 +2,56 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 499,
-  "assessedBlockedCount": 29,
-  "unreviewedCount": 470,
+  "blockedCount": 494,
+  "assessedBlockedCount": 28,
+  "unreviewedCount": 466,
   "tasks": [
+    {
+      "id": "requested-conflicts-and-agendas-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:1481",
+          "name": "The Corps is Father",
+          "type": "enhancement",
+          "coverage": "enabled",
+          "effectiveText": "Psi Corps Enhancement. You may sponsor this enhancement for free and without rotating an Inner Circle Character. Target The Corps is Mother. As an action, you may discard this enhancement and The Corps is Mother (from play) to search your deck, place one Agenda from it that you could sponsor into play, take one Psi Cop and one Psi Corps Group into your hand, and no player may target you with an event as his next action. (Shuffle your deck afterwards.)"
+        },
+        {
+          "id": "owner:807",
+          "name": "Limited Strike",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "Target a player with whom you have a tension of 3 or higher.  No other player may participate in the conflict.  Tensions between the two races increase by 1.  Babylon 5 loses 1 influence.  If uncontested, your target loses 2 influence.  Gain +1 influence if you win the conflict by 10 or more."
+        },
+        {
+          "id": "owner:613",
+          "name": "Gunboat Diplomacy",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "Target another race. If successful, players of that race lose 1 influence, and you gain +1 influence if you win by 5-9, or +2 influence if you win by 10 or more.  If unsuccessful, exchange recipients of these effects.  If one or more fleet attacks occur, Babylon 5 loses 1 influence and all players' tensions grow by 1 toward the race of the fleet that first attacked."
+        },
+        {
+          "id": "owner:758",
+          "name": "Knowledge is Power",
+          "type": "agenda",
+          "coverage": "enabled",
+          "effectiveText": "Your ambassador gains +2 intrigue.  Apply 7 influence to initiate an Intrigue conflict.  If you win by 5 or more, your target must either discard an Inner Circle character, or you gain +1 influence and your target loses 1 influence."
+        },
+        {
+          "id": "owner:1269",
+          "name": "Safety in Numbers",
+          "type": "agenda",
+          "coverage": "enabled",
+          "effectiveText": "Participant characters in your faction who are attacked have damage resistance equal to half the number of Non-Aligned characters in your Inner Circle (rounded up). Count each 2 Non-Aligned Species Ambassadors in your Inner Circle as 1 power."
+        }
+      ],
+      "capability": "Free named-host enhancement entry, serial private search and next-action protection; restricted military outcomes, first-attack race, paid targeted agenda conflicts and normalized ambassador roles",
+      "evidence": "docs/requested-conflicts-and-agendas-five.md; R1 Non-Aligned/participation/free/search; R2:p121:e4-e5,p64:e11; owner clarification 2026-11-02",
+      "gap": "Complete: exact five printings enabled; 60 native, four role, four client tests and all five matrix layers pass. Full validation: 32431 Vitest tests in 464 files, all matrix shards, typecheck and three deck-library tests pass. Pool 1222 enabled /494 blocked /13 overlay-linked. Twenty-six role-only metadata additions preserve raw titles and faction ambassador identity. See tools/import/out/requested-five-validation for timing and immutable audits. No unfinished work; no commit.",
+      "acceptance": "All clauses, legal/illegal and named rules interactions, hidden choices, snapshots, lifecycle/reversal, five matrix layers, exact enablement and full regression.",
+      "blockedCount": 0
+    },
     {
       "id": "replacement-services-three",
       "category": "extension-needed",
@@ -1147,20 +1193,12 @@
     {
       "id": "safety-ambassador-interpretation",
       "category": "rules-clarification-needed",
-      "cards": [
-        {
-          "id": "owner:1269",
-          "name": "Safety in Numbers",
-          "type": "agenda",
-          "coverage": "blocked",
-          "effectiveText": "Participant characters in your faction who are attacked have damage resistance equal to half the number of Non-Aligned species in your Inner Circle. Count each 2 Non-Aligned ambassadors in your Inner Circle as 1 power."
-        }
-      ],
+      "cards": [],
       "capability": "Distinguish the printed Non-Aligned ambassador power condition from biological species resistance",
       "evidence": "R1 Non-Aligned: Species Ambassador versus Faction Ambassador; docs/peace-and-order-five.md",
-      "gap": "Keep blocked. R1 explicitly says card references to an ambassador mean a faction ambassador, while this card power clause is often informally read as Species Ambassadors. No dated card-specific R2/RE clarification was found. Do not enable a species-power interpretation by assumption; the attempted branch was withdrawn and replaced by Transcendence in peace-and-order-five.",
-      "acceptance": "Resolve the exact role intended by the power clause before implementation; retain independent unique-species resistance, loyalty, Inner Circle membership, attacked participant and rounding tests.",
-      "blockedCount": 1
+      "gap": "Resolved by explicit owner clarification 2026-11-02: resistance counts Non-Aligned Inner Circle members, power counts the fifteen printed Species Ambassador titles. Shared normalized role traits replace any card-ID/name allowlist. Printing 1269 is assigned to requested-conflicts-and-agendas-five; this historical clarification group has no remaining printings.",
+      "acceptance": "Resolve the exact role intended by the power clause before implementation; apply the owner-reviewed member-count overlay; retain loyalty, Inner Circle membership, attacked participant and rounding tests.",
+      "blockedCount": 0
     },
     {
       "id": "peace-and-order-five",
@@ -7386,12 +7424,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:613",
-      "name": "Gunboat Diplomacy",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:616",
       "name": "Hand of Valen",
       "type": "agenda",
@@ -7668,12 +7700,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:758",
-      "name": "Knowledge is Power",
-      "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:759",
       "name": "Knowledge of Shadows",
       "type": "event",
@@ -7755,12 +7781,6 @@
       "id": "owner:800",
       "name": "Liberating Resources",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:807",
-      "name": "Limited Strike",
-      "type": "conflict",
       "category": "unreviewed"
     },
     {
@@ -8877,12 +8897,6 @@
       "id": "owner:1478",
       "name": "The Circle is Joined",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1481",
-      "name": "The Corps is Father",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {

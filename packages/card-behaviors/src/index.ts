@@ -777,6 +777,8 @@ export interface DiscardRecoveryAction {
 
 export type MedicalServiceKind="repair"|"artifact"|"lazarenn"|"nhuk";
 export interface ActivatedBehavior {
+  attachedHostBeneficiary?:boolean;
+  corpsFatherSearch?:boolean;
   factionAttackWardRace?: string;
   requireTargetInnerCircle?: boolean;
   targetSponsorshipAllowance?: number;
@@ -1382,6 +1384,8 @@ export interface GroupBehavior {
 /** Enhancement continuous / activated effects. */
 export interface HostBoostSpec { abilities: AbilityName[]; amount:number; influenceCost?:number; rotateSource?:boolean; hostActs?:boolean; oncePerTurn?:boolean; endDamage?:number; }
 export interface EnhancementBehavior {
+  freeSponsorWithoutRotation?:boolean;
+  requiredHostName?:string;
   peaceBabylonIncome?:boolean;
   nameNonShadowEventOnSponsor?:boolean;
   shadowRequiredPlayDiscount?:number;
@@ -1794,6 +1798,9 @@ export interface CrusadeBehavior {
 }
 
 export interface ConflictBehavior {
+  limitedStrike?:boolean;
+  gunboatDiplomacy?:boolean;
+  knowledgePowerChoice?:boolean;
   targetConflictIncome?:boolean;
   chooseParticipationAbilities?:boolean;
   participationChaos?:boolean;
@@ -1920,6 +1927,7 @@ export interface ConflictBehavior {
     sameRace?: boolean;
     otherRace?: boolean;
     /** Loss of Support: target unrest must be at least this high. */
+    minTension?: number;
     minUnrest?: number;
     /** Attack the Underlings / Resist Control: target faction must possess these marks. */
     requireFactionMarks?: { mark: MarkName; amount: number };
@@ -2391,6 +2399,7 @@ export interface ContingencyBehavior {
 }
 
 export interface AgendaBehavior {
+  safetyInNumbers?:{ambassadorTrait:string};
   secretMasters?:boolean;
   allCharactersAndFleetsStrife?:number;
   psiCorpsCard?:boolean;
@@ -2437,7 +2446,7 @@ export interface AgendaBehavior {
   controlledLocationMilitary?:number;
   directRatingPerOwnRaceLocation?:number;
 
-  declarationConflict?:{type:string;cost:number;behaviorId:string};
+  declarationConflict?:{type:string;cost:number;behaviorId:string;targeted?:boolean};
   fleetMilitaryWhenAttackingRace?:{race:string;amount:number};
   powerFromHighestOwnTension?: boolean;
   controlledFleetMilitary?: number;
@@ -3410,9 +3419,15 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"conflict.sponsor-rebels",conflict:{discardUnlessConverted:true,conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,targetLocation:{otherController:false},rebellionLocation:true}}),
   behavior({id:"character.dark-talia",character:{sponsorMarksRequired:{mark:"conspiracy",amount:3},canReplaceNamed:["Talia Winters"],removeNamedOnEntry:["Talia Winters"],onReplaceBanTarget:true,entryFactionMarksRequired:{mark:"conspiracy",amount:3},doubleStrifeAgainstFormerControllerOf:"Talia Winters"}}),
   behavior({id:"agenda.nobody-can-stop-us",symbolicMarks:true,agenda:{hidden:false,major:false,blocksStandardVictory:false,psiCorpsCard:true,allCharactersAndFleetsStrife:1,psiWinCounter:"psi-win",activated:{rotate:false,allowRotated:true,target:"none",validateTargets:true,counterPayment:{counter:"psi-win",amount:3},ops:[{op:"gainInfluence",amount:1}]}}}),
+  behavior({id:"enhancement.the-corps-is-father",enhancement:{attachTo:"any-in-play",requireHostType:"agenda",requiredHostName:"The Corps is Mother",hostControl:"any",uniquePerHost:true,freeSponsorWithoutRotation:true,psiCorpsCard:true,activated:{rotate:false,allowRotated:true,target:"none",validateTargets:true,anyPlayer:true,beneficiaryOnly:true,attachedHostBeneficiary:true,corpsFatherSearch:true,ops:[]}}}),
   behavior({id:"agenda.the-corps-is-mother",agenda:{hidden:false,major:false,blocksStandardVictory:false,psiCorpsCard:true,sponsorWithoutRotation:true,replaceWithoutRotation:true,sponsorCorpsIncomeBelow:10}}),
   behavior({id:"agenda.thought-police",agenda:{hidden:false,major:false,blocksStandardVictory:false,promotionIgnoreAllInnerCircleTrait:"Psi Cop",oppositionLossPermanentPower:true}}),
   behavior({id:"event.conscription",event:{influenceCost:0,target:"none",recordEffects:true,irreversibleEffectReason:"Searching and shuffling cannot be reversed (REV01).",ops:[{op:"powerBonus",amount:-1},{op:"adjustUnrest",amount:1},{op:"conscriptFirstOwnRace"}]}}),
+  behavior({id:"conflict.limited-strike",conflict:{discardUnlessConverted:true,conflictType:"military",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,targetFaction:{otherFaction:true,minTension:3,raceWide:true},limitedStrike:true}}),
+  behavior({id:"conflict.gunboat-diplomacy",conflict:{discardUnlessConverted:true,conflictType:"military",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,targetFaction:{otherFaction:true,otherRace:true,raceWide:true},gunboatDiplomacy:true}}),
+  behavior({id:"agenda.safety-in-numbers",agenda:{hidden:false,major:false,blocksStandardVictory:false,safetyInNumbers:{ambassadorTrait:"Species Ambassador"}}}),
+  behavior({id:"agenda.knowledge-is-power",agenda:{hidden:false,major:false,blocksStandardVictory:false,ambassadorAbilityBonus:{ability:"intrigue",amount:2},declarationConflict:{type:"intrigue",cost:7,behaviorId:"conflict.knowledge-is-power",targeted:true}}}),
+  behavior({id:"conflict.knowledge-is-power",conflict:{conflictType:"intrigue",resolveFirst:false,rewardMargin:5,multiSide:false,war:false,automaticOpposition:0,targetFaction:{otherFaction:true},knowledgePowerChoice:true}}),
   behavior({id:"conflict.border-raid",conflict:{discardUnlessConverted:true,conflictType:"military",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,targetFaction:{otherFaction:true},racialFleetSkirmish:true}}),
   behavior({id:"agenda.war-footing",agenda:{hidden:false,major:false,blocksStandardVictory:false,limitedFleetCopies:2,warWinMarginInfluence:{minimum:10,amount:1}}}),
   behavior({id:"character.nakal",character:{withdrawAttackedFleetRace:"Narn"}}),

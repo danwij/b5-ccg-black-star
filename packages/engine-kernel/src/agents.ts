@@ -113,10 +113,15 @@ export async function runSeatAgents(engine: { state: { matchId: string; status: 
     if (performance.now() - started > budget.deadlineMs) throw new Error(`Controller deadline exceeded for ${seat}.`);
     const current = engine.decisionStamp?.() ?? (() => { const view = engine.project(seat); return { version: view.version, decisionId: view.pending?.decisionId }; })();
     if (current.version !== observation.version || current.decisionId !== observation.pending?.decisionId) throw new Error("Stale controller decision discarded.");
-    if (decision.command.kind !== "submitChoice" || decision.command.expectedVersion !== observation.version || decision.command.args.decisionId !== observation.pending?.decisionId) throw new Error("Controller returned a command for a different decision.");
+    if (decision.command.expectedVersion !== observation.version || decision.command.args.decisionId !== observation.pending?.decisionId) throw new Error("Controller returned a command for a different decision.");
     const schema = observation.pending?.decision;
     const ids = decision.command.args.optionIds;
-    if (!schema || !Array.isArray(ids) || ids.length < schema.min || ids.length > schema.max || new Set(ids).size !== ids.length || ids.some(id => !schema.options.some(option => option.id === id))) throw new Error("Controller returned an invalid selection.");
+    const freeEntry = decision.command.kind === "freeCharacterEntry" && schema?.kind === "action" &&
+      typeof decision.command.args.actionId === "string" && observation.legalActions.some(action =>
+        action.id === decision.command.args.actionId && action.id.startsWith("anytime-free:sponsor:"));
+    const menuChoice = decision.command.kind === "submitChoice" && schema && Array.isArray(ids) &&
+      ids.length >= schema.min && ids.length <= schema.max && new Set(ids).size === ids.length && ids.every(id => schema.options.some(option => option.id === id));
+    if (!schema || !freeEntry && !menuChoice) throw new Error("Controller returned an invalid selection.");
     const result = engine.apply(seat, { ...decision.command, matchId: engine.state.matchId, commandId: `agent-${seat}-${observation.version}-${step}` });
     if (!result.ok) throw new Error(`Controller rejected at step ${step}, seat ${seat}, ${schema.kind}, options ${JSON.stringify(ids)}: ${result.error?.message ?? "Agent command failed."}`);
     report.decisions++;

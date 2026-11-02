@@ -3,6 +3,7 @@ import {conflictCanChangeBabylon} from "./conflict-outcomes";
 import { factionEnhancementSeats } from "./faction-enhancement-targets";
 import { composePower } from "./power-basis";
 import { ongoingActionActive, ledFleetIds, actionActive, actionGrantAmount } from "./action-lifetime";
+import {normalizedCharacterRoles} from "@b5/rules-api";
 import type { AbilityName, CardDefinition, MarkName } from "@b5/rules-api";
 import { getBehavior, type Behavior, type AbilityWhileBonus, type MilitaryWhileBonus } from "@b5/card-behaviors";
 import type { CardInstance, FactionState, MatchState } from "./model";
@@ -29,7 +30,7 @@ export function hasCharacterTrait(card: CardInstance | undefined, definition: Ca
   // Titles explicitly named by Prime Minister Refa count as Lords, Ladies and Ministers.
   if (["lord","lady","minister","prime minister"].includes(trait.toLowerCase()) && new RegExp(`\\b${trait}\\b`,"i").test(definition.name)) return true;
   if (trait.toLowerCase() === "senator" && /^senator\b/i.test(definition.name)) return true;
-  return (state && catalog && card ? effectiveTraits(state, card, definition, catalog) : definition.boldTraits).some(text => !(card?.suppressedBoldTraits??[]).some(suppressed => suppressed.toLowerCase() === text.toLowerCase()) && text.toLowerCase().includes(trait.toLowerCase()));
+  return (state && catalog && card ? effectiveTraits(state, card, definition, catalog) : [...definition.boldTraits,...(definition.normalizedTraits??[]),...normalizedCharacterRoles(definition.primaryType,definition.printedRace,definition.boldTraits)]).some(text => !(card?.suppressedBoldTraits??[]).some(suppressed => suppressed.toLowerCase() === text.toLowerCase()) && text.toLowerCase().includes(trait.toLowerCase()));
 }
 
 /** Visible, unblanked agenda policies only; a hidden agenda grants no public continuous effect. */
@@ -63,7 +64,7 @@ export function effectiveTraits(state: MatchState, card: CardInstance, definitio
   const contextualCorps=getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId])?.character?.psiCorpsFactionIdentity && state.factions.some(seat=>seat.seatId===card.controllerSeat && seat.psiCorps) && !cardTextBlanked(state,card,catalog)?["Psi Corps"]:[];
   const isa=activeRangers(state,catalog) && (babylon5Fleet(definition) || [...definition.boldTraits,...aliases,...granted,...acquired].some(trait=>/\bRanger\b/i.test(trait))) ? ["ISA"] : [];
   const forbidCorps=(!cardTextBlanked(state,card,catalog) && !!getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId])?.character?.cannotBePsiCorps) || blankingAttachments(state, card.id).some(source=>source.attachedTo===card.id && !source.neutralized && ["support","innerCircle"].includes(source.zone) && !cardTextBlanked(state,source,catalog) && getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.enhancement?.hostCannotBePsiCorps);
-  return [...new Set([...definition.boldTraits, ...aliases, ...granted,...acquired,...isa,...contextualCorps,...drakhAssistant,...(card.racialHomeworldRace && ["support","innerCircle"].includes(card.zone)?[`${card.racialHomeworldRace} Homeworld`]:[])])].filter(trait => !(forbidCorps && /psi corps/i.test(trait)) && !card.suppressedBoldTraits.some(suppressed => suppressed.toLowerCase() === trait.toLowerCase()));
+  return [...new Set([...definition.boldTraits,...(definition.normalizedTraits??[]), ...aliases, ...granted,...acquired,...isa,...contextualCorps,...drakhAssistant,...normalizedCharacterRoles(definition.primaryType,definition.printedRace,[...definition.boldTraits,...aliases,...granted,...acquired,...drakhAssistant]),...(card.racialHomeworldRace && ["support","innerCircle"].includes(card.zone)?[`${card.racialHomeworldRace} Homeworld`]:[])])].filter(trait => !(forbidCorps && /psi corps/i.test(trait)) && !card.suppressedBoldTraits.some(suppressed => suppressed.toLowerCase() === trait.toLowerCase()));
 }
 
 /** Attack-local White Star Fleet permission; never a placed or permanent mark. */
@@ -1326,6 +1327,7 @@ export function powerOf(
       if(gap>0 && gap<=agenda.powerMatchLeaderWithin)sourcePower+=gap;
     }
     if(agenda?.powerFromFactionMarks)sourcePower+=agenda.powerFromFactionMarks.reduce((n,mark)=>n+factionMarkCount(state,entry,mark,catalog),0);
+    if(agenda?.safetyInNumbers)sourcePower+=Math.floor(controlled(state,entry.seatId,"innerCircle").filter(card=>catalog.get(card.definitionId)?.primaryType==="character" && effectiveRace(card,catalog.get(card.definitionId)!,state,catalog)==="Non-Aligned" && hasCharacterTrait(card,catalog.get(card.definitionId)!,agenda.safetyInNumbers!.ambassadorTrait,state,catalog)).length/2);
     if(agenda?.powerPerIncomingOneRace)sourcePower+=tensionRaceCount(state,entry,false);
     if(agenda?.powerPerAlliance)sourcePower+=new Set(state.relations.filter(r=>r.kind==="alliance" && r.parties.includes(entry.seatId) && diplomaticStateActive(state,r)).map(r=>r.treaty?.id??r.id)).size;
     if(agenda?.powerPerFactionMark)sourcePower+=Math.floor(factionMarkCount(state,entry,agenda.powerPerFactionMark.mark,catalog)/agenda.powerPerFactionMark.per);

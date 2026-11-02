@@ -39,7 +39,7 @@ export function probeEnhancementPolicy(definition: CardDefinition, counterpart?:
   if (definition.id === "owner:629") {
     factionOf(s.engine,HUMAN).unrest=5;expect(s.engine["standardVictoryBlocked"](factionOf(s.engine,HUMAN))).toBe(true);
     factionOf(s.engine,HUMAN).unrest=4;
-    const major=counterpart?.primaryType==="agenda" && counterpart.subtypes.includes("Major");
+    const major=counterpart?.primaryType==="agenda" && Boolean(s.engine["behavior"](s.sampled)?.agenda?.major);
     expect(s.engine["standardVictoryBlocked"](factionOf(s.engine,HUMAN))).toBe(Boolean(major));
     if(major) {s.sampled.faceDown=true;expect(s.engine["standardVictoryBlocked"](factionOf(s.engine,HUMAN))).toBe(false);s.sampled.faceDown=false;}
   }

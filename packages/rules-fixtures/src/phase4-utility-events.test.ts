@@ -96,9 +96,11 @@ describe("Utility events: R1 Requirements / Marks / Discard; C20; REV", () => {
 
   it("insufficient influence does not consume the chosen mark", () => {
     const setup = start("Light Shines");
-    factionOf(setup.engine, HUMAN).appliedInfluence = 29;
     must(play(setup.engine, HUMAN, `play:${setup.subject.id}`));
     if (setup.engine.state.pending?.kind === "target") must(play(setup.engine, HUMAN, setup.target.id));
+    // The action menu now excludes unaffordable events; also recheck payment
+    // if available influence changes after the mark-cost choice was opened.
+    factionOf(setup.engine, HUMAN).appliedInfluence = 29;
     expect(play(setup.engine, HUMAN, setup.secondSource.id).ok).toBe(false);
     expect(setup.engine.state.instances[setup.secondSource.id].marks.vorlon).toBe(1);
   });

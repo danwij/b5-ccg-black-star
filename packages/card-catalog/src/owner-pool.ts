@@ -1,5 +1,6 @@
 import type { AbilityName, CardDefinition, CardType, CoverageState, IdentityClass, MarkName } from "@b5/rules-api";
 import type { OwnerCardFace } from "./card-face";
+import {normalizedCharacterRoles} from "@b5/rules-api";
 import { ERRATA_OVERLAYS } from "./errata-overlays";
 import { buildTriageReport, type EnableWave, type TriageEntry } from "./mechanism-triage";
 import { PUBLISHED_SEED } from "./published-seed";
@@ -106,6 +107,7 @@ function toDefinition(face: OwnerCardFace, entry: TriageEntry): CardDefinition {
   const behaviorId = coverage === "enabled" ? mappedBehavior : undefined;
   const text = face.rulesText.trim() || face.boldText.trim() || face.name;
   const note =
+    [613,758,807,1269,1481].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/requested-conflicts-and-agendas-five.md; phase4-requested-five.test.ts; five-layer matrix; R1 participation, hidden search, faction/species ambassadors; R2:p121:e4-e5,p64:e11,p55:e3,p56:e2,p73:e10,p76:e5; owner Safety clarification 2026-11-02.` :
     [564,802,1133].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/replacement-services-three.md; phase4-replacement-services.test.ts; five-layer matrix; R1 replacement/action/cost; R2:p92:e4-e12,p50:e11,p99:e1/e9.` :
     [447,448,449].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/emperor-mollari-three.md; phase4-emperor-mollari.test.ts; five-layer matrix; R1 replacement/costs/victory; R2:p36:e9-e11.` :
     Number(face.printingId)===280 ? `Enabled published-original-v1: ${mappedBehavior}; docs/coordinated-fire.md; phase4-coordinated-fire.test.ts; coordinated-fire-choice.test.ts; five-layer matrix; R1 attack/participation/damage; C16/C17/C18/C24/C32; owner first-strike rulings 2026-10-31 and 2026-11-01; native attack histories, protection and reversal policies.` :
@@ -188,7 +190,8 @@ function toDefinition(face: OwnerCardFace, entry: TriageEntry): CardDefinition {
   // Owner correction (31 October 2026): retain the imported printing verbatim.
   const kalainCorrection = face.id === "owner:745" && face.name === "Kalain" && text.replace(/\s+/g, " ").trim() === "The fleet Kalain is leading may rotate to attack a Human fleet. Human fleets may attack Kalain's fleet in , and Human - Minbari tension grows by 1. Kalain may not lead the Homeworld fleet, Picket fleet, or Colonial fleet. Discard if his fleet is neutralized.";
   const primeMollariCorrection=face.id==="owner:1133" && face.name==="Prime Minister Mollari" && text==="Apply 14 influence to replace your Londo or Lord Mollari.  Transfer all marks, aftermaths and enhancements.   Purge all your Shadow Marks.  The Shadows lose 1 Influence and Mollari gains +1 Diplomacy for each mark purged.  Remove from play all cards you control which provide or require Shadow marks, Including any Major Agenda.  Your faction cannot gain any Shadow Marks.";
-  const correctedText = primeMollariCorrection ? text.replace("provide or require Shadow marks", "picture or require Shadow marks") : kalainCorrection ? text.replace("in , and Human - Minbari", "in return, and Human-Minbari") : text;
+  const safetyOwnerClarification=face.id==="owner:1269" && face.name==="Safety in Numbers" && text==="Participant characters in your faction who are attacked have damage resistance equal to half the number of Non-Aligned species in your Inner Circle. Count each 2 Non-Aligned ambassadors in your Inner Circle as 1 power.";
+  const correctedText = safetyOwnerClarification ? "Participant characters in your faction who are attacked have damage resistance equal to half the number of Non-Aligned characters in your Inner Circle (rounded up). Count each 2 Non-Aligned Species Ambassadors in your Inner Circle as 1 power." : primeMollariCorrection ? text.replace("provide or require Shadow marks", "picture or require Shadow marks") : kalainCorrection ? text.replace("in , and Human - Minbari", "in return, and Human-Minbari") : text;
   // RE p1 published-card erratum; never change the immutable printed layer.
   const elizabethErrata = face.id==="owner:440" && face.name==="Elizabeth Trent" && face.rulesText.replace(/\s+/g," ").trim()==="If Elizabeth Trent is not in your Inner Circle during the Draw Round, discard a random card from your hand. As an action, you may apply any amount of influence to add +1 support to a target conflict for every point of influence applied.";
   const guerillasVariableCost = face.id === "owner:610" && face.name === "Guerillas" && face.rulesText === "The cost to sponsor this enhancement is equal to the number of players in the game. Each player's power is reduced by an amount equal to 1 less than his Unrest.";
@@ -219,6 +222,7 @@ function toDefinition(face: OwnerCardFace, entry: TriageEntry): CardDefinition {
     boldTraits: face.boldText
       ? face.boldText.split(/[,;]/).map((part) => part.trim()).filter(Boolean)
       : [],
+    ...(normalizedCharacterRoles(primaryType,face.race,[face.boldText]).length?{normalizedTraits:normalizedCharacterRoles(primaryType,face.race,[face.boldText])}:{}),
     identityClass: identityClassFrom(`${face.rulesText} ${face.boldText}`, primaryType),
     ...(/^(?:(?:unique|limited|multiple)\.?\s+)*irrevocable\b/i.test(face.rulesText.trim()) ? { irrevocable: true } : {}),
     printedText: text,
@@ -237,6 +241,7 @@ function toDefinition(face: OwnerCardFace, entry: TriageEntry): CardDefinition {
         use: "Phase-4 owner-pool enablement",
       },
       ...(kalainCorrection ? [{id:"owner-kalain-text-2026-10-31",title:"Owner-supplied Kalain transcription correction",publicationDate:"2026-10-31",locator:"Chat clarification: Human fleets may attack Kalain's fleet in return",url:null,category:"comparison" as const,use:"Repairs the missing words in effective text only; original imported wording remains in printedText. Not a published erratum."}] : []),
+      ...(safetyOwnerClarification ? [{id:"OWNER-2026-11-02-SAFETY",title:"Owner clarification: Safety in Numbers",publicationDate:"2026-11-02",locator:"docs/requested-conflicts-and-agendas-five.md",url:null,category:"comparison" as const,use:"Resistance counts Non-Aligned Inner Circle members, not unique species; power counts Species Ambassadors, independently of faction ambassador position. Explicitly confirmed fifteen printed titles and requested reusable role traits."}] : []),
       ...(primeMollariCorrection ? [{id:"R2:p92:e10",title:"Babylon 5 CCG rulings",publicationDate:"1999-04-12",locator:"R2:p92:e10",url:null,category:"errata" as const,use:"Effective wording: picture or require Shadow marks; immutable raw printing retained."}] : []),
       ...(elizabethErrata ? [{id:"RE-elizabeth-trent",title:"B5:CCG Engine Rules Summary — Errata to published cards",publicationDate:"2006-11-10",locator:"rule_books/2. Enginechanges.md p1, Elizabeth Trent",url:"rule_books/2. Enginechanges.md",category:"errata" as const,use:"Published-card correction: rotate to apply X support; beginning-of-Draw random discard. Supersedes R2:p36:e6 repeated-activation permission."}] : []),
       ...(guerillasVariableCost ? [{ id: "R2-guerillas-cost", title: "Babylon 5 Rulings Update", publicationDate: "1999-08-12", locator: "Guerillas; PDF p48 (compiled 17 July 2001)", url: "https://obj.vassalengine.org/images/b/b1/Rulings.pdf", category: "rulings" as const, use: "Undefined cost for cost-referencing effects; calculate sponsorship price separately." }] : []),

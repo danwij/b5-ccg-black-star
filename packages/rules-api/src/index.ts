@@ -50,6 +50,8 @@ export interface SourceReference {
   use: string;
 }
 
+export {normalizedCharacterRoles} from "./character-roles";
+
 export interface CardDefinition {
   id: string;
   printingIds: readonly string[];
@@ -68,6 +70,8 @@ export interface CardDefinition {
   printedAbilities: Readonly<Partial<Record<AbilityName, number>>>;
   printedMarks: Readonly<Partial<Record<MarkName, number>>>;
   boldTraits: readonly string[];
+  /** Reviewed semantic aliases for printed traits; raw bold text stays immutable. */
+  normalizedTraits?: readonly string[];
   identityClass: IdentityClass;
   /** Printed immutable keyword, independent of effect-text suppression. */
   irrevocable?: boolean;
@@ -268,6 +272,12 @@ export interface RecoveryPreview {
 }
 
 export interface ChoiceOption {
+  /** Native best currently legal participation strength; absent for concealed boards. */
+  participationStrength?: number;
+  /** Public, reversible numeric receipts only; no private cards or continuations. */
+  reversalChoices?: Array<{ playId: string; influenceCost: number; fullyModeled: boolean;
+    effects: Array<{ kind: "influence" | "power" | "damage" | "mark" | "elder"; seatId: string; amount: number; targetRef?: string; mark?: MarkName }> }>;
+  markDevelopmentChoices?: Array<{ rotationRef?: string; targetRef: string; mark: MarkName; amount: number; influenceCost: number }>;
   /** Own existing Pawn permission for this offered target. */
   pawnTarget?: {alreadyPawn:boolean};
   leadershipSustain?: { sourceRef: string; fleets: Array<{ targetRef: string; atRiskWithoutLeadership: boolean; leadership: number }> };
@@ -302,7 +312,7 @@ export interface VisualPlacementRequest {
 
 export interface LegalDecisionDescription {
   /** Only the chooser receives identities already offered by a private card search. No deck order. */
-  cardSearch?: { stage: "offer" | "select"; candidates: Array<{optionId:string; definitionId:string}> };
+  cardSearch?: { destination?: "hand" | "play"; stage: "offer" | "select"; candidates: Array<{optionId:string; definitionId:string}> };
   abilityPayment?: AbilityPaymentPreview;
   /** Own event being targeted or participant choosing an ability; only its chooser. */
   sourceRef?: string;
@@ -317,6 +327,8 @@ export interface LegalDecisionDescription {
 }
 
 export interface PublicCard {
+  /** Effective public traits, including normalized roles and current suppression. */
+  effectiveTraits?: string[];
   /** Publicly chosen protection link; hidden or departed target identities stay concealed. */
   protection?:{targetRef?:string;targetLabel:string;targetPresent:boolean};
   /** Authorized, currently possessed acquired bold text; raw catalog text remains unchanged. */

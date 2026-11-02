@@ -1394,7 +1394,12 @@
             }
           }
         },
-        "coordinatedAttack": "boundary"
+        "coordinatedAttack": "boundary",
+        "nextActionEventProtections": {
+          "array": {
+            "ref": "Record513"
+          }
+        }
       },
       "omitted": [
         "cardPlayWindow",
@@ -4414,7 +4419,8 @@
         },
         "participationChaosRotations": {
           "map": "scalar"
-        }
+        },
+        "requestedRewardDone": "scalar"
       }
     },
     "Record185": {
@@ -7406,6 +7412,12 @@
       "fields": {
         "op": "scalar"
       }
+    },
+    "Record513": {
+      "fields": {
+        "protectedSeat": "scalar",
+        "actorSeat": "scalar"
+      }
     }
   },
   "classification": {
@@ -7604,7 +7616,9 @@
       "attackInterruptions": "boundary",
       "pawnAction": "boundary",
       "coordinatedAttack": "boundary",
-      "freeCharacterEntries": "boundary"
+      "freeCharacterEntries": "boundary",
+      "nextActionEventProtections": "public",
+      "submittedDeckLists": "boundary"
     },
     "CardInstance": {
       "publicDeclarationKey": "boundary",
@@ -7907,7 +7921,8 @@
       "pawnRewardApplied": "public",
       "additionalDeclaration": "public",
       "chosenParticipationAbilities": "public",
-      "participationChaosRotations": "public"
+      "participationChaosRotations": "public",
+      "requestedRewardDone": "public"
     },
     "OperationRecord": {
       "entryPolicyId": "public",
