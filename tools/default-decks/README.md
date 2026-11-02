@@ -18,7 +18,8 @@ the Drakh module permits conversion without starting with the Drakh designation.
 
 These are original curated lists based on online strategy and local card text,
 not reproductions of tournament-winning lists or a playtested balance claim.
-No card implementation status is stored. Match-session defaults are unchanged.
+No card implementation status is stored. Practice games load the seed lists and
+check their exact printings against enabled card behavior.
 The 3D visual table preview samples two distinct lists from different starting
 factions in `seed.json`, preserving
 their 60-card quantities and starting ambassadors; this does not enable those
@@ -29,6 +30,29 @@ The importer reads `data.sqlite` read-only and validates all lists before writin
 It replaces the eleven curated IDs transactionally and preserves other deck IDs.
 `seed.json` is the editable source of truth. No third-party card text is duplicated
 in the library.
+
+The 2026-11-02 revision keeps every non-Multiple character to one copy, including
+assistants. Distinct replacement upgrades remain deliberate inclusions. This is
+a supplied-deck preference, not a change to original constructed legality: the
+specification §8.1 / clarification C02 separates deck copy limits from in-play
+Limited restrictions. The importer also guards a broad 10–18 conflict range;
+card selection within that range is reviewed against each deck's abilities.
+
+The military lists follow the fleet/leader/Conscription structure of the linked
+historical Minbari list. Diplomacy lists emphasize influence conflicts, draw
+support and inexpensive recruits. Growth in Chaos now feeds Shadow marks into
+its own agenda and Intrigue conflicts, removing the Psi-dependent Secret Police
+and the competing military agenda. Thought Police replaces redundant named
+telepaths and the high-threshold Mind Games with broader opposition tools.
+Home decks shed unnecessary alternate win plans; the peaceful Narn opening uses
+an aide rather than an assistant who cannot assist that ambassador.
+
+Drakh retains its required agenda victory and is explicitly described as advanced.
+It now concentrates on Pawn conflicts and influence, with fewer fleet/token
+side plans. It cannot honestly be presented as an ordinary standard-victory deck.
+All decks retain exact setup metadata and 60 cards. Historic sources inform the
+archetypes; no claim is made that these adapted lists won tournaments or that all
+pairings are balanced, especially in two-player practice.
 
 To load a deck for future server integration:
 

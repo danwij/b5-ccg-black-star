@@ -35,12 +35,21 @@ export function validateSeed(seed, cards) {
       const identity = `${card.Name}|${card.typeName}|${card.raceName}`;
       identities.set(identity, (identities.get(identity) ?? 0) + entry.count);
       if (identities.get(identity) > 3) fail(`more than three copies of ${card.Name}`);
+      // Curated-library preference, not an original-constructed legality rule.
+      // Multiple may appear in either printed text field (e.g. Centauri Agent).
+      if (card.typeName === 'Character' && identities.get(identity) > 1
+        && !/\bMultiple\./i.test(`${card.BoldText ?? ''} ${card.EffectsText ?? ''}`)) {
+        fail(`non-Multiple character must be a singleton: ${card.Name}`);
+      }
       // Foreign characters may be recruited at double cost. Other racial cards need permission.
       if (card.raceName && !['Neutral', deck.race].includes(card.raceName) && card.typeName !== 'Character') {
         if (!(deck.conversion && card.raceName === 'Drakh')) fail(`foreign racial card ${card.Name}`);
       }
     }
     if ([...counts.values()].reduce((a, b) => a + b, 0) !== 60) fail('curated defaults must contain 60 cards including setup');
+    const conflicts = deck.cards.reduce((sum, entry) => sum + (cards.get(entry.printingId).typeName === 'Conflict' ? entry.count : 0), 0);
+    // A broad library guardrail; the actual ability mix still needs editorial review.
+    if (conflicts < 10 || conflicts > 18) fail('curated defaults need 10–18 conflict cards');
     const ambassador = cards.get(deck.ambassador);
     if (!counts.has(deck.ambassador) || ambassador.raceName !== deck.race) fail('invalid ambassador');
     if (deck.race === 'Non-Aligned') {

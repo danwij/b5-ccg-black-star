@@ -4,12 +4,11 @@ import { CARD_HEIGHT, projectNdc, viewPoint, type CameraFrame } from "./poses";
 export function crystalColumnSlot(seat: "player" | "opponent", camera: CameraFrame, width: number, height: number) {
   const pixelWidth = Math.min(160, Math.max(100, (width - 312) * 0.2));
   const x = -1 + (292 + 16 + pixelWidth / 2) * 2 / Math.max(1, width);
-  // The board's dividing line is not the viewport centre. Follow the opponent's
-  // Inner Circle row so their counter stays on their half at every camera angle.
-  const y = seat === "opponent"
-    ? projectNdc({ x: 0, y: 0, z: -CARD_HEIGHT * 1.45 }, camera).y
-    : -Math.min(0.32, 190 / Math.max(1, height));
-  const depth = camera.radius * 0.7;
+  // Anchor the entire opponent group to the far supporting row, on the board
+  // plane. This leaves room for the label below the crystals above the divider.
+  const opponentAnchor = projectNdc({ x: 0, y: 0.15, z: -CARD_HEIGHT * 2.5 }, camera);
+  const y = seat === "opponent" ? opponentAnchor.y : -Math.min(0.32, 190 / Math.max(1, height));
+  const depth = seat === "opponent" ? opponentAnchor.depth : camera.radius * 0.7;
   return { position: viewPoint(camera, x, y, depth), scale: pixelWidth / Math.max(1, width) * 2 * depth * camera.tanX / 2.1 };
 }
 

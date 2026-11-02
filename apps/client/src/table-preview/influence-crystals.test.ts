@@ -1,11 +1,33 @@
 import { describe, expect, it } from "vitest";
-import { NullEngine, Scene } from "@babylonjs/core";
+import { ArcRotateCamera, Matrix, NullEngine, Scene, Vector3, Viewport } from "@babylonjs/core";
 import { InfluenceCrystals, crystalColumnSlot, crystalLabel, crystalSlots, type CrystalInfluence } from "./influence-crystals";
 import { frameCamera, projectNdc } from "./poses";
 
 const value: CrystalInfluence = { seatId: "you", name: "You", seat: "player", rating: 10, available: 10, applied: 0, temporary: 0 };
 
 describe("board influence memory crystals", () => {
+  it("renders the opponent crystals and label above the board divider", () => {
+    const engine = new NullEngine(), scene = new Scene(engine);
+    try {
+      for (const preset of ["low", "medium", "high"] as const) {
+        const frame = frameCamera(preset, 1280 / 720, 292 / 1280);
+        const camera = new ArcRotateCamera("test", frame.alpha, frame.beta, frame.radius,
+          new Vector3(frame.target.x, frame.target.y, frame.target.z), scene);
+        camera.fov = 0.8;
+        const transform = camera.getViewMatrix().multiply(camera.getProjectionMatrix());
+        const project = (point: Vector3) => Vector3.Project(point, Matrix.Identity(), transform, new Viewport(0, 0, 1280, 720));
+        const slot = crystalColumnSlot("opponent", frame, 1280, 720);
+        const root = new Vector3(slot.position.x, slot.position.y, slot.position.z);
+        // Include the lower edge of the billboard, not just its centre.
+        const label = root.add(new Vector3(-0.1, 0.1, 0.95).scale(slot.scale))
+          .subtract(new Vector3(0, Math.cos(frame.elevationDeg * Math.PI / 180), -Math.sin(frame.elevationDeg * Math.PI / 180)).scale(0.35 * slot.scale));
+        expect(root.z).toBeLessThan(-4);
+        expect(project(root).y).toBeLessThan(project(Vector3.Zero()).y);
+        expect(project(label).y).toBeLessThan(project(Vector3.Zero()).y);
+        camera.dispose();
+      }
+    } finally { scene.dispose(); engine.dispose(); }
+  });
   it("keeps both piles in the left board column across camera angles and sizes", () => {
     for (const [width, height] of [[1280, 720], [1920, 1080], [1024, 768], [720, 960]]) {
       for (const preset of ["low", "medium", "high"] as const) {

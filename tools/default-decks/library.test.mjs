@@ -5,7 +5,38 @@ import { mkdtempSync, readFileSync, rmSync, rmdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { buildLibrary, loadDefaultDeck, projectRoot, readSeed } from './library.mjs';
+import { buildLibrary, loadDefaultDeck, projectRoot, readSeed, validateSeed } from './library.mjs';
+
+test('curated lists reject duplicate non-Multiple characters without banning Multiple recruits or upgrades', () => {
+  const catalog = new DatabaseSync(resolve(projectRoot, 'data.sqlite'), { readOnly: true });
+  try {
+    const cards = new Map(catalog.prepare(`SELECT c.*, t.CardTypeText typeName, r.RaceName raceName
+      FROM CardInformation c JOIN CardType t ON t.KeyID=c.Type JOIN Races r ON r.KeyID=c.Race`)
+      .all().map(c => [c.KeyID, c]));
+    validateSeed(readSeed(), cards); // Includes Multiple recruits and distinct replacement upgrades.
+    const seed = readSeed();
+    const shadows = seed.decks.find(d => d.id === 'centauri-shadows');
+    shadows.cards.find(c => c.name === 'Vir Cotto').count = 2;
+    shadows.cards.find(c => c.name === 'Meditation').count -= 1;
+    assert.throws(() => validateSeed(seed, cards), /singleton: Vir Cotto/);
+
+    // Alternate printings must not bypass the character-identity check.
+    const alternate = 999999;
+    cards.set(alternate, { ...cards.get(1625), KeyID: alternate });
+    shadows.cards.find(c => c.name === 'Vir Cotto').count = 1;
+    shadows.cards.push({ printingId: alternate, name: 'Vir Cotto', count: 1 });
+    assert.throws(() => validateSeed(seed, cards), /singleton: Vir Cotto/);
+
+    const starved = readSeed();
+    const deck = starved.decks[0];
+    // Keep 60 cards while moving six conflict slots into events.
+    for (const name of ['Affirmation of Power', 'Trade Pact']) deck.cards.find(c => c.name === name).count = 1;
+    deck.cards.find(c => c.name === 'Test Their Mettle').count = 1;
+    for (const name of ['Carpe Diem', 'Emergency Repairs']) deck.cards.find(c => c.name === name).count = 3;
+    deck.cards.push({ printingId: 273, name: 'Contact with Shadows', count: 3 });
+    assert.throws(() => validateSeed(starved, cards), /10–18 conflict cards/);
+  } finally { catalog.close(); }
+});
 
 test('all faction lists persist with strategies, exact card IDs, legal openings and sources; rebuild is idempotent', () => {
   const directory = mkdtempSync(join(tmpdir(), 'b5-default-decks-'));
