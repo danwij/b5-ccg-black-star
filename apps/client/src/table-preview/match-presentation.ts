@@ -2,6 +2,7 @@ import type { OwnerCardFace } from "@b5/card-catalog/face";
 import type { PublicCard, SeatObservation } from "@b5/rules-api";
 import { matchCardFace } from "../public-card-face";
 import { createDemoState, type DemoCard, type DemoState } from "./demo-state";
+import type { CrystalInfluence } from "./influence-crystals";
 
 export interface MatchPresentation {
   state: DemoState;
@@ -9,6 +10,7 @@ export interface MatchPresentation {
   publicCards: Map<string, PublicCard>;
   influenceScores: string;
   diplomaticStates: string;
+  crystalInfluence: CrystalInfluence[];
 }
 
 /** Only the recipient's projection enters the renderer. Never reconstruct hidden decks. */
@@ -55,6 +57,11 @@ export function matchPresentation(observation: SeatObservation, catalog: readonl
       const seat = observation.factions.find(faction => faction.seatId === id);
       return seat ? [`${id === observation.recipient ? "You" : "Opponent"} · ${seat.displayName}: Influence ${seat.influenceRating} · Available ${seat.availableInfluence}${seat.temporaryInfluence ? ` (+${seat.temporaryInfluence} temporary)` : ""} · Power ${seat.power}`] : [];
     }).join("\n"),
+    crystalInfluence: [observation.recipient, other].flatMap(id => {
+      const seat = observation.factions.find(faction => faction.seatId === id);
+      return seat ? [{ seatId: seat.seatId, name: seat.displayName, seat: id === observation.recipient ? "player" as const : "opponent" as const,
+        rating: seat.influenceRating, available: seat.availableInfluence, applied: seat.appliedInfluence, temporary: seat.temporaryInfluence }] : [];
+    }),
     diplomaticStates: (observation.states ?? []).map(state => {
       const parties = state.parties.map(id => {
         const faction = observation.factions.find(seat => seat.seatId === id);

@@ -3,6 +3,7 @@ import type { CardPlacementPreview, VisualPlacementRequest } from "@b5/rules-api
 import { placementPose, visualCardPose } from "./placement-geometry";
 import type { MatchPresentation } from "./match-presentation";
 import type { LivePlacement } from "./live-placement";
+import { InfluenceCrystals } from "./influence-crystals";
 import type { TableGraphics } from "../table-graphics";
 import {
   ArcRotateCamera,
@@ -144,6 +145,7 @@ export class TablePreviewScreen {
   private live: LiveTableView | null = null;
   private quality: TableGraphics = "full";
   private liveStatus: TextBlock | null = null;
+  private influenceCrystals: InfluenceCrystals | null = null;
   private liveScores: TextBlock | null = null;
   private liveScorePanel: Rectangle | null = null;
   private liveActions: StackPanel | null = null;
@@ -197,8 +199,9 @@ export class TablePreviewScreen {
     if (!this.live || !this.liveActions || !this.liveStatus) return;
     this.liveStatus.text = this.live.summary ?? this.live.status.split("\n\n").slice(0, 2).join("\n");
     if (this.liveScores && this.liveScorePanel) {
-      this.liveScores.text = [this.live.presentation.influenceScores, this.live.presentation.diplomaticStates].filter(Boolean).join("\n");
-      this.liveScorePanel.height = `${92 + (this.live.presentation.diplomaticStates ? this.live.presentation.diplomaticStates.split("\n").length * 36 : 0)}px`;
+      this.liveScores.text = this.live.presentation.diplomaticStates;
+      this.liveScorePanel.isVisible = Boolean(this.live.presentation.diplomaticStates);
+      this.liveScorePanel.height = `${24 + (this.live.presentation.diplomaticStates ? this.live.presentation.diplomaticStates.split("\n").length * 36 : 0)}px`;
       this.liveScorePanel.width = `${Math.max(100, (this.canvas.clientWidth || 1280) - 312)}px`;
     }
     for (const child of [...this.liveActions.children]) child.dispose();
@@ -456,6 +459,8 @@ export class TablePreviewScreen {
     this.engine?.stopRenderLoop();
     this.engine?.onContextLostObservable.removeCallback(this.handleLost);
     this.ui?.dispose();
+    this.influenceCrystals?.dispose();
+    this.influenceCrystals = null;
     for (const counter of this.influenceCounters.values()) counter.dispose();
     this.influenceCounters.clear();
     for (const plaque of this.influencePlaques.values()) plaque.dispose();
@@ -719,6 +724,7 @@ export class TablePreviewScreen {
     if (this.shadowMap) this.shadowMap.refreshRate = RenderTargetTexture.REFRESHRATE_RENDER_ONCE;
 
     this.buildTable(scene);
+    this.influenceCrystals = new InfluenceCrystals(scene, this.quality === "reduced" ? "reduced" : "full");
     if (this.quality !== "reduced") this.starAmbience = new StarAmbience(scene);
     this.buildCards(scene, canvases, shadows);
     this.buildDivider(scene);
@@ -1223,6 +1229,7 @@ export class TablePreviewScreen {
     }
     this.advanceHover(this.state.reducedMotion ? 1000 : Math.min(dt, 64));
     this.station?.update(dt, this.state.reducedMotion);
+    this.influenceCrystals?.update(dt, this.state.reducedMotion);
     this.pulsePreviewBorder(dt);
     this.updateInfluenceCounters();
     this.starAmbience?.update(dt, this.starAmbienceEnabled, this.state.reducedMotion);
@@ -1392,6 +1399,10 @@ export class TablePreviewScreen {
   }
 
   private syncView(): void {
+    this.influenceCrystals?.sync(this.live?.presentation.crystalInfluence ?? [
+      { seatId: "preview-player", name: "You", seat: "player", rating: 4, available: 4, applied: 0, temporary: 0 },
+      { seatId: "preview-opponent", name: "Opponent", seat: "opponent", rating: 4, available: 4, applied: 0, temporary: 0 },
+    ], this.state?.reducedMotion ?? true);
     if (this.live) { this.refreshPlacement(); this.updateInfluenceCounters(); this.syncLiveControls(); return; }
     this.refreshPlacement();
     const state = this.state;

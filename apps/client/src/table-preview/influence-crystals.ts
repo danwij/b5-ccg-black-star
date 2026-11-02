@@ -1,0 +1,139 @@
+import { Color3, DynamicTexture, GlowLayer, Mesh, MeshBuilder, StandardMaterial, Vector3, type Scene } from "@babylonjs/core";
+
+export interface CrystalInfluence {
+  seatId: string;
+  name: string;
+  seat: "player" | "opponent";
+  rating: number;
+  available: number;
+  applied: number;
+  temporary: number;
+}
+
+export function crystalSlots(value: CrystalInfluence) {
+  const slots: Array<{ id: string; spent: boolean; temporary: boolean; position: Vector3 }> = [];
+  const direction = value.seat === "player" ? 1 : -1;
+  const position = (index: number, spent: boolean, temporary: boolean) => new Vector3(
+    direction * (-2.9 + (spent ? 1.25 : 0) + (index % 4) * 0.18),
+    0.18 + Math.floor(index / 16) * 0.14,
+    direction * (0.55 + Math.floor(index % 16 / 4) * 0.18 + (temporary ? -0.45 : 0)),
+  );
+  for (let index = 0; index < value.available + value.applied; index++) {
+    const spent = index < value.applied;
+    slots.push({ id: `${value.seatId}:${index}`, spent, temporary: false,
+      position: position(spent ? index : index - value.applied, spent, false) });
+  }
+  for (let index = 0; index < value.temporary; index++)
+    slots.push({ id: `${value.seatId}:temporary:${index}`, spent: false, temporary: true, position: position(index, false, true) });
+  return slots;
+}
+
+export function crystalLabel(value: CrystalInfluence): string {
+  return `${value.name}\n${value.available}/${value.rating}${value.temporary ? `  +${value.temporary} temp` : ""}\nAvailable     Spent`;
+}
+
+/** Persistent, depth-tested memory crystals; updates retarget existing meshes rather than replaying history. */
+export class InfluenceCrystals {
+  private readonly tokens = new Map<string, { mesh: Mesh; from: Vector3; target: Vector3; elapsed: number }>();
+  private readonly labels = new Map<string, { mesh: Mesh; texture: DynamicTexture; value: string }>();
+  private readonly bright: StandardMaterial;
+  private readonly dim: StandardMaterial;
+  private readonly temporary: StandardMaterial;
+  private readonly glow: GlowLayer | null;
+  private initialized = false;
+
+  constructor(private readonly scene: Scene, quality: "full" | "reduced" = "full", private readonly showLabels = true) {
+    const material = (name: string, color: Color3, emission: number) => {
+      const mat = new StandardMaterial(name, scene);
+      mat.diffuseColor = color; mat.emissiveColor = color.scale(emission);
+      mat.specularColor = new Color3(0.8, 0.95, 1); mat.specularPower = 80;
+      return mat;
+    };
+    this.bright = material("memory-crystal-lit", new Color3(0.18, 0.75, 1), 0.85);
+    this.dim = material("memory-crystal-spent", new Color3(0.12, 0.23, 0.3), 0.06);
+    this.temporary = material("memory-crystal-temporary", new Color3(0.9, 0.64, 0.18), 0.7);
+    this.glow = quality === "full" ? new GlowLayer("memory-crystal-glow", scene, { mainTextureFixedSize: 256, blurKernelSize: 16 }) : null;
+    if (this.glow) this.glow.intensity = 0.45;
+    if (this.glow) this.glow.customEmissiveColorSelector = (_mesh, _subMesh, material, result) => {
+      const color = material === this.bright ? this.bright.emissiveColor : material === this.temporary ? this.temporary.emissiveColor : Color3.Black();
+      result.set(color.r, color.g, color.b, 1);
+    };
+  }
+
+  sync(values: readonly CrystalInfluence[], reducedMotion: boolean): void {
+    const keep = new Set<string>();
+    for (const value of values) {
+      for (const slot of crystalSlots(value)) {
+        keep.add(slot.id);
+        let token = this.tokens.get(slot.id);
+        if (!token) {
+          const mesh = MeshBuilder.CreatePolyhedron(`memory-crystal:${slot.id}`, { type: 1, sizeX: 0.11, sizeY: 0.3, sizeZ: 0.1, flat: true }, this.scene);
+          mesh.isPickable = false;
+          mesh.rotation.set(0.85, this.tokens.size * 1.7, 0.25);
+          mesh.position.copyFrom(slot.position);
+          token = { mesh, from: slot.position.clone(), target: slot.position.clone(), elapsed: 500 };
+          this.tokens.set(slot.id, token);
+        }
+        if (!token.target.equals(slot.position)) {
+          token.from.copyFrom(token.mesh.position); token.target.copyFrom(slot.position); token.elapsed = 0;
+        }
+        token.mesh.material = slot.spent ? this.dim : slot.temporary ? this.temporary : this.bright;
+        if (slot.spent) this.glow?.removeIncludedOnlyMesh(token.mesh);
+        else this.glow?.addIncludedOnlyMesh(token.mesh);
+        if (!this.initialized || reducedMotion) { token.mesh.position.copyFrom(token.target); token.elapsed = 500; }
+      }
+      if (this.showLabels) this.syncLabel(value);
+    }
+    for (const [id, token] of this.tokens) if (!keep.has(id)) {
+      this.glow?.removeIncludedOnlyMesh(token.mesh); token.mesh.dispose(); this.tokens.delete(id);
+    }
+    for (const [id, label] of this.labels) if (!values.some(value => value.seatId === id)) {
+      label.texture.dispose(); label.mesh.dispose(false, true); this.labels.delete(id);
+    }
+    this.initialized = true;
+  }
+
+  update(dt: number, reducedMotion: boolean): void {
+    for (const token of this.tokens.values()) {
+      if (token.elapsed >= 500) continue;
+      token.elapsed = reducedMotion ? 500 : Math.min(500, token.elapsed + Math.max(0, dt));
+      const t = token.elapsed / 500, eased = t * t * (3 - 2 * t);
+      Vector3.LerpToRef(token.from, token.target, eased, token.mesh.position);
+      token.mesh.position.y += Math.sin(t * Math.PI) * 0.38;
+    }
+  }
+
+  private syncLabel(value: CrystalInfluence): void {
+    let label = this.labels.get(value.seatId);
+    if (!label) {
+      const mesh = MeshBuilder.CreatePlane(`crystal-score:${value.seatId}`, { width: 2.1, height: 0.7 }, this.scene);
+      mesh.billboardMode = Mesh.BILLBOARDMODE_ALL; mesh.isPickable = false;
+      const texture = new DynamicTexture(`crystal-score-text:${value.seatId}`, { width: 672, height: 224 }, this.scene, false);
+      texture.hasAlpha = true;
+      const material = new StandardMaterial(`crystal-score-material:${value.seatId}`, this.scene);
+      material.diffuseTexture = texture; material.useAlphaFromDiffuseTexture = true;
+      material.disableLighting = true; material.emissiveColor = Color3.White(); mesh.material = material;
+      label = { mesh, texture, value: "" }; this.labels.set(value.seatId, label);
+    }
+    const direction = value.seat === "player" ? 1 : -1;
+    label.mesh.position.set(-2.05 * direction, 0.23, value.seat === "player" ? 1.35 : -0.15);
+    const text = crystalLabel(value);
+    if (text === label.value) return;
+    label.value = text;
+    const ctx = label.texture.getContext() as CanvasRenderingContext2D;
+    ctx.clearRect(0, 0, 672, 224); ctx.textAlign = "center";
+    ctx.fillStyle = "#d7eaf6"; ctx.font = "26px Arial"; ctx.fillText(value.name, 336, 34, 650);
+    ctx.fillStyle = "#ffffff"; ctx.font = "bold 78px Arial"; ctx.fillText(`${value.available}/${value.rating}`, 336, 116);
+    ctx.fillStyle = "#a8d7ed"; ctx.font = "25px Arial";
+    ctx.fillText(value.seat === "player" ? "Available                 Spent" : "Spent                 Available", 336, 162);
+    if (value.temporary) { ctx.fillStyle = "#f3ce83"; ctx.fillText(`+${value.temporary} temporary`, 336, 202); }
+    label.texture.update(false);
+  }
+
+  dispose(): void {
+    for (const token of this.tokens.values()) token.mesh.dispose();
+    for (const label of this.labels.values()) { label.texture.dispose(); label.mesh.dispose(false, true); }
+    this.tokens.clear(); this.labels.clear(); this.glow?.dispose();
+    this.bright.dispose(); this.dim.dispose(); this.temporary.dispose();
+  }
+}

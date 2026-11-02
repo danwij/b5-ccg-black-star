@@ -46,6 +46,9 @@ describe("live match presentation", () => {
     expect(switched).not.toContain("Narn");
     input.factions[0]!.availableInfluence = 1;
     expect(matchPresentation(input, []).influenceScores).toContain("Influence 4 · Available 1 (+3 temporary)");
+    input.factions[0]!.appliedInfluence = 3;
+    expect(matchPresentation(input, []).crystalInfluence[0]).toMatchObject({ seatId: "you", seat: "player", rating: 4, available: 1, applied: 3, temporary: 3 });
+    expect(matchPresentation(input, [], "third").crystalInfluence[1]?.seatId).toBe("third");
   });
   it("cancels a loading renderer before it can acquire the canvas", async () => {
     let resolve!: (value: Map<string, HTMLCanvasElement>) => void;
