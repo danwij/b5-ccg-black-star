@@ -1,6 +1,6 @@
 import type { OwnerCardFace } from "@b5/card-catalog/face";
 import type { PublicCard, SeatObservation } from "@b5/rules-api";
-import { ownerFaceFromPublic } from "../public-card-face";
+import { matchCardFace } from "../public-card-face";
 import { createDemoState, type DemoCard, type DemoState } from "./demo-state";
 
 export interface MatchPresentation {
@@ -21,9 +21,8 @@ export function matchPresentation(observation: SeatObservation, catalog: readonl
     if (card.controllerSeat !== observation.recipient && card.controllerSeat !== other && !card.uncontrolledGlobal) continue;
     if (!["hand", "innerCircle", "support", "conflict", "agenda"].includes(card.zone)) continue;
     if (card.zone === "hand" && card.controllerSeat !== observation.recipient) continue;
-    const source = !card.hidden ? catalog.find(face => face.id === card.definitionId) : undefined;
-    const effective = ownerFaceFromPublic(card, observation.factions.find(seat => seat.seatId === card.controllerSeat)?.race ?? null);
-    const face = { ...effective, id: card.viewRef, imageFile: source?.imageFile ?? null, printingId: source?.printingId ?? 0 };
+    const effective = matchCardFace(card, catalog, observation.factions.find(seat => seat.seatId === card.controllerSeat)?.race ?? null);
+    const face = { ...effective, id: card.viewRef };
     if (!card.hidden) faces.push(face);
     publicCards.set(card.viewRef, card);
     const seat = card.controllerSeat === observation.recipient ? "player" : "opponent";

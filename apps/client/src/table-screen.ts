@@ -4,7 +4,7 @@ import type { ChatMessageView } from "@b5/protocol";
 import type { SeatObservation } from "@b5/rules-api";
 import { ambassadorFaceForSeat, loadAmbassadorPortrait } from "./ambassador-portrait";
 import { composeCard } from "./card-view";
-import { ownerFaceFromPublic } from "./public-card-face";
+import { matchCardFace } from "./public-card-face";
 import {
   hitTable,
   layoutMatchTable,
@@ -220,7 +220,7 @@ export class TableScreen {
         this.chrome.addChild(glow);
       }
       const face = await composeCard(
-        ownerFaceFromPublic(entry.card, raceBySeat.get(entry.card.controllerSeat) ?? null),
+        matchCardFace(entry.card, catalog, raceBySeat.get(entry.card.controllerSeat) ?? null),
         entry.w,
         () => this.handlers.onRender?.(),
       );

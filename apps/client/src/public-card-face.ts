@@ -6,6 +6,14 @@ function titleCase(value: string | undefined): string {
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
+/** Keep effective public text/stats while resolving the exact printed artwork. */
+export function matchCardFace(card: PublicCard, catalog: readonly OwnerCardFace[], race: string | null = null): OwnerCardFace {
+  const face = ownerFaceFromPublic(card, race);
+  if (card.hidden) return face;
+  const source = catalog.find(entry => entry.id === card.definitionId || (card.definitionId && entry.definitionIds?.includes(card.definitionId)));
+  return { ...face, imageFile: source?.imageFile ?? null, printingId: source?.printingId ?? 0 };
+}
+
 /**
  * Map an authorized public/hand card into the shared OwnerCardFace shape used by composeCard.
  * Search/catalog and the match table both render through the same face composer.

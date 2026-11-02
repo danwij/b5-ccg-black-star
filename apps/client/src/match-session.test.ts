@@ -1,14 +1,26 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { starterDeck } from "@b5/card-catalog";
 import { GameGateway } from "../../server/src/gateway";
 import { MemoryMatchStore } from "../../server/src/store";
 import { layoutMatchTable } from "./table-layout";
+import { MatchSession } from "./match-session";
 
 /**
  * Exercise the same practice steps the browser MatchSession sends, then prove the
  * duel table layout can place own hand below own board with one facing opponent.
  */
 describe("practice table handoff", () => {
+  it("sends both chosen decks and does not auto-submit the old fixture deck", async () => {
+    const session = new MatchSession();
+    const send = vi.fn();
+    Reflect.set(session, "beginSession", async () => {});
+    Reflect.set(session, "send", send);
+    await session.startPractice("minbari-fleets", "centauri-shadows");
+    expect(send).toHaveBeenCalledWith({ type: "createPractice", displayName: "Player", playerDeckId: "minbari-fleets", computerDeckId: "centauri-shadows" });
+    Reflect.set(session, "lobby", { practice: true, lab: false });
+    await session.advancePracticeSetup();
+    expect(send).toHaveBeenCalledTimes(1);
+  });
   it("layouts a duel table from a live practice projection", async () => {
     const gateway = new GameGateway(new MemoryMatchStore());
     const human = gateway.openSession("Player");

@@ -27,7 +27,7 @@ export class HomeScreen {
     y += 48;
 
     const blurb = new Text({
-      text: "Practice versus a scripted seat, host a private 2-player table, inspect card mechanics, or browse the catalog. 3D Table Preview is a visual demo without gameplay rules.",
+      text: "Choose both decks and practice against the computer, host a private table, inspect card mechanics, or browse the catalog. 3D Table Preview is a visual demo without gameplay rules.",
       style: { fill: "#c8d2c4", fontFamily: "Georgia, serif", fontSize: 16, wordWrap: true, wordWrapWidth: panelW },
     });
     blurb.x = x;
@@ -36,7 +36,7 @@ export class HomeScreen {
     y += blurb.height + 20;
 
     const entries = [
-      { id: "menu:practice", label: "Practice versus scripted seat" },
+      { id: "menu:practice", label: "Practice against computer" },
       { id: "menu:host", label: "Host private table" },
       { id: "menu:join", label: "Join with code" },
       { id: "menu:catalog", label: "Card catalog" },

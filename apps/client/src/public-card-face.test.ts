@@ -1,8 +1,17 @@
 import { describe, expect, it } from "vitest";
 import type { PublicCard } from "@b5/rules-api";
-import { ownerFaceFromPublic } from "./public-card-face";
+import { matchCardFace, ownerFaceFromPublic } from "./public-card-face";
 
 describe("ownerFaceFromPublic", () => {
+  it("resolves exact printing aliases without replacing effective card text or exposing hidden art", () => {
+    const card = { viewRef: "visible", definitionId: "published.sinclair", name: "Sinclair", primaryType: "character", marks: {}, text: "Effective rules", abilities: { diplomacy: 7 }, hidden: false } as PublicCard;
+    const source = { ...ownerFaceFromPublic(card), id: "owner:731", definitionIds: ["published.sinclair"], printingId: 731, imageFile: "sinclair.webp", rulesText: "Old text" };
+    const face = matchCardFace(card, [source]);
+    expect(face.imageFile).toBe("sinclair.webp"); expect(face.printingId).toBe(731);
+    expect(face.rulesText).toBe("Effective rules"); expect(face.abilities.diplomacy).toBe(7);
+    expect(matchCardFace({ ...card, hidden: true }, [source]).imageFile).toBeNull();
+    expect(matchCardFace({ ...card, definitionId: "unrelated" }, [source]).imageFile).toBeNull();
+  });
   it("builds a composeable face from a projected hand card", () => {
     const card = {
       viewRef: "inst-1",

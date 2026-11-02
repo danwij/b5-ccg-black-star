@@ -104,6 +104,8 @@ export interface CardRuling {
 }
 
 export interface OwnerCardFace {
+  /** Exact rules-definition aliases for this printing's artwork. */
+  definitionIds?: string[];
   rulings?: CardRuling[];
   id: string;
   printingId: number;

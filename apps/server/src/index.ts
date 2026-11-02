@@ -2,16 +2,21 @@ import { createReadStream, existsSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { basename, extname, join, normalize } from "node:path";
 import { loadOwnerCatalog } from "@b5/card-catalog/owner";
+import { catalogMap } from "@b5/card-catalog";
 import { summarizeMechanic } from "@b5/card-catalog/mechanic";
 import { WebSocketServer } from "ws";
 import type { ClientMessage } from "@b5/protocol";
 import { GameGateway } from "./gateway";
 import { SqliteMatchStore } from "./sqlite-match-store";
 import { visualPlacement } from "./visual-placement";
+import { practiceDeckSummaries } from "./practice-decks";
 
 const root = process.cwd();
 const ownerCatalog = loadOwnerCatalog(join(root, "data.sqlite"), join(root, "card_images"));
-const ownerCards = ownerCatalog.cards;
+const artworkAliases = new Map<string, string[]>();
+for (const definition of catalogMap().values()) for (const printing of definition.printingIds)
+  artworkAliases.set(printing, [...(artworkAliases.get(printing) ?? []), definition.id]);
+const ownerCards = ownerCatalog.cards.map(card => ({ ...card, definitionIds: artworkAliases.get(card.id) }));
 const matchDbPath = process.env.MATCH_DB_PATH ?? join(root, "matches.sqlite");
 const clientDist = process.env.CLIENT_DIST ?? join(root, "apps/client/dist");
 const store = new SqliteMatchStore(matchDbPath);
@@ -87,6 +92,11 @@ const gateway = new GameGateway(store);
 const sockets = new Map<string, Set<import("ws").WebSocket>>();
 
 const server = createServer((request, response) => {
+  if (request.method === "GET" && request.url === "/practice/decks") {
+    response.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
+    response.end(JSON.stringify(practiceDeckSummaries()));
+    return;
+  }
   if (request.method === "POST" && request.url === "/lab/placement") {
     const chunks: Buffer[] = [];
     let size = 0;

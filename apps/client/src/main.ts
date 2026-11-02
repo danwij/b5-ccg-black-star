@@ -7,14 +7,16 @@ import { HomeScreen } from "./home-screen";
 import { LobbyScreen } from "./lobby-screen";
 import { MechanicLabScreen, type LabStartRequest } from "./mechanic-lab-screen";
 import { MatchSession } from "./match-session";
-import { ownerFaceFromPublic } from "./public-card-face";
+import { matchCardFace } from "./public-card-face";
 import type { ChatChannelId } from "./table-layout";
 import { TableScreen } from "./table-screen";
 import { graphicsLabel, loadTableGraphics, nextTableGraphics, saveTableGraphics } from "./table-graphics";
 import { liveMatchView } from "./table-preview/live-match-view";
 import type { TablePreviewScreen } from "./table-preview/table-preview-screen";
+import { PracticeSetupScreen } from "./practice-setup-screen";
+import type { PracticeDeckSummary } from "@b5/protocol";
 
-type AppMode = "home" | "catalog" | "lab" | "lobby" | "table" | "preview";
+type AppMode = "home" | "practice" | "catalog" | "lab" | "lobby" | "table" | "preview";
 
 interface PreviewScreen {
   resize(width: number, height: number): void;
@@ -63,6 +65,7 @@ let bridgeField: HTMLTextAreaElement | null = null;
 let inspectFace: OwnerCardFace | null = null;
 
 const home = new HomeScreen();
+const practiceSetup = new PracticeSetupScreen({ onBack: () => void setMode("home"), onStart: (player, computer) => void startSelectedPractice(player, computer), onChange: () => void refresh() });
 const lobby = new LobbyScreen();
 let table: TableScreen | null = null;
 let session: MatchSession | null = null;
@@ -111,9 +114,7 @@ function inspectMatchCard(viewRef: string): void {
   const observation = session?.observation;
   const card = [...(observation?.hand ?? []), ...(observation?.cards ?? [])].find(card => card.viewRef === viewRef);
   if (!observation || !card || card.hidden) return;
-  const face = ownerFaceFromPublic(card, observation.factions.find(seat => seat.seatId === card.controllerSeat)?.race ?? null);
-  const source = catalog.find(entry => entry.id === card.definitionId);
-  void openInspector({ ...face, imageFile: source?.imageFile ?? null, printingId: source?.printingId ?? 0 });
+  void openInspector(matchCardFace(card, catalog, observation.factions.find(seat => seat.seatId === card.controllerSeat)?.race ?? null));
 }
 
 function performLiveAction(id: string): void {
@@ -278,8 +279,7 @@ function ensureTable(): TableScreen {
         observation.cards.find((entry) => entry.viewRef === viewRef);
       if (!card) return;
       const race = observation.factions.find((faction) => faction.seatId === card.controllerSeat)?.race ?? null;
-      const fromCatalog = card.definitionId ? catalog.find((entry) => entry.id === card.definitionId) : undefined;
-      void openInspector(fromCatalog ?? ownerFaceFromPublic(card, race));
+      void openInspector(matchCardFace(card, catalog, race));
     },
     onRender: () => paint(),
     onGraphics: () => changeGraphics(),
@@ -440,7 +440,7 @@ async function refresh(): Promise<void> {
     stage.addChild(home.root);
     a11y.replaceChildren();
     const practiceBtn = document.createElement("button");
-    practiceBtn.textContent = "Practice versus scripted seat";
+    practiceBtn.textContent = "Practice against computer";
     practiceBtn.addEventListener("click", () => void startPractice());
     const hostBtn = document.createElement("button");
     hostBtn.textContent = "Host private table";
@@ -470,6 +470,24 @@ async function refresh(): Promise<void> {
     }
     paint();
     return;
+  }
+
+  if (mode === "practice") {
+    const focused = document.activeElement instanceof HTMLElement ? document.activeElement.dataset.practiceAction : undefined;
+    practiceSetup.show(width, height, statusMessage);
+    stage.addChild(practiceSetup.root);
+    a11y.replaceChildren();
+    const description = document.createElement("div"); description.textContent = practiceSetup.selectionDescription(); a11y.append(description);
+    for (const action of practiceSetup.getActions()) {
+      const button = document.createElement("button"); button.textContent = action.label; button.disabled = action.disabled;
+      button.dataset.practiceAction = action.id;
+      button.setAttribute("aria-label", action.id.startsWith("player:") ? `Your deck: ${action.label}` : action.id.startsWith("computer:") ? `Computer deck: ${action.label}` : action.label);
+      button.addEventListener("click", () => practiceSetup.perform(action.id));
+      button.addEventListener("focus", () => { if (focused !== action.id) practiceSetup.focus(action.id); });
+      a11y.append(button);
+      if (focused === action.id) button.focus({ preventScroll: true });
+    }
+    paint(); return;
   }
 
   if (mode === "catalog") {
@@ -604,7 +622,7 @@ async function refresh(): Promise<void> {
     }
     for (const card of [...session.observation.cards.filter(card => (card.zone === "hand" || card.zone === "deck") && !card.hidden), ...(session.observation.pending?.decision?.kind === "hand-discard" ? session.observation.hand : [])]) {
       const inspect = document.createElement("button"); inspect.textContent = "Inspect " + card.name;
-      inspect.addEventListener("click", () => { const race = session?.observation?.factions.find(seat => seat.seatId === card.controllerSeat)?.race ?? null; void openInspector(catalog.find(face => face.id === card.definitionId) ?? ownerFaceFromPublic(card, race)); });
+      inspect.addEventListener("click", () => inspectMatchCard(card.viewRef));
       a11y.append(inspect);
     }
     for (const action of choiceObservation.legalActions) {
@@ -621,6 +639,7 @@ async function refresh(): Promise<void> {
 }
 
 async function setMode(next: AppMode): Promise<void> {
+  if (next === "table") practiceSetup.busy = false;
   if (mode === "table" && next !== "table") disposeLiveTable();
   if (mode === "catalog" && next !== "catalog") catalogScreen.deactivate();
   if (mode === "lab" && next !== "lab") labScreen.deactivate();
@@ -644,6 +663,7 @@ function bindSessionListeners(): MatchSession {
       void refresh();
     },
     onError: (message) => {
+      if (mode === "practice") practiceSetup.busy = false;
       statusMessage = message;
       void refresh();
     },
@@ -686,16 +706,31 @@ async function startLab(request: LabStartRequest): Promise<void> {
 }
 
 async function startPractice(): Promise<void> {
+  statusMessage = "";
+  await setMode("practice");
+  if (practiceSetup.loaded) return;
+  try {
+    const response = await fetch("/practice/decks");
+    if (!response.ok) throw new Error("Could not load practice decks. Go back and try again.");
+    practiceSetup.setDecks(await response.json() as PracticeDeckSummary[]);
+  } catch (error) { statusMessage = error instanceof Error ? error.message : "Could not load decks."; }
+  if (mode === "practice") await refresh();
+}
+
+async function startSelectedPractice(playerDeckId: string, computerDeckId: string): Promise<void> {
+  if (practiceSetup.busy) return;
   disposeSession();
+  practiceSetup.busy = true;
   statusMessage = "Opening practice session…";
-  await setMode("lobby");
+  await refresh();
   session = bindSessionListeners();
   try {
-    await session.startPractice("Player", "Human");
+    await session.startPractice(playerDeckId, computerDeckId);
   } catch (error) {
+    practiceSetup.busy = false;
     statusMessage = error instanceof Error ? error.message : "Could not start practice.";
     disposeSession();
-    await setMode("home");
+    await setMode("practice");
   }
 }
 
@@ -755,6 +790,7 @@ function pointerToLocal(event: PointerEvent): { x: number; y: number } {
 canvas.addEventListener("pointerdown", (event) => {
   if (inspectFace) return;
   const point = pointerToLocal(event);
+  if (mode === "practice") { practiceSetup.hit(point.x, point.y); return; }
   if (mode === "catalog") {
     catalogScreen.handlePointerDown(point, event, canvas);
     return;

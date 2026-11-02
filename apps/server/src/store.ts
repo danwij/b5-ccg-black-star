@@ -7,6 +7,7 @@ export interface PersistedLobbySeat {
   race: string;
   designations?: string[];
   controller: "human" | "computer";
+  computerPolicy?: "heuristic";
 }
 
 export interface PersistedMatch {

@@ -6,6 +6,16 @@ export interface SessionToken {
   displayName: string;
 }
 
+export interface PracticeDeckSummary {
+  id: string;
+  title: string;
+  race: string;
+  description: string;
+  cardCount: number;
+  opening: string[];
+  unavailableReason: string | null;
+}
+
 /** All-table chat, or a whisper to one human seat. */
 export type ChatChannel = "all" | { dm: string };
 
@@ -16,6 +26,7 @@ export type VoiceSignalPayload =
 
 export type ClientMessage =
   | { type: "authenticate"; token: string }
+  | { type: "createPractice"; displayName: string; playerDeckId: string; computerDeckId: string }
   | { type: "createLobby"; displayName: string; race: string; designations?: string[]; practice?: boolean; privateRoom?: boolean }
   | {
       type: "createLab";

@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { randomInt, randomUUID } from "node:crypto";
 import {
   assertPlayableRace,
   catalogMap,
@@ -7,13 +7,14 @@ import {
   starterDeck,
 } from "@b5/card-catalog";
 import { summarizeMechanic } from "@b5/card-catalog/mechanic";
-import { Engine, LegalPassAgent, type LabPlacement } from "@b5/engine-kernel";
+import { Engine, HeuristicAgent, LegalPassAgent, type LabPlacement } from "@b5/engine-kernel";
 import type { ClientMessage, LobbyView, ServerMessage } from "@b5/protocol";
 import type { DeckList, FactionSetup, MatchCommand } from "@b5/rules-api";
 import { ALTERNATE_FACTION_POWER, CRUSADE_EXPANSION, ENGINE_EDITION, TOURNAMENT_FORMAT } from "@b5/rules-variants";
 import { PHASE3_SELECTION, PRODUCT_REGISTRY, resolvePackages } from "@b5/rules-original";
 import { ChatRoom, parseIceServers } from "./chat-room";
 import type { MatchStore, PersistedLobbySeat } from "./store";
+import { createPracticeEngine } from "./practice-decks";
 
 interface SeatRecord {
   token: string;
@@ -22,6 +23,7 @@ interface SeatRecord {
   race: string;
   designations: string[];
   controller: "human" | "computer";
+  computerPolicy?: "heuristic";
   acknowledged: boolean;
   deck: DeckList | null;
 }
@@ -52,6 +54,8 @@ function shortCode(): string {
 }
 
 export class GameGateway {
+  private readonly computerRuns = new WeakMap<LobbyRecord, Promise<void>>();
+  private readonly heuristic = new HeuristicAgent(catalogMap().values());
   private sessions = new Map<string, { token: string; displayName: string }>();
   private lobbies = new Map<string, LobbyRecord>();
   private tokenLobby = new Map<string, string>();
@@ -102,7 +106,21 @@ export class GameGateway {
     if (!session) {
       return { direct: [{ type: "error", code: "auth", message: "Authenticate before using the table." }], projections: [] };
     }
-    if (message.type === "createLab") {
+    if (message.type === "createPractice") {
+      try {
+        const prepared = createPracticeEngine(message.playerDeckId, message.computerDeckId, message.displayName || session.displayName, randomInt(0x7fffffff));
+        const seats: SeatRecord[] = prepared.setups.map((setup, index) => ({ ...setup,
+          token: index === 0 ? session.token : `computer-${randomUUID()}`, controller: index === 0 ? "human" : "computer",
+          computerPolicy: index === 1 ? "heuristic" : undefined, acknowledged: true, deck: prepared.decks[index]!.deck }));
+        const lobby: LobbyRecord = { id: randomUUID(), seats, engine: prepared.engine, matchId: prepared.engine.state.matchId,
+          privateCode: null, practice: true, lab: false, chat: new ChatRoom(), voiceMuted: new Map() };
+        this.lobbies.set(lobby.id, lobby);
+        for (const seat of seats) this.tokenLobby.set(seat.token, lobby.id);
+        await this.persist(lobby);
+      } catch (error) {
+        return { direct: [{ type: "error", code: "practice", message: error instanceof Error ? error.message : "Could not start practice." }], projections: [] };
+      }
+    } else if (message.type === "createLab") {
       try {
         const lobby = await this.createLab(session.token, message);
         direct.push({ type: "lobby", lobby: this.lobbyView(lobby, session.token) });
@@ -217,7 +235,6 @@ export class GameGateway {
         version: result.version,
       });
       await this.persist(lobby);
-      await this.runComputers(lobby);
     } else if (message.type === "requestSnapshot" || message.type === "spectate") {
       let lobby = [...this.lobbies.values()].find((entry) => entry.matchId === message.matchId);
       if (!lobby) {
@@ -257,6 +274,10 @@ export class GameGateway {
       return this.handleSocial(session.token, message);
     }
     const lobby = this.lobbyFor(session.token);
+    if (lobby) {
+      try { await this.runComputers(lobby); }
+      catch (error) { direct.push({ type: "error", code: "computer", message: error instanceof Error ? error.message : "Computer could not finish its decision. Reconnect to retry." }); }
+    }
     if (lobby) direct.push({ type: "lobby", lobby: this.lobbyView(lobby, session.token) });
     return { direct, projections: lobby ? this.projections(lobby) : [] };
   }
@@ -577,28 +598,42 @@ export class GameGateway {
   }
 
   private async runComputers(lobby: LobbyRecord): Promise<void> {
+    const running = this.computerRuns.get(lobby);
+    if (running) return running;
+    const run = this.advanceComputers(lobby);
+    this.computerRuns.set(lobby, run);
+    try { await run; } finally { this.computerRuns.delete(lobby); }
+  }
+
+  private async advanceComputers(lobby: LobbyRecord): Promise<void> {
     const engine = lobby.engine;
     if (!engine) return;
-    for (let guard = 0; guard < 8; guard += 1) {
+    for (let guard = 0; guard < 1024; guard += 1) {
       const pending = engine.state.pending;
       if (!pending) return;
       const seat = lobby.seats.find((entry) => entry.seatId === pending.chooserSeat);
       if (!seat || seat.controller !== "computer") return;
       const observation = engine.project(seat.seatId);
-      const agent = new LegalPassAgent();
-      const decision = await agent.decide({
+      const agent = seat.computerPolicy === "heuristic" ? this.heuristic : new LegalPassAgent();
+      const decision = await agent.decide(structuredClone({
         observation,
         decision: observation.pending?.decision ?? null,
         rememberedEvents: observation.log,
-        budget: { maxSteps: 10, deadlineMs: 20 },
-      });
-      engine.apply(seat.seatId, {
+        budget: { maxSteps: 10, deadlineMs: 1000 },
+      }));
+      const current = engine.project(seat.seatId);
+      if (current.version !== observation.version || current.pending?.decisionId !== observation.pending?.decisionId) continue;
+      const result = engine.apply(seat.seatId, {
         ...decision.command,
         commandId: `computer-${engine.state.version}-${guard}`,
         matchId: engine.state.matchId,
       });
+      if (!result.ok) throw new Error(`Computer decision rejected: ${result.error?.message ?? "Unknown error"}. Reconnect to retry.`);
       await this.persist(lobby);
+      if (guard % 32 === 31) await new Promise<void>(resolve => setImmediate(resolve));
     }
+    if (lobby.seats.some(seat => seat.controller === "computer" && seat.seatId === engine.state.pending?.chooserSeat))
+      throw new Error("Computer reached its decision limit. Reconnect to continue.");
   }
 
   private async persist(lobby: LobbyRecord): Promise<void> {
@@ -610,6 +645,7 @@ export class GameGateway {
       race: seat.race,
       designations: seat.designations,
       controller: seat.controller,
+      computerPolicy: seat.computerPolicy,
     }));
     await this.store.save({
       matchId: lobby.matchId,
@@ -669,6 +705,7 @@ export class GameGateway {
       race: seat.race,
       designations: seat.designations ?? [],
       controller: seat.controller,
+      computerPolicy: seat.computerPolicy,
       acknowledged: true,
       deck: null,
     }));
@@ -683,7 +720,7 @@ export class GameGateway {
       chat: new ChatRoom(),
       voiceMuted: new Map(),
     };
-    const manifest = resolvePackages(PHASE3_SELECTION, PRODUCT_REGISTRY, { cardSemanticsHash: "sample-enabled" });
+    const manifest = saved.snapshot.manifest;
     const setups: FactionSetup[] = seats.map((seat) => ({
       seatId: seat.seatId,
       race: seat.race,
@@ -741,7 +778,7 @@ export class GameGateway {
       status: lobby.engine?.state.status === "finished" ? "finished" : lobby.engine?.state.status === "playing" ? "playing" : "open",
       matchId: lobby.matchId,
       manifestHash: lobby.engine?.state.manifest.manifestHash ?? null,
-      rulesTitle: "Published original + Phase 3 politics modules",
+      rulesTitle: lobby.seats.some(seat => seat.computerPolicy === "heuristic") ? "Published original · saved deck modules" : "Published original + Phase 3 politics modules",
       privateCode: lobby.privateCode,
       practice: lobby.practice,
       lab: lobby.lab,
