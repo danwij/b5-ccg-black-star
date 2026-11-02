@@ -1,4 +1,4 @@
-import { Color3, DynamicTexture, GlowLayer, Mesh, MeshBuilder, StandardMaterial, TransformNode, Vector3, type Scene } from "@babylonjs/core";
+import { Color3, DynamicTexture, Mesh, MeshBuilder, RawTexture, StandardMaterial, Texture, TransformNode, Vector3, type Scene } from "@babylonjs/core";
 import { viewPoint, type CameraFrame } from "./poses";
 
 export function crystalColumnSlot(seat: "player" | "opponent", camera: CameraFrame, width: number, height: number) {
@@ -22,9 +22,9 @@ export interface CrystalInfluence {
 export function crystalSlots(value: CrystalInfluence) {
   const slots: Array<{ id: string; spent: boolean; temporary: boolean; position: Vector3 }> = [];
   const position = (index: number, spent: boolean, temporary: boolean) => new Vector3(
-    0.85 - (spent ? 1.25 : 0) - (index % 4) * 0.18,
+    0.85 - (spent ? 1.25 : 0) - (index % 4) * 0.22,
     0.18 + Math.floor(index / 16) * 0.14,
-    -0.3 + Math.floor(index % 16 / 4) * 0.18 + (temporary ? -0.45 : 0),
+    -0.3 + Math.floor(index % 16 / 4) * 0.22 + (temporary ? -0.45 : 0),
   );
   for (let index = 0; index < value.available + value.applied; index++) {
     const spent = index < value.applied;
@@ -48,25 +48,32 @@ export class InfluenceCrystals {
   private readonly bright: StandardMaterial;
   private readonly dim: StandardMaterial;
   private readonly temporary: StandardMaterial;
-  private readonly glow: GlowLayer | null;
+  private readonly shimmerTexture: RawTexture;
+  private readonly shimmerEnabled: boolean;
+  private shimmerTime = 0;
   private initialized = false;
 
   constructor(private readonly scene: Scene, quality: "full" | "reduced" = "full", private readonly showLabels = true) {
     const material = (name: string, color: Color3, emission: number) => {
       const mat = new StandardMaterial(name, scene);
       mat.diffuseColor = color; mat.emissiveColor = color.scale(emission);
-      mat.specularColor = new Color3(0.8, 0.95, 1); mat.specularPower = 80;
+      mat.specularColor = new Color3(0.22, 0.28, 0.32); mat.specularPower = 48;
       return mat;
     };
-    this.bright = material("memory-crystal-lit", new Color3(0.18, 0.75, 1), 0.85);
-    this.dim = material("memory-crystal-spent", new Color3(0.12, 0.23, 0.3), 0.06);
-    this.temporary = material("memory-crystal-temporary", new Color3(0.9, 0.64, 0.18), 0.7);
-    this.glow = quality === "full" ? new GlowLayer("memory-crystal-glow", scene, { mainTextureFixedSize: 256, blurKernelSize: 16 }) : null;
-    if (this.glow) this.glow.intensity = 0.45;
-    if (this.glow) this.glow.customEmissiveColorSelector = (_mesh, _subMesh, material, result) => {
-      const color = material === this.bright ? this.bright.emissiveColor : material === this.temporary ? this.temporary.emissiveColor : Color3.Black();
-      result.set(color.r, color.g, color.b, 1);
-    };
+    this.bright = material("memory-crystal-lit", new Color3(0.24, 0.46, 0.62), 0.12);
+    this.dim = material("memory-crystal-spent", new Color3(0.12, 0.18, 0.23), 0);
+    this.temporary = material("memory-crystal-temporary", new Color3(0.55, 0.4, 0.19), 0.12);
+    // A narrow inner vein lights the face, without bloom washing out neighbouring crystals.
+    const pixels = new Uint8Array(32 * 64 * 4);
+    for (let y = 0; y < 64; y++) for (let x = 0; x < 32; x++) {
+      const core = Math.exp(-Math.pow((x - 15.5) / 4, 2) - Math.pow((y - 31.5) / 23, 2));
+      const offset = (y * 32 + x) * 4;
+      pixels[offset] = pixels[offset + 1] = pixels[offset + 2] = Math.round(core * 255);
+      pixels[offset + 3] = 255;
+    }
+    this.shimmerTexture = RawTexture.CreateRGBATexture(pixels, 32, 64, scene, false, false, Texture.BILINEAR_SAMPLINGMODE);
+    this.bright.emissiveTexture = this.temporary.emissiveTexture = this.shimmerTexture;
+    this.shimmerEnabled = quality === "full";
   }
 
   sync(values: readonly CrystalInfluence[], reducedMotion: boolean): void {
@@ -82,10 +89,10 @@ export class InfluenceCrystals {
         keep.add(slot.id);
         let token = this.tokens.get(slot.id);
         if (!token) {
-          const mesh = MeshBuilder.CreatePolyhedron(`memory-crystal:${slot.id}`, { type: 1, sizeX: 0.11, sizeY: 0.3, sizeZ: 0.1, flat: true }, this.scene);
+          const mesh = MeshBuilder.CreatePolyhedron(`memory-crystal:${slot.id}`, { type: 1, sizeX: 0.065, sizeY: 0.19, sizeZ: 0.06, flat: true }, this.scene);
           mesh.isPickable = false;
           mesh.parent = group.root;
-          mesh.rotation.set(0.85, this.tokens.size * 1.7, 0.25);
+          mesh.rotation.set(0.3, this.tokens.size * 1.7, 0.12);
           mesh.position.copyFrom(slot.position);
           token = { mesh, from: slot.position.clone(), target: slot.position.clone(), elapsed: 500 };
           this.tokens.set(slot.id, token);
@@ -94,14 +101,12 @@ export class InfluenceCrystals {
           token.from.copyFrom(token.mesh.position); token.target.copyFrom(slot.position); token.elapsed = 0;
         }
         token.mesh.material = slot.spent ? this.dim : slot.temporary ? this.temporary : this.bright;
-        if (slot.spent) this.glow?.removeIncludedOnlyMesh(token.mesh);
-        else this.glow?.addIncludedOnlyMesh(token.mesh);
         if (!this.initialized || reducedMotion) { token.mesh.position.copyFrom(token.target); token.elapsed = 500; }
       }
       if (this.showLabels) this.syncLabel(value);
     }
     for (const [id, token] of this.tokens) if (!keep.has(id)) {
-      this.glow?.removeIncludedOnlyMesh(token.mesh); token.mesh.dispose(); this.tokens.delete(id);
+      token.mesh.dispose(); this.tokens.delete(id);
     }
     for (const [id, label] of this.labels) if (!values.some(value => value.seatId === id)) {
       label.texture.dispose(); label.mesh.dispose(false, true); this.labels.delete(id);
@@ -113,6 +118,10 @@ export class InfluenceCrystals {
   }
 
   update(dt: number, reducedMotion: boolean): void {
+    if (!reducedMotion && this.shimmerEnabled) this.shimmerTime += Math.min(Math.max(dt, 0), 100);
+    const shimmer = reducedMotion || !this.shimmerEnabled ? 0.12 : 0.12 + Math.sin(this.shimmerTime / 1700) * 0.025;
+    this.bright.diffuseColor.scaleToRef(shimmer, this.bright.emissiveColor);
+    this.temporary.diffuseColor.scaleToRef(shimmer, this.temporary.emissiveColor);
     for (const token of this.tokens.values()) {
       if (token.elapsed >= 500) continue;
       token.elapsed = reducedMotion ? 500 : Math.min(500, token.elapsed + Math.max(0, dt));
@@ -161,7 +170,7 @@ export class InfluenceCrystals {
   dispose(): void {
     for (const token of this.tokens.values()) token.mesh.dispose();
     for (const label of this.labels.values()) { label.texture.dispose(); label.mesh.dispose(false, true); }
-    this.tokens.clear(); this.labels.clear(); this.glow?.dispose();
+    this.tokens.clear(); this.labels.clear(); this.shimmerTexture.dispose();
     for (const group of this.roots.values()) group.root.dispose();
     this.roots.clear();
     this.bright.dispose(); this.dim.dispose(); this.temporary.dispose();

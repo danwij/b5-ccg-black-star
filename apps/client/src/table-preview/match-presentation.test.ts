@@ -18,6 +18,54 @@ function observation(): SeatObservation {
   } as unknown as SeatObservation;
 }
 describe("live match presentation", () => {
+  it("keeps unchanged cards visible while a changed face renders", async () => {
+    let resolve!: (value: Map<string, HTMLCanvasElement>) => void;
+    const render = vi.spyOn(cardTextures, "renderFaceCanvases").mockImplementation(() => new Promise(done => { resolve = done; }));
+    try {
+      const view = new TablePreviewScreen({} as HTMLCanvasElement, { onExit() {}, onAccessibility() {}, onContextLost() {} });
+      const initial = matchPresentation(observation(), []);
+      Reflect.set(view, "state", initial.state); Reflect.set(view, "scene", {});
+      for (const face of initial.faces) Reflect.get(view, "faces").set(face.id, face);
+      const root = { dispose: vi.fn(), setEnabled: vi.fn() };
+      Reflect.get(view, "nodes").set("ambassador", { root });
+      Reflect.set(view, "buildCards", vi.fn()); Reflect.set(view, "applyPose", vi.fn());
+      const changed = observation(); changed.cards[1]!.text = "Changed effective text";
+      const next = matchPresentation(changed, []);
+      const pending = view.updateLive({ presentation: next, status: "", actions: [], onAction() {}, onCard() {} });
+      expect(render).toHaveBeenCalledWith([next.faces.find(face => face.id === "support")], expect.anything(), expect.anything());
+      expect(root.setEnabled).not.toHaveBeenCalled(); expect(root.dispose).not.toHaveBeenCalled();
+      resolve(new Map()); await pending;
+      expect(Reflect.get(view, "nodes").get("ambassador").root).toBe(root);
+      expect(root.dispose).not.toHaveBeenCalled();
+    } finally { render.mockRestore(); }
+  });
+  it("animates a ready reset without repainting faces or restarting on repeated updates", async () => {
+    const render = vi.spyOn(cardTextures, "renderFaceCanvases");
+    try {
+      const view = new TablePreviewScreen({} as HTMLCanvasElement, { onExit() {}, onAccessibility() {}, onContextLost() {} });
+      const input = observation(); input.cards[0]!.rotated = true;
+      const initial = matchPresentation(input, []);
+      Reflect.set(view, "state", initial.state); Reflect.set(view, "scene", {});
+      for (const face of initial.faces) Reflect.get(view, "faces").set(face.id, face);
+      Reflect.set(view, "buildCards", vi.fn());
+      const displayed = Reflect.get(view, "displayed");
+      displayed.set("ambassador", { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: Math.PI / 2, z: 0 }, scale: 1 });
+      Reflect.set(view, "poseOf", () => ({ position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0 }, scale: 1 }));
+      Reflect.set(view, "applyPose", (id: string, pose: unknown) => displayed.set(id, pose));
+      input.cards[0]!.rotated = false;
+      const next = { presentation: matchPresentation(input, []), status: "", actions: [], onAction() {}, onCard() {} };
+      await view.updateLive(next);
+      expect(render).not.toHaveBeenCalled();
+      expect(displayed.get("ambassador").rotation.y).toBe(Math.PI / 2);
+      Reflect.get(view, "advanceLive").call(view, 225);
+      expect(displayed.get("ambassador").rotation.y).toBeGreaterThan(0);
+      expect(displayed.get("ambassador").rotation.y).toBeLessThan(Math.PI / 2);
+      await view.updateLive(next);
+      Reflect.get(view, "advanceLive").call(view, 225);
+      expect(displayed.get("ambassador").rotation.y).toBeCloseTo(0);
+      expect(Reflect.get(view, "liveTweens").size).toBe(0);
+    } finally { render.mockRestore(); }
+  });
   it("shows lasting pacts separately while discarded conflict cards leave the board", () => {
     const input = observation();
     input.cards.push(card("finished-conflict", "you", "discard", { primaryType: "conflict" }));

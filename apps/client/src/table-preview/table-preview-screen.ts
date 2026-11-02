@@ -91,6 +91,7 @@ export interface LiveTableView {
   presentation: MatchPresentation;
   status: string;
   summary?: string;
+  decisionFocus?: { prompt: string; refs: ReadonlySet<string> };
   actions: PreviewAction[];
   onAction: (id: string) => void;
   onCard: (id: string) => void;
@@ -150,7 +151,8 @@ export class TablePreviewScreen {
   private liveScorePanel: Rectangle | null = null;
   private liveActions: StackPanel | null = null;
   private liveChat: InputText | null = null;
-  private liveSignature = "";
+  private readonly frontMaterials = new Map<string, StandardMaterial>();
+  private readonly liveTweens = new Map<string, { from: CardPose; to: CardPose; elapsed: number }>();
   private shadows: ShadowGenerator | null = null;
   private liveUpdateToken = 0;
 
@@ -172,41 +174,71 @@ export class TablePreviewScreen {
     this.clearDestinations();
     this.live = live;
     const token = ++this.liveUpdateToken;
-    const signature = JSON.stringify([live.presentation.state.cards, live.presentation.faces]);
-    if (signature !== this.liveSignature) {
-      // Close old hit targets immediately while replacement textures are loading.
-      this.dismissHover();
-      for (const nodes of this.nodes.values()) nodes.root.setEnabled(false);
-      const canvases = await renderFaceCanvases(live.presentation.faces, getCardTextOutline(), getCardTextTexture());
-      if (this.closing || token !== this.liveUpdateToken) return;
-      const materials = new Set([...this.nodes.values()].flatMap(nodes => nodes.root.getChildMeshes().map(mesh => mesh.material)));
-      for (const nodes of this.nodes.values()) nodes.root.dispose();
-      for (const material of materials) material?.dispose(false, true);
-      this.nodes.clear(); this.faces.clear(); this.faceTextures.clear(); this.faceCanvases.clear(); this.faceUrls.clear(); this.displayed.clear();
-      this.state = { ...live.presentation.state, camera: this.state.camera, reducedMotion: this.state.reducedMotion };
-      for (const face of live.presentation.faces) this.faces.set(face.id, face);
-      for (const [id, canvas] of canvases) this.faceCanvases.set(id, canvas);
-      this.buildCards(this.scene, canvases, this.shadows);
-      this.liveSignature = signature;
-    } else {
-      this.state = { ...live.presentation.state, camera: this.state.camera, reducedMotion: this.state.reducedMotion };
-      for (const nodes of this.nodes.values()) nodes.root.setEnabled(true);
+    this.dismissHover();
+    const nextCards = new Map(live.presentation.state.cards.map(card => [card.instanceId, card]));
+    // Withdraw departed or newly concealed faces immediately; keep every other card visible while artwork loads.
+    for (const [id, nodes] of this.nodes) {
+      const next = nextCards.get(id);
+      const old = this.state.cards.find(card => card.instanceId === id);
+      if (!next || next.definitionId === "hidden" && old?.definitionId !== "hidden") {
+        this.shadows?.removeShadowCaster(nodes.edge);
+        nodes.root.dispose(); this.nodes.delete(id); this.displayed.delete(id); this.liveTweens.delete(id);
+      }
     }
-    this.snapAll(); this.syncView();
+    const changedFaces = live.presentation.faces.filter(face => JSON.stringify(face) !== JSON.stringify(this.faces.get(face.id)));
+    const canvases = changedFaces.length
+      ? await renderFaceCanvases(changedFaces, getCardTextOutline(), getCardTextTexture()) : new Map<string, HTMLCanvasElement>();
+    if (this.closing || token !== this.liveUpdateToken) return;
+    this.state = { ...live.presentation.state, camera: this.state.camera, reducedMotion: this.state.reducedMotion };
+    this.faces.clear();
+    for (const face of live.presentation.faces) this.faces.set(face.id, face);
+    for (const [id, canvas] of canvases) {
+      this.faceCanvases.set(id, canvas); this.faceUrls.delete(id);
+      const texture = this.faceTextures.get(id);
+      if (texture) {
+        const size = texture.getSize();
+        const ctx = texture.getContext() as CanvasRenderingContext2D;
+        ctx.clearRect(0, 0, size.width, size.height); ctx.drawImage(canvas, 0, 0, size.width, size.height);
+        texture.update(true);
+      }
+    }
+    this.buildCards(this.scene, this.faceCanvases, this.shadows);
+    const definitions = new Set(this.state.cards.map(card => card.definitionId));
+    for (const [id, material] of this.frontMaterials) if (!definitions.has(id)) {
+      material.dispose(false, true); this.frontMaterials.delete(id); this.faceTextures.delete(id);
+      this.faceCanvases.delete(id); this.faceUrls.delete(id);
+    }
+    for (const card of this.state.cards) {
+      const to = this.poseOf(card.instanceId), from = this.displayed.get(card.instanceId);
+      if (!from || this.state.reducedMotion) {
+        this.liveTweens.delete(card.instanceId); this.applyPose(card.instanceId, to);
+      } else if (JSON.stringify(this.liveTweens.get(card.instanceId)?.to) !== JSON.stringify(to)) {
+        if (JSON.stringify(from) !== JSON.stringify({ ...to, scale: to.scale ?? 1 }))
+          this.liveTweens.set(card.instanceId, { from, to, elapsed: 0 });
+        else { this.liveTweens.delete(card.instanceId); this.applyPose(card.instanceId, to); }
+      }
+    }
+    this.syncView();
   }
 
   private syncLiveControls(): void {
     if (!this.live || !this.liveActions || !this.liveStatus) return;
     this.liveStatus.text = this.live.summary ?? this.live.status.split("\n\n").slice(0, 2).join("\n");
     if (this.liveScores && this.liveScorePanel) {
-      this.liveScores.text = this.live.presentation.diplomaticStates;
-      this.liveScorePanel.isVisible = Boolean(this.live.presentation.diplomaticStates);
-      this.liveScorePanel.height = `${24 + (this.live.presentation.diplomaticStates ? this.live.presentation.diplomaticStates.split("\n").length * 36 : 0)}px`;
-      this.liveScorePanel.width = `${Math.max(100, (this.canvas.clientWidth || 1280) - 312)}px`;
+      const prompt = this.live.decisionFocus?.prompt;
+      const text = [prompt, this.live.presentation.diplomaticStates].filter(Boolean).join("\n\n");
+      this.liveScores.text = text;
+      this.liveScorePanel.isVisible = Boolean(text);
+      this.liveScorePanel.color = prompt ? "#f5cf72" : "#8aa0b4";
+      const width = Math.max(100, (this.canvas.clientWidth || 1280) - 312);
+      const charsPerLine = Math.max(8, Math.floor((width - 24) / 9));
+      const lines = text.split("\n").reduce((count, line) => count + Math.max(1, Math.ceil(line.length / charsPerLine)), 0);
+      this.liveScorePanel.height = `${24 + lines * 24}px`;
+      this.liveScorePanel.width = `${width}px`;
     }
     for (const child of [...this.liveActions.children]) child.dispose();
     this.buttons.clear();
-    for (const action of this.getActions()) {
+    for (const action of this.getActions().filter(action => !action.id.startsWith("select:") && !action.id.startsWith("target:"))) {
       const button = this.makeButton(action.id, action.label);
       button.isEnabled = !action.disabled;
       button.height = `${Math.max(44, Math.ceil(action.label.length / 25) * 20 + 16)}px`;
@@ -479,6 +511,8 @@ export class TablePreviewScreen {
     this.hoverCopy = null;
     this.nodes.clear();
     this.faceTextures.clear();
+    this.frontMaterials.clear();
+    this.liveTweens.clear();
     this.faceCanvases.clear();
     this.faceUrls.clear();
     this.displayed.clear();
@@ -657,7 +691,6 @@ export class TablePreviewScreen {
     if (this.live) {
       this.state = { ...this.live.presentation.state, reducedMotion: this.quality === "reduced" || (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false) };
       for (const face of this.live.presentation.faces) this.faces.set(face.id, face);
-      this.liveSignature = JSON.stringify([this.live.presentation.state.cards, this.live.presentation.faces]);
     } else {
     const [playerSource, opponentSource] = randomPreviewDecks(catalog, random);
     const deck = playerSource.faces;
@@ -883,9 +916,10 @@ export class TablePreviewScreen {
 
   private buildCards(scene: Scene, canvases: Map<string, HTMLCanvasElement>, shadows: ShadowGenerator | null): void {
     const state = this.requireState();
-    const edgeMat = unlitColor("card-edge", scene, new Color3(0.1, 0.09, 0.08));
-    const outlineMat = unlitColor("card-outline", scene, new Color3(0.96, 0.78, 0.35));
-    const backMat = new StandardMaterial("card-back", scene);
+    const edgeMat = scene.getMaterialByName("card-edge") as StandardMaterial ?? unlitColor("card-edge", scene, new Color3(0.1, 0.09, 0.08));
+    const outlineMat = scene.getMaterialByName("card-outline") as StandardMaterial ?? unlitColor("card-outline", scene, new Color3(0.96, 0.78, 0.35));
+    const backMat = scene.getMaterialByName("card-back") as StandardMaterial ?? new StandardMaterial("card-back", scene);
+    if (!backMat.diffuseTexture) {
     const backTexture = new Texture(CARD_BACK_URL, scene);
     backTexture.wrapU = Texture.CLAMP_ADDRESSMODE;
     backTexture.wrapV = Texture.CLAMP_ADDRESSMODE;
@@ -895,10 +929,11 @@ export class TablePreviewScreen {
     backMat.disableLighting = true;
     backMat.specularColor = Color3.Black();
     backMat.backFaceCulling = true;
+    }
 
-    const fronts = new Map<string, StandardMaterial>();
+    const fronts = this.frontMaterials;
     for (const card of state.cards) {
-      let front = fronts.get(card.definitionId);
+      let front = card.definitionId === "hidden" ? backMat : fronts.get(card.definitionId);
       if (!front) {
         const canvas = canvases.get(card.definitionId) ?? fallbackCanvas(card.name);
         // Mipmaps prevent thin glyph strokes from aliasing as cards shrink or tilt.
@@ -923,7 +958,9 @@ export class TablePreviewScreen {
         front.backFaceCulling = true;
         fronts.set(card.definitionId, front);
       }
-      this.nodes.set(card.instanceId, this.makeCard(scene, card.instanceId, card.definitionId === "hidden" ? backMat : front, backMat, edgeMat, outlineMat, shadows));
+      const existing = this.nodes.get(card.instanceId);
+      if (existing) existing.front.material = front;
+      else this.nodes.set(card.instanceId, this.makeCard(scene, card.instanceId, front, backMat, edgeMat, outlineMat, shadows));
     }
   }
 
@@ -1228,6 +1265,7 @@ export class TablePreviewScreen {
       }
     }
     this.advanceHover(this.state.reducedMotion ? 1000 : Math.min(dt, 64));
+    this.advanceLive(this.state.reducedMotion ? 1000 : Math.min(dt, 64));
     this.station?.update(dt, this.state.reducedMotion);
     this.influenceCrystals?.update(dt, this.state.reducedMotion);
     this.pulsePreviewBorder(dt);
@@ -1263,6 +1301,15 @@ export class TablePreviewScreen {
     for (const id of finished) this.hoverTweens.delete(id);
   }
 
+  private advanceLive(step: number): void {
+    for (const [id, tween] of this.liveTweens) {
+      tween.elapsed += step;
+      const t = Math.min(1, tween.elapsed / 450);
+      this.applyPose(id, sampleHoverMotion(tween.from, tween.to, t));
+      if (t >= 1) this.liveTweens.delete(id);
+    }
+  }
+
   private commit(result: CommandResult): void {
     this.dismissHover();
     if (!this.state) return;
@@ -1288,6 +1335,7 @@ export class TablePreviewScreen {
   }
 
   private snapAll(exceptId?: string): void {
+    this.liveTweens.clear();
     const state = this.state;
     if (!state) return;
     for (const card of state.cards) {
@@ -1324,8 +1372,13 @@ export class TablePreviewScreen {
     const hidden = card.zone === "deck";
     const selected = this.state.selectedId === instanceId && !hidden;
     const previewed = this.previewStyle === "side" && this.hoverId === instanceId;
-    nodes.outline.setEnabled(selected || previewed || Boolean(this.live?.legalCardRefs?.has(instanceId)));
-    if (!previewed) nodes.outline.scaling.setAll(1);
+    const focus = this.live?.decisionFocus;
+    const eligible = Boolean(focus?.refs.has(instanceId));
+    nodes.outline.setEnabled(focus ? eligible : selected || previewed || Boolean(this.live?.legalCardRefs?.has(instanceId)));
+    if (!previewed) nodes.outline.scaling.setAll(eligible ? 1.06 : 1);
+    // Keep cards in their familiar positions and preserve inspection/hit testing.
+    // Mesh visibility is per card; materials can be shared by other cards.
+    for (const mesh of nodes.pickable) mesh.visibility = focus && !eligible ? 0.35 : 1;
     const pickable = !this.state.motion;
     for (const mesh of nodes.pickable) mesh.isPickable = pickable;
     this.displayed.set(instanceId, {
