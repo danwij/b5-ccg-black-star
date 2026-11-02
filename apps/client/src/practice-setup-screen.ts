@@ -80,7 +80,14 @@ export class PracticeSetupScreen {
     this.root.addChild(layer);
     const w = Math.min(356, this.viewport.w - 32, (this.viewport.h - 32) * CARD_FRAME_WIDTH / CARD_FRAME_HEIGHT);
     const h = w * CARD_FRAME_HEIGHT / CARD_FRAME_WIDTH;
-    layer.position.set(target.x < this.viewport.w / 2 ? this.viewport.w - w - 16 : 16, (this.viewport.h - h) / 2);
+    // Enlarge over the card's original center, straightening the fan rotation.
+    // Keep the original hit regions stationary so moving along the fan is stable.
+    const centerX = target.x + Math.sin(target.rotation) * target.h / 2;
+    const centerY = target.y - Math.cos(target.rotation) * target.h / 2;
+    layer.position.set(
+      Math.max(16, Math.min(this.viewport.w - w - 16, centerX - w / 2)),
+      Math.max(16, Math.min(this.viewport.h - h - 16, centerY - h / 2)),
+    );
     layer.addChild(new Graphics().roundRect(-6, -6, w + 12, h + 12, 8).fill(0x0c1720).stroke({ color: 0xf4e7c5, width: 2 }));
     void deckCard(target.face, w).then(card => {
       if (layer.destroyed) { card.destroy({ children: true }); return; }

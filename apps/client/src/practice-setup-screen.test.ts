@@ -36,6 +36,12 @@ describe("practice deck selection", () => {
     Reflect.set(screen, "cards", [{ ...geometry, rotation: 0, face: { name: "First" } }]);
     Reflect.set(screen, "viewport", { w: 1280, h: 720 });
     screen.hover(100, 150);
+    const preview = screen.root.children[0]!;
+    // The enlarged face stays over its source card, clamped inside the viewport.
+    expect(preview.x).toBe(16);
+    expect(preview.y).toBe(16);
+    expect(preview.x).toBeLessThan(geometry.x);
+    expect(preview.y).toBeLessThan(geometry.y);
     expect(composeCard).toHaveBeenLastCalledWith(expect.anything(), 768, undefined,
       expect.objectContaining({ awaitArtwork: true, textOutline: "off", textTexture: "Original" }));
     screen.clearHover();
