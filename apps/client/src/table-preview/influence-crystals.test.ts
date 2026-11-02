@@ -1,10 +1,28 @@
 import { describe, expect, it } from "vitest";
 import { NullEngine, Scene } from "@babylonjs/core";
-import { InfluenceCrystals, crystalLabel, crystalSlots, type CrystalInfluence } from "./influence-crystals";
+import { InfluenceCrystals, crystalColumnSlot, crystalLabel, crystalSlots, type CrystalInfluence } from "./influence-crystals";
+import { frameCamera, projectNdc } from "./poses";
 
 const value: CrystalInfluence = { seatId: "you", name: "You", seat: "player", rating: 10, available: 10, applied: 0, temporary: 0 };
 
 describe("board influence memory crystals", () => {
+  it("keeps both piles in the left board column across camera angles and sizes", () => {
+    for (const [width, height] of [[1280, 720], [1920, 1080], [1024, 768], [720, 960]]) {
+      for (const preset of ["low", "medium", "high"] as const) {
+        const camera = frameCamera(preset, width! / height!);
+        const points = (["player", "opponent"] as const).map(seat => {
+          const slot = crystalColumnSlot(seat, camera, width!, height!);
+          const point = projectNdc(slot.position, camera);
+          const pixelX = (point.x + 1) * width! / 2;
+          expect(pixelX).toBeGreaterThan(308);
+          expect(pixelX).toBeLessThan(400);
+          return point;
+        });
+        expect(points[0]!.x).toBeCloseTo(points[1]!.x);
+        expect(points[0]!.y).toBeLessThan(points[1]!.y);
+      }
+    }
+  });
   it("represents every available and spent point, with separate temporary crystals and available/total numbers", () => {
     const current = { ...value, available: 7, applied: 3, temporary: 2 };
     const slots = crystalSlots(current);
@@ -12,7 +30,7 @@ describe("board influence memory crystals", () => {
     expect(slots.filter(slot => !slot.spent && !slot.temporary)).toHaveLength(7);
     expect(slots.filter(slot => slot.temporary)).toHaveLength(2);
     expect(crystalLabel(current)).toContain("7/10  +2 temp");
-    expect(crystalSlots({ ...current, seat: "opponent" })[0]!.position.x).toBe(-slots[0]!.position.x);
+    expect(crystalSlots({ ...current, seat: "opponent" })[0]!.position.x).toBe(slots[0]!.position.x);
   });
 
   it("moves the same crystal to spent and back, without restarting on duplicate updates", () => {

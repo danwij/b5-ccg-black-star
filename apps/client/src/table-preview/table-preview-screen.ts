@@ -1356,6 +1356,7 @@ export class TablePreviewScreen {
     if (!this.engine) return;
     const width = this.canvas.clientWidth || this.engine.getRenderWidth();
     const height = this.canvas.clientHeight || this.engine.getRenderHeight();
+    this.influenceCrystals?.layout(this.cameraFrame, width, height);
     const order: InfluenceKey[] = ["vorlonInfluence", "shadowInfluence", "babylon5Influence"];
     for (const [index, key] of order.entries()) {
       const slot = influenceColumnSlot(index, this.cameraFrame, width, height);
@@ -1403,6 +1404,8 @@ export class TablePreviewScreen {
       { seatId: "preview-player", name: "You", seat: "player", rating: 4, available: 4, applied: 0, temporary: 0 },
       { seatId: "preview-opponent", name: "Opponent", seat: "opponent", rating: 4, available: 4, applied: 0, temporary: 0 },
     ], this.state?.reducedMotion ?? true);
+    if (this.engine) this.influenceCrystals?.layout(this.cameraFrame,
+      this.canvas.clientWidth || this.engine.getRenderWidth(), this.canvas.clientHeight || this.engine.getRenderHeight());
     if (this.live) { this.refreshPlacement(); this.updateInfluenceCounters(); this.syncLiveControls(); return; }
     this.refreshPlacement();
     const state = this.state;
