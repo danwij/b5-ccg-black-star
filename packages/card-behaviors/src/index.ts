@@ -729,6 +729,8 @@ export interface EventBehavior {
 
 /** Activated character or enhancement ability (rotate + optional payments). */
 export interface SustainedBoostSpec {
+  /** A fixed ongoing bonus is not interrupted by neutralization (R1). */
+  worksWhileNeutralized?: boolean;
   existingAbilitiesOnly?:boolean;
   readyLock?:boolean;
   damageResist?: number;
@@ -775,6 +777,9 @@ export interface DiscardRecoveryAction {
 
 export type MedicalServiceKind="repair"|"artifact"|"lazarenn"|"nhuk";
 export interface ActivatedBehavior {
+  factionAttackWardRace?: string;
+  requireTargetInnerCircle?: boolean;
+  targetSponsorshipAllowance?: number;
   discardWhenCounterEmpty?:string;
   requireReadyTarget?:boolean;
   counterPayment?:{counter:string;amount:number};
@@ -999,6 +1004,8 @@ export type DamageProtectionSpec =
   | { kind: "reduce"; amount: number; targetRace: string; scope: "all-damage" | "attacked" };
 
 export interface CharacterBehavior {
+  entryPurgeFactionMark?: MarkName;
+  forbidFactionMarkGain?: MarkName;
   interruptOwnedCharacterAttack?:boolean;
   deckConflictInsteadOfDeclaration?:boolean;
   replaceEntryOnly?:boolean;
@@ -1016,6 +1023,10 @@ export interface CharacterBehavior {
   sponsorInnerCircleMinimum?: { cardName: string; minimum: number };
   entilzhaEntryGate?:boolean;
   chooseReplacementAftermaths?:boolean;
+  chooseReplacementTransfers?: boolean;
+  freeSponsorPromoteTrait?: string;
+  blocksStandardVictory?: boolean;
+  standardVictoryBecomesMajor?: boolean;
   sponsorUnionDiscount?:{characterRaces:string[];characterAmount:number;trait:string;traitAmount:number};
   drakhSponsorPermission?:boolean;
   isaFleetSponsorChaos?:boolean;
@@ -2916,6 +2927,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"event.my-good-friend",event:{influenceCost:0,target:"none",recordEffects:true,irreversibleEffectReason:"Cannot be reversed (printed text); public knowledge cannot be unrevealed (REV03).",ops:[{op:"revealUntilCharacterRestore"}]}}),
   behavior({id:"conflict.stealing-secrets",conflict:{conflictType:"psi",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,validateTargetEntries:true,targetFaction:{otherFaction:false},onWin:[{op:"revealCardType",cardType:"agenda",who:"target",zones:["hand","deck"],shuffleDeck:true}]}}),
   behavior({id:"conflict.undercover-investigation",conflict:{conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,validateTargetEntries:true,targetFaction:{otherFaction:true,otherRace:true},opposeOnlyTargetRace:true,ignoreParticipantAttackDamageReductions:true,inspectionReward:"race-hands",winMarginOps:{atLeast:15,ops:[{op:"gainInfluence",amount:1}]}}}),
+  behavior({id:"character.prime-minister-mollari",character:{personalityGroup:"londo-mollari",personalityNames:["Emperor Mollari","Emperor Mollari II","Prime Minister Mollari","Londo Mollari","Lord Mollari"],canReplaceNamed:["Londo Mollari","Lord Mollari"],mustReplaceNamed:["Londo Mollari","Lord Mollari"],replacementTerms:{cost:14,ambassadorOnly:true},requiredControllerRace:"Centauri",transferReplacementAttachments:true,replacementAttachmentTypes:["enhancement","aftermath"],transferReplacementMarks:true,entryPurgeFactionMark:"shadow",forbidFactionMarkGain:"shadow"}}),
+  behavior({id:"character.gkar-the-prophet",character:{personalityGroup:"gkar",personalityNames:["G'Kar","G'Kar Enlightened","G'Kar the Prophet","G'Kar Forsaken"],canReplaceNamed:["G'Kar Enlightened"],mustReplaceNamed:["G'Kar Enlightened"],transferAllReplacementAttachments:true,transferReplacementMarks:true,chooseReplacementTransfers:true,activated:{rotate:true,target:"none",validateTargets:true,factionAttackWardRace:"Narn",ops:[]}}}),
+  behavior({id:"character.lieutenant-corwin",character:{personalityGroup:"david-corwin",personalityNames:["Lt. David Corwin","Lieutenant Corwin"],canReplaceNamed:["Lt. David Corwin"],transferAllReplacementAttachments:true,transferReplacementMarks:true,activatedChoices:[{choiceId:"abilities",label:"Give an Inner Circle character +1 Diplomacy, Intrigue and Leadership",rotate:true,target:"controlled-character",requireTargetInnerCircle:true,validateTargets:true,sustainedBoost:{kind:"all",amount:1,abilityAmounts:{diplomacy:1,intrigue:1,leadership:1,psi:0},whileRotated:true,worksWhileNeutralized:true},ops:[]},{choiceId:"discount",label:"Let an Inner Circle character sponsor a card for 1 less this turn",rotate:true,target:"controlled-character",requireTargetInnerCircle:true,validateTargets:true,targetSponsorshipAllowance:1,ops:[]}]}}),
+  behavior({id:"character.emperor-mollari",character:{personalityGroup:"londo-mollari",personalityNames:["Emperor Mollari","Emperor Mollari II","Prime Minister Mollari","Londo Mollari","Lord Mollari"],cannotBeBlanked:true,canReplaceNamed:["Prime Minister Mollari"],mustReplaceNamed:["Prime Minister Mollari"],transferAllReplacementAttachments:true,transferReplacementMarks:true,chooseReplacementTransfers:true,blocksStandardVictory:true,activated:{rotate:true,target:"none",validateTargets:true,ops:[{op:"powerBonus",amount:1}]}}}),
+  behavior({id:"character.emperor-mollari-ii",character:{personalityGroup:"londo-mollari",personalityNames:["Emperor Mollari","Emperor Mollari II","Prime Minister Mollari","Londo Mollari","Lord Mollari"],canReplaceNamed:["Prime Minister Mollari"],mustReplaceNamed:["Prime Minister Mollari"],replaceForeignNamed:true,transferAllReplacementAttachments:true,transferReplacementMarks:true,freeSponsorPromoteTrait:"Minister",standardVictoryBecomesMajor:true}}),
   behavior({id:"character.emperor-refa",character:{canReplaceNamed:["Prime Minister Refa"],mustReplaceNamed:["Prime Minister Refa"],transferAllReplacementAttachments:true,transferReplacementMarks:true,victoryThresholds:{standard:19,major:19,margin:9},activated:{rotate:true,target:"any-in-play",validateTargets:true,hiddenCardAction:"return-contingency",ops:[]}}}),
   behavior({id:"character.lethke-zum-bartrado",character:{activated:{rotate:true,target:"none",validateTargets:true,hiddenCardAction:"retain-deck-top",ops:[]}}}),
   behavior({id:"character.trakis",character:{activated:{rotate:true,influenceCost:4,target:"any-in-play",validateTargets:true,hiddenCardAction:"guess-contingency",ops:[]}}}),

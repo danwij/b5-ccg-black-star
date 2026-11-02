@@ -1,0 +1,117 @@
+{
+  "status": "complete",
+  "selectedOwnerPrintings": [
+    447,
+    448,
+    449
+  ],
+  "ruleset": "published-original-v1",
+  "targetCount": 3,
+  "sizingRationale": "Shared optional transfer, Free timing/continuation and victory policies require the small 3-5 range.",
+  "unfinished": [],
+  "newHooks": [
+    "chooseReplacementTransfers",
+    "freeSponsorPromoteTrait",
+    "blocksStandardVictory",
+    "standardVictoryBecomesMajor"
+  ],
+  "validation": {
+    "native": 61,
+    "client": 3,
+    "finalFocused": {
+      "passed": 193,
+      "failed": 0,
+      "selectedSubjectMatrixCases": 102,
+      "jsonRoundTrip": true,
+      "relevantRegressions": "16 unchanged sponsor-action cases; prior court, succession, growth, hand-pressure and public-reconstruction regressions also pass in final full suite."
+    },
+    "initialFullSuite": {
+      "passed": 32012,
+      "failed": 5,
+      "cause": "Unrelated observer projection attempted faction lookup in new free-entry action enumeration. Fixed with observer guard and explicit regression; existing hand-pressure tests retained."
+    },
+    "interruptedRun": "Review runs were interrupted before completion to exclude inactive/expired mark choices and to guard reservations of characters already entering through another transaction.",
+    "typecheck": "passed",
+    "deckLibrary": {
+      "passed": 2,
+      "failed": 0
+    },
+    "exactPrintingAudit": "passed",
+    "previousFullSuite": {
+      "passed": 32018,
+      "failed": 0,
+      "files": 443,
+      "matrixCases": 21341,
+      "matrixSubjectCases": 21335,
+      "durationMs": 376678,
+      "stages": [
+        {
+          "name": "typecheck",
+          "durationMs": 19055,
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "name": "deck-library",
+          "durationMs": 495,
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "name": "vitest",
+          "durationMs": 357087,
+          "exitCode": 0,
+          "signal": null
+        }
+      ],
+      "timingReport": ".test-results/2026-11-02T08-29-35-183Z-full-31236/summary.json"
+    },
+    "fullSuite": {
+      "passed": 32030,
+      "failed": 0,
+      "files": 444,
+      "matrixCases": 21341,
+      "matrixSubjectCases": 21335,
+      "durationMs": 567774,
+      "stages": [
+        {
+          "name": "typecheck",
+          "durationMs": 40717,
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "name": "deck-library",
+          "durationMs": 602,
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "name": "vitest",
+          "durationMs": 526419,
+          "exitCode": 0,
+          "signal": null
+        }
+      ],
+      "timingReport": ".test-results/2026-11-02T08-51-47-597Z-full-11384/summary.json"
+    }
+  },
+  "coverage": {
+    "enabled": 1214,
+    "blocked": 502,
+    "normalized": 13,
+    "definitions": 1729
+  },
+  "deckListsChanged": false,
+  "committed": false,
+  "pushed": false,
+  "preservedExistingChanges": true,
+  "followUp": {
+    "owner:1133": "Prime Minister Mollari remains blocked; prerequisite admission is a separate future batch, not an enabled claim of this batch."
+  },
+  "reusedMechanisms": [
+    "personalityGroup/personalityNames",
+    "native replacement and sponsorship",
+    "native response queue and snapshots"
+  ]
+}

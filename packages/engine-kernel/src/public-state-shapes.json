@@ -1461,7 +1461,8 @@
         "labNote",
         "deckDeclaration",
         "attackInterruptions",
-        "pawnAction"
+        "pawnAction",
+        "freeCharacterEntries"
       ]
     },
     "Record1": {
@@ -1912,7 +1913,8 @@
         },
         "leadingFleetId": "scalar",
         "leadingFleetGeneration": "scalar",
-        "stopped": "scalar"
+        "stopped": "scalar",
+        "factionAttackWardRace": "scalar"
       }
     },
     "Record44": {
@@ -1960,7 +1962,8 @@
         "whileRotated": "scalar",
         "neutralizeSourceWithTarget": "scalar",
         "readyLock": "scalar",
-        "existingAbilitiesOnly": "scalar"
+        "existingAbilitiesOnly": "scalar",
+        "worksWhileNeutralized": "scalar"
       }
     },
     "Record47": {
@@ -4158,7 +4161,8 @@
         "generation": "scalar",
         "turn": "scalar",
         "amount": "scalar",
-        "actionId": "scalar"
+        "actionId": "scalar",
+        "anySponsor": "scalar"
       }
     },
     "ConflictState": {
@@ -7599,7 +7603,8 @@
       "pawnPermissions": "public",
       "attackInterruptions": "boundary",
       "pawnAction": "boundary",
-      "coordinatedAttack": "boundary"
+      "coordinatedAttack": "boundary",
+      "freeCharacterEntries": "boundary"
     },
     "CardInstance": {
       "publicDeclarationKey": "boundary",

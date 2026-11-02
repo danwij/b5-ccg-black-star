@@ -23014,7 +23014,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Cannot be blanked. Must replace your Prime Minister Mollari, transferring any attached cards and marks you choose. Rotate to gain +1 power. You cannot score a Standard Victory."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.emperor-mollari"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "emperor_mollari.webp"
@@ -23031,9 +23033,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, activated-rotate] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.emperor-mollari; docs/emperor-mollari-three.md; phase4-emperor-mollari.test.ts; five-layer matrix; R1 replacement/costs/victory; R2:p36:e9-e11.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -23072,7 +23074,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Must replace Prime Minister Mollari, transferring all attached cards and marks. Emperor Mollari II may sponsor and promote Ministers for free. Whenever you would score a Standard Victory, you score a Major Victory instead."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.emperor-mollari-ii"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "emperor_mollari_ii_(old).webp"
@@ -23089,9 +23093,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.emperor-mollari-ii; docs/emperor-mollari-three.md; phase4-emperor-mollari.test.ts; five-layer matrix; R1 replacement/costs/victory; R2:p36:e9-e11.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -23130,7 +23134,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Must replace Prime Minister Mollari, transferring all attached cards and marks. Emperor Mollari II may sponsor and promote Ministers for free. Whenever you would score a Standard Victory, you score a Major Victory instead."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.emperor-mollari-ii"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "emperor_mollari_ii_(young).webp"
@@ -23147,9 +23153,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.emperor-mollari-ii; docs/emperor-mollari-three.md; phase4-emperor-mollari.test.ts; five-layer matrix; R1 replacement/costs/victory; R2:p36:e9-e11.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -29138,7 +29144,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Must replace G'Kar Enlightened, transferring any attached cards and marks you choose. Rotate G'Kar the Prophet: Narn characters you control cannot be attacked while he remains rotated. (This action cannot be sustained.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.gkar-the-prophet"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "g'kar_the_prophet.webp"
@@ -29155,9 +29163,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, activated-rotate] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.gkar-the-prophet; docs/replacement-services-three.md; phase4-replacement-services.test.ts; five-layer matrix; R1 replacement/action/cost; R2:p92:e4-e12,p50:e11,p99:e1/e9.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -41343,7 +41351,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "May replace Lt. David Corwin, transferring all attached cards and marks.  Rotate Lieutenant Corwin and target one of your Inner Circle characters to either give that character +1 Diplomacy, Intrigue, and Leadership while Lieutenant Corwin remains rotated, or to allow the character, later this turn, to apply 1 influence less than usual when sponsoring a card."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.lieutenant-corwin"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "lieutenant_corwin.webp"
@@ -41360,9 +41370,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, activated-rotate] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.lieutenant-corwin; docs/replacement-services-three.md; phase4-replacement-services.test.ts; five-layer matrix; R1 replacement/action/cost; R2:p92:e4-e12,p50:e11,p99:e1/e9.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -58359,9 +58369,11 @@
     "identityClass": "limited",
     "printedText": "Apply 14 influence to replace your Londo or Lord Mollari.  Transfer all marks, aftermaths and enhancements.   Purge all your Shadow Marks.  The Shadows lose 1 Influence and Mollari gains +1 Diplomacy for each mark purged.  Remove from play all cards you control which provide or require Shadow marks, Including any Major Agenda.  Your faction cannot gain any Shadow Marks.",
     "effectiveTextByRuleset": {
-      "published-original-v1": "Apply 14 influence to replace your Londo or Lord Mollari.  Transfer all marks, aftermaths and enhancements.   Purge all your Shadow Marks.  The Shadows lose 1 Influence and Mollari gains +1 Diplomacy for each mark purged.  Remove from play all cards you control which provide or require Shadow marks, Including any Major Agenda.  Your faction cannot gain any Shadow Marks."
+      "published-original-v1": "Apply 14 influence to replace your Londo or Lord Mollari.  Transfer all marks, aftermaths and enhancements.   Purge all your Shadow Marks.  The Shadows lose 1 Influence and Mollari gains +1 Diplomacy for each mark purged.  Remove from play all cards you control which picture or require Shadow marks, Including any Major Agenda.  Your faction cannot gain any Shadow Marks."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.prime-minister-mollari"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "prime_minister_mollari.webp"
@@ -58375,12 +58387,21 @@
         "url": null,
         "category": "errata",
         "use": "Phase-4 owner-pool enablement"
+      },
+      {
+        "id": "R2:p92:e10",
+        "title": "Babylon 5 CCG rulings",
+        "publicationDate": "1999-04-12",
+        "locator": "R2:p92:e10",
+        "url": null,
+        "category": "errata",
+        "use": "Effective wording: picture or require Shadow marks; immutable raw printing retained."
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, sponsorship-replace, agenda] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.prime-minister-mollari; docs/replacement-services-three.md; phase4-replacement-services.test.ts; five-layer matrix; R1 replacement/action/cost; R2:p92:e4-e12,p50:e11,p99:e1/e9.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,

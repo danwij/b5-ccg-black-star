@@ -2,10 +2,74 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 505,
-  "assessedBlockedCount": 34,
-  "unreviewedCount": 471,
+  "blockedCount": 499,
+  "assessedBlockedCount": 29,
+  "unreviewedCount": 470,
   "tasks": [
+    {
+      "id": "replacement-services-three",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:1133",
+          "name": "Prime Minister Mollari",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Apply 14 influence to replace your Londo or Lord Mollari.  Transfer all marks, aftermaths and enhancements.   Purge all your Shadow Marks.  The Shadows lose 1 Influence and Mollari gains +1 Diplomacy for each mark purged.  Remove from play all cards you control which picture or require Shadow marks, Including any Major Agenda.  Your faction cannot gain any Shadow Marks."
+        },
+        {
+          "id": "owner:564",
+          "name": "G'Kar the Prophet",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Must replace G'Kar Enlightened, transferring any attached cards and marks you choose. Rotate G'Kar the Prophet: Narn characters you control cannot be attacked while he remains rotated. (This action cannot be sustained.)"
+        },
+        {
+          "id": "owner:802",
+          "name": "Lieutenant Corwin",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "May replace Lt. David Corwin, transferring all attached cards and marks.  Rotate Lieutenant Corwin and target one of your Inner Circle characters to either give that character +1 Diplomacy, Intrigue, and Leadership while Lieutenant Corwin remains rotated, or to allow the character, later this turn, to apply 1 influence less than usual when sponsoring a card."
+        }
+      ],
+      "capability": "Delayed faction mark treatment, non-sustainable racial attack ward and target-bound sponsorship allowance",
+      "evidence": "docs/replacement-services-three.md; R1 replacement/cost/action; R2:p92:e4-e12,p50:e11,p99:e1/e9",
+      "gap": "COMPLETE: exact three 1133/564/802 enabled. 41 native, three client and 355 focused checks pass. Final unfiltered gate: 32,194 tests /446 files, all 21,461 matrix cases; compiler and both deck tests pass. Exact-three immutable-data/provenance audit passes; pool 1217 enabled /499 blocked /13 normalized. Prior Emperor work preserved; no unfinished work, commit or second batch. See docs/replacement-services-three.md.",
+      "acceptance": "Full entry text, chosen/all transfers, costs, delayed blanking, purge/removal distinctions, generation/rotation/action boundaries, native choices, snapshots, reversal and full matrix/regressions.",
+      "blockedCount": 0
+    },
+    {
+      "id": "emperor-mollari-three",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:447",
+          "name": "Emperor Mollari",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Cannot be blanked. Must replace your Prime Minister Mollari, transferring any attached cards and marks you choose. Rotate to gain +1 power. You cannot score a Standard Victory."
+        },
+        {
+          "id": "owner:448",
+          "name": "Emperor Mollari II",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Must replace Prime Minister Mollari, transferring all attached cards and marks. Emperor Mollari II may sponsor and promote Ministers for free. Whenever you would score a Standard Victory, you score a Major Victory instead."
+        },
+        {
+          "id": "owner:449",
+          "name": "Emperor Mollari II",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Must replace Prime Minister Mollari, transferring all attached cards and marks. Emperor Mollari II may sponsor and promote Ministers for free. Whenever you would score a Standard Victory, you score a Major Victory instead."
+        }
+      ],
+      "capability": "Optional replacement transfers, source-specific free Minister entry and promotion, Standard-to-Major victory conversion",
+      "evidence": "docs/emperor-mollari-three.md; R1 replacement/costs/victory; R2:p36:e9-e11",
+      "gap": "COMPLETE: exact three 447/448/449 enabled. 61 native and three client cases; 193 final focused checks including 102 subject matrix cases and JSON restart pass. Final unfiltered validation: 32,030 tests /444 files, all 21,341 matrix cases, zero failures. Compiler, both deck tests and exact-three immutable-printing audit pass. Pool 1214 enabled /502 blocked /13 normalized. No unfinished work, commit or second batch. Prime Minister Mollari 1133 remains a blocked prerequisite to prioritize in a future batch; no new deck unlock is claimed. See docs/emperor-mollari-three.md.",
+      "acceptance": "Full text; own versus foreign replacement, all versus chosen transfers, native ready/healed entry and no copied ability delta, actual Minister costs and sponsor rotations, blanking/source lifecycle, Standard eligibility and Major-only exclusions, snapshots, applicable reversal and all five matrix layers.",
+      "blockedCount": 0
+    },
     {
       "id": "coordinated-fire-final-deck",
       "category": "extension-needed",
@@ -2354,7 +2418,7 @@
       ],
       "capability": "Any-player ordinary healing, typed first Psi-bonus search, conditional chosen-ability boosts, targeted marks and spending allowance",
       "evidence": "docs/faction-services-five.md; R1 healing, search, effects and costs; existing conflict capability and spending ledgers",
-      "gap": "Complete: 39 native + 2 MatchSession + 80 owned five-layer cases pass. Full suite: 24,755 tests / 280 files, including 17,095 matrix cases. Compiler signatures unchanged at 249; exact-five immutable-data audit passes. Pool: 967 enabled / 749 blocked / 13 overlay-linked. Emperor Mollari II 448/449 remain blocked on reviewed immediate Free entry; 447 remains blocked on optional transfer provenance. Stop after this batch.",
+      "gap": "Complete: 39 native + 2 MatchSession + 80 owned five-layer cases pass. Full suite: 24,755 tests / 280 files, including 17,095 matrix cases. Compiler signatures unchanged at 249; exact-five immutable-data audit passes. Pool: 967 enabled / 749 blocked / 13 overlay-linked. Historical deferral of 447/448/449 is superseded by emperor-mollari-three; the original validation count remains historical. Stop after this batch.",
       "acceptance": "Whole printed text, native targets/costs/choices, first matching private search and shuffle, potential gain and distinct-player loss versus actual outcome, target/source generations, blanking/lifecycle, snapshots, scoped reversal, all matrix layers and full regression.",
       "blockedCount": 0
     },
@@ -3243,41 +3307,12 @@
     {
       "id": "optional-replacement-and-free-ministers",
       "category": "new-mechanism-candidate",
-      "cards": [
-        {
-          "id": "owner:447",
-          "name": "Emperor Mollari",
-          "type": "character",
-          "coverage": "blocked",
-          "effectiveText": "Cannot be blanked. Must replace your Prime Minister Mollari, transferring any attached cards and marks you choose. Rotate to gain +1 power. You cannot score a Standard Victory."
-        },
-        {
-          "id": "owner:448",
-          "name": "Emperor Mollari II",
-          "type": "character",
-          "coverage": "blocked",
-          "effectiveText": "Must replace Prime Minister Mollari, transferring all attached cards and marks. Emperor Mollari II may sponsor and promote Ministers for free. Whenever you would score a Standard Victory, you score a Major Victory instead."
-        },
-        {
-          "id": "owner:449",
-          "name": "Emperor Mollari II",
-          "type": "character",
-          "coverage": "blocked",
-          "effectiveText": "Must replace Prime Minister Mollari, transferring all attached cards and marks. Emperor Mollari II may sponsor and promote Ministers for free. Whenever you would score a Standard Victory, you score a Major Victory instead."
-        },
-        {
-          "id": "owner:564",
-          "name": "G'Kar the Prophet",
-          "type": "character",
-          "coverage": "blocked",
-          "effectiveText": "Must replace G'Kar Enlightened, transferring any attached cards and marks you choose. Rotate G'Kar the Prophet: Narn characters you control cannot be attacked while he remains rotated. (This action cannot be sustained.)"
-        }
-      ],
+      "cards": [],
       "capability": "Source-aware optional replacement transfers and immediate free entry",
       "evidence": "R1 Free and replacement; R2:p99:e9,p36:e9-e11; docs/character-growth-five.md",
-      "gap": "Keep blocked. Optional attachment/mark selection must preserve native, temporary and contextual mark sources, aggregate depletion and source-bound expiry. Emperor Mollari II also needs immediate free sponsorship/promotion in any round with nested response and reconnect continuations; a numeric discount or action-only permission would be partial.",
+      "gap": "Consolidated: optional transfers and Free Minister entry were completed in emperor-mollari-three. GKar the Prophet 564 is now assigned to replacement-services-three for its distinct Narn ward and explicit no-sustain rule; this planning group has no remaining printings.",
       "acceptance": "Choose zero/partial/all attachments and mark units before an atomic replacement; preserve lifetime and visibility, source depletion, ambassador reassignment and fresh entry. Free Minister entry must waive both influence and sponsor rotation, preserve other restrictions and work across phases without losing the parent decision; Standard-to-Major conversion must honor Standard eligibility including Steal Babylon 4.",
-      "blockedCount": 4
+      "blockedCount": 0
     },
     {
       "id": "aftermath-settlement-five",
@@ -4509,11 +4544,11 @@
           "effectiveText": "Rotate to look at the bottom 10 cards on any deck. (Return in same order.) You may apply influence equal to half Abbut's Intrigue to use his Intrigue as Psi for the rest of the turn."
         },
         {
-          "id": "owner:1133",
-          "name": "Prime Minister Mollari",
-          "type": "character",
-          "coverage": "blocked",
-          "effectiveText": "Apply 14 influence to replace your Londo or Lord Mollari.  Transfer all marks, aftermaths and enhancements.   Purge all your Shadow Marks.  The Shadows lose 1 Influence and Mollari gains +1 Diplomacy for each mark purged.  Remove from play all cards you control which provide or require Shadow marks, Including any Major Agenda.  Your faction cannot gain any Shadow Marks."
+          "id": "owner:1113",
+          "name": "Portents",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "For each seeress you rotate while playing this event, you may examine one player's hand."
         },
         {
           "id": "owner:1151",
@@ -4541,7 +4576,7 @@
       "evidence": "docs/deck-hand-inspection-batch.md; inspectCards/beginCardInspection; R2:p17:e3,p94:e4-e7,p96:e12-e13,p97:e1-e2",
       "gap": "Completed all five printings; 17,304 full-suite tests, 12,047 matrix cases and 60 dedicated whole-card/client tests pass. Reuse ordered private deck inspection, optional single bottom placement, paid Seeress subset costs, repeated optional hand inspection, group-origin additional conflicts and native sponsorship eligibility separate from costs. The two PCI printings retain distinct behavior and share Limited identity. Final validation is recorded in docs/deck-hand-inspection-batch.md.",
       "acceptance": "All five complete printed texts, private projection/order and snapshot checks, real optional choices, cardless additional Psi conflicts, Corps designation versus entry exemptions, sponsorship state/marks versus affordability, Drakh and replacement-only exceptions, reversal provenance, matrix and regressions.",
-      "blockedCount": 1
+      "blockedCount": 0
     },
     {
       "id": "group-activation-five",
@@ -7720,12 +7755,6 @@
       "id": "owner:800",
       "name": "Liberating Resources",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:802",
-      "name": "Lieutenant Corwin",
-      "type": "character",
       "category": "unreviewed"
     },
     {

@@ -178,6 +178,9 @@ export class MatchSession {
 
   async chooseLegalAction(optionId: string): Promise<void> {
     if (!this.observation || !this.lobby?.matchId) return;
+    if(optionId.startsWith("anytime-free:") && this.observation.legalActions.some(action=>action.id===optionId)){
+      this.send({type:"submitCommand",command:{matchId:this.lobby.matchId,commandId:crypto.randomUUID(),expectedVersion:this.observation.version,kind:"freeCharacterEntry",args:{actionId:optionId}}});return;
+    }
     if(optionId.startsWith("anytime-discard:") && this.observation.legalActions.some(action=>action.id===optionId)){
       const [,sourceId,generation]=optionId.split(":");
       this.send({type:"submitCommand",command:{matchId:this.lobby.matchId,commandId:crypto.randomUUID(),expectedVersion:this.observation.version,kind:"discardPowerRestriction",args:{sourceId,generation:Number(generation)}}});return;

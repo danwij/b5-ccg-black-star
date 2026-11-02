@@ -1,0 +1,17 @@
+{
+  "baseline": "invocation-start pool, including previous uncommitted Emperor batch",
+  "exactNewEnabledPrintings": [
+    "owner:564",
+    "owner:802",
+    "owner:1133"
+  ],
+  "unchangedDefinitions": 1726,
+  "rawPrintingDataPreserved": true,
+  "counts": {
+    "enabled": 1217,
+    "blocked": 499,
+    "normalized": 13
+  },
+  "originalProvenancePreserved": true,
+  "regeneratedFinalPoolVerified": true
+}

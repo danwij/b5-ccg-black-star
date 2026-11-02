@@ -25,7 +25,7 @@ export function ongoingActionActive(state: MatchState, mod: ContinuousMod): bool
   if (!action || action.sourceId !== mod.sourceId || action.canceled || action.stopped) return false;
   if (mod.until === "endOfTurn") return true;
   const source = state.instances[action.sourceId];
-  if (!source || source.entryGeneration !== action.generation || source.neutralized) return false;
+  if (!source || source.entryGeneration !== action.generation || (source.neutralized && !action.boost?.spec.worksWhileNeutralized)) return false;
   if (mod.until === "whileSourceInPlay") return ["support", "innerCircle", "agenda"].includes(source.zone);
   return (source.zone === "support" || source.zone === "innerCircle") &&
     (action.preserved || (source.rotated && source.rotationSequence === action.rotationSequence));

@@ -584,13 +584,13 @@ export function transferInfluence(from: FactionState, to: FactionState, amount: 
   return null;
 }
 
-function continuousActive(state: MatchState | undefined, mod: CardInstance["continuous"][number]): boolean {
+function continuousActive(state: MatchState | undefined, mod: CardInstance["continuous"][number], catalog?:Map<string,CardDefinition>): boolean {
   if (!state) return true;
   if (!ongoingActionActive(state, mod)) return false;
   if (mod.until === "endOfTurn" || mod.until === "permanent") return true;
   const source = state.instances[mod.sourceId];
-  if (!source || source.neutralized || (mod.sourceGeneration !== undefined && (source.entryGeneration !== mod.sourceGeneration || (source.zone !== "support" && source.zone !== "innerCircle")))) return false;
-  if (mod.until === "whileSourceRotated") return mod.cardActionId ? true : source.rotated;
+  if (!source || (source.neutralized && !state.sourceActions?.some(action=>action.id===mod.cardActionId && action.boost?.spec.worksWhileNeutralized)) || (mod.sourceGeneration !== undefined && (source.entryGeneration !== mod.sourceGeneration || (source.zone !== "support" && source.zone !== "innerCircle")))) return false;
+  if (mod.until === "whileSourceRotated") return (!catalog || mod.family==="assistant" || mod.family==="assistant-printed-bonus" || !cardTextBlanked(state,source,catalog)) && (mod.cardActionId ? true : source.rotated);
   if (mod.until === "whileSourceInPlay") {
     return source.zone === "support" || source.zone === "innerCircle" || source.zone === "agenda";
   }
@@ -615,6 +615,7 @@ export function baseAbility(
   definition: CardDefinition,
   ability: AbilityName,
   state?: MatchState,
+  catalog?:Map<string,CardDefinition>,
 ): number {
   if (card.zeroed) return 0;
   const printed = (definition.printedAbilities[ability] ?? 0) + (card.printedDelta[ability] ?? 0);
@@ -626,11 +627,11 @@ export function baseAbility(
     return mod.amount + scaled;
   };
   const continuous = card.continuous
-    .filter((mod) => mod.ability === ability && !mod.afterModifiers && continuousActive(state, mod))
+    .filter((mod) => mod.ability === ability && !mod.afterModifiers && continuousActive(state, mod,catalog))
     .reduce((sum, mod) => sum + continuousAmount(mod), 0);
   if (ability === "psi" && (definition.printedAbilities.psi ?? 0) <= 0) {
     const allowed = card.continuous
-      .filter((mod) => mod.ability === "psi" && !mod.afterModifiers && mod.createsPsi && continuousActive(state, mod))
+      .filter((mod) => mod.ability === "psi" && !mod.afterModifiers && mod.createsPsi && continuousActive(state, mod,catalog))
       .reduce((sum, mod) => sum + continuousAmount(mod), 0);
     return Math.max(0, printed + allowed);
   }
@@ -676,11 +677,11 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
   // R2 Nowhere But Down, 12 August 1999: positive card bonuses have no effect while targeted.
   const blocksIncrease = blankingAttachments(state, card.id).some(source => source.attachedTo === card.id && !source.neutralized && (source.zone === "support" || source.zone === "innerCircle") && !cardTextBlanked(state, source, catalog) && getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.aftermath?.hostCannotIncreaseAbilitiesExceptHealing);
 
-  let total = baseAbility(card, definition, ability, state);
+  let total = baseAbility(card, definition, ability, state,catalog);
   const floorValue=!blocksIncrease && ["support","innerCircle"].includes(card.zone)?Math.max(0,...tableEnhancements(state,catalog).filter(({source,effect})=>source.attachedTo===card.id && effect.hostAbilityFloor?.ability===ability).map(({effect})=>effect.hostAbilityFloor!.value)):0;
   if(floorValue && !card.zeroed){
-    const printed=baseAbility({...card,continuous:[]},definition,ability,state);
-    const modifiers=card.continuous.filter(mod=>mod.ability===ability && !mod.createsPsi && !mod.afterModifiers && continuousActive(state,mod)).reduce((sum,mod)=>sum+mod.amount+(mod.perMark&&mod.perMarkAmount?(card.marks[mod.perMark]??0)*mod.perMarkAmount:0),0);
+    const printed=baseAbility({...card,continuous:[]},definition,ability,state,catalog);
+    const modifiers=card.continuous.filter(mod=>mod.ability===ability && !mod.createsPsi && !mod.afterModifiers && continuousActive(state,mod,catalog)).reduce((sum,mod)=>sum+mod.amount+(mod.perMark&&mod.perMarkAmount?(card.marks[mod.perMark]??0)*mod.perMarkAmount:0),0);
     total=Math.max(printed,floorValue)+modifiers;
   }
 
@@ -694,9 +695,9 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
   }
   for (const mod of card.continuous) {
     const source = state.instances[mod.sourceId];
-    if(mod.assistantPrintedExtra && mod.ability===ability && continuousActive(state,mod) && source && cardTextBlanked(state,source,catalog))total-=mod.assistantPrintedExtra;
+    if(mod.assistantPrintedExtra && mod.ability===ability && continuousActive(state,mod,catalog) && source && cardTextBlanked(state,source,catalog))total-=mod.assistantPrintedExtra;
     const legacyPrintedBonus = mod.family === "assistant" && state.sourceActions?.find(action => action.id === mod.cardActionId)?.boost?.spec.assistantPrintedBonus === undefined && source && getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.character?.assistantDiplomacyBonus;
-    if ((mod.family === "assistant-printed-bonus" || legacyPrintedBonus) && mod.ability === ability && mod.amount > 1 && continuousActive(state, mod) && source && cardTextBlanked(state, source, catalog)) total -= mod.amount - 1;
+    if ((mod.family === "assistant-printed-bonus" || legacyPrintedBonus) && mod.ability === ability && mod.amount > 1 && continuousActive(state, mod,catalog) && source && cardTextBlanked(state, source, catalog)) total -= mod.amount - 1;
   }
   const behaviorId =
     definition.behaviorRefsByRuleset[state.manifest.rulesetId] ??
@@ -994,7 +995,7 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
       const bonus=effect.resolutionParticipantNonzeroBonus;if(bonus && factionEnhancementSeats(state,source,{textActive:c=>!cardTextBlanked(state,c,catalog),identity:c=>catalog.get(c.definitionId)!.identityKey}).includes(card.controllerSeat) && hasCharacterTrait(card,definition,bonus.trait,state,catalog))total+=bonus.amount+characterMarkCount(state,card,bonus.perMark,catalog);
     }
   }
-  if (!floorValue && ability === "psi" && (definition.printedAbilities.psi ?? 0) <= 0 && total > 0) total += card.continuous.filter(mod => mod.ability === "psi" && mod.requiresExistingPsi && !mod.afterModifiers && continuousActive(state, mod)).reduce((sum, mod) => sum + mod.amount, 0);
+  if (!floorValue && ability === "psi" && (definition.printedAbilities.psi ?? 0) <= 0 && total > 0) total += card.continuous.filter(mod => mod.ability === "psi" && mod.requiresExistingPsi && !mod.afterModifiers && continuousActive(state, mod,catalog)).reduce((sum, mod) => sum + mod.amount, 0);
   if(!blocksIncrease && ability==="psi" && total>0 && state.conflicts.some(conflict=>(conflict.status==="initiated" || conflict.status==="resolved") && state.factions.find(seat=>seat.seatId===conflict.initiatorSeat)?.psiCorps && conflict.commitments.some(entry=>entry.instanceId===card.id && entry.role==="oppose" && (entry.entryGeneration===undefined || entry.entryGeneration===card.entryGeneration) && actionActive(state,entry.cardActionId))))for(const {source,effect}of tableEnhancements(state,catalog))if(source.attachedTo===card.id && effect.hostPsiOpposingCorpsFaction)total+=effect.hostPsiOpposingCorpsFaction;
   if(!blocksIncrease && ability==="diplomacy")for(const {source,effect}of tableEnhancements(state,catalog))if(source.attachedTo===card.id && effect.hostDiplomacyPerCouncilYes)total+=1+(source.effectCounters?.councilYes??0);
   if(!blocksIncrease && total>0)for(const {source,effect} of tableEnhancements(state,catalog))if(source.attachedTo===card.id && source.convertedCardType==="enhancement" && effect.nonzeroAbilityBonus)total+=effect.nonzeroAbilityBonus;
@@ -1012,7 +1013,7 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
   }
   if(!blocksIncrease)total += markedSupporterOppositionBonus(state,card,ability,catalog);
   total-=Math.min(councilReduction,Math.max(0,total-councilMinimum));
-  total += card.continuous.filter(mod => mod.afterModifiers && mod.ability === ability && continuousActive(state, mod)).reduce((sum, mod) => sum + mod.amount, 0);
+  total += card.continuous.filter(mod => mod.afterModifiers && mod.ability === ability && continuousActive(state, mod,catalog)).reduce((sum, mod) => sum + mod.amount, 0);
   for (const rule of state.turnRules ?? []) {
     if (rule.kind !== "halve-sponsored-abilities" || rule.startTurn > state.turn || rule.endTurn < state.turn || !actionActive(state, rule.cardActionId)) continue;
     const receipt = rule.sponsoredAbilityReductions?.find(entry => entry.id === card.id && entry.generation === card.entryGeneration);
@@ -1191,6 +1192,7 @@ function blankingAttachments(state: MatchState, hostId: string | null | undefine
 }
 
 function uncachedCardTextBlanked(state: MatchState, card: CardInstance, catalog: Map<string, CardDefinition>): boolean {
+  if(getBehavior(catalog.get(card.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.character?.cannotBeBlanked)return false;
   if(zathrasTextRestored(state,card))return false;
   if(cardIrrevocable(state,card,catalog))return false;
   if(card.zone==="agenda" && blankingAttachments(state,state.factions.find(f=>f.seatId===card.controllerSeat)?.ambassadorInstanceId).some(source=>["support","innerCircle"].includes(source.zone) && source.attachedTo===state.factions.find(f=>f.seatId===card.controllerSeat)?.ambassadorInstanceId && getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.aftermath?.disruptHostFactionAgenda && !cardTextBlanked(state,source,catalog)))return true;

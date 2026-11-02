@@ -79,6 +79,7 @@ export interface ContinuousMod {
 
 /** Identity of an activated action, independent of later rotations of its source. */
 export interface CardActionRecord {
+  factionAttackWardRace?: string;
   id: string;
   sourceId: string;
   generation: number;
@@ -339,7 +340,7 @@ export interface FactionState {
   permanentAgendaPower?: Array<{definitionId:string;amount:number}>;
   thresholdReduction: number;
   sponsorDiscount: number;
-  assistantDiscounts?: Array<{ printedExtra?:number;ambassadorId: string; generation: number; turn: number; amount: number; actionId: string }>;
+  assistantDiscounts?: Array<{ anySponsor?:boolean; printedExtra?:number;ambassadorId: string; generation: number; turn: number; amount: number; actionId: string }>;
   ambassadorInstanceId: string | null;
   conflictDeclared: boolean;
   extraCardConflictUsed?: boolean;
@@ -978,7 +979,8 @@ export interface MatchState {
   crusadeOrder: Record<string, string[]>;
   /** Enhancement instance id hosting the pile, if any. */
   crusadeHostId: Record<string, string | null>;
-  resumeStack: Array<{ type: "after-action" | "after-mercenary"; actor: string; substantive: boolean }>;
+  freeCharacterEntries?: Array<{cardId:string;pending:PendingChoice|null;activeSeat:string|null;responseQueue:string[];responseIndex:number;revealedThisTrigger:string[];triggerSerial:number;acolyteUses:MatchState["acolyteUses"]}>;
+  resumeStack: Array<{ type: "after-action" | "after-mercenary" | "after-free-entry"; actor: string; substantive: boolean }>;
   nextSerial: number;
   sequence: number;
   readyRounds: number;

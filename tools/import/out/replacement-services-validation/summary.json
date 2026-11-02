@@ -1,0 +1,2293 @@
+{
+  "status": "complete",
+  "targetCount": 3,
+  "exactPrintings": [
+    1133,
+    564,
+    802
+  ],
+  "dedicatedNativeTests": 41,
+  "semanticClientTests": 3,
+  "subjectMatrixTests": 120,
+  "allMatrixTests": 21461,
+  "finalReport": ".test-results/2026-11-02T09-56-17-469Z-full-18864",
+  "validation": {
+    "mode": "full",
+    "status": "passed",
+    "workers": 4,
+    "node": "v26.11.1",
+    "platform": "win32",
+    "durationMs": 351761,
+    "stages": [
+      {
+        "name": "typecheck",
+        "durationMs": 17249,
+        "exitCode": 0,
+        "signal": null
+      },
+      {
+        "name": "deck-library",
+        "durationMs": 493,
+        "exitCode": 0,
+        "signal": null
+      },
+      {
+        "name": "vitest",
+        "durationMs": 333972,
+        "exitCode": 0,
+        "signal": null
+      }
+    ],
+    "tests": {
+      "total": 32194,
+      "passed": 32194,
+      "failed": 0,
+      "pending": 0
+    },
+    "slowFiles": [
+      {
+        "file": "packages\\rules-fixtures\\src\\card-matrix\\card-matrix-03.test.ts",
+        "durationMs": 54224.478515625,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\card-matrix\\card-matrix-02.test.ts",
+        "durationMs": 46167.205078125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\card-matrix\\card-matrix-07.test.ts",
+        "durationMs": 42993.186279296875,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\card-matrix\\card-matrix-01.test.ts",
+        "durationMs": 41553.89990234375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\card-matrix\\card-matrix-04.test.ts",
+        "durationMs": 41290.883544921875,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\card-matrix\\card-matrix-08.test.ts",
+        "durationMs": 39802.215576171875,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\card-matrix\\card-matrix-06.test.ts",
+        "durationMs": 39696.994384765625,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\card-matrix\\card-matrix-05.test.ts",
+        "durationMs": 39086.0322265625,
+        "status": "passed"
+      },
+      {
+        "file": "tools\\import\\src\\computer-player-drakh.test.ts",
+        "durationMs": 9053.241943359375,
+        "status": "passed"
+      },
+      {
+        "file": "tools\\import\\src\\tune-computer-weights.test.ts",
+        "durationMs": 8992.9375,
+        "status": "passed"
+      },
+      {
+        "file": "tools\\import\\src\\rulings-import.test.ts",
+        "durationMs": 5598.496826171875,
+        "status": "passed"
+      },
+      {
+        "file": "tools\\import\\src\\public-reconstruction-smoke.test.ts",
+        "durationMs": 4812.01171875,
+        "status": "passed"
+      },
+      {
+        "file": "tools\\import\\src\\computer-player-multiplayer.test.ts",
+        "durationMs": 3957.75,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-primitives.test.ts",
+        "durationMs": 3217.976806640625,
+        "status": "passed"
+      },
+      {
+        "file": "tools\\import\\src\\computer-player-diagnostics.test.ts",
+        "durationMs": 2638.4501953125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-psi-corps-completion-five.test.ts",
+        "durationMs": 2555.464599609375,
+        "status": "passed"
+      },
+      {
+        "file": "tools\\import\\src\\benchmark-computer-workers.test.ts",
+        "durationMs": 2354.977783203125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-sponsor-resources.test.ts",
+        "durationMs": 2293.62109375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\public-action-sandbox.test.ts",
+        "durationMs": 2273.296142578125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-war-deck-completion-five.test.ts",
+        "durationMs": 2191.44287109375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-drakh-completion-five.test.ts",
+        "durationMs": 2151.451904296875,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-racial-attacks.test.ts",
+        "durationMs": 2133.0341796875,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-negation-windows-five.test.ts",
+        "durationMs": 2129.9130859375,
+        "status": "passed"
+      },
+      {
+        "file": "tools\\import\\src\\compare-computer-profiles.test.ts",
+        "durationMs": 2097.375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-damage-protection.test.ts",
+        "durationMs": 2088.758544921875,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-home-assistants.test.ts",
+        "durationMs": 2074.146240234375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-special-attacks.test.ts",
+        "durationMs": 1997.263916015625,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-outside-attacks.test.ts",
+        "durationMs": 1993.024169921875,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-council-outcomes.test.ts",
+        "durationMs": 1975.826416015625,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-human-completion-five.test.ts",
+        "durationMs": 1924.537841796875,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-participation-upgrades.test.ts",
+        "durationMs": 1910.20556640625,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-fleet-aid.test.ts",
+        "durationMs": 1909.053466796875,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-centauri-corps-five.test.ts",
+        "durationMs": 1906.491455078125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-ability-trades.test.ts",
+        "durationMs": 1835.076904296875,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-homeworlds.test.ts",
+        "durationMs": 1797.787109375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-source-economy.test.ts",
+        "durationMs": 1772.76708984375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-margin-outcomes.test.ts",
+        "durationMs": 1765.84521484375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-damage-contingencies-five.test.ts",
+        "durationMs": 1759.357177734375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-conflict-entry-five.test.ts",
+        "durationMs": 1721.793212890625,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-applied-strength-five.test.ts",
+        "durationMs": 1711.355224609375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-elder-fleets-five.test.ts",
+        "durationMs": 1707.063232421875,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-discard-destinations-five.test.ts",
+        "durationMs": 1677.643798828125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-telepath-groups.test.ts",
+        "durationMs": 1664.765380859375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-conditional-locks-five.test.ts",
+        "durationMs": 1647.07080078125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-aftermath-actions.test.ts",
+        "durationMs": 1634.41162109375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-dynamic-resistance.test.ts",
+        "durationMs": 1620.90673828125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-council-timing-five.test.ts",
+        "durationMs": 1602.30810546875,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-lasting-outcomes-five.test.ts",
+        "durationMs": 1592.318603515625,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-sponsor-authority.test.ts",
+        "durationMs": 1556.080078125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-fleet-services.test.ts",
+        "durationMs": 1525.22265625,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-flagship.test.ts",
+        "durationMs": 1505.8837890625,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-location-actions.test.ts",
+        "durationMs": 1490.251220703125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-follow-inspection-five.test.ts",
+        "durationMs": 1479.956787109375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-ability-control.test.ts",
+        "durationMs": 1479.509521484375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-zathras-family-five.test.ts",
+        "durationMs": 1450.73095703125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-targeted-actions.test.ts",
+        "durationMs": 1446.0673828125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-ready-economy.test.ts",
+        "durationMs": 1443.6708984375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-ability-state.test.ts",
+        "durationMs": 1430.105712890625,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-ordered-discard-cards.test.ts",
+        "durationMs": 1428.431396484375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-faction-groups.test.ts",
+        "durationMs": 1423.054931640625,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-event-selections.test.ts",
+        "durationMs": 1418.393310546875,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-host-tools-five.test.ts",
+        "durationMs": 1413.25,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-command-support-five.test.ts",
+        "durationMs": 1412.048828125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-sustained-boosts.test.ts",
+        "durationMs": 1404.865234375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-table-policies.test.ts",
+        "durationMs": 1394.677490234375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-medical-services-five.test.ts",
+        "durationMs": 1388.169189453125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-attachment-combat.test.ts",
+        "durationMs": 1385.94091796875,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-variable-influence.test.ts",
+        "durationMs": 1369.739990234375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-assistants.test.ts",
+        "durationMs": 1369.0400390625,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-conversion-batch.test.ts",
+        "durationMs": 1362.16943359375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-racial-event-five.test.ts",
+        "durationMs": 1347.680419921875,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-deck-cycles.test.ts",
+        "durationMs": 1347.17822265625,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-resolution-reactions-five.test.ts",
+        "durationMs": 1342.298095703125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-unrest-policies.test.ts",
+        "durationMs": 1335.31689453125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-search-recovery-five.test.ts",
+        "durationMs": 1323.4765625,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-elder-sponsorship-five.test.ts",
+        "durationMs": 1322.642578125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-council-five.test.ts",
+        "durationMs": 1321.40185546875,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-conflict-allegiance-five.test.ts",
+        "durationMs": 1317.48974609375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-draw-services-five.test.ts",
+        "durationMs": 1315.12060546875,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-ready-actions.test.ts",
+        "durationMs": 1303.987548828125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-near-ready-decks-five.test.ts",
+        "durationMs": 1299.322021484375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-leadership-permissions.test.ts",
+        "durationMs": 1290.546630859375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-ordered-combat.test.ts",
+        "durationMs": 1286.952392578125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-emperor-mollari.test.ts",
+        "durationMs": 1279.674072265625,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-council-host-five.test.ts",
+        "durationMs": 1265.91943359375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-shared-healing-five.test.ts",
+        "durationMs": 1251.51025390625,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-mark-and-rival-five.test.ts",
+        "durationMs": 1236.9541015625,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-economy-policies.test.ts",
+        "durationMs": 1221.14697265625,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-payment-events.test.ts",
+        "durationMs": 1219.14501953125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-enhancement-policies.test.ts",
+        "durationMs": 1210.50439453125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-peace-and-order-five.test.ts",
+        "durationMs": 1196.781494140625,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-attack-traits.test.ts",
+        "durationMs": 1195.53271484375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-corporate-services-five.test.ts",
+        "durationMs": 1185.591796875,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-paid-activation.test.ts",
+        "durationMs": 1185.431396484375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-play-controls-five.test.ts",
+        "durationMs": 1184.9638671875,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-filtered-searches.test.ts",
+        "durationMs": 1177.660888671875,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-targeted-penalties.test.ts",
+        "durationMs": 1177.59375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-conflict-verdicts-five.test.ts",
+        "durationMs": 1163.25,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-contingency-windows-five.test.ts",
+        "durationMs": 1160.626953125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-casualty-interventions-five.test.ts",
+        "durationMs": 1153.29833984375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-development.test.ts",
+        "durationMs": 1151.923828125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-character-timing.test.ts",
+        "durationMs": 1146.14892578125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-contextual-strife.test.ts",
+        "durationMs": 1139.037841796875,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-fleet-activation.test.ts",
+        "durationMs": 1134.891845703125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-hand-pressure.test.ts",
+        "durationMs": 1134.80419921875,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-faction-services-five.test.ts",
+        "durationMs": 1124.973388671875,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-drakh-search-five.test.ts",
+        "durationMs": 1117.6328125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-participation-policy-five.test.ts",
+        "durationMs": 1111.7783203125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-sponsorship-permissions.test.ts",
+        "durationMs": 1106.17578125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-mark-pressure-five.test.ts",
+        "durationMs": 1104.67919921875,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-conflict-responses-five.test.ts",
+        "durationMs": 1101.77783203125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-revival-five.test.ts",
+        "durationMs": 1101.39990234375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-passive-economy.test.ts",
+        "durationMs": 1098.36865234375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-rotation-events.test.ts",
+        "durationMs": 1091.706787109375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-branching-inspection-five.test.ts",
+        "durationMs": 1084.55078125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-conflict-boundaries-five.test.ts",
+        "durationMs": 1083.095458984375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-race-marks.test.ts",
+        "durationMs": 1080.708740234375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-resolution-contingencies-five.test.ts",
+        "durationMs": 1068.788818359375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-character-affinities-five.test.ts",
+        "durationMs": 1063.335205078125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-casualty-aftermaths-five.test.ts",
+        "durationMs": 1055.9208984375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-zathras-five.test.ts",
+        "durationMs": 1051.2724609375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-combat-events.test.ts",
+        "durationMs": 1050.1923828125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-corps-combat.test.ts",
+        "durationMs": 1046.4423828125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-turn-event-policies.test.ts",
+        "durationMs": 1044.3974609375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-character-policies.test.ts",
+        "durationMs": 1041.1455078125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-homeworld-services-five.test.ts",
+        "durationMs": 1040.08251953125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-host-ability-five.test.ts",
+        "durationMs": 1039.38232421875,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-participation-control.test.ts",
+        "durationMs": 1039.333984375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-faction-costs.test.ts",
+        "durationMs": 1037.140380859375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-participation-controls-five.test.ts",
+        "durationMs": 1018.96728515625,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-pricing-five.test.ts",
+        "durationMs": 1016.1640625,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-aftermath-settlement-five.test.ts",
+        "durationMs": 1010.611328125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-mark-offers.test.ts",
+        "durationMs": 1010.292724609375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-combat-auras-five.test.ts",
+        "durationMs": 1009.786376953125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-court-five.test.ts",
+        "durationMs": 1005.878662109375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-fleet-services-five.test.ts",
+        "durationMs": 1001.74853515625,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-private-inspection-five.test.ts",
+        "durationMs": 1001.0751953125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-war-diplomacy-five.test.ts",
+        "durationMs": 1000.038818359375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-agenda-economy.test.ts",
+        "durationMs": 999.8388671875,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-rotation-reactions-five.test.ts",
+        "durationMs": 990.861572265625,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-discard-recovery-cards.test.ts",
+        "durationMs": 985.978515625,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-political-interventions-five.test.ts",
+        "durationMs": 983.9208984375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-selective-conflicts-five.test.ts",
+        "durationMs": 983.641845703125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-scoped-events.test.ts",
+        "durationMs": 979.890380859375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\action-option-ban.test.ts",
+        "durationMs": 965.661865234375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-aftermath-control-five.test.ts",
+        "durationMs": 965.28466796875,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-passive-conversion-five.test.ts",
+        "durationMs": 965.2412109375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-aftermath-states.test.ts",
+        "durationMs": 965.23291015625,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-host-policies.test.ts",
+        "durationMs": 963.332275390625,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-continuous-sources.test.ts",
+        "durationMs": 958.983642578125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-persistent-conversion-five.test.ts",
+        "durationMs": 951.94482421875,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-elder-aftermath-five.test.ts",
+        "durationMs": 941.802490234375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-utility-characters.test.ts",
+        "durationMs": 937.300048828125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-advanced-hidden-five.test.ts",
+        "durationMs": 932.827880859375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-ability-rotation.test.ts",
+        "durationMs": 927.6923828125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\heuristic-recovery.test.ts",
+        "durationMs": 927.590576171875,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-replacement-services.test.ts",
+        "durationMs": 926.441162109375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-passive-wave.test.ts",
+        "durationMs": 926.1533203125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-coordinated-fire.test.ts",
+        "durationMs": 925.33056640625,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-recovery-constraints-five.test.ts",
+        "durationMs": 924.618408203125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-character-growth-five.test.ts",
+        "durationMs": 924.4296875,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-home-council-five.test.ts",
+        "durationMs": 916.6435546875,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-power-basis-cards.test.ts",
+        "durationMs": 908.586669921875,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-deck-hand-inspection.test.ts",
+        "durationMs": 907.361083984375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-nightwatch-five.test.ts",
+        "durationMs": 899.084716796875,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\card-text-texture.test.ts",
+        "durationMs": 893.167236328125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-bottom-hand.test.ts",
+        "durationMs": 890.11865234375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-conflict-policies.test.ts",
+        "durationMs": 883.906005859375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-qualification-five.test.ts",
+        "durationMs": 879.939697265625,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-defense-five.test.ts",
+        "durationMs": 876.68798828125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-succession-five.test.ts",
+        "durationMs": 865.3076171875,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-combat-consequences-five.test.ts",
+        "durationMs": 856.76611328125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-faction-stats.test.ts",
+        "durationMs": 847.02734375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-turn-rules.test.ts",
+        "durationMs": 845.150390625,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-persistent-fleet-five.test.ts",
+        "durationMs": 842.311279296875,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-search-services-five.test.ts",
+        "durationMs": 837.1474609375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-paid-expeditions-five.test.ts",
+        "durationMs": 828.581298828125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-draw-policy.test.ts",
+        "durationMs": 819.467041015625,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-conflict-benefit-choices-five.test.ts",
+        "durationMs": 808.418701171875,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-sponsorship-rounds.test.ts",
+        "durationMs": 808.3603515625,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\heuristic-agent.test.ts",
+        "durationMs": 801.553955078125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-mark-events.test.ts",
+        "durationMs": 796.813232421875,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-obligation-five.test.ts",
+        "durationMs": 793.78857421875,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-group-activation.test.ts",
+        "durationMs": 786.869873046875,
+        "status": "passed"
+      },
+      {
+        "file": "tools\\import\\src\\computer-player-multiplayer-suite.test.ts",
+        "durationMs": 783.585693359375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-future-economy.test.ts",
+        "durationMs": 774.841552734375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-fleet-opportunities-five.test.ts",
+        "durationMs": 769.714599609375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-kalain.test.ts",
+        "durationMs": 764.763671875,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-inspection.test.ts",
+        "durationMs": 763.193603515625,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-participation-passives.test.ts",
+        "durationMs": 760.868408203125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-sponsor-source.test.ts",
+        "durationMs": 759.25390625,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-character-counts.test.ts",
+        "durationMs": 757.8515625,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-ability-conversions.test.ts",
+        "durationMs": 755.24853515625,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-event-interventions-five.test.ts",
+        "durationMs": 733.827392578125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-isa-policy-cards.test.ts",
+        "durationMs": 732.553955078125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-conflict-policy-cards.test.ts",
+        "durationMs": 714.97607421875,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-conquest-five.test.ts",
+        "durationMs": 707.80859375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-rise-republic.test.ts",
+        "durationMs": 706.044921875,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-persistent-enhancement-five.test.ts",
+        "durationMs": 703.327392578125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-security-fleets.test.ts",
+        "durationMs": 697.677490234375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\computer-controller.test.ts",
+        "durationMs": 684.65673828125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-tactical-activations.test.ts",
+        "durationMs": 676.25634765625,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-isa-policeman-capability.test.ts",
+        "durationMs": 665.28564453125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-conflict-control-effects.test.ts",
+        "durationMs": 654.446044921875,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-babylon-outcome-cards.test.ts",
+        "durationMs": 636.31689453125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-isa-global-policies.test.ts",
+        "durationMs": 635.154052734375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-sponsor-action.test.ts",
+        "durationMs": 633.002197265625,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-table-politics-five.test.ts",
+        "durationMs": 622.087646484375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-additional-conflicts-five.test.ts",
+        "durationMs": 621.1923828125,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\psi-corps-completion-choice.test.ts",
+        "durationMs": 600.202880859375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-discard-integration.test.ts",
+        "durationMs": 583.381591796875,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-half-psi.test.ts",
+        "durationMs": 582.119140625,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\card-catalog\\src\\mechanism-triage.test.ts",
+        "durationMs": 574.451171875,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-contingency.test.ts",
+        "durationMs": 563.244873046875,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\public-state-reconstruction.test.ts",
+        "durationMs": 559.86767578125,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\server\\src\\gateway.test.ts",
+        "durationMs": 554.359375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-babylon-fleet-cards.test.ts",
+        "durationMs": 540.80908203125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-contingency-teep-inspection-foundation.test.ts",
+        "durationMs": 539.1103515625,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-private-deck-order-foundation.test.ts",
+        "durationMs": 531.86572265625,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\rules.test.ts",
+        "durationMs": 529.5595703125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-action-lifetime.test.ts",
+        "durationMs": 502.8408203125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-utility-events.test.ts",
+        "durationMs": 500.328857421875,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\participation-query.test.ts",
+        "durationMs": 486.66064453125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-combat.test.ts",
+        "durationMs": 469.0166015625,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\war-deck-completion-five-choice.test.ts",
+        "durationMs": 440.796630859375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-secret-strike.test.ts",
+        "durationMs": 435.439453125,
+        "status": "passed"
+      },
+      {
+        "file": "tools\\import\\src\\computer-player-smoke.test.ts",
+        "durationMs": 420.849365234375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-isa-relay-admission.test.ts",
+        "durationMs": 416.377197265625,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase3-politics.test.ts",
+        "durationMs": 413.751708984375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-published.test.ts",
+        "durationMs": 408.69970703125,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\additional-conflicts-five-choice.test.ts",
+        "durationMs": 390.6728515625,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\centauri-corps-five-choice.test.ts",
+        "durationMs": 389.244384765625,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\heuristic-development.test.ts",
+        "durationMs": 385.877685546875,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\heuristic-ability-payment.test.ts",
+        "durationMs": 385.2783203125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-turn-event-foundation.test.ts",
+        "durationMs": 384.92138671875,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-acquired-traits-foundation.test.ts",
+        "durationMs": 377.8623046875,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-council-timing-entry.test.ts",
+        "durationMs": 371.998779296875,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\politics-agent.test.ts",
+        "durationMs": 370.484619140625,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\choice-selection.test.ts",
+        "durationMs": 360.712646484375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\heuristic-paid-development.test.ts",
+        "durationMs": 359.939208984375,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\medical-services-five-choice.test.ts",
+        "durationMs": 357.18701171875,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\heuristic-boost.test.ts",
+        "durationMs": 349.972412109375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-additional-conflict-entry.test.ts",
+        "durationMs": 348.21875,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\damage-contingencies-five-choice.test.ts",
+        "durationMs": 341.658935546875,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\conflict-entry-five-choice.test.ts",
+        "durationMs": 340.05810546875,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\council-timing-five-choice.test.ts",
+        "durationMs": 338.20556640625,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\private-inspection-five-choice.test.ts",
+        "durationMs": 333.727783203125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-babylon-fleet-entry.test.ts",
+        "durationMs": 333.181884765625,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\drakh-completion-choice.test.ts",
+        "durationMs": 331.513916015625,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\follow-inspection-five-choice.test.ts",
+        "durationMs": 330.470703125,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\human-completion-five-choice.test.ts",
+        "durationMs": 323.073486328125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-sponsor-source-foundation.test.ts",
+        "durationMs": 312.897216796875,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\resolution-contingencies-five-choice.test.ts",
+        "durationMs": 311.5576171875,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\applied-strength-five-choice.test.ts",
+        "durationMs": 310.561279296875,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\contingency-windows-five-choice.test.ts",
+        "durationMs": 305.780029296875,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\elder-sponsorship-five-choice.test.ts",
+        "durationMs": 305.346923828125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-modifiers.test.ts",
+        "durationMs": 304.101318359375,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\zathras-family-five-choice.test.ts",
+        "durationMs": 302.6298828125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\projection-stat-cache.test.ts",
+        "durationMs": 301.243896484375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-resolution-contingency-entry.test.ts",
+        "durationMs": 299.95849609375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-babylon-fleet-passives.test.ts",
+        "durationMs": 299.5078125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-zathras-family-matrix-regressions.test.ts",
+        "durationMs": 295.327880859375,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\lasting-outcomes-five-choice.test.ts",
+        "durationMs": 294.082275390625,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-contextual-mark-foundation.test.ts",
+        "durationMs": 293.939697265625,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-babylon-fighters.test.ts",
+        "durationMs": 293.025146484375,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\negation-windows-five-choice.test.ts",
+        "durationMs": 292.319091796875,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\branching-inspection-five-choice.test.ts",
+        "durationMs": 292.198486328125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\heuristic-assistant.test.ts",
+        "durationMs": 291.636962890625,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\resolution-reactions-five-choice.test.ts",
+        "durationMs": 287.267822265625,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-public-type-reveal-foundation.test.ts",
+        "durationMs": 284.245849609375,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\near-ready-decks-five-choice.test.ts",
+        "durationMs": 280.88623046875,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\participation-controls-five-choice.test.ts",
+        "durationMs": 278.360107421875,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\casualty-interventions-five-choice.test.ts",
+        "durationMs": 273.523193359375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-babylon-outcome-support.test.ts",
+        "durationMs": 270.324462890625,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\casualty-aftermaths-five-choice.test.ts",
+        "durationMs": 266.802490234375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-conflict-control-five.test.ts",
+        "durationMs": 266.129638671875,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\character-affinities-five-choice.test.ts",
+        "durationMs": 260.207275390625,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\participation-choice.test.ts",
+        "durationMs": 259.63330078125,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\mark-and-rival-five-choice.test.ts",
+        "durationMs": 256.2080078125,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\selective-conflicts-five-choice.test.ts",
+        "durationMs": 255.198974609375,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\homeworld-services-five-choice.test.ts",
+        "durationMs": 253.62353515625,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\play-controls-five-choice.test.ts",
+        "durationMs": 247.825439453125,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\peace-and-order-five-choice.test.ts",
+        "durationMs": 245.462890625,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\combat-consequences-five-choice.test.ts",
+        "durationMs": 243.91748046875,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-discard-order-foundation.test.ts",
+        "durationMs": 241.123046875,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\revival-five-choice.test.ts",
+        "durationMs": 239.608642578125,
+        "status": "passed"
+      },
+      {
+        "file": "tools\\import\\src\\computer-player-readiness.test.ts",
+        "durationMs": 238.9296875,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\corporate-services-five-choice.test.ts",
+        "durationMs": 236.97607421875,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-draw-policy-foundation.test.ts",
+        "durationMs": 236.64697265625,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\clark-home.test.ts",
+        "durationMs": 232.1806640625,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-alliance-of-races.test.ts",
+        "durationMs": 229.884521484375,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\discard-destinations-five-choice.test.ts",
+        "durationMs": 227.9482421875,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\persistent-fleet-five-choice.test.ts",
+        "durationMs": 227.277099609375,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\ability-rotation-choice.test.ts",
+        "durationMs": 226.5234375,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\fleet-opportunities-five-choice.test.ts",
+        "durationMs": 223.2646484375,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\babylon-outcome-choice.test.ts",
+        "durationMs": 222.919921875,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\event-interventions-five-choice.test.ts",
+        "durationMs": 221.040771484375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-discard-recovery-foundation.test.ts",
+        "durationMs": 218.482666015625,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\succession-five-choice.test.ts",
+        "durationMs": 218.1376953125,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\deck-hand-inspection-choice.test.ts",
+        "durationMs": 216.4140625,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-isa-relay-foundation.test.ts",
+        "durationMs": 215.455078125,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\contextual-strife-choice.test.ts",
+        "durationMs": 215.1962890625,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-isa-declaration-timing.test.ts",
+        "durationMs": 212.50732421875,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\conflict-control-five-choice.test.ts",
+        "durationMs": 209.04931640625,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\search-recovery-five-choice.test.ts",
+        "durationMs": 207.628173828125,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\recovery-constraints-five-choice.test.ts",
+        "durationMs": 207.235595703125,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\draw-services-five-choice.test.ts",
+        "durationMs": 206.6796875,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\sponsor-source-choice.test.ts",
+        "durationMs": 204.24755859375,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\council-five-choice.test.ts",
+        "durationMs": 203.031005859375,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\defense-five-choice.test.ts",
+        "durationMs": 201.96728515625,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\conflict-allegiance-five-choice.test.ts",
+        "durationMs": 201.609619140625,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\replacement-services-choice.test.ts",
+        "durationMs": 201.05078125,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\shared-healing-five-choice.test.ts",
+        "durationMs": 200.822509765625,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\aftermath-settlement-five-choice.test.ts",
+        "durationMs": 199.3779296875,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\host-tools-five-choice.test.ts",
+        "durationMs": 198.044677734375,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\damage-protection-choice.test.ts",
+        "durationMs": 196.85205078125,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\paid-expeditions-five-choice.test.ts",
+        "durationMs": 196.267822265625,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\participation-policy-five-choice.test.ts",
+        "durationMs": 195.974365234375,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\conflict-benefit-choices-five-choice.test.ts",
+        "durationMs": 195.542236328125,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\conflict-responses-five-choice.test.ts",
+        "durationMs": 195.237548828125,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\advanced-hidden-five-choice.test.ts",
+        "durationMs": 194.55419921875,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\conflict-verdicts-five-choice.test.ts",
+        "durationMs": 193.089111328125,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\home-council-five-choice.test.ts",
+        "durationMs": 189.451416015625,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\racial-event-five-choice.test.ts",
+        "durationMs": 187.802490234375,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\faction-services-five-choice.test.ts",
+        "durationMs": 185.687255859375,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\turn-event-choice.test.ts",
+        "durationMs": 185.5517578125,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\council-host-five-choice.test.ts",
+        "durationMs": 185.464111328125,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\command-support-five-choice.test.ts",
+        "durationMs": 181.83349609375,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\qualification-five-choice.test.ts",
+        "durationMs": 181.63720703125,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\zathras-five-choice.test.ts",
+        "durationMs": 181.390625,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\table-politics-five-choice.test.ts",
+        "durationMs": 180.591796875,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase3-match.test.ts",
+        "durationMs": 180.5224609375,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\pricing-five-choice.test.ts",
+        "durationMs": 179.864013671875,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\group-activation-choice.test.ts",
+        "durationMs": 179.515869140625,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\council-outcome-choice.test.ts",
+        "durationMs": 179.290771484375,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\nightwatch-five-choice.test.ts",
+        "durationMs": 177.372314453125,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\war-diplomacy-five-choice.test.ts",
+        "durationMs": 175.966796875,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\political-interventions-five-choice.test.ts",
+        "durationMs": 175.077392578125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\conflict-strength-preview.test.ts",
+        "durationMs": 174.527587890625,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\fleet-services-five-choice.test.ts",
+        "durationMs": 170.234619140625,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\racial-attack-choice.test.ts",
+        "durationMs": 169.431396484375,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\passive-conversion-five-choice.test.ts",
+        "durationMs": 169.00439453125,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\outside-attack-choice.test.ts",
+        "durationMs": 168.9091796875,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\flagship-transfer-choice.test.ts",
+        "durationMs": 168.31591796875,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\mark-pressure-five-choice.test.ts",
+        "durationMs": 166.826416015625,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\elder-fleets-five-choice.test.ts",
+        "durationMs": 165.646728515625,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-abbut.test.ts",
+        "durationMs": 165.03515625,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\persistent-conversion-five-choice.test.ts",
+        "durationMs": 163.654541015625,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\draw-policy-choice.test.ts",
+        "durationMs": 161.19287109375,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\combat-auras-five-choice.test.ts",
+        "durationMs": 159.0166015625,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\future-economy-choice.test.ts",
+        "durationMs": 155.935302734375,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\host-ability-five-choice.test.ts",
+        "durationMs": 155.673583984375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-capture.test.ts",
+        "durationMs": 153.135498046875,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\ready-economy-choice.test.ts",
+        "durationMs": 152.342041015625,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\mark-event-choice.test.ts",
+        "durationMs": 150.618896484375,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\search-services-five-choice.test.ts",
+        "durationMs": 148.151123046875,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\conditional-locks-five-choice.test.ts",
+        "durationMs": 147.946533203125,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\aftermath-control-five-choice.test.ts",
+        "durationMs": 145.70947265625,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-babylon-outcome-foundation.test.ts",
+        "durationMs": 145.597900390625,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\ability-state-choice.test.ts",
+        "durationMs": 140.21923828125,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\character-growth-five-choice.test.ts",
+        "durationMs": 139.8349609375,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\conflict-policy-card-choice.test.ts",
+        "durationMs": 139.833984375,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\court-five-choice.test.ts",
+        "durationMs": 138.966552734375,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\discard-recovery-card-choice.test.ts",
+        "durationMs": 137.853271484375,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\emperor-mollari-choice.test.ts",
+        "durationMs": 136.935546875,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\fleet-activation-choice.test.ts",
+        "durationMs": 134.69140625,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\power-basis-card-choice.test.ts",
+        "durationMs": 134.1455078125,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\coordinated-fire-choice.test.ts",
+        "durationMs": 134.041259765625,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\drakh-search-five-choice.test.ts",
+        "durationMs": 133.5341796875,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\obligation-five-choice.test.ts",
+        "durationMs": 133.430908203125,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\babylon-fleet-choice.test.ts",
+        "durationMs": 132.59130859375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-deck-inspection-foundation.test.ts",
+        "durationMs": 131.753662109375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-crusade.test.ts",
+        "durationMs": 130.521240234375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-elimination.test.ts",
+        "durationMs": 126.07421875,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\rotation-reactions-five-choice.test.ts",
+        "durationMs": 125.758056640625,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\conquest-five-choice.test.ts",
+        "durationMs": 124.261962890625,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\table-preview\\babylon-station.test.ts",
+        "durationMs": 123.819091796875,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\leadership-permission-choice.test.ts",
+        "durationMs": 121.441650390625,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-isa-play-control.test.ts",
+        "durationMs": 121.10009765625,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\core.test.ts",
+        "durationMs": 120.593994140625,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\corps-combat-choice.test.ts",
+        "durationMs": 119.0341796875,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\paid-activation-choice.test.ts",
+        "durationMs": 117.419189453125,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\elder-aftermath-five-choice.test.ts",
+        "durationMs": 115.1689453125,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\participation-control-choice.test.ts",
+        "durationMs": 114.25537109375,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\dynamic-resistance-choice.test.ts",
+        "durationMs": 113.48828125,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\table-preview\\influence-layout.test.ts",
+        "durationMs": 113.09130859375,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\special-attack-choice.test.ts",
+        "durationMs": 112.684326171875,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\reconstruction-contract.test.ts",
+        "durationMs": 110.77001953125,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\conflict-boundaries-five-choice.test.ts",
+        "durationMs": 109.6416015625,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\ordered-discard-card-choice.test.ts",
+        "durationMs": 107.465576171875,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\table-preview\\elder-ships.test.ts",
+        "durationMs": 106.07666015625,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\table-policy-choice.test.ts",
+        "durationMs": 104.4375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\psi-corps-completion-opening.test.ts",
+        "durationMs": 103.20361328125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\drakh-completion-opening.test.ts",
+        "durationMs": 102.605224609375,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\sponsor-authority-choice.test.ts",
+        "durationMs": 102.5087890625,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\near-ready-decks-opening.test.ts",
+        "durationMs": 100.89404296875,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\war-deck-completion-opening.test.ts",
+        "durationMs": 99.48193359375,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\discard-order-choice.test.ts",
+        "durationMs": 96.97998046875,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\sponsor-action-choice.test.ts",
+        "durationMs": 96.898681640625,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\coordinated-fire-opening.test.ts",
+        "durationMs": 94.3671875,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\isa-relay-admission-choice.test.ts",
+        "durationMs": 94.049072265625,
+        "status": "passed"
+      },
+      {
+        "file": "tools\\import\\src\\freeze-computer-run.test.ts",
+        "durationMs": 92.486572265625,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\computer-profile.test.ts",
+        "durationMs": 90.96923828125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\displayed-marks.test.ts",
+        "durationMs": 89.078369140625,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\diplomatic-rating-query.test.ts",
+        "durationMs": 87.6953125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\neutralization-query.test.ts",
+        "durationMs": 86.794677734375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\command-checkpoint.test.ts",
+        "durationMs": 85.99462890625,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-owner-pool.test.ts",
+        "durationMs": 84.660400390625,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\persistent-enhancement-five-choice.test.ts",
+        "durationMs": 84.50146484375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\species-allowance-query.test.ts",
+        "durationMs": 75.217041015625,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\planning-context.test.ts",
+        "durationMs": 72.265380859375,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\isa-global-policy-choice.test.ts",
+        "durationMs": 68.20751953125,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\table-preview\\card-picking.test.ts",
+        "durationMs": 63.8125,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\match-session.test.ts",
+        "durationMs": 63.68896484375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\card-matrix\\card-matrix.test.ts",
+        "durationMs": 58.28271484375,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\table-preview\\influence-counter.test.ts",
+        "durationMs": 55.0244140625,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\table-preview\\poses.test.ts",
+        "durationMs": 54.70263671875,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\discard-origin-query.test.ts",
+        "durationMs": 53.2919921875,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\table-preview\\placement-lifecycle.test.ts",
+        "durationMs": 46.624755859375,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\table-preview\\shadow-refresh.test.ts",
+        "durationMs": 32.9638671875,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\table-preview\\demo-deck.test.ts",
+        "durationMs": 31.396240234375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\engine-kernel\\src\\lab-install.test.ts",
+        "durationMs": 21.8564453125,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\table-preview\\demo-state.test.ts",
+        "durationMs": 12.2978515625,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\table-preview\\placement-geometry.test.ts",
+        "durationMs": 9.7041015625,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\table-layout.test.ts",
+        "durationMs": 9.27001953125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\card-matrix\\shards.test.ts",
+        "durationMs": 9.164794921875,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\server\\src\\visual-placement.test.ts",
+        "durationMs": 8.138671875,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\card-inspector.test.ts",
+        "durationMs": 7.641357421875,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\card-text-outline.test.ts",
+        "durationMs": 7.072021484375,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\server\\src\\chat-room.test.ts",
+        "durationMs": 5.260986328125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-conflict-order-foundation.test.ts",
+        "durationMs": 4.225830078125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\card-catalog\\src\\phase2-decks.test.ts",
+        "durationMs": 3.912353515625,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\card-catalog\\src\\owner-collection.test.ts",
+        "durationMs": 3.849609375,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\card-catalog\\src\\mechanic-summary.test.ts",
+        "durationMs": 3.423828125,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\catalog-filters.test.ts",
+        "durationMs": 3.24365234375,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\card-text-fit.test.ts",
+        "durationMs": 3.160400390625,
+        "status": "passed"
+      },
+      {
+        "file": "tools\\import\\src\\computer-player-suite.test.ts",
+        "durationMs": 3.100830078125,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\card-catalog\\src\\races.test.ts",
+        "durationMs": 2.58935546875,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\catalog-scroll.test.ts",
+        "durationMs": 2.254150390625,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\choice-targeting.test.ts",
+        "durationMs": 1.921875,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\card-assets.test.ts",
+        "durationMs": 1.26171875,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\public-card-face.test.ts",
+        "durationMs": 1.249267578125,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\ability-value.test.ts",
+        "durationMs": 1.216796875,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\acquired-trait-face.test.ts",
+        "durationMs": 1.18505859375,
+        "status": "passed"
+      },
+      {
+        "file": "apps\\client\\src\\layout.test.ts",
+        "durationMs": 1.17529296875,
+        "status": "passed"
+      },
+      {
+        "file": "packages\\rules-fixtures\\src\\phase4-power-basis-foundation.test.ts",
+        "durationMs": 1.156982421875,
+        "status": "passed"
+      }
+    ]
+  },
+  "focusedReport": ".test-results/2026-11-02T09-55-25-687Z-batch-22460/summary.json",
+  "focusedPassed": 355,
+  "earlierAttempts": [
+    {
+      "report": ".test-results/2026-11-02T09-41-04-415Z-full-56292/summary.json",
+      "result": "32192 passed, 1 unrelated transient Windows checkpoint rename failure; isolated tuning rerun passed all 8 unchanged tests"
+    },
+    {
+      "report": ".test-results/2026-11-02T09-49-05-131Z-full-48712/summary.json",
+      "result": "32193 passed before the final neutralization correction/test"
+    }
+  ],
+  "unfinishedWork": []
+}

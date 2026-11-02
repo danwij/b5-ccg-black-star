@@ -1,0 +1,23 @@
+{
+  "status": "passed",
+  "definitions": 1729,
+  "changedFields": {
+    "owner:447": [
+      "behaviorRefsByRuleset",
+      "coverageByRuleset",
+      "coverageNote"
+    ],
+    "owner:448": [
+      "behaviorRefsByRuleset",
+      "coverageByRuleset",
+      "coverageNote"
+    ],
+    "owner:449": [
+      "behaviorRefsByRuleset",
+      "coverageByRuleset",
+      "coverageNote"
+    ]
+  },
+  "rawPrintingFields": "unchanged",
+  "deckLists": "unchanged by this batch"
+}

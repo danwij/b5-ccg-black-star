@@ -1,3 +1,5 @@
+import {serviceRefs,probeService} from "../replacement-services-fixtures";
+import {emperorIds,probeEmperor} from "../emperor-mollari-fixtures";
 import {probeCoordinated} from "../coordinated-fire-fixtures";
 import {drakhCompletionRefs,probeDrakhCompletion} from "../drakh-completion-five-fixtures";
 import {psiRefs,probePsi} from "../psi-corps-completion-five-fixtures";
@@ -476,6 +478,8 @@ export function probeCore(plan: CardTestPlan): void {
   if(persistentConversionIds.includes(plan.card.id)){probeConversion(plan.card);return;}
   if(zathrasIds.includes(plan.card.id)){probeZathras(plan.card);return;}
   if(defenseIds.includes(plan.card.id)){probeDefense(plan.card);return;}
+  if(serviceRefs[plan.card.id]){probeService(plan.card);return;}
+  if(emperorIds.includes(plan.card.id)){probeEmperor(plan.card);return;}
   if(successionIds.includes(plan.card.id)){probeSuccession(plan.card);return;}
   if(branchIds.includes(plan.card.id)){probeBranch(plan.card);return;}
   if(advancedIds.includes(plan.card.id)){probeAdvanced(plan.card);return;}
@@ -627,6 +631,8 @@ export function probeMechanism(plan: CardTestPlan): void {
   if(persistentConversionIds.includes(plan.card.id)){probeConversion(plan.card);return;}
   if(zathrasIds.includes(plan.card.id)){probeZathras(plan.card);return;}
   if(defenseIds.includes(plan.card.id)){probeDefense(plan.card);return;}
+  if(serviceRefs[plan.card.id]){probeService(plan.card);return;}
+  if(emperorIds.includes(plan.card.id)){probeEmperor(plan.card);return;}
   if(successionIds.includes(plan.card.id)){probeSuccession(plan.card);return;}
   if(branchIds.includes(plan.card.id)){probeBranch(plan.card);return;}
   if(advancedIds.includes(plan.card.id)){probeAdvanced(plan.card);return;}
@@ -2753,6 +2759,8 @@ export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefini
   if(persistentConversionIds.includes(plan.card.id)){probeConversion(plan.card,counterpart);return;}
   if(zathrasIds.includes(plan.card.id)){probeZathras(plan.card,counterpart);return;}
   if(defenseIds.includes(plan.card.id)){probeDefense(plan.card,counterpart);return;}
+  if(serviceRefs[plan.card.id]){probeService(plan.card,counterpart);return;}
+  if(emperorIds.includes(plan.card.id)){probeEmperor(plan.card,counterpart);return;}
   if(successionIds.includes(plan.card.id)){probeSuccession(plan.card,counterpart);return;}
   if(branchIds.includes(plan.card.id)){probeBranch(plan.card,counterpart);return;}
   if(advancedIds.includes(plan.card.id)){probeAdvanced(plan.card,counterpart);return;}
@@ -3183,6 +3191,8 @@ export function probeProperty(plan: CardTestPlan): void {
   if(persistentConversionIds.includes(plan.card.id)){probeConversion(plan.card);return;}
   if(zathrasIds.includes(plan.card.id)){probeZathras(plan.card);return;}
   if(defenseIds.includes(plan.card.id)){probeDefense(plan.card);return;}
+  if(serviceRefs[plan.card.id]){probeService(plan.card);return;}
+  if(emperorIds.includes(plan.card.id)){probeEmperor(plan.card);return;}
   if(successionIds.includes(plan.card.id)){probeSuccession(plan.card);return;}
   if(branchIds.includes(plan.card.id)){probeBranch(plan.card);return;}
   if(advancedIds.includes(plan.card.id)){probeAdvanced(plan.card);return;}

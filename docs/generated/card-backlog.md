@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 505 blocked printings; 34 assessed; 471 unreviewed. 166 work packages cover the assessed sample. These are not 166 missing engine primitives.
+Current generated pool: 499 blocked printings; 29 assessed; 470 unreviewed. 168 work packages cover the assessed sample. These are not 168 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,42 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### replacement-services-three
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Delayed faction mark treatment, non-sustainable racial attack ward and target-bound sponsorship allowance.
+
+Cards:
+
+- Prime Minister Mollari (owner:1133; character; enabled)
+- G'Kar the Prophet (owner:564; character; enabled)
+- Lieutenant Corwin (owner:802; character; enabled)
+
+Existing code to inspect: docs/replacement-services-three.md; R1 replacement/cost/action; R2:p92:e4-e12,p50:e11,p99:e1/e9.
+
+Remaining assessment/work: COMPLETE: exact three 1133/564/802 enabled. 41 native, three client and 355 focused checks pass. Final unfiltered gate: 32,194 tests /446 files, all 21,461 matrix cases; compiler and both deck tests pass. Exact-three immutable-data/provenance audit passes; pool 1217 enabled /499 blocked /13 normalized. Prior Emperor work preserved; no unfinished work, commit or second batch. See docs/replacement-services-three.md.
+
+Acceptance focus: Full entry text, chosen/all transfers, costs, delayed blanking, purge/removal distinctions, generation/rotation/action boundaries, native choices, snapshots, reversal and full matrix/regressions.
+
+### emperor-mollari-three
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Optional replacement transfers, source-specific free Minister entry and promotion, Standard-to-Major victory conversion.
+
+Cards:
+
+- Emperor Mollari (owner:447; character; enabled)
+- Emperor Mollari II (owner:448; character; enabled)
+- Emperor Mollari II (owner:449; character; enabled)
+
+Existing code to inspect: docs/emperor-mollari-three.md; R1 replacement/costs/victory; R2:p36:e9-e11.
+
+Remaining assessment/work: COMPLETE: exact three 447/448/449 enabled. 61 native and three client cases; 193 final focused checks including 102 subject matrix cases and JSON restart pass. Final unfiltered validation: 32,030 tests /444 files, all 21,341 matrix cases, zero failures. Compiler, both deck tests and exact-three immutable-printing audit pass. Pool 1214 enabled /502 blocked /13 normalized. No unfinished work, commit or second batch. Prime Minister Mollari 1133 remains a blocked prerequisite to prioritize in a future batch; no new deck unlock is claimed. See docs/emperor-mollari-three.md.
+
+Acceptance focus: Full text; own versus foreign replacement, all versus chosen transfers, native ready/healed entry and no copied ability delta, actual Minister costs and sponsor rotations, blanking/source lifecycle, Standard eligibility and Major-only exclusions, snapshots, applicable reversal and all five matrix layers.
 
 ### coordinated-fire-final-deck
 
@@ -1111,7 +1147,7 @@ Cards:
 
 Existing code to inspect: docs/faction-services-five.md; R1 healing, search, effects and costs; existing conflict capability and spending ledgers.
 
-Remaining assessment/work: Complete: 39 native + 2 MatchSession + 80 owned five-layer cases pass. Full suite: 24,755 tests / 280 files, including 17,095 matrix cases. Compiler signatures unchanged at 249; exact-five immutable-data audit passes. Pool: 967 enabled / 749 blocked / 13 overlay-linked. Emperor Mollari II 448/449 remain blocked on reviewed immediate Free entry; 447 remains blocked on optional transfer provenance. Stop after this batch.
+Remaining assessment/work: Complete: 39 native + 2 MatchSession + 80 owned five-layer cases pass. Full suite: 24,755 tests / 280 files, including 17,095 matrix cases. Compiler signatures unchanged at 249; exact-five immutable-data audit passes. Pool: 967 enabled / 749 blocked / 13 overlay-linked. Historical deferral of 447/448/449 is superseded by emperor-mollari-three; the original validation count remains historical. Stop after this batch.
 
 Acceptance focus: Whole printed text, native targets/costs/choices, first matching private search and shuffle, potential gain and distinct-player loss versus actual outcome, target/source generations, blanking/lifecycle, snapshots, scoped reversal, all matrix layers and full regression.
 
@@ -1525,20 +1561,16 @@ Acceptance focus: Exactly five full texts; legal/illegal replacement and target 
 
 ### optional-replacement-and-free-ministers
 
-Classification: new-mechanism-candidate. Currently blocked: 4.
+Classification: new-mechanism-candidate. Currently blocked: 0.
 
 Capability: Source-aware optional replacement transfers and immediate free entry.
 
 Cards:
 
-- Emperor Mollari (owner:447; character; blocked)
-- Emperor Mollari II (owner:448; character; blocked)
-- Emperor Mollari II (owner:449; character; blocked)
-- G'Kar the Prophet (owner:564; character; blocked)
 
 Existing code to inspect: R1 Free and replacement; R2:p99:e9,p36:e9-e11; docs/character-growth-five.md.
 
-Remaining assessment/work: Keep blocked. Optional attachment/mark selection must preserve native, temporary and contextual mark sources, aggregate depletion and source-bound expiry. Emperor Mollari II also needs immediate free sponsorship/promotion in any round with nested response and reconnect continuations; a numeric discount or action-only permission would be partial.
+Remaining assessment/work: Consolidated: optional transfers and Free Minister entry were completed in emperor-mollari-three. GKar the Prophet 564 is now assigned to replacement-services-three for its distinct Narn ward and explicit no-sustain rule; this planning group has no remaining printings.
 
 Acceptance focus: Choose zero/partial/all attachments and mark units before an atomic replacement; preserve lifetime and visibility, source depletion, ambassador reassignment and fresh entry. Free Minister entry must waive both influence and sponsor rotation, preserve other restrictions and work across phases without losing the parent decision; Standard-to-Major conversion must honor Standard eligibility including Steal Babylon 4.
 
@@ -2094,14 +2126,14 @@ Acceptance focus: Full printed text; current versus printed Psi/Intrigue/Militar
 
 ### deck-hand-inspection-five
 
-Classification: extension-needed. Currently blocked: 1.
+Classification: extension-needed. Currently blocked: 0.
 
 Capability: Private deck-end inspection, paid hand inspections, optional bottom placement and revealed sponsor entry.
 
 Cards:
 
 - Abbut (owner:24; character; enabled)
-- Prime Minister Mollari (owner:1133; character; blocked)
+- Portents (owner:1113; event; enabled)
 - Psi Corps Intelligence (owner:1151; group; enabled)
 - Psi Corps Intelligence (owner:1152; group; enabled)
 - Ranger Operations (owner:1199; group; enabled)
