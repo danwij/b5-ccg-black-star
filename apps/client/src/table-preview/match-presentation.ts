@@ -7,6 +7,7 @@ export interface MatchPresentation {
   state: DemoState;
   faces: OwnerCardFace[];
   publicCards: Map<string, PublicCard>;
+  influenceScores: string;
 }
 
 /** Only the recipient's projection enters the renderer. Never reconstruct hidden decks. */
@@ -48,5 +49,10 @@ export function matchPresentation(observation: SeatObservation, catalog: readonl
   return { state: { ...createDemoState([], { presentField: true }), cards,
     babylon5Influence: observation.globals.babylon5Influence,
     shadowInfluence: observation.globals.shadowInfluence,
-    vorlonInfluence: observation.globals.vorlonInfluence }, faces, publicCards };
+    vorlonInfluence: observation.globals.vorlonInfluence }, faces, publicCards,
+    influenceScores: [observation.recipient, other].flatMap(id => {
+      const seat = observation.factions.find(faction => faction.seatId === id);
+      return seat ? [`${id === observation.recipient ? "You" : "Opponent"} · ${seat.displayName}: Influence ${seat.influenceRating} · Available ${seat.availableInfluence}${seat.temporaryInfluence ? ` (+${seat.temporaryInfluence} temporary)` : ""} · Power ${seat.power}`] : [];
+    }).join("\n"),
+  };
 }

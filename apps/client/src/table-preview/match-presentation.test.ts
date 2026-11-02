@@ -18,6 +18,21 @@ function observation(): SeatObservation {
   } as unknown as SeatObservation;
 }
 describe("live match presentation", () => {
+  it("shows rating separately from spending and follows the selected opponent", () => {
+    const input = observation();
+    input.factions.forEach((seat, index) => Object.assign(seat, {
+      displayName: ["Human", "Narn", "Centauri"][index], influenceRating: 4 + index,
+      availableInfluence: 2 + index, temporaryInfluence: index === 0 ? 3 : 0, power: 4 + index,
+    }));
+    expect(matchPresentation(input, []).influenceScores).toBe(
+      "You · Human: Influence 4 · Available 2 (+3 temporary) · Power 4\nOpponent · Narn: Influence 5 · Available 3 · Power 5",
+    );
+    const switched = matchPresentation(input, [], "third").influenceScores;
+    expect(switched).toContain("Opponent · Centauri: Influence 6 · Available 4 · Power 6");
+    expect(switched).not.toContain("Narn");
+    input.factions[0]!.availableInfluence = 1;
+    expect(matchPresentation(input, []).influenceScores).toContain("Influence 4 · Available 1 (+3 temporary)");
+  });
   it("cancels a loading renderer before it can acquire the canvas", async () => {
     let resolve!: (value: Map<string, HTMLCanvasElement>) => void;
     const render = vi.spyOn(cardTextures, "renderFaceCanvases").mockImplementation(() => new Promise(done => { resolve = done; }));

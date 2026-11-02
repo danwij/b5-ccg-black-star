@@ -1,5 +1,6 @@
 import { frameFile, type OwnerCardFace } from "@b5/card-catalog/face";
 import type { PublicCard } from "@b5/rules-api";
+import { visibleCardAbilities } from "./card-abilities";
 
 function titleCase(value: string | undefined): string {
   if (!value) return "";
@@ -33,13 +34,13 @@ export function ownerFaceFromPublic(card: PublicCard, raceHint: string | null = 
     edition: "",
     rarity: "",
     printedCost: card.printedCost ?? null,
-    abilities: {
+    abilities: visibleCardAbilities(primaryType, {
       diplomacy: card.abilities?.diplomacy,
       intrigue: card.abilities?.intrigue,
       psi: card.abilities?.psi,
       military: card.abilities?.military,
       leadership: card.abilities?.leadership,
-    },
+    }),
     marks: {
       conspiracy: card.marks.conspiracy,
       destiny: card.marks.destiny,

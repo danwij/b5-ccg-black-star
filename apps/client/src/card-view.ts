@@ -16,6 +16,7 @@ import { abilityValueFontSize, abilityValuePosition } from "./ability-value";
 import { fitCardTextSizes } from "./card-text-fit";
 import { cardTextOutlineStroke, type CardTextOutline } from "./card-text-outline";
 import { readableFrameTexture, type CardTextTexture } from "./card-text-texture";
+import { visibleCardAbilities } from "./card-abilities";
 
 const ABILITY_ICONS = [
   ["diplomacy", "diplomacy.png"],
@@ -71,8 +72,9 @@ export async function composeCard(
   const height = CARD_FRAME_HEIGHT * scale;
   const root = new Container();
 
+  const abilities = visibleCardAbilities(card.primaryType, card.abilities);
   const abilityJobs = ABILITY_ICONS.filter(([ability]) => {
-    const value = card.abilities[ability as AbilityKind];
+    const value = abilities[ability as AbilityKind];
     return value !== undefined && value !== null;
   });
   const markJobs: Array<{ file: string }> = [];

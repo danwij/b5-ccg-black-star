@@ -82,9 +82,10 @@ export function createDemoState(faces: readonly DemoFace[], options?: DemoOption
     ? [...presentSeat(list, "player", "demo"), ...presentSeat(opponentList, "opponent", "opp")]
     : [...dealSeat(list, "player", "demo"), ...dealSeat(opponentList, "opponent", "opp")];
   return {
-    babylon5Influence: 0,
-    vorlonInfluence: 0,
-    shadowInfluence: 0,
+    // R1 v1.3b, p. 8, Set Influence Tokens: all three non-player forces start at four.
+    babylon5Influence: 4,
+    vorlonInfluence: 4,
+    shadowInfluence: 4,
     faces: list,
     opponentFaces: opponentList,
     cards,

@@ -78,14 +78,14 @@ describe("shared Babylon 5 marker", () => {
 
   it("announces the shared preview value and resets it with the demo", () => {
     const state = createDemoState([]);
-    expect(state.babylon5Influence).toBe(0);
+    expect(state.babylon5Influence).toBe(4);
     state.babylon5Influence = 7;
     const screen = new TablePreviewScreen({} as HTMLCanvasElement, {
       onExit() {}, onAccessibility() {}, onContextLost() {},
     });
     Reflect.set(screen, "state", state);
     expect(screen.getStatusText()).toContain("Babylon 5 influence 7 (preview)");
-    expect(resetDemo(state).state.babylon5Influence).toBe(0);
+    expect(resetDemo(state).state.babylon5Influence).toBe(4);
   });
 });
 

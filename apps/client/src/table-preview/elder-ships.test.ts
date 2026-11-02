@@ -59,7 +59,7 @@ describe("elder influence markers", () => {
 
   it("announces three independent influence values and resets them together", () => {
     const state = createDemoState([]);
-    expect([state.babylon5Influence, state.vorlonInfluence, state.shadowInfluence]).toEqual([0, 0, 0]);
+    expect([state.babylon5Influence, state.vorlonInfluence, state.shadowInfluence]).toEqual([4, 4, 4]);
     state.babylon5Influence = 7;
     state.vorlonInfluence = 6;
     state.shadowInfluence = 9;
@@ -71,7 +71,7 @@ describe("elder influence markers", () => {
     expect(screen.getStatusText()).toContain("Vorlon influence 6");
     expect(screen.getStatusText()).toContain("Shadow influence 9");
     const reset = resetDemo(state).state;
-    expect([reset.babylon5Influence, reset.vorlonInfluence, reset.shadowInfluence]).toEqual([0, 0, 0]);
+    expect([reset.babylon5Influence, reset.vorlonInfluence, reset.shadowInfluence]).toEqual([4, 4, 4]);
   });
 
 });

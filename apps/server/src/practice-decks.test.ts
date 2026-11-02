@@ -22,6 +22,9 @@ describe("real-deck practice", () => {
       for (const entry of saved.cards) expect(cards.filter(card => card.definitionId === practicePrinting(entry.printingId))).toHaveLength(entry.count);
       expect(cards.some(card => card.definitionId.startsWith("fixture."))).toBe(false);
       const own = engine.project("seat-1");
+      // R1 v1.3b p. 8, Set Influence Tokens: players and all non-player forces start at four.
+      expect(own.globals).toMatchObject({ babylon5Influence: 4, shadowInfluence: 4, vorlonInfluence: 4 });
+      expect(own.factions.map(seat => seat.influenceRating)).toEqual([4, 4]);
       expect(own.cards.find(card => card.viewRef === own.factions[0]!.ambassadorViewRef)?.definitionId).toBe(practicePrinting(saved.ambassador));
       for (const id of saved.opening) expect(own.hand.some(card => card.definitionId === practicePrinting(id))).toBe(true);
     }

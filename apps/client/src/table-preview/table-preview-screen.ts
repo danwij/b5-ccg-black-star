@@ -141,6 +141,8 @@ export class TablePreviewScreen {
   private live: LiveTableView | null = null;
   private quality: TableGraphics = "full";
   private liveStatus: TextBlock | null = null;
+  private liveScores: TextBlock | null = null;
+  private liveScorePanel: Rectangle | null = null;
   private liveActions: StackPanel | null = null;
   private liveChat: InputText | null = null;
   private liveSignature = "";
@@ -189,6 +191,10 @@ export class TablePreviewScreen {
   private syncLiveControls(): void {
     if (!this.live || !this.liveActions || !this.liveStatus) return;
     this.liveStatus.text = this.live.summary ?? this.live.status.split("\n\n").slice(0, 2).join("\n");
+    if (this.liveScores && this.liveScorePanel) {
+      this.liveScores.text = this.live.presentation.influenceScores;
+      this.liveScorePanel.width = `${Math.max(100, (this.canvas.clientWidth || 1280) - 312)}px`;
+    }
     for (const child of [...this.liveActions.children]) child.dispose();
     this.buttons.clear();
     for (const action of this.getActions()) {
@@ -957,6 +963,27 @@ export class TablePreviewScreen {
     scroller.addControl(stack);
 
     if (this.live) {
+      const scores = new Rectangle("board-influence-scores");
+      scores.height = "92px";
+      scores.top = "12px";
+      scores.left = "-16px";
+      scores.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_RIGHT;
+      scores.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+      scores.background = "#102018";
+      scores.color = "#8aa0b4";
+      scores.thickness = 1;
+      scores.isHitTestVisible = false;
+      const scoreText = new TextBlock("board-influence-text");
+      scoreText.color = "#f7f3ea";
+      scoreText.fontSize = 16;
+      scoreText.fontFamily = "Georgia, serif";
+      scoreText.textWrapping = true;
+      scoreText.paddingLeft = "12px";
+      scoreText.paddingRight = "12px";
+      scores.addControl(scoreText);
+      ui.addControl(scores);
+      this.liveScores = scoreText;
+      this.liveScorePanel = scores;
       this.liveStatus = bodyText("match-status", 14, 100);
       this.liveStatus.resizeToFit = true;
       this.liveStatus.paddingBottom = "12px";
