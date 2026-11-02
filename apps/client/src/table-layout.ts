@@ -1,5 +1,6 @@
 import type { PublicCard, SeatObservation } from "@b5/rules-api";
 import { cardOptions, nonCardOptions } from "./choice-targeting";
+import { cardTargetOption, legalCardActions } from "./card-actions";
 
 export type TableBand =
   | "opponentHand"
@@ -377,6 +378,9 @@ export function layoutMatchTable(
 
   const targeted = cardOptions(decision);
   const legalViewRefs = new Set(targeted.map((entry) => entry.viewRef));
+  for (const card of [...observation.cards, ...observation.hand]) {
+    if (cardTargetOption(observation, card.viewRef) || legalCardActions(observation, card.viewRef).length) legalViewRefs.add(card.viewRef);
+  }
   const optionByViewRef = new Map(targeted.map((entry) => [entry.viewRef, entry.optionId]));
   pagedActions.options.forEach((action, index) => {
     hits.push({

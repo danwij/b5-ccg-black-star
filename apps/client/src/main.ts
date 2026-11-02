@@ -8,6 +8,8 @@ import { LobbyScreen } from "./lobby-screen";
 import { MechanicLabScreen, type LabStartRequest } from "./mechanic-lab-screen";
 import { MatchSession } from "./match-session";
 import { matchCardFace } from "./public-card-face";
+import { legalCardActions, cardTargetOption, targetedCardActions } from "./card-actions";
+import type { ChoiceOption } from "@b5/rules-api";
 import type { ChatChannelId } from "./table-layout";
 import { TableScreen } from "./table-screen";
 import { graphicsLabel, loadTableGraphics, nextTableGraphics, saveTableGraphics } from "./table-graphics";
@@ -110,17 +112,54 @@ function showLiveLoading(): void {
   paint();
 }
 
+let boardTargetChoice: { version: number; options: ChoiceOption[]; prompt: string } | null = null;
+function tableObservation() {
+  const observation = session?.choiceObservation();
+  if (!observation || !boardTargetChoice || !observation.pending?.decision) return observation;
+  if (boardTargetChoice.version !== observation.version) { boardTargetChoice = null; return observation; }
+  return { ...observation, legalActions: observation.legalActions.filter(action => boardTargetChoice!.options.some(option => option.id === action.id)),
+    pending: { ...observation.pending, publicPrompt: boardTargetChoice.prompt,
+      decision: { ...observation.pending.decision, kind: "target", prompt: boardTargetChoice.prompt, options: boardTargetChoice.options } } };
+}
+
 function inspectMatchCard(viewRef: string): void {
-  const observation = session?.observation;
+  const observation = tableObservation();
   const card = [...(observation?.hand ?? []), ...(observation?.cards ?? [])].find(card => card.viewRef === viewRef);
   if (!observation || !card || card.hidden) return;
-  void openInspector(matchCardFace(card, catalog, observation.factions.find(seat => seat.seatId === card.controllerSeat)?.race ?? null));
+  const actions = legalCardActions(observation, viewRef).map(action => ({ label: action.label, invoke: () => {
+    const current = session?.choiceObservation();
+    closeInspector(false);
+    boardTargetChoice = null;
+    if (current?.version === observation.version && legalCardActions(current, viewRef).some(entry => entry.id === action.id))
+      void session?.chooseLegalAction(action.id);
+    else void refresh();
+  } }));
+  for (const kind of ["attack", "lead"] as const) {
+    const options = targetedCardActions(observation, viewRef, kind);
+    if (!options.length) continue;
+    actions.unshift({ label: `${kind === "attack" ? "Attack" : "Lead a fleet"}: choose a target on the board`, invoke: () => {
+      closeInspector(false);
+      boardTargetChoice = { version: observation.version, options, prompt: `Choose a highlighted target for ${card.name}. Escape cancels.` };
+      void refresh();
+    } });
+  }
+  if (liveTable?.getActions().some(action => action.id === `select:${viewRef}`)) actions.unshift({ label: "Choose a legal destination on the board", invoke: () => {
+    closeInspector(false); liveTable?.perform(`select:${viewRef}`);
+  } });
+  void openInspector(matchCardFace(card, catalog, observation.factions.find(seat => seat.seatId === card.controllerSeat)?.race ?? null), actions);
+}
+
+function interactMatchCard(viewRef: string): void {
+  const observation = tableObservation();
+  const target = observation && cardTargetOption(observation, viewRef);
+  if (target) { boardTargetChoice = null; void session?.chooseLegalAction(target); }
+  else inspectMatchCard(viewRef);
 }
 
 function performLiveAction(id: string): void {
   if (id === "graphics") changeGraphics();
   else if (id === "leave") leaveMatch();
-  else if (id.startsWith("legal:")) void session?.chooseLegalAction(id.slice(6));
+  else if (id.startsWith("legal:")) { boardTargetChoice = null; void session?.chooseLegalAction(id.slice(6)); }
   else if (id.startsWith("inspect:")) inspectMatchCard(id.slice(8));
   else if (id.startsWith("lab:")) session?.setLabSeat(id.slice(4));
   else if (id.startsWith("opponent:")) { opponentSeat = id.slice(9); void refresh(); }
@@ -188,10 +227,12 @@ function closeInspector(refreshTable = true): void {
   if (refreshTable && (mode === "table" || mode === "practice")) void refresh();
 }
 
-async function openInspector(card: OwnerCardFace): Promise<void> {
+let inspectorActions: Array<{ label: string; invoke: () => void }> = [];
+async function openInspector(card: OwnerCardFace, actions: typeof inspectorActions = []): Promise<void> {
   closeInspector(false);
   if (liveTable) setPreviewVisible(false);
   inspectFace = card;
+  inspectorActions = actions;
   const token = ++inspectorToken;
   const handle = await buildCardInspector(
     card,
@@ -206,6 +247,7 @@ async function openInspector(card: OwnerCardFace): Promise<void> {
       }
     },
     () => paint(),
+    { actions },
   );
   if (token !== inspectorToken) {
     handle.dispose();
@@ -235,6 +277,10 @@ async function openInspector(card: OwnerCardFace): Promise<void> {
     bridgeField?.select();
   });
   a11y.append(closeBtn, copyBtn, bridgeField);
+  for (const action of actions) {
+    const button = document.createElement("button"); button.textContent = action.label;
+    button.addEventListener("click", action.invoke); a11y.append(button);
+  }
   paint();
 }
 
@@ -271,16 +317,7 @@ function ensureTable(): TableScreen {
     onAction: (actionId) => {
       void session?.chooseLegalAction(actionId);
     },
-    onInspect: (viewRef) => {
-      const observation = session?.observation;
-      if (!observation) return;
-      const card =
-        observation.hand.find((entry) => entry.viewRef === viewRef) ??
-        observation.cards.find((entry) => entry.viewRef === viewRef);
-      if (!card) return;
-      const race = observation.factions.find((faction) => faction.seatId === card.controllerSeat)?.race ?? null;
-      void openInspector(matchCardFace(card, catalog, race));
-    },
+    onInspect: interactMatchCard,
     onRender: () => paint(),
     onGraphics: () => changeGraphics(),
     onChatChannel: (channel) => {
@@ -528,7 +565,7 @@ async function refresh(): Promise<void> {
   }
 
   if (mode === "table" && session?.observation) {
-    const choiceObservation = session.choiceObservation()!;
+    const choiceObservation = tableObservation()!;
     if (graphics !== "2d" && !graphicsFallback) {
       const view = liveMatchView(choiceObservation, catalog, statusMessage, graphics, {
         enabled: session.socialEnabled(), channel: chatChannel, messages: session.chatMessages, draft: chatDraft,
@@ -673,6 +710,8 @@ function bindSessionListeners(): MatchSession {
       void refresh();
     },
     onObservation: (observation) => {
+      boardTargetChoice = null;
+      if (inspectFace && mode === "table") closeInspector(false);
       if (observation.status !== "setup") {
         void setMode("table");
         void session?.ensureVoice();
@@ -866,6 +905,7 @@ canvas.addEventListener(
 );
 
 window.addEventListener("keydown", (event) => {
+  if (mode === "table" && event.key === "Escape" && boardTargetChoice) { boardTargetChoice = null; void refresh(); }
   if (mode === "table" && liveTable && !inspectFace) liveTable.handleKey(event);
   if (mode === "practice" && event.key === "Escape") practiceSetup.clearHover();
   if (event.key === "Escape" && inspectFace) {
@@ -914,7 +954,7 @@ async function applyViewportSync(force = false): Promise<void> {
   app.renderer.resize(width, height);
   liveTable?.resize(width, height);
   if (inspector && inspectFace) {
-    await openInspector(inspectFace);
+    await openInspector(inspectFace, inspectorActions);
     return;
   }
   if (mode === "catalog") await catalogScreen.onViewportChanged();

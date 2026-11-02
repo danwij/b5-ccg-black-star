@@ -10,6 +10,7 @@ export interface CardInspectorHandle {
 }
 
 export interface CardInspectorOptions {
+  actions?: Array<{ label: string; invoke: () => void }>;
   /** Outer-panel header. Defaults to the card name. Catalog passes the printing edition. */
   headerText?: string;
   /** Copy control and Esc hint under the card. Catalog large view omits both. */
@@ -55,10 +56,12 @@ export async function buildCardInspector(
   const topChrome = 96;
   const bottomChrome = showUtilityRow ? 60 : 20;
   const margin = phone ? 12 : 24;
-  const { cardW, cardH } = enlargedCardSize(width, height, { showUtilityRow });
+  const actions = options.actions ?? [];
+  const actionHeight = actions.length ? 186 : 0;
+  const { cardW, cardH } = enlargedCardSize(width, height - actionHeight, { showUtilityRow });
 
   const panelW = Math.min(width - margin * 2, Math.max(cardW + 40, phone ? width - margin * 2 : cardW + 48));
-  const panelH = Math.min(height - margin * 2, cardH + topChrome + bottomChrome);
+  const panelH = Math.min(height - margin * 2, cardH + topChrome + bottomChrome + actionHeight);
   const panelX = (width - panelW) / 2;
   const panelY = Math.max(margin, (height - panelH) / 2);
 
@@ -192,6 +195,7 @@ export async function buildCardInspector(
     // Keep the ruling panel above the card and its trigger.
     root.setChildIndex(overlay, root.children.length - 1);
     const keyboard = (event: KeyboardEvent) => {
+      if (actions.length && !overlay.visible) return; // Let the native action buttons retain keyboard access.
       const available = controls.filter(({ control }) => overlay.visible ? control.parent === overlay : control.parent === root);
       if (event.key === "Tab") {
         event.preventDefault();
@@ -243,6 +247,35 @@ export async function buildCardInspector(
     hint.x = panelX + panelW - 16;
     hint.y = copyY + 16;
     root.addChild(hint);
+  }
+
+  if (actions.length) {
+    const actionLayer = new Container();
+    root.addChild(actionLayer);
+    let page = 0;
+    const renderActions = () => {
+      actionLayer.removeChildren().forEach(child => child.destroy({ children: true }));
+      const button = (label: string, x: number, y: number, w: number, h: number, invoke: () => void) => {
+        const control = new Container();
+        control.position.set(x, y);
+        control.addChild(new Graphics().roundRect(0, 0, w, h, 4).fill(0x3d5c49));
+        const text = new Text({ text: label, style: { fill: "#f7f3ea", fontFamily: "Arial", fontSize: 13, wordWrap: true, wordWrapWidth: w - 20 } });
+        text.position.set(10, 8); control.addChild(text);
+        control.eventMode = "static"; control.cursor = "pointer";
+        control.on("pointertap", event => { event.stopPropagation(); invoke(); });
+        actionLayer.addChild(control);
+      };
+      const y = panelY + panelH - actionHeight;
+      actions.slice(page * 2, page * 2 + 2).forEach((action, index) =>
+        button(action.label, panelX + 16, y + index * 70, panelW - 32, 64, action.invoke));
+      if (actions.length > 2) {
+        const pages = Math.ceil(actions.length / 2);
+        button("Previous", panelX + 16, y + 142, 100, 32, () => { page = (page + pages - 1) % pages; renderActions(); });
+        button(`Next (${page + 1}/${pages})`, panelX + panelW - 136, y + 142, 120, 32, () => { page = (page + 1) % pages; renderActions(); });
+      }
+      onRender?.();
+    };
+    renderActions();
   }
 
   return {

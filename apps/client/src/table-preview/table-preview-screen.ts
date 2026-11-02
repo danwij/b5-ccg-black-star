@@ -95,6 +95,7 @@ export interface LiveTableView {
   onCard: (id: string) => void;
   chat?: { draft: string; onDraft: (text: string) => void; onSend: () => void };
   legalCardRefs?: ReadonlySet<string>;
+  targetCardRefs?: ReadonlySet<string>;
   placements?: ReadonlyMap<string, LivePlacement[]>;
 }
 
@@ -286,7 +287,7 @@ export class TablePreviewScreen {
     if (destination) { this.playDestination(destination); return; }
     const id = cardIdOf(pickCardMesh(this.scene, p.x, p.y));
     const card = this.state.cards.find((entry) => entry.instanceId === id);
-    if (!card || this.hidesFace(card)) return;
+    if (!card || (this.hidesFace(card) && !this.live?.targetCardRefs?.has(card.instanceId))) return;
     if (this.live && !this.live.placements?.get(card.instanceId)?.length) { this.live.onCard(card.instanceId); return; }
     if (this.state.placement?.preview.targets.length && card.zone === "table") return;
     const previous = this.state.selectedId;
@@ -305,6 +306,7 @@ export class TablePreviewScreen {
     if (this.canvas.hasPointerCapture(event.pointerId)) this.canvas.releasePointerCapture(event.pointerId);
     this.canvas.style.cursor = "";
     if (!drag.active) {
+      if (this.live) { this.live.onCard(drag.id); return; }
       // Selecting a card must not dismiss the preview under a stationary pointer.
       this.hoverFromPointer(this.nodes.get(drag.id)?.front ?? null);
       return;

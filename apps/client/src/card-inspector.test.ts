@@ -20,6 +20,23 @@ vi.mock("./card-view", () => ({ composeCard: async () => new Container() }));
 
 afterEach(() => vi.unstubAllGlobals());
 
+it("keeps the card visible and pages through its legal action controls", async () => {
+  const invoke = vi.fn(), close = vi.fn();
+  const handle = await buildCardInspector({ name: "Ambassador", primaryType: "Character", rulesText: "Rules", boldText: "Ambassador", flavorText: "" } as OwnerCardFace,
+    1024, 768, close, undefined, vi.fn(), { actions: ["Build influence", "Heal", "Activate"].map(label => ({ label, invoke: () => invoke(label) })) });
+  const layer = handle.root.children.at(-1) as Container;
+  const tap = (label: string) => {
+    const control = layer.children.find(child => child instanceof Container && child.children.some(text => text instanceof Text && text.text === label))!;
+    control.emit("pointertap", new FederatedPointerEvent(new EventBoundary()));
+  };
+  tap("Build influence");
+  expect(invoke).toHaveBeenLastCalledWith("Build influence");
+  tap("Next (1/2)"); tap("Activate");
+  expect(invoke).toHaveBeenLastCalledWith("Activate");
+  expect(close).not.toHaveBeenCalled();
+  handle.dispose();
+});
+
 it("redraws ruling navigation and scrolling with the app ticker stopped", async () => {
   const listeners = new Map<string, (event: unknown) => void>();
   const open = vi.fn();

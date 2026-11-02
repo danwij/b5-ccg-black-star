@@ -328,11 +328,6 @@ export class TableScreen {
       return;
     }
     if (hit.kind === "card" && hit.viewRef) {
-      const optionId = this.layout?.optionByViewRef.get(hit.viewRef);
-      if (optionId) {
-        this.handlers.onAction(optionId);
-        return;
-      }
       this.handlers.onInspect(hit.viewRef);
     }
   }

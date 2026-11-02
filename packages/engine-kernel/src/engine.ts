@@ -3292,7 +3292,11 @@ export class Engine {
     }
     for(const source of this.actionDutySources(seatId))if(this.canPayActionDuty(seatId,source))options.push({id:`action-duty:${source.id}:${source.entryGeneration}`,label:`Apply ${this.behavior(source)!.enhancement!.actionInfluenceDutyCost} influence for ${this.def(source).name}`});
     for(const character of controlled(this.state,seatId,"support"))for(const location of this.freePromotionLocations(seatId,character))options.push({id:`promote-location:${character.id}:${character.entryGeneration}:${location.id}:${location.entryGeneration}`,label:`Rotate ${this.def(location).name} to promote ${this.def(character).name} for free`});
-    if (this.canBuild(seat)) options.push({ id: "build", label: "Build influence. Apply 3, rating +1. The character rotates." });
+    if (this.canBuild(seat)) {
+      options.push({ id: "build", label: "Build influence. Apply 3, rating +1. The character rotates." });
+      for (const builder of this.legalSponsors(seat, "build"))
+        options.push({ id: `build:${builder.id}`, label: `Build influence with ${this.def(builder).name}. Apply 3, rating +1; rotate this character.` });
+    }
     for (const card of controlled(this.state, seatId, "support")) {
       if (this.def(card).primaryType === "character" && this.canPromote(seat, card)) {
         options.push({ id: `promote:${card.id}`, label: `Promote ${this.def(card).name} for ${this.promotionCost(seat, card)} influence${this.promotionFleetCandidates(seat.seatId,card).length?" with optional fleet rotation":""}.` });
@@ -3542,6 +3546,7 @@ export class Engine {
     if (option.startsWith("place:")) return this.placeContingency(actor, option.slice(6));
     if (option.startsWith("promote:")) return this.beginPromote(actor, option.slice(8));
     if (option === "build") return this.build(actor);
+    if (option.startsWith("build:")) return this.build(actor, option.slice(6));
     if(option.startsWith("babylon-transfer:")){
       const source=this.state.instances[option.slice(17)];if(!source || !this.canTransferToBabylon(actor,source))throw new Error("That Babylon transfer is not legal.");
       const amount=this.behavior(source)!.agenda!.transferInfluenceToBabylonPerTurn!;
