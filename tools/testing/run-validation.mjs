@@ -56,7 +56,7 @@ const report = resolve(output, "vitest.json");
 if (ok) {
   const selection = mode === "batch" ? ["packages/rules-fixtures/src/card-matrix", ...files] : [];
   ok = run("vitest", ["node_modules/vitest/vitest.mjs", "run", ...selection,
-    ...(workers ? [`--maxWorkers=${workers}`, "--minWorkers=1"] : []),
+    ...(workers ? [`--maxWorkers=${workers}`] : []),
     "--reporter=default", "--reporter=json", `--outputFile=${report}`]);
 }
 let tests;
