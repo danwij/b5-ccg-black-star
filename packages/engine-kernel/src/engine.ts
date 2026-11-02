@@ -5359,7 +5359,7 @@ export class Engine {
     }
     const seatId = seats[this.state.cursor];
     const options = [
-      { id: "none", label: "Discard nothing" },
+      { id: "none", label: "Done discarding" },
       ...this.hand(seatId).map((card) => ({ id: `discard:${card.id}`, label: `Discard ${this.def(card).name}` })),
       ...this.surrenderOptions(seatId),
       ...this.drawServiceOptions(seatId),
@@ -5370,8 +5370,8 @@ export class Engine {
       optional: true,
       visibility: "chooser",
       prompt: this.atWar(seatId)
-        ? "You may discard from hand, or surrender unconditionally to a race you are at war with."
-        : "You may discard cards from hand.",
+        ? "Discard cards from hand, then choose Done discarding to continue to the draw step. You may also surrender unconditionally."
+        : "Discard cards from hand, then choose Done discarding to continue to the draw step.",
       publicPrompt: `${this.name(seatId)} is choosing discards.`,
       options,
       min: 1,
@@ -5404,11 +5404,14 @@ export class Engine {
       for (const entry of optionIds) {
         if (entry.startsWith("discard:")) {
           const card = this.state.instances[entry.slice(8)];
-          if (card && card.ownerSeat === actor && card.zone === "hand") this.moveZone(card, "discard");
+          if (!card || card.ownerSeat !== actor || card.zone !== "hand") throw new Error("Choose a card currently in your hand.");
+          this.moveZone(card, "discard");
         }
       }
     });
-    this.requiredDraw(actor);
+    // R1 Draw Round steps 2-3: finish all voluntary discards before the free draw.
+    if (option.startsWith("discard:")) this.promptDiscard();
+    else this.requiredDraw(actor);
   }
 
   /**
