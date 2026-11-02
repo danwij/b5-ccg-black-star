@@ -5,6 +5,7 @@ import { graphicsLabel, type TableGraphics } from "../table-graphics";
 import { matchPresentation } from "./match-presentation";
 import type { LiveTableView, PreviewAction } from "./table-preview-screen";
 import { cardOptions, optionViewRef } from "../choice-targeting";
+import { livePlacements } from "./live-placement";
 
 export function liveMatchView(observation: SeatObservation, catalog: readonly OwnerCardFace[], status: string,
   quality: TableGraphics, social: TableSocialView, lab: TableLabView | null,
@@ -45,6 +46,15 @@ export function liveMatchView(observation: SeatObservation, catalog: readonly Ow
   const own = observation.factions.find(seat => seat.seatId === observation.recipient);
   const summary = [lines[0], lines[1], own ? `Your influence ${own.availableInfluence}/${own.influenceRating} · Power ${own.power}` : ""].filter(Boolean).join("\n\n");
   return { presentation: matchPresentation(observation, catalog, opponentSeat), summary, status: lines.filter(Boolean).join("\n\n"), actions,
-    legalCardRefs: new Set([...cardOptions(observation.pending?.decision).map(option => option.viewRef), ...observation.legalActions.map(action => optionViewRef(action.id)).filter((ref): ref is string => ref !== null)]),
-    onAction, onCard, chat: social.enabled ? { draft: social.draft, onDraft, onSend: () => onAction("send") } : undefined };
+    legalCardRefs: new Set([...cardOptions(observation.pending?.decision).map(option => option.viewRef),
+      ...(observation.pending?.decision?.options ?? []).filter(option => cards.has(option.id)).map(option => option.id),
+      ...observation.legalActions.map(action => optionViewRef(action.id)).filter((ref): ref is string => ref !== null)]),
+    placements: livePlacements(observation),
+    onAction, onCard: id => {
+      const decision = observation.pending?.decision;
+      const option = decision?.chooserSeat === observation.recipient
+        ? decision.options.find(option => option.id === id || optionViewRef(option.id) === id) : undefined;
+      if (option) onAction(`legal:${option.id}`);
+      else onCard(id);
+    }, chat: social.enabled ? { draft: social.draft, onDraft, onSend: () => onAction("send") } : undefined };
 }

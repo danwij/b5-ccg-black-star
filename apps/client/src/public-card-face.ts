@@ -12,7 +12,14 @@ export function matchCardFace(card: PublicCard, catalog: readonly OwnerCardFace[
   const face = ownerFaceFromPublic(card, race);
   if (card.hidden) return face;
   const source = catalog.find(entry => entry.id === card.definitionId || (card.definitionId && entry.definitionIds?.includes(card.definitionId)));
-  return { ...face, imageFile: source?.imageFile ?? null, printingId: source?.printingId ?? 0 };
+  if (!source) return face;
+  return { ...source, ...face,
+    subtype: source.subtype, boldText: source.boldText, flavorText: source.flavorText,
+    race: card.race ?? source.race, frameFile: frameFile(face.primaryType, card.race ?? source.race),
+    edition: source.edition, rarity: source.rarity,
+    imageFile: source.imageFile, printingId: source.printingId,
+    rulesText: card.text === undefined ? source.rulesText : face.rulesText,
+  };
 }
 
 /**

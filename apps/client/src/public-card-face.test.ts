@@ -5,10 +5,12 @@ import { matchCardFace, ownerFaceFromPublic } from "./public-card-face";
 describe("ownerFaceFromPublic", () => {
   it("resolves exact printing aliases without replacing effective card text or exposing hidden art", () => {
     const card = { viewRef: "visible", definitionId: "published.sinclair", name: "Sinclair", primaryType: "character", marks: {}, text: "Effective rules", abilities: { diplomacy: 7 }, hidden: false } as PublicCard;
-    const source = { ...ownerFaceFromPublic(card), id: "owner:731", definitionIds: ["published.sinclair"], printingId: 731, imageFile: "sinclair.webp", rulesText: "Old text" };
+    const source = { ...ownerFaceFromPublic(card), id: "owner:731", definitionIds: ["published.sinclair"], printingId: 731, imageFile: "sinclair.webp", rulesText: "Old text", boldText: "Starting Ambassador.", flavorText: "A printed quotation.", subtype: "Ambassador", race: "Human", edition: "Premier" };
     const face = matchCardFace(card, [source]);
     expect(face.imageFile).toBe("sinclair.webp"); expect(face.printingId).toBe(731);
     expect(face.rulesText).toBe("Effective rules"); expect(face.abilities.diplomacy).toBe(7);
+    expect(face).toMatchObject({ boldText: source.boldText, flavorText: source.flavorText, subtype: "Ambassador", race: "Human", frameFile: "human.jpg", edition: "Premier" });
+    expect(matchCardFace({ ...card, hidden: true }, [source]).flavorText).toBe("");
     expect(matchCardFace({ ...card, hidden: true }, [source]).imageFile).toBeNull();
     expect(matchCardFace({ ...card, definitionId: "unrelated" }, [source]).imageFile).toBeNull();
   });

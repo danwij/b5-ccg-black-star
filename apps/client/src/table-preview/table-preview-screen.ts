@@ -2,6 +2,7 @@ import type { OwnerCardFace } from "@b5/card-catalog/face";
 import type { CardPlacementPreview, VisualPlacementRequest } from "@b5/rules-api";
 import { placementPose, visualCardPose } from "./placement-geometry";
 import type { MatchPresentation } from "./match-presentation";
+import type { LivePlacement } from "./live-placement";
 import type { TableGraphics } from "../table-graphics";
 import {
   ArcRotateCamera,
@@ -94,6 +95,7 @@ export interface LiveTableView {
   onCard: (id: string) => void;
   chat?: { draft: string; onDraft: (text: string) => void; onSend: () => void };
   legalCardRefs?: ReadonlySet<string>;
+  placements?: ReadonlyMap<string, LivePlacement[]>;
 }
 
 export interface PreviewAction {
@@ -163,6 +165,8 @@ export class TablePreviewScreen {
 
   async updateLive(live: LiveTableView): Promise<void> {
     if (this.closing || !this.scene || !this.state) return;
+    this.cancelDrag();
+    this.clearDestinations();
     this.live = live;
     const token = ++this.liveUpdateToken;
     const signature = JSON.stringify([live.presentation.state.cards, live.presentation.faces]);
@@ -278,11 +282,11 @@ export class TablePreviewScreen {
     const p = this.pointerPoint(event);
     if (p.x < 292 || this.pointerOverSidePreview(p.x, p.y, p.width, p.height)) return;
     const destination = this.pickDestination(p.x, p.y);
-    if (destination) { this.commit(playSelected(this.state, destination)); return; }
+    if (destination) { this.playDestination(destination); return; }
     const id = cardIdOf(pickCardMesh(this.scene, p.x, p.y));
     const card = this.state.cards.find((entry) => entry.instanceId === id);
     if (!card || this.hidesFace(card)) return;
-    if (this.live) { this.live.onCard(card.instanceId); return; }
+    if (this.live && !this.live.placements?.get(card.instanceId)?.length) { this.live.onCard(card.instanceId); return; }
     if (this.state.placement?.preview.targets.length && card.zone === "table") return;
     const previous = this.state.selectedId;
     if (card.zone === "hand" && previous === card.instanceId && !this.state.placement?.preview.targets.length) this.placementContext = "";
@@ -305,8 +309,8 @@ export class TablePreviewScreen {
       return;
     }
     const destination = p.x > 292 && !this.pointerOverSidePreview(p.x, p.y, p.width, p.height) ? this.pickDestination(p.x, p.y) : null;
-    if (destination && actionAvailability(this.state).play) {
-      this.commit(playSelected(this.state, destination));
+    if (destination && this.canPlace()) {
+      this.playDestination(destination);
     } else this.restoreDrag(drag);
   };
   private restoreDrag(drag: { id: string; previous: string | null }): void {
@@ -315,6 +319,26 @@ export class TablePreviewScreen {
     this.tweenCard(drag.id, this.poseOf(drag.id));
     this.syncView();
     this.handlers.onAccessibility();
+  }
+
+  private canPlace(): boolean {
+    if (!this.state) return false;
+    return this.live ? Boolean(this.state.selectedId && this.live.placements?.get(this.state.selectedId)?.length)
+      : actionAvailability(this.state).play;
+  }
+
+  private playDestination(id: string): void {
+    if (!this.state) return;
+    if (!this.live) { this.commit(playSelected(this.state, id)); return; }
+    const placement = this.live.placements?.get(this.state.selectedId ?? "")?.find(entry => entry.target.id === id);
+    if (!placement) return;
+    this.dismissHover();
+    this.state = { ...this.state, selectedId: null, placement: undefined };
+    this.clearDestinations();
+    this.snapAll();
+    this.syncLiveControls();
+    this.handlers.onAccessibility();
+    this.live.onAction(`legal:${placement.actionId}`);
   }
   private readonly cancelDrag = () => {
     const drag = this.drag;
@@ -454,7 +478,14 @@ export class TablePreviewScreen {
 
   handleKey(event: KeyboardEvent): void {
     if (this.closing || !this.state) return;
-    if (this.live) return; // Native accessibility buttons provide live-match keyboard actions.
+    if (this.live) {
+      if (event.key === "Escape") {
+        this.cancelDrag();
+        this.state = { ...this.state, selectedId: null, placement: undefined };
+        this.clearDestinations(); this.snapAll(); this.syncView(); this.handlers.onAccessibility();
+      }
+      return;
+    }
     const target = event.target;
     if (target instanceof HTMLElement && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) return;
     if (event.key === "Escape") {
@@ -484,6 +515,8 @@ export class TablePreviewScreen {
   getActions(): PreviewAction[] {
     if (this.live) return [
       { id: "camera", label: `Camera: ${CAMERA_LABEL[this.requireState().camera]}`, disabled: false },
+      ...[...(this.live.placements ?? [])].map(([id]) => ({ id: `select:${id}`, label: `Choose destination: ${this.state?.cards.find(card => card.instanceId === id)?.name ?? "Card"}`, disabled: false })),
+      ...(this.live.placements?.get(this.state?.selectedId ?? "") ?? []).map(entry => ({ id: `target:${entry.target.id}`, label: entry.target.label, disabled: false })),
       ...this.live.actions,
     ];
     const state = this.requireState();
@@ -533,6 +566,10 @@ export class TablePreviewScreen {
   perform(id: string): void {
     if (this.closing || !this.state) return;
     if (this.live && id !== "camera") {
+      if (id.startsWith("select:") && this.live.placements?.has(id.slice(7))) {
+        this.commit(selectCard(this.state, id.slice(7))); return;
+      }
+      if (id.startsWith("target:")) { this.playDestination(id.slice(7)); return; }
       if (this.getActions().some(action => action.id === id && !action.disabled)) this.live.onAction(id);
       return;
     }
@@ -1352,7 +1389,7 @@ export class TablePreviewScreen {
   }
 
   private syncView(): void {
-    if (this.live) { this.updateInfluenceCounters(); this.syncLiveControls(); return; }
+    if (this.live) { this.refreshPlacement(); this.updateInfluenceCounters(); this.syncLiveControls(); return; }
     this.refreshPlacement();
     const state = this.state;
     if (!state || !this.nameText || !this.countText || !this.reasonText || !this.inspectPanel || !this.inspectText) return;
@@ -1389,7 +1426,16 @@ export class TablePreviewScreen {
   }
 
   private refreshPlacement(): void {
-    if (this.live) return;
+    if (this.live) {
+      if (this.state) {
+        const sourceId = this.state.selectedId;
+        const entries = this.live.placements?.get(sourceId ?? "") ?? [];
+        this.state = { ...this.state, placement: sourceId && entries.length
+          ? { sourceId, preview: { targets: entries.map(entry => entry.target), reason: "Drop or click a highlighted destination." } } : undefined };
+      }
+      this.drawDestinations();
+      return;
+    }
     const state = this.state;
     const source = state?.cards.find(card => card.instanceId === state.selectedId && card.seat === "player" && card.zone === "hand");
     if (!state || !source || state.motion || state.inspectingId) {
@@ -1437,7 +1483,7 @@ export class TablePreviewScreen {
   private drawDestinations(): void {
     this.clearDestinations();
     const state = this.state;
-    if (!state || !this.scene || !this.ui || !actionAvailability(state).play) return;
+    if (!state || !this.scene || !this.ui || !this.canPlace()) return;
     const source = state.cards.find(card => card.instanceId === state.selectedId);
     if (!source || state.placement?.sourceId !== source.instanceId) return;
     for (const target of state.placement.preview.targets) {
@@ -1474,7 +1520,7 @@ export class TablePreviewScreen {
   }
 
   private pickDestination(x: number, y: number): string | null {
-    if (!this.scene || !this.state || !actionAvailability(this.state).play) return null;
+    if (!this.scene || !this.state || !this.canPlace()) return null;
     const sourceId = this.state.selectedId;
     const pick = this.scene.pick(x, y, mesh => mesh.isPickable &&
       ((Boolean(mesh.metadata?.cardId) && mesh.metadata.cardId !== sourceId) || Boolean(mesh.metadata?.destinationId)), false);

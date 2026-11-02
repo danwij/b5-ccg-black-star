@@ -17,6 +17,8 @@ import { fitCardTextSizes } from "./card-text-fit";
 import { cardTextOutlineStroke, type CardTextOutline } from "./card-text-outline";
 import { readableFrameTexture, type CardTextTexture } from "./card-text-texture";
 import { visibleCardAbilities } from "./card-abilities";
+import { getCardTextOutline } from "./card-text-outline";
+import { getCardTextTexture } from "./card-text-texture";
 
 const ABILITY_ICONS = [
   ["diplomacy", "diplomacy.png"],
@@ -68,6 +70,12 @@ export async function composeCard(
   onArtLoaded?: () => void,
   options?: ComposeCardOptions,
 ): Promise<Container> {
+  // Compose every face at the table preview's resolution before scaling it for its view.
+  if (width !== 768) {
+    const face = await composeCard(card, 768, onArtLoaded, options);
+    face.scale.set(width / 768);
+    return face;
+  }
   const scale = width / CARD_FRAME_WIDTH;
   const height = CARD_FRAME_HEIGHT * scale;
   const root = new Container();
@@ -94,7 +102,7 @@ export async function composeCard(
   ]);
 
   if (frame) {
-    frame.texture = readableFrameTexture(frame.texture, options?.textTexture ?? "Original");
+    frame.texture = readableFrameTexture(frame.texture, options?.textTexture ?? getCardTextTexture());
     frame.width = width;
     frame.height = height;
     root.addChild(frame);
@@ -313,7 +321,7 @@ export async function composeCard(
   if (flavorNode) textLayer.addChild(flavorNode);
 
   // Apply after fitting so the halo never changes font sizes or line spacing.
-  const outline = cardTextOutlineStroke(scale, options?.textOutline ?? "off");
+  const outline = cardTextOutlineStroke(scale, options?.textOutline ?? getCardTextOutline());
   if (outline) {
     for (const node of [name, boldNode, rulesNode, flavorNode]) {
       if (node) {

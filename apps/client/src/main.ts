@@ -866,6 +866,7 @@ canvas.addEventListener(
 );
 
 window.addEventListener("keydown", (event) => {
+  if (mode === "table" && liveTable && !inspectFace) liveTable.handleKey(event);
   if (mode === "practice" && event.key === "Escape") practiceSetup.clearHover();
   if (event.key === "Escape" && inspectFace) {
     event.preventDefault();
