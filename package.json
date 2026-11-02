@@ -31,7 +31,9 @@
     "backlog:cards": "tsx tools/import/src/card-backlog.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "benchmark:computer:profiles": "tsx tools/import/src/compare-computer-profiles.ts",
-    "tune:computer": "tsx tools/import/src/tune-computer-weights.ts"
+    "tune:computer": "tsx tools/import/src/tune-computer-weights.ts",
+    "test:batch": "node tools/testing/run-validation.mjs batch",
+    "test:validate": "node tools/testing/run-validation.mjs full"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",

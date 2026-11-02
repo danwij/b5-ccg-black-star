@@ -7,7 +7,8 @@ const canvas = document.querySelector<HTMLCanvasElement>("#view")!;
 const report = document.querySelector<HTMLPreElement>("#report")!;
 const button = document.querySelector<HTMLButtonElement>("#run")!;
 const catalog = await fetch("/catalog").then(response => response.json());
-const screen = await TablePreviewScreen.create(canvas, catalog, { onExit() {}, onAccessibility() {}, onContextLost() {} });
+// Fixed random input keeps the selected library decks and shuffle reproducible.
+const screen = await TablePreviewScreen.create(canvas, catalog, { onExit() {}, onAccessibility() {}, onContextLost() {} }, () => 0);
 // Keep the measured workload explicit, independent of the product default.
 Reflect.set(screen, "influenceStyle", "models");
 // Access the real scene and frame path without adding production profiling work.
@@ -57,7 +58,7 @@ async function sample(refreshRate: number, workload: string) {
   return { refreshRate, workload, cpuMs: distribution(cpu), frameIntervalMs: distribution(intervals), gpuMs: distribution(gpuMs), draws: distribution(draws), shadowPasses: shadowPasses - before };
 }
 button.disabled = false;
-report.textContent = "Ready: 48-card, two-seat table with all ambience and station animation enabled.";
+report.textContent = `Ready: ${state.cards.length}-card, two-seat table with all ambience and station animation enabled.`;
 button.onclick = async () => {
   button.disabled = true;
   state.reducedMotion = false;
@@ -105,7 +106,8 @@ button.onclick = async () => {
   map.refreshRate = 0;
   report.textContent = JSON.stringify({ userAgent: navigator.userAgent, dpr: devicePixelRatio,
     renderer: engine.getGlInfo(), renderSize: [engine.getRenderWidth(), engine.getRenderHeight()],
-    dependencies: { babylon: "9.32.0" }, content: "demoDeckForPreview/opponentDeckForPreview, fixed catalog ordering",
+    dependencies: { babylon: "9.32.0" }, content: "Two curated library decks; fixed random input 0",
+    deckSources: Reflect.get(screen, "previewDeckTitles"),
     cards: state.cards.length, meshes: scene.meshes.length, textures: scene.textures.length,
     gpuTimerAvailable: Boolean(engine.getCaps().timerQuery), warmupFrames: 60, sampleFrames: 150,
     pixelComparison, results }, null, 2);

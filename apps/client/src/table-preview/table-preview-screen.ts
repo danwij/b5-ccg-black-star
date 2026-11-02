@@ -35,10 +35,11 @@ import { buildBabylonStation } from "./babylon-station";
 import { buildElderShipMarkers } from "./elder-ships";
 import { InfluencePlaque } from "./influence-plaque";
 import { InfluenceCounter } from "./influence-counter";
+import { influenceColumnSlot } from "./influence-layout";
 import { CARD_BACK_URL, renderFaceCanvases } from "./card-textures";
 import { cardTextOutlineLabel, cycleCardTextOutline, getCardTextOutline } from "../card-text-outline";
 import { cycleCardTextTexture, getCardTextTexture } from "../card-text-texture";
-import { demoDeckForPreview, opponentDeckForPreview } from "./demo-deck";
+import { randomPreviewDecks } from "./demo-deck";
 import {
   actionAvailability,
   closeInspect,
@@ -68,6 +69,7 @@ import {
   inspectPose,
   tableDivider,
   motionDuration,
+  projectNdc,
   sampleCardMotion,
   sampleHoverMotion,
   type CameraFrame,
@@ -142,6 +144,7 @@ export class TablePreviewScreen {
   private cameraFrame: CameraFrame = frameCamera("medium", 16 / 9, 0.18);
   private aspect = 16 / 9;
   private readonly faces = new Map<string, OwnerCardFace>();
+  private previewDeckTitles: readonly [string, string] | null = null;
   private readonly displayed = new Map<string, CardPose>();
   private readonly nodes = new Map<string, CardNodes>();
   private readonly buttons = new Map<string, Button>();
@@ -151,6 +154,7 @@ export class TablePreviewScreen {
   private nameText: TextBlock | null = null;
   private countText: TextBlock | null = null;
   private readonly influenceAnchors = new Map<InfluenceKey, AbstractMesh>();
+  private readonly influenceModelWidths = new Map<InfluenceKey, number>();
   private influenceStyle: "models" | "plaques" = "plaques";
   private readonly influencePlaques = new Map<InfluenceKey, InfluencePlaque>();
   private station: ReturnType<typeof buildBabylonStation> | null = null;
@@ -284,10 +288,11 @@ export class TablePreviewScreen {
     canvas: HTMLCanvasElement,
     catalog: readonly OwnerCardFace[],
     handlers: TablePreviewHandlers,
+    random: () => number = Math.random,
   ): Promise<TablePreviewScreen> {
     const screen = new TablePreviewScreen(canvas, handlers);
     try {
-      await screen.build(catalog);
+      await screen.build(catalog, random);
       return screen;
     } catch (error) {
       screen.dispose();
@@ -343,6 +348,7 @@ export class TablePreviewScreen {
     this.scene?.dispose();
     this.shadowMap = null;
     this.influenceAnchors.clear();
+    this.influenceModelWidths.clear();
     this.station = null;
     this.starAmbience = null;
     this.engine?.dispose();
@@ -424,6 +430,7 @@ export class TablePreviewScreen {
       `Vorlon influence ${state.vorlonInfluence} (preview)`,
       `Shadow influence ${state.shadowInfluence} (preview)`,
     ];
+    if (this.previewDeckTitles) lines.push(`Your deck: ${this.previewDeckTitles[0]}`, `Opponent deck: ${this.previewDeckTitles[1]}`);
     const reason = standingReason(state);
     if (reason) lines.push(reason);
     return lines.join(". ");
@@ -503,22 +510,23 @@ export class TablePreviewScreen {
     }
   }
 
-  private async build(catalog: readonly OwnerCardFace[]): Promise<void> {
-    const deck = demoDeckForPreview(catalog);
-    const opponentDeck = opponentDeckForPreview(catalog);
-    if (deck.length === 0) throw new Error("No catalog cards are available for the 3D preview.");
+  private async build(catalog: readonly OwnerCardFace[], random: () => number): Promise<void> {
+    const [playerSource, opponentSource] = randomPreviewDecks(catalog, random);
+    const deck = playerSource.faces;
+    const opponentDeck = opponentSource.faces;
+    this.previewDeckTitles = [playerSource.title, opponentSource.title];
     for (const face of [...deck, ...opponentDeck]) this.faces.set(face.id, face);
     const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
-    const previewFace = (face: OwnerCardFace) => ({
+    const previewFace = (face: OwnerCardFace, ambassador: number) => ({
       id: face.id,
       name: face.name,
       primaryType: face.primaryType,
-      ambassador: /starting ambassador/i.test(face.boldText),
+      ambassador: face.printingId === ambassador,
     });
-    this.state = createDemoState(deck.map(previewFace), {
+    this.state = createDemoState(deck.map(face => previewFace(face, playerSource.ambassador)), {
       reducedMotion,
       presentField: true,
-      opponentFaces: opponentDeck.map(previewFace),
+      opponentFaces: opponentDeck.map(face => previewFace(face, opponentSource.ambassador)),
     });
     this.aspect = Math.max(this.canvas.clientWidth, 1) / Math.max(this.canvas.clientHeight || 1, 1);
     this.cameraFrame = this.framedCamera(this.state.camera);
@@ -815,7 +823,10 @@ export class TablePreviewScreen {
       this.influenceCounters.set(key, new InfluenceCounter(key, scene, anchor, color));
       const position = (anchor.parent as TransformNode).position;
       this.influencePlaques.set(key, new InfluencePlaque(key, scene, position.x, position.z));
+      const bounds = (anchor.parent as TransformNode).getHierarchyBoundingVectors();
+      this.influenceModelWidths.set(key, bounds.max.x - bounds.min.x);
     }
+    this.layoutInfluenceColumn();
 
     const panel = new Rectangle("controls");
     panel.width = "280px";
@@ -845,6 +856,11 @@ export class TablePreviewScreen {
     this.countText = bodyText("counts", 15, 52);
     stack.addControl(this.nameText);
     stack.addControl(this.countText);
+    if (this.previewDeckTitles) {
+      const sources = bodyText("deck-sources", 14, 112);
+      sources.text = `Your deck: ${this.previewDeckTitles[0]}\nOpponent: ${this.previewDeckTitles[1]}`;
+      stack.addControl(sources);
+    }
     const help = bodyText("hand-help", 14, 76);
     help.height = "112px";
     help.text = "Select to show destinations\nDrop or tap a highlighted target\nEscape cancels a drag\nPlacement demo: no turn timing, payments or card effects";
@@ -1132,6 +1148,53 @@ export class TablePreviewScreen {
     camera.alpha = frame.alpha;
     camera.beta = frame.beta;
     camera.radius = frame.radius;
+    this.layoutInfluenceColumn();
+  }
+
+  private layoutInfluenceColumn(): void {
+    if (!this.engine) return;
+    const width = this.canvas.clientWidth || this.engine.getRenderWidth();
+    const height = this.canvas.clientHeight || this.engine.getRenderHeight();
+    const order: InfluenceKey[] = ["vorlonInfluence", "shadowInfluence", "babylon5Influence"];
+    for (const [index, key] of order.entries()) {
+      const slot = influenceColumnSlot(index, this.cameraFrame, width, height);
+      const plaque = this.influencePlaques.get(key)?.mesh;
+      if (plaque) {
+        plaque.position.copyFromFloats(slot.position.x, slot.position.y, slot.position.z);
+        plaque.scaling.setAll(slot.worldWidth / 1.65);
+      }
+      const anchor = this.influenceAnchors.get(key);
+      const root = anchor?.parent;
+      const modelWidth = this.influenceModelWidths.get(key);
+      if (anchor && root instanceof TransformNode && modelWidth) {
+        const place = (scale: number) => {
+          root.scaling.setAll(scale);
+          root.position.setAll(0);
+          root.computeWorldMatrix(true);
+          anchor.computeWorldMatrix(true);
+          const offset = anchor.getAbsolutePosition();
+          root.position.set(slot.position.x - offset.x, slot.position.y - offset.y, slot.position.z - offset.z);
+        };
+        place(slot.worldWidth / modelWidth);
+        // Off-axis perspective exposes depth as extra apparent width. Fit the
+        // actual projected bounds on camera/resize changes, never per frame.
+        const centre = projectNdc(slot.position, this.cameraFrame);
+        for (let pass = 0; pass < 3; pass++) {
+          let halfWidth = 0, halfHeight = 0;
+          for (const part of root.getChildMeshes()) {
+            part.computeWorldMatrix(true);
+            for (const vertex of part.getBoundingInfo().boundingBox.vectorsWorld) {
+              const point = projectNdc(vertex, this.cameraFrame);
+              halfWidth = Math.max(halfWidth, Math.abs(point.x - centre.x));
+              halfHeight = Math.max(halfHeight, Math.abs(point.y - centre.y));
+            }
+          }
+          const fit = Math.min(1, slot.halfWidthNdc / halfWidth, slot.halfHeightNdc / halfHeight);
+          if (fit >= 1) break;
+          place(root.scaling.x * fit * 0.98);
+        }
+      }
+    }
   }
 
   private syncView(): void {

@@ -398,7 +398,7 @@ export function projectNdc(point: Vec3, camera: CameraFrame): { x: number; y: nu
   };
 }
 
-function viewPoint(camera: CameraFrame, ndcX: number, ndcY: number, depth: number): Vec3 {
+export function viewPoint(camera: CameraFrame, ndcX: number, ndcY: number, depth: number): Vec3 {
   const { forward, right, up } = cameraAxes(camera.elevationDeg);
   return add(
     camera.position,

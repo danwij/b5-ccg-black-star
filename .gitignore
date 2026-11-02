@@ -18,3 +18,6 @@ tools/import/out/*-source/
 .b5-tuning-test-*/
 tools/import/out/overnight-*/
 tools/import/out/launcher-check/
+
+# Local validation timing reports.
+.test-results/

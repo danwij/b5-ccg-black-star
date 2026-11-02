@@ -315,9 +315,17 @@ function presentSeat(faces: readonly DemoFace[], seat: DemoSeat, idPrefix: strin
   if (faces.length < 8) return dealSeat(faces, seat, idPrefix);
   const pool = faces.map((face, index) => cardFromFace(face, `${idPrefix}-${index}`, seat, "deck", index));
   const chosen = new Set<string>();
+  const characters = new Set<string>();
   const take = (match: (card: DemoCard) => boolean, limit: number) => {
     const found = pool.filter((card) => !chosen.has(card.instanceId) && match(card)).sort(byCardName);
-    for (const card of found.slice(0, limit)) chosen.add(card.instanceId);
+    let count = 0;
+    for (const card of found) {
+      if (count >= limit) break;
+      if (card.primaryType === "Character" && characters.has(card.definitionId)) continue;
+      chosen.add(card.instanceId);
+      if (card.primaryType === "Character") characters.add(card.definitionId);
+      count++;
+    }
   };
   take((card) => card.primaryType === "Agenda", 1);
   take((card) => card.ambassador, 1);

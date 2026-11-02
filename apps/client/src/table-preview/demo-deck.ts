@@ -1,4 +1,6 @@
-/** Fixed, unshuffled slice of catalog faces for the visual demo. */
+import library from "../../../../tools/default-decks/seed.json";
+
+/** Catalog-only fixtures remain available for deterministic visual benchmarks. */
 
 export interface DemoDeckFace {
   id: string;
@@ -8,6 +10,43 @@ export interface DemoDeckFace {
 }
 
 export const DEMO_DECK_SIZE = 24;
+
+export interface ExistingPreviewDeck {
+  id: string;
+  title: string;
+  ambassador: number;
+  cards: readonly { printingId: number; count: number }[];
+}
+
+export interface SelectedPreviewDeck<T> {
+  id: string;
+  title: string;
+  ambassador: number;
+  faces: T[];
+}
+
+/** Choose two distinct curated lists, using the same source as the saved deck library. */
+export function randomPreviewDecks<T extends DemoDeckFace>(
+  catalog: readonly T[],
+  random: () => number = Math.random,
+  decks: readonly ExistingPreviewDeck[] = library.decks,
+): [SelectedPreviewDeck<T>, SelectedPreviewDeck<T>] {
+  const faces = new Map(catalog.map(face => [face.printingId, face]));
+  const available = decks.filter(deck => faces.has(deck.ambassador) && deck.cards.length > 0
+    && deck.cards.every(card => Number.isInteger(card.count) && card.count > 0 && faces.has(card.printingId)));
+  if (available.length < 2) throw new Error("The 3D preview needs two existing decks with all their cards available in the catalog.");
+  const first = available.splice(Math.floor(random() * available.length), 1)[0]!;
+  const second = available[Math.floor(random() * available.length)]!;
+  const expand = (deck: ExistingPreviewDeck): SelectedPreviewDeck<T> => {
+    const cards = deck.cards.flatMap(card => Array.from({ length: card.count }, () => faces.get(card.printingId)!));
+    for (let index = cards.length - 1; index > 0; index--) {
+      const other = Math.floor(random() * (index + 1));
+      [cards[index], cards[other]] = [cards[other]!, cards[index]!];
+    }
+    return { id: deck.id, title: deck.title, ambassador: deck.ambassador, faces: cards };
+  };
+  return [expand(first), expand(second)];
+}
 
 function byIdentity(a: DemoDeckFace, b: DemoDeckFace): number {
   const id = a.id.localeCompare(b.id);

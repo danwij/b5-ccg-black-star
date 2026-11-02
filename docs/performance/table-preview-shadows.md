@@ -20,7 +20,10 @@ referenced by the normal application entry. Results are displayed as JSON.
 The benchmark alternates continuous and on-demand shadows in ABBA order, separately
 for idle waiting and repeated opponent-card hover previews. Each block warms up
 for 60 frames and samples 150 frames. It keeps the planet, sun, stars, nebula,
-station rotation and card artwork enabled, with a 48-card two-seat board.
+station rotation and card artwork enabled. The current preview uses two fixed
+curated library decks (120 cards) for reproducibility. The historical measurements
+below were recorded with the earlier 48-card catalog fixture; their absolute draw
+counts should not be compared directly with the current larger board.
 The GPU counter is asynchronous and may repeat its most recent reading; it is
 diagnostic, not a set of guaranteed independent per-frame GPU measurements.
 
