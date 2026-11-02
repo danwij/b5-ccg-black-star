@@ -18,6 +18,20 @@ function observation(): SeatObservation {
   } as unknown as SeatObservation;
 }
 describe("live match presentation", () => {
+  it("shows lasting pacts separately while discarded conflict cards leave the board", () => {
+    const input = observation();
+    input.cards.push(card("finished-conflict", "you", "discard", { primaryType: "conflict" }));
+    input.states = [{ id: "pact", kind: "free-trade", parties: ["you", "other"], active: true }];
+    input.factions[0]!.displayName = "Player";
+    input.factions[1]!.displayName = "Computer";
+    const view = matchPresentation(input, []);
+    expect(view.state.cards.some(card => card.instanceId === "finished-conflict")).toBe(false);
+    expect(view.diplomaticStates).toBe("Trade pact: Player (Human) ↔ Computer (Narn)");
+    input.states[0]!.active = false;
+    expect(matchPresentation(input, []).diplomaticStates).toContain("(inactive)");
+    input.states = [];
+    expect(matchPresentation(input, []).diplomaticStates).toBe("");
+  });
   it("shows rating separately from spending and follows the selected opponent", () => {
     const input = observation();
     input.factions.forEach((seat, index) => Object.assign(seat, {

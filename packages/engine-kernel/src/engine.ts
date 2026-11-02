@@ -5190,6 +5190,12 @@ export class Engine {
 
     if (conflict.cardInstanceId) {
       const card = this.state.instances[conflict.cardInstanceId];
+      // R1 v1.3b, Resolution step 3: ordinary conflict cards are discarded after aftermaths.
+      // Declarations live in support too; that zone alone is not a persistent conversion.
+      if (card && card.zone === "support" && this.def(card).primaryType === "conflict" && !card.convertedCardType && !card.enhancedFactionSeat && !card.attachedTo) {
+        this.removeInstance(card, "discard");
+        card.faceDown = false;
+      }
       if(card && this.behavior(card)?.enhancement?.activated?.requireFactionEnhancement && !card.enhancedFactionSeat && card.zone==="support"){this.removeInstance(card,"discard");card.faceDown=false;}
       if(card && this.inPlay(card) && !card.convertedCardType && (this.behavior(card)?.conflict?.discardUnlessConverted || this.behavior(card)?.conflict?.onWin?.some(op=>op.op==="convertConflict"))){this.removeInstance(card,"discard");card.faceDown=false;}
       // Crusade / Undermine Trust may already have returned the card to hand.

@@ -196,7 +196,8 @@ export class TablePreviewScreen {
     if (!this.live || !this.liveActions || !this.liveStatus) return;
     this.liveStatus.text = this.live.summary ?? this.live.status.split("\n\n").slice(0, 2).join("\n");
     if (this.liveScores && this.liveScorePanel) {
-      this.liveScores.text = this.live.presentation.influenceScores;
+      this.liveScores.text = [this.live.presentation.influenceScores, this.live.presentation.diplomaticStates].filter(Boolean).join("\n");
+      this.liveScorePanel.height = `${92 + (this.live.presentation.diplomaticStates ? this.live.presentation.diplomaticStates.split("\n").length * 36 : 0)}px`;
       this.liveScorePanel.width = `${Math.max(100, (this.canvas.clientWidth || 1280) - 312)}px`;
     }
     for (const child of [...this.liveActions.children]) child.dispose();
