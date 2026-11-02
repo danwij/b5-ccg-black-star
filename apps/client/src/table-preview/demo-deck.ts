@@ -14,6 +14,7 @@ export const DEMO_DECK_SIZE = 24;
 export interface ExistingPreviewDeck {
   id: string;
   title: string;
+  race: string;
   ambassador: number;
   cards: readonly { printingId: number; count: number }[];
 }
@@ -25,7 +26,7 @@ export interface SelectedPreviewDeck<T> {
   faces: T[];
 }
 
-/** Choose two distinct curated lists, using the same source as the saved deck library. */
+/** Choose distinct curated lists from different starting factions. */
 export function randomPreviewDecks<T extends DemoDeckFace>(
   catalog: readonly T[],
   random: () => number = Math.random,
@@ -34,9 +35,10 @@ export function randomPreviewDecks<T extends DemoDeckFace>(
   const faces = new Map(catalog.map(face => [face.printingId, face]));
   const available = decks.filter(deck => faces.has(deck.ambassador) && deck.cards.length > 0
     && deck.cards.every(card => Number.isInteger(card.count) && card.count > 0 && faces.has(card.printingId)));
-  if (available.length < 2) throw new Error("The 3D preview needs two existing decks with all their cards available in the catalog.");
+  if (new Set(available.map(deck => deck.race)).size < 2) throw new Error("The 3D preview needs two existing decks from different factions with all their cards available in the catalog.");
   const first = available.splice(Math.floor(random() * available.length), 1)[0]!;
-  const second = available[Math.floor(random() * available.length)]!;
+  const opponents = available.filter(deck => deck.race !== first.race);
+  const second = opponents[Math.floor(random() * opponents.length)]!;
   const expand = (deck: ExistingPreviewDeck): SelectedPreviewDeck<T> => {
     const cards = deck.cards.flatMap(card => Array.from({ length: card.count }, () => faces.get(card.printingId)!));
     for (let index = cards.length - 1; index > 0; index--) {

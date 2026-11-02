@@ -14,6 +14,7 @@ describe("existing decks in the table preview", () => {
       const selected = randomPreviewDecks(catalog, () => (index + .01) / library.decks.length);
       expect(selected[0].id).toBe(expected.id);
       expect(selected[0].id).not.toBe(selected[1].id);
+      expect(library.decks.find(deck => deck.id === selected[1].id)!.race).not.toBe(expected.race);
       for (const deck of selected) {
         const source = library.decks.find(entry => entry.id === deck.id)!;
         expect(deck.faces).toHaveLength(60);
@@ -41,6 +42,12 @@ describe("existing decks in the table preview", () => {
 
   it("rejects an incomplete catalog instead of replacing missing cards with unrelated cards", () => {
     expect(() => randomPreviewDecks(catalog.slice(0, 1))).toThrow("two existing decks");
+  });
+
+  it("does not pair two different lists that start as the same faction", () => {
+    const humanDecks = library.decks.filter(deck => deck.race === "Human");
+    expect(humanDecks.length).toBeGreaterThan(1);
+    expect(() => randomPreviewDecks(catalog, () => 0, humanDecks)).toThrow("different factions");
   });
 
   it("keeps spare copies of characters in the hand or deck rather than duplicating them in the sample field", () => {

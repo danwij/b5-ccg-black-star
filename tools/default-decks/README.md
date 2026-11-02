@@ -19,7 +19,8 @@ the Drakh module permits conversion without starting with the Drakh designation.
 These are original curated lists based on online strategy and local card text,
 not reproductions of tournament-winning lists or a playtested balance claim.
 No card implementation status is stored. Match-session defaults are unchanged.
-The 3D visual table preview samples two distinct lists from `seed.json`, preserving
+The 3D visual table preview samples two distinct lists from different starting
+factions in `seed.json`, preserving
 their 60-card quantities and starting ambassadors; this does not enable those
 cards or decks in enforced games.
 
