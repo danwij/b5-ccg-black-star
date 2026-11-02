@@ -20,6 +20,7 @@ describe("board influence memory crystals", () => {
         });
         expect(points[0]!.x).toBeCloseTo(points[1]!.x);
         expect(points[0]!.y).toBeLessThan(points[1]!.y);
+        expect(points[1]!.y).toBeGreaterThan(projectNdc({ x: 0, y: 0, z: 0 }, camera).y);
       }
     }
   });

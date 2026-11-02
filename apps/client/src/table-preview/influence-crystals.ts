@@ -1,10 +1,14 @@
 import { Color3, DynamicTexture, Mesh, MeshBuilder, RawTexture, StandardMaterial, Texture, TransformNode, Vector3, type Scene } from "@babylonjs/core";
-import { viewPoint, type CameraFrame } from "./poses";
+import { CARD_HEIGHT, projectNdc, viewPoint, type CameraFrame } from "./poses";
 
 export function crystalColumnSlot(seat: "player" | "opponent", camera: CameraFrame, width: number, height: number) {
   const pixelWidth = Math.min(160, Math.max(100, (width - 312) * 0.2));
   const x = -1 + (292 + 16 + pixelWidth / 2) * 2 / Math.max(1, width);
-  const y = (seat === "player" ? -1 : 1) * Math.min(0.32, 190 / Math.max(1, height));
+  // The board's dividing line is not the viewport centre. Follow the opponent's
+  // Inner Circle row so their counter stays on their half at every camera angle.
+  const y = seat === "opponent"
+    ? projectNdc({ x: 0, y: 0, z: -CARD_HEIGHT * 1.45 }, camera).y
+    : -Math.min(0.32, 190 / Math.max(1, height));
   const depth = camera.radius * 0.7;
   return { position: viewPoint(camera, x, y, depth), scale: pixelWidth / Math.max(1, width) * 2 * depth * camera.tanX / 2.1 };
 }
