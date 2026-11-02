@@ -65,7 +65,7 @@ let bridgeField: HTMLTextAreaElement | null = null;
 let inspectFace: OwnerCardFace | null = null;
 
 const home = new HomeScreen();
-const practiceSetup = new PracticeSetupScreen({ onBack: () => void setMode("home"), onStart: (player, computer) => void startSelectedPractice(player, computer), onChange: () => void refresh(), onRender: () => { if (mode === "practice") paint(); } });
+const practiceSetup = new PracticeSetupScreen({ onBack: () => void setMode("home"), onStart: (player, computer) => void startSelectedPractice(player, computer), onChange: () => void refresh(), onRender: () => { if (mode === "practice") paint(); }, onInspect: face => void openInspector(face) });
 const lobby = new LobbyScreen();
 let table: TableScreen | null = null;
 let session: MatchSession | null = null;
@@ -185,7 +185,7 @@ function closeInspector(refreshTable = true): void {
   overlay.removeChildren();
   if (mode === "table" && liveTable) { setPreviewVisible(true); syncLiveA11y(); }
   paint();
-  if (refreshTable && mode === "table") void refresh();
+  if (refreshTable && (mode === "table" || mode === "practice")) void refresh();
 }
 
 async function openInspector(card: OwnerCardFace): Promise<void> {
@@ -640,6 +640,7 @@ async function refresh(): Promise<void> {
 
 async function setMode(next: AppMode): Promise<void> {
   if (next === "table") practiceSetup.busy = false;
+  if (mode === "practice" && next !== "practice") practiceSetup.clearHover();
   if (mode === "table" && next !== "table") disposeLiveTable();
   if (mode === "catalog" && next !== "catalog") catalogScreen.deactivate();
   if (mode === "lab" && next !== "lab") labScreen.deactivate();
@@ -833,7 +834,10 @@ canvas.addEventListener("pointerdown", (event) => {
 });
 
 canvas.addEventListener("pointermove", (event) => {
-  if (inspector) return;
+  if (inspectFace) return;
+  if (mode === "practice" && event.pointerType !== "touch") {
+    const point = pointerToLocal(event); practiceSetup.hover(point.x, point.y);
+  }
   if (mode === "catalog") catalogScreen.handlePointerMove(pointerToLocal(event));
 });
 
@@ -846,7 +850,9 @@ canvas.addEventListener("pointerup", (event) => {
   }
 });
 
+canvas.addEventListener("pointerleave", () => practiceSetup.clearHover());
 canvas.addEventListener("pointercancel", () => {
+  practiceSetup.clearHover();
   if (mode === "catalog") catalogScreen.handlePointerUp();
 });
 
@@ -860,6 +866,7 @@ canvas.addEventListener(
 );
 
 window.addEventListener("keydown", (event) => {
+  if (mode === "practice" && event.key === "Escape") practiceSetup.clearHover();
   if (event.key === "Escape" && inspectFace) {
     event.preventDefault();
     closeInspector();

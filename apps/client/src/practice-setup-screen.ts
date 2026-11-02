@@ -3,6 +3,32 @@ import { CARD_FRAME_WIDTH, CARD_FRAME_HEIGHT, type OwnerCardFace } from "@b5/car
 import type { PracticeDeckSummary } from "@b5/protocol";
 import { hitTest, type HitBox } from "./layout";
 import { composeCard } from "./card-view";
+import { FACE_TEXTURE_WIDTH } from "./table-preview/card-textures";
+import { getCardTextOutline } from "./card-text-outline";
+import { getCardTextTexture } from "./card-text-texture";
+
+interface CardTarget {
+  face: OwnerCardFace;
+  x: number; y: number; w: number; h: number; rotation: number;
+  clip: { x: number; y: number; w: number; h: number };
+}
+
+export function practiceCardContains(card: Omit<CardTarget, "face">, x: number, y: number): boolean {
+  const clip = card.clip;
+  if (x < clip.x || x > clip.x + clip.w || y < clip.y || y > clip.y + clip.h) return false;
+  const dx = x - card.x, dy = y - card.y;
+  const localX = dx * Math.cos(card.rotation) + dy * Math.sin(card.rotation) + card.w / 2;
+  const localY = -dx * Math.sin(card.rotation) + dy * Math.cos(card.rotation) + card.h;
+  return localX >= 0 && localX <= card.w && localY >= 0 && localY <= card.h;
+}
+
+async function deckCard(face: OwnerCardFace, width: number): Promise<Container> {
+  const card = await composeCard(face, FACE_TEXTURE_WIDTH, undefined, {
+    awaitArtwork: true, textOutline: getCardTextOutline(), textTexture: getCardTextTexture(),
+  });
+  card.scale.set(width / FACE_TEXTURE_WIDTH);
+  return card;
+}
 
 export function practiceSetupLayout(width: number, height: number) {
   const gap = 16, margin = 20, stacked = width < 800;
@@ -25,7 +51,44 @@ export class PracticeSetupScreen {
   private selected = [0, 0];
   private actions: SetupAction[] = [];
   private focused = "";
-  constructor(private readonly handlers: { onBack: () => void; onStart: (player: string, computer: string) => void; onChange: () => void; onRender?: () => void }) {}
+  private cards: CardTarget[] = [];
+  private hovered: CardTarget | undefined;
+  private hoverLayer: Container | undefined;
+  private viewport = { w: 0, h: 0 };
+  constructor(private readonly handlers: { onBack: () => void; onStart: (player: string, computer: string) => void; onChange: () => void; onRender?: () => void; onInspect?: (face: OwnerCardFace) => void }) {}
+
+  clearHover(): void {
+    this.hovered = undefined;
+    this.hoverLayer?.destroy({ children: true });
+    this.hoverLayer = undefined;
+    this.handlers.onRender?.();
+  }
+
+  private cardAt(x: number, y: number): CardTarget | undefined {
+    return [...this.cards].reverse().find(card => practiceCardContains(card, x, y));
+  }
+
+  hover(x: number, y: number): void {
+    const target = this.cardAt(x, y);
+    if (target === this.hovered) return;
+    this.clearHover();
+    if (!target) return;
+    this.hovered = target;
+    const layer = new Container();
+    layer.eventMode = "none";
+    this.hoverLayer = layer;
+    this.root.addChild(layer);
+    const w = Math.min(356, this.viewport.w - 32, (this.viewport.h - 32) * CARD_FRAME_WIDTH / CARD_FRAME_HEIGHT);
+    const h = w * CARD_FRAME_HEIGHT / CARD_FRAME_WIDTH;
+    layer.position.set(target.x < this.viewport.w / 2 ? this.viewport.w - w - 16 : 16, (this.viewport.h - h) / 2);
+    layer.addChild(new Graphics().roundRect(-6, -6, w + 12, h + 12, 8).fill(0x0c1720).stroke({ color: 0xf4e7c5, width: 2 }));
+    void deckCard(target.face, w).then(card => {
+      if (layer.destroyed) { card.destroy({ children: true }); return; }
+      layer.addChild(card);
+      this.handlers.onRender?.();
+    }).catch(() => { if (!layer.destroyed) this.clearHover(); });
+    this.handlers.onRender?.();
+  }
 
   setDecks(decks: PracticeDeckSummary[]): void {
     this.decks = decks; this.loaded = true;
@@ -33,13 +96,24 @@ export class PracticeSetupScreen {
       Math.max(0, decks.findIndex(deck => deck.id === "narn-war" && !deck.unavailableReason))];
   }
 
-  getActions(): SetupAction[] { return this.actions; }
+  getActions(): SetupAction[] { return [...this.actions, ...this.cards.map((card, index): SetupAction => ({
+    id: `inspect:${index}`, label: `Inspect ${card.face.name}`, x: card.x, y: card.y, w: 0, h: 0, kind: "menu", disabled: false,
+  }))]; }
   selectionDescription(): string {
     return this.selected.map((index, side) => { const deck = this.decks[index]; return deck ? `${side === 0 ? "Your deck" : "Computer deck"}: ${deck.title}. ${deck.race}, ${deck.cardCount} cards. Opening: ${deck.opening.join(", ")}. ${deck.unavailableReason ?? deck.description}` : "Loading decks."; }).join("\n");
   }
   focus(id: string): void { this.focused = id; this.handlers.onChange(); }
-  hit(x: number, y: number): void { const hit = hitTest(this.actions, x, y); if (hit) this.perform(hit.id); }
+  hit(x: number, y: number): void {
+    const card = this.cardAt(x, y);
+    if (card) { this.clearHover(); this.handlers.onInspect?.(card.face); return; }
+    const hit = hitTest(this.actions, x, y); if (hit) this.perform(hit.id);
+  }
   perform(id: string): void {
+    if (id.startsWith("inspect:")) {
+      const card = this.cards[Number(id.split(":")[1])];
+      if (card) { this.clearHover(); this.handlers.onInspect?.(card.face); }
+      return;
+    }
     if (!this.actions.some(action => action.id === id && !action.disabled)) return;
     if (id === "back") { this.handlers.onBack(); return; }
     if (id === "start") { this.handlers.onStart(this.decks[this.selected[0]!]!.id, this.decks[this.selected[1]!]!.id); return; }
@@ -50,6 +124,9 @@ export class PracticeSetupScreen {
   }
 
   show(width: number, height: number, message: string, catalog: readonly OwnerCardFace[] = []): void {
+    this.clearHover();
+    this.cards = [];
+    this.viewport = { w: width, h: height };
     for (const child of this.root.removeChildren()) child.destroy({ children: true });
     this.actions = [];
     const text = (parent: Container, value: string, x: number, y: number, w: number, size = 16, color = "#e2e9ef") => {
@@ -86,8 +163,14 @@ export class PracticeSetupScreen {
           content.addChild(slot);
           slot.addChild(new Graphics().roundRect(0, 0, cardW, cardH, 4).fill(0x0c1720).stroke({ color: 0x456079, width: 1 }));
           const face = catalog.find(card => card.printingId === printingId);
+          if (face) {
+            const id = `inspect:${this.cards.length}`;
+            this.cards.push({ face, x: centerX, y: bottomY, w: cardW, h: cardH, rotation,
+              clip: { x: panel.x + 12, y: panel.y + 8, w: panel.w - 24, h: panel.h - 62 } });
+            if (this.focused === id) slot.addChild(new Graphics().rect(-2, -2, cardW + 4, cardH + 4).stroke({ color: 0xf4e7c5, width: 3 }));
+          }
           const placeholder = text(slot, face ? face.name : "Card unavailable", 6, 10, cardW - 12, Math.min(13, cardW / 7), "#92b6ce");
-          if (face) void composeCard(face, cardW, undefined, { awaitArtwork: true }).then(card => {
+          if (face) void deckCard(face, cardW).then(card => {
             if (slot.destroyed) { card.destroy({ children: true }); return; }
             placeholder.visible = false;
             slot.addChild(card);

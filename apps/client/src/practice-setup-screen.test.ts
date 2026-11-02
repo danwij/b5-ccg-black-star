@@ -1,8 +1,49 @@
 import { describe, expect, it, vi } from "vitest";
-import { PracticeSetupScreen, practiceSetupLayout } from "./practice-setup-screen";
+import { PracticeSetupScreen, practiceSetupLayout, practiceCardContains } from "./practice-setup-screen";
 import type { PracticeDeckSummary } from "@b5/protocol";
+import type { OwnerCardFace } from "@b5/card-catalog/face";
+import { Container } from "pixi.js";
+import { composeCard } from "./card-view";
+
+vi.mock("./card-view", () => ({ composeCard: vi.fn() }));
 
 describe("practice deck selection", () => {
+  const geometry = { x: 100, y: 200, w: 80, h: 120, rotation: Math.PI / 10, clip: { x: 0, y: 0, w: 400, h: 400 } };
+  it("hit tests rotated cards in local coordinates and respects the panel clip", () => {
+    const transform = (x: number, y: number) => ({
+      x: geometry.x + (x - 40) * Math.cos(geometry.rotation) - (y - 120) * Math.sin(geometry.rotation),
+      y: geometry.y + (x - 40) * Math.sin(geometry.rotation) + (y - 120) * Math.cos(geometry.rotation),
+    });
+    const inside = transform(1, 1), outside = transform(-5, 60);
+    expect(practiceCardContains(geometry, inside.x, inside.y)).toBe(true);
+    expect(practiceCardContains(geometry, outside.x, outside.y)).toBe(false);
+    expect(practiceCardContains({ ...geometry, clip: { x: 0, y: 0, w: 10, h: 10 } }, inside.x, inside.y)).toBe(false);
+  });
+  it("inspects the topmost overlapping card with pointer or keyboard", () => {
+    const onInspect = vi.fn();
+    const screen = new PracticeSetupScreen({ onStart() {}, onBack() {}, onChange() {}, onInspect });
+    const faces = [{ name: "First" }, { name: "Second" }] as OwnerCardFace[];
+    Reflect.set(screen, "cards", faces.map(face => ({ ...geometry, rotation: 0, face })));
+    screen.hit(100, 150);
+    expect(onInspect).toHaveBeenLastCalledWith(faces[1]);
+    screen.perform("inspect:0");
+    expect(onInspect).toHaveBeenLastCalledWith(faces[0]);
+  });
+  it("disposes a late hover render after the pointer leaves", async () => {
+    let resolve!: (card: Container) => void;
+    vi.mocked(composeCard).mockReturnValueOnce(new Promise(done => { resolve = done; }));
+    const screen = new PracticeSetupScreen({ onStart() {}, onBack() {}, onChange() {} });
+    Reflect.set(screen, "cards", [{ ...geometry, rotation: 0, face: { name: "First" } }]);
+    Reflect.set(screen, "viewport", { w: 1280, h: 720 });
+    screen.hover(100, 150);
+    expect(composeCard).toHaveBeenLastCalledWith(expect.anything(), 768, undefined,
+      expect.objectContaining({ awaitArtwork: true, textOutline: "off", textTexture: "Original" }));
+    screen.clearHover();
+    const card = new Container();
+    resolve(card);
+    await vi.waitFor(() => expect(card.destroyed).toBe(true));
+    expect(screen.root.children).toHaveLength(0);
+  });
   it("keeps selectors separate and starts with both chosen IDs", () => {
     const onStart = vi.fn();
     const screen = new PracticeSetupScreen({ onStart, onBack() {}, onChange() {} });
