@@ -10,7 +10,7 @@ export interface ScoredAgentOption { id: string; score: number; reason: string; 
 /** First deterministic baseline. Scores are preferences, not forecasts or simulated rules. */
 export class HeuristicAgent implements DecisionAgent {
   agentType = "heuristic";
-  agentVersion = "0.28.0";
+  agentVersion = "0.28.1";
   private readonly definitions: Map<string, Pick<CardDefinition, "behaviorRefsByRuleset" | "printedAbilities" | "printedCost" | "printedRace" | "primaryType" | "boldTraits" | "printedMarks">>;
   private readonly fallback = new LegalPassAgent();
 
@@ -573,7 +573,8 @@ export class HeuristicAgent implements DecisionAgent {
         }
         if (action === "assist" && card && option.assistant) {
           const preview = option.assistant, ambassador = cardByRef.get(preview.ambassadorRef);
-          if (!ambassador || ambassador.neutralized || ambassador.rotated) return result(-10, "Preserve assistant when the ambassador is unavailable");
+          // Each quote names its actual recipient, including a Non-Aligned species ambassador.
+          if (!ambassador || ambassador.controllerSeat !== view.recipient || ambassador.neutralized || ambassador.rotated) return result(-10, "Preserve assistant when the recipient is unavailable");
           if (conflictId === "abilities") {
             for (const conflict of view.conflicts) {
               const current = conflict.currentStrength;

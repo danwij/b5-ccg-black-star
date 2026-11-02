@@ -3410,11 +3410,14 @@ export class Engine {
     }
     for (const assistant of Object.values(this.state.instances)) {
       if (!this.canAssist(seatId, assistant)) continue;
-      const ambassador = this.ambassadorCard(seat)!;
-      const discountedRecruitment = this.hand(seatId).filter(card => !card.alternatePrice && this.def(card).primaryType === "character" && options.some(option => option.id === `sponsor:${card.id}` && option.sponsorshipQuotes?.some(quote => quote.sponsorRef === ambassador.id)))
-        .map(card => ({ cardRef: card.id, cost: Number(this.sponsorCost(seat, this.def(card), card.sponsorshipHostId, ambassador.id, this.assistantImprovement(assistant))) }));
-      const preview = { ambassadorRef: ambassador.id, abilityBonuses: this.assistantAbilityBonuses(assistant).amounts, discountedRecruitment };
-      for (const mode of ["abilities", "discount"]) options.push({ id: `assist:${assistant.id}:${mode}`, assistant: preview, label: mode === "abilities" ? `Rotate ${this.def(assistant).name} to enhance your ambassador's abilities.` : `Rotate ${this.def(assistant).name} to reduce your ambassador's next sponsorship by ${this.assistantImprovement(assistant)}.` });
+      for (const ambassador of this.assistantTargets(seatId, assistant)) {
+        const discountedRecruitment = this.hand(seatId).filter(card => !card.alternatePrice && this.def(card).primaryType === "character" && options.some(option => option.id === `sponsor:${card.id}` && option.sponsorshipQuotes?.some(quote => quote.sponsorRef === ambassador.id)))
+          .map(card => ({ cardRef: card.id, cost: Number(this.sponsorCost(seat, this.def(card), card.sponsorshipHostId, ambassador.id, this.assistantImprovement(assistant))) }));
+        const preview = { ambassadorRef: ambassador.id, abilityBonuses: this.assistantAbilityBonuses(assistant).amounts, discountedRecruitment };
+        // Preserve existing faction-ambassador choices; other recipients carry an entry generation.
+        const targetSuffix = ambassador.id === seat.ambassadorInstanceId ? "" : `:${ambassador.id}:${ambassador.entryGeneration}`;
+        for (const mode of ["abilities", "discount"]) options.push({ id: `assist:${assistant.id}:${mode}${targetSuffix}`, assistant: preview, label: mode === "abilities" ? `Rotate ${this.def(assistant).name} to enhance ${this.def(ambassador).name}'s abilities.` : `Rotate ${this.def(assistant).name} to reduce ${this.def(ambassador).name}'s next sponsorship by ${this.assistantImprovement(assistant)}.` });
+      }
     }
     for (const conflict of this.state.conflicts.filter((entry) => entry.status === "initiated")) {
       options.push(...this.participationOptions(seatId, conflict));
@@ -20097,11 +20100,27 @@ export class Engine {
     });
   }
 
-  /** R1 p16: beneficiary may rotate its assistant even in another faction. */
-  private canAssist(actor: string, source: CardInstance): boolean {
-    const seat = faction(this.state, actor), ambassador = this.ambassadorCard(seat);
-    if (this.def(source).primaryType !== "character" || !ambassador || !this.inPlay(ambassador) || !this.inPlay(source) || source.rotated || source.neutralized || source.neutralizedAtTurn === this.state.turn || this.actionBanned(source, "assist")) return false;
-    return this.assistantFor(actor,source);
+  /** R1 p27: Non-Aligned assistants may help species ambassadors only in their own faction. */
+  private nonAlignedAssistant(actor: string, source: CardInstance): boolean {
+    return faction(this.state, actor).race === "Non-Aligned" && source.controllerSeat === actor &&
+      this.effectiveBoldTraits(source).some(trait => /\bNon-Aligned Ambassador['’]s Assistant\b/i.test(trait));
+  }
+
+  private assistantTargets(actor: string, source: CardInstance): CardInstance[] {
+    if (this.def(source).primaryType !== "character" || !this.inPlay(source)) return [];
+    const ambassador = this.ambassadorCard(faction(this.state, actor));
+    const targets = ambassador && this.inPlay(ambassador) && this.assistantFor(actor, source) ? [ambassador] : [];
+    if (this.nonAlignedAssistant(actor, source)) targets.push(...controlled(this.state, actor).filter(card =>
+      card.id !== ambassador?.id && this.inPlay(card) && this.def(card).primaryType === "character" &&
+      this.race(card) === "Non-Aligned" && this.speciesAmbassador(card)));
+    return targets;
+  }
+
+  /** R1 p16 permits foreign assistants generally; p27 restricts the Non-Aligned exception. */
+  private canAssist(actor: string, source: CardInstance, target?: CardInstance): boolean {
+    if (this.def(source).primaryType !== "character" || !this.inPlay(source) || source.rotated || source.neutralized || source.neutralizedAtTurn === this.state.turn || this.actionBanned(source, "assist")) return false;
+    const targets = this.assistantTargets(actor, source);
+    return target ? targets.some(card => card.id === target.id) : targets.length > 0;
   }
 
   private assistantFor(actor:string,source:CardInstance):boolean{
@@ -20116,20 +20135,23 @@ export class Engine {
         if (race === "Psi Corps") return seat.psiCorps;
         if (race === "Drakh") return seat.drakh && this.race(ambassador) === "Drakh";
         if (race !== seat.race) return false;
+        if (race === "Non-Aligned" && source.controllerSeat !== actor) return false;
         return race === "Drakh" ? seat.drakh && this.race(ambassador) === "Drakh" : !seat.homeFaction && !seat.psiCorps;
       }));
     });
   }
 
   private assist(actor: string, option: string): void {
-    const [, sourceId, mode] = option.split(":"), source = this.state.instances[sourceId];
-    if (!source || !this.canAssist(actor, source) || (mode !== "abilities" && mode !== "discount")) throw new Error("That assistant action is not legal.");
-    const seat = faction(this.state, actor), target = this.ambassadorCard(seat)!;
+    const [, sourceId, mode, targetId, generation] = option.split(":"), source = this.state.instances[sourceId];
+    const seat = faction(this.state, actor), target = targetId ? this.state.instances[targetId] : this.ambassadorCard(seat);
+    if (!source || !target || !this.canAssist(actor, source, target) ||
+        targetId && target.entryGeneration !== Number(generation) ||
+        (mode !== "abilities" && mode !== "discount")) throw new Error("That assistant action is not legal.");
     this.rotateCard(source);
     const action = beginCardAction(this.state, source, "assist");
     action.assistance = { ambassadorId: target.id, generation: target.entryGeneration, seatId: actor, mode };
     const dedicated = this.assistantImprovement(source),printedExtra=this.hostTextBlanked(source)?0:this.behavior(source)?.character?.assistantExtra??0;
-    if (mode === "discount") (seat.assistantDiscounts ??= []).push({ ambassadorId: target.id, generation: target.entryGeneration, turn: this.state.turn, amount: dedicated, printedExtra,actionId: action.id });
+    if (mode === "discount") (seat.assistantDiscounts ??= []).push({ ...(this.nonAlignedAssistant(actor, source) && this.speciesAmbassador(target) ? {anySponsor: true} : {}), ambassadorId: target.id, generation: target.entryGeneration, turn: this.state.turn, amount: dedicated, printedExtra,actionId: action.id });
     else {
       const { printedBonus, amounts } = this.assistantAbilityBonuses(source);
       const previous = this.currentSourceActionId; this.currentSourceActionId = action.id;

@@ -2895,3 +2895,35 @@ Work of the Wicked records the chosen one-to-five participation abilities withou
 `normalizedCharacterRoles` preserves printed qualified titles while exposing Species Ambassador and Ambassador's Assistant aliases through catalog metadata and effective trait queries. These roles do not designate a faction leader or remove race restrictions. Safety in Numbers uses the owner-reviewed species role; no card-ID allowlist drives gameplay.
 
 Typed targeted agenda declarations, Limited Strike participation/capability checks, Gunboat first-completed-fleet history and civil-war tension choices, and Father free attachment/private deck search use native authority and serialized continuations. Host-relative beneficiary permission is explicitly scoped; next-action event protection expires separately per actor. Full worksheet, provenance and tests: [requested conflicts and agendas](requested-conflicts-and-agendas-five.md).
+
+## Non-Aligned assistant recipients
+
+R1 v1.3b, page 27, "Species' Ambassador versus Faction Ambassador" permits a
+Non-Aligned ambassador's assistant to assist any Species Ambassador within its
+own faction. Ordinary ambassador references still mean the designated faction
+leader. The native assistance menu now names each eligible recipient, including
+supporting Species Ambassadors, without changing the faction ambassador role.
+Other factions retain their existing assistant permissions; a Non-Aligned
+assistant cannot be borrowed from another faction.
+
+Both ability assistance and the next-sponsorship discount use the selected
+recipient. A discount remains bound to that character's entry and cannot be
+spent by another character or the faction. Public simulation exports preserve
+the non-leader discount permission. Existing faction-ambassador option IDs stay
+compatible; additional targets carry their entry generation and are revalidated
+before rotation. Control, departure, generation and role changes invalidate stale
+targets without applying the assistance.
+
+The heuristic player evaluates each recipient's offered bonus and recruitment
+quotes. Native-command regressions in `non-aligned-assistance.test.ts` cover
+supporting/Inner Circle recipients, faction boundaries, stale choices, identical
+snapshot replay, discount consumption/public reconstruction, hidden-information
+invariance, and bot assistance followed by participation or sponsorship.
+
+Validation (2026-11-02): 248 relevant regression tests and typechecking pass.
+A frozen heuristic 0.28.1 four-player match (seed 3101, rotation 0) finished
+in 22 turns with 784 accepted commands and zero rejections; Fashar assisted
+eight times. Full CPU samples, phase timings, memory measurements and source
+provenance are retained in `.b5-experiments/non-aligned-assistance-2026-11-02/`.
+The targeted regressions, rather than aggregate match action counts, verify
+selection of non-leader recipients.
