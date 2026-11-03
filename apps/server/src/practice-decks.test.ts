@@ -1,9 +1,16 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import library from "../../../tools/default-decks/seed.json";
 import { createPracticeEngine, practiceDeckSummaries, practicePrinting } from "./practice-decks";
 import { GameGateway } from "./gateway";
 import { MemoryMatchStore } from "./store";
 import { LegalPassAgent } from "@b5/engine-kernel";
+
+// Board-development assertions require a reproducible shuffle, including after reconnect.
+// Keep real session/match IDs; only the practice-game seed is fixed in this test module.
+vi.mock("node:crypto", async importOriginal => ({
+  ...await importOriginal<typeof import("node:crypto")>(),
+  randomInt: () => 11,
+}));
 
 describe("real-deck practice", () => {
   it("offers all saved decks and uses their exact lists and openings", () => {

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { participationSetup, enterParticipation, participationUpgradeIds } from "./participation-upgrade-fixtures";
 
 describe("read-only participation query", () => {
@@ -14,14 +14,22 @@ describe("read-only participation query", () => {
         }
       }
       for (const seat of s.engine.state.factions) {
-        const expected: string[] = [];
+        const expected: {id: string; participationStrength: number | undefined}[] = [];
         for (const candidate of Object.values(s.engine.state.instances).filter(c => c.controllerSeat === seat.seatId && !c.uncontrolledGlobal)) {
           for (const role of ["support", "oppose"] as const) {
             if (role === "oppose" && s.conflict.multiSide) continue;
-            if (s.engine["canParticipate"](candidate, s.conflict, role)) expected.push(`${role}:${candidate.id}:${s.conflict.id}`);
+            if (s.engine["canParticipate"](candidate, s.conflict, role)) expected.push({id: `${role}:${candidate.id}:${s.conflict.id}`,
+              participationStrength: Object.values(s.engine.state.instances).some(c => c.faceDown && s.engine["inPlay"](c))
+                ? undefined : s.engine["bestPublicParticipation"](candidate, s.conflict, role)});
           }
         }
-        expect(s.engine["participationOptions"](seat.seatId, s.conflict).map(option => option.id)).toEqual(expected);
+        const validation = vi.spyOn(s.engine as any, "calculateParticipation");
+        try {
+          const actual = s.engine["participationOptions"](seat.seatId, s.conflict);
+          expect(actual.map(({id, participationStrength}) => ({id, participationStrength}))).toEqual(expected);
+          const queries = validation.mock.calls.map(([card, conflict, role]: any[]) => `${card.id}:${conflict.id}:${role}`);
+          expect(new Set(queries).size).toBe(queries.length);
+        } finally { validation.mockRestore(); }
       }
       for (const attacker of Object.values(s.engine.state.instances)) {
         for (const paidRotation of [false, true]) {
@@ -31,7 +39,7 @@ describe("read-only participation query", () => {
       }
       expect(s.engine.snapshot()).toEqual(before);
     };
-    check(); card.rotated = true; check(); card.neutralized = true; check();
+    check(); card.faceDown = true; check(); card.faceDown = false; check(); card.rotated = true; check(); card.neutralized = true; check();
     card.rotated = false; card.neutralized = false; card.neutralizedAtTurn = s.engine.state.turn; check();
     card.suppressed = true; check(); card.zone = "hand"; check();
     card.zone = "support"; s.conflict.status = "resolved"; check();

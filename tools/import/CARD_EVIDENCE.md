@@ -436,3 +436,182 @@ tests. Its retained report is
 `.test-results/2026-11-03T08-02-49-140Z-full-59868/summary.json`.
 This resolves the validation debt recorded in the earlier performance reports;
 their original results and profiling artifacts remain intact.
+
+
+### Remaining command-spike investigation (2026-11-03)
+
+Starting from `ce28a64`, the offline profiler now retains the identities and
+relative start times of the 20 slowest commands, plus the approximate CPU
+profiler start offset. This bounded context survives partial checkpoints and
+never enters engine state or a computer player's observation. Phase timings,
+memory sampling and raw 10 ms CPU profiles remain enabled.
+
+Artifacts are retained under `.b5-experiments/command-spikes-2026-11-03/`:
+`before/` and `after/` are independent frozen runtime/dependency snapshots;
+`training.json`, `holdout.json` and `long-case.json` preserve the existing seeds,
+decks, rotations and limits. The baseline includes the same new instrumentation
+as the candidate. Evaluation batches and validation were run sequentially.
+
+The diagnostic replay (seed 3101, rotation 0) reproduced the old approximately
+776 ms spike at 828.7 ms: command 1475, turn 45, seat 4, `play:inst-391`.
+Command 1682 (`play:inst-133`) took 426.0 ms. CPU samples in both windows point
+to `beginPlay -> markDevelopmentPreviews`: each target-menu row recomputed
+previews for every target. That repeated scan also ran outside the action-query
+stat cache. The fix computes the complete preview list once per target menu
+and scopes a read-only stat cache around each complete preview query. No cache
+survives the query, and target submission still performs authoritative validation.
+
+The separate extended replay retains its exact trace hash, 69 turns and 2,036
+commands. Maximum command time fell from 828.7 to 208.6 ms; application p95
+fell from 82.1 to 79.4 ms and elapsed time from 75.832 to 73.061 seconds.
+Both former target-menu commands are absent from the candidate's top 20,
+so each took at most 122.9 ms (their exact improved timings are not retained).
+The remaining approximately 200 ms commands predominantly construct action
+and participation previews, including `calculateParticipation`, rather than
+repeating the mark-preview scan. This does not establish a universal latency
+ceiling; sample-window correlation is approximate at 10 ms resolution.
+
+Four new engine regressions cover both Contact cards with many targets, one
+complete preview scan per menu, cached/uncached equality, unchanged snapshots,
+blanking and control/zone changes, target rejection, and restored replay/view
+consistency. A profiler regression checks bounded retention and checkpoint
+isolation; the existing integration test also checks command identity metadata
+and profiled/unprofiled trace equivalence. All 95 focused tests passed.
+
+The first full run passed 32,476 tests but exposed a random-shuffle assumption
+in `practice-decks.test.ts`: board development after 45 choices is not guaranteed
+for every randomly chosen seed. That test now fixes only the practice seed at
+11, preserving real session IDs and all assertions. Its four focused tests and
+the final unfiltered `npm run test:validate -- --workers 4` pass: 32,477 tests
+in 472 files, typechecking and four deck-library checks, with no skipped tests.
+The initial failure remains in
+`.test-results/2026-11-03T08-28-13-705Z-full-31384/`; the final passing report is
+`.test-results/2026-11-03T08-34-03-945Z-full-25848/summary.json`.
+
+
+Across all 18 standard pairs, every game finishes with zero rejected commands,
+identical command-trace hashes, turns, command counts and winners. Both sides
+retain 18 complete raw CPU profiles plus the separate long replay (19 each),
+with no missing or partial profiles. The maximum command falls from 787.1 to
+210.0 ms (73.3%). Sampled inclusive `markDevelopmentPreviews` time falls from
+2.105 to 0.205 seconds (90.3%); its nested uncached helper overlaps that time
+and must not be added to it.
+
+This is a tail-spike improvement, not demonstrated aggregate throughput gain.
+Total elapsed time across the 18 standard games rises from 427.841 to 434.374
+seconds (1.5%) and process CPU from 496.627 to 501.527 seconds (1.0%). Median
+per-game application p95 rises from 49.7 to 54.5 ms; this is not a pooled
+percentile. Individual elapsed changes range from 5.5% faster to 12.6% slower.
+One before/after run per case, all baseline cases preceding candidate cases,
+cannot distinguish environmental drift from small throughput effects.
+Maximum sampled heap is 157.3 versus 154.2 MiB; maximum sampled RSS is 320.8
+versus 324.6 MiB. These samples do not establish retained-heap/leak bounds.
+`report.py` regenerates `comparison.json`, checking configurations, identities,
+traces and outcomes; `inspect-spikes.py` correlates retained command windows
+with sampled stacks. Rollback removes the one-per-menu preview computation and
+its read-only cache wrapper; profiling diagnostics can remain independently.
+No persisted schema or gameplay policy changes are required.
+
+
+### Eliminate duplicate participation validation (2026-11-03)
+
+`participationOptions` already validates each candidate/card/conflict/role before
+adding an option. It now obtains strength through a private
+`eligiblePublicParticipationStrength` helper immediately within that same
+read-only query, avoiding the second validation previously performed by
+`bestPublicParticipation`. Standalone previews still call the validating wrapper,
+and submitted commands retain authoritative validation. No cache, persisted
+field, game policy or retained object is added.
+
+The five participation-query regressions now compare both option IDs and public
+strength with the validating oracle, assert at most one validation per candidate
+and role per menu, and include face-down changes in addition to rotation,
+neutralization, blanking, zone and resolved-conflict changes. Snapshots remain
+unchanged. All five focused tests passed. The complete unfiltered validation
+passed typechecking, four deck checks and all 32,477 tests in 472 files with no
+skips; report: `.test-results/2026-11-03T08-52-06-384Z-full-47628/summary.json`.
+
+Artifacts: `.b5-experiments/participation-duplicate-2026-11-03/`. Its frozen
+`after/` source is compared against the immediately preceding frozen candidate
+and 18 complete results in `command-spikes-2026-11-03/after*`. Identical training
+and reserved-seed configs, limits and profiling settings are retained. All 18
+new games finish with zero rejected commands and identical traces, turns,
+command counts and winners. All raw profiles are complete. Tests and match
+batches run sequentially. `report.py` regenerates `comparison.json`.
+
+Sampled inclusive `participationOptions` time falls from 43.711 to 32.884 seconds
+(24.8%); `calculateParticipation` falls from 59.207 to 50.920 seconds (14.0%).
+These overlap. Total elapsed time is 434.374 versus 438.168 seconds (+0.9%),
+process CPU 501.527 versus 504.034 seconds (+0.5%), and application time
+361.493 versus 362.258 seconds (+0.2%). Thus the measured work reduction does
+not demonstrate an overall batch throughput improvement in this single-run
+comparison. Maximum sampled heap is 154.2 versus 157.6 MiB; maximum sampled RSS
+is 324.6 versus 323.4 MiB. These are sampled process peaks, not leak measurements.
+
+The candidate batch maximum was 363.9 ms versus baseline 210.0 ms. It occurred
+at command 838, turn 27, seat 4 passing, seed 3109/rotation 0 in the first
+lineup. Samples predominantly cover `highestParticipationPreviews`, whose
+standalone eligibility validation remains unchanged. A fresh sequential profiled
+pair using `spike-case.json` retains complete profiles in `repeat-before/` and
+`repeat-after/`, with identical traces. That pair takes 22.302 versus 21.585
+seconds; application p95 is 52.9 versus 48.2 ms and maximum 142.3 versus 133.9 ms.
+Command 838 itself takes 138.2 versus 128.4 ms. The outlier did not reproduce;
+these runs do not establish a latency ceiling or prove its cause. Both original
+batch results and repeat results are preserved. No gain is claimed from the
+repeat beyond that observed pair. Rollback simply restores the validating
+wrapper call in participation menu generation and removes the extracted helper.
+
+
+### Highest-ability speculative preview scopes (2026-11-03)
+
+`highestParticipationPreviews` clones the match to compare before/after
+participation policies. That separate state does not inherit the live action
+query's stat cache. `bestPublicParticipation` now opens a read-only cache scope
+on its own engine state, then calls the unchanged eligibility/strength logic.
+The scope ends before each policy push/pop, so hypothetical states cannot reuse
+pre-mutation derived values. Nested live queries retain the existing shared
+read scope. This change adds no cache surviving a query and preserves all
+hidden-board suppression, command validation, and speculative-state isolation.
+The per-conflict menu's repeated full preview generation is unchanged here;
+this experiment isolates the missing read scope.
+
+Three new regressions compare cached versus uncached complete quotes, assert
+unchanged authoritative snapshots, cover face-down/control/zone/stat changes,
+check fresh values across policy insertion/removal, and replay conflict selection
+to identical settled state and recipient views. All 17 focused tests pass.
+Full validation passes typechecking, four deck-library checks and all 32,480
+tests in 473 files, with no skipped tests. Retained report:
+`.test-results/2026-11-03T09-11-33-044Z-full-23308/summary.json`.
+
+Artifacts are in `.b5-experiments/highest-preview-2026-11-03/`, including the
+frozen candidate, unchanged training/reserved-seed configurations, CPU profiles,
+phase timings, memory peaks, slow command contexts and `comparison.json`.
+`report.py` compares the preceding `participation-duplicate-2026-11-03/after*`
+18-game baseline with the new 18 games and verifies configurations, traces,
+turns, command counts and winners. All 18 candidate games finish identically,
+with zero rejected commands and complete raw profiles. Validation and evaluation
+batches run sequentially; runtime engine bytes match the frozen candidate.
+
+Sampled inclusive highest-ability preview time falls from 33.103 to 14.558
+seconds (56.0%). Participation calculation falls from 50.920 to 38.694 seconds,
+and attachment blanking from 39.768 to 30.269 seconds. These overlap and must
+not be summed. Total elapsed time falls from 438.168 to 394.615 seconds (9.9%),
+process CPU from 504.034 to 460.125 seconds (8.7%), and command application
+from 362.258 to 323.991 seconds. Median per-game application p95 falls from
+55.7 to 41.5 ms (not a pooled percentile). The standard-batch maximum falls
+from 363.9 to 192.0 ms, but the old maximum was a previously non-reproducing
+outlier, so this is not a controlled isolated-command speedup. Maximum sampled
+heap falls from 157.6 to 153.9 MiB, RSS from 323.4 to 318.0 MiB. These are
+sampled process peaks, not retained-memory/leak measurements.
+
+A fresh sequential profiled before/after pair was also run on seed 3109,
+rotation 0, first lineup using `spike-case.json`, with complete profiles in
+`repeat-before/` and `repeat-after/`. Identical 901-command traces finish at
+turn 28. Elapsed time falls from 21.854 to 20.857 seconds (4.6%), application
+p95 from 48.8 to 46.8 ms, and maximum command from 140.8 to 116.6 ms.
+The previously problematic command 838 falls from 128.0 to 90.7 ms. Sampled
+heap/RSS are 137.0/294.8 versus 125.6/276.4 MiB. This corroborates the targeted
+benefit, but one run per case and changing desktop conditions cannot attribute
+the entire aggregate runtime change to this optimization. No universal latency
+ceiling or browser responsiveness result is claimed. Rollback removes this
+read-scope wrapper and rejoins its uncached helper; earlier optimizations remain.

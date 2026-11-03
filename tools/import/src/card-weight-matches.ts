@@ -43,8 +43,13 @@ export async function collectCardMatch(spec: MultiplayerCase, limit: number, opt
   let commands = 0, rejected = 0, pending: (() => void) | undefined;
   const apply = engine.apply.bind(engine);
   engine.apply = (seat, command) => {
+    const context = profiler ? { ordinal: commands + 1, turn: engine.state.turn,
+      phase: engine.state.phase, substep: engine.state.substep, seat, kind: command.kind,
+      flow: engine.state.pending ? String(engine.state.pending.resume.flow ?? "") : undefined, optionIds: [...(command.args.optionIds as string[] ?? [])] } : undefined;
     const start = performance.now();
-    const result = apply(seat, command); profiler?.record("apply", start); commands++;
+    const result = apply(seat, command);
+    if (context) profiler!.recordCommand(start, context);
+    commands++;
     trace.update(JSON.stringify({ seat, command, ok: result.ok }));
     if (result.ok) pending?.(); else rejected++;
     pending = undefined;

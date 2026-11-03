@@ -2,6 +2,12 @@ import { Session } from "node:inspector/promises";
 import { writeFileSync } from "node:fs";
 import { cpus } from "node:os";
 
+export interface CommandTimingContext {
+  ordinal: number; turn: number; phase: string; substep: string; seat: string;
+  kind: string; flow?: string; optionIds: string[];
+}
+export interface SlowCommand extends CommandTimingContext { startedMs: number; durationMs: number }
+
 export interface MatchProfile {
   status: "complete" | "partial" | "failed";
   error?: string;
@@ -12,6 +18,10 @@ export interface MatchProfile {
   environment: { node: string; cpu: string; logicalCpus: number };
   samplingIntervalUs: number;
   phases: Record<string, { calls: number; totalMs: number; p50Ms: number; p95Ms: number; maxMs: number }>;
+  /** Offline diagnostics: the 20 slowest commands, never controller input. */
+  slowCommands?: SlowCommand[];
+  /** Approximate Profiler.start completion offset, for correlating raw CPU samples. */
+  cpuProfileStartedMs?: number;
   hotspots?: { name: string; url: string; line: number; selfMs: number }[];
   rawProfilePath?: string;
 }
@@ -23,6 +33,8 @@ export class CardMatchProfiler {
   private readonly started = performance.now();
   private readonly cpu = process.cpuUsage();
   private readonly phases = new Map<string, number[]>();
+  private readonly slowCommands: SlowCommand[] = [];
+  private cpuProfileStartedMs?: number;
   private heap = 0;
   private rss = 0;
   private readonly environment = { node: process.version, cpu: cpus()[0]?.model ?? "unknown", logicalCpus: cpus().length };
@@ -32,12 +44,22 @@ export class CardMatchProfiler {
       await this.session.post("Profiler.enable");
       await this.session.post("Profiler.setSamplingInterval", { interval: 10000 });
       await this.session.post("Profiler.start");
+      this.cpuProfileStartedMs = performance.now() - this.started;
     } catch (cause) { this.error = String(cause); this.session?.disconnect(); this.session = undefined; }
     this.sampleMemory();
   }
   record(phase: string, started: number) {
     const samples = this.phases.get(phase) ?? [];
     samples.push(performance.now() - started); this.phases.set(phase, samples);
+  }
+  recordCommand(started: number, context: CommandTimingContext) {
+    const durationMs = performance.now() - started;
+    const samples = this.phases.get("apply") ?? [];
+    samples.push(durationMs); this.phases.set("apply", samples);
+    if (this.slowCommands.length === 20 && durationMs <= this.slowCommands[19].durationMs) return;
+    this.slowCommands.push({...context, optionIds: [...context.optionIds], startedMs: started - this.started, durationMs});
+    this.slowCommands.sort((a, b) => b.durationMs - a.durationMs);
+    this.slowCommands.length = Math.min(20, this.slowCommands.length);
   }
   sampleMemory() {
     const memory = process.memoryUsage();
@@ -49,7 +71,8 @@ export class CardMatchProfiler {
     return { status: this.error ? "failed" : "partial", error: this.error,
       elapsedMs: performance.now() - this.started, cpuMs: (cpu.user + cpu.system) / 1000,
       sampledPeakHeapBytes: this.heap, sampledPeakRssBytes: this.rss, environment: this.environment,
-      samplingIntervalUs: 10000,
+      samplingIntervalUs: 10000, cpuProfileStartedMs: this.cpuProfileStartedMs,
+      slowCommands: this.slowCommands.map(row => ({...row, optionIds: [...row.optionIds]})),
       phases: Object.fromEntries([...this.phases].map(([phase, values]) => {
         const sorted = [...values].sort((a, b) => a - b);
         return [phase, { calls: sorted.length, totalMs: sorted.reduce((a, b) => a + b, 0),

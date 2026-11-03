@@ -51,6 +51,10 @@ describe("card evidence collection", () => {
       expect(plain.profile).toBeUndefined();
       expect(profiled.traceHash).toBe(plain.traceHash);
       expect(profiled.cards).toEqual(plain.cards);
+      expect(profiled.profile!.slowCommands).toHaveLength(20);
+      expect(profiled.profile!.slowCommands![0].durationMs).toBe(profiled.profile!.phases.apply.maxMs);
+      expect(profiled.profile!.slowCommands!.every(c => c.ordinal > 0 && c.ordinal <= profiled.commands)).toBe(true);
+      expect(profiled.profile!.cpuProfileStartedMs).toBeGreaterThanOrEqual(0);
       expect(profiled.profile!.phases.apply.calls).toBe(profiled.commands);
       expect(profiled.profile!.phases.telemetryRank.calls).toBe(80);
       expect(profiled.profile!.phases.decide.calls).toBe(80);

@@ -7736,6 +7736,8 @@ export class Engine {
     if (targetKind !== "none" && targets.length === 0) throw new Error("There is no legal target.");
     if (targetKind === "none" || targets.length === 1) this.finishPlay(actor, card.id, targets[0]?.id ?? null);
     else {
+      // Each target needs its own quote, not a fresh scan of every target.
+      const markDevelopmentChoices = this.markDevelopmentPreviews(actor, card);
       this.prompt(this.choice({
         chooserSeat: actor,
         kind: "target",
@@ -7743,7 +7745,7 @@ export class Engine {
         visibility: "public",
         prompt: "Choose a target.",
         publicPrompt: `${this.name(actor)} is choosing a target.`,
-        options: targets.map((target) => ({ id: target.id, markDevelopmentChoices: this.markDevelopmentPreviews(actor, card)?.filter(quote => quote.targetRef === target.id), recoveryChoices: this.eventRecoveryChoices(actor, card, target.id), developmentChoices: this.eventDevelopmentPreviews(actor, card, target.id), label: `${this.def(target).name}: ${this.eventInfluenceCost(actor, card, target.id)} influence` })),
+        options: targets.map((target) => ({ id: target.id, markDevelopmentChoices: markDevelopmentChoices?.filter(quote => quote.targetRef === target.id), recoveryChoices: this.eventRecoveryChoices(actor, card, target.id), developmentChoices: this.eventDevelopmentPreviews(actor, card, target.id), label: `${this.def(target).name}: ${this.eventInfluenceCost(actor, card, target.id)} influence` })),
         min: 1,
         max: 1,
         resume: { flow: "target", instanceId: card.id, mode: "event", sourceGeneration: card.entryGeneration, targetGenerations: Object.fromEntries(targets.map(target => [target.id, target.entryGeneration])) },
@@ -9158,6 +9160,10 @@ export class Engine {
   }
 
   private markDevelopmentPreviews(actor: string, card: CardInstance): ChoiceOption["markDevelopmentChoices"] {
+    return withProjectionStatCache(this.state, this.deps.catalog, () => this.markDevelopmentPreviewsUncached(actor, card));
+  }
+
+  private markDevelopmentPreviewsUncached(actor: string, card: CardInstance): ChoiceOption["markDevelopmentChoices"] {
     const event = this.behavior(card)?.event;
     if (event?.ambassadorMarkOffer) {
       const target=this.ambassadorCard(faction(this.state,actor)),mark=event.ambassadorMarkOffer;
@@ -16945,7 +16951,7 @@ export class Engine {
         if ((card.zone !== "innerCircle" && card.zone !== "support") || card.rotated || card.neutralized || card.neutralizedAtTurn === this.state.turn) continue;
         for (const role of ["support", "oppose"] as const) {
           if (role === "oppose" && conflict.multiSide) continue;
-          if (this.calculateParticipation(card, conflict, role, card.controllerSeat)) options.push({id: `${role}:${card.id}:${conflict.id}`, participationStrength: Object.values(this.state.instances).some(c=>c.faceDown && this.inPlay(c)) ? undefined : this.bestPublicParticipation(card,conflict,role), label: `${role === "support" ? "Support" : "Oppose"} conflict ${conflict.id} with ${this.def(card).name}.`});
+          if (this.calculateParticipation(card, conflict, role, card.controllerSeat)) options.push({id: `${role}:${card.id}:${conflict.id}`, participationStrength: Object.values(this.state.instances).some(c=>c.faceDown && this.inPlay(c)) ? undefined : this.eligiblePublicParticipationStrength(card,conflict,role), label: `${role === "support" ? "Support" : "Oppose"} conflict ${conflict.id} with ${this.def(card).name}.`});
         }
       }
       return options;
@@ -19310,7 +19316,18 @@ export class Engine {
   }
 
   private bestPublicParticipation(card: CardInstance, conflict: ConflictState, role: "support"|"oppose"): number {
+    // Speculative preview engines have their own state. Cache only this read,
+    // never across the policy push/pop performed by highestParticipationPreviews.
+    return withProjectionStatCache(this.state, this.deps.catalog, () => this.bestPublicParticipationUncached(card,conflict,role));
+  }
+
+  private bestPublicParticipationUncached(card: CardInstance, conflict: ConflictState, role: "support"|"oppose"): number {
     if (!this.calculateParticipation(card,conflict,role,card.controllerSeat)) return 0;
+    return this.eligiblePublicParticipationStrength(card,conflict,role);
+  }
+
+  /** Only for a card/role validated in this same read-only query; never command authority. */
+  private eligiblePublicParticipationStrength(card: CardInstance, conflict: ConflictState, role: "support"|"oppose"): number {
     const options=this.contextualParticipationOptions(card,conflict,role);
     const candidates=options.length?options:[this.participationAbility(card,conflict,role)];
     return Math.max(0,...candidates.map(option=>this.participationAbilityValue(card,conflict,role,option.source)/(option.half?2:1)));
