@@ -3198,6 +3198,8 @@
     },
     "Record124": {
       "fields": {
+        "uncontrolledGlobal": "scalar",
+        "isaEnhancementRelay": { "ref": "Record72" },
         "sustainedAbility": {
           "ref": "Record45"
         },

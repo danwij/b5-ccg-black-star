@@ -284,7 +284,23 @@ export interface AftermathResolutionPreview {
   fullyModeled:boolean;
   followups?:Array<{count:number;definitionIds:string[]}>;
 }
+export interface ReplacementPlanPreview {
+  selection?:string[];
+  aftermaths?:string[];
+  controllerSeat:string;
+  power:Array<{seatId:string;before:number;after:number;blockedBefore:boolean;blockedAfter:boolean}>;
+  abilities:Array<{seatId:string;before:number;after:number}>;
+  marks:Array<{seatId:string;before:Partial<Record<MarkName,number>>;after:Partial<Record<MarkName,number>>}>;
+  discardedRefs:string[];
+}
+export interface HateCrimePreview {
+  targetRef:string;
+  supportCapacity:number;
+  oppositionCapacity:number;
+  outcomes:Array<{margin:number;babylonLoss:number;discardTarget:boolean;power:Array<{seatId:string;before:number;after:number}>}>;
+}
 export interface ChoiceOption {
+  hateCrime?:HateCrimePreview[];
   aftermathResolution?:AftermathResolutionPreview;
   /** Native best currently legal participation strength; absent for concealed boards. */
   participationStrength?: number;
@@ -292,8 +308,8 @@ export interface ChoiceOption {
   reversalChoices?: Array<{ playId: string; influenceCost: number; fullyModeled: boolean;
     effects: Array<{ kind: "influence" | "power" | "damage" | "mark" | "elder"; seatId: string; amount: number; targetRef?: string; mark?: MarkName }> }>;
   markDevelopmentChoices?: Array<{ rotationRef?: string; targetRef: string; mark: MarkName; amount: number; influenceCost: number; factionTotal?: number }>;
-  /** Conservative quote for automatic, own-character named upgrades. No speculative clone. */
-  replacement?: { targetRef: string; incomingRef: string; influenceCost: number; fullyModeled: boolean; lostLeadership: number; lostCommitments: number; discountedDefinitionIds: string[] };
+  /** Public native quote; complex plans use bounded redacted simulations. */
+  replacement?: { plans?:ReplacementPlanPreview[]; controllerSeat?:string; targetRef: string; incomingRef: string; influenceCost: number; fullyModeled: boolean; lostLeadership: number; lostCommitments: number; discountedDefinitionIds: string[] };
   /** Public resource cost only; never reveals whether a matching card remains in the deck. */
   markSearch?: { sourceRef: string; mark: MarkName; amount: number; factionTotal: number; holderRef?: string };
   /** Own existing Pawn permission for this offered target. */
@@ -336,6 +352,8 @@ export interface VisualPlacementRequest {
 }
 
 export interface LegalDecisionDescription {
+  replacement?:ChoiceOption["replacement"];
+  hateCrime?:HateCrimePreview[];
   aftermathResolution?:AftermathResolutionPreview;
   /** Chooser-only held aftermaths whose native requirements would be met by this public win. */
   aftermathSetup?: Array<{sourceRef:string;conflictId:string;requiredMargin:number;extraFreeDraw:number}>;
@@ -443,6 +461,7 @@ export interface SeatObservation {
   politicalEffects?:Array<{id:string;kind:"armistice"|"skip-ready"|"council-vote";actorSeat:string;targetSeat?:string;turn?:number;voteId?:string}>;
   diplomaticRules?:Array<{id:string;kind:"cease-fire"|"war-cost";warOnly?:boolean;pair:[string,string];startsOnTurn:number;untilTurn?:number;warIds?:string[]}>;
   conflicts: Array<{
+    hateCrime?:HateCrimePreview;
     deckInspectionReward?: { deckSeat: string; amount: number };
     participationAbilities?:AbilityName[];
     oppositionAbilities?:AbilityName[];

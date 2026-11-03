@@ -1,5 +1,5 @@
 import { cloneMatchData } from "./clone-match-data";
-import { capturePublicState } from "./public-state-reconstruction";
+import { capturePublicState, replacementPlanningState } from "./public-state-reconstruction";
 import { exportPublicHealing } from "./public-action-sandbox";
 import { instancesOf, scopedSponsorshipCost, attachedCards, leadersForFleet, withProjectionStatCache, withoutProjectionStatCache, printedAftermathBehavior } from "./stats";
 import {factionTension} from "./stats";
@@ -2368,7 +2368,7 @@ export class Engine {
       if (behavior?.conflict?.requireFreeTradeBetweenIsaMembers && !this.isaTradeAdmission())continue;
       if(behavior?.conflict && !this.isaDeclarationAllowed(seatId,behavior.conflict.conflictType,behavior.id))continue;
       if(behavior?.conflict && ((behavior.conflict.targetFaction && !activeFactions(this.state).some(f=>this.factionConflictTargetLegal(seatId,f,behavior.conflict!.targetFaction!,{type:behavior.conflict!.conflictType,behaviorId:behavior.id}))) || (behavior.conflict.targetAssetTypes && !Object.values(this.state.instances).some(c=>this.conflictAssetLegal(seatId,c,behavior.conflict)))))continue;
-      if (behavior?.conflict && this.identityAllows(this.def(card)) && !this.activeTurnRules("no-conflicts").length) options.push({ id: `declare:${card.id}`, label: `Declare ${this.def(card).name}`, targetRefs: this.controlConflictTargetRefs(seatId, card) });
+      if (behavior?.conflict && this.identityAllows(this.def(card)) && !this.activeTurnRules("no-conflicts").length) options.push({ id: `declare:${card.id}`, label: `Declare ${this.def(card).name}`, targetRefs: this.controlConflictTargetRefs(seatId, card), hateCrime:this.hateCrimePreviews(seatId,card) });
     }
     if((!faction(this.state,seatId).conflictDeclared || open) && (!extra || open) && !this.activeTurnRules("no-conflicts").length)for(const source of Object.values(this.state.instances))if(this.generatedDiscardTypes(seatId,source).length)options.push({id:`declare-discard:${source.id}:${source.entryGeneration}`,label:`Declare a conflict to discard ${this.def(source).name}`});
     if((!faction(this.state,seatId).conflictDeclared || open) && (!extra || open) && !this.activeTurnRules("no-conflicts").length)for(const source of controlled(this.state,seatId,"agenda"))if(this.canDeclareAgainstFirstOnes(seatId,source))for(const target of ["shadow","vorlon"])options.push({id:`declare-first-one:${source.id}:${source.entryGeneration}:${target}`,label:`Declare a Military conflict against the ${target==="shadow"?"Shadows":"Vorlons"}`});
@@ -9267,10 +9267,47 @@ export class Engine {
     return true;
   }
 
+  private complexReplacementPreview(actor:string,target:CardInstance,incoming:CardInstance,free:boolean,transferMarks=free):ChoiceOption["replacement"] {
+    const common={targetRef:target.id,incomingRef:incoming.id,controllerSeat:target.controllerSeat,influenceCost:free?0:this.replacementInfluenceCost(target,incoming),fullyModeled:false,discountedDefinitionIds:[],lostLeadership:ledFleetIds(this.state,target).length,lostCommitments:this.state.conflicts.filter(c=>c.status==="initiated"&&c.commitments.some(e=>e.instanceId===target.id)).length};
+    if(!this.publicDevelopmentQuoteSafe())return common;
+    const rule=this.behavior(incoming)?.character;
+    // Entry purges need a separate choice or mandatory reconciliation not priced here.
+    if(rule?.purgeMarkOnEntry || rule?.entryPurgeFactionMark)return common;
+    const stage=rule?.chooseReplacementTransfers?"selection":rule?.chooseReplacementAftermaths?"aftermaths":undefined;
+    const options=stage==="selection"?this.replacementTransferOptions(target).map(o=>o.id):stage==="aftermaths"?attachedCards(this.state,target.id).filter(c=>this.def(c).primaryType==="aftermath").map(c=>c.id):[];
+    const groups=new Map<string,string[]>();for(const id of options){const key=stage==="selection"?id.split(":").slice(0,2).join(":"):id;groups.set(key,[...(groups.get(key)??[]),id]);}
+    const candidates: string[][]=stage?[[],options]:[[]];
+    for(const group of groups.values()){if(candidates.length>=16)break;candidates.push(options.filter(id=>!group.includes(id)),group);}
+    const plans:NonNullable<NonNullable<ChoiceOption["replacement"]>["plans"]>=[];
+    try{
+      const base=replacementPlanningState(this,actor,this.deps.catalog);
+      const features=(query:Engine)=>activeFactions(query.state).map(f=>({seatId:f.seatId,power:powerOf(f,query.state,this.deps.catalog),blocked:query.standardVictoryBlocked(f),abilities:controlled(query.state,f.seatId).filter(c=>query.inPlay(c)).reduce((n,c)=>n+ABILITIES.reduce((v,a)=>v+currentAbility(query.state,c,query.def(c),a,this.deps.catalog),0),0),marks:Object.fromEntries((["destiny","doom","strife","conspiracy","shadow","vorlon"] as MarkName[]).map(mark=>[mark,query.factionMarkTotal(f,mark)]))}));
+      const before=features(new Engine(this.state.matchId,this.state.manifest,[],1,this.deps,base));
+      const unique=[...new Map(candidates.map(ids=>[JSON.stringify([...ids].sort()),ids])).values()];
+      // The last plan can consume the isolated public base; no later plan needs it.
+      for(const [index,ids] of unique.entries()){
+        const simulation=new Engine(this.state.matchId,this.state.manifest,[],1,this.deps,index===unique.length-1?base:cloneMatchData(base));simulation.state.pending=null;
+        const qTarget=simulation.state.instances[target.id],qIncoming=simulation.state.instances[incoming.id];if(!qTarget||!qIncoming)continue;
+        try{
+          const selection=stage==="selection"?ids:undefined,aftermaths=stage==="aftermaths"?ids.map(id=>({id,generation:simulation.state.instances[id].entryGeneration})):undefined;
+          simulation.finishReplace(actor,target.id,incoming.id,{free,transferMarks,selection,aftermaths});
+          if(simulation.state.pending || simulation.state.zathrasReplacementReturns?.length || simulation.state.zathrasEntryTransfers?.length || simulation.state.characterSearches?.length || simulation.state.damageCommandContinuation || simulation.state.discardCommandContinuation)continue;
+          simulation.reconcileDirectRating();const after=features(simulation);
+          plans.push({...(selection?{selection}:{}),...(aftermaths?{aftermaths:ids}:{}),controllerSeat:qIncoming.controllerSeat,
+            power:before.map(b=>({seatId:b.seatId,before:b.power,after:after.find(a=>a.seatId===b.seatId)!.power,blockedBefore:b.blocked,blockedAfter:after.find(a=>a.seatId===b.seatId)!.blocked})),
+            abilities:before.map(b=>({seatId:b.seatId,before:b.abilities,after:after.find(a=>a.seatId===b.seatId)!.abilities})),
+            marks:before.map(b=>({seatId:b.seatId,before:b.marks,after:after.find(a=>a.seatId===b.seatId)!.marks})),
+            discardedRefs:attachedCards(this.state,target.id).filter(c=>simulation.state.instances[c.id]?.zone==="discard").map(c=>c.id)});
+        }catch{/* A public-only quote must decline unknown entry/choice boundaries. */}
+      }
+    }catch{return common;}
+    return {...common,fullyModeled:plans.length>0,plans};
+  }
+
   private replacementPreview(actor: string, target: CardInstance, incoming: CardInstance, free: boolean): ChoiceOption["replacement"] {
     if (!this.publicDevelopmentQuoteSafe()) return;
-    // These two automatic upgrades retain all attachments and native marks. Complex
-    // optional transfers and foreign replacements deliberately have no positive quote.
+    if(!["character.alyt-neroon","character.prime-minister-refa"].includes(this.behavior(incoming)?.id??""))return this.complexReplacementPreview(actor,target,incoming,free);
+    // Keep the inexpensive exact quote for these two automatic upgrades.
     const rule = this.behavior(incoming);
     const fullyModeled = target.controllerSeat === actor && !target.faceDown && !this.hostTextBlanked(target) && !target.sustainedAbility &&
       ["character.alyt-neroon", "character.prime-minister-refa"].includes(rule?.id ?? "") &&
@@ -21710,6 +21747,26 @@ export class Engine {
   }
 
   /** Not a prediction of future reveals, choices, or resolution-only modifiers. */
+  private hateCrimePreviews(actor:string,source:CardInstance|undefined,current?:ConflictState):ChoiceOption["hateCrime"] {
+    if(!source || this.behavior(source)?.id!=="conflict.hate-crime" || !this.behavior(source)?.conflict?.loseBabylonInfluencePerWinMargin || !this.publicDevelopmentQuoteSafe() || current && (current.faceDown || current.multiSide || current.status!=="initiated"))return;
+    const targets=current?[current.targetCardId!]:this.controlConflictTargetRefs(actor,source)??[];
+    return targets.filter(id=>!!this.state.instances[id]).map(targetRef=>{
+      const conflict=current??{id:"preview-hate-crime",origin:"card",initiatorSeat:actor,type:"intrigue",behaviorId:"conflict.hate-crime",status:"initiated",faceDown:false,multiSide:false,war:false,automaticOpposition:0,cardInstanceId:source.id,revealedCardId:null,resolveFirst:false,rewardMargin:null,rewardThresholdMet:null,contested:null,declarationOrder:0,immediateAftermaths:[],selectedFilter:null,locationsCapturedIds:[],locationsNeutralizedIds:[],commitments:[],suppliedStrength:[],strengthAdjustments:[],sides:{},targetCardId:targetRef,targetFactionSeat:null,targetLocationId:null,alternateParticipationAbilities:[],participantHalfDamageSeats:[],support:0,opposition:0,won:null} as ConflictState;
+      const state={...this.state,phase:"action" as const,conflicts:current?this.state.conflicts:[...this.state.conflicts,conflict]};
+      const query=new Engine(this.state.matchId,this.state.manifest,[],1,this.deps,state),strength=current?query.conflictStrength(conflict):{support:0,opposition:0};
+      const available=(seat:string,role:"support"|"oppose")=>query.participationOptions(seat,conflict).filter(o=>o.id.startsWith(role+":")).reduce((n,o)=>n+(o.participationStrength??0),0);
+      const supportCapacity=strength.support+available(conflict.initiatorSeat,"support");
+      const oppositionCapacity=strength.opposition+(current?0:available(this.state.instances[targetRef].controllerSeat,"oppose"));
+      const maximum=Math.max(10,Math.ceil(Math.max(0,supportCapacity-oppositionCapacity)/5)*5),before=activeFactions(this.state).map(f=>({seatId:f.seatId,before:powerOf(f,this.state,this.deps.catalog)}));
+      const outcomes=Array.from({length:Math.max(2,Math.min(Math.ceil(maximum/5),Math.max(2,this.state.babylon5Influence)))},(_,i)=>{
+        const margin=(i+1)*5,babylonLoss=this.activeTurnRules("protect-babylon-loss").length?0:Math.min(this.state.babylon5Influence,Math.floor(margin/5));
+        const trial={...this.state,babylon5Influence:this.state.babylon5Influence-babylonLoss};
+        return {margin,babylonLoss,discardTarget:margin>=10 && ["support","innerCircle"].includes(this.state.instances[targetRef].zone),power:before.map(f=>({...f,after:powerOf(faction(trial,f.seatId),trial,this.deps.catalog)}))};
+      });
+      return {targetRef,supportCapacity,oppositionCapacity,outcomes};
+    });
+  }
+
   private publicConflictStrength(conflict: ConflictState): SeatObservation["conflicts"][number]["currentStrength"] {
     if (conflict.faceDown || conflict.multiSide || conflict.status !== "initiated") return undefined;
     // Withhold the estimate in the presence of concealed in-play sources rather than
@@ -21720,7 +21777,7 @@ export class Engine {
     return { basis: "current-phase", support, opposition, oppositionBySeat: this.oppositionProviders(conflict),
       oppositionPowerSeats: Object.values(this.state.instances).filter(c => c.zone === "agenda" && !c.faceDown &&
         this.behavior(c)?.agenda?.oppositionLossPermanentPower && !this.hostTextBlanked(c)).map(c => c.controllerSeat),
-      requiredMargin: Math.max(1, conflict.rewardMargin ?? 1, behavior?.discardConflictTargetIfWonBy ?? 0),
+      requiredMargin: behavior?.loseBabylonInfluencePerWinMargin?1:Math.max(1, conflict.rewardMargin ?? 1, behavior?.discardConflictTargetIfWonBy ?? 0),
       bonusMargin: behavior?.winMarginOps?.atLeast ?? behavior?.bonusGainInfluenceIfWonBy ?? behavior?.discardConflictTargetIfWonBy ?? (behavior?.limitedStrike || behavior?.gunboatDiplomacy ? 10 : undefined) };
   }
 
@@ -21816,6 +21873,8 @@ export class Engine {
             : chooser && pending.resume.flow === "requested-agenda-target" ? String(pending.resume.sourceId)
             : chooser && ["faction-conflict-target", "character-conflict-target", "location-conflict-target", "any-in-play-conflict-target"].includes(String(pending.resume.flow))
               ? (pending.resume.partial as { cardInstanceId?: string }).cardInstanceId : undefined,
+          hateCrime: chooser && pending.resume.flow==="character-conflict-target" ? this.hateCrimePreviews(you!,this.state.instances[String((pending.resume.partial as {cardInstanceId?:string}).cardInstanceId)]) : undefined,
+          replacement: chooser && ["replacement-transfer","replacement-aftermaths"].includes(String(pending.resume.flow)) ? this.complexReplacementPreview(you!,this.state.instances[String(pending.resume.targetId)],this.state.instances[String(pending.resume.replacementId)],(pending.resume.opts as {free:boolean}).free,(pending.resume.opts as {transferMarks:boolean}).transferMarks) : undefined,
           inspectionConflict: chooser && pending.resume.flow==="declare-psi-inspection" && this.behavior(this.state.instances[String(pending.resume.sourceId)])?.group?.additionalPsiInspection ? {sourceRef:String(pending.resume.sourceId),influenceCost:this.hostRotateInfluenceCost(this.state.instances[String(pending.resume.sourceId)] )} : undefined,
           aftermathSetup: chooser ? this.aftermathSetupPreviews(you!) : undefined,
       aftermathResolution: chooser && pending.resume.flow==="aftermath-resolution" ? this.resolutionAftermathPreview(you!,this.state.instances[String(pending.resume.sourceId)],this.state.conflicts.find(c=>c.id===pending.resume.conflictId)!) : undefined,
@@ -21897,6 +21956,7 @@ export class Engine {
         support: conflict.faceDown ? 0 : conflict.support,
         deckInspectionReward: !conflict.faceDown && conflict.deckInspectionReward ? {deckSeat:conflict.deckInspectionReward.deckSeat,amount:conflict.deckInspectionReward.amount} : undefined,
         currentStrength: this.publicConflictStrength(conflict),
+        hateCrime: this.hateCrimePreviews(you??conflict.initiatorSeat,conflict.cardInstanceId?this.state.instances[conflict.cardInstanceId]:undefined,conflict)?.[0],
         appliedStrength: conflict.faceDown ? [] : this.activeStrengthAdjustments(conflict).map(effect => ({ role: effect.role, amount: effect.amount, sideSeat: effect.sideSeat ?? null, sourceViewRef: effect.sourceInstanceId })),
         opposition: conflict.faceDown ? 0 : conflict.opposition,
         sides: conflict.faceDown ? {} : conflict.sides,

@@ -131,8 +131,8 @@ describe("control conflict policy", () => {
     expect(agent().rank(view).find(o => o.id === option.id)!.score).toBeLessThan(0);
     const target = view.observation.cards.find(c => c.viewRef === victim.id)!; target.hidden = true; option.targetRefs = [victim.id];
     expect(agent().rank(view).find(o => o.id === option.id)!.score).toBeLessThan(0);
-    // A similar removal effect also has an unmodeled Babylon influence cost.
-    // Do not silently extend this policy to that printing.
+    // A hand-edited observation has no native Hate Crime outcome quote.
+    // Keep the conservative fallback rather than guessing its global cost.
     card.definitionId = definition("Hate Crime").id; target.hidden = false; target.abilities = {intrigue: 1};
     const ourAmbassador = view.observation.cards.find(c => c.viewRef === view.observation.factions.find(f => f.seatId === HUMAN)!.ambassadorViewRef)!;
     ourAmbassador.abilities = {intrigue: 100}; ourAmbassador.rotated = false;

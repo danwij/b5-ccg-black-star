@@ -3088,3 +3088,51 @@ source/payment staleness, snapshots/restarts, independent gains, reversal,
 neutralization, printed Media variants, own damage and bot choices. The three
 cards have dedicated mechanism and sampled type-interaction matrix paths.
 Final full-suite and profiled-match evidence is recorded in `tools/import/CARD_EVIDENCE.md`.
+
+
+## Public Hate Crime and complex replacement planning
+
+Agent 0.36.0 uses native public quotes for Hate Crime's five-point Babylon 5
+losses and ten-point supporting-character discard. Declaration, target selection,
+participation and margin development price reachable thresholds, including the
+loss of the player's own Babylon-dependent power and native Babylon-loss
+protection. Opposition can prevent harmful thresholds. These are current-board
+estimates; future reveals and other players' future actions are not predicted.
+
+Complex character replacement quotes reconstruct the same redacted public world
+used by analysis, then run native replacement and rating reconciliation on
+independent copies. Quotes include the actual recipient/controller, influence
+cost, power/victory restrictions, current abilities, marks, discarded attachments,
+and lost commitments/leadership. John Sheridan replacing a foreign Sinclair
+remains under the old controller and uses the paid replacement's native mark
+transfer policy. The bot does not mistake that replacement for control theft.
+
+Optional mark/attachment and aftermath transfer decisions compare at most sixteen
+plans: none, all, individual source/type groups, and all except a group. This
+bounds computer planning without truncating the human's legal choices. The chosen
+plan goes through the normal generation-checked choice protocol. Concealed board
+effects suppress quotes; unresolved private entry/search/return continuations do
+not receive a positive modeled outcome. This is bounded immediate scoring, not
+exhaustive subset search or a forecast of later card synergies. The inexpensive
+existing Alyt Neroon/Prime Minister Refa quote remains in place.
+
+`heuristic-hate-crime.test.ts` and `heuristic-complex-replacements.test.ts` cover
+thresholds, collateral power losses, prohibition, opposition, optional transfers,
+foreign recipients, hidden-state independence, bounded plans and snapshot resumes.
+Profiling, memory measurements and full validation are recorded in
+`tools/import/CARD_EVIDENCE.md`.
+
+
+Replacement reconstruction also preserves the already-public `uncontrolledGlobal`
+and `isaEnhancementRelay` fields in reversible enhancement-discard receipts.
+The receipt type and its reviewed descriptor now agree with the native receipt
+writer. Unknown fields still fail closed. Private-reference redaction uses an
+export-local escaped literal matcher with the existing exact/colon-adjacent
+boundary, avoiding a full scan of every secret key for every public scalar.
+Regression tests cover overlapping references, literal regex metacharacters,
+backslashes, Unicode, hidden-state independence and real receipt reconstruction.
+
+Entry-purge replacements (Coplann and Prime Minister Mollari) remain conservative:
+no positive quote is issued until their separate purge choice/reconciliation is
+modeled. Zathras return/entry-transfer continuations and unknown private searches
+also remain outside this bounded planner.

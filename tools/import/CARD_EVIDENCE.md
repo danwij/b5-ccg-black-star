@@ -1827,3 +1827,192 @@ Retain `.b5-experiments/aftermath-three-2026-11-03/`: validation logs/summaries,
 owned-file hashes, intermediate immutable snapshots plus the final validated source, final frozen manifest, match configs/results, all 25 raw
 CPU profiles, `comparison.json`, `all-profile-verification.json`, `run-info.json`
 and `targeted-results/config.json`. No missing/partial final profiles.
+
+
+## Investigation of the reported 30% slowdown (2026-11-03)
+
+Committed card implementation: **`93ed3b6`**, *Implement aftermath mechanics and
+contextual computer card play*. Concurrent replay/UI/SQLite-recording work was
+excluded from this commit and experiment. No engine/policy change was needed
+following the investigation; this section records the evidence.
+
+The original all-old-then-all-new six-game batches took 114.355s / 148.642s
+(+30.0%). The earlier instrumented single-case replay was insufficient to settle
+all six cases. The follow-up used the same immutable 0.34.0 and committed 0.35.0
+sources, same dependencies, seeds, lineups and rotations. Each case ran twice per
+version in old/new/new/old or new/old/old/new order, alternating the starting
+version across cases. Fresh processes used the original recorder-free worker,
+2500-command cap, 180-second timeout, 1536 MiB heap cap and profiling at 10 ms.
+No diagnostic trace wrapper or tests overlapped these 24 games. System counters
+were sampled during the comparison; monitoring was constant for both versions.
+
+All **24 games finished**, with **18,072 accepted commands**, zero rejects and
+24 complete raw CPU profiles. Every run reproduced its own version's prior raw
+command hash. Turn count, winners and per-card offered/selected/action telemetry
+also matched between versions for every case. That signature comparison does not
+claim full cross-version state identity; new ledger receipts can shift instance
+and decision IDs. The earlier instrumented case additionally retained identical
+normalized semantic command sequences.
+
+Twelve old games totalled **185.904s** versus twelve new games
+**187.508s** (**+0.86%**).
+CPU totals were 226.935s / 229.326s
+(+1.05%). Median per-case elapsed ratio
+was +1.28%, with case means ranging
+-0.86% to +2.65%:
+
+- Case 1 (seed 5101, rotation 0): 22.747s old / 22.552s new (-0.86%).
+- Case 2 (seed 5113, rotation 0): 11.406s old / 11.616s new (+1.84%).
+- Case 3 (seed 5101, rotation 0): 7.749s old / 7.848s new (+1.27%).
+- Case 4 (seed 5101, rotation 2): 26.801s old / 27.143s new (+1.28%).
+- Case 5 (seed 5101, rotation 0): 12.911s old / 13.253s new (+2.65%).
+- Case 6 (seed 5101, rotation 2): 11.338s old / 11.343s new (+0.04%).
+
+The historical 30% increase **did not reproduce**. In particular, the new
+version's approximately 51-second historical case 4 now averaged
+27.143s, against
+26.801s for the old source. The original
+batch has no system-load log, so the exact historical cause cannot be identified.
+The controlled results support timing drift/batch ordering as the explanation,
+rather than a reproducible 30% regression from the card implementation. They do
+not establish zero overhead for every possible card/board or platform.
+
+Sampled process memory increased modestly in this comparison. Old/new maximum
+heap: **140.34 / 150.46 MiB**; median per-game peak:
+115.11 / 117.78 MiB. Old/new maximum RSS:
+**301.59 / 305.31 MiB**; median per-game peak:
+252.96 / 257.67 MiB. These start/every-100-
+commands/end samples are not retained-heap or allocation/leak measurements.
+The system monitor retained 59 samples: median overall CPU
+load 16%, range
+0–36%, and at least
+32.59 GiB available physical memory.
+Reported clock counters are nominal OS values, not per-core turbo measurements.
+No other processes were stopped or adjusted.
+
+Command application still accounts for 79.0% of measured new-game elapsed time,
+and projection 16.3%; telemetry ranking plus decisions are 1.3%. Mean apply time
+was 16.256 / 16.387ms;
+mean projection 3.321 /
+3.356ms. Maximum observed apply time was
+137.514 / 129.414ms.
+Raw self samples remain concentrated in established engine/derived-value code,
+with approximately 9.4% in cloning and 6.4% in named attachment functions in the
+new version. New aftermath helpers did not appear as independent sampled
+hotspots; inlining and 10 ms sampling mean this is not proof of zero cost.
+Per-game p95 values are retained separately; they were not averaged into a
+purported pooled percentile.
+
+Fresh committed-source validation after profiling passed **32,674
+tests / 486 files**, plus typecheck and all four deck-library
+tests. The 23 changed runtime/data files were byte-checked against `93ed3b6`.
+Validation ran in the isolated card-code snapshot, excluding the unrelated
+uncommitted replay work. Summary: `.b5-experiments\aftermath-three-2026-11-03\validation-source\.test-results\2026-11-03T20-10-05-524Z-full-56688\summary.json`.
+
+Retain `.b5-experiments/aftermath-slowdown-2026-11-03/`: immutable source paths and
+manifest hashes, `evaluate.mjs`, run order/configuration, all match JSON and 24
+raw `.cpuprofile` files, `comparison.json` (profile hashes, case/phase/memory
+metrics and sampled hotspots), system/monitor logs, validation log/proof and
+`run-info.json`. No final profiles are missing or partial. No speculative rules
+or cloning rewrite was made to chase the historical timing difference.
+
+
+## Hate Crime and complex replacement scoring — 3 November 2026
+
+Agent **0.36.0** now prices native Hate Crime Babylon 5 losses at five-point
+thresholds, supporting-character removal at ten, protection against Babylon loss,
+own Babylon-dependent power losses, useful target selection and opposition.
+Blanked text and departed targets do not receive fictitious removal rewards.
+Complex replacement planning runs native effects on redacted independent worlds,
+including optional mark/attachment or aftermath transfers and foreign recipients.
+It can drop Doom or harmful aftermaths while retaining useful marks; buying John
+Sheridan for an opponent is not treated as stealing control. Planning is bounded
+to sixteen candidate transfer plans; human choices remain unrestricted.
+
+Unmodeled entry purges (Coplann and Prime Minister Mollari), Zathras returns/entry
+transfers, private searches and concealed board effects remain conservative.
+These changes are immediate scoring improvements, not exhaustive subset search,
+future-response prediction or evidence of an improved win rate.
+
+Profiling caught a real regression in the first implementation: matched case 4
+rose from 28.374s to 41.788s. An instrumented replay found 65 Shai Alyt Neroon and
+52 Councilor Na'Far quotes, all failing on an unreviewed reversal-receipt field.
+Native receipt writing already included public `uncontrolledGlobal` and
+`isaEnhancementRelay`; the model Pick and reviewed reconstruction descriptor now
+include them. Unknown fields still fail closed. Private-reference matching now
+uses export-local escaped literals with the identical exact/colon-adjacent
+redaction policy, rather than scanning every secret for every scalar. Privacy
+regressions exercise overlapping references, regex metacharacters, backslashes,
+Unicode and indistinguishable private worlds. The last replacement branch consumes
+its isolated public base, avoiding one redundant world clone per quote; public
+card definitions are read without cloning the whole catalog.
+
+The intermediate two-old/two-new counterbalanced case-4 pilot averaged
+28.298s / 29.272s, with 1,066 / 1,082 commands. Both replacements were now chosen
+once rather than repeatedly failing. The diagnostic wrapper deliberately performs
+duplicate reconstruction and its timings are not treated as a benchmark.
+
+Final evidence is under `.b5-experiments/hate-crime-replacements-2026-11-03/`.
+Baseline is the immutable 0.35.0 `policy-source-final-v2` from the preceding
+experiment; candidate is `release-source`, based on `93ed3b6` plus this change.
+Recording-free frozen harnesses exclude unrelated replay/recording edits.
+Windows / Node v26.11.1 / Intel i7-12700KF, 20 logical CPUs; fresh workers, 1,536 MiB
+heap limit, 10 ms CPU sampling, 2,500-command and 180-second bounds. Six matched
+cases use seeds 5101/5113, three four-player lineups and rotations 0/2. Old/new
+order alternates per case. Six additional cases repeat seeds 170001/170019,
+introduced during this work, on the final build. No test suite or other evaluation
+batch overlaps the final timing runs. Profiles include phase timings, slow
+commands, environment and sampled heap/RSS; source manifests, seeds, order,
+configuration and raw CPU profiles are retained.
+
+- Six old / six new games: **98.232s / 98.730s** total
+  match elapsed (**+0.51%**); CPU **119.296s /
+  120.016s** (**+0.60%**). Median paired elapsed change:
+  -0.55%. This sample does not establish zero overhead.
+- Old / new commands: **4,518 / 4,533**. Four matched cases retain
+  identical command trace hashes. Cases 3/4 intentionally change choices; all six
+  retain the same winner. Performance is therefore gameplay-inclusive, not a
+  strictly identical replay-cost comparison.
+- Matched sampled maximum heap: **140.28 / 157.35 MiB**;
+  median per-game peak **106.60 / 111.50 MiB**.
+  Maximum RSS **305.89 / 303.07 MiB**; median per-game peak
+  **249.24 / 251.66 MiB**. Heap high-water usage grew;
+  removing a clone does not guarantee a lower sampled peak under V8 collection.
+- Six additional new games: **5,454 commands**, 136.346s elapsed,
+  161.670s CPU, maximum sampled heap **167.10 MiB** and RSS
+  **328.21 MiB**. They have different workloads from the matched baseline.
+- All **18 games finished**, **14,505 commands**, **zero rejections**, all 18 CPU
+  profiles complete. Nine separately profiled native scenario bundles cover
+  **36 scenarios / 344 commands**, zero rejections and nine complete profiles.
+  These exercise both Hate Crime thresholds, own-power loss, optional transfers,
+  multi-attachment discard-order resumes, foreign gifts/beneficial replacements,
+  foreign mark disposal and both entry-purge guards.
+
+Match memory is sampled at start, every 100 commands and finish; targeted fixtures
+also sample commands and menu preparation. These are sampled process high-water
+values, not retained-heap/leak measurements. Renderer/GPU and user input latency
+are outside this offline workload. The final system monitor retained
+54 samples: median CPU load 9%, range
+0–34%, and at least
+33.95 GiB available physical memory. Per-game percentiles
+remain in profile JSON and are not averaged into a purported pooled percentile.
+
+Final isolated validation passed **32,704 tests / 489 files**, plus typecheck and
+all four deck-library tests. It includes native quote/state comparisons, legality,
+hidden-state independence, restart equivalence, bounded choices and public receipt
+reconstruction. Summary: `validation-source/.test-results/2026-11-03T21-24-51-796Z-full-22248/summary.json`.
+A final focused run also passed after normalizing two changed CRLF lines to LF;
+`reviewed-source-proof.json` verifies that final source text is otherwise identical
+to the tested and profiled sources. Frozen manifests remain unchanged.
+
+Retain `release-results/`, `release-targeted-results/`, `comparison-release.json`,
+`release-run-info.json`, `release-source-proof.json`, `reviewed-source-proof.json`,
+`release-system-samples.jsonl`, evaluation/target scripts, source manifests and
+validation logs. Final profiles have no missing or partial results. Two earlier
+targeted-harness attempts stopped at a public discard-order continuation before
+finishing a profile; their missing final profiles are explicitly recorded in the
+failure metadata. The harness was fixed, a native continuation regression added,
+and all 36 final scenarios completed. Earlier slow/diagnostic/pilot artifacts are
+preserved separately. Rollback can be limited to these scoring, reconstruction,
+API/schema and regression changes; deck/card data and authoritative card effects
+were not altered.

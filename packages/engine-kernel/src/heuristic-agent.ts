@@ -10,7 +10,7 @@ export interface ScoredAgentOption { id: string; score: number; reason: string; 
 /** First deterministic baseline. Scores are preferences, not forecasts or simulated rules. */
 export class HeuristicAgent implements DecisionAgent {
   agentType = "heuristic";
-  agentVersion = "0.35.0";
+  agentVersion = "0.36.0";
   private readonly definitions: Map<string, Pick<CardDefinition, "behaviorRefsByRuleset" | "printedAbilities" | "printedCost" | "printedRace" | "primaryType" | "boldTraits" | "printedMarks">>;
   private readonly fallback = new LegalPassAgent();
 
@@ -59,6 +59,20 @@ export class HeuristicAgent implements DecisionAgent {
       (conflict.rewardSupportExtremes?.gain ?? 0) * 12 +
       (conflict.racialFleetSkirmish || conflict.verdict === "saber-rattling" ? 12 : 0) +
       (conflict.gunboatDiplomacy ? 24 : conflict.limitedStrike || conflict.knowledgePowerChoice ? 12 : 0);
+  }
+
+  private complexReplacementScore(input:Input,quote:NonNullable<ChoiceOption["replacement"]>,plan:NonNullable<NonNullable<ChoiceOption["replacement"]>["plans"]>[number]):number {
+    const view=input.observation,own=view.factions.find(f=>f.seatId===view.recipient)!,ours=plan.controllerSeat===view.recipient;
+    const sign=(seat:string)=>seat===view.recipient?1:-1;
+    let value=-8-quote.influenceCost*3-8*quote.influenceCost/Math.max(1,own.availableInfluence);
+    for(const p of plan.power){value+=sign(p.seatId)*(p.after-p.before)*32;if(p.blockedBefore!==p.blockedAfter)value+=sign(p.seatId)*(p.blockedAfter?-1:1)*(50+(p.after>=view.manifest.victoryPower-2?120:0));}
+    for(const p of plan.abilities)value+=sign(p.seatId)*(p.after-p.before)*3;
+    for(const p of plan.marks)for(const mark of ["destiny","doom","strife","conspiracy","shadow","vorlon"] as const)value+=sign(p.seatId)*((p.after[mark]??0)-(p.before[mark]??0))*(mark==="doom"?-5:4);
+    value+=(ours?-1:1)*(quote.lostLeadership*25+quote.lostCommitments*60);
+    const incoming=view.hand.find(c=>c.viewRef===quote.incomingRef),old=view.cards.find(c=>c.viewRef===quote.targetRef);
+    const next=activatedOf(this.behavior(incoming)),previous=activatedOf(this.behavior(old));
+    value+=sign(plan.controllerSeat)*(Math.max(0,this.reward(next?.ops))-Math.max(0,this.reward(previous?.ops)))*1.5;
+    return value;
   }
 
   private aftermathResolutionPlan(input:Input,quote:NonNullable<ChoiceOption["aftermathResolution"]>){
@@ -142,17 +156,25 @@ export class HeuristicAgent implements DecisionAgent {
     const raidPressure = (rival: typeof own) => canFollowRaidWithWar && outgoingTension(rival) === 4 ? warPressure(rival) : 0;
     const participationStrength = (card: PublicCard, conflict: typeof view.conflicts[number], oppose = false) =>
       Math.max(0, ...(oppose ? conflict.oppositionAbilities ?? [conflict.type] : conflict.participationAbilities ?? [conflict.type]).map(ability => this.ability(card, ability)));
+    const hateValue=(quote:NonNullable<ChoiceOption["hateCrime"]>[number],outcome:NonNullable<ChoiceOption["hateCrime"]>[number]["outcomes"][number])=>{
+      let value=outcome.power.reduce((n,p)=>n+(p.after-p.before)*(p.seatId===view.recipient?40:-14)+(p.seatId!==view.recipient&&p.before>=view.manifest.victoryPower&&p.after<view.manifest.victoryPower?120:0),0);
+      const target=cardByRef.get(quote.targetRef);
+      if(outcome.discardTarget && target&&!target.hidden)value+=(target.controllerSeat===view.recipient?-1:1)*(18+Math.min(24,this.value(target)*2));
+      return value;
+    };
+    const hatePlan=(quote:NonNullable<ChoiceOption["hateCrime"]>[number],maximum=quote.supportCapacity-quote.oppositionCapacity)=>quote.outcomes.filter(o=>o.margin<=maximum).map(o=>({margin:o.margin,value:hateValue(quote,o)})).filter(o=>o.value>0).sort((a,b)=>(b.value-b.margin/4)-(a.value-a.margin/4))[0];
     const aftermathPlans=(decision.aftermathSetup??[]).filter(plan=>plan.extraFreeDraw>0 && view.hand.some(c=>c.viewRef===plan.sourceRef));
-    const printedMargins=(conflict: typeof view.conflicts[number]) => conflict.currentStrength ?
+    const printedMargins=(conflict: typeof view.conflicts[number]) => conflict.hateCrime ? conflict.hateCrime.outcomes.filter(o=>hateValue(conflict.hateCrime!,o)>0).map(o=>o.margin) : conflict.currentStrength ?
       [conflict.currentStrength.requiredMargin,...(conflict.currentStrength.bonusMargin!==undefined?[conflict.currentStrength.bonusMargin]:[])] : [];
     const rewardMargins=(conflict: typeof view.conflicts[number]) => [...new Set([...printedMargins(conflict),
       ...aftermathPlans.filter(p=>p.conflictId===conflict.id).map(p=>p.requiredMargin)])];
-    const marginReward=(conflict: typeof view.conflicts[number], threshold:number) => printedMargins(conflict).includes(threshold)?170:55;
+    const marginReward=(conflict: typeof view.conflicts[number], threshold:number) => conflict.hateCrime?.outcomes.some(o=>o.margin===threshold) ? Math.min(170,Math.max(0,hateValue(conflict.hateCrime,conflict.hateCrime.outcomes.find(o=>o.margin===threshold)!))*3) : printedMargins(conflict).includes(threshold)?170:55;
     const availableSupport=(conflict: typeof view.conflicts[number]) => decision.options.filter(o=>o.id.startsWith("support:") && o.id.endsWith(`:${conflict.id}`))
       .reduce((sum,o)=>sum+(cardByRef.get(o.id.split(":")[1])?(o.participationStrength??participationStrength(cardByRef.get(o.id.split(":")[1])!,conflict)):0),0);
     const desiredMargin = (conflict: typeof view.conflicts[number], includeAftermath=true) => {
       const strength=conflict.currentStrength;if(!strength)return undefined;
       const achievable=strength.support+availableSupport(conflict)-strength.opposition;
+      if(conflict.hateCrime)return hatePlan(conflict.hateCrime,achievable)?.margin??0;
       return Math.max(strength.requiredMargin,...(includeAftermath?rewardMargins(conflict):printedMargins(conflict)).filter(t=>t<=achievable));
     };
     // Estimates only simple positive temporary boosts; the engine supplies legal targets.
@@ -556,6 +578,9 @@ export class HeuristicAgent implements DecisionAgent {
         return result(Math.max(-20,...(option.targetRefs??[]).map(cancelValue)), "Cancel a publicly winning rival conflict, pricing elder escalation");
       if (decision.sourceRef && this.behavior(cardByRef.get(decision.sourceRef))?.id === "event.you-are-not-ready")
         return result(cancelValue(option.id), "Select the threatening rival conflict for cancellation");
+      if(option.hateCrime){const plan=option.hateCrime.map(q=>hatePlan(q)).filter((p):p is NonNullable<typeof p>=>!!p).sort((a,b)=>b.value-b.margin/4-(a.value-a.margin/4))[0];return result(plan?25+plan.value-plan.margin/4:-20,"Price reachable native Hate Crime outcomes, including own Babylon-dependent power");}
+      if(decision.hateCrime){const quote=decision.hateCrime.find(q=>option.id===`char-target:${q.targetRef}`),plan=quote&&hatePlan(quote);return result(plan?25+plan.value-plan.margin/4:-20,"Select the legal Hate Crime target with a worthwhile reachable outcome");}
+      if(action==="declare"&&behavior?.id==="conflict.hate-crime")return result(-100,"Withhold Hate Crime without a public native outcome quote");
       if (option.reversalChoices?.length) {
         const values = option.reversalChoices.map(quote => {
           if (!quote.fullyModeled || quote.influenceCost > own.availableInfluence) return -100;
@@ -597,6 +622,7 @@ export class HeuristicAgent implements DecisionAgent {
       }
       if (option.replacement) {
         const quote = option.replacement, old = cardByRef.get(quote.targetRef), incoming = cardByRef.get(quote.incomingRef);
+        if(quote.plans?.length && quote.fullyModeled && quote.influenceCost<=own.availableInfluence)return result(Math.max(...quote.plans.map(plan=>this.complexReplacementScore(input,quote,plan))),"Value native public replacement plans, including transfer losses, foreign recipients and victory restrictions");
         if (!quote.fullyModeled || !old || !incoming || old.controllerSeat !== view.recipient || quote.influenceCost > own.availableInfluence)
           return result(-100, "Preserve an unmodeled replacement or an unaffordable upgrade");
         const oldDefinition = old.definitionId && this.definitions.get(old.definitionId), next = incoming.definitionId && this.definitions.get(incoming.definitionId);
@@ -955,6 +981,16 @@ export class HeuristicAgent implements DecisionAgent {
           if (!current) return result(-20, "No public current-strength estimate; do not use resolved totals");
           const strength = option.participationStrength ?? participationStrength(card, conflict, action === "oppose");
           const deficit = (desiredMargin(conflict) ?? 1) - (current.support - current.opposition);
+          if(conflict.hateCrime){
+            const quote=conflict.hateCrime,margin=current.support-current.opposition;
+            if(action==="support"&&conflict.initiatorSeat===view.recipient){const plan=hatePlan(quote,margin+availableSupport(conflict));return result(plan&&margin<plan.margin?90+Math.min(50,plan.value)-Math.abs(strength-(plan.margin-margin))/10:-20,"Commit only toward a reachable worthwhile Hate Crime outcome");}
+            if(action==="oppose"){
+              const available=decision.options.filter(o=>o.id.startsWith("oppose:")&&o.id.endsWith(`:${conflict.id}`)).reduce((n,o)=>n+(o.participationStrength??0),0);
+              const at=(m:number)=>{const out=quote.outcomes.filter(o=>o.margin<=m).at(-1);return out?hateValue(quote,out):0;};
+              const recovered=at(margin-available)-at(margin);
+              return result(recovered>0?60+Math.min(80,recovered)-Math.max(0,strength-available)/10:-20,"Oppose Hate Crime when the currently legal roster can prevent harm to us");
+            }
+          }
           if (conflict.deckInspectionReward && (view.deckCounts[conflict.deckInspectionReward.deckSeat]??0)<2) return result(-10,"Preserve participants when the inspection target has no useful deck reserve");
           if (action === "support" && conflict.initiatorSeat === view.recipient && deficit > 0) {
             const setup=current.support-current.opposition >= (desiredMargin(conflict,false)??current.requiredMargin);
@@ -1120,6 +1156,11 @@ export class HeuristicAgent implements DecisionAgent {
 
   async decide(input: Input) {
     const ranked = this.rank(input), decision = input.observation.pending!.decision!;
+    if(decision.replacement?.plans?.length){
+      const quote=decision.replacement,plan=[...quote.plans!].sort((a,b)=>this.complexReplacementScore(input,quote,b)-this.complexReplacementScore(input,quote,a))[0];
+      const selected=(plan.selection??plan.aftermaths??[]).filter(id=>decision.options.some(o=>o.id===id));
+      return decisionCommand(input.observation,selected.slice(0,decision.max));
+    }
     if(decision.aftermathResolution){
       const plan=this.aftermathResolutionPlan(input,decision.aftermathResolution);
       return decisionCommand(input.observation,plan.payments.filter(c=>decision.options.some(o=>o.id===c.viewRef)).slice(0,Math.max(decision.min,Math.min(decision.max,plan.count))).map(c=>c.viewRef));

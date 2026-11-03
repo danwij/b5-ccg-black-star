@@ -3,6 +3,7 @@ import { getBehavior } from "@b5/card-behaviors";
 import { Engine } from "./engine";
 import { type CardInstance, type MatchState } from "./model";
 import shapes from "./public-state-shapes.json";
+import { privateReferenceMatcher } from "./private-reference-matcher";
 
 import type { PublicRuleValue, PublicStateReconstruction } from "@b5/rules-api";
 export type { PublicRuleValue, PublicStateReconstruction } from "@b5/rules-api";
@@ -64,9 +65,10 @@ export function capturePublicState(engine:Engine,recipient:string,catalog:Readon
   const visible=new Set([...view.cards,...view.hand].filter(c=>!c.hidden && c.definitionId).map(c=>c.viewRef));
   const hidden=Object.values(state.instances).filter(c=>!visible.has(c.id));
   const secrets=[...hidden.map(c=>c.id),...Object.values(state.instances).map(c=>c.secretKey)].filter(Boolean);
+  const privateReference=privateReferenceMatcher(secrets);
   let unknownReferences=false;
   const redact=(value:string):PublicRuleValue=>{
-    if(secrets.some(secret=>value===secret || value.includes(`${secret}:`) || value.includes(`:${secret}`))){unknownReferences=true;return null;}
+    if(privateReference(value)){unknownReferences=true;return null;}
     return value;
   };
   const policy=Object.assign(redact,{visible,markUnknown:()=>{unknownReferences=true;}});
@@ -90,14 +92,11 @@ export function capturePublicState(engine:Engine,recipient:string,catalog:Readon
 }
 
 /** Rebuild rule data for analysis. Unknown transitions require a separate rollout policy. */
-export function reconstructPublicState(packet:PublicStateReconstruction,expected:PublicStateReconstruction["binding"],definitions:Iterable<CardDefinition>):{
-  engine:Pick<Engine,"state"|"project">; boundary:"public-state-only"; unknown:PublicStateReconstruction["unknown"];
-} {
+function nativePublicState(packet:PublicStateReconstruction,expected:PublicStateReconstruction["binding"],catalog:Map<string,CardDefinition>):Engine {
   if(packet.schema!=="b5.public-state.v1" || packet.manifest.manifestHash!==packet.binding.manifestHash ||
     (["recipient","version","manifestHash","decisionId"] as const).some(key=>packet.binding[key]!==expected[key]))throw new Error("Stale or incompatible public reconstruction.");
   const validate=(value:unknown,type:string)=>project(value,schema.roots[type],type,value=>value) as RuleRecord;
   const factions=packet.factions.map(f=>validate(f,"FactionState")) as unknown as MatchState["factions"];
-  const catalog=new Map([...definitions].map(d=>[d.id,structuredClone(d)]));
   const engine=new Engine("public-state-analysis",structuredClone(packet.manifest),factions.map(f=>({seatId:f.seatId,factionId:f.factionId,race:f.race,displayName:f.displayName,designations:[...f.designations]})),1,{catalog});
   const base=engine.state;
   Object.assign(base,validate(packet.world,"MatchState"));
@@ -132,8 +131,22 @@ export function reconstructPublicState(packet:PublicStateReconstruction,expected
     const decision=packet.decision.decision;
     base.pending={decisionId:decision.decisionId,chooserSeat:packet.binding.recipient,kind:decision.kind,optional:decision.optional,visibility:"public",prompt:decision.prompt,publicPrompt:decision.prompt,options:decision.options.map(o=>({id:o.id,label:o.label})),min:decision.min,max:decision.max,resume:{flow:"action"}};
   }
-  // Do not expose apply(): a public reconstruction is not permission to step across
-  // an unknown draw, concealed choice, or omitted private continuation.
+  return engine;
+}
+
+/** A private, bounded replacement quote starts with the same public redaction as analysis. */
+export function replacementPlanningState(engine:Engine,recipient:string,catalog:Map<string,CardDefinition>):MatchState {
+  const quiet=new Engine(engine.state.matchId,engine.state.manifest,[],1,{catalog},{...engine.state,pending:null,observedMarkedPlays:engine.state.observedMarkedPlays??[]});
+  const packet=capturePublicState(quiet,recipient,catalog);
+  // Rules only read definitions; the mutable world returned here has already been copied/redacted.
+  return nativePublicState(packet,packet.binding,catalog).state;
+}
+
+export function reconstructPublicState(packet:PublicStateReconstruction,expected:PublicStateReconstruction["binding"],definitions:Iterable<CardDefinition>):{
+  engine:Pick<Engine,"state"|"project">; boundary:"public-state-only"; unknown:PublicStateReconstruction["unknown"];
+} {
+  const engine=nativePublicState(packet,expected,new Map([...definitions].map(d=>[d.id,structuredClone(d)]))),base=engine.state;
+  // Do not expose authoritative commands through the public analysis interface.
   return {engine:{state:structuredClone(base),project:(recipient:string)=>{
     if(recipient!==packet.binding.recipient)throw new Error("Reconstructed projection belongs to another recipient.");
     return structuredClone(engine.project(recipient));
