@@ -1,3 +1,4 @@
+import { cloneMatchData } from "./clone-match-data";
 import type { AgentDecision, DecisionAgent, DecisionBudget, LegalDecisionDescription, MatchCommand, PublicEvent, SeatObservation } from "@b5/rules-api";
 
 type AgentInput = Parameters<DecisionAgent["decide"]>[0];
@@ -101,7 +102,7 @@ export async function runSeatAgents(engine: { state: { matchId: string; status: 
     const observation = engine.project(seat);
     let timer: ReturnType<typeof setTimeout> | undefined;
     // Clone the authorized projection so even a faulty policy cannot mutate engine-owned values.
-    const input = structuredClone({ observation, simulation: agent.agentType === "native-planning" ? engine.exportPlanningState?.(seat) : undefined, decision: observation.pending?.decision ?? null, rememberedEvents: memory[seat] ?? [], budget });
+    const input = cloneMatchData({ observation, simulation: agent.agentType === "native-planning" ? engine.exportPlanningState?.(seat) : undefined, decision: observation.pending?.decision ?? null, rememberedEvents: memory[seat] ?? [], budget });
     let decision: AgentDecision;
     const started = performance.now();
     try {
@@ -127,7 +128,7 @@ export async function runSeatAgents(engine: { state: { matchId: string; status: 
     report.decisions++;
     const kind = observation.pending!.decision!.kind;
     report.decisionKinds[kind] = (report.decisionKinds[kind] ?? 0) + 1;
-    memory[seat] = structuredClone(engine.projectEvents ? engine.projectEvents(seat) : engine.project(seat).log);
+    memory[seat] = cloneMatchData(engine.projectEvents ? engine.projectEvents(seat) : engine.project(seat).log);
   }
   report.reason = engine.state.status === "finished" ? "finished" : !engine.state.pending ? "no-pending-decision" : "decision-limit";
   return report;

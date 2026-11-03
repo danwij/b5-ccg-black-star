@@ -1073,6 +1073,8 @@ const projectionBlanking = new WeakMap<MatchState, { catalog: Map<string, CardDe
 
 export function withProjectionStatCache<T>(state: MatchState, catalog: Map<string, CardDefinition>, read: () => T): T {
   const previous = projectionBlanking.get(state);
+  // Nested synchronous readers see the same state; retain their shared lookup indexes.
+  if (previous?.catalog === catalog) return read();
   projectionBlanking.set(state, { catalog, values: new Map() });
   try {
     return read();
@@ -1080,6 +1082,17 @@ export function withProjectionStatCache<T>(state: MatchState, catalog: Map<strin
     if (previous) projectionBlanking.set(state, previous);
     else projectionBlanking.delete(state);
   }
+}
+
+/** Suspend derived caches for a speculative mutation; never reuse pre-mutation values.
+ * Even restored card fields can leave other derived state changed by normal engine hooks.
+ */
+export function withoutProjectionStatCache<T>(state: MatchState, mutate: () => T): T {
+  const previous = projectionBlanking.get(state);
+  if (!previous) return mutate();
+  projectionBlanking.delete(state);
+  try { return mutate(); }
+  finally { projectionBlanking.set(state, { catalog: previous.catalog, values: new Map() }); }
 }
 
 /** Printing-specific wrappers are reused only within a read-only query. */

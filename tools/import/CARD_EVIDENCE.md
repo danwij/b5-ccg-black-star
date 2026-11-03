@@ -269,3 +269,170 @@ workloads. Profiling overhead and ordinary machine noise still apply. A brief
 56-test ambassador-role/assistant regression check ran during the final revised
 holdout cases in response to a concurrent rules question; those timings are not
 an isolated microbenchmark. No engine or policy changes were made during it.
+
+### Attachment and cloning optimization (2026-11-03)
+
+Replayed the same 18 cases with profiling enabled against a fresh baseline at
+`fe99ffe2314dd69bcf28c65946b1b49c61f0bc0c`, which includes the subsequent assistant
+and discard fixes. The earlier policy comparison is not an equivalent-workload
+performance baseline. Local artifacts are retained under
+`.b5-experiments/attachment-clone-perf-2026-11-03/`: immutable `before` and final
+`after-v2` sources, `training.json`, `holdout.json`, and the corresponding
+`before-training`, `before-holdout`, `after-v2-training`, `after-v2-holdout` results.
+`compare.py after-v2` and `hotspots.py after-v2` reproduce
+`comparison-after-v2.json` and `hotspots-after-v2.json`.
+
+The final change reuses attachment/stat indexes across nested synchronous,
+read-only scopes with the same catalog; scopes still end before state mutation.
+Large match/observation DTO copies use an alias-preserving deep copier, with
+native structured-clone fallback for exotic values. Rollback, snapshots,
+speculative previews and controller inputs remain isolated. No policy weights,
+rules, game limits, hidden-information boundaries or retained histories changed.
+An initial direct attachment-loop experiment caused large regressions in two
+reserved cases and was removed. Its frozen `after` sources and results remain
+available, but are not the final benchmark.
+
+All batches ran sequentially on Windows, Node v26.11.1, Intel i7-12700KF
+(20 logical CPUs), with 10,000-microsecond CPU sampling. The 12 training cases
+use seeds 3101/3109 and rotations 0/2; six reserved cases use 3203/3217 and rotation
+1. Three four-player lineups cover all 11 version-4 decks. Agent version remains
+0.28.1; each case retains its 90-second and 2,500-command limits. Frozen manifest
+hashes are `578d546631a7b878caee49ff44b7fe3ceb727d12780b252175f6c70eb8d2101a`
+(before) and `bc157697aaeae254a212b39dd858ea1eecf4ec116b3fe786b3695736d389a13d`
+(final). Final engine source bytes were checked against the frozen snapshot.
+
+Baseline completed 16/18; final completed 17/18, with zero rejected commands.
+All 16 mutually completed cases have identical command-trace hashes. Their
+profiled elapsed total fell from 516.870 to 333.614 seconds (35.5%); process CPU
+fell from 574.873 to 385.345 seconds (33.0%). Training's ten comparable cases
+improved 46.2%; all six reserved cases improved 6.7% in aggregate. Every paired
+case was faster, with individual improvements from 3.4% to 52.2%. The median
+of per-game command-application p95 timings fell from 101.4 to 60.8 ms; this is
+not a pooled command percentile. Application phase totals fell from 434.291 to
+287.271 seconds, and projection from 58.860 to 35.712 seconds.
+
+Full CPU samples for those same 16 pairs attribute 67.571 versus 47.403 seconds
+of self time to attachment scanning (29.8% less). Native cloning before costs
+48.599 seconds; final native plus DTO cloning costs 23.151 seconds (52.4% less).
+These are sampled self times, not independent causal attribution of each edit.
+Maximum sampled heap across paired cases fell from 162.2 to 156.7 MiB; maximum
+sampled RSS rose from 306.4 to 314.3 MiB. This is not a memory-retention study.
+
+Training case 8 now finishes at turn 42 / 1,679 commands; baseline timed out at
+its turn-32 / 1,100-command checkpoint. Case 1 still times out: its final
+checkpoint advances to turn 51 / 1,700 commands versus turn 36 / 1,200 before.
+Before plus final retain 33 complete CPU profiles and three partial timeout
+timing/resource checkpoints. Timeouts have no finalized CPU profile, and their
+checkpoint totals must not be presented as complete-run timing. One profiled
+run per case on this desktop is evidence for this workload, not a confidence
+interval or a browser-latency guarantee. Rollback is reverting the DTO-copy
+call sites and nested-scope reuse together; no persisted schema migration exists.
+
+Validation: typechecking and deck-library checks passed. The full suite recorded
+32,458 passing tests and four failures. Isolated reruns against both baseline and
+optimized code reproduced the same two existing failures: Clark's old opening
+expectation and the older owner:496 assistant fixture. The practice-game failure
+and Windows checkpoint-rename failure passed in both isolated reruns (85 passed,
+two existing failures each). After removing the direct-loop experiment, all 34
+focused clone/cache/controller tests passed. Full-suite evidence is in
+`.test-results/2026-11-03T06-50-48-942Z-full-29836/`; baseline and optimized failure
+checks are retained in the experiment directory. The full suite is not claimed
+to be green.
+
+### Legal-action query caching (2026-11-03)
+
+The next performance pass uses the preceding `after-v2` snapshot and results as
+its baseline, not the original pre-cloning code. Its complete profiles put
+`actionOptions` at 214.348 seconds inclusive across 17 completed games, with
+attachment scanning accounting for 62.337 seconds of sampled self time.
+
+Action generation now shares the existing stat/attachment indexes throughout
+one query. Temporary alternate pricing, event modes, sponsorship modes and
+replacement identity checks explicitly suspend the cache. Returning from these
+checks installs fresh derived caches, including when a check throws; ordinary
+engine hooks can change more than the temporary field. Indexes are still scoped
+to a synchronous query and discarded afterward. Preview engines have separate
+state objects and caches. No legal-action pruning, bot policy, game limits,
+hidden-information rules or snapshot/rollback behavior changed.
+
+Nine new regression cases compare complete cached and uncached action offers,
+resulting state, and both players' and spectator views, including ordinary and
+mercenary queries, temporary prices, event modes and replacement previews.
+They also exercise attachment/controller changes and exceptions during cache
+suspension. All 197 focused tests passed. The full validation run passed
+typechecking, all four deck-library checks, all eight card matrices, and 32,469
+Vitest tests. Its only two failures are the same previously reproduced Clark
+opening and owner:496 assistant fixtures; there are no new failures. The full
+suite is therefore still not green. Evidence is retained in
+`.test-results/2026-11-03T07-37-57-738Z-full-27944/`.
+
+New local artifacts are under `.b5-experiments/action-generation-perf-2026-11-03/`.
+The unchanged `training.json` and `holdout.json` retain the same 18 cases,
+90-second/2,500-command limits and enabled profiling. The frozen `after` source
+has manifest hash
+`d5a4ac80b88f845660a92bed56f41459afb573a6a1c7a1ab1e034644b8c5f9d6`.
+Its engine source bytes were verified against the working tree. Baseline
+provenance is the preceding `after-v2` manifest; hardware, Node version, agent
+version and 10,000-microsecond CPU sampling are unchanged. Tests and profiled
+batches ran separately, and all performance batches ran sequentially.
+
+All 18 standard cases now finish, versus 17/18 at baseline, with no rejected
+commands. All 17 mutually completed cases retain identical command-trace hashes,
+turn counts, command counts and winners. Their elapsed total fell from 414.028
+to 350.309 seconds (15.4%); process CPU fell from 473.376 to 409.251 seconds
+(13.5%). The 11 comparable training games improved 15.9%; all six reserved games
+improved 14.3% in aggregate. Every pair improved, individually 3.2%-21.0%.
+Command-application totals fell from 358.095 to 293.329 seconds; projection was
+essentially unchanged, 43.090 versus 43.725 seconds. The median of per-game
+application p95 timings fell from 62.0 to 46.5 ms (not a pooled percentile).
+
+Across those same pairs, sampled inclusive `actionOptions` time fell from
+214.348 to 149.957 seconds (30.0%). Sampled attachment-scan self time fell from
+62.337 to 28.502 seconds (54.3%), and controlled-card lookup self time from
+12.826 to 5.584 seconds. These caller/callee metrics overlap and must not be
+added together. Maximum sampled heap across paired cases fell from 156.7 to
+152.8 MiB, and maximum sampled RSS from 317.9 to 309.1 MiB. Across all standard
+cases, the candidate's largest sampled heap/RSS were 159.4/321.5 MiB; unlike the
+paired comparison, that set includes a newly completed long game.
+
+`long-case.json` separately extends only the timeout to 240 seconds for seed
+3101, rotation 0, with Human diplomacy / Minbari fleets / Narn war / Centauri
+Shadows. The frozen baseline completed in 112.183 seconds at turn 69 / 2,036
+commands, producing a full CPU profile in `before-long`. The candidate finishes
+the standard 90-second case in 76.634 seconds and its separate extended replay
+in 75.926 seconds. Both candidate traces exactly match the extended baseline.
+Thus all 18 standard candidate traces have a complete baseline comparison.
+Extended-run application p95 fell from 191.8 to 82.7 ms, although the maximum
+single-command timing remains approximately 776 ms; isolated spikes are not
+eliminated. `after-training`, `after-holdout` and `after-long` retain all 19
+complete candidate CPU profiles. The old standard baseline timeout still has
+only its partial checkpoint; it was not overwritten or counted as a full run.
+
+`report.py` verifies configurations, trace hashes, outcomes and completed-pair
+accounting, then regenerates `comparison.json` including raw-profile aggregates.
+This remains one sequential profiled run per standard case on one desktop,
+with a separate repeat of the long case, not a statistical confidence bound or
+a browser latency measurement. Rollback removes the action-query cache wrapper
+and its mutation-suspension wrappers together, preserving the earlier clone and
+nested-query optimization. No persisted schema migration is needed.
+
+### Full-suite validation closure (2026-11-03)
+
+A fresh full run reproduced exactly the two outstanding fixture failures:
+`.test-results/2026-11-03T07-56-50-858Z-full-15500/` (32,469 passed, two failed).
+Both expectations were stale. Clark's version-4 saved deck opens with Sarah,
+The Conspiracy Deepens and Not Meant to Be; the setup test now checks that exact
+three-card hand in both seat orders instead of expecting Julie Musante.
+The general cross-faction assistant test now applies only to ordinary assistants.
+Fashar has explicit rejection tests for both ability and discount assistance from
+another faction, including unchanged card and faction state on rejection, under
+R1 p27 and R2:p81:e6 (30 March 2000). Existing same-faction and species-recipient
+tests remain in place. No gameplay implementation or deck content changed.
+
+All 86 focused tests passed. The final unfiltered
+`npm run test:validate -- --workers 4` passed typechecking, all four deck-library
+checks and all 32,472 Vitest tests across 470 files, with no failing or skipped
+tests. Its retained report is
+`.test-results/2026-11-03T08-02-49-140Z-full-59868/summary.json`.
+This resolves the validation debt recorded in the earlier performance reports;
+their original results and profiling artifacts remain intact.

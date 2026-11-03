@@ -7,13 +7,14 @@ import { probeClark } from "./clark-home-fixtures";
 
 describe("Clark home ambassador — R1 Home Factions; R2:p139:e8", () => {
   it("sets initial unrest and applies the complete Inner Circle gate without enabling Coup", () => probeClark());
-  it("sets up the unchanged 60-card decks in both seat orders", () => {
+  it("sets up Clark's saved 60-card deck and Sarah opening in both seat orders", () => {
     for (const reverseSeats of [false, true]) {
       const engine = createComputerSmokeMatch(23, { opponentDeckId: "human-home-politics", reverseSeats });
       expect(engine.state.factions.map(faction => faction.seatId)).toEqual(reverseSeats ? ["narn", "human"] : ["human", "narn"]);
       expect(engine.state.factions.find(faction => faction.seatId === "narn")!.homeFaction).toBe(true);
       expect(Object.values(engine.state.instances).filter(card => card.ownerSeat === "narn")).toHaveLength(60);
-      expect(engine.project("narn").hand.map(card => card.definitionId)).toEqual(expect.arrayContaining(["owner:741", "owner:1479", "published.not-meant-to-be"]));
+      // Version-4 saved opening: Sarah, The Conspiracy Deepens, Not Meant to Be.
+      expect(engine.project("narn").hand.map(card => card.definitionId).sort()).toEqual(["owner:1277", "owner:1479", "published.not-meant-to-be"].sort());
       expect(engine.state.manifest.packages.some(pkg => pkg.id === "module-home-factions")).toBe(true);
     }
   });

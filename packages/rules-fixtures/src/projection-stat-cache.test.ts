@@ -6,6 +6,31 @@ import { printedAftermathBehavior, activeRangers, controlled, effectiveRace, cha
 import { HUMAN, NARN, startAction } from "./helpers";
 
 describe("projection-scoped derived values", () => {
+  it("shares attachment lookups only within nested read-only queries", () => {
+    const engine = startAction(), state = engine.state, catalog = catalogMap();
+    const cards = Object.values(state.instances), host = cards[0], source = cards[1], other = cards[2];
+    source.attachedTo = host.id;
+    withProjectionStatCache(state, catalog, () => {
+      const first = attachedCards(state, host.id);
+      expect(first).toContain(source);
+      expect(withProjectionStatCache(state, catalog, () => attachedCards(state, host.id))).toBe(first);
+      expect(withProjectionStatCache(state, new Map(catalog), () => attachedCards(state, host.id))).not.toBe(first);
+      expect(attachedCards(state, host.id)).toBe(first);
+    });
+    source.attachedTo = other.id;
+    expect(attachedCards(state, host.id)).not.toContain(source);
+    withProjectionStatCache(state, catalog, () => expect(attachedCards(state, other.id)).toContain(source));
+    delete state.instances[source.id];
+    expect(attachedCards(state, other.id)).not.toContain(source);
+  });
+
+  it("does not include inherited instance properties in unscoped attachment lookups", () => {
+    const engine = startAction(), cards = Object.values(engine.state.instances), host = cards[0];
+    const inherited = {...cards[1], id: "inherited", attachedTo: host.id};
+    engine.state.instances = Object.assign(Object.create({inherited}), engine.state.instances);
+    expect(attachedCards(engine.state, host.id)).not.toContain(inherited);
+  });
+
   it("keeps aftermath printing names separate and refreshes wrappers between scopes", () => {
     const engine = startAction(), state = engine.state, catalog = catalogMap();
     const definition = [...catalog.values()].find(card => getBehavior(card.behaviorRefsByRuleset[state.manifest.rulesetId])?.aftermath)!;

@@ -1,6 +1,7 @@
+import { cloneMatchData } from "./clone-match-data";
 import { capturePublicState } from "./public-state-reconstruction";
 import { exportPublicHealing } from "./public-action-sandbox";
-import { attachedCards, leadersForFleet, withProjectionStatCache, printedAftermathBehavior } from "./stats";
+import { attachedCards, leadersForFleet, withProjectionStatCache, withoutProjectionStatCache, printedAftermathBehavior } from "./stats";
 import {factionTension} from "./stats";
 import {diplomaticRatingBonusFor} from "./stats";
 import {activeAgendaPolicies} from "./stats";
@@ -310,11 +311,11 @@ export class Engine {
   exportPlanningState(recipient: string) { return exportPublicHealing(this, recipient, this.deps.catalog); }
 
   snapshot(): MatchState {
-    return structuredClone(this.state);
+    return cloneMatchData(this.state);
   }
 
   restore(snapshot: MatchState): void {
-    this.state = structuredClone(snapshot);
+    this.state = cloneMatchData(snapshot);
     if(this.state.observedMarkedPlays===undefined && this.markedPlayRecords().length)this.state.observedMarkedPlays=this.markedPlayRecords().map(play=>play.key).sort();
   }
 
@@ -423,7 +424,7 @@ export class Engine {
     const frame=this.state.discardCommandContinuation,owner=frame?.batch.owners[0];
     if(!frame || !owner || pending.resume.batchKey!==frame.batchKey || owner.ownerSeat!==actor)throw new Error("That discard ordering decision changed.");
     const ids=owner.cards.map(card=>card.instanceId);
-    finishDiscardOrder(structuredClone(this.state),frame.batch,{[actor]:ids});
+    finishDiscardOrder(cloneMatchData(this.state),frame.batch,{[actor]:ids});
     if(!ids.includes(optionId) || frame.selected.includes(optionId))throw new Error("Choose a remaining discarded card.");
     frame.selected.push(optionId);
     const remaining=ids.filter(id=>!frame.selected.includes(id));
@@ -440,7 +441,7 @@ export class Engine {
   installLab(request: LabInstallRequest): void {
     if (this.state.lab !== true) throw new Error("Lab install is only available in a mechanic lab.");
     if (this.state.labInstalled) throw new Error("This mechanic lab has already been installed.");
-    const backup = structuredClone(this.state);
+    const backup = cloneMatchData(this.state);
     try {
       this.placeLab(request);
     } catch (error) {
@@ -583,7 +584,7 @@ export class Engine {
     // Receipt records are append-only transport history: commands replace dictionary
     // entries, never mutate a prior result. Keep a separate dictionary for rollback.
     // Public snapshot/restore boundaries still deep-clone the entire state.
-    const backup = structuredClone({...this.state, receipts: {}});
+    const backup = cloneMatchData({...this.state, receipts: {}});
     backup.receipts = {...this.state.receipts};
     const fail = (code: string, message: string): CommandResult => {
       this.state = backup;
@@ -2145,9 +2146,9 @@ export class Engine {
   }
   private immediateDeclarationOptions(actor:string,reserve=0,rotatingId?:string,cardOnly=this.state.immediateDeclaration?.cardOnly??false):Array<{id:string;label:string}>{
     const frame=this.state.immediateDeclaration,ordinal=frame?.ordinal??this.actionChanceOrdinal(actor);
-    const declarationState=structuredClone(this.state);if(applyInfluence(faction(declarationState,actor),reserve))return [];
+    const declarationState=cloneMatchData(this.state);if(applyInfluence(faction(declarationState,actor),reserve))return [];
     if(rotatingId && declarationState.instances[rotatingId])declarationState.instances[rotatingId].rotated=true;
-    const preview=new Engine(this.state.matchId,this.state.manifest,[],1,this.deps,structuredClone(declarationState));
+    const preview=new Engine(this.state.matchId,this.state.manifest,[],1,this.deps,cloneMatchData(declarationState));
     delete preview.state.immediateDeclaration;
     // A successful Alfred search replaces Conflict-round declarations, not separately authorized Action-round initiation.
     if(this.state.phase==="action")preview.state.deckDeclarationUses=preview.state.deckDeclarationUses?.filter(use=>use.failed || use.actor!==actor || use.turn!==this.state.turn);
@@ -2157,7 +2158,7 @@ export class Engine {
     const options=(preview.state.pending?.options??[]).filter(o=>o.id!=="decline" && !o.id.startsWith("declare-inspection:") && !o.id.startsWith("declare-printed:") && !o.id.startsWith("declare-deck:"));
     if(ordinal===0){for(const card of preview.hand(actor)){const effect=preview.behavior(card)?.conflict;if(effect?.firstActionOnly && preview.identityAllows(preview.def(card)) && !options.some(o=>o.id===`declare:${card.id}`))options.push({id:`declare:${card.id}`,label:`Declare ${preview.def(card).name}`});}}
     return options.filter(option=>!cardOnly || option.id.startsWith("declare:")).filter(option=>{
-      const check=new Engine(this.state.matchId,this.state.manifest,[],1,this.deps,structuredClone(declarationState));
+      const check=new Engine(this.state.matchId,this.state.manifest,[],1,this.deps,cloneMatchData(declarationState));
       check.state.immediateDeclaration={actor,eventId:frame?.eventId??"preview",generation:frame?.generation??0,beforeIds:check.state.conflicts.map(c=>c.id),cursor:check.state.cursor,ordinal:frame?.ordinal??check.actionChanceOrdinal(actor),choosing:false};
       faction(check.state,actor).conflictDeclared=false;
       try{check.resolveDeclare(actor,option.id);return true;}catch{return false;}
@@ -3023,7 +3024,7 @@ export class Engine {
     if(event.conflictControl==="empty-mutual-peace"){
       const initiator=faction(this.state,conflict.initiatorSeat),seat=faction(this.state,actor),card=conflict.cardInstanceId?this.state.instances[conflict.cardInstanceId]:undefined;
       if(!this.reactiveConflictTargets(conflict,actor) || (card && cardIrrevocable(this.state,card,this.deps.catalog)) || this.tensionTowardSeat(actor,initiator.seatId)!==1 || this.tensionTowardSeat(initiator.seatId,seat.seatId)!==1)return false;
-      const preview=new Engine(this.state.matchId,this.state.manifest,[],1,this.deps,structuredClone(this.state)),scored=preview.state.conflicts.find(c=>c.id===conflict.id)!;preview.scoreConflict(scored);
+      const preview=new Engine(this.state.matchId,this.state.manifest,[],1,this.deps,cloneMatchData(this.state)),scored=preview.state.conflicts.find(c=>c.id===conflict.id)!;preview.scoreConflict(scored);
       return scored.support===0 && scored.opposition===0 && Object.values(scored.sides).every(value=>value===0);
     }
     if(event.conflictControl==="retarget-faction")return this.conflictRetargetCandidates(conflict).length>0;
@@ -3034,7 +3035,7 @@ export class Engine {
     if(event.conflictControl==="discard-own-empty"){
       const card=conflict.cardInstanceId?this.state.instances[conflict.cardInstanceId]:undefined;
       if(conflict.initiatorSeat!==actor || conflict.origin!=="card" || !card || !this.inPlay(card) || cardIrrevocable(this.state,card,this.deps.catalog))return false;
-      const preview=new Engine(this.state.matchId,this.state.manifest,[],1,this.deps,structuredClone(this.state));const scored=preview.state.conflicts.find(c=>c.id===conflict.id)??structuredClone(conflict);preview.scoreConflict(scored);
+      const preview=new Engine(this.state.matchId,this.state.manifest,[],1,this.deps,cloneMatchData(this.state));const scored=preview.state.conflicts.find(c=>c.id===conflict.id)??structuredClone(conflict);preview.scoreConflict(scored);
       return scored.support===0 && scored.opposition===0 && Object.values(scored.sides).every(value=>value===0);
     }
     return true;
@@ -3259,6 +3260,10 @@ export class Engine {
   }
 
   private actionOptions(seatId: string, mercenary = false): ChoiceOption[] {
+    return withProjectionStatCache(this.state, this.deps.catalog, () => this.actionOptionsUncached(seatId, mercenary));
+  }
+
+  private actionOptionsUncached(seatId: string, mercenary = false): ChoiceOption[] {
     const options: ChoiceOption[] = !mercenary && (this.hasTensionOppositionDuty(seatId) || this.hasMarkedFleetDuty(seatId)) ? [] : [{ id: "pass", label: "Pass" }];
     if(!mercenary)options.push(...this.drakhBatchActions(seatId));
     if (!mercenary && this.boggedDown(seatId)) return withProjectionStatCache(this.state, this.deps.catalog, () => options.filter(option => !this.actionOptionBanned(option.id)));
@@ -6357,6 +6362,10 @@ export class Engine {
   }
 
   private sponsorActionTargets(actor: string, mode: "affirm-alliance" | "seductive"): Array<{ id: string; action: "sponsor" | "promote" }> {
+    return withoutProjectionStatCache(this.state, () => this.sponsorActionTargetsUncached(actor, mode));
+  }
+
+  private sponsorActionTargetsUncached(actor: string, mode: "affirm-alliance" | "seductive"): Array<{ id: string; action: "sponsor" | "promote" }> {
     const seat = faction(this.state, actor);
     const ambassador = this.ambassadorCard(seat);
     if (mode === "affirm-alliance" && (!ambassador || !this.inPlay(ambassador) || ambassador.rotated || ambassador.neutralized || ambassador.neutralizedAtTurn === this.state.turn)) return [];
@@ -7315,7 +7324,11 @@ export class Engine {
     this.removeInstance(source,"discard");this.log("public",`${this.name(actor)} applies ${cost} influence to discard ${this.def(source).name}.`);
     if(this.state.pending?.resume.flow==="find-focus-agenda"){const chooser=this.state.pending.chooserSeat;this.state.pending=null;this.promptFindFocusSelection(chooser);}
   }
-  private eventModes(actor:string,card:CardInstance){
+  private eventModes(actor:string,card:CardInstance) {
+    return withoutProjectionStatCache(this.state, () => this.eventModesUncached(actor, card));
+  }
+
+  private eventModesUncached(actor:string,card:CardInstance){
     const modes=getBehavior(this.def(card).behaviorRefsByRuleset[this.state.manifest.rulesetId])?.event?.modes??[],prior=card.eventMode;
     try{return modes.filter(mode=>{card.eventMode=mode.id;return this.eventPlayLegal(actor,card) && (mode.event.target==="none" || this.targetsFor(actor,mode.event.target).some(c=>this.eventAdditionalTargetLegal(actor,mode.event,c)));});}finally{card.eventMode=prior;}
   }
@@ -14829,7 +14842,11 @@ export class Engine {
     this.moveZone(target,"hand");fresh.id=id;fresh.entryGeneration=generation;this.state.instances[id]=fresh;
     this.noteChance(actor,true);this.afterAction(actor,true);
   }
-  private alternatePricingPlans(actor:string){
+  private alternatePricingPlans(actor:string) {
+    return withoutProjectionStatCache(this.state, () => this.alternatePricingPlansUncached(actor));
+  }
+
+  private alternatePricingPlansUncached(actor:string){
     const seat=faction(this.state,actor),plans:Array<{id:string;label:string;card:CardInstance;policy:NonNullable<CardInstance["alternatePrice"]>}>=[];
     const inspect=(card:CardInstance,policy:NonNullable<CardInstance["alternatePrice"]>,id:string,label:string)=>{if(card.alternatePrice)return;card.alternatePrice=policy;try{const legal=policy.kind==="disaffected"?this.canSponsor(seat,card):this.canPromote(seat,card);if(legal)plans.push({id,label,card,policy});}finally{delete card.alternatePrice;}};
     for(const source of controlled(this.state,actor,"innerCircle")){const race=this.hostTextBlanked(source)?undefined:this.behavior(source)?.character?.disaffectedSponsorRace;if(!race)continue;for(const card of this.hand(actor))if(this.def(card).primaryType==="character" && this.def(card).printedRace===race)inspect(card,{kind:"disaffected",generation:card.entryGeneration,sourceId:source.id,sourceGeneration:source.entryGeneration},`normal-race-sponsor:${source.id}:${source.entryGeneration}:${card.id}:${card.entryGeneration}`,`Sponsor ${this.def(card).name} for ${this.loyaltySubstitutedCost(seat,this.def(card),false)} influence at normal cost via ${this.def(source).name}; no other cost reductions`);}
@@ -19162,7 +19179,7 @@ export class Engine {
     if ((this.def(event).printedRace === "Drakh" || this.def(event).subtypes.includes("Drakh")) && !faction(this.state,actor).drakh) return false;
     // Evaluate ordinary requirements after the ability's real discard payment, without
     // charging the live game or exposing a synthetic hand card to any observer.
-    const preview = new Engine(this.state.matchId,this.state.manifest,[],1,this.deps,structuredClone(this.state));
+    const preview = new Engine(this.state.matchId,this.state.manifest,[],1,this.deps,cloneMatchData(this.state));
     const selected=preview.state.instances[event.id];
     preview.moveZone(selected,"submitted");selected.controllerSeat=actor;
     preview.removeInstance(preview.state.instances[source.id],"discard");
@@ -19276,7 +19293,7 @@ export class Engine {
         Object.values(this.state.instances).some(c => c.faceDown && this.inPlay(c))) return;
     const targets = this.ordinaryEventTargets(actor,source).filter(c => c.controllerSeat === actor && !c.rotated && !c.neutralized && (!selectedTarget || c.id===selectedTarget));
     if (!targets.length) return [];
-    const preview = new Engine(this.state.matchId,this.state.manifest,[],1,this.deps,structuredClone(this.state));
+    const preview = new Engine(this.state.matchId,this.state.manifest,[],1,this.deps,cloneMatchData(this.state));
     const quotes: NonNullable<ChoiceOption["development"]>[] = [];
     for (const target of targets) for (const conflict of preview.state.conflicts.filter(c => !c.faceDown && !c.multiSide && c.status === "initiated")) {
       const copy=preview.state.instances[target.id];
@@ -20206,6 +20223,10 @@ export class Engine {
   }
 
   private replacementIdentityAllows(target: CardInstance, replacement: CardInstance): boolean {
+    return withoutProjectionStatCache(this.state, () => this.replacementIdentityAllowsUncached(target, replacement));
+  }
+
+  private replacementIdentityAllowsUncached(target: CardInstance, replacement: CardInstance): boolean {
     const zone = target.zone;
     this.moveZone(target, "removed");
     try { return this.identityAllows(this.def(replacement)); }
