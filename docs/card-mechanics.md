@@ -3132,7 +3132,28 @@ boundary, avoiding a full scan of every secret key for every public scalar.
 Regression tests cover overlapping references, literal regex metacharacters,
 backslashes, Unicode, hidden-state independence and real receipt reconstruction.
 
-Entry-purge replacements (Coplann and Prime Minister Mollari) remain conservative:
-no positive quote is issued until their separate purge choice/reconciliation is
-modeled. Zathras return/entry-transfer continuations and unknown private searches
-also remain outside this bounded planner.
+Agent 0.37.0 also settles Coplann's mandatory entry-mark purge, Prime Minister
+Mollari's faction-wide treatment, and the Zathras paid return and optional Destiny
+transfer through native continuation handlers and the native reconciliation pump.
+It retains meaningful choices and prices additional influence payments, known
+returned cards, removed board assets, power, abilities and marks. Temporary versus
+ordinary influence payment is measured from the native handler. A foreign owner's
+returned card benefits that owner. The agent chooses an immediate followup from
+fresh chooser-only outcome quotes and re-evaluates at subsequent windows.
+
+Speculation uses a synthetic pending boundary in an independently reconstructed
+public world. It never advances to another action/round. Up to sixteen outcomes,
+eight successive followups and sixty-four native reconciliation visits are
+allowed; quotas are divided between alternatives so paid and declined return
+branches both receive coverage. Branch states are created on demand and the last
+branch consumes its isolated base. Human option counts remain unrestricted.
+Automatic resolution is disabled in these speculative engines; only the three
+supported public continuation types are stepped explicitly. Unknown deck access,
+opposing-hand access and unsupported continuations stop that branch. No speculative
+flag is stored in MatchState or sent through the live protocol.
+
+`heuristic-replacement-followups.test.ts` covers native costs and outcomes,
+collateral removal, donor/recipient ability tradeoffs, temporary payments,
+unaffordability, foreign owners, Family Zathras discard, stale returns, choice
+budgets, privacy boundaries and restart equivalence. Private searches and other
+unmodeled followups remain conservative.

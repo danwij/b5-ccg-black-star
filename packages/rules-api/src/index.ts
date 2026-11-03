@@ -285,6 +285,10 @@ export interface AftermathResolutionPreview {
   followups?:Array<{count:number;definitionIds:string[]}>;
 }
 export interface ReplacementPlanPreview {
+  followups?:Array<{flow:string;optionId:string;influenceCost:number}>;
+  additionalInfluenceCost?:number;
+  returnedCards?:Array<{ref:string;seatId:string;definitionId:string}>;
+  removedCards?:Array<{ref:string;seatId:string;definitionId:string}>;
   selection?:string[];
   aftermaths?:string[];
   controllerSeat:string;
@@ -352,6 +356,7 @@ export interface VisualPlacementRequest {
 }
 
 export interface LegalDecisionDescription {
+  replacementFollowup?:ChoiceOption["replacement"];
   replacement?:ChoiceOption["replacement"];
   hateCrime?:HateCrimePreview[];
   aftermathResolution?:AftermathResolutionPreview;

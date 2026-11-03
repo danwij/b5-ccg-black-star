@@ -184,6 +184,7 @@ type StrengthParticipationPlan={conflictId:string;role:"support"|"oppose";sideSe
 
 export class Engine {
   private spatialPreview = false;
+  private replacementPlanningActor?:string;
 
   /** Isolated placement sandbox. Uses the normal host predicates and event target flow.
    * It never pays costs, applies effects, or changes the caller's match state.
@@ -2007,6 +2008,7 @@ export class Engine {
   }
 
   private autoOption(choice: PendingChoice): string | null {
+    if(this.replacementPlanningActor)return null;
     if(choice.resume.flow==="card-play-negation")return this.state.preferences[choice.chooserSeat]?.autoDeclineOptional?"decline":null;
     // An otherwise forced pass/draw must leave a real opportunity to use an anytime payment.
     if(this.powerRestrictionActions(choice.chooserSeat).length || this.freeCharacterEntryActions(choice.chooserSeat).length)return null;
@@ -9267,12 +9269,60 @@ export class Engine {
     return true;
   }
 
+  private replacementFeatures() {
+    return activeFactions(this.state).map(f=>({seatId:f.seatId,power:powerOf(f,this.state,this.deps.catalog),blocked:this.standardVictoryBlocked(f),abilities:controlled(this.state,f.seatId).filter(c=>this.inPlay(c)).reduce((n,c)=>n+ABILITIES.reduce((v,a)=>v+currentAbility(this.state,c,this.def(c),a,this.deps.catalog),0),0),marks:Object.fromEntries((["destiny","doom","strife","conspiracy","shadow","vorlon"] as MarkName[]).map(mark=>[mark,this.factionMarkTotal(f,mark)]))}));
+  }
+
+  /** Only these public native continuations may cross the replacement boundary. */
+  private replacementFollowupBranches(actor:string,limit:number,emit:(query:Engine,steps:NonNullable<NonNullable<NonNullable<ChoiceOption["replacement"]>["plans"]>[number]["followups"]>)=>void):void {
+    let visited=0;
+    const boundary="replacement-planning-boundary";
+    const walk=(query:Engine,quota:number,steps:NonNullable<NonNullable<NonNullable<ChoiceOption["replacement"]>["plans"]>[number]["followups"]>)=>{
+      if(quota<1 || ++visited>64 || steps.length>8)return;
+      query.replacementPlanningActor=actor;
+      query.state.pending??={decisionId:"replacement-planning",chooserSeat:actor,kind:"list",optional:false,visibility:"chooser",prompt:"Planning boundary",publicPrompt:"Planning boundary",options:[],min:1,max:1,resume:{flow:boundary}};
+      query.pump();
+      const pending=query.state.pending;
+      if(pending?.resume.flow===boundary){query.state.pending=null;emit(query,steps);return;}
+      if(!pending || pending.chooserSeat!==actor || !["entry-mark-purge","zathras-replacement-return","zathras-entry-transfer"].includes(String(pending.resume.flow)))return;
+      const options=pending.options.slice(0,quota);
+      for(const [index,option] of options.entries()){
+        const child=index===options.length-1?query:new Engine(query.state.matchId,query.state.manifest,[],1,query.deps,cloneMatchData(query.state));
+        child.replacementPlanningActor=actor;
+        const choice=child.state.pending!,payer=faction(child.state,actor),before=payer.appliedInfluence-payer.temporaryInfluence;
+        child.state.pending=null;
+        try{
+          child.resolveOption(actor,choice,[option.id]);
+          const after=faction(child.state,actor),cost=Math.max(0,after.appliedInfluence-after.temporaryInfluence-before);
+          walk(child,Math.max(1,Math.floor(quota/options.length)),[...steps,{flow:String(choice.resume.flow),optionId:option.id,influenceCost:cost}]);
+        }catch{/* An unsupported native continuation has no positive quote. */}
+      }
+    };
+    walk(this,limit,[]);
+  }
+
+  private replacementOutcome(before:ReturnType<Engine["replacementFeatures"]>,assets:Array<Pick<CardInstance,"id"|"zone"|"ownerSeat"|"controllerSeat"|"definitionId">>,controllerSeat:string,excludedRef?:string):NonNullable<NonNullable<ChoiceOption["replacement"]>["plans"]>[number] {
+    const after=this.replacementFeatures();
+    const returnedCards=assets.filter(c=>c.zone!=="hand" && this.state.instances[c.id]?.zone==="hand").map(c=>({ref:c.id,seatId:c.ownerSeat,definitionId:c.definitionId}));
+    const removedCards=assets.filter(c=>c.id!==excludedRef && ["support","innerCircle","agenda"].includes(c.zone) && this.state.instances[c.id]?.zone==="removed").map(c=>({ref:c.id,seatId:c.controllerSeat,definitionId:c.definitionId}));
+    return {controllerSeat,power:before.map(b=>({seatId:b.seatId,before:b.power,after:after.find(a=>a.seatId===b.seatId)!.power,blockedBefore:b.blocked,blockedAfter:after.find(a=>a.seatId===b.seatId)!.blocked})),abilities:before.map(b=>({seatId:b.seatId,before:b.abilities,after:after.find(a=>a.seatId===b.seatId)!.abilities})),marks:before.map(b=>({seatId:b.seatId,before:b.marks,after:after.find(a=>a.seatId===b.seatId)!.marks})),discardedRefs:[],...(returnedCards.length?{returnedCards}:{}),...(removedCards.length?{removedCards}:{})};
+  }
+
+  private replacementFollowupPreview(actor:string):ChoiceOption["replacement"] {
+    if(!this.publicDevelopmentQuoteSafe())return;
+    try{
+      const base=replacementPlanningState(this,actor,this.deps.catalog),query=new Engine(this.state.matchId,this.state.manifest,[],1,this.deps,base),before=query.replacementFeatures(),assets=Object.values(base.instances).map(({id,zone,ownerSeat,controllerSeat,definitionId})=>({id,zone,ownerSeat,controllerSeat,definitionId}));
+      const plans:NonNullable<NonNullable<ChoiceOption["replacement"]>["plans"]>=[];
+      query.replacementFollowupBranches(actor,16,(settled,followups)=>plans.push({...settled.replacementOutcome(before,assets,actor),followups,additionalInfluenceCost:followups.reduce((n,s)=>n+s.influenceCost,0)}));
+      return {targetRef:"",incomingRef:"",influenceCost:0,fullyModeled:plans.length>0,lostLeadership:0,lostCommitments:0,discountedDefinitionIds:[],plans};
+    }catch{return;}
+  }
+
   private complexReplacementPreview(actor:string,target:CardInstance,incoming:CardInstance,free:boolean,transferMarks=free):ChoiceOption["replacement"] {
     const common={targetRef:target.id,incomingRef:incoming.id,controllerSeat:target.controllerSeat,influenceCost:free?0:this.replacementInfluenceCost(target,incoming),fullyModeled:false,discountedDefinitionIds:[],lostLeadership:ledFleetIds(this.state,target).length,lostCommitments:this.state.conflicts.filter(c=>c.status==="initiated"&&c.commitments.some(e=>e.instanceId===target.id)).length};
     if(!this.publicDevelopmentQuoteSafe())return common;
     const rule=this.behavior(incoming)?.character;
-    // Entry purges need a separate choice or mandatory reconciliation not priced here.
-    if(rule?.purgeMarkOnEntry || rule?.entryPurgeFactionMark)return common;
+    const followupEntry=Boolean(rule?.purgeMarkOnEntry || rule?.entryPurgeFactionMark || rule?.zathrasReplacement || rule?.entryDestinyTransfer);
     const stage=rule?.chooseReplacementTransfers?"selection":rule?.chooseReplacementAftermaths?"aftermaths":undefined;
     const options=stage==="selection"?this.replacementTransferOptions(target).map(o=>o.id):stage==="aftermaths"?attachedCards(this.state,target.id).filter(c=>this.def(c).primaryType==="aftermath").map(c=>c.id):[];
     const groups=new Map<string,string[]>();for(const id of options){const key=stage==="selection"?id.split(":").slice(0,2).join(":"):id;groups.set(key,[...(groups.get(key)??[]),id]);}
@@ -9281,8 +9331,7 @@ export class Engine {
     const plans:NonNullable<NonNullable<ChoiceOption["replacement"]>["plans"]>=[];
     try{
       const base=replacementPlanningState(this,actor,this.deps.catalog);
-      const features=(query:Engine)=>activeFactions(query.state).map(f=>({seatId:f.seatId,power:powerOf(f,query.state,this.deps.catalog),blocked:query.standardVictoryBlocked(f),abilities:controlled(query.state,f.seatId).filter(c=>query.inPlay(c)).reduce((n,c)=>n+ABILITIES.reduce((v,a)=>v+currentAbility(query.state,c,query.def(c),a,this.deps.catalog),0),0),marks:Object.fromEntries((["destiny","doom","strife","conspiracy","shadow","vorlon"] as MarkName[]).map(mark=>[mark,query.factionMarkTotal(f,mark)]))}));
-      const before=features(new Engine(this.state.matchId,this.state.manifest,[],1,this.deps,base));
+      const before=new Engine(this.state.matchId,this.state.manifest,[],1,this.deps,base).replacementFeatures(),assets=Object.values(base.instances).map(({id,zone,ownerSeat,controllerSeat,definitionId})=>({id,zone,ownerSeat,controllerSeat,definitionId}));
       const unique=[...new Map(candidates.map(ids=>[JSON.stringify([...ids].sort()),ids])).values()];
       // The last plan can consume the isolated public base; no later plan needs it.
       for(const [index,ids] of unique.entries()){
@@ -9290,14 +9339,16 @@ export class Engine {
         const qTarget=simulation.state.instances[target.id],qIncoming=simulation.state.instances[incoming.id];if(!qTarget||!qIncoming)continue;
         try{
           const selection=stage==="selection"?ids:undefined,aftermaths=stage==="aftermaths"?ids.map(id=>({id,generation:simulation.state.instances[id].entryGeneration})):undefined;
+          if(followupEntry)simulation.replacementPlanningActor=actor;
           simulation.finishReplace(actor,target.id,incoming.id,{free,transferMarks,selection,aftermaths});
-          if(simulation.state.pending || simulation.state.zathrasReplacementReturns?.length || simulation.state.zathrasEntryTransfers?.length || simulation.state.characterSearches?.length || simulation.state.damageCommandContinuation || simulation.state.discardCommandContinuation)continue;
-          simulation.reconcileDirectRating();const after=features(simulation);
-          plans.push({...(selection?{selection}:{}),...(aftermaths?{aftermaths:ids}:{}),controllerSeat:qIncoming.controllerSeat,
-            power:before.map(b=>({seatId:b.seatId,before:b.power,after:after.find(a=>a.seatId===b.seatId)!.power,blockedBefore:b.blocked,blockedAfter:after.find(a=>a.seatId===b.seatId)!.blocked})),
-            abilities:before.map(b=>({seatId:b.seatId,before:b.abilities,after:after.find(a=>a.seatId===b.seatId)!.abilities})),
-            marks:before.map(b=>({seatId:b.seatId,before:b.marks,after:after.find(a=>a.seatId===b.seatId)!.marks})),
-            discardedRefs:attachedCards(this.state,target.id).filter(c=>simulation.state.instances[c.id]?.zone==="discard").map(c=>c.id)});
+          if(simulation.state.characterSearches?.length || simulation.state.damageCommandContinuation || simulation.state.discardCommandContinuation)continue;
+          const collect=(settled:Engine,followups:NonNullable<NonNullable<NonNullable<ChoiceOption["replacement"]>["plans"]>[number]["followups"]>)=>{
+            if(plans.length>=16)return;
+            settled.reconcileDirectRating();
+            plans.push({...settled.replacementOutcome(before,assets,settled.state.instances[incoming.id].controllerSeat,target.id),...(selection?{selection}:{}),...(aftermaths?{aftermaths:ids}:{}),...(followups.length?{followups,additionalInfluenceCost:followups.reduce((n,s)=>n+s.influenceCost,0)}:{}),discardedRefs:attachedCards(this.state,target.id).filter(c=>settled.state.instances[c.id]?.zone==="discard").map(c=>c.id)});
+          };
+          if(followupEntry)simulation.replacementFollowupBranches(actor,Math.max(1,Math.floor((16-plans.length)/(unique.length-index))),collect);
+          else if(!simulation.state.pending && !simulation.state.zathrasReplacementReturns?.length && !simulation.state.zathrasEntryTransfers?.length && !simulation.state.entryMarkPurges?.length)collect(simulation,[]);
         }catch{/* A public-only quote must decline unknown entry/choice boundaries. */}
       }
     }catch{return common;}
@@ -21365,11 +21416,13 @@ export class Engine {
   }
 
   private deck(seatId: string): CardInstance[] {
+    if(this.replacementPlanningActor)throw new Error("Replacement planning cannot cross an unknown deck boundary.");
     const order = this.state.deckOrder[seatId] ?? [];
     return order.map((id) => this.state.instances[id]).filter((card) => card && card.zone === "deck");
   }
 
   private hand(seatId: string): CardInstance[] {
+    if(this.replacementPlanningActor && seatId!==this.replacementPlanningActor)throw new Error("Replacement planning cannot inspect an unknown opposing hand.");
     return instancesOf(this.state, seatId, "hand");
   }
 
@@ -21874,6 +21927,7 @@ export class Engine {
             : chooser && ["faction-conflict-target", "character-conflict-target", "location-conflict-target", "any-in-play-conflict-target"].includes(String(pending.resume.flow))
               ? (pending.resume.partial as { cardInstanceId?: string }).cardInstanceId : undefined,
           hateCrime: chooser && pending.resume.flow==="character-conflict-target" ? this.hateCrimePreviews(you!,this.state.instances[String((pending.resume.partial as {cardInstanceId?:string}).cardInstanceId)]) : undefined,
+          replacementFollowup: chooser && ["entry-mark-purge","zathras-replacement-return","zathras-entry-transfer"].includes(String(pending.resume.flow)) ? this.replacementFollowupPreview(you!) : undefined,
           replacement: chooser && ["replacement-transfer","replacement-aftermaths"].includes(String(pending.resume.flow)) ? this.complexReplacementPreview(you!,this.state.instances[String(pending.resume.targetId)],this.state.instances[String(pending.resume.replacementId)],(pending.resume.opts as {free:boolean}).free,(pending.resume.opts as {transferMarks:boolean}).transferMarks) : undefined,
           inspectionConflict: chooser && pending.resume.flow==="declare-psi-inspection" && this.behavior(this.state.instances[String(pending.resume.sourceId)])?.group?.additionalPsiInspection ? {sourceRef:String(pending.resume.sourceId),influenceCost:this.hostRotateInfluenceCost(this.state.instances[String(pending.resume.sourceId)] )} : undefined,
           aftermathSetup: chooser ? this.aftermathSetupPreviews(you!) : undefined,

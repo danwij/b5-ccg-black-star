@@ -2016,3 +2016,91 @@ and all 36 final scenarios completed. Earlier slow/diagnostic/pilot artifacts ar
 preserved separately. Rollback can be limited to these scoring, reconstruction,
 API/schema and regression changes; deck/card data and authoritative card effects
 were not altered.
+
+
+## Entry-purge and Zathras replacement follow-ups — 3 November 2026
+
+Committed the preceding Hate Crime/replacement work as **a50ae10**. Agent
+**0.37.0** continues with Coplann's chosen Vorlon purge, Prime Minister Mollari's
+faction-wide Shadow treatment and collateral removals, and Zathras paid returns
+and optional Destiny transfers. Declaration plans include supported follow-ups;
+fresh chooser-only quotes re-evaluate actual continuation windows. Additional
+influence costs are measured through native handlers, including temporary
+payments. Returned cards benefit their owner, and removed public assets are priced
+alongside native power, abilities and marks. Donor and recipient bonuses can make
+a Destiny transfer useful or harmful.
+
+The planner operates on independently reconstructed public worlds. It keeps a
+synthetic pending boundary to prevent advancing actions/rounds, uses native
+continuation handlers and reconciliation, and enumerates at most sixteen outcomes
+with eight successive follow-ups and sixty-four reconciliation visits per
+follow-up exploration. Quotas divide coverage between alternatives. States are
+created on demand and the final branch consumes its isolated base. Human option
+counts are unchanged. Speculative engines cannot auto-resolve unsupported forced
+choices, inspect unknown decks or read opposing hands. Unsupported branches
+receive no positive modeled result; private searches remain outside this planner.
+No authoritative card-effect, deck, card-data or native turn-timing change was made.
+
+`heuristic-replacement-followups.test.ts` adds sixteen tests: native purge and
+payment outcomes, collateral removal, paid/declined/foreign returns, Family
+Zathras discard, unaffordability, temporary payments, beneficial/harmful transfers,
+stale returns, donor choice, restart equivalence, hidden-state independence,
+chooser-only metadata, speculative capability boundaries and branch limits.
+The previous two entry-purge deferral tests now expect native settlement.
+
+Final isolated validation passed **32,720 tests / 490 files**, plus typecheck and
+all four deck-library tests. Summary:
+`validation-source/.test-results/2026-11-03T21-57-55-906Z-full-55072/summary.json`.
+`source-proof.json` verifies exact root/test/profile-source bytes. The isolated
+snapshot excludes unrelated replay/recording work. The new continuation work is
+left for review after the requested initial commit.
+
+Evidence is under `.b5-experiments/replacement-followups-2026-11-03/`. Baseline is
+the immutable preceding 0.36.0 `release-source`; candidate is `policy-source`.
+Both preserve frozen manifests and installed runtime dependencies. Windows / Node
+v26.11.1 / Intel i7-12700KF, twenty logical CPUs; fresh workers, 1,536 MiB heap
+limit, 10 ms CPU sampling, 2,500-command and 180-second bounds. Six matched cases
+reuse seeds 5101/5113, three four-player lineups and rotations 0/2; old/new run
+order alternates. Six additional candidate games use new seeds 180001/180019.
+Timing runs are sequential and do not overlap tests or other evaluation batches.
+
+- Matched old / new elapsed: **171.370s / 167.046s**
+  (**-2.52%**); CPU **193.516s /
+  189.938s** (**-1.85%**). Median paired elapsed change:
+  **-1.09%**. All six retain identical command trace
+  hashes, winners and **4,533 commands per build**. These unchanged ordinary
+  games check regression cost; they do not demonstrate stronger follow-up play.
+- Matched maximum sampled heap **143.78 / 120.32 MiB**;
+  median per-game peak **119.65 / 109.83 MiB**.
+  Maximum RSS **300.62 / 284.34 MiB**; median per-game peak
+  **258.35 / 251.92 MiB**.
+- Six additional games: **4,583 commands**, 176.712s elapsed,
+  198.875s CPU; maximum sampled heap **120.79 MiB**, RSS
+  **283.48 MiB**. These have different workloads from the matched baseline.
+- All **18 games finished**, **13,649 commands**, **zero rejections** and
+  eighteen complete CPU profiles. Eight profiled fixture bundles add **32
+  scenarios / 320 commands**, zero rejections and eight complete profiles.
+  Fixture entry actions are forced native replacements to reach the intended
+  windows; the bot controls all subsequent choices. Their source/configuration
+  labels make this separate from ordinary match evidence.
+
+Absolute times for both builds were slower than in the preceding experiment.
+The final monitor records 81 system samples, median CPU load
+23%, range 4–56%, with at least
+33.46 GiB available physical memory. The interleaved comparison
+supports no substantial ordinary-match slowdown in this sample. The small measured
+reduction is within observed run/environment variation and is not presented as a
+new optimization or a win-rate improvement. Per-game percentiles and slow-command
+contexts remain in the profiles; they are not averaged into pooled percentiles.
+
+Memory is sampled at start, every hundred match commands and finish, and at fixture
+commands/menu preparation. These are sampled process high-water figures rather
+than retained-heap/leak measurements. Renderer/GPU and input latency were not
+measured. Fixture bundles reach roughly 124.59 MiB heap / 322.73 MiB RSS in their
+shared process; that workload differs from the ordinary match workers.
+
+Retain `match-results/`, `targeted-results/`, `comparison.json`, `run-info.json`,
+`source-proof.json`, `system-samples.jsonl`, all CPU profiles, evaluation scripts,
+configuration, seeds, source manifests and validation logs. All final profiles
+are complete; none are missing or partial. Rollback is limited to this follow-up
+scoring/API/regression change, preserving the preceding a50ae10 implementation.

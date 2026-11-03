@@ -10,7 +10,7 @@ export interface ScoredAgentOption { id: string; score: number; reason: string; 
 /** First deterministic baseline. Scores are preferences, not forecasts or simulated rules. */
 export class HeuristicAgent implements DecisionAgent {
   agentType = "heuristic";
-  agentVersion = "0.36.0";
+  agentVersion = "0.37.0";
   private readonly definitions: Map<string, Pick<CardDefinition, "behaviorRefsByRuleset" | "printedAbilities" | "printedCost" | "printedRace" | "primaryType" | "boldTraits" | "printedMarks">>;
   private readonly fallback = new LegalPassAgent();
 
@@ -64,7 +64,12 @@ export class HeuristicAgent implements DecisionAgent {
   private complexReplacementScore(input:Input,quote:NonNullable<ChoiceOption["replacement"]>,plan:NonNullable<NonNullable<ChoiceOption["replacement"]>["plans"]>[number]):number {
     const view=input.observation,own=view.factions.find(f=>f.seatId===view.recipient)!,ours=plan.controllerSeat===view.recipient;
     const sign=(seat:string)=>seat===view.recipient?1:-1;
-    let value=-8-quote.influenceCost*3-8*quote.influenceCost/Math.max(1,own.availableInfluence);
+    const cost=quote.influenceCost+(plan.additionalInfluenceCost??0);
+    let value=(quote.targetRef?-8:0)-cost*3-8*cost/Math.max(1,own.availableInfluence);
+    if(cost>own.availableInfluence)return -100;
+    const assetValue=(definitionId:string)=>12+Math.min(16,Object.values(this.definitions.get(definitionId)?.printedAbilities??{}).reduce((n,v)=>n+(v??0),0));
+    for(const card of plan.returnedCards??[])value+=sign(card.seatId)*assetValue(card.definitionId);
+    for(const card of plan.removedCards??[])value-=sign(card.seatId)*assetValue(card.definitionId);
     for(const p of plan.power){value+=sign(p.seatId)*(p.after-p.before)*32;if(p.blockedBefore!==p.blockedAfter)value+=sign(p.seatId)*(p.blockedAfter?-1:1)*(50+(p.after>=view.manifest.victoryPower-2?120:0));}
     for(const p of plan.abilities)value+=sign(p.seatId)*(p.after-p.before)*3;
     for(const p of plan.marks)for(const mark of ["destiny","doom","strife","conspiracy","shadow","vorlon"] as const)value+=sign(p.seatId)*((p.after[mark]??0)-(p.before[mark]??0))*(mark==="doom"?-5:4);
@@ -1156,6 +1161,11 @@ export class HeuristicAgent implements DecisionAgent {
 
   async decide(input: Input) {
     const ranked = this.rank(input), decision = input.observation.pending!.decision!;
+    if(decision.replacementFollowup?.plans?.length){
+      const quote=decision.replacementFollowup,plan=[...quote.plans!].sort((a,b)=>this.complexReplacementScore(input,quote,b)-this.complexReplacementScore(input,quote,a))[0];
+      const option=plan.followups?.[0]?.optionId;
+      if(option && decision.options.some(o=>o.id===option))return decisionCommand(input.observation,[option]);
+    }
     if(decision.replacement?.plans?.length){
       const quote=decision.replacement,plan=[...quote.plans!].sort((a,b)=>this.complexReplacementScore(input,quote,b)-this.complexReplacementScore(input,quote,a))[0];
       const selected=(plan.selection??plan.aftermaths??[]).filter(id=>decision.options.some(o=>o.id===id));
