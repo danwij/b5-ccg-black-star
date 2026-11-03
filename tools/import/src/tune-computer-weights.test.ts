@@ -84,5 +84,9 @@ it("prefills baseline games before overlapping candidate workers and checkpoints
   expect(reports[1].worker.startedAt).toBeLessThan(reports[2].worker.completedAt);
   expect(reports[2].worker.startedAt).toBeLessThan(reports[1].worker.completedAt);
   expect(JSON.parse(readFileSync(join(dir,"checkpoint.json"),"utf8")).population.every((p:any)=>p.score===null&&!p.eligible)).toBe(true);
+  const progress=JSON.parse(readFileSync(join(dir,"progress.json"),"utf8"));
+  expect([0,1,2].map(i=>join(dir,`g0-c${i}.json`))).toContain(progress.evaluation);
+  expect(progress).toEqual(JSON.parse(readFileSync(progress.evaluation+".progress.json","utf8")));
+  for(const i of [0,1,2])expect(JSON.parse(readFileSync(join(dir,`g0-c${i}.json.progress.json`),"utf8")).evaluation).toBe(join(dir,`g0-c${i}.json`));
  }finally{rmSync(dir,{recursive:true,force:true});}
 },60000);

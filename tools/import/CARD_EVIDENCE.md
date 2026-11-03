@@ -670,3 +670,72 @@ are missing or partial. One run per case and desktop timing variability do not
 establish a guaranteed speedup or memory reduction. Rollback removes the scoped
 sponsorship quote map/helper and restores repeated menu quote calls; prior
 preview optimizations remain intact.
+
+
+### Consolidate influence-rating reconciliation (2026-11-03)
+
+`reconcileDirectRating` now captures the in-play board once, combines the direct
+character, attached-host, retained aftermath and sponsor-bonus scans for each
+faction, and skips location race/count work when the per-location bonus is zero.
+Faction iteration order, the read-only scope before each faction update, the
+minimum influence floor, applied-influence clamping and remembered applied bonus
+are unchanged. Only rating fields change during this routine, so the board list
+remains valid. No derived result is retained across faction updates or commands.
+
+Eight new regressions compare the original algorithm with the optimized routine
+for mixed effect types, blanking, neutralization, control/target changes,
+departures, uncontrolled globals and the influence floor. They compare full
+snapshots and recipient views, assert idempotence and printed fixture totals,
+and verify that a zero location bonus performs no location-race query. All
+140 focused engine tests pass.
+
+Full validation exposed a separate Windows file-write problem in the parallel
+tuning integration test. Two original full runs retained one failure each:
+`.test-results/2026-11-03T10-51-58-642Z-full-60796/` and
+`.test-results/2026-11-03T10-58-29-721Z-full-48340/`. Workers concurrently replaced
+shared `progress.json`; a subsequent focused run also encountered a transient
+lock on the single-writer checkpoint. Workers now retain individual progress
+files and send shared-progress updates over IPC to one parent writer. Windows
+EPERM/EACCES/EBUSY replacement failures retry at most eight attempts, with at
+most 450 ms total delay. Other errors and exhausted retries propagate; the old
+destination is not deleted. The parallel integration test verifies shared and
+individual progress. Six new fault-injection cases test transient recovery,
+bounded persistent failures and immediate propagation on other errors/platforms.
+All 14 focused tuning/write tests pass. This path is separate from card-match
+profiling and does not account for its performance improvement.
+
+Final unfiltered validation passes typechecking, four deck-library checks and
+all 32,500 tests in 476 files with no skipped tests. Retained report:
+`.test-results/2026-11-03T11-06-05-471Z-full-9780/summary.json`.
+
+Experiment artifacts: `.b5-experiments/direct-rating-2026-11-03/`. The measured
+candidate is frozen in `after-verified/`; `after/` is an earlier unused snapshot
+before the tuning-write fix. Original failure logs are preserved alongside
+`validation-verified.log`. The saved baseline uses the 18 complete games in
+`sponsorship-quotes-2026-11-03/after*`, with identical seeds, decks, rotations,
+limits and profiling. Baseline runtime files match the pre-change commit, and
+measured candidate runtime bytes match the workspace. `report.py` checks paired
+configuration, traces, turns, command counts and winners and writes
+`comparison.json`. All 18 games finish identically, with no rejected commands
+and complete raw profiles. Validation and evaluation batches run sequentially.
+
+Sampled inclusive reconciliation time falls from 27.053 to 9.588 seconds (64.6%).
+Total batch elapsed time falls from 385.510 to 364.586 seconds (5.4%), process CPU
+from 447.420 to 426.559 seconds (4.7%), and command application from 314.516 to
+293.988 seconds. All 18 cases are faster in this run, individually 3.4%-9.4%.
+Median per-game application p95 falls from 40.5 to 38.5 ms (not pooled); maximum
+command time is effectively unchanged at 190.5 versus 194.1 ms. Maximum sampled
+heap falls from 153.5 to 152.4 MiB and RSS from 328.2 to 322.1 MiB. Inclusive
+function timings overlap and are not additive.
+
+A fresh sequential profiled pair using `spike-case.json` retains complete raw
+profiles in `repeat-before/` and `repeat-after/`. Seed 3109/rotation 0 finishes
+with identical 901-command traces at turn 28. Elapsed time falls from 20.843 to
+19.050 seconds (8.6%), application p95 from 46.9 to 44.7 ms, maximum command
+from 113.2 to 112.4 ms. Sampled heap is 127.1 versus 127.6 MiB; RSS is 261.1
+versus 299.8 MiB. Thus memory changes are not uniformly downward. Each side has
+19 complete profiles counting the pair, with no missing or partial profiles.
+One run per case, sampled memory and desktop variability do not establish a
+latency ceiling, leak bound or guaranteed speedup. Rollback of the engine
+optimization can restore the prior reconciliation routine independently of the
+tuning file-write reliability fix.

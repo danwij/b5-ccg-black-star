@@ -67,7 +67,19 @@ function sourcesFingerprint(){
  files.push("tools/import/src/tune-computer-weights.ts","tools/import/src/compare-computer-profiles.ts","tools/import/src/computer-player-smoke.ts","tools/import/src/computer-game-cache.ts","package-lock.json");
  return hash(files.sort().map(p=>p+":"+hash(readFileSync(p,"utf8"))).join("\n"));
 }
-function atomic(path:string,data:unknown){const tmp=path+".tmp-"+process.pid;writeFileSync(tmp,JSON.stringify(data,null,2)+"\n");renameSync(tmp,path);}
+/** Windows scanners/readers can briefly deny replacement even with a single writer. */
+export function writeTuningJsonAtomic(path:string,data:unknown,platform:NodeJS.Platform=process.platform){
+ const tmp=path+".tmp-"+process.pid;writeFileSync(tmp,JSON.stringify(data,null,2)+"\n");
+ for(let attempt=0;;attempt++){
+  try{renameSync(tmp,path);return;}
+  catch(error){
+   if(platform!=="win32" || !["EPERM","EACCES","EBUSY"].includes((error as NodeJS.ErrnoException).code??"") || attempt>=7)throw error;
+   // Bounded to 450 ms total; retain the original destination on permanent failure.
+   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,Math.min(100,10*2**attempt));
+  }
+ }
+}
+const atomic=writeTuningJsonAtomic;
 export async function runTuning(config:TuneConfig,output:string){
  validateTuning(config);output=resolve(output);mkdirSync(output,{recursive:true});
  const checkpointPath=join(output,"checkpoint.json"),lock=join(output,"run.lock");
@@ -95,13 +107,19 @@ export async function runTuning(config:TuneConfig,output:string){
    const experiment:ProfileExperiment={schema:"b5.profile-experiment.v1",playersPerGame:2,candidate:profile,baseline:config.baseline,seeds:split==="tuning"?trainingSeedsForGeneration(config,state.generation):config.heldOutSeeds,decks:config.decks,policy:config.policy,limit:config.limit,budget:config.budget,split,recordCases:false,cooldownMs:config.cooldownMs};atomic(request,experiment);
    const remaining=Math.min(config.evaluationMinutes*60000,deadline-Date.now());
    const status=await new Promise<string>((done)=>{
-    let timedOut=false;
-    const child=spawn(process.execPath,[`--max-old-space-size=${config.workerHeapMB??1536}`,"--import","tsx",fileURLToPath(import.meta.url),"--evaluate",request,report,sources,String(config.maxOutputMB??128),String(config.minimumFreeMB??2048),String(config.workers??1)],{stdio:["ignore","ignore","inherit"],windowsHide:true});
+    let timedOut=false, progressFailed=false;
+    const child=spawn(process.execPath,[`--max-old-space-size=${config.workerHeapMB??1536}`,"--import","tsx",fileURLToPath(import.meta.url),"--evaluate",request,report,sources,String(config.maxOutputMB??128),String(config.minimumFreeMB??2048),String(config.workers??1)],{stdio:["ignore","ignore","inherit","ipc"],windowsHide:true});
+    // Only the parent replaces shared progress; concurrent workers own separate files.
+    child.on("message", (message: unknown) => {
+     if (!message || typeof message !== "object" || !("kind" in message) || message.kind !== "progress" || !("data" in message)) return;
+     try { atomic(join(output,"progress.json"),message.data); }
+     catch (error) { progressFailed=true; console.error(error); child.kill(); }
+    });
     active.add(child);
     if(child.pid)try{setPriority(child.pid,osConstants.priority.PRIORITY_BELOW_NORMAL);}catch{/* Resource limits still apply without priority privileges. */}
     const timer=setTimeout(()=>{timedOut=true;child.kill();},Math.max(1,remaining));
     child.once("error",()=>{clearTimeout(timer);active.delete(child);done("worker-error");});
-    child.once("exit",code=>{clearTimeout(timer);active.delete(child);done(stopping?"interrupted":timedOut?"timeout":code===0?"ok":"worker-error");});
+    child.once("exit",code=>{clearTimeout(timer);active.delete(child);done(stopping?"interrupted":timedOut?"timeout":progressFailed?"worker-error":code===0?"ok":"worker-error");});
    });
    if(status!=="ok"){
     atomic(join(output,name+".failure.json"),{status,date:new Date().toISOString()});
@@ -153,7 +171,7 @@ export async function runTuning(config:TuneConfig,output:string){
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  if(process.argv[2]==="--evaluate"){
-  const startedAt=Date.now();const config=JSON.parse(readFileSync(process.argv[3],"utf8"));const cache=process.argv[5]?new ComputerGameCache(dirname(process.argv[4]),process.argv[5]+process.version,Number(process.argv[6])*1024*1024,Number(process.argv[7])*1024*1024,(Number(process.argv[8]??1)+2)*8*1024*1024):undefined;const result=await compareProfiles(config,progress=>{const data={...progress,evaluation:process.argv[4],updatedAt:new Date().toISOString()};atomic(process.argv[4]+".progress.json",data);atomic(join(dirname(process.argv[4]),"progress.json"),data);},cache);const report={...result,worker:{pid:process.pid,startedAt,completedAt:Date.now()}};const encoded=JSON.stringify(report);if(Buffer.byteLength(encoded)>8*1024*1024)throw new Error("Evaluation report exceeds 8 MiB; refusing unbounded output.");atomic(process.argv[4],report);
+  const startedAt=Date.now();const config=JSON.parse(readFileSync(process.argv[3],"utf8"));const cache=process.argv[5]?new ComputerGameCache(dirname(process.argv[4]),process.argv[5]+process.version,Number(process.argv[6])*1024*1024,Number(process.argv[7])*1024*1024,(Number(process.argv[8]??1)+2)*8*1024*1024):undefined;const result=await compareProfiles(config,progress=>{const data={...progress,evaluation:process.argv[4],updatedAt:new Date().toISOString()};atomic(process.argv[4]+".progress.json",data);if(process.send)process.send({kind:"progress",data});else atomic(join(dirname(process.argv[4]),"progress.json"),data);},cache);const report={...result,worker:{pid:process.pid,startedAt,completedAt:Date.now()}};const encoded=JSON.stringify(report);if(Buffer.byteLength(encoded)>8*1024*1024)throw new Error("Evaluation report exceeds 8 MiB; refusing unbounded output.");atomic(process.argv[4],report);if(process.connected)process.disconnect();
  }else{
   const config=JSON.parse(readFileSync(process.argv[2],"utf8"));await runTuning(config,process.argv[3]??"tools/import/out/weight-tuning");
  }

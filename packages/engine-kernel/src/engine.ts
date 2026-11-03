@@ -15864,14 +15864,28 @@ export class Engine {
     }});
   }
   private reconcileDirectRating():void {
+    // Rating reconciliation changes faction fields, never membership of this board list.
+    const board = Object.values(this.state.instances).filter(source => this.inPlay(source));
     for(const seat of this.state.factions){
       // End the read-only scope before applying this seat's rating changes.
       const {desired, retained, sponsorBonus, locations} = withProjectionStatCache(this.state, this.deps.catalog, () => {
-        const desired=controlled(this.state,seat.seatId).filter(source=>this.inPlay(source) && this.behavior(source)?.character?.directInfluenceRatingBonus && !this.hostTextBlanked(source)).reduce((sum,source)=>sum+(this.behavior(source)?.character?.directInfluenceRatingBonus??0),0)+Object.values(this.state.instances).filter(source=>this.inPlay(source) && !source.neutralized && this.behavior(source)?.enhancement?.hostControllerInfluence && !this.hostTextBlanked(source) && source.attachedTo && this.state.instances[source.attachedTo]?.controllerSeat===seat.seatId && this.inPlay(this.state.instances[source.attachedTo])).reduce((sum,source)=>sum+(this.behavior(source)?.enhancement?.hostControllerInfluence??0),0);
-        const retained=Object.values(this.state.instances).filter(source=>this.inPlay(source) && this.behavior(source)?.aftermath?.benefitSettlement==="rise" && !this.hostTextBlanked(source) && this.factionEnhancementTargets(source).includes(seat.seatId)).reduce((sum,source)=>sum+(source.aftermathInfluenceAmount??0),0);
-        const sponsorBonus=Object.values(this.state.instances).filter(c=>this.inPlay(c) && c.controllerSeat===seat.seatId && this.behavior(c)?.enhancement?.directSponsorRatingBonus && !this.hostTextBlanked(c)).reduce((n,c)=>n+(this.behavior(c)?.enhancement?.directSponsorRatingBonus??0),0);
-        const locations=activeAgendaPolicies(this.state,seat.seatId,this.deps.catalog).reduce((n,e)=>n+(e.directRatingPerOwnRaceLocation??0),0)*controlled(this.state,seat.seatId).filter(c=>this.inPlay(c) && this.def(c).primaryType==="location" && this.race(c)===seat.race).length;
-        return {desired, retained, sponsorBonus, locations};
+        let characterBonus = 0, hostBonus = 0, retained = 0, sponsorBonus = 0;
+        for (const source of board) {
+          const behavior = this.behavior(source), own = source.controllerSeat === seat.seatId;
+          const character = own && !source.uncontrolledGlobal && behavior?.character?.directInfluenceRatingBonus;
+          const host = source.attachedTo ? this.state.instances[source.attachedTo] : undefined;
+          const attached = !source.neutralized && behavior?.enhancement?.hostControllerInfluence && host && host.controllerSeat === seat.seatId && this.inPlay(host);
+          const rise = behavior?.aftermath?.benefitSettlement === "rise";
+          const sponsored = own && behavior?.enhancement?.directSponsorRatingBonus;
+          if (!(character || attached || rise || sponsored) || this.hostTextBlanked(source)) continue;
+          if (character) characterBonus += character;
+          if (attached) hostBonus += behavior!.enhancement!.hostControllerInfluence!;
+          if (rise && this.factionEnhancementTargets(source).includes(seat.seatId)) retained += source.aftermathInfluenceAmount ?? 0;
+          if (sponsored) sponsorBonus += sponsored;
+        }
+        const perLocation = activeAgendaPolicies(this.state,seat.seatId,this.deps.catalog).reduce((n,e)=>n+(e.directRatingPerOwnRaceLocation??0),0);
+        const locations = perLocation === 0 ? 0 : perLocation * controlled(this.state,seat.seatId).filter(c=>this.inPlay(c) && this.def(c).primaryType==="location" && this.race(c)===seat.race).length;
+        return {desired: characterBonus + hostBonus, retained, sponsorBonus, locations};
       });
       const delta=desired+retained+sponsorBonus+locations-(seat.directRatingBonusApplied??0);
       if(delta){seat.influenceRating=Math.max(3,seat.influenceRating+delta);seat.appliedInfluence=Math.min(seat.appliedInfluence,seat.influenceRating);}
