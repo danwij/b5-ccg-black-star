@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { spawn } from "node:child_process";
 import { catalogMap } from "@b5/card-catalog";
 import { HeuristicAgent, runSeatAgents } from "@b5/engine-kernel";
-import type { DecisionAgent } from "@b5/rules-api";
+import type { DecisionAgent, PublicCard } from "@b5/rules-api";
 import { createMultiplayerMatch, type MultiplayerCase } from "./computer-player-multiplayer";
 import { CardMatchProfiler, summarizeMatchProfiles, type MatchProfile } from "./card-match-profile";
 
@@ -21,11 +21,22 @@ export interface CardSample {
   handUnmodeledDecisions?: number;
   handAtEnd?: number;
   handReasons?: Record<string, number>;
+  searchOfferedDecisions?: number;
+  searchSelectedDecisions?: number;
+  directPlayEntries?: number;
 }
 export interface CardMatchResult {
   spec: MultiplayerCase; status: string; turn: number; commands: number; rejected: number;
   error?: string; winners: string[]; cards: CardSample[]; elapsedMs: number; traceHash: string;
   profile?: MatchProfile;
+}
+
+/** Action IDs identify the incoming replacement in segment three, not the old host. */
+export function cardActionSource(id: string, visible: ReadonlyMap<string, PublicCard>): PublicCard | undefined {
+  const [action, first, second] = id.split(":");
+  if (!["play", "sponsor", "replace", "declare", "activate", "support", "oppose", "attack", "assist", "drakh",
+    "aftermath", "fleet-aftermath", "reveal", "promote", "heal", "repair", "drakh-pawn-conflict", "declare-table-agenda", "lead"].includes(action)) return undefined;
+  return visible.get(action === "replace" ? second : first);
 }
 
 /** Both seats' telemetry is an offline artifact, never input to another controller. */
@@ -75,7 +86,7 @@ export async function collectCardMatch(spec: MultiplayerCase, limit: number, opt
             row = { seat: view.recipient, deck: spec.decks[Number(view.recipient.split("-")[1]) - 1], definitionId: id,
               name: catalog.get(id)?.name ?? id, seenInHand: false, offeredDecisions: 0, selectedDecisions: 0,
               unmodeledDecisions: 0, positiveDecisions: 0, firstSeenTurn: view.turn, actions: {},
-              handTurns: 0, handOfferedDecisions: 0, handSelectedDecisions: 0, handUnmodeledDecisions: 0, handAtEnd: 0, handReasons: {} };
+              handTurns: 0, handOfferedDecisions: 0, handSelectedDecisions: 0, handUnmodeledDecisions: 0, handAtEnd: 0, handReasons: {}, searchOfferedDecisions: 0, searchSelectedDecisions: 0, directPlayEntries: 0 };
             rows.set(key, row);
           }
           return row;
@@ -89,17 +100,31 @@ export async function collectCardMatch(spec: MultiplayerCase, limit: number, opt
         // payment contributor is not evidence that we chose to play that card.
         const offered = new Map<string, typeof ranked>();
         for (const option of ranked) {
-          const action = option.id.split(":")[0];
-          if (!["play", "sponsor", "declare", "activate", "support", "oppose", "attack", "assist", "drakh",
-            "aftermath", "fleet-aftermath", "reveal", "promote", "heal", "repair", "drakh-pawn-conflict", "declare-table-agenda", "lead"].includes(action)) continue;
-          const source = visible.get(option.id.split(":")[1]);
+          const source = cardActionSource(option.id, visible);
           if (!source?.definitionId || source.controllerSeat !== view.recipient) continue;
           const group = offered.get(source.definitionId) ?? [];
           group.push(option); offered.set(source.definitionId, group);
         }
         const selected = (choice.command.args.optionIds ?? []) as string[];
         const freeSource = choice.command.kind === "freeCharacterEntry" && typeof choice.command.args.actionId === "string" ? visible.get(choice.command.args.actionId.split(":")[2]) : undefined;
+        const search = view.pending?.decision?.cardSearch;
         pending = () => {
+          // Search acquisition is distinct from use; a direct entry never visited hand.
+          const searched = new Map<string, string[]>();
+          for (const candidate of search?.candidates ?? []) {
+            const ids = searched.get(candidate.definitionId) ?? [];
+            ids.push(candidate.optionId); searched.set(candidate.definitionId, ids);
+          }
+          for (const [id, ids] of searched) {
+            const row = sample(id); row.searchOfferedDecisions!++;
+            const count = ids.filter(id => selected.includes(id)).length;
+            if (count) {
+              row.searchSelectedDecisions!++;
+              const action = search!.destination === "play" ? "search-play" : "search-hand";
+              row.actions[action] = (row.actions[action] ?? 0) + count;
+              if (search!.destination === "play") row.directPlayEntries! += count;
+            }
+          }
           if(freeSource?.definitionId && freeSource.controllerSeat===view.recipient){const row=sample(freeSource.definitionId);row.offeredDecisions++;row.selectedDecisions++;row.handOfferedDecisions!++;row.handSelectedDecisions!++;row.actions["sponsor"]=(row.actions["sponsor"]??0)+1;}
           for (const [id, options] of offered) {
             const row = sample(id); row.offeredDecisions++;
@@ -107,7 +132,7 @@ export async function collectCardMatch(spec: MultiplayerCase, limit: number, opt
             if (options.every(o => o.reason.startsWith("Unmodeled"))) row.unmodeledDecisions++;
             const used = options.filter(o => selected.includes(o.id));
             if (used.length) row.selectedDecisions++;
-            const handOptions = options.filter(o => visible.get(o.id.split(":")[1])?.zone === "hand");
+            const handOptions = options.filter(o => cardActionSource(o.id, visible)?.zone === "hand");
             if (handOptions.length) {
               row.handOfferedDecisions!++;
               if (handOptions.some(o => selected.includes(o.id))) row.handSelectedDecisions!++;
@@ -140,7 +165,7 @@ export function unplayedCardInvestigations(games: CardMatchResult[]) {
     measuredHandGames: number; maxObservedHandTurns: number; unmodeledOffers: number; offeredButUnselected: number;
     gamesWithoutObservedOffer: number; reasons: Record<string, number> }>();
   for (const game of games) for (const row of game.cards) {
-    const played = row.handSelectedDecisions ?? ["play", "sponsor", "declare", "aftermath", "fleet-aftermath", "drakh"].reduce((sum, action) => sum + (row.actions[action] ?? 0), 0);
+    const played = row.handSelectedDecisions ?? ["play", "sponsor", "declare", "aftermath", "fleet-aftermath", "drakh", "replace"].reduce((sum, action) => sum + (row.actions[action] ?? 0), 0);
     if (!row.seenInHand || played > 0 || row.handTurns !== undefined && row.handTurns < 3) continue;
     const key = `${row.deck}|${row.definitionId}`;
     const flag = flags.get(key) ?? { deck: row.deck, definitionId: row.definitionId, name: row.name, games: 0,
@@ -164,8 +189,11 @@ export function summarizeCardMatches(games: CardMatchResult[]) {
     const total = cards.get(key) ?? { ...row, seat: "all", seenInHand: false, offeredDecisions: 0, selectedDecisions: 0,
       positiveDecisions: 0, unmodeledDecisions: 0, actions: {}, gamesSeen: 0, completedGamesSeen: 0, gamesWon: 0, gamesUsed: 0,
       handMeasurementGames: 0, handTurns: undefined, handOfferedDecisions: undefined, handSelectedDecisions: undefined,
-      handUnmodeledDecisions: undefined, handAtEnd: undefined, handReasons: undefined };
-    total.gamesSeen++; if (row.selectedDecisions) total.gamesUsed++;
+      handUnmodeledDecisions: undefined, handAtEnd: undefined, handReasons: undefined,
+      searchOfferedDecisions: undefined, searchSelectedDecisions: undefined, directPlayEntries: undefined };
+    total.gamesSeen++; if (row.selectedDecisions || row.directPlayEntries) total.gamesUsed++;
+    for (const key of ["searchOfferedDecisions", "searchSelectedDecisions", "directPlayEntries"] as const)
+      if (row[key] !== undefined) total[key] = (total[key] ?? 0) + row[key];
     if (game.status === "finished" && !game.rejected) { total.completedGamesSeen++; if (game.winners.includes(row.seat)) total.gamesWon++; }
     total.seenInHand ||= row.seenInHand;
     if (row.handTurns !== undefined) {
@@ -214,7 +242,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     const games: CardMatchResult[] = [];
     const provenance = { node: process.version, agentVersion: new HeuristicAgent(catalogMap().values()).agentVersion,
       frozenManifestHash: createHash("sha256").update(readFileSync("frozen-run.json")).digest("hex"), profiling: config.profiling !== false, cpuSamplingIntervalUs: config.profiling === false ? null : 10000 };
-    const save = () => writeFileSync(resolve(directory, "summary.json"), JSON.stringify({ schema: "b5.card-evidence.v1", config, provenance, evaluated: games.length,
+    const save = () => writeFileSync(resolve(directory, "summary.json"), JSON.stringify({ schema: "b5.card-evidence.v2", config, provenance, evaluated: games.length,
       ...summarizeCardMatches(games), games: games.map(({ cards, ...game }) => game) }, null, 2));
     save();
     for (const [index, spec] of config.cases.entries()) {

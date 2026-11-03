@@ -945,3 +945,264 @@ warrant separate attribution before larger changes. Rollback of this pass can
 restore the three engine queries, owner/controller/leader/active-source scans
 and two fleet-aura loops from attachment-memory/after, independently of prior
 attachment-query optimizations.
+
+
+### Card-policy investigation after 300 evidence matches — 2026-11-03
+
+Evidence batch: `.b5-experiments/card-weight-evidence-2026-11-03/` (300 finished
+games, 240,951 accepted commands, no rejects; all 300 profiles complete).
+Root-cause artifacts: `.b5-experiments/card-policy-investigation-2026-11-03/`:
+`findings.json`, diagnostic `replay.mjs`, and eight `replay-*/investigation.json`
+reports with raw CPU profiles and memory measurements. Seven distinct training
+cases were replayed; one case was rerun with additional replacement probes.
+All eight finish with identical original command trace hashes and no rejects.
+No runtime, policy, deck, rules or weight changes were made. Held-out seeds
+5209/5227 remain untouched. Offline engine checks never enter bot observations;
+extra diagnostic work means these timings are not performance benchmarks.
+
+Confirmed correction to the initial review: the collector's source-action
+allowlist omits `replace`. Moreover `replace:oldTarget:newCard` places the hand
+source in the third segment, unlike most recorded actions. In seed 5101's
+home-deck lineup, rotation 2, Alyt Neroon is legally offered at turn 11 and Prime
+Minister Refa at turn 18. Both score -20 as unmodeled actions. Their zero recorded
+offers were therefore a telemetry gap plus a missing replacement policy, not
+proof of unmet requirements. Direct search-to-play entry is another distinction:
+Thought Police enters play through Father's search even though normal hand-play
+telemetry records no sponsorship. Do not infer card usage solely from gamesUsed
+or handSelectedDecisions; distinguish entry routes and subsequent activations.
+
+Administrator Drake is a different case. Father search selects him at score 67,
+ahead of Kelsey/Bruder/Reprogrammer at 61, with only one Conspiracy mark. Search
+valuation checks printed abilities and price, not his four-mark requirement.
+In both seed-5101 rotations of the coalition/Psi/Drakh/Human lineup he stays
+unsponsorable; effective marks stay 1-2 in rotation 0 and 1 in rotation 2.
+The engine's no-offer behavior is correct. Be Seeing You and The Badge & The
+Gloves, which could develop the mark supply, themselves score -20 as unmodeled.
+Search needs entry-eligibility context, distinguishing direct play from cards
+taken to hand and preserving useful near-term prerequisite planning.
+
+Thought Police is correctly chosen by the search at turn 6 (score 110) and
+enters play. However opposition scoring values denial only when a rival is
+near victory; it has no term for Thought Police's own permanent-power trigger.
+Legal opposition to rivals at power 10/13 scores -10. This confirms the missing
+valuation, not that an individual opposition would guarantee a won reward.
+
+Control conflicts: direct probes return zero conflictReward for Attacking
+Pawns, Forced Impairment, Sponsor Rebels, Telepathic Scan, Blackmail and Psi
+Attack. Replays show legal declarations at -10 and subsequent decline. The
+shared reward helper also feeds recruitment, reserve-conflict and support
+estimates, so the blind spot propagates beyond declaration. Value removal,
+blanking, rebellion, inspection, sustained disable and conditional income
+against public context rather than assigning all control cards a flat bonus.
+
+Additional confirmed omissions: Warrior Caste's characterAbilityAuras do not
+match the group's supported abilityAura branch; Psi Corps Intelligence,
+Personal Protection, The Badge & The Gloves, Be Seeing You and Diplomatic
+Advantage fall through at -20. There is no dedicated aftermath scorer. Growth
+in Chaos and Servants of Order are valued for sponsorship but not their actual
+activations (observed at -20). Model benefits, drawbacks, duplicates, costs and
+target selection before weight fitting.
+
+Silver Tongue uses event.abilityTrade with empty generic ops. The generic
+reward function values neither its Diplomacy boost nor its costs/penalties,
+leaving it at -10. The rare recorded play was also reproduced: seed 5333,
+primary lineup, rotation 0, turn 12 selects it at -10 through mandatory fallback
+when no pass option is available. That play is not evidence of partial effect
+understanding. Conversely Not Meant to Be scored +22 and was played in a
+representative seed-5101 game; its low usage alone does not establish a bad
+weight. Investigate specific reversal counterfactuals before increasing it.
+
+Recommended order: fix replacement/direct-entry telemetry; make searches
+eligibility-aware and add core control/agenda valuation; cover the targeted
+group/aftermath/event/activation families; then tune on paired training cases
+and validate on held-out seeds. The existing weight layer deliberately returns
+all non-positive scores unchanged, so multiplier fitting cannot repair these
+negative-score gaps. No strength improvement is claimed until changes are
+implemented and evaluated. Full existing test suite was not rerun because this
+investigation changes only documentation and offline diagnostic artifacts.
+
+
+### Telemetry, search prerequisites and control policy — 2026-11-03
+
+Agent 0.29.0; runtime frozen in
+`.b5-experiments/card-policy-fixes-2026-11-03/policy-source-final/`.
+This pass changes controller preferences and authorized decision metadata, not
+card effects, decks or fitted weight multipliers.
+
+Telemetry schema `b5.card-evidence.v2` attributes `replace:old:new` to the new
+hand card. It records search offers/selections separately from hand plays,
+and `directPlayEntries` distinguishes direct search-to-play entry from a card
+acquired into hand. Direct entries count toward gamesUsed; mere acquisitions
+do not. New counters remain absent for legacy rows rather than being imputed.
+Six telemetry-only replays matched the original command trace hashes exactly.
+The repaired records include Alyt Neroon/Prime Minister Refa replacement offers
+and Thought Police's direct entry through Father.
+
+Searches now receive chooser-only sponsorship prerequisite previews from the
+engine's existing checks, including effective mark requirements. These are
+current requirements, not an affordability or entry-method guarantee. No quote
+is emitted with concealed in-play sources. Direct-to-play choices retain their
+existing authorized eligibility. A mark shortfall reduces acquisition value;
+mandatory searches retain the best-ranked candidate even if every score is
+negative, while optional searches may still decline.
+
+Control valuation covers Attacking Pawns, Forced Impairment, Sponsor Rebels,
+Telepathic Scan, Blackmail and Psi Attack. Declaration and target selection use
+shared engine target queries, public assets/hand counts, public defensive
+strength, effect margins and costs. Blanking is not valued as printed-ability
+removal; Blackmail does not assume its victim selects the best outcome for us.
+The removal margin and conditional income margin are exposed for participation
+scoring. Hate Crime is deliberately excluded because its additional outcome
+cost is not valued here.
+
+Thought Police opposition now values a reachable initiator loss and at least
+half of all opposition, using current engine-calculated contributions. It
+preserves readiness once the reward is covered or unreachable and prices own
+conflict opportunity. Merely preventing a printed reward is not treated as
+making the initiator lose. Concealed/multiside states remain unquoted, and a
+blanked agenda does not qualify.
+
+Validation: `.test-results/2026-11-03T14-37-13-886Z-full-52688/summary.json` — typecheck, all four deck-library tests and
+32,525 Vitest tests in 479 files passed. New regression cases cover
+replacement attribution, direct-entry accounting, search privacy/prerequisites,
+mandatory negative choices, legal control targeting, unfavorable defense,
+unknown/friendly targets and Thought Police loss/share/readiness boundaries.
+An older exact-shape search assertion was updated to include the new preview.
+
+Profiled evidence: six matched training cases before/after, plus four held-out
+Psi/coalition/Drakh/Human cases on seeds 5209/5227 with rotations 0/2. All 16 games
+finished with zero rejects/timeouts and complete CPU profiles. Training seeds
+5101/5113 and all three prior lineups/seat orders are retained in `training.json`.
+Held-out seeds were evaluated only after policy freezing; they are now consumed
+validation cases. Every game ran sequentially, separately from test execution,
+with a 2,500-command cap, 180-second wall timeout and profiling enabled.
+
+Same-case training workload: 3,405 → 4,567 commands;
+profiled match elapsed 68.7 → 135.3 s;
+CPU 84.0 → 158.6 s.
+Mean apply-command time 15.67 → 23.25 ms;
+maximum 155.1 → 194.0 ms.
+Sampled peak heap 122.1 → 148.7 MiB;
+RSS 266.6 → 302.4 MiB.
+Held-out games used 1,856 commands and peaked at
+109.6 MiB heap / 319.8 MiB RSS.
+Memory is sampled at start, every 100 commands and finish; these are sampled
+process peaks, not retained-heap or allocation measurements. Changed decisions
+produce different games, so these numbers are workload evidence, not a speedup
+or competitive-strength estimate.
+
+Retained artifacts: `run-info.json`, frozen manifests, configurations,
+`telemetry-results/`, `policy-results/`, `held-out-results/`, raw `.cpuprofile`
+files, `comparison.json`, `compare.py`, `held-out.mjs`, and validation logs under
+`.b5-experiments/card-policy-fixes-2026-11-03/`. An intermediate frozen source
+was not evaluated; final evaluation uses `policy-source-final` exclusively.
+Remaining work includes replacement scoring and the separately identified
+unmodeled group/event/aftermath/activation families before weight tuning.
+
+Observed behavior in the six matched cases: Father selected Kelsey twice instead
+of Drake; control declarations rose from 0 to 22 (Attacking Pawns 6, Forced
+Impairment 10, Sponsor Rebels 2, Telepathic Scan 2, Psi Attack 2). Blackmail
+was covered by regression fixtures but had no observed offer in this sample.
+The longest new case ran 37 turns / 1,207 commands / 56.0 s versus 27 turns /
+818 commands / 14.6 s. Its CPU samples remain concentrated in engine work,
+cloning, participation and attachment/blanking queries. Combined telemetry
+ranking and controller decision time was 1.52 s across all six new games,
+about 1.1% of their elapsed time. This does not isolate metadata overhead from
+the changed boards; an equal-command replay would be needed for that claim.
+All 16 raw CPU files were verified to contain samples; hashes and counts are
+retained in `profile-verification.json`.
+
+
+## Replacement, agenda activation and conspiracy development policy (2026-11-03)
+
+Heuristic agent 0.30.0 adds the next policy families without changing card rules,
+deck lists or learned weights. Evidence is retained under
+`.b5-experiments/replacement-agenda-marks-2026-11-03/`.
+
+- Alyt Neroon and Prime Minister Refa: score automatic own-character replacement
+  using the engine's exact influence price, native title/trait qualification for
+  the submitted recruitment plan, permanent printed ability improvement, and
+  the loss of leadership or current conflict commitments. Retained marks and
+  attachments are not counted as fresh gains. Hidden attachments, blocked mark
+  transfer and sustained abilities make the quote conservative. Other replacement
+  families, optional transfers and foreign replacements remain unmodeled.
+- Growth in Chaos: use the native faction-mark amount and derived fleet Military
+  change through an existing leader. A short-lived shallow state overlay respects
+  leadership caps, damage, fleet modifiers and ignored leadership; it does not
+  clone a whole match. Only a reachable conflict reward justifies activation.
+- Servants of Order: value a possible acquisition against mark reserves, completed
+  agenda-power pairs, submitted deck prerequisites and hand size. Decline an empty
+  deck or an expensive mark loss. The preview never reports whether a matching
+  hidden card exists, or its position. Mandatory mark payment preserves the ranking
+  even if all offered choices have negative scores.
+- The Badge & The Gloves and Be Seeing You: quote legal own hosts, actual
+  host-specific sponsorship prices/rotating sponsors, and native faction mark
+  totals. Value progress toward held and submitted sponsorship/entry prerequisites,
+  including Administrator Drake's conspiracy gate. Follow through into host and
+  aftermath-target prompts. Be Seeing You's optional income veto is not an
+  automatic future-income penalty. Conspiracy gains do not incur elder escalation.
+- New previews are withheld when concealed in-play cards could affect them.
+  The agent continues to receive only seat observations and public definitions.
+
+Validation:
+
+- Full validation passed: typecheck, 4 deck-library tests and **32,534 Vitest tests**
+  across 480 files, with four workers. Authoritative report:
+  `.test-results/2026-11-03T15-07-22-050Z-full-57244/summary.json`.
+- The three focused policy files passed all 30 tests, including nine new tests for
+  native payments/entries/transfers, ignored leadership, unreachable margins,
+  mark-power preservation, empty decks, hidden-information boundaries, mark gates,
+  and legal target follow-through. An initial validation stopped at a test-only
+  phase-name type error; that was corrected before the successful full run.
+- Runtime sources stayed unchanged throughout the successful full suite and
+  evaluations. `final-source-verification.json` confirms the frozen runtime matches
+  the working runtime. `after-source/` was an unused intermediate snapshot.
+
+Reproducible profiled evaluation:
+
+- Baseline: prior 0.29.0 `../card-policy-fixes-2026-11-03/policy-source-final/`.
+  All six replay trace hashes match the earlier 0.29.0 results.
+- Final policy: `final-source/`. `training.json` replays the same six configurations,
+  seeds 5101/5113 and the same rotations. Baseline and final batches ran sequentially.
+- Held-out validation: seeds 6209 and 6227, three lineups each, rotations 0 and 2
+  respectively; six games in `held-out-results/`, launched by `held-out.mjs`.
+- All **18 games** (6 baseline, 6 matched final, 6 held-out final) finished with
+  zero rejected commands. All 18 CPU profiles are complete and parseable; no missing
+  or partial profiles. Retain `profile-verification.json`, raw `.cpuprofile` files,
+  per-game phase timings/resource samples, configs, manifests and `run-info.json`.
+- Node v26.11.1, CPU sampling every 10 ms, worker heap limit 1536 MiB. Memory sampled
+  at start, every 100 commands and finish. Full validation and final evaluations
+  did not overlap.
+
+Matched-six measurements (before → after):
+
+- Commands: 4,567 → 4,525; elapsed: 106.52 → 93.30 s;
+  CPU: 127.34 → 113.31 s.
+- Apply mean/max: 18.288/136.474 →
+  16.264/126.695 ms.
+  Projection mean/max: 3.918/22.080 →
+  3.353/12.630 ms.
+- Peak sampled heap: 147.91 → 150.27 MiB;
+  median per-game peak heap: 109.32 → 105.43 MiB.
+- Peak sampled RSS: 301.84 → 310.09 MiB;
+  median per-game peak RSS: 242.64 → 252.65 MiB.
+- Ranking plus deciding totaled 1.109 s,
+  about 1.19% of elapsed time.
+
+The held-out six used 4,690 commands, 91.61 s elapsed and
+113.41 s CPU; peak sampled heap 126.63 MiB and RSS
+334.96 MiB. Maximum apply time was 79.369 ms.
+
+Behavior evidence and limits:
+
+- Matched replays changed Alyt Neroon from zero replacements to two, Prime Minister
+  Refa from zero to one, and Be Seeing You from zero aftermath plays to two.
+- Held-out games added one Refa replacement, one Badge & Gloves sponsorship and
+  two Be Seeing You aftermath plays.
+- Neither agenda activated in these twelve final-policy games. Positive activation
+  and refusal behavior is verified by the native focused tests, not by a claim of
+  naturally occurring match coverage. Administrator Drake was not recruited.
+- Policy changes alter trajectories and board workloads: the lower elapsed time
+  is **not an isolated optimization speedup**. Sampled memory is not an allocation,
+  retained-heap or leak measurement. This small self-play sample establishes legality,
+  completion and policy exercise; it does not establish competitive strength.

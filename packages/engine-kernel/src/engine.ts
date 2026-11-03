@@ -2337,7 +2337,7 @@ export class Engine {
     const seatId = seats[this.state.cursor];
     const extra=faction(this.state,seatId).conflictDeclared && this.extraCardConflictAvailable(seatId);
     const open=this.openConflictDeclarations();
-    const options = [{ id: "decline", label: "Decline to declare a conflict" }];
+    const options: ChoiceOption[] = [{ id: "decline", label: "Decline to declare a conflict" }];
     for(const source of controlled(this.state,seatId))if(this.canDeclareFromDeck(seatId,source))options.push({id:`declare-deck:${source.id}:${source.entryGeneration}`,label:`Rotate ${this.def(source).name}: initiate the first conflict in your deck`});
     for (const card of this.hand(seatId)) {
       if(faction(this.state,seatId).conflictDeclared && !extra && !open)continue;
@@ -2354,7 +2354,7 @@ export class Engine {
       if (behavior?.conflict?.requireFreeTradeBetweenIsaMembers && !this.isaTradeAdmission())continue;
       if(behavior?.conflict && !this.isaDeclarationAllowed(seatId,behavior.conflict.conflictType,behavior.id))continue;
       if(behavior?.conflict && ((behavior.conflict.targetFaction && !activeFactions(this.state).some(f=>this.factionConflictTargetLegal(seatId,f,behavior.conflict!.targetFaction!,{type:behavior.conflict!.conflictType,behaviorId:behavior.id}))) || (behavior.conflict.targetAssetTypes && !Object.values(this.state.instances).some(c=>this.conflictAssetLegal(seatId,c,behavior.conflict)))))continue;
-      if (behavior?.conflict && this.identityAllows(this.def(card)) && !this.activeTurnRules("no-conflicts").length) options.push({ id: `declare:${card.id}`, label: `Declare ${this.def(card).name}` });
+      if (behavior?.conflict && this.identityAllows(this.def(card)) && !this.activeTurnRules("no-conflicts").length) options.push({ id: `declare:${card.id}`, label: `Declare ${this.def(card).name}`, targetRefs: this.controlConflictTargetRefs(seatId, card) });
     }
     if((!faction(this.state,seatId).conflictDeclared || open) && (!extra || open) && !this.activeTurnRules("no-conflicts").length)for(const source of Object.values(this.state.instances))if(this.generatedDiscardTypes(seatId,source).length)options.push({id:`declare-discard:${source.id}:${source.entryGeneration}`,label:`Declare a conflict to discard ${this.def(source).name}`});
     if((!faction(this.state,seatId).conflictDeclared || open) && (!extra || open) && !this.activeTurnRules("no-conflicts").length)for(const source of controlled(this.state,seatId,"agenda"))if(this.canDeclareAgainstFirstOnes(seatId,source))for(const target of ["shadow","vorlon"])options.push({id:`declare-first-one:${source.id}:${source.entryGeneration}:${target}`,label:`Declare a Military conflict against the ${target==="shadow"?"Shadows":"Vorlons"}`});
@@ -2735,13 +2735,9 @@ export class Engine {
     this.promptConflict();
   }
 
-  private promptLocationConflictTarget(
-    actor: string,
-    partial: Parameters<Engine["addConflict"]>[0],
-    gate: NonNullable<NonNullable<Behavior["conflict"]>["targetLocation"]>,
-  ): void {
+  private locationConflictTargets(actor: string, partial: Parameters<Engine["addConflict"]>[0], gate: NonNullable<NonNullable<Behavior["conflict"]>["targetLocation"]>): ChoiceOption[] {
     const actorRace = faction(this.state, actor).race;
-    const options = Object.values(this.state.instances)
+    return Object.values(this.state.instances)
       .filter((card) => {
         if (this.def(card).primaryType !== "location") return false;
         if(partial.type==="military" && this.blockedMilitary(actor,card.controllerSeat))return false;
@@ -2753,6 +2749,14 @@ export class Engine {
         return true;
       })
       .map((card) => ({ id: `loc-target:${card.id}`, label: this.def(card).name }));
+  }
+
+  private promptLocationConflictTarget(
+    actor: string,
+    partial: Parameters<Engine["addConflict"]>[0],
+    gate: NonNullable<NonNullable<Behavior["conflict"]>["targetLocation"]>,
+  ): void {
+    const options = this.locationConflictTargets(actor, partial, gate);
     if (options.length === 0) throw new Error("There is no legal location target for that conflict.");
     this.prompt(this.choice({
       chooserSeat: actor,
@@ -2853,13 +2857,17 @@ export class Engine {
     this.promptConflict();
   }
 
-  private promptAnyInPlayConflictTarget(actor: string, partial: Parameters<Engine["addConflict"]>[0]): void {
-    const options = Object.values(this.state.instances)
+  private anyInPlayConflictTargets(actor: string, partial: Parameters<Engine["addConflict"]>[0]): ChoiceOption[] {
+    return Object.values(this.state.instances)
       .filter((card) => {
         if (card.zone !== "support" && card.zone !== "innerCircle" && card.zone !== "agenda") return false;
         return this.conflictAssetLegal(actor,card,getBehavior(partial.behaviorId)?.conflict);
       })
       .map((card) => ({ id: `any-play-target:${card.id}`, label: card.faceDown && this.def(card).primaryType==="agenda"?"Face-down agenda":this.def(card).name }));
+  }
+
+  private promptAnyInPlayConflictTarget(actor: string, partial: Parameters<Engine["addConflict"]>[0]): void {
+    const options = this.anyInPlayConflictTargets(actor, partial);
     if (options.length === 0) throw new Error("There is no legal in-play target for that conflict.");
     this.prompt(this.choice({
       chooserSeat: actor,
@@ -2907,14 +2915,10 @@ export class Engine {
     this.promptConflict();
   }
 
-  private promptCharacterConflictTarget(
-    actor: string,
-    partial: Parameters<Engine["addConflict"]>[0],
-    conflictBehavior: NonNullable<Behavior["conflict"]>,
-  ): void {
+  private characterConflictTargets(actor: string, partial: Parameters<Engine["addConflict"]>[0], conflictBehavior: NonNullable<Behavior["conflict"]>): ChoiceOption[] {
     const gate = conflictBehavior.targetCharacter;
     if (!gate) throw new Error("Character conflict target missing.");
-    const options = Object.values(this.state.instances)
+    return Object.values(this.state.instances)
       .filter((card) => {
         if (this.def(card).primaryType !== "character") return false;
         if(gate.notAmbassador && faction(this.state,card.controllerSeat).ambassadorInstanceId===card.id)return false;
@@ -2928,6 +2932,14 @@ export class Engine {
         return true;
       })
       .map((card) => ({ id: `char-target:${card.id}`, label: this.def(card).name }));
+  }
+
+  private promptCharacterConflictTarget(
+    actor: string,
+    partial: Parameters<Engine["addConflict"]>[0],
+    conflictBehavior: NonNullable<Behavior["conflict"]>,
+  ): void {
+    const options = this.characterConflictTargets(actor, partial, conflictBehavior);
     if (options.length === 0) throw new Error("There is no legal character target for that conflict.");
     this.prompt(this.choice({
       chooserSeat: actor,
@@ -3300,7 +3312,7 @@ export class Engine {
         const sponsorshipQuotes = quotes.filter(quote => this.sponsorAffordable(seat, card, quote.source, quote.cost))
           .map(quote => ({sponsorRef: quote.source.id, cost: Number(quote.cost)}));
         if (factionMaySponsor && typeof factionQuote === "number" && this.sponsorPayable(seat, definition, factionQuote) <= spendable(seat)) sponsorshipQuotes.push({ sponsorRef: "faction", cost: factionQuote });
-        options.push({ id: `sponsor:${card.id}`, sponsorshipQuotes, label: `Sponsor ${definition.name} for ${cost} influence.${this.factionMaySponsor(seat, card) ? " No character rotates." : " Sponsor rotates."}` });
+        options.push({ id: `sponsor:${card.id}`, sponsorshipQuotes, markDevelopmentChoices: this.attachedMarkPreviews(seatId, card), label: `Sponsor ${definition.name} for ${cost} influence.${this.factionMaySponsor(seat, card) ? " No character rotates." : " Sponsor rotates."}` });
       }
       if (behavior?.event && this.eventPlayLegal(seatId, card)) {
         // Match the execution target gate; an empty reversal menu is not a legal action.
@@ -3386,11 +3398,13 @@ export class Engine {
         if (target.controllerSeat===seatId && this.canFreeReplace(target, replacement)) {
           options.push({
             id: `replace-free:${target.id}:${replacement.id}`,
+            replacement: this.replacementPreview(seatId, target, replacement, true),
             label: `Replace ${this.def(target).name} with ${this.def(replacement).name} for free.`,
           });
         } else if (this.canNamedReplace(target, replacement)) {
           options.push({
             id: `replace:${target.id}:${replacement.id}`,
+            replacement: this.replacementPreview(seatId, target, replacement, false),
             label: `Replace ${this.def(target).name} with ${this.def(replacement).name}${this.replacementInfluenceCost(target,replacement)?` (apply ${this.replacementInfluenceCost(target,replacement)} influence)`:""}.`,
           });
         }
@@ -3469,7 +3483,7 @@ export class Engine {
         if (characterActivatedChoices(behavior).length > 1 && characterActivatedChoices(behavior).every(choice => choice.validateTargets)) {
           if (card.neutralizedAtTurn === this.state.turn || this.hostTextBlanked(card) || !characterActivatedChoices(behavior).some(choice => (!card.rotated || choice.allowRotated) && spendable(seat) >= this.activatedInfluenceCost(seatId,card,choice) && (!choice.requireCrusadePile || Boolean(this.state.crusadeHostId[seatId])) && (!(behavior?.group?.activatedChoices || behavior?.agenda?.activatedChoices || choice.currentAbilityCost || choice.opsTargetSelf || choice.targetRaceDiscount) || this.activatedChoiceHasTarget(seatId,card,choice)))) continue;
         }
-        options.push({ id: `activate:${card.id}`, recoveryChoices: this.doctorRecoveryChoices(seatId, card), developmentChoices: this.paidAbilityDevelopmentPreviews(seatId, card), development: this.abilityDevelopmentPreview(seatId, card), abilityPayment: this.abilityPaymentPreview(seatId, card), label: behavior?.character?.initiateHandConflictExtra?`Rotate ${this.def(card).name}: apply ${3*this.actionChanceOrdinal(seatId)+this.hostRotateInfluenceCost(card)} extra influence and initiate a conflict card.`:`Use ability on ${this.def(card).name}.` });
+        options.push({ id: `activate:${card.id}`, markSearch: this.markSearchPreview(seatId, card), recoveryChoices: this.doctorRecoveryChoices(seatId, card), developmentChoices: this.paidAbilityDevelopmentPreviews(seatId, card), development: this.abilityDevelopmentPreview(seatId, card), abilityPayment: this.abilityPaymentPreview(seatId, card), label: behavior?.character?.initiateHandConflictExtra?`Rotate ${this.def(card).name}: apply ${3*this.actionChanceOrdinal(seatId)+this.hostRotateInfluenceCost(card)} extra influence and initiate a conflict card.`:`Use ability on ${this.def(card).name}.` });
       }
     }
     for (const card of Object.values(this.state.instances)) {
@@ -4789,11 +4803,11 @@ export class Engine {
     }
     const seatId = seats[this.state.cursor % seats.length];
     const conflict = this.currentResolving();
-    const options = [{ id: "pass", label: "Pass aftermath" }];
+    const options: ChoiceOption[] = [{ id: "pass", label: "Pass aftermath" }];
     if (conflict) {
       for (const card of this.hand(seatId)) {
         if (this.fleetAftermathEntryLegal(seatId,card,conflict))options.push({id:`fleet-aftermath:${card.id}`,label:`Put ${this.def(card).name} into play after winning this conflict`});
-        if (this.aftermathLegal(seatId, card, conflict)) options.push({ id: `aftermath:${card.id}`, label: `Play ${this.def(card).name}` });
+        if (this.aftermathLegal(seatId, card, conflict)) options.push({ id: `aftermath:${card.id}`, markDevelopmentChoices: this.attachedMarkPreviews(seatId, card, undefined, conflict), label: `Play ${this.def(card).name}` });
       }
     }
     this.prompt(this.choice({
@@ -4874,7 +4888,7 @@ export class Engine {
         prompt: "Choose an aftermath target.",
         publicPrompt: `${this.name(actor)} is choosing an aftermath target.`,
         options: targets.map((id) => ({
-          id,
+          id, markDevelopmentChoices: this.attachedMarkPreviews(actor, card, id, conflict),
           label: id.startsWith("seat:")
             ? this.name(id.slice("seat:".length))
             : this.def(this.state.instances[id]!).name,
@@ -6558,7 +6572,7 @@ export class Engine {
         const hostQuotes = hosts.map(host => ({host, cost: this.sponsorCost(faction(this.state, actor), this.def(card), host.id)}));
         const affordable = hostQuotes.filter(quote => typeof quote.cost === "number" && spendable(faction(this.state, actor)) >= quote.cost);
         if (!affordable.length) throw new Error("No affordable enhancement host.");
-        this.prompt(this.choice({ chooserSeat: actor, kind: "target", optional: false, visibility: "public", prompt: "Choose the enhancement target and cost.", publicPrompt: `${this.name(actor)} is choosing an enhancement target.`, options: affordable.map(({host, cost}) => ({ id: host.id, label: `${host.faceDown?"Face-down card":this.def(host).name}: ${cost} influence` })), min: 1, max: 1, resume: { flow: "sponsor-enhancement-host", instanceId, sourceGeneration:card.entryGeneration, hostGenerations:Object.fromEntries(affordable.map(({host})=>[host.id,host.entryGeneration])), hostCosts:Object.fromEntries(affordable.map(({host,cost})=>[host.id,cost])) } })); return;
+        this.prompt(this.choice({ chooserSeat: actor, kind: "target", optional: false, visibility: "public", prompt: "Choose the enhancement target and cost.", publicPrompt: `${this.name(actor)} is choosing an enhancement target.`, options: affordable.map(({host, cost}) => ({ id: host.id, markDevelopmentChoices: this.attachedMarkPreviews(actor, card, host.id), label: `${host.faceDown?"Face-down card":this.def(host).name}: ${cost} influence` })), min: 1, max: 1, resume: { flow: "sponsor-enhancement-host", instanceId, sourceGeneration:card.entryGeneration, hostGenerations:Object.fromEntries(affordable.map(({host})=>[host.id,host.entryGeneration])), hostCosts:Object.fromEntries(affordable.map(({host,cost})=>[host.id,cost])) } })); return;
       }
     }
     const destMark = this.behavior(card)?.character?.sponsorIntoFactionWithMarks;
@@ -6826,7 +6840,7 @@ export class Engine {
       visibility: "public",
       prompt: "Choose a host for this enhancement.",
       publicPrompt: `${this.name(actor)} is attaching an enhancement.`,
-      options: hosts.map((host) => ({ id: host.id, label: host.faceDown?"Face-down card":this.def(host).name })),
+      options: hosts.map((host) => ({ id: host.id, markDevelopmentChoices: this.attachedMarkPreviews(actor, source, host.id, undefined, true), label: host.faceDown?"Face-down card":this.def(host).name })),
       min: 1,
       max: 1,
       resume: { flow: "attach-enhancement", instanceId, openResponses, sourceGeneration: source.entryGeneration, targetGenerations: Object.fromEntries(hosts.map(host => [host.id, host.entryGeneration])) },
@@ -9171,6 +9185,64 @@ export class Engine {
         } else fullyModeled = false;
       }
       return { playId: play.id, influenceCost: this.eventInfluenceCost(actor, card, play.id), fullyModeled, effects };
+    });
+  }
+
+  private publicDevelopmentQuoteSafe(): boolean {
+    for (const id in this.state.instances) {
+      const card = this.state.instances[id];
+      if (card.faceDown && this.inPlay(card)) return false;
+    }
+    return true;
+  }
+
+  private replacementPreview(actor: string, target: CardInstance, incoming: CardInstance, free: boolean): ChoiceOption["replacement"] {
+    if (!this.publicDevelopmentQuoteSafe()) return;
+    // These two automatic upgrades retain all attachments and native marks. Complex
+    // optional transfers and foreign replacements deliberately have no positive quote.
+    const rule = this.behavior(incoming);
+    const fullyModeled = target.controllerSeat === actor && !target.faceDown && !this.hostTextBlanked(target) && !target.sustainedAbility &&
+      ["character.alyt-neroon", "character.prime-minister-refa"].includes(rule?.id ?? "") &&
+      (["destiny", "doom", "strife", "conspiracy", "shadow", "vorlon"] as MarkName[]).every(mark => this.markTotal(target, mark) === 0 || this.markGainAllowed(incoming, mark, incoming.id)) &&
+      !Object.values(this.state.instances).some(c => c.attachedTo === target.id && this.inPlay(c) && c.faceDown);
+    const fleet = rule?.character?.sponsorDiscountWhileLeading, trait = rule?.character?.traitCostDiscountPerMark;
+    const discountedDefinitionIds = (this.state.submittedDeckLists?.[actor]?.cards ?? []).flatMap(entry => {
+      const definition = this.deps.catalog.get(entry.definitionId);
+      return definition && (fleet ? definition.primaryType === "fleet" && definition.printedRace === fleet.fleetRace || hasCharacterTrait(undefined, definition, fleet.characterTrait) :
+        trait?.traits.some(t => hasCharacterTrait(undefined, definition, t))) ? [entry.definitionId] : [];
+    });
+    return { targetRef: target.id, incomingRef: incoming.id, influenceCost: free ? 0 : this.replacementInfluenceCost(target, incoming), fullyModeled, discountedDefinitionIds,
+      lostLeadership: ledFleetIds(this.state, target).length,
+      lostCommitments: this.state.conflicts.reduce((n,c) => n + Number(c.status === "initiated" && c.commitments.some(e => e.instanceId === target.id)), 0) };
+  }
+
+  private markSearchPreview(actor: string, source: CardInstance, holderRef?: string): ChoiceOption["markSearch"] {
+    if (this.behavior(source)?.id !== "agenda.servants-of-order") return;
+    if (!this.publicDevelopmentQuoteSafe()) return;
+    return { sourceRef: source.id, mark: "vorlon", amount: 1, factionTotal: this.factionMarkTotal(faction(this.state, actor), "vorlon"), holderRef };
+  }
+
+  private attachedMarkPreviews(actor: string, source: CardInstance, selected?: string, conflict?: ConflictState, paid = false): ChoiceOption["markDevelopmentChoices"] {
+    const rule = this.behavior(source);
+    if (rule?.id !== "enhancement.badge-gloves" && rule?.id !== "aftermath.be-seeing-you") return;
+    if (!this.publicDevelopmentQuoteSafe()) return;
+    const targets = conflict ? this.aftermathTargets(actor, conflict, rule.aftermath!.target ?? "none", rule.aftermath!.requireBoldTrait, rule.aftermath)
+      .map(id => this.state.instances[id]).filter((c): c is CardInstance => !!c)
+      : Object.values(this.state.instances).filter(c => this.enhancementAttachmentLegal(source, c));
+    const seat = faction(this.state, actor), mark = "conspiracy" as const;
+    return targets.filter(c => c.controllerSeat === actor && !c.faceDown && (!selected || c.id === selected)).flatMap(target => {
+      const amount = this.markCompatible(seat, mark) && this.markGainAllowed(target, mark) ? 1 : 0;
+      if (conflict || paid) return [{ targetRef: target.id, mark, amount, influenceCost: 0, factionTotal: this.factionMarkTotal(seat, mark) }];
+      // Match sponsorship execution, including host-specific prices and rotating sponsors.
+      const candidate = { ...source, sponsorshipHostId: target.id };
+      const quotes = this.sponsorshipSponsors(seat, candidate).filter(c => this.enhancementSponsorLegal(candidate, c)).flatMap(c => {
+        const cost = this.sponsorCost(seat, this.def(source), target.id, c.id);
+        return typeof cost === "number" && this.sponsorAffordable(seat, candidate, c, cost) ? [{ targetRef: target.id, mark, amount, influenceCost: cost, factionTotal: this.factionMarkTotal(seat, mark), rotationRef: c.id }] : [];
+      });
+      const price = this.sponsorCost(seat, this.def(source), target.id, "faction");
+      if (this.factionMaySponsor(seat, candidate) && typeof price === "number" && this.sponsorPayable(seat, this.def(source), price) <= spendable(seat))
+        quotes.push({ targetRef: target.id, mark, amount, influenceCost: price, factionTotal: this.factionMarkTotal(seat, mark), rotationRef: "" });
+      return quotes;
     });
   }
 
@@ -19404,9 +19476,10 @@ export class Engine {
           !["character", "controlled-character", "fleet"].includes(activated.target) ||
           !Object.keys(activated).every(key => ["rotate", "target", "validateTargets", "sustainedBoost", "ops", "influenceCost"].includes(key))) return;
       const boost = activated.sustainedBoost, op = activated.ops[0];
-      if (boost && activated.ops.length === 0 && boost.kind === "ability" && boost.ability && boost.amount &&
-          Object.keys(boost).every(key => ["kind", "ability", "amount", "whileRotated"].includes(key))) {
-        ability = boost.ability; amount = boost.amount;
+      if (boost?.sourceFactionMarkAmount && !this.publicDevelopmentQuoteSafe()) return;
+      if (boost && activated.ops.length === 0 && boost.kind === "ability" && boost.ability && (boost.amount || boost.sourceFactionMarkAmount) &&
+          Object.keys(boost).every(key => ["kind", "ability", "amount", "whileRotated", "sourceFactionMarkAmount"].includes(key))) {
+        ability = boost.ability; amount = boost.sourceFactionMarkAmount ? this.factionMarkTotal(faction(this.state, actor), boost.sourceFactionMarkAmount) : boost.amount!;
       } else if (!boost && activated.ops.length === 1 && op.op === "continuousAbility" &&
           ["whileSourceRotated", "endOfTurn"].includes(op.until) && Object.keys(op).every(key => ["op", "ability", "amount", "until"].includes(key))) {
         ability = op.ability; amount = op.amount;
@@ -19417,8 +19490,21 @@ export class Engine {
     const targets = (leaderTarget ? [leaderTarget] : controlled(this.state, actor).filter(target =>
       this.inPlay(target) && !target.faceDown && (!selectedTarget || target.id === selectedTarget) &&
       this.activatedTargetLegal(actor, source, activated!, target)))
-      .filter(target => !target.neutralized && target.id !== source.id)
-      .map(target => this.developmentTarget(source, target, ability, amount, true));
+      .filter(target => !target.neutralized && target.id !== source.id && !this.hostBlocksAbilityIncreases(target))
+      .flatMap(target => {
+        if (ability !== "leadership") return [this.developmentTarget(source, target, ability, amount, true)];
+        const fleets = ledFleetIds(this.state, target).map(id => this.state.instances[id]).filter(f => f.controllerSeat === actor && !f.neutralized);
+        if (!fleets.length) return [];
+        // Evaluate the native derived pipeline on a shallow, isolated overlay. This
+        // respects leadership caps, fleet modifiers and ignored leaders without a full clone.
+        const boosted = { ...target, continuous: [...target.continuous, { ability, amount, until: "endOfTurn" as const, sourceId: source.id, createsPsi: false }] };
+        const preview = { ...this.state, instances: { ...this.state.instances, [target.id]: boosted } };
+        return fleets.map(fleet => {
+          const before = currentAbility(this.state, fleet, this.def(fleet), "military", this.deps.catalog);
+          const after = withProjectionStatCache(preview, this.deps.catalog, () => currentAbility(preview, fleet, this.def(fleet), "military", this.deps.catalog));
+          return this.developmentTarget(source, fleet, "military", Math.max(0, after - before), true);
+        });
+      });
     return { sourceRef: source.id, influenceCost: price, targets };
   }
 
@@ -19642,7 +19728,7 @@ export class Engine {
     if(activated.purgeFactionMarkCost){
       const cost=activated.purgeFactionMarkCost,holders=controlled(this.state,actor).filter(c=>this.inPlay(c) && ["character","fleet","location"].includes(this.def(c).primaryType) && this.markTotal(c,cost.mark)>0);
       if(this.purgeMarkBlocked(cost.mark) || holders.reduce((n,c)=>n+this.markTotal(c,cost.mark),0)<cost.amount)throw new Error("Not enough removable marks for this action.");
-      if(!selectedEntries){const options=holders.flatMap(c=>Array.from({length:this.markTotal(c,cost.mark)},(_,n)=>({id:`${c.id}|${n}`,label:`${this.def(c).name}: ${cost.mark} mark ${n+1}`})));this.prompt(this.choice({chooserSeat:actor,kind:"list",optional:false,visibility:"public",prompt:`Choose ${cost.amount} ${cost.mark} marks to purge.`,publicPrompt:`${this.name(actor)} is choosing mark payment.`,options,min:cost.amount,max:cost.amount,resume:{flow:"activated-mark-payment",choiceId:activated.choiceId,sourceId:card.id,generation:card.entryGeneration,targetId,targetGeneration:this.state.instances[targetId!]?.entryGeneration,turn:this.state.turn,entries:Object.fromEntries(options.map(o=>[o.id,this.state.instances[o.id.split("|")[0]].entryGeneration]))}}));return;}
+      if(!selectedEntries){const options=holders.flatMap(c=>Array.from({length:this.markTotal(c,cost.mark)},(_,n)=>({id:`${c.id}|${n}`,markSearch:this.markSearchPreview(actor,card,c.id),label:`${this.def(c).name}: ${cost.mark} mark ${n+1}`})));this.prompt(this.choice({chooserSeat:actor,kind:"list",optional:false,visibility:"public",prompt:`Choose ${cost.amount} ${cost.mark} marks to purge.`,publicPrompt:`${this.name(actor)} is choosing mark payment.`,options,min:cost.amount,max:cost.amount,resume:{flow:"activated-mark-payment",choiceId:activated.choiceId,sourceId:card.id,generation:card.entryGeneration,targetId,targetGeneration:this.state.instances[targetId!]?.entryGeneration,turn:this.state.turn,entries:Object.fromEntries(options.map(o=>[o.id,this.state.instances[o.id.split("|")[0]].entryGeneration]))}}));return;}
       if(selectedEntries.length!==cost.amount || selectedEntries.some(ref=>!holders.some(c=>c.id===ref.id && c.entryGeneration===ref.generation)) || holders.some(c=>selectedEntries!.filter(r=>r.id===c.id).length>this.markTotal(c,cost.mark)))throw new Error("That mark payment changed.");
     }
     const healingTargetGeneration=activated.healing && targetId?this.state.instances[targetId]?.entryGeneration:undefined;
@@ -21360,6 +21446,34 @@ export class Engine {
     this.state.events.push(event);
   }
 
+  /** Reuse the target prompt queries; no speculative hidden-hand or deck access. */
+  private controlConflictTargetRefs(actor: string, card: CardInstance): string[] | undefined {
+    const effect = this.behavior(card)?.conflict;
+    if (!effect) return undefined;
+    const partial = { initiatorSeat: actor, type: effect.conflictType, behaviorId: this.behavior(card)!.id } as Parameters<Engine["addConflict"]>[0];
+    if (effect.discardConflictTargetIfWonBy || effect.psiAttackSustain || effect.verdict === "blackmail")
+      return this.characterConflictTargets(actor, partial, effect).map(o => o.id.split(":")[1]);
+    if (effect.rebellionLocation && effect.targetLocation)
+      return this.locationConflictTargets(actor, partial, effect.targetLocation).map(o => o.id.split(":")[1]);
+    if (effect.targetAnyInPlay && this.behavior(card)?.enhancement?.blankHostWhileAttached)
+      return this.anyInPlayConflictTargets(actor, partial).map(o => o.id.split(":")[1]);
+    if (effect.inspectionReward === "first-psi-hand-discard")
+      return activeFactions(this.state).filter(f => this.factionConflictTargetLegal(actor, f, effect.targetFaction!, partial)).map(f => f.seatId);
+    return undefined;
+  }
+
+  private searchSponsorshipPreview(actor: string, card: CardInstance) {
+    // Withhold hypothetical requirements whenever a concealed in-play source could affect them.
+    if (Object.values(this.state.instances).some(c => c.faceDown && this.inPlay(c))) return undefined;
+    if (!["character", "fleet", "group", "enhancement", "location", "agenda"].includes(this.def(card).primaryType)) return undefined;
+    const seat = faction(this.state, actor), effect = this.behavior(card);
+    const need = effect?.character?.sponsorMarksRequired ?? effect?.fleet?.sponsorMarksRequired ??
+      effect?.group?.sponsorMarksRequired ?? effect?.enhancement?.sponsorMarksRequired;
+    return { requirementsMet: this.canSponsor(seat, { ...card, zone: "hand" }, false, true),
+      marks: need ? { mark: need.mark, required: this.requiredPlayMarks(need),
+        available: need.mark === "conspiracy" ? this.sponsorshipConspiracy(seat, this.def(card)) : this.factionMarkTotal(seat, need.mark) } : undefined };
+  }
+
   /** Not a prediction of future reveals, choices, or resolution-only modifiers. */
   private publicConflictStrength(conflict: ConflictState): SeatObservation["conflicts"][number]["currentStrength"] {
     if (conflict.faceDown || conflict.multiSide || conflict.status !== "initiated") return undefined;
@@ -21368,9 +21482,11 @@ export class Engine {
     if (Object.values(this.state.instances).some(card => card.faceDown && this.inPlay(card))) return undefined;
     const { support, opposition } = this.conflictStrength(conflict);
     const behavior = getBehavior(conflict.behaviorId)?.conflict;
-    return { basis: "current-phase", support, opposition,
-      requiredMargin: Math.max(1, conflict.rewardMargin ?? 1),
-      bonusMargin: behavior?.winMarginOps?.atLeast ?? (behavior?.limitedStrike || behavior?.gunboatDiplomacy ? 10 : undefined) };
+    return { basis: "current-phase", support, opposition, oppositionBySeat: this.oppositionProviders(conflict),
+      oppositionPowerSeats: Object.values(this.state.instances).filter(c => c.zone === "agenda" && !c.faceDown &&
+        this.behavior(c)?.agenda?.oppositionLossPermanentPower && !this.hostTextBlanked(c)).map(c => c.controllerSeat),
+      requiredMargin: Math.max(1, conflict.rewardMargin ?? 1, behavior?.discardConflictTargetIfWonBy ?? 0),
+      bonusMargin: behavior?.winMarginOps?.atLeast ?? behavior?.bonusGainInfluenceIfWonBy ?? behavior?.discardConflictTargetIfWonBy ?? (behavior?.limitedStrike || behavior?.gunboatDiplomacy ? 10 : undefined) };
   }
 
   /** Cheap authoritative stamp for revalidating an asynchronous controller answer. */
@@ -21457,14 +21573,14 @@ export class Engine {
             ? this.abilityPaymentPreview(you!, this.state.instances[pending.resume.instanceId], ((pending.resume.selected ?? []) as Array<{id: string}>).map(entry => entry.id)) : undefined,
           sourceRef: chooser && ((pending.resume.flow === "target" && pending.resume.mode === "event") || ["participation-ability", "event-target-conflict", "sponsor-enhancement-host", "attach-enhancement"].includes(String(pending.resume.flow))) && typeof pending.resume.instanceId === "string" ? pending.resume.instanceId
             : chooser && pending.resume.flow === "requested-agenda-target" ? String(pending.resume.sourceId)
-            : chooser && pending.resume.flow === "faction-conflict-target"
+            : chooser && ["faction-conflict-target", "character-conflict-target", "location-conflict-target", "any-in-play-conflict-target"].includes(String(pending.resume.flow))
               ? (pending.resume.partial as { cardInstanceId?: string }).cardInstanceId : undefined,
           cardSearch: chooser && ["character-search-offer", "character-search-select", "corps-father-deck"].includes(String(pending.resume.flow)) ? {
             stage: pending.resume.flow === "character-search-offer" ? "offer" as const : "select" as const,
             destination: pending.resume.flow === "corps-father-deck" && pending.resume.stage === "agenda" ? "play" as const : "hand" as const,
             candidates: ["character-search-select", "corps-father-deck"].includes(String(pending.resume.flow)) ? pending.options.flatMap(option => {
               const card=this.state.instances[option.id];
-              return card && card.zone === "deck" && card.ownerSeat === you ? [{optionId:option.id,definitionId:card.definitionId}] : [];
+              return card && card.zone === "deck" && card.ownerSeat === you ? [{optionId:option.id,definitionId:card.definitionId, sponsorship: pending.resume.flow === "corps-father-deck" && pending.resume.stage === "agenda" ? undefined : this.searchSponsorshipPreview(you!, card)}] : [];
             }) : [],
           } : undefined,
           chooserSeat: pending.chooserSeat,

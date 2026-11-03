@@ -277,7 +277,11 @@ export interface ChoiceOption {
   /** Public, reversible numeric receipts only; no private cards or continuations. */
   reversalChoices?: Array<{ playId: string; influenceCost: number; fullyModeled: boolean;
     effects: Array<{ kind: "influence" | "power" | "damage" | "mark" | "elder"; seatId: string; amount: number; targetRef?: string; mark?: MarkName }> }>;
-  markDevelopmentChoices?: Array<{ rotationRef?: string; targetRef: string; mark: MarkName; amount: number; influenceCost: number }>;
+  markDevelopmentChoices?: Array<{ rotationRef?: string; targetRef: string; mark: MarkName; amount: number; influenceCost: number; factionTotal?: number }>;
+  /** Conservative quote for automatic, own-character named upgrades. No speculative clone. */
+  replacement?: { targetRef: string; incomingRef: string; influenceCost: number; fullyModeled: boolean; lostLeadership: number; lostCommitments: number; discountedDefinitionIds: string[] };
+  /** Public resource cost only; never reveals whether a matching card remains in the deck. */
+  markSearch?: { sourceRef: string; mark: MarkName; amount: number; factionTotal: number; holderRef?: string };
   /** Own existing Pawn permission for this offered target. */
   pawnTarget?: {alreadyPawn:boolean};
   leadershipSustain?: { sourceRef: string; fleets: Array<{ targetRef: string; atRiskWithoutLeadership: boolean; leadership: number }> };
@@ -313,7 +317,10 @@ export interface VisualPlacementRequest {
 
 export interface LegalDecisionDescription {
   /** Only the chooser receives identities already offered by a private card search. No deck order. */
-  cardSearch?: { destination?: "hand" | "play"; stage: "offer" | "select"; candidates: Array<{optionId:string; definitionId:string}> };
+  cardSearch?: { destination?: "hand" | "play"; stage: "offer" | "select"; candidates: Array<{optionId:string; definitionId:string;
+    /** Current sponsorship prerequisites, not an affordability or entry-method guarantee. */
+    sponsorship?: { requirementsMet: boolean; marks?: { mark: MarkName; required: number; available: number } };
+  }> };
   abilityPayment?: AbilityPaymentPreview;
   /** Own event being targeted or participant choosing an ability; only its chooser. */
   sourceRef?: string;
@@ -413,7 +420,7 @@ export interface SeatObservation {
     /** Committed strength now; excludes future decisions and resolution-only modifiers.
      * Absent for concealed sources, hidden/multiside or non-initiated conflicts.
      * Stored support/opposition below remain resolved totals. */
-    currentStrength?: { basis: "current-phase"; support: number; opposition: number; requiredMargin: number; bonusMargin?: number };
+    currentStrength?: { basis: "current-phase"; support: number; opposition: number; oppositionBySeat?: Record<string, number>; oppositionPowerSeats?: string[]; requiredMargin: number; bonusMargin?: number };
     pairTargets?:[string,string];
     elderTarget?: "shadow"|"vorlon";
     appliedStrength?: Array<{ role: "support" | "oppose"; amount: number; sideSeat: string | null; sourceViewRef: string }>;

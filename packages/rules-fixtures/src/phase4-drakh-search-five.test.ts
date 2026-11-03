@@ -13,7 +13,7 @@ describe("Drakh search five / R1 sponsorship, searches and abilities / R2 p109 e
   expect(s.engine.project(HUMAN).pending?.decision?.cardSearch?.stage).toBe("offer");
   expect(s.engine.project(NARN).pending?.decision?.cardSearch).toBeUndefined();
   must(play(s.engine,HUMAN,"search"));
-  expect(s.engine.project(HUMAN).pending?.decision?.cardSearch?.candidates).toContainEqual({optionId:candidate.id,definitionId:"owner:1607"});
+  expect(s.engine.project(HUMAN).pending?.decision?.cardSearch?.candidates).toContainEqual({optionId:candidate.id,definitionId:"owner:1607",sponsorship:{requirementsMet:true,marks:undefined}});
   expect(s.engine.project(NARN).pending?.decision).toBeNull();
   expect(s.engine.project(NARN).cards.some(c=>c.definitionId==="owner:1607")).toBe(false);
  });

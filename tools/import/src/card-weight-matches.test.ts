@@ -1,10 +1,33 @@
+import type { PublicCard } from "@b5/rules-api";
 import { describe, expect, it } from "vitest";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { collectCardMatch, summarizeCardMatches, unplayedCardInvestigations, type CardMatchResult } from "./card-weight-matches";
+import { cardActionSource, collectCardMatch, summarizeCardMatches, unplayedCardInvestigations, type CardMatchResult } from "./card-weight-matches";
 
 describe("card evidence collection", () => {
+  it("attributes replacements to the incoming hand card, never a selected victim", () => {
+    const old = { viewRef: "old", definitionId: "old-definition", zone: "innerCircle" } as PublicCard;
+    const incoming = { viewRef: "new", definitionId: "new-definition", zone: "hand" } as PublicCard;
+    const visible = new Map([[old.viewRef, old], [incoming.viewRef, incoming]]);
+    expect(cardActionSource("replace:old:new", visible)).toBe(incoming);
+    expect(cardActionSource("sponsor:new", visible)).toBe(incoming);
+    expect(cardActionSource("char-target:old", visible)).toBeUndefined();
+    expect(cardActionSource("replace:old:missing", visible)).toBeUndefined();
+  });
+
+  it("counts direct entries as use without confusing searched-to-hand acquisitions with play", () => {
+    const row = { seat: "seat-1", deck: "test", definitionId: "direct", name: "Direct", seenInHand: false,
+      firstSeenTurn: 1, offeredDecisions: 0, selectedDecisions: 0, unmodeledDecisions: 0, positiveDecisions: 0,
+      actions: { "search-play": 1 }, searchOfferedDecisions: 2, searchSelectedDecisions: 1, directPlayEntries: 1 };
+    const game: CardMatchResult = { spec: {seed: 1, decks: ["test"], rotation: 0}, status: "finished", turn: 2,
+      commands: 10, rejected: 0, winners: [], elapsedMs: 1, traceHash: "test", cards: [row,
+        {...row, definitionId: "acquired", actions: {"search-hand": 1}, directPlayEntries: 0}] };
+    const summary = summarizeCardMatches([game, game]);
+    expect(summary.cards.find(c => c.definitionId === "direct")).toMatchObject({gamesUsed: 2, directPlayEntries: 2, searchSelectedDecisions: 2, seenInHand: false, handSelectedDecisions: undefined});
+    expect(summary.cards.find(c => c.definitionId === "acquired")).toMatchObject({gamesUsed: 0, directPlayEntries: 0});
+  });
+
   it("collects accepted card decisions from every seat without counting caps as outcomes", async () => {
     const spec = { seed: 1103, decks: ["human-diplomacy", "narn-war"], rotation: 0 };
     const result = await collectCardMatch(spec, 100);
