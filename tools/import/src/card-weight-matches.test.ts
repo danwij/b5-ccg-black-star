@@ -12,6 +12,7 @@ describe("card evidence collection", () => {
     const visible = new Map([[old.viewRef, old], [incoming.viewRef, incoming]]);
     expect(cardActionSource("replace:old:new", visible)).toBe(incoming);
     expect(cardActionSource("sponsor:new", visible)).toBe(incoming);
+    expect(cardActionSource("declare-inspection:new:2", visible)).toBe(incoming);
     expect(cardActionSource("char-target:old", visible)).toBeUndefined();
     expect(cardActionSource("replace:old:missing", visible)).toBeUndefined();
   });

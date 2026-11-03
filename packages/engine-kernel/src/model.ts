@@ -377,6 +377,9 @@ export interface Commitment {
 }
 
 export interface ConflictState {
+  /** Pundits affects aftermath eligibility only, never the actual reward. */
+  aftermathOutcome?: { id: string; margin?: number };
+  irreversibleEffectReason?: string;
   requestedRewardDone?:boolean;
   additionalDeclaration?:boolean;
   pawnSourceId?:string;
@@ -518,7 +521,7 @@ export interface DirectedChangeRecord {
   reversed: boolean;
 }
 
-export type OperationKind = "conflictIncomeRedirect" | "pawnPermission"
+export type OperationKind = "aftermathOutcome" | "conflictIncomeRedirect" | "pawnPermission"
   | "readyLock" | "conflictConversion"
   | "gestalt"
   | "locationHealing"
@@ -585,6 +588,7 @@ export type OperationKind = "conflictIncomeRedirect" | "pawnPermission"
   | "sponsorAction";
 
 export interface OperationRecord {
+  aftermathOutcomeBefore?: ConflictState["aftermathOutcome"];
   entryPolicyId?:string;
   temporaryElder?:boolean;
   casualtyDiscard?:{zone:CardInstance["zone"];controller:string;generation:number;faceDown:boolean};

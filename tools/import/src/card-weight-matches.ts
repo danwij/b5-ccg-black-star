@@ -35,7 +35,7 @@ export interface CardMatchResult {
 export function cardActionSource(id: string, visible: ReadonlyMap<string, PublicCard>): PublicCard | undefined {
   const [action, first, second] = id.split(":");
   if (!["play", "sponsor", "replace", "declare", "activate", "support", "oppose", "attack", "assist", "drakh",
-    "aftermath", "fleet-aftermath", "reveal", "promote", "heal", "repair", "drakh-pawn-conflict", "declare-table-agenda", "lead"].includes(action)) return undefined;
+    "aftermath", "fleet-aftermath", "reveal", "promote", "heal", "repair", "drakh-pawn-conflict", "declare-table-agenda", "declare-inspection", "lead"].includes(action)) return undefined;
   return visible.get(action === "replace" ? second : first);
 }
 

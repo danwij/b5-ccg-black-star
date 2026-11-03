@@ -2927,3 +2927,164 @@ eight times. Full CPU samples, phase timings, memory measurements and source
 provenance are retained in `.b5-experiments/non-aligned-assistance-2026-11-02/`.
 The targeted regressions, rather than aggregate match action counts, verify
 selection of non-leader recipients.
+
+
+## Diplomatic Advantage and inspection/protection policy (2026-11-03)
+
+`owner:362` now maps to `aftermath.diplomatic-advantage` in
+`published-original-v1`, replacing the generic influence aftermath. It requires
+an initiator win in a Diplomacy conflict by at least ten strength, attaches to
+that player's ambassador and grants no immediate influence. While active it
+allows two free draws instead of one. The ordinary count is still mandatory;
+without Bester the player chooses one or two before drawing. Bester's existing
+mandatory two makes that choice redundant. Replacement counts use their maximum,
+so duplicate Diplomatic Advantages and Bester never sum to three or four.
+Removing or blanking the source removes its replacement count. A chosen draw
+that exhausts the deck keeps the existing R1 Inner Circle discard/elimination
+continuation, including after the first card of a selected two-card draw.
+The pending count choice and its continuation serialize normally.
+
+Evidence chain: project specification sections 5.4-5.5; supplied printing
+`owner:362`; R1 Psi Corps v1.3b (2000-03-10), Draw Round p14 and the Won-aftermath
+ambassador example p39; R2 `R2:p12:e10` (1998-11-23, Bester plus Diplomatic
+Advantage) and `R2:p31:e7` (1999-08-21, duplicate copies), transcribed in
+`packages/card-catalog/data/rulings-r2.json`. No applicable correction was found
+in the local clarifications, decision register, errata overlays or published-card
+errata in `rule_books/2. Enginechanges.md`; Engine functional changes are not
+selected for this profile. This fixes a previously enabled generic placeholder,
+not a new influence reward. Confidence: high for the supplied card and these
+scoped published rules.
+
+The computer policy uses native legal offers and extra-draw counts, and declines
+a duplicate or redundant Bester replacement. Psi Corps Intelligence retains both
+printing-specific sponsorship rules; its bot policy covers sponsorship, own-deck
+inspection, additional Psi declarations and authorized bottom choices. Inspection
+identities are chooser-only and generation/key checked. Personal Protection
+quotes ready own guardians and own targets that opponents can currently legally
+attack in public Diplomacy conflicts. Quotes include native sponsorship prices,
+sponsor rotations and neutralization capacities. They are heuristic risk
+estimates, not simulated attack outcomes; concealment withholds them. Native
+protection and attack execution remain authoritative. Follow-through preserves
+the guardian's readiness and chooses an own protected character.
+
+Regression coverage: `heuristic-inspection-protection-draw.test.ts`, the existing
+inspection and human-completion rule suites, the permanent-aftermath card matrix,
+and declaration-source telemetry in `card-weight-matches.test.ts`.
+
+
+## Held aftermath planning and generic-template audit (2026-11-03)
+
+Agent 0.34.0 can pursue a held Diplomatic Advantage's ten-point margin in an
+existing public own Diplomacy conflict. Chooser-only `aftermathSetup` quotes
+come from the native aftermath validator and legal own targets on a shallow
+hypothetical resolved conflict. The quote does not alter commitments or MatchState,
+inspect a hidden deck or promise future opponent behavior. Concealed boards withhold
+it. Active Bester/duplicate draw replacement, an unavailable target, missing hand
+source or exhausted deck removes the plan. No execution rule or payment is bypassed.
+
+The heuristic raises its desired support margin only when currently offered legal
+participants can reach it. It stops at the margin, abandons an unreachable goal,
+and can value a native boost that closes the committed deficit. Printed conflict
+rewards and held aftermath thresholds are deduplicated; an aftermath-only benefit
+is capped below an ordinary conflict reward, retaining influence, card, rotation
+and negative-ability opportunity costs. It does not predict resolution-only
+modifiers or unrestricted multi-turn plans. Native aftermath play revalidates the
+real outcome and target after resolution.
+
+The audit found three enabled owner printings mapped to `aftermath.won` (+1
+influence), although none prints that reward:
+
+- `owner:2`, A Better Place: requires removal of an own limited Inner Circle
+  participant teep and reversal of conflict effect text, preserving the won
+  status for aftermath purposes. Those costs/reversal semantics are not implemented.
+- `owner:58`, All Alone In the Night: requires outcome-dependent damage to
+  opposing/supporting participants using each controller's Unrest, not income.
+- `owner:1169`, Pundits: requires Media rotations and changes subsequent
+  aftermath eligibility, with a four-Media ten-point success treatment for
+  aftermath purposes only. The generic reward implements none of those effects.
+
+These three remain browseable but are blocked in enforced rulesets until their
+actual mechanisms and source-linked interaction tests are implemented. Raw text
+and artwork are unchanged. None occurs in the shipped default decks. The importer
+no longer infers a +1 influence effect from outcome vocabulary, identity-only or
+empty aftermath text; aftermath enablement requires an explicit behavior mapping.
+Dedicated reviewed mappings, including Diplomatic Advantage, remain enabled.
+The enabled owner count changes from 1222 to 1219, blocked from 494 to 497.
+
+This is a correction of unsupported enablement, not a new interpretation of their
+printed effects. The source is the supplied effective text for these exact owner
+printings; detailed future implementations still require the applicable R1/R2/R3
+adjudication. It follows the card-engineer skill's instruction: "An unsupported
+effect must fail deck readiness; silently doing nothing is forbidden."
+
+Regression coverage: `heuristic-aftermath-setup.test.ts` and
+`aftermath-placeholder-audit.test.ts`, plus the full enabled-card matrix and
+existing development/replacement/inspection tests. The generic templates remain
+available for explicit engine fixtures; they are not assigned to unknown prose.
+
+## A Better Place, All Alone In the Night, and Pundits (2026-11-03)
+
+Dedicated registrations now enable `owner:2`, `owner:58`, and `owner:1169` in
+`published-original-v1`. Exact identity/text guards replace their audited generic
+income placeholders; raw text/artwork remain unchanged. Enabled/blocked/overlay
+counts return to 1222/494/13.
+
+Authority: specification sections 8, 10, 12 and 15–17; C30–C33; R1 *Psi Corps
+v1.3b* (10 March 2000), Resolution/Aftermath pp13–14 and glossary Teep, Limited,
+and Irrevocable; local RE (10 November 2006), published errata has no correction
+for these cards, and Engine-only changes remain excluded. R2 *Babylon 5 Rulings
+Update* (compiled 17 July 2001), A Better Place entries p2:e10–e12 and p3:e1–e3
+(22 August 2000, 9 December 1999, 24/11 August 1999), and Not Meant To Be
+p81:e11–e12 / p82:e6,e10 / p83:e8. Checked local R2 entries and the
+[primary packet](https://obj.vassalengine.org/images/b/b1/Rulings.pdf) on
+3 November 2026; there are no title-specific All Alone/Pundits entries.
+The R3 mirror was inaccessible on this check; no inferred erratum or Engine
+functional rule is applied.
+
+A Better Place is a Won Psi Participant aftermath. Its mandatory sacrifice is
+one currently controlled Limited Inner Circle participant teep, using healed
+Psi eligibility and current entry identity, including legal leadership
+participation. The removed personality cannot re-enter. The kernel reverses
+actual direct conflict receipts, including influence transfers, unrest and
+reversible discards, rather than restoring a match snapshot. Independent
+homeworld/aftermath receipts and causal secondary effects are excluded. Original
+win status remains available to later aftermaths. Removal, shuffled decks,
+private information and protected granted marks prevent partial reversal of the
+printed conflict effect; the sacrifice can still be paid when the conflict's
+text cannot be reversed, matching the specific A Better Place ruling.
+
+All Alone snapshots each currently surviving support/opposition participant and
+its current controller's Unrest. It damages opposing participants on a win and
+supporting participants on a loss, including friendly collateral. Attack/leader
+roles and pure supplied strength are excluded. Entries are deduplicated and
+re-entered/departed cards are excluded. Damage runs through native protection
+and neutralization, with direct damage receipts distinct from secondary severe
+damage/neutralization. Protection and turn-long name bans apply to the affected
+factions; an unaffected player's protection does not forbid the card.
+
+Pundits is Lost and requires at least one ready, rotatable controlled Media card,
+including characters, groups, agendas and enhancements with the printed trait.
+A serialized multi-selection rechecks source/payment generations and native
+rotation costs. One through three rotations permit Won aftermaths and prohibit
+further Lost aftermaths. Four or more also give a ten-point success context to
+subsequent aftermath legality, targeting and effects. The real resolved totals,
+conflict reward and win history remain unchanged. The aftermath outcome receipt
+can be reversed separately from the paid rotations; source discard does not end
+its conflict-scoped result. Fate Favors' prohibition still prevents playing the
+Lost Pundits card in the first place.
+
+Public native quotes expose actual reversible numeric receipts, damage victims,
+legal sacrifice/rotation entries, influence costs and newly legal held followups.
+They are withheld for concealed board effects and never expose another seat's
+hand. Agent 0.35.0 weighs sacrifice and friendly damage costs, chooses one Media
+for ordinary useful Won followups or four for a useful held ten-point payoff,
+and declines an unmodeled/unprofitable plan. It uses the same validator and
+serializable choice protocol as a human. This is bounded current-window scoring,
+not future-draw or multiplayer response prediction.
+
+`resolution-aftermaths.test.ts`, `resolution-aftermath-interactions.test.ts` and
+`resolution-aftermath-fixtures.ts` cover native commands, illegal neighbors,
+source/payment staleness, snapshots/restarts, independent gains, reversal,
+neutralization, printed Media variants, own damage and bot choices. The three
+cards have dedicated mechanism and sampled type-interaction matrix paths.
+Final full-suite and profiled-match evidence is recorded in `tools/import/CARD_EVIDENCE.md`.

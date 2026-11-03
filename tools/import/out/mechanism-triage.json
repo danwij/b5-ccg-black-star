@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-02T19:47:01.266Z",
+  "generatedAt": "2026-11-03T19:28:09.388Z",
   "ownerCards": 1729,
   "bucketCounts": {
     "damage-attack": 327,
@@ -101,7 +101,7 @@
       "primitiveCoverage": "covered",
       "decisionGates": [],
       "suggestedWave": "conflict-aftermath",
-      "proposedBehaviorId": "aftermath.won",
+      "proposedBehaviorId": "aftermath.a-better-place",
       "overlayLinked": false,
       "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
@@ -1158,7 +1158,7 @@
       "primitiveCoverage": "covered",
       "decisionGates": [],
       "suggestedWave": "conflict-aftermath",
-      "proposedBehaviorId": "aftermath.won",
+      "proposedBehaviorId": "aftermath.all-alone-in-the-night",
       "overlayLinked": false,
       "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
@@ -6887,7 +6887,7 @@
       "primitiveCoverage": "covered",
       "decisionGates": [],
       "suggestedWave": "conflict-aftermath",
-      "proposedBehaviorId": "aftermath.won",
+      "proposedBehaviorId": "aftermath.diplomatic-advantage",
       "overlayLinked": false,
       "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
@@ -22008,7 +22008,7 @@
       "primitiveCoverage": "covered",
       "decisionGates": [],
       "suggestedWave": "conflict-aftermath",
-      "proposedBehaviorId": "aftermath.won",
+      "proposedBehaviorId": "aftermath.pundits",
       "overlayLinked": false,
       "notes": "Heuristic match to existing primitives; still requires enablement review."
     },

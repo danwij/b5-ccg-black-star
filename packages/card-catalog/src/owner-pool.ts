@@ -95,6 +95,7 @@ function toDefinition(face: OwnerCardFace, entry: TriageEntry): CardDefinition {
         entry.suggestedWave === "reversal-uncommon" ||
         entry.suggestedWave === "replace-attach"));
   const canEnable =
+    (primaryType !== "aftermath" || hasMapped) &&
     gates.length === 0 &&
     covered &&
     waveOk &&

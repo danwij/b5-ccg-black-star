@@ -24,6 +24,21 @@
     "EffectOp": {
       "union": [
         {
+          "fields": {
+            "op": "scalar",
+            "kind": "scalar",
+            "conflictId": "scalar",
+            "payments": {
+              "array": {
+                "fields": {
+                  "id": "scalar",
+                  "generation": "scalar"
+                }
+              }
+            }
+          }
+        },
+        {
           "ref": "Record207"
         },
         {
@@ -3011,6 +3026,12 @@
         "createsPsi": "scalar",
         "sponsorActionReceipt": {
           "ref": "Record131"
+        },
+        "aftermathOutcomeBefore": {
+          "fields": {
+            "id": "scalar",
+            "margin": "scalar"
+          }
         }
       },
       "omitted": [
@@ -4420,7 +4441,14 @@
         "participationChaosRotations": {
           "map": "scalar"
         },
-        "requestedRewardDone": "scalar"
+        "requestedRewardDone": "scalar",
+        "aftermathOutcome": {
+          "fields": {
+            "id": "scalar",
+            "margin": "scalar"
+          }
+        },
+        "irreversibleEffectReason": "scalar"
       }
     },
     "Record185": {
@@ -7922,7 +7950,9 @@
       "additionalDeclaration": "public",
       "chosenParticipationAbilities": "public",
       "participationChaosRotations": "public",
-      "requestedRewardDone": "public"
+      "requestedRewardDone": "public",
+      "aftermathOutcome": "public",
+      "irreversibleEffectReason": "public"
     },
     "OperationRecord": {
       "entryPolicyId": "public",
@@ -7985,7 +8015,8 @@
       "sourceInstanceId": "public",
       "until": "public",
       "createsPsi": "public",
-      "sponsorActionReceipt": "public"
+      "sponsorActionReceipt": "public",
+      "aftermathOutcomeBefore": "public"
     },
     "EventPlayRecord": {
       "prevented": "public",

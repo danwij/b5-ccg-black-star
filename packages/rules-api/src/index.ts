@@ -275,7 +275,17 @@ export interface RecoveryPreview {
   influenceCost: number;
 }
 
+export interface AftermathResolutionPreview {
+  kind:"better-place"|"alone"|"pundits";
+  payments:string[];
+  paymentInfluence:Record<string,number>;
+  influenceCost:number;
+  effects:Array<{kind:"influence"|"power"|"damage"|"mark"|"elder";seatId:string;amount:number;targetRef?:string;mark?:MarkName}>;
+  fullyModeled:boolean;
+  followups?:Array<{count:number;definitionIds:string[]}>;
+}
 export interface ChoiceOption {
+  aftermathResolution?:AftermathResolutionPreview;
   /** Native best currently legal participation strength; absent for concealed boards. */
   participationStrength?: number;
   /** Public, reversible numeric receipts only; no private cards or continuations. */
@@ -297,6 +307,8 @@ export interface ChoiceOption {
     conflicts: Array<{ conflictId: string; beforeMargin: number; afterMargin: number; requiredMargin: number; bonusMargin?: number }> };
   developmentChoices?: AbilityDevelopmentPreview[];
   abilityPayment?: AbilityPaymentPreview;
+  protectionChoices?: Array<{ hostRef: string; protectedRef: string; threats: number; hostCapacity: number; protectedCapacity: number; influenceCost: number; rotationRef?: string }>;
+  extraFreeDraw?: { gain: number; deckCount: number };
   sponsorshipQuotes?: Array<{ sponsorRef: string; cost: number }>;
   influenceCost?: number;
   assistant?: {
@@ -324,6 +336,16 @@ export interface VisualPlacementRequest {
 }
 
 export interface LegalDecisionDescription {
+  aftermathResolution?:AftermathResolutionPreview;
+  /** Chooser-only held aftermaths whose native requirements would be met by this public win. */
+  aftermathSetup?: Array<{sourceRef:string;conflictId:string;requiredMargin:number;extraFreeDraw:number}>;
+
+  /** Only identities already authorized by this chooser's completed inspection. */
+  inspectedBottom?: { deckSeat: string; candidates: Array<{ optionId: string; definitionId: string }> };
+  protectionChoices?: ChoiceOption["protectionChoices"];
+  inspectionConflict?: {sourceRef: string; influenceCost: number};
+  freeDrawCount?: { minimum: number; maximum: number };
+
   /** Only the chooser receives identities already offered by a private card search. No deck order. */
   cardSearch?: { destination?: "hand" | "play"; stage: "offer" | "select"; candidates: Array<{optionId:string; definitionId:string;
     /** Current sponsorship prerequisites, not an affordability or entry-method guarantee. */
@@ -421,6 +443,7 @@ export interface SeatObservation {
   politicalEffects?:Array<{id:string;kind:"armistice"|"skip-ready"|"council-vote";actorSeat:string;targetSeat?:string;turn?:number;voteId?:string}>;
   diplomaticRules?:Array<{id:string;kind:"cease-fire"|"war-cost";warOnly?:boolean;pair:[string,string];startsOnTurn:number;untilTurn?:number;warIds?:string[]}>;
   conflicts: Array<{
+    deckInspectionReward?: { deckSeat: string; amount: number };
     participationAbilities?:AbilityName[];
     oppositionAbilities?:AbilityName[];
     targetConflictId?:string;

@@ -127,7 +127,7 @@
       "published-original-v1": "Remove from the game one of your limited Inner Circle participant teeps. The effect text of the conflict is reversed. The conflict is still considered won for aftermath purposes. (Discard this aftermath after play.)"
     },
     "behaviorRefsByRuleset": {
-      "published-original-v1": "aftermath.won"
+      "published-original-v1": "aftermath.a-better-place"
     },
     "clarificationIds": [],
     "imageRefs": [
@@ -2986,7 +2986,7 @@
       "published-original-v1": "If the conflict was won, each participant who opposed it suffers damage equal to his controller's Unrest.  If the conflict was lost, each participant who supported it suffers damage equal to his controller's Unrest. (Discard this Aftermath after play.)"
     },
     "behaviorRefsByRuleset": {
-      "published-original-v1": "aftermath.won"
+      "published-original-v1": "aftermath.all-alone-in-the-night"
     },
     "clarificationIds": [],
     "imageRefs": [
@@ -18626,7 +18626,7 @@
       "published-original-v1": "Play on your ambassador. You must have won the conflict by 10 or more strength.  You may draw 2 free cards instead of 1 during the draw round."
     },
     "behaviorRefsByRuleset": {
-      "published-original-v1": "aftermath.won"
+      "published-original-v1": "aftermath.diplomatic-advantage"
     },
     "clarificationIds": [],
     "imageRefs": [
@@ -60280,7 +60280,7 @@
       "published-original-v1": "You must rotate at least one Media card to play this aftermath. Won Aftermaths may now be played on this conflict. Further Lost Aftermaths may not be played on this conflict. If you rotate four Media cards, the conflict is considered to have succeeded by 10 for aftermath purposes. (Discard this aftermath after play.)"
     },
     "behaviorRefsByRuleset": {
-      "published-original-v1": "aftermath.won"
+      "published-original-v1": "aftermath.pundits"
     },
     "clarificationIds": [],
     "imageRefs": [

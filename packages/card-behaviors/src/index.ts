@@ -50,6 +50,7 @@ export interface CouncilVoteSpec { pass:CouncilVoteAction[]; fail:CouncilVoteAct
 export type ParticipationPolicyKind = "leadership-risk"|"racial-fleet-bonus"|"highest"|"full-ability"|"own-conflicts";
 
 export type EffectOp =
+  | {op:"aftermathResolution";kind:"better-place"|"alone"|"pundits";conflictId:string;payments:Array<{id:string;generation:number}>}
   | {op:"redirectConflictIncome"}
   | {op:"grantPawn"}
   | {op:"gestalt"}
@@ -2030,6 +2031,9 @@ export interface EnhancementOpenControlByPurge {
 
 export type CasualtyAftermathKind = "harvest"|"martyr"|"emotions"|"hatred"|"renowned";
 export interface AftermathBehavior {
+  resolutionChange?: "better-place" | "alone" | "pundits";
+  optionalFreeDrawCount?: number;
+  wonMarginAtLeast?: number;
   ongoingHostMarks?:Partial<Record<MarkName,number>>;
   conflictIncomeVeto?:boolean;
   hostAgendaMajorOnlyReplacement?:boolean;
@@ -3671,6 +3675,10 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
     id: "conflict.auto-oppose",
     conflict: { conflictType: "military", resolveFirst: false, rewardMargin: null, multiSide: false, war: true, automaticOpposition: 3 },
   }),
+  behavior({id:"aftermath.a-better-place",aftermath:{resolutionChange:"better-place",needsWon:true,needsParticipant:true,needsSupported:false,conflictTypes:["psi"],immediate:true,useSelectedFilter:false,target:"none",ops:[]}}),
+  behavior({id:"aftermath.all-alone-in-the-night",aftermath:{resolutionChange:"alone",needsWon:null,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:true,useSelectedFilter:false,target:"none",ops:[]}}),
+  behavior({id:"aftermath.pundits",aftermath:{resolutionChange:"pundits",needsWon:false,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:true,useSelectedFilter:false,target:"none",ops:[]}}),
+  behavior({id:"aftermath.diplomatic-advantage",aftermath:{needsWon:true,needsParticipant:false,needsSupported:false,conflictTypes:["diplomacy"],immediate:false,useSelectedFilter:false,target:"own-ambassador",remainsInPlay:true,wonMarginAtLeast:10,optionalFreeDrawCount:2,ops:[]}}),
   behavior({
     id: "aftermath.won",
     aftermath: { needsWon: true, needsParticipant: false, needsSupported: false, conflictTypes: [], immediate: false, useSelectedFilter: false, ops: [{ op: "gainInfluence", amount: 1 }] },

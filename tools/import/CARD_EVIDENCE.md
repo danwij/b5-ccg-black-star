@@ -1474,3 +1474,356 @@ retained heap or a leak test. CPU sampling interval: 10 ms, worker heap cap:
 1536 MiB. Preserve the frozen manifests, configuration, per-game phase timing
 and memory samples, raw CPU profiles, `comparison.json`, `profile-verification.json`,
 `run-info.json`, `evaluate.mjs`, `compare.py` and validation log.
+
+
+## Psi Corps Intelligence, Personal Protection and Diplomatic Advantage (2026-11-03)
+
+Agent 0.33.0; base commit `2fd79af` (Warrior Caste/Silver Tongue committed before
+this work). Evidence root: `.b5-experiments/inspection-protection-draw-2026-11-03/`.
+
+Psi Corps Intelligence now values repeatable filtering, sponsorship using native
+printing-specific quotes, and additional Psi inspection conflicts with credible
+public strength and nonempty target decks. It chooses a target, supports current
+reward margins, acknowledges inspection and ranks only authorized inspected
+identities for the optional bottom choice. It preserves useful own draws and may
+bury a valuable rival draw. Empty/single-card decks, redundant groups and poor
+public strength discourage investment. Inspection utility remains a bounded
+estimate from public definitions/current board, not full future card planning or
+an assertion that an opponent will fail to intervene. New inspected-bottom
+metadata is chooser-only and validates generation/key/zone/owner against the
+original authorized entries. Future hidden draw order is never supplied.
+
+Personal Protection now quotes ready legal own guardians and currently attackable
+own characters in public Diplomacy conflicts. Native attack-target checks are
+shared with execution, computed once per enemy/conflict before evaluating pairs.
+Quotes price native host-specific sponsorship and rotating sponsors, avoiding a
+plan that rotates its guardian. The scorer prices guardian capacity/readiness,
+character value and current attack capability. It follows sponsor, host and
+protected-character choices, withholds quotes on concealed boards, and declines
+without demonstrated benefit. This is conservative protection planning, not a
+simulation of damage packets, retaliation or opponent intent. Native redirection
+rules remain unchanged.
+
+Diplomatic Advantage had an additional rules gap: `owner:362` was enabled through
+`aftermath.won`, a generic +1 influence placeholder. It now has a dedicated
+`aftermath.diplomatic-advantage` behavior requiring an initiator-won Diplomacy
+conflict with margin at least ten, retaining it on the player's ambassador and
+allowing two free draws instead of one. It grants no immediate influence.
+Free-draw replacement counts use their maximum. Duplicates and Bester never add
+to three/four; Bester still mandates two, whereas the aftermath alone offers one
+or two. The computer declines redundant investment and extra draws when the hand
+is crowded or deck reserves insufficient. The native chosen-count continuation
+retains R1 exhaustion handling. Removing/blanking the attachment removes its
+benefit. Draw-gain previews are withheld with concealed sources. This changes
+card semantics as well as scoring, so before/after trajectories are not a
+weight-only experiment. Source interpretation and exact dated R1/R2 locators are
+recorded in `docs/card-mechanics.md`.
+
+Telemetry now attributes `declare-inspection:source:generation` to its source.
+The baseline is a separate freeze of the previous frozen source with only that
+collector allowlist change. Its engine/agent/native catalog remain byte-identical
+to 0.32.0, verified in `baseline-telemetry-change.json`; all six command hashes
+match the previous results. This avoids comparing omitted declaration counters
+with actual zero usage. Regeneration retained the enabled/blocked totals and
+changed only Diplomatic Advantage's mapping (timestamp-only churn was omitted).
+
+Validation:
+
+- Typecheck, four deck-library tests and **32,560 Vitest tests**
+  passed with 4 workers. Report: `.b5-experiments/inspection-protection-draw-2026-11-03/validation-source/.test-results/2026-11-03T17-26-56-458Z-full-45012/summary.json`.
+- Twelve new focused tests cover both inspection printings, native payments,
+  self filtering, duplicate burial, useful-card retention, private/stale entry
+  boundaries, viable/unviable extra conflicts and support, protection follow-through
+  with multiple sponsors, guardian readiness, no-threat/concealed refusals,
+  aftermath margin/type/initiator gates, no spurious influence, native extra draws,
+  snapshot replay, duplicate/Bester stacking, blanking/removal, one-card selection
+  and two-card exhaustion. The focused policy/telemetry run passed 17 tests.
+- The permanent-aftermath matrix fixture now supplies the behavior's required
+  margin and verifies its actual draw replacement. An earlier full run caught
+  its stale one-point-win fixture; the corrected full run passed. Interrupted
+  preliminary runs and their logs remain in the evidence directory. `policy-source/`
+  was an unused intermediate freeze; evaluation uses `policy-source-isolated/`.
+- Concurrent replay/UI changes appeared in the shared workspace. Their automatic
+  gzip/SQLite game recorder affected evaluation creation and added contention to
+  integration tests; the preliminary four-worker run hit two 60-second test limits.
+  All eight tuning tests passed alone in 21.48 s; they also passed in the preliminary
+  two-worker run (13.79 s). Assertions and deadlines were unchanged.
+- Final validation used `validation-source/`, created from commit `2fd79af` plus
+  only the twelve files listed and hashed in `isolated-validation-0.33.0.json`. Installed
+  dependencies were copied and workspace package junctions resolve within that
+  snapshot. Card images are linked to the unchanged shared image directory; the
+  owner SQLite database was copied. Concurrent replay changes were left untouched.
+  This isolates the card work and comparisons from the in-progress recorder.
+- The frozen runtime stayed unchanged through isolated validation and evaluations;
+  all twelve owned working files still match their snapshot hashes. The unused
+  `policy-source/` and `policy-source-final/` freezes contain intermediate versions
+  and are not evaluated. Final results use `policy-source-isolated/`.
+
+Evaluation: six matched training cases (5101/5113 across the three previous
+lineups/rotations), then six fresh cases on seeds 120001/120019 with rotations
+0/2 across those lineups. All evaluations ran sequentially, separately from full
+validation, with profiling enabled, a 2,500-command cap and 180-second wall limit.
+All eighteen games (six baseline plus twelve new policy) finished, with zero
+rejected commands and eighteen complete parseable CPU profiles; none missing
+or partial.
+
+Observed source actions:
+
+- Baseline: Psi Corps Intelligence: {}; Personal Protection: {}; Diplomatic Advantage: {}.
+- Matched new policy: Psi Corps Intelligence: {}; Personal Protection: {"sponsor": 1}; Diplomatic Advantage: {"aftermath": 5}.
+- Fresh cases: Psi Corps Intelligence: {}; Personal Protection: {"sponsor": 1}; Diplomatic Advantage: {"aftermath": 5}.
+
+Matched-six resources (baseline → new):
+
+- Commands 4,247 → 4,494; elapsed 103.09 → 113.65 s;
+  CPU 123.62 → 136.76 s.
+- Mean/max apply 19.073/142.479 →
+  19.841/134.607 ms.
+- Peak sampled heap 135.33 → 161.85 MiB;
+  RSS 324.75 → 374.71 MiB.
+
+Fresh-six resources: 4,870 commands, 119.79 s elapsed,
+144.58 s CPU, peak sampled heap 154.26 MiB /
+RSS 301.79 MiB. Across all twelve new-policy games the peaks were
+161.85 MiB heap /
+374.71 MiB RSS.
+
+Changed trajectories, the Diplomatic Advantage rules correction and observed
+timing variability prevent an isolated optimization or competitive-strength
+claim. Memory is sampled at start/every 100 commands/end, not retained heap or
+allocation/leak measurement. Raw CPU profiles use 10 ms sampling; worker heap cap
+1536 MiB. Preserve frozen manifests, CPU profiles, per-game phase/resource samples,
+configuration, `evaluate.mjs`, `compare.py`, `comparison.json`,
+`profile-verification.json`, `run-info.json`, source-change record and validation logs.
+
+
+## Contextual PCI follow-up and final card policy (2026-11-03)
+
+Final agent **0.33.1**, on the same base commit `2fd79af`. This section supersedes
+the initial policy's PCI scoring and final-resource/validation conclusions above;
+the original 0.33.0 results remain retained unchanged.
+
+The initial twelve 0.33.0 policy games exercised Personal Protection and
+Diplomatic Advantage but selected no Psi Corps Intelligence. A profiled diagnostic
+replay of the matched coalition/Psi/Drakh/Human case reproduced its command hash
+exactly, with no rejects. It recorded 12 legal PCI sponsorship offers
+at hand sizes 10-18. All were negative; the first was
+-12.8, with zero repeatable-filtering value because hand size
+exceeded eight. Costs were quoted correctly; raw size was suppressing the benefit
+of replacing poor future draws despite a clogged hand. The old separate Psi-plan
+estimate was also capped below the investment's opportunity cost. Retain
+`pci-probe.mjs`, `pci-probe.json`, `pci-probe-provenance.json` and its complete CPU
+profile. Diagnostic overhead is not a timing benchmark.
+
+PCI now shares the existing usable-hand estimate with Servants of Order:
+affordable/legal distinct recruits, supported conflicts with ready ability and
+supported useful events, preserving the mark-payment exclusions for Servants.
+Copies of an unusable card do not masquerade as many useful options. PCI prices
+filtering by these options rather than hand length, and uses the same credible
+public Psi-inspection estimate for its separate declaration plan. Empty/single
+own decks still decline activation; a developed useful hand discourages investing
+in filtering when no credible Psi conflict is available. These are bounded
+heuristic preferences, not complete card-quality or future-turn forecasts.
+
+The 27-test focused run passed, including two new tests distinguishing a large
+clogged hand from several usable recruits. Existing replacement, agenda, mark
+payment and Servants tests retain their results after extracting the shared
+utility helper. Final full isolated validation passed **32,562 tests
+in 482 files**, plus typecheck and four deck-library tests.
+Report: `.b5-experiments/inspection-protection-draw-2026-11-03/validation-source/.test-results/2026-11-03T17-53-13-396Z-full-33948/summary.json`. The validated snapshot and owned-file hashes are in
+`isolated-validation.json`; both the snapshot and working owned files match the
+final frozen source. Concurrent replay/UI changes remain excluded and untouched.
+
+Final measurement: reuse the unchanged six profiled 0.32.0 baseline replays,
+then run six matched 0.33.1 games in `contextual-results/` and six fresh validation
+games in `contextual-fresh-results/`, on previously untouched seeds 130001/130019
+across the same three lineups and rotations 0/2. Seeds 120001/120019 were consumed
+during the initial 0.33.0 check and are not described as held out for the follow-up.
+Sources/configuration are frozen in `policy-source-contextual/` and
+`evaluate-contextual.mjs`. All twelve final games finished, with zero rejected
+commands and twelve complete profiles. No profiles are missing or partial. All
+31 retained initial/final/diagnostic CPU profiles parse and contain samples;
+`all-profile-verification.json` records their hashes.
+
+Final observed actions:
+
+- Matched: Psi Corps Intelligence: {"sponsor": 1, "activate": 1}; Personal Protection: {"sponsor": 1}; Diplomatic Advantage: {"aftermath": 5}.
+- Fresh: Psi Corps Intelligence: {}; Personal Protection: {"sponsor": 4}; Diplomatic Advantage: {"aftermath": 8}.
+
+Matched-six resources (baseline 0.32.0 → final 0.33.1):
+
+- Commands 4,247 → 4,512; elapsed 103.09 → 174.31 s;
+  CPU 123.62 → 205.66 s.
+- Mean/max apply 19.073/142.479 →
+  29.972/267.685 ms.
+- Peak sampled heap 135.33 → 118.93 MiB;
+  RSS 324.75 → 313.21 MiB.
+
+Fresh-six: 6,189 commands, 255.26 s elapsed,
+288.33 s CPU; peak sampled heap 157.18 MiB /
+RSS 329.04 MiB. Across the twelve final-policy games the peaks were
+**157.18 MiB heap /
+329.04 MiB RSS**.
+
+These measurements exclude the concurrently developed gzip/SQLite recorder, using
+identical recording-free harnesses for both versions. Changed decisions, boards
+and Diplomatic Advantage's corrected semantics preclude a pure optimization or
+competitive-strength claim. Memory is sampled at start/every 100 commands/end,
+not retained heap or an allocation/leak measurement. CPU sampling is 10 ms and
+worker heap cap 1536 MiB; all evaluation batches ran sequentially, apart from
+validation. Final comparison/provenance: `comparison-contextual.json`,
+`profile-verification-contextual.json`, `run-info-contextual.json` and the raw
+per-game phase/resource samples and CPU files. Other replacement/control families
+and broader future-turn/guardian/aftermath setup planning remain separate work.
+
+
+## Held-aftermath setup planning and placeholder audit (2026-11-03)
+
+Agent **0.34.0** adds private native planning quotes for a held Diplomatic
+Advantage. Quotes require a legal own diplomacy conflict and legal own target,
+use current public strength and legal participation, and do not reveal the plan
+to other seats. The policy pursues a ten-point margin only when the currently
+available roster can reach it; it stops at the threshold, discounts the payoff
+below the conflict's own reward and prices optional development/rotation costs.
+It declines redundant Bester/duplicate draw replacements, exhausted decks,
+concealed board effects, invalid targets and unaffordable or overpriced boosts.
+It remains a bounded heuristic: future recruits, opponent responses and hidden
+resolution effects are not forecast.
+
+The generic enabled-aftermath audit found three false implementations:
+**A Better Place**, **All Alone In the Night**, and **Pundits** all used a
+`+1 influence` template absent from their printing. They are now **blocked**;
+no default deck contains them. The broad outcome-word and identity-only mapping
+fallbacks were removed, and unmapped aftermaths cannot bypass readiness through
+identity-only enabling. The catalog now has 1219 enabled, 497 blocked and 13
+overlay cards. Implementing their reversal, participant damage and Media/outcome
+mechanics remains separate work. Raw text and artwork are preserved.
+
+The first full run exposed one test using Pundits as a generic Lost aftermath.
+That Fate Favors policy test now uses an explicit synthetic Lost fixture, keeping
+its legality/reversal assertions without claiming Pundits is implemented.
+The corrected final full gate passed **32,567 tests / 484 files**, plus typecheck
+and all four deck-library tests. Focused acceptance passed 47 tests; the corrected
+policy file passed all 46 cases. An initial focused retry hit sandbox TEMP rename
+permissions before collecting tests; the workspace-TEMP rerun passed.
+Validation: `.b5-experiments\aftermath-setup-audit-2026-11-03\validation-source\.test-results\2026-11-03T18-45-00-583Z-full-2872\summary.json`.
+
+Evaluation ran sequentially after validation, using immutable recorder-free
+sources: six reruns of 0.33.1, six matched 0.34.0 cases (5101/5113, three lineups),
+and six fresh 0.34.0 cases (140001/140019, three lineups). All 18 finished with
+**zero rejected commands**, complete raw CPU profiles, phase timing and memory
+samples. Baseline reruns reproduced all six prior command trace hashes. Sources
+exclude concurrently edited replay/UI/SQLite-recording code; shared workspace
+changes were preserved. This validates the card-policy snapshot, not those
+concurrent features.
+
+Matched baseline: 4512 commands, 182.51s elapsed,
+141.53 MiB maximum sampled heap,
+311.07 MiB maximum sampled RSS.
+Matched new policy: 4518 commands, 194.25s elapsed,
+149.83 MiB heap, 313.13 MiB RSS.
+Fresh new policy: 5207 commands, 212.46s elapsed,
+129.74 MiB heap, 314.65 MiB RSS.
+Memory values are sampled per-process peaks, not retained-heap/leak measurements.
+Changed decisions can change game length; these totals are not a speed or playing
+strength claim. Inspect `comparison.json` for per-phase timings and card actions.
+
+Diplomatic Advantage baseline actions: {"aftermath": 5}.
+Matched new actions: {"aftermath": 7}.
+Fresh actions: {"aftermath": 7}.
+The focused native command-path test specifically proves setup participation,
+actual ten-point scoring and legal aftermath play; natural match counts alone do
+not isolate that causal path.
+
+Evidence directory: `.b5-experiments/aftermath-setup-audit-2026-11-03/`.
+Retain audit-before/default-deck audit JSON, owned-file hashes, validation logs,
+frozen-run manifest, training/config JSON, raw match JSON and all 18 `.cpuprofile`
+files; `profile-verification.json` checks profile samples and SHA-256 hashes.
+
+
+## Three aftermath implementations (2026-11-03)
+
+Agent **0.35.0** implements and re-enables A Better Place (`owner:2`),
+All Alone In the Night (`owner:58`), and Pundits (`owner:1169`) under dedicated,
+exact-text guarded behaviors in `published-original-v1`. The false generic income
+mapping stays removed. Catalog counts are 1222 enabled / 494 blocked / 13 overlay.
+See `docs/card-mechanics.md` for the source-backed worksheet and execution rules.
+
+A Better Place pays a current Limited/Unique Inner Circle participant teep,
+removes and bans its personality, reverses direct conflict receipts and preserves
+independent aftermath/homeworld gains and the actual win. Irreversible printed
+conflict effects (including shuffle/private inspection) prevent partial undo.
+Direct conflict discards now use the native reversible-zone-change descriptor.
+All Alone uses deduplicated surviving support/opposition roles, each current
+controller's Unrest, native damage protection and secondary neutralization.
+Pundits accepts printed Media cards of any type, pays native rotations and
+influence surcharges, and distinguishes one-to-three rotations from four-plus.
+The aftermath-only win/margin context feeds eligibility, targets and effects,
+without awarding the failed conflict reward or rewriting win history.
+
+The bot receives private native quotes rather than privileged state. It weighs
+actual influence/damage receipts, friendly collateral, sacrificed teep value,
+rotation/influence costs and newly legal held followups; one Media can unlock an
+ordinary Won aftermath while four can unlock a held ten-point payoff. It declines
+unprofitable or unmodeled plans. Hidden future draws/responses remain unmodeled.
+
+The three cards passed their dedicated five-layer matrix and focused regressions.
+The first full run identified missing public-state field classifications; the
+schema now preserves aftermath outcomes, their reversal receipts and the typed
+EffectOp payload. Its new reconstruction round-trip test passes. Final full gate:
+**32,674 tests / 486 files**, zero failures,
+plus typecheck and the four deck-library tests. This is an isolated card-policy
+snapshot, excluding concurrent replay/UI/SQLite-recording edits; those shared
+workspace changes were preserved. Validation summary: `.b5-experiments\aftermath-three-2026-11-03\validation-source\.test-results\2026-11-03T19-44-26-802Z-full-2456\summary.json`.
+
+Evaluation ran after validation in sequential batches with profiling enabled:
+six 0.34.0 baseline reruns, six matched 0.35.0 games (5101/5113 across three
+lineups), six fresh 0.35.0 games (150001/150019), and twelve seeded targeted
+card scenarios (four seeds per card). Every normal game finished with zero
+rejected commands and a complete raw CPU profile. The baseline reproduced all
+six prior command hashes; 1/6 new matched command traces were unchanged.
+
+Matched baseline: 4518 commands, 114.35s,
+peak sampled heap 164.88 MiB / RSS 314.34 MiB.
+Matched new: 4518 commands, 148.64s,
+heap 147.98 MiB / RSS 302.71 MiB.
+Fresh new: 4372 commands, 106.56s,
+heap 152.40 MiB / RSS 305.82 MiB.
+Across the twelve new-policy full games, sampled peaks were
+**152.40 MiB heap / 305.82 MiB RSS**. These are sampled process peaks,
+not retained-heap or leak measurements; timing is descriptive, not a strength
+or universal speed claim.
+
+Default decks do not contain the three new cards. The separate targeted script
+therefore creates seeded public board fixtures after native setup and uses real
+seat projections, heuristic choices and authoritative commands to play each
+card. All twelve scenarios settled the asserted sacrifice/reversal, collateral
+or four-Media result, with zero rejects across 116 accepted setup/play
+commands and three complete CPU profiles. These are fixed scenarios, not full
+matches or a win-rate study. They retain seed, command hash, source/script hashes,
+phase timings, slow commands and memory. Normal-game and targeted timings are
+kept separate.
+
+The matched batch elapsed total was 30% higher in the new version despite nearly
+identical command counts and lower memory peaks; unchanged phases such as
+projection and ranking also moved with that increase. A counterbalanced
+new/old/old/new profiled replay of training case 2 did **not** reproduce a large
+slowdown: mean old 11.825s versus mean new 11.853s
+(+0.23%). All four ran 634 commands, zero rejects, and
+identical normalized semantic command traces. Raw command hashes can differ
+because ledger-generated IDs shift. This diagnostic normalizes instance,
+conflict, event and operation references and omits command/version/decision IDs;
+it retains full traces and is instrumented, so its timing is kept separate from
+the untouched batch. It supports temporal variability in the initial result,
+not a general performance-equivalence claim across every game. See
+`balanced-results/` and `balanced-comparison.json`. All four CPU profiles and
+memory measurements are retained, bringing final complete profiles to **25**.
+
+A diagnostic launch failed before measurement because sandbox TEMP
+was not writable; `targeted.log` is retained. The workspace-TEMP rerun produced
+the complete final diagnostic profiles.
+
+Retain `.b5-experiments/aftermath-three-2026-11-03/`: validation logs/summaries,
+owned-file hashes, intermediate immutable snapshots plus the final validated source, final frozen manifest, match configs/results, all 25 raw
+CPU profiles, `comparison.json`, `all-profile-verification.json`, `run-info.json`
+and `targeted-results/config.json`. No missing/partial final profiles.

@@ -1,3 +1,4 @@
+import {resolutionAftermathRefs,probeResolutionAftermath} from "../resolution-aftermath-fixtures";
 import {requestedRefs,probeRequested} from "../requested-five-fixtures";
 import {serviceRefs,probeService} from "../replacement-services-fixtures";
 import {emperorIds,probeEmperor} from "../emperor-mollari-fixtures";
@@ -549,6 +550,7 @@ export function probeCore(plan: CardTestPlan): void {
  * Also asserts the nearest illegal neighbor when a target kind exists.
  */
 export function probeMechanism(plan: CardTestPlan): void {
+  if(resolutionAftermathRefs[plan.card.id]){probeResolutionAftermath(plan.card);return;}
   if(plan.card.id==="owner:280"){probeCoordinated();return;}
   if(drakhCompletionRefs[plan.card.id]){probeDrakhCompletion(plan.card);return;}
   if(psiRefs[plan.card.id]){probePsi(plan.card);return;}
@@ -1608,6 +1610,7 @@ export function probeMechanism(plan: CardTestPlan): void {
     conflict.status = "resolved";
     conflict.won = true;
     conflict.initiatorSeat = HUMAN;
+    if (behavior.aftermath?.wonMarginAtLeast !== undefined) conflict.support = conflict.opposition + behavior.aftermath.wonMarginAtLeast;
     if (behavior.aftermath?.needsParticipant || behavior.aftermath?.target === "participant") {
       conflict.commitments = [
         {
@@ -1641,6 +1644,7 @@ export function probeMechanism(plan: CardTestPlan): void {
     must(play(engine, HUMAN, `aftermath:${aftermath.id}`));
     expect(aftermath.zone).toBe("support");
     expect(aftermath.attachedTo).toBeTruthy();
+    if (behavior.aftermath?.optionalFreeDrawCount) expect(engine["freeDrawCounts"](HUMAN).maximum).toBe(behavior.aftermath.optionalFreeDrawCount);
     if (behavior.aftermath?.boostAbilityUsedInConflict) {
       const host = engine.state.instances[aftermath.attachedTo!];
       expect(host.continuous.some((mod) => mod.sourceId === aftermath.id && mod.amount === behavior.aftermath!.boostAbilityUsedInConflict)).toBe(
@@ -2678,6 +2682,7 @@ export function probeMechanism(plan: CardTestPlan): void {
  * Asserts type eligibility and, for fleet-AOE aftermaths, that each fleet is a participant target.
  */
 export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefinition, interactType: CardType): void {
+  if(resolutionAftermathRefs[plan.card.id]){probeResolutionAftermath(plan.card,counterpart);return;}
   if(plan.card.id==="owner:280"){probeCoordinated(counterpart);return;}
   if(drakhCompletionRefs[plan.card.id]){probeDrakhCompletion(plan.card,counterpart);return;}
   if(psiRefs[plan.card.id]){probePsi(plan.card,counterpart);return;}
