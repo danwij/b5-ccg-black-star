@@ -31,6 +31,24 @@ describe("projection-scoped derived values", () => {
     expect(attachedCards(engine.state, host.id)).not.toContain(inherited);
   });
 
+  it("preserves sparse attachment order and nullable lookup semantics", () => {
+    const engine = startAction(), state = engine.state, catalog = catalogMap();
+    const [host, attached, missing, nulled] = Object.values(state.instances);
+    attached.attachedTo = host.id; Reflect.deleteProperty(missing, "attachedTo"); nulled.attachedTo = null;
+    const inherited = {...attached, id: "inherited-attachment"};
+    state.instances = Object.assign(Object.create({inherited}), state.instances);
+    // The internal blanking lookup also accepts an absent ambassador id.
+    const lookup = attachedCards as (state: typeof engine.state, id: string | null | undefined) => CardInstance[];
+    const check = () => {
+      for (const id of [host.id, "missing-host", undefined, null]) {
+        expect(lookup(state, id)).toEqual(Object.values(state.instances).filter(card => card.attachedTo === id));
+      }
+    };
+    check(); withProjectionStatCache(state, catalog, check);
+    attached.attachedTo = null; missing.attachedTo = host.id; delete state.instances[nulled.id];
+    check(); withProjectionStatCache(state, catalog, check);
+  });
+
   it("keeps aftermath printing names separate and refreshes wrappers between scopes", () => {
     const engine = startAction(), state = engine.state, catalog = catalogMap();
     const definition = [...catalog.values()].find(card => getBehavior(card.behaviorRefsByRuleset[state.manifest.rulesetId])?.aftermath)!;

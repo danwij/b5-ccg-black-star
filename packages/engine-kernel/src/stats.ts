@@ -384,15 +384,31 @@ export function faction(state: MatchState, seatId: string): FactionState {
 }
 
 export function instancesOf(state: MatchState, seatId: string, zone?: CardInstance["zone"]): CardInstance[] {
-  return Object.values(state.instances).filter((card) => card.ownerSeat === seatId && (!zone || card.zone === zone));
+  const cards: CardInstance[] = [];
+  for (const id in state.instances) {
+    if (!Object.hasOwn(state.instances, id)) continue;
+    const card = state.instances[id];
+    if (card.ownerSeat === seatId && (!zone || card.zone === zone)) cards.push(card);
+  }
+  return cards;
 }
 
 export function controlled(state: MatchState, seatId: string, zone?: CardInstance["zone"]): CardInstance[] {
   const scope = projectionBlanking.get(state);
-  if (!scope) return Object.values(state.instances).filter((card) => !card.uncontrolledGlobal && card.controllerSeat === seatId && (!zone || card.zone === zone));
+  if (!scope) {
+    const cards: CardInstance[] = [];
+    for (const id in state.instances) {
+      if (!Object.hasOwn(state.instances, id)) continue;
+      const card = state.instances[id];
+      if (!card.uncontrolledGlobal && card.controllerSeat === seatId && (!zone || card.zone === zone)) cards.push(card);
+    }
+    return cards;
+  }
   if (!scope.controlled) {
     scope.controlled = new Map();
-    for (const card of Object.values(state.instances)) {
+    for (const id in state.instances) {
+      if (!Object.hasOwn(state.instances, id)) continue;
+      const card = state.instances[id];
       if (card.uncontrolledGlobal) continue;
       const cards = scope.controlled.get(card.controllerSeat) ?? [];
       cards.push(card); scope.controlled.set(card.controllerSeat, cards);
@@ -984,12 +1000,12 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
       total+=best;
     }
   }
-  if(!blocksIncrease && ["support","innerCircle"].includes(card.zone) && ability==="military" && definition.primaryType==="fleet")for(const source of Object.values(state.instances)){
+  if(!blocksIncrease && ["support","innerCircle"].includes(card.zone) && ability==="military" && definition.primaryType==="fleet")for(const source of activeStatSources(state)){
     if(source.rotated || source.neutralized || (source.zone!=="support" && source.zone!=="innerCircle") || cardTextBlanked(state,source,catalog))continue;
     const aura=getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.fleet?.readyFleetAura;
     if(aura && effectiveRace(card,definition,state,catalog)===aura.race)total+=aura.amount;
   }
-  if(!blocksIncrease && ["support","innerCircle"].includes(card.zone) && ability==="military" && definition.primaryType==="fleet")for(const source of Object.values(state.instances))if(sameSideFleetPeers(state,source,catalog).some(peer=>peer.id===card.id))total+=getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])!.fleet!.sameSideFleetAura!.amount;
+  if(!blocksIncrease && ["support","innerCircle"].includes(card.zone) && ability==="military" && definition.primaryType==="fleet")for(const source of activeStatSources(state))if(sameSideFleetPeers(state,source,catalog).some(peer=>peer.id===card.id))total+=getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])!.fleet!.sameSideFleetAura!.amount;
   if(!blocksIncrease && total>0 && definition.primaryType==="character" && state.phase==="resolution"){
     const conflict=state.conflicts.find(c=>c.id===state.resolvingConflictId && ["initiated","resolved"].includes(c.status));
     if(conflict && conflict.initiatorSeat===card.controllerSeat && conflict.commitments.some(entry=>entry.instanceId===card.id && (entry.entryGeneration===undefined || entry.entryGeneration===card.entryGeneration) && actionActive(state,entry.cardActionId)))for(const {source,effect}of tableEnhancements(state,catalog)){
@@ -1140,8 +1156,15 @@ export function cardTextBlanked(state: MatchState, card: CardInstance, catalog: 
 /** Structural candidates only. Callers still apply their exact visibility/effect rules. */
 function activeStatSources(state: MatchState): CardInstance[] {
   const scope = projectionBlanking.get(state);
-  const read = () => Object.values(state.instances).filter(card => card.zone === "support" || card.zone === "innerCircle" || card.zone === "agenda");
-  return scope ? scope.activeSources ??= read() : Object.values(state.instances);
+  if (scope?.activeSources) return scope.activeSources;
+  const sources: CardInstance[] = [];
+  for (const id in state.instances) {
+    if (!Object.hasOwn(state.instances, id)) continue;
+    const card = state.instances[id];
+    if (!scope || card.zone === "support" || card.zone === "innerCircle" || card.zone === "agenda") sources.push(card);
+  }
+  if (scope) scope.activeSources = sources;
+  return sources;
 }
 
 /** Index possible providers only; resolution still checks all live restrictions below. */
@@ -1176,10 +1199,20 @@ function abilityModifierSources(state: MatchState, catalog: Map<string, CardDefi
 /** Structural indexes live only within a read-only stat scope. */
 export function leadersForFleet(state: MatchState, fleetId: string): CardInstance[] {
   const scope = projectionBlanking.get(state);
-  if (!scope) return Object.values(state.instances).filter(card => ledFleetIds(state, card).includes(fleetId));
+  if (!scope) {
+    const leaders: CardInstance[] = [];
+    for (const id in state.instances) {
+      if (!Object.hasOwn(state.instances, id)) continue;
+      const card = state.instances[id];
+      if (ledFleetIds(state, card).includes(fleetId)) leaders.push(card);
+    }
+    return leaders;
+  }
   if (!scope.leaders) {
     scope.leaders = new Map();
-    for (const card of Object.values(state.instances)) {
+    for (const id in state.instances) {
+      if (!Object.hasOwn(state.instances, id)) continue;
+      const card = state.instances[id];
       if (!card.leaderOf && !card.additionalLeaderOf?.length) continue;
       for (const id of ledFleetIds(state, card)) {
         const leaders = scope.leaders.get(id) ?? [];
@@ -1209,17 +1242,36 @@ export function attachedCards(state: MatchState, hostId: string): CardInstance[]
   return blankingAttachments(state, hostId);
 }
 
+// Preserve own-property order without an intermediate whole-board array.
+function scanAttachments(state: MatchState, hostId: string | null | undefined): CardInstance[] {
+  const attached: CardInstance[] = [];
+  for (const id in state.instances) {
+    if (!Object.hasOwn(state.instances, id)) continue;
+    const source = state.instances[id];
+    if (source.attachedTo === hostId) attached.push(source);
+  }
+  return attached;
+}
+
 /** Index only structural attachment relationships inside a read-only scope. */
 function blankingAttachments(state: MatchState, hostId: string | null | undefined): CardInstance[] {
   const scope = projectionBlanking.get(state);
-  if (!scope) return Object.values(state.instances).filter(source => source.attachedTo === hostId);
+  if (!scope) return scanAttachments(state, hostId);
   if (!scope.attachments) {
     scope.attachments = new Map();
-    for (const source of Object.values(state.instances)) {
-      const attached = scope.attachments.get(source.attachedTo) ?? [];
-      attached.push(source); scope.attachments.set(source.attachedTo, attached);
+    for (const id in state.instances) {
+      if (!Object.hasOwn(state.instances, id)) continue;
+      const source = state.instances[id];
+      // Most cards are unattached. Do not retain a redundant bucket for them.
+      if (source.attachedTo == null) continue;
+      let attached = scope.attachments.get(source.attachedTo);
+      if (!attached) scope.attachments.set(source.attachedTo, attached = []);
+      attached.push(source);
     }
   }
+  // Internal agenda lookups can have an absent ambassador. Preserve exact
+  // null/undefined matching, but materialize these uncommon buckets on demand.
+  if (hostId == null && !scope.attachments.has(hostId)) scope.attachments.set(hostId, scanAttachments(state, hostId));
   return scope.attachments.get(hostId) ?? [];
 }
 

@@ -1,7 +1,7 @@
 import { cloneMatchData } from "./clone-match-data";
 import { capturePublicState } from "./public-state-reconstruction";
 import { exportPublicHealing } from "./public-action-sandbox";
-import { scopedSponsorshipCost, attachedCards, leadersForFleet, withProjectionStatCache, withoutProjectionStatCache, printedAftermathBehavior } from "./stats";
+import { instancesOf, scopedSponsorshipCost, attachedCards, leadersForFleet, withProjectionStatCache, withoutProjectionStatCache, printedAftermathBehavior } from "./stats";
 import {factionTension} from "./stats";
 import {diplomaticRatingBonusFor} from "./stats";
 import {activeAgendaPolicies} from "./stats";
@@ -5529,10 +5529,15 @@ export class Engine {
   }
 
   private paidDrawCost(actor: string): number {
+    return withProjectionStatCache(this.state, this.deps.catalog, () => this.paidDrawCostUncached(actor));
+  }
+
+  private paidDrawCostUncached(actor: string): number {
     const seat = faction(this.state, actor); let cost = 3;
     for (const source of Object.values(this.state.instances)) {
-      if (!this.inPlay(source) || this.hostTextBlanked(source)) continue;
+      if (!this.inPlay(source)) continue;
       const effect = this.behavior(source)?.enhancement?.paidDrawCost;
+      if (!effect || this.hostTextBlanked(source)) continue;
       if (effect === "unrest-minus-one") cost += seat.unrest - 1;
       if (effect === "hand-groups-of-four" && this.factionEnhancementTargets(source).includes(actor)) cost += Math.floor(this.hand(actor).length / 4);
     }
@@ -7268,12 +7273,16 @@ export class Engine {
     this.shuffleOwnedDeck(actor,"corps-father");for(const seat of activeFactions(this.state))(this.state.nextActionEventProtections??=[]).push({protectedSeat:actor,actorSeat:seat.seatId});
   }
   private freeCharacterEntryActions(actor:string):Array<{id:string;label:string;explanation:string}>{
+    return withProjectionStatCache(this.state, this.deps.catalog, () => this.freeCharacterEntryActionsUncached(actor));
+  }
+
+  private freeCharacterEntryActionsUncached(actor:string):Array<{id:string;label:string;explanation:string}>{
     const seat=this.state.factions.find(seat=>seat.seatId===actor);
     if(!seat || this.state.status!=="playing" || seat.eliminated || this.state.damageCommandContinuation || this.state.discardCommandContinuation)return [];
     const actions:Array<{id:string;label:string;explanation:string}>=[];
     for(const source of controlled(this.state,actor)){
-      const trait=this.inPlay(source) && !this.hostTextBlanked(source)?this.behavior(source)?.character?.freeSponsorPromoteTrait:undefined;
-      if(!trait)continue;
+      const trait=this.inPlay(source)?this.behavior(source)?.character?.freeSponsorPromoteTrait:undefined;
+      if(!trait || this.hostTextBlanked(source))continue;
       for(const card of controlled(this.state,actor)){
         if(!["hand","support"].includes(card.zone) || this.def(card).primaryType!=="character" || !hasCharacterTrait(card,this.def(card),trait,this.state,this.deps.catalog))continue;
         // A character already reserved by an announced entry cannot enter a second time.
@@ -12134,7 +12143,7 @@ export class Engine {
   /** Personal Enemies: sum of attached aftermath rotate influence costs. */
   private hostRotateInfluenceCost(card: CardInstance): number {
     let cost = 0;
-    for (const attached of Object.values(this.state.instances)) {
+    for (const attached of attachedCards(this.state, card.id)) {
       if (attached.attachedTo !== card.id) continue;
       if (attached.neutralized || (attached.zone !== "support" && attached.zone !== "innerCircle")) continue;
       cost += this.behavior(attached)?.aftermath?.hostRotateInfluenceCost ?? 0;
@@ -16002,15 +16011,23 @@ export class Engine {
   }
 
   private victoryCheckBlocked(seat: FactionState): boolean {
+    return withProjectionStatCache(this.state, this.deps.catalog, () => this.victoryCheckBlockedUncached(seat));
+  }
+
+  private victoryCheckBlockedUncached(seat: FactionState): boolean {
     if(this.activeTurnRules("no-victory-checks").length)return true;
-    return Object.values(this.state.instances).some(source => this.inPlay(source) && !this.hostTextBlanked(source) && this.factionEnhancementTargets(source).includes(seat.seatId) && this.behavior(source)?.enhancement?.requiresConflictWinToCheckVictory) && !this.state.conflicts.some(conflict => conflict.status === "resolved" && conflict.initiatorSeat === seat.seatId && conflict.won === true);
+    return Object.values(this.state.instances).some(source => this.inPlay(source) && this.behavior(source)?.enhancement?.requiresConflictWinToCheckVictory && !this.hostTextBlanked(source) && this.factionEnhancementTargets(source).includes(seat.seatId)) && !this.state.conflicts.some(conflict => conflict.status === "resolved" && conflict.initiatorSeat === seat.seatId && conflict.won === true);
   }
 
   private standardVictoryBlocked(seat: FactionState): boolean {
+    return withProjectionStatCache(this.state, this.deps.catalog, () => this.standardVictoryBlockedUncached(seat));
+  }
+
+  private standardVictoryBlockedUncached(seat: FactionState): boolean {
     if(controlled(this.state,seat.seatId,"agenda").some(source=>!source.faceDown && this.behavior(source)?.agenda?.major))return true;
-    if(controlled(this.state,seat.seatId).some(source=>this.inPlay(source) && !this.hostTextBlanked(source) && this.behavior(source)?.character?.blocksStandardVictory))return true;
-    return Object.values(this.state.instances).some(source => this.inPlay(source) && this.factionEnhancementTargets(source).includes(seat.seatId) && !this.hostTextBlanked(source) &&
-      this.behavior(source)?.enhancement?.blocksStandardVictoryAtUnrest !== undefined && seat.unrest >= this.behavior(source)!.enhancement!.blocksStandardVictoryAtUnrest!);
+    if(controlled(this.state,seat.seatId).some(source=>this.inPlay(source) && this.behavior(source)?.character?.blocksStandardVictory && !this.hostTextBlanked(source)))return true;
+    return Object.values(this.state.instances).some(source => this.inPlay(source) && this.behavior(source)?.enhancement?.blocksStandardVictoryAtUnrest !== undefined &&
+      seat.unrest >= this.behavior(source)!.enhancement!.blocksStandardVictoryAtUnrest! && !this.hostTextBlanked(source) && this.factionEnhancementTargets(source).includes(seat.seatId));
   }
 
   private factionEnhancementTargets(source:CardInstance):string[]{
@@ -16018,10 +16035,14 @@ export class Engine {
   }
   private rangersFleetPermission(seat:FactionState,definition:CardDefinition):boolean{return babylon5Fleet(definition) && this.activeIsaMembers().includes(seat.seatId) && activeRangers(this.state,this.deps.catalog);}
   private rangersTransferCandidate(){
+    return withProjectionStatCache(this.state, this.deps.catalog, () => this.rangersTransferCandidateUncached());
+  }
+
+  private rangersTransferCandidateUncached(){
     const rangers=activeRangers(this.state,this.deps.catalog),members=this.activeIsaMembers();
     for(const fleet of Object.values(this.state.instances)){
       if(!this.inPlay(fleet) || this.def(fleet).primaryType!=="fleet" || members.includes(fleet.controllerSeat))continue;
-      const discardIfNoRecipient=!this.hostTextBlanked(fleet) && Boolean(this.behavior(fleet)?.fleet?.requireIsaControllerOrTransferDiscard);
+      const discardIfNoRecipient=Boolean(this.behavior(fleet)?.fleet?.requireIsaControllerOrTransferDiscard) && !this.hostTextBlanked(fleet);
       if(!discardIfNoRecipient && !(rangers && babylon5Fleet(this.def(fleet))))continue;
       const targets=members.filter(member=>this.flagshipControlAllowed(fleet,member));
       if(targets.length || discardIfNoRecipient)return {fleet,targets};
@@ -17124,7 +17145,11 @@ export class Engine {
   }
 
   private attachedParticipationAbilities(card: CardInstance, conflict: ConflictState): AbilityName[] {
-    return Object.values(this.state.instances).flatMap(source => {
+    return withProjectionStatCache(this.state, this.deps.catalog, () => this.attachedParticipationAbilitiesUncached(card, conflict));
+  }
+
+  private attachedParticipationAbilitiesUncached(card: CardInstance, conflict: ConflictState): AbilityName[] {
+    return attachedCards(this.state, card.id).filter(source => this.inPlay(source) && !source.neutralized).flatMap(source => {
       const spec=this.behavior(source)?.aftermath;
       const permission = spec?.learnedParticipation && source.aftermathControl?.hostGeneration===card.entryGeneration ? {conflictType:source.aftermathControl.conflictType,ability:source.aftermathControl.ability!} : spec?.hostParticipation;
       return permission && permission.conflictType === conflict.type && source.attachedTo === card.id && this.inPlay(source) && !source.neutralized && !this.hostTextBlanked(source) ? [permission.ability] : [];
@@ -17372,7 +17397,7 @@ export class Engine {
 
   private ledFleetAttackPermissions(fleet: CardInstance) {
     // R2:p58:e9: a neutralized Kalain still grants the led fleet his text.
-    return Object.values(this.state.instances).filter(leader => this.inPlay(leader) && this.behavior(leader)?.character?.ledFleetReciprocalAttack && ledFleetIds(this.state, leader).includes(fleet.id) && !this.hostTextBlanked(leader))
+    return leadersForFleet(this.state, fleet.id).filter(leader => this.inPlay(leader) && this.behavior(leader)?.character?.ledFleetReciprocalAttack && ledFleetIds(this.state, leader).includes(fleet.id) && !this.hostTextBlanked(leader))
       .flatMap(leader => this.behavior(leader)?.character?.ledFleetReciprocalAttack ? [this.behavior(leader)!.character!.ledFleetReciprocalAttack!] : []);
   }
 
@@ -20988,7 +21013,7 @@ export class Engine {
   }
 
   private hand(seatId: string): CardInstance[] {
-    return Object.values(this.state.instances).filter((card) => card.ownerSeat === seatId && card.zone === "hand");
+    return instancesOf(this.state, seatId, "hand");
   }
 
   private mustControlHand(actor: string, instanceId: string): CardInstance {

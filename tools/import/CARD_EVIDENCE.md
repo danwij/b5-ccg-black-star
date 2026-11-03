@@ -739,3 +739,209 @@ One run per case, sampled memory and desktop variability do not establish a
 latency ceiling, leak bound or guaranteed speedup. Rollback of the engine
 optimization can restore the prior reconciliation routine independently of the
 tuning file-write reliability fix.
+
+
+### Attachment query optimization — 2026-11-03
+
+Read-only paid-draw, free-character-entry, victory-blocking, Rangers-transfer and
+attached-participation queries now share the existing scoped attachment/blanking
+indexes. Irrelevant effect types are filtered before text-blanking checks, and
+participation permissions enumerate only attachments to their host. Scopes end
+before callers mutate state; command/pump/victory mutation routines are not
+wrapped. No persistent cache or rules change is introduced.
+
+Seven regressions compare against the previous full-board query implementations
+through suppression, neutralization, reattachment, host-generation changes,
+control changes, unrest changes, departure and re-entry. Learned and printed
+participation permissions are exercised positively. Queries leave snapshots
+unchanged. Full validation passes typechecking, all four deck checks and 32,507
+tests in 477 files, with no skips. Report:
+`.test-results/2026-11-03T11-35-35-468Z-full-17980/summary.json`.
+
+Evidence is retained in `.b5-experiments/attachment-queries-2026-11-03/`:
+configs, frozen `after/` runtime/dependency manifest, `validation.log`, phase
+and memory measurements, raw CPU profiles, `comparison.json`, `hotspots.json`,
+and `remaining-attachment-callers.json`. The baseline is the preceding
+`direct-rating-2026-11-03/after-training` and `after-holdout` results; its frozen
+`after-verified` engine matches HEAD e689ec1. Candidate runtime source hashes
+match the frozen snapshot. Runs use the same desktop/Node runtime, seeds,
+decks, rotations, limits and profiling configuration as that baseline. Tests,
+the fresh pair, training and holdout run sequentially, with profiling enabled.
+
+All 18 cases finish with identical trace hashes, command counts, turns and
+winners, no rejected commands, and complete CPU profiles. Elapsed time falls
+364.586 to 335.017 seconds (8.1%); CPU 426.559 to 394.593 seconds (7.5%);
+application 293.988 to 264.708 seconds (10.0%). All 18 cases are faster in this
+run. Median per-game application p95 falls 38.5 to 33.8 ms (not a pooled p95);
+maximum command falls 194.1 to 160.7 ms. Maximum sampled heap rises 152.4 to
+157.0 MiB and RSS 322.1 to 324.6 MiB: this is not a memory reduction claim.
+
+The fresh sequential seed-3109/rotation-0 pair has identical 901-command traces
+at turn 28. Elapsed time falls 19.361 to 17.867 seconds (7.7%); application p95
+45.1 to 38.9 ms and maximum 117.6 to 113.9 ms. Sampled heap falls 140.4 to
+101.7 MiB and RSS 296.1 to 268.8 MiB. Thus sampled memory varies across runs.
+Each side has 19 complete profiles including this pair; none are partial or
+missing. Single runs per case and desktop/GC variability do not establish a
+latency ceiling, leak bound or guaranteed speedup.
+
+Sampled inclusive attachedParticipationAbilities falls 19.338 to 0.105 seconds;
+blankingAttachments falls 29.394 to 22.743 seconds. These overlapping timings
+must not be summed. Projection phase time remains 54.520 seconds (previously
+54.749); sampled cloneMatchData remains 33.854 seconds (previously 34.464).
+
+Revisited priorities:
+1. Projection: profile and reuse repeated derived abilities/traits/power within
+   a single read-only view. The measured phase is still 54.5 seconds. Within
+   projection, preDamageAbility accounts for 8.38 seconds self, currentAbility
+   2.45, abilityModifierSources 2.15 and powerOf 3.71. These identify work to
+   investigate, not a promised removable total. Preserve per-recipient privacy
+   and speculative-state invalidation.
+2. Remaining attachment scans: narrower read-only queries still offer smaller
+   opportunities. Nearest engine callers of blankingAttachments self samples
+   include forfeitsFreeDraw (2.26 seconds) and drawCycleSources (1.62). Victory
+   (3.26) and reconciliation (2.98) contain mutation boundaries and need greater
+   care; do not simply wrap their entire routines in a cache scope.
+3. Cloning: about 21.39 seconds originates in apply rollback, 8.33 in bot input/
+   history isolation, 2.34 in highest-participation previews and 1.28 in immediate
+   declaration previews. Investigate redundant copies or immutable boundaries
+   before considering rollback redesign; isolation must remain intact.
+
+Rollback is limited to the six query wrappers, effect-filter ordering and
+indexed participation enumeration in engine.ts; restore their prior scan
+implementations without altering the earlier influence-reconciliation fix.
+
+
+### Attachment allocation reduction — 2026-11-03
+
+Follow-up to the attachment-query optimization: scan own instance properties
+without an intermediate Object.values array. The scoped index only builds
+buckets for actual attachments; null/undefined buckets are materialized on
+request to preserve internal absent-ambassador semantics. Ordering, inherited
+property exclusion, reattachment, removal and null/missing distinction are
+covered by a new regression. No persistent cache, forced production GC,
+rollback change or bot-isolation change is introduced.
+
+Evidence: `.b5-experiments/attachment-memory-2026-11-03/`, including frozen
+`after/` runtime, copied seed/config files, CPU profiles, `comparison.json`,
+`report.py`, and allocation probe source/raw heap profiles. Normal baseline is
+`attachment-queries-2026-11-03/after-training` and `after-holdout`; its `after/`
+snapshot is also used for the fresh pair and allocation diagnostic. Frozen
+candidate runtime hashes match workspace source. Tests and evaluation batches
+run sequentially with CPU profiling enabled throughout.
+
+The separate allocation diagnostic runs the highest-heap saved case, seed
+3101/rotation 0 with human-diplomacy/minbari-fleets/narn-war/centauri-shadows,
+limit 2500. It uses Node's inspector heap sampler at 32 KiB, including objects
+collected by minor and major GC, plus normal CPU profiling and command memory
+checkpoints. Forced GC occurs only before/after this offline diagnostic.
+Both sides finish with identical 2,036-command traces. Estimated cumulative
+sampled allocations fall 48.903 to 45.309 GiB (7.35%). This is allocation churn,
+not resident memory. Object.values self allocations fall 14.046 to 9.976 GiB;
+post-GC heap is 54.495 versus 54.325 MiB. The sampler retains diagnostic data
+and changes overhead/GC timing: its RSS/elapsed are not directly comparable
+with normal runs, and a single post-GC sample does not establish a leak bound.
+
+Normal CPU-profiled evaluation: all 18 games finish identically, with zero
+rejected commands and complete profiles. Batch elapsed falls 335.017 to
+322.489 seconds (3.74%), CPU 394.593 to 382.408 seconds (3.09%), application
+264.708 to 254.690 seconds. Twelve cases are faster; single desktop runs have
+noise. Maximum command falls 160.7 to 134.3 ms, while median per-game p95 is
+33.8 versus 34.1 ms (not a pooled percentile).
+
+Maximum sampled heap falls 157.03 to 156.16 MiB; RSS 324.64 to 324.00 MiB.
+Median per-game peak heap rises 115.89 to 116.92 MiB; RSS 255.26 to 257.69 MiB.
+Heap peaks fall in only 7/18 cases, RSS in 12/18. Thus this change demonstrably
+reduces sampled allocation churn, but does not establish a substantial or
+uniform footprint reduction. Peaks remain above the pre-attachment batch's
+152.4 MiB heap and 322.1 MiB RSS; GC timing remains a plausible contributor.
+
+Fresh sequential seed-3109/rotation-0 normal-profile pair: identical 901-command
+traces, elapsed 17.351 to 16.552 seconds (4.6%), peak heap 134.46 to 128.08 MiB,
+RSS 291.33 to 271.19 MiB. Each side has 19 normal CPU profiles plus one complete
+allocation-diagnostic CPU profile; no partial or missing profiles.
+
+Validation: an initial typecheck caught deletion of a required field in the
+new malformed-input fixture. The fixture now uses Reflect.deleteProperty;
+runtime source was unchanged. Original failure log is retained. Final full
+validation passes typechecking, four deck checks, and 32,508 tests in 477 files,
+with no skips. Report:
+`.test-results/2026-11-03T11-54-36-643Z-full-43340/summary.json`.
+
+Next memory investigation: remaining temporary whole-board arrays are the
+largest sampled allocation class (about 10 GiB in the long diagnostic). Prefer
+scanning/filtering directly or reusing existing read-scope candidate lists,
+with semantic and allocation comparisons, before adding more retained caches.
+Behavior construction and clone allocations are also large, but require
+separate attribution before changing identity/rollback/isolation contracts.
+Rollback of this follow-up only restores scanAttachments/blankingAttachments
+in stats.ts; the earlier attachment speed improvements remain independent.
+
+
+### Remaining whole-board array allocations — 2026-11-03
+
+The previous heap profile attributed large Object.values allocations to fleet
+stat calculations, hostRotateInfluenceCost, hand, ledFleetAttackPermissions,
+controlled and activeStatSources. This pass uses existing attachment and
+leader indexes for the corresponding engine queries, direct own-property
+scans for owner/hand and controller selection and index construction, and the
+existing scoped active-source list for the two fleet aura loops. No new
+persistent cache is introduced. Returned owner/controller arrays stay fresh;
+filter order, inherited-property exclusion, controller/owner distinction,
+neutralized leader text and inactive source restrictions remain intact.
+
+Three regressions compare against prior scan results across ownership/control,
+zone, global-card, neutralization, suppression, relationship and removal
+changes. The first focused invocation exposed an incorrect test import path;
+correcting action-lifecycle to the existing action-lifetime module resolved it.
+Focused tests and typechecking then passed. Final unfiltered validation passes
+32,511 tests in 478 files, all four deck checks and typechecking, with no skips:
+`.test-results/2026-11-03T12-18-09-107Z-full-9860/summary.json`.
+
+Artifacts: `.b5-experiments/board-allocations-2026-11-03/`. Frozen `after/`
+runtime hashes match workspace source. Baseline is the prior
+`attachment-memory-2026-11-03/after/` snapshot and its after-training/holdout
+results. Configs, provenance, raw CPU profiles, memory measurements, validation
+log, comparison script/JSON, allocation probe and raw heap profile are retained.
+Tests and timed evaluations run sequentially with CPU profiling enabled.
+
+The same seed-3101/rotation-0 long-game allocation diagnostic finishes with
+identical 2,036-command trace. Estimated cumulative sampled allocations fall
+45.309 to 40.569 GiB (10.46%); Object.values self allocations fall 9.976 to
+6.090 GiB (38.95%). Post-GC heap remains 54.325 versus 54.479 MiB. The probe
+uses 32 KiB allocation sampling including collected objects; these are sampled
+cumulative allocations, not simultaneously resident memory. Its elapsed time
+rises 68.785 to 109.830 seconds, including broad increases in unchanged paths.
+This remains unexplained; do not use this instrumented comparison to claim a
+speed improvement or assume the cause is environmental. Normal fresh-pair and
+batch timing evidence below is separate. A single post-GC sample is not a leak
+bound, and forced GC is confined to the diagnostic harness.
+
+Normal 18-case batch: all games finish with identical trace hashes, turns,
+command counts and winners, no rejected commands and complete CPU profiles.
+Elapsed time is effectively unchanged, 322.489 versus 322.746 seconds (+0.08%);
+CPU 382.408 versus 381.124 seconds (-0.34%). Application is 254.690 versus
+255.718 seconds, projection 52.850 versus 51.073 seconds. Eleven games are
+faster. Maximum command falls 134.3 to 119.9 ms, but median per-game application
+p95 rises 34.1 to 35.0 ms (not pooled). These single desktop runs do not establish
+a universal timing improvement.
+
+Maximum sampled heap falls 156.16 to 147.06 MiB (-5.8%). Median per-game peak
+heap falls 116.92 to 106.37 MiB (-9.0%), with 13/18 cases lower. Maximum RSS
+is essentially unchanged, 324.00 versus 323.99 MiB; median per-game peak RSS
+falls 257.69 to 248.17 MiB, with 11/18 lower. Peak sampling and GC timing vary;
+this is an observed workload improvement, not a guaranteed memory ceiling.
+
+Fresh sequential normal-profile seed-3109/rotation-0 pair: identical
+901-command traces; elapsed 17.246 to 16.142 seconds (-6.4%), application p95
+37.1 to 34.8 ms. This pair has higher peaks: heap 110.78 to 117.47 MiB, RSS
+267.43 to 289.51 MiB. Thus memory savings are not uniform. Each side has 19
+normal complete CPU profiles counting its fresh pair, plus one allocation
+probe CPU profile (baseline probe retained in attachment-memory); no partial
+or missing profiles.
+
+The remaining sampled allocation classes include behavior construction
+(~7.2 GiB), whole-board values (~6.1 GiB) and cloning (~6.1 GiB). They still
+warrant separate attribution before larger changes. Rollback of this pass can
+restore the three engine queries, owner/controller/leader/active-source scans
+and two fleet-aura loops from attachment-memory/after, independently of prior
+attachment-query optimizations.
