@@ -3312,7 +3312,7 @@ export class Engine {
         const sponsorshipQuotes = quotes.filter(quote => this.sponsorAffordable(seat, card, quote.source, quote.cost))
           .map(quote => ({sponsorRef: quote.source.id, cost: Number(quote.cost)}));
         if (factionMaySponsor && typeof factionQuote === "number" && this.sponsorPayable(seat, definition, factionQuote) <= spendable(seat)) sponsorshipQuotes.push({ sponsorRef: "faction", cost: factionQuote });
-        options.push({ id: `sponsor:${card.id}`, sponsorshipQuotes, markDevelopmentChoices: this.attachedMarkPreviews(seatId, card), label: `Sponsor ${definition.name} for ${cost} influence.${this.factionMaySponsor(seat, card) ? " No character rotates." : " Sponsor rotates."}` });
+        options.push({ id: `sponsor:${card.id}`, sponsorshipQuotes, boardDevelopment: this.boardDevelopmentPreview(seatId, card, cost), markDevelopmentChoices: this.attachedMarkPreviews(seatId, card), label: `Sponsor ${definition.name} for ${cost} influence.${this.factionMaySponsor(seat, card) ? " No character rotates." : " Sponsor rotates."}` });
       }
       if (behavior?.event && this.eventPlayLegal(seatId, card)) {
         // Match the execution target gate; an empty reversal menu is not a legal action.
@@ -3329,7 +3329,7 @@ export class Engine {
           !this.eventHostProtected(seatId,c.id,"conflict") && this.eventInfluenceCost(seatId,card,c.id)<=spendable(seat)).map(c=>c.id)
           : ["character", "controlled-character"].includes(behavior.event.target) && Object.keys(behavior.event).every(key => ["target", "influenceCost", "ops"].includes(key))
           ? this.ordinaryEventTargets(seatId, card).filter(target => !target.faceDown && this.eventInfluenceCost(seatId, card, target.id) <= spendable(seat)).map(target => target.id) : undefined;
-        options.push({ id: `play:${card.id}`, reversalChoices: this.reversalPreviews(seatId, card), markDevelopmentChoices: this.markDevelopmentPreviews(seatId, card), recoveryChoices: this.eventRecoveryChoices(seatId, card), developmentChoices: this.eventDevelopmentPreviews(seatId, card), targetRefs, label: behavior.event.variableInfluence ? `Play ${definition.name}. Choose influence to apply.` : `Play ${definition.name}. Influence ${price}.${selectionPrice ? ` ${selectionPrice}` : ""}` });
+        options.push({ id: `play:${card.id}`, boardDevelopment: this.boardDevelopmentPreview(seatId, card), reversalChoices: this.reversalPreviews(seatId, card), markDevelopmentChoices: this.markDevelopmentPreviews(seatId, card), recoveryChoices: this.eventRecoveryChoices(seatId, card), developmentChoices: this.eventDevelopmentPreviews(seatId, card), targetRefs, label: behavior.event.variableInfluence ? `Play ${definition.name}. Choose influence to apply.` : `Play ${definition.name}. Influence ${price}.${selectionPrice ? ` ${selectionPrice}` : ""}` });
       }
       if (behavior?.contingency && (!behavior.contingency.firstActionOnly || this.contingencyHosts(seatId,card,behavior.contingency).length>0)) options.push({ id: `place:${card.id}`, label: `Place ${definition.name} face down.` });
       if (!seat.drakh && (behavior?.character?.drakhAmbassador || definition.subtypes.includes("Drakh") && definition.boldTraits.includes("Ambassador"))) {
@@ -19453,6 +19453,40 @@ export class Engine {
     const options=this.contextualParticipationOptions(card,conflict,role);
     const candidates=options.length?options:[this.participationAbility(card,conflict,role)];
     return Math.max(0,...candidates.map(option=>this.participationAbilityValue(card,conflict,role,option.source)/(option.half?2:1)));
+  }
+
+  private boardDevelopmentPreview(actor: string, source: CardInstance, sponsorPrice?: number): ChoiceOption["boardDevelopment"] {
+    const behavior = this.behavior(source), permanent = behavior?.id === "group.warrior-caste";
+    const trade = behavior?.id === "event.silver-tongue" ? behavior.event?.abilityTrade : undefined;
+    if ((!permanent && !trade) || source.zone !== "hand" || source.controllerSeat !== actor || !this.publicDevelopmentQuoteSafe()) return;
+    const instances = { ...this.state.instances };
+    if (permanent) instances[source.id] = { ...source, zone: "support" };
+    if (trade) for (const { card, qualifies } of this.abilityTradeCharacters(actor, behavior!.event!)) {
+      const changes = trade.penalties.map(ability => ({ ability, amount: -1, until: "endOfTurn" as const, sourceId: source.id, createsPsi: false }));
+      if (qualifies && !this.hostBlocksAbilityIncreases(card)) changes.push({ ability: trade.ability, amount: 1, until: "endOfTurn", sourceId: source.id, createsPsi: false });
+      instances[card.id] = { ...card, continuous: [...card.continuous, ...changes] };
+    }
+    const state = { ...this.state, instances };
+    const probe: Engine = Object.assign(Object.create(Engine.prototype), this, { state });
+    return withProjectionStatCache(state, this.deps.catalog, () => {
+      const abilityChanges: NonNullable<ChoiceOption["boardDevelopment"]>["abilityChanges"] = [];
+      let neutralizationRisk = 0;
+      // Include fleets: Leadership penalties and caste bonuses flow through their native derived values.
+      for (const card of controlled(this.state, actor).filter(c => this.inPlay(c) && !c.neutralized && ["character", "fleet"].includes(this.def(c).primaryType))) {
+        const copy = instances[card.id];
+        if (copy.normalDamage > 0 && !copy.ignoreNormalDamageUntilEot && actionGrantAmount(state, copy, "ignoreDamage") <= 0 && copy.normalDamage >= probe.neutralizationThreshold(copy)) neutralizationRisk++;
+        for (const ability of ["diplomacy", "intrigue", "psi", "leadership", "military"] as AbilityName[]) {
+          const amount = currentAbility(state, copy, this.def(card), ability, this.deps.catalog) - currentAbility(this.state, card, this.def(card), ability, this.deps.catalog);
+          if (amount) abilityChanges.push({ targetRef: card.id, ability, amount });
+        }
+      }
+      const conflicts = this.state.conflicts.flatMap(conflict => {
+        const before = this.publicConflictStrength(conflict), after = probe.publicConflictStrength(conflict);
+        return before && after ? [{ conflictId: conflict.id, beforeMargin: before.support - before.opposition,
+          afterMargin: after.support - after.opposition, requiredMargin: before.requiredMargin, bonusMargin: before.bonusMargin }] : [];
+      });
+      return { permanent, influenceCost: permanent ? sponsorPrice! : this.eventInfluenceCost(actor, source, null), unrest: permanent ? 1 : 0, neutralizationRisk, abilityChanges, conflicts };
+    });
   }
 
   private eventDevelopmentPreviews(actor: string, source: CardInstance, selectedTarget?: string): NonNullable<ChoiceOption["development"]>[] | undefined {

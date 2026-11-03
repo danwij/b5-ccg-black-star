@@ -291,6 +291,10 @@ export interface ChoiceOption {
   leadershipSustain?: { sourceRef: string; fleets: Array<{ targetRef: string; atRiskWithoutLeadership: boolean; leadership: number }> };
   recoveryChoices?: RecoveryPreview[];
   development?: AbilityDevelopmentPreview;
+  /** Native public deltas for supported faction-wide trades and caste auras. */
+  boardDevelopment?: { permanent: boolean; influenceCost: number; unrest: number; neutralizationRisk: number;
+    abilityChanges: Array<{ targetRef: string; ability: AbilityName; amount: number }>;
+    conflicts: Array<{ conflictId: string; beforeMargin: number; afterMargin: number; requiredMargin: number; bonusMargin?: number }> };
   developmentChoices?: AbilityDevelopmentPreview[];
   abilityPayment?: AbilityPaymentPreview;
   sponsorshipQuotes?: Array<{ sponsorRef: string; cost: number }>;

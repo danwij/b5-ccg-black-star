@@ -1385,3 +1385,92 @@ at start/every 100 commands/finish. These are sampled peaks, not retained-heap o
 allocation measurements. Changed trajectories and timing variability prevent an
 isolated whole-game optimization claim. Preserve `comparison.json`,
 `profile-verification.json`, `run-info.json`, `paired-check/` and the raw profiles.
+
+
+## Warrior Caste and Silver Tongue policy (2026-11-03)
+
+Agent 0.32.0, base commit `c0d31ac`. Evidence root:
+`.b5-experiments/card-effect-scoring-2026-11-03/`.
+
+This pass implements the first two recommended card-effect targets. The native
+engine quotes supported board-wide ability deltas on isolated shallow overlays.
+Warrior Caste is evaluated in support through native derived abilities, including
+Warrior benefits, Religious/Worker penalties, Leadership effects on fleets,
+sponsorship influence, sponsor readiness, unrest and neutralization risk.
+Silver Tongue uses native qualifying-character payment and native derived values
+for its Diplomacy increase and faction-wide Intrigue/Leadership penalties.
+Its temporary bonus requires a public, already committed conflict reward margin
+or denial against a near-winning rival; secured/unreachable margins are declined.
+Lost margins are penalized. A neutralization risk or unaffordable quote is declined.
+Concealed in-play sources withhold both previews. No hidden hands/deck order enter
+the scorer; production card effects and turn timing are unchanged.
+
+The scorer is conservative: it does not plan Silver Tongue plus future
+participation, predict later opponents' actions, model every unrest consequence,
+or value every future use of a caste bonus. Numeric factors are heuristic
+preferences, not fitted strength estimates. Psi Corps Intelligence, Personal
+Protection and Diplomatic Advantage remain separate effect-scoring work; Drake's
+longer development path, complex replacements and Hate Crime also remain open.
+
+Validation:
+
+- Typecheck, four deck-library tests and **32,543 Vitest tests**
+  passed. Full report: `.test-results/2026-11-03T16-28-06-899Z-full-56204/summary.json`.
+- Five new tests compare previews with actual sponsorship/event execution and
+  native payments/ability changes/unrest. They cover favorable and unfavorable
+  caste boards, no qualifying recipients, reward crossing, lost Intrigue rewards,
+  blocked increases, damage-neutralization risk, already secured rewards,
+  snapshot immutability and concealed/deck-order boundaries. The focused run of
+  these tests plus the existing ability-trade suite passed 100 tests; an earlier
+  focused run with replacement and diagnostics tests passed 24.
+- Frozen runtime stayed unchanged through evaluation and full validation.
+
+Evaluation: six matched training cases from the previous pass, then six fresh
+cases on seeds 110001/110019 across the same three lineups with rotations 0/2.
+All batches ran sequentially with profiling enabled, a 2,500-command cap and
+180-second timeout. All six baseline trace hashes reproduce the earlier policy.
+All 18 games finished with 0 rejected commands;
+18 complete profiles, no missing/partial profiles.
+
+Observed actions:
+
+- Baseline: Warrior Caste: {}; Silver Tongue: {}.
+- Matched new policy: Warrior Caste: {}; Silver Tongue: {}.
+- Fresh cases: Warrior Caste: {"sponsor": 1}; Silver Tongue: {"play": 3}.
+
+Matched-six resources (baseline → new policy):
+
+- Commands 4,247 → 4,247; elapsed 90.80 → 145.81 s;
+  CPU 109.69 → 169.30 s.
+- Mean/max apply 16.814/158.501 →
+  26.897/215.975 ms.
+- Peak sampled heap 141.21 → 159.69 MiB;
+  RSS 340.06 → 345.92 MiB.
+
+Fresh-six resources: 4,537 commands, 159.43 s elapsed,
+182.25 s CPU; peak sampled heap 133.06 MiB,
+RSS 278.12 MiB. Across the twelve new-policy games the peaks
+were 159.69 MiB heap /
+345.92 MiB RSS.
+
+The six matched command traces are identical between policies. The original
+sequential batches nevertheless differ substantially in elapsed time. Four
+alternating control replays of the same match preserved the same trace and
+finished with no rejects and complete profiles: baseline 47.41 /
+46.61 s; new policy 50.83 /
+38.92 s. The initial baseline was 24.76 s for this case, confirming
+substantial variability even without changing sources. The new preview method
+accounted for under one second of inclusive sampled CPU time across the six
+matched games (`profile-attribution.json`). These checks do not isolate every
+source of variability or prove zero overhead; there is no repeatable whole-game
+slowdown attributable to the change in these controls. Retain `paired-check.*`,
+the four `paired-*` directories and `paired-comparison.json` alongside the main
+18 profiles (22 complete profiles in total).
+
+Timing noise prevents an isolated optimization claim.
+Self-play completion and activation coverage do not establish competitive
+strength. Memory was sampled at start/every 100 commands/end, not measured as
+retained heap or a leak test. CPU sampling interval: 10 ms, worker heap cap:
+1536 MiB. Preserve the frozen manifests, configuration, per-game phase timing
+and memory samples, raw CPU profiles, `comparison.json`, `profile-verification.json`,
+`run-info.json`, `evaluate.mjs`, `compare.py` and validation log.

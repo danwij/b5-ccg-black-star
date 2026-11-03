@@ -10,7 +10,7 @@ export interface ScoredAgentOption { id: string; score: number; reason: string; 
 /** First deterministic baseline. Scores are preferences, not forecasts or simulated rules. */
 export class HeuristicAgent implements DecisionAgent {
   agentType = "heuristic";
-  agentVersion = "0.31.0";
+  agentVersion = "0.32.0";
   private readonly definitions: Map<string, Pick<CardDefinition, "behaviorRefsByRuleset" | "printedAbilities" | "printedCost" | "printedRace" | "primaryType" | "boldTraits" | "printedMarks">>;
   private readonly fallback = new LegalPassAgent();
 
@@ -658,6 +658,35 @@ export class HeuristicAgent implements DecisionAgent {
       if (option.recoveryChoices?.length) {
         const value = option.recoveryChoices.map(recoveryScore).sort((a, b) => b.score - a.score)[0];
         return result(value.score, "Weigh recovery against influence and current participation opportunities", value.factors);
+      }
+      if (option.boardDevelopment) {
+        const quote = option.boardDevelopment;
+        let reachableReward = 0, lostReward = 0;
+        for (const entry of quote.conflicts) {
+          const conflict = view.conflicts.find(c => c.id === entry.conflictId);
+          if (!conflict || conflict.faceDown || conflict.status !== "initiated") continue;
+          const rival = view.factions.find(f => f.seatId === conflict.initiatorSeat);
+          const ownConflict = conflict.initiatorSeat === view.recipient;
+          const denial = rival && rival.seatId !== view.recipient && rival.power >= view.manifest.victoryPower - 2;
+          for (const threshold of [entry.requiredMargin, ...(entry.bonusMargin !== undefined && entry.bonusMargin !== entry.requiredMargin ? [entry.bonusMargin] : [])]) {
+            if (ownConflict) {
+              if (entry.beforeMargin < threshold && entry.afterMargin >= threshold) reachableReward = Math.max(reachableReward, 170);
+              if (entry.beforeMargin >= threshold && entry.afterMargin < threshold) lostReward += 190;
+            } else if (denial) {
+              if (entry.beforeMargin >= threshold && entry.afterMargin < threshold) reachableReward = Math.max(reachableReward, 170);
+              if (entry.beforeMargin < threshold && entry.afterMargin >= threshold) lostReward += 190;
+            }
+          }
+        }
+        // Temporary boosts need an actual committed margin; permanent auras can develop the board.
+        const factors = { reachableReward, lostReward: -lostReward,
+          permanentAbilities: quote.permanent ? quote.abilityChanges.reduce((sum, c) => sum + c.amount * (c.ability === "leadership" ? 8 : 10), 0) : 0,
+          temporaryPenalties: quote.permanent ? 0 : quote.abilityChanges.reduce((sum, c) => sum + Math.min(0, c.amount) * 3, 0),
+          neutralizationRisk: -quote.neutralizationRisk * 300, unrestCost: -quote.unrest * (18 + own.unrest * 4),
+          sponsorReadiness: quote.permanent && option.sponsorshipQuotes?.length ? -Math.min(...option.sponsorshipQuotes.map(q => q.sponsorRef === "faction" ? 0 : rotationOpportunity(q.sponsorRef))) : 0,
+          influenceOpportunity: -spendingCost(quote.influenceCost), cardOpportunity: -8, actionCost: -5 };
+        if (quote.neutralizationRisk || quote.influenceCost > own.availableInfluence) return result(-1000, "Preserve damaged characters and unaffordable resources", factors);
+        return result(Object.values(factors).reduce((n, v) => n + v, 0), "Weigh native faction-wide ability gains against penalties, unrest and current conflict margins", factors);
       }
       if (option.development || option.developmentChoices?.length) {
         const value = (option.development ? [option.development] : option.developmentChoices!).map(developmentScore).sort((a, b) => b.score - a.score)[0];
