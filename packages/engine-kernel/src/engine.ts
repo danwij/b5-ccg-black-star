@@ -1,7 +1,7 @@
 import { cloneMatchData } from "./clone-match-data";
 import { capturePublicState } from "./public-state-reconstruction";
 import { exportPublicHealing } from "./public-action-sandbox";
-import { attachedCards, leadersForFleet, withProjectionStatCache, withoutProjectionStatCache, printedAftermathBehavior } from "./stats";
+import { scopedSponsorshipCost, attachedCards, leadersForFleet, withProjectionStatCache, withoutProjectionStatCache, printedAftermathBehavior } from "./stats";
 import {factionTension} from "./stats";
 import {diplomaticRatingBonusFor} from "./stats";
 import {activeAgendaPolicies} from "./stats";
@@ -6550,9 +6550,10 @@ export class Engine {
         const host = hosts.find(entry => entry.id === enhancementHostId); if (!host) throw new Error("That enhancement host is no longer legal.");
         card.sponsorshipHostId = host.id; card.sponsorshipHostGeneration = host.entryGeneration;
       } else if (hosts.some(host => this.enhancementHostDiscount(actor, host) > 0) || enhancement.namedHostSponsorDiscount || enhancement.sponsorCostFromHost || enhancement.variableSponsorApplication) {
-        const affordable = hosts.filter(host => { const cost = this.sponsorCost(faction(this.state, actor), this.def(card), host.id); return typeof cost === "number" && spendable(faction(this.state, actor)) >= cost; });
+        const hostQuotes = hosts.map(host => ({host, cost: this.sponsorCost(faction(this.state, actor), this.def(card), host.id)}));
+        const affordable = hostQuotes.filter(quote => typeof quote.cost === "number" && spendable(faction(this.state, actor)) >= quote.cost);
         if (!affordable.length) throw new Error("No affordable enhancement host.");
-        this.prompt(this.choice({ chooserSeat: actor, kind: "target", optional: false, visibility: "public", prompt: "Choose the enhancement target and cost.", publicPrompt: `${this.name(actor)} is choosing an enhancement target.`, options: affordable.map(host => ({ id: host.id, label: `${host.faceDown?"Face-down card":this.def(host).name}: ${this.sponsorCost(faction(this.state, actor), this.def(card), host.id)} influence` })), min: 1, max: 1, resume: { flow: "sponsor-enhancement-host", instanceId, sourceGeneration:card.entryGeneration, hostGenerations:Object.fromEntries(affordable.map(host=>[host.id,host.entryGeneration])), hostCosts:Object.fromEntries(affordable.map(host=>[host.id,this.sponsorCost(faction(this.state,actor),this.def(card),host.id)])) } })); return;
+        this.prompt(this.choice({ chooserSeat: actor, kind: "target", optional: false, visibility: "public", prompt: "Choose the enhancement target and cost.", publicPrompt: `${this.name(actor)} is choosing an enhancement target.`, options: affordable.map(({host, cost}) => ({ id: host.id, label: `${host.faceDown?"Face-down card":this.def(host).name}: ${cost} influence` })), min: 1, max: 1, resume: { flow: "sponsor-enhancement-host", instanceId, sourceGeneration:card.entryGeneration, hostGenerations:Object.fromEntries(affordable.map(({host})=>[host.id,host.entryGeneration])), hostCosts:Object.fromEntries(affordable.map(({host,cost})=>[host.id,cost])) } })); return;
       }
     }
     const destMark = this.behavior(card)?.character?.sponsorIntoFactionWithMarks;
@@ -6581,15 +6582,20 @@ export class Engine {
       }));
       return;
     }
-    const sponsors = this.sponsorshipSponsors(faction(this.state, actor), card).filter(sponsor => this.enhancementSponsorLegal(card, sponsor) && this.sponsorAffordable(faction(this.state, actor), card, sponsor));
+    const sponsorQuotes = this.sponsorshipSponsors(faction(this.state, actor), card)
+      .filter(sponsor => this.enhancementSponsorLegal(card, sponsor))
+      .map(sponsor => ({sponsor, cost: this.sponsorCost(faction(this.state, actor), this.def(card), card.sponsorshipHostId, sponsor.id)}))
+      .filter(({sponsor, cost}) => this.sponsorAffordable(faction(this.state, actor), card, sponsor, cost));
+    const sponsors = sponsorQuotes.map(quote => quote.sponsor);
+    const sponsorCosts = new Map(sponsorQuotes.map(({sponsor, cost}) => [sponsor.id, cost]));
     const factionCost = this.sponsorCost(faction(this.state, actor), this.def(card), card.sponsorshipHostId, "faction");
     const factionSponsor = this.factionMaySponsor(faction(this.state, actor), card) && typeof factionCost === "number" &&
       spendable(faction(this.state, actor)) >= this.sponsorPayable(faction(this.state,actor),this.def(card),factionCost);
-    if (factionSponsor && !sponsors.some(source => this.namedSponsorDiscount(source, this.def(card)) || Number(this.sponsorCost(faction(this.state, actor), this.def(card), card.sponsorshipHostId, source.id)) < Number(factionCost))) { this.finishSponsor(actor, card.id, "faction", destinationSeat ?? actor); return; }
+    if (factionSponsor && !sponsors.some(source => this.namedSponsorDiscount(source, this.def(card)) || Number(sponsorCosts.get(source.id)) < Number(factionCost))) { this.finishSponsor(actor, card.id, "faction", destinationSeat ?? actor); return; }
     if (sponsors.length === 0) throw new Error("No ready Inner Circle character can sponsor.");
     if (sponsors.length === 1 && !factionSponsor) this.finishSponsor(actor, card.id, sponsors[0].id, destinationSeat ?? actor);
     else {
-      const sponsorOptions: ChoiceOption[] = [...(card.alternatePrice?[{id:"cancel-alternate",label:"Cancel alternate pricing; keep this action"}]:[]), ...(factionSponsor ? [{ id: "faction", influenceCost: Number(factionCost), label: `Faction: ${this.sponsorCost(faction(this.state, actor), this.def(card), card.sponsorshipHostId, "faction")} influence; no character rotates` }] : []), ...sponsors.map((sponsor) => ({ id: sponsor.id, influenceCost: Number(this.sponsorCost(faction(this.state, actor), this.def(card), card.sponsorshipHostId, sponsor.id)), label: `${this.def(sponsor).name}: ${this.sponsorCost(faction(this.state, actor), this.def(card), card.sponsorshipHostId, sponsor.id)} influence${this.namedSponsorDiscount(sponsor, this.def(card)) ? "; does not rotate" : ""}` }))];
+      const sponsorOptions: ChoiceOption[] = [...(card.alternatePrice?[{id:"cancel-alternate",label:"Cancel alternate pricing; keep this action"}]:[]), ...(factionSponsor ? [{ id: "faction", influenceCost: Number(factionCost), label: `Faction: ${factionCost} influence; no character rotates` }] : []), ...sponsors.map((sponsor) => ({ id: sponsor.id, influenceCost: Number(sponsorCosts.get(sponsor.id)), label: `${this.def(sponsor).name}: ${sponsorCosts.get(sponsor.id)} influence${this.namedSponsorDiscount(sponsor, this.def(card)) ? "; does not rotate" : ""}` }))];
       this.prompt(this.choice({
         chooserSeat: actor,
         kind: "sponsor-pick",
@@ -6600,7 +6606,7 @@ export class Engine {
         options: sponsorOptions,
         min: 1,
         max: 1,
-        resume: { flow: "sponsor-pick", instanceId: card.id, sourceGeneration: card.entryGeneration, sponsorCosts: Object.fromEntries([...sponsors.map(source => [source.id, this.sponsorCost(faction(this.state, actor), this.def(card), card.sponsorshipHostId, source.id)]), ...(factionSponsor ? [["faction", this.sponsorCost(faction(this.state, actor), this.def(card), card.sponsorshipHostId, "faction")]] : [])]), sponsorGenerations: Object.fromEntries(sponsors.map(source => [source.id, source.entryGeneration])), destinationSeat: destinationSeat ?? actor },
+        resume: { flow: "sponsor-pick", instanceId: card.id, sourceGeneration: card.entryGeneration, sponsorCosts: Object.fromEntries([...sponsors.map(source => [source.id, sponsorCosts.get(source.id)]), ...(factionSponsor ? [["faction", factionCost]] : [])]), sponsorGenerations: Object.fromEntries(sponsors.map(source => [source.id, source.entryGeneration])), destinationSeat: destinationSeat ?? actor },
       }));
     }
   }
@@ -16259,7 +16265,8 @@ export class Engine {
 
   private sponsorCost(seat: FactionState, definition: CardDefinition, hostId?: string, sponsorId?: string, additionalAssistantDiscount = 0): number | "illegal" {
     // One synchronous quote is read-only; discard all derived values before payment or mutation.
-    return withProjectionStatCache(this.state, this.deps.catalog, () => this.calculateSponsorCost(seat, definition, hostId, sponsorId, additionalAssistantDiscount));
+    return withProjectionStatCache(this.state, this.deps.catalog, () => scopedSponsorshipCost(this.state, definition, seat, hostId, sponsorId, additionalAssistantDiscount,
+      () => this.calculateSponsorCost(seat, definition, hostId, sponsorId, additionalAssistantDiscount)));
   }
 
   private calculateSponsorCost(seat: FactionState, definition: CardDefinition, hostId?: string, sponsorId?: string, additionalAssistantDiscount = 0): number | "illegal" {

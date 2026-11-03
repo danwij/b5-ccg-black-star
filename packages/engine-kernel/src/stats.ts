@@ -1069,7 +1069,7 @@ export function declarationBlanks(state:MatchState,card:CardInstance,catalog:Map
 function zathrasTextRestored(state:MatchState,card:CardInstance):boolean{return Boolean(state.zathrasEffects?.some(effect=>{const source=state.instances[effect.sourceId];return effect.kind==="restore-text" && effect.target===card.id && effect.targetGeneration===card.entryGeneration && actionActive(state,effect.cardActionId) && source && source.entryGeneration===effect.sourceGeneration && ["support","innerCircle"].includes(source.zone) && !source.neutralized && (()=>{const action=state.sourceActions?.find(a=>a.id===effect.cardActionId);return action?.preserved || source.rotated && (!action || action.rotationSequence===source.rotationSequence);})();}));}
 // Projection and individual stat calculations are synchronous, read-only traversals.
 // Never retain derived results or attachment indexes across one of these scopes.
-const projectionBlanking = new WeakMap<MatchState, { catalog: Map<string, CardDefinition>; values: Map<CardInstance, boolean>; printedAftermaths?: Map<Behavior, Map<string, Behavior>>; controlled?: Map<string, CardInstance[]>; rangers?: boolean; attachments?: Map<string | null | undefined, CardInstance[]>; leaders?: Map<string, CardInstance[]>; participation?: Map<string, MatchState["conflicts"]>; activeSources?: CardInstance[]; abilitySources?: Map<string, CardInstance[]>; agendas?: Map<string, ReturnType<typeof uncachedAgendaPolicies>>; enhancements?: ReturnType<typeof uncachedTableEnhancements> }>();
+const projectionBlanking = new WeakMap<MatchState, { catalog: Map<string, CardDefinition>; values: Map<CardInstance, boolean>; printedAftermaths?: Map<Behavior, Map<string, Behavior>>; controlled?: Map<string, CardInstance[]>; rangers?: boolean; attachments?: Map<string | null | undefined, CardInstance[]>; leaders?: Map<string, CardInstance[]>; participation?: Map<string, MatchState["conflicts"]>; activeSources?: CardInstance[]; abilitySources?: Map<string, CardInstance[]>; agendas?: Map<string, ReturnType<typeof uncachedAgendaPolicies>>; enhancements?: ReturnType<typeof uncachedTableEnhancements>; sponsorshipCosts?: Map<CardDefinition, Map<FactionState, Map<string, number | "illegal">>> }>();
 
 export function withProjectionStatCache<T>(state: MatchState, catalog: Map<string, CardDefinition>, read: () => T): T {
   const previous = projectionBlanking.get(state);
@@ -1082,6 +1082,24 @@ export function withProjectionStatCache<T>(state: MatchState, catalog: Map<strin
     if (previous) projectionBlanking.set(state, previous);
     else projectionBlanking.delete(state);
   }
+}
+
+/** Quotes belong to the current read scope, which is discarded on mutation or return. */
+export function scopedSponsorshipCost(state: MatchState, definition: CardDefinition, seat: FactionState,
+  hostId: string | undefined, sponsorId: string | undefined, assistantDiscount: number,
+  read: () => number | "illegal"): number | "illegal" {
+  const scope = projectionBlanking.get(state);
+  if (!scope) return read();
+  const definitions = scope.sponsorshipCosts ??= new Map();
+  let seats = definitions.get(definition);
+  if (!seats) definitions.set(definition, seats = new Map());
+  let quotes = seats.get(seat);
+  if (!quotes) seats.set(seat, quotes = new Map());
+  const key = JSON.stringify([hostId, sponsorId, assistantDiscount]);
+  if (quotes.has(key)) return quotes.get(key)!;
+  const cost = read();
+  quotes.set(key, cost);
+  return cost;
 }
 
 /** Suspend derived caches for a speculative mutation; never reuse pre-mutation values.

@@ -615,3 +615,58 @@ benefit, but one run per case and changing desktop conditions cannot attribute
 the entire aggregate runtime change to this optimization. No universal latency
 ceiling or browser responsiveness result is claimed. Rollback removes this
 read-scope wrapper and rejoins its uncached helper; earlier optimizations remain.
+
+
+### Reuse sponsorship quotes within read-only queries (2026-11-03)
+
+Repeated `sponsorCost` requests now share their scalar result inside the existing
+read-only projection/stat scope. The key includes definition and faction object
+identity, host, sponsor and additional assistant discount; it retains both numeric
+and illegal results. Scope exit releases the map, and speculative mutation
+suspension discards it alongside the other derived values. There is no cache
+across commands, decisions or turns. Enhancement-host and sponsor menus also
+reuse local quotes for affordability, labels and saved choice metadata instead
+of recalculating those prices. Submission still performs fresh legality and
+payment calculations: a valid changed price is charged currently, while an
+unaffordable choice is rejected. No rules, policy or persisted schema changed.
+
+Six new regressions cover complete quote keys and illegal results, cached versus
+uncached action offers, unchanged snapshots, scope exit and exceptional mutation
+invalidation, priced-choice replay with identical recipient views, fresh payment
+and rejected unaffordable choices. All 148 focused tests pass. The full unfiltered
+validation passes typechecking, all four deck-library checks and all 32,486 tests
+in 474 files, with no skipped tests. Report:
+`.test-results/2026-11-03T09-35-09-969Z-full-32236/summary.json`.
+
+Artifacts are retained in `.b5-experiments/sponsorship-quotes-2026-11-03/`:
+frozen candidate, configurations, raw CPU profiles, phase timings, slow-command
+identities and sampled memory. `report.py` verifies and compares the 18 saved
+`highest-preview-2026-11-03/after*` baseline games with the 18 new games and
+writes `comparison.json`. The baseline frozen runtime was checked against the
+pre-change commit; the candidate engine/stats bytes match the measured snapshot.
+All 18 games finish with identical traces, turns, command counts and winners,
+zero rejected commands, and complete raw profiles. Profiling remains enabled
+throughout, with tests and evaluation batches run sequentially.
+
+Sampled inclusive `calculateSponsorCost` time falls from 30.317 to 19.116 seconds
+(36.9%); `sponsorCost` including lookup overhead falls from 30.447 to 19.357
+seconds. Sampled action-menu generation falls from 152.937 to 143.686 seconds.
+These nested metrics overlap. Total elapsed time falls from 394.615 to 385.510
+seconds (2.3%), process CPU from 460.125 to 447.420 seconds (2.8%), and command
+application from 323.991 to 314.516 seconds. Maximum command time is essentially
+unchanged, 192.0 versus 190.5 ms; median per-game application p95 is 41.5 versus
+40.5 ms, not a pooled percentile. Seventeen cases are faster; one is 0.5% slower.
+Maximum sampled heap is 153.9 versus 153.5 MiB; maximum sampled RSS is 318.0
+versus 328.2 MiB. Thus heap is nearly flat while process peak memory is higher
+in this batch. These observations do not establish retained-memory/leak bounds.
+
+A fresh sequential profiled seed-3109/rotation-0 pair using `spike-case.json`
+retains complete profiles in `repeat-before/` and `repeat-after/`, with identical
+901-command traces ending at turn 28. Elapsed time falls from 21.427 to 20.540
+seconds (4.1%), application p95 from 49.1 to 46.7 ms, and maximum command changes
+from 118.0 to 120.1 ms. Sampled heap/RSS are 128.1/285.4 versus 126.1/268.2 MiB.
+Both sides therefore have 19 complete profiles counting this fresh pair; none
+are missing or partial. One run per case and desktop timing variability do not
+establish a guaranteed speedup or memory reduction. Rollback removes the scoped
+sponsorship quote map/helper and restores repeated menu quote calls; prior
+preview optimizations remain intact.
