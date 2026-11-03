@@ -1206,3 +1206,182 @@ Behavior evidence and limits:
   is **not an isolated optimization speedup**. Sampled memory is not an allocation,
   retained-heap or leak measurement. This small self-play sample establishes legality,
   completion and policy exercise; it does not establish competitive strength.
+
+
+## Why the agenda activations were not selected (2026-11-03)
+
+The validated policy/telemetry work above was committed as `f026a0e` before this
+investigation. No production engine, agent, deck or weight changes were made during
+the investigation. The committed version passed the previously recorded full
+32,534-test suite, typecheck and four deck-library tests.
+
+Evidence: `.b5-experiments/agenda-activation-investigation-2026-11-03/` contains
+`cases.json`, three diagnostic harnesses, `findings.json`, `verification.json`,
+observation/decision JSONL, per-game timing/memory results and raw CPU profiles.
+It reuses the unchanged `replacement-agenda-marks-2026-11-03/final-source/` runtime.
+Each diagnostic batch records the source-manifest and harness hashes. Offline
+engine gate diagnostics were never passed to the computer player.
+
+Only four of the twelve prior final-policy games contained either agenda: matched
+seeds 5101/5113 and validation seeds 6209/6227 with the primary lineup. The other
+eight games had neither card in their recorded card telemetry. We replayed those
+four games twice (observation scoring, then leadership details), followed by the
+two affected games for native blanking/legality checks. All ten diagnostic runs
+finished with zero rejected commands and identical command-trace hashes to their
+original matches. All ten raw CPU profiles are complete and parseable.
+
+Growth in Chaos:
+
+- Offered in all 349 recorded action windows. Every offer scored -12, comprising
+  zero reachable reward, -7 readiness opportunity and -5 action cost.
+- All 349 development previews had empty target lists. There were own fleets in
+  play in 233 windows, but no own character was already leading a fleet in any
+  recorded window. The preview currently only examines already-led fleets.
+- Seeds 5101/5113 never offered a legal leadership action during these windows.
+  The engine requires positive Leadership (or the specific teep exception) to
+  admit a leader; the policy cannot value using Growth to create Leadership and
+  then leading a fleet.
+- Seeds 6209/6227 offered 106 leadership options in total. All scored -7.3 with
+  zero reachable reward; the sampled Centauri Captain → Second Battle Fleet quote
+  had no relevant conflict entries. The policy also does not value preparing a
+  leader for a later agenda boost or another later military opportunity.
+- This is an incomplete multi-action evaluation, not a missing legal activation.
+  It does not prove every declined activation would have been useful. Growth's
+  passive marks/power/discounts were still available to the deck.
+
+Servants of Order:
+
+- Present for 325 recorded action windows: 181 legal activation offers and 144
+  windows with no activation offer. Native gate checks confirm all 144 unavailable
+  windows had blanked agenda text (89 in seed 5101, 55 in seed 5113). They were not
+  caused by insufficient influence, prohibited mark purging, or a failed target
+  check. The activation was correctly omitted while its text was blanked.
+- All 181 offered activations scored below zero, from -58 to -3. None was merely
+  a positive activation displaced by a stronger action.
+- The hand-size formula `max(0, 40 - 5 * hand size)` valued the search acquisition
+  at zero in 143 offers with at least eight cards in hand. It does not distinguish
+  a clogged hand from a useful hand or assess the quality of an eligible draw.
+- 53 offers received a -45 prerequisite penalty for dropping below the three
+  Vorlon marks required by You Are Not Ready. In 35 of those offers, that card was
+  not in hand; the submitted deck list alone produced the full penalty.
+- 67 offers would lose an agenda power point and received -40 for that loss.
+  These are legitimate costs that should remain modeled.
+- Even the 61 offers with neither a power loss nor a broken prerequisite stayed
+  negative: the acquisition estimate was too small to cover the -8 mark reserve
+  and -5 action cost. All legal offers retained at least two marks after payment.
+
+Recommended next work is bounded multi-action development for Growth (boost then
+lead, and lead then boost only where a useful military result is reachable), and
+context-sensitive Servants acquisition/gate valuation. Weight a held prerequisite
+more strongly than an unheld submitted-list possibility, and assess hand utility
+rather than treating eight cards as automatically sufficient. Preserve genuine
+power/reserve costs and never inspect the actual hidden deck contents. Simply
+raising both agenda activation weights would obscure these distinct causes.
+
+Profiling and memory:
+
+- Observation pass: 4 games, 134.30 s elapsed / 155.47 s CPU; peak sampled heap
+  155.74 MiB, RSS 344.88 MiB; maximum apply 238.57 ms.
+- Leadership-detail pass: 4 games, 74.79 s elapsed / 90.88 s CPU; peak sampled heap
+  150.44 MiB, RSS 356.18 MiB; maximum apply 129.01 ms.
+- Native gate pass: 2 games, 40.75 s elapsed / 49.03 s CPU; peak sampled heap
+  160.82 MiB, RSS 355.45 MiB; maximum apply 130.16 ms.
+- Overall peaks were 160.82 MiB heap and 356.18 MiB RSS. Profiling stayed enabled
+  at 10 ms CPU sampling; memory sampled at start, every 100 commands and finish.
+  Batches ran sequentially. Instrumentation, JSONL writes and offline gate queries
+  are included in these timings. The differing pass times are not evidence of an
+  optimization or regression, and sampled peaks are not retained-heap/leak tests.
+
+
+## Agenda planning and contextual search valuation (2026-11-03)
+
+Agent 0.31.0 addresses the investigation above. Base commit: `f026a0e`.
+Evidence root: `.b5-experiments/agenda-planning-2026-11-03/`.
+
+Growth in Chaos now has bounded boost-then-lead previews. The engine shares its
+existing leadership validator between execution and the preview, evaluates native
+derived fleet Military on isolated shallow state overlays, and records the
+additional leader rotation/action. It excludes rotated or same-turn-neutralized
+leaders, unmodeled Doom rotation damage, forbidden/full fleets, concealed boards
+and sequences without a current public military conflict. The scorer only values
+a reachable reward or relevant victory denial, and declines when legal leadership
+without the boost already achieves the result. Actual target selection and the
+later leadership command revalidate the current board. Existing already-led fleet
+boosts remain supported; there is no unrestricted future-turn search or guarantee
+that intervening opponents cannot disrupt a plan.
+
+Servants of Order now estimates hand utility from accessible recruits, supported
+events and plausible rewarded conflicts rather than raw hand size. Copies of the
+same definition do not each count as a distinct useful option. It keeps a stronger
+penalty for a prerequisite held in hand (-45) than one merely in the submitted
+list (-10). Power-pair losses and minimum mark reserves remain costly. Possible
+search supply uses public submitted composition minus visible copies; it never
+inspects the actual hidden deck or promises a particular draw. This remains a
+bounded heuristic, not complete valuation of every hand card or search result.
+
+Validation:
+
+- Full suite passed: **32,538 Vitest tests**, typecheck and four
+  deck-library tests. Report: `.test-results/2026-11-03T16-02-21-130Z-full-61036/summary.json`.
+- Thirteen replacement/development tests pass, including the added native
+  zero-Leadership → boost → lead sequence, declining an unnecessary boost,
+  rotated/same-turn-neutralized leader exclusions, snapshot immutability,
+  clogged versus useful hands, held prerequisites and exhausted public supply.
+- Runtime was frozen in `final-source/` and remained unchanged through the
+  final profiled replays and successful full validation. The earlier full-suite
+  attempt was interrupted to correct a profiling-discovered construction regression;
+  the final suite was rerun from the corrected runtime.
+- A completed run caught a stale 100-command diagnostics fixture: profiled seed
+  43 first offered fleet tactics at commands 108 (Human) and 120 (Minbari).
+  Extending the test to 160 commands preserves both-seat fleet coverage and
+  traced/untraced equivalence. All six diagnostics tests and the full rerun pass.
+  The diagnostic replay, CPU profile and timing/memory journal are retained as
+  `diagnostic-fixture.*`; this test-only adjustment leaves the frozen runtime intact.
+
+Profiling caught a performance trap in the first preview implementation:
+`Object.create(this)` used the authoritative engine instance as a prototype.
+The unchanged home-lineup control repeatedly took 44.75–46.11 s instead of
+26.21–26.90 s. The final query-only peer uses
+`Object.assign(Object.create(Engine.prototype), this, { state: preview })`.
+It avoids making the live engine an instance prototype. The same control returned
+to **26.23 s**, with identical commands. All twelve final policy traces match the
+intermediate policy traces, so this construction correction did not change play.
+This is consistent with a V8 object-layout/optimization effect; no V8 deoptimization
+trace was collected. Timing variation was also present, so no general speedup is claimed.
+
+Final evaluation:
+
+- Six matched cases in `training.json` (5101/5113, original lineups/rotations), plus
+  six regression cases using 6209/6227 in `regression-final.mjs`. The latter seeds
+  were already consumed in prior validation, not a new untouched holdout set.
+- All twelve final-policy games finished with zero rejected commands. All twelve
+  profiles are complete. The six baseline profiles, intermediate measurements and
+  six alternating before/after checks are also retained, with source manifests.
+- Baseline-to-final command traces stayed identical in matched cases [3, 4, 5, 6];
+  the primary agenda cases changed as expected. All six baseline replay hashes
+  match the earlier 0.30.0 results.
+- Growth in Chaos: **2 activations**, versus zero previously. Servants of Order:
+  **3 activations in matched games plus 9 in regression games**, versus zero.
+  Native tests additionally verify legal boost→lead follow-through and refusal
+  counterexamples; self-play activity alone is not a strength estimate.
+
+Matched-six resources (before → final):
+
+- Commands 4,525 → 4,247; elapsed 95.26 →
+  83.57 s; CPU 116.11 → 102.97 s.
+- Mean/max apply 16.597/135.158 →
+  15.514/103.744 ms.
+- Peak sampled heap 149.38 → 137.76 MiB;
+  peak RSS 306.94 → 284.49 MiB.
+- Median per-game peak heap 119.73 → 106.62 MiB;
+  median per-game peak RSS 248.47 → 248.61 MiB.
+
+The six final regression games used 5,050 commands, 136.29 s elapsed,
+159.83 s CPU, peak sampled heap 135.58 MiB and RSS
+324.94 MiB. Across all twelve final games the peaks were
+**137.76 MiB heap / 324.94 MiB RSS**.
+Raw CPU profiles use 10 ms sampling, worker heap cap 1536 MiB, and memory sampling
+at start/every 100 commands/finish. These are sampled peaks, not retained-heap or
+allocation measurements. Changed trajectories and timing variability prevent an
+isolated whole-game optimization claim. Preserve `comparison.json`,
+`profile-verification.json`, `run-info.json`, `paired-check/` and the raw profiles.

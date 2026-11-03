@@ -87,6 +87,36 @@ describe("agenda activation policy", () => {
     fleet.combatRestrictions = [{ id: "ignore-leader", kind: "ignore-leader-military", generation: fleet.entryGeneration, untilTurn: engine.state.turn }];
     expect(request(engine, [id]).decision.options.find(o => o.id === id)!.development!.targets.every(t => t.amount === 0)).toBe(true);
   });
+  it("boosts zero Leadership, then takes the newly legal lead action to cross the margin", async () => {
+    const { engine, source, fleet, host, c } = growth();
+    host.leaderOf = null; host.rotated = false;
+    host.printedDelta.leadership = -currentAbility(engine.state, host, engine["def"](host), "leadership", engine["deps"].catalog);
+    c.automaticOpposition = currentAbility(engine.state, fleet, engine["def"](fleet), "military", engine["deps"].catalog) + 1;
+    const id = `activate:${source.id}`, lead = `lead:${host.id}:${fleet.id}`;
+    expect(request(engine, [lead]).decision.options.some(o => o.id === lead)).toBe(false);
+    const input = request(engine, [id]), saved = JSON.stringify(engine.snapshot());
+    const target = input.decision.options.find(o => o.id === id)!.development!.targets.find(t => t.followupLeaderRef === host.id)!;
+    expect(target.alternativeAmount).toBe(0); expect(target.amount).toBeGreaterThan(1);
+    expect((await agent(engine).decide(input)).command.args.optionIds).toEqual([id]);
+    expect(JSON.stringify(engine.snapshot())).toBe(saved);
+    must(engine.apply(HUMAN, (await agent(engine).decide(input)).command));
+    if (engine.state.pending?.kind === "target") must(engine.apply(HUMAN, (await agent(engine).decide(pending(engine))).command));
+    const next = request(engine, [lead]);
+    expect((await agent(engine).decide(next)).command.args.optionIds).toEqual([lead]);
+    must(engine.apply(HUMAN, (await agent(engine).decide(next)).command));
+    expect(engine.state.instances[host.id].leaderOf).toBe(fleet.id);
+    expect(engine["conflictStrength"](engine.state.conflicts.find(x => x.id === c.id)!).support).toBeGreaterThan(c.automaticOpposition);
+  });
+  it("does not boost when leading alone suffices, or plan with a rotated or same-turn neutralized leader", () => {
+    const { engine, source, fleet, host, c } = growth(); host.leaderOf = null; host.rotated = false;
+    const id = `activate:${source.id}`;
+    c.automaticOpposition = currentAbility(engine.state, fleet, engine["def"](fleet), "military", engine["deps"].catalog);
+    expect(agent(engine).rank(request(engine, [id])).find(o => o.id === id)!.score).toBeLessThan(0);
+    host.rotated = true;
+    expect(request(engine, [id]).decision.options.find(o => o.id === id)!.development!.targets.some(t => t.followupLeaderRef === host.id)).toBe(false);
+    host.rotated = false; host.neutralizedAtTurn = engine.state.turn;
+    expect(request(engine, [id]).decision.options.find(o => o.id === id)!.development!.targets.some(t => t.followupLeaderRef === host.id)).toBe(false);
+  });
   it("spends a surplus odd mark for Servants, then preserves the remaining power pair", async () => {
     const { engine, host } = setup();
     const source = injectCard(engine, HUMAN, definition("Servants of Order"), "agenda"); source.marks = {}; host.marks.vorlon = 3 - engine["factionMarkTotal"](factionOf(engine, HUMAN), "vorlon");
@@ -106,6 +136,7 @@ describe("agenda activation policy", () => {
     const source = injectCard(engine, HUMAN, definition("Servants of Order"), "agenda"); source.marks = {}; host.marks.vorlon = 3 - engine["factionMarkTotal"](factionOf(engine, HUMAN), "vorlon");
     for (const c of engine["hand"](HUMAN)) engine["moveZone"](c, "discard");
     engine.state.submittedDeckLists![HUMAN].cards = [{ definitionId: definition("Order Maintained").id, count: 3 }];
+    injectCard(engine, HUMAN, definition("Order Maintained"), "hand");
     const id = `activate:${source.id}`, input = request(engine, [id]);
     expect(agent(engine).rank(input).find(o => o.id === id)!.score).toBeLessThan(0);
     input.observation.ownDeckList!.cards = [{ definitionId: source.definitionId, count: 2 }]; input.observation.deckCounts[HUMAN] = 0;
@@ -116,6 +147,34 @@ describe("agenda activation policy", () => {
     expect(engine.project(NARN).pending?.decision?.options).toEqual([]);
     const concealed = injectCard(engine, NARN, definition("Growth in Chaos"), "agenda"); concealed.faceDown = true;
     expect(request(engine, [id]).decision.options.find(o => o.id === id)!.markSearch).toBeUndefined();
+  });
+  it("values a search from a clogged hand but protects a held prerequisite and exhausted public composition", () => {
+    const { engine, host } = setup();
+    const source = injectCard(engine, HUMAN, definition("Servants of Order"), "agenda"); source.marks = {};
+    host.marks.vorlon = 3 - engine["factionMarkTotal"](factionOf(engine, HUMAN), "vorlon");
+    for (const c of engine["hand"](HUMAN)) engine["moveZone"](c, "discard");
+    for (let n = 0; n < 8; n++) injectCard(engine, HUMAN, definition("Administrator Drake"), "hand");
+    engine.state.submittedDeckLists![HUMAN].cards = [{ definitionId: definition("You Are Not Ready").id, count: 2 }];
+    const id = `activate:${source.id}`, input = request(engine, [id]);
+    const scored = agent(engine).rank(input).find(o => o.id === id)!;
+    expect(scored.score).toBeGreaterThan(0); expect(scored.factors!.entryGateLoss).toBe(-10);
+    injectCard(engine, HUMAN, definition("You Are Not Ready"), "hand");
+    expect(agent(engine).rank(request(engine, [id])).find(o => o.id === id)!.factors!.entryGateLoss).toBe(-45);
+    for (const c of engine["hand"](HUMAN)) if (engine["def"](c).name === "You Are Not Ready") engine["moveZone"](c, "discard");
+    injectCard(engine, HUMAN, definition("You Are Not Ready"), "discard");
+    expect(agent(engine).rank(request(engine, [id])).find(o => o.id === id)!.factors!.expectedAcquisition).toBe(0);
+  });
+  it("preserves surplus marks when the hand already contains several usable recruits", () => {
+    const { engine, host } = setup();
+    const source = injectCard(engine, HUMAN, definition("Servants of Order"), "agenda"); source.marks = {};
+    host.marks.vorlon = 5 - engine["factionMarkTotal"](factionOf(engine, HUMAN), "vorlon");
+    for (const c of engine["hand"](HUMAN)) engine["moveZone"](c, "discard");
+    const recruits = ["Michael Garibaldi", "Stephen Franklin", "Susan Ivanova", "Marcus Cole"].map(name => injectCard(engine, HUMAN, definition(name), "hand"));
+    engine.state.submittedDeckLists![HUMAN].cards = [{ definitionId: definition("Servants of Order").id, count: 2 }];
+    const id = `activate:${source.id}`, input = request(engine, [id, ...recruits.map(c => `sponsor:${c.id}`)]);
+    expect(input.decision.options.filter(o => o.id.startsWith("sponsor:")).length).toBe(4);
+    const score = agent(engine).rank(input).find(o => o.id === id)!;
+    expect(score.factors!.expectedAcquisition).toBe(10); expect(score.score).toBeLessThan(0);
   });
 });
 

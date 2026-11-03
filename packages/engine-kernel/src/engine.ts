@@ -13098,9 +13098,7 @@ export class Engine {
     });
   }
 
-  private lead(actor: string, characterId: string, fleetId: string): void {
-    const character = this.state.instances[characterId];
-    const fleet = this.state.instances[fleetId];
+  private assertLeadershipLegal(actor: string, character: CardInstance, fleet: CardInstance): void {
     if (!character || !fleet || character.controllerSeat !== actor || fleet.controllerSeat !== actor) throw new Error("Leadership needs your character and fleet.");
     if (!this.inPlay(character) || this.def(character).primaryType !== "character" || !this.inPlay(fleet) || this.def(fleet).primaryType !== "fleet" || fleet.neutralized ||
         !this.fleetLeaderAdmissionAllowed(character,fleet)) throw new Error("A character with Leadership must lead an unneutralized fleet in play.");
@@ -13114,6 +13112,12 @@ export class Engine {
     for (const conflict of this.state.conflicts.filter((entry) => entry.status === "initiated" && entry.commitments.some((commitment) => commitment.instanceId === fleet.id))) {
       if (this.activeParticipationEffects().some(effect=>effect.kind==="global-entry-ban") || !this.participationTextAllows(character, conflict,true)) throw new Error("That character cannot participate in the fleet's conflict.");
     }
+  }
+
+  private lead(actor: string, characterId: string, fleetId: string): void {
+    const character = this.state.instances[characterId];
+    const fleet = this.state.instances[fleetId];
+    this.assertLeadershipLegal(actor, character, fleet);
     this.markRotated(character);
     if (!character.leaderOf) character.leaderOf = fleet.id;
     else (character.additionalLeaderOf ??= []).push(fleet.id);
@@ -19493,16 +19497,46 @@ export class Engine {
       .filter(target => !target.neutralized && target.id !== source.id && !this.hostBlocksAbilityIncreases(target))
       .flatMap(target => {
         if (ability !== "leadership") return [this.developmentTarget(source, target, ability, amount, true)];
-        const fleets = ledFleetIds(this.state, target).map(id => this.state.instances[id]).filter(f => f.controllerSeat === actor && !f.neutralized);
+        const existing = ledFleetIds(this.state, target);
+        const canPlan = this.behavior(source)?.id === "agenda.growth-in-chaos" && !target.rotated &&
+          target.neutralizedAtTurn !== this.state.turn && !existing.length &&
+          !(this.markTotal(target, "doom") > 0 && this.activeTurnRules("doom-rotation-damage").length) &&
+          this.state.conflicts.some(c => c.status === "initiated" && !c.faceDown && !c.multiSide && c.type === "military");
+        const fleets = (canPlan ? controlled(this.state, actor, "support").filter(f => this.def(f).primaryType === "fleet") : existing.map(id => this.state.instances[id]))
+          .filter(f => f.controllerSeat === actor && !f.neutralized);
         if (!fleets.length) return [];
-        // Evaluate the native derived pipeline on a shallow, isolated overlay. This
-        // respects leadership caps, fleet modifiers and ignored leaders without a full clone.
         const boosted = { ...target, continuous: [...target.continuous, { ability, amount, until: "endOfTurn" as const, sourceId: source.id, createsPsi: false }] };
         const preview = { ...this.state, instances: { ...this.state.instances, [target.id]: boosted } };
-        return fleets.map(fleet => {
+        // This receiver is query-only: shared dependencies, isolated state overlays,
+        // no commands, logs or authoritative mutations. No full match clone is needed.
+        const probe: Engine = Object.assign(Object.create(Engine.prototype), this, { state: preview });
+        return fleets.flatMap(fleet => {
+          const followup = !existing.includes(fleet.id);
+          if (followup) {
+            try { withProjectionStatCache(preview, this.deps.catalog, () => probe.assertLeadershipLegal(actor, boosted, fleet)); }
+            catch { return []; }
+          }
           const before = currentAbility(this.state, fleet, this.def(fleet), "military", this.deps.catalog);
-          const after = withProjectionStatCache(preview, this.deps.catalog, () => currentAbility(preview, fleet, this.def(fleet), "military", this.deps.catalog));
-          return this.developmentTarget(source, fleet, "military", Math.max(0, after - before), true);
+          const ledState = (leader: CardInstance): MatchState => {
+            const led = { ...leader, rotated: true, leaderOf: fleet.id, additionalLeaderOf: undefined };
+            const state = { ...this.state, instances: { ...this.state.instances, [target.id]: led }, sourceActions: [...(this.state.sourceActions ?? [])] };
+            const action = beginCardAction(state, led, "lead"); action.leadingFleetId = fleet.id; action.leadingFleetGeneration = fleet.entryGeneration;
+            return state;
+          };
+          const finalState = followup ? ledState(boosted) : preview;
+          const after = withProjectionStatCache(finalState, this.deps.catalog, () => currentAbility(finalState, fleet, this.def(fleet), "military", this.deps.catalog));
+          let alternativeAmount = 0;
+          if (followup) try {
+            this.assertLeadershipLegal(actor, target, fleet);
+            const alternative = ledState(target);
+            alternativeAmount = Math.max(0, withProjectionStatCache(alternative, this.deps.catalog, () => currentAbility(alternative, fleet, this.def(fleet), "military", this.deps.catalog)) - before);
+          } catch { /* Leading without the boost is not currently legal. */ }
+          const quote = this.developmentTarget(source, fleet, "military", Math.max(0, after - before), true);
+          if (followup) for (const entry of quote.conflicts) {
+            const conflict = this.state.conflicts.find(c => c.id === entry.conflictId)!;
+            if (this.canParticipate(target, conflict, entry.role)) entry.sourceContribution += currentAbility(this.state, target, this.def(target), "military", this.deps.catalog);
+          }
+          return [{ ...quote, ...(followup ? { followupLeaderRef: target.id, alternativeAmount } : {}) }];
         });
       });
     return { sourceRef: source.id, influenceCost: price, targets };

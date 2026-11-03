@@ -253,6 +253,10 @@ export interface AbilityDevelopmentPreview {
   sourceRef: string;
   influenceCost: number;
   targets: Array<{ targetRef: string; ability: AbilityName; amount: number;
+    /** One additional leadership action, revalidated when it is actually taken. */
+    followupLeaderRef?: string;
+    /** Gain from taking the legal leadership action without this boost. */
+    alternativeAmount?: number;
     conflicts: Array<{ conflictId: string; role: "support" | "oppose"; committed: boolean; currentAbility: number; sourceContribution: number }> }>;
 }
 

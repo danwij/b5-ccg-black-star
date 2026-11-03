@@ -10,7 +10,7 @@ export interface ScoredAgentOption { id: string; score: number; reason: string; 
 /** First deterministic baseline. Scores are preferences, not forecasts or simulated rules. */
 export class HeuristicAgent implements DecisionAgent {
   agentType = "heuristic";
-  agentVersion = "0.30.0";
+  agentVersion = "0.31.0";
   private readonly definitions: Map<string, Pick<CardDefinition, "behaviorRefsByRuleset" | "printedAbilities" | "printedCost" | "printedRace" | "primaryType" | "boldTraits" | "printedMarks">>;
   private readonly fallback = new LegalPassAgent();
 
@@ -90,7 +90,7 @@ export class HeuristicAgent implements DecisionAgent {
     const deckEntries = (view.ownDeckList?.cards ?? []).map(entry => {
       const definition = this.definitions.get(entry.definitionId);
       const ref = definition?.behaviorRefsByRuleset[view.manifest.rulesetId];
-      return { count: entry.count, definition, effect: ref ? getBehavior(ref) : undefined };
+      return { definitionId: entry.definitionId, count: entry.count, definition, effect: ref ? getBehavior(ref) : undefined };
     });
     const deckSize = deckEntries.reduce((sum, entry) => sum + entry.count, 0);
     const deckFleets = deckEntries.reduce((sum, entry) => sum + (entry.definition?.primaryType === "fleet" ? entry.count : 0), 0);
@@ -452,7 +452,7 @@ export class HeuristicAgent implements DecisionAgent {
     };
     const developmentScore = (preview: AbilityDevelopmentPreview): { score: number; factors: Record<string, number> } => {
       const source = cardByRef.get(preview.sourceRef);
-      let reward = 0, participationActionCost = 0;
+      let reward = 0, participationActionCost = 0, followupOpportunity = 0;
       if (source && preview.influenceCost <= own.availableInfluence && !source.hidden && (preview.rotatesSource === false || !source.rotated) && !source.neutralized) for (const target of preview.targets) {
         const recipient = cardByRef.get(target.targetRef);
         if (!recipient || recipient.hidden || recipient.controllerSeat !== view.recipient || recipient.neutralized) continue;
@@ -469,15 +469,18 @@ export class HeuristicAgent implements DecisionAgent {
           const direct = contribution.sourceContribution;
           for (const threshold of [current.requiredMargin, ...(current.bonusMargin !== undefined ? [current.bonusMargin] : [])]) {
             const needed = ownSupport ? threshold - margin : margin - threshold + 1;
-            if (needed > base + direct && needed <= base + target.amount) {
+            if (needed > base + Math.max(direct, target.alternativeAmount ?? 0) && needed <= base + target.amount) {
               const benefit = 170 - Math.max(0, base + target.amount - needed) / 10;
               const followup = contribution.committed ? 0 : 3;
-              if (benefit - followup > reward - participationActionCost) { reward = benefit; participationActionCost = followup; }
+              const extra = target.followupLeaderRef ? rotationOpportunity(target.followupLeaderRef) + 15 : 0;
+              if (benefit - followup - extra > reward - participationActionCost - followupOpportunity) {
+                reward = benefit; participationActionCost = followup; followupOpportunity = extra;
+              }
             }
           }
         }
       }
-      const factors = { reachableReward: reward, participationActionCost: -participationActionCost, readinessOpportunity: preview.rotatesSource === false ? 0 : -rotationOpportunity(preview.sourceRef),
+      const factors = { reachableReward: reward, followupOpportunity: -followupOpportunity, participationActionCost: -participationActionCost, readinessOpportunity: preview.rotatesSource === false ? 0 : -rotationOpportunity(preview.sourceRef),
         cardOpportunity: preview.consumesSource ? -8 : 0,
         influenceOpportunity: -spendingCost(preview.influenceCost), actionCost: -5 };
       return { score: Object.values(factors).reduce((sum, value) => sum + value, 0), factors };
@@ -559,13 +562,30 @@ export class HeuristicAgent implements DecisionAgent {
         const quote = option.markSearch, remaining = quote.factionTotal - quote.amount;
         const powerLoss = agendas.reduce((n,c) => { const plan = this.behavior(c)?.agenda?.powerPerFactionMark;
           return n + (plan?.mark === quote.mark ? Math.floor(quote.factionTotal / plan.per) - Math.floor(remaining / plan.per) : 0); }, 0);
-        const brokenGate = deckEntries.some(e => { const gate = markGate(e.effect); return gate?.mark === quote.mark && gate.amount <= quote.factionTotal && gate.amount > remaining; });
-        const possible = deckEntries.some(e => (e.definition?.printedMarks[quote.mark] ?? 0) > 0 || markGate(e.effect)?.mark === quote.mark);
+        const broken = (effect: ReturnType<typeof getBehavior>) => { const gate = markGate(effect); return gate?.mark === quote.mark && gate.amount <= quote.factionTotal && gate.amount > remaining; };
+        const heldGate = view.hand.some(c => broken(this.behavior(c)));
+        const futureGate = deckEntries.some(e => broken(e.effect));
+        // Estimate possibilities from submitted composition minus publicly visible copies,
+        // never from the hidden draw pile or the result of a speculative search.
+        const possible = deckEntries.some(e => ((e.definition?.printedMarks[quote.mark] ?? 0) > 0 || markGate(e.effect)?.mark === quote.mark) &&
+          e.count > [...cardByRef.values()].filter(c => !c.hidden && c.controllerSeat === view.recipient && c.zone !== "deck" && c.definitionId === e.definitionId).length);
+        const useful = new Set<string>();
+        for (const c of view.hand) {
+          const effect = this.behavior(c), gate = markGate(effect);
+          if (gate?.mark === quote.mark && gate.amount > remaining || cost(c) > own.availableInfluence ||
+              mine.some(m => m.definitionId === c.definitionId)) continue;
+          const offered = decision.options.some(o => o.id === `sponsor:${c.viewRef}` || o.id === `play:${c.viewRef}` || o.id === `aftermath:${c.viewRef}`);
+          const recruit = ["character", "fleet", "group", "enhancement"].includes(c.primaryType ?? "") && offered;
+          const conflict = effect?.conflict && this.conflictReward(effect.conflict) > 0 && ready.some(r => this.ability(r, effect.conflict!.conflictType) > 0);
+          const event = offered && effect?.event && (this.reward(effect.event.ops) > 0 || effect.event.ops.some(op => op.op === "addMark") ||
+            effect.id === "event.you-are-not-ready" && view.conflicts.some(c => cancelValue(c.id) > 0));
+          if (recruit || conflict || event) useful.add(c.definitionId ?? c.viewRef);
+        }
         const holder = quote.holderRef ? cardByRef.get(quote.holderRef) : undefined;
-        const factors = { expectedAcquisition: possible && (view.deckCounts[view.recipient] ?? 0) > 0 ? Math.max(0, 40 - view.hand.length * 5) : 0,
-          agendaPowerLoss: -powerLoss * 40, entryGateLoss: brokenGate ? -45 : 0, resourceReserve: remaining < 2 ? -40 : -8,
+        const factors = { expectedAcquisition: possible && (view.deckCounts[view.recipient] ?? 0) > 0 ? Math.max(0, 34 - useful.size * 6) : 0,
+          agendaPowerLoss: -powerLoss * 40, entryGateLoss: heldGate ? -45 : futureGate ? -10 : 0, resourceReserve: remaining < 2 ? -40 : -8,
           hostMarkLoss: holder && (holder.marks[quote.mark] ?? 0) === 1 ? -4 : 0, actionCost: -5 };
-        return result(Object.values(factors).reduce((n,v) => n+v,0), "Search only with surplus marks, preserving agenda power and public deck prerequisites", factors);
+        return result(Object.values(factors).reduce((n,v) => n+v,0), "Search with surplus marks when hand utility is low, pricing held prerequisites above possible future gates", factors);
       }
       if (option.markDevelopmentChoices?.length) {
         const values = option.markDevelopmentChoices.map(quote => {

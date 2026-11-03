@@ -12,8 +12,11 @@ function row(turn: number, influence = 10, power = 10): DecisionTrace {
 describe("computer-player diagnostics", () => {
   it("captures fleet and scored tactical options from both authorized seats without changing Minbari play", async () => {
     const options = { opponentDeckId: "minbari-fleets" };
-    const plain = await runComputerSmoke(43, 100, "heuristic", "heuristic", options);
-    const traced = await diagnoseComputerPlayer(43, 100, "heuristic", options);
+    // Allow fleet development after the opening economy: both seats first offer
+    // fleet tactics after decision 100 under the current policy.
+    const limit = 160;
+    const plain = await runComputerSmoke(43, limit, "heuristic", "heuristic", options);
+    const traced = await diagnoseComputerPlayer(43, limit, "heuristic", options);
     expect(traced.failure).toBeUndefined();
     expect(new Set(traced.tacticalDecisions.map(row => row.seat))).toEqual(new Set(["human", "narn"]));
     expect(new Set(traced.tacticalDecisions.filter(row => row.options.some(option => option.sourceType === "fleet")).map(row => row.seat))).toEqual(new Set(["human", "narn"]));
