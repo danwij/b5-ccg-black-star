@@ -2919,3 +2919,216 @@ Retain `comparison-release.json`, `final-verification-release.json`,
 run config, manifests, source proofs, full/final-focused logs and OS samples.
 This small self-play cohort establishes legality, coverage and measured cost;
 it does not establish optimal weights or stronger competitive play.
+
+## 2026-11-04: contextual-preview time and memory investigation
+
+Committed the preceding card/rules/scoring work as `c66337a` before this
+investigation. Unrelated replay/UI work remains outside that commit and outside
+the isolated comparison. Agent policy stays **0.43.0**; its bytes, coefficients,
+search bounds and legal target coverage are unchanged by this optimization.
+
+The profiles identified repeated board scans in native participation admission
+and sustained attack resistance, redundant faction-wide ability/mark totals in
+control quotes, and duplicated stat-index construction between threat legality
+and damage measurement. The fixes are:
+
+- Index structural participation-cap and sustained-resistance sources within an
+  existing synchronous read-only scope. Native checks still decide applicability;
+  no cache crosses mutation, command, catalog scope or speculative world.
+- Retain out-of-play sources as resistance candidates where native recorded
+  end-turn effects can still apply. Cancellation, generation and legacy/orphaned
+  boost handling remain with the original native functions.
+- Measure and copy only the power/victory outcome fields actually consumed by
+  control scoring. Context-specific conflict, recruitment, payment, readiness,
+  damage and neutralization consequences remain. Replacement/aftermath quotes
+  retain their broader measurements.
+- Reserve packet IDs in a local counter and advance the native world counter
+  after the read scope. This lets legality and damage share the same derived
+  indexes without mutating inside that scope or changing native packet IDs.
+
+The final frozen source passed typecheck, deck checks and **32,902 tests across
+496 files**, zero failed/pending. The focused preflight passed **144 tests / five
+files**. Added regressions exercise cap blanking/departure, recorded end-turn
+resistance after source departure, orphaned/canceled boosts, reentry and native
+packet identities. An initial new fixture incorrectly assumed an orphaned boost
+granted resistance; it was corrected to the existing native record requirement,
+without changing that rule. Preserve the failed and final preflight logs.
+
+Experiment: `.b5-experiments/context-cost-2026-11-04/`. The source proof verifies
+workspace, isolated validation, candidate input, frozen canonical files and
+package aliases. The baseline runtime matches commit `c66337a` modulo line endings.
+The frozen candidate manifest SHA-256 is
+`67ead568cfa8d8262e23bab49c41862c2a8955a19cc6bebb318b7fe1134cc9b8`;
+baseline 0.43.0 is
+`cb1c8a21c0a16b2ed1e8e19820d1ac3d77343d3477ade33f5b563386b37a89af`.
+The older 0.41.0 reference retains manifest
+`5cff030884840527c4e030a9dd55f40f3c669142fd7f26660a79caf0eb0c11cb`.
+All manifests and raw profiles were hash-verified. No runtime changed after the
+final freeze. Whitespace checks use Git's CRLF-aware `cr-at-eol` setting.
+
+The main batch completed **20 games / 13,889 commands / zero rejections / 20
+complete CPU profiles**: six interleaved old/new pairs, six fresh candidate games
+and two older-policy control-deck references. Seeds/decks/seats match the previous
+six-case training configuration and fresh seeds 230003/230017. Fresh workers run
+sequentially, after all tests, with 10 ms CPU sampling, sampled heap/RSS, a
+1536 MiB heap cap, 2500-command cap and 180-second timeout. All six paired command
+traces, card telemetry, command counts, winners and ending turns are identical.
+The six fresh candidate traces/telemetry also match the saved 0.43.0 results.
+
+Matched elapsed time improves **228.84 to 206.30 s (-9.85%)**, CPU **260.30 to
+236.36 s (-9.20%)**, and elapsed per command **52.38 to 47.22 ms**. Median paired
+elapsed improvement is **8.34%**. Worst apply improves **832.58 to 639.76 ms**.
+Control-case apply p95 improves **304.96 to 239.06 ms** and **296.77 to
+244.86 ms**, reported per game rather than averaged as a pooled percentile.
+
+Matched median sampled peak heap/RSS improves **149.37/311.98 to
+144.41/299.14 MiB**. Maximum heap improves **167.45 to 154.49 MiB**, but maximum
+RSS rises **356.99 to 362.50 MiB**. The memory improvement is modest and does not
+apply to every run or RSS maximum. Six fresh candidate games total **127.46 s /
+3762 commands**, worst apply **485.67 ms**, median heap/RSS peaks
+**123.90/263.87 MiB**, maxima **134.88/272.62 MiB**. These sampled process peaks
+are not allocation counts or retained-heap measurements.
+
+This recovers part of the contextual evaluation cost, not all of it. Under the
+current conditions, older-policy control references take **30.36 and 25.29 s**;
+optimized contextual runs take **42.11 and 40.38 s** (**+38.72% / +59.69%**).
+Absolute timings of unchanged baselines are substantially higher than in the
+earlier batch, so the current interleaved comparisons define the measured gain;
+do not combine cross-batch times to claim the original overall 20% is eliminated.
+
+Approximate inclusive matched CPU samples: participation text checks
+**14,398 to 2040 ms**, dynamic attack resistance **3640 to 440 ms**, control
+previews **38,756 to 29,715 ms**, their measurement helper **28,162 to
+19,005 ms**, and full replacement-feature measurements **3545 to 519 ms**.
+Remaining public reconstruction is **11,120 ms** and native cloning **13,635 ms**
+(only **740 ms** of cloning is below control previews). These categories overlap;
+10 ms samples are estimates, not independent timers. A useful next investigation
+is sharing a redacted reconstruction within one immutable decision, plus broader
+clone allocations, while preserving privacy, snapshot isolation and invalidation.
+
+An instrumented baseline diagnostic attributes 442 control measurements and
+36,441 participation-text calls in case 5. Its pre/post-collection memory and GC
+events are diagnostic, not ordinary timing-comparison results. Two additional
+optimized matches in one process retain complete CPU profiles and **1434 legal
+commands** with the same case-5 trace. With explicit GC only between these
+diagnostic matches, heap is **54.07 then 54.89 MiB**, RSS **267.93 then
+272.40 MiB**, versus **41.64 MiB** initial heap. Most ordinary peak heap is
+temporary, but this two-game sample neither proves a leak nor rules one out.
+Small profile summaries/modules remain live. Normal comparisons do not force GC.
+The first diagnostic launcher failed before a match because Windows `--import`
+needed a file URL; its error logs are retained and the corrected run completed.
+
+OS samples during main workers: **126**, median CPU **12.36%**, range
+**9.37–20.40%**, minimum free memory **28.49 GiB**. No test execution overlapped
+match workers. Retain `comparison.json`, `verify.log`, `source-proof.json`,
+`helper-sample-costs.json`, `retention.json`, `retention-verification.json`,
+raw CPU profiles, frozen manifests/config, validation/preflight logs, the earlier
+pilot and OS samples. The optimization changes remain uncommitted after the
+requested initial commit.
+
+## 2026-11-04 — remaining-deck knowledge and recruitment/restriction scoring
+
+Policy **0.44.0** adds a recipient-specific deck-knowledge resource and native
+contextual forecasts for **Conscription**, **Block Progress** and **News of
+Galactic Import**. This is a scoring change; authoritative event effects remain
+native. The Conscription eligibility predicate was extracted without changing
+its conditions. Mark-search planning also uses known remaining copies.
+
+Own remaining composition subtracts distinct authorized out-of-deck cards from
+the submitted list, by ownership. Unknown movements produce uncertainty and
+count bounds instead of consulting hidden definitions. Native deck-inspection,
+reordering and bottom-placement effects remember the inspector's disclosed
+positions. Public top-card reveals can inform all seats. Knowledge survives
+snapshots; a top draw shifts known positions, and shuffles/unobserved changes
+invalidate positions. Spectators and other players receive no private inspection
+resource. This is conservative positional memory, not complete opponent-hand
+inference.
+
+Conscription conditions first-eligible probabilities on those positions and the
+remaining composition, averages across unknown eligible identities, and chooses
+the best native legal placement within each identity. Exhausted/irrelevant pools,
+power and winning-position loss, unrest, costs, live participation and held
+future income affect the score. No fixed positive play bonus is added. Actual
+revealed placement decisions re-evaluate every offered target. Block Progress
+prices native transfer rewards and our own foregone rewards; News prices known
+next-turn declarations for every player. Native reveal/initial-support processing
+and reveal-time blanking apply to forecasts; blanked conflicts grant no imagined
+reward. Mutually exclusive alternatives are not summed.
+
+New regressions cover remaining-copy counts, expectation weighting, exhaustive
+small-deck permutations with fixed positions/gaps, private inspection, hidden-order
+invariance, shuffle/draw/restart behavior, mandatory placement targets, winning
+power, and blanked live/future conflicts. Forecasts deliberately withhold optional
+quotes for uncertain composition, concealed boards, unsupported continuations or
+more than 24 eligible definitions. Speculative placement/declaration bounds and
+no invented future draws/readying/healing are documented in
+`docs/contextual-control-scoring.md`. These limits mean coverage remains partial.
+
+Experiment root: `.b5-experiments/recruitment-restrictions-2026-11-04/`.
+Earlier pilots and `final-source-v2`/`results` are retained as diagnostics. The
+first isolated full validation exposed a duplicated package-module identity in
+the experiment harness (one sponsorship cache test failed, 96 versus 48 calls).
+Restoring its normal dependency-index bridge fixed that harness issue; 56 focused
+checks and all 32,933 tests subsequently passed. Final review then found the
+forecast blanking issue and added two regressions. Final-source-v3 is the final
+candidate; runtime/provenance verification treats the validation-only index bridge
+explicitly. Frozen worker aliases remain byte-identical to their native sources.
+
+Final isolated full validation: **32,935/32,935 tests in 498 files**, strict
+TypeScript and four deck-library tests passed (`validation-full-v3.log`,
+`.test-results/2026-11-04T15-39-41-942Z-full-12300/summary.json`). The 33 new
+regressions plus sponsorship-cache and public-reconstruction checks also passed
+as a focused 58-test bridge run. No tests overlapped match workers.
+
+Final evaluation (`results-v3/`): **18 finished games, 12,500 commands, zero
+rejections and 18 complete 10 ms CPU profiles**. Six baseline/candidate pairs use
+the same training configurations/seeds, interleaving baseline/candidate order;
+six additional candidate games use seeds **230003 and 230017**, lineup indices
+1, 3 and 5. Baseline is the earlier optimized policy-0.43.0
+`context-cost-2026-11-04/candidate-source-v2`; candidate is **final-source-v3**.
+Workers run sequentially with a 1536 MiB heap limit, 2500-command/180-second
+bounds, phase timings and sampled memory. `verify-v3.py` validates every frozen
+manifest, CPU profile, source/alias hash and the exact full-suite test count.
+All six paired command traces and winners match; this demonstrates reproducible
+legal behavior on these seeds, not a win-rate improvement.
+
+Paired elapsed time: **207.43 to 228.30 s (+10.06%)**, CPU **233.94 to
+255.61 s (+9.26%)**, with 4369 commands each (47.48 to 52.26 ms/command).
+Case changes are +0.97%, -3.33%, +46.14%, +28.03%, +3.16% and +0.75%.
+The earlier retained v2 cohort ran faster in absolute terms; both baseline and
+candidate slowed in this final cohort, so compare within cohorts. These are
+observed timings, not an explanation of system-wide scheduling/clock changes.
+
+Median per-game sampled peak heap: **142.48 to 148.33 MiB**; RSS **299.78 to
+314.11 MiB**. Maximum heap **168.48 to 207.29 MiB**, RSS **354.82 to
+365.96 MiB**. Additional candidate games have median peak heap/RSS
+**124.64/269.09 MiB**, maxima **130.26/281.23 MiB**. These are allocation/peak
+measurements, not retained-memory or leak measurements. Worst paired apply call
+was **660.30 ms baseline versus 632.58 ms candidate**, while case-3/case-4 apply
+p95 increased **77.64 to 126.90 ms** and **116.91 to 180.16 ms** respectively.
+The new forecasts have a material cost even though this batch did not select
+the three target events.
+
+Paired candidate coverage: Conscription **82/140** hand offers modeled (58
+withheld/unmodeled), Block Progress **67/67**, News **8/40** (32 withheld).
+Additional seeds: Conscription **123/152**, Block **30/30**, News **19/46**.
+None was selected; all baseline offers were unmodeled. Positive play and actual
+entry/placement are established by targeted fixtures, not these match outcomes.
+Do not force plays or claim these samples demonstrate stronger results.
+
+Inclusive 10 ms profile samples attribute approximately **21,077 ms** to the new
+event forecasts, **2830 ms** to their known-declaration helper and **3670 ms** to
+known-transfer opportunities, versus **739 ms** to deck-knowledge construction.
+Public reconstruction grows **11,322 to 17,030 ms**, all native cloning **14,030
+to 17,657 ms**; contextual-control previews remain about **29,725 ms**.
+Categories overlap and are sampling estimates. The next optimization target is
+repeated hypothetical native planning/reconstruction within one unchanged
+observation, preserving private information, native effects and invalidation.
+Do not reduce the eligible probability mass or bypass native continuation to
+hide the cost.
+
+OS samples: **120**, median CPU **11.03%**, range **8.68-21.68%**, minimum free
+memory **31.20 GiB**. Retain `comparison-v3.json`, `verify-v3.log`,
+`source-proof-v3.json`, `helper-sample-costs-v3.json`, raw profiles,
+`system-samples-v3.jsonl`, frozen manifests/configurations and all validation and
+pilot logs. Changes are uncommitted; unrelated replay/UI work is preserved.

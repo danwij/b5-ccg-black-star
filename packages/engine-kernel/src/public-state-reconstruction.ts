@@ -60,7 +60,7 @@ function projectRecord(value:unknown,shape:Shape,path:string,redact:Redactor,cla
 }
 
 export function capturePublicState(engine:Engine,recipient:string,catalog:ReadonlyMap<string,CardDefinition>):PublicStateReconstruction {
-  const view=engine.project(recipient),state=engine.state;
+  const view=engine.project(recipient,false),state=engine.state;
   if(!state.factions.some(f=>f.seatId===recipient))throw new Error("Unknown reconstruction recipient.");
   const visible=new Set([...view.cards,...view.hand].filter(c=>!c.hidden && c.definitionId).map(c=>c.viewRef));
   const hidden=Object.values(state.instances).filter(c=>!visible.has(c.id));

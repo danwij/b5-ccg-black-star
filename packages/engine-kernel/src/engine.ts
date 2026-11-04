@@ -1,7 +1,8 @@
+import {remainingDeckKnowledge,firstEligibleProbabilities} from "./deck-knowledge";
 import { cloneMatchData } from "./clone-match-data";
 import { capturePublicState, replacementPlanningState } from "./public-state-reconstruction";
 import { exportPublicHealing } from "./public-action-sandbox";
-import { instancesOf, scopedSponsorshipCost, attachedCards, leadersForFleet, withProjectionStatCache, withoutProjectionStatCache, printedAftermathBehavior } from "./stats";
+import { participationCapSources, sustainedResistanceSources, instancesOf, scopedSponsorshipCost, attachedCards, leadersForFleet, withProjectionStatCache, withoutProjectionStatCache, printedAftermathBehavior } from "./stats";
 import {factionTension} from "./stats";
 import {diplomaticRatingBonusFor} from "./stats";
 import {activeAgendaPolicies} from "./stats";
@@ -185,6 +186,8 @@ type StrengthParticipationPlan={conflictId:string;role:"support"|"oppose";sideSe
 export class Engine {
   private spatialPreview = false;
   private replacementPlanningActor?:string;
+  private publicConscriptionDeck?:string;
+  private opportunityDeclarationBoundary?:string;
   private ongoingPromotionSources=new WeakMap<MatchState,Set<string>>();
 
   /** Isolated placement sandbox. Uses the normal host predicates and event target flow.
@@ -336,8 +339,26 @@ export class Engine {
     }
   }
 
+  private forgetDeckOrder(deckSeat:string):void{
+    for(const observations of Object.values(this.state.deckObservations??{}))delete observations[deckSeat];
+  }
+  private setDeckOrder(deckSeat:string,order:string[]):string[]{this.forgetDeckOrder(deckSeat);this.state.deckOrder[deckSeat]=order;return order;}
+  private rememberDeckPositions(actor:string,deckSeat:string,positions:Array<{position:number;definitionId:string}>):void{
+    if(!positions.length)return;
+    const observers=this.state.deckObservations??={},observations=observers[actor]??={};
+    const known=new Map((observations[deckSeat]??[]).map(p=>[p.position,p.definitionId]));
+    for(const p of positions)known.set(p.position,p.definitionId);
+    observations[deckSeat]=[...known].sort((a,b)=>a[0]-b[0]).map(([position,definitionId])=>({position,definitionId}));
+  }
+  private projectDeckKnowledge(actor:string,known:(card:CardInstance)=>boolean):NonNullable<SeatObservation["deckKnowledge"]>{
+    const cards=Object.values(this.state.instances).filter(known).map(c=>({viewRef:c.id,definitionId:c.definitionId,ownerSeat:c.ownerSeat,zone:c.zone}));
+    const seats=new Set([actor,...Object.keys(this.state.deckObservations?.[actor]??{})]);
+    return [...seats].filter(id=>this.state.factions.some(f=>f.seatId===id)).map(id=>remainingDeckKnowledge(id,id===actor?this.state.submittedDeckLists?.[actor]:undefined,cards,this.deck(id).length,this.state.deckObservations?.[actor]?.[id]));
+  }
+
   /** Every production zone write, including retrieval and reversal, crosses this boundary. */
   private moveZone(card:CardInstance,zone:CardInstance["zone"]):void {
+    if(card.zone!==zone&&(card.zone==="deck"||zone==="deck"))this.forgetDeckOrder(card.ownerSeat);
     if(this.inPlay(card)&&!["support","innerCircle","agenda"].includes(zone))for(const conflict of this.state.conflicts)if(conflict.targetCardId===card.id && (conflict.targetCardGeneration===undefined||conflict.targetCardGeneration===card.entryGeneration) && getBehavior(conflict.behaviorId)?.conflict?.pawnConflict)conflict.alternateOppositionAbilities=this.oppositionAbilities(conflict);
 
     const departingProvidedMarks=this.inPlay(card)&&!["support","innerCircle","agenda"].includes(zone)&&!!card.providedHostMarksState;
@@ -551,7 +572,7 @@ export class Engine {
         card.faceDown = true;
         order.push(card.id);
       }
-      this.state.deckOrder[seat.seatId] = order;
+      this.setDeckOrder(seat.seatId,order);
     }
     for (const seat of this.state.factions) seat.temporaryInfluence += request.extraInfluence;
     this.state.labInstalled = true;
@@ -808,7 +829,7 @@ export class Engine {
     }
     const rest = Object.values(this.state.instances).filter((card) => card.ownerSeat === actor && card.zone === "submitted");
     const shuffled = makeRng(this.state).shuffle(rest, `shuffle:${actor}`);
-    this.state.deckOrder[actor] = shuffled.map((card) => card.id);
+    this.setDeckOrder(actor,shuffled.map((card) => card.id));
     for (const card of shuffled) {
       this.moveZone(card, "deck");
       card.faceDown = true;
@@ -1006,7 +1027,7 @@ export class Engine {
     if(pending.resume.flow==="location-damage-restore"){const source=this.state.instances[String(pending.resume.sourceId)];if(!source || source.entryGeneration!==pending.resume.generation || this.state.turn!==pending.resume.turn)throw new Error("That location entry changed.");this.finishActivate(actor,source.id,null,undefined,undefined,undefined,undefined,Number(optionIds[0]));return;}
     if(pending.resume.flow==="location-draw-keep"){
       if(this.state.turn!==pending.resume.turn)throw new Error("That drawn-card choice expired.");const drawn=pending.resume.drawn as Array<{id:string;generation:number;key:string}>,selected=new Set(optionIds);if(optionIds.some(id=>!drawn.some(ref=>ref.id===id && this.state.instances[id]?.entryGeneration===ref.generation && this.state.instances[id]?.secretKey===ref.key && this.state.instances[id]?.zone==="hand" && this.state.instances[id]?.ownerSeat===actor)))throw new Error("Choose a card from that draw.");
-      const returned=drawn.filter(ref=>!selected.has(ref.id) && this.state.instances[ref.id]?.zone==="hand" && this.state.instances[ref.id]?.entryGeneration===ref.generation && this.state.instances[ref.id]?.secretKey===ref.key).map(ref=>this.state.instances[ref.id]);for(const c of returned){this.moveZone(c,"deck");c.faceDown=true;c.secretKey=`deck-return-${actor}-${this.state.nextSerial++}`;}this.state.deckOrder[actor]=[...returned.map(c=>c.id),...this.state.deckOrder[actor]];return;
+      const returned=drawn.filter(ref=>!selected.has(ref.id) && this.state.instances[ref.id]?.zone==="hand" && this.state.instances[ref.id]?.entryGeneration===ref.generation && this.state.instances[ref.id]?.secretKey===ref.key).map(ref=>this.state.instances[ref.id]);for(const c of returned){this.moveZone(c,"deck");c.faceDown=true;c.secretKey=`deck-return-${actor}-${this.state.nextSerial++}`;}this.setDeckOrder(actor,[...returned.map(c=>c.id),...this.state.deckOrder[actor]]);this.rememberDeckPositions(actor,actor,returned.map((c,position)=>({position,definitionId:c.definitionId})));return;
     }
     if(pending.resume.flow==="activated-service-entries"){
       const source=this.state.instances[String(pending.resume.sourceId)],choice=source && this.activationChoices(source).find(c=>(c.choiceId??"")===(pending.resume.choiceId??""));
@@ -1448,15 +1469,16 @@ export class Engine {
       if(optionIds[0]==="decline")return;const card=this.state.instances[optionIds[0]],entries=pending.resume.entries as Array<{id:string;key:string;generation:number}>,seat=String(pending.resume.deckSeat);
       if(!card || card.zone!=="hand" || card.ownerSeat!==seat || !entries.some(entry=>entry.id===card.id && entry.key===card.secretKey && entry.generation===card.entryGeneration))throw new Error("That inspected hand card changed.");
       if(pending.resume.paidEventOnly){if(!this.truthEventAllowed(card))throw new Error("That Event is excluded from this ability.");const error=applyInfluence(faction(this.state,actor),1);if(error)throw new Error(error);}
-      this.moveZone(card,"deck");card.faceDown=true;card.secretKey=`deck-${card.id}-${this.state.nextSerial++}`;this.state.deckOrder[seat]=[card.id,...(this.state.deckOrder[seat]??[]).filter(id=>id!==card.id)];return;
+      this.moveZone(card,"deck");card.faceDown=true;card.secretKey=`deck-${card.id}-${this.state.nextSerial++}`;this.setDeckOrder(seat,[card.id,...(this.state.deckOrder[seat]??[]).filter(id=>id!==card.id)]);this.rememberDeckPositions(actor,seat,[{position:0,definitionId:card.definitionId}]);if(actor!==seat)this.rememberDeckPositions(seat,seat,[{position:0,definitionId:card.definitionId}]);return;
     }
     if(pending.resume.flow==="inspection-order"){
       const entries=pending.resume.entries as Array<{id:string;key:string;generation:number}>,deckSeat=String(pending.resume.deckSeat);
       this.validateInspectedDeckPrefix(deckSeat,entries);
+    this.rememberDeckPositions(actor,deckSeat,entries.map((entry,position)=>({position,definitionId:this.state.instances[entry.id].definitionId})));
       const ordered=pending.resume.ordered as string[],selected=optionIds[0];
       if(!entries.some(e=>e.id===selected)||ordered.includes(selected))throw new Error("Choose an unplaced inspected card.");
       const next=ordered.concat(selected);
-      if(next.length===entries.length){this.state.deckOrder[deckSeat]=next.concat(this.state.deckOrder[deckSeat].slice(entries.length));this.finishFollowInspection(pending.resume.afterConflictId?String(pending.resume.afterConflictId):undefined);}
+      if(next.length===entries.length){this.setDeckOrder(deckSeat,next.concat(this.state.deckOrder[deckSeat].slice(entries.length)));this.rememberDeckPositions(actor,deckSeat,next.map((id,position)=>({position,definitionId:this.state.instances[id].definitionId})));this.finishFollowInspection(pending.resume.afterConflictId?String(pending.resume.afterConflictId):undefined);}
       else this.promptInspectedDeckOrder(actor,String(pending.resume.sourceId),deckSeat,entries,next,pending.resume.afterConflictId?String(pending.resume.afterConflictId):undefined);
       return;
     }
@@ -1469,7 +1491,7 @@ export class Engine {
       const selected=optionIds[0];if(selected==="decline"){if(pending.resume.afterConflictId && pending.resume.afterConflictId===this.state.resolvingConflictId)this.continueResolvedConflict(this.currentResolving()!);return;}
       const entries=pending.resume.entries as Array<{id:string;key:string;generation:number}>,card=this.state.instances[selected],seatId=String(pending.resume.deckSeat);
       if(!card||!entries.some(e=>e.id===selected&&e.key===card.secretKey&&e.generation===card.entryGeneration)||card.zone!=="deck"||card.ownerSeat!==seatId||!(this.state.deckOrder[seatId]??[]).includes(selected))throw new Error("That inspected card changed.");
-      this.state.deckOrder[seatId]=this.state.deckOrder[seatId].filter(id=>id!==selected).concat(selected);if(pending.resume.afterConflictId && pending.resume.afterConflictId===this.state.resolvingConflictId)this.continueResolvedConflict(this.currentResolving()!);return;
+      this.setDeckOrder(seatId,this.state.deckOrder[seatId].filter(id=>id!==selected).concat(selected));this.rememberDeckPositions(actor,seatId,[...entries.filter(e=>e.id!==selected).map((e,position)=>({position,definitionId:this.state.instances[e.id].definitionId})),{position:this.state.deckOrder[seatId].length-1,definitionId:card.definitionId}]);if(pending.resume.afterConflictId && pending.resume.afterConflictId===this.state.resolvingConflictId)this.continueResolvedConflict(this.currentResolving()!);return;
     }
     if(pending.resume.flow==="inspection-hand-target"){
       if(optionIds[0]==="decline")return;const seatId=optionIds[0].replace(/^seat:/,"");if(!activeFactions(this.state).some(f=>f.seatId===seatId))throw new Error("Choose an active player.");
@@ -2350,6 +2372,7 @@ export class Engine {
     const pieces=allocations.map((a,i)=>({...p,id:`${p.id}-gestalt-${i}`,recipientId:a.id,recipientGeneration:a.generation,allocatedAmount:a.amount,gestaltHandled:[...(p.gestaltHandled??[])]}));batch.proposals.splice(batch.index,1,...pieces);this.continueAttackDamageBatch();
   }
   private promptConflict(): void {
+    if(this.opportunityDeclarationBoundary&&this.state.conflicts.some(c=>c.initiatorSeat===this.opportunityDeclarationBoundary&&c.declaredTurn===this.state.turn))return;
     if(this.state.deckDeclaration){const frame=this.state.deckDeclaration;if(this.state.conflicts.some(c=>c.cardInstanceId===frame.cardId)){this.shuffleOwnedDeck(frame.actor,"alfred-bester");(this.state.deckDeclarationUses??=[]).push({actor:frame.actor,turn:this.state.turn});delete this.state.deckDeclaration;}}
 
     if(this.state.immediateDeclaration && !this.state.immediateDeclaration.choosing){this.completeImmediateDeclaration();return;}
@@ -5693,7 +5716,7 @@ export class Engine {
   private finishEndTurnEventReturn(actor:string,id:string,destination:string):void{
     const item=this.state.endTurnEventReturns?.find(x=>x.id===id),card=item?this.state.instances[item.sourceId]:undefined;
     if(!item || item.actor!==actor || item.resolved || item.canceled || item.turn!==this.state.turn || !card || card.entryGeneration!==item.generation || card.zone!=="discard" || !["hand","deck","decline"].includes(destination))throw new Error("That end-turn return is no longer available.");
-    item.resolved=true;if(destination!=="decline"){item.destination=destination as "hand"|"deck";this.moveZone(card,item.destination);card.faceDown=true;card.secretKey=`${destination}-${actor}-${this.state.nextSerial++}`;item.returnSecretKey=card.secretKey;if(destination==="deck")this.state.deckOrder[actor]=[card.id,...(this.state.deckOrder[actor]??[]).filter(id=>id!==card.id)];}
+    item.resolved=true;if(destination!=="decline"){item.destination=destination as "hand"|"deck";this.moveZone(card,item.destination);card.faceDown=true;card.secretKey=`${destination}-${actor}-${this.state.nextSerial++}`;item.returnSecretKey=card.secretKey;if(destination==="deck")this.setDeckOrder(actor,[card.id,...(this.state.deckOrder[actor]??[]).filter(id=>id!==card.id)]);}
     this.checkVictory();
   }
 
@@ -8012,7 +8035,7 @@ export class Engine {
     this.withDiscardBatch(()=>{
       faction(this.state,actor).appliedInfluence-=amount;
       if(character){this.moveZone(character,"hand");character.faceDown=true;character.secretKey=`hand-${actor}-${this.state.nextSerial++}`;character.revealedHandKey=character.secretKey;}
-      this.state.deckOrder[actor]=(this.state.deckOrder[actor]??[]).filter(id=>!entries.some(entry=>entry.id===id));
+      this.setDeckOrder(actor,(this.state.deckOrder[actor]??[]).filter(id=>!entries.some(entry=>entry.id===id)));
       for(const entry of entries)if(entry.id!==character?.id)this.removeInstance(this.state.instances[entry.id],"discard");
     });
   }
@@ -8029,7 +8052,7 @@ export class Engine {
   }
   private revealSponsorTopCharacter(actor:string,source:CardInstance,targetSeat:string):void{
     const top=this.deck(targetSeat)[0];if(!top)return;const definition=this.def(top),seat=faction(this.state,targetSeat);
-    this.log("public",`${this.name(targetSeat)} reveals ${definition.name} from the top of the deck.`);this.noteChance(actor,true);
+    this.log("public",`${this.name(targetSeat)} reveals ${definition.name} from the top of the deck.`);for(const observer of activeFactions(this.state))this.rememberDeckPositions(observer.seatId,targetSeat,[{position:0,definitionId:definition.id}]);this.noteChance(actor,true);
     const drakh=definition.printedRace==="Drakh"||definition.subtypes.includes("Drakh");
     const hypothetical={...top,zone:"hand" as const,controllerSeat:targetSeat};
     const legal=definition.primaryType==="character" && (!drakh||seat.drakh) && this.canSponsor(seat,hypothetical,false,true);
@@ -8047,6 +8070,7 @@ export class Engine {
   }
   private promptInspectedDeckOrder(actor:string,sourceId:string,deckSeat:string,entries:Array<{id:string;key:string;generation:number}>,ordered:string[],afterConflictId?:string):void{
     this.validateInspectedDeckPrefix(deckSeat,entries);
+    this.rememberDeckPositions(actor,deckSeat,entries.map((entry,position)=>({position,definitionId:this.state.instances[entry.id].definitionId})));
     if(entries.length<2){this.finishFollowInspection(afterConflictId);return;}
     this.prompt(this.choice({chooserSeat:actor,kind:"list",optional:false,visibility:"chooser",prompt:`Choose position ${ordered.length+1} from the top of the deck.`,publicPrompt:`${this.name(actor)} is ordering inspected cards.`,options:entries.flatMap((e,index)=>ordered.includes(e.id)?[]:[{id:e.id,label:`${this.def(this.state.instances[e.id]).name} (original position ${index+1})`}] ),min:1,max:1,resume:{flow:"inspection-order",sourceId,deckSeat,entries,ordered,afterConflictId}}));
   }
@@ -8108,7 +8132,7 @@ export class Engine {
     const entry=(context.entries as Array<{id:string;key:string;generation:number}>).find(e=>e.id===option),card=this.state.instances[option];
     if(!entry||!card||entry.generation!==card.entryGeneration||entry.key!==card.secretKey||Number(context.remaining)<=0)throw new Error("That inspected entry changed.");
     if(mode==="deep-scan"){
-      if(card.zone!=="hand"||card.ownerSeat!==context.seatId)throw new Error("Choose an inspected hand card.");this.moveZone(card,"deck");card.faceDown=true;card.secretKey=`deck-${card.id}-${this.state.nextSerial++}`;const seat=String(context.seatId);this.state.deckOrder[seat]=(this.state.deckOrder[seat]??[]).filter(id=>id!==card.id).concat(card.id);
+      if(card.zone!=="hand"||card.ownerSeat!==context.seatId)throw new Error("Choose an inspected hand card.");this.moveZone(card,"deck");card.faceDown=true;card.secretKey=`deck-${card.id}-${this.state.nextSerial++}`;const seat=String(context.seatId);this.setDeckOrder(seat,(this.state.deckOrder[seat]??[]).filter(id=>id!==card.id).concat(card.id));
     }else{if(!this.inPlay(card)||card.controllerSeat!==context.seatId||this.def(card).primaryType!=="contingency")throw new Error("Choose an inspected contingency.");this.removeInstance(card,"discard");card.faceDown=false;}
     this.promptInspectionVerdict(actor,{...context,remaining:Number(context.remaining)-1,entries:(context.entries as Array<{id:string}>).filter(e=>e.id!==option)});
   }
@@ -8180,11 +8204,13 @@ export class Engine {
   private beginDeckOrderInspection(actor:string,sourceId:string,deckSeat:string,amount:number):void{
     if(!Number.isInteger(amount)||amount<0)throw new Error("Choose a nonnegative inspection count.");
     const cards=this.deck(deckSeat).slice(0,amount);if(!cards.length)return;
+    this.rememberDeckPositions(actor,deckSeat,cards.map((card,position)=>({position,definitionId:card.definitionId})));
     this.beginCardInspection(actor,sourceId,cards,"deck");
     if(this.state.pending)this.state.pending.resume.inspectionNext={kind:"order",deckSeat,entries:cards.map(c=>({id:c.id,key:c.secretKey,generation:c.entryGeneration}))};
   }
   private beginDeckBottomInspection(actor:string,sourceId:string,deckSeat:string,amount:number,afterConflictId?:string):void{
     const cards=this.deck(deckSeat).slice(0,amount);if(!cards.length)return;
+    this.rememberDeckPositions(actor,deckSeat,cards.map((card,position)=>({position,definitionId:card.definitionId})));
     this.beginCardInspection(actor,sourceId,cards,"deck");if(this.state.pending)this.state.pending.resume.inspectionNext={kind:"bottom",deckSeat,afterConflictId,entries:cards.map(c=>({id:c.id,key:c.secretKey,generation:c.entryGeneration}))};
   }
   private promptInspectedBottom(actor:string,sourceId:string,deckSeat:string,entries:Array<{id:string;key:string;generation:number}>,afterConflictId?:string):void{
@@ -9287,8 +9313,9 @@ export class Engine {
 
   /** Bounded public consequences, recomputed at every payment/target boundary. */
   private controlMeasure(actor:string,attacks:boolean){
-    // Build derived indexes once for each synchronous read. Native damage-packet
-    // ID allocation happens between scopes; effects never execute inside them.
+    // Reserve packet identities locally so legality, power and resistance can
+    // share one strictly read-only stat scope. Commit the native counter after it.
+    let nextSerial=this.state.nextSerial;
     const measured=withProjectionStatCache(this.state,this.deps.catalog,()=>{
       const conflicts=this.state.conflicts.filter(c=>c.status==="initiated"&&!c.faceDown&&!c.multiSide).slice(0,8);
       const margins=conflicts.flatMap(c=>{const strength=this.publicConflictStrength(c);if(!strength)return [];const people:Array<{ref:string;seatId:string;role:string;strength:number}>=[];const capacities=activeFactions(this.state).map(f=>{const opts=this.participationOptions(f.seatId,c);for(const o of opts){const [role,ref]=o.id.split(":");people.push({ref,seatId:f.seatId,role,strength:o.participationStrength??0});}return {seatId:f.seatId,support:opts.filter(o=>o.id.startsWith("support:")).reduce((n,o)=>n+(o.participationStrength??0),0),oppose:opts.filter(o=>o.id.startsWith("oppose:")).reduce((n,o)=>n+(o.participationStrength??0),0)};});return [{conflictId:c.id,margin:strength.support-strength.opposition,capacities,people}];});
@@ -9302,11 +9329,12 @@ export class Engine {
           pairs.push({key:`${c.id}|${attacker.id}|${target.id}`,attacker,target,amount,ability});
         }
       }
-      return {features:this.replacementFeatures(),margins,recruits,pairs,assets:controlled(this.state,actor).filter(c=>this.inPlay(c)).map(c=>({ref:c.id,damage:c.normalDamage,neutralized:c.neutralized}))};
+      const features=activeFactions(this.state).map(f=>({seatId:f.seatId,power:powerOf(f,this.state,this.deps.catalog),blocked:this.standardVictoryBlocked(f)}));
+      const threats=pairs.map(({key,attacker,target,amount,ability})=>{const proposal=this.attackDamageProposal(attacker,target,amount,ability,true,false,`damage-${nextSerial++}`),damage=this.attackPacketAmount(proposal,target,attacker);return {key,attackerRef:attacker.id,targetRef:target.id,seatId:target.controllerSeat,damage,neutralized:damage>0&&target.normalDamage+damage>=this.neutralizationThreshold(target)};});
+      return {features,margins,recruits,threats,assets:controlled(this.state,actor).filter(c=>this.inPlay(c)).map(c=>({ref:c.id,damage:c.normalDamage,neutralized:c.neutralized}))};
     });
-    const packets=measured.pairs.map(pair=>({...pair,proposal:this.attackDamageProposal(pair.attacker,pair.target,pair.amount,pair.ability,true,false)}));
-    const threats=withProjectionStatCache(this.state,this.deps.catalog,()=>packets.map(({key,attacker,target,proposal})=>{const damage=this.attackPacketAmount(proposal,target,attacker);return {key,attackerRef:attacker.id,targetRef:target.id,seatId:target.controllerSeat,damage,neutralized:damage>0&&target.normalDamage+damage>=this.neutralizationThreshold(target)};}));
-    const {pairs,...rest}=measured;return {...rest,threats};
+    this.state.nextSerial=nextSerial;
+    return measured;
   }
 
   private contextualControlPreviews(actor:string,source:CardInstance,filter:{mode?:"pain-action"|"exchange"|"chaos";targetId?:string;payerId?:string;grantId?:string;downId?:string;upId?:string;sponsorId?:string}={},planLimit?:number):ChoiceOption["contextualControl"]{
@@ -9368,12 +9396,136 @@ export class Engine {
             q.replacementFollowupBranches(actor,3,(settled,followups)=>{
               const after=settled.controlMeasure(actor,pain||gestalt),seat=faction(settled.state,actor);
               const conflicts:NonNullable<ChoiceOption["participationTactics"]>=before.margins.flatMap(b=>{const a=after.margins.find(a=>a.conflictId===b.conflictId);return a?[{targetRef:plan.targetRef??plan.upRef!,conflictId:b.conflictId,influenceCost:0,beforeMargin:b.margin,afterMargin:a.margin,capacities:b.capacities.map(f=>{const next=a.capacities.find(v=>v.seatId===f.seatId)!;return {seatId:f.seatId,supportBefore:f.support,supportAfter:next.support,opposeBefore:f.oppose,opposeAfter:next.oppose};})}]:[];});
-              out.push({...plan,sourceRef:plan.kind==="chaos"?plan.targetRef!.split(":")[0]:source.id,sponsorRef:payment.sponsorRef,paymentIds,influenceCost:Math.max(0,seat.appliedInfluence-seat.temporaryInfluence-spent),chaosCost:Math.max(0,chaosBefore-controlled(settled.state,actor).filter(c=>settled.inPlay(c)).reduce((n,c)=>n+c.chaos,0)),rotationRefs:rotations,recurring:drakh&&filter.mode!=="chaos"&&source.zone==="hand",losses:before.assets.flatMap(b=>{const c=settled.state.instances[b.ref],damage=Math.max(0,(c?.normalDamage??b.damage)-b.damage),neutralized=!b.neutralized&&!!c?.neutralized,removed=!c||!settled.inPlay(c);return damage||neutralized||removed?[{ref:b.ref,damage,neutralized,removed}]:[];}),outcome:{...settled.replacementOutcome(before.features,[],actor,undefined,after.features),...(entryFollowups.length||followups.length?{followups:[...entryFollowups,...followups]}:{})},conflicts,recruits:before.recruits.map(b=>({cardRef:b.cardRef,beforeCost:b.cost,afterCost:after.recruits.find(a=>a.cardRef===b.cardRef)?.cost})),threats:before.threats.map(b=>{const a=after.threats.find(a=>a.key===b.key);return {attackerRef:b.attackerRef,targetRef:b.targetRef,seatId:b.seatId,damageBefore:b.damage,damageAfter:a?.damage??0,neutralizationBefore:b.neutralized,neutralizationAfter:a?.neutralized??false};})});
+              out.push({...plan,sourceRef:plan.kind==="chaos"?plan.targetRef!.split(":")[0]:source.id,sponsorRef:payment.sponsorRef,paymentIds,influenceCost:Math.max(0,seat.appliedInfluence-seat.temporaryInfluence-spent),chaosCost:Math.max(0,chaosBefore-controlled(settled.state,actor).filter(c=>settled.inPlay(c)).reduce((n,c)=>n+c.chaos,0)),rotationRefs:rotations,recurring:drakh&&filter.mode!=="chaos"&&source.zone==="hand",losses:before.assets.flatMap(b=>{const c=settled.state.instances[b.ref],damage=Math.max(0,(c?.normalDamage??b.damage)-b.damage),neutralized=!b.neutralized&&!!c?.neutralized,removed=!c||!settled.inPlay(c);return damage||neutralized||removed?[{ref:b.ref,damage,neutralized,removed}]:[];}),outcome:{power:before.features.map(b=>{const a=after.features.find(a=>a.seatId===b.seatId)!;return {seatId:b.seatId,before:b.power,after:a.power,blockedBefore:b.blocked,blockedAfter:a.blocked};}),...(entryFollowups.length||followups.length?{followups:[...entryFollowups,...followups]}:{})},conflicts,recruits:before.recruits.map(b=>({cardRef:b.cardRef,beforeCost:b.cost,afterCost:after.recruits.find(a=>a.cardRef===b.cardRef)?.cost})),threats:before.threats.map(b=>{const a=after.threats.find(a=>a.key===b.key);return {attackerRef:b.attackerRef,targetRef:b.targetRef,seatId:b.seatId,damageBefore:b.damage,damageAfter:a?.damage??0,neutralizationBefore:b.neutralized,neutralizationAfter:a?.neutralized??false};})});
             });
           }catch{/* Unsupported public continuation. */}
         }
       }
       return out;
+    }catch{return;}
+  }
+
+  private opportunityPower(){
+    return withProjectionStatCache(this.state,this.deps.catalog,()=>activeFactions(this.state).map(f=>({seatId:f.seatId,power:powerOf(f,this.state,this.deps.catalog),blocked:this.standardVictoryBlocked(f),rating:f.influenceRating})));
+  }
+  private opportunityPowerDelta(before:ReturnType<Engine["opportunityPower"]>){
+    const after=this.opportunityPower();return before.map(b=>{const a=after.find(a=>a.seatId===b.seatId)!;return {seatId:b.seatId,before:b.power,after:a.power,blockedBefore:b.blocked,blockedAfter:a.blocked};});
+  }
+  private opportunityRatingDelta(before:ReturnType<Engine["opportunityPower"]>){
+    return before.map(b=>({seatId:b.seatId,before:b.rating,after:faction(this.state,b.seatId).influenceRating}));
+  }
+  private opportunityNextTurn(actor:string):Engine{
+    const q=new Engine(this.state.matchId,this.state.manifest,[],1,this.deps,cloneMatchData(this.state));q.replacementPlanningActor=actor;q.state.pending=null;q.expireEndOfTurn();
+    if(q.state.pending)throw new Error("Unknown end-turn continuation");q.state.turn++;q.state.phase="conflict";q.state.pending=null;
+    for(const f of q.state.factions){f.appliedInfluence=0;f.temporaryInfluence=0;f.conflictDeclared=false;f.extraCardConflictUsed=false;f.extraCardConflictsUsed=0;}
+    return q;
+  }
+  /** Known cards/printed declarations only. No guessed opponent hands or readying. */
+  private knownConflictOpportunities(observer:string,seats:string[],limit=4):NonNullable<ChoiceOption["eventOpportunity"]>["before"]{
+    const out:NonNullable<ChoiceOption["eventOpportunity"]>["before"]=[];
+    if(this.activeTurnRules("no-conflicts").length)return out;
+    for(const actor of seats){
+      const initial=new Engine(this.state.matchId,this.state.manifest,[],1,this.deps,cloneMatchData(this.state));initial.replacementPlanningActor=actor;initial.state.pending=null;initial.state.cursor=initial.turnOrder().indexOf(actor);initial.promptConflict();
+      const offered=initial.state.pending as PendingChoice|null;const options=offered?.chooserSeat===actor?offered.options.filter(o=>o.id.startsWith("declare:")||o.id.startsWith("declare-printed:")):[];
+      for(const option of options.slice(0,limit))try{
+        const q=new Engine(this.state.matchId,this.state.manifest,[],1,this.deps,cloneMatchData(initial.state));q.replacementPlanningActor=actor;q.opportunityDeclarationBoundary=actor;const ids=new Set(q.state.conflicts.map(c=>c.id)),payer=faction(q.state,actor),spent=payer.appliedInfluence-payer.temporaryInfluence;
+        if(q.submitChoice(actor,{decisionId:q.state.pending!.decisionId,optionIds:[option.id]}))continue;
+        for(let n=0;n<4&&!q.state.conflicts.some(c=>!ids.has(c.id))&&q.state.pending?.chooserSeat===actor;n++){
+          const pending=q.state.pending;if(!String(pending.resume.flow).includes("conflict-target")||pending.min!==1||pending.max!==1||!pending.options.length)break;
+          if(q.submitChoice(actor,{decisionId:pending.decisionId,optionIds:[pending.options[0].id]}))break;
+        }
+        const c=q.state.conflicts.find(c=>!ids.has(c.id)&&c.initiatorSeat===actor);if(!c||c.multiSide)continue;
+        const rule=getBehavior(c.behaviorId)?.conflict,ops=rule?.onWin;if(!ops?.length||!ops.every(op=>["gainInfluence","powerBonus","transferInfluence","transferInfluenceFromTarget","purgeFactionMark","turnRule"].includes(op.op)))continue;
+        const wasDeclared=c.status==="declared";c.status="initiated";c.faceDown=false;c.initiatedTurn=q.state.turn;
+        if(wasDeclared){q.determineDeclarationConflict(c);q.applyInitiationSupport(c);}
+        const source=c.cardInstanceId?q.state.instances[c.cardInstanceId]:q.state.instances[option.id.split(":")[1]];if(!source)continue;source.faceDown=false;
+        if(c.declarationBlankedAtReveal||c.multiSide||q.state.pending)continue;
+        const influenceCost=Math.max(0,payer.appliedInfluence-payer.temporaryInfluence-spent);q.state.phase="action";q.state.pending=null;
+        const strength=q.publicConflictStrength(c);if(!strength)continue;
+        const ownCapacity=q.participationOptions(actor,c).filter(o=>o.id.startsWith("support:")).reduce((n,o)=>n+(o.participationStrength??0),0);
+        const opposition=Math.max(0,...activeFactions(q.state).filter(f=>f.seatId!==actor).map(f=>q.participationOptions(f.seatId,c).filter(o=>o.id.startsWith("oppose:")).reduce((n,o)=>n+(o.participationStrength??0),0)));
+        const before=q.opportunityPower();q.conflictRewardContextId=c.id;q.applyOps(actor,source,ops,[c.targetCardId??c.targetFactionSeat??actor]);
+        if(q.state.pending)continue;
+        out.push({id:option.id,seatId:actor,influenceCost,margin:strength.support-strength.opposition+ownCapacity-Math.ceil(opposition*0.5),requiredMargin:strength.requiredMargin,power:q.opportunityPowerDelta(before),rating:q.opportunityRatingDelta(before),future:true});
+      }catch{/* Unsupported public declaration continuation. */}
+    }
+    return out;
+  }
+  private knownTransferOpportunities(observer:string,transfersOnly=true,publicActions=true):NonNullable<ChoiceOption["eventOpportunity"]>["before"]{
+    if(!this.replacementPlanningActor)throw new Error("Opportunity queries require a redacted planning world.");
+    const out:NonNullable<ChoiceOption["eventOpportunity"]>["before"]=[];const baselinePower=this.opportunityPower();
+    for(const c of this.state.conflicts.filter(c=>c.status==="initiated"&&!c.faceDown&&!c.multiSide&&!c.declarationBlankedAtReveal).slice(0,8))try{
+      const ops=getBehavior(c.behaviorId)?.conflict?.onWin;if(!ops?.length||(transfersOnly&&!ops.some(op=>op.op==="transferInfluence"||op.op==="transferInfluenceFromTarget"))||!ops.every(op=>["transferInfluence","transferInfluenceFromTarget","gainInfluence","powerBonus","purgeFactionMark","turnRule"].includes(op.op)))continue;
+      const q=new Engine(this.state.matchId,this.state.manifest,[],1,this.deps,cloneMatchData(this.state));q.replacementPlanningActor=observer;q.state.pending=null;
+      const source=q.state.instances[c.cardInstanceId??""];if(!source)continue;const strength=q.publicConflictStrength(q.state.conflicts.find(v=>v.id===c.id)!);if(!strength)continue;
+      const capacity=q.participationOptions(c.initiatorSeat,c).filter(o=>o.id.startsWith("support:")).reduce((n,o)=>n+(o.participationStrength??0),0),opposition=Math.max(0,...activeFactions(q.state).filter(f=>f.seatId!==c.initiatorSeat).map(f=>q.participationOptions(f.seatId,c).filter(o=>o.id.startsWith("oppose:")).reduce((n,o)=>n+(o.participationStrength??0),0)));
+      const before=baselinePower;q.conflictRewardContextId=c.id;q.applyOps(c.initiatorSeat,source,ops,[c.targetCardId??c.targetFactionSeat??observer]);if(q.state.pending)continue;
+      out.push({id:c.id,seatId:c.initiatorSeat,influenceCost:0,margin:strength.support-strength.opposition+capacity-Math.ceil(opposition*0.5),requiredMargin:strength.requiredMargin,power:q.opportunityPowerDelta(before),rating:q.opportunityRatingDelta(before)});
+    }catch{/* Unsupported transfer reward. */}
+    if(publicActions)for(const seat of activeFactions(this.state))for(const source of controlled(this.state,seat.seatId).filter(c=>this.canTransferToBabylon(seat.seatId,c)).slice(0,4))try{
+      const q=new Engine(this.state.matchId,this.state.manifest,[],1,this.deps,cloneMatchData(this.state));q.replacementPlanningActor=seat.seatId;q.state.pending=null;const before=baselinePower;q.resolveAction(seat.seatId,`babylon-transfer:${source.id}`,false);if(q.state.pending)continue;
+      out.push({id:`babylon-transfer:${source.id}`,seatId:seat.seatId,influenceCost:0,margin:1,requiredMargin:1,power:q.opportunityPowerDelta(before),rating:q.opportunityRatingDelta(before)});
+    }catch{/* Unsupported public action continuation. */}
+    if(publicActions)for(const seat of activeFactions(this.state))for(const source of Object.values(this.state.instances).filter(c=>c.ownerSeat===seat.seatId&&c.zone==="hand").filter(c=>{const event=this.behavior(c)?.event;return event?.ops.length&&event.ops.every(op=>op.op==="transferInfluence"||op.op==="transferInfluenceFromTarget");}).slice(0,4))for(const target of activeFactions(this.state).filter(f=>f.seatId!==seat.seatId))try{
+      const q=new Engine(this.state.matchId,this.state.manifest,[],1,this.deps,cloneMatchData(this.state));q.replacementPlanningActor=seat.seatId;q.state.pending=null;q.state.cursor=q.turnOrder().indexOf(seat.seatId);const before=baselinePower,payer=faction(q.state,seat.seatId),spent=payer.appliedInfluence-payer.temporaryInfluence;q.finishPlay(seat.seatId,source.id,target.seatId);
+      q.replacementFollowupBranches(seat.seatId,1,done=>out.push({id:`${source.id}|${target.seatId}`,seatId:seat.seatId,influenceCost:Math.max(0,faction(done.state,seat.seatId).appliedInfluence-faction(done.state,seat.seatId).temporaryInfluence-spent),margin:1,requiredMargin:1,power:done.opportunityPowerDelta(before),rating:done.opportunityRatingDelta(before)}));
+    }catch{/* Unsupported known transfer event. */}
+    return out;
+  }
+  private conscriptPlacementPreview(actor:string,pending:PendingChoice,targetId:string):ChoiceOption["eventOpportunity"]{
+    if(pending.resume.flow!=="conscript-entry"||pending.chooserSeat!==actor||this.replacementPlanningActor||!this.publicDevelopmentQuoteSafe())return;
+    const revealed=this.state.instances[String(pending.resume.cardId)];if(!revealed)return;
+    try{
+      const base=replacementPlanningState(this,actor,this.deps.catalog),q=new Engine(this.state.matchId,this.state.manifest,[],1,this.deps,base);q.replacementPlanningActor=actor;q.publicConscriptionDeck=actor;q.state.pending=null;
+      const power=q.opportunityPower(),unrest=faction(q.state,actor).unrest,before=[...q.knownTransferOpportunities(actor,false,false),...q.opportunityNextTurn(actor).knownConflictOpportunities(actor,[actor],2)];
+      // This identity has now been disclosed to the chooser by the native entry
+      // prompt. No other card or actual deck order enters the hypothetical world.
+      const card=q.makeInstance(actor,revealed.definitionId,"deck");q.state.deckOrder[actor]=[card.id];
+      const choice={...pending,resume:{...pending.resume,cardId:card.id,generation:card.entryGeneration,key:card.secretKey}};
+      q.finishConscriptEntry(actor,choice,targetId);const cases:NonNullable<ChoiceOption["eventOpportunity"]>["cases"]=[];
+      q.replacementFollowupBranches(actor,1,done=>cases.push({definitionId:revealed.definitionId,weight:1,entered:true,unrestBefore:unrest,unrestAfter:faction(done.state,actor).unrest,power:done.opportunityPowerDelta(power),rating:done.opportunityRatingDelta(power),after:[...done.knownTransferOpportunities(actor,false,false),...done.opportunityNextTurn(actor).knownConflictOpportunities(actor,[actor],2)]}));
+      return cases.length?{kind:"conscription",influenceCost:0,before,cases}:undefined;
+    }catch{return;}
+  }
+
+  private eventOpportunityPreview(actor:string,source:CardInstance):ChoiceOption["eventOpportunity"]{
+    const id=this.behavior(source)?.id,kind=id==="event.conscription"?"conscription":id==="event.block-progress"?"block-transfers":id==="event.news-of-galactic-import"?"no-conflicts":undefined;
+    if(!kind||this.replacementPlanningActor||!this.publicDevelopmentQuoteSafe())return;
+    try{
+      const base=replacementPlanningState(this,actor,this.deps.catalog),initial=new Engine(this.state.matchId,this.state.manifest,[],1,this.deps,base);initial.replacementPlanningActor=actor;const power=initial.opportunityPower(),unrest=faction(base,actor).unrest;
+      const before=kind==="block-transfers"?initial.knownTransferOpportunities(actor):[...(kind==="conscription"?initial.knownTransferOpportunities(actor,false,false):[]),...initial.opportunityNextTurn(actor).knownConflictOpportunities(actor,kind==="conscription"?[actor]:activeFactions(base).map(f=>f.seatId),kind==="conscription"?2:4)];
+      const prepared=new Engine(this.state.matchId,this.state.manifest,[],1,this.deps,cloneMatchData(base));prepared.replacementPlanningActor=actor;prepared.state.pending=null;const payer=faction(prepared.state,actor),spent=payer.appliedInfluence-payer.temporaryInfluence;
+      if(kind==="conscription")prepared.publicConscriptionDeck=actor;prepared.finishPlay(actor,source.id,null);let settled:Engine|undefined;prepared.replacementFollowupBranches(actor,1,q=>{settled=q;});if(!settled)return;
+      const q:Engine=settled,influenceCost=Math.max(0,faction(q.state,actor).appliedInfluence-faction(q.state,actor).temporaryInfluence-spent),cases:NonNullable<ChoiceOption["eventOpportunity"]>["cases"]=[];
+      if(kind!=="conscription"){
+        cases.push({weight:1,entered:false,unrestBefore:unrest,unrestAfter:faction(q.state,actor).unrest,power:q.opportunityPowerDelta(power),rating:q.opportunityRatingDelta(power),after:kind==="block-transfers"?q.knownTransferOpportunities(actor):q.opportunityNextTurn(actor).knownConflictOpportunities(actor,activeFactions(q.state).map(f=>f.seatId))});
+        return {kind,influenceCost,before,cases};
+      }
+      const submitted=this.state.submittedDeckLists?.[actor];if(!submitted)return;
+      const knowledge=remainingDeckKnowledge(actor,submitted,Object.values(base.instances).map(c=>({viewRef:c.id,definitionId:c.definitionId,ownerSeat:c.ownerSeat,zone:c.zone})),this.deck(actor).length,this.state.deckObservations?.[actor]?.[actor]);
+      if(!knowledge.compositionExact)return;const remainingCards=knowledge.totalCards,remaining=new Map(knowledge.remaining!.map(c=>[c.definitionId,c.count]));
+      const eligible:Array<{definitionId:string;count:number}>=[];
+      for(const [definitionId,count] of remaining){if(!count)continue;const definition=this.deps.catalog.get(definitionId);if(!definition||definition.printedRace!==faction(q.state,actor).race)continue;
+        const card=q.makeInstance(actor,definitionId,"deck");const legal=q.conscriptionEligible(actor,card);delete q.state.instances[card.id];if(legal)eligible.push({definitionId,count});
+      }
+      if(eligible.length>24)return;
+      const eligibleCopies=eligible.reduce((n,c)=>n+c.count,0);
+      if(!eligibleCopies)cases.push({weight:1,entered:false,unrestBefore:unrest,unrestAfter:faction(q.state,actor).unrest,power:q.opportunityPowerDelta(power),rating:q.opportunityRatingDelta(power),after:[...q.knownTransferOpportunities(actor,false,false),...q.opportunityNextTurn(actor).knownConflictOpportunities(actor,[actor],2)]});
+      const probabilities=firstEligibleProbabilities(knowledge,new Set(eligible.map(c=>c.definitionId)));if(!probabilities)return;
+      for(const entry of eligible){if(!(probabilities.get(entry.definitionId)??0))continue;
+
+        const world=new Engine(this.state.matchId,this.state.manifest,[],1,this.deps,cloneMatchData(q.state));world.replacementPlanningActor=actor;world.publicConscriptionDeck=actor;world.state.pending=null;const card=world.makeInstance(actor,entry.definitionId,"deck");world.state.deckOrder[actor]=[card.id];world.beginConscription(actor,world.state.instances[source.id]);
+        const branches:typeof cases=[];
+        const collect=(native:Engine)=>{native.replacementFollowupBranches(actor,1,done=>branches.push({definitionId:entry.definitionId,weight:(probabilities.get(entry.definitionId)??0)*eligibleCopies,entered:done.inPlay(done.state.instances[card.id]),unrestBefore:unrest,unrestAfter:faction(done.state,actor).unrest,power:done.opportunityPowerDelta(power),rating:done.opportunityRatingDelta(power),after:[...done.knownTransferOpportunities(actor,false,false),...done.opportunityNextTurn(actor).knownConflictOpportunities(actor,[actor],2)]}));};
+        const entryPending=world.state.pending as PendingChoice|null;if(entryPending?.resume.flow==="conscript-entry"){
+          for(const option of entryPending.options.slice(0,8)){const target=new Engine(world.state.matchId,world.state.manifest,[],1,world.deps,cloneMatchData(world.state));target.replacementPlanningActor=actor;target.publicConscriptionDeck=actor;const pending=target.state.pending!;target.state.pending=null;target.finishConscriptEntry(actor,pending,option.id);collect(target);}
+        }else collect(world);
+        if(!branches.length)return;
+        // Target choices are ours; hidden card identity is not. Keep target alternatives
+        // grouped under one copy weight for the scorer rather than multiplying probability.
+        for(const branch of branches)cases.push(branch);
+      }
+      return {kind,influenceCost,before,cases,remainingCards,eligibleCopies};
     }catch{return;}
   }
 
@@ -9676,11 +9828,11 @@ export class Engine {
   private concealInDeck(actor: string, ids: string[]): void {
     const order = this.state.deckOrder[actor] ?? [];
     for (const id of ids) {const card=this.state.instances[id];this.moveZone(card, "deck");card.faceDown=true;card.controllerSeat=card.ownerSeat;card.secretKey=`deck-${actor}-${this.state.nextSerial++}`;}
-    this.state.deckOrder[actor]=[...order.filter(id=>!ids.includes(id)),...ids];
+    this.setDeckOrder(actor,[...order.filter(id=>!ids.includes(id)),...ids]);
   }
   private shuffleOwnedDeck(actor: string, label: string): void {
     this.markConflictIrreversible("A printed conflict effect shuffled a deck (REV01).");
-    const order=makeRng(this.state).shuffle(this.deck(actor).map(card=>card.id),`${label}:${actor}:${this.state.sequence}`);this.state.deckOrder[actor]=order;
+    const order=makeRng(this.state).shuffle(this.deck(actor,label==="conscription"?"conscription":undefined).map(card=>card.id),`${label}:${actor}:${this.state.sequence}`);this.setDeckOrder(actor,order);
     for(const id of order)this.state.instances[id].secretKey=`deck-${actor}-${this.state.nextSerial++}`;
     this.log("public",`${this.name(actor)} shuffles their deck.`);
   }
@@ -9729,7 +9881,7 @@ export class Engine {
       if(op.op==="paidDeckCycle") {
         if(op.kind==="draw-return"){for(let i=0;i<op.amount;i++)this.drawOne(actor,this.deck(actor));this.offerHandReturn(actor,source.id,op.amount);}
         else if(op.kind==="return-half")this.offerHandReturn(actor,source.id,op.amount/2);
-        else {const revealed=this.deck(actor).slice(0,op.amount);this.log("public",`${this.name(actor)} reveals: ${revealed.map(card=>this.def(card).name).join(", ")||"no cards"}.`);const agendas=revealed.filter(card=>this.def(card).primaryType==="agenda");for(const card of agendas){this.moveZone(card, "hand");card.faceDown=true;card.secretKey=`hand-${actor}-${this.state.nextSerial++}`;}this.state.deckOrder[actor]=(this.state.deckOrder[actor]??[]).filter(id=>!agendas.some(card=>card.id===id));this.shuffleOwnedDeck(actor,"search-direction");}continue;
+        else {const revealed=this.deck(actor).slice(0,op.amount);this.log("public",`${this.name(actor)} reveals: ${revealed.map(card=>this.def(card).name).join(", ")||"no cards"}.`);const agendas=revealed.filter(card=>this.def(card).primaryType==="agenda");for(const card of agendas){this.moveZone(card, "hand");card.faceDown=true;card.secretKey=`hand-${actor}-${this.state.nextSerial++}`;}this.setDeckOrder(actor,(this.state.deckOrder[actor]??[]).filter(id=>!agendas.some(card=>card.id===id)));this.shuffleOwnedDeck(actor,"search-direction");}continue;
       }
       if(op.op==="refreshShadowHands"){this.refreshShadowHand(actor,source.id,this.turnOrder().filter(seat=>seat!==actor));continue;}
       if(op.op==="blindDiscardToDeck") {const pile=Object.values(this.state.instances).filter(card=>card.ownerSeat===actor&&card.zone==="discard");if(pile.length<op.amount)throw new Error("Not enough discard cards.");const shuffled=makeRng(this.state).shuffle(pile,`blind-discard:${actor}:${this.state.sequence}`);(this.state.discardOrder ??= {})[actor]=shuffled.map(card=>card.id);if(this.state.discardUnknown)delete this.state.discardUnknown[actor];for(const card of shuffled)delete this.state.instances[card.id];for(const card of shuffled)this.state.instances[card.id]=card;this.concealInDeck(actor,shuffled.slice(0,op.amount).map(card=>card.id));this.log("public",`${this.name(actor)} shuffles their discard pile and places ${op.amount} random cards on the bottom of their deck without looking.`);continue;}
@@ -10160,7 +10312,7 @@ export class Engine {
         target.attachedTo = null;
         target.controllerSeat = ownerSeat;
         const order = [...(this.state.deckOrder[ownerSeat] ?? []), target.id];
-        this.state.deckOrder[ownerSeat] = makeRng(this.state).shuffle(order, `return-to-deck:${ownerSeat}:${target.id}`);
+        this.setDeckOrder(ownerSeat,makeRng(this.state).shuffle(order, `return-to-deck:${ownerSeat}:${target.id}`));
         this.log("public", `${this.def(target).name} is shuffled into ${this.name(ownerSeat)}'s deck.`);
       } else if (op.op === "grantDoomEqualToConspiracyOnTargetFactionCharacters") {
         const targetSeatId = this.targetSeat(targets, actor);
@@ -10943,7 +11095,7 @@ export class Engine {
           card.faceDown = true;
           order.push(card.id);
         }
-        this.state.deckOrder[shuffleSeat] = makeRng(this.state).shuffle(order, `hand-into-deck:${shuffleSeat}`);
+        this.setDeckOrder(shuffleSeat,makeRng(this.state).shuffle(order, `hand-into-deck:${shuffleSeat}`));
         this.log("public", `${this.name(shuffleSeat)} shuffles their hand into their deck.`);
       } else if (op.op === "rescueNeutralizedFleetLeader") {
         const fleet = this.state.instances[targets[0] ?? ""];
@@ -11506,7 +11658,7 @@ export class Engine {
             }
           }
         });
-        this.state.deckOrder[actor] = order.slice(take);
+        this.setDeckOrder(actor,order.slice(take));
         this.log("public", `${this.name(actor)} discards ${take} card(s) from the top of the deck.`);
       } else if (op.op === "endShadowWar") {
         this.resolveEndShadowWar(op);
@@ -11776,7 +11928,7 @@ export class Engine {
     }
     if(entry.kind==="eventRecovery"){
       const item=this.state.endTurnEventReturns?.find(x=>x.id===entry.ruleEffectId),card=item?this.state.instances[item.sourceId]:undefined;
-      if(item?.resolved && item.destination && card && card.entryGeneration===item.generation && card.zone===item.destination && card.secretKey===item.returnSecretKey && (item.destination!=="deck" || this.state.deckOrder[item.actor]?.[0]===card.id)){if(item.destination==="deck")this.state.deckOrder[item.actor]=this.state.deckOrder[item.actor].filter(id=>id!==card.id);this.moveZone(card,"discard");}
+      if(item?.resolved && item.destination && card && card.entryGeneration===item.generation && card.zone===item.destination && card.secretKey===item.returnSecretKey && (item.destination!=="deck" || this.state.deckOrder[item.actor]?.[0]===card.id)){if(item.destination==="deck")this.setDeckOrder(item.actor,this.state.deckOrder[item.actor].filter(id=>id!==card.id));this.moveZone(card,"discard");}
       this.state.endTurnEventReturns=this.state.endTurnEventReturns?.filter(x=>x.id!==entry.ruleEffectId);entry.reversed=true;return;
     }
     if(entry.kind==="rowTransition"){
@@ -11930,7 +12082,7 @@ export class Engine {
           if (card?.zone === "hand" && card.secretKey === receipt.drawn.key && card.entryGeneration === receipt.drawn.generation) {
             this.moveZone(card, "deck");
             card.faceDown = true;
-            this.state.deckOrder[entry.seatId] = [card.id, ...(this.state.deckOrder[entry.seatId] ?? []).filter(id => id !== card.id)];
+            this.setDeckOrder(entry.seatId,[card.id, ...(this.state.deckOrder[entry.seatId] ?? []).filter(id => id !== card.id)]);
             seat.appliedInfluence = Math.max(0, seat.appliedInfluence - (receipt.ordinaryApplied ?? 0));
             this.refundTemporaryInfluence(seat,receipt.temporaryApplied??0);
           }
@@ -12319,7 +12471,7 @@ export class Engine {
     for (const card of this.hand(actor)) {
       this.moveZone(card, "deck");
       card.faceDown = true;
-      this.state.deckOrder[actor] = [...(this.state.deckOrder[actor] ?? []), card.id];
+      this.setDeckOrder(actor,[...(this.state.deckOrder[actor] ?? []), card.id]);
     }
     rebuild.step = "remove-deck";
     this.promptBabylon4Step();
@@ -12333,7 +12485,7 @@ export class Engine {
       const card = this.state.instances[id];
       if (!card || card.ownerSeat !== actor || card.zone !== "deck") continue;
       this.removeInstance(card, "removed");
-      this.state.deckOrder[actor] = (this.state.deckOrder[actor] ?? []).filter((entry) => entry !== id);
+      this.setDeckOrder(actor,(this.state.deckOrder[actor] ?? []).filter((entry) => entry !== id));
     }
     rebuild.step = "add-outside";
     this.promptBabylon4Step();
@@ -12348,7 +12500,7 @@ export class Engine {
       if (!card || card.ownerSeat !== actor || card.zone !== "outside") continue;
       this.moveZone(card, "deck");
       card.faceDown = true;
-      this.state.deckOrder[actor] = [...(this.state.deckOrder[actor] ?? []), card.id];
+      this.setDeckOrder(actor,[...(this.state.deckOrder[actor] ?? []), card.id]);
     }
     rebuild.step = "pick-hand";
     this.promptBabylon4Step();
@@ -12363,7 +12515,7 @@ export class Engine {
       this.moveZone(card, "hand");
       card.faceDown = true;
       card.secretKey = `hand-${card.id}-${this.state.nextSerial++}`;
-      this.state.deckOrder[actor] = (this.state.deckOrder[actor] ?? []).filter((entry) => entry !== id);
+      this.setDeckOrder(actor,(this.state.deckOrder[actor] ?? []).filter((entry) => entry !== id));
     }
     this.finishBabylon4Seat(actor);
   }
@@ -12371,7 +12523,7 @@ export class Engine {
   private finishBabylon4Seat(actor: string): void {
     const order = this.state.deckOrder[actor] ?? [];
     const shuffled = makeRng(this.state).shuffle([...order], `babylon4:${actor}`);
-    this.state.deckOrder[actor] = shuffled;
+    this.setDeckOrder(actor,shuffled);
     shuffled.forEach((id, index) => {
       const card = this.state.instances[id];
       if (!card) return;
@@ -14120,8 +14272,8 @@ export class Engine {
     return controlled(this.state,target.controllerSeat).filter(source=>this.inPlay(source) && !source.rotated && !source.neutralized && !this.hostTextBlanked(source) && this.behavior(source)?.fleet?.readyFleetAttackRetaliation);
   }
 
-  private attackDamageProposal(source: CardInstance, target: CardInstance, amount: number, ability: AbilityName, wasAttacked: boolean, forceHalf: boolean): DamageProposal {
-    return {id: `damage-${this.state.nextSerial++}`, sourceId: source.id, sourceGeneration: source.entryGeneration,
+  private attackDamageProposal(source: CardInstance, target: CardInstance, amount: number, ability: AbilityName, wasAttacked: boolean, forceHalf: boolean, proposalId?:string): DamageProposal {
+    return {id: proposalId ?? `damage-${this.state.nextSerial++}`, sourceId: source.id, sourceGeneration: source.entryGeneration,
       originalTargetId: target.id, originalTargetGeneration: target.entryGeneration, recipientId: target.id, recipientGeneration: target.entryGeneration,
       kind: "normal", amount, attack: true, attackAbility: ability, wasAttacked, forceHalf, redirected: false, reduction: 0, declinedSeats: [], usedProtections: []};
   }
@@ -14883,8 +15035,12 @@ export class Engine {
     if(leader)return this.def(card).primaryType==="character";
     return this.def(card).primaryType==="fleet" && (this.skirmishRoleAllowed(card,conflict,"support")||this.skirmishRoleAllowed(card,conflict,"oppose"));
   }
+  private conscriptionEligible(actor:string,card:CardInstance):boolean{
+    const seat=faction(this.state,actor),definition=this.def(card),need=this.behavior(card)?.character?.entryFactionMarksRequired;
+    return definition.printedRace===seat.race&&definition.printedRace!=="Drakh"&&!definition.subtypes.includes("Drakh")&&!(definition.primaryType==="agenda"&&controlled(this.state,actor,"agenda").length>0)&&(!need||this.factionMarkTotal(seat,need.mark)>=this.requiredPlayMarks(need))&&this.canSponsor(seat,{...card,zone:"hand"},false,true);
+  }
   private beginConscription(actor:string,source:CardInstance):void {
-    const seat=faction(this.state,actor),card=this.deck(actor).find(c=>this.def(c).printedRace===seat.race && this.def(c).printedRace!=="Drakh" && !this.def(c).subtypes.includes("Drakh") && !(this.def(c).primaryType==="agenda"&&controlled(this.state,actor,"agenda").length) && (!this.behavior(c)?.character?.entryFactionMarksRequired || this.factionMarkTotal(seat,this.behavior(c)!.character!.entryFactionMarksRequired!.mark)>=this.requiredPlayMarks(this.behavior(c)!.character!.entryFactionMarksRequired!)) && this.canSponsor(seat,{...c,zone:"hand"},false,true));
+    const seat=faction(this.state,actor),card=this.deck(actor,"conscription").find(c=>this.conscriptionEligible(actor,c));
     if(!card){this.shuffleOwnedDeck(actor,"conscription");return;}
     const effect=this.behavior(card)?.enhancement;
     const hosts=effect?.attachTo||effect?.squadron?Object.values(this.state.instances).filter(h=>this.enhancementAttachmentLegal(card,h)).map(h=>({id:h.id,label:this.def(h).name,generation:h.entryGeneration})):[];
@@ -15524,7 +15680,7 @@ export class Engine {
     const selected = new Set(ids);
     const rest = this.deck(actor).filter((card) => !selected.has(card.id)).map((card) => card.id);
     const shuffled = makeRng(this.state).shuffle(rest, `filtered-search:${actor}`);
-    this.state.deckOrder[actor] = shuffled;
+    this.setDeckOrder(actor,shuffled);
     shuffled.forEach((id, index) => {
       const card = this.state.instances[id]; this.moveZone(card, "deck"); card.faceDown = true;
       card.secretKey = `deck-${actor}-${this.state.nextSerial++}-${index}`;
@@ -15561,7 +15717,7 @@ export class Engine {
     const left = ids.filter((id) => id !== option);
     const rest = this.deck(actor).map((card) => card.id).filter((id) => !left.includes(id) && id !== option);
     const shuffled = makeRng(this.state).shuffle([...left, ...rest], `reshuffle:${actor}`);
-    this.state.deckOrder[actor] = shuffled;
+    this.setDeckOrder(actor,shuffled);
     shuffled.forEach((id, index) => {
       const card = this.state.instances[id];
       this.moveZone(card, "deck");
@@ -17003,7 +17159,7 @@ export class Engine {
       result+=activeAgendaPolicies(this.state,card.controllerSeat,this.deps.catalog).filter(policy=>policy.safetyInNumbers).length*Math.ceil(count/2);
     }
     for(const e of this.activeHostEnhancements(card)){const spec=e.hostResistancePerPrintedMilitary;if(spec)result+=spec.amount*Math.floor(Math.max(0,(this.def(card).printedAbilities.military??0)+(card.printedDelta.military??0))/spec.per);}
-    for(const source of Object.values(this.state.instances))for(const boost of this.sustainedActions(source)){
+    for(const source of sustainedResistanceSources(this.state))for(const boost of this.sustainedActions(source)){
       if(!boost.spec.damageResist || !boost.targets.some(ref=>ref.id===card.id && ref.generation===card.entryGeneration))continue;
       const record=this.state.sourceActions?.find(action=>action.boost?.id===boost.id);
       if(record && ongoingActionActive(this.state,{cardActionId:record.id,ability:"military",amount:0,until:boost.spec.whileRotated?"whileSourceRotated":"endOfTurn",sourceId:source.id,sourceGeneration:boost.generation,createsPsi:false}))result+=boost.spec.damageResist;
@@ -17387,7 +17543,7 @@ export class Engine {
       !this.eventHostProtected(seatId,c.id,"conflict") && this.eventInfluenceCost(seatId,card,c.id)<=spendable(seat)).map(c=>c.id)
       : ["character", "controlled-character"].includes(behavior.event.target) && Object.keys(behavior.event).every(key => ["target", "influenceCost", "ops"].includes(key))
       ? this.ordinaryEventTargets(seatId, card).filter(target => !target.faceDown && this.eventInfluenceCost(seatId, card, target.id) <= spendable(seat)).map(target => target.id) : undefined;
-    return { id: `play:${card.id}`, contextualControl:this.contextualControlPreviews(seatId,card), nextConflictPlan:this.nextConflictPreview(seatId,card), influenceCost:low, boardDevelopment: this.boardDevelopmentPreview(seatId, card), reversalChoices: this.reversalPreviews(seatId, card), markDevelopmentChoices: this.markDevelopmentPreviews(seatId, card), recoveryChoices: this.eventRecoveryChoices(seatId, card), retrievalChoices:this.discardRetrievalPreviews(seatId,card), eventRetrieval:includeRetrieval?this.eventRetrievalPreviews(seatId,card):undefined, shadowStrike:this.shadowStrikePreviews(seatId,card), participationTactics:this.participationTacticPreviews(seatId,card), developmentChoices: this.eventDevelopmentPreviews(seatId, card), targetRefs, label: behavior.event.variableInfluence ? `Play ${definition.name}. Choose influence to apply.` : `Play ${definition.name}. Influence ${price}.${selectionPrice ? ` ${selectionPrice}` : ""}` };
+    return { id: `play:${card.id}`, eventOpportunity:this.eventOpportunityPreview(seatId,card), contextualControl:this.contextualControlPreviews(seatId,card), nextConflictPlan:this.nextConflictPreview(seatId,card), influenceCost:low, boardDevelopment: this.boardDevelopmentPreview(seatId, card), reversalChoices: this.reversalPreviews(seatId, card), markDevelopmentChoices: this.markDevelopmentPreviews(seatId, card), recoveryChoices: this.eventRecoveryChoices(seatId, card), retrievalChoices:this.discardRetrievalPreviews(seatId,card), eventRetrieval:includeRetrieval?this.eventRetrievalPreviews(seatId,card):undefined, shadowStrike:this.shadowStrikePreviews(seatId,card), participationTactics:this.participationTacticPreviews(seatId,card), developmentChoices: this.eventDevelopmentPreviews(seatId, card), targetRefs, label: behavior.event.variableInfluence ? `Play ${definition.name}. Choose influence to apply.` : `Play ${definition.name}. Influence ${price}.${selectionPrice ? ` ${selectionPrice}` : ""}` };
   }
 
   private eventRetrievalPreviews(actor:string,source:CardInstance,selected?:string):ChoiceOption["eventRetrieval"] {
@@ -17566,7 +17722,7 @@ export class Engine {
     const participants = restricted;
     if(participants.some(participant=>this.activeParticipationEffects().some(effect=>effect.kind==="block-entry" && effect.conflictId===conflict.id && effect.targetId===participant.id && effect.generation===participant.entryGeneration)))return false;
     const activeEntries=conflict.commitments.filter(entry=>{const member=this.state.instances[entry.instanceId];return member && this.inPlay(member) && (entry.entryGeneration===undefined || entry.entryGeneration===member.entryGeneration) && (entry.role!=="leader" || (entry.leadingFleetId ? ledFleetIds(this.state,member).includes(entry.leadingFleetId) : ledFleetIds(this.state,member).some(id=>conflict.commitments.some(other=>other.instanceId===id && other.role!=="leader")))) && actionActive(this.state,entry.cardActionId);});
-    for(const source of Object.values(this.state.instances)){
+    for(const source of participationCapSources(this.state,this.deps.catalog)){
       const cap=this.behavior(source)?.enhancement?.participantCapAtUnrest;
       if(!cap || !this.inPlay(source) || source.neutralized || this.hostTextBlanked(source))continue;
       const existing=new Set(activeEntries.map(entry=>entry.instanceId));
@@ -19314,10 +19470,10 @@ export class Engine {
     beginCardAction(this.state,source,"activate:default");this.rotateCard(source,actor);
   }
   private topDeckEntry(card:CardInstance,seatId=card.ownerSeat):void{
-    for(const seat of this.state.factions)this.state.deckOrder[seat.seatId]=(this.state.deckOrder[seat.seatId]??[]).filter(id=>id!==card.id);
+    for(const seat of this.state.factions)this.setDeckOrder(seat.seatId,(this.state.deckOrder[seat.seatId]??[]).filter(id=>id!==card.id));
     if(this.inPlay(card))this.removeInstance(card,"removed");
     this.moveZone(card,"deck");card.faceDown=true;card.attachedTo=null;card.storedOnInstanceId=null;card.controllerSeat=seatId;card.secretKey=`deck-${seatId}-${this.state.nextSerial++}`;
-    this.state.deckOrder[seatId]=[card.id,...(this.state.deckOrder[seatId]??[])];
+    this.setDeckOrder(seatId,[card.id,...(this.state.deckOrder[seatId]??[])]);
   }
   private beginHiddenCardAction(actor:string,source:CardInstance,activated:ActivatedBehavior,targetId:string|null):void{
     const target=targetId?this.state.instances[targetId]:undefined;
@@ -19330,7 +19486,7 @@ export class Engine {
     if(activated.hiddenCardAction==="return-contingency")this.topDeckEntry(target!,target!.controllerSeat);
     else {
       const cards=activeFactions(this.state).flatMap(seat=>this.deck(seat.seatId).slice(0,1));
-      if(cards.length){this.beginCardInspection(actor,source.id,cards,"deck");if(this.state.pending)this.state.pending.resume.inspectionNext={kind:"retain-top",sourceId:source.id,sourceGeneration:source.entryGeneration,entries:cards.map(card=>({id:card.id,generation:card.entryGeneration,key:card.secretKey,seatId:activeFactions(this.state).find(seat=>this.state.deckOrder[seat.seatId]?.[0]===card.id)!.seatId}))};}
+      if(cards.length){for(const card of cards){const seat=activeFactions(this.state).find(seat=>this.state.deckOrder[seat.seatId]?.[0]===card.id);if(seat)this.rememberDeckPositions(actor,seat.seatId,[{position:0,definitionId:card.definitionId}]);}this.beginCardInspection(actor,source.id,cards,"deck");if(this.state.pending)this.state.pending.resume.inspectionNext={kind:"retain-top",sourceId:source.id,sourceGeneration:source.entryGeneration,entries:cards.map(card=>({id:card.id,generation:card.entryGeneration,key:card.secretKey,seatId:activeFactions(this.state).find(seat=>this.state.deckOrder[seat.seatId]?.[0]===card.id)!.seatId}))};}
     }
     this.noteChance(actor,true);if(this.state.pending)this.defer(actor,true);else this.afterAction(actor,true);
   }
@@ -19358,7 +19514,7 @@ export class Engine {
     if(!source || source.entryGeneration!==pending.resume.sourceGeneration || !this.inPlay(source) || source.neutralized || source.retainedDeckEntry)throw new Error("That retained-card source changed.");
     for(const entry of entries){const card=this.state.instances[entry.id];if(!card || card.zone!=="deck" || card.secretKey!==entry.key || card.entryGeneration!==entry.generation || this.state.deckOrder[entry.seatId]?.[0]!==card.id)throw new Error("An inspected deck top changed.");}
     const entry=entries.find(entry=>entry.id===id);if(!entry)throw new Error("Choose an inspected deck top.");
-    const card=this.state.instances[id];this.state.deckOrder[entry.seatId]=this.state.deckOrder[entry.seatId].filter(cardId=>cardId!==id);this.moveZone(card,"outside");card.faceDown=true;card.storedOnInstanceId=source.id;source.retainedDeckEntry={id,generation:card.entryGeneration};
+    const card=this.state.instances[id];this.setDeckOrder(entry.seatId,this.state.deckOrder[entry.seatId].filter(cardId=>cardId!==id));this.moveZone(card,"outside");card.faceDown=true;card.storedOnInstanceId=source.id;source.retainedDeckEntry={id,generation:card.entryGeneration};
   }
   private releaseRetainedDeckEntry(source:CardInstance,destination:"deck"|"discard"):void{
     const ref=source.retainedDeckEntry;delete source.retainedDeckEntry;const card=ref?this.state.instances[ref.id]:undefined;
@@ -19720,7 +19876,7 @@ export class Engine {
     if (!source || source.entryGeneration !== pending.resume.sourceGeneration || !this.canCycleHand(actor, source) || !card || card.ownerSeat !== actor || card.zone !== "hand" || !entries.some(entry => entry.id === option && entry.generation === card.entryGeneration && entry.key === card.secretKey)) throw new Error("That hand card or agenda changed.");
     this.markRotated(source);
     this.moveZone(card, "deck"); card.entryGeneration += 1; card.faceDown = true; card.secretKey = `deck-${this.state.nextSerial++}`;
-    this.state.deckOrder[actor] = [...(this.state.deckOrder[actor] ?? []).filter(id => id !== card.id), card.id];
+    this.setDeckOrder(actor,[...(this.state.deckOrder[actor] ?? []).filter(id => id !== card.id), card.id]);
     this.drawOne(actor, this.deck(actor));
     this.noteChance(actor, true); this.afterAction(actor, true);
   }
@@ -21856,13 +22012,15 @@ export class Engine {
     this.markConflictIrreversible("A printed conflict effect drew private information (REV03).");
     const [next, ...rest] = deck;
     if(!next || next.zone!=="deck" || next.ownerSeat!==actor)throw new Error("There is no card to draw from that deck.");
+    const observations=Object.entries(this.state.deckObservations??{}).map(([observer,decks])=>({observer,positions:(decks[actor]??[]).filter(p=>p.position>0).map(p=>({...p,position:p.position-1}))}));
     this.moveZone(next, "hand");
     next.faceDown = true;
     next.secretKey = `hand-${next.id}-${this.state.nextSerial++}`;
-    this.state.deckOrder[actor] = rest.map((card) => card.id);
+    this.setDeckOrder(actor,rest.map((card) => card.id));
     rest.forEach((card, index) => {
       card.secretKey = `deck-${actor}-${index}-${this.state.nextSerial++}`;
     });
+    for(const observation of observations)this.rememberDeckPositions(observation.observer,actor,observation.positions);
     this.recordDraw(actor,next,"deck",context);
     if(context.kind==="free" && this.state.phase==="draw" && this.forfeitsFreeDraw(actor)){this.moveZone(next,"discard");next.faceDown=false;this.log("public",`${this.name(actor)} discards the forfeited free draw.`);}
     return next;
@@ -21872,8 +22030,8 @@ export class Engine {
     (this.state.drawHistory??=[]).push({...context,seatId:actor,instanceId:card.id,generation:card.entryGeneration,turn:this.state.turn,phase:this.state.phase,sequence:this.state.sequence,pile});
   }
 
-  private deck(seatId: string): CardInstance[] {
-    if(this.replacementPlanningActor)throw new Error("Replacement planning cannot cross an unknown deck boundary.");
+  private deck(seatId: string, purpose?:"conscription"): CardInstance[] {
+    if(this.replacementPlanningActor&&!(purpose==="conscription"&&this.publicConscriptionDeck===seatId))throw new Error("Replacement planning cannot cross an unknown deck boundary.");
     const order = this.state.deckOrder[seatId] ?? [];
     return order.map((id) => this.state.instances[id]).filter((card) => card && card.zone === "deck");
   }
@@ -22302,8 +22460,8 @@ export class Engine {
     return this.state.events.filter(event => event.data?.visibility !== "chooser" || event.seatId === you);
   }
 
-  project(recipient: string): SeatObservation {
-    return withProjectionStatCache(this.state, this.deps.catalog, () => this.projectView(recipient));
+  project(recipient: string, includeDeckKnowledge=true): SeatObservation {
+    return withProjectionStatCache(this.state, this.deps.catalog, () => this.projectView(recipient,false,includeDeckKnowledge));
   }
 
   /** Archival only. Never deliver this projection through the live match protocol. */
@@ -22311,7 +22469,7 @@ export class Engine {
     return withProjectionStatCache(this.state, this.deps.catalog, () => this.projectView(this.state.factions[0].seatId, true));
   }
 
-  private projectView(recipient: string, replay = false): SeatObservation {
+  private projectView(recipient: string, replay = false, includeDeckKnowledge=true): SeatObservation {
     const you = recipient === "spectator" ? null : recipient;
     const inspected = (card: CardInstance): boolean => this.state.pending?.resume.flow === "hand-inspection" && this.state.pending.chooserSeat === you &&
       ((this.state.pending.resume.cards ?? []) as Array<{ id: string; key: string; generation: number }>).slice(Number(this.state.pending.resume.page ?? 0) * 3, Number(this.state.pending.resume.page ?? 0) * 3 + 3).some(entry => entry.id === card.id && entry.key === card.secretKey && entry.generation === card.entryGeneration && card.zone === (this.state.pending?.resume.zone ?? "hand"));
@@ -22376,7 +22534,7 @@ export class Engine {
           prompt: chooser ? pending.prompt : pending.publicPrompt,
           min: pending.min,
           max: pending.max,
-          options: chooser || pending.visibility === "public" ? (()=>{const chaosSource=chooser&&pending.resume.flow==="chaos"?this.state.instances[pending.options[0]?.id.split(":")[0]]:undefined;const chaos=chaosSource?this.contextualControlPreviews(you!,chaosSource,{mode:"chaos"}):undefined;return pending.options.map(o=>{const {contextualControl,nextConflictPlan,...publicOption}=o as ChoiceOption;return {...(chooser?o:publicOption),...(chaos?{contextualControl:chaos.filter(q=>q.targetRef===o.id)}:{}),...(chooser?{damageAllocation:this.gestaltAllocationPreview(pending,o.id)}:{})};});})() : [],
+          options: chooser || pending.visibility === "public" ? (()=>{const chaosSource=chooser&&pending.resume.flow==="chaos"?this.state.instances[pending.options[0]?.id.split(":")[0]]:undefined;const chaos=chaosSource?this.contextualControlPreviews(you!,chaosSource,{mode:"chaos"}):undefined;return pending.options.map(o=>{const {contextualControl,nextConflictPlan,eventOpportunity,...publicOption}=o as ChoiceOption;return {...(chooser?o:publicOption),...(chaos?{contextualControl:chaos.filter(q=>q.targetRef===o.id)}:{}),...(chooser?{damageAllocation:this.gestaltAllocationPreview(pending,o.id),...(pending.resume.flow==="conscript-entry"?{eventOpportunity:this.conscriptPlacementPreview(you!,pending,o.id)}:{})}:{})};});})() : [],
           abilityPayment: chooser && ["activate-own-tension-race", "activate-ability-payment"].includes(String(pending.resume.flow)) && typeof pending.resume.instanceId === "string" && this.state.instances[pending.resume.instanceId]
             ? this.abilityPaymentPreview(you!, this.state.instances[pending.resume.instanceId], ((pending.resume.selected ?? []) as Array<{id: string}>).map(entry => entry.id)) : undefined,
           sourceRef: chooser && ((pending.resume.flow === "target" && pending.resume.mode === "event") || ["activate-choice", "activate-target", "aftermath-target", "participation-ability", "event-target-conflict", "sponsor-enhancement-host", "attach-enhancement", "sponsor-pick", "personal-protection"].includes(String(pending.resume.flow))) && typeof pending.resume.instanceId === "string" ? pending.resume.instanceId
@@ -22411,6 +22569,7 @@ export class Engine {
       recipient,
       manifest: this.state.manifest,
       ...(you && this.state.submittedDeckLists?.[you] ? { ownDeckList: structuredClone(this.state.submittedDeckLists[you]) } : {}),
+      ...(you&&includeDeckKnowledge?{deckKnowledge:this.projectDeckKnowledge(you,card=>visible(card)&&(card.revealedHandKey===card.secretKey||card.publicDeclarationKey===card.secretKey||inspected(card)||!card.faceDown||card.controllerSeat===you||card.neutralized||card.ownerSeat===you&&card.zone==="hand"))}:{}),
       version: this.state.version,
       turn: this.state.turn,
       phase: this.state.phase,

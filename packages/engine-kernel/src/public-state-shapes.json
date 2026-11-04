@@ -7662,7 +7662,8 @@
       "coordinatedAttack": "boundary",
       "freeCharacterEntries": "boundary",
       "nextActionEventProtections": "public",
-      "submittedDeckLists": "boundary"
+      "submittedDeckLists": "boundary",
+      "deckObservations": "boundary"
     },
     "CardInstance": {
       "publicDeclarationKey": "boundary",

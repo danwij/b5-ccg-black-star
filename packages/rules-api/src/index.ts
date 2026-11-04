@@ -193,6 +193,11 @@ export interface FactionSetup {
   displayName: string;
 }
 
+export interface DeckKnowledge {
+  deckSeat:string;totalCards:number;compositionExact:boolean;unaccountedCards:number;
+  remaining?:Array<{definitionId:string;count:number;minimumCount:number}>;
+  knownPositions:Array<{position:number;definitionId:string}>;
+}
 export interface DeckList {
   factionRace: string;
   cards: readonly { definitionId: string; count: number }[];
@@ -303,8 +308,18 @@ export interface HateCrimePreview {
   oppositionCapacity:number;
   outcomes:Array<{margin:number;babylonLoss:number;discardTarget:boolean;power:Array<{seatId:string;before:number;after:number}>}>;
 }
+export interface PublicOpportunityPlan {
+  id:string;seatId:string;influenceCost:number;margin:number;requiredMargin:number;
+  power:ReplacementPlanPreview["power"];rating:Array<{seatId:string;before:number;after:number}>;future?:boolean;
+}
+export interface EventOpportunityPreview {
+  kind:"conscription"|"block-transfers"|"no-conflicts";
+  influenceCost:number;before:PublicOpportunityPlan[];remainingCards?:number;eligibleCopies?:number;
+  cases:Array<{definitionId?:string;weight:number;entered:boolean;unrestBefore:number;unrestAfter:number;power:ReplacementPlanPreview["power"];rating:Array<{seatId:string;before:number;after:number}>;after:PublicOpportunityPlan[]}>;
+}
 export interface ChoiceOption {
-  contextualControl?:Array<{kind:"pain"|"drakh-boost"|"drakh-exchange"|"gestalt"|"chaos";sourceRef:string;targetRef?:string;payerRef?:string;sponsorRef?:string;downRef?:string;upRef?:string;paymentIds?:string[];influenceCost:number;chaosCost:number;rotationRefs:string[];recurring:boolean;losses:Array<{ref:string;damage:number;neutralized:boolean;removed:boolean}>;outcome:ReplacementPlanPreview;conflicts:NonNullable<ChoiceOption["participationTactics"]>;recruits:Array<{cardRef:string;beforeCost?:number;afterCost?:number}>;threats:Array<{attackerRef:string;targetRef:string;seatId:string;damageBefore:number;damageAfter:number;neutralizationBefore:boolean;neutralizationAfter:boolean}>}>;
+  eventOpportunity?:EventOpportunityPreview;
+  contextualControl?:Array<{kind:"pain"|"drakh-boost"|"drakh-exchange"|"gestalt"|"chaos";sourceRef:string;targetRef?:string;payerRef?:string;sponsorRef?:string;downRef?:string;upRef?:string;paymentIds?:string[];influenceCost:number;chaosCost:number;rotationRefs:string[];recurring:boolean;losses:Array<{ref:string;damage:number;neutralized:boolean;removed:boolean}>;outcome:Pick<ReplacementPlanPreview,"power"|"followups">;conflicts:NonNullable<ChoiceOption["participationTactics"]>;recruits:Array<{cardRef:string;beforeCost?:number;afterCost?:number}>;threats:Array<{attackerRef:string;targetRef:string;seatId:string;damageBefore:number;damageAfter:number;neutralizationBefore:boolean;neutralizationAfter:boolean}>}>;
   nextConflictPlan?:{influenceCost:number;additionalSlot:boolean;baselineSlots:number;blocked:boolean;candidates:Array<{cardRef:string;ability:AbilityName;automaticOpposition:number;requiredMargin:number;rivalOpposition:number;influenceCost:number;participants:Array<{ref:string;strength:number}>}>};
   damageAllocation?:{targetRef:string;seatId:string;amount:number;remaining:number;damage:number;threshold:number};
   fixedSupport?:Array<{sourceRef:string;choiceId:string;ability:AbilityName;amount:number;influenceCost:number;recurring:boolean;rotationRisk?:boolean;sponsorRef?:string;rotationRef?:string;conflictId?:string;beforeMargin?:number;afterMargin?:number;beneficiarySeats:string[]}>;
@@ -443,6 +458,7 @@ export interface SeatObservation {
   recipient: string;
   /** Owner's submitted composition only; never current deck order or other seats' lists. */
   ownDeckList?: DeckList;
+  deckKnowledge?: DeckKnowledge[];
   manifest: ResolvedRules;
   version: number;
   turn: number;

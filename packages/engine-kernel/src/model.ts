@@ -986,6 +986,8 @@ export interface MatchState {
   submittedDeckLists?: Record<string, DeckList>;
   openingsSelected: Record<string, boolean>;
   deckOrder: Record<string, string[]>;
+  /** Recipient-private observations, never actual unobserved deck order. */
+  deckObservations?:Record<string,Record<string,Array<{position:number;definitionId:string}>>>;
   /** Face-down Crusade pile order per seat (C45: not the main deck). */
   crusadeOrder: Record<string, string[]>;
   /** Enhancement instance id hosting the pile, if any. */

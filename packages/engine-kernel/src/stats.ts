@@ -1086,7 +1086,7 @@ export function declarationBlanks(state:MatchState,card:CardInstance,catalog:Map
 function zathrasTextRestored(state:MatchState,card:CardInstance):boolean{return Boolean(state.zathrasEffects?.some(effect=>{const source=state.instances[effect.sourceId];return effect.kind==="restore-text" && effect.target===card.id && effect.targetGeneration===card.entryGeneration && actionActive(state,effect.cardActionId) && source && source.entryGeneration===effect.sourceGeneration && ["support","innerCircle"].includes(source.zone) && !source.neutralized && (()=>{const action=state.sourceActions?.find(a=>a.id===effect.cardActionId);return action?.preserved || source.rotated && (!action || action.rotationSequence===source.rotationSequence);})();}));}
 // Projection and individual stat calculations are synchronous, read-only traversals.
 // Never retain derived results or attachment indexes across one of these scopes.
-const projectionBlanking = new WeakMap<MatchState, { catalog: Map<string, CardDefinition>; values: Map<CardInstance, boolean>; printedAftermaths?: Map<Behavior, Map<string, Behavior>>; controlled?: Map<string, CardInstance[]>; rangers?: boolean; attachments?: Map<string | null | undefined, CardInstance[]>; leaders?: Map<string, CardInstance[]>; participation?: Map<string, MatchState["conflicts"]>; activeSources?: CardInstance[]; abilitySources?: Map<string, CardInstance[]>; agendas?: Map<string, ReturnType<typeof uncachedAgendaPolicies>>; enhancements?: ReturnType<typeof uncachedTableEnhancements>; sponsorshipCosts?: Map<CardDefinition, Map<FactionState, Map<string, number | "illegal">>> }>();
+const projectionBlanking = new WeakMap<MatchState, { catalog: Map<string, CardDefinition>; values: Map<CardInstance, boolean>; printedAftermaths?: Map<Behavior, Map<string, Behavior>>; controlled?: Map<string, CardInstance[]>; rangers?: boolean; attachments?: Map<string | null | undefined, CardInstance[]>; leaders?: Map<string, CardInstance[]>; participation?: Map<string, MatchState["conflicts"]>; activeSources?: CardInstance[]; participantCaps?: CardInstance[]; sustainedResistance?: CardInstance[]; abilitySources?: Map<string, CardInstance[]>; agendas?: Map<string, ReturnType<typeof uncachedAgendaPolicies>>; enhancements?: ReturnType<typeof uncachedTableEnhancements>; sponsorshipCosts?: Map<CardDefinition, Map<FactionState, Map<string, number | "illegal">>> }>();
 
 export function withProjectionStatCache<T>(state: MatchState, catalog: Map<string, CardDefinition>, read: () => T): T {
   const previous = projectionBlanking.get(state);
@@ -1165,6 +1165,31 @@ function activeStatSources(state: MatchState): CardInstance[] {
     if (!scope || card.zone === "support" || card.zone === "innerCircle" || card.zone === "agenda") sources.push(card);
   }
   if (scope) scope.activeSources = sources;
+  return sources;
+}
+
+/** Structural candidates only; callers retain native readiness/text/generation checks. */
+export function participationCapSources(state: MatchState, catalog: Map<string, CardDefinition>): CardInstance[] {
+  const scope = projectionBlanking.get(state);
+  if (scope?.catalog === catalog && scope.participantCaps) return scope.participantCaps;
+  const sources = activeStatSources(state).filter(source =>
+    Boolean(getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.enhancement?.participantCapAtUnrest));
+  if (scope?.catalog === catalog) scope.participantCaps = sources;
+  return sources;
+}
+
+/** Include preserved and legacy boost sources even when the source has left play. */
+export function sustainedResistanceSources(state: MatchState): CardInstance[] {
+  const scope = projectionBlanking.get(state);
+  if (scope?.sustainedResistance) return scope.sustainedResistance;
+  const ids = new Set((state.sourceActions ?? []).filter(action => action.boost?.spec.damageResist).map(action => action.sourceId));
+  const sources: CardInstance[] = [];
+  for (const id in state.instances) {
+    if (!Object.hasOwn(state.instances, id)) continue;
+    const source = state.instances[id];
+    if (ids.has(source.id) || source.sustainedAbility?.spec.damageResist) sources.push(source);
+  }
+  if (scope) scope.sustainedResistance = sources;
   return sources;
 }
 

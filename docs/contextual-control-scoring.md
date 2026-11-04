@@ -63,12 +63,21 @@ independently cloned. Outcomes are withheld on concealed boards or unsupported
 mandatory continuations. These search limits can miss better optional plans;
 they do not establish optimal play.
 
-Derived stat indexes live only within synchronous read phases. Native damage
-packet ID allocation happens between those scopes, and rule effects execute
-outside them. Current target validation shares one read scope, and settled
+Derived stat indexes live only within synchronous read phases. Control previews
+reserve native damage packet IDs in a local counter, then advance the world's
+counter after the read scope ends. Legality, power and damage can therefore share
+one read scope without mutation. Rule effects execute outside it. Current target
+validation shares one read scope, and settled
 native feature measurements are reused without recalculating the same outcome.
 Modifier removal and control changes receive new read scopes. No mutable stat
 cache persists across commands or speculative worlds.
+
+Control quotes carry only the power/victory comparison consumed by their scorer;
+they do not calculate or copy unused faction-wide ability and mark totals.
+Participation-cap and sustained-resistance candidate sources share indexes within
+the existing read-only scope. The native effect checks still determine whether
+each candidate applies, including cancellation, generation and source departure.
+Replacement and aftermath quotes retain their broader outcome measurements.
 
 Native planning traverses public response windows only when their sole option is
 decline; it never chooses among counters or inspects unknown response hands.
@@ -109,3 +118,62 @@ hidden-hand invariance, restart and snapshot isolation. Existing complex
 replacement and Lords/aftermath regressions cover the shared planning boundary.
 The experiment under `.b5-experiments/context-control-2026-11-04/` retains frozen
 sources, validation logs, seeds, CPU profiles and sampled heap/RSS measurements.
+
+## Deck knowledge and event opportunities — policy 0.44.0
+
+Every seat observation now carries a reusable deck-knowledge resource. Own
+composition is the submitted list minus distinct authorized cards known outside
+the deck, counted by ownership rather than control. Unaccounted movements or
+extra cards produce explicit uncertainty and conservative count bounds; the
+estimator never reconciles those gaps by reading actual hidden definitions.
+`remainingDeckKnowledge`, `deckKnowledgeFor` and `firstEligibleProbabilities`
+are shared helpers. Conscription and mark-search planning consume this resource.
+
+Native top-card inspection, ordering and bottom-placement effects record only
+the inspecting seat's disclosed positions. Public top-card reveals can inform
+all seats. Positions survive snapshots, shift down after a top draw,
+and are invalidated by shuffles or unobserved deck changes. Main-deck order
+assignments pass through one invalidation boundary. Other players' observations
+do not contain private inspections, and spectators receive no seat knowledge.
+This is conservative positional memory, not a complete opponent-hand inference
+system. General unknown deck changes can discard otherwise inferable positions.
+
+Conscription evaluates the native eligibility predicate after its real power and
+unrest costs. It materializes hypothetical eligible entries from known remaining
+definitions, never from the actual draw pile. Without positional knowledge, the
+first eligible definition is weighted by remaining eligible copies. Known top or
+bottom positions condition that distribution; unseen positions are estimated as
+a random permutation of the remaining composition. Target alternatives are our choices
+within one outcome, not extra probability mass. The scorer averages outcomes
+rather than selecting the best hidden card. Actual placement menus re-evaluate
+the identity disclosed by the native entry prompt and quote every offered target.
+
+Block Progress compares native reachable transfer rewards, public Babylon
+transfers and authorized known transfer events before/after its rule. Mixed
+rewards retain their unblocked parts. News of Galactic Import compares known
+next-turn card/printed declarations for all seats, including our own lost income
+and publicly known rival threats. Neither predicts actual opposing hands or
+future draws. Native declaration planning stops after its own declaration;
+opponents' unknown choices are not silently completed. Future declarations pass
+through native reveal/initial-support processing. Conflicts blanked at reveal
+contribute no effect-text reward, including already revealed live conflicts.
+
+These bounded estimates use immediate power, permanent income, victory status,
+unrest, payments, currently legal participation and visible opposition. They do
+not grant a fixed positive card bonus. Winning-position losses are penalized
+symmetrically with gains. Mutually exclusive plans contribute one alternative
+per seat, and immediate/future use of the same opportunity is not summed.
+
+Bounds: at most 24 eligible Conscription definitions, eight speculative placement
+alternatives per definition, two known future declarations per Conscription
+outcome, four per seat for News, and eight live conflicts. Unsupported native
+entry/mandatory continuations or uncertain composition withhold the optional
+quote. Forecasts cover simple native currency/transfer rewards and selected pure
+mark/turn-rule operations, not every strategic consequence of every conflict.
+They expire known end-turn effects but do not invent readying, healing, new draws
+or a guaranteed win. Broader long-term recruit utility remains outside this pass.
+
+The engine omits the unused knowledge resource while constructing a redacted
+rules snapshot; ordinary seat/agent observations include it. Transfer alternatives
+reuse one immutable before-power measurement. All rule effects and hypothetical
+entries still execute through native methods and isolated state copies.

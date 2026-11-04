@@ -1,3 +1,4 @@
+import {deckKnowledgeFor} from "./deck-knowledge";
 import { resolveComputerProfile, weightOption, type ComputerProfile } from "./computer-profile";
 import { activatedOf, getBehavior, type EffectOp } from "@b5/card-behaviors";
 import type { ChoiceOption, RecoveryPreview, AbilityDevelopmentPreview, AbilityPaymentPreview, AbilityName, CardDefinition, DecisionAgent, PublicCard } from "@b5/rules-api";
@@ -10,7 +11,7 @@ export interface ScoredAgentOption { id: string; score: number; reason: string; 
 /** First deterministic baseline. Scores are preferences, not forecasts or simulated rules. */
 export class HeuristicAgent implements DecisionAgent {
   agentType = "heuristic";
-  agentVersion = "0.43.0";
+  agentVersion = "0.44.0";
   private readonly definitions: Map<string, Pick<CardDefinition, "behaviorRefsByRuleset" | "printedAbilities" | "printedCost" | "printedRace" | "primaryType" | "boldTraits" | "printedMarks">>;
   private readonly fallback = new LegalPassAgent();
 
@@ -145,6 +146,7 @@ export class HeuristicAgent implements DecisionAgent {
       const ref = definition?.behaviorRefsByRuleset[view.manifest.rulesetId];
       return { definitionId: entry.definitionId, count: entry.count, definition, effect: ref ? getBehavior(ref) : undefined };
     });
+    const deckKnowledge=deckKnowledgeFor(view),remainingEntries=deckKnowledge?.compositionExact?deckEntries.flatMap(entry=>{const count=deckKnowledge.remaining?.find(c=>c.definitionId===entry.definitionId)?.count??0;return count?[{...entry,count}]:[];}):undefined;
     const deckSize = deckEntries.reduce((sum, entry) => sum + entry.count, 0);
     const deckFleets = deckEntries.reduce((sum, entry) => sum + (entry.definition?.primaryType === "fleet" ? entry.count : 0), 0);
     const deckWarPlan = deckFleets >= 6 && deckEntries.some(entry => entry.effect?.agenda?.totalWar || entry.effect?.agenda?.warWinMarginInfluence) &&
@@ -678,10 +680,31 @@ export class HeuristicAgent implements DecisionAgent {
       const baseline=Math.max(...best.slice(0,q.baselineSlots+1)),withExtra=Math.max(...best);
       return Math.max(0,withExtra-baseline)*0.65-spendingCost(q.influenceCost)-8;
     };
+    const opportunityValue=(power:NonNullable<ChoiceOption["eventOpportunity"]>["cases"][number]["power"],rating:NonNullable<ChoiceOption["eventOpportunity"]>["cases"][number]["rating"])=>{
+      let value=0;for(const p of power){const ours=p.seatId===view.recipient,sign=ours?1:-1;value+=sign*(p.after-p.before)*(ours?32:28);if(p.blockedBefore!==p.blockedAfter)value+=sign*(p.blockedAfter?-100:100);const winningBefore=!p.blockedBefore&&p.before>=view.manifest.victoryPower,winningAfter=!p.blockedAfter&&p.after>=view.manifest.victoryPower;if(winningBefore!==winningAfter)value+=sign*(winningAfter?220:-220);}
+      for(const p of rating)value+=(p.seatId===view.recipient?1:-1)*(p.after-p.before)*24;
+      return value;
+    };
+    const opportunityPlansValue=(plans:NonNullable<ChoiceOption["eventOpportunity"]>["before"])=>{
+      let value=0;for(const seat of view.factions.filter(f=>!f.eliminated)){
+        const feasible=plans.filter(p=>p.seatId===seat.seatId&&p.margin>=p.requiredMargin&&p.influenceCost<=seat.influenceRating);
+        // Each seat gets its best alternative, never every mutually exclusive plan.
+        const choices=feasible.map(p=>({plan:p,actorGain:p.power.reduce((n,d)=>n+(d.seatId===seat.seatId?1:-0.5)*(d.after-d.before)*32,0)+p.rating.reduce((n,d)=>n+(d.seatId===seat.seatId?1:-0.5)*(d.after-d.before)*24,0)-p.influenceCost*4})).filter(v=>v.actorGain>0).sort((a,b)=>b.actorGain-a.actorGain||a.plan.id.localeCompare(b.plan.id));
+        if(choices[0]){const p=choices[0].plan;value+=(opportunityValue(p.power,p.rating)-(seat.seatId===view.recipient?spendingCost(p.influenceCost):0))*(p.future?0.8:1);}
+      }return value;
+    };
+    const eventOpportunityScore=(q:NonNullable<ChoiceOption["eventOpportunity"]>)=>{
+      if(q.influenceCost>own.availableInfluence+own.temporaryInfluence)return -1000;
+      const before=opportunityPlansValue(q.before),alternatives=new Map<string,{weight:number;value:number}>();
+      for(const c of q.cases){const value=opportunityValue(c.power,c.rating)+opportunityPlansValue(c.after)-before-(c.unrestAfter-c.unrestBefore)*3;const key=c.definitionId??"no-entry",old=alternatives.get(key);if(!old||value>old.value)alternatives.set(key,{weight:c.weight,value});}
+      const total=[...alternatives.values()].reduce((n,c)=>n+c.weight,0);if(!total)return -100;
+      return [...alternatives.values()].reduce((n,c)=>n+c.value*c.weight,0)/total-spendingCost(q.influenceCost)-8;
+    };
     const ranked = decision.options.map((option): ScoredAgentOption => {
       const [action, ref, conflictId] = option.id.split(":");
       const card = cardByRef.get(ref), behavior = this.behavior(card);
       const result = (score: number, reason: string, factors?: Record<string, number>, coverage?:"modeled"|"unmodeled"): ScoredAgentOption => ({ id: option.id, score, reason, ...(factors ? { factors } : {}),...(coverage?{coverage}: {}) });
+      if(option.eventOpportunity)return result(eventOpportunityScore(option.eventOpportunity),option.eventOpportunity.kind==="conscription"?"Weight native useful-entry outcomes by known remaining eligible copies, pricing power loss and unrest":"Compare known native opportunities prevented for every player against our own losses and event cost");
       if(option.contextualControl)return result(Math.max(-1000,...option.contextualControl.map(controlScore)),"Compare native current conflict, protection and recruitment consequences against payment, Chaos and lost readiness");
       if(option.nextConflictPlan)return result(nextConflictScore(option.nextConflictPlan),"Value only additional feasible held conflicts with disjoint current participants and no known next-turn ban");
       if(option.damageAllocation){const q=option.damageAllocation,target=cardByRef.get(q.targetRef),ours=q.seatId===view.recipient,neutralizes=q.damage+q.amount>=q.threshold;const cost=q.amount*(1+Math.min(5,(target?this.value(target):0)/4))+(neutralizes?40+(target?this.value(target):0)*5:0);return result((ours?-cost:cost)+(!neutralizes&&ours?q.amount/Math.max(1,q.remaining):0),"Allocate native remaining damage against each recipient's current damage, threshold, ownership and board value");}
@@ -759,10 +782,10 @@ export class HeuristicAgent implements DecisionAgent {
           return n + (plan?.mark === quote.mark ? Math.floor(quote.factionTotal / plan.per) - Math.floor(remaining / plan.per) : 0); }, 0);
         const broken = (effect: ReturnType<typeof getBehavior>) => { const gate = markGate(effect); return gate?.mark === quote.mark && gate.amount <= quote.factionTotal && gate.amount > remaining; };
         const heldGate = view.hand.some(c => broken(this.behavior(c)));
-        const futureGate = deckEntries.some(e => broken(e.effect));
+        const futureGate = (remainingEntries??deckEntries).some(e => broken(e.effect));
         // Estimate possibilities from submitted composition minus publicly visible copies,
         // never from the hidden draw pile or the result of a speculative search.
-        const possible = deckEntries.some(e => ((e.definition?.printedMarks[quote.mark] ?? 0) > 0 || markGate(e.effect)?.mark === quote.mark) &&
+        const possible = remainingEntries?remainingEntries.some(e=>((e.definition?.printedMarks[quote.mark]??0)>0||markGate(e.effect)?.mark===quote.mark)):deckEntries.some(e => ((e.definition?.printedMarks[quote.mark] ?? 0) > 0 || markGate(e.effect)?.mark === quote.mark) &&
           e.count > [...cardByRef.values()].filter(c => !c.hidden && c.controllerSeat === view.recipient && c.zone !== "deck" && c.definitionId === e.definitionId).length);
         const useful = usefulHandCount(undefined,{mark:quote.mark,remaining});
         const holder = quote.holderRef ? cardByRef.get(quote.holderRef) : undefined;
@@ -1340,7 +1363,7 @@ export class HeuristicAgent implements DecisionAgent {
     if (!positive.length) {
       // Mandatory development and search decisions still have opportunity costs. Do not
       // discard their ranking merely because every legal alternative is bad.
-      if (decision.min > 0 && (decision.cardSearch?.stage === "select" || decision.options.some(option => option.contextualControl?.length || option.damageAllocation || option.nextConflictPlan || option.fixedSupport?.length || option.aftermathDevelopment?.length || option.development || option.developmentChoices?.length || option.recoveryChoices?.length || option.retrievalChoices?.length || option.eventRetrieval?.length || option.participationTactics?.length || option.eyeDevelopment?.length || option.shadowStrike?.length || option.markDevelopmentChoices?.length || option.markSearch)) &&
+      if (decision.min > 0 && (decision.cardSearch?.stage === "select" || decision.options.some(option => option.eventOpportunity||option.contextualControl?.length || option.damageAllocation || option.nextConflictPlan || option.fixedSupport?.length || option.aftermathDevelopment?.length || option.development || option.developmentChoices?.length || option.recoveryChoices?.length || option.retrievalChoices?.length || option.eventRetrieval?.length || option.participationTactics?.length || option.eyeDevelopment?.length || option.shadowStrike?.length || option.markDevelopmentChoices?.length || option.markSearch)) &&
           !decision.options.some(option => ["pass", "decline", "none", "abstain"].includes(option.id)))
         return decisionCommand(input.observation, ranked.slice(0, decision.min).map(option => option.id));
       return this.fallback.decide(input);
