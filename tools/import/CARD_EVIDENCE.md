@@ -3753,3 +3753,117 @@ hash, trace/winner equality, candidate telemetry equality, diagnostic-only sourc
 differences, and current production runtime equality to the fully validated
 0.48.0 source. No production engine/scorer change was made in this investigation;
 the prior **33,031-test** full validation applies to the same runtime bytes.
+
+
+## Preserve-action readying: Shal Mayan / Hour of the Wolf — 2026-11-04
+
+Policy **0.49.0** adds native contextual ready-action scoring for these two cards.
+Native payment, target legality, preserve-action dispositions, participation
+history/guards and readiness prohibitions remain authoritative. The optional
+forecast prices immediate power/victory eligibility, known current conflict
+income for every seat, other participation, attacks, actual source rotation and
+newly available held-character recruitment. One best income alternative per
+seat is scored; those conflicts are not also credited through capacity deltas.
+No static positive readying weight is added. Target choices use the same native
+forecast as the root action. Remaining unknown draws and arbitrary subsequent
+activated-ability chains are outside this bounded forecast.
+
+Recruitment uses the full native planning query, including identity, controller
+requirements and post-payment affordability. This was tightened during review
+before final match evaluations: sponsor-only quotes can otherwise assign a
+price to an ineligible duplicate. Readying cannot evade the influence-ten
+investment policy. Unsupported extra ready-cost choices or mandatory
+continuations and concealed boards withhold optional positive quotes. Legal
+human target/payment choices remain available.
+
+The shared baseline is local to one source/target menu, with up to eight root
+candidates and separate mutable clones; explicit target queries re-evaluate the
+chosen target. Private descriptors reuse the established chooser-only control
+channel. Restart, authoritative-state isolation, foreign hand/unknown order
+invariance and public projection stripping are covered by regressions.
+
+Artifacts: `.b5-experiments/ready-characters-2026-11-04/`. The `*-final-v2`
+source/proof/test/profile files contain the final recruitment-legality fix.
+Earlier focused/full validation artifacts are preserved as pre-review evidence;
+the earlier evaluator was deliberately stopped before spawning matches.
+
+The final evaluation includes unchanged curated decks and a separately labeled
+`minbari-ready-exposure` diagnostic deck. That deck copies `minbari-fleets` and
+replaces its two Taking Credit cards with two Hour of the Wolf cards, preserving
+card count and opening. Both compared policies receive the identical exposure
+deck and native deck validation. The production deck library is untouched; do
+not present these exposure results as results from the unchanged curated lists.
+
+
+Final gates: strict TypeScript, **4 deck-library checks**, **277 focused tests
+across 9 files**, and **33,066 full-suite tests across 503 files** all pass.
+The new fixture has **35 regressions**, including real bot action/target commands,
+native income/victory thresholds, no benefit/no affordability, legal versus
+identity-blocked recruitment, influence-ten gating, source opportunity cost,
+preserved participation in a different conflict and no duplicated contribution
+to the previous conflict, neutralization/prohibitions, restart and privacy.
+The forecast does not roll out influence-building, healing or arbitrary further
+card abilities; those remain conservative strategic gaps, rather than invented
+future income. The extra ready-tax continuation remains unmodeled.
+
+Final `results-final-v2/`: **12 finished games, 11,072 accepted commands, zero
+rejections, 12 complete 10 ms CPU profiles**. Five paired scenarios (three
+unchanged curated-deck cases and two exposure cases) plus two additional
+candidate seeds. All workers run sequentially after both development/final test
+runs have ended. Retain raw profiles, phase/command timings, sampled heap/RSS,
+seeds/config, frozen sources, source/test proofs and OS samples.
+
+The three unchanged curated-deck pairs preserve complete traces and winners:
+**26.13/27.55 s**, **12.09/13.13 s**, and **46.70/46.42 s** (old/new). Individual
+changes **+5.45%, +8.63%, -0.60%**; combined **84.92 to 87.10 s (+2.57%)**.
+Shal is exposed in the first two; the third has neither card. Approximate sampled
+ready-forecast ancestry is **1.49 / 0.45 / 0 s** respectively.
+
+Exposure seed **230131**: **932 to 933 commands**, same winner, 28 turns both,
+**28.24 to 52.46 s**. Shal now activates once; Hour is offered but not played.
+The changed trace means similar command counts do not establish identical board
+work. New ready forecasts sample **8.12 s**; existing economy/protection forecasts
+also grow **3.15 to 4.76 s**, plus other changed work. The full 24.22-second
+increase cannot be assigned solely to the new helper from sampled ancestry.
+
+Exposure seed **230137**: **901 to 1,389 commands**, **23 to 36 turns**, changed
+winner, **37.57 to 100.55 s**. Hour is played once. New ready forecasts sample
+**4.07 s**, but existing economy/protection grows **0.01 to 14.13 s**, fixed
+support **2.05 to 6.29 s**, next-conflict forecasts **0.90 to 2.97 s**, and cloning
+**2.88 to 7.11 s**. This case combines materially changed/longer gameplay with
+forecast overhead and more expensive board work. Inclusive categories overlap;
+these are approximate 10 ms samples, not exact additive CPU accounting. Across
+all five matched candidates, ready ancestry samples **14.12 s**. The combined
+matched elapsed **150.73 to 240.11 s (+59.29%)** is not a pure implementation
+slowdown or a strength estimate. No exposure case/outlier is discarded.
+
+Matched Shal unmodeled decisions fall **12 to 0**; a new activation is selected
+once. Hour baseline hand offers are **95, all unmodeled**. Candidate hand offers
+are **60, 26 modeled / 34 withheld**, with one actual play. The opportunities and
+counts change with the traces; do not treat the 95/60 denominator change as a
+coverage percentage improvement on identical decisions. Additional curated seeds
+have 29 modeled Shal offers and no Hour exposure. These results establish native
+completion and partial contextual coverage, not a demonstrated win-rate gain.
+
+Matched median sampled per-game peak heap **153.38 to 158.23 MiB**, RSS
+**353.03 to 351.86 MiB**. Matched maxima **162.77 to 179.00 MiB heap**,
+**366.75 to 366.19 MiB RSS**. Additional candidates peak at **161.17 MiB heap /
+326.96 MiB RSS**. Sampled peaks do not establish retention/leak behavior. Largest
+matched apply command **435.08 to 772.38 ms**; candidate tail is exposure seed
+230137, turn 35, ordinal 1336, `support:inst-57:conflict-9035`. Complete phase
+and slow-command records remain available for follow-up. OS samples **100**,
+median CPU **12.82%**, range **9.60–26.58%**, minimum free memory **28.45 GiB**.
+
+The exposure results leave a material performance target: avoid repeated broad
+ready-target forecasts and investigate changed-board economy/protection work
+without weakening legality or private knowledge. The three ordinary-deck pairs
+show modest local overhead, but the exposure tails must remain explicit.
+
+`verify-final-v2.py`, `comparison-final-v2.json` and
+`helper-sample-costs-final-v2.json` verify all raw CPU profiles, frozen source
+hashes, dependency aliases, workspace/validation/candidate runtime equality and
+test proofs. Exposure snapshot differences from each corresponding policy are
+restricted to `tools/default-decks/seed.json`; both policy exposure seeds are
+byte-identical. The earlier completed scoring/investigation work was committed
+as **0856f8c** before this pass. The new 0.49.0 changes remain uncommitted;
+unrelated replay/UI work remains untouched.

@@ -380,3 +380,33 @@ improving coupon compete with buying immediately, without assigning the coupon a
 second generic recruit bonus. End-to-end fixtures require the bot to choose the
 activation, then choose and execute the discounted purchase. Other legal actions
 can still take priority when they have greater current value.
+
+
+## Preserve-action readying (0.49.0)
+
+Shal Mayan and Hour of the Wolf now compare bounded native ready-action worlds
+against the unchanged authorized baseline. Targets use native Inner Circle,
+readiness, payment and prohibition checks. Native preserve-action dispositions
+keep prior effects/participation and apply the actual no-repeat conflict guard;
+the bot does not add an imagined second contribution to the same conflict.
+
+The private control descriptor adds a `ready` kind and current income plans.
+The score compares native power/victory thresholds, one best current income
+alternative per seat, other conflict capacities, attack consequences and newly
+available recruitment against actual event/ability costs and source readiness.
+Income-plan conflicts are excluded from the separate capacity score to avoid
+double counting. Recruitment uses `planningRecruitments` with full native
+eligibility/identity/affordability, rather than a sponsor-only cost quote. Below
+ten influence, those follow-ups retain the existing influence-investment gate.
+No fixed positive readying bonus is assigned. Opponent benefits and Shal's lost
+opportunities count against the action.
+
+Each source quote shares its baseline across up to eight targets; target menus
+re-evaluate the selected target using the same native evaluator. No legal target
+is removed. Forecasts use isolated redacted states; no actual foreign hand or
+future draw order enters them. Unsupported extra ready-cost choices, concealed
+boards and native mandatory continuations withhold optional positive forecasts.
+Influence-building, healing and arbitrary subsequent activated-ability chains
+are not rolled out as readying follow-ups. Imagined draws remain outside the
+bounded current board/held recruitment forecast. The authoritative ready-action
+rules and human choices are unchanged.

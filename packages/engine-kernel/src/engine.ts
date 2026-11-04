@@ -7868,7 +7868,7 @@ export class Engine {
         visibility: "public",
         prompt: "Choose a target.",
         publicPrompt: `${this.name(actor)} is choosing a target.`,
-        options: targets.map((target) => ({ id: target.id, markDevelopmentChoices: markDevelopmentChoices?.filter(quote => quote.targetRef === target.id), recoveryChoices: this.eventRecoveryChoices(actor, card, target.id), retrievalChoices:this.discardRetrievalPreviews(actor,card,target.id), eventRetrieval:this.eventRetrievalPreviews(actor,card,target.id), shadowStrike:this.shadowStrikePreviews(actor,card,target.id), participationTactics:participationTactics?.filter(q=>q.targetRef===target.id), developmentChoices: this.eventDevelopmentPreviews(actor, card, target.id), label: `${this.def(target).name}: ${this.eventInfluenceCost(actor, card, target.id)} influence` })),
+        options: targets.map((target) => ({ id: target.id, contextualControl:this.readyActionControlPreviews(actor,card,target.id), markDevelopmentChoices: markDevelopmentChoices?.filter(quote => quote.targetRef === target.id), recoveryChoices: this.eventRecoveryChoices(actor, card, target.id), retrievalChoices:this.discardRetrievalPreviews(actor,card,target.id), eventRetrieval:this.eventRetrievalPreviews(actor,card,target.id), shadowStrike:this.shadowStrikePreviews(actor,card,target.id), participationTactics:participationTactics?.filter(q=>q.targetRef===target.id), developmentChoices: this.eventDevelopmentPreviews(actor, card, target.id), label: `${this.def(target).name}: ${this.eventInfluenceCost(actor, card, target.id)} influence` })),
         min: 1,
         max: 1,
         resume: { flow: "target", instanceId: card.id, mode: "event", sourceGeneration: card.entryGeneration, targetGenerations: Object.fromEntries(targets.map(target => [target.id, target.entryGeneration])) },
@@ -9334,7 +9334,33 @@ export class Engine {
     return measured;
   }
 
+  /** Preserve-action readying: native legality/lifetimes, never an intrinsic ready bonus. */
+  private readyActionControlPreviews(actor:string,source:CardInstance,targetId?:string):ChoiceOption["contextualControl"]{
+    const id=this.behavior(source)?.id,event=id==="event.hour-of-the-wolf",active=id==="character.shal-mayan";
+    if((!event&&!active)||this.replacementPlanningActor||!this.publicDevelopmentQuoteSafe()||(event?source.zone!=="hand":!this.inPlay(source)))return;
+    try{
+      const base=replacementPlanningState(this,actor,this.deps.catalog),initial=new Engine(base.matchId,base.manifest,[],1,this.deps,base);initial.replacementPlanningActor=actor;initial.state.pending=null;
+      const card=initial.state.instances[source.id],ability=activatedOf(initial.behavior(card));
+      if(event&&!initial.eventPlayLegal(actor,card))return;
+      if(active&&(!ability||!initial.sharedActivationAvailable(actor,card,ability)))return;
+      const targets=(event?initial.ordinaryEventTargets(actor,card):initial.targetsFor(actor,"character").filter(t=>initial.activatedTargetLegal(actor,card,ability!,t))).filter(t=>(!targetId||t.id===targetId)&&initial.hostReadyInfluenceCost(t)===0);
+      if(!targets.length)return;
+      const before=initial.controlMeasure(actor,true,false,false),recruits=initial.planningRecruitments(actor,["character"]),income=initial.knownTransferOpportunities(actor,false,false,true),paid=faction(base,actor).appliedInfluence-faction(base,actor).temporaryInfluence,out:NonNullable<ChoiceOption["contextualControl"]>=[];
+      for(const target of targets.slice(0,8))try{
+        const q=new Engine(base.matchId,base.manifest,[],1,this.deps,cloneMatchData(base));q.replacementPlanningActor=actor;q.state.pending=null;
+        if(event)q.finishPlay(actor,source.id,target.id);else q.finishActivate(actor,source.id,target.id);
+        q.replacementFollowupBranches(actor,1,done=>{
+          if(done.state.instances[target.id]?.rotated)return;
+          const after=done.controlMeasure(actor,true,false,false),nextRecruits=done.planningRecruitments(actor,["character"]),seat=faction(done.state,actor),impact=done.planningControlDelta(before,after,target.id);
+          out.push({kind:"ready",sourceRef:source.id,targetRef:target.id,rotationRefs:active?[source.id]:[],influenceCost:Math.max(0,seat.appliedInfluence-seat.temporaryInfluence-paid),chaosCost:0,recurring:false,incomePlans:{before:income,after:done.knownTransferOpportunities(actor,false,false,true)},outcome:{power:before.features.map(b=>{const a=after.features.find(a=>a.seatId===b.seatId)!;return {seatId:b.seatId,before:b.power,after:a.power,blockedBefore:b.blocked,blockedAfter:a.blocked};})},...impact,recruits:recruits.map(b=>({cardRef:b.card.viewRef,beforeCost:b.cost,afterCost:nextRecruits.find(a=>a.card.viewRef===b.card.viewRef)?.cost}))});
+        });
+      }catch{/* Unsupported ready continuation: preserve the optional card/action. */}
+      return out.length?out:undefined;
+    }catch{return;}
+  }
+
   private contextualControlPreviews(actor:string,source:CardInstance,filter:{mode?:"pain-action"|"exchange"|"chaos";targetId?:string;payerId?:string;grantId?:string;downId?:string;upId?:string;sponsorId?:string}={},planLimit?:number):ChoiceOption["contextualControl"]{
+    if(["character.shal-mayan","event.hour-of-the-wolf"].includes(this.behavior(source)?.id??""))return this.readyActionControlPreviews(actor,source,filter.targetId);
     const id=this.behavior(source)?.id,pain=filter.mode!=="chaos"&&(id==="event.pain"||filter.mode==="pain-action"),drakh=id==="group.drakh-entire"||filter.mode==="chaos",gestalt=filter.mode!=="chaos"&&id==="event.gestalt";
     if(this.replacementPlanningActor||(!pain&&!drakh&&!gestalt)||!this.publicDevelopmentQuoteSafe())return;
     if(filter.mode==="pain-action"&&!this.abilityActionPlans(actor).some(p=>p.id===filter.grantId&&p.payer.id===filter.payerId&&p.spec.effect==="rotate"&&p.spec.compare?.target==="highest"))return;

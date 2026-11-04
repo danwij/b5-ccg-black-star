@@ -11,7 +11,7 @@ export interface ScoredAgentOption { id: string; score: number; reason: string; 
 /** First deterministic baseline. Scores are preferences, not forecasts or simulated rules. */
 export class HeuristicAgent implements DecisionAgent {
   agentType = "heuristic";
-  agentVersion = "0.48.0";
+  agentVersion = "0.49.0";
   private readonly definitions: Map<string, Pick<CardDefinition, "behaviorRefsByRuleset" | "printedAbilities" | "printedCost" | "printedRace" | "primaryType" | "boldTraits" | "printedMarks">>;
   private readonly fallback = new LegalPassAgent();
 
@@ -649,10 +649,11 @@ export class HeuristicAgent implements DecisionAgent {
     };
     const controlScore=(q:NonNullable<ChoiceOption["contextualControl"]>[number])=>{
       if(q.influenceCost>own.availableInfluence+own.temporaryInfluence)return -1000;
-      let benefit=0;
-      for(const p of q.outcome.power){const delta=p.after-p.before;benefit+=delta*(p.seatId===view.recipient?32:-28);if(p.seatId===view.recipient&&!p.blockedBefore&&p.blockedAfter)benefit-=500;}
+      let benefit=q.kind==="ready"?opportunityValue(q.outcome.power,[])+(q.incomePlans?opportunityPlansValue(q.incomePlans.after)-opportunityPlansValue(q.incomePlans.before):0):0;
+      for(const p of q.kind==="ready"?[]:q.outcome.power){const delta=p.after-p.before;benefit+=delta*(p.seatId===view.recipient?32:-28);if(p.seatId===view.recipient&&!p.blockedBefore&&p.blockedAfter)benefit-=500;}
       let potentialGain=0,potentialLoss=0;
       for(const c of q.conflicts){
+        if(q.incomePlans&&[...q.incomePlans.before,...q.incomePlans.after].some(p=>p.id===c.conflictId))continue;
         const conflict=view.conflicts.find(f=>f.id===c.conflictId),ours=c.capacities.find(f=>f.seatId===view.recipient);if(!conflict||!ours)continue;
         const oursInitiates=conflict.initiatorSeat===view.recipient;
         if(!oursInitiates&&!rivals.some(f=>f.seatId===conflict.initiatorSeat&&f.power>=view.manifest.victoryPower-2))continue;
@@ -667,7 +668,7 @@ export class HeuristicAgent implements DecisionAgent {
       benefit+=potentialGain+potentialLoss;
       benefit+=threatDeltaValue(q.threats);
       let recruitmentGain=0,recruitmentLoss=0;
-      for(const r of q.recruits){const card=cardByRef.get(r.cardRef);if(!card||this.value(card)<=0)continue;let value=0;if(r.afterCost===undefined&&r.beforeCost!==undefined)value=-Math.min(35,this.value(card)*4);else if(r.afterCost!==undefined&&r.beforeCost===undefined)value=Math.min(35,this.value(card)*4);else if(r.afterCost!==undefined&&r.beforeCost!==undefined)value=(r.beforeCost-r.afterCost)*5;recruitmentGain=Math.max(recruitmentGain,value);recruitmentLoss=Math.min(recruitmentLoss,value);}
+      for(const r of q.recruits){const card=cardByRef.get(r.cardRef);if(!card||this.value(card)<=0||q.kind==="ready"&&own.influenceRating<10&&this.influenceInvestment(this.behavior(card)))continue;let value=0;if(r.afterCost===undefined&&r.beforeCost!==undefined)value=-Math.min(35,this.value(card)*4);else if(r.afterCost!==undefined&&r.beforeCost===undefined)value=Math.min(35,this.value(card)*4);else if(r.afterCost!==undefined&&r.beforeCost!==undefined)value=(r.beforeCost-r.afterCost)*5;recruitmentGain=Math.max(recruitmentGain,value);recruitmentLoss=Math.min(recruitmentLoss,value);}
       benefit+=recruitmentGain+recruitmentLoss;
       for(const loss of q.losses){const card=cardByRef.get(loss.ref),value=card?this.value(card):0;benefit-=loss.damage*5+(loss.neutralized?25+value*4:0)+(loss.removed?value*5:0);}
       if(q.recurring)benefit*=0.65;
@@ -827,6 +828,7 @@ export class HeuristicAgent implements DecisionAgent {
       if(option.contextualControl)return result(Math.max(-1000,...option.contextualControl.map(controlScore)),"Compare native current conflict, protection and recruitment consequences against payment, Chaos and lost readiness");
       if(option.nextConflictPlan)return result(nextConflictScore(option.nextConflictPlan),"Value only additional feasible held conflicts with disjoint current participants and no known next-turn ban");
       if(option.damageAllocation){const q=option.damageAllocation,target=cardByRef.get(q.targetRef),ours=q.seatId===view.recipient,neutralizes=q.damage+q.amount>=q.threshold;const cost=q.amount*(1+Math.min(5,(target?this.value(target):0)/4))+(neutralizes?40+(target?this.value(target):0)*5:0);return result((ours?-cost:cost)+(!neutralizes&&ours?q.amount/Math.max(1,q.remaining):0),"Allocate native remaining damage against each recipient's current damage, threshold, ownership and board value");}
+      if(["character.shal-mayan","event.hour-of-the-wolf"].includes(behavior?.id??"")&&["activate","play"].includes(action))return result(-100,"Unmodeled ready action: preserve resources without a safe native current opportunity",undefined,"unmodeled");
       if(option.fixedSupport?.length)return result(Math.max(...option.fixedSupport.map(fixedSupportScore)),"Price native fixed support and a disclosed recurring conflict plan against payment and readiness");
       if(option.aftermathDevelopment?.length)return result(Math.max(...option.aftermathDevelopment.map(aftermathDevelopmentScore)),"Value native permanent ability gains, promotion savings and completed Inner Circle entry");
       const investment=action==="replace"?this.behavior(cardByRef.get(option.replacement?.incomingRef??"")):behavior;
