@@ -186,6 +186,7 @@ type StrengthParticipationPlan={conflictId:string;role:"support"|"oppose";sideSe
 export class Engine {
   private spatialPreview = false;
   private replacementPlanningActor?:string;
+  private readyActionPreviewScope?:{actor:string;state:MatchState;context?:ReturnType<Engine["readyActionContext"]>};
   private publicConscriptionDeck?:string;
   private filteringPlanning?:{actor:string;sourceId:string;draw?:number;bottom?:number};
   private opportunityDeclarationBoundary?:string;
@@ -3323,7 +3324,7 @@ export class Engine {
   }
 
   private actionOptions(seatId: string, mercenary = false): ChoiceOption[] {
-    return withProjectionStatCache(this.state, this.deps.catalog, () => this.actionOptionsUncached(seatId, mercenary));
+    return this.withReadyActionPreviewScope(seatId,()=>withProjectionStatCache(this.state, this.deps.catalog, () => this.actionOptionsUncached(seatId, mercenary)));
   }
 
   private actionOptionsUncached(seatId: string, mercenary = false): ChoiceOption[] {
@@ -7868,7 +7869,7 @@ export class Engine {
         visibility: "public",
         prompt: "Choose a target.",
         publicPrompt: `${this.name(actor)} is choosing a target.`,
-        options: targets.map((target) => ({ id: target.id, contextualControl:this.readyActionControlPreviews(actor,card,target.id), markDevelopmentChoices: markDevelopmentChoices?.filter(quote => quote.targetRef === target.id), recoveryChoices: this.eventRecoveryChoices(actor, card, target.id), retrievalChoices:this.discardRetrievalPreviews(actor,card,target.id), eventRetrieval:this.eventRetrievalPreviews(actor,card,target.id), shadowStrike:this.shadowStrikePreviews(actor,card,target.id), participationTactics:participationTactics?.filter(q=>q.targetRef===target.id), developmentChoices: this.eventDevelopmentPreviews(actor, card, target.id), label: `${this.def(target).name}: ${this.eventInfluenceCost(actor, card, target.id)} influence` })),
+        options: this.withReadyActionPreviewScope(actor,()=>targets.map((target) => ({ id: target.id, contextualControl:this.readyActionControlPreviews(actor,card,target.id), markDevelopmentChoices: markDevelopmentChoices?.filter(quote => quote.targetRef === target.id), recoveryChoices: this.eventRecoveryChoices(actor, card, target.id), retrievalChoices:this.discardRetrievalPreviews(actor,card,target.id), eventRetrieval:this.eventRetrievalPreviews(actor,card,target.id), shadowStrike:this.shadowStrikePreviews(actor,card,target.id), participationTactics:participationTactics?.filter(q=>q.targetRef===target.id), developmentChoices: this.eventDevelopmentPreviews(actor, card, target.id), label: `${this.def(target).name}: ${this.eventInfluenceCost(actor, card, target.id)} influence` }))),
         min: 1,
         max: 1,
         resume: { flow: "target", instanceId: card.id, mode: "event", sourceGeneration: card.entryGeneration, targetGenerations: Object.fromEntries(targets.map(target => [target.id, target.entryGeneration])) },
@@ -9334,25 +9335,42 @@ export class Engine {
     return measured;
   }
 
+  /** A synchronous read scope only; no baseline survives menu construction. */
+  private withReadyActionPreviewScope<T>(actor:string,read:()=>T):T{
+    if(this.replacementPlanningActor)return read();
+    const previous=this.readyActionPreviewScope;this.readyActionPreviewScope={actor,state:this.state};
+    try{return read();}finally{this.readyActionPreviewScope=previous;}
+  }
+  private readyActionMeasures(actor:string){
+    // Consequence queries share read indexes. Only control's packet-identity
+    // counter advances; no derived-stat dependency changes. Effects run outside.
+    return withProjectionStatCache(this.state,this.deps.catalog,()=>({before:this.controlMeasure(actor,true,false,false),recruits:this.planningRecruitments(actor,["character"]),income:this.knownTransferOpportunities(actor,false,false,true),paid:faction(this.state,actor).appliedInfluence-faction(this.state,actor).temporaryInfluence}));
+  }
+  private readyActionContext(actor:string){
+    const base=replacementPlanningState(this,actor,this.deps.catalog),initial=new Engine(base.matchId,base.manifest,[],1,this.deps,base);initial.replacementPlanningActor=actor;initial.state.pending=null;
+    return {initial,measured:undefined as ReturnType<Engine["readyActionMeasures"]>|undefined};
+  }
   /** Preserve-action readying: native legality/lifetimes, never an intrinsic ready bonus. */
   private readyActionControlPreviews(actor:string,source:CardInstance,targetId?:string):ChoiceOption["contextualControl"]{
     const id=this.behavior(source)?.id,event=id==="event.hour-of-the-wolf",active=id==="character.shal-mayan";
     if((!event&&!active)||this.replacementPlanningActor||!this.publicDevelopmentQuoteSafe()||(event?source.zone!=="hand":!this.inPlay(source)))return;
     try{
-      const base=replacementPlanningState(this,actor,this.deps.catalog),initial=new Engine(base.matchId,base.manifest,[],1,this.deps,base);initial.replacementPlanningActor=actor;initial.state.pending=null;
+      const scope=this.readyActionPreviewScope?.actor===actor&&this.readyActionPreviewScope.state===this.state?this.readyActionPreviewScope:undefined,context=scope?.context??this.readyActionContext(actor);if(scope)scope.context=context;
+      const initial=context.initial,base=initial.state;
       const card=initial.state.instances[source.id],ability=activatedOf(initial.behavior(card));
       if(event&&!initial.eventPlayLegal(actor,card))return;
       if(active&&(!ability||!initial.sharedActivationAvailable(actor,card,ability)))return;
       const targets=(event?initial.ordinaryEventTargets(actor,card):initial.targetsFor(actor,"character").filter(t=>initial.activatedTargetLegal(actor,card,ability!,t))).filter(t=>(!targetId||t.id===targetId)&&initial.hostReadyInfluenceCost(t)===0);
       if(!targets.length)return;
-      const before=initial.controlMeasure(actor,true,false,false),recruits=initial.planningRecruitments(actor,["character"]),income=initial.knownTransferOpportunities(actor,false,false,true),paid=faction(base,actor).appliedInfluence-faction(base,actor).temporaryInfluence,out:NonNullable<ChoiceOption["contextualControl"]>=[];
+      context.measured??=initial.readyActionMeasures(actor);
+      const {before,recruits,income,paid}=context.measured,out:NonNullable<ChoiceOption["contextualControl"]>=[];
       for(const target of targets.slice(0,8))try{
         const q=new Engine(base.matchId,base.manifest,[],1,this.deps,cloneMatchData(base));q.replacementPlanningActor=actor;q.state.pending=null;
         if(event)q.finishPlay(actor,source.id,target.id);else q.finishActivate(actor,source.id,target.id);
         q.replacementFollowupBranches(actor,1,done=>{
           if(done.state.instances[target.id]?.rotated)return;
-          const after=done.controlMeasure(actor,true,false,false),nextRecruits=done.planningRecruitments(actor,["character"]),seat=faction(done.state,actor),impact=done.planningControlDelta(before,after,target.id);
-          out.push({kind:"ready",sourceRef:source.id,targetRef:target.id,rotationRefs:active?[source.id]:[],influenceCost:Math.max(0,seat.appliedInfluence-seat.temporaryInfluence-paid),chaosCost:0,recurring:false,incomePlans:{before:income,after:done.knownTransferOpportunities(actor,false,false,true)},outcome:{power:before.features.map(b=>{const a=after.features.find(a=>a.seatId===b.seatId)!;return {seatId:b.seatId,before:b.power,after:a.power,blockedBefore:b.blocked,blockedAfter:a.blocked};})},...impact,recruits:recruits.map(b=>({cardRef:b.card.viewRef,beforeCost:b.cost,afterCost:nextRecruits.find(a=>a.card.viewRef===b.card.viewRef)?.cost}))});
+          const {before:after,recruits:nextRecruits,income:nextIncome,paid:nextPaid}=done.readyActionMeasures(actor),impact=done.planningControlDelta(before,after,target.id);
+          out.push({kind:"ready",sourceRef:source.id,targetRef:target.id,rotationRefs:active?[source.id]:[],influenceCost:Math.max(0,nextPaid-paid),chaosCost:0,recurring:false,incomePlans:{before:income,after:nextIncome},outcome:{power:before.features.map(b=>{const a=after.features.find(a=>a.seatId===b.seatId)!;return {seatId:b.seatId,before:b.power,after:a.power,blockedBefore:b.blocked,blockedAfter:a.blocked};})},...impact,recruits:recruits.map(b=>({cardRef:b.card.viewRef,beforeCost:b.cost,afterCost:nextRecruits.find(a=>a.card.viewRef===b.card.viewRef)?.cost}))});
         });
       }catch{/* Unsupported ready continuation: preserve the optional card/action. */}
       return out.length?out:undefined;
@@ -20826,7 +20844,7 @@ export class Engine {
         })
         .map((entry) => ({ id: entry.id, label: this.def(entry).name }));
     }
-    options = options.map(option => ({ ...option, economyProtection:this.economyProtectionPreviews(actor,card,option.id), assetOpportunity:this.assetOpportunityPreviews(actor,card,option.id), contextualControl:this.contextualControlPreviews(actor,card,{targetId:option.id}), fixedSupport:this.fixedSupportPreviews(actor,card,activated.choiceId,option.id), recoveryChoices: this.doctorRecoveryChoices(actor, card, activated, option.id), weaponSuppression:this.weaponSuppressionPreviews(actor,card,0,option.id), development: this.abilityDevelopmentPreview(actor, card, undefined, option.id) }));
+    options = this.withReadyActionPreviewScope(actor,()=>options.map(option => ({ ...option, economyProtection:this.economyProtectionPreviews(actor,card,option.id), assetOpportunity:this.assetOpportunityPreviews(actor,card,option.id), contextualControl:this.contextualControlPreviews(actor,card,{targetId:option.id}), fixedSupport:this.fixedSupportPreviews(actor,card,activated.choiceId,option.id), recoveryChoices: this.doctorRecoveryChoices(actor, card, activated, option.id), weaponSuppression:this.weaponSuppressionPreviews(actor,card,0,option.id), development: this.abilityDevelopmentPreview(actor, card, undefined, option.id) })));
     const choiceId = activated.choiceId ?? choiceKey;
     if (activated.requireRecentUnrestIncrease) options = options.filter((option) => this.unrestIncreasedSinceAction(actor, this.targetSeat([option.id], actor)));
     if (activated.validateTargets || behavior?.fleet?.activated) options = options.filter((option) => this.activatedTargetLegal(actor, card, activated, this.state.instances[option.id], option.id));

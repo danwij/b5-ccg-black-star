@@ -3867,3 +3867,105 @@ restricted to `tools/default-decks/seed.json`; both policy exposure seeds are
 byte-identical. The earlier completed scoring/investigation work was committed
 as **0856f8c** before this pass. The new 0.49.0 changes remain uncommitted;
 unrelated replay/UI work remains untouched.
+
+
+## Repeated readying forecasts: baseline/index reuse — 2026-11-04
+
+The preceding readying scoring work was committed as **5fbcc90**. This pass keeps
+policy **0.49.0**, all candidate limits/order, native effects, scoring and complete
+private descriptor contents unchanged. Action and event/ability target menus
+now provide one synchronous actor/state-specific scope. Ready alternatives lazily
+share the same authorized planning baseline and native baseline measurements;
+every action/target branch still clones independently. Scope lifetime ends in
+`finally`, with parent restoration for nested reads. Actor and exact state
+identity prevent reuse across factions or temporary Engine probes. No private
+baseline survives a menu, command, state replacement or exception.
+
+Settled hypothetical-world control, recruitment and income queries also share
+the existing read indexes. The native query order is retained. Control only
+reserves damage-packet identities; this counter is not a derived-stat dependency.
+Native effects execute before those read scopes, on independent clones. Actual
+attack/rules checks and visibility boundaries remain intact. No card or legal
+action is removed to reduce cost.
+
+**57 focused readying regressions** include independent/shared complete descriptor
+and full-menu comparisons, reordered sources/targets, independent consequence
+queries, nested actors/errors, Engine probes, and fresh scopes after damage,
+rotation, prohibitions, influence application, removal and generation changes.
+Final validation passes strict TypeScript, **4 deck-library checks**, **299 tests
+across 9 focused files**, and **33,088 full-suite tests across 503 files**. Frozen
+runtime/fixture proofs tie the validation copy and physical dependency aliases
+to the actual candidate bytes. No gameplay/scoring version bump is needed;
+frozen runtime hashes distinguish the optimization.
+
+Artifacts: `.b5-experiments/ready-forecast-optimization-2026-11-04/`. The main
+`results-final/` compares seven identical scenarios old/new, alternating version
+order: the previous three curated cases, exposure seeds **230131 / 230137**, and
+previous additional seeds **230149 / 230153**, now paired. Baseline is the frozen
+pre-optimization **0.49.0** candidate/exposure source from the readying-card pass,
+not the earlier 0.48.0 policy. The exposure deck remains separately labeled and
+byte-identical between versions. The production deck library is untouched.
+
+Main: **14 finished games, 13,492 accepted commands, zero rejections, 14 complete
+10 ms CPU profiles**. All seven pairs have identical full command traces, turns,
+winners and complete per-card telemetry. The evaluator stops on any mismatch.
+Workers run sequentially after tests, with the same 1,536 MiB heap cap,
+2,500-command cap and 600-second wall timeout. CPU profiles, phase/command timing,
+heap/RSS samples, seeds/config, source manifests/proofs and OS samples remain
+saved. `verify-final.py` validates all profile/source/test data and dependency
+identity; `comparison-final.json` preserves the complete pair results.
+
+Main matched elapsed **233.12 to 228.83 s (-1.84%)**; CPU **275.78 to 269.91 s
+(-2.13%)**. Sampled inclusive ready-forecast ancestry **10.396 to 9.324 s
+(-10.31%)**. The ancestry includes `readyActionControlPreviews`, its new context
+and measure helpers; it excludes the scope wrapper around the full action menu,
+which would wrongly attribute unrelated forecasts to readying. Categories include
+children and overlap; these are approximate 10 ms samples, not exact additive
+CPU timers. Six elapsed pairs improve, one is **1.76% slower**. Individual changes
+are **-0.29%, -0.13%, -3.69%, -6.00%, -1.15%, +1.76%, -0.88%**. Case 4 has no
+readying exposure yet is 3.69% faster, illustrating background/JIT variability;
+the small overall gain is descriptive, not a universal speed guarantee.
+
+Main exposure 230131: **29.44 to 27.67 s**, same **933 commands**; ready samples
+**4.389 to 3.414 s**. Exposure 230137: **55.35 to 54.72 s**, same **1,389 commands**;
+ready samples **2.126 to 2.034 s**. The previous scoring batch had very different
+absolute durations, including 52/101-second candidates; do not attribute that
+historical variation to this optimization. Claims use the current paired runs.
+
+To check a small gain against that variation, a fresh `repeat-results/` runs
+exposure **230131** in **old/new/new/old** order using exactly the same frozen
+sources, budgets and profiling. **Four finished games, 3,732 accepted commands,
+zero rejections, four complete profiles**. Every repeat matches the main pair's
+trace, turns, winner and per-card telemetry. Baseline **28.590 / 28.486 s**;
+candidate **28.778 / 27.589 s**. Median **28.538 to 28.184 s (-1.24%)**. One new
+run is slightly slower than both baselines, so retain uncertainty. Ready ancestry
+across the two runs per version falls **8.347 to 6.786 s (-18.70%)**. This supports
+less ready-forecast work while whole-match benefit remains modest. Raw repeats,
+OS logs, `verify-repeat.py`, `comparison-repeat.json` and the repeat sample
+breakdown are preserved separately; no original result is overwritten.
+
+Main median sampled per-game peak heap **160.77 to 157.17 MiB**, RSS **343.66 to
+341.95 MiB**. Main maxima: heap **168.48 to 166.53 MiB**, RSS **391.91 to
+384.06 MiB**. Some individual cases increase: exposure 230137 heap **133.15 to
+165.26 MiB**. Repeats likewise show allocator/GC variation: baseline heap
+**164.96 / 157.13 MiB**, candidate **161.59 / 170.86 MiB**; baseline RSS
+**370.88 / 350.52 MiB**, candidate **378.29 / 349.07 MiB**. Across all nine
+candidates the highest sampled peaks are therefore **170.86 MiB heap /
+384.06 MiB RSS**, versus **168.48 MiB / 391.91 MiB** across baselines. This does
+not establish a consistent memory reduction or retained-heap/leak behavior.
+
+Main maximum apply command **492.74 to 435.73 ms**; p95 values are preserved per
+pair rather than averaged. The earlier 772 ms peak did not reproduce at that
+value in the baseline, so do not claim this change alone eliminated it. Broader
+forecasts still dominate: sampled economy/protection **20.95 to 21.09 s**,
+cloning **19.15 to 18.05 s**, public reconstruction **17.61 to 16.79 s**, and
+fixed support **8.46 to 8.37 s** across the main seven pairs. Categories overlap.
+Main OS samples **94**, median CPU **14.44%**, range **11.41–24.04%**, minimum
+free memory **28.75 GiB**. These larger paths remain potential future targets;
+this pass changes only repeated readying preparation/read work.
+
+Total optimization evidence including repeat: **18 finished profiled games,
+17,224 accepted commands, zero rejections and 18 complete CPU profiles**. Keep
+source/test/alias verification, all raw profiles and timing/resource records,
+main/repeat analysis scripts and configuration. The optimization remains
+uncommitted; unrelated replay/UI work is preserved.

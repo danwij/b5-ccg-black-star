@@ -410,3 +410,29 @@ Influence-building, healing and arbitrary subsequent activated-ability chains
 are not rolled out as readying follow-ups. Imagined draws remain outside the
 bounded current board/held recruitment forecast. The authoritative ready-action
 rules and human choices are unchanged.
+
+
+## Ready forecast reuse (0.49.0, behavior-preserving optimization)
+
+Action menus and ready-target menus now establish a synchronous, actor-specific
+read scope. Eligible readying alternatives lazily share one authorized native
+baseline and its control, recruitment and current-income measurements. Every
+native action/target outcome still receives an independent mutable clone. Both
+actor and exact MatchState identity must match before reuse, so a temporary
+Engine probe cannot inherit a baseline for a different state. Nested scopes
+restore their parent; `finally` clears the scope on normal return and errors.
+No baseline or private observation is cached across menus or commands.
+
+Within a settled hypothetical world, ready consequence queries share the
+existing derived-stat read indexes. Native effects run outside those scopes;
+control measurement only advances its damage-packet identity counter, which is
+not a derived-stat dependency. Measurements retain their original native query
+order and all conflict, attack and recruitment checks. Candidate limits, target
+order, private descriptor fields, scoring weights and agent version are unchanged.
+
+Regressions compare complete independent/shared descriptors, reordered sources
+and target reads, full action menus, independent consequence queries, freshness
+after damage/rotation/prohibitions/payment/removal/generation changes, nested
+actor isolation, exception cleanup and Engine probes with another state. The
+paired evaluation additionally requires identical traces, winners, turns and
+complete per-card telemetry against the frozen pre-optimization 0.49.0 engine.
